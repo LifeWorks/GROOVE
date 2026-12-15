@@ -217,9 +217,8 @@ impl Simulation<'_> {
     /// Remaining capacity of an implicit surface, if present.
     pub fn surface_free(&self) -> Option<usize> {
         self.model
-            .implicit
-            .as_ref()
-            .map(|p| p.capacity - self.surface_bound())
+            .uses_implicit_surface()
+            .then(|| self.model.templates[0].copies - self.surface_bound())
     }
 
     pub(crate) fn step_implicit(&mut self, plane: &Surface) -> Result<()> {

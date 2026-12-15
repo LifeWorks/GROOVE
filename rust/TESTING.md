@@ -279,3 +279,17 @@ qsub rust/pbs/validation.pbs
 ```
 
 The three explicit models use 100 particles of each soluble type and 3,755 surface sites. Compare reduced and original populations for all three. Add contacts and repeated release separately for soluble pairs and attachment in the fast case. Require exact agreement with the reference on copy numbers, trajectory digests, event tables and the random cursor. Restore v9 after every step. Validate each of the four soluble site balances and the surface balance. Verify mixed macroscopic rates, a planar encounter with both groups anchored, an invalid mobility before table initialization and propagation of the resulting four-member component. On PBS compare 2,048 mixed contacts with the theoretical probability at separation 1.002 nm within six binomial standard errors. These probes exercise short paths through the solver. They do not establish equilibrium or production-scale performance.
+
+For the two implicit models, use the same serial build and the dense contact job above. Regenerate all localization fixtures together. Keep the 18-row disk reference from the GSL quadrature job separate.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/disk_capture.pbs
+qsub -v SOURCE_JOB=311633.bcm11 rust/pbs/compare_reservoir.pbs
+python3 -B rust/pbs/extract_localization.py target/pbs/311633.bcm11 target/pbs/311635.bcm11
+cmp target/pbs/311638.bcm11/disk.txt rust/tests/fixtures/localization/disk.tsv
+qsub rust/pbs/validation.pbs
+```
+
+Compare two original populations with 100 and 665 rods per type, both with 3,755 implicit sites. The additional 11,900-site probes force persistent and repeated captures. Test all 110 frames for the same table and cursor invariants as above. Restore v10 at each step, validate the graph independently of the reservoir and reject rehashed snapshots with impossible occupancy, pose or particle type. Test both orders of dimer formation and surface attachment, retaining each height during lateral movement. The combined-order tests use geometric invariants. They lack independent C++ traces. The PBS ensemble uses 2,048 seeds at a site gap of 1.5 nm with a six-binomial-standard-error bound.
+
+Check release probabilities to 1e-14 absolute error. For the capture area, use 0.0002 nm² absolute tolerance at rates below 2 and 0.005 nm² at 20. The reference searches for a blocking distance by bisection. Rust computes its resulting flux from the release probability and caps it at the integrated disk flux. At zero off rate only the integrated flux is used. These checks cover two diffusivities and three off rates at the specified density.

@@ -522,7 +522,7 @@ impl Model {
         }
         remaining(&b)?;
         let mut templates = vec![];
-        let allow_implicit = doc.molecules.len() == 2 && geometry.is_none();
+        let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none();
         for (name, num) in doc.molecules {
             let file = path.with_file_name(format!("{name}.mol"));
             let raw = read(&file)?;
@@ -543,7 +543,20 @@ impl Model {
             .iter()
             .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let mut implicit = None;
-        let (rules, assembly) = if templates.iter().any(|t| t.implicit) {
+        let (rules, assembly) = if templates.len() == 3 && templates[0].implicit {
+            if spherical || planar || geometry.is_some() {
+                return Err("expected a single implicit plane in a box".into());
+            }
+            (
+                Rules::default(),
+                Some(crate::site_rules::Assembly::localization(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                    size,
+                )?),
+            )
+        } else if templates.iter().any(|t| t.implicit) {
             implicit = Some(crate::implicit::Surface::compile(
                 &templates,
                 doc.reactions,
@@ -562,6 +575,7 @@ impl Model {
                     doc.reactions,
                     &templates,
                     dt,
+                    size,
                 )?),
             )
         } else if let Some((limit, scale)) = geometry {
@@ -640,7 +654,10 @@ impl Model {
     }
     /// Whether the model has a shared implicit surface.
     pub fn uses_implicit_surface(&self) -> bool {
-        self.implicit.is_some()
+        self.implicit.is_some() || self.reservoir().is_some()
+    }
+    pub(crate) fn reservoir(&self) -> Option<&crate::reservoir::Reservoir> {
+        self.assembly.as_ref()?.reservoir.as_ref()
     }
     /// True for a dynamic binding engine.
     pub fn uses_dynamic_pairs(&self) -> bool {

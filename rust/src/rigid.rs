@@ -77,7 +77,7 @@ pub(crate) fn propagate(
 
 // Propose all coordinates before writing any. A rotated body may be wider
 // than the box even though its previous orientation was valid.
-fn apply(
+pub(crate) fn apply(
     particles: &mut [Particle],
     indices: &[usize],
     center: Vec3,

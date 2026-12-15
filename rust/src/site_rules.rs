@@ -11,6 +11,7 @@ use std::f64::consts::PI;
 #[derive(Debug)]
 pub(crate) struct Assembly {
     pub local: bool,
+    pub reservoir: Option<crate::reservoir::Reservoir>,
     pub products: Vec<Product>,
     pub radius: f64,
     pub loop_cutoff: f64,
@@ -27,6 +28,7 @@ pub(crate) struct Product {
     pub radius: f64,
     pub angles: AssociationAngles,
     pub release: f64,
+    pub off: f64,
     pub loop_cutoff: f64,
     pub correction: f64,
     rates: Vec<Rate>,
@@ -161,7 +163,11 @@ impl Product {
             normals,
         };
         if local {
-            let target = if kinds[1] == 2 { PI } else { 0. };
+            let target = if templates[kinds[1]].planar || templates[kinds[1]].implicit {
+                PI
+            } else {
+                0.
+            };
             if angles
                 .theta
                 .iter()
@@ -176,7 +182,7 @@ impl Product {
             angles.validate_template(&templates[kinds[0]], sites)?;
         }
         let radius = nonnegative(&take(&mut fields, "sigma")?)?;
-        let mixed = local && kinds[1] == 2;
+        let mixed = local && (templates[kinds[1]].planar || templates[kinds[1]].implicit);
         let diffusion = if mixed {
             templates[kinds[0]].d[0] + 2. * templates[kinds[1]].d[0] / 3.
         } else {
@@ -238,6 +244,7 @@ impl Product {
             sites,
             radius,
             angles,
+            off,
             release: -(-off * dt * 1e-6).exp_m1(),
             loop_cutoff: range * radius,
             correction: if mean == 0. { 1. } else { close / mean },
@@ -284,6 +291,9 @@ impl Product {
     pub(crate) fn rates_for_test(&mut self, on: f64) {
         self.rates[0].on = on;
     }
+    pub fn base_rate(&self) -> f64 {
+        self.rates[0].on
+    }
     pub fn can_bind(&self) -> bool {
         self.rates.iter().any(|rate| rate.on > 0.)
     }
@@ -314,14 +324,33 @@ impl Product {
 }
 
 impl Assembly {
-    pub fn localization(rows: Vec<Reaction>, templates: &[Template], dt: f64) -> Result<Self> {
-        let [a, b, m] = templates else {
+    pub fn localization(
+        rows: Vec<Reaction>,
+        templates: &[Template],
+        dt: f64,
+        size: Vec3,
+    ) -> Result<Self> {
+        let [first, second, third] = templates else {
             return Err("membrane localization requires two rods and one surface".into());
+        };
+        let (a, b, m, ia, ib, im) = if first.implicit {
+            (second, third, first, 1, 2, 0)
+        } else {
+            (first, second, third, 0, 1, 2)
         };
         if a.d != b.d
             || a.d != [a.d[0]; 3]
             || a.d[0] <= m.d[0]
-            || !m.planar
+            || a.implicit
+            || b.implicit
+            || !(m.planar || m.implicit)
+            || m.sites.len() != 1
+            || !m.sites[0].states.is_empty()
+            || m.sites[0].offset[2] <= 0.
+            || m.sites[0].offset != [0., 0., m.sites[0].offset[2]]
+            || m.d[0] <= 0.
+            || m.d != [m.d[0], m.d[0], 0.]
+            || m.dr != [0.; 3]
             || rows.len() != 3
             || [a, b].iter().any(|t| {
                 t.sites.len() != 2
@@ -345,7 +374,7 @@ impl Assembly {
         for (product, (kinds, sites)) in
             products
                 .iter()
-                .zip([([0, 1], [0, 0]), ([0, 2], [1, 0]), ([1, 2], [1, 0])])
+                .zip([([ia, ib], [0, 0]), ([ia, im], [1, 0]), ([ib, im], [1, 0])])
         {
             if product.kinds != kinds
                 || product.sites != sites
@@ -357,6 +386,13 @@ impl Assembly {
         let radius = products[0].radius;
         Ok(Self {
             local: true,
+            reservoir: if m.implicit {
+                Some(crate::reservoir::Reservoir::new(
+                    templates, dt, size, &products,
+                )?)
+            } else {
+                None
+            },
             products,
             radius,
             loop_cutoff: radius,
@@ -433,6 +469,7 @@ impl Assembly {
         }
         Ok(Self {
             local: false,
+            reservoir: None,
             products,
             radius,
             loop_cutoff,

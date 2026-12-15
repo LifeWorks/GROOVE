@@ -99,13 +99,30 @@ impl Simulation<'_> {
                     .collect()
             })
             .collect();
-        for x in &self.particles {
+        let shared = self.model.reservoir().is_some();
+        let mut histogram_counts = BTreeMap::new();
+        if shared {
+            let free = self.surface_free().unwrap();
+            counts[0][0][0] = free;
+            if free > 0 {
+                writeln!(histogram, "{free}\t{}: 1.", templates[0].name)?;
+            }
+        }
+        for (i, x) in self.particles.iter().enumerate() {
+            let attached = shared && self.sites.attached[i];
             if !self.complexes.linked(x.id) {
+                if attached {
+                    let composition = BTreeMap::from([(0, 1usize), (x.kind, 1)]);
+                    *histogram_counts.entry(composition).or_insert(0usize) += 1;
+                }
                 monomers[x.kind] += 1;
             } else if self.model.rules.pair.is_some() {
                 continue;
             }
             for (site, &state) in x.states.iter().enumerate() {
+                if attached && site == 1 {
+                    continue;
+                }
                 if self.model.uses_assembly()
                     && self
                         .partner(crate::Endpoint {
@@ -119,7 +136,6 @@ impl Simulation<'_> {
                 counts[x.kind][site][state] += 1
             }
         }
-        let mut histogram_counts = BTreeMap::new();
         for group in &self.complexes.groups {
             let mut composition = BTreeMap::new();
             for &slot in group {
@@ -133,12 +149,33 @@ impl Simulation<'_> {
                     pairs[kind] += 1;
                 }
             }
+            if shared {
+                let n = self.anchors(group);
+                if n > 0 {
+                    composition.insert(0, n);
+                }
+            }
             *histogram_counts.entry(composition).or_insert(0usize) += 1;
         }
         for (i, t) in templates.iter().enumerate() {
+            if t.implicit {
+                continue;
+            }
             let n = monomers[i];
-            if n > 0 {
-                writeln!(histogram, "{n}\t{}: 1. ", t.name)?;
+            let nfree = if shared {
+                n - self
+                    .particles
+                    .iter()
+                    .enumerate()
+                    .filter(|(idx, p)| {
+                        p.kind == i && self.sites.attached[*idx] && !self.complexes.linked(p.id)
+                    })
+                    .count()
+            } else {
+                n
+            };
+            if nfree > 0 {
+                writeln!(histogram, "{nfree}\t{}: 1. ", t.name)?;
             }
             write!(dimers, "{n}\t{}\t", pairs[i])?;
         }
@@ -169,6 +206,11 @@ impl Simulation<'_> {
         }
         if let Some(rule) = &self.model.assembly {
             let mut counts = vec![0usize; rule.products.len()];
+            if shared {
+                for (p, &attached) in self.particles.iter().zip(&self.sites.attached) {
+                    counts[p.kind] += usize::from(attached);
+                }
+            }
             for (a, b) in self.links() {
                 counts[rule.index(self, [a, b]).expect("validated product")] += 1;
             }

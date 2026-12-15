@@ -1,0 +1,358 @@
+//! Finite plane coupled to two explicit rod species. A virtual contact
+//! contributes drag and occupancy without allocating a particle or an ID.
+use crate::{
+    input::{Template, Vec3},
+    plane::quantize,
+    simulation::Particle,
+    site_rules::Product,
+    Result, Simulation, SurfaceKernel3D,
+};
+use std::f64::consts::PI;
+
+#[derive(Debug)]
+pub(crate) struct Reservoir {
+    area: f64,
+    floor: f64,
+    dt: f64,
+    rods: usize,
+    contacts: [Contact; 2],
+}
+#[derive(Debug)]
+struct Contact {
+    kernel: SurfaceKernel3D,
+    shift: f64,
+    release: f64,
+    rate: f64,
+    off: f64,
+    radius: f64,
+    disk: std::sync::OnceLock<Result<f64>>,
+}
+impl Reservoir {
+    pub fn new(t: &[Template], dt: f64, size: Vec3, products: &[Product]) -> Result<Self> {
+        let area = size[0] * size[1];
+        if !area.is_finite() || area <= 0. {
+            return Err("invalid reservoir area".into());
+        }
+        let contact = |kind: usize| -> Result<Contact> {
+            let p = &products[kind];
+            if p.observable.is_some() {
+                return Err("surface observables unavailable".into());
+            }
+            let rate = p.base_rate();
+            let kernel =
+                SurfaceKernel3D::new(t[kind].d[0] + 2. * t[0].d[0] / 3., dt, p.radius, rate)?;
+            let shift = kernel.reflection_offset();
+            if shift < t[0].sites[0].offset[2]
+                || 2. * (shift + t[kind].sites[0].offset[2]) >= size[2]
+            {
+                return Err("insufficient clearance at implicit surface".into());
+            }
+            kernel.planar(p.radius, t[0].copies as f64 / area)?;
+            Ok(Contact {
+                kernel,
+                shift,
+                rate,
+                release: kernel.dissociation(p.off)?,
+                off: p.off,
+                radius: p.radius,
+                disk: Default::default(),
+            })
+        };
+        Ok(Self {
+            area,
+            floor: -size[2] / 2.,
+            dt,
+            rods: t[1]
+                .copies
+                .checked_add(t[2].copies)
+                .ok_or("rod count overflow")?,
+            contacts: [contact(1)?, contact(2)?],
+        })
+    }
+    fn contact(&self, kind: usize) -> &Contact {
+        &self.contacts[kind - 1]
+    }
+    fn shift(&self, sim: &Simulation<'_>, group: &[usize]) -> f64 {
+        group
+            .iter()
+            .map(|&i| self.contact(sim.particles[i].kind).shift)
+            .fold(0., f64::max)
+    }
+}
+
+// The serial blocking-distance search equates the excluded capture flux
+// times kb/ka to the escape probability. Invert this equality directly,
+// limited by the total capture area when no annulus is excluded.
+fn planar_rates(k: f64, off: f64, d: f64, sigma: f64, dt: f64, area_per_site: f64) -> (f64, f64) {
+    let b = 2. * (area_per_site / PI + sigma * sigma).sqrt();
+    let u = 1. - (sigma / b).powi(2);
+    let resistance = (4. * (b / sigma).ln() / u.powi(2) - 2. / u - 1.) / (8. * PI * d);
+    let factor = 1. / (1. + k * resistance);
+    let release = -(-dt * off * 1e-6 * factor).exp_m1();
+    let capture = if off < 1e-9 {
+        f64::INFINITY
+    } else {
+        release * k / (off * 1e-6)
+    };
+    (capture, release)
+}
+
+impl Contact {
+    fn planar(&self, plane: &Reservoir, d: f64, free: usize) -> Result<(f64, f64)> {
+        let k = self.rate / (2. * self.radius);
+        let d = quantize(d);
+        let (capture, release) = planar_rates(
+            k,
+            self.off,
+            d,
+            self.radius,
+            plane.dt,
+            plane.area / free.max(plane.rods).max(1) as f64,
+        );
+        let maximum = self
+            .disk
+            .get_or_init(|| {
+                crate::plane::Plane::new(self.radius, d, plane.dt, k).map(|p| p.capture_area())
+            })
+            .clone()?;
+        let probability = free as f64 / plane.area * capture.min(maximum);
+        if !(0.0..=1.).contains(&probability) {
+            return Err("invalid planar capture probability".into());
+        }
+        Ok((probability, release))
+    }
+}
+
+impl Simulation<'_> {
+    pub(crate) fn anchors(&self, members: &[usize]) -> usize {
+        members
+            .iter()
+            .filter(|&&i| {
+                self.sites.attached.get(i) == Some(&true)
+                    || self.model.templates[self.particles[i].kind].planar
+            })
+            .count()
+    }
+    pub(crate) fn reservoir_diffusion(&self, members: &[usize], n: usize) -> f64 {
+        let t = &self.model.templates;
+        let drag = members.len() as f64 / t[1].d[0] + n as f64 / t[0].d[0];
+        if n == 0 {
+            drag.recip()
+        } else {
+            quantize(drag.recip())
+        }
+    }
+    pub(crate) fn release_anchors(&mut self, plane: &Reservoir, frozen: &mut [bool]) -> Result<()> {
+        for i in 0..self.population() {
+            if !self.sites.attached[i] {
+                continue;
+            }
+            let members = self.members(i);
+            let n = self.anchors(&members);
+            let contact = plane.contact(self.particles[i].kind);
+            let probability = if n > 1 {
+                contact
+                    .planar(
+                        plane,
+                        self.reservoir_diffusion(&members, n - 1) + self.model.templates[0].d[0],
+                        self.surface_free().unwrap(),
+                    )?
+                    .1
+            } else if members.len() == 1 {
+                contact.release
+            } else {
+                SurfaceKernel3D::new(
+                    self.reservoir_diffusion(&members, 0) + 2. * self.model.templates[0].d[0] / 3.,
+                    plane.dt,
+                    contact.radius,
+                    contact.rate,
+                )?
+                .dissociation(contact.off)?
+            };
+            if self.rng.uniform() < probability {
+                self.sites.attached[i] = false;
+                let p = &self.particles[i];
+                let dz = plane.floor + plane.shift(self, &members) - p.offsets[1][2] - p.center[2];
+                for j in members {
+                    frozen[j] = true;
+                    if n == 1 {
+                        self.particles[j].center[2] += dz;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+    pub(crate) fn try_capture(
+        &mut self,
+        plane: &Reservoir,
+        i: usize,
+        frozen: &mut [bool],
+        free: &mut usize,
+    ) -> Result<()> {
+        if self.sites.attached[i] {
+            return Ok(());
+        }
+        let p = &self.particles[i];
+        let contact = plane.contact(p.kind);
+        let leg = p.offsets[1];
+        let z = (p.center[2] + leg[2] - plane.floor).abs();
+        let group = self.members(i);
+        let n = self.anchors(&group);
+        let lipid = &self.model.templates[0];
+        let d = self.reservoir_diffusion(&group, n);
+        let relative = d + 2. * lipid.d[0] / 3.;
+        if n == 0 && z >= contact.radius + 3. * (6. * relative * plane.dt).sqrt() {
+            return Ok(());
+        }
+        let draw = self.rng.uniform() + self.rng.uniform() / 4294967296.;
+        if frozen[i] || *free == 0 {
+            return Ok(());
+        }
+        let probability = if n > 0 {
+            contact.planar(plane, d + lipid.d[0], *free)?.0
+        } else {
+            let kernel = if group.len() == 1 {
+                contact.kernel
+            } else {
+                SurfaceKernel3D::new(relative, plane.dt, contact.radius, contact.rate)?
+            };
+            kernel.planar(z, *free as f64 / plane.area)?
+        };
+        if draw >= probability {
+            return Ok(());
+        }
+        self.attach(plane, i, group, frozen, free)
+    }
+    pub(crate) fn attach(
+        &mut self,
+        plane: &Reservoir,
+        i: usize,
+        group: Vec<usize>,
+        frozen: &mut [bool],
+        free: &mut usize,
+    ) -> Result<()> {
+        let n = self.anchors(&group);
+        if *free == 0 || self.sites.attached[i] {
+            return Err("unavailable surface site".into());
+        }
+        if n == 0 {
+            self.align_capture(i, plane.contact(self.particles[i].kind).shift)?;
+        }
+        self.sites.attached[i] = true;
+        *free -= 1;
+        self.sites.sizes[3 + 3 * n + usize::from(group.len() > 1)] += 1;
+        self.associations.total = self
+            .associations
+            .total
+            .checked_add(1)
+            .ok_or("surface counter overflow")?;
+        for j in group {
+            frozen[j] = true;
+        }
+        Ok(())
+    }
+    pub(crate) fn move_sites(&mut self, indices: &[usize]) -> Result<Vec<Particle>> {
+        let mut proposed: Vec<_> = indices.iter().map(|&i| self.particles[i].clone()).collect();
+        let slots: Vec<_> = (0..indices.len()).collect();
+        if let Some(plane) = self.model.reservoir() {
+            let n = self.anchors(indices);
+            let d = self.reservoir_diffusion(indices, n);
+            let step = self
+                .rng
+                .displacement([d, d, if n == 0 { d } else { 0. }], plane.dt);
+            let mut size = self.model.size;
+            let mid = if n == 0 {
+                0.5 * plane.shift(self, indices)
+            } else {
+                0.
+            };
+            size[2] -= 2. * mid;
+            for p in &mut proposed {
+                p.center[2] -= mid;
+            }
+            let origin = proposed[0].center;
+            crate::rigid::apply(&mut proposed, &slots, origin, size, step, [0.; 3])?;
+            for p in &mut proposed {
+                p.center[2] += mid;
+            }
+        } else {
+            crate::rigid::propagate(self.model, &mut proposed, &slots, &mut self.rng)?;
+        }
+        Ok(proposed)
+    }
+}
+
+impl Simulation<'_> {
+    pub(crate) fn validate_anchors(&self) -> Result<()> {
+        let plane = self.model.reservoir().ok_or("missing shared plane")?;
+        let bound = self.surface_bound();
+        if self.sites.attached.len() != self.population()
+            || bound > self.model.templates[0].copies
+            || [1, 2, 5, 8].into_iter().any(|i| self.sites.sizes[i] != 0)
+            || self.association_count() < (bound + self.complexes.len()) as u64
+            || self.sites.sizes[3..9]
+                .iter()
+                .try_fold(0u64, |v, &n| v.checked_add(n))
+                .is_none_or(|n| n < bound as u64)
+        {
+            return Err("invalid surface balance".into());
+        }
+        for (p, &attached) in self.particles.iter().zip(&self.sites.attached) {
+            if !attached {
+                continue;
+            }
+            let height = p.center[2] + p.offsets[1][2] - plane.floor;
+            // A second capture inherits the first site's height, even after
+            // the soluble pair separates. Either contact can be the first.
+            let offset = self.model.templates[0].sites[0].offset[2];
+            let valid = plane.contacts.iter().any(|c| {
+                let low = c.shift + (c.shift - offset - 0.01).max(0.);
+                let high = (2. * c.shift - offset).max(offset + 0.01);
+                (low - 1e-6..=high + 1e-6).contains(&height)
+            });
+            if !valid
+                || crate::spatial::distance(
+                    p.offsets[1],
+                    self.model.templates[p.kind].sites[1].offset,
+                ) > 1e-7
+            {
+                return Err("invalid attached pose".into());
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::plane::Plane;
+
+    #[test]
+    fn disk_flux_and_release_against_serial_quadrature() {
+        let data = include_str!("../tests/fixtures/localization/disk.tsv");
+        assert_eq!(data.lines().count(), 18);
+        for row in data.lines() {
+            let [d, k, off, expected_release, expected_area]: [f64; 5] = row
+                .split_whitespace()
+                .map(|s| s.parse().unwrap())
+                .collect::<Vec<_>>()
+                .try_into()
+                .unwrap();
+            let (capture, release) = planar_rates(k, off, d, 1., 0.1, 470. * 470. / 3754.);
+            let maximum = Plane::new(1., d, 0.1, k).unwrap().capture_area();
+            let area = capture.min(maximum);
+            assert!(
+                (release - expected_release).abs() < 1e-14,
+                "{row} got {release}"
+            );
+            let tolerance = if k < 2. { 0.0002 } else { 0.005 };
+            assert!((area - expected_area).abs() < tolerance, "{row} got {area}");
+            if off == 0. {
+                assert_eq!(release, 0.);
+                assert_eq!(area, maximum);
+            }
+        }
+    }
+}

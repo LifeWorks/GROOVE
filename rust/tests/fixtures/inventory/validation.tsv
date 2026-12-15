@@ -12,9 +12,9 @@ hetTrimer/parm_autodiff_hetTri.inp	3	3	ok
 hexamer/parms_phex.inp	1	1	ok
 homoTrimer/parmTri6.inp	1	1	ok
 implicit_lipid/parms.inp	2	1	ok
-mem_localization/LargeBox/IL/parms.inp	3	3	mem_localization/LargeBox/IL/M.mol: unsupported isimplicitlipid=true
+mem_localization/LargeBox/IL/parms.inp	3	3	ok
 mem_localization/SmallBox/FastDsol/EL/parms.inp	3	3	ok
-mem_localization/SmallBox/FastDsol/IL/parms.inp	3	3	mem_localization/SmallBox/FastDsol/IL/M.mol: unsupported isimplicitlipid=true
+mem_localization/SmallBox/FastDsol/IL/parms.inp	3	3	ok
 mem_localization/SmallBox/FastDsol/parms.inp	3	3	ok
 mem_localization/SmallBox/SlowDsol/parms.inp	3	3	ok
 michaelis_menten/michaelis.inp	2	2	ok

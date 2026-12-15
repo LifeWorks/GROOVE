@@ -990,6 +990,8 @@ mod localization {
     const BASE: &str = "tests/fixtures/localization";
     fn template(label: &str) -> &'static str {
         match label {
+            "implicit" => "mem_localization/SmallBox/FastDsol/IL",
+            "large" => "mem_localization/LargeBox/IL",
             "fast" => "mem_localization/SmallBox/FastDsol",
             "macro" => "mem_localization/SmallBox/FastDsol/EL",
             "slow" => "mem_localization/SmallBox/SlowDsol",
@@ -1003,10 +1005,18 @@ mod localization {
         fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
         let model = Model::load(tmp.input()).unwrap();
         assert!(model.uses_localization());
-        let (rods, sites) = if mode == "population" {
-            (100, 3755)
-        } else {
-            (1, 1)
+        let implicit = matches!(label, "implicit" | "large");
+        assert_eq!(model.uses_implicit_surface(), implicit);
+        let rods = match (label, mode) {
+            ("large", "population") => 665,
+            (_, "population") => 100,
+            _ => 1,
+        };
+        let sites = match mode {
+            "capture" | "escape" => 11900,
+            "population" => 3755,
+            _ if implicit => 3755,
+            _ => 1,
         };
         verify_trace(
             &tmp,
@@ -1022,12 +1032,24 @@ mod localization {
                 .unwrap()
             },
             |sim, counts| {
-                let [a, x, b, y, m, ab, am, bm]: [usize; 8] = counts.try_into().unwrap();
+                let mut values: [usize; 8] = counts.try_into().unwrap();
+                if implicit {
+                    values[..5].rotate_left(1);
+                }
+                let [a, x, b, y, m, ab, am, bm] = values;
                 assert_eq!([a + ab, x + am, b + ab, y + bm], [rods; 4]);
                 assert_eq!(m + am + bm, sites);
-                assert_eq!(sim.links().count(), ab + am + bm);
-                assert_eq!(sim.population(), 2 * rods + sites);
-                assert!(sim.snapshot().starts_with("NERDSS-RS 9 "));
+                if implicit {
+                    assert_eq!(sim.links().count(), ab);
+                    assert_eq!(sim.population(), 2 * rods);
+                    assert_eq!(sim.surface_bound(), am + bm);
+                    assert_eq!(sim.surface_free(), Some(m));
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 10 "));
+                } else {
+                    assert_eq!(sim.links().count(), ab + am + bm);
+                    assert_eq!(sim.population(), 2 * rods + sites);
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 9 "));
+                }
             },
         );
         for (table, suffix) in [
@@ -1061,6 +1083,70 @@ mod localization {
     fn original_explicit_continuation() {
         for label in ["fast", "slow", "macro"] {
             super::implicit::continuation(template(label));
+        }
+    }
+    #[test]
+    fn implicit_contacts_and_repeated_release() {
+        compare("large", "free");
+        for mode in [
+            "free",
+            "pair",
+            "paircycle",
+            "mem",
+            "memcycle",
+            "capture",
+            "escape",
+        ] {
+            compare("implicit", mode);
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn implicit_population() {
+        for label in ["implicit", "large"] {
+            compare(label, "population");
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn original_implicit_continuation() {
+        for label in ["implicit", "large"] {
+            super::implicit::continuation(template(label));
+        }
+    }
+    #[test]
+    fn reservoir_flags_and_pose_are_validated_even_after_rehashing() {
+        let tmp = Temp::case(template("implicit"));
+        let base = Path::new(BASE).join("implicit-capture");
+        fs::copy(base.with_extension("inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, base.with_extension("txt")).unwrap();
+        sim.step().unwrap();
+        let saved = sim.snapshot();
+        let body = saved.split_once('\n').unwrap().1;
+        let mut rows = body.lines().map(String::from).collect::<Vec<_>>();
+        assert_eq!(rows[4], "10");
+        let mut changed_pose = rows[2].split_whitespace().collect::<Vec<_>>();
+        changed_pose[4] = "-375.9";
+        let invalid = [
+            (4, "1".into()),
+            (4, "11".into()),
+            (4, "01".into()),
+            (4, "x0".into()),
+            (2, changed_pose.join(" ")),
+            (2, rows[2].replacen("0 1 ", "0 0 ", 1)),
+        ];
+        let path = tmp.0.join("invalid");
+        for (row, value) in invalid {
+            let original = std::mem::replace(&mut rows[row], value);
+            let payload = rows.join("\n") + "\n";
+            let sum = payload.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+                (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+            });
+            fs::write(&path, format!("NERDSS-RS 10 {sum:016x}\n{payload}")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err());
+            rows[row] = original;
         }
     }
     #[test]

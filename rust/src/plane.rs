@@ -250,6 +250,23 @@ impl Plane {
 }
 
 impl Plane {
+    // Integrate capture over concentric annuli with Simpson quadrature.
+    pub(crate) fn capture_area(&self) -> f64 {
+        let h = self.scale / SCALE;
+        let integral = (0..=350)
+            .map(|i| {
+                let weight = if i == 0 || i == 350 {
+                    1.
+                } else if i % 2 == 1 {
+                    4.
+                } else {
+                    2.
+                };
+                weight * (self.radius + i as f64 * h) * self.probabilities[i]
+            })
+            .sum::<f64>();
+        2. * PI * h * integral / 3.
+    }
     pub fn cutoff(&self) -> f64 {
         self.radius + 7. * self.scale
     }

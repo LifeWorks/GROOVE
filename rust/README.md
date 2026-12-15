@@ -254,6 +254,15 @@ For the explicit surface, list two soluble types followed by the planar type. Ea
 
 A component with one or more planar members diffuses laterally. The number of anchored reactants selects the bulk, half-space or planar encounter kernel and the corresponding event class. At an undefined azimuth the projection uses the clockwise branch. Checkpoint v9 preserves site ranks of different widths, the graph, event totals and the surviving encounter weights. Compare short traces before using new geometries. The explicit family has short-run evidence for the three supplied box inputs. Rare combinations of reorientation, boundary crossings and multiple competing contacts can diverge from serial C++.
 
+For the implicit form, declare the shared surface first, followed by the two soluble types. The three reactions are the soluble pair, then each soluble type with the shared surface in declaration order. Only the rods appear in the trajectory. The first copy-number column after time gives free surface sites. Each attachment consumes one. An attached dimer can occupy two sites. The explicit graph stores the soluble bond. V10 additionally stores the occupancy flags and validates the contact pose and event counts on restore.
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/parms.inp --check
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/LargeBox/IL/parms.inp --check
+```
+
+The planar capture rate for an already anchored pair uses the finite-density escape relation and the integrated disk flux. The approximation and tested tolerances are in [TESTING.md](TESTING.md). Both original populations remained unbound during the first ten steps at seed 123. Denser probes exercise binding and repeated release. Simultaneous competition, long runs and general reaction networks still require validation.
+
 ## Files and restart behavior
 
 | File | Contents |

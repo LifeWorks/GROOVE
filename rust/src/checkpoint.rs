@@ -85,7 +85,7 @@ impl<'a> Simulation<'a> {
             )
             .unwrap();
         }
-        let version = if self.model.uses_implicit_surface() {
+        let version = if self.model.implicit.is_some() {
             for &attached in &self.sites.attached {
                 body.push(if attached { '1' } else { '0' });
             }
@@ -106,6 +106,12 @@ impl<'a> Simulation<'a> {
             }
             4
         } else if self.model.uses_assembly() {
+            if self.model.reservoir().is_some() {
+                for &v in &self.sites.attached {
+                    body.push(if v { '1' } else { '0' });
+                }
+                body.push('\n');
+            }
             for v in self.sites.sizes.into_iter().chain(self.sites.rejected) {
                 write!(body, "{v} ").unwrap();
             }
@@ -161,7 +167,9 @@ impl<'a> Simulation<'a> {
                     }
                 }
             }
-            if self.model.uses_localization() {
+            if self.model.reservoir().is_some() {
+                10
+            } else if self.model.uses_localization() {
                 9
             } else if self.model.wide_sites() {
                 7
@@ -188,16 +196,17 @@ impl<'a> Simulation<'a> {
         let legacy = match version {
             "NERDSS-RS 1" => true,
             "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6"
-            | "NERDSS-RS 7" | "NERDSS-RS 8" | "NERDSS-RS 9" => false,
+            | "NERDSS-RS 7" | "NERDSS-RS 8" | "NERDSS-RS 9" | "NERDSS-RS 10" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
         if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some()
             || matches!(
                 version,
-                "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 9"
+                "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 9" | "NERDSS-RS 10"
             ) != model.uses_assembly()
-            || (version == "NERDSS-RS 9") != model.uses_localization()
-            || (version == "NERDSS-RS 8") != model.uses_implicit_surface()
+            || matches!(version, "NERDSS-RS 9" | "NERDSS-RS 10") != model.uses_localization()
+            || (version == "NERDSS-RS 10") != model.reservoir().is_some()
+            || (version == "NERDSS-RS 8") != model.implicit.is_some()
             || (version == "NERDSS-RS 7") != model.wide_sites()
             || (!model.wide_sites() && (version == "NERDSS-RS 6") != model.records_transitions())
         {
@@ -226,7 +235,7 @@ impl<'a> Simulation<'a> {
         }
         let associations = match version {
             "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 8"
-            | "NERDSS-RS 9" => {
+            | "NERDSS-RS 9" | "NERDSS-RS 10" => {
                 let since = tokens.get::<u64>()?;
                 let total = tokens.get::<u64>()?;
                 if since > iteration
@@ -265,6 +274,9 @@ impl<'a> Simulation<'a> {
             }
             let kind = tokens.get::<usize>()?;
             let template = model.templates.get(kind).ok_or("unknown particle type")?;
+            if template.implicit {
+                return Err("implicit carrier cannot be a particle".into());
+            }
             let center = tokens.vector()?;
             let mut offsets = vec![];
             let mut states = vec![];
@@ -351,6 +363,13 @@ impl<'a> Simulation<'a> {
             sim.validate_pairs()?;
         }
         if let Some(rule) = &model.assembly {
+            if rule.reservoir.is_some() && count > 0 {
+                let flags = tokens.0.next().ok_or("missing reservoir occupancy")?;
+                if flags.len() != count || !flags.bytes().all(|b| matches!(b, b'0' | b'1')) {
+                    return Err("invalid reservoir occupancy".into());
+                }
+                sim.sites.attached = flags.bytes().map(|b| b == b'1').collect();
+            }
             for value in sim.sites.sizes.iter_mut().chain(&mut sim.sites.rejected) {
                 *value = tokens.get()?;
             }

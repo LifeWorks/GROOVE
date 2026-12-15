@@ -1,0 +1,71 @@
+# Input file
+
+start parameters
+    checkPoint = 1
+
+    nItr = 11
+    timeStep = 0.1 #in us
+
+    timeWrite = 1
+
+    trajWrite = 1
+
+    restartWrite = 10
+end parameters
+
+start boundaries
+     WaterBox = [470,470,752]
+     xBCtype = reflect
+     yBCtype = reflect
+     zBCtype = reflect
+end boundaries
+
+start molecules
+    M : 11900
+
+    A : 1
+
+    B : 1
+end molecules
+
+start reactions
+    ### A+B
+    A(a) + B(b) <-> A(a!1).B(b!1)
+    #onRate3Dka = 0.08303  #ka in nm3/us: ~5E4M-1s-1 kon
+    onRate3DMacro = 0.05 #uM-1s-1
+    #offRatekb = 1  #kb in /s
+    offRateMacro = 1 #s-1
+    sigma = 1  #nm
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, 0]
+
+    ### A+M
+    A(m) + M(m) <-> A(m!1).M(m!1)
+    #onRate3Dka = 3.3563  #ka in nm3/us: ~2E6M-1s-1 kon
+
+    onRate3Dka = 1e7
+    #offRatekb = 1.0106  #kb in /s
+
+    offRatekb = 1e15
+    sigma = 1  #nm
+    #lipids are normal to membrane plane, so M has theta value
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    #lipids are normal to membrane plane, so M has theta value,
+    assocAngles = [1.5707963, 1.5707963, nan, nan, M_PI]
+
+    ### B+M
+    B(m) + M(m) <-> B(m!1).M(m!1)
+    #onRate3Dka = 3.3563  #ka in nm3/us: ~2E6M-1s-1 kon
+    onRate3Dka = 1e7
+    #offRatekb = 1.0106  #kb in /s
+    offRatekb = 1e15
+    sigma = 1  #nm
+    #lipids are normal to membrane plane, so M has theta value
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    #lipids are normal to membrane plane, so M has theta value,
+    assocAngles = [1.5707963, 1.5707963, nan, nan, M_PI]
+
+end reactions

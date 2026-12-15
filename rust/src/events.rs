@@ -100,7 +100,14 @@ impl EventTables {
         for n in self.columns.values_mut() {
             *n = 0;
         }
-        if sim.model.uses_implicit_surface() {
+        if sim.model.reservoir().is_some() {
+            for (p, &attached) in sim.particles.iter().zip(&sim.sites.attached) {
+                *self
+                    .columns
+                    .get_mut(&[0, p.kind])
+                    .expect("reservoir column") += usize::from(attached);
+            }
+        } else if sim.model.uses_implicit_surface() {
             self.columns.insert([0, 1], sim.surface_bound());
         }
         for n in self.labels.values_mut() {

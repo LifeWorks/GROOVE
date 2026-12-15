@@ -43,7 +43,7 @@ impl Mobility {
 }
 
 impl Simulation<'_> {
-    fn members(&self, i: usize) -> Vec<usize> {
+    pub(crate) fn members(&self, i: usize) -> Vec<usize> {
         self.complexes
             .members(self.particles[i].id)
             .map_or_else(|| vec![i], |m| m.to_vec())
@@ -65,13 +65,14 @@ impl Simulation<'_> {
                         .fold(0., f64::max)
             })
             .fold(0., f64::max);
-        let planar = indices
-            .iter()
-            .any(|&i| self.model.templates[self.particles[i].kind].planar);
+        let n = self.anchors(indices);
+        let planar = n > 0;
         Ok(Mobility {
             planar,
             center: body.center,
-            d: if planar {
+            d: if planar && self.model.reservoir().is_some() {
+                self.reservoir_diffusion(indices, n)
+            } else if planar {
                 crate::plane::quantize(body.d[0])
             } else {
                 body.d[0]
@@ -85,11 +86,7 @@ impl Simulation<'_> {
             return 0;
         }
         key.into_iter()
-            .filter(|e| {
-                self.members(self.slot(e.particle))
-                    .iter()
-                    .any(|&i| self.model.templates[self.particles[i].kind].planar)
-            })
+            .filter(|e| self.anchors(&self.members(self.slot(e.particle))) > 0)
             .count()
     }
 
@@ -304,7 +301,7 @@ impl Simulation<'_> {
             cutoff = cutoff.max(rule.radius + 7. * (2. * maximum * dt).sqrt());
         }
         let mut contacts = self.all_free_sites(cutoff.max(rule.loop_cutoff))?;
-        let t = &self.model.templates[0];
+        let t = &self.model.templates[usize::from(rule.reservoir.is_some())];
 
         let single = Mobility {
             planar: false,
@@ -443,6 +440,10 @@ impl Simulation<'_> {
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
         trial.release_sites(rule, &mut frozen)?;
+        if let Some(plane) = &rule.reservoir {
+            trial.release_anchors(plane, &mut frozen)?;
+        }
+        let mut free = trial.surface_free().unwrap_or(0);
         let released = frozen.clone();
         let lists = trial.site_candidates(rule)?;
         trial.sites.history.clear();
@@ -494,6 +495,11 @@ impl Simulation<'_> {
                     break;
                 }
             }
+            if let Some(plane) = &rule.reservoir {
+                if !frozen[i] || released[i] {
+                    trial.try_capture(plane, i, &mut frozen, &mut free)?;
+                }
+            }
             if !visited[i] && !frozen[i] {
                 let indices = trial.members(i);
                 for &slot in &indices {
@@ -501,9 +507,7 @@ impl Simulation<'_> {
                 }
                 // Draw a rigid proposal in visit order. Apply it after all
                 // reactions so prior proposals cannot change a binding pose.
-                let mut proposed = trial.particles_for_move(&indices);
-                let slots: Vec<_> = (0..indices.len()).collect();
-                crate::rigid::propagate(self.model, &mut proposed, &slots, &mut trial.rng)?;
+                let proposed = trial.move_sites(&indices)?;
                 moves.push((indices, proposed));
             }
         }
@@ -517,6 +521,11 @@ impl Simulation<'_> {
                     trial.particles[i] = p;
                 }
             }
+        }
+        if rule.reservoir.is_some() && self.iteration == 0 {
+            trial
+                .rng
+                .displacement(self.model.templates[0].d, self.model.dt);
         }
         if !trial.resolve_overlaps(self, rule, &frozen)? {
             // If retries failed or a long jump generated a new conflict,
@@ -568,12 +577,10 @@ impl Simulation<'_> {
                         self.particles[k] = before.particles[k].clone();
                         moved[k] = true;
                     }
-                    crate::rigid::propagate(
-                        self.model,
-                        &mut self.particles,
-                        &indices,
-                        &mut self.rng,
-                    )?;
+                    let moved_group = self.move_sites(&indices)?;
+                    for (&slot, p) in indices.iter().zip(moved_group) {
+                        self.particles[slot] = p;
+                    }
                     if self.model.templates[0].dr == [0.; 3] {
                         self.rng.discard_retry_axes(false);
                     }
@@ -589,16 +596,16 @@ impl Simulation<'_> {
                 && self.complexes.owner(c.a.particle) != self.complexes.owner(c.b.particle)
         }))
     }
-    fn particles_for_move(&self, indices: &[usize]) -> Vec<crate::simulation::Particle> {
-        indices.iter().map(|&i| self.particles[i].clone()).collect()
-    }
 }
 
 impl Simulation<'_> {
     pub(crate) fn validate_sites(&self, rule: &Assembly) -> Result<()> {
-        let t = &self.model.templates[0];
+        let t = &self.model.templates[usize::from(rule.reservoir.is_some())];
         let mut particles = self.particles.iter().enumerate();
         for (kind, template) in self.model.templates.iter().enumerate() {
+            if template.implicit {
+                continue;
+            }
             for _ in 0..template.copies {
                 let (i, p) = particles.next().ok_or("missing assembly particle")?;
                 if p.id != ParticleId(i as u64) || p.kind != kind {
@@ -608,6 +615,9 @@ impl Simulation<'_> {
         }
         if particles.next().is_some() || self.next_id != self.population() as u64 {
             return Err("extra assembly particle".into());
+        }
+        if rule.reservoir.is_some() {
+            self.validate_anchors()?;
         }
         if self
             .sites
@@ -901,6 +911,122 @@ mod localization_tests {
         eprintln!("mixed captures {bound}/2048 expected {expected}");
         assert!((fraction - expected).abs() < 6. * (expected * (1. - expected) / 2048.).sqrt());
     }
+    fn implicit_model() -> Model {
+        let mut model = Model::load(
+            "../sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/parms.inp",
+        )
+        .unwrap();
+        for t in &mut model.templates[1..] {
+            t.copies = 1;
+            t.groups[0].0 = 1;
+        }
+        let rules = model.assembly.as_mut().unwrap();
+        for p in &mut rules.products[1..] {
+            p.off = 1e15;
+        }
+        rules.reservoir = Some(
+            crate::reservoir::Reservoir::new(
+                &model.templates,
+                model.dt,
+                model.size,
+                &rules.products,
+            )
+            .unwrap(),
+        );
+        model
+    }
+
+    #[test]
+    #[ignore = "PBS only, 2048 seeds"]
+    fn implicit_capture_ensemble() {
+        let mut model = implicit_model();
+        model.templates[0].copies = 11900;
+        model.templates[0].groups[0].0 = 11900;
+        let rules = model.assembly.as_mut().unwrap();
+        for p in &mut rules.products[1..] {
+            p.rates_for_test(1e7);
+        }
+        rules.reservoir = Some(
+            crate::reservoir::Reservoir::new(
+                &model.templates,
+                model.dt,
+                model.size,
+                &rules.products,
+            )
+            .unwrap(),
+        );
+        let kernel = crate::SurfaceKernel3D::new(50. + 1. / 3., 0.1, 1., 1e7).unwrap();
+        let expected = kernel.planar(1.5, 11900. / (470. * 470.)).unwrap();
+        let mut bound = 0;
+        for seed in 1..=2048 {
+            let mut sim = Simulation::new(&model, seed).unwrap();
+            sim.particles[0].center = [0., 0., -374.5 - sim.particles[0].offsets[1][2]];
+            sim.particles[1].center = [50., 50., 0.];
+            sim.step().unwrap();
+            sim.validate_sites(model.assembly.as_ref().unwrap())
+                .unwrap();
+            bound += sim.surface_bound();
+            assert_eq!(sim.surface_free(), Some(11900 - sim.surface_bound()));
+        }
+        eprintln!("implicit captures {bound}/2048 expected {expected}");
+        assert!(
+            (bound as f64 / 2048. - expected).abs()
+                < 6. * (expected * (1. - expected) / 2048.).sqrt()
+        );
+    }
+    #[test]
+    fn implicit_dimer_capture_in_both_orders_and_release() {
+        let model = implicit_model();
+        let rules = model.assembly.as_ref().unwrap();
+        let plane = rules.reservoir.as_ref().unwrap();
+        for bind_first in [true, false] {
+            let mut sim = Simulation::new(&model, 123).unwrap();
+            let mut free = sim.surface_free().unwrap();
+            let ab = [Endpoint::new(0, 0), Endpoint::new(1, 0)];
+            let bind = |sim: &mut Simulation<'_>| {
+                sim.iteration += 1;
+                sim.bind_sites(rules, ab, &mut [false; 2]).unwrap();
+                assert_eq!(sim.links().count(), 1);
+                sim.validate_sites(rules).unwrap();
+            };
+            for (i, p) in sim.particles.iter_mut().enumerate() {
+                p.center = [i as f64 * 1.32, 0., -374.95];
+            }
+            if bind_first {
+                bind(&mut sim);
+            }
+            for i in 0..2 {
+                sim.iteration += 1;
+                let mut frozen = [false; 2];
+                sim.attach(plane, i, sim.members(i), &mut frozen, &mut free)
+                    .unwrap();
+                assert!(frozen[i]);
+                assert_eq!(frozen[1 - i], bind_first);
+                assert_eq!(sim.surface_free(), Some(free));
+                assert_eq!(sim.surface_bound(), i + 1);
+                sim.validate_sites(rules).unwrap();
+            }
+            if !bind_first {
+                bind(&mut sim);
+            }
+            let before = sim.particles.clone();
+            let moved = sim.move_sites(&[0, 1]).unwrap();
+            for i in 0..2 {
+                assert_eq!(moved[i].center[2], before[i].center[2]);
+                assert_ne!(moved[i].center[0], before[i].center[0]);
+            }
+            assert_eq!(sim.association_count(), 3);
+            assert_eq!(sim.sites.sizes[if bind_first { 7 } else { 6 }], 1);
+            sim.particles = moved;
+            sim.validate_sites(rules).unwrap();
+            sim.step().unwrap();
+            assert_eq!(sim.surface_bound(), 0);
+            assert_eq!(sim.surface_free(), Some(free + 2));
+            assert_eq!(sim.links().count(), 1);
+            sim.validate_sites(rules).unwrap();
+        }
+    }
+
     #[test]
     fn both_components_anchored() {
         let model = model();

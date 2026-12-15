@@ -363,6 +363,105 @@ pub(crate) fn spherical_normal(
 }
 
 impl Simulation<'_> {
+    // Stage a virtual partner at the physical floor, as in the serial
+    // implicit-plane projection. Its rotation can lift the temporary
+    // center by up to 0.01 nm before the reflecting offset is applied.
+    pub(crate) fn align_capture(&mut self, i: usize, shift: f64) -> Result<()> {
+        let p = &self.particles[i];
+        let t = &self.model.templates;
+        let floor = -self.model.size[2] / 2.;
+        let product = &self.model.assembly.as_ref().unwrap().products[p.kind];
+        let origin = [p.center[0] + 0.1, p.center[1] - 0.1, floor];
+        let virtual_partner = Particle {
+            id: p.id,
+            kind: 0,
+            center: origin,
+            offsets: vec![t[0].sites[0].offset],
+            states: vec![0],
+        };
+        let mut bodies = [
+            self.stage_group(
+                Endpoint {
+                    particle: p.id,
+                    site: 1,
+                },
+                None,
+            )?,
+            Group {
+                members: vec![(0, virtual_partner)],
+                site: 0,
+                normal: [0.; 3],
+                d: t[0].d,
+                dr: 0.,
+            },
+        ];
+        let center = |bodies: &[Group; 2]| -> Result<Vec3> {
+            Ok(
+                Body::properties(bodies.iter().flat_map(|b| b.members.iter()).map(|(_, p)| {
+                    let m = &t[p.kind];
+                    (p.center, m.mass, m.d, m.dr)
+                }))?
+                .center,
+            )
+        };
+        let initial = center(&bodies)?;
+        let delta = sub(bodies[0].anchor(), bodies[1].anchor());
+        let change = sub(unit(delta)?.map(|v| v * (product.radius + shift)), delta);
+        for (_, p) in &mut bodies[0].members {
+            p.center = add(p.center, change);
+        }
+        product.angles.orient(&mut bodies, |_| {})?;
+        let pivot = bodies[1].members[0].1.center;
+        let leg = unit(bodies[1].leg())?;
+        let axis = cross(leg, [0., 0., 1.]);
+        let sine = distance(axis, [0.; 3]);
+        let angle = sine.atan2(leg[2]);
+        if angle > 1e-12 {
+            let axis = if sine < 1e-12 {
+                [1., 0., 0.]
+            } else {
+                unit(axis)?
+            };
+            for body in &mut bodies {
+                body.turn(pivot, axis, angle);
+            }
+        }
+        let mut change = sub(initial, center(&bodies)?);
+        change[2] = if (floor..=floor + 0.01).contains(&pivot[2]) {
+            0.
+        } else {
+            floor - pivot[2]
+        };
+        let gap = bodies[0].anchor()[2] + change[2] - floor;
+        if gap < shift {
+            change[2] += 2. * (shift - gap);
+        }
+        let [mut body, _] = bodies;
+        for (_, p) in &mut body.members {
+            p.center = add(p.center, change);
+        }
+        let mut correction = [0.; 3];
+        for k in 0..3 {
+            let wall = self.model.size[k] / 2.;
+            let (mut lo, mut hi) = (-f64::INFINITY, f64::INFINITY);
+            for (_, p) in &body.members {
+                for v in std::iter::once([0.; 3]).chain(p.offsets.iter().copied()) {
+                    lo = lo.max(-wall - p.center[k] - v[k]);
+                    hi = hi.min(wall - p.center[k] - v[k]);
+                }
+            }
+            if lo > hi {
+                return Err("attached component spans the box".into());
+            }
+            correction[k] = 0f64.clamp(lo, hi);
+        }
+        for (slot, mut p) in body.members {
+            p.center = add(p.center, correction);
+            self.particles[slot] = p;
+        }
+        Ok(())
+    }
+
     fn stage_group(&self, endpoint: Endpoint, normal: Option<Vec3>) -> Result<Group> {
         let key = self.complexes.owner(endpoint.particle);
         let mut members: Vec<_> = self
@@ -389,11 +488,24 @@ impl Simulation<'_> {
             let t = &self.model.templates[p.kind];
             (p.center, t.mass, t.d, t.dr)
         }))?;
+        let mut d = body.d;
+        if self.model.uses_localization() {
+            let slots = self.members(members[0].0);
+            let n = self.anchors(&slots);
+            if n > 0 {
+                let xy = if self.model.reservoir().is_some() {
+                    self.reservoir_diffusion(&slots, n)
+                } else {
+                    crate::plane::quantize(body.d[0])
+                };
+                d = [xy, xy, 0.];
+            }
+        }
         Ok(Group {
             members,
             site: endpoint.site,
             normal,
-            d: body.d,
+            d,
             dr: body.dr[0],
         })
     }
@@ -444,13 +556,17 @@ impl Simulation<'_> {
         let anchored = groups
             .each_ref()
             .map(|g| self.model.uses_localization() && g.d[2] == 0.);
+        let mut projected = radius;
         if anchored == [true, true] {
-            if delta[2].abs() > 1e-6 {
+            // Independently captured rods can retain different heights.
+            // Keep both frozen coordinates and impose the 3D bond length.
+            if delta[2].abs() >= radius {
                 return Err("incompatible anchor heights".into());
             }
+            projected = (radius * radius - delta[2] * delta[2]).sqrt();
             delta[2] = 0.;
         }
-        let shift = 1. - radius / distance(delta, [0.; 3]);
+        let shift = 1. - projected / distance(delta, [0.; 3]);
         if !shift.is_finite() {
             return Err("coincident association sites".into());
         }
