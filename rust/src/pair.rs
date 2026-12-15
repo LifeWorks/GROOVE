@@ -1,0 +1,222 @@
+//! Radial 3D point-pair probabilities. Distances in nm, time in µs.
+use crate::Result;
+use std::f64::consts::{FRAC_2_SQRT_PI, PI};
+
+// Compute erfcx(x) and h(x) = 1 - sqrt(pi) x erfcx(x) together.
+// The latter is also -sqrt(pi)/2 times the derivative of erfcx.
+fn scaled(x: f64) -> (f64, f64) {
+    debug_assert!(x >= 0.);
+    if x < 1. {
+        // Power series of exp(x²) erf(x), with positive terms.
+        let mut term = x;
+        let mut sum = term;
+        for n in 1..=24 {
+            term *= 2. * x * x / (2 * n + 1) as f64;
+            sum += term;
+            if term <= f64::EPSILON * sum {
+                break;
+            }
+        }
+        let value = (x * x).exp() - FRAC_2_SQRT_PI * sum;
+        return (value, 1. - PI.sqrt() * x * value);
+    }
+    // Laplace continued fraction. Retain the tail for h near infinity.
+    let depth = 12 + (230. / (x * x)) as usize;
+    let mut tail = 0.;
+    for i in (1..=depth).rev() {
+        tail = 0.5 * i as f64 / (x + tail);
+    }
+    (0.5 * FRAC_2_SQRT_PI / (x + tail), tail / (x + tail))
+}
+
+fn difference(x: f64, b: f64) -> f64 {
+    if b <= 0.001 * (1. + x) {
+        // Simpson integration of -erfcx' avoids subtracting close values.
+        let h = |u| scaled(u).1;
+        b * FRAC_2_SQRT_PI * (h(x) + 4. * h(x + 0.5 * b) + h(x + b)) / 6.
+    } else {
+        scaled(x).0 - scaled(x + b).0
+    }
+}
+
+fn erfc(x: f64) -> f64 {
+    (-x * x).exp() * scaled(x).0
+}
+
+/// Free-space kernel for two isotropically diffusing points.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PairKernel3D {
+    radius: f64,
+    length: f64,
+    fraction: f64,
+    b: f64,
+    cutoff: f64,
+}
+
+/// One encounter, retained only when the same pair survives this step.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Encounter {
+    kernel: PairKernel3D,
+    distance: f64,
+    weight: f64,
+    probability: f64,
+}
+
+impl Encounter {
+    /// Probability of association including the previous survival correction.
+    pub fn probability(self) -> f64 {
+        self.probability
+    }
+    /// Accumulated density ratio since entering the reaction zone.
+    pub fn weight(self) -> f64 {
+        self.weight
+    }
+    /// Separation used in the radial calculation after clamping to contact.
+    pub fn distance(self) -> f64 {
+        self.distance
+    }
+}
+
+impl PairKernel3D {
+    /// Use the sum of the diffusivities (nm²/µs), time step (µs),
+    /// contact radius (nm) and intrinsic association rate (nm³/µs).
+    pub fn new(diffusion: f64, dt: f64, radius: f64, rate: f64) -> Result<Self> {
+        let positive = |n: f64| n.is_finite() && n > 0.;
+        if ![diffusion, dt, radius].into_iter().all(positive) || rate < 0. || !rate.is_finite() {
+            return Err("invalid 3D pair parameters".into());
+        }
+        let length = 2. * diffusion.sqrt() * dt.sqrt();
+        let kd = 4. * PI * diffusion * radius;
+        let fraction = if rate > kd {
+            1. / (1. + kd / rate)
+        } else {
+            let ratio = rate / kd;
+            ratio / (1. + ratio)
+        };
+        let b = (1. + rate / kd) * (0.5 * length / radius);
+        let cutoff = radius + 1.5 * 6_f64.sqrt() * length;
+        if ![length, kd, b, cutoff].into_iter().all(positive)
+            || cutoff <= radius
+            || (rate > 0. && !positive(fraction))
+        {
+            return Err("unrepresentable 3D pair scales".into());
+        }
+        Ok(Self {
+            radius,
+            length,
+            fraction,
+            b,
+            cutoff,
+        })
+    }
+
+    /// Contact radius in nm.
+    pub fn radius(self) -> f64 {
+        self.radius
+    }
+
+    /// Upper distance limit for carrying encounter history.
+    pub fn cutoff(self) -> f64 {
+        self.cutoff
+    }
+
+    fn gap(self, distance: f64) -> Result<f64> {
+        if !distance.is_finite() || distance < self.radius {
+            return Err("expected finite separation at or beyond contact".into());
+        }
+        Ok((distance - self.radius) / self.length)
+    }
+
+    /// Single-step probability before history correction (C++ passocF).
+    pub fn association(self, distance: f64) -> Result<f64> {
+        let x = self.gap(distance)?;
+        if x >= 28. || self.fraction == 0. {
+            return Ok(0.);
+        }
+        let p = self.fraction * (self.radius / distance) * (-x * x).exp() * difference(x, self.b);
+        if !(0. ..=1.).contains(&p) {
+            return Err("invalid association probability".into());
+        }
+        Ok(p)
+    }
+
+    /// Irreversible density divided by the free density conditioned on
+    /// surviving the previous step (C++ pirr_pfree_ratio_psF).
+    pub fn density_ratio(self, previous: f64, current: f64, survival: f64) -> Result<f64> {
+        if !(survival > 0. && survival <= 1.) {
+            return Err("invalid survival probability".into());
+        }
+        let x = self.gap(previous)?;
+        let y = self.gap(current)?;
+        let delta = (current - previous) / self.length;
+        let common =
+            (-delta * delta).exp() / (4. * PI * PI.sqrt() * self.length) / previous / current;
+        if common == 0. {
+            return Ok(1.);
+        }
+        let (u, v, z) = (
+            previous / self.length,
+            current / self.length,
+            self.radius / self.length,
+        );
+        let a = x + y;
+        let (value, h) = scaled(a + self.b);
+        // Divide both densities by the direct Gaussian, leaving an image
+        // term exp(-4xy). Use expm1 when either point is close to contact.
+        let image = -4. * x * y;
+        let irreversible = -image.exp_m1() + 2. * image.exp() * (h + PI.sqrt() * a * value);
+        let norm = 1.
+            + (-x * x).exp() * -(-4. * u * z).exp_m1() / (2. * PI.sqrt() * u)
+            + 0.5 * (erfc(u + z) - erfc(x));
+        let free = -(-4. * u * v).exp_m1() * survival / norm;
+        // The original tolerance is absolute and applies before division.
+        if common * (irreversible - free).abs() < 1e-10 {
+            return Ok(1.);
+        }
+        let ratio = irreversible / free;
+        if !(ratio > 0. && ratio.is_finite()) {
+            return Err("invalid pair density ratio".into());
+        }
+        Ok(ratio)
+    }
+
+    /// Advance the history of a single pair. Pass None on first entry.
+    /// Drop the returned history after association or upon leaving the zone.
+    pub fn encounter(
+        self,
+        distance: f64,
+        previous: Option<Encounter>,
+    ) -> Result<Option<Encounter>> {
+        if !distance.is_finite() || distance < 0. {
+            return Err("invalid encounter distance".into());
+        }
+        if distance >= self.cutoff || self.fraction == 0. {
+            return Ok(None);
+        }
+        let distance = distance.max(self.radius);
+        let weight = match previous {
+            None => 1.,
+            Some(old) if old.kernel == self => {
+                old.weight * self.density_ratio(old.distance, distance, 1. - old.probability)?
+            }
+            _ => return Err("incompatible encounter history".into()),
+        };
+        self.weighted(distance, weight).map(Some)
+    }
+
+    pub(crate) fn weighted(self, distance: f64, weight: f64) -> Result<Encounter> {
+        if self.fraction == 0. || distance >= self.cutoff {
+            return Err("history outside reaction zone".into());
+        }
+        let probability = weight * self.association(distance)?;
+        if !weight.is_finite() || weight <= 0. || !(0. ..=1.).contains(&probability) {
+            return Err("out-of-range weighted probability".into());
+        }
+        Ok(Encounter {
+            kernel: self,
+            distance,
+            weight,
+            probability,
+        })
+    }
+}

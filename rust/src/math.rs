@@ -1,6 +1,7 @@
 //! MT19937 with the seed convention and uniform scaling of gsl_rng_mt19937.
 use crate::input::Vec3;
 pub(crate) const WORDS: usize = 624;
+#[derive(Clone)]
 pub(crate) struct Rng {
     pub words: [u32; WORDS],
     pub next: usize,

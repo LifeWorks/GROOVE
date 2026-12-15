@@ -69,7 +69,27 @@ impl<'a> Simulation<'a> {
             )
             .unwrap();
         }
-        format!("NERDSS-RS 2 {:016x}\n{body}", checksum(body.as_bytes()))
+        let version = if self.model.rules.pair.is_some() {
+            writeln!(body, "{}", self.history.len()).unwrap();
+            for ((a, b), event) in &self.history {
+                writeln!(
+                    body,
+                    "{} {} {} {}",
+                    a.0,
+                    b.0,
+                    event.distance(),
+                    event.weight()
+                )
+                .unwrap();
+            }
+            3
+        } else {
+            2
+        };
+        format!(
+            "NERDSS-RS {version} {:016x}\n{body}",
+            checksum(body.as_bytes())
+        )
     }
     /// Restore a native snapshot. The original .inp and .mol contents must match.
     pub fn restore(model: &'a Model, path: impl AsRef<Path>) -> Result<Self> {
@@ -80,9 +100,12 @@ impl<'a> Simulation<'a> {
             .ok_or("missing checkpoint checksum")?;
         let legacy = match version {
             "NERDSS-RS 1" => true,
-            "NERDSS-RS 2" => false,
+            "NERDSS-RS 2" | "NERDSS-RS 3" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
+        if (version == "NERDSS-RS 3") != model.rules.pair.is_some() {
+            return Err("incompatible pair checkpoint version".into());
+        }
         if digest != format!("{:016x}", checksum(body.as_bytes())) {
             return Err("checkpoint checksum mismatch".into());
         }
@@ -152,6 +175,7 @@ impl<'a> Simulation<'a> {
             next_id,
             particles,
             complexes: Default::default(),
+            history: Default::default(),
         };
         if links > 0 {
             let mut edges = vec![];
@@ -160,7 +184,21 @@ impl<'a> Simulation<'a> {
                 let b = Endpoint::new(tokens.get()?, tokens.get()?);
                 edges.push((a, b));
             }
-            sim.replace_links(edges)?;
+            sim.complexes = crate::complex::Complexes::build(model, &sim.particles, edges)?;
+        }
+        if let Some(rule) = &model.rules.pair {
+            let n = tokens.get::<usize>()?;
+            if n > body.len() / 8 {
+                return Err("invalid history count".into());
+            }
+            for _ in 0..n {
+                let key = (ParticleId(tokens.get()?), ParticleId(tokens.get()?));
+                let encounter = rule.kernel.weighted(tokens.get()?, tokens.get()?)?;
+                if sim.history.insert(key, encounter).is_some() {
+                    return Err("duplicate pair history".into());
+                }
+            }
+            sim.validate_pairs()?;
         }
         if tokens.0.next().is_some() {
             return Err("unexpected checkpoint fields".into());

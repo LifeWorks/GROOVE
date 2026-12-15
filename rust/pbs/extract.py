@@ -47,3 +47,15 @@ if __name__ == "__main__":
     rigid = Path(sys.argv[1]) / "rigid.txt"
     if rigid.exists():
         (dest.parent / "rigid/cpp-motion.txt").write_bytes(rigid.read_bytes())
+    pair = Path(sys.argv[1]) / "pair.txt"
+    if pair.exists():
+        (dest.parent / "pair/cpp-kernels.txt").write_bytes(pair.read_bytes())
+        for name in ("ordinary", "cycle", "bound"):
+            data = pair.parent / f"pair-{name}" / "DATA"
+            for filename, label, width in (("copy_numbers_time.dat", "counts", 1),
+                                            ("trajectory.xyz", "frames", 6)):
+                rows = (data / filename).read_bytes().splitlines(keepends=True)
+                # When the last iteration is also a write step C++ emits it twice.
+                assert rows[-width:] == rows[-2*width:-width]
+                path = dest.parent / "pair" / f"{name}-{label}.txt"
+                path.write_bytes(b"".join(rows[:-width]))

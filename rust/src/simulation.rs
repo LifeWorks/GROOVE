@@ -6,6 +6,7 @@ use crate::{
     Model, ParticleId, Result,
 };
 
+#[derive(Clone)]
 pub(crate) struct Particle {
     pub id: ParticleId,
     pub kind: usize,
@@ -15,7 +16,7 @@ pub(crate) struct Particle {
 }
 
 impl Particle {
-    fn create(
+    pub(crate) fn create(
         id: ParticleId,
         kind: usize,
         t: &Template,
@@ -51,7 +52,13 @@ impl Particle {
     fn matches(&self, pattern: Pattern) -> bool {
         self.kind == pattern.kind && pattern.state.is_none_or(|s| s == self.states[pattern.site])
     }
-    fn propagate(&mut self, t: &Template, size: Vec3, dt: f64, rng: &mut Rng) -> Result<()> {
+    pub(crate) fn propagate(
+        &mut self,
+        t: &Template,
+        size: Vec3,
+        dt: f64,
+        rng: &mut Rng,
+    ) -> Result<()> {
         let delta = rng.displacement(t.d, dt);
         let angles = rng.displacement(t.dr, dt);
         let rotated = if angles != [0.; 3] {
@@ -98,6 +105,7 @@ pub struct Simulation<'a> {
     pub(crate) rng: Rng,
     pub(crate) next_id: u64,
     pub(crate) complexes: Complexes,
+    pub(crate) history: crate::binding::History,
 }
 impl<'a> Simulation<'a> {
     /// Initialize a new simulation at iteration 0.
@@ -120,14 +128,19 @@ impl<'a> Simulation<'a> {
                 }
             }
         }
-        Ok(Self {
+        let mut sim = Self {
             model,
             next_id: particles.len() as u64,
             complexes: Complexes::default(),
             particles,
             rng,
             iteration: 0,
-        })
+            history: Default::default(),
+        };
+        if let Some(rule) = &model.rules.pair {
+            sim.place_points(rule.kernel)?;
+        }
+        Ok(sim)
     }
     /// Current absolute iteration, including any steps before a restart.
     pub fn iteration(&self) -> u64 {
@@ -160,6 +173,9 @@ impl<'a> Simulation<'a> {
         let model = self.model;
         if self.iteration >= model.last_iteration() {
             return Err("already at final iteration".into());
+        }
+        if let Some(rule) = &model.rules.pair {
+            return self.step_pair(rule);
         }
         let mut vacant = vec![];
         for &(pattern, p) in &model.rules.removal {

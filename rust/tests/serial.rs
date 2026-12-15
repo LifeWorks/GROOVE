@@ -356,6 +356,7 @@ fn validation_inventory() {
         Document::parse(&fs::read_to_string(&path).unwrap())
             .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         if path.ends_with("create_destroy/create.inp")
+            || path.ends_with("bimolecular_reversible/rev_3D/parms3d.inp")
             || path.ends_with("unimolecular_reverse/uni_reverse.inp")
         {
             Model::load(path).unwrap();

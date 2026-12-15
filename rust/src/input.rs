@@ -454,6 +454,11 @@ impl Model {
             fingerprint: checksum(&bytes),
         })
     }
+    /// True for the experimental reversible 3D point-pair engine.
+    pub fn uses_dynamic_pairs(&self) -> bool {
+        self.rules.pair.is_some()
+    }
+
     /// Iteration zero is the initial state, as in the C++ serial loop.
     pub fn last_iteration(&self) -> u64 {
         self.n - 1

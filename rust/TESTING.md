@@ -11,7 +11,7 @@ cargo test --locked --offline -j 1 -- --test-threads=1
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps -j 1
 ```
 
-The Rust workflow also runs these checks. The two multi-seed tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
+The Rust workflow also runs these checks. Three multi-seed tests and the 2,000-point validation run are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
 
 ## What the tests establish
 
@@ -28,13 +28,15 @@ The Rust workflow also runs these checks. The two multi-seed tests are ignored b
 | Geometry | Compare 27 values to the serial C++ functions within 1e-13. Verify that a rejected rotation moves no member. Check all intra-group distances within 0.000004 nm after XYZ rounding in 24 frames. |
 | Spatial index | Compare full pair sets to exhaustive search on 128 seeded positions in both traversal orders, five cutoffs, negative cells, duplicate sites, extreme coordinates and exact boundaries. Check strict overlap versus inclusive contacts and exclude internal pairs. |
 | Snapshot migration | Load a frozen v1 file made before the v2 change. Compare continued output with a fresh seed-123 run. Reject invalid IDs, graph counts and endpoints even when the body checksum is recomputed. |
+| Radial probability | Verify 224 pairs of C++ scalar values, independent numerical integration, near-contact cancellation, scale invariance, density tolerance, survival and reentry. |
+| Reversible point pairs | Compare 33 seeded frames and count rows, restart all three traces, reject corrupt histories and geometry, test unequal diffusivities, competing partners, crowded boxes, invalid inputs and rollback on an invalid weighted probability. |
 | Ensemble | In PBS only, 128 seeds from 1 through 128, 200 steps per case. Both analytical means must be within six standard errors. |
 
 ### Reference provenance
 
 The serial executable comes from 8159fc9 with GCC 11.5.0, GSL 2.6 and `make -j2 serial CFLAGS=-O0`. The PBS script builds in a separate directory with read-only use of repository sources. It copies templates from sample_inputs/VALIDATE_SUITE and shortens the two inputs to nItr 40, timeWrite 5, trajWrite 10. Seed 123 produces iterations 0 through 39. A separate one-particle variant of unimolecular_reverse supplies the textual C++ import fixture. The first reference job predates the addition of that variant to the script. It was generated separately with the same executable, seed and settings.
 
-To deliberately refresh fixtures, submit `qsub rust/pbs/reference.pbs`. Wait for exit=0, inspect the compiler log and each reference.log for warnings, then run `python3 rust/pbs/extract.py target/pbs/JOBID` with the actual job ID. This rewrites the fixture files. Review every change against the source revision before accepting it. Never regenerate fixtures from Rust output. The extractor normalizes trailing whitespace in inputs and the C++ import fixture. It leaves count data and hashed output bytes unchanged.
+To deliberately refresh fixtures, submit `qsub rust/pbs/reference.pbs`. Wait for exit=0, inspect the compiler log and each reference.log for warnings, then run `python3 rust/pbs/extract.py target/pbs/JOBID` with the actual job ID. This rewrites the fixture files. Review every change against the source revision before accepting it. Never regenerate fixtures from Rust output. The extractor normalizes trailing whitespace in inputs and the C++ import fixture. It preserves the first two cases' count data and hashed output bytes. The point-pair extractor checks and removes one repeated final record as described below.
 
 - Each frames.txt row stores iteration, declared C++ row count, actual row count and the 64-bit FNV-1a digest of coordinate rows including newlines. The Python extractor and Rust tests compute the hash separately. outputs.txt contains filename and digest for each additional reference output.
 - In create_destroy at 39 the C++ header says 274 while the file contains 270 rows for 135 live particles. Rust emits 270. The extractor allows only that specific discrepancy. The tests also check the header Rust actually writes.
@@ -54,6 +56,15 @@ cmp target/pbs/JOBID/rigid.txt rust/tests/fixtures/rigid/cpp-motion.txt
 
 The v1 checkpoint is the original output of the prior Rust executable for the whitespace-normalized create_destroy short.inp, iteration 0 and seed 123. Keep its exact bytes, including the space at the end of the RNG line. The C++ extractor does not regenerate it.
 
+### Reversible point-pair references
+
+The checked-in short.inp reduces the rev_3D input to one A and one R for iterations 0–10. The COM records in contact.txt use centered PDB columns. The fixtures were produced by `rust/pbs/pair_reference.sh` using the executable and object files from reference job 311146.bcm11. New reference jobs invoke it automatically. To reuse an older build, run the helper once in its job directory using an absolute script path. It creates three new pair-* directories and stops if they already exist. Run extract.py from the repository root after inspecting all three logs.
+
+- `pair_reference.cpp` calls passocF and pirr_pfree_ratio_psF with eight parameter sets, seven starting positions and four ending positions. Each line of cpp-kernels.txt contains relative D, dt, sigma, intrinsic rate, previous distance, current distance, association probability and density ratio. The reference ratio uses survival equal to one minus the reference probability and an absolute density threshold of 1e-10.
+- The usual error limit is `1e-14 + 5e-11 abs(reference)`. For the two ratios with rate 2000, current distance 0.5 and previous distance below 0.50001 the C++ subtraction loses precision. The relative errors against an independent 70-digit calculation are 5.20e-11 and 5.73e-11. These two rows must agree with C++ within 6e-11 relative and with the independent values within 2e-17 absolute. Reproduce them with `python3 rust/pbs/check_pair_precision.py`. A separate Rust test integrates the Gaussian difference with 8,192 subintervals, avoiding both special functions and the C++ code.
+- `ordinary` uses the original rates and initial distance 2 nm. `cycle` uses onRate3Dka 1e7 and offRatekb 1e9 for alternating states. `bound` uses onRate3Dka 1e7 and offRatekb 0 with initial distance 2.1 nm. Seed 123 fixes the random stream. C++ emits iteration 10 twice. The extractor checks that the duplicates are identical and removes the final duplicate for both counts and XYZ. Every remaining byte must match. The split at iteration 3 exercises a surviving free encounter and two bound states.
+- A three-particle case enforces one partner per site. A dense eight-point test checks all unlike free pairs after each step and validates confinement by reloading each snapshot. These are invariants. They do not establish general C++ collision or event-order parity.
+
 ### Ensemble calculations
 
 The ensemble test changes the two state-change rates to 200000 and 100000 per second so both directions are sampled. With step probabilities a and b and all particles starting in the first state, the expected second-state fraction after k steps is `p = a/(a+b) * (1-(1-a-b)^k)`. The standard error is `sqrt(p*(1-p)/(128*108))`. Each run must retain exactly 108 particles.
@@ -61,3 +72,8 @@ The ensemble test changes the two state-change rates to 200000 and 100000 per se
 The source and removal test starts with zero particles of the counted type. Per-step survival is `s = exp(-0.0005)` and mean arrivals are 3.011. Removal precedes arrival. The expected count is `m = 3.011 * (1-s^200)/(1-s)`. The standard error is `sqrt(m/128)`. The fixed spectator particle is excluded. This verifies the native distributions, without testing long-run C++ agreement. No production-scale benchmark or MPI validation is implied.
 
 The second PBS test checks rigid translation across seeds 1 through 8,192. Two equal particles with D = 2 nm²/µs, no rotation and 0.25 µs steps give D = 1 nm²/µs for their component. Starting at the box center, its expected squared displacement after one step is 1.5 nm². The acceptance interval is six standard errors on each side, with standard error `sqrt(1.5 / 8192)`. Each trial also verifies that the relative displacement is unchanged within 1e-12 nm.
+
+
+The point-pair ensemble starts at contact with seeds 1 through 8,192. First-step binding uses the C++ reference probability 0.36819736011401283. The test sets the conditional release probability to 0.5 for the next step and counts only the previously bound sample. Both measured fractions must lie within six standard errors, `6 sqrt(p (1-p) / n)`, using the sample size of the corresponding trial. The release test exercises event selection independently of the input rate conversion.
+
+The other PBS-only check runs the unmodified rev_3D input with seed 123 for 25 steps. It verifies population and component counts and requires an identical final snapshot after restoring at step 10. This is a short continuation check. It does not test equilibrium or the full 700,000-iteration duration.

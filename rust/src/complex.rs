@@ -66,7 +66,7 @@ impl Complexes {
         self.partners.len() / 2
     }
 
-    fn build(
+    pub(crate) fn build(
         model: &Model,
         particles: &[Particle],
         edges: impl IntoIterator<Item = (Endpoint, Endpoint)>,
@@ -168,7 +168,7 @@ impl Simulation<'_> {
     pub fn complex_count(&self) -> usize {
         self.population() - self.complexes.owners.len() + self.complexes.groups.len()
     }
-    /// Each fixed edge once, sorted by its endpoints.
+    /// Each edge once, sorted by its endpoints.
     pub fn links(&self) -> impl Iterator<Item = (Endpoint, Endpoint)> + '_ {
         self.complexes
             .partners
@@ -186,6 +186,9 @@ impl Simulation<'_> {
         &mut self,
         edges: impl IntoIterator<Item = (Endpoint, Endpoint)>,
     ) -> Result<()> {
+        if self.model.rules.pair.is_some() {
+            return Err("fixed links cannot be mixed with dynamic pairs".into());
+        }
         self.complexes = Complexes::build(self.model, &self.particles, edges)?;
         Ok(())
     }

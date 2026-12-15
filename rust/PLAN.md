@@ -31,3 +31,17 @@ At each checkpoint update STATUS.md with completed scope, test evidence, outstan
 3. Move fixed components as rigid bodies in the existing reflecting box. Compare diffusion coefficients with the scalar expressions in Complex::update_properties and verify distance preservation, wall rejection, topology output and exact restart. Keep dynamic reaction rules separate. Preserve existing reference output bytes when no links exist.
 4. Add a sparse spatial index for inter-component site pairs. Compare its complete pair set to exhaustive search including signed cell boundaries, coincident points, exact cutoffs and reordered storage. Rebuild from live coordinates so restarting requires no grid state.
 5. Run the existing release/ensemble suite in PBS. Only add stochastic binding once reaction-specific kernels, geometry and reweighting have their own reference tests. Track remaining gaps in STATUS.md.
+
+## Stage 6b verification order
+
+1. Save the previously verified state on branch rust-rewrite. Work from the C++ scalar functions at 8159fc9. Generate a compact reference table with ordinary, far-field, near-contact, high-rate and zero-rate cases. Use independent series and limiting-value tests in cancellation regimes. Target relative error 5e-11 on well-conditioned positive scalar results, with absolute tolerance 1e-14 near zero.
+2. Port the 3D point-pair calculation and the previous-survival correction. Check finite inputs, valid probabilities, monotonicity, scaling, the absolute density tolerance, and histories that drop out of range. Preserve deterministic iteration over stable IDs.
+3. Validate pair geometry, rejected moves and reversible two-particle state changes before enabling a restricted serial path. Keep unsupported rate conventions, orientations and mixtures explicit. Require conservation, checkpoint equivalence and reference comparisons in addition to unit tests. Retain the existing output/trajectory fixtures for independent particles.
+4. Submit release validation and any large comparisons through PBS. Document the exact scope and deviations and make a local Git checkpoint after verification.
+
+## Stage 6c verification order
+
+1. Freeze small serial C++ traces for multiple competing endpoints, a rejected free move near a wall and a release blocked by a third particle. Record the first divergent event, particle IDs and RNG cursor. Compare C++ region traversal with the current stable ID order.
+2. Test the collision retry limit, rollback and dissociation selection under competition. Keep the simplified point-pair solver experimental until the differences are understood. Add independent count conservation and split-run checks with simultaneous bound and surviving free pairs.
+3. Audit rate conventions and supported options against the local parser. Require numeric conversion tests and a corresponding sample before admitting a new convention. Preserve the rejection cases for unsupported combinations.
+4. Use PBS for repeated seeds, matched C++ and Rust timing, and longer runs. Record input hashes, observed distributions, uncertainty and memory use. Recheck earlier fixtures and all three restart versions before extending to multi-site models.

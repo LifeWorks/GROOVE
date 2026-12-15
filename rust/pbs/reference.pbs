@@ -39,3 +39,4 @@ mkdir one
     grep -iE 'warning|error' reference.log || true
 )
 bash "$root/rust/pbs/rigid_reference.sh"
+bash "$root/rust/pbs/pair_reference.sh"

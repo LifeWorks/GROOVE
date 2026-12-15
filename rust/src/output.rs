@@ -39,6 +39,9 @@ impl Simulation<'_> {
                 }
             }
         }
+        if let Some(rule) = &self.model.rules.pair {
+            write!(out, ",{}", rule.product)?;
+        }
         writeln!(out)
     }
     fn counts(
@@ -66,6 +69,8 @@ impl Simulation<'_> {
         for x in &self.particles {
             if !self.complexes.linked(x.id) {
                 monomers[x.kind] += 1;
+            } else if self.model.rules.pair.is_some() {
+                continue;
             }
             for (site, &state) in x.states.iter().enumerate() {
                 counts[x.kind][site][state] += 1
@@ -103,6 +108,9 @@ impl Simulation<'_> {
         }
         for c in counts.iter().flatten().flatten() {
             write!(out, ",{c}")?
+        }
+        if self.model.rules.pair.is_some() {
+            write!(out, ",{}", self.complexes.len())?;
         }
         writeln!(dimers)?;
         writeln!(out)

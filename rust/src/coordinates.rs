@@ -57,6 +57,7 @@ impl<'a> Simulation<'a> {
                 }
             }
         }
+        sim.validate_pairs()?;
         Ok(sim)
     }
 

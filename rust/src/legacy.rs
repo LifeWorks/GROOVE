@@ -44,6 +44,9 @@ impl<'a> Simulation<'a> {
     /// Import independent single-site point particles and their iteration.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
+        if model.rules.pair.is_some() {
+            return Err("C++ import lacks pair history".into());
+        }
         if model
             .templates
             .iter()
@@ -231,6 +234,7 @@ impl<'a> Simulation<'a> {
             iteration,
             next_id: count as u64,
             complexes: Default::default(),
+            history: Default::default(),
             particles,
             rng: Rng::new(seed),
         })

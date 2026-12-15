@@ -19,7 +19,11 @@ impl Temp {
     }
     pub fn case(name: &str) -> Self {
         let dir = Self::new();
-        let root = Path::new("../sample_inputs/VALIDATE_SUITE").join(name);
+        let root = if name == "pair" {
+            Path::new("tests/fixtures/pair").to_path_buf()
+        } else {
+            Path::new("../sample_inputs/VALIDATE_SUITE").join(name)
+        };
         for file in fs::read_dir(root).unwrap() {
             let file = file.unwrap();
             if file.path().extension().is_some_and(|e| e == "mol") {

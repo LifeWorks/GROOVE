@@ -6,6 +6,7 @@
 //! assert_eq!(model.last_iteration(), 19_999_999);
 //! # Ok::<(), String>(())
 //! ```
+mod binding;
 mod checkpoint;
 mod complex;
 mod coordinates;
@@ -13,6 +14,7 @@ mod input;
 mod legacy;
 mod math;
 mod output;
+mod pair;
 mod reaction;
 mod rigid;
 mod simulation;
@@ -20,6 +22,7 @@ mod spatial;
 mod topology;
 pub use complex::{ComplexId, Endpoint, ParticleId};
 pub use input::{Document, Model};
+pub use pair::{Encounter, PairKernel3D};
 pub use simulation::Simulation;
 pub use spatial::Contact;
 type Result<T> = std::result::Result<T, String>;
