@@ -504,7 +504,9 @@ impl PairRule {
                 return Err("expected positive length3Dto2D".into());
             }
             let d = crate::plane::quantize(diffusion);
-            crate::pair::Kernel::Surface(crate::plane::Plane::new(sigma, d, dt, rate / length)?)
+            crate::pair::Kernel::Surface(
+                crate::plane::Plane::new(sigma, d, dt, rate / length)?.into(),
+            )
         } else {
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };

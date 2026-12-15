@@ -10,6 +10,7 @@ use std::f64::consts::PI;
 
 #[derive(Debug)]
 pub(crate) struct Assembly {
+    pub local: bool,
     pub products: Vec<Product>,
     pub radius: f64,
     pub loop_cutoff: f64,
@@ -19,6 +20,7 @@ pub(crate) struct Assembly {
 #[derive(Debug)]
 pub(crate) struct Product {
     pub label: String,
+    pub planar: std::sync::OnceLock<Result<std::sync::Arc<crate::plane::Plane>>>,
     pub observable: Option<String>,
     pub kinds: [usize; 2],
     pub sites: [usize; 2],
@@ -88,7 +90,7 @@ fn parse_end(
 }
 
 impl Product {
-    fn compile(row: Reaction, templates: &[Template], dt: f64) -> Result<Self> {
+    fn compile(row: Reaction, templates: &[Template], dt: f64, local: bool) -> Result<Self> {
         let (left, product) = row
             .expression
             .split_once("<->")
@@ -100,11 +102,11 @@ impl Product {
         let sites = [x.site, y.site];
         let kinds = [x.kind, y.kind];
         let wide = templates[kinds[0]].sites.len() > 2;
-        if wide && (req1.is_some() || req2.is_some()) {
+        if (wide || local) && (req1.is_some() || req2.is_some()) {
             return Err("auxiliary occupancy requires two-site templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
-        if sites[0] == sites[1] && !wide {
+        if sites[0] == sites[1] && !wide && !local {
             return Err("expected complementary site indices".into());
         }
         let mut fields = row.fields;
@@ -158,24 +160,63 @@ impl Product {
             omega: angle(e)?,
             normals,
         };
-        angles.validate_template(&templates[kinds[0]], sites)?;
+        if local {
+            let target = if kinds[1] == 2 { PI } else { 0. };
+            if angles
+                .theta
+                .iter()
+                .any(|v| v.is_none_or(|a| (a - PI / 2.).abs() > 1e-7))
+                || angles.phi != [None; 2]
+                || angles.omega != Some(target)
+                || normals != [[0., 0., 1.]; 2]
+            {
+                return Err("unsupported membrane network angles".into());
+            }
+        } else {
+            angles.validate_template(&templates[kinds[0]], sites)?;
+        }
         let radius = nonnegative(&take(&mut fields, "sigma")?)?;
-        let diffusion = templates[kinds[0]].d[0] + templates[kinds[1]].d[0];
-        let on = if let Some(v) = fields.remove("onrate3dmacro") {
+        let mixed = local && kinds[1] == 2;
+        let diffusion = if mixed {
+            templates[kinds[0]].d[0] + 2. * templates[kinds[1]].d[0] / 3.
+        } else {
+            templates[kinds[0]].d[0] + templates[kinds[1]].d[0]
+        };
+        let (on, off) = if let Some(v) = fields.remove("onrate3dmacro") {
             if symmetric {
                 return Err("symmetric sites require intrinsic rates".into());
             }
-            intrinsic_rates(nonnegative(&v)?, 0., radius, diffusion)?.0
+            let factor = if mixed { 2. } else { 1. };
+            if local {
+                let (on, off) = intrinsic_rates(
+                    factor * nonnegative(&v)?,
+                    nonnegative(&take(&mut fields, "offratemacro")?)?,
+                    radius,
+                    diffusion,
+                )?;
+                (on / factor, off)
+            } else {
+                (
+                    intrinsic_rates(nonnegative(&v)?, 0., radius, diffusion)?.0,
+                    nonnegative(&take(&mut fields, "offratekb")?)?,
+                )
+            }
         } else {
-            nonnegative(&take(&mut fields, "onrate3dka")?)?
+            (
+                nonnegative(&take(&mut fields, "onrate3dka")?)?,
+                nonnegative(&take(&mut fields, "offratekb")?)?,
+            )
         };
-        let off = nonnegative(&take(&mut fields, "offratekb")?)?;
         let range = fields
             .remove("bindradsamecom")
             .map(|v| nonnegative(&v))
             .transpose()?
             .unwrap_or(1.1);
-        let coop = nonnegative(&take(&mut fields, "loopcoopfactor")?)?;
+        let coop = if local {
+            1.
+        } else {
+            nonnegative(&take(&mut fields, "loopcoopfactor")?)?
+        };
         remaining(&fields)?;
         let encounter_rate = if symmetric { 2. * on } else { on };
         PairKernel3D::new(diffusion, dt, radius, encounter_rate)?;
@@ -190,6 +231,7 @@ impl Product {
             close,
         }];
         Ok(Self {
+            planar: Default::default(),
             observable,
             label: format!("{label1}.{label2}"),
             kinds,
@@ -238,6 +280,10 @@ impl Product {
         Ok(())
     }
 
+    #[cfg(test)]
+    pub(crate) fn rates_for_test(&mut self, on: f64) {
+        self.rates[0].on = on;
+    }
     pub fn can_bind(&self) -> bool {
         self.rates.iter().any(|rate| rate.on > 0.)
     }
@@ -268,6 +314,57 @@ impl Product {
 }
 
 impl Assembly {
+    pub fn localization(rows: Vec<Reaction>, templates: &[Template], dt: f64) -> Result<Self> {
+        let [a, b, m] = templates else {
+            return Err("membrane localization requires two rods and one surface".into());
+        };
+        if a.d != b.d
+            || a.d != [a.d[0]; 3]
+            || a.d[0] <= m.d[0]
+            || !m.planar
+            || rows.len() != 3
+            || [a, b].iter().any(|t| {
+                t.sites.len() != 2
+                    || t.dr != [0.; 3]
+                    || t.planar
+                    || t.mass <= 0.
+                    || t.sites[0].offset[2] <= 0.
+                    || t.sites[0].offset != [0., 0., t.sites[0].offset[2]]
+                    || t.sites[1].offset != t.sites[0].offset.map(|x| -x)
+                    || t.sites.iter().any(|s| !s.states.is_empty())
+            })
+            || a.sites[0].offset != b.sites[0].offset
+            || m.mass <= 0.
+        {
+            return Err("expected identical nonrotating rods and a slower surface".into());
+        }
+        let products = rows
+            .into_iter()
+            .map(|row| Product::compile(row, templates, dt, true))
+            .collect::<Result<Vec<_>>>()?;
+        for (product, (kinds, sites)) in
+            products
+                .iter()
+                .zip([([0, 1], [0, 0]), ([0, 2], [1, 0]), ([1, 2], [1, 0])])
+        {
+            if product.kinds != kinds
+                || product.sites != sites
+                || product.radius != products[0].radius
+            {
+                return Err("expected soluble pair then two attachments with equal radii".into());
+            }
+        }
+        let radius = products[0].radius;
+        Ok(Self {
+            local: true,
+            products,
+            radius,
+            loop_cutoff: radius,
+            separation: 0.,
+            max_move: 100.,
+        })
+    }
+
     pub fn compile(
         rows: Vec<Reaction>,
         templates: &[Template],
@@ -318,7 +415,7 @@ impl Assembly {
         let (mut radius, mut loop_cutoff) = (0f64, 0f64);
         for row in rows {
             let line = row.line;
-            let product = Product::compile(row, templates, dt)
+            let product = Product::compile(row, templates, dt, false)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             radius = radius.max(product.radius);
             loop_cutoff = loop_cutoff.max(product.loop_cutoff);
@@ -335,6 +432,7 @@ impl Assembly {
             }
         }
         Ok(Self {
+            local: false,
             products,
             radius,
             loop_cutoff,

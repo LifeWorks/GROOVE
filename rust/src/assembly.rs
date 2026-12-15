@@ -22,12 +22,21 @@ pub(crate) struct SiteState {
 
 #[derive(Clone, Copy)]
 struct Mobility {
+    planar: bool,
     center: Vec3,
     d: f64,
     dr: f64,
     radius: f64,
 }
 impl Mobility {
+    fn relative(self, other: Self, x: f64, y: f64) -> f64 {
+        match (self.planar, other.planar) {
+            (true, true) => crate::plane::quantize(x + y),
+            (false, true) => x + 2. * y / 3.,
+            (true, false) => y + 2. * x / 3.,
+            _ => x + y,
+        }
+    }
     fn diffuse(self, r: f64, dt: f64) -> f64 {
         self.d + 2. * r * r * (1. - (4. * self.dr * dt).sqrt().cos()) / (6. * dt)
     }
@@ -56,13 +65,74 @@ impl Simulation<'_> {
                         .fold(0., f64::max)
             })
             .fold(0., f64::max);
+        let planar = indices
+            .iter()
+            .any(|&i| self.model.templates[self.particles[i].kind].planar);
         Ok(Mobility {
+            planar,
             center: body.center,
-            d: body.d[0],
+            d: if planar {
+                crate::plane::quantize(body.d[0])
+            } else {
+                body.d[0]
+            },
             dr: body.dr[2],
             radius,
         })
     }
+    fn surface_count(&self, key: Key) -> usize {
+        if !self.model.uses_localization() {
+            return 0;
+        }
+        key.into_iter()
+            .filter(|e| {
+                self.members(self.slot(e.particle))
+                    .iter()
+                    .any(|&i| self.model.templates[self.particles[i].kind].planar)
+            })
+            .count()
+    }
+
+    pub(crate) fn site_kernel(
+        &self,
+        product: &Product,
+        key: Key,
+        d: f64,
+        on: f64,
+    ) -> Result<crate::pair::Kernel> {
+        use crate::pair::Kernel;
+        match self.surface_count(key) {
+            2 => {
+                // In this topology each product has a unique pair of anchored
+                // components. Never initialize a shared table from unchecked input.
+                let [a, b] = key.map(|e| self.mobility(&self.members(self.slot(e.particle))));
+                let expected = crate::plane::quantize(a?.d + b?.d);
+                if d != expected {
+                    return Err("invalid planar encounter mobility".into());
+                }
+                let table = product
+                    .planar
+                    .get_or_init(|| {
+                        crate::plane::Plane::new(
+                            product.radius,
+                            d,
+                            self.model.dt,
+                            on / (2. * product.radius),
+                        )
+                        .map(Into::into)
+                    })
+                    .clone()?;
+                Ok(Kernel::Surface(table))
+            }
+            count => Ok(Kernel::Bulk(PairKernel3D::new(
+                d,
+                self.model.dt,
+                product.radius,
+                on * (count + 1) as f64,
+            )?)),
+        }
+    }
+
     fn position(&self, e: Endpoint) -> Vec3 {
         let p = &self.particles[self.slot(e.particle)];
         std::array::from_fn(|k| p.center[k] + p.offsets[e.site][k])
@@ -229,11 +299,15 @@ impl Simulation<'_> {
         if maximum == 0. {
             return Ok(lists);
         }
-        let cutoff = rule.radius + 3. * (12. * maximum * dt).sqrt();
+        let mut cutoff = rule.radius + 3. * (12. * maximum * dt).sqrt();
+        if rule.local {
+            cutoff = cutoff.max(rule.radius + 7. * (2. * maximum * dt).sqrt());
+        }
         let mut contacts = self.all_free_sites(cutoff.max(rule.loop_cutoff))?;
         let t = &self.model.templates[0];
 
         let single = Mobility {
+            planar: false,
             center: [0.; 3],
             d: t.d[0],
             dr: t.dr[0],
@@ -268,15 +342,24 @@ impl Simulation<'_> {
             let d = if same {
                 0.
             } else {
-                speeds[i][c.a.site] + speeds[j][c.b.site]
+                mobilities[i].relative(mobilities[j], speeds[i][c.a.site], speeds[j][c.b.site])
             };
+            let planar = mobilities[i].planar && mobilities[j].planar;
             let limit = if same {
                 rule.loop_cutoff
+            } else if planar {
+                rule.radius + 7. * (d * dt).sqrt()
             } else {
                 rule.radius + 3. * (6. * d * dt).sqrt()
             };
-            if c.distance < limit {
-                let entry = ([c.a, c.b], c.distance, d);
+            let r = if planar {
+                let [x, y] = [c.a, c.b].map(|e| self.position(e));
+                (x[0] - y[0]).hypot(x[1] - y[1])
+            } else {
+                c.distance
+            };
+            if r < limit {
+                let entry = ([c.a, c.b], r, d);
                 lists[i].push(entry);
                 lists[j].push(entry);
             }
@@ -342,7 +425,7 @@ impl Simulation<'_> {
             size = (9 + size / 10).min(19)
         }
         trial.record_change(&left, &right, true)?;
-        trial.sites.sizes[size] += 1;
+        trial.sites.sizes[self.surface_count(key) * 3 + size] += 1;
         trial.associations.total = trial
             .associations
             .total
@@ -389,7 +472,7 @@ impl Simulation<'_> {
                 let prob = if d == 0. {
                     rate.close
                 } else {
-                    let k = PairKernel3D::new(d, self.model.dt, product.radius, rate.on)?;
+                    let k = trial.site_kernel(product, key, d, rate.on)?;
                     let prior = self
                         .sites
                         .history
@@ -542,6 +625,15 @@ impl Simulation<'_> {
             return Err("invalid assembly counters".into());
         }
         for p in &self.particles {
+            let template = &self.model.templates[p.kind];
+            if template.planar {
+                if distance(p.offsets[0], template.sites[0].offset) > 1e-8
+                    || (p.center[2] + self.model.size[2] / 2.).abs() > 1e-8
+                {
+                    return Err("invalid anchored site".into());
+                }
+                continue;
+            }
             if self.model.wide_sites() {
                 crate::angles::validate_pose(t, &p.offsets)?;
                 continue;
@@ -557,6 +649,9 @@ impl Simulation<'_> {
                 return Err("distorted site geometry".into());
             }
         }
+        if rule.local && self.sites.sizes[9..].iter().any(|&v| v != 0) {
+            return Err("invalid localization event class".into());
+        }
         if self.iteration == 0
             && (self.sites.order.iter().any(|r| !r.is_sorted()) || self.complexes.len() > 0)
         {
@@ -565,6 +660,9 @@ impl Simulation<'_> {
         for (a, b) in self.links() {
             if rule.lookup(self, [a, b]).is_none_or(|p| {
                 !p.can_bind()
+                    || (rule.local
+                        && (distance(self.position(a), self.position(b)) / p.radius - 1.).abs()
+                            > 1e-7)
                     || distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
             }) {
                 return Err("invalid assembly bond".into());
@@ -585,11 +683,16 @@ impl Simulation<'_> {
             {
                 return Err("invalid survivor endpoints".into());
             }
-            let speed = |e: Endpoint| -> Result<f64> {
+            let speed = |e: Endpoint| -> Result<(Mobility, f64)> {
                 let m = self.mobility(&self.members(self.slot(e.particle)))?;
-                Ok(m.diffuse(distance(m.center, self.position(e)), self.model.dt))
+                Ok((
+                    m,
+                    m.diffuse(distance(m.center, self.position(e)), self.model.dt),
+                ))
             };
-            let expected = speed(a)? + speed(b)?;
+            let (left, x) = speed(a)?;
+            let (right, y) = speed(b)?;
+            let expected = left.relative(right, x, y);
             if (expected / d - 1.).abs() > 1e-8 {
                 return Err("invalid encounter mobility".into());
             }
@@ -732,5 +835,114 @@ mod trimer_rules {
             }
         }
         assert!(rules.lookup(&sim, [ac[0], ab[0]]).is_none());
+    }
+}
+
+#[cfg(test)]
+mod localization_tests {
+    use super::*;
+    use crate::Model;
+    fn model() -> Model {
+        let mut model = Model::load(
+            "../sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/EL/parms.inp",
+        )
+        .unwrap();
+        for (t, n) in model.templates.iter_mut().zip([1, 1, 2]) {
+            t.copies = n;
+            t.groups[0].0 = n;
+        }
+        model
+    }
+    #[test]
+    fn mixed_macro_conversion() {
+        let model = model();
+        let s = Simulation::new(&model, 123).unwrap();
+        let rules = model.assembly.as_ref().unwrap();
+        for (p, (on, off)) in rules.products.iter().zip([
+            (0.08303243937425, 1.000067121324553),
+            (3.356323936789946, 1.01061381641736),
+        ]) {
+            let k = p
+                .rate(&s, [Endpoint::new(0, 0), Endpoint::new(1, 0)])
+                .unwrap();
+            assert!((k.on - on).abs() < 1e-12, "{}", k.on);
+            assert!((-(-p.release).ln_1p() * 1e6 / model.dt - off).abs() < 1e-12);
+        }
+    }
+    #[test]
+    #[ignore = "PBS only, 2048 seeds"]
+    fn mixed_contact_ensemble() {
+        let mut model = model();
+        let rules = model.assembly.as_mut().unwrap();
+        let p = &mut rules.products[1];
+        // Check a resolvable probability at mixed contact.
+        p.rates_for_test(500.);
+        let expected = PairKernel3D::new(50. + 1. / 3., 0.1, 1., 1000.)
+            .unwrap()
+            .association(1.002)
+            .unwrap();
+        let mut bound = 0;
+        for seed in 1..=2048 {
+            let mut s = Simulation::new(&model, seed).unwrap();
+            let leg = s.particles[0].offsets[1];
+            s.particles[0].center = [
+                -leg[0] + 0.002,
+                -leg[1],
+                -375.9999 + (1.002_f64.powi(2) - 0.002_f64.powi(2)).sqrt() - leg[2],
+            ];
+            s.particles[1].center = [100., 100., 0.];
+            s.particles[2].center = [0., 0., -376.];
+            s.particles[3].center = [100., 100., -376.];
+            s.step().unwrap();
+            bound += s.links().count();
+            s.validate_sites(model.assembly.as_ref().unwrap()).unwrap();
+        }
+        let fraction = bound as f64 / 2048.;
+        eprintln!("mixed captures {bound}/2048 expected {expected}");
+        assert!((fraction - expected).abs() < 6. * (expected * (1. - expected) / 2048.).sqrt());
+    }
+    #[test]
+    fn both_components_anchored() {
+        let model = model();
+        let mut s = Simulation::new(&model, 123).unwrap();
+        let rules = model.assembly.as_ref().unwrap();
+        for (p, x) in s.particles.iter_mut().zip([1., 2.05, 0., 3.05]) {
+            let t = &model.templates[p.kind];
+            p.center = [x, 0., -376. + if t.planar { 0. } else { 0.1001 }];
+            p.offsets = t.sites.iter().map(|v| v.offset).collect();
+        }
+        let ab = [Endpoint::new(0, 0), Endpoint::new(1, 0)];
+        for i in 0..2 {
+            s.iteration += 1;
+            s.bind_sites(
+                rules,
+                [Endpoint::new(i, 1), Endpoint::new(2 + i, 0)],
+                &mut [false; 4],
+            )
+            .unwrap();
+            assert_eq!(s.surface_count(ab), i as usize + 1);
+            s.validate_sites(rules).unwrap();
+        }
+        let (_, r, d) = s.site_candidates(rules).unwrap()[0][0];
+        assert!((r - 1.05).abs() < 1e-7);
+        assert_eq!(d, 1.);
+        let p = &rules.products[0];
+        let on = p.rate(&s, ab).unwrap().on;
+        assert!(s.site_kernel(p, ab, d * 2., on).is_err());
+        assert!(p.planar.get().is_none());
+        let k = s.site_kernel(p, ab, d, on).unwrap();
+        let event = k.encounter(r, None).unwrap().unwrap();
+        assert!(event.probability() > 0.);
+        s.sites.history.insert(ab, (d, event));
+        s.validate_sites(rules).unwrap();
+        s.sites.history.clear();
+        s.iteration += 1;
+        s.bind_sites(rules, ab, &mut [false; 4]).unwrap();
+        assert_eq!(s.complex_count(), 1);
+        assert_eq!(s.sites.sizes[8], 1);
+        assert_eq!(s.sites.sizes[3], 2);
+        s.validate_sites(rules).unwrap();
+        s.step().unwrap();
+        s.validate_sites(rules).unwrap();
     }
 }

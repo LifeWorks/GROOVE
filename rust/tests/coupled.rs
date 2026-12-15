@@ -964,7 +964,7 @@ mod implicit {
     fn original_sphere_continuation() {
         continuation("sphere");
     }
-    fn continuation(template: &str) {
+    pub(super) fn continuation(template: &str) {
         let tmp = Temp::case(template);
         let model = Model::load(tmp.input()).unwrap();
         let mut direct = Simulation::new(&model, 123).unwrap();
@@ -982,5 +982,97 @@ mod implicit {
             restored.step().unwrap();
         }
         assert_eq!(direct.snapshot(), restored.snapshot());
+    }
+}
+
+mod localization {
+    use super::*;
+    const BASE: &str = "tests/fixtures/localization";
+    fn template(label: &str) -> &'static str {
+        match label {
+            "fast" => "mem_localization/SmallBox/FastDsol",
+            "macro" => "mem_localization/SmallBox/FastDsol/EL",
+            "slow" => "mem_localization/SmallBox/SlowDsol",
+            _ => unreachable!(),
+        }
+    }
+    fn compare(label: &str, mode: &str) {
+        let name = format!("{label}-{mode}");
+        let tmp = Temp::case(template(label));
+        let file = Path::new(BASE).join(&name);
+        fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        assert!(model.uses_localization());
+        let (rods, sites) = if mode == "population" {
+            (100, 3755)
+        } else {
+            (1, 1)
+        };
+        verify_trace(
+            &tmp,
+            &model,
+            BASE,
+            &name,
+            || {
+                if matches!(mode, "free" | "population") {
+                    Simulation::new(&model, 123)
+                } else {
+                    Simulation::with_coordinates(&model, 123, file.with_extension("txt"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let [a, x, b, y, m, ab, am, bm]: [usize; 8] = counts.try_into().unwrap();
+                assert_eq!([a + ab, x + am, b + ab, y + bm], [rods; 4]);
+                assert_eq!(m + am + bm, sites);
+                assert_eq!(sim.links().count(), ab + am + bm);
+                assert_eq!(sim.population(), 2 * rods + sites);
+                assert!(sim.snapshot().starts_with("NERDSS-RS 9 "));
+            },
+        );
+        for (table, suffix) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                fs::read_to_string(Path::new(BASE).join(format!("{name}-{suffix}.txt"))).unwrap()
+            );
+        }
+    }
+    #[test]
+    fn free_and_reactive_contacts() {
+        for label in ["fast", "slow", "macro"] {
+            compare(label, "free");
+        }
+        for mode in ["pair", "paircycle", "mem", "memcycle"] {
+            compare("fast", mode);
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn explicit_population() {
+        for label in ["fast", "slow", "macro"] {
+            compare(label, "population");
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn original_explicit_continuation() {
+        for label in ["fast", "slow", "macro"] {
+            super::implicit::continuation(template(label));
+        }
+    }
+    #[test]
+    fn invalid_surface_and_angles() {
+        for (file, from, to) in [
+            ("M.mol", "0.0001", "-0.0001"),
+            ("short.inp", "1.5707963", "1.3"),
+            ("short.inp", "M_PI", "0"),
+        ] {
+            let tmp = Temp::case(template("fast"));
+            tmp.replace(file, from, to);
+            assert!(Model::load(tmp.input()).is_err());
+        }
     }
 }

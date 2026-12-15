@@ -33,7 +33,7 @@ impl Particle {
                     y * rng.uniform() - y / 2.,
                     -z / 2.,
                 ],
-                offsets: vec![[0.; 3]],
+                offsets: vec![t.sites[0].offset],
                 states: vec![0],
             });
         }

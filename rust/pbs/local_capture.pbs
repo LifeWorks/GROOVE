@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N nerdss-capture
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the reference job ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss" rust/pbs/{local_capture.py,localization.py,point_reference.py,extract.py} sample_inputs/VALIDATE_SUITE/mem_localization/{LargeBox/IL,SmallBox/FastDsol,SmallBox/SlowDsol,SmallBox/FastDsol/IL,SmallBox/FastDsol/EL}/{*.mol,parms.inp}
+base="$PWD/target/pbs/${TRACE_JOB:?supply a successful localization job}"
+grep -qx "exit=0" "$base/job.log"
+python3 -B rust/pbs/local_capture.py "$run" "$ref/bin/nerdss" "$base"

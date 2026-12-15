@@ -244,6 +244,16 @@ Set isSphere = true with positive sphereR in place of WaterBox. The supported mo
 
 Coordinates and initial placements must fit the sphere including the site. Free motion reflects the furthest point against the effective radius. For attachment, the virtual surface partner and soluble leg are aligned and the site is projected onto the sphere. During bound motion the center receives the displacement of its radial projection and the offset follows the new radial direction. Reflection can leave the site slightly inside the nominal radius. Release returns the site to the effective reflecting surface. The validation model requests one million iterations. Use PBS for the original population and long runs.
 
+## Membrane localization
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/EL/parms.inp --check
+```
+
+For the explicit surface, list two soluble types followed by the planar type. Each soluble template has equal and opposite sites, isotropic translation and zero rotational diffusion. The positive legs bind each other. The negative legs bind upward-facing sites on the plane. Use equal contact radii, right angles, unconstrained phi, omega zero for the soluble pair and π for attachment. Intrinsic rates and paired macroscopic rates are supported.
+
+A component with one or more planar members diffuses laterally. The number of anchored reactants selects the bulk, half-space or planar encounter kernel and the corresponding event class. At an undefined azimuth the projection uses the clockwise branch. Checkpoint v9 preserves site ranks of different widths, the graph, event totals and the surviving encounter weights. Compare short traces before using new geometries. The explicit family has short-run evidence for the three supplied box inputs. Rare combinations of reorientation, boundary crossings and multiple competing contacts can diverge from serial C++.
+
 ## Files and restart behavior
 
 | File | Contents |

@@ -237,7 +237,7 @@ impl PairKernel3D {
 #[derive(Debug)]
 pub(crate) enum Kernel {
     Bulk(PairKernel3D),
-    Surface(crate::plane::Plane),
+    Surface(std::sync::Arc<crate::plane::Plane>),
 }
 
 impl Kernel {

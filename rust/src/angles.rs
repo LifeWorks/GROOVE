@@ -142,6 +142,48 @@ impl Group {
     }
 }
 
+// Restore the anchored group's original axis after the relative rotations.
+// Share the remaining azimuthal displacement around the contact midpoint.
+fn orient_on_surface(
+    groups: &mut [Group; 2],
+    angles: AssociationAngles,
+    slow: usize,
+) -> Result<()> {
+    let fast = 1 - slow;
+    let before = groups.each_ref().map(|g| g.leg());
+    let saved = groups[slow].members[0].1.center;
+    angles.orient(groups, |_| {})?;
+    let pivot = groups[slow].members[0].1.center;
+    let from = unit(groups[slow].leg())?;
+    let to = unit(before[slow])?;
+    let axis = cross(from, to);
+    let sine = distance(axis, [0.; 3]);
+    let angle = sine.atan2(dot(from, to));
+    for group in groups.iter_mut() {
+        if angle > 1e-12 {
+            group.turn(pivot, unit(axis)?, angle);
+        }
+        for (_, p) in &mut group.members {
+            p.center = add(saved, sub(p.center, pivot));
+        }
+    }
+    let midpoint = add(groups[0].anchor(), groups[1].anchor()).map(|v| v / 2.);
+    let a = unit(before[fast])?;
+    let b = unit(groups[fast].leg())?;
+    let axis = cross(a, b);
+    let mut displacement = distance(axis, [0.; 3]).atan2(dot(a, b));
+    // At a pole the projected direction is undefined. Use the clockwise branch.
+    if axis[2] > -1e-9 {
+        displacement = -displacement;
+    }
+    let d = groups.each_ref().map(|g| g.d.iter().sum::<f64>());
+    let rotation = displacement * d[slow] / (d[0] + d[1]);
+    for group in groups.iter_mut() {
+        group.turn(midpoint, [0., 0., 1.], rotation);
+    }
+    Ok(())
+}
+
 fn turn_pair(
     groups: &mut [Group; 2],
     first: usize,
@@ -398,7 +440,16 @@ impl Simulation<'_> {
             self.stage_group(ends[i], needed.then_some(angles.normals[i]))
         };
         let mut groups = [stage(0)?, stage(1)?];
-        let delta = sub(groups[1].anchor(), groups[0].anchor());
+        let mut delta = sub(groups[1].anchor(), groups[0].anchor());
+        let anchored = groups
+            .each_ref()
+            .map(|g| self.model.uses_localization() && g.d[2] == 0.);
+        if anchored == [true, true] {
+            if delta[2].abs() > 1e-6 {
+                return Err("incompatible anchor heights".into());
+            }
+            delta[2] = 0.;
+        }
         let shift = 1. - radius / distance(delta, [0.; 3]);
         if !shift.is_finite() {
             return Err("coincident association sites".into());
@@ -420,7 +471,12 @@ impl Simulation<'_> {
                 p.center = add(p.center, change);
             }
         }
-        angles.orient(&mut groups, |_| {})?;
+        match anchored {
+            [false, false] => angles.orient(&mut groups, |_| {})?,
+            // The allowed surface-bound rods are already parallel to z.
+            [true, true] => {}
+            _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
+        }
         let separation = distance(groups[0].anchor(), groups[1].anchor());
         if !separation.is_finite()
             || (separation / radius - 1.).abs() > 1e-9

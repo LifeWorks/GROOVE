@@ -159,7 +159,9 @@ fn cli_invalid_options_leave_no_outputs() {
 
 #[test]
 fn structural_inspection_is_not_native_support() {
-    let file = "../sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/EL/parms.inp";
+    let tmp = Temp::case("mem_localization/SmallBox/FastDsol/EL");
+    tmp.replace("M.mol", "0.0001", "-0.0001");
+    let file = &tmp.input();
     let doc = Document::parse(&fs::read_to_string(file).unwrap()).unwrap();
     assert_eq!((doc.molecule_count(), doc.reaction_count()), (3, 3));
     assert!(Model::load(file).is_err());

@@ -110,7 +110,7 @@ impl<'a> Simulation<'a> {
                 write!(body, "{v} ").unwrap();
             }
             writeln!(body, "{}", self.sites.history.len()).unwrap();
-            if self.model.wide_sites() {
+            if self.model.wide_sites() || self.model.uses_localization() {
                 for order in &self.sites.order {
                     for rank in order {
                         write!(body, "{rank} ").unwrap();
@@ -161,7 +161,9 @@ impl<'a> Simulation<'a> {
                     }
                 }
             }
-            if self.model.wide_sites() {
+            if self.model.uses_localization() {
+                9
+            } else if self.model.wide_sites() {
                 7
             } else if self.model.records_transitions() {
                 6
@@ -186,12 +188,15 @@ impl<'a> Simulation<'a> {
         let legacy = match version {
             "NERDSS-RS 1" => true,
             "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6"
-            | "NERDSS-RS 7" | "NERDSS-RS 8" => false,
+            | "NERDSS-RS 7" | "NERDSS-RS 8" | "NERDSS-RS 9" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
         if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some()
-            || matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7")
-                != model.uses_assembly()
+            || matches!(
+                version,
+                "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 9"
+            ) != model.uses_assembly()
+            || (version == "NERDSS-RS 9") != model.uses_localization()
             || (version == "NERDSS-RS 8") != model.uses_implicit_surface()
             || (version == "NERDSS-RS 7") != model.wide_sites()
             || (!model.wide_sites() && (version == "NERDSS-RS 6") != model.records_transitions())
@@ -220,7 +225,8 @@ impl<'a> Simulation<'a> {
             return Err("invalid checkpoint counters".into());
         }
         let associations = match version {
-            "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 8" => {
+            "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 8"
+            | "NERDSS-RS 9" => {
                 let since = tokens.get::<u64>()?;
                 let total = tokens.get::<u64>()?;
                 if since > iteration
@@ -254,7 +260,7 @@ impl<'a> Simulation<'a> {
         let mut seen = std::collections::BTreeSet::new();
         for i in 0..count {
             let id = ParticleId(if legacy { i as u64 } else { tokens.get()? });
-            if id.0 >= next_id || !seen.insert(id) {
+            if id.0 >= next_id || !seen.insert(id) || (model.uses_assembly() && id.0 != i as u64) {
                 return Err("duplicate or out of range particle ID".into());
             }
             let kind = tokens.get::<usize>()?;
@@ -352,9 +358,9 @@ impl<'a> Simulation<'a> {
             if histories > body.len() / 14 {
                 return Err("invalid site history length".into());
             }
-            if model.wide_sites() {
-                let width = model.templates[0].sites.len();
-                for _ in 0..count {
+            if model.wide_sites() || model.uses_localization() {
+                for p in &sim.particles {
+                    let width = p.offsets.len();
                     let mut row = Vec::with_capacity(width);
                     for _ in 0..width {
                         let rank = tokens.get::<usize>()?;
@@ -386,7 +392,7 @@ impl<'a> Simulation<'a> {
                     .rate(&sim, key)
                     .filter(|r| r.on > 0.)
                     .ok_or("invalid survivor condition")?;
-                let k = crate::PairKernel3D::new(d, model.dt, product.radius, rate.on)?;
+                let k = sim.site_kernel(product, key, d, rate.on)?;
                 let event = k.weighted(tokens.get()?, tokens.get()?)?;
                 if sim.sites.history.insert(key, (d, event)).is_some() {
                     return Err("duplicate site history".into());

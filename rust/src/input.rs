@@ -383,7 +383,8 @@ impl Template {
                 || d[0] <= 0.
                 || dr != [0.; 3]
                 || sites.len() != 1
-                || sites[0].offset != [0.; 3]
+                || sites[0].offset != [0., 0., sites[0].offset[2]]
+                || sites[0].offset[2] < 0.
                 || !sites[0].states.is_empty())
         {
             return Err(
@@ -538,6 +539,9 @@ impl Model {
         if spherical && !templates.iter().any(|t| t.implicit) {
             return Err("sphere requires a supported implicit surface".into());
         }
+        let localization = templates
+            .iter()
+            .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let mut implicit = None;
         let (rules, assembly) = if templates.iter().any(|t| t.implicit) {
             implicit = Some(crate::implicit::Surface::compile(
@@ -548,6 +552,18 @@ impl Model {
                 spherical,
             )?);
             (Rules::default(), None)
+        } else if localization {
+            if geometry.is_some() {
+                return Err("unexpected assembly parameters for a membrane network".into());
+            }
+            (
+                Rules::default(),
+                Some(crate::site_rules::Assembly::localization(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                )?),
+            )
         } else if let Some((limit, scale)) = geometry {
             (
                 Rules::default(),
@@ -562,7 +578,7 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
-        if planar && rules.pair.is_none() {
+        if planar && !localization && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());
         }
         Ok(Self {
@@ -582,6 +598,10 @@ impl Model {
             serial_neighbors: false,
             fingerprint: checksum(&bytes),
         })
+    }
+    /// Mixed-dimensional rod and membrane model with three products.
+    pub fn uses_localization(&self) -> bool {
+        self.assembly.as_ref().is_some_and(|a| a.local)
     }
     pub(crate) fn wide_sites(&self) -> bool {
         self.uses_assembly() && self.templates[0].sites.len() > 2

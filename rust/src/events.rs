@@ -152,13 +152,18 @@ impl EventTables {
                 if *n == 0 {
                     continue;
                 }
+                let (dimension, i) = if sim.model.uses_localization() {
+                    (["3D", "3Dto2D", "2D"][i / 3], i % 3)
+                } else {
+                    ("3D", i)
+                };
                 let label = match i {
                     0 => "dimers".to_owned(),
                     1..=9 => format!("n={i}"),
                     19 => "n>100".to_owned(),
                     _ => format!("n={} to {}", (i - 9) * 10, (i - 9) * 10 + 9),
                 };
-                writeln!(self.events, "3D {label}: {n}")?;
+                writeln!(self.events, "{dimension} {label}: {n}")?;
             }
         } else if hits > 0 {
             let dimension = if sim.model.is_planar() {
