@@ -96,3 +96,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Audit the remaining text output for supported serial models. Compare the bound-pair and event counter tables at initialization, after association and release, and across restarts. Determine column order independently from the reaction count table.
 2. Record cumulative counts transactionally and persist them in a versioned checkpoint. Preserve earlier readers and disclose whether the counter origin is known on older files. Require exactly the same sampled rows after continuation and rejection of malformed counters.
 3. Retest through PBS and keep a local checkpoint. Inventory the next geometric extensions with explicit numerical and distribution checks before opening new input forms.
+
+## Stage 7a verification order
+
+1. Start with the planar reflecting-box subset, two explicit point types with x/y diffusion and zero rotation. Compare initial coordinates, diffusion, formation and release traces and the dimension-specific event counters against the serial reference. Keep mixed-dimensional and implicit surfaces separate.
+2. Verify the two-dimensional radial Green function, contact probability and survival correction against independent serial integration. Require mass balance, a refinement check, finite values at contact and explicit errors outside the tested numerical range.
+3. Check the original 1,600 particle population in PBS. Use short deterministic traces to test the planar position constraint and split-run checkpoints. Keep the 3D suite unchanged and check malformed mixed-dimensional inputs.

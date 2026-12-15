@@ -222,7 +222,7 @@ fn reject_ineligible_bound_or_surviving_state() {
             (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
         });
         let path = tmp.0.join("damaged");
-        fs::write(&path, format!("NERDSS-RS 3 {hash:016x}\n{body}")).unwrap();
+        fs::write(&path, format!("NERDSS-RS 4 {hash:016x}\n{body}")).unwrap();
         let error = Simulation::restore(&model, &path).err().unwrap();
         assert!(
             error.contains(if name == "convert" {
@@ -335,4 +335,102 @@ end reactions
     sim.step().unwrap();
     resumed.step().unwrap();
     assert_eq!(sim.snapshot(), resumed.snapshot());
+}
+
+#[test]
+fn cpp_association_tables_and_resume_suffix() {
+    for name in [
+        "compete",
+        "reverse",
+        "dual",
+        "history",
+        "partial",
+        "self",
+        "spectator",
+    ] {
+        let tmp = Temp::new();
+        let path = Path::new(NETWORK).join(name);
+        let model = Model::load(path.with_extension("inp")).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap();
+        let first = tmp.0.join("first");
+        let rest = tmp.0.join("rest");
+        sim.run_to(3, &first).unwrap();
+        assert_eq!(sim.association_origin(), 0);
+        let mut resumed = Simulation::restore(&model, first.join("restart.rsdat")).unwrap();
+        assert_eq!(resumed.association_count(), sim.association_count());
+        resumed.run_to(10, &rest).unwrap();
+        assert!(!rest.join("event_counter_origin.txt").exists());
+        for (suffix, file) in [
+            ("pairs", "bound_pair_time.dat"),
+            ("events", "event_counters_time.dat"),
+        ] {
+            let reference =
+                fs::read_to_string(format!("tests/fixtures/events/{name}-{suffix}.txt")).unwrap();
+            let begin = fs::read_to_string(first.join(file)).unwrap();
+            assert!(reference.starts_with(&begin), "{name} {suffix} first");
+            let second = fs::read_to_string(rest.join(file)).unwrap();
+            let expected = if suffix == "pairs" {
+                let header = reference.lines().next().unwrap();
+                format!(
+                    "{header}\n{}",
+                    reference.split_inclusive('\n').skip(4).collect::<String>()
+                )
+            } else {
+                reference[reference.find("time (s): 3e-07\n").unwrap()..].to_owned()
+            };
+            assert_eq!(second, expected, "{name} {suffix} restart");
+        }
+    }
+}
+
+#[test]
+fn v3_counter_origin_survives_v4_restart() {
+    let tmp = Temp::new();
+    let path = Path::new(NETWORK).join("partial");
+    let model = Model::load(path.with_extension("inp")).unwrap();
+    let mut old = Simulation::restore(&model, "tests/fixtures/events/partial-v3.txt").unwrap();
+    assert_eq!(old.association_count(), 0);
+    assert_eq!(old.association_origin(), 3);
+    let mut full = Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap();
+    full.run_to(10, tmp.0.join("full")).unwrap();
+    old.run_to(5, tmp.0.join("migrated")).unwrap();
+    let mut next = Simulation::restore(&model, tmp.0.join("migrated/restart.rsdat")).unwrap();
+    next.run_to(10, tmp.0.join("second")).unwrap();
+    assert_eq!(
+        fs::read_to_string(tmp.0.join("second/event_counter_origin.txt")).unwrap(),
+        "3\n"
+    );
+    assert_eq!(next.association_count() + 6, full.association_count());
+    let snapshot = |s: &Simulation<'_>| {
+        s.snapshot()
+            .lines()
+            .skip(2)
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(snapshot(&next), snapshot(&full));
+}
+
+#[test]
+fn impossible_association_counters_fail_even_with_updated_checksum() {
+    let tmp = Temp::new();
+    let path = Path::new(NETWORK).join("dual");
+    let model = Model::load(path.with_extension("inp")).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap();
+    sim.step().unwrap();
+    let saved = sim.snapshot();
+    let body = saved.split_once('\n').unwrap().1;
+    let (first, rest) = body.split_once('\n').unwrap();
+    let prefix = first.strip_suffix(" 0 2").unwrap();
+    for invalid in ["2 0", "0 1", "0 3", "1 1"] {
+        let new = format!("{prefix} {invalid}\n{rest}");
+        let sum = new.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+        });
+        let file = tmp.0.join("tampered");
+        fs::write(&file, format!("NERDSS-RS 4 {sum:016x}\n{new}")).unwrap();
+        let err = Simulation::restore(&model, file).err().unwrap();
+        assert!(err.contains("association counters"), "{err}");
+    }
 }

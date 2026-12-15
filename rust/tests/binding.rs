@@ -52,7 +52,7 @@ fn seeded_cpp_traces_and_split_runs() {
             split.step().unwrap();
         }
         let saved = split.snapshot();
-        assert!(saved.starts_with("NERDSS-RS 3 "));
+        assert!(saved.starts_with("NERDSS-RS 4 "));
         if name == "ordinary" {
             assert_eq!(split.links().count(), 0);
             assert!(saved.lines().last().unwrap().starts_with("0 1 "));
@@ -121,7 +121,7 @@ fn rejects_tampered_history_and_geometry_with_valid_checksum() {
                 (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
             });
             let path = dir.0.join("bad");
-            fs::write(&path, format!("NERDSS-RS 3 {sum:016x}\n{body}")).unwrap();
+            fs::write(&path, format!("NERDSS-RS 4 {sum:016x}\n{body}")).unwrap();
             assert!(Simulation::restore(&model, path).is_err());
         };
         if name == "ordinary" {

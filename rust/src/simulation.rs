@@ -106,6 +106,7 @@ pub struct Simulation<'a> {
     pub(crate) rng: Rng,
     pub(crate) next_id: u64,
     pub(crate) complexes: Complexes,
+    pub(crate) associations: crate::events::Associations,
     pub(crate) history: crate::binding::History,
 }
 impl<'a> Simulation<'a> {
@@ -137,6 +138,7 @@ impl<'a> Simulation<'a> {
             rng,
             iteration: 0,
             history: Default::default(),
+            associations: Default::default(),
         };
         if let Some(rule) = &model.rules.pair {
             sim.place_points(rule, &[])?;

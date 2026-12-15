@@ -46,7 +46,7 @@ A successful comparison prints nothing. The default output is a new directory na
 
 ## Experimental reversible point pairs
 
-The example below uses two points initially at contact. It exercises native v3 restart. The original rev_3D validation input has 2,000 points and 700,000 iterations. Use PBS for that input.
+The example below uses two points initially at contact. It exercises native v4 restart. The original rev_3D validation input has 2,000 points and 700,000 iterations. Use PBS for that input.
 
 ```bash
 exe=target/debug/nerdss-rs
@@ -107,7 +107,7 @@ work=$(mktemp -d target/coupled.XXXXXX)
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
-Use distinct particle types and intrinsic rates for this extension. Supply `coupledRxnLabel` and a nonnegative `kcat` on the reversible rule. The following one-way change must have the same `rxnLabel`, an independent rate of zero and an explicit change of state on one of the original sites. The total release rate is `offRatekb + kcat` and must be finite and positive. The conditional probability of changing state is `kcat / (offRatekb + kcat)`. A release without a change leaves the original states available for later events. The v3 snapshot already stores the required states.
+Use distinct particle types and intrinsic rates for this extension. Supply `coupledRxnLabel` and a nonnegative `kcat` on the reversible rule. The following one-way change must have the same `rxnLabel`, an independent rate of zero and an explicit change of state on one of the original sites. The total release rate is `offRatekb + kcat` and must be finite and positive. The conditional probability of changing state is `kcat / (offRatekb + kcat)`. A release without a change leaves the original states available for later events. Both v3 and v4 store the required states.
 
 ### Population changes in point models
 
@@ -126,7 +126,7 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 - Free removal `A(a) -> NULL` samples unbound matching sites before creation. A labeled removal can also be selected on release through `coupledRxnLabel` and `kcat`. Its independent rate still applies to free particles.
 - A free parent can create a point through `A(a) -> A(a) + B(b)`. For an intact pair, use `A(a!*).R(r!*) -> A(a!*).R(r!*) + B(b)`. Both parent expressions must stay identical across the arrow. A matching binding rule must exist. The lower-ID partner is the anchor.
 - Each creation samples a direction uniformly on a sphere with radius `creationRadius` in nm, default 1. Reject outside positions and overlaps of compatible free points. If 1,024 attempts fail the step returns an error and preserves the starting state. A newborn skips motion and further creation until the next step. Free parents skip motion on the birth step. An intact bound parent can still translate.
-- Native IDs increase with each birth. Compaction retains survivor order and can leave gaps in the IDs. The original C++ executable can reuse removed slots, so trajectories after removal and replacement may differ. The public contacts API and native snapshots report persistent IDs. Use a native restart to preserve the allocation cursor and the contact history. The v3 reader verifies the original and newly created types and resolves both ends of each history by live ID.
+- Native IDs increase with each birth. Compaction retains survivor order and can leave gaps in the IDs. The original C++ executable can reuse removed slots, so trajectories after removal and replacement may differ. The public contacts API and native snapshots report persistent IDs. Use a native restart to preserve the allocation cursor and the contact history. The v3 and v4 readers verify the original and newly created types and resolves both ends of each history by live ID.
 
 ## Fixed groups and site distances
 
@@ -161,6 +161,9 @@ Expect 27 lines including the header. Each link row is `particle_a site_a partic
 | `initial_crds.xyz`, `final_coords.xyz` | Segment endpoints with full type names. |
 | `system.psf` | Initial segment topology with visualization bonds and current links. It becomes stale if population or links change. |
 | `PDB/N.pdb` | Optional frames shifted by half the box, rounded to one decimal. The B-factor column groups component members. |
+| `bound_pair_time.dat` | Current bound counts by unordered pair of particle types, followed by cumulative association statistics. Single-site point models have no loops or rejected orientation changes. |
+| `event_counters_time.dat` | Time block for each count sample. Once positive, the cumulative number of 3D dimer formations appears below the time. Dissociation leaves the cumulative count unchanged. Fixed links contribute no association events. |
+| `event_counter_origin.txt` | Present when the cumulative count starts after iteration zero. Contains the absolute starting iteration. |
 | `restart.rsdat` | Most recent complete native checkpoint. |
 
 The input PDB convention follows the C++ coordinate reader. Only ATOM records with COM at columns 13–16 are used. Names occupy columns 18–21 and x, y, z start at columns 31, 39 and 47. Records replace centers in order per type. The solver initializes the full random population before applying the records. A crowded dynamic pair model can fail this initial placement even with complete coordinates. After applying the records, supplied centers stay fixed during placement and only unspecified points can be resampled. Two supplied centers that violate the minimum distance cause an error. Unknown types, excess records and out-of-box sites fail. The output PDB uses a different origin and reduced precision. Use a checkpoint for continuation.
@@ -169,7 +172,9 @@ Each segment writes both endpoints once and uses absolute intervals between them
 
 Independent particles and fixed groups write v2. Its first payload line stores the input fingerprint, iteration, particle count, MT19937 cursor, next particle ID and number of fixed links. The 624 RNG words precede particle rows with ID, type, center, site offsets and states. The final rows contain each fixed link once. Restore derives component membership from those links, so omit `--links` on restart. The v1 reader assigns IDs in the saved row order and starts with no links. IDs before v1 import cannot be reconstructed.
 
-Dynamic pairs require v3. Link rows preserve bond creation order for the dissociation sampler. The public `links()` iterator remains sorted. Older v3 files load in their stored order, but their original creation order cannot be recovered. For exact replay use the same solver revision and toolchain. The v3 payload extends v2 with a row count after the links, then one row per surviving encounter in ascending ID order. Each row holds the two particle IDs, the separation used before diffusion and the accumulated weight. Restore checks population order, free and bound geometry, history keys, distances and weights, then reconstructs the survival probability from the original model. Never append these rows manually to a v2 file.
+Dynamic models write v4 and accept v3 and v4. Link rows preserve bond creation order for the dissociation sampler. The public `links()` iterator remains sorted. Older v3 files load in their stored order, but their original creation order cannot be recovered. For exact replay use the same solver revision and toolchain. The v3 payload extends v2 with a row count after the links, then one row per surviving encounter in ascending ID order. Each row holds the two particle IDs, the separation used before diffusion and the accumulated weight. Restore checks population order, free and bound geometry, history keys, distances and weights, then reconstructs the survival probability from the original model. Never append these rows manually to a v2 file.
+
+Version 4 adds the counter origin and cumulative association count after the link count on the first payload line. Read them with `Simulation::association_origin()` and `Simulation::association_count()`. New runs start at zero. A v3 file cannot recover earlier association events. When loading v3, counting starts from zero at the saved iteration. The origin file and subsequent v4 snapshots preserve that boundary. Current pair counts always include surviving links from before the boundary.
 
 The header includes a payload checksum. FNV-1a detects accidental changes. It does not authenticate files. Keep the input and template bytes identical, including comments. Both restartWrite and checkPoint replace the same latest snapshot. Output buffers flush before writing a temporary file and renaming it on the same filesystem. A crash can leave a temporary file. Only use the published snapshot. No guarantee is made for power loss or bitwise agreement across toolchains.
 

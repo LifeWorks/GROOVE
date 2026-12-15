@@ -1,0 +1,100 @@
+//! Time-sampled association counts for the serial point solver.
+use crate::{output::decimal, Simulation};
+use std::{
+    collections::BTreeMap,
+    fs::File,
+    io::{self, BufWriter, Write},
+    path::Path,
+};
+
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Associations {
+    pub since: u64,
+    pub total: u64,
+}
+
+impl Simulation<'_> {
+    /// Number of successful dynamic associations since the counter origin.
+    /// Dissociation does not decrement the cumulative total.
+    pub fn association_count(&self) -> u64 {
+        self.associations.total
+    }
+
+    /// First iteration covered by the counter. Zero for a fresh run.
+    /// A v3 snapshot has no counter, so its iteration becomes the origin.
+    pub fn association_origin(&self) -> u64 {
+        self.associations.since
+    }
+}
+
+pub(crate) struct EventTables {
+    pairs: BufWriter<File>,
+    events: BufWriter<File>,
+    // One column per unordered pair of types, shared across site states.
+    columns: BTreeMap<[usize; 2], usize>,
+}
+
+impl EventTables {
+    pub fn new(dir: &Path, sim: &Simulation<'_>) -> io::Result<Self> {
+        let mut pairs = BufWriter::new(File::create(dir.join("bound_pair_time.dat"))?);
+        let events = BufWriter::new(File::create(dir.join("event_counters_time.dat"))?);
+        let mut columns = BTreeMap::new();
+        if let Some(rules) = &sim.model.rules.pair {
+            for rule in &rules.entries {
+                let mut key = rule.reactants.map(|p| p.kind);
+                key.sort_unstable();
+                columns.insert(key, 0);
+            }
+        }
+        write!(pairs, "TIME(s)\t")?;
+        for [a, b] in columns.keys() {
+            let t = &sim.model.templates;
+            write!(pairs, "'{},{}'\t", t[*a].name, t[*b].name)?;
+        }
+        writeln!(pairs,"Nloops\tnOverlapPartner\tnOverlapSystem\tnOverlapSpanBox\tnDisplace2D\tnDisplace3D\tnDisplace3Dto2D\tnAssocSuccess")?;
+        if sim.association_origin() != 0 {
+            std::fs::write(
+                dir.join("event_counter_origin.txt"),
+                format!("{}\n", sim.association_origin()),
+            )?;
+        }
+        Ok(Self {
+            pairs,
+            events,
+            columns,
+        })
+    }
+
+    pub fn record(&mut self, sim: &Simulation<'_>) -> io::Result<()> {
+        let time = decimal(sim.iteration as f64 * sim.model.dt * 1e-6);
+        write!(self.pairs, "{time}\t")?;
+        for n in self.columns.values_mut() {
+            *n = 0;
+        }
+        for &(a, b) in &sim.complexes.dynamic_bonds {
+            let mut key = [a, b].map(|e| sim.particles[sim.slot(e.particle)].kind);
+            key.sort_unstable();
+            *self
+                .columns
+                .get_mut(&key)
+                .expect("validated bond has a rule") += 1;
+        }
+        for n in self.columns.values() {
+            write!(self.pairs, "{n}\t")?;
+        }
+        // Single-site points cannot close loops or attempt oriented joins.
+        // Free-motion retries are not rejected associations.
+        let hits = sim.association_count();
+        writeln!(self.pairs, "0\t0\t0\t0\t0\t0\t0\t{hits}")?;
+        writeln!(self.events, "time (s): {time}")?;
+        if hits > 0 {
+            writeln!(self.events, "3D dimers: {hits}")?;
+        }
+        Ok(())
+    }
+
+    pub fn flush(&mut self) -> io::Result<()> {
+        self.pairs.flush()?;
+        self.events.flush()
+    }
+}

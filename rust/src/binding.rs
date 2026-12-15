@@ -315,6 +315,7 @@ impl Simulation<'_> {
             rng: self.rng.clone(),
             complexes: Complexes::default(),
             history: History::new(),
+            associations: self.associations,
         };
         let mut occupied: Vec<_> = self
             .particles
@@ -383,6 +384,11 @@ impl Simulation<'_> {
                 };
                 if draw < event.probability() || event.probability() == 1. {
                     trial.join(i, j, c.distance, kernel.radius());
+                    trial.associations.total = trial
+                        .associations
+                        .total
+                        .checked_add(1)
+                        .ok_or("association counter overflow")?;
                     retained.push((c.a, c.b));
                     occupied[i] = true;
                     occupied[j] = true;

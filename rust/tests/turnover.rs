@@ -237,7 +237,7 @@ fn surviving_encounter_uses_ids_after_removal() {
     let checksum = body.bytes().fold(0xcbf29ce484222325u64, |h, b| {
         (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
     });
-    fs::write(&file, format!("NERDSS-RS 3 {checksum:016x}\n{body}")).unwrap();
+    fs::write(&file, format!("NERDSS-RS 4 {checksum:016x}\n{body}")).unwrap();
     assert!(Simulation::restore(&model, &file).is_err());
 }
 

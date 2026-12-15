@@ -36,7 +36,7 @@ impl<'a> Simulation<'a> {
     /// Encode all dynamic state including the index within the MT19937 block.
     pub fn snapshot(&self) -> String {
         let mut body = format!(
-            "{} {} {} {} {} {}\n",
+            "{} {} {} {} {} {}",
             self.model.fingerprint,
             self.iteration,
             self.particles.len(),
@@ -44,6 +44,15 @@ impl<'a> Simulation<'a> {
             self.next_id,
             self.complexes.len()
         );
+        if self.model.uses_dynamic_pairs() {
+            write!(
+                body,
+                " {} {}",
+                self.associations.since, self.associations.total
+            )
+            .unwrap();
+        }
+        body.push('\n');
         for (i, word) in self.rng.words.iter().enumerate() {
             if i > 0 {
                 body.push(' ')
@@ -89,7 +98,7 @@ impl<'a> Simulation<'a> {
                 )
                 .unwrap();
             }
-            3
+            4
         } else {
             2
         };
@@ -107,10 +116,10 @@ impl<'a> Simulation<'a> {
             .ok_or("missing checkpoint checksum")?;
         let legacy = match version {
             "NERDSS-RS 1" => true,
-            "NERDSS-RS 2" | "NERDSS-RS 3" => false,
+            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
-        if (version == "NERDSS-RS 3") != model.rules.pair.is_some() {
+        if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some() {
             return Err("incompatible pair checkpoint version".into());
         }
         if digest != format!("{:016x}", checksum(body.as_bytes())) {
@@ -134,6 +143,24 @@ impl<'a> Simulation<'a> {
         if iteration > model.last_iteration() || next > WORDS || count > body.len() {
             return Err("invalid checkpoint counters".into());
         }
+        let associations = match version {
+            "NERDSS-RS 4" => {
+                let since = tokens.get::<u64>()?;
+                let total = tokens.get::<u64>()?;
+                if since > iteration
+                    || total > (iteration - since).saturating_mul(next_id / 2)
+                    || (since == 0 && total < links as u64)
+                {
+                    return Err("invalid association counters".into());
+                }
+                crate::events::Associations { since, total }
+            }
+            "NERDSS-RS 3" => crate::events::Associations {
+                since: iteration,
+                total: 0,
+            },
+            _ => Default::default(),
+        };
         let mut words = [0; WORDS];
         for x in &mut words {
             *x = tokens.get()?
@@ -183,6 +210,7 @@ impl<'a> Simulation<'a> {
             particles,
             complexes: Default::default(),
             history: Default::default(),
+            associations,
         };
         if links > 0 {
             let mut edges = vec![];

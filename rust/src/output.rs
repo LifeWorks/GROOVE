@@ -169,6 +169,7 @@ impl Simulation<'_> {
         if self.model.pdb_write.is_some() {
             fs::create_dir(dir.join("PDB")).map_err(io_err)?;
         }
+        let mut events = crate::events::EventTables::new(dir, self).map_err(io_err)?;
         let mut counts =
             BufWriter::new(File::create(dir.join("copy_numbers_time.dat")).map_err(io_err)?);
         let mut traj = BufWriter::new(File::create(dir.join("trajectory.xyz")).map_err(io_err)?);
@@ -190,6 +191,7 @@ impl Simulation<'_> {
             let i = self.iteration;
             let edge = i == start || i == end;
             if edge || i.is_multiple_of(self.model.time_write) {
+                events.record(self).map_err(io_err)?;
                 self.counts(&mut counts, &mut histogram, &mut dimers)
                     .map_err(io_err)?
             }
@@ -222,6 +224,7 @@ impl Simulation<'_> {
                 || i.is_multiple_of(self.model.restart_write)
                 || self.model.checkpoint.is_some_and(|c| i.is_multiple_of(c))
             {
+                events.flush().map_err(io_err)?;
                 dimers.flush().map_err(io_err)?;
                 histogram.flush().map_err(io_err)?;
                 counts.flush().map_err(io_err)?;

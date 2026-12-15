@@ -10,6 +10,7 @@ mod binding;
 mod checkpoint;
 mod complex;
 mod coordinates;
+mod events;
 mod input;
 mod legacy;
 mod math;
