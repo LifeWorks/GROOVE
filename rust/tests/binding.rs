@@ -163,7 +163,10 @@ fn competitors_cannot_reuse_a_site() {
     let mut sim = Simulation::with_coordinates(&model, 123, coords).unwrap();
     sim.step().unwrap();
     assert_eq!(sim.links().count(), 1);
-    assert_eq!(sim.partner(Endpoint::new(0, 0)), Some(Endpoint::new(1, 0)));
+    // Site 2 is in the same cell as site 0. The lower-ID competitor
+    // is in the next cell, so the serial reference visits it later.
+    assert_eq!(sim.partner(Endpoint::new(0, 0)), Some(Endpoint::new(2, 0)));
+    assert_eq!(sim.partner(Endpoint::new(1, 0)), None);
     assert_eq!(sim.complex_count(), 2);
     assert_eq!(sim.population(), 3);
     assert!(sim.snapshot().ends_with("\n0\n"));
@@ -218,4 +221,168 @@ fn original_population_restart() {
         sim.iteration(),
         sim.links().count()
     );
+}
+
+#[test]
+fn cpp_sweep_traces() {
+    let root = Path::new("tests/fixtures/sweep");
+    let mut differences = Vec::new();
+    let cases = include_str!("fixtures/sweep/cases.txt");
+    assert_eq!(cases.lines().count(), 8);
+    for line in cases.lines() {
+        let [name, seed, a, r, on, off]: [&str; 6] = line
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap();
+        let d = Temp::case("pair");
+        d.replace("short.inp", "A : 1", &format!("A : {a}"));
+        d.replace("short.inp", "R : 1", &format!("R : {r}"));
+        d.replace("short.inp", "988.19", on);
+        d.replace("short.inp", "99.15", off);
+        if name == "macro" {
+            d.replace("short.inp", "onRate3Dka", "onRate3DMacro");
+            d.replace("short.inp", "offRatekb", "offRateMacro");
+        }
+        let model = Model::load(d.input()).unwrap();
+        let start = || {
+            Simulation::with_coordinates(
+                &model,
+                seed.parse().unwrap(),
+                root.join(format!("{name}.txt")),
+            )
+            .unwrap()
+        };
+        let mut full = start();
+        let out = d.0.join("full");
+        full.run_to(10, &out).unwrap();
+        let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
+        let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+        let rows: Vec<_> = xyz.split_inclusive('\n').collect();
+        let width = 2 + 2 * full.population();
+        assert_eq!(rows.len(), width * 11);
+        let reference = fs::read_to_string(root.join(format!("{name}.trace"))).unwrap();
+        assert_eq!(reference.lines().count(), 10);
+        let mut sim = start();
+        for (i, expected) in reference.lines().enumerate() {
+            let step = i + 1;
+            sim.step().unwrap();
+            let frame = rows[step * width..(step + 1) * width].concat();
+            let hash = digest(&frame);
+            let state = sim.snapshot();
+            let cursor = state
+                .lines()
+                .nth(1)
+                .unwrap()
+                .split_whitespace()
+                .nth(3)
+                .unwrap();
+            let count = counts.lines().nth(step + 1).unwrap();
+            let actual = format!("{step} {cursor} {count} {hash}");
+            if actual != expected {
+                differences.push(format!("{name} at step {step}: {actual} vs {expected}"));
+                break;
+            }
+            let bound = sim.links().count();
+            assert_eq!(sim.population(), sim.complex_count() + bound);
+            assert_eq!(
+                count.split_once(',').unwrap().1,
+                format!(
+                    "{},{},{bound}",
+                    a.parse::<usize>().unwrap() - bound,
+                    r.parse::<usize>().unwrap() - bound
+                )
+            );
+            if step == 1 && name == "mixed" {
+                assert_eq!(bound, 1);
+                assert!(state.lines().last().unwrap().starts_with("1 3 6 "));
+            }
+            if step == 5 && name == "partial" {
+                // C++ bindPairList contains [1,0] after the older bond survives.
+                assert!(state.ends_with("1 0 3 0\n0 0 2 0\n0\n"));
+            }
+            if step == 1 || step == 5 {
+                let path = d.0.join("split");
+                fs::write(&path, &state).unwrap();
+                sim = Simulation::restore(&model, path).unwrap();
+                assert_eq!(state, sim.snapshot());
+            }
+        }
+        if sim.iteration() == 10 {
+            assert_eq!(full.snapshot(), sim.snapshot());
+        }
+    }
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
+
+#[test]
+fn macro_model_and_invalid_conventions() {
+    let m = Model::load("../run_code_tests/BimolecularTest3D/parms3d.inp").unwrap();
+    assert!(m.uses_dynamic_pairs());
+    assert_eq!(m.last_iteration(), 699999);
+    for (on, off) in [
+        ("606", "50"),
+        ("300", "-1"),
+        ("300", "NaN"),
+        ("300", "50\n    offRatekb=0"),
+        ("300\n    onRate3Dka=1", "50"),
+    ] {
+        let d = Temp::case("pair");
+        d.replace(
+            "short.inp",
+            "onRate3Dka = 988.19",
+            &format!("onRate3DMacro = {on}"),
+        );
+        d.replace(
+            "short.inp",
+            "offRatekb = 99.15",
+            &format!("offRateMacro = {off}"),
+        );
+        assert!(Model::load(d.input()).is_err());
+    }
+}
+
+fn digest(text: &str) -> String {
+    let hash = text.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+    });
+    format!("{hash:016x}")
+}
+
+#[test]
+#[ignore = "PBS only, 24 paired 500-step serial reference runs"]
+fn paired_cpp_ensemble() {
+    let d = Temp::case("pair");
+    fs::copy("tests/fixtures/sweep/paired.inp", d.input()).unwrap();
+    let model = Model::load(d.input()).unwrap();
+    let records = include_str!("fixtures/sweep/paired-digests.txt");
+    assert_eq!(records.lines().count(), 24);
+    for (seed, record) in (1..=24).zip(records.lines()) {
+        let mut sim = Simulation::new(&model, seed).unwrap();
+        let path = d.0.join(format!("seed-{seed}"));
+        sim.run_to(500, &path).unwrap();
+        let mut observed = vec![seed.to_string()];
+        for file in [
+            "initial_crds.xyz",
+            "final_coords.xyz",
+            "copy_numbers_time.dat",
+            "mono_dimer_time.dat",
+        ] {
+            observed.push(digest(&fs::read_to_string(path.join(file)).unwrap()));
+        }
+        // The C++ writer iterates unordered_map. Only row order within
+        // the same time block is irrelevant.
+        let raw = fs::read_to_string(path.join("histogram_complexes_time.dat")).unwrap();
+        let mut normalized = String::new();
+        for block in raw.strip_prefix("Time (s): ").unwrap().split("Time (s): ") {
+            let mut lines = block.split_inclusive('\n');
+            normalized.push_str("Time (s): ");
+            normalized.push_str(lines.next().unwrap());
+            let mut counts: Vec<_> = lines.collect();
+            counts.sort_unstable();
+            normalized.extend(counts);
+        }
+        observed.push(digest(&normalized));
+        assert_eq!(observed.join(" "), record, "seed {seed}");
+    }
 }

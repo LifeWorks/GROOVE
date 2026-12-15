@@ -17,6 +17,7 @@ mod output;
 mod pair;
 mod reaction;
 mod rigid;
+mod serial_order;
 mod simulation;
 mod spatial;
 mod topology;

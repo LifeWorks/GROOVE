@@ -45,3 +45,17 @@ At each checkpoint update STATUS.md with completed scope, test evidence, outstan
 2. Test the collision retry limit, rollback and dissociation selection under competition. Keep the simplified point-pair solver experimental until the differences are understood. Add independent count conservation and split-run checks with simultaneous bound and surviving free pairs.
 3. Audit rate conventions and supported options against the local parser. Require numeric conversion tests and a corresponding sample before admitting a new convention. Preserve the rejection cases for unsupported combinations.
 4. Use PBS for repeated seeds, matched C++ and Rust timing, and longer runs. Record input hashes, observed distributions, uncertainty and memory use. Recheck earlier fixtures and all three restart versions before extending to multi-site models.
+
+### Stage 6c comparison protocol
+
+Use eight ten-step traces with fixed seed and centered starting coordinates. Require exact counts, complete XYZ frame hashes and MT19937 cursors from the serial reference. Also exercise a forced retry-limit fallback and a release that would expose an overlap. Reject mixed rate conventions and macro rates at or above the diffusion limit.
+
+For a longer PBS comparison use 24 paired seeds, 32 points of each type, 500 steps and 10-step count intervals. Check free A + bound = free R + bound = 32 throughout. Record first differences and the final bound-count difference per seed, mean, paired standard error, elapsed time and peak RSS. Flag a difference above six paired standard errors for investigation. Treat the aggregate comparison as exploratory. C++ uses the existing unoptimized reference build and Rust uses release mode, so no performance ranking follows from these timings.
+
+
+## Stage 6d verification order
+
+1. Check the actual 2,000-point rev_3D run against a shortened C++ reference with identical output cadence and seed. Include crowded starts that force replacement during initialization. Compare IDs, coordinates, the MT19937 cursor and the first difference before changing placement logic.
+2. Isolate remaining differences for very thin boxes, high populations with large binomial means, and overlapping stationary releases. Preserve explicit rollback behavior and document any intentional deviation.
+3. Audit symmetric point-pair support separately. Require a distinct numerical reference for the rate factor, an independent population invariant, competition traces and split-run verification before enabling new syntax. Keep the existing distinct-type semantics unchanged.
+4. Keep the 24 matched runs as a PBS regression. Check earlier checkpoint readers, all existing golden outputs and the supported-input inventory after each change.

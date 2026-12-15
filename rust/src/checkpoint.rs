@@ -61,7 +61,14 @@ impl<'a> Simulation<'a> {
             }
             body.push('\n');
         }
-        for (a, b) in self.links() {
+        // v3 preserves insertion order so random release indices select
+        // the same bonds after restore. Old sorted v3 rows are still valid.
+        let edges = if self.model.uses_dynamic_pairs() {
+            std::borrow::Cow::Borrowed(self.complexes.dynamic_bonds.as_slice())
+        } else {
+            std::borrow::Cow::Owned(self.links().collect::<Vec<_>>())
+        };
+        for &(a, b) in edges.iter() {
             writeln!(
                 body,
                 "{} {} {} {}",

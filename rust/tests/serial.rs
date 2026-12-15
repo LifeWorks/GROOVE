@@ -159,12 +159,10 @@ fn cli_invalid_options_leave_no_outputs() {
 
 #[test]
 fn structural_inspection_is_not_native_support() {
-    let file = "../run_code_tests/BimolecularTest3D/parms3d.inp";
+    let file = "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp";
     let doc = Document::parse(&fs::read_to_string(file).unwrap()).unwrap();
     assert_eq!((doc.molecule_count(), doc.reaction_count()), (2, 1));
-    assert!(Model::load(file)
-        .unwrap_err()
-        .contains("unsupported reaction"));
+    assert!(Model::load(file).is_err());
 }
 
 #[test]

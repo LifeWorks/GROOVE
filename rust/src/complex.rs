@@ -44,6 +44,8 @@ pub(crate) struct Complexes {
     owners: BTreeMap<ParticleId, Membership>,
     // Singleton components are implicit. Members and groups are in ID order.
     pub groups: Vec<Vec<usize>>,
+    // Random release selection indexes bonds in association order.
+    pub dynamic_bonds: Vec<(Endpoint, Endpoint)>,
 }
 
 impl Complexes {
@@ -79,6 +81,9 @@ impl Complexes {
             .collect();
         let mut adjacent = BTreeMap::<ParticleId, Vec<ParticleId>>::new();
         for (a, b) in edges {
+            if model.uses_dynamic_pairs() {
+                graph.dynamic_bonds.push((a.min(b), a.max(b)));
+            }
             if a.particle == b.particle {
                 return Err("a link requires two distinct particles".into());
             }

@@ -61,7 +61,8 @@ impl Rules {
         let mut rules = Self::default();
         if rows.len() == 1
             && rows[0].expression.contains("<->")
-            && rows[0].fields.contains_key("onrate3dka")
+            && (rows[0].fields.contains_key("onrate3dka")
+                || rows[0].fields.contains_key("onrate3dmacro"))
         {
             let row = rows.into_iter().next().unwrap();
             let line = row.line;
@@ -182,18 +183,62 @@ impl PairRule {
         if let Some(v) = fields.remove("bindradsamecom") {
             nonnegative(&v)?;
         }
+        let macro_rates = fields.contains_key("onrate3dmacro");
         let mut number =
             |key: &str| nonnegative(&fields.remove(key).ok_or_else(|| format!("missing {key}"))?);
         let sigma = number("sigma")?;
-        let rate = number("onrate3dka")?;
-        let off = probability(number("offratekb")?, dt);
-        remaining(&fields)?;
         let diffusion = templates[0].d[0] + templates[1].d[0];
+        let (rate, release) = if macro_rates {
+            intrinsic_rates(
+                number("onrate3dmacro")?,
+                number("offratemacro")?,
+                sigma,
+                diffusion,
+            )?
+        } else {
+            (number("onrate3dka")?, number("offratekb")?)
+        };
+        remaining(&fields)?;
+        let off = probability(release, dt);
         let kernel = crate::PairKernel3D::new(diffusion, dt, sigma, rate)?;
         Ok(Self {
             kernel,
             off,
             product: product.to_string(),
         })
+    }
+}
+
+// Distinct, isotropic 3D reactants only. The forward and reverse conversion
+// constants differ in src/parser/parse_reaction.cpp at 8159fc9.
+fn intrinsic_rates(on: f64, off: f64, sigma: f64, diffusion: f64) -> Result<(f64, f64)> {
+    if on <= 1e-15 {
+        return Ok((0., off));
+    }
+    let kd = 4. * std::f64::consts::PI * sigma * diffusion;
+    let effective = on / 0.602214076;
+    if effective >= kd {
+        return Err("onRate3DMacro must be below the 3D diffusion limit".into());
+    }
+    let rate = (effective.recip() - kd.recip()).recip();
+    let release = off * rate * 0.602214706 / on;
+    if !rate.is_finite() || rate <= 0. || !release.is_finite() || (off > 0. && release == 0.) {
+        return Err("unrepresentable converted 3D rates".into());
+    }
+    Ok((rate, release))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn cpp_macro_rates() {
+        // DATA/restart.dat in the serial macro fixture, rate rows 102 and 128.
+        let (rate, off) = intrinsic_rates(300., 50., 2., 40.).unwrap();
+        assert!((rate - 987.4964590634643).abs() < 1e-12);
+        assert!((off - 99.11414829515753).abs() < 1e-12);
+        assert_eq!(intrinsic_rates(1e-15, 25., 2., 40.).unwrap(), (0., 25.));
+        assert!(intrinsic_rates(606., 25., 2., 40.).is_err());
+        assert!(intrinsic_rates(300., f64::MAX, 2., 40.).is_err());
     }
 }

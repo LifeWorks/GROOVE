@@ -40,3 +40,13 @@ mkdir one
 )
 bash "$root/rust/pbs/rigid_reference.sh"
 bash "$root/rust/pbs/pair_reference.sh"
+python3 -B "$root/rust/pbs/sweep_reference.py" "$run"
+export PATH="$HOME/.cargo/bin:$PATH"
+export CARGO_TARGET_DIR="$run/cargo"
+(
+    cd "$root"
+    rustc -V
+    sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/pbs/*.py rust/tests/fixtures/{pair,sweep}/*
+    cargo build --release --offline --locked -j 1
+)
+python3 -B "$root/rust/pbs/compare_pairs.py" "$run"

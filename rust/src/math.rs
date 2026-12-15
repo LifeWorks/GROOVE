@@ -47,6 +47,14 @@ impl Rng {
             }
         }
     }
+    // sweep_separation_complex_rot_box draws all three rotation
+    // components even for points with zero angular diffusion.
+    pub fn discard_rotation(&mut self) {
+        for _ in 0..3 {
+            self.gaussian();
+        }
+    }
+
     pub fn displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
         d.map(|x| {
             if x == 0. {

@@ -59,3 +59,32 @@ if __name__ == "__main__":
                 assert rows[-width:] == rows[-2*width:-width]
                 path = dest.parent / "pair" / f"{name}-{label}.txt"
                 path.write_bytes(b"".join(rows[:-width]))
+    sweep = Path(sys.argv[1]) / "sweep"
+    if sweep.exists():
+        for case in (dest.parent / "sweep/cases.txt").read_text().splitlines():
+            filename = case.split()[0] + ".trace"
+            (dest.parent / "sweep" / filename).write_bytes((sweep / filename).read_bytes())
+    comparison = Path(sys.argv[1]) / "comparison"
+    if comparison.exists():
+        # Derive expectations only from C++. Check and strip duplicate endpoints.
+        folder = dest.parent / "sweep"
+        (folder / "paired.inp").write_bytes((comparison / "paired.inp").read_bytes())
+        records = []
+        for seed in range(1, 25):
+            data = comparison / f"cpp-{seed}" / "DATA"
+            hashes = [str(seed)]
+            for filename in ("initial_crds.xyz", "final_coords.xyz"):
+                hashes.append(digest((data / filename).read_bytes()))
+            for filename in ("copy_numbers_time.dat", "mono_dimer_time.dat"):
+                rows = (data / filename).read_bytes().splitlines(keepends=True)
+                assert len(rows) == 53 and rows[-2] == rows[-1]
+                hashes.append(digest(b"".join(rows[:-1])))
+            blocks = (data / "histogram_complexes_time.dat").read_bytes().split(b"Time (s): ")
+            assert blocks.pop(0) == b"" and len(blocks) == 52 and blocks[-1] == blocks[-2]
+            histogram = bytearray()
+            for block in blocks[:-1]:
+                stamp, *counts = block.splitlines(keepends=True)
+                histogram.extend(b"Time (s): " + stamp + b"".join(sorted(counts)))
+            hashes.append(digest(histogram))
+            records.append(" ".join(hashes) + "\n")
+        (folder / "paired-digests.txt").write_text("".join(records))
