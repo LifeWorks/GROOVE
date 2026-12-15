@@ -15,5 +15,16 @@ hostname
 git rev-parse HEAD
 rustc -V
 cargo -V
-sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/tests/*.rs rust/tests/common/*.rs rust/tests/fixtures/*/*
+# Freeze the exact source, fixtures and sample models for this build.
+# A subsequent edit in the checkout cannot change a running regression.
+snapshot="$run/source"
+mkdir "$snapshot"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/validation.pbs "$snapshot"
+cp -R rust/src rust/tests "$snapshot/rust/"
+find sample_inputs/VALIDATE_SUITE run_code_tests/BimolecularTest3D -type f \
+    \( -name '*.mol' -o -name '*.inp' \) -print0 | xargs -0 -r cp --parents -t "$snapshot"
+cd "$snapshot"
+find Cargo.toml Cargo.lock rust sample_inputs run_code_tests -type f -print0 | \
+    LC_ALL=C sort -z | xargs -0 sha256sum | tee "$run/manifest.sha256"
 cargo test --release -j 1 --locked --offline -- --include-ignored --nocapture
+sha256sum --check --quiet "$run/manifest.sha256"

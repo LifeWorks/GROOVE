@@ -90,3 +90,9 @@ First compare the original 117-point rectangular example over a short interval a
 2. Keep persistent IDs monotone, resolve IDs to storage positions in all pair operations, and retain survivor order on compaction. A removed ID must disappear from links and histories. Validate continuation before and after empty populations, noncontiguous IDs and simultaneous births and releases. Persist any new state needed for deterministic replay.
 3. Separate removal, parent selection, creation, dissociation and motion. Keep newborns and participating parents stationary for the event step. Reject ambiguous parent patterns and interactions with invalid labels. Bound sampling, enforce box limits, and stage population edits so an error leaves the original random stream and population intact.
 4. Compare shortened deterministic traces, independent invariants and ensembles. Document discrepancies from legacy storage reuse. Do not treat a short trace as validation of a full-duration run.
+
+## Stage 6h verification order
+
+1. Audit the remaining text output for supported serial models. Compare the bound-pair and event counter tables at initialization, after association and release, and across restarts. Determine column order independently from the reaction count table.
+2. Record cumulative counts transactionally and persist them in a versioned checkpoint. Preserve earlier readers and disclose whether the counter origin is known on older files. Require exactly the same sampled rows after continuation and rejection of malformed counters.
+3. Retest through PBS and keep a local checkpoint. Inventory the next geometric extensions with explicit numerical and distribution checks before opening new input forms.

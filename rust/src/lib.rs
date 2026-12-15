@@ -22,6 +22,7 @@ mod serial_order;
 mod simulation;
 mod spatial;
 mod topology;
+mod turnover;
 pub use complex::{ComplexId, Endpoint, ParticleId};
 pub use input::{Document, Model};
 pub use pair::{Encounter, PairKernel3D};

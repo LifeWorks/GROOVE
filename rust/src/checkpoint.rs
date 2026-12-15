@@ -201,8 +201,7 @@ impl<'a> Simulation<'a> {
             for _ in 0..n {
                 let key = (ParticleId(tokens.get()?), ParticleId(tokens.get()?));
                 let endpoint = |id: ParticleId| {
-                    usize::try_from(id.0)
-                        .ok()
+                    crate::turnover::point_slot(&sim.particles, id)
                         .and_then(|i| sim.particles.get(i))
                         .ok_or("unknown encounter endpoint")
                 };

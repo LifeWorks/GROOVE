@@ -1,0 +1,217 @@
+//! Population edits for point models. Preserve survivor order and never
+//! reuse an ID. All edits run on a staged simulation, including RNG draws.
+use crate::{
+    complex::Complexes,
+    reaction::{Birth, PairRules, Parent},
+    simulation::Particle,
+    spatial::distance,
+    Endpoint, ParticleId, Result, Simulation,
+};
+
+// Point models keep IDs sorted, so deleting the first particle never
+// requires allocating an index proportional to the total number of births.
+pub(crate) fn point_slot(points: &[Particle], id: ParticleId) -> Option<usize> {
+    if let Ok(i) = usize::try_from(id.0) {
+        if points.get(i).is_some_and(|p| p.id == id) {
+            return Some(i);
+        }
+    }
+    points.binary_search_by_key(&id, |p| p.id).ok()
+}
+
+impl Simulation<'_> {
+    pub(crate) fn slot(&self, id: ParticleId) -> usize {
+        point_slot(&self.particles, id).expect("validated point endpoint")
+    }
+
+    pub(crate) fn validate_population(&self, rules: &PairRules) -> Result<()> {
+        let mut live = self.particles.iter().peekable();
+        let mut first = 0u64;
+        for (kind, t) in self.model.templates.iter().enumerate() {
+            let end = first
+                .checked_add(t.copies as u64)
+                .ok_or("invalid population size")?;
+            let mut count = 0u64;
+            while live.peek().is_some_and(|p| p.id.0 < end) {
+                let p = live.next().unwrap();
+                if p.id.0 < first || p.kind != kind {
+                    return Err("invalid dynamic particle identity".into());
+                }
+                count += 1;
+            }
+            if count != end - first
+                && (self.iteration == 0
+                    || !rules.population.deaths.iter().any(|(x, _)| x.kind == kind))
+            {
+                return Err("missing initial particle".into());
+            }
+            first = end;
+        }
+        if self.next_id < first
+            || (self.next_id != first
+                && (self.iteration == 0 || rules.population.births.is_empty()))
+        {
+            return Err("invalid dynamic population".into());
+        }
+        if live.any(|p| {
+            !rules
+                .population
+                .births
+                .iter()
+                .any(|birth| birth.child.kind == p.kind)
+        }) {
+            return Err("unexpected dynamic particle type".into());
+        }
+        if self.particles.windows(2).any(|w| w[0].id >= w[1].id)
+            || self.particles.iter().any(|p| p.offsets != [[0.; 3]])
+        {
+            return Err("invalid dynamic particle identity or offset".into());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn compact_points(&mut self, removed: &[bool]) -> Result<()> {
+        if !removed.contains(&true) {
+            return Ok(());
+        }
+        let mut flags = removed.iter();
+        self.particles.retain(|_| !flags.next().unwrap());
+        self.history.retain(|(a, b), _| {
+            point_slot(&self.particles, *a).is_some() && point_slot(&self.particles, *b).is_some()
+        });
+        self.complexes = Complexes::build(
+            self.model,
+            &self.particles,
+            self.complexes.dynamic_bonds.iter().copied(),
+        )?;
+        Ok(())
+    }
+
+    fn sample_count(&mut self, n: usize, p: f64) -> usize {
+        if n != 0 && (p == 0. || p == 1.) {
+            self.rng.uniform();
+        }
+        self.rng.binomial(n, p)
+    }
+
+    fn remove_free(&mut self, rules: &PairRules) -> Result<()> {
+        let mut removed = vec![false; self.population()];
+        for &(pattern, p) in &rules.population.deaths {
+            let pool: Vec<_> = self
+                .particles
+                .iter()
+                .enumerate()
+                .filter_map(|(i, x)| {
+                    (x.matches(pattern) && !self.complexes.linked(x.id)).then_some(i)
+                })
+                .collect();
+            let mut n = self.sample_count(pool.len(), p);
+            while n > 0 {
+                let i = pool[(self.rng.uniform() * pool.len() as f64) as usize];
+                if !removed[i] {
+                    removed[i] = true;
+                    n -= 1;
+                }
+            }
+        }
+        self.compact_points(&removed)
+    }
+
+    fn place_child(&mut self, parent: usize, birth: &Birth, rules: &PairRules) -> Result<()> {
+        let mut child = Particle {
+            id: ParticleId(self.next_id),
+            kind: birth.child.kind,
+            center: [0.; 3],
+            offsets: vec![[0.; 3]],
+            states: vec![birth.child.state.unwrap_or(0)],
+        };
+        for _ in 0..1024 {
+            let (sin, cos) = (self.rng.uniform() * std::f64::consts::TAU).sin_cos();
+            let (r, z) = (self.rng.uniform() * 2. - 1.).acos().sin_cos();
+            let direction = [cos * r, sin * r, z];
+            child.center = std::array::from_fn(|i| {
+                self.particles[parent].center[i] + birth.radius * direction[i]
+            });
+            if !child.inside(self.model.size) {
+                continue;
+            }
+            if self.particles.iter().any(|p| {
+                !self.complexes.linked(p.id)
+                    && rules
+                        .lookup(&child, p)
+                        .is_some_and(|rule| distance(child.center, p.center) < rule.kernel.radius())
+            }) {
+                continue;
+            }
+            self.next_id = self
+                .next_id
+                .checked_add(1)
+                .ok_or("particle ID exhaustion")?;
+            self.particles.push(child);
+            return Ok(());
+        }
+        Err("failed to place a child after 1024 trials".into())
+    }
+
+    fn birth_pool(&self, birth: &Birth, rules: &PairRules, used: &[bool]) -> Vec<usize> {
+        self.particles
+            .iter()
+            .enumerate()
+            .filter_map(|(i, p)| {
+                if used[i] {
+                    return None;
+                }
+                let eligible = match &birth.parent {
+                    Parent::Free(pattern) => !self.complexes.linked(p.id) && p.matches(*pattern),
+                    Parent::Bound(_) => self.partner(Endpoint::new(p.id.0, 0)).is_some_and(|q| {
+                        p.id < q.particle
+                            && rules.matches_parent(
+                                &birth.parent,
+                                p,
+                                &self.particles[self.slot(q.particle)],
+                            )
+                    }),
+                };
+                eligible.then_some(i)
+            })
+            .collect()
+    }
+
+    fn create_children(&mut self, rules: &PairRules) -> Result<Vec<bool>> {
+        let mut used = vec![false; self.population()];
+        for birth in &rules.population.births {
+            let pool = self.birth_pool(birth, rules, &used);
+            let mut n = self.sample_count(pool.len(), birth.probability);
+            self.particles.try_reserve(n).map_err(|e| e.to_string())?;
+            while n > 0 {
+                let i = pool[(self.rng.uniform() * pool.len() as f64) as usize];
+                if !used[i] {
+                    self.place_child(i, birth, rules)?;
+                    used[i] = true;
+                    used.push(true);
+                    n -= 1;
+                }
+            }
+        }
+        // The serial motion pass still translates the intact pair after
+        // a birth from its lower-ID member. Free parents stay stationary.
+        for (i, p) in self.particles.iter().enumerate() {
+            if self.complexes.linked(p.id) {
+                used[i] = false;
+            }
+        }
+        Ok(used)
+    }
+
+    pub(crate) fn step_pair(&mut self, rules: &PairRules) -> Result<()> {
+        if !rules.population.active() {
+            return self.move_pairs(rules, vec![false; self.population()]);
+        }
+        let mut stage = self.clone();
+        stage.remove_free(rules)?;
+        let frozen = stage.create_children(rules)?;
+        stage.move_pairs(rules, frozen)?;
+        *self = stage;
+        Ok(())
+    }
+}

@@ -11,7 +11,7 @@ cargo test --locked --offline -j 1 -- --test-threads=1
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps -j 1
 ```
 
-The Rust workflow also runs these checks. Five multi-seed tests and two 2,000-point tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
+The Rust workflow also runs these checks. Seven multi-seed tests and two 2,000-point tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. The job copies the Rust sources, fixtures and input models into its own source directory. It writes manifest.sha256 and verifies the files again after testing. To compare a checkout with the tested files, run `sha256sum --check --quiet target/pbs/JOBID/manifest.sha256` from the repository root. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
 
 ## What the tests establish
 
@@ -148,13 +148,12 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 19 rejected inputs have four groups of first failures. Some have additional requirements beyond the first diagnostic.
+The current 18 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
 
 | First failure | Inputs | Remaining model requirements |
 | --- | ---: | --- |
 | Unsupported parameter fields | 9 | clathrin, trimers and hexamer use multiple sites and oriented binding. Some use several competing rules. |
 | Explicit or implicit lipid flag | 8 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
-| Unsupported reaction | 1 | clock_model mixes reversible pairs and population changes. |
 | Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
 
 ### State-specific pairs
@@ -176,3 +175,12 @@ The point reference job also processes the inputs and centered coordinates in te
 - `history` preserves two simultaneous encounter records using different kernels. Each record must be restored using its endpoints and their states.
 - `spectator` adds one nonreacting type. `self` combines a symmetric and a distinct-type rule. Check conservation by adding each product count back to each of its two original types, twice for a homodimer.
 - Additional native cases distinguish two states of the same particle type and reject duplicate definitions even when the second one reverses the reactants.
+
+### Changing populations in point models
+
+Run `cargo test --locked --offline -j 1 --test turnover -- --test-threads=1` for short cases. For regeneration use `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/turnover.pbs`, substituting a successful reference build if necessary. After checking the logs and exit status, use `python3 -B rust/pbs/extract_turnover.py target/pbs/JOBID`. Expected data come exclusively from the C++ files. Check the diff for changes in inputs, counts, coordinates and cursors.
+
+- Three 11-frame traces use the original six-type model and two controlled cases. They distinguish free and bound parents. Check the exact count table including the column order, ordered XYZ, all available cursors and restoration after every frame. The first ten steps of the original model exhibit no birth with seed 123.
+- In PBS, use seeds 123, 1, 2 and 3 for 2,000 steps, writing every 100 steps. Check both original single-copy types across free and bound populations, derive the number of coordinate rows from all populations and compare each frame. The original may repeat the last sample or count empty slots in its XYZ header. Verify duplicates before dropping them and replace only the row count with the live count. Save the digest of the entire count file and trajectory for each seed. Compare the Rust snapshot at 2,000 with continuation from step 997.
+- The native distribution test uses one free parent, initially zero children and independent birth and removal probabilities of 0.5 per step. An arrival survives to step 10 with unconditional probability `p = 0.5^i` for i from 1 through 10. Sum the probabilities for the mean and the terms `p (1-p)` for the variance. The mean over 4,096 seeds must be within six standard errors.
+- The serial reference exited with SIGSEGV on the isolated removal and coupled removal probes. No expected values were taken from those probes. Native tests cover an empty population, deletion before a surviving bond and encounter, coupled loss of one endpoint, rejection of a retired history ID after checksum repair, and rollback on impossible child placement. Agreement after deletion, slot reuse or a full-duration clock run remains unverified.

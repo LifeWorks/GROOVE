@@ -65,15 +65,9 @@ impl Rules {
                 && (row.fields.contains_key("onrate3dka")
                     || row.fields.contains_key("onrate3dmacro"))
         };
-        if rows.first().is_some_and(reversible) && (rows.iter().all(reversible) || rows.len() == 2)
-        {
-            let mut rows = rows;
-            let change = if rows.len() == 2 && !reversible(&rows[1]) {
-                rows.pop()
-            } else {
-                None
-            };
-            rules.pair = Some(PairRules::compile(rows, change, templates, dt)?);
+        if rows.iter().any(reversible) {
+            let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(reversible);
+            rules.pair = Some(PairRules::compile(pairs, others, templates, dt)?);
             return Ok(rules);
         }
         for row in rows {
@@ -134,11 +128,17 @@ impl Rules {
     }
 }
 
-/// A labeled state transition that can occur only on dissociation.
+#[derive(Debug)]
+pub(crate) enum ReleaseAction {
+    Change(usize),
+    Remove,
+}
+
+/// A labeled event sampled on dissociation.
 #[derive(Debug)]
 pub(crate) struct Coupling {
     pub source: Pattern,
-    pub target: usize,
+    pub action: ReleaseAction,
     pub chance: f64,
 }
 
@@ -156,31 +156,30 @@ impl Coupling {
         if row.fields.remove("rxnlabel").as_ref() != Some(&label) {
             return Err(format!("no matching state change for {label}"));
         }
-        if nonnegative(
-            &row.fields
-                .remove("rate")
-                .ok_or("missing state-change rate")?,
-        )? != 0.
-        {
-            return Err("coupled state change requires a zero independent rate".into());
-        }
+        let independent = nonnegative(&row.fields.remove("rate").ok_or("missing rate")?)?;
         remaining(&row.fields)?;
         let (from, to) = row
             .expression
             .split_once("->")
-            .ok_or("missing state change")?;
+            .ok_or("missing coupled reaction")?;
         let source = Pattern::parse(from, templates)?;
-        let product = Pattern::parse(to, templates)?;
-        if !reactants.contains(&source)
-            || source.kind != product.kind
-            || source.site != product.site
-            || source.state.is_none()
-            || source == product
-            || reactants[0].kind == reactants[1].kind
-        {
-            return Err("coupled transition must change one distinct reactant state".into());
+        if !reactants.contains(&source) || reactants[0].kind == reactants[1].kind {
+            return Err("coupled transition must select a distinct reactant".into());
         }
-        let target = product.state.ok_or("missing coupled product state")?;
+        let action = if to.eq_ignore_ascii_case("NULL") {
+            ReleaseAction::Remove
+        } else {
+            let product = Pattern::parse(to, templates)?;
+            if independent != 0.
+                || source.kind != product.kind
+                || source.site != product.site
+                || source.state.is_none()
+                || source == product
+            {
+                return Err("expected a state change with zero independent rate".into());
+            }
+            ReleaseAction::Change(product.state.ok_or("missing coupled product state")?)
+        };
         let rate = nonnegative(&fields.remove("kcat").ok_or("missing kcat")?)?;
         *release += rate;
         if !release.is_finite() || *release <= 0. {
@@ -188,9 +187,92 @@ impl Coupling {
         }
         Ok(Self {
             source,
-            target,
+            action,
             chance: rate / *release,
         })
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum Parent {
+    Free(Pattern),
+    Bound(PairKey),
+}
+
+#[derive(Debug)]
+pub(crate) struct Birth {
+    pub parent: Parent,
+    pub child: Pattern,
+    pub probability: f64,
+    pub radius: f64,
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct PopulationRules {
+    pub births: Vec<Birth>,
+    pub deaths: Vec<(Pattern, f64)>,
+}
+
+impl PopulationRules {
+    pub fn active(&self) -> bool {
+        !self.births.is_empty() || !self.deaths.is_empty()
+    }
+
+    fn add(&mut self, row: &Reaction, templates: &[Template], dt: f64) -> Result<()> {
+        let (left, right) = row
+            .expression
+            .split_once("->")
+            .ok_or("missing population rule")?;
+        let mut fields = row.fields.clone();
+        let rate = nonnegative(&fields.remove("rate").ok_or("missing rate")?)?;
+        let p = probability(rate, dt);
+        let point = |s: &str| -> Result<Pattern> {
+            let pattern = Pattern::parse(s, templates)?;
+            if !templates[pattern.kind].sites[pattern.site]
+                .states
+                .is_empty()
+                && pattern.state.is_none()
+            {
+                return Err("population rules require explicit states".into());
+            }
+            Ok(pattern)
+        };
+        if right.eq_ignore_ascii_case("NULL") {
+            fields.remove("rxnlabel");
+            let pattern = point(left)?;
+            if self.deaths.iter().any(|(other, _)| *other == pattern) {
+                return Err("duplicate removal".into());
+            }
+            self.deaths.push((pattern, p));
+        } else {
+            let child = right
+                .strip_prefix(left)
+                .and_then(|r| r.strip_prefix('+'))
+                .ok_or("creation must preserve its parent")?;
+            let child = point(child)?;
+            let radius = fields
+                .remove("creationradius")
+                .map(|s| nonnegative(&s))
+                .transpose()?
+                .unwrap_or(1.);
+            let parent = if let Some((a, b)) = left.split_once('.') {
+                let endpoint = |s: &str| -> Result<(usize, usize)> {
+                    let plain = s.strip_suffix("!*)").ok_or("bound parent requires !*")?;
+                    let pat = point(&format!("{plain})"))?;
+                    Ok((pat.kind, pat.state.unwrap_or(0)))
+                };
+                Parent::Bound(canonical([endpoint(a)?, endpoint(b)?]))
+            } else {
+                Parent::Free(point(left)?)
+            };
+            self.births.push(Birth {
+                parent,
+                child,
+                probability: p,
+                radius,
+            });
+        }
+        remaining(&fields)
     }
 }
 
@@ -207,6 +289,7 @@ fn canonical(mut key: PairKey) -> PairKey {
 
 #[derive(Debug)]
 pub(crate) struct PairRules {
+    pub population: PopulationRules,
     pub entries: Vec<PairRule>,
     by_state: std::collections::BTreeMap<PairKey, usize>,
     pub max_radius: f64,
@@ -216,7 +299,7 @@ pub(crate) struct PairRules {
 impl PairRules {
     fn compile(
         rows: Vec<Reaction>,
-        mut change: Option<Reaction>,
+        others: Vec<Reaction>,
         templates: &[Template],
         dt: f64,
     ) -> Result<Self> {
@@ -230,7 +313,27 @@ impl PairRules {
         }) {
             return Err("expected isotropic single-site point types without rotation".into());
         }
+        let mut labels = std::collections::BTreeMap::new();
+        let mut population = PopulationRules::default();
+        for row in others {
+            let label = row.fields.get("rxnlabel").cloned();
+            let is_change = !row.expression.contains('+')
+                && !row.expression.to_ascii_lowercase().ends_with("->null");
+            if !is_change {
+                population
+                    .add(&row, templates, dt)
+                    .map_err(|e| format!("reaction line {}: {e}", row.line))?;
+            } else if label.is_none() {
+                return Err("unexpected independent reaction in a point model".into());
+            }
+            if let Some(label) = label {
+                if labels.insert(label, row).is_some() {
+                    return Err("duplicate reaction label".into());
+                }
+            }
+        }
         let mut rules = Self {
+            population,
             entries: Vec::new(),
             by_state: Default::default(),
             max_radius: 0.,
@@ -238,7 +341,16 @@ impl PairRules {
         };
         for row in rows {
             let line = row.line;
-            let rule = PairRule::compile(row, change.take(), templates, dt)
+            let change = row
+                .fields
+                .get("coupledrxnlabel")
+                .map(|label| {
+                    labels
+                        .remove(label)
+                        .ok_or_else(|| format!("no matching state change or removal for {label}"))
+                })
+                .transpose()?;
+            let rule = PairRule::compile(row, change, templates, dt)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             let key = canonical(rule.reactants.map(|p| (p.kind, p.state.unwrap_or(0))));
             if rules.by_state.insert(key, rules.entries.len()).is_some() {
@@ -248,7 +360,21 @@ impl PairRules {
             rules.cutoff = rules.cutoff.max(rule.kernel.cutoff());
             rules.entries.push(rule);
         }
+        if !labels.is_empty() {
+            return Err("unreferenced reaction label".into());
+        }
+        for rule in &rules.population.births {
+            if let Parent::Bound(key) = rule.parent {
+                if !rules.by_state.contains_key(&key) {
+                    return Err("unknown bound parent".into());
+                }
+            }
+        }
         Ok(rules)
+    }
+
+    pub fn matches_parent(&self, parent: &Parent, a: &Particle, b: &Particle) -> bool {
+        matches!(parent, Parent::Bound(key) if self.by_state.get(key).copied()==self.index(a,b))
     }
 
     pub fn index(&self, a: &Particle, b: &Particle) -> Option<usize> {

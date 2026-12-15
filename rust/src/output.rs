@@ -116,8 +116,8 @@ impl Simulation<'_> {
             for (a, b) in self.links() {
                 let index = rules
                     .index(
-                        &self.particles[a.particle.0 as usize],
-                        &self.particles[b.particle.0 as usize],
+                        &self.particles[self.slot(a.particle)],
+                        &self.particles[self.slot(b.particle)],
                     )
                     .expect("validated dynamic bond");
                 products[index] += 1;

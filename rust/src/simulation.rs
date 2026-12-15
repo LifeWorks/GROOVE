@@ -98,6 +98,7 @@ impl Particle {
 }
 
 /// Particles and fixed rigid components in a reflecting box, including the full random stream.
+#[derive(Clone)]
 pub struct Simulation<'a> {
     pub(crate) model: &'a Model,
     pub(crate) iteration: u64,

@@ -5,7 +5,7 @@ bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp	2	1	bimolecular_reversible/rev
 clathrin/parms_clath_kon0.2uM.inp	1	7	unsupported fields: overlapseplimit
 clathrin/parms_clath_kon100uM.inp	1	7	unsupported fields: overlapseplimit
 clathrin/parms_clath_kon1uM.inp	1	7	unsupported fields: overlapseplimit
-clock_model/clock_model.inp	6	13	reaction line 29: unsupported reaction A(a)+R(r)<->A(a!1).R(r!1)
+clock_model/clock_model.inp	6	13	ok
 closed_homoTrimer/parmTri6.inp	1	1	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
 create_destroy/create.inp	2	2	ok
 hetTrimer/parm_autodiff_hetTri.inp	3	3	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite

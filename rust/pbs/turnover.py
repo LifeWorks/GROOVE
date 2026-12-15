@@ -84,12 +84,3 @@ small("parent", [("A", -80), ("R", 80), ("RNA", None)], """    A(a) -> A(a) + RN
 small("bound_parent", [("A", -1), ("R", 1), ("RNA", None)], """    A(a!*).R(r!*) -> A(a!*).R(r!*) + RNA(a)
     rate = 1e9
 """)
-small("remove", [("RNA", 90), ("A", -1), ("R", 1)], """    RNA(a) -> NULL
-    rate = 1e9
-""")
-small("coupled_remove", [("A", -1), ("R", 1)], """    coupledRxnLabel = gone
-    kcat = 1e9
-    A(a) -> NULL
-    rate = 0
-    rxnLabel = gone
-""")

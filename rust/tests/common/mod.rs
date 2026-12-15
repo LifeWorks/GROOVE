@@ -24,19 +24,17 @@ impl Temp {
         } else {
             Path::new("../sample_inputs/VALIDATE_SUITE").join(name)
         };
-        for file in fs::read_dir(root).unwrap() {
+        for file in fs::read_dir(&root).unwrap() {
             let file = file.unwrap();
             if file.path().extension().is_some_and(|e| e == "mol") {
                 fs::copy(file.path(), dir.0.join(file.file_name())).unwrap();
             }
         }
         fs::copy(
-            if name == "michaelis_menten" {
-                Path::new("../sample_inputs/VALIDATE_SUITE")
-                    .join(name)
-                    .join("michaelis.inp")
-            } else {
-                Path::new("tests/fixtures").join(name).join("short.inp")
+            match name {
+                "michaelis_menten" => root.join("michaelis.inp"),
+                "clock_model" => root.join("clock_model.inp"),
+                _ => Path::new("tests/fixtures").join(name).join("short.inp"),
             },
             dir.0.join("short.inp"),
         )

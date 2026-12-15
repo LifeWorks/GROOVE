@@ -32,13 +32,14 @@ impl Endpoint {
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct ComplexId(pub ParticleId);
 
+#[derive(Clone)]
 struct Membership {
     key: ComplexId,
     group: usize,
     member: usize,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Complexes {
     partners: BTreeMap<Endpoint, Endpoint>,
     owners: BTreeMap<ParticleId, Membership>,

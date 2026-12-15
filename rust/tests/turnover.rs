@@ -1,0 +1,327 @@
+mod common;
+use common::Temp;
+use nerdss_rs::{Model, ParticleId, Simulation};
+use std::{fs, path::Path};
+const BASE: &str = "tests/fixtures/turnover";
+
+fn case(name: &str) -> Temp {
+    let tmp = Temp::case("clock_model");
+    fs::copy(Path::new(BASE).join(format!("{name}.inp")), tmp.input()).unwrap();
+    tmp
+}
+
+fn compare(name: &str) {
+    let tmp = case(name);
+    let path = Path::new(BASE).join(name);
+    let model = Model::load(tmp.input()).unwrap();
+    let start = || {
+        if name == "clock" {
+            Simulation::new(&model, 123).unwrap()
+        } else {
+            Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap()
+        }
+    };
+    let mut sim = start();
+    let out = tmp.0.join("output");
+    sim.run_to(10, &out).unwrap();
+    let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+    let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
+    let trace = fs::read_to_string(path.with_extension("trace")).unwrap();
+    let mut rows = xyz.split_inclusive('\n');
+    let mut table = counts.lines();
+    let mut expected = trace.lines();
+    assert_eq!(table.next(), expected.next());
+    let mut split = start();
+    let checkpoint = tmp.0.join("checkpoint");
+    for step in 0usize..=10 {
+        if step != 0 {
+            split.step().unwrap();
+        }
+        let expected_population = match name {
+            "parent" => 2 + step,
+            "bound_parent" => 2 + step.saturating_sub(1),
+            _ => 2,
+        };
+        assert_eq!(split.population(), expected_population);
+        let saved = split.snapshot();
+        let cursor = if step == 0 {
+            "-"
+        } else {
+            saved
+                .lines()
+                .nth(1)
+                .unwrap()
+                .split_whitespace()
+                .nth(3)
+                .unwrap()
+        };
+        let count = table.next().unwrap();
+        let frame = rows
+            .by_ref()
+            .take(2 + 2 * split.population())
+            .collect::<String>();
+        let hash = frame.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+        });
+        assert_eq!(
+            format!("{step} {cursor} {count} {hash:016x}"),
+            expected.next().unwrap(),
+            "{name} step {step}"
+        );
+        fs::write(&checkpoint, &saved).unwrap();
+        split = Simulation::restore(&model, &checkpoint).unwrap();
+        assert_eq!(split.snapshot(), saved);
+    }
+    assert!(rows.next().is_none() && table.next().is_none() && expected.next().is_none());
+    assert_eq!(sim.snapshot(), split.snapshot());
+}
+
+#[test]
+fn original_clock_trace() {
+    compare("clock");
+}
+#[test]
+fn free_parent_trace() {
+    compare("parent");
+}
+#[test]
+fn bound_parent_trace() {
+    compare("bound_parent");
+}
+
+#[test]
+fn unmodified_model_cli_restart() {
+    let tmp = Temp::case("clock_model");
+    for (end, dir, options) in [
+        ("5", "first", ["-s", "123"]),
+        ("10", "last", ["-r", "first/restart.rsdat"]),
+        ("10", "full", ["-s", "123"]),
+    ] {
+        let result = tmp
+            .cmd()
+            .args(["-f", "short.inp", "--until", end, "--out", dir])
+            .args(options)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+    assert_eq!(
+        fs::read(tmp.0.join("full/restart.rsdat")).unwrap(),
+        fs::read(tmp.0.join("last/restart.rsdat")).unwrap()
+    );
+}
+
+#[test]
+fn remove_lower_slot_then_bind_and_restart() {
+    let tmp = case("bound_parent");
+    tmp.replace(
+        "short.inp",
+        "    A : 1\n    R : 1\n    RNA : 0",
+        "    RNA : 1\n    A : 1\n    R : 1",
+    );
+    tmp.replace(
+        "short.inp",
+        "end reactions",
+        "RNA(a) -> NULL\nrate=1e9\nend reactions",
+    );
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+            .unwrap();
+    let path = tmp.0.join("saved");
+    for step in 1..=10 {
+        sim.step().unwrap();
+        let (a, b) = sim.links().next().unwrap();
+        assert_eq!((a.particle.0, b.particle.0), (1, 2));
+        let mut ids = vec![ParticleId(1), ParticleId(2)];
+        if step > 1 {
+            ids.push(ParticleId(step + 1));
+        }
+        assert_eq!(sim.particle_ids().collect::<Vec<_>>(), ids);
+        let saved = sim.snapshot();
+        fs::write(&path, &saved).unwrap();
+        sim = Simulation::restore(&model, &path).unwrap();
+        assert_eq!(sim.snapshot(), saved);
+    }
+}
+
+#[test]
+fn coupled_removal_retires_exactly_one_id() {
+    let tmp = case("bound_parent");
+    let text = fs::read_to_string(tmp.input()).unwrap();
+    let prefix = text.split_once("    A(a!*)").unwrap().0;
+    fs::write(tmp.input(),format!("{prefix}    coupledRxnLabel = gone\n    kcat = 1e9\n    A(a) -> NULL\n    rate = 0\n    rxnLabel = gone\nend reactions\n")).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+            .unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 1);
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 0);
+    assert_eq!(sim.particle_ids().collect::<Vec<_>>(), [ParticleId(1)]);
+    let saved = tmp.0.join("saved");
+    fs::write(&saved, sim.snapshot()).unwrap();
+    let mut split = Simulation::restore(&model, &saved).unwrap();
+    split.step().unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.snapshot(), split.snapshot());
+}
+
+#[test]
+fn impossible_child_placement_is_atomic() {
+    let tmp = case("parent");
+    tmp.replace("short.inp", "A(a) + RNA(a)", "A(a) + R(r)");
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    let before = sim.snapshot();
+    assert!(sim.step().unwrap_err().contains("place a child"));
+    assert_eq!(before, sim.snapshot());
+}
+
+#[test]
+fn all_removed_and_empty_snapshot() {
+    let tmp = case("parent");
+    tmp.replace(
+        "short.inp",
+        "A(a) -> A(a) + RNA(a)",
+        "A(a) -> NULL\n    rate = 1e9\n    R(r) -> NULL",
+    );
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    sim.run_to(1, tmp.0.join("first")).unwrap();
+    assert_eq!(sim.population(), 0);
+    let mut restored = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+    sim.step().unwrap();
+    restored.step().unwrap();
+    assert_eq!(sim.snapshot(), restored.snapshot());
+    assert_eq!(sim.population(), 0);
+}
+
+#[test]
+fn surviving_encounter_uses_ids_after_removal() {
+    let tmp = case("bound_parent");
+    tmp.replace(
+        "short.inp",
+        "    A : 1\n    R : 1\n    RNA : 0",
+        "    RNA : 1\n    A : 1\n    R : 1",
+    );
+    tmp.replace(
+        "short.inp",
+        "A(a!*).R(r!*) -> A(a!*).R(r!*) + RNA(a)",
+        "RNA(a) -> NULL",
+    );
+    tmp.replace("short.inp", "onRate3Dka = 1e10", "onRate3Dka = 1");
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+            .unwrap();
+    sim.step().unwrap();
+    let saved = sim.snapshot();
+    assert!(saved.ends_with("1 2 2 1\n"));
+    let file = tmp.0.join("snapshot");
+    fs::write(&file, &saved).unwrap();
+    let mut restored = Simulation::restore(&model, &file).unwrap();
+    sim.step().unwrap();
+    restored.step().unwrap();
+    assert_eq!(sim.snapshot(), restored.snapshot());
+    let body = saved
+        .split_once('\n')
+        .unwrap()
+        .1
+        .replace("\n1 2 2 1\n", "\n0 2 2 1\n");
+    let checksum = body.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+    });
+    fs::write(&file, format!("NERDSS-RS 3 {checksum:016x}\n{body}")).unwrap();
+    assert!(Simulation::restore(&model, &file).is_err());
+}
+
+#[test]
+fn invalid_population_rules() {
+    for (old, new) in [
+        ("A(a) -> A(a) + RNA(a)", "A(a) -> R(r) + RNA(a)"),
+        (
+            "A(a) -> A(a) + RNA(a)",
+            "A(a!*).RNA(a!*) -> A(a!*).RNA(a!*) + R(r)",
+        ),
+        ("A(a) -> A(a) + RNA(a)", "A(a) -> A(a) + bogus(a)"),
+        ("rate = 1e9", "rate = 1e9\n    creationRadius = -1"),
+        (
+            "end reactions",
+            "R(r) -> NULL\nrate=1\nR(r) -> NULL\nrate=2\nend reactions",
+        ),
+        (
+            "end reactions",
+            "R(r) -> NULL\nrate=1\nrxnLabel=unused\nend reactions",
+        ),
+    ] {
+        let tmp = case("parent");
+        tmp.replace("short.inp", old, new);
+        assert!(Model::load(tmp.input()).is_err(), "{new}");
+    }
+}
+
+#[test]
+#[ignore = "PBS only, ensemble for parent-dependent growth and removal"]
+fn population_ensemble() {
+    let tmp = case("parent");
+    tmp.replace("short.inp", "rate = 1e9", "rate = 69314.71805599453");
+    tmp.replace(
+        "short.inp",
+        "end reactions",
+        "RNA(a) -> NULL\nrate = 69314.71805599453\nend reactions",
+    );
+    let model = Model::load(tmp.input()).unwrap();
+    let mut total = 0;
+    for seed in 1..=4096 {
+        let mut sim = Simulation::new(&model, seed).unwrap();
+        for _ in 0..10 {
+            sim.step().unwrap();
+        }
+        total += sim.population() - 2;
+    }
+    let observed = total as f64 / 4096.;
+    let (mean, var) = (1..=10).fold((0., 0.), |(m, v), i| {
+        let p = 0.5f64.powi(i);
+        (m + p, v + p * (1. - p))
+    });
+    eprintln!("turnover {observed:.8}, expected {mean:.8}");
+    assert!((observed - mean).abs() < 6. * (var / 4096.).sqrt());
+}
+
+#[test]
+#[ignore = "PBS only, four 2000-step references with native restart"]
+fn longer_clock_samples() {
+    for line in include_str!("fixtures/turnover/long.txt").lines() {
+        let mut fields = line.split_whitespace();
+        let seed = fields.next().unwrap().parse().unwrap();
+        let tmp = case("long");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, seed).unwrap();
+        let out = tmp.0.join("full");
+        sim.run_to(2000, &out).unwrap();
+        for file in ["copy_numbers_time.dat", "trajectory.xyz"] {
+            let hash = fs::read(out.join(file))
+                .unwrap()
+                .into_iter()
+                .fold(0xcbf29ce484222325u64, |h, b| {
+                    (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+                });
+            assert_eq!(
+                format!("{hash:016x}"),
+                fields.next().unwrap(),
+                "{file} seed {seed}"
+            );
+        }
+        let mut first = Simulation::new(&model, seed).unwrap();
+        first.run_to(997, tmp.0.join("first")).unwrap();
+        let mut rest = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+        rest.run_to(2000, tmp.0.join("rest")).unwrap();
+        assert_eq!(sim.snapshot(), rest.snapshot());
+    }
+}

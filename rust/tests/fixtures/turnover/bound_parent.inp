@@ -1,0 +1,32 @@
+# Input file
+
+start parameters
+    nItr = 11
+    timeStep = 10 #us
+
+    pdbWrite = 1000
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+end parameters
+
+start boundaries
+    waterBox = [1612,1612,1612] #in nm
+end boundaries
+
+start molecules
+    A : 1
+    R : 1
+    RNA : 0
+end molecules
+start reactions
+    A(a) + R(r) <-> A(a!1).R(r!1)
+    onRate3Dka = 1e10
+    offRatekb = 0
+    sigma = 2
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [nan,nan,nan,nan,nan]
+    A(a!*).R(r!*) -> A(a!*).R(r!*) + RNA(a)
+    rate = 1e9
+end reactions

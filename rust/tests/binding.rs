@@ -81,7 +81,7 @@ fn unsupported_inputs_fail_before_output() {
         (
             "short.inp",
             "end reactions",
-            "A(a) -> NULL\nrate=1\nend reactions",
+            "A(a) -> NULL\nrate=-1\nend reactions",
         ),
         ("A.mol", "[20.0,20.0,20.0]", "[10,20,20]"),
         ("R.mol", "[0.0,0.0,0.0]", "[0,0,1]"),

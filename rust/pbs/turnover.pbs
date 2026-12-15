@@ -17,3 +17,7 @@ hostname
 git rev-parse HEAD
 sha256sum "$ref/bin/nerdss" rust/pbs/{turnover.py,extract.py} sample_inputs/VALIDATE_SUITE/clock_model/{*.inp,*.mol}
 python3 -B rust/pbs/turnover.py "$run" "$ref/bin/nerdss"
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo"
+sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/pbs/compare_clock.py
+cargo build --locked --offline --release -j1
+python3 -B rust/pbs/compare_clock.py "$run" "$ref/bin/nerdss"

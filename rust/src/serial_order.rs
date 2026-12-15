@@ -76,8 +76,10 @@ pub(crate) fn order(contacts: &mut [Contact], particles: &[Particle], size: Vec3
         ([z, y, x], i)
     };
     contacts.sort_unstable_by_key(|c| {
-        let a = index(c.a.particle.0 as usize);
-        let b = index(c.b.particle.0 as usize);
+        let a =
+            index(crate::turnover::point_slot(particles, c.a.particle).expect("live candidate"));
+        let b =
+            index(crate::turnover::point_slot(particles, c.b.particle).expect("live candidate"));
         let (([z, y, x], i), ([v, u, t], j)) = if a < b { (a, b) } else { (b, a) };
         let delta = [t - x, u - y, v - z];
         // Exceptionally thin boxes may span more than one neighbor. Retain
