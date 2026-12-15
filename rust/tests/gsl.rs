@@ -134,3 +134,83 @@ fn output_requires_explicit_enablement() {
     tmp.replace("short.inp", "RNGwrite = false", "RNGwrite = maybe");
     assert!(Model::load(tmp.input()).is_err());
 }
+
+#[test]
+fn export_matches_serial_schema_and_restores_in_rust() {
+    let tmp = setup(1);
+    let model = Model::load(tmp.input()).unwrap();
+    let mut original = Simulation::new(&model, 123).unwrap();
+    let out = tmp.0.join("serial");
+    original.run_to_with_cpp(17, &out).unwrap();
+    let expected = fs::read_to_string(fixture(1, "restart17.txt")).unwrap();
+    let actual = fs::read_to_string(out.join("restart.dat")).unwrap();
+    let mut rows = actual.lines();
+    for line in expected.lines() {
+        let row = rows.next().unwrap_or("");
+        let mut words = row.split_whitespace();
+        for word in line.split_whitespace() {
+            let token = words.next().unwrap();
+            if word != token {
+                assert_eq!(
+                    word.parse::<f64>().unwrap(),
+                    token.parse::<f64>().unwrap(),
+                    "{row}"
+                );
+            }
+        }
+        assert_eq!(words.next(), None, "{row}");
+    }
+    assert!(rows.all(|r| r.trim().is_empty()));
+    let mut restored =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    assert_eq!(restored.snapshot(), original.snapshot());
+    while original.iteration() < 39 {
+        original.step().unwrap();
+        restored.step().unwrap();
+    }
+    assert_eq!(original.snapshot(), restored.snapshot());
+}
+
+#[test]
+fn explicit_export_includes_gsl_when_regular_rng_output_is_off() {
+    let tmp = Temp::case("unimolecular_reverse");
+    let o = tmp
+        .cmd()
+        .args([
+            "-f",
+            "short.inp",
+            "-s",
+            "123",
+            "--until",
+            "17",
+            "--export-cpp",
+        ])
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let model = Model::load(tmp.input()).unwrap();
+    let out = tmp.0.join("DATA");
+    let imported =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    let native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+    assert_eq!(native.snapshot(), imported.snapshot());
+    assert!(!out.join("RESTARTS").exists());
+    assert!(!out.join("restart.dat.tmp").exists());
+}
+
+#[test]
+fn unsupported_exports_fail_before_creating_output() {
+    for case in ["create_destroy", "pair"] {
+        let tmp = Temp::case(case);
+        let o = tmp
+            .cmd()
+            .args(["-f", "short.inp", "--until", "1", "--export-cpp"])
+            .output()
+            .unwrap();
+        assert!(!o.status.success());
+        assert!(String::from_utf8_lossy(&o.stderr).contains("C++ export"));
+        assert!(!tmp.0.join("DATA").exists());
+    }
+}

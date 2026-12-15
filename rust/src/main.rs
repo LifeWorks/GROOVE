@@ -2,7 +2,7 @@ use nerdss_rs::{Document, Model, Simulation};
 use std::{env, fs, path::PathBuf, process::ExitCode};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE)] [--contacts NM | [--until ITER] [--out DIR]]]
+    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE)] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --serial-neighbors  C++ assembly comparison only, may omit reachable contacts
@@ -14,6 +14,7 @@ const HELP: &str =
   --serial-add  C++ comparison only, place at x=0 and reuse placement draws
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
+  --export-cpp    Write a final C++ restart and GSL stream for state-change points
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
   --out           New output directory (default DATA)
@@ -29,6 +30,7 @@ fn run() -> Result<(), String> {
     let mut coords = None;
     let mut links = None;
     let mut cpp = None;
+    let mut export = false;
     let mut cpp_rng = None;
     let mut out = None;
     let mut until = None;
@@ -54,6 +56,7 @@ fn run() -> Result<(), String> {
             }
             "-c" | "--coordinate" if coords.is_none() => coords = Some(value()?),
             "--links" if links.is_none() => links = Some(value()?),
+            "--export-cpp" if !export => export = true,
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
             "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
             "-a" | "--add" if addition.is_none() => addition = Some(value()?),
@@ -85,6 +88,7 @@ fn run() -> Result<(), String> {
     if (inspect || check)
         && (inspect && (check || serial_neighbors)
             || seed.is_some()
+            || export
             || cpp.is_some()
             || links.is_some()
             || coords.is_some()
@@ -104,8 +108,10 @@ fn run() -> Result<(), String> {
         );
         return Ok(());
     }
-    if contacts.is_some() && (out.is_some() || until.is_some()) {
-        return Err("--contacts only reads the starting state, omit --out and --until".into());
+    if contacts.is_some() && (out.is_some() || until.is_some() || export) {
+        return Err(
+            "--contacts only reads the starting state, omit --out, --until and --export-cpp".into(),
+        );
     }
     let mut model = match addition {
         Some(extra) => Model::load_with_add(&path, extra)?,
@@ -189,7 +195,11 @@ fn run() -> Result<(), String> {
         return output.flush().map_err(|e| e.to_string());
     }
     let dir = out.unwrap_or_else(|| "DATA".into());
-    sim.run_to(end, &dir)?;
+    if export {
+        sim.run_to_with_cpp(end, &dir)?;
+    } else {
+        sim.run_to(end, &dir)?;
+    }
     println!(
         "iteration {}, {} particles, output {}",
         sim.iteration(),

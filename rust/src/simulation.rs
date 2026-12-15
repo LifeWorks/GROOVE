@@ -282,9 +282,9 @@ impl<'a> Simulation<'a> {
                 if skip[i] {
                     continue;
                 }
-                for &(pattern, to, p) in &model.rules.changes {
-                    if x.matches(pattern) && self.rng.uniform() < p {
-                        x.states[pattern.site] = to;
+                for change in &model.rules.changes {
+                    if x.matches(change.from) && self.rng.uniform() < change.probability {
+                        x.states[change.from.site] = change.to;
                         skip[i] = true;
                         break;
                     }

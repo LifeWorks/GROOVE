@@ -1,0 +1,58 @@
+#!/bin/bash
+#PBS -N nerdss-export
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:07:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply serial reference job ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/export.pbs rust/tests/fixtures/rng/*-short.inp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/src/pair/*.rs rust/pbs/export.pbs rust/tests/fixtures/rng/*-short.inp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol >"$run/manifest.sha256"
+sha256sum "$ref/bin/nerdss"
+cargo build -j1 --offline --locked
+for case in 1 108 rapid; do
+    job="$run/$case"
+    mkdir -p "$job/serial" "$job/native"
+    cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$job"
+    if [[ "$case" == rapid ]]; then
+        sed -E 's/^ *rate = 20.12.*/    rate = 3000000/;s/^ *rate = 10[.].*/    rate = 2000000/' rust/tests/fixtures/rng/108-short.inp >"$job/short.inp"
+    else
+        cp "rust/tests/fixtures/rng/$case-short.inp" "$job/short.inp"
+    fi
+    (
+        cd "$job"
+        "$ref/bin/nerdss" -f short.inp -s 123 >fresh.log 2>&1
+        "$run/cargo/debug/nerdss-rs" -f short.inp -s 123 --until 17 --export-cpp --out out
+        cmp RESTARTS/rng_state17 out/rng_state
+        cp RESTARTS/restart17.dat serial/restart.dat
+        cp RESTARTS/rng_state17 serial/rng_state
+        cp out/{restart.dat,rng_state} native/
+        for variant in serial native; do
+            (cd "$variant" && "$ref/bin/nerdss" -r restart.dat -s 123 >restart.log 2>&1)
+        done
+        for file in trajectory.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat rng_state;do
+            cmp "serial/DATA/$file" "native/DATA/$file"
+        done
+        cmp DATA/rng_state native/DATA/rng_state
+        # The restart omits the boundary XYZ and adds an initial count row.
+        tail -n "$(wc -l <native/DATA/trajectory.xyz)" DATA/trajectory.xyz | cmp - native/DATA/trajectory.xyz
+        diff -u <(tail -n +6 DATA/copy_numbers_time.dat) <(tail -n +3 native/DATA/copy_numbers_time.dat)
+        if [[ "$case" == rapid ]]; then
+            awk -F, 'NR>1 && $2>0 && $3>0 {mixed=1} END{exit !mixed}' native/DATA/copy_numbers_time.dat
+        fi
+        echo "verified $case"
+    )
+done
+sha256sum --check --quiet "$run/manifest.sha256"

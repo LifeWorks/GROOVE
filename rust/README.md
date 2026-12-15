@@ -340,6 +340,19 @@ cmp "$work/out/rng_state" "$d/1-rng39.bin"
 
 Only the little-endian LP64 MT19937 format used on the reference cluster is supported. Each file has 624 unsigned 64-bit words carrying 32 bits each, a 32-bit cursor and four bytes of padding. Set RNGwrite = true to write `rng_state` at segment endpoints and restartWrite intervals, and `RESTARTS/rng_stateN` at checkPoint intervals after the segment start. Both locations are inside the requested output directory. When checkPoint is absent, the numbered interval is max(1, floor(nItr / 10)). Padding is zeroed on export. GSL files are independent of the native checkpoint. For Rust continuation use restart.rsdat alone.
 
+### Exporting a serial restart
+
+Use `--export-cpp` for one template of independent single-site point particles with single-character internal states and state changes only. The final output directory gets `restart.dat` and its matching `rng_state` even if RNGwrite is disabled. For native continuation use `restart.rsdat`. For serial C++ continuation copy both legacy files into a new working directory and run `nerdss -r restart.dat -s 123` there on a compute node. Keep the pair together. The grid is rebuilt on load and some unused metadata may differ from serial output.
+
+```bash
+work=$(mktemp -d target/roundtrip.XXXXXX)
+cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work"
+cp rust/tests/fixtures/rng/1-short.inp "$work/short.inp"
+target/debug/nerdss-rs -f "$work/short.inp" -s 123 --until 17 --out "$work/first" --export-cpp
+target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$work/first/restart.dat" --cpp-rng "$work/first/rng_state" --out "$work/second"
+cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng39.bin
+```
+
 ## PBS on this cluster
 
 Use qsub from the repository root. pbsnodes reports resources and qstat reports jobs. All scripts use one job directory per PBS_JOBID. Cargo release builds, ensembles, full inputs, C++ builds and MPI belong on compute nodes.

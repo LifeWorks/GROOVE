@@ -46,7 +46,14 @@ pub(crate) struct Rules {
     pub pair: Option<PairRules>,
     pub sources: Vec<(Pattern, f64)>,
     pub removal: Vec<(Pattern, f64)>,
-    pub changes: Vec<(Pattern, usize, f64)>,
+    pub changes: Vec<StateChange>,
+}
+#[derive(Debug)]
+pub(crate) struct StateChange {
+    pub from: Pattern,
+    pub to: usize,
+    pub rate: f64,
+    pub probability: f64,
 }
 fn probability(rate: f64, dt: f64) -> f64 {
     -(-rate * dt * 1e-6).exp_m1()
@@ -117,11 +124,15 @@ impl Rules {
                 {
                     return Err(format!("expected a state change, got {expr}"));
                 }
-                if self.changes.iter().any(|(a, _, _)| *a == from) {
+                if self.changes.iter().any(|c| c.from == from) {
                     return Err(format!("competing state changes for {left}"));
                 }
-                self.changes
-                    .push((from, to.state.ok_or("missing product state")?, p));
+                self.changes.push(StateChange {
+                    from,
+                    to: to.state.ok_or("missing product state")?,
+                    rate,
+                    probability: p,
+                });
             }
         }
         remaining(&fields)

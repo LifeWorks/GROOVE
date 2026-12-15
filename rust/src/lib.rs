@@ -13,6 +13,7 @@ mod checkpoint;
 mod complex;
 mod coordinates;
 mod events;
+mod export;
 mod gsl;
 mod implicit;
 mod input;
