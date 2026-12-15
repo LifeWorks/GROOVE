@@ -40,6 +40,14 @@ impl Simulation<'_> {
             return Ok(());
         };
         self.validate_population(rule)?;
+        if self.model.is_planar()
+            && self
+                .particles
+                .iter()
+                .any(|p| p.center[2] != -0.5 * self.model.size[2])
+        {
+            return Err("particle outside the lower membrane plane".into());
+        }
         for (a, b) in self.links() {
             let (i, j) = self.slots(a, b);
             let (p, q) = (&self.particles[i], &self.particles[j]);
@@ -97,7 +105,8 @@ impl Simulation<'_> {
     fn retry_point(&mut self, before: &Self, i: usize) -> Result<()> {
         self.particles[i].center = before.particles[i].center;
         self.propose(i)?;
-        self.rng.discard_rotation();
+        self.rng
+            .discard_retry_axes(self.model.templates[self.particles[i].kind].planar);
         Ok(())
     }
 
@@ -374,7 +383,7 @@ impl Simulation<'_> {
                     continue;
                 }
                 let key = (c.a.particle, c.b.particle);
-                let kernel = rules
+                let kernel = &rules
                     .lookup(&trial.particles[i], &trial.particles[j])
                     .expect("candidate pair")
                     .kernel;
@@ -420,8 +429,13 @@ mod tests {
 
     fn contact(model: &Model, seed: u32) -> Simulation<'_> {
         let mut sim = Simulation::new(model, seed).unwrap();
-        sim.particles[0].center = [-1., 0., 0.];
-        sim.particles[1].center = [1., 0., 0.];
+        let z = if model.is_planar() {
+            -model.size[2] * 0.5
+        } else {
+            0.
+        };
+        sim.particles[0].center = [-1., 0., z];
+        sim.particles[1].center = [1., 0., z];
         sim
     }
 
@@ -443,7 +457,7 @@ mod tests {
         // only that point can be redrawn, for a total of 30 new moves.
         for _ in 0..30 {
             expected.displacement([20.; 3], 0.1);
-            expected.discard_rotation();
+            expected.discard_retry_axes(false);
         }
         trial
             .sweep(&before, &candidates, &[false; 2], &mut [false; 2])
@@ -496,7 +510,7 @@ mod tests {
     fn numerical_error_does_not_advance_rng_or_state() {
         let model = Model::load("tests/fixtures/pair/short.inp").unwrap();
         let mut sim = contact(&model, 123);
-        let kernel = model.rules.pair.as_ref().unwrap().entries[0].kernel;
+        let kernel = &model.rules.pair.as_ref().unwrap().entries[0].kernel;
         let old = kernel.weighted(2., 2.7).unwrap();
         sim.history.insert((ParticleId(0), ParticleId(1)), old);
         let before = sim.snapshot();
@@ -509,7 +523,12 @@ mod tests {
         let model = Model::load("tests/fixtures/symmetric/short.inp").unwrap();
         let rule = &model.rules.pair.as_ref().unwrap().entries[0];
         // C++ passocF with effective k=2*494.095, D=40 and sigma=2.
-        let p = rule.kernel.association(2.).unwrap();
+        let p = rule
+            .kernel
+            .encounter(2., None)
+            .unwrap()
+            .unwrap()
+            .probability();
         assert!((p - 0.36819736011401283).abs() < 1e-14);
     }
 
@@ -518,11 +537,28 @@ mod tests {
     fn contact_ensemble() {
         for name in ["pair", "symmetric"] {
             println!("model {name}");
-            check_ensemble(Model::load(format!("tests/fixtures/{name}/short.inp")).unwrap());
+            check_ensemble(
+                Model::load(format!("tests/fixtures/{name}/short.inp")).unwrap(),
+                0.36819736011401283,
+            );
         }
     }
 
-    fn check_ensemble(mut model: Model) {
+    #[test]
+    #[ignore = "PBS only, 8192 seeds"]
+    fn planar_ensemble() {
+        let mut model = Model::load(
+            "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp",
+        )
+        .unwrap();
+        for t in &mut model.templates {
+            t.copies = 1;
+            t.groups[0].0 = 1;
+        }
+        check_ensemble(model, 0.59239687293);
+    }
+
+    fn check_ensemble(mut model: Model, expected: f64) {
         // A deliberately observable release probability for bound samples.
         model.rules.pair.as_mut().unwrap().entries[0].off = 0.5;
         let mut count = 0;
@@ -541,7 +577,7 @@ mod tests {
             println!("{label} {k}/{n} = {observed:.8}, expected {p:.8}");
             assert!((observed - p).abs() < 6. * (p * (1. - p) / n as f64).sqrt());
         };
-        check("contact", count, 8192, 0.36819736011401283);
+        check("contact", count, 8192, expected);
         check("release", released, count, 0.5);
     }
     #[test]

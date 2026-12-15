@@ -102,3 +102,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Start with the planar reflecting-box subset, two explicit point types with x/y diffusion and zero rotation. Compare initial coordinates, diffusion, formation and release traces and the dimension-specific event counters against the serial reference. Keep mixed-dimensional and implicit surfaces separate.
 2. Verify the two-dimensional radial Green function, contact probability and survival correction against independent serial integration. Require mass balance, a refinement check, finite values at contact and explicit errors outside the tested numerical range.
 3. Check the original 1,600 particle population in PBS. Use short deterministic traces to test the planar position constraint and split-run checkpoints. Keep the 3D suite unchanged and check malformed mixed-dimensional inputs.
+
+## Stage 7b verification order
+
+1. Isolate explicit mixed 3D and 2D encounters with one point in solution and one confined to the lower face. Record the original population and controlled normal, oblique, weak and reversible contact traces in PBS. Inspect event labels and bound mobility separately.
+2. Check the relative diffusivity, half-space rate convention, axis-specific displacement and surface anchoring on association and release. Reject unsupported combinations before initialization. Keep distinct event classes recoverable in snapshots.
+3. Compare exact trajectories, counts and RNG positions, retry and restore from each frame. Run full-population validation and independent statistical checks under PBS before adding a model to the inventory.

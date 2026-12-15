@@ -307,11 +307,14 @@ impl PairRules {
             t.sites.len() != 1
                 || t.sites[0].offset != [0.; 3]
                 || t.d[0] <= 0.
-                || t.d != [t.d[0]; 3]
+                || (!t.planar && t.d != [t.d[0]; 3])
                 || t.dr != [0.; 3]
                 || t.mass <= 0.
         }) {
             return Err("expected isotropic single-site point types without rotation".into());
+        }
+        if templates.iter().any(|t| t.planar) && !others.is_empty() {
+            return Err("planar points only support reversible pair rules".into());
         }
         let mut labels = std::collections::BTreeMap::new();
         let mut population = PopulationRules::default();
@@ -391,7 +394,7 @@ impl PairRules {
 pub(crate) struct PairRule {
     pub reactants: [Pattern; 2],
     pub coupling: Option<Coupling>,
-    pub kernel: crate::PairKernel3D,
+    pub kernel: crate::pair::Kernel,
     pub off: f64,
     pub product: String,
 }
@@ -467,9 +470,25 @@ impl PairRule {
             )?),
             None => None,
         };
-        remaining(&fields)?;
         let off = probability(release, dt);
-        let kernel = crate::PairKernel3D::new(diffusion, dt, sigma, rate)?;
+        let kernel = if templates[kinds[0]].planar {
+            if macro_rates {
+                return Err("planar pairs require intrinsic rates".into());
+            }
+            let length = fields
+                .remove("length3dto2d")
+                .map(|s| nonnegative(&s))
+                .transpose()?
+                .unwrap_or(2. * sigma);
+            if length <= 0. || !length.is_finite() {
+                return Err("expected positive length3Dto2D".into());
+            }
+            let d = crate::plane::quantize(diffusion);
+            crate::pair::Kernel::Surface(crate::plane::Plane::new(sigma, d, dt, rate / length)?)
+        } else {
+            crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
+        };
+        remaining(&fields)?;
         Ok(Self {
             reactants,
             coupling,

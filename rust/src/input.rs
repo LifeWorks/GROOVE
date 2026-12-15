@@ -19,6 +19,7 @@ pub(crate) struct Template {
     pub bonds: Vec<[usize; 2]>,
     pub d: Vec3,
     pub dr: Vec3,
+    pub planar: bool,
     pub sites: Vec<Site>,
 }
 
@@ -317,7 +318,6 @@ impl Template {
         require_disabled(
             &mut fields,
             &[
-                "islipid",
                 "isimplicitlipid",
                 "ispromoter",
                 "checkoverlap",
@@ -326,6 +326,27 @@ impl Template {
                 "outsidecompartment",
             ],
         )?;
+        let planar = match fields
+            .remove("islipid")
+            .map(|s| s.to_ascii_lowercase())
+            .as_deref()
+        {
+            None | Some("false" | "0") => false,
+            Some("true" | "1") => true,
+            Some(other) => return Err(format!("invalid islipid={other}")),
+        };
+        if planar
+            && (d != [d[0], d[0], 0.]
+                || d[0] <= 0.
+                || dr != [0.; 3]
+                || sites.len() != 1
+                || sites[0].offset != [0.; 3]
+                || !sites[0].states.is_empty())
+        {
+            return Err(
+                "expected a planar point with isotropic xy diffusion, no rotation or states".into(),
+            );
+        }
         let radius = sites
             .iter()
             .map(|s| s.offset[0].hypot(s.offset[1]).hypot(s.offset[2]))
@@ -383,6 +404,7 @@ impl Template {
             mass,
             d,
             dr,
+            planar,
             sites,
         })
     }
@@ -439,7 +461,14 @@ impl Model {
             }
             templates.push(t);
         }
+        let planar = templates.iter().any(|t| t.planar);
+        if planar && templates.iter().any(|t| !t.planar) {
+            return Err("mixed 2D and 3D models are unsupported".into());
+        }
         let rules = Rules::compile(doc.reactions, &templates, dt, volume)?;
+        if planar && rules.pair.is_none() {
+            return Err("planar points require reversible pair rules".into());
+        }
         Ok(Self {
             n,
             dt,
@@ -454,7 +483,11 @@ impl Model {
             fingerprint: checksum(&bytes),
         })
     }
-    /// True for the experimental reversible 3D point-pair engine.
+    /// Whether all particles are constrained to the lower face of the box.
+    pub fn is_planar(&self) -> bool {
+        self.templates.first().is_some_and(|t| t.planar)
+    }
+    /// True for the experimental reversible point-pair engine.
     pub fn uses_dynamic_pairs(&self) -> bool {
         self.rules.pair.is_some()
     }

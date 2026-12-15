@@ -434,3 +434,99 @@ fn impossible_association_counters_fail_even_with_updated_checksum() {
         assert!(err.contains("association counters"), "{err}");
     }
 }
+
+mod plane {
+    use super::*;
+    const DIR: &str = "tests/fixtures/plane";
+    const CASE: &str = "bimolecular_reversible/rev_2D";
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::case(CASE);
+        fs::copy(Path::new(DIR).join(format!("{name}.inp")), tmp.input()).unwrap();
+        tmp
+    }
+    fn compare(name: &str, copies: usize, seed: u32) {
+        let tmp = prepare(name);
+        let model = Model::load(tmp.input()).unwrap();
+        assert!(model.is_planar());
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            name,
+            || {
+                if name == "population" {
+                    Simulation::new(&model, seed)
+                } else {
+                    Simulation::with_coordinates(
+                        &model,
+                        seed,
+                        Path::new(DIR).join(format!("{name}.txt")),
+                    )
+                }
+                .unwrap()
+            },
+            |sim, values| {
+                let [a, b, bound]: [usize; 3] = values.try_into().unwrap();
+                assert_eq!([a + bound, b + bound], [copies; 2]);
+                assert_eq!(sim.links().count(), bound);
+                for particle in sim.snapshot().lines().skip(3).take(copies * 2) {
+                    assert_eq!(particle.split_whitespace().nth(4), Some("-5"));
+                }
+            },
+        );
+        for (table, suffix) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read(tmp.0.join("out").join(table)).unwrap(),
+                fs::read(Path::new(DIR).join(format!("{name}-{suffix}.txt"))).unwrap()
+            );
+        }
+    }
+    #[test]
+    fn planar_contact_and_bound_motion() {
+        compare("contact", 1, 123);
+    }
+    #[test]
+    fn planar_release_and_rebinding() {
+        compare("cycle", 1, 1);
+    }
+    #[test]
+    #[ignore = "full population on PBS"]
+    fn planar_population() {
+        compare("population", 800, 123);
+    }
+    #[test]
+    fn reject_wrong_plane_and_invalid_rates() {
+        let tmp = prepare("contact");
+        let model = Model::load(tmp.input()).unwrap();
+        let file = tmp.0.join("start.txt");
+        fs::write(
+            &file,
+            fs::read_to_string(Path::new(DIR).join("contact.txt"))
+                .unwrap()
+                .replace("-5.000", "-4.000"),
+        )
+        .unwrap();
+        assert!(Simulation::with_coordinates(&model, 123, file)
+            .err()
+            .unwrap()
+            .contains("membrane plane"));
+        for (file, old, new) in [
+            (
+                "short.inp",
+                "onRate3Dka",
+                "length3Dto2D = 0\n    onRate3Dka",
+            ),
+            ("short.inp", "onRate3Dka", "onRate3DMacro"),
+            ("A.mol", "true", "false"),
+            ("A.mol", "2.0,2.0,0.0", "2.0,2.0,1.0"),
+            ("A.mol", "2.0,2.0,0.0", "2.0,3.0,0.0"),
+        ] {
+            let t = prepare("contact");
+            t.replace(file, old, new);
+            assert!(Model::load(t.input()).is_err());
+        }
+    }
+}

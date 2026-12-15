@@ -88,7 +88,7 @@ fn run() -> Result<(), String> {
     }
     let model = Model::load(&path)?;
     if model.uses_dynamic_pairs() {
-        eprintln!("Experimental 3D point pairs. Multi-particle ordering and overlap retries may differ from C++.");
+        eprintln!("Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.");
     }
     if check {
         println!(

@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N nerdss-mass
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the serial reference build ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss" rust/pbs/{planar_mass.cpp,planar.py,point_reference.py,extract.py} sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{*.inp,*.mol}
+cd "$ref"
+g++ -std=c++11 -O0 -Iinclude $(gsl-config --cflags) "$root/rust/pbs/planar_mass.cpp" obj/reactions/pir_function.o $(gsl-config --libs) -o "$run/planar"
+cd "$run"
+./planar >mass.txt
+test "$(wc -l < mass.txt)" = 24

@@ -233,7 +233,7 @@ impl<'a> Simulation<'a> {
                         .and_then(|i| sim.particles.get(i))
                         .ok_or("unknown encounter endpoint")
                 };
-                let kernel = rule
+                let kernel = &rule
                     .lookup(endpoint(key.0)?, endpoint(key.1)?)
                     .ok_or("invalid dynamic pair history")?
                     .kernel;

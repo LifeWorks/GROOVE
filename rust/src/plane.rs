@@ -1,0 +1,421 @@
+//! Radial diffusion outside a partially absorbing disk. Lengths in the
+//! linear system are scaled by sqrt(D dt), time by dt. The solver stores
+//! factored Green functions at each inverse Laplace quadrature node.
+use crate::{Encounter, Result};
+use std::{
+    f64::consts::PI,
+    ops::{Add, Mul, Sub},
+};
+
+const SCALE: f64 = 50.;
+const LAST: usize = 351;
+const TERMS: usize = 18;
+
+#[derive(Clone, Copy, Debug)]
+struct Z(f64, f64);
+
+impl Z {
+    fn inverse(self) -> Self {
+        let d = self.0 * self.0 + self.1 * self.1;
+        Self(self.0 / d, -self.1 / d)
+    }
+}
+impl Add for Z {
+    type Output = Self;
+    fn add(self, b: Self) -> Self {
+        Self(self.0 + b.0, self.1 + b.1)
+    }
+}
+impl Sub for Z {
+    type Output = Self;
+    fn sub(self, b: Self) -> Self {
+        Self(self.0 - b.0, self.1 - b.1)
+    }
+}
+impl Mul for Z {
+    type Output = Self;
+    fn mul(self, b: Self) -> Self {
+        Self(self.0 * b.0 - self.1 * b.1, self.1 * b.0 + self.0 * b.1)
+    }
+}
+impl Mul<f64> for Z {
+    type Output = Self;
+    fn mul(self, b: f64) -> Self {
+        Self(self.0 * b, self.1 * b)
+    }
+}
+
+#[derive(Debug)]
+struct Term {
+    row: Vec<Z>,
+    column: Vec<Z>,
+    flux: Z,
+}
+
+// Fixed Talbot contour at dimensionless time one. The two halves are
+// conjugate, so the sum needs only real parts on the upper half.
+fn contour(i: usize) -> (Z, Z) {
+    let mu = 0.4 * TERMS as f64;
+    if i == 0 {
+        return (Z(mu, 0.), Z(0.2 * mu.exp(), 0.));
+    }
+    let theta = PI * i as f64 / TERMS as f64;
+    let cot = theta.tan().recip();
+    let s = Z(mu * theta * cot, mu * theta);
+    let w = Z(s.1.cos(), s.1.sin()) * Z(1., theta * (1. + cot * cot) - cot) * (0.4 * s.0.exp());
+    (s, w)
+}
+
+impl Term {
+    fn new(s: Z, w: Z, a: f64, sink: f64, sub: usize) -> Self {
+        let h = 1. / (SCALE * sub as f64);
+        // Reflecting outer boundary 13 diffusion lengths beyond the
+        // encounter zone. The inner half-cell loses mass at rate k/D.
+        let n = 1000 * sub;
+        let mut inverse = Vec::with_capacity(n + 1);
+        let mut ratio = Vec::with_capacity(n + 1);
+        let mut inward = 0.;
+        let mut lower = Z(0., 0.);
+        for i in 0..=n {
+            let r = a + i as f64 * h;
+            let outward = if i == n {
+                0.
+            } else {
+                2. * PI * (r + h * 0.5) / h
+            };
+            let volume = if i == 0 {
+                PI * h * (a + 0.25 * h)
+            } else if i == n {
+                PI * h * (r - 0.25 * h)
+            } else {
+                2. * PI * r * h
+            };
+            let diagonal = s * volume + Z(inward + outward + if i == 0 { sink } else { 0. }, 0.);
+            let pivot = (diagonal - lower * inward).inverse();
+            inverse.push(pivot);
+            lower = pivot * outward;
+            ratio.push(lower);
+            inward = outward;
+        }
+        // Invert the tridiagonal resolvent in factored form. For i <= j,
+        // G(i,j) = G(j,j) product(ratio[i..j]). Sample every sub-th point.
+        for i in (0..n).rev() {
+            inverse[i] = inverse[i] + ratio[i] * ratio[i] * inverse[i + 1];
+        }
+        let mut row = Vec::with_capacity(LAST + 1);
+        let mut column = Vec::with_capacity(LAST + 1);
+        let mut product = Z(1., 0.);
+        for i in 0..=LAST * sub {
+            if i % sub == 0 {
+                row.push(product.inverse());
+                column.push(w * inverse[i] * product);
+            }
+            product = product * ratio[i];
+        }
+        Self {
+            row,
+            column,
+            flux: s.inverse() * sink,
+        }
+    }
+}
+
+// exp(-x) I0(x). Positive series at small x, asymptotic series when
+// direct evaluation of I0 could overflow.
+fn scaled_i0(x: f64) -> f64 {
+    let mut sum = 1.;
+    let mut term = 1.;
+    if x < 32. {
+        for n in 1..=96 {
+            term *= (x / (2. * n as f64)).powi(2);
+            sum += term;
+            if term <= sum * f64::EPSILON {
+                break;
+            }
+        }
+        sum * (-x).exp()
+    } else {
+        for n in 1..=18 {
+            term *= ((2 * n - 1) as f64).powi(2) / (8. * x * n as f64);
+            sum += term;
+            if term <= sum * f64::EPSILON {
+                break;
+            }
+        }
+        sum / (2. * PI * x).sqrt()
+    }
+}
+
+fn free(r: f64, x: f64) -> f64 {
+    (-0.25 * (r - x).powi(2)).exp() * scaled_i0(r * x * 0.5) / (4. * PI)
+}
+
+// Probability of a free displacement ending outside the excluded disk.
+// Eight-point Gauss-Legendre quadrature over intervals of length <= 2.
+fn normalizer(a: f64, r: f64) -> f64 {
+    let mut value = 1.;
+    let mut right = a;
+    let left = (a - 14.).max(0.);
+    while right > left {
+        let half = (right - left).min(2.) * 0.5;
+        let mid = right - half;
+        for (node, weight) in [
+            (0.1834346424956498, 0.362683783378362),
+            (0.525532409916329, 0.3137066458778873),
+            (0.7966664774136267, 0.2223810344533745),
+            (0.9602898564975363, 0.1012285362903763),
+        ] {
+            for x in [mid - half * node, mid + half * node] {
+                value -= 2. * PI * x * free(r, x) * weight * half;
+            }
+        }
+        right = if right - left <= 2. { left } else { right - 2. };
+    }
+    value
+}
+
+// Used by both Complex::update_properties for surface-bound groups and
+// determine_2D_bimolecular_reaction_probability for relative diffusion.
+pub(crate) fn quantize(d: f64) -> f64 {
+    let (factor, step) = if d < 1e-4 {
+        (1e5, 1e-5)
+    } else if d < 1e-3 {
+        (1e4, 1e-4)
+    } else if d < 1e-2 {
+        (1e3, 1e-3)
+    } else {
+        (100., 0.01)
+    };
+    (d * factor).round() * step
+}
+
+#[derive(Debug)]
+pub(crate) struct Plane {
+    pub radius: f64,
+    scale: f64,
+    terms: Vec<Term>,
+    probabilities: Vec<f64>,
+    norm: Vec<f64>,
+}
+
+impl Plane {
+    pub fn new(radius: f64, d: f64, dt: f64, k: f64) -> Result<Self> {
+        let scale = (d * dt).sqrt();
+        let a = radius / scale;
+        let sink = k / d;
+        if ![radius, d, dt, scale]
+            .into_iter()
+            .all(|v| v.is_finite() && v > 0.)
+            || !sink.is_finite()
+            || sink < 0.
+            || !(0.1..=10000.).contains(&a)
+            || !(radius + 7. * scale).is_finite()
+        {
+            return Err("invalid or unresolved planar diffusion scales".into());
+        }
+        let mut terms = Vec::with_capacity(2 * TERMS);
+        // Cancel the leading second-order finite-volume error.
+        for (sub, factor) in [(2, -1. / 3.), (4, 4. / 3.)] {
+            for i in 0..TERMS {
+                let (s, w) = contour(i);
+                terms.push(Term::new(s, w * factor, a, sink, sub));
+            }
+        }
+        let mut probabilities = Vec::new();
+        let mut norm = Vec::new();
+        for i in 0..=LAST {
+            let p = terms.iter().map(|t| (t.flux * t.column[i]).0).sum::<f64>();
+            let n = normalizer(a, a + i as f64 / SCALE);
+            if !(-1e-9..=1. + 1e-9).contains(&p) || !(0.5 - 1e-10..=1. + 1e-10).contains(&n) {
+                return Err("invalid planar probability or normalization".into());
+            }
+            probabilities.push(p.clamp(0., 1.));
+            norm.push(n);
+        }
+        Ok(Self {
+            radius,
+            scale,
+            terms,
+            probabilities,
+            norm,
+        })
+    }
+    fn density(&self, i: usize, j: usize) -> f64 {
+        self.terms
+            .iter()
+            .map(|t| (t.row[i.min(j)] * t.column[i.max(j)]).0)
+            .sum::<f64>()
+            / self.scale.powi(2)
+    }
+}
+
+impl Plane {
+    pub fn cutoff(&self) -> f64 {
+        self.radius + 7. * self.scale
+    }
+    fn coordinate(&self, r: f64) -> f64 {
+        ((r - self.radius) / self.scale * SCALE).clamp(0., 350.)
+    }
+    fn interpolate(&self, values: &[f64], r: f64) -> f64 {
+        let x = self.coordinate(r);
+        let i = x as usize;
+        values[i] + x.fract() * (values[i + 1] - values[i])
+    }
+    fn transition(&self, previous: f64, current: f64) -> f64 {
+        let x = self.coordinate(previous);
+        let y = self.coordinate(current);
+        let (i, j) = (x as usize, y as usize);
+        // Follow calc_pirr on and off the diagonal. Resolve an exact grid
+        // corner directly to avoid taking an infinite inverse distance.
+        if i == j {
+            return self.density(i, j);
+        }
+        let (mut total, mut weight) = (0., 0.);
+        for a in [i, i + 1] {
+            for b in [j, j + 1] {
+                let d = (x - a as f64).hypot(y - b as f64);
+                if d < 1e-12 {
+                    return self.density(a, b);
+                }
+                total += self.density(a, b) / d;
+                weight += 1. / d;
+            }
+        }
+        total / weight
+    }
+    pub fn weighted(&self, distance: f64, weight: f64) -> Result<Encounter> {
+        if !distance.is_finite()
+            || distance < self.radius
+            || distance >= self.cutoff()
+            || self.probabilities[0] == 0.
+        {
+            return Err("history outside planar reaction zone".into());
+        }
+        let probability = weight * self.interpolate(&self.probabilities, distance);
+        if !weight.is_finite() || weight <= 0. || !(0. ..=1.).contains(&probability) {
+            return Err("out-of-range weighted planar probability".into());
+        }
+        Ok(Encounter::planar(distance, weight, probability))
+    }
+    pub fn encounter(&self, r: f64, previous: Option<Encounter>) -> Result<Option<Encounter>> {
+        if !r.is_finite() || r < 0. {
+            return Err("invalid planar distance".into());
+        }
+        if r >= self.cutoff() || self.probabilities[0] == 0. {
+            return Ok(None);
+        }
+        let r = r.max(self.radius);
+        let weight = if let Some(old) = previous {
+            let x = old.distance();
+            let density = self.transition(x, r);
+            let surviving = free(x / self.scale, r / self.scale) / self.scale.powi(2)
+                * (1. - old.probability())
+                / self.interpolate(&self.norm, x);
+            if (density - surviving).abs() < 1e-10 {
+                old.weight()
+            } else {
+                old.weight() * density / surviving
+            }
+        } else {
+            1.
+        };
+        self.weighted(r, weight).map(Some)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn serial_integrals() {
+        let rows = include_str!("../tests/fixtures/plane/grid.txt")
+            .lines()
+            .map(|line| {
+                line.split_whitespace()
+                    .map(|x| x.parse::<f64>().unwrap())
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(rows.len(), 120);
+        let mass = include_str!("../tests/fixtures/plane/mass.txt")
+            .lines()
+            .map(|line| {
+                line.split_whitespace()
+                    .map(|x| x.parse::<f64>().unwrap())
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(mass.len(), 24);
+        for (block, expected) in rows.as_chunks::<40>().0.iter().zip(mass.as_chunks::<8>().0) {
+            let row = &block[0];
+            let plane = Plane::new(row[0], row[1], row[3], row[2]).unwrap();
+            let mut worst = [0f64; 3];
+            for row in block {
+                let (i, j) = (row[4] as usize, row[5] as usize);
+                let values = [plane.probabilities[i], plane.norm[i], plane.density(i, j)];
+                if j == 0 {
+                    let m = expected.iter().find(|x| x[1] as usize == i).unwrap();
+                    assert_eq!(m[0], row[0]);
+                    assert!((m[4] - m[3]).abs() < 1e-8);
+                    let refined = m[4] + (m[4] - m[3]) / 15.;
+                    assert!(
+                        (values[0] - refined).abs() < 1e-9,
+                        "{} {i} {} {refined}",
+                        row[0],
+                        values[0]
+                    );
+                }
+                for (index, v) in values.iter().enumerate() {
+                    assert!(v.is_finite());
+                    worst[index] = worst[index].max((v - row[index + 6]).abs());
+                }
+            }
+            eprintln!("planar absolute errors {worst:?}");
+            assert!(worst[0] < 1.1e-5 && worst[1] < 1e-10 && worst[2] < 1e-9);
+        }
+    }
+
+    #[test]
+    fn contact_scale_and_reweighting() {
+        let k = Plane::new(2., 4., 0.1, 100.).unwrap();
+        let doubled = Plane::new(4., 16., 0.1, 400.).unwrap();
+        assert!(k.probabilities.windows(2).all(|p| p[0] >= p[1]));
+        assert_eq!(k.probabilities, doubled.probabilities);
+        let contact = k.encounter(2., None).unwrap().unwrap();
+        assert!((contact.probability() - 0.59239687293).abs() < 1e-9);
+        let r = 2. + k.scale;
+        let next = k.encounter(r, Some(contact)).unwrap().unwrap();
+        let ratio = 0.016447093083688028 * 0.591770406304664
+            / (free(2. / k.scale, r / k.scale) / k.scale.powi(2) * (1. - contact.probability()));
+        assert!((next.weight() - ratio).abs() < 1e-8);
+        assert!((next.probability() - ratio * 0.213600026388).abs() < 1e-8);
+        assert_eq!(k.transition(r, r), k.density(50, 50));
+        assert!(k.transition(r + 0.001, r + 0.016).is_finite());
+        assert!(k.encounter(k.cutoff(), Some(contact)).unwrap().is_none());
+        assert!(k.weighted(1.99, 1.).is_err());
+        assert!(k.weighted(2., 2.).is_err());
+        assert!(k.weighted(2., f64::NAN).is_err());
+    }
+    #[test]
+    fn reflecting_disk_and_unresolved_scales() {
+        let reflecting = Plane::new(2., 4., 0.1, 0.).unwrap();
+        assert!(reflecting.encounter(2., None).unwrap().is_none());
+        assert!(reflecting.weighted(2., 1.).is_err());
+        for d in [0., 1e-12, 1e9, f64::INFINITY, f64::NAN] {
+            assert!(Plane::new(2., d, 0.1, 100.).is_err());
+        }
+    }
+
+    #[test]
+    fn serial_mobility_resolution() {
+        for (d, expected) in [
+            (0.000002, 0.),
+            (0.000024, 0.00002),
+            (0.000612, 0.0006),
+            (0.0028, 0.003),
+            (40. / 21., 1.90),
+        ] {
+            assert!((quantize(d) - expected).abs() < 1e-15);
+        }
+    }
+}

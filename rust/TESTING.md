@@ -148,12 +148,12 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 18 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
+The current 17 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
 
 | First failure | Inputs | Remaining model requirements |
 | --- | ---: | --- |
 | Unsupported parameter fields | 9 | clathrin, trimers and hexamer use multiple sites and oriented binding. Some use several competing rules. |
-| Explicit or implicit lipid flag | 8 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
+| Mixed dimensions, extended surface sites or implicit lipids | 7 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
 | Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
 
 ### State-specific pairs
@@ -190,3 +190,21 @@ Run `cargo test --locked --offline -j 1 --test turnover -- --test-threads=1` for
 The `coupled` integration target compares both association tables from seven serial C++ runs in the network fixtures. Check all bytes of the first segment through step 3 and of the continuation starting at step 3. Include samples with no events and the inverted product declaration order in reverse.inp. The bound-pair table orders columns by original template IDs. A single column combines the same types in distinct states. The count table orders products by declaration. Refresh the association references using `python3 -B rust/pbs/extract_events.py target/pbs/JOBID` after a successful point_reference.pbs run. The extractor verifies duplicated final samples and cross-checks cumulative totals.
 
 Keep `tests/fixtures/events/partial-v3.txt` unchanged. It was written by the pre-v4 Rust solver for partial.inp with seed 123 and centered partial.txt coordinates at step 3. This input already has six cumulative associations at the boundary, three still bound. The v3 reader starts at origin 3 and reports only subsequent events. The migration test restarts again from v4 and checks the six-event offset, RNG words, particle state, links and history against the uninterrupted run. A separate test repairs the checksum after editing the origin and total to require rejection of impossible values.
+
+### Explicit planar pairs
+
+Run `cargo test -j1 --locked --offline --lib plane::tests` and `cargo test -j1 --locked --offline --test coupled plane:: -- --test-threads=1` for small cases. Use validation.pbs for the population trace and the 8,192-seed contact and conditional release test. Compare each frequency with six binomial standard errors using the measured sample size. The expected contact probability from independent mass integration is 0.59239687293. The ensemble overrides the release probability to 0.5.
+
+The solver uses a dimensionless radial finite volume approximation, an 18-node inverse Laplace contour and Richardson extrapolation with grid spacings 1/100 and 1/200. Factorization gives the radial transition density without storing the full matrix. The free density uses an exponentially scaled Bessel function. The encounter grid has spacing sqrt(D dt)/50. The diagonals use the lower grid sample and off-diagonal values use four inverse-distance weights. An exact grid corner uses the sample itself.
+
+The serial GSL reference grid contains 120 rows across three parameter sets. Compare absolute errors below 1e-9 for transition densities, 1e-10 for free normalization and 1.1e-5 for the direct association integral. The largest direct discrepancy is near 1.013e-5. Some direct tail values are slightly negative. Independently integrate the original unbound density over rings at 256, 512 and 1,024 subdivisions and subtract from unity. Require the two finest estimates to differ by less than 1e-8 and compare their Richardson refinement with Rust to within 1e-9 at all 24 initial distances. This tighter test protects accuracy where the direct C++ integral is noisy. These sampled bounds do not guarantee uniform accuracy across the supported range.
+
+Rebuild fixtures with the same successful serial reference build and two single-core jobs. Wait for exit=0 in both logs before extraction.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/planar.pbs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/planar_mass.pbs
+python3 -B rust/pbs/extract_plane.py target/pbs/311578.bcm11 target/pbs/311579.bcm11
+```
+
+The example paths use the recorded jobs. Use the IDs returned by qsub when regenerating. Compare ordinary contact with seed 123 and alternating release with seed 1. The population uses seed 123 and the original 800 points of each type for ten steps. Check copy numbers, both event tables, ordered XYZ frame digests, RNG cursor, plane confinement, population conservation and exact continuation after every frame. The C++ duplicate last frame and count block are checked and removed.

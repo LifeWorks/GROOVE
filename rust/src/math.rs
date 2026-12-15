@@ -49,8 +49,9 @@ impl Rng {
     }
     // sweep_separation_complex_rot_box draws all three rotation
     // components even for points with zero angular diffusion.
-    pub fn discard_rotation(&mut self) {
-        for _ in 0..3 {
+    pub fn discard_retry_axes(&mut self, planar: bool) {
+        // A membrane retry also samples its immobile z axis.
+        for _ in 0..(3 + usize::from(planar)) {
             self.gaussian();
         }
     }

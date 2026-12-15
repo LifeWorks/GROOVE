@@ -1,0 +1,12 @@
+time (s): 0
+time (s): 1e-07
+time (s): 2e-07
+time (s): 3e-07
+time (s): 4e-07
+time (s): 5e-07
+time (s): 6e-07
+time (s): 7e-07
+time (s): 8e-07
+time (s): 9e-07
+time (s): 1e-06
+3Dto2D dimers: 1

@@ -17,6 +17,7 @@ mod math;
 mod output;
 mod pair;
 mod placement;
+mod plane;
 mod reaction;
 mod rigid;
 mod serial_order;

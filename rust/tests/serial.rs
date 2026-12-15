@@ -159,7 +159,7 @@ fn cli_invalid_options_leave_no_outputs() {
 
 #[test]
 fn structural_inspection_is_not_native_support() {
-    let file = "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp";
+    let file = "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp";
     let doc = Document::parse(&fs::read_to_string(file).unwrap()).unwrap();
     assert_eq!((doc.molecule_count(), doc.reaction_count()), (2, 1));
     assert!(Model::load(file).is_err());

@@ -56,13 +56,22 @@ pub struct PairKernel3D {
 /// One encounter, retained only when the same pair survives this step.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Encounter {
-    kernel: PairKernel3D,
+    pub(crate) kernel: Option<PairKernel3D>,
     distance: f64,
     weight: f64,
     probability: f64,
 }
 
 impl Encounter {
+    pub(crate) fn planar(distance: f64, weight: f64, probability: f64) -> Self {
+        Self {
+            kernel: None,
+            distance,
+            weight,
+            probability,
+        }
+    }
+
     /// Probability of association including the previous survival correction.
     pub fn probability(self) -> f64 {
         self.probability
@@ -196,7 +205,7 @@ impl PairKernel3D {
         let distance = distance.max(self.radius);
         let weight = match previous {
             None => 1.,
-            Some(old) if old.kernel == self => {
+            Some(old) if old.kernel == Some(self) => {
                 old.weight * self.density_ratio(old.distance, distance, 1. - old.probability)?
             }
             _ => return Err("incompatible encounter history".into()),
@@ -213,10 +222,45 @@ impl PairKernel3D {
             return Err("out-of-range weighted probability".into());
         }
         Ok(Encounter {
-            kernel: self,
+            kernel: Some(self),
             distance,
             weight,
             probability,
         })
+    }
+}
+
+/// Dispatch at the model boundary. Planar encounters use the immutable
+/// type/state lookup to recover their particular table on each step.
+#[derive(Debug)]
+pub(crate) enum Kernel {
+    Bulk(PairKernel3D),
+    Surface(crate::plane::Plane),
+}
+
+impl Kernel {
+    pub fn cutoff(&self) -> f64 {
+        match self {
+            Self::Bulk(k) => k.cutoff(),
+            Self::Surface(k) => k.cutoff(),
+        }
+    }
+    pub fn radius(&self) -> f64 {
+        match self {
+            Self::Bulk(k) => k.radius(),
+            Self::Surface(k) => k.radius,
+        }
+    }
+    pub fn weighted(&self, r: f64, w: f64) -> Result<Encounter> {
+        match self {
+            Self::Bulk(k) => k.weighted(r, w),
+            Self::Surface(k) => k.weighted(r, w),
+        }
+    }
+    pub fn encounter(&self, r: f64, prev: Option<Encounter>) -> Result<Option<Encounter>> {
+        match self {
+            Self::Bulk(k) => k.encounter(r, prev),
+            Self::Surface(k) => k.encounter(r, prev),
+        }
     }
 }

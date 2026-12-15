@@ -48,11 +48,18 @@ pub(crate) fn propagate(
     indices: &[usize],
     rng: &mut Rng,
 ) -> Result<()> {
-    let body = Body::properties(indices.iter().map(|&i| {
+    let mut body = Body::properties(indices.iter().map(|&i| {
         let p = &particles[i];
         let t = &model.templates[p.kind];
         (p.center, t.mass, t.d, t.dr)
     }))?;
+    if indices
+        .iter()
+        .any(|&i| model.templates[particles[i].kind].planar)
+    {
+        let d = crate::plane::quantize(body.d[0]);
+        body.d = [d, d, 0.];
+    }
     let translation = rng.displacement(body.d, model.dt);
     let angles = rng.displacement(body.dr, model.dt);
     apply(

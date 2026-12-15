@@ -23,6 +23,20 @@ impl Particle {
         size: Vec3,
         rng: &mut Rng,
     ) -> Result<Self> {
+        if t.planar {
+            let [x, y, z] = size;
+            return Ok(Self {
+                id,
+                kind,
+                center: [
+                    x * rng.uniform() - x / 2.,
+                    y * rng.uniform() - y / 2.,
+                    -z / 2.,
+                ],
+                offsets: vec![[0.; 3]],
+                states: vec![0],
+            });
+        }
         for _ in 0..1024 {
             let center = size.map(|w| w * rng.uniform() - w / 2.);
             let q = rng.orientation();
