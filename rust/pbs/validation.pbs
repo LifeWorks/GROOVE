@@ -20,8 +20,8 @@ cargo -V
 snapshot="$run/source"
 mkdir "$snapshot"
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/validation.pbs "$snapshot"
-cp -R rust/src rust/tests "$snapshot/rust/"
-find sample_inputs/VALIDATE_SUITE run_code_tests/BimolecularTest3D -type f \
+cp -R rust/src rust/tests rust/examples "$snapshot/rust/"
+find sample_inputs run_code_tests -type f \
     \( -name '*.mol' -o -name '*.inp' \) -print0 | xargs -0 -r cp --parents -t "$snapshot"
 cd "$snapshot"
 find Cargo.toml Cargo.lock rust sample_inputs run_code_tests -type f -print0 | \

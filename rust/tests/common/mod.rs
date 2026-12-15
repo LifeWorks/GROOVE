@@ -21,6 +21,8 @@ impl Temp {
         let dir = Self::new();
         let root = if matches!(name, "pair" | "symmetric") {
             Path::new("tests/fixtures").join(name)
+        } else if name.starts_with("PropagationOnSphereTest/") {
+            Path::new("../run_code_tests").join(name)
         } else {
             Path::new("../sample_inputs/VALIDATE_SUITE").join(name)
         };
@@ -37,7 +39,11 @@ impl Temp {
                 "bimolecular_reversible/rev_3Dto2D" => root.join("parms3dto2d.inp"),
                 "homoTrimer" | "closed_homoTrimer" => root.join("parmTri6.inp"),
                 "hetTrimer" | "trimer" => root.join("parm_autodiff_hetTri.inp"),
-                path if path.starts_with("mem_localization/") => root.join("parms.inp"),
+                path if path.starts_with("mem_localization/")
+                    || path.starts_with("PropagationOnSphereTest/") =>
+                {
+                    root.join("parms.inp")
+                }
                 "sphere" => root.join("parms_sphere.inp"),
                 "implicit_lipid" => root.join("parms.inp"),
                 "clathrin" => root.join("parms_clath_kon1uM.inp"),

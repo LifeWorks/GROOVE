@@ -196,7 +196,8 @@ impl Simulation<'_> {
         let p = &self.particles[i];
         let contact = plane.contact(p.kind);
         let leg = p.offsets[1];
-        let z = (p.center[2] + leg[2] - plane.floor).abs();
+        let z =
+            (p.center[2] + leg[2] - plane.floor - self.model.templates[0].sites[0].offset[2]).abs();
         let group = self.members(i);
         let n = self.anchors(&group);
         let lipid = &self.model.templates[0];

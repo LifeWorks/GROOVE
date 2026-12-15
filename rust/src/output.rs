@@ -81,7 +81,7 @@ impl Simulation<'_> {
                 writeln!(histogram, "{bound}\t{a}: 1. {b}: 1. ")?;
             }
             writeln!(dimers, "{n}\t0\t")?;
-            if self.model.sphere_radius().is_some() {
+            if templates[1].sites.len() == 1 {
                 return writeln!(out, ",{capacity},{free},{bound}");
             }
             let mut counts = [n; 2];

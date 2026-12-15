@@ -495,3 +495,39 @@ fn empty_population_can_restart() {
         "0\niteration: 0\n0\niteration: 7\n"
     );
 }
+
+#[test]
+fn explicit_disabled_cluster_check_preserves_default_solver() {
+    let original = Temp::case("pair");
+    let model = Model::load(original.input()).unwrap();
+    let mut baseline = Simulation::new(&model, 123).unwrap();
+    baseline.step().unwrap();
+    for setting in ["false", "0", "true", "unrecognized"] {
+        let tmp = Temp::case("pair");
+        tmp.replace(
+            "short.inp",
+            "start parameters",
+            &format!("start parameters\n    clusterOverlapCheck = {setting}"),
+        );
+        let parsed = Model::load(tmp.input());
+        if matches!(setting, "false" | "0") {
+            let model = parsed.unwrap();
+            let mut sim = Simulation::new(&model, 123).unwrap();
+            sim.step().unwrap();
+            // Model input bytes differ, so skip the checksum and fingerprint.
+            let payload = |s: &Simulation<'_>| {
+                s.snapshot()
+                    .split_once('\n')
+                    .unwrap()
+                    .1
+                    .split_once(' ')
+                    .unwrap()
+                    .1
+                    .to_owned()
+            };
+            assert_eq!(payload(&sim), payload(&baseline));
+        } else {
+            assert!(parsed.is_err());
+        }
+    }
+}

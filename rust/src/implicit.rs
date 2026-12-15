@@ -38,12 +38,13 @@ impl Surface {
         let [surface, rod] = templates else {
             return Err("expected one plane and one soluble type".into());
         };
+        let single = rod.sites.len() == 1;
         if !surface.implicit
             || rod.implicit
             || rod.planar
             || rows.len() != 1
             || surface.sites.len() != 1
-            || rod.sites.len() != if spherical { 1 } else { 2 }
+            || (!single && (spherical || rod.sites.len() != 2))
             || templates
                 .iter()
                 .any(|t| t.mass <= 0. || t.sites.iter().any(|s| !s.states.is_empty()))
@@ -51,11 +52,12 @@ impl Surface {
             || (!spherical && surface.dr != [0.; 3])
             || (spherical
                 && (surface.dr != [surface.dr[0], surface.dr[0], 0.]
-                    || rod.dr != [rod.dr[0], rod.dr[0], 0.]))
+                    || (rod.dr != [rod.dr[0], rod.dr[0], 0.] && rod.dr != [rod.dr[0]; 3])))
             || surface.d[0] <= 0.
             || rod.d != [rod.d[0]; 3]
             || (!spherical && rod.dr != [rod.dr[0]; 3])
-            || rod.d[0] <= surface.d[0]
+            || rod.d[0] < surface.d[0]
+            || (!single && rod.d[0] == surface.d[0])
         {
             return Err("incompatible implicit surface and rod mobility or template".into());
         }
@@ -73,7 +75,7 @@ impl Surface {
         if x.kind != 1 || y.kind != 0 || product != format!("{}.{}", bound(a), bound(b)) {
             return Err("expected soluble leg followed by the implicit site".into());
         }
-        let half = if spherical {
+        let half = if single {
             crate::sphere::length(rod.sites[0].offset)
         } else {
             rod.sites[x.site ^ 1].offset[2]
@@ -81,7 +83,7 @@ impl Surface {
         let lipid = surface.sites[0].offset[2];
         if half <= 0.
             || lipid <= 0.
-            || (!spherical
+            || (!single
                 && (rod.sites[x.site].offset != [0., 0., -half]
                     || rod.sites[x.site ^ 1].offset != [0., 0., half]))
             || surface.sites[0].offset != [0., 0., lipid]
@@ -101,13 +103,13 @@ impl Surface {
             .split(',')
             .map(str::trim)
             .collect();
-        if spherical {
+        if single {
             if !angles
                 .split_whitespace()
                 .collect::<String>()
                 .eq_ignore_ascii_case("[M_PI,M_PI,nan,nan,nan]")
             {
-                return Err("expected radially aligned spherical sites".into());
+                return Err("expected collinear single-site association".into());
             }
         } else if !angles.starts_with('[')
             || !angles.ends_with(']')
@@ -156,11 +158,15 @@ impl Surface {
         )?
         .dissociation(off)?;
         let floor = -0.5 * size[2] + shift;
-        let height = floor + (shift - lipid).abs() + half;
+        let height = if single {
+            floor + radius + lipid + half
+        } else {
+            floor + (shift - lipid).abs() + half
+        };
         if diffusion <= 0.
             || !area.is_finite()
             || area <= 0.
-            || (!spherical && shift < lipid)
+            || (!single && shift < lipid)
             || (spherical && size[0] * 0.5 <= shift + half + radius)
             || (!spherical && height + half > 0.5 * size[2])
             || size[0].min(size[1]) <= 2. * half
@@ -185,6 +191,17 @@ impl Surface {
     }
 
     fn attach(&self, p: &mut Particle, size: Vec3) {
+        if p.offsets.len() == 1 {
+            // With both theta angles equal to pi, the bond is normal
+            // to the plane and restoring the mass center sets x and y.
+            for (k, delta) in [0.1, -0.1].into_iter().enumerate() {
+                let wall = size[k] / 2.;
+                p.center[k] = reflect(p.center[k] + self.mass_share * delta, -wall, wall);
+            }
+            p.center[2] = self.height;
+            p.offsets[0] = [0., 0., -crate::sphere::length(p.offsets[0])];
+            return;
+        }
         // The serial plane places its temporary partner at (+0.1,-0.1)
         // relative to the rod. After the two right-angle rotations, the
         // contact vector lies in the plane. Restore the lateral mass center.
@@ -258,7 +275,9 @@ impl Simulation<'_> {
             let z = if let Some(sphere) = &plane.sphere {
                 sphere.gap(p)
             } else {
-                (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2.).abs()
+                // Measure from the carrier site, above the physical floor.
+                let lipid = model.templates[0].sites[0].offset[2];
+                (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2. - lipid).abs()
             };
             if z < plane.limit {
                 let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
@@ -322,12 +341,13 @@ impl Simulation<'_> {
                 sphere.validate(p, self.sites.attached[i])?;
                 continue;
             }
-            let half = self.model.templates[1].sites[plane.site ^ 1].offset[2];
+            let half = crate::sphere::length(self.model.templates[1].sites[plane.site].offset);
             let leg = p.offsets[plane.site];
-            let opposite = p.offsets[plane.site ^ 1];
             let distance = crate::spatial::distance;
             if (distance(leg, [0.; 3]) - half).abs() > 1e-8 * half
-                || distance(opposite, leg.map(|v| -v)) > 1e-8 * half
+                || p.offsets
+                    .get(plane.site ^ 1)
+                    .is_some_and(|&opposite| distance(opposite, leg.map(|v| -v)) > 1e-8 * half)
                 || (self.sites.attached[i]
                     && (p.center[2] != plane.height
                         || distance(leg, [0., 0., -half]) > 1e-8 * half))

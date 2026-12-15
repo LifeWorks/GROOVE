@@ -228,11 +228,21 @@ Use observeLabel to count current bonds across rules sharing a label. The output
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/implicit_lipid/parms.inp --check
 ```
 
-The box model supports one finite implicit plane followed by one soluble rod type. The plane template has one upward site, no rotation and equal lateral diffusion. The rod has two opposed sites on the local z axis, isotropic diffusion and faster translation than the plane. The single reversible rule binds the negative leg to the plane. The validated geometry uses two right angles, unconstrained phi angles and omega of π. Supply intrinsic rates. The plane is uniform, with area equal to the product of the box widths. Density times the integrated reaction area must be at most one per step.
+The two-site box model supports one finite implicit plane followed by one soluble rod type. The plane template has one upward site, no rotation and equal lateral diffusion. The rod has two opposed sites on the local z axis, isotropic diffusion and faster translation than the plane. The single reversible rule binds the negative leg to the plane. The validated geometry uses two right angles, unconstrained phi angles and omega of π. Supply intrinsic rates. The plane is uniform, with area equal to the product of the box widths. Density times the integrated reaction area must be at most one per step.
 
 Use `Simulation::surface_bound()` and `surface_free()` for occupancy. Particle IDs, coordinates and explicit graph links exclude the implicit sites. Copy numbers, pair counts and association events include them. The monomer table reports the explicit particles. The legacy table has an additional carrier entry without a column label. V8 stores one occupancy bit per explicit particle, cumulative events and the full random stream. Restore checks rod geometry, pose on the surface, available capacity and event totals. Only explicit particles may receive coordinates.
 
 The library type `SurfaceKernel3D` provides the bulk capture area, planar binding probability, dissociation probability, reflection offset and spherical compartment crossing probability. Rates passed to its constructor are intrinsic, before the half-space factor of two. Use nanometers and microseconds except for the off rate in inverse seconds. The compartment calculation takes a radial coordinate with the boundary itself treated as entry. It does not enable compartment input files.
+
+## Single-site propagation
+
+Both examples under `run_code_tests/PropagationOnSphereTest` support one offset site on a freely rotating particle and an implicit carrier with equal lateral translation. Set both theta angles to π and leave phi and omega unspecified. For the flat geometry the site points downward on capture. Its normal position incorporates the lipid length, the contact distance and the reflecting offset. The distance entering the capture probability is measured to the surface site. The spherical geometry uses the local radial direction. Both support v8 checkpoints.
+
+```bash
+d=run_code_tests/PropagationOnSphereTest
+target/debug/nerdss-rs -f "$d/ParticleDiffusionOnFlatMembrane/parms.inp" --check
+target/debug/nerdss-rs -f "$d/SingleParticleBindingToImplicitLipid/parms.inp" --check
+```
 
 ## Spherical container with implicit surface
 

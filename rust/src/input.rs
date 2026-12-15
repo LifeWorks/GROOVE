@@ -478,7 +478,7 @@ impl Model {
             .map(|x| interval(&x))
             .transpose()?;
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
-        require_disabled(&mut p, &["fromrestart"])?;
+        require_disabled(&mut p, &["fromrestart", "clusteroverlapcheck"])?;
         let mut transition_write = None;
         let geometry = if p.contains_key("overlapseplimit") {
             let limit = nonnegative(&take(&mut p, "overlapseplimit")?)?;

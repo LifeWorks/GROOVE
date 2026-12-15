@@ -293,3 +293,17 @@ qsub rust/pbs/validation.pbs
 Compare two original populations with 100 and 665 rods per type, both with 3,755 implicit sites. The additional 11,900-site probes force persistent and repeated captures. Test all 110 frames for the same table and cursor invariants as above. Restore v10 at each step, validate the graph independently of the reservoir and reject rehashed snapshots with impossible occupancy, pose or particle type. Test both orders of dimer formation and surface attachment, retaining each height during lateral movement. The combined-order tests use geometric invariants. They lack independent C++ traces. The PBS ensemble uses 2,048 seeds at a site gap of 1.5 nm with a six-binomial-standard-error bound.
 
 Check release probabilities to 1e-14 absolute error. For the capture area, use 0.0002 nm² absolute tolerance at rates below 2 and 0.005 nm² at 20. The reference searches for a blocking distance by bisection. Rust computes its resulting flux from the release probability and caps it at the integrated disk flux. At zero off rate only the integrated flux is used. These checks cover two diffusivities and three off rates at the specified density.
+
+### Propagation and secondary inventory
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/propagation.pbs
+python3 -B rust/pbs/extract_propagation.py target/pbs/311644.bcm11
+cargo test --offline --locked -j1 --test coupled propagation:: -- --test-threads=1
+cargo run --locked --offline -j1 --example inventory >target/other.tsv
+diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
+```
+
+Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
+
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The fresh-model result for add files documents the missing base parameters. Three missing templates and malformed input syntax are recorded independently from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.

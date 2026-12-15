@@ -82,14 +82,31 @@ fn verify_trace<'a>(
                 .unwrap()
         };
         let count = actual.next().unwrap();
-        let hash = frame.concat().bytes().fold(0xcbf29ce484222325u64, |h, b| {
-            (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
-        });
-        assert_eq!(
-            format!("{step} {cursor} {count} {hash:016x}"),
-            expected.next().unwrap(),
-            "{name} step {step}"
-        );
+        let expected_row = expected.next().unwrap();
+        let prefix = format!("{step} {cursor} {count} ");
+        let digests = expected_row
+            .strip_prefix(&prefix)
+            .unwrap_or_else(|| panic!("{name} step {step}, expected {expected_row}, got {prefix}"));
+        let digest = |s: &str| {
+            s.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+                (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+            })
+        };
+        let text = frame.concat();
+        let (raw, normalized) = digests
+            .split_once(' ')
+            .map_or((digests, None), |(a, b)| (a, Some(b)));
+        let hash = format!("{:016x}", digest(&text));
+        if hash != raw {
+            // Only frames with negative zeros in the serial trace have
+            // an additional independently computed canonical digest.
+            let canonical = format!("{:016x}", digest(&text.replace(" -0.000000", "  0.000000")));
+            assert_eq!(
+                Some(canonical.as_str()),
+                normalized,
+                "{name} step {step}, got {hash}, expected {raw}"
+            );
+        }
         let values = count
             .split(',')
             .skip(1)
@@ -982,6 +999,80 @@ mod implicit {
             restored.step().unwrap();
         }
         assert_eq!(direct.snapshot(), restored.snapshot());
+    }
+}
+
+mod propagation {
+    use super::*;
+    const DIR: &str = "tests/fixtures/propagation";
+    const FLAT: &str = "PropagationOnSphereTest/ParticleDiffusionOnFlatMembrane";
+    const CURVED: &str = "PropagationOnSphereTest/SingleParticleBindingToImplicitLipid";
+    #[test]
+    fn equal_mobility_and_isotropic_rotation() {
+        for (label, template, capacity, dense) in
+            [("flat", FLAT, 6000, 90000), ("curved", CURVED, 600, 3200)]
+        {
+            for mode in ["free", "near", "population", "capture", "cycle"] {
+                let name = format!("{label}-{mode}");
+                let tmp = Temp::case(template);
+                let file = Path::new(DIR).join(&name);
+                fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+                let model = Model::load(tmp.input()).unwrap();
+                let sites = if matches!(mode, "capture" | "cycle") {
+                    dense
+                } else {
+                    capacity
+                };
+                let n = if mode == "population" { 10 } else { 1 };
+                verify_trace(
+                    &tmp,
+                    &model,
+                    DIR,
+                    &name,
+                    || {
+                        if matches!(mode, "free" | "population") {
+                            Simulation::new(&model, 123)
+                        } else {
+                            Simulation::with_coordinates(&model, 123, file.with_extension("txt"))
+                        }
+                        .unwrap()
+                    },
+                    |sim, counts| {
+                        let [available, free, bound]: [usize; 3] = counts.try_into().unwrap();
+                        assert_eq!(available + bound, sites);
+                        assert_eq!(free + bound, n);
+                        assert_eq!(sim.surface_bound(), bound);
+                        assert_eq!(sim.surface_free(), Some(available));
+                        assert_eq!(sim.links().count(), 0);
+                        assert!(sim.snapshot().starts_with("NERDSS-RS 8 "));
+                    },
+                );
+                for (table, suffix) in [
+                    ("bound_pair_time.dat", "pairs"),
+                    ("event_counters_time.dat", "events"),
+                ] {
+                    assert_eq!(
+                        fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                        fs::read_to_string(Path::new(DIR).join(format!("{name}-{suffix}.txt")))
+                            .unwrap()
+                    );
+                }
+            }
+            super::implicit::continuation(template);
+        }
+    }
+    #[test]
+    fn malformed_single_site_constraints() {
+        for (file, from, to) in [
+            ("short.inp", "M_PI, M_PI", "M_PI, 0"),
+            ("A.mol", "0.01,0.01,0.01", "0.01,0.02,0.01"),
+            ("IL.mol", "[2,2,0.0]", "[2,2,1.0]"),
+            ("A.mol", "0.5000", "0.0000"),
+        ] {
+            let tmp = Temp::case(FLAT);
+            tmp.replace(file, from, to);
+            assert!(Model::load(tmp.input()).is_err(), "{file} {from}");
+        }
     }
 }
 

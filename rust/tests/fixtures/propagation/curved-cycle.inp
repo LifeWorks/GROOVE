@@ -1,0 +1,33 @@
+# Input file
+
+start parameters
+    checkPoint = 1
+    nItr = 11
+    timeStep = 0.2
+    timeWrite = 1
+    trajWrite = 1
+    pdbWrite = 1000
+    restartWrite = 10
+end parameters
+
+start boundaries
+    isSphere = true
+    sphereR  = 50
+end boundaries
+
+start molecules
+    IL : 3200
+    A  : 1
+end molecules
+
+start reactions
+    ### A+IL
+    A(a) + IL(m) <-> A(a!1).IL(m!1)
+    onRate3Dka  = 1000  #ka in nm3/us: kon = 3E7   M-1s-1
+    offRatekb = 1000000000000000.0
+    sigma       = 1  #nm
+    norm1       = [0,0,1]
+    norm2       = [0,0,1]
+    #lipids are normal to membrane plane, so M has theta value,
+    assocAngles = [M_PI, M_PI, nan, nan, nan]
+end reactions

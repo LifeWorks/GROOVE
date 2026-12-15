@@ -3,7 +3,9 @@
 
 def extract_case(run, root, out, template, case):
     source = run / case
-    for mol in (root / "sample_inputs/VALIDATE_SUITE" / template).glob("*.mol"):
+    directory = template if root is None else root / "sample_inputs/VALIDATE_SUITE" / template
+    assert directory.is_dir()
+    for mol in directory.glob("*.mol"):
         assert mol.read_bytes() == (source / mol.name).read_bytes()
     assert len((source / "cpp.trace").read_text().splitlines()) == 12
     for path in ["cpp.trace", "short.inp", "start.txt"]:

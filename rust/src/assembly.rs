@@ -960,7 +960,11 @@ mod localization_tests {
         let mut bound = 0;
         for seed in 1..=2048 {
             let mut sim = Simulation::new(&model, seed).unwrap();
-            sim.particles[0].center = [0., 0., -374.5 - sim.particles[0].offsets[1][2]];
+            sim.particles[0].center = [
+                0.,
+                0.,
+                -374.5 + model.templates[0].sites[0].offset[2] - sim.particles[0].offsets[1][2],
+            ];
             sim.particles[1].center = [50., 50., 0.];
             sim.step().unwrap();
             sim.validate_sites(model.assembly.as_ref().unwrap())
