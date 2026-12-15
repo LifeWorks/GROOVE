@@ -868,23 +868,33 @@ mod branches {
 
 mod implicit {
     use super::*;
-    const BASE: &str = "tests/fixtures/implicit";
-    fn compare(name: &str) {
-        let tmp = Temp::case("implicit_lipid");
-        let file = Path::new(BASE).join(name);
+    fn compare(name: &str, sphere: bool) {
+        let (base, template) = if sphere {
+            ("tests/fixtures/sphere", "sphere")
+        } else {
+            ("tests/fixtures/implicit", "implicit_lipid")
+        };
+        let tmp = Temp::case(template);
+        let file = Path::new(base).join(name);
         fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
         let model = Model::load(tmp.input()).unwrap();
         assert!(model.uses_implicit_surface());
-        let capacity = if matches!(name, "contact" | "cycle") {
-            3900
-        } else {
-            500
+        let capacity = match (sphere, matches!(name, "contact" | "cycle")) {
+            (true, true) => 15000,
+            (true, false) => 600,
+            (false, true) => 3900,
+            (false, false) => 500,
         };
-        let copies = if name == "population" { 200 } else { 1 };
+        let copies = match (name, sphere) {
+            ("population", true) => 500,
+            ("population", false) => 200,
+            _ => 1,
+        };
+        assert_eq!(model.sphere_radius(), sphere.then_some(100.));
         verify_trace(
             &tmp,
             &model,
-            BASE,
+            base,
             name,
             || {
                 if matches!(name, "free" | "population") {
@@ -895,9 +905,15 @@ mod implicit {
                 .unwrap()
             },
             |sim, counts| {
-                let [lipids, b, m, bound]: [usize; 4] = counts.try_into().unwrap();
+                let (lipids, m, bound) = if sphere {
+                    let [l, a, n]: [usize; 3] = counts.try_into().unwrap();
+                    (l, a, n)
+                } else {
+                    let [l, b, m, n]: [usize; 4] = counts.try_into().unwrap();
+                    assert_eq!(b, copies);
+                    (l, m, n)
+                };
                 assert_eq!(lipids + bound, capacity);
-                assert_eq!(b, copies);
                 assert_eq!(m + bound, copies);
                 assert_eq!(sim.surface_bound(), bound);
                 assert_eq!(sim.surface_free(), Some(lipids));
@@ -912,25 +928,44 @@ mod implicit {
         ] {
             assert_eq!(
                 fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
-                fs::read_to_string(Path::new(BASE).join(format!("{name}-{suffix}.txt"))).unwrap()
+                fs::read_to_string(Path::new(base).join(format!("{name}-{suffix}.txt"))).unwrap()
             );
         }
     }
     #[test]
     fn plane_attachment_release_and_surface_motion() {
         for name in ["free", "near", "contact", "cycle"] {
-            compare(name);
+            compare(name, false);
         }
     }
     #[test]
     #[ignore = "population on PBS"]
     fn implicit_population() {
-        compare("population");
+        compare("population", false);
+    }
+    #[test]
+    fn spherical_attachment_and_motion() {
+        for name in ["free", "near", "contact", "cycle"] {
+            compare(name, true);
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn spherical_population() {
+        compare("population", true);
     }
     #[test]
     #[ignore = "population on PBS"]
     fn original_implicit_continuation() {
-        let tmp = Temp::case("implicit_lipid");
+        continuation("implicit_lipid");
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn original_sphere_continuation() {
+        continuation("sphere");
+    }
+    fn continuation(template: &str) {
+        let tmp = Temp::case(template);
         let model = Model::load(tmp.input()).unwrap();
         let mut direct = Simulation::new(&model, 123).unwrap();
         let mut split = Simulation::new(&model, 123).unwrap();

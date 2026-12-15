@@ -57,6 +57,12 @@ impl<'a> Simulation<'a> {
             if let Some(center) = positions[x.kind].next() {
                 supplied.push(slot);
                 x.center = center;
+                if model
+                    .sphere_radius()
+                    .is_some_and(|r| !crate::sphere::inside(x, r))
+                {
+                    return Err("supplied particle outside sphere".into());
+                }
                 if !x.inside(model.size) {
                     return Err(format!("{} outside box", model.templates[x.kind].name));
                 }

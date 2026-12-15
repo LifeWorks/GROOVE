@@ -131,6 +131,10 @@ impl<'a> Simulation<'a> {
         let mut particles = Vec::new();
         for (kind, t) in model.templates.iter().enumerate() {
             if t.implicit {
+                if let Some(r) = model.sphere_radius() {
+                    crate::sphere::carrier(r, &mut rng)?;
+                    continue;
+                }
                 // The serial carrier is initialized with two planar coordinates.
                 rng.uniform();
                 rng.uniform();
@@ -146,6 +150,17 @@ impl<'a> Simulation<'a> {
                         model.size,
                         &mut rng,
                     )?;
+                    if let Some(r) = model.sphere_radius() {
+                        for _ in 0..1024 {
+                            if crate::sphere::inside(&x, r) {
+                                break;
+                            }
+                            x = Particle::create(x.id, kind, t, model.size, &mut rng)?;
+                        }
+                        if !crate::sphere::inside(&x, r) {
+                            return Err("spherical placement failed".into());
+                        }
+                    }
                     x.states.copy_from_slice(states);
                     particles.push(x);
                 }

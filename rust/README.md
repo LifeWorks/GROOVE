@@ -1,6 +1,6 @@
 # Native serial NERDSS in Rust
 
-The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. It also supports a finite implicit surface in a box or sphere. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
 ## Quick start
 
@@ -42,7 +42,7 @@ A successful comparison prints nothing. The default output is a new directory na
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, spherical and compartment input models, general implicit surfaces, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -233,6 +233,16 @@ The box model supports one finite implicit plane followed by one soluble rod typ
 Use `Simulation::surface_bound()` and `surface_free()` for occupancy. Particle IDs, coordinates and explicit graph links exclude the implicit sites. Copy numbers, pair counts and association events include them. The monomer table reports the explicit particles. The legacy table has an additional carrier entry without a column label. V8 stores one occupancy bit per explicit particle, cumulative events and the full random stream. Restore checks rod geometry, pose on the surface, available capacity and event totals. Only explicit particles may receive coordinates.
 
 The library type `SurfaceKernel3D` provides the bulk capture area, planar binding probability, dissociation probability, reflection offset and spherical compartment crossing probability. Rates passed to its constructor are intrinsic, before the half-space factor of two. Use nanometers and microseconds except for the off rate in inverse seconds. The compartment calculation takes a radial coordinate with the boundary itself treated as entry. It does not enable compartment input files.
+
+## Spherical container with implicit surface
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/sphere/parms_sphere.inp --check
+```
+
+Set isSphere = true with positive sphereR in place of WaterBox. The supported model has an implicit surface first and a soluble particle with a single offset site. Both association angles are π. The box and sphere use the same finite reservoir accounting and v8 layout. The input fingerprint distinguishes their geometries. The Cartesian bounding cube in visualization metadata does not define the reflecting boundary.
+
+Coordinates and initial placements must fit the sphere including the site. Free motion reflects the furthest point against the effective radius. For attachment, the virtual surface partner and soluble leg are aligned and the site is projected onto the sphere. During bound motion the center receives the displacement of its radial projection and the offset follows the new radial direction. Reflection can leave the site slightly inside the nominal radius. Release returns the site to the effective reflecting surface. The validation model requests one million iterations. Use PBS for the original population and long runs.
 
 ## Files and restart behavior
 

@@ -27,6 +27,7 @@ mod serial_order;
 mod simulation;
 mod site_rules;
 mod spatial;
+mod sphere;
 mod topology;
 mod transitions;
 mod turnover;

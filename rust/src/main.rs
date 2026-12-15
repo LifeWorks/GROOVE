@@ -95,7 +95,7 @@ fn run() -> Result<(), String> {
         eprintln!("C++ serial neighbor comparison may omit reachable contacts.");
     }
     if model.uses_implicit_surface() {
-        eprintln!("Experimental implicit plane. Attachment geometry and boundary behavior may differ from C++.");
+        eprintln!("Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.");
     } else if model.uses_assembly() {
         eprintln!("Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.");
     } else if model.uses_dynamic_pairs() {

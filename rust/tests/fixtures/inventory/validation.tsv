@@ -18,7 +18,7 @@ mem_localization/SmallBox/FastDsol/IL/parms.inp	3	3	mem_localization/SmallBox/Fa
 mem_localization/SmallBox/FastDsol/parms.inp	3	3	mem_localization/SmallBox/FastDsol/M.mol: expected a planar point with isotropic xy diffusion, no rotation or states
 mem_localization/SmallBox/SlowDsol/parms.inp	3	3	mem_localization/SmallBox/SlowDsol/M.mol: expected a planar point with isotropic xy diffusion, no rotation or states
 michaelis_menten/michaelis.inp	2	2	ok
-sphere/parms_sphere.inp	2	1	missing waterbox
+sphere/parms_sphere.inp	2	1	ok
 trimer/parm_autodiff_hetTri.inp	3	3	ok
 trimer/parm_hetTri.inp	3	9	ok
 unimolecular_reverse/uni_reverse.inp	1	2	ok

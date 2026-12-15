@@ -425,3 +425,50 @@ fn depleted_plane_never_overdraws_capacity() {
     }
     assert!(filled);
 }
+
+#[test]
+fn sphere_cli_rejects_positions_inside_cube_but_outside_sphere() {
+    let tmp = Temp::case("sphere");
+    fs::copy("tests/fixtures/sphere/near.inp", tmp.input()).unwrap();
+    let coords = fs::read_to_string("tests/fixtures/sphere/near.txt").unwrap();
+    fs::write(
+        tmp.0.join("outside.txt"),
+        coords.replace("70.000", "75.000"),
+    )
+    .unwrap();
+    let output = tmp
+        .cmd()
+        .args(["-f", "short.inp", "-c", "outside.txt", "--until", "1"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("outside sphere"));
+    assert!(!tmp.0.join("DATA").exists());
+}
+
+#[test]
+fn spherical_checkpoint_consistency_and_invalid_model() {
+    let tmp = Temp::case("sphere");
+    fs::copy("tests/fixtures/sphere/contact.inp", tmp.input()).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut s =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/sphere/contact.txt").unwrap();
+    s.step().unwrap();
+    assert_eq!(s.surface_bound(), 1);
+    for (row, field, value) in [(2, 2, "80"), (2, 3, "50"), (2, 5, "0.1"), (3, 0, "0")] {
+        corrupt(&s, &model, &tmp, row, field, value);
+    }
+    for (old, new) in [
+        ("sphereR  = 100", "sphereR = 0"),
+        ("isSphere = true", "isSphere = false"),
+        ("[M_PI, M_PI", "[1, M_PI"),
+        (
+            "isSphere = true",
+            "isSphere = true\n WaterBox = [200,200,200]",
+        ),
+    ] {
+        let dir = Temp::case("sphere");
+        dir.replace("short.inp", old, new);
+        assert!(Model::load(dir.input()).is_err());
+    }
+}

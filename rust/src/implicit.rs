@@ -1,4 +1,4 @@
-//! A shared plane with finite capacity and one binding leg per soluble rod.
+//! A shared surface with finite capacity and one binding leg per soluble rod.
 //! No dummy particles or fabricated particle IDs represent the reservoir.
 use crate::{
     input::{finite, nonnegative, remaining, take, Reaction, Template, Vec3},
@@ -11,7 +11,8 @@ use crate::{
 use std::f64::consts::FRAC_PI_2;
 
 #[derive(Debug)]
-pub(crate) struct Plane {
+pub(crate) struct Surface {
+    pub sphere: Option<crate::sphere::Sphere>,
     pub product: String,
     pub site: usize,
     pub capacity: usize,
@@ -26,12 +27,13 @@ pub(crate) struct Plane {
     release: f64,
 }
 
-impl Plane {
+impl Surface {
     pub fn compile(
         templates: &[Template],
         mut rows: Vec<Reaction>,
         dt: f64,
         size: Vec3,
+        spherical: bool,
     ) -> Result<Self> {
         let [surface, rod] = templates else {
             return Err("expected one plane and one soluble type".into());
@@ -41,18 +43,21 @@ impl Plane {
             || rod.planar
             || rows.len() != 1
             || surface.sites.len() != 1
-            || rod.sites.len() != 2
+            || rod.sites.len() != if spherical { 1 } else { 2 }
             || templates
                 .iter()
                 .any(|t| t.mass <= 0. || t.sites.iter().any(|s| !s.states.is_empty()))
             || surface.d != [surface.d[0], surface.d[0], 0.]
-            || surface.dr != [0.; 3]
+            || (!spherical && surface.dr != [0.; 3])
+            || (spherical
+                && (surface.dr != [surface.dr[0], surface.dr[0], 0.]
+                    || rod.dr != [rod.dr[0], rod.dr[0], 0.]))
             || surface.d[0] <= 0.
             || rod.d != [rod.d[0]; 3]
-            || rod.dr != [rod.dr[0]; 3]
+            || (!spherical && rod.dr != [rod.dr[0]; 3])
             || rod.d[0] <= surface.d[0]
         {
-            return Err("expected a slower implicit plane and an isotropic two-site rod".into());
+            return Err("incompatible implicit surface and rod mobility or template".into());
         }
         let row = rows.pop().unwrap();
         let (left, product) = row
@@ -68,12 +73,17 @@ impl Plane {
         if x.kind != 1 || y.kind != 0 || product != format!("{}.{}", bound(a), bound(b)) {
             return Err("expected soluble leg followed by the implicit site".into());
         }
-        let half = rod.sites[x.site ^ 1].offset[2];
+        let half = if spherical {
+            crate::sphere::length(rod.sites[0].offset)
+        } else {
+            rod.sites[x.site ^ 1].offset[2]
+        };
         let lipid = surface.sites[0].offset[2];
         if half <= 0.
             || lipid <= 0.
-            || rod.sites[x.site].offset != [0., 0., -half]
-            || rod.sites[x.site ^ 1].offset != [0., 0., half]
+            || (!spherical
+                && (rod.sites[x.site].offset != [0., 0., -half]
+                    || rod.sites[x.site ^ 1].offset != [0., 0., half]))
             || surface.sites[0].offset != [0., 0., lipid]
         {
             return Err("expected opposed vertical sites and an upward surface normal".into());
@@ -91,7 +101,15 @@ impl Plane {
             .split(',')
             .map(str::trim)
             .collect();
-        if !angles.starts_with('[')
+        if spherical {
+            if !angles
+                .split_whitespace()
+                .collect::<String>()
+                .eq_ignore_ascii_case("[M_PI,M_PI,nan,nan,nan]")
+            {
+                return Err("expected radially aligned spherical sites".into());
+            }
+        } else if !angles.starts_with('[')
             || !angles.ends_with(']')
             || values.len() != 5
             || (finite(values[0])? - FRAC_PI_2).abs() > 1e-7
@@ -111,7 +129,18 @@ impl Plane {
         let shift = base.reflection_offset();
         let rot = half * half * (1. - (4. * rod.dr[2] * dt).sqrt().cos()) / (3. * dt);
         let kernel = SurfaceKernel3D::new(d + rot, dt, radius, on)?;
-        let area = size[0] * size[1];
+        let sphere = spherical.then_some(crate::sphere::Sphere {
+            radius: size[0] * 0.5,
+            shift,
+            leg: half,
+            lipid,
+            contact: radius,
+        });
+        let area = if spherical {
+            std::f64::consts::PI * size[0] * size[0]
+        } else {
+            size[0] * size[1]
+        };
         kernel.planar(radius, surface.copies as f64 / area)?;
         let diffusion = quantize((rod.d[0].recip() + surface.d[0].recip()).recip());
         let inferred = if (diffusion - surface.d[0]).abs() < 1e-10 {
@@ -131,13 +160,15 @@ impl Plane {
         if diffusion <= 0.
             || !area.is_finite()
             || area <= 0.
-            || shift < lipid
-            || height + half > 0.5 * size[2]
+            || (!spherical && shift < lipid)
+            || (spherical && size[0] * 0.5 <= shift + half + radius)
+            || (!spherical && height + half > 0.5 * size[2])
             || size[0].min(size[1]) <= 2. * half
         {
             return Err("unrepresentable implicit surface or insufficient clearance".into());
         }
         Ok(Self {
+            sphere,
             site: x.site,
             capacity: surface.copies,
             area,
@@ -191,7 +222,7 @@ impl Simulation<'_> {
             .map(|p| p.capacity - self.surface_bound())
     }
 
-    pub(crate) fn step_implicit(&mut self, plane: &Plane) -> Result<()> {
+    pub(crate) fn step_implicit(&mut self, plane: &Surface) -> Result<()> {
         let mut trial = self.clone();
         let model = trial.model;
         let rod = &model.templates[1];
@@ -201,13 +232,21 @@ impl Simulation<'_> {
                 *attached = false;
                 released[i] = true;
                 let p = &mut trial.particles[i];
-                p.center[2] = plane.floor - p.offsets[plane.site][2];
+                if let Some(sphere) = &plane.sphere {
+                    sphere.release(p)?;
+                } else {
+                    p.center[2] = plane.floor - p.offsets[plane.site][2];
+                }
             }
         }
         let mut available = trial.surface_free().unwrap();
         let density = available as f64 / plane.area;
         for (i, p) in trial.particles.iter_mut().enumerate() {
             if trial.sites.attached[i] {
+                if let Some(sphere) = &plane.sphere {
+                    sphere.move_bound(p, plane.diffusion, model.dt, &mut trial.rng)?;
+                    continue;
+                }
                 let dp = trial
                     .rng
                     .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
@@ -217,11 +256,19 @@ impl Simulation<'_> {
                 }
                 continue;
             }
-            let z = (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2.).abs();
+            let z = if let Some(sphere) = &plane.sphere {
+                sphere.gap(p)
+            } else {
+                (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2.).abs()
+            };
             if z < plane.limit {
                 let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
                 if !released[i] && available > 0 && draw < plane.kernel.planar(z, density)? {
-                    plane.attach(p, model.size);
+                    if let Some(sphere) = &plane.sphere {
+                        sphere.attach(p, &model.templates)?;
+                    } else {
+                        plane.attach(p, model.size);
+                    }
                     trial.sites.attached[i] = true;
                     available -= 1;
                     trial.associations.total = trial
@@ -233,6 +280,10 @@ impl Simulation<'_> {
                 }
             }
             if !released[i] {
+                if let Some(sphere) = &plane.sphere {
+                    sphere.diffuse(p, rod, model.dt, &mut trial.rng)?;
+                    continue;
+                }
                 let mut size = model.size;
                 let mid = (plane.floor + size[2] / 2.) * 0.5;
                 size[2] -= 2. * mid;
@@ -242,7 +293,11 @@ impl Simulation<'_> {
             }
         }
         if self.iteration == 0 {
+            // The implicit carrier itself draws a proposal only on step one.
             trial.rng.displacement(model.templates[0].d, model.dt);
+            if plane.sphere.is_some() {
+                trial.rng.discard_retry_axes(false);
+            }
         }
         trial.iteration += 1;
         *self = trial;
@@ -251,7 +306,7 @@ impl Simulation<'_> {
 }
 
 impl Simulation<'_> {
-    pub(crate) fn validate_implicit(&self, plane: &Plane) -> Result<()> {
+    pub(crate) fn validate_implicit(&self, plane: &Surface) -> Result<()> {
         let bound = self.surface_bound();
         if bound > plane.capacity
             || bound as u64 > self.association_count()
@@ -259,11 +314,16 @@ impl Simulation<'_> {
         {
             return Err("impossible implicit binding counters".into());
         }
-        let half = self.model.templates[1].sites[plane.site ^ 1].offset[2];
+
         for (i, p) in self.particles.iter().enumerate() {
             if p.kind != 1 || p.id.0 != i as u64 {
                 return Err("invalid implicit model particle".into());
             }
+            if let Some(sphere) = &plane.sphere {
+                sphere.validate(p, self.sites.attached[i])?;
+                continue;
+            }
+            let half = self.model.templates[1].sites[plane.site ^ 1].offset[2];
             let leg = p.offsets[plane.site];
             let opposite = p.offsets[plane.site ^ 1];
             let distance = crate::spatial::distance;

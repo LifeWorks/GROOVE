@@ -159,9 +159,9 @@ fn cli_invalid_options_leave_no_outputs() {
 
 #[test]
 fn structural_inspection_is_not_native_support() {
-    let file = "../sample_inputs/VALIDATE_SUITE/sphere/parms_sphere.inp";
+    let file = "../sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/EL/parms.inp";
     let doc = Document::parse(&fs::read_to_string(file).unwrap()).unwrap();
-    assert_eq!((doc.molecule_count(), doc.reaction_count()), (2, 1));
+    assert_eq!((doc.molecule_count(), doc.reaction_count()), (3, 3));
     assert!(Model::load(file).is_err());
 }
 

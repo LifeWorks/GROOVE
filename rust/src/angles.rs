@@ -286,6 +286,40 @@ impl AssociationAngles {
     }
 }
 
+/// Project a bulk leg and a temporary surface partner to their common
+/// contact axis. The reoriented partner center determines the surface normal.
+pub(crate) fn spherical_normal(
+    p: &Particle,
+    templates: &[crate::input::Template],
+    sphere: &crate::sphere::Sphere,
+) -> Result<Vec3> {
+    let radial = unit(p.center)?;
+    let mut lipid = p.clone();
+    lipid.kind = 0;
+    lipid.center = radial.map(|v| v * (sphere.radius + sphere.contact + sphere.lipid));
+    lipid.offsets[0] = radial.map(|v| -v * sphere.lipid);
+    let target = add(lipid.center, lipid.offsets[0]);
+    let mut donor = p.clone();
+    let axis = unit(sub(add(p.center, p.offsets[0]), target))?;
+    donor.center = sub(add(target, axis.map(|v| v * sphere.contact)), p.offsets[0]);
+    let mut groups = [donor, lipid].map(|body| {
+        let t = &templates[body.kind];
+        Group {
+            members: vec![(0, body)],
+            site: 0,
+            normal: [0., 0., 1.],
+            d: t.d,
+            dr: t.dr[0],
+        }
+    });
+    let angles = AssociationAngles {
+        theta: [Some(PI); 2],
+        ..Default::default()
+    };
+    angles.orient(&mut groups, |_| {})?;
+    unit(groups[1].members[0].1.center)
+}
+
 impl Simulation<'_> {
     fn stage_group(&self, endpoint: Endpoint, normal: Option<Vec3>) -> Result<Group> {
         let key = self.complexes.owner(endpoint.particle);

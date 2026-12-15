@@ -148,12 +148,7 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 6 rejected inputs have two groups of first failures. Some have additional requirements beyond the first diagnostic.
-
-| First failure | Inputs | Remaining model requirements |
-| --- | ---: | --- |
-| Extended surface sites or implicit lipids | 5 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
-| Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
+The five remaining rejected inputs are membrane localization networks. Three use offset sites on explicit surface particles. Two combine soluble reactions with a shared implicit surface. All require coupled control of 3D, mixed and planar encounters.
 
 ### State-specific pairs
 
@@ -264,3 +259,9 @@ qsub rust/pbs/validation.pbs
 Replace each PBS ID with its successful equivalent. The 72 rows cover three relative diffusion constants, four intrinsic rates and six distances. Compare integrated capture area, escape probability and both compartment directions. At zero gap the inward and outward calculations use different contact positions. The absolute tolerances are 1e-10 for ordinary cases and 1e-9 at the highest rate, where the reference uses an asymptotic approximation. Independently integrate the 3D pair probability times 2πr over rings on the plane. Test the large-radius limit and approach to the sphere center.
 
 The implicit plane traces cover free diffusion, reflection, stable binding, release and the original 200-particle population. Check the 11 frames in each case, the six-digit coordinate strings, both event files, free and bound counts, the random cursor and a v8 round trip after every step. Run the untouched input to step 10 and compare a continuation from 5. The single-capacity test places two particles near the plane and checks that simultaneous encounters cannot consume more sites than exist.
+
+### Spherical surface
+
+Use `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/sphere.pbs` with the serial reference build and `python3 -B rust/pbs/extract_implicit.py target/pbs/311622.bcm11 --sphere` after success. To inspect the full 500-particle trajectory, submit `qsub -v SOURCE_JOB=311622.bcm11 rust/pbs/compare_sphere.pbs`. Replace IDs when repeating the procedure. Exact comparisons use the normalized traces in validation.pbs.
+
+Test interior motion, near-wall motion, persistent binding and release with a single soluble particle. Check all 55 frames including the population trace, conservation, event tables, the post-initial random cursor and v8 restoration. Exercise both poles and zero translation separately, and require the reflected site to remain inside the effective boundary after jumps spanning several diameters. An input point inside the bounding cube but outside the sphere must fail before creating output. Reject inconsistent bound-state directions, invalid capacity, malformed coordinates and incompatible angle constraints.

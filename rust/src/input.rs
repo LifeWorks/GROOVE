@@ -39,7 +39,7 @@ pub struct Model {
     pub(crate) size: Vec3,
     pub(crate) templates: Vec<Template>,
     pub(crate) rules: Rules,
-    pub(crate) implicit: Option<crate::implicit::Plane>,
+    pub(crate) implicit: Option<crate::implicit::Surface>,
     pub(crate) assembly: Option<crate::site_rules::Assembly>,
     pub(crate) serial_neighbors: bool,
     pub(crate) fingerprint: u64,
@@ -497,7 +497,16 @@ impl Model {
             None
         };
         remaining(&p)?;
-        let size = array(&take(&mut b, "waterbox")?)?;
+        let spherical = b
+            .get("issphere")
+            .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1");
+        let size = if spherical {
+            b.remove("issphere");
+            let radius = nonnegative(&take(&mut b, "spherer")?)?;
+            [2. * radius; 3]
+        } else {
+            array(&take(&mut b, "waterbox")?)?
+        };
         let volume = size.iter().product::<f64>();
         if volume <= 0. || !volume.is_finite() || size.iter().any(|x| !(2. * x).is_finite()) {
             return Err("invalid waterBox dimensions".into());
@@ -526,13 +535,17 @@ impl Model {
             templates.push(t);
         }
         let planar = templates.iter().any(|t| t.planar);
+        if spherical && !templates.iter().any(|t| t.implicit) {
+            return Err("sphere requires a supported implicit surface".into());
+        }
         let mut implicit = None;
         let (rules, assembly) = if templates.iter().any(|t| t.implicit) {
-            implicit = Some(crate::implicit::Plane::compile(
+            implicit = Some(crate::implicit::Surface::compile(
                 &templates,
                 doc.reactions,
                 dt,
                 size,
+                spherical,
             )?);
             (Rules::default(), None)
         } else if let Some((limit, scale)) = geometry {
@@ -601,7 +614,11 @@ impl Model {
         }
         Ok(self)
     }
-    /// Whether the model has a shared implicit plane.
+    /// Radius in nm for a spherical simulation.
+    pub fn sphere_radius(&self) -> Option<f64> {
+        self.implicit.as_ref()?.sphere.as_ref().map(|s| s.radius)
+    }
+    /// Whether the model has a shared implicit surface.
     pub fn uses_implicit_surface(&self) -> bool {
         self.implicit.is_some()
     }
