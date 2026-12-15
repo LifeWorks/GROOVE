@@ -1,0 +1,39 @@
+# Input file
+
+start parameters
+    nItr = 11
+    timeStep = 1.0
+   #    pdbWrite = 1000
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+end parameters
+
+start boundaries
+    waterBox = [144.22,144.22,144.22] #in nm
+end boundaries
+
+start molecules
+    S : 1 (ser~U) 1 (ser~P)
+    E : 1
+end molecules
+
+start reactions
+    # Rxn Nums: 0,1. MICHAELIS MENTEN#
+    E(kin) + S(ser~U) <-> E(kin!1).S(ser~U!1)
+    onRate3Dka = 100000000.0
+    offRatekb = 0
+    kcat = 1000000000.0
+    sigma = 1
+    coupledRxnLabel = autoP #PERFORM RXN NUM LISTED On DISSOCIATION (prob=kcat/(kcat+offRatekb)
+    norm1=[0,0,1]
+    norm2=[0,0,1]
+    assocAngles=[nan, nan, nan, nan, nan]
+
+    # autoPhosphorylation
+    S(ser~U) -> S(ser~P)
+    rate = 0.0  # s-1. Does not happen spontaneously
+    rxnLabel = autoP
+
+end reactions

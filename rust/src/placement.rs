@@ -47,7 +47,7 @@ impl Simulation<'_> {
                 for &j in &pending {
                     let p = &self.particles[j];
                     if i == j
-                        || !rule.compatible(self.particles[i].kind, p.kind)
+                        || !rule.compatible(&self.particles[i], p)
                         || distance(center, p.center) >= radius
                     {
                         continue;
@@ -62,13 +62,14 @@ impl Simulation<'_> {
                         return Err("failed to place non-overlapping points after 50 passes".into());
                     }
                     let old = cell_index(p.center, width);
-                    let next = Particle::create(
+                    let mut next = Particle::create(
                         p.id,
                         p.kind,
                         &self.model.templates[p.kind],
                         self.model.size,
                         &mut self.rng,
                     )?;
+                    next.states.clone_from(&p.states);
                     let new = cell_index(next.center, width);
                     if old != new {
                         cells.get_mut(&old).unwrap().remove(&j);

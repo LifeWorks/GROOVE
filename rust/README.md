@@ -42,7 +42,7 @@ A successful comparison prints nothing. The default output is a new directory na
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, general binding networks, coupled rules, explicit checkOverlap, spherical and compartment models, implicit lipids, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general binding networks, coupled destruction, explicit checkOverlap, spherical and compartment models, implicit lipids, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -71,13 +71,29 @@ work=$(mktemp -d target/symmetric.XXXXXX)
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
-- Use exactly one rule, either `A(a) + R(r) <-> A(a!1).R(r!1)` with two types or `A(a) + A(a) <-> A(a!1).A(a!1)` with one. Each type must have one stateless site at COM, positive mass, positive isotropic D and zero Dr. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Additional rules, fixed links and C++ import are rejected.
+- Use exactly one rule, either `A(a) + R(r) <-> A(a!1).R(r!1)` with two types or `A(a) + A(a) <-> A(a!1).A(a!1)` with one. Each type must have one site at COM, positive mass, positive isotropic D and zero Dr. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. The only additional rule permitted here is the labeled change below. Fixed links and C++ import are rejected.
 - The alternative pair of fields is onRate3DMacro in µM⁻¹ s⁻¹ and offRateMacro in s⁻¹. Always use both macro fields together. For a symmetric pair, the radial calculation doubles the intrinsic on-rate. When using macro rates it instead doubles the macro on-rate before the distinct-type conversion. Supply the original input rates without any manual adjustment. Rust rejects rates at or above the diffusion limit, where a finite intrinsic rate cannot be inferred. Check a complete example with `target/debug/nerdss-rs -f run_code_tests/BimolecularTest3D/parms3d.inp --check`. Use PBS for its full population.
 - `PairKernel3D` uses relative diffusion D equal to the sum of the two diffusivities. The encounter zone ends at `sigma + 3 sqrt(6 D dt)`. A surviving pair carries its previous separation and accumulated density ratio into the next calculation. Leaving the zone or binding drops this history. A probability outside [0,1] fails the step and preserves the previous state.
 - Dissociation is sampled first. Newly released and newly bound points skip diffusion that step. Association moves the endpoints along their connecting line to sigma in proportion to their diffusivities. Existing dimers undergo rigid translation. On release the first endpoint moves 1e-9 nm along x away from its partner, limited by the wall. Free sites that can react must stay apart by sigma, allowing 1e-10 relative roundoff. Initial placement scans ordered pairs and updates the grid after each relocation. Remaining conflicts after 50 passes fail explicitly.
 - Candidates use serial cell and neighbor order. Particle visits follow storage order. Existing dimers draw their displacement at their first member. The public `--contacts` query still sorts by stable ID.
 - Each mobile point retries an overlapping proposal up to ten times from its original center. Later mobile partners can be redrawn together. Already visited points and newly formed dimers stay fixed during these retries. A third point can move away from a newly released site. If a compatible free pair still overlaps after the sweep, Rust restores the free centers and cancels any releases that would still expose an overlap. This last check also catches long jumps from outside the candidate zone. It goes beyond the original C++ sweep.
 - Bound sites and incompatible types have no general excluded volume. **Thin boxes can diverge from C++ starting on the first step.** In the tested 5 nm box the reference missed a free pair closer than sigma. Rust retains all candidates in radial range across grid layers and enforces separation. The tested 500-step runs do not establish long-run equilibrium or production performance.
+
+### State-dependent release
+
+The original michaelis_menten example uses one state-specific binding rule and a labeled state change. A release can change the state of one partner. That endpoint then stops participating in the original rule. Each state has its own free-count column. Use short segments on the login node. The original file requests 20 million iterations.
+
+```bash
+exe=target/debug/nerdss-rs
+d=sample_inputs/VALIDATE_SUITE/michaelis_menten
+work=$(mktemp -d target/coupled.XXXXXX)
+"$exe" -f "$d/michaelis.inp" -s 123 --until 4 --out "$work/first"
+"$exe" -f "$d/michaelis.inp" -r "$work/first/restart.rsdat" --until 10 --out "$work/rest"
+"$exe" -f "$d/michaelis.inp" -s 123 --until 10 --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
+```
+
+Use distinct particle types and intrinsic rates for this extension. Supply `coupledRxnLabel` and a nonnegative `kcat` on the reversible rule. The following one-way change must have the same `rxnLabel`, an independent rate of zero and an explicit change of state on one of the original sites. The total release rate is `offRatekb + kcat` and must be finite and positive. The conditional probability of changing state is `kcat / (offRatekb + kcat)`. A release without a change leaves the original states available for later events. The v3 snapshot already stores the required states.
 
 ## Fixed groups and site distances
 

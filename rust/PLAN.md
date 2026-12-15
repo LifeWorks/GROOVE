@@ -70,3 +70,16 @@ Reuse a verified serial C++ build with the PBS population job. Seed 123, 25 step
 2. Audit the restrictions on a single dynamic pair rule, multiple site types and additional nonreactive particles. Identify where particle slots, site IDs and rule identity enter candidate lookup, encounter history, output and restart. Select the smallest independently verifiable extension from the inventory.
 3. Before enabling an extension, freeze small serial reference cases, including invalid configurations and competing sites. Require separate geometry and accounting tests, unchanged v1/v2/v3 readers, exact split-run results and explicit rejection of ambiguous rules. Introduce a new checkpoint version if the old representation loses information.
 4. Repeat the population, multi-seed and release regressions through PBS. Keep the thin-box difference visible. Record any new differences, test evidence and remaining support gaps in STATUS.md before advancing to more complex geometries or MPI.
+
+### Stage 6e state-dependent pair protocol
+
+The single-site particle ID is the slot. One pair rule and one endpoint per particle make the rule and site implicit in each v3 encounter. State values already occur in every particle row. Preserve the v3 encoding while these invariants hold. Validate bound and surviving pairs against both state and type, keep states during relocation, and restore all affected attributes on release rollback. Counts must omit the bound state from the free columns.
+
+First compare the original 117-point rectangular example over a short interval and controlled one- and four-pair cases. Freeze C++ output before implementing the extension. Check both release outcomes, the ineligible product, random draw order, mixed initial states, conservation, malformed labels, and continuation across free, bound and converted states. Reject unsupported independent changes and ambiguous coupling. Run the statistical checks and release regression in PBS. Further work on multiple sites or fluctuating populations must remove the identity assumptions first.
+
+## Stage 6f verification order
+
+1. Compare isolated and competing point rules, reverse declaration order, unequal radii, inert spectators, and concurrent releases with the same serial executable. Include a pair in the encounter zone of two different rules. Capture the actual output column order.
+2. Build an unambiguous lookup by unordered type and site state. Use the maximum radius and cutoff only for neighbor discovery. Select the exact kernel for placement, sweep, event selection, encounter restoration and geometry checks. Reject duplicate or ambiguous rules before initialization. Preserve release order per rule.
+3. Keep v3 while site zero and immutable kind/state at each bound or surviving encounter uniquely select a rule. Validate each restored key before indexing. Confirm exact restart after simultaneous events and distinguish every product in the count output. Test the earlier single-rule cases again.
+4. Once verified, separate stable IDs from dynamic simulation slots before adding births and removals to the pair engine. Preserve the original serial order where possible. Check full release tests in PBS at each checkpoint.

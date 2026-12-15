@@ -11,7 +11,7 @@ cargo test --locked --offline -j 1 -- --test-threads=1
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps -j 1
 ```
 
-The Rust workflow also runs these checks. Four multi-seed tests and two 2,000-point tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
+The Rust workflow also runs these checks. Five multi-seed tests and two 2,000-point tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
 
 ## What the tests establish
 
@@ -148,11 +148,21 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 20 rejected inputs have four groups of first failures. Some have additional requirements beyond the first diagnostic.
+The current 19 rejected inputs have four groups of first failures. Some have additional requirements beyond the first diagnostic.
 
 | First failure | Inputs | Remaining model requirements |
 | --- | ---: | --- |
 | Unsupported parameter fields | 9 | clathrin, trimers and hexamer use multiple sites and oriented binding. Some use several competing rules. |
 | Explicit or implicit lipid flag | 8 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
-| Unsupported reaction | 2 | clock_model mixes reversible pairs and population changes. michaelis_menten combines a state-specific pair with a coupled change. |
+| Unsupported reaction | 1 | clock_model mixes reversible pairs and population changes. |
 | Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
+
+### State-specific pairs
+
+Run `cargo test --locked --offline -j 1 --test coupled -- --test-threads=1`. The six traces use seed 123 with 11 frames each. Compare the count header, printed count rows, ordered XYZ digests and all 60 available RNG cursors. Restore every frame including the initial frame and require the last snapshot to equal uninterrupted execution. Each step must preserve the two independently counted populations and the converted count cannot decrease. Check separately that changing the state on a bond or in a surviving encounter invalidates a snapshot even with its checksum recomputed.
+
+The original short run has 117 particles and no binding in the sampled interval. Five controlled runs cover an encounter without binding, release with and without a state change, a mixture of eligible and ineligible states and simultaneous releases. A matching independent rule with rate zero consumes a draw at each free eligible site except during a release step. The two deterministic outcomes have RNG cursors 20 and 24 at step 2. The second case retains an eligible pair and visits both endpoints.
+
+The separate PBS ensemble starts from a single bound pair. Check the original release probability at the supplied time step before setting it to 0.5 to measure both outcomes over 8,192 independent seeds. Keep the original conditional probability 0.75. Each estimate must lie within six binomial standard errors, using the actual release count for the conditional estimate.
+
+To refresh the fixtures, submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/point_reference.pbs` with an available serial reference job ID. Inspect the final exit code and each cpp.log before using `python3 -B rust/pbs/extract_points.py target/pbs/JOBID`. The extractor writes the six shortened inputs, supplied coordinates and C++-only traces. Review their diff before committing.

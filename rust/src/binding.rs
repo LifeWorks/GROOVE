@@ -21,7 +21,7 @@ impl Simulation<'_> {
         for c in self.nearby_sites(radius)? {
             let (i, j) = slots(c.a, c.b);
             if c.distance < radius * (1. - 1e-10)
-                && rule.compatible(self.particles[i].kind, self.particles[j].kind)
+                && rule.compatible(&self.particles[i], &self.particles[j])
                 && !self.complexes.linked(c.a.particle)
                 && !self.complexes.linked(c.b.particle)
             {
@@ -53,8 +53,7 @@ impl Simulation<'_> {
         for (a, b) in self.links() {
             let (i, j) = slots(a, b);
             let (p, q) = (&self.particles[i], &self.particles[j]);
-            if !rule.compatible(p.kind, q.kind)
-                || (distance(p.center, q.center) / radius - 1.).abs() > 1e-10
+            if !rule.compatible(p, q) || (distance(p.center, q.center) / radius - 1.).abs() > 1e-10
             {
                 return Err("invalid dynamic bond geometry".into());
             }
@@ -64,10 +63,7 @@ impl Simulation<'_> {
                 || b.0 >= self.next_id
                 || self.complexes.linked(a)
                 || self.complexes.linked(b)
-                || !rule.compatible(
-                    self.particles[a.0 as usize].kind,
-                    self.particles[b.0 as usize].kind,
-                )
+                || !rule.compatible(&self.particles[a.0 as usize], &self.particles[b.0 as usize])
                 || encounter.probability() >= 1.
                 || self.iteration == 0
             {
@@ -167,8 +163,8 @@ impl Simulation<'_> {
                 for &(a, b) in &before.complexes.dynamic_bonds {
                     let (i, j) = slots(a, b);
                     if cancel[i] || cancel[j] {
-                        self.particles[i].center = before.particles[i].center;
-                        self.particles[j].center = before.particles[j].center;
+                        self.particles[i].clone_from(&before.particles[i]);
+                        self.particles[j].clone_from(&before.particles[j]);
                     }
                 }
                 let old = before.complexes.dynamic_bonds.iter().filter(|&&(a, b)| {
@@ -217,7 +213,7 @@ impl Simulation<'_> {
             let (i, j) = slots(edges[index].0, edges[index].1);
             // break_interaction.cpp shifts the first reactant by 1e-9 nm
             // away from contact along x. Keep it inside the reflecting box.
-            let (a, b) = if self.particles[i].kind == rule.kinds[0] {
+            let (a, b) = if self.particles[i].matches(rule.reactants[0]) {
                 (i, j)
             } else {
                 (j, i)
@@ -230,6 +226,18 @@ impl Simulation<'_> {
             };
             let half = self.model.size[0] * 0.5;
             trial.particles[a].center[0] = (x + dx).clamp(-half, half);
+            if let Some(change) = &rule.coupling {
+                // Draw immediately after each successful selection, including
+                // the two deterministic endpoints of the probability range.
+                if trial.rng.uniform() < change.chance {
+                    let index = if self.particles[a].matches(change.source) {
+                        a
+                    } else {
+                        b
+                    };
+                    trial.particles[index].states[change.source.site] = change.target;
+                }
+            }
             occupied[i] = false;
             occupied[j] = false;
             frozen[i] = true;
@@ -249,7 +257,7 @@ impl Simulation<'_> {
             let (i, j) = slots(c.a, c.b);
             !occupied[i]
                 && !occupied[j]
-                && rule.compatible(self.particles[i].kind, self.particles[j].kind)
+                && rule.compatible(&self.particles[i], &self.particles[j])
                 && c.distance < cutoff
         });
         crate::serial_order::order(&mut contacts, &self.particles, self.model.size, cutoff);
@@ -283,6 +291,15 @@ impl Simulation<'_> {
             .collect();
         let mut frozen = vec![false; self.population()];
         let mut retained = self.release(&mut trial, rule, &mut occupied, &mut frozen);
+        if let Some(change) = &rule.coupling {
+            // The serial state-change pass visits free source sites even
+            // for a zero independent rate. Freshly released sites skip it.
+            for (i, p) in trial.particles.iter().enumerate() {
+                if !occupied[i] && !frozen[i] && p.matches(change.source) {
+                    trial.rng.uniform();
+                }
+            }
+        }
         // The staged graph is empty. The occupancy mask excludes retained
         // dimers, while both released sites take part in zero-rate visits.
         let candidates = trial.candidates(&occupied, kernel.cutoff())?;
@@ -472,5 +489,44 @@ mod tests {
         };
         check("contact", count, 8192, 0.36819736011401283);
         check("release", released, count, 0.5);
+    }
+    #[test]
+    #[ignore = "PBS only, independent coupled release statistics"]
+    fn coupled_release_ensemble() {
+        let mut model =
+            Model::load("../sample_inputs/VALIDATE_SUITE/michaelis_menten/michaelis.inp").unwrap();
+        for template in &mut model.templates {
+            template.copies = 1;
+            template.groups[0].0 = 1;
+        }
+        // Accelerate time while keeping the two original release rates.
+        let rule = model.rules.pair.as_mut().unwrap();
+        assert!((rule.off - (1. - (-4e-6_f64).exp())).abs() < 1e-16);
+        assert_eq!(rule.coupling.as_ref().unwrap().chance, 0.75);
+        rule.off = 0.5;
+        let mut released = 0;
+        let mut converted = 0;
+        for seed in 1..=8192 {
+            let mut sim = Simulation::new(&model, seed).unwrap();
+            sim.particles[0].center = [-0.5, 0., 0.];
+            sim.particles[1].center = [0.5, 0., 0.];
+            sim.complexes = Complexes::build(
+                &model,
+                &sim.particles,
+                [(Endpoint::new(0, 0), Endpoint::new(1, 0))],
+            )
+            .unwrap();
+            sim.step().unwrap();
+            let bound = sim.complexes.len();
+            let state = sim.particles[0].states[0];
+            assert!(state + bound <= 1);
+            released += 1 - bound;
+            converted += state;
+        }
+        for (hits, n, p) in [(released, 8192, 0.5), (converted, released, 0.75)] {
+            let observed = hits as f64 / n as f64;
+            eprintln!("coupled {hits}/{n} = {observed:.8}, expected {p:.8}");
+            assert!((observed - p).abs() < 6. * (p * (1. - p) / n as f64).sqrt());
+        }
     }
 }

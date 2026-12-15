@@ -1,6 +1,7 @@
 //! Compile site and state names to indices once, before initializing particles.
 use crate::{
-    input::{nonnegative, remaining, Reaction, Template},
+    input::{nonnegative, remaining, Fields, Reaction, Template},
+    simulation::Particle,
     Result,
 };
 
@@ -59,15 +60,16 @@ impl Rules {
         volume: f64,
     ) -> Result<Self> {
         let mut rules = Self::default();
-        if rows.len() == 1
+        if (1..=2).contains(&rows.len())
             && rows[0].expression.contains("<->")
             && (rows[0].fields.contains_key("onrate3dka")
                 || rows[0].fields.contains_key("onrate3dmacro"))
         {
-            let row = rows.into_iter().next().unwrap();
+            let mut rows = rows.into_iter();
+            let row = rows.next().unwrap();
             let line = row.line;
             rules.pair = Some(
-                PairRule::compile(row, templates, dt)
+                PairRule::compile(row, rows.next(), templates, dt)
                     .map_err(|e| format!("reaction line {line}: {e}"))?,
             );
             return Ok(rules);
@@ -130,27 +132,93 @@ impl Rules {
     }
 }
 
+/// A labeled state transition that can occur only on dissociation.
+#[derive(Debug)]
+pub(crate) struct Coupling {
+    pub source: Pattern,
+    pub target: usize,
+    pub chance: f64,
+}
+
+impl Coupling {
+    fn compile(
+        mut row: Reaction,
+        fields: &mut Fields,
+        templates: &[Template],
+        reactants: [Pattern; 2],
+        release: &mut f64,
+    ) -> Result<Self> {
+        let label = fields
+            .remove("coupledrxnlabel")
+            .ok_or("missing coupledRxnLabel")?;
+        if row.fields.remove("rxnlabel").as_ref() != Some(&label) {
+            return Err(format!("no matching state change for {label}"));
+        }
+        if nonnegative(
+            &row.fields
+                .remove("rate")
+                .ok_or("missing state-change rate")?,
+        )? != 0.
+        {
+            return Err("coupled state change requires a zero independent rate".into());
+        }
+        remaining(&row.fields)?;
+        let (from, to) = row
+            .expression
+            .split_once("->")
+            .ok_or("missing state change")?;
+        let source = Pattern::parse(from, templates)?;
+        let product = Pattern::parse(to, templates)?;
+        if !reactants.contains(&source)
+            || source.kind != product.kind
+            || source.site != product.site
+            || source.state.is_none()
+            || source == product
+            || reactants[0].kind == reactants[1].kind
+        {
+            return Err("coupled transition must change one distinct reactant state".into());
+        }
+        let target = product.state.ok_or("missing coupled product state")?;
+        let rate = nonnegative(&fields.remove("kcat").ok_or("missing kcat")?)?;
+        *release += rate;
+        if !release.is_finite() || *release <= 0. {
+            return Err("invalid total release rate".into());
+        }
+        Ok(Self {
+            source,
+            target,
+            chance: rate / *release,
+        })
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct PairRule {
-    pub kinds: [usize; 2],
+    pub reactants: [Pattern; 2],
+    pub coupling: Option<Coupling>,
     pub kernel: crate::PairKernel3D,
     pub off: f64,
     pub product: String,
 }
 
 impl PairRule {
-    pub fn compatible(&self, a: usize, b: usize) -> bool {
-        self.kinds == [a, b] || self.kinds == [b, a]
+    pub fn compatible(&self, a: &Particle, b: &Particle) -> bool {
+        let [first, second] = self.reactants;
+        (a.matches(first) && b.matches(second)) || (b.matches(first) && a.matches(second))
     }
 
-    fn compile(row: Reaction, templates: &[Template], dt: f64) -> Result<Self> {
+    fn compile(
+        row: Reaction,
+        change: Option<Reaction>,
+        templates: &[Template],
+        dt: f64,
+    ) -> Result<Self> {
         let invalid = || format!("unsupported reaction {}", row.expression);
         let (left, product) = row.expression.split_once("<->").ok_or_else(invalid)?;
         let (a, b) = left.split_once('+').ok_or_else(invalid)?;
         if !(1..=2).contains(&templates.len())
             || templates.iter().any(|t| {
                 t.sites.len() != 1
-                    || !t.sites[0].states.is_empty()
                     || t.sites[0].offset != [0.; 3]
                     || t.d[0] <= 0.
                     || t.d != [t.d[0]; 3]
@@ -159,17 +227,22 @@ impl PairRule {
             })
         {
             return Err(
-                "expected one or two isotropic single-site point types without states or rotation"
-                    .into(),
+                "expected one or two isotropic single-site point types without rotation".into(),
             );
         }
         let bound = |s: &str| s.replace(')', "!1)");
-        let kinds = [
-            Pattern::parse(a, templates)?.kind,
-            Pattern::parse(b, templates)?.kind,
-        ];
+        let reactants = [Pattern::parse(a, templates)?, Pattern::parse(b, templates)?];
+        let kinds = reactants.map(|p| p.kind);
+        for p in reactants {
+            if !templates[p.kind].sites[p.site].states.is_empty() && p.state.is_none() {
+                return Err("stateful point reactants require an explicit state".into());
+            }
+        }
         let symmetric = kinds[0] == kinds[1];
-        if symmetric != (templates.len() == 1) || product != format!("{}.{}", bound(a), bound(b)) {
+        if (symmetric && reactants[0] != reactants[1])
+            || symmetric != (templates.len() == 1)
+            || product != format!("{}.{}", bound(a), bound(b))
+        {
             return Err(invalid());
         }
         let mut fields = row.fields;
@@ -201,18 +274,30 @@ impl PairRule {
         // Applying the factor before the macro conversion cancels the half
         // in the C++ parser and gives the same release rate.
         let factor = if symmetric { 2. } else { 1. };
-        let (rate, release) = if macro_rates {
+        let (rate, mut release) = if macro_rates {
             let on = number("onrate3dmacro")?;
             let effective = if on <= 1e-15 { 0. } else { on * factor };
             intrinsic_rates(effective, number("offratemacro")?, sigma, diffusion)?
         } else {
             (factor * number("onrate3dka")?, number("offratekb")?)
         };
+        let coupling = match change {
+            Some(_) if macro_rates => return Err("coupling requires intrinsic rates".into()),
+            Some(row) => Some(Coupling::compile(
+                row,
+                &mut fields,
+                templates,
+                reactants,
+                &mut release,
+            )?),
+            None => None,
+        };
         remaining(&fields)?;
         let off = probability(release, dt);
         let kernel = crate::PairKernel3D::new(diffusion, dt, sigma, rate)?;
         Ok(Self {
-            kinds,
+            reactants,
+            coupling,
             kernel,
             off,
             product: product.to_string(),

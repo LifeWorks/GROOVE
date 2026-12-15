@@ -49,7 +49,7 @@ impl Particle {
                     .all(|v| (self.center[i] + v[i]).abs() <= size[i] / 2. + 1e-12)
         })
     }
-    fn matches(&self, pattern: Pattern) -> bool {
+    pub(crate) fn matches(&self, pattern: Pattern) -> bool {
         self.kind == pattern.kind && pattern.state.is_none_or(|s| s == self.states[pattern.site])
     }
     pub(crate) fn propagate(

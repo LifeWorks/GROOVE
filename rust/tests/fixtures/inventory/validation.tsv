@@ -17,7 +17,7 @@ mem_localization/SmallBox/FastDsol/EL/parms.inp	3	3	mem_localization/SmallBox/Fa
 mem_localization/SmallBox/FastDsol/IL/parms.inp	3	3	mem_localization/SmallBox/FastDsol/IL/M.mol: unsupported isimplicitlipid=true
 mem_localization/SmallBox/FastDsol/parms.inp	3	3	mem_localization/SmallBox/FastDsol/M.mol: unsupported islipid=true
 mem_localization/SmallBox/SlowDsol/parms.inp	3	3	mem_localization/SmallBox/SlowDsol/M.mol: unsupported islipid=true
-michaelis_menten/michaelis.inp	2	2	reaction line 24: unsupported reaction E(kin)+S(ser~U)<->E(kin!1).S(ser~U!1)
+michaelis_menten/michaelis.inp	2	2	ok
 sphere/parms_sphere.inp	2	1	missing waterbox
 trimer/parm_autodiff_hetTri.inp	3	3	unsupported fields: overlapseplimit, scalemaxdisplace
 trimer/parm_hetTri.inp	3	9	unsupported fields: overlapseplimit, scalemaxdisplace

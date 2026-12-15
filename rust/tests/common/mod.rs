@@ -31,7 +31,13 @@ impl Temp {
             }
         }
         fs::copy(
-            Path::new("tests/fixtures").join(name).join("short.inp"),
+            if name == "michaelis_menten" {
+                Path::new("../sample_inputs/VALIDATE_SUITE")
+                    .join(name)
+                    .join("michaelis.inp")
+            } else {
+                Path::new("tests/fixtures").join(name).join("short.inp")
+            },
             dir.0.join("short.inp"),
         )
         .unwrap();
