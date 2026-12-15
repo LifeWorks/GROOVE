@@ -95,6 +95,7 @@ impl Simulation<'_> {
     // Give each particle a separate key when looking for loop closure.
     pub(crate) fn all_free_sites(&self, radius: f64) -> Result<Vec<Contact>> {
         let mut pairs = Vec::new();
+        let rules = self.model.assembly.as_ref().ok_or("missing site rules")?;
         visit(
             self.sites()
                 .filter(|p| self.partner(p.key).is_none())
@@ -104,7 +105,7 @@ impl Simulation<'_> {
                 }),
             radius,
             |pair| {
-                if pair.a.site != pair.b.site {
+                if rules.lookup(self, [pair.a, pair.b]).is_some() {
                     pairs.push(pair);
                 }
                 true

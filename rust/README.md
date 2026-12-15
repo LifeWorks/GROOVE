@@ -1,6 +1,6 @@
 # Native serial NERDSS in Rust
 
-The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and a restricted two-site assembly model in a reflecting rectangular box. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
 ## Quick start
 
@@ -42,7 +42,7 @@ A successful comparison prints nothing. The default output is a new directory na
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the two-site assembly model, spherical and compartment models, implicit lipids, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, spherical and compartment models, implicit lipids, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -203,7 +203,7 @@ target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp --
 
 These examples request up to a billion iterations. Submit simulations through PBS. The measured comparisons cover ten steps.
 
-- Use isotropic 3D types with identical site offsets and diffusion coefficients, two stateless sites away from COM, positive mass and checkOverlap enabled. Each reversible rule connects complementary site indices. Supply onRate3Dka or onRate3DMacro, offRatekb, positive sigma, two normals, five angles and loopCoopFactor. The parser accepts M_PI and nan. Set overlapSepLimit and scaleMaxDisplace explicitly. The optional bindRadSameCom defaults to 1.1.
+- Use isotropic 3D types with identical site offsets and diffusion coefficients, two stateless sites away from COM, positive mass and checkOverlap enabled. Each reversible rule connects complementary site indices. Supply onRate3Dka or onRate3DMacro, offRatekb, positive sigma, two normals, five angles and loopCoopFactor. The parser accepts M_PI and nan. Set overlapSepLimit explicitly. The default scaleMaxDisplace is 100. The optional bindRadSameCom defaults to 1.1.
 - The active product sites carry !1. Listing the other site requires it to be free, adding !* requires it to be occupied, and omitting it imposes no condition. Conditional rules for the same unordered endpoints share a product count, geometry and release probability. Overlapping conditions require identical forward and closure rates. Loop release uses the smallest correction for this product.
 - Set countTransition = true and transitionMatrixSize (1 to 1024) per tracked type. The transition file contains cumulative matrices and lifetimes in seconds. Rows represent destination sizes and columns represent source sizes. Updates follow serial merge and split events. The transitionWrite interval defaults to max(1, floor(nItr / 10)). Each segment also writes its initial and final state. Size overflow stops the step.
 - For comparison only, pass `--serial-neighbors` to restrict encounters to adjacent C++ center cells. These cells can be too thin to cover every possible encounter. The default retains all reachable candidates. Use the same option when resuming a comparison run. The option changes the model fingerprint.
@@ -211,6 +211,16 @@ These examples request up to a billion iterations. Submit simulations through PB
 - Distinct-site encounters use the translational mobility of the components plus the rotational contribution at each site's distance from the component center. A loop within bindRadSameCom times sigma uses mean `0.602 * onRate3Dka * loopCoopFactor * timeStep`. Its probability is one minus the exponential of the negative mean. A release that leaves a loop connected is thinned by this probability divided by the mean, with limiting value one at zero.
 - Copy numbers report each free site and the bound product separately. The event tables distinguish loop count, failed placements, dimer formation and assembly by size of the smaller component. The native v5 snapshot includes both endpoint IDs and sites, diffusion coefficients, survivor weights, free-site order, bond order and cumulative counters. With transition tracking enabled the solver writes v6. It appends the last event step, per-particle clocks, matrix and lifetime lists in steps for each tracked type. Both formats require matching input and templates.
 - The comparison does not cover all orderings or long runs. Trial poses that would cross a wall are rejected. Degenerate poses and wall failures share the span counter. The overlap fallback and group retry order can diverge from C++. Large assemblies currently copy and rebuild component data on binding and release.
+
+## Single-type assemblies with more than two sites
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1uM.inp --check
+```
+
+The single-type extension accepts 3 to 64 stateless sites on a non-collinear 3D template, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric rules require intrinsic rates. The bulk encounter kernel doubles the on rate for identical sites. Conditions on auxiliary sites are limited to the two-site solver. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
+
+Use observeLabel to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
 
 ## Files and restart behavior
 

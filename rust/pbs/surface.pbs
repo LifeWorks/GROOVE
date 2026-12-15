@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N nerdss-surface
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the serial reference build ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss" "$ref/obj/reactions/functions_implicitlipid.o" rust/pbs/surface_reference.cpp
+cd "$ref"
+g++ -std=c++11 -O0 -Iinclude $(gsl-config --cflags) "$root/rust/pbs/surface_reference.cpp" obj/reactions/functions_implicitlipid.o $(gsl-config --libs) -o "$run/surface"
+cd "$run"
+./surface >surface.txt
+test "$(wc -l < surface.txt)" = 72

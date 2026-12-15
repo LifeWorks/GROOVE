@@ -95,7 +95,7 @@ fn run() -> Result<(), String> {
         eprintln!("C++ serial neighbor comparison may omit reachable contacts.");
     }
     if model.uses_assembly() {
-        eprintln!("Experimental two-site assembly. Encounter ordering, rejection and loop dynamics may differ from C++.");
+        eprintln!("Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.");
     } else if model.uses_dynamic_pairs() {
         eprintln!("Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.");
     }

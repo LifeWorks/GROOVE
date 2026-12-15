@@ -104,10 +104,20 @@ impl<'a> Simulation<'a> {
                 write!(body, "{v} ").unwrap();
             }
             writeln!(body, "{}", self.sites.history.len()).unwrap();
-            for &flag in &self.sites.reverse {
-                body.push(if flag { '1' } else { '0' });
+            if self.model.wide_sites() {
+                for order in &self.sites.order {
+                    for rank in order {
+                        write!(body, "{rank} ").unwrap();
+                    }
+                    body.pop();
+                    body.push('\n');
+                }
+            } else {
+                for order in &self.sites.order {
+                    body.push(if order[0] == 1 { '1' } else { '0' });
+                }
+                body.push('\n');
             }
-            body.push('\n');
             for ([a, b], (d, event)) in &self.sites.history {
                 writeln!(
                     body,
@@ -144,6 +154,10 @@ impl<'a> Simulation<'a> {
                         body.push('\n');
                     }
                 }
+            }
+            if self.model.wide_sites() {
+                7
+            } else if self.model.records_transitions() {
                 6
             } else {
                 5
@@ -165,12 +179,15 @@ impl<'a> Simulation<'a> {
             .ok_or("missing checkpoint checksum")?;
         let legacy = match version {
             "NERDSS-RS 1" => true,
-            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" => false,
+            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6"
+            | "NERDSS-RS 7" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
         if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some()
-            || matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6") != model.uses_assembly()
-            || (version == "NERDSS-RS 6") != model.records_transitions()
+            || matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7")
+                != model.uses_assembly()
+            || (version == "NERDSS-RS 7") != model.wide_sites()
+            || (!model.wide_sites() && (version == "NERDSS-RS 6") != model.records_transitions())
         {
             return Err("incompatible pair checkpoint version".into());
         }
@@ -196,7 +213,7 @@ impl<'a> Simulation<'a> {
             return Err("invalid checkpoint counters".into());
         }
         let associations = match version {
-            "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" => {
+            "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" => {
                 let since = tokens.get::<u64>()?;
                 let total = tokens.get::<u64>()?;
                 if since > iteration
@@ -306,12 +323,28 @@ impl<'a> Simulation<'a> {
             if histories > body.len() / 14 {
                 return Err("invalid site history length".into());
             }
-            if count > 0 {
+            if model.wide_sites() {
+                let width = model.templates[0].sites.len();
+                for _ in 0..count {
+                    let mut row = Vec::with_capacity(width);
+                    for _ in 0..width {
+                        let rank = tokens.get::<usize>()?;
+                        if rank >= width || row.contains(&rank) {
+                            return Err("invalid site order".into());
+                        }
+                        row.push(rank);
+                    }
+                    sim.sites.order.push(row);
+                }
+            } else if count > 0 {
                 let order = tokens.0.next().ok_or("missing site order")?;
                 if order.len() != count || !order.bytes().all(|c| matches!(c, b'0' | b'1')) {
                     return Err("invalid site order".into());
                 }
-                sim.sites.reverse = order.bytes().map(|c| c == b'1').collect();
+                sim.sites.order = order
+                    .bytes()
+                    .map(|c| if c == b'1' { vec![1, 0] } else { vec![0, 1] })
+                    .collect();
             }
             for _ in 0..histories {
                 let key = [
@@ -322,6 +355,7 @@ impl<'a> Simulation<'a> {
                 let product = rule.lookup(&sim, key).ok_or("invalid survivor product")?;
                 let rate = product
                     .rate(&sim, key)
+                    .filter(|r| r.on > 0.)
                     .ok_or("invalid survivor condition")?;
                 let k = crate::PairKernel3D::new(d, model.dt, product.radius, rate.on)?;
                 let event = k.weighted(tokens.get()?, tokens.get()?)?;

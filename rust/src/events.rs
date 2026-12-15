@@ -30,6 +30,8 @@ impl Simulation<'_> {
 pub(crate) struct EventTables {
     pairs: BufWriter<File>,
     events: BufWriter<File>,
+    observables: Option<BufWriter<File>>,
+    labels: BTreeMap<String, usize>,
     // One column per unordered pair of types, shared across site states.
     columns: BTreeMap<[usize; 2], usize>,
 }
@@ -39,6 +41,7 @@ impl EventTables {
         let mut pairs = BufWriter::new(File::create(dir.join("bound_pair_time.dat"))?);
         let events = BufWriter::new(File::create(dir.join("event_counters_time.dat"))?);
         let mut columns = BTreeMap::new();
+        let mut labels = BTreeMap::new();
         if let Some(rules) = &sim.model.rules.pair {
             for rule in &rules.entries {
                 let mut key = rule.reactants.map(|p| p.kind);
@@ -48,6 +51,9 @@ impl EventTables {
         }
         if let Some(rule) = &sim.model.assembly {
             for p in &rule.products {
+                if let Some(label) = &p.observable {
+                    labels.insert(label.clone(), 0);
+                }
                 let mut key = p.kinds;
                 key.sort_unstable();
                 columns.insert(key, 0);
@@ -65,7 +71,20 @@ impl EventTables {
                 format!("{}\n", sim.association_origin()),
             )?;
         }
+        let observables = if labels.is_empty() {
+            None
+        } else {
+            let mut out = BufWriter::new(File::create(dir.join("observables_time.dat"))?);
+            write!(out, "Time (s)")?;
+            for label in labels.keys() {
+                write!(out, ",{label}")?;
+            }
+            writeln!(out)?;
+            Some(out)
+        };
         Ok(Self {
+            labels,
+            observables,
             pairs,
             events,
             columns,
@@ -78,13 +97,32 @@ impl EventTables {
         for n in self.columns.values_mut() {
             *n = 0;
         }
+        for n in self.labels.values_mut() {
+            *n = 0;
+        }
         for &(a, b) in &sim.complexes.dynamic_bonds {
+            if let Some(label) = sim
+                .model
+                .assembly
+                .as_ref()
+                .and_then(|r| r.lookup(sim, [a, b]))
+                .and_then(|p| p.observable.as_ref())
+            {
+                *self.labels.get_mut(label).expect("known observable") += 1;
+            }
             let mut key = [a, b].map(|e| sim.particles[sim.slot(e.particle)].kind);
             key.sort_unstable();
             *self
                 .columns
                 .get_mut(&key)
                 .expect("validated bond has a rule") += 1;
+        }
+        if let Some(out) = &mut self.observables {
+            write!(out, "{time}")?;
+            for n in self.labels.values() {
+                write!(out, ",{n}")?;
+            }
+            writeln!(out)?;
         }
         for n in self.columns.values() {
             write!(self.pairs, "{n}\t")?;
@@ -130,6 +168,9 @@ impl EventTables {
     }
 
     pub fn flush(&mut self) -> io::Result<()> {
+        if let Some(out) = &mut self.observables {
+            out.flush()?;
+        }
         self.pairs.flush()?;
         self.events.flush()
     }

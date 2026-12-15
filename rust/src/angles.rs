@@ -58,6 +58,32 @@ fn frame(a: Vec3, b: Vec3) -> Result<[Vec3; 3]> {
     let z = unit(cross(x, unit(b)?))?;
     Ok([x, cross(z, x), z])
 }
+/// Compare each local coordinate in right-handed frames to detect both
+/// stretched links and reflected spectator sites on nonplanar templates.
+pub(crate) fn validate_pose(t: &crate::input::Template, offsets: &[Vec3]) -> Result<()> {
+    let i = t
+        .sites
+        .iter()
+        .position(|s| unit(s.offset).is_ok())
+        .ok_or("missing orientation sites")?;
+    let (j, base) = t
+        .sites
+        .iter()
+        .enumerate()
+        .find_map(|(j, s)| frame(t.sites[i].offset, s.offset).ok().map(|f| (j, f)))
+        .ok_or("collinear template")?;
+    let pose = frame(offsets[i], offsets[j])?;
+    for (s, &v) in t.sites.iter().zip(offsets) {
+        for k in 0..3 {
+            if (dot(s.offset, base[k]) - dot(v, pose[k])).abs()
+                > 1e-8 * distance(s.offset, [0.; 3]).max(1.)
+            {
+                return Err("distorted multi-site geometry".into());
+            }
+        }
+    }
+    Ok(())
+}
 fn world_normal(base: &[Vec3], offsets: &[Vec3], normal: Vec3) -> Result<Vec3> {
     let i = base
         .iter()

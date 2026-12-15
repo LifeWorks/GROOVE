@@ -19,6 +19,7 @@ pub(crate) struct Assembly {
 #[derive(Debug)]
 pub(crate) struct Product {
     pub label: String,
+    pub observable: Option<String>,
     pub kinds: [usize; 2],
     pub sites: [usize; 2],
     pub radius: f64,
@@ -98,10 +99,43 @@ impl Product {
         let (y, req2, label2) = parse_end(b, d, templates)?;
         let sites = [x.site, y.site];
         let kinds = [x.kind, y.kind];
-        if sites[0] == sites[1] {
+        let wide = templates[kinds[0]].sites.len() > 2;
+        if wide && (req1.is_some() || req2.is_some()) {
+            return Err("auxiliary occupancy requires two-site templates".into());
+        }
+        let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
+        if sites[0] == sites[1] && !wide {
             return Err("expected complementary site indices".into());
         }
         let mut fields = row.fields;
+        let observable = fields.remove("observelabel");
+        if observable
+            .as_ref()
+            .is_some_and(|v| v.is_empty() || v.contains(','))
+        {
+            return Err("invalid observable label".into());
+        }
+        let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
+        if at_center {
+            if !symmetric
+                || nonnegative(
+                    fields
+                        .get("onrate3dka")
+                        .ok_or("center requires an intrinsic rate")?,
+                )? != 0.
+            {
+                return Err("center sites only support zero-rate exclusion".into());
+            }
+            for (key, value) in [
+                ("sigma", "1"),
+                ("norm1", "[0,0,1]"),
+                ("norm2", "[0,0,1]"),
+                ("assocangles", "[nan,nan,nan,nan,nan]"),
+                ("loopcoopfactor", "1"),
+            ] {
+                fields.entry(key.into()).or_insert_with(|| value.into());
+            }
+        }
         let normal = |fields: &mut Fields, key| -> Result<Vec3> {
             let raw = take(fields, key)?;
             let [x, y, z] = numbers(&raw)?;
@@ -128,6 +162,9 @@ impl Product {
         let radius = nonnegative(&take(&mut fields, "sigma")?)?;
         let diffusion = templates[kinds[0]].d[0] + templates[kinds[1]].d[0];
         let on = if let Some(v) = fields.remove("onrate3dmacro") {
+            if symmetric {
+                return Err("symmetric sites require intrinsic rates".into());
+            }
             intrinsic_rates(nonnegative(&v)?, 0., radius, diffusion)?.0
         } else {
             nonnegative(&take(&mut fields, "onrate3dka")?)?
@@ -140,7 +177,8 @@ impl Product {
             .unwrap_or(1.1);
         let coop = nonnegative(&take(&mut fields, "loopcoopfactor")?)?;
         remaining(&fields)?;
-        PairKernel3D::new(diffusion, dt, radius, on)?;
+        let encounter_rate = if symmetric { 2. * on } else { on };
+        PairKernel3D::new(diffusion, dt, radius, encounter_rate)?;
         let mean = 0.602 * on * dt * coop;
         if !mean.is_finite() || range < 1. || !(range * radius).is_finite() {
             return Err("invalid loop parameters".into());
@@ -148,10 +186,11 @@ impl Product {
         let close = -(-mean).exp_m1();
         let rates = vec![Rate {
             required: [req1, req2],
-            on,
+            on: encounter_rate,
             close,
         }];
         Ok(Self {
+            observable,
             label: format!("{label1}.{label2}"),
             kinds,
             sites,
@@ -172,7 +211,8 @@ impl Product {
             next.angles.phi.reverse();
             next.angles.normals.reverse();
         }
-        if self.radius != next.radius
+        if self.observable != next.observable
+            || self.radius != next.radius
             || self.angles != next.angles
             || self.loop_cutoff != next.loop_cutoff
             || self.release != next.release
@@ -198,7 +238,14 @@ impl Product {
         Ok(())
     }
 
+    pub fn can_bind(&self) -> bool {
+        self.rates.iter().any(|rate| rate.on > 0.)
+    }
+
     pub fn rate(&self, sim: &Simulation<'_>, key: Key) -> Option<&Rate> {
+        if self.rates.len() == 1 && self.rates[0].required == [None; 2] {
+            return self.rates.first();
+        }
         let ordered = self.order(key);
         let occupied = ordered.map(|mut e| {
             e.site ^= 1;
@@ -229,21 +276,25 @@ impl Assembly {
         max_move: f64,
     ) -> Result<Self> {
         let base = templates.first().ok_or("missing two-site template")?;
+        if base.sites.len() > 2 && templates.len() != 1 {
+            return Err("multi-site reactions require a single type".into());
+        }
         if rows.is_empty() || max_move <= 0. {
             return Err("expected a reversible site rule and positive displacement scale".into());
         }
         for t in templates {
             if t.planar
                 || t.mass <= 0.
-                || t.sites.len() != 2
+                || !(2..=64).contains(&t.sites.len())
+                || t.sites.len() != base.sites.len()
                 || t.sites
                     .iter()
-                    .any(|s| !s.states.is_empty() || s.offset == [0.; 3])
+                    .any(|s| !s.states.is_empty() || (t.sites.len() == 2 && s.offset == [0.; 3]))
                 || t.d[0] <= 0.
                 || t.d != [t.d[0]; 3]
                 || t.dr != [t.dr[0]; 3]
             {
-                return Err("expected isotropic 3D bodies with two stateless sites".into());
+                return Err("expected isotropic 3D bodies with 2 to 64 stateless sites".into());
             }
             if t.d != base.d
                 || t.dr != base.dr
@@ -257,6 +308,12 @@ impl Assembly {
                 );
             }
         }
+        if base.sites.len() > 2 {
+            crate::angles::validate_pose(
+                base,
+                &base.sites.iter().map(|s| s.offset).collect::<Vec<_>>(),
+            )?;
+        }
         let mut products: Vec<Product> = vec![];
         let (mut radius, mut loop_cutoff) = (0f64, 0f64);
         for row in rows {
@@ -268,11 +325,8 @@ impl Assembly {
             let mut reversed = product.kinds;
             reversed.reverse();
             if let Some(p) = products.iter_mut().find(|p| {
-                if p.sites == product.sites {
-                    p.kinds == product.kinds
-                } else {
-                    p.kinds == reversed
-                }
+                (p.sites == product.sites && p.kinds == product.kinds)
+                    || (p.sites == [product.sites[1], product.sites[0]] && p.kinds == reversed)
             }) {
                 let reverse = p.sites != product.sites;
                 p.merge(product, reverse)?;
@@ -289,17 +343,18 @@ impl Assembly {
         })
     }
     pub fn index(&self, sim: &Simulation<'_>, key: Key) -> Option<usize> {
-        if key[0].site == key[1].site {
-            return None;
-        }
-        let mut kinds = [0; 2];
-        for e in key {
-            let p = sim.particles.get(usize::try_from(e.particle.0).ok()?)?;
-            *kinds.get_mut(e.site)? = p.kind;
-        }
-        self.products
-            .iter()
-            .position(|p| p.sites.map(|i| kinds[i]) == p.kinds)
+        let end = |e: crate::Endpoint| {
+            Some((
+                sim.particles.get(usize::try_from(e.particle.0).ok()?)?.kind,
+                e.site,
+            ))
+        };
+        let a = end(key[0])?;
+        let b = end(key[1])?;
+        self.products.iter().position(|p| {
+            let pair = [(p.kinds[0], p.sites[0]), (p.kinds[1], p.sites[1])];
+            pair == [a, b] || pair == [b, a]
+        })
     }
     pub fn lookup(&self, sim: &Simulation<'_>, key: Key) -> Option<&Product> {
         self.index(sim, key).map(|i| &self.products[i])

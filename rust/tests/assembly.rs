@@ -208,7 +208,7 @@ fn oriented_cli_continuation() {
             "{}",
             String::from_utf8_lossy(&result.stderr)
         );
-        assert!(String::from_utf8_lossy(&result.stderr).contains("two-site assembly"));
+        assert!(String::from_utf8_lossy(&result.stderr).contains("rigid assembly"));
     }
     assert_eq!(
         fs::read(t.0.join("second/restart.rsdat")).unwrap(),
@@ -285,6 +285,72 @@ fn reject_ambiguous_conditions_and_invalid_transition_sizes() {
         let tmp = Temp::case("trimer");
         fs::copy("tests/fixtures/trimers/conditional-free.inp", tmp.input()).unwrap();
         tmp.replace(file, old, new);
+        assert!(Model::load(tmp.input()).is_err(), "{new}");
+    }
+}
+
+#[test]
+fn multisite_spectators_permutations_and_center_exclusion() {
+    let tmp = Temp::case("clathrin");
+    let base = "tests/fixtures/branches/1-same";
+    fs::copy(format!("{base}.inp"), tmp.input()).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, format!("{base}.txt")).unwrap();
+    let same = fs::read_to_string(format!("{base}.txt")).unwrap();
+    let mut lines = same.lines();
+    let first = lines.next().unwrap();
+    let second = lines.next().unwrap();
+    let bad = tmp.0.join("overlap.txt");
+    fs::write(
+        &bad,
+        format!("{first}\n{}{}\n", &second[..30], &first[30..]),
+    )
+    .unwrap();
+    assert!(Simulation::with_coordinates(&model, 123, bad).is_err());
+    for (row, field, v) in [(2, 14, "9"), (2, 23, "1"), (5, 0, "2"), (5, 6, "7")] {
+        corrupt(&sim, &model, &tmp, row, field, v);
+    }
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 1);
+    for (row, field, v) in [(4, 1, "6"), (4, 3, "9"), (6, 0, "3"), (7, 5, "7")] {
+        corrupt(&sim, &model, &tmp, row, field, v);
+    }
+}
+
+#[test]
+fn shared_observable_counts_survive_split_and_release() {
+    let tmp = Temp::case("clathrin");
+    let base = "tests/fixtures/branches/1-cycle";
+    fs::copy(format!("{base}.inp"), tmp.input()).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, format!("{base}.txt")).unwrap();
+    let prefix = tmp.0.join("prefix");
+    sim.run_to(5, &prefix).unwrap();
+    let mut split = Simulation::restore(&model, prefix.join("restart.rsdat")).unwrap();
+    split.run_to(10, tmp.0.join("suffix")).unwrap();
+    let expected = fs::read_to_string(format!("{base}-observables.txt")).unwrap();
+    let actual = fs::read_to_string(tmp.0.join("suffix/observables_time.dat")).unwrap();
+    assert_eq!(
+        actual.lines().collect::<Vec<_>>(),
+        expected
+            .lines()
+            .take(1)
+            .chain(expected.lines().skip(6))
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(split.association_count(), 5);
+}
+
+#[test]
+fn reject_reactive_center_and_ambiguous_observables() {
+    for (old, new) in [
+        ("onRate3Dka = 0.0", "onRate3Dka = 0.01"),
+        ("observeLabel = leg", "observeLabel = leg,arm"),
+        ("clat(cd1)", "clat(cd1,td1)"),
+        ("norm1 = [0,0,1]", "norm1 = [0,0,0]"),
+    ] {
+        let tmp = Temp::case("clathrin");
+        tmp.replace("short.inp", old, new);
         assert!(Model::load(tmp.input()).is_err(), "{new}");
     }
 }

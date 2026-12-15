@@ -71,7 +71,7 @@ pub(crate) fn order_sites(
     particles: &[Particle],
     size: Vec3,
     cutoff: f64,
-    reverse: &[bool],
+    order_rank: &[Vec<usize>],
     serial_neighbors: bool,
 ) {
     let dims = dimensions(size, cutoff, particles.len());
@@ -90,7 +90,7 @@ pub(crate) fn order_sites(
         let key = |end: crate::Endpoint| {
             let i = end.particle.0 as usize;
             let [x, y, z] = cell(particles[i].center, size, dims);
-            (z, y, x, i, end.site ^ usize::from(reverse[i]))
+            (z, y, x, i, order_rank[i][end.site])
         };
         let a = key(c.a);
         let b = key(c.b);

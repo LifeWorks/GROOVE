@@ -327,7 +327,7 @@ impl Template {
                 "true" | "1"
             )
         {
-            return Err("two-site assembly requires checkOverlap".into());
+            return Err("rigid assembly requires checkOverlap".into());
         }
         let transitions = if assembly
             && fields
@@ -463,9 +463,13 @@ impl Model {
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
         require_disabled(&mut p, &["fromrestart"])?;
         let mut transition_write = None;
-        let geometry = if p.contains_key("overlapseplimit") && p.contains_key("scalemaxdisplace") {
+        let geometry = if p.contains_key("overlapseplimit") {
             let limit = nonnegative(&take(&mut p, "overlapseplimit")?)?;
-            let scale = nonnegative(&take(&mut p, "scalemaxdisplace")?)?;
+            let scale = p
+                .remove("scalemaxdisplace")
+                .map(|s| nonnegative(&s))
+                .transpose()?
+                .unwrap_or(100.);
             transition_write = Some(
                 p.remove("transitionwrite")
                     .map(|v| interval(&v))
@@ -539,6 +543,9 @@ impl Model {
             fingerprint: checksum(&bytes),
         })
     }
+    pub(crate) fn wide_sites(&self) -> bool {
+        self.uses_assembly() && self.templates[0].sites.len() > 2
+    }
     pub(crate) fn records_transitions(&self) -> bool {
         self.templates.iter().any(|t| t.transitions.is_some())
     }
@@ -550,7 +557,7 @@ impl Model {
     pub fn is_mixed(&self) -> bool {
         self.templates.iter().any(|t| t.planar) && !self.is_planar()
     }
-    /// True for the experimental two-site rigid assembly engine.
+    /// True for the experimental rigid assembly engine.
     pub fn uses_assembly(&self) -> bool {
         self.assembly.is_some()
     }
@@ -558,7 +565,7 @@ impl Model {
     /// This can omit reachable contacts in thin cells. Restarts require the same mode.
     pub fn with_serial_neighbors(mut self) -> Result<Self> {
         if !self.uses_assembly() {
-            return Err("--serial-neighbors requires a two-site assembly".into());
+            return Err("--serial-neighbors requires a rigid assembly".into());
         }
         if !self.serial_neighbors {
             self.serial_neighbors = true;

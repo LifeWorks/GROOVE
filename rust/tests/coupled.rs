@@ -63,7 +63,7 @@ fn verify_trace<'a>(
     let mut split = start();
     let path = tmp.0.join("split.rsdat");
     let rows = xyz.split_inclusive('\n').collect::<Vec<_>>();
-    let width = 2 + if model.uses_assembly() { 3 } else { 2 } * sim.population();
+    let width = 2 + rows[0].trim().parse::<usize>().unwrap();
     assert_eq!(rows.len(), 11 * width);
     for (step, frame) in rows.chunks_exact(width).enumerate() {
         if step > 0 {
@@ -764,6 +764,104 @@ mod trimers {
                 restored.step().unwrap();
             }
             assert_eq!(direct.snapshot(), restored.snapshot(), "{label}");
+        }
+    }
+}
+
+mod branches {
+    use super::*;
+    const BASE: &str = "tests/fixtures/branches";
+    fn compare(label: &str, mode: &str) {
+        let name = format!("{label}-{mode}");
+        let tmp = Temp::case("clathrin");
+        let reference = |suffix: &str| Path::new(BASE).join(format!("{name}{suffix}"));
+        fs::copy(reference(".inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let copies = if mode == "population" { 100 } else { 2 };
+        verify_trace(
+            &tmp,
+            &model,
+            BASE,
+            &name,
+            || {
+                if matches!(mode, "free" | "population") {
+                    Simulation::new(&model, 123)
+                } else {
+                    Simulation::with_coordinates(&model, 123, reference(".txt"))
+                }
+                .unwrap()
+            },
+            |sim, values| {
+                let [a, b, c, x, y, z, r, aa, bb, cc, ab, ac, bc, rr]: [usize; 14] =
+                    values.try_into().unwrap();
+                assert_eq!(
+                    [
+                        a + 2 * aa + ab + ac,
+                        b + 2 * bb + ab + bc,
+                        c + 2 * cc + ac + bc,
+                        x,
+                        y,
+                        z,
+                        r
+                    ],
+                    [copies; 7]
+                );
+                assert_eq!(rr, 0);
+                assert_eq!(sim.links().count(), aa + bb + cc + ab + ac + bc);
+                assert!(sim.snapshot().starts_with("NERDSS-RS 7 "));
+            },
+        );
+        for (table, suffix) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+            ("observables_time.dat", "observables"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                fs::read_to_string(reference(&format!("-{suffix}.txt"))).unwrap(),
+                "{name} {table}"
+            );
+        }
+    }
+    #[test]
+    fn symmetric_distinct_and_spectator_sites() {
+        for label in ["1", "0.2", "100"] {
+            compare(label, "free");
+        }
+        for mode in ["same", "distinct", "cycle"] {
+            compare("1", mode);
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn clathrin_populations() {
+        for label in ["1", "0.2", "100"] {
+            compare(label, "population");
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn original_clathrin_continuations() {
+        for label in ["1", "0.2", "100"] {
+            let tmp = Temp::new();
+            let path =
+                format!("../sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon{label}uM.inp");
+            let model = Model::load(path).unwrap();
+            let mut direct = Simulation::new(&model, 123).unwrap();
+            let mut split = Simulation::new(&model, 123).unwrap();
+            for _ in 0..10 {
+                direct.step().unwrap();
+            }
+            for _ in 0..5 {
+                split.step().unwrap();
+            }
+            let path = tmp.0.join("state");
+            fs::write(&path, split.snapshot()).unwrap();
+            let mut restored = Simulation::restore(&model, path).unwrap();
+            for _ in 5..10 {
+                restored.step().unwrap();
+            }
+            assert_eq!(direct.snapshot(), restored.snapshot());
         }
     }
 }

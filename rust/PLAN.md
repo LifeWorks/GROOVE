@@ -135,3 +135,10 @@ First compare the original 117-point rectangular example over a short interval a
 2. Generalize assembly indexing to an unordered pair of typed sites, including equal sites. Keep the two-site occupancy constraints separate. Check rigid frames with spectator sites, free-site order after release, zero-rate exclusion, symmetric rates, encounter limits and rollback. Preserve v5 and v6.
 3. Validate copy numbers, the shared observable, counts, event tables, rotation and the random cursor at every step. Check checkpoint corruption and continuation around release. Run the larger cases on PBS and update the inventory only for verified models.
 4. Then address explicit surface sites and membrane localization, implicit surface populations, spherical geometry and remaining serial behavior. Keep output compatibility, long-run statistics, performance, MPI and supporting programs tracked separately from the input count.
+
+## Stage 7g verification order
+
+1. Separate the bulk-to-implicit-surface and spherical compartment kernels from particle updates. Call the production C++ functions from an isolated PBS reference job. Cover zero, ordinary and high association rates, contact, tails, both sides of a sphere, dissociation and the planar density multiplier.
+2. Evaluate without exponent overflow. Compare ordinary cases within 1e-10 absolute error. Document any differences in the C++ asymptotic branch. Check nonnegative probabilities, limiting cases and independent integration of the bulk pair probability over a plane.
+3. Identify how the serial program represents the shared surface, free counts, time counters, reflected positions and trajectories. Capture a short box model separately from the spherical and mixed surface examples. Keep input validation closed until initialization, events, release and restart actually work together.
+4. Integrate the box case first. Test depletion, movement after attachment, release, reflection at the effective surface, conservation and exact resume before expanding to other surfaces. Re-run the full suite on PBS.

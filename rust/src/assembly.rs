@@ -14,7 +14,7 @@ pub(crate) type Key = [Endpoint; 2];
 pub(crate) struct SiteState {
     pub transitions: crate::transitions::Transitions,
     pub history: BTreeMap<Key, (f64, Encounter)>,
-    pub reverse: Vec<bool>,
+    pub order: Vec<Vec<usize>>,
     pub sizes: [u64; 20],
     pub rejected: [u64; 4],
 }
@@ -76,7 +76,11 @@ impl Simulation<'_> {
         for &i in supplied {
             fixed[i] = true
         }
-        self.sites.reverse = vec![false; self.population()];
+        self.sites.order = self
+            .particles
+            .iter()
+            .map(|p| (0..p.offsets.len()).collect())
+            .collect();
         self.sites.transitions =
             crate::transitions::Transitions::new(self.model, self.population());
         for _ in 0..50 {
@@ -158,7 +162,14 @@ impl Simulation<'_> {
             self.complexes = new;
             for e in [a, b] {
                 let i = self.slot(e.particle);
-                self.sites.reverse[i] = e.site == 0;
+                let order = &mut self.sites.order[i];
+                let rank = order[e.site];
+                for r in order.iter_mut() {
+                    if *r > rank {
+                        *r -= 1;
+                    }
+                }
+                order[e.site] = order.len() - 1;
             }
             for i in old {
                 frozen[i] = true;
@@ -204,11 +215,13 @@ impl Simulation<'_> {
         let mut maximum = 0f64;
         let mut speeds = Vec::with_capacity(self.population());
         for (i, m) in mobilities.iter().enumerate() {
-            let values = [0, 1].map(|site| {
-                let pos = self.position(Endpoint::new(i as u64, site));
-                m.diffuse(distance(pos, m.center), dt)
-            });
-            maximum = maximum.max(values[0]).max(values[1]);
+            let values = (0..self.particles[i].offsets.len())
+                .map(|site| {
+                    let pos = self.position(Endpoint::new(i as u64, site));
+                    m.diffuse(distance(pos, m.center), dt)
+                })
+                .collect::<Vec<_>>();
+            maximum = values.iter().copied().fold(maximum, f64::max);
             speeds.push(values);
         }
         let mut lists = vec![vec![]; self.population()];
@@ -218,21 +231,28 @@ impl Simulation<'_> {
         let cutoff = rule.radius + 3. * (12. * maximum * dt).sqrt();
         let mut contacts = self.all_free_sites(cutoff.max(rule.loop_cutoff))?;
         let t = &self.model.templates[0];
-        let lengths = [0, 1].map(|i| distance(t.sites[i].offset, [0.; 3]));
+
         let single = Mobility {
             center: [0.; 3],
             d: t.d[0],
             dr: t.dr[0],
             radius: 0.,
         };
-        let relative = lengths.iter().map(|&r| single.diffuse(r, dt)).sum::<f64>();
-        let cell = rule.radius + 3. * (6. * relative * dt).sqrt() + lengths[0] + lengths[1];
+        let cell = rule
+            .products
+            .iter()
+            .map(|p| {
+                let lengths = p.sites.map(|i| distance(t.sites[i].offset, [0.; 3]));
+                let relative = lengths.iter().map(|&r| single.diffuse(r, dt)).sum::<f64>();
+                p.radius + 3. * (6. * relative * dt).sqrt() + lengths[0] + lengths[1]
+            })
+            .fold(0., f64::max);
         crate::serial_order::order_sites(
             &mut contacts,
             &self.particles,
             self.model.size,
             cell,
-            &self.sites.reverse,
+            &self.sites.order,
             self.model.serial_neighbors,
         );
         for c in contacts {
@@ -362,6 +382,9 @@ impl Simulation<'_> {
                 let Some(rate) = product.rate(&trial, key) else {
                     continue;
                 };
+                if rate.on == 0. {
+                    continue;
+                }
                 let prob = if d == 0. {
                     rate.close
                 } else {
@@ -495,7 +518,7 @@ impl Simulation<'_> {
             for _ in 0..template.copies {
                 let (i, p) = particles.next().ok_or("missing assembly particle")?;
                 if p.id != ParticleId(i as u64) || p.kind != kind {
-                    return Err("invalid two-site population".into());
+                    return Err("invalid assembly population".into());
                 }
             }
         }
@@ -518,6 +541,10 @@ impl Simulation<'_> {
             return Err("invalid assembly counters".into());
         }
         for p in &self.particles {
+            if self.model.wide_sites() {
+                crate::angles::validate_pose(t, &p.offsets)?;
+                continue;
+            }
             let triangle = |a, b| [distance(a, [0.; 3]), distance(b, [0.; 3]), distance(a, b)];
             let actual = triangle(p.offsets[0], p.offsets[1]);
             let expected = triangle(t.sites[0].offset, t.sites[1].offset);
@@ -530,13 +557,14 @@ impl Simulation<'_> {
             }
         }
         if self.iteration == 0
-            && (self.sites.reverse.iter().any(|&b| b) || self.complexes.len() > 0)
+            && (self.sites.order.iter().any(|r| !r.is_sorted()) || self.complexes.len() > 0)
         {
             return Err("unexpected initial assembly state".into());
         }
         for (a, b) in self.links() {
             if rule.lookup(self, [a, b]).is_none_or(|p| {
-                distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
+                !p.can_bind()
+                    || distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
             }) {
                 return Err("invalid assembly bond".into());
             }
@@ -548,9 +576,7 @@ impl Simulation<'_> {
             if self.iteration == 0
                 || a.particle >= b.particle
                 || b.particle.0 >= self.next_id
-                || a.site >= 2
-                || b.site >= 2
-                || a.site == b.site
+                || rule.lookup(self, [a, b]).is_none()
                 || self.partner(a).is_some()
                 || self.partner(b).is_some()
                 || self.complexes.owner(a.particle) == self.complexes.owner(b.particle)

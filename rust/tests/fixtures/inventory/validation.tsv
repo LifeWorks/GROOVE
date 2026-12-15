@@ -2,9 +2,9 @@ input	molecules	reactions	model validation
 bimolecular_reversible/rev_2D/parms2D.inp	2	1	ok
 bimolecular_reversible/rev_3D/parms3d.inp	2	1	ok
 bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp	2	1	ok
-clathrin/parms_clath_kon0.2uM.inp	1	7	unsupported fields: overlapseplimit
-clathrin/parms_clath_kon100uM.inp	1	7	unsupported fields: overlapseplimit
-clathrin/parms_clath_kon1uM.inp	1	7	unsupported fields: overlapseplimit
+clathrin/parms_clath_kon0.2uM.inp	1	7	ok
+clathrin/parms_clath_kon100uM.inp	1	7	ok
+clathrin/parms_clath_kon1uM.inp	1	7	ok
 clock_model/clock_model.inp	6	13	ok
 closed_homoTrimer/parmTri6.inp	1	1	ok
 create_destroy/create.inp	2	2	ok
