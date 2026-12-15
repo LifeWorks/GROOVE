@@ -100,6 +100,8 @@ fn verify_trace<'a>(
         let hash = format!("{:016x}", digest(&text));
         if raw == "-" {
             assert_eq!((first, step, base), (10, 0, "tests/fixtures/add"));
+        } else if hash != raw && base == sphere_rod::DIR {
+            sphere_rod::compare_coordinates(name, step, frame, raw, digest);
         } else if hash != raw {
             // Only frames with negative zeros in the serial trace have
             // an additional independently computed canonical digest.
@@ -1484,6 +1486,130 @@ mod add {
             let tmp = prepare("free");
             tmp.replace("add.inp", from, to);
             assert!(Model::load_with_add(tmp.input(), tmp.0.join("add.inp")).is_err());
+        }
+    }
+}
+
+mod sphere_rod {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/sphere_rod";
+    pub(super) fn compare_coordinates(
+        name: &str,
+        step: usize,
+        frame: &[&str],
+        raw: &str,
+        digest: impl Fn(&str) -> u64,
+    ) {
+        // Keep the serial hashes even where a rounded coordinate differs.
+        let limit = match (name, step) {
+            ("large-capture", 7) => 1.01e-6,
+            ("small-cycle", 4..=10) => 1e-5,
+            ("large-cycle", 3..=10) => 3e-4,
+            _ => panic!("{name} step {step}: unexpected XYZ difference"),
+        };
+        let reference = fs::read_to_string(Path::new(DIR).join(format!("{name}.xyz"))).unwrap();
+        let rows = reference.split_inclusive('\n').collect::<Vec<_>>();
+        assert_eq!(rows.len(), 55);
+        let expected = &rows[step * 5..step * 5 + 5];
+        assert_eq!(format!("{:016x}", digest(&expected.concat())), raw);
+        assert_eq!(frame.len(), 5);
+        assert_eq!(frame[..2], expected[..2]);
+        for (a, b) in frame[2..].iter().zip(&expected[2..]) {
+            let parse = |row: &str| {
+                let mut words = row.split_whitespace();
+                assert_eq!(words.next(), Some("A"));
+                let xyz: [f64; 3] = words
+                    .map(|v| v.parse().unwrap())
+                    .collect::<Vec<_>>()
+                    .try_into()
+                    .unwrap();
+                xyz
+            };
+            for (x, y) in parse(a).into_iter().zip(parse(b)) {
+                assert!((x - y).abs() <= limit, "{name} step {step}: {x} vs {y}");
+            }
+        }
+    }
+    fn check(mode: &str) {
+        for (label, template, radius, capacity, dense) in [
+            ("small", "testAdd/sphere/1", 70., 3755, 3300),
+            ("large", "testAdd/sphere", 341., 24839, 79000),
+        ] {
+            let name = format!("{label}-{mode}");
+            let tmp = Temp::case(template);
+            let file = Path::new(DIR).join(&name);
+            fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            assert_eq!(model.sphere_radius(), Some(radius));
+            let sites = if matches!(mode, "capture" | "cycle") {
+                dense
+            } else {
+                capacity
+            };
+            let n = if mode == "population" { 100 } else { 1 };
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                &name,
+                || {
+                    if matches!(mode, "free" | "population") {
+                        Simulation::new(&model, 123)
+                    } else {
+                        Simulation::with_coordinates(&model, 123, file.with_extension("txt"))
+                    }
+                    .unwrap()
+                },
+                |sim, counts| {
+                    let [available, other, free, bound]: [usize; 4] = counts.try_into().unwrap();
+                    assert_eq!(available + bound, sites);
+                    assert_eq!((other, free + bound), (n, n));
+                    assert_eq!(sim.surface_bound(), bound);
+                    assert_eq!(sim.surface_free(), Some(available));
+                    assert_eq!(sim.links().count(), 0);
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 8 "));
+                },
+            );
+            for (table, suffix) in [
+                ("bound_pair_time.dat", "pairs"),
+                ("event_counters_time.dat", "events"),
+            ] {
+                assert_eq!(
+                    fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                    fs::read_to_string(Path::new(DIR).join(format!("{name}-{suffix}.txt")))
+                        .unwrap()
+                );
+            }
+        }
+    }
+    #[test]
+    fn free_and_near() {
+        check("free");
+        check("near");
+    }
+    #[test]
+    fn attachment_and_release() {
+        check("capture");
+        check("cycle");
+    }
+    #[test]
+    #[ignore = "population regression runs under PBS"]
+    fn population() {
+        check("population");
+        for template in ["testAdd/sphere/1", "testAdd/sphere"] {
+            super::implicit::continuation(template);
+        }
+    }
+    #[test]
+    fn reject_unvalidated_mobility_and_shapes() {
+        for (file, from, to) in [
+            ("A.mol", "[0,0,0]", "[1,1,1]"),
+            ("M.mol", "[0,0,0]", "[1,1,0]"),
+            ("A.mol", "-0.1000", "-0.1200"),
+        ] {
+            let tmp = Temp::case("testAdd/sphere/1");
+            tmp.replace(file, from, to);
+            assert!(Model::load(tmp.input()).is_err());
         }
     }
 }

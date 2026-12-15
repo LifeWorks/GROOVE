@@ -333,3 +333,16 @@ The reference job uses the serial executable at seed 123 with 1 and 108 independ
 ### Serial reader verification
 
 Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/export.pbs` with a successful reference build ID. Require verified messages for 1, 108 and rapid, followed by exit=0. The job exports Rust at step 17 and runs C++ twice in fresh directories, once from each writer. Compare all five output files byte for byte. Compare the trajectory suffix, common count rows and final stream with the uninterrupted serial run. The rapid case increases both rates and requires mixed states. C++ may warn about the absence of an earlier trajectory in the fresh directories. Grid cell IDs can differ at the boundary as the serial writer records pre-move cells. Use the reconstructed trajectory for comparison.
+
+### Two-site rods in a sphere
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/sphere_rod.pbs
+python3 -B rust/pbs/extract_sphere_rod.py target/pbs/311667.bcm11
+cargo test --offline --locked -j1 --lib --test coupled sphere -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Use completed job IDs for the serial executable and its two-radius traces. At each radius compare a freely initialized rod, a near-wall start, 100 rods, rapid attachment and repeated release. Verify the two ends, center, event tables, counts and random cursor. Check every printed step against the reference and restore from each native snapshot. The two 100-rod regressions and the unmodified inputs run on PBS.
+
+Keep the original XYZ and digest for three single-rod cases. For a differing hash confirm the hash against the saved C++ frame, require the same row order, labels and step, and compare every Cartesian component in nm. At 341 nm the persistent capture frame at step 7 differs by one printed unit (0.000001 nm). Following repeated releases the largest measured deviations at 70 and 341 nm were 0.000009 and 0.000280 nm. The tests allow 0.000010 nm from step 4 and 0.000300 nm from step 3 respectively. The sign test in the serial normal-alignment routine did not explain the difference. The cause remains open. Other frames require exact hashes. No tolerance applies to counts, event tables, cursors or native replay.

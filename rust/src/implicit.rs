@@ -45,7 +45,8 @@ impl Surface {
             || rod.planar
             || rows.len() != 1
             || surface.sites.len() != 1
-            || (!single && (spherical || rod.sites.len() != 2))
+            || (!single && rod.sites.len() != 2)
+            || (!single && spherical && (rod.dr != [0.; 3] || surface.dr != [0.; 3]))
             || templates
                 .iter()
                 .any(|t| t.mass <= 0. || t.sites.iter().any(|s| !s.states.is_empty()))
@@ -155,6 +156,8 @@ impl Surface {
         let kernel = SurfaceKernel3D::new(d + rot, dt, radius, on)?;
         let sphere = spherical.then_some(crate::sphere::Sphere {
             radius: size[0] * 0.5,
+            site: x.site,
+            staged,
             shift,
             leg: half,
             lipid,

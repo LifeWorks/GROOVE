@@ -195,3 +195,8 @@ First compare the original 117-point rectangular example over a short interval a
 1. Probe the sphere and sphere/1 testAdd inputs with one soluble two-site rod and with the original population. Track both sites, the effective reflection radius and angular displacement. Use a dense contact and rapid release probe to distinguish the two-site alignment from the earlier radial single-site case.
 2. Preserve the v8 single-particle-type surface model. Validate both offsets and bound direction after projection and transport. Test center, poles, long displacements, occupancy, event counts and restart. Do not silently substitute a box policy for movement inside a sphere.
 3. Study restart with an added type separately. Check the reference's initialization, occupancy migration, joint soluble motion, surface binding of a pair and any discrepancies in the C++ path. Maintain a separate regression gate for this more general model.
+
+## Stage 7p verification order
+
+1. Use the existing serial two-site spherical traces as pre-add inputs. Restart the serial solver with a second template in an isolated directory on PBS. Check the restored geometry, added positions, surface occupancy, count tables and random state before choosing any compatibility policy.
+2. Evaluate whether the existing two-type machinery can support spherical groups, including groups attached through either or both members. Keep unsupported transitions explicit until movement, binding, release, persistence and replay are covered.

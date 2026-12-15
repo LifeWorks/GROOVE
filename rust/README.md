@@ -250,9 +250,16 @@ target/debug/nerdss-rs -f "$d/SingleParticleBindingToImplicitLipid/parms.inp" --
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/sphere/parms_sphere.inp --check
 ```
 
-Set isSphere = true with positive sphereR in place of WaterBox. The supported model has an implicit surface first and a soluble particle with a single offset site. Both association angles are π. The box and sphere use the same finite reservoir accounting and v8 layout. The input fingerprint distinguishes their geometries. The Cartesian bounding cube in visualization metadata does not define the reflecting boundary.
+Set isSphere = true with positive sphereR in place of WaterBox. Declare the implicit surface first. For a soluble particle with one offset site, both association angles are π. The box and sphere use the same finite reservoir accounting and v8 layout. The input fingerprint distinguishes their geometries. The Cartesian bounding cube in visualization metadata does not define the reflecting boundary.
 
 Coordinates and initial placements must fit the sphere including the site. Free motion reflects the furthest point against the effective radius. For attachment, the virtual surface partner and soluble leg are aligned and the site is projected onto the sphere. During bound motion the center receives the displacement of its radial projection and the offset follows the new radial direction. Reflection can leave the site slightly inside the nominal radius. Release returns the site to the effective reflecting surface. The validation model requests one million iterations. Use PBS for the original population and long runs.
+
+The two pre-add inputs under `sample_inputs/testAdd/sphere` use nonrotating rods with two opposed sites and an immobile rotational axis on the surface partner. The rod binds through its negative-z template site. Both polar angles are π/2 and omega is π. During capture the virtual partner rotates back to the local inward normal. The binding site is projected onto the wall. The resulting tilt is transported along a great circle and release shifts the whole rod along the site radius. Both ends participate in reflection. Repeated attachment has a small coordinate discrepancy against serial C++ described in [TESTING.md](TESTING.md#two-site-rods-in-a-sphere).
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/testAdd/sphere/1/parms.inp --check
+target/debug/nerdss-rs -f sample_inputs/testAdd/sphere/parms.inp --check
+```
 
 ## Membrane localization
 

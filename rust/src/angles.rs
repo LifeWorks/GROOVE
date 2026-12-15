@@ -330,36 +330,67 @@ impl AssociationAngles {
 
 /// Project a bulk leg and a temporary surface partner to their common
 /// contact axis. The reoriented partner center determines the surface normal.
-pub(crate) fn spherical_normal(
-    p: &Particle,
+pub(crate) fn spherical_capture(
+    p: &mut Particle,
     templates: &[crate::input::Template],
     sphere: &crate::sphere::Sphere,
-) -> Result<Vec3> {
+) -> Result<()> {
     let radial = unit(p.center)?;
     let mut lipid = p.clone();
     lipid.kind = 0;
     lipid.center = radial.map(|v| v * (sphere.radius + sphere.contact + sphere.lipid));
-    lipid.offsets[0] = radial.map(|v| -v * sphere.lipid);
+    lipid.offsets = vec![radial.map(|v| -v * sphere.lipid)];
+    lipid.states.truncate(1);
     let target = add(lipid.center, lipid.offsets[0]);
     let mut donor = p.clone();
-    let axis = unit(sub(add(p.center, p.offsets[0]), target))?;
-    donor.center = sub(add(target, axis.map(|v| v * sphere.contact)), p.offsets[0]);
+    let axis = unit(sub(add(p.center, p.offsets[sphere.site]), target))?;
+    donor.center = sub(
+        add(target, axis.map(|v| v * sphere.contact)),
+        p.offsets[sphere.site],
+    );
     let mut groups = [donor, lipid].map(|body| {
         let t = &templates[body.kind];
         Group {
+            site: if body.kind == 0 { 0 } else { sphere.site },
             members: vec![(0, body)],
-            site: 0,
             normal: [0., 0., 1.],
             d: t.d,
             dr: t.dr[0],
         }
     });
-    let angles = AssociationAngles {
+    let angles = sphere.staged.unwrap_or(AssociationAngles {
         theta: [Some(PI); 2],
         ..Default::default()
-    };
+    });
     angles.orient(&mut groups, |_| {})?;
-    unit(groups[1].members[0].1.center)
+    let pivot = groups[1].members[0].1.center;
+    let outward = unit(pivot)?;
+    if sphere.staged.is_none() {
+        p.center = outward.map(|v| v * (sphere.radius - sphere.leg));
+        p.offsets[0] = outward.map(|v| v * sphere.leg);
+        return Ok(());
+    }
+    // Restore the inward normal of the temporary partner around its
+    // center, then put the binding site on the physical wall.
+    let inward = outward.map(|v| -v);
+    let leg = unit(groups[1].leg())?;
+    let rotation = cross(leg, inward);
+    let sine = distance(rotation, [0.; 3]);
+    if sine > 1e-12 {
+        let axis = unit(rotation)?;
+        let angle = sine.atan2(dot(leg, inward));
+        groups[0].turn(pivot, axis, angle);
+    } else if dot(leg, inward) < 0. {
+        let axis = unit(cross(leg, sub(groups[0].anchor(), groups[1].anchor())))?;
+        groups[0].turn(pivot, axis, PI);
+    }
+    let anchor = groups[0].anchor();
+    p.offsets = std::mem::take(&mut groups[0].members[0].1.offsets);
+    p.center = sub(
+        unit(anchor)?.map(|v| v * sphere.radius),
+        p.offsets[sphere.site],
+    );
+    Ok(())
 }
 
 impl Simulation<'_> {
