@@ -8,14 +8,16 @@ use crate::{
 };
 
 #[derive(Debug)]
-struct Body {
+pub(crate) struct Body {
     center: Vec3,
-    d: Vec3,
-    dr: Vec3,
+    pub(crate) d: Vec3,
+    pub(crate) dr: Vec3,
 }
 
 impl Body {
-    fn properties(members: impl Iterator<Item = (Vec3, f64, Vec3, Vec3)>) -> Result<Self> {
+    pub(crate) fn properties(
+        members: impl Iterator<Item = (Vec3, f64, Vec3, Vec3)>,
+    ) -> Result<Self> {
         let mut mass = 0.;
         let mut center = [0.; 3];
         let mut drag = [0.; 3];

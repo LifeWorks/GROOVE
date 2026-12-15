@@ -169,6 +169,27 @@ Expect 27 lines including the header. Each link row is `particle_a site_a partic
 - `--contacts NM` reads a newly initialized state, restored snapshot or imported state. It never steps or creates a run directory. Omit `--out` and `--until`. The CSV lists each pair of sites in different components once, sorted by particle and site IDs. Distances include the cutoff. A site on a fixed link can still have external contacts. `Simulation::has_site_overlap` uses strict inequality and stops at the first violation. Both operations only measure distances. Simulation steps do not enforce these cutoffs.
 - The spatial index is rebuilt from live coordinates. The query examines neighboring cells in the reflecting box. Memory for a full report grows with site count plus the number of returned pairs. A cutoff spanning a large system can generate quadratic output. Use PBS for large queries.
 
+### Oriented fixed links in Rust
+
+`Simulation::orient_and_link` joins two free endpoints in separate bulk components. It takes the desired site separation in nm and an `AssociationAngles` value. Each target is optional. Supply theta in [0, π] and signed phi and omega in [−π, π]. The defaults leave all angles unconstrained. A normal used by the solver requires two non-collinear offsets in the corresponding molecule template.
+
+```rust
+use nerdss_rs::{AssociationAngles, Endpoint, Model, Simulation};
+let model = Model::load("tests/fixtures/rigid/box.inp")?;
+let mut sim = Simulation::new(&model, 123)?;
+let angles = AssociationAngles {
+    theta: [Some(2.3), Some(1.9)],
+    phi: [Some(0.35), Some(-0.7)],
+    omega: Some(-0.4),
+    ..Default::default()
+};
+sim.orient_and_link([Endpoint::new(0, 0), Endpoint::new(1, 0)], 0.5, angles)?;
+assert_eq!(sim.complex_count(), 4);
+# Ok::<(), String>(())
+```
+
+The operation moves every member of both components, preserves existing links and consumes no random numbers. An invalid axis, inconsistent constraint, occupied endpoint or wall crossing leaves the simulation unchanged. This API applies fixed constraints and does not check overlap with other components. The resulting pose and link are stored in native v2 snapshots. Stochastic oriented assembly and loop closure still require separate model support.
+
 ## Files and restart behavior
 
 | File | Contents |

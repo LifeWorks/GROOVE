@@ -1,0 +1,509 @@
+//! Rigid association geometry in the bulk. All transformations operate
+//! on staged coordinates until both the links and the final pose are valid.
+use crate::{
+    complex::Complexes, input::Vec3, math::rotate, rigid::Body, simulation::Particle,
+    spatial::distance, Endpoint, Result, Simulation,
+};
+use std::f64::consts::PI;
+
+/// Five target angles in radians. An absent angle leaves that degree of freedom free.
+/// Normals are expressed in the original molecule template frame.
+#[derive(Clone, Copy, Debug)]
+pub struct AssociationAngles {
+    /// Angle between the outward leg and the vector from the other site.
+    pub theta: [Option<f64>; 2],
+    /// Signed rotation around each outward leg.
+    pub phi: [Option<f64>; 2],
+    /// Signed rotation around the axis from the second site to the first.
+    pub omega: Option<f64>,
+    /// Reference directions used for phi and for omega at theta = pi.
+    pub normals: [[f64; 3]; 2],
+}
+
+impl Default for AssociationAngles {
+    fn default() -> Self {
+        Self {
+            theta: [None; 2],
+            phi: [None; 2],
+            omega: None,
+            normals: [[0., 0., 1.]; 2],
+        }
+    }
+}
+
+fn sub(a: Vec3, b: Vec3) -> Vec3 {
+    std::array::from_fn(|i| a[i] - b[i])
+}
+fn add(a: Vec3, b: Vec3) -> Vec3 {
+    std::array::from_fn(|i| a[i] + b[i])
+}
+fn dot(a: Vec3, b: Vec3) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+fn cross([a, b, c]: Vec3, [x, y, z]: Vec3) -> Vec3 {
+    [b * z - c * y, c * x - a * z, a * y - b * x]
+}
+fn unit(a: Vec3) -> Result<Vec3> {
+    let n = distance(a, [0.; 3]);
+    if n < 1e-12 || !n.is_finite() {
+        return Err("undefined association axis".into());
+    }
+    Ok(a.map(|x| x / n))
+}
+
+// Reconstruct rotation from a right-handed frame, avoiding a separate
+// quaternion in every particle record and checkpoint.
+fn frame(a: Vec3, b: Vec3) -> Result<[Vec3; 3]> {
+    let x = unit(a)?;
+    let z = unit(cross(x, unit(b)?))?;
+    Ok([x, cross(z, x), z])
+}
+fn world_normal(base: &[Vec3], offsets: &[Vec3], normal: Vec3) -> Result<Vec3> {
+    let i = base
+        .iter()
+        .position(|&v| unit(v).is_ok())
+        .ok_or("missing orientation sites")?;
+    for (j, &v) in base.iter().enumerate() {
+        if let Ok(local) = frame(base[i], v) {
+            let world = frame(offsets[i], offsets[j])?;
+            let weights = local.map(|axis| dot(axis, normal));
+            return unit(std::array::from_fn(|k| {
+                (0..3).map(|l| weights[l] * world[l][k]).sum()
+            }));
+        }
+    }
+    Err("normal requires two non-collinear template sites".into())
+}
+
+// Sign matches calculate_omega and calculate_phi for an axis aligned
+// with +z. Projection via cross products also works along -z.
+fn signed(axis: Vec3, a: Vec3, b: Vec3) -> Result<f64> {
+    let axis = unit(axis)?;
+    let a = unit(cross(axis, a))?;
+    let b = unit(cross(axis, b))?;
+    let angle = (-dot(axis, cross(a, b))).atan2(dot(a, b));
+    Ok(if (angle.abs() - PI).abs() < 1e-12 {
+        PI
+    } else {
+        angle
+    })
+}
+
+struct Group {
+    members: Vec<(usize, Particle)>,
+    site: usize,
+    normal: Vec3,
+    d: Vec3,
+    dr: f64,
+}
+impl Group {
+    fn leg(&self) -> Vec3 {
+        self.members[0].1.offsets[self.site]
+    }
+    fn anchor(&self) -> Vec3 {
+        add(self.members[0].1.center, self.leg())
+    }
+    fn turn(&mut self, origin: Vec3, axis: Vec3, angle: f64) {
+        let (s, c) = (angle * 0.5).sin_cos();
+        let q = [c, axis[0] * s, axis[1] * s, axis[2] * s];
+        self.normal = rotate(q, self.normal);
+        for (_, p) in &mut self.members {
+            p.center = add(origin, rotate(q, sub(p.center, origin)));
+            for v in &mut p.offsets {
+                *v = rotate(q, *v);
+            }
+        }
+    }
+}
+
+fn turn_pair(
+    groups: &mut [Group; 2],
+    first: usize,
+    origin: Vec3,
+    axis: Vec3,
+    change: f64,
+) -> Result<()> {
+    if change.abs() < 1e-8 {
+        return Ok(());
+    }
+    let axis = unit(axis)?;
+    let mut mobility = groups.each_ref().map(|g| g.dr);
+    if mobility[0] + mobility[1] < 1e-11 {
+        mobility = groups.each_ref().map(|g| g.d.iter().sum::<f64>() / 3.);
+    }
+    let total = mobility[0] + mobility[1];
+    if total <= 0. || !total.is_finite() {
+        return Err("no mobility for association rotation".into());
+    }
+    for (i, g) in groups.iter_mut().enumerate() {
+        let angle = change * (mobility[i] / total);
+        g.turn(origin, axis, if i == first { angle } else { -angle });
+    }
+    Ok(())
+}
+
+impl AssociationAngles {
+    fn uses_normals(&self) -> bool {
+        self.theta.iter().flatten().any(|&v| (v - PI).abs() < 1e-10)
+    }
+    fn check(&self) -> Result<()> {
+        if self.theta.iter().flatten().any(|v| !(0. ..=PI).contains(v))
+            || self
+                .phi
+                .iter()
+                .chain([&self.omega])
+                .flatten()
+                .any(|v| !(-PI..=PI).contains(v))
+        {
+            return Err("invalid target association angle".into());
+        }
+        Ok(())
+    }
+    fn omega_now(&self, g: &[Group; 2]) -> Result<f64> {
+        let [a, b] = g.each_ref().map(|p| {
+            if self.uses_normals() {
+                p.normal
+            } else {
+                p.leg()
+            }
+        });
+        signed(sub(g[0].anchor(), g[1].anchor()), a, b)
+    }
+    fn orient(&self, g: &mut [Group; 2], mut observe: impl FnMut(&[Group; 2])) -> Result<()> {
+        self.check()?;
+        observe(g);
+        for (i, target) in self.theta.iter().enumerate() {
+            if let Some(target) = target {
+                let origin = g[i].anchor();
+                let axis = unit(sub(origin, g[1 - i].anchor()))?;
+                let leg = unit(g[i].leg())?;
+                let mut rot = cross(axis, leg);
+                let sine = distance(rot, [0.; 3]);
+                let current = sine.atan2(dot(axis, leg));
+                if sine < 1e-12 {
+                    rot = cross(
+                        leg,
+                        if leg[0].abs() < 1. - 1e-12 {
+                            [1., 0., 0.]
+                        } else {
+                            [0., 1., 0.]
+                        },
+                    );
+                }
+                turn_pair(g, i, origin, rot, target - current)?;
+            }
+            observe(g);
+        }
+        if let Some(target) = self.omega {
+            let axis = sub(g[0].anchor(), g[1].anchor());
+            let current = self.omega_now(g)?;
+            turn_pair(g, 0, g[1].anchor(), axis, target - current)?;
+        }
+        observe(g);
+        for (i, target) in self.phi.iter().enumerate() {
+            if let Some(target) = target {
+                let origin = g[i].anchor();
+                let axis = g[i].leg();
+                let current = signed(axis, sub(origin, g[1 - i].anchor()), g[i].normal)?;
+                turn_pair(g, i, origin, axis, current - target)?;
+            }
+            observe(g);
+        }
+        // Later rotations must preserve earlier constraints. This also
+        // catches an overdetermined phi/omega combination at a pole.
+        let matches = |actual: f64, target: f64| {
+            let delta = actual - target;
+            delta.sin().atan2(delta.cos()).abs() <= 2e-8
+        };
+        for i in 0..2 {
+            let sigma = sub(g[i].anchor(), g[1 - i].anchor());
+            let leg = g[i].leg();
+            if let Some(t) = self.theta[i] {
+                let (a, b) = (unit(sigma)?, unit(leg)?);
+                let theta = distance(cross(a, b), [0.; 3]).atan2(dot(a, b));
+                if !matches(theta, t) {
+                    return Err("inconsistent theta constraint".into());
+                }
+            }
+            if let Some(t) = self.phi[i] {
+                if !matches(signed(leg, sigma, g[i].normal)?, t) {
+                    return Err("inconsistent phi constraint".into());
+                }
+            }
+        }
+        if let Some(t) = self.omega {
+            if !matches(self.omega_now(g)?, t) {
+                return Err("inconsistent omega constraint".into());
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Simulation<'_> {
+    fn stage_group(&self, endpoint: Endpoint, normal: Option<Vec3>) -> Result<Group> {
+        let key = self.complexes.owner(endpoint.particle);
+        let mut members: Vec<_> = self
+            .particles
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| self.complexes.owner(p.id) == key)
+            .map(|(i, p)| (i, p.clone()))
+            .collect();
+        let idx = members
+            .iter()
+            .position(|(_, p)| p.id == endpoint.particle)
+            .ok_or("unknown particle")?;
+        members.swap(0, idx);
+        let p = &members[0].1;
+        let t = &self.model.templates[p.kind];
+        let normal = if let Some(n) = normal {
+            let base = t.sites.iter().map(|s| s.offset).collect::<Vec<_>>();
+            world_normal(&base, &p.offsets, n)?
+        } else {
+            [0.; 3]
+        };
+        let body = Body::properties(members.iter().map(|(_, p)| {
+            let t = &self.model.templates[p.kind];
+            (p.center, t.mass, t.d, t.dr)
+        }))?;
+        Ok(Group {
+            members,
+            site: endpoint.site,
+            normal,
+            d: body.d,
+            dr: body.dr[0],
+        })
+    }
+
+    /// Place two previously separate bulk components at a prescribed site
+    /// distance and orientation and add a fixed link without consuming RNG.
+    /// Fails atomically on unavailable sites, undefined rotations or wall
+    /// crossings. This geometric operation does not test third-party overlap.
+    pub fn orient_and_link(
+        &mut self,
+        ends: [Endpoint; 2],
+        radius: f64,
+        angles: AssociationAngles,
+    ) -> Result<()> {
+        let [a, b] = ends;
+        if self.model.uses_dynamic_pairs() || !radius.is_finite() || radius <= 0. {
+            return Err("expected fixed links and a positive site distance".into());
+        }
+        let graph = Complexes::build(self.model, &self.particles, self.links().chain([(a, b)]))?;
+        if self.complexes.owner(a.particle) == self.complexes.owner(b.particle) {
+            return Err("association rotation needs separate components".into());
+        }
+        let stage = |i: usize| {
+            let needed =
+                angles.phi[i].is_some() || (angles.omega.is_some() && angles.uses_normals());
+            self.stage_group(ends[i], needed.then_some(angles.normals[i]))
+        };
+        let mut groups = [stage(0)?, stage(1)?];
+        let delta = sub(groups[1].anchor(), groups[0].anchor());
+        let shift = 1. - radius / distance(delta, [0.; 3]);
+        if !shift.is_finite() {
+            return Err("coincident association sites".into());
+        }
+        let total = add(groups[0].d, groups[1].d);
+        for (i, group) in groups.iter_mut().enumerate() {
+            let mut change = [0.; 3];
+            for k in 0..3 {
+                if total[k] == 0. {
+                    if delta[k] * shift != 0. {
+                        return Err("cannot translate on frozen axis".into());
+                    }
+                } else {
+                    change[k] =
+                        delta[k] * shift * (group.d[k] / total[k]) * if i == 0 { 1. } else { -1. };
+                }
+            }
+            for (_, p) in &mut group.members {
+                p.center = add(p.center, change);
+            }
+        }
+        angles.orient(&mut groups, |_| {})?;
+        let separation = distance(groups[0].anchor(), groups[1].anchor());
+        if !separation.is_finite()
+            || (separation / radius - 1.).abs() > 1e-9
+            || groups
+                .iter()
+                .flat_map(|g| &g.members)
+                .any(|(_, p)| !p.inside(self.model.size))
+        {
+            return Err("invalid association distance or outside box".into());
+        }
+        for group in groups {
+            for (slot, p) in group.members {
+                self.particles[slot] = p;
+            }
+        }
+        self.complexes = graph;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{math::euler, Model, ParticleId};
+    fn setup(n: usize) -> ([Group; 2], AssociationAngles) {
+        let groups = std::array::from_fn(|i| {
+            let (center, offsets) = if i == 0 {
+                ([1., 2., 3.], vec![[1., 0., 0.], [0., 1., 0.]])
+            } else {
+                ([4., 3., 5.], vec![[0., 1., 0.], [1., 0., 0.]])
+            };
+            let p = Particle {
+                id: ParticleId(i as u64),
+                kind: i,
+                center,
+                offsets,
+                states: vec![0; 2],
+            };
+            Group {
+                members: vec![(i, p)],
+                site: 0,
+                normal: [0., 0., 1.],
+                d: [if i == 0 { 5. } else { 3. }; 3],
+                dr: if n == 2 {
+                    0.
+                } else if i == 0 || n == 1 {
+                    1.
+                } else {
+                    2.
+                },
+            }
+        });
+        let angles = AssociationAngles {
+            theta: if n == 4 {
+                [Some(PI); 2]
+            } else {
+                [Some(2.3), Some(1.9)]
+            },
+            phi: [(n < 3).then_some(0.35), (n != 4).then_some(-0.7)],
+            omega: Some(if n == 4 { 0. } else { -0.4 }),
+            ..Default::default()
+        };
+        (groups, angles)
+    }
+    fn coordinates(groups: &[Group; 2]) -> Vec<Vec3> {
+        groups
+            .iter()
+            .flat_map(|g| {
+                let p = &g.members[0].1;
+                [
+                    p.center,
+                    add(p.center, p.offsets[0]),
+                    add(p.center, p.offsets[1]),
+                ]
+            })
+            .collect()
+    }
+    #[test]
+    fn serial_rotations() {
+        let mut expected = include_str!("../tests/fixtures/angles.txt").lines();
+        for n in 0..5 {
+            let (mut groups, angles) = setup(n);
+            let mut stage = 0;
+            angles
+                .orient(&mut groups, |g| {
+                    for actual in coordinates(g) {
+                        let target: Vec3 = expected
+                            .next()
+                            .unwrap()
+                            .split_whitespace()
+                            .map(|x| x.parse::<f64>().unwrap())
+                            .collect::<Vec<_>>()
+                            .try_into()
+                            .unwrap();
+                        assert!(
+                            distance(actual, target) < 2e-8,
+                            "case {n} stage {stage} {actual:?} vs {target:?}"
+                        );
+                    }
+                    stage += 1;
+                })
+                .unwrap();
+            assert_eq!(stage, 6);
+        }
+        assert_eq!(expected.next(), None);
+    }
+    #[test]
+    fn rotation_covariance_and_body_frame() {
+        let q = euler([0.2, -0.5, 1.2]);
+        let transform = |v| add(rotate(q, v), [5., -4., 2.]);
+        for case in 0..5 {
+            let (mut original, angles) = setup(case);
+            let (mut turned, _) = setup(case);
+            for g in &mut turned {
+                let p = &mut g.members[0].1;
+                p.center = transform(p.center);
+                let base = p.offsets.clone();
+                for x in &mut p.offsets {
+                    *x = rotate(q, *x);
+                }
+                g.normal = world_normal(&base, &p.offsets, g.normal).unwrap();
+                assert!(distance(g.normal, rotate(q, [0., 0., 1.])) < 1e-12);
+            }
+            angles.orient(&mut original, |_| {}).unwrap();
+            angles.orient(&mut turned, |_| {}).unwrap();
+            for (x, y) in coordinates(&original).into_iter().zip(coordinates(&turned)) {
+                assert!(distance(transform(x), y) < 1e-11);
+            }
+            assert!((angles.omega_now(&original).unwrap() - angles.omega.unwrap()).abs() < 1e-10);
+            for (i, g) in original.iter().enumerate() {
+                let sigma = unit(sub(g.anchor(), original[1 - i].anchor())).unwrap();
+                let leg = unit(g.leg()).unwrap();
+                assert!((dot(sigma, leg) - angles.theta[i].unwrap().cos()).abs() < 1e-12);
+                if let Some(target) = angles.phi[i] {
+                    assert!((signed(leg, sigma, g.normal).unwrap() - target).abs() < 1e-10);
+                }
+            }
+        }
+    }
+    #[test]
+    fn staged_link_preserves_existing_group_and_rng() {
+        let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        for (i, p) in sim.particles.iter_mut().enumerate() {
+            p.center = [i as f64, 0., 0.];
+        }
+        let ends = [Endpoint::new(0, 0), Endpoint::new(2, 0)];
+        sim.replace_links([(Endpoint::new(0, 1), Endpoint::new(1, 0))])
+            .unwrap();
+        let before = sim.snapshot();
+        let (_, angles) = setup(0);
+        sim.orient_and_link(ends, 0.4, angles).unwrap();
+        assert_eq!(sim.links().count(), 2);
+        assert_eq!(sim.partner(ends[1]), Some(ends[0]));
+        assert_eq!(sim.snapshot().lines().nth(2), before.lines().nth(2));
+        assert!((distance(sim.particles[0].center, sim.particles[1].center) - 1.).abs() < 1e-12);
+        let [a, b] = [0, 2].map(|i| add(sim.particles[i].center, sim.particles[i].offsets[0]));
+        assert!((distance(a, b) - 0.4).abs() < 1e-12);
+    }
+    #[test]
+    fn invalid_projection_rolls_back() {
+        let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let before = sim.snapshot();
+        let (_, angles) = setup(0);
+        let bad = AssociationAngles {
+            phi: [Some(f64::NAN), None],
+            ..angles
+        };
+        for (id, r, a) in [
+            (4, 1., angles),
+            (2, 1., bad),
+            (2, 100., angles),
+            (0, 1., angles),
+            (6, 1., angles),
+            (1, 0., angles),
+        ] {
+            assert!(sim
+                .orient_and_link([Endpoint::new(0, 0), Endpoint::new(id, 0)], r, a)
+                .is_err());
+            assert_eq!(sim.snapshot(), before);
+        }
+    }
+}

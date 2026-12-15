@@ -6,6 +6,7 @@
 //! assert_eq!(model.last_iteration(), 19_999_999);
 //! # Ok::<(), String>(())
 //! ```
+mod angles;
 mod binding;
 mod checkpoint;
 mod complex;
@@ -25,6 +26,7 @@ mod simulation;
 mod spatial;
 mod topology;
 mod turnover;
+pub use angles::AssociationAngles;
 pub use complex::{ComplexId, Endpoint, ParticleId};
 pub use input::{Document, Model};
 pub use pair::{Encounter, PairKernel3D};

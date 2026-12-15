@@ -404,3 +404,50 @@ fn every_subset_of_a_cycle_has_the_expected_membership() {
         }
     }
 }
+
+#[test]
+fn oriented_components_preserve_geometry_across_restart() {
+    use nerdss_rs::AssociationAngles;
+    let model = Model::load(BOX).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    let angles = AssociationAngles {
+        theta: [Some(2.3), Some(1.9)],
+        phi: [Some(0.35), Some(-0.7)],
+        omega: Some(-0.4),
+        ..Default::default()
+    };
+    let ends = [E::new(0, 0), E::new(1, 0)];
+    sim.orient_and_link(ends, 0.5, angles).unwrap();
+    let initial = sim.snapshot();
+    assert!(sim.orient_and_link(ends, 0.5, angles).is_err());
+    assert!(sim
+        .orient_and_link([E::new(0, 1), E::new(1, 1)], 0.5, angles)
+        .is_err());
+    assert_eq!(initial, sim.snapshot());
+    let tmp = Temp::new();
+    let file = tmp.0.join("pose");
+    fs::write(&file, initial).unwrap();
+    let mut restarted = Simulation::restore(&model, &file).unwrap();
+    for _ in 0..60 {
+        sim.step().unwrap();
+        restarted.step().unwrap();
+        assert_eq!(sim.snapshot(), restarted.snapshot());
+        let xyz = sim
+            .snapshot()
+            .lines()
+            .skip(3)
+            .take(2)
+            .map(|line| {
+                let values = line
+                    .split_whitespace()
+                    .skip(2)
+                    .take(6)
+                    .map(|s| s.parse::<f64>().unwrap())
+                    .collect::<Vec<_>>();
+                [0, 1, 2].map(|i| values[i] + values[3 + i])
+            })
+            .collect::<Vec<_>>();
+        let squared = (0..3).map(|i| (xyz[0][i] - xyz[1][i]).powi(2)).sum::<f64>();
+        assert!((squared - 0.25).abs() < 1e-12);
+    }
+}

@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[2]
 source = root / "sample_inputs/VALIDATE_SUITE/michaelis_menten"
 
 
-def run_trace(work, exe, model, copies, steps, coords=None, seed=123, templates=source, timeout=60):
+def run_trace(work, exe, model, copies, steps, coords=None, seed=123, templates=source, timeout=60, sites=1):
     work.mkdir()
     for template in templates.glob("*.mol"):
         shutil.copy(template, work)
@@ -29,7 +29,7 @@ def run_trace(work, exe, model, copies, steps, coords=None, seed=123, templates=
     data = work / "DATA"
     rows = (data / "trajectory.xyz").read_bytes().splitlines(keepends=True)
     counts = (data / "copy_numbers_time.dat").read_text().splitlines()
-    width = 2 + 2 * copies
+    width = 2 + (sites + 1) * copies
     assert len(rows) == (steps + 2) * width and rows[-width:] == rows[-2*width:-width]
     assert len(counts) == steps + 3 and counts[-1] == counts[-2]
     records = [counts[0] + "\n"]
