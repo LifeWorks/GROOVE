@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N nerdss-run
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH"
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo"
+hostname
+git rev-parse HEAD
+rustc -V
+sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs
+args=(-f "${INPUT:?pass INPUT with qsub -v}" --out "$run/DATA")
+if [[ -n ${RESTART:-} ]]; then
+    if [[ -n ${LINKS:-} || -n ${COORDINATES:-} ]]; then
+        echo "RESTART already includes links and coordinates" >&2
+        exit 1
+    fi
+    args+=(-r "$RESTART")
+else
+    args+=(-s "${SEED:-1}")
+    if [[ -n ${LINKS:-} ]]; then args+=(--links "$LINKS"); fi
+    if [[ -n ${COORDINATES:-} ]]; then args+=(-c "$COORDINATES"); fi
+fi
+if [[ -n ${UNTIL:-} ]]; then args+=(--until "$UNTIL"); fi
+printf '%q ' "${args[@]}"
+printf '\n'
+cargo run --locked --offline --release -j 1 -- "${args[@]}"

@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N nerdss-rust
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH"
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1
+hostname
+git rev-parse HEAD
+rustc -V
+cargo -V
+sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/tests/*.rs rust/tests/common/*.rs rust/tests/fixtures/*/*
+cargo test --release -j 1 --locked --offline -- --include-ignored --nocapture

@@ -1,0 +1,49 @@
+"""Regenerate compact reference records from a completed reference.pbs job."""
+from pathlib import Path
+import sys
+
+
+def digest(rows):
+    h = 0xcbf29ce484222325
+    for byte in rows:
+        h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
+    return f"{h:016x}"
+
+
+def extract(root, name):
+    source = root / name
+    dest = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / name
+    dest.mkdir(exist_ok=True, parents=True)
+    lines = (source / "short.inp").read_text().splitlines()
+    (dest / "short.inp").write_text("\n".join(s.rstrip() for s in lines).rstrip() + "\n")
+    data = source / "DATA"
+    (dest / "counts.csv").write_bytes((data / "copy_numbers_time.dat").read_bytes())
+    files = ["system.psf", "initial_crds.xyz", "histogram_complexes_time.dat", "mono_dimer_time.dat"]
+    (dest / "outputs.txt").write_text(
+        "".join(f"{name} {digest((data / name).read_bytes())}\n" for name in files)
+    )
+    lines = (data / "trajectory.xyz").read_bytes().splitlines(keepends=True)
+    offsets = [i for i, line in enumerate(lines) if line.startswith(b"iteration: ")]
+    assert len(offsets) == 5
+    records = []
+    for i, end in zip(offsets, offsets[1:] + [len(lines) + 1]):
+        step = int(lines[i].split()[1])
+        declared = int(lines[i - 1])
+        rows = lines[i + 1:end - 1]
+        if declared != len(rows):
+            assert (name, step, declared, len(rows)) == ("create_destroy", 39, 274, 270)
+        records.append(f"{step} {declared} {len(rows)} {digest(b''.join(rows))}\n")
+    (dest / "frames.txt").write_text("".join(records))
+
+
+if __name__ == "__main__":
+    for case in ["create_destroy", "unimolecular_reverse"]:
+        extract(Path(sys.argv[1]), case)
+    single = Path(sys.argv[1]) / "one" / "DATA" / "restart.dat"
+    dest = Path(__file__).resolve().parents[1] / "tests/fixtures/unimolecular_reverse"
+    if single.exists():
+        lines = single.read_text().splitlines()
+        (dest / "one-particle.txt").write_text("\n".join(s.rstrip() for s in lines).rstrip() + "\n")
+    rigid = Path(sys.argv[1]) / "rigid.txt"
+    if rigid.exists():
+        (dest.parent / "rigid/cpp-motion.txt").write_bytes(rigid.read_bytes())

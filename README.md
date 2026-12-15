@@ -29,6 +29,10 @@
 
 Structure-Resolved Reaction-Diffusion Simulation Software by Johnson Lab, JHU
 
+### Experimental Rust port
+
+The [Rust guide](rust/README.md) covers the serial subset for independent particles and fixed rigid groups, spatial queries, offline tests, PBS jobs and restart formats. See the [migration plan](rust/PLAN.md) and [current handoff](rust/STATUS.md) before continuing development. The C++ builds below remain available for the full simulation feature set.
+
 ### Installation
 
 To build serial NERDSS, you need:

@@ -1,0 +1,234 @@
+use crate::{Result, Simulation};
+use std::{
+    collections::BTreeMap,
+    fs::{self, File},
+    io::{self, BufWriter, Write},
+    path::Path,
+};
+
+// Match defaultfloat with six significant digits for legacy tables.
+pub(crate) fn decimal(x: f64) -> String {
+    let scientific = format!("{x:.5e}");
+    let (mantissa, exponent) = scientific.split_once('e').unwrap();
+    let exponent: i32 = exponent.parse().unwrap();
+    let trim = |s: String| {
+        if s.contains('.') {
+            s.trim_end_matches('0').trim_end_matches('.').to_owned()
+        } else {
+            s
+        }
+    };
+    if (-4..6).contains(&exponent) {
+        trim(format!("{:.*}", (5 - exponent) as usize, x))
+    } else {
+        format!("{}e{exponent:+03}", trim(mantissa.to_string()))
+    }
+}
+
+impl Simulation<'_> {
+    fn header(&self, out: &mut impl Write) -> io::Result<()> {
+        write!(out, "Time (s)")?;
+        for t in &self.model.templates {
+            for s in &t.sites {
+                if s.states.len() <= 1 {
+                    write!(out, ",{}({})", t.name, s.name)?
+                } else {
+                    for state in &s.states {
+                        write!(out, ",{}({}~{})", t.name, s.name, state)?
+                    }
+                }
+            }
+        }
+        writeln!(out)
+    }
+    fn counts(
+        &self,
+        out: &mut impl Write,
+        histogram: &mut impl Write,
+        dimers: &mut impl Write,
+    ) -> io::Result<()> {
+        let time = decimal(self.iteration as f64 * self.model.dt * 1e-6);
+        write!(out, "{time}")?;
+        writeln!(histogram, "Time (s): {time}")?;
+        write!(dimers, "{time}\t")?;
+        let templates = &self.model.templates;
+        let mut monomers = vec![0usize; templates.len()];
+        let mut pairs = vec![0usize; templates.len()];
+        let mut counts: Vec<Vec<Vec<usize>>> = templates
+            .iter()
+            .map(|t| {
+                t.sites
+                    .iter()
+                    .map(|s| vec![0; s.states.len().max(1)])
+                    .collect()
+            })
+            .collect();
+        for x in &self.particles {
+            if !self.complexes.linked(x.id) {
+                monomers[x.kind] += 1;
+            }
+            for (site, &state) in x.states.iter().enumerate() {
+                counts[x.kind][site][state] += 1
+            }
+        }
+        let mut histogram_counts = BTreeMap::new();
+        for group in &self.complexes.groups {
+            let mut composition = BTreeMap::new();
+            for &slot in group {
+                *composition
+                    .entry(self.particles[slot].kind)
+                    .or_insert(0usize) += 1;
+            }
+            if group.len() == 2 {
+                // A homodimer counts once for its type, as in print_dimers.
+                for &kind in composition.keys() {
+                    pairs[kind] += 1;
+                }
+            }
+            *histogram_counts.entry(composition).or_insert(0usize) += 1;
+        }
+        for (i, t) in templates.iter().enumerate() {
+            let n = monomers[i];
+            if n > 0 {
+                writeln!(histogram, "{n}\t{}: 1. ", t.name)?;
+            }
+            write!(dimers, "{n}\t{}\t", pairs[i])?;
+        }
+        for (composition, n) in histogram_counts {
+            write!(histogram, "{n}\t")?;
+            for (kind, count) in composition {
+                write!(histogram, "{}: {count}. ", templates[kind].name)?;
+            }
+            writeln!(histogram)?;
+        }
+        for c in counts.iter().flatten().flatten() {
+            write!(out, ",{c}")?
+        }
+        writeln!(dimers)?;
+        writeln!(out)
+    }
+    fn frame(&self, out: &mut impl Write, trajectory: bool) -> io::Result<()> {
+        let count: usize = self.particles.iter().map(|p| p.offsets.len() + 1).sum();
+        writeln!(out, "{count}")?;
+        if trajectory {
+            writeln!(out, "iteration: {}", self.iteration)?
+        } else {
+            writeln!(out, "mol output final")?
+        }
+        for p in &self.particles {
+            let name = &self.model.templates[p.kind].name;
+            let name = if trajectory {
+                &name[..name.len().min(4)]
+            } else {
+                name
+            };
+            let [x, y, z] = p.center;
+            for &[a, b, c] in std::iter::once(&[0.; 3]).chain(&p.offsets) {
+                writeln!(
+                    out,
+                    "{name:>4} {:12.6} {:12.6} {:12.6}",
+                    x + a,
+                    y + b,
+                    z + c
+                )?;
+            }
+        }
+        Ok(())
+    }
+    /// Write one self-contained segment to a new directory. Both endpoints
+    /// are emitted exactly once, including when the segment has zero steps.
+    pub fn run_to(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
+        let dir = dir.as_ref();
+        if end < self.iteration || end > self.model.last_iteration() {
+            return Err("target iteration out of range".into());
+        }
+        let io_err = |e: io::Error| format!("{}: {e}", dir.display());
+        fs::create_dir(dir).map_err(io_err)?;
+        if self.model.pdb_write.is_some() {
+            fs::create_dir(dir.join("PDB")).map_err(io_err)?;
+        }
+        let mut counts =
+            BufWriter::new(File::create(dir.join("copy_numbers_time.dat")).map_err(io_err)?);
+        let mut traj = BufWriter::new(File::create(dir.join("trajectory.xyz")).map_err(io_err)?);
+        let mut psf = BufWriter::new(File::create(dir.join("system.psf")).map_err(io_err)?);
+        self.psf(&mut psf).map_err(io_err)?;
+        psf.flush().map_err(io_err)?;
+        let mut histogram =
+            BufWriter::new(File::create(dir.join("histogram_complexes_time.dat")).map_err(io_err)?);
+        let mut dimers =
+            BufWriter::new(File::create(dir.join("mono_dimer_time.dat")).map_err(io_err)?);
+        write!(dimers, "TIME (s) \t").map_err(io_err)?;
+        for t in &self.model.templates {
+            write!(dimers, "MONO:{}\tDIMERS W:{}\t", t.name, t.name).map_err(io_err)?;
+        }
+        writeln!(dimers).map_err(io_err)?;
+        self.header(&mut counts).map_err(io_err)?;
+        let start = self.iteration;
+        loop {
+            let i = self.iteration;
+            let edge = i == start || i == end;
+            if edge || i.is_multiple_of(self.model.time_write) {
+                self.counts(&mut counts, &mut histogram, &mut dimers)
+                    .map_err(io_err)?
+            }
+            if edge || i.is_multiple_of(self.model.traj_write) {
+                self.frame(&mut traj, true).map_err(io_err)?
+            }
+            if edge {
+                for (emit, file) in [
+                    (i == start, "initial_crds.xyz"),
+                    (i == end, "final_coords.xyz"),
+                ] {
+                    if emit {
+                        let mut out = BufWriter::new(File::create(dir.join(file)).map_err(io_err)?);
+                        self.frame(&mut out, false).map_err(io_err)?;
+                        out.flush().map_err(io_err)?;
+                    }
+                }
+            }
+            if self
+                .model
+                .pdb_write
+                .is_some_and(|n| edge || i.is_multiple_of(n))
+            {
+                let mut pdb =
+                    BufWriter::new(File::create(dir.join(format!("PDB/{i}.pdb"))).map_err(io_err)?);
+                self.pdb(&mut pdb).map_err(io_err)?;
+                pdb.flush().map_err(io_err)?;
+            }
+            if edge
+                || i.is_multiple_of(self.model.restart_write)
+                || self.model.checkpoint.is_some_and(|c| i.is_multiple_of(c))
+            {
+                dimers.flush().map_err(io_err)?;
+                histogram.flush().map_err(io_err)?;
+                counts.flush().map_err(io_err)?;
+                traj.flush().map_err(io_err)?;
+                self.save(dir).map_err(io_err)?;
+            }
+            if i == end {
+                break;
+            }
+            self.step()?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::decimal;
+    #[test]
+    fn legacy_precision() {
+        for (x, expected) in [
+            (0., "0"),
+            (1.95e-5, "1.95e-05"),
+            (0.0001, "0.0001"),
+            (100000., "100000"),
+            (1e6, "1e+06"),
+            (0.123456789, "0.123457"),
+        ] {
+            assert_eq!(decimal(x), expected);
+        }
+    }
+}

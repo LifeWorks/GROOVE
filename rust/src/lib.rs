@@ -1,0 +1,36 @@
+//! Serial NERDSS port. Validate the entire input before starting a run.
+//!
+//! ```
+//! use nerdss_rs::Model;
+//! let model = Model::load("../sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp")?;
+//! assert_eq!(model.last_iteration(), 19_999_999);
+//! # Ok::<(), String>(())
+//! ```
+mod checkpoint;
+mod complex;
+mod coordinates;
+mod input;
+mod legacy;
+mod math;
+mod output;
+mod reaction;
+mod rigid;
+mod simulation;
+mod spatial;
+mod topology;
+pub use complex::{ComplexId, Endpoint, ParticleId};
+pub use input::{Document, Model};
+pub use simulation::Simulation;
+pub use spatial::Contact;
+type Result<T> = std::result::Result<T, String>;
+
+fn read(path: &std::path::Path) -> Result<String> {
+    std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+// FNV-1a for accidental changes, not authentication.
+fn checksum(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf29ce484222325, |h, b| {
+        (h ^ u64::from(*b)).wrapping_mul(0x100000001b3)
+    })
+}

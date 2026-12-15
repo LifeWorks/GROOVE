@@ -1,0 +1,461 @@
+use crate::{checksum, reaction::Rules, read, Result};
+use std::{collections::BTreeMap, path::Path};
+
+pub(crate) type Vec3 = [f64; 3];
+pub(crate) type Fields = BTreeMap<String, String>;
+
+#[derive(Debug)]
+pub(crate) struct Site {
+    pub name: String,
+    pub offset: Vec3,
+    pub states: Vec<String>,
+}
+#[derive(Debug)]
+pub(crate) struct Template {
+    pub name: String,
+    pub copies: usize,
+    pub groups: Vec<(usize, Vec<usize>)>,
+    pub mass: f64,
+    pub bonds: Vec<[usize; 2]>,
+    pub d: Vec3,
+    pub dr: Vec3,
+    pub sites: Vec<Site>,
+}
+
+/// Validated input and indexed reactions. Coordinates are in nm, time steps in µs.
+#[derive(Debug)]
+pub struct Model {
+    pub(crate) n: u64,
+    pub(crate) dt: f64,
+    pub(crate) time_write: u64,
+    pub(crate) traj_write: u64,
+    pub(crate) restart_write: u64,
+    pub(crate) pdb_write: Option<u64>,
+    pub(crate) checkpoint: Option<u64>,
+    pub(crate) size: Vec3,
+    pub(crate) templates: Vec<Template>,
+    pub(crate) rules: Rules,
+    pub(crate) fingerprint: u64,
+}
+
+#[derive(Default, Debug)]
+pub(crate) struct Reaction {
+    pub line: usize,
+    pub expression: String,
+    pub fields: Fields,
+}
+
+/// Structural representation. Parsing this alone does not validate execution support.
+#[derive(Default, Debug)]
+pub struct Document {
+    parameters: Fields,
+    boundaries: Fields,
+    molecules: Vec<(String, String)>,
+    reactions: Vec<Reaction>,
+}
+fn lines(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    text.lines().enumerate().filter_map(|(i, line)| {
+        let line = line.split('#').next()?.trim();
+        (!line.is_empty()).then_some((i + 1, line))
+    })
+}
+fn assignment(line: &str) -> Result<(String, String)> {
+    let (key, value) = line.split_once('=').ok_or("expected key = value")?;
+    if key.trim().is_empty() || value.trim().is_empty() {
+        return Err("empty key or value".into());
+    }
+    Ok((key.trim().to_ascii_lowercase(), value.trim().into()))
+}
+fn put(map: &mut Fields, key: String, value: String) -> Result<()> {
+    if map.contains_key(&key) {
+        return Err(format!("duplicate field {key}"));
+    }
+    map.insert(key, value);
+    Ok(())
+}
+fn name_ok(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+impl Document {
+    /// Parse the four standard blocks and retain reaction options for later compilation.
+    pub fn parse(text: &str) -> Result<Self> {
+        let mut doc = Self::default();
+        let mut block = String::new();
+        let mut seen = Vec::new();
+        for (i, line) in lines(text) {
+            let compact = line.split_whitespace().collect::<String>();
+            let lower = compact.to_ascii_lowercase();
+            if block.is_empty() {
+                let Some(tag) = lower.strip_prefix("start") else {
+                    return Err(format!("line {i}: expected start of block"));
+                };
+                if !matches!(tag, "parameters" | "boundaries" | "molecules" | "reactions")
+                    || seen.contains(&tag.to_owned())
+                {
+                    return Err(format!("line {i}: unknown or repeated block {tag}"));
+                }
+                block = tag.into();
+                seen.push(block.clone());
+                continue;
+            }
+            if lower == format!("end{block}") {
+                block.clear();
+                continue;
+            }
+            let parse_line = || -> Result<()> {
+                match block.as_str() {
+                    "molecules" => {
+                        let (name, count) = compact.split_once(':').ok_or("expected Name:count")?;
+                        if !name_ok(name)
+                            || count.is_empty()
+                            || doc.molecules.iter().any(|(n, _)| n == name)
+                        {
+                            return Err(format!("invalid or duplicate molecule {name}"));
+                        }
+                        doc.molecules.push((name.into(), count.into()));
+                    }
+                    "reactions" if compact.contains("->") || compact.contains("=>") => {
+                        doc.reactions.push(Reaction {
+                            line: i,
+                            expression: compact,
+                            ..Default::default()
+                        });
+                    }
+                    _ => {
+                        let (k, v) = assignment(line)?;
+                        let map = match block.as_str() {
+                            "parameters" => &mut doc.parameters,
+                            "boundaries" => &mut doc.boundaries,
+                            _ => {
+                                &mut doc
+                                    .reactions
+                                    .last_mut()
+                                    .ok_or("option before first reaction")?
+                                    .fields
+                            }
+                        };
+                        put(map, k, v)?;
+                    }
+                }
+                Ok(())
+            };
+            parse_line().map_err(|e| format!("line {i}: {e}"))?;
+        }
+        if !block.is_empty() {
+            return Err(format!("missing end {block}"));
+        }
+        if doc.molecules.is_empty() {
+            return Err("missing molecules".into());
+        }
+        Ok(doc)
+    }
+    /// Number of distinct molecule declarations.
+    pub fn molecule_count(&self) -> usize {
+        self.molecules.len()
+    }
+    /// Number of reaction declarations before reversible expansion.
+    pub fn reaction_count(&self) -> usize {
+        self.reactions.len()
+    }
+}
+pub(crate) fn finite(s: &str) -> Result<f64> {
+    s.trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|v| v.is_finite())
+        .ok_or_else(|| format!("expected finite number, got {s}"))
+}
+pub(crate) fn nonnegative(s: &str) -> Result<f64> {
+    let n = finite(s)?;
+    if n < 0.0 {
+        return Err(format!("negative value {s}"));
+    }
+    Ok(n)
+}
+fn integer(s: &str) -> Result<u64> {
+    if let Ok(n) = s.parse::<u64>() {
+        return Ok(n);
+    }
+    let n = nonnegative(s)?;
+    if n.fract() != 0.0 || n >= 9_007_199_254_740_992.0 {
+        return Err(format!("invalid integer {s}"));
+    }
+    Ok(n as u64)
+}
+fn interval(s: &str) -> Result<u64> {
+    let n = integer(s)?;
+    if n == 0 {
+        return Err("iteration count and intervals must be positive".into());
+    }
+    Ok(n)
+}
+fn array(s: &str) -> Result<Vec3> {
+    let raw = s
+        .strip_prefix('[')
+        .and_then(|x| x.strip_suffix(']'))
+        .ok_or_else(|| format!("expected [x,y,z], got {s}"))?;
+    raw.split(',')
+        .map(nonnegative)
+        .collect::<Result<Vec<_>>>()?
+        .try_into()
+        .map_err(|_| "expected three components".into())
+}
+fn take(m: &mut Fields, key: &str) -> Result<String> {
+    m.remove(key).ok_or_else(|| format!("missing {key}"))
+}
+pub(crate) fn remaining(m: &Fields) -> Result<()> {
+    if !m.is_empty() {
+        return Err(format!(
+            "unsupported fields: {}",
+            m.keys().cloned().collect::<Vec<_>>().join(", ")
+        ));
+    }
+    Ok(())
+}
+fn require_disabled(map: &mut Fields, keys: &[&str]) -> Result<()> {
+    for k in keys {
+        if let Some(v) = map.remove(*k) {
+            if !matches!(v.to_ascii_lowercase().as_str(), "false" | "0") {
+                return Err(format!("unsupported {k}={v}"));
+            }
+        }
+    }
+    Ok(())
+}
+impl Template {
+    fn parse(name: String, counts: &str, text: &str) -> Result<Self> {
+        let mut fields = Fields::new();
+        let mut sites: Vec<Site> = Vec::new();
+        let mut com = false;
+        let mut has_bonds = false;
+        let mut bonds = vec![];
+        let mut rows = lines(text);
+        while let Some((i, line)) = rows.next() {
+            if line.contains('=') {
+                let (k, v) = assignment(line)?;
+                match k.as_str() {
+                    "bonds" => {
+                        if has_bonds {
+                            return Err(format!("line {i}: repeated bonds"));
+                        }
+                        has_bonds = true;
+                        for _ in 0..integer(&v)? {
+                            let (j, row) = rows.next().ok_or("missing bond")?;
+                            let invalid = || format!("line {j}: invalid bond {row}");
+                            let endpoint = |label: &str| -> Result<usize> {
+                                if label.eq_ignore_ascii_case("com") {
+                                    Ok(0)
+                                } else {
+                                    sites
+                                        .iter()
+                                        .position(|s| s.name == label)
+                                        .map(|i| i + 1)
+                                        .ok_or_else(invalid)
+                                }
+                            };
+                            let pair: Vec<_> = row.split_whitespace().collect();
+                            let [a, b] = pair.as_slice() else {
+                                return Err(invalid());
+                            };
+                            let link = [endpoint(a)?, endpoint(b)?];
+                            if link[0] == link[1] {
+                                return Err(invalid());
+                            }
+                            bonds.push(link);
+                        }
+                    }
+                    "state" => {
+                        let mut parts = v.split('~').map(str::trim);
+                        let id = parts.next().unwrap();
+                        let site = sites
+                            .iter_mut()
+                            .find(|s| s.name == id)
+                            .ok_or_else(|| format!("line {i}: unknown site {id}"))?;
+                        if !site.states.is_empty() {
+                            return Err(format!("line {i}: duplicate state declaration"));
+                        }
+                        for state in parts {
+                            if !name_ok(state) || site.states.iter().any(|s| s == state) {
+                                return Err(format!("line {i}: invalid state {state}"));
+                            }
+                            site.states.push(state.to_owned());
+                        }
+                        if site.states.is_empty() {
+                            return Err(format!("line {i}: missing states"));
+                        }
+                    }
+                    _ => put(&mut fields, k, v)?,
+                }
+            } else {
+                let tokens: Vec<_> = line.split_whitespace().collect();
+                let [id, x, y, z] = tokens.as_slice() else {
+                    return Err(format!("line {i}: expected name x y z"));
+                };
+                let offset = [finite(x)?, finite(y)?, finite(z)?];
+                if id.eq_ignore_ascii_case("com") {
+                    if com || offset != [0.; 3] {
+                        return Err(format!("line {i}: expected one COM at origin"));
+                    }
+                    com = true;
+                } else {
+                    if !com || !name_ok(id) || sites.iter().any(|s| s.name == *id) {
+                        return Err(format!("line {i}: invalid or duplicate site {id}"));
+                    }
+                    sites.push(Site {
+                        name: id.to_string(),
+                        offset,
+                        states: vec![],
+                    });
+                }
+            }
+        }
+        if !com || sites.is_empty() || take(&mut fields, "name")? != name {
+            return Err(format!("expected Name={name}, COM and sites"));
+        }
+        let d = array(&take(&mut fields, "d")?)?;
+        let dr = array(&take(&mut fields, "dr")?)?;
+        require_disabled(
+            &mut fields,
+            &[
+                "islipid",
+                "isimplicitlipid",
+                "ispromoter",
+                "checkoverlap",
+                "counttransition",
+                "insidecompartment",
+                "outsidecompartment",
+            ],
+        )?;
+        let radius = sites
+            .iter()
+            .map(|s| s.offset[0].hypot(s.offset[1]).hypot(s.offset[2]))
+            .fold(0.0001, f64::max);
+        let mass = fields
+            .remove("mass")
+            .map(|v| nonnegative(&v))
+            .transpose()?
+            .unwrap_or(radius);
+        if !mass.is_finite() {
+            return Err("non-finite mass".into());
+        }
+        remaining(&fields)?;
+        // Count groups are compact even for very large populations.
+        let mut groups = vec![];
+        let mut copies = 0usize;
+        let mut rest = counts;
+        while !rest.is_empty() {
+            let mut states = vec![0; sites.len()];
+            let raw = if let Some((n, suffix)) = rest.split_once('(') {
+                let (assignments, tail) = suffix
+                    .split_once(')')
+                    .ok_or("missing ) in initial states")?;
+                let mut seen = vec![false; sites.len()];
+                for part in assignments.split(',') {
+                    let (id, value) = part.split_once('~').ok_or("expected site~state")?;
+                    let i = sites
+                        .iter()
+                        .position(|s| s.name == id)
+                        .ok_or_else(|| format!("unknown initial site {id}"))?;
+                    if seen[i] {
+                        return Err(format!("repeated initial site {id}"));
+                    }
+                    seen[i] = true;
+                    states[i] = sites[i]
+                        .states
+                        .iter()
+                        .position(|s| s == value)
+                        .ok_or_else(|| format!("invalid initial state {part}"))?;
+                }
+                rest = tail;
+                n
+            } else {
+                std::mem::take(&mut rest)
+            };
+            let count = usize::try_from(integer(raw)?).map_err(|_| "copy count overflow")?;
+            copies = copies.checked_add(count).ok_or("copy count overflow")?;
+            groups.push((count, states));
+        }
+        Ok(Self {
+            name,
+            copies,
+            groups,
+            bonds,
+            mass,
+            d,
+            dr,
+            sites,
+        })
+    }
+}
+impl Model {
+    /// Resolve .mol files next to the .inp file and reject unsupported features.
+    pub fn load(path: impl AsRef<Path>) -> Result<Self> {
+        let path = path.as_ref();
+        let text = read(path)?;
+        let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut bytes = text.into_bytes();
+        let mut p = doc.parameters;
+        let mut b = doc.boundaries;
+        let n = interval(&take(&mut p, "nitr")?)?;
+        let dt = finite(&take(&mut p, "timestep")?)?;
+        if dt <= 0. || !(dt * n as f64).is_finite() {
+            return Err("invalid timeStep or duration".into());
+        }
+        let time_write = interval(&take(&mut p, "timewrite")?)?;
+        let traj_write = interval(&take(&mut p, "trajwrite")?)?;
+        let restart_write = interval(&take(&mut p, "restartwrite")?)?;
+        let pdb_write = p
+            .remove("pdbwrite")
+            .filter(|v| v != "-1")
+            .map(|x| interval(&x))
+            .transpose()?;
+        let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
+        require_disabled(&mut p, &["fromrestart"])?;
+        remaining(&p)?;
+        let size = array(&take(&mut b, "waterbox")?)?;
+        let volume = size.iter().product::<f64>();
+        if volume <= 0. || !volume.is_finite() || size.iter().any(|x| !(2. * x).is_finite()) {
+            return Err("invalid waterBox dimensions".into());
+        }
+        require_disabled(&mut b, &["issphere", "implicitlipid", "hascompartment"])?;
+        for key in ["xbctype", "ybctype", "zbctype"] {
+            if b.get(key)
+                .is_some_and(|v| v.eq_ignore_ascii_case("reflect"))
+            {
+                b.remove(key);
+            }
+        }
+        remaining(&b)?;
+        let mut templates = vec![];
+        for (name, num) in doc.molecules {
+            let file = path.with_file_name(format!("{name}.mol"));
+            let raw = read(&file)?;
+            bytes.push(0);
+            bytes.extend_from_slice(raw.as_bytes());
+            let t = Template::parse(name, &num, &raw)
+                .map_err(|e| format!("{}: {e}", file.display()))?;
+            if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
+                return Err("diffusion variance overflow".into());
+            }
+            templates.push(t);
+        }
+        let rules = Rules::compile(doc.reactions, &templates, dt, volume)?;
+        Ok(Self {
+            n,
+            dt,
+            time_write,
+            traj_write,
+            restart_write,
+            checkpoint,
+            pdb_write,
+            size,
+            templates,
+            rules,
+            fingerprint: checksum(&bytes),
+        })
+    }
+    /// Iteration zero is the initial state, as in the C++ serial loop.
+    pub fn last_iteration(&self) -> u64 {
+        self.n - 1
+    }
+}

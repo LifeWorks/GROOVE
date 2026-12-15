@@ -1,0 +1,166 @@
+use nerdss_rs::{Document, Model, Simulation};
+use std::{env, fs, path::PathBuf, process::ExitCode};
+
+const HELP: &str =
+    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT | --import-cpp FILE -s SEED] [--contacts NM | [--until ITER] [--out DIR]]]
+  --inspect       Parse input blocks only, without loading molecule files
+  --check         Validate native support without running
+  -s, --seed      Unsigned 32-bit seed for a new run (default 1)
+  -c, --coordinate  Set initial COM positions from centered PDB records
+  --links         Fixed links for a new run, one pair of endpoints per row
+  -r, --restart   Native restart.rsdat from the same input
+  --import-cpp    Import C++ point-particle state with a new seed and -f rules
+  --contacts NM   List nearby sites across components at the starting iteration and exit
+  --until         Absolute final iteration, inclusive (default nItr - 1)
+  --out           New output directory (default DATA)
+  -h, --help      Print help
+Experimental serial engine. Use PBS for large runs.";
+
+fn run() -> Result<(), String> {
+    let mut input = None;
+    let mut seed = None;
+    let mut restart = None;
+    let mut coords = None;
+    let mut links = None;
+    let mut cpp = None;
+    let mut out = None;
+    let mut until = None;
+    let mut contacts = None;
+    let mut inspect = false;
+    let mut check = false;
+    let mut args = env::args().skip(1);
+    while let Some(flag) = args.next() {
+        let mut value = || {
+            args.next()
+                .filter(|s| !s.starts_with('-'))
+                .ok_or_else(|| format!("missing value for {flag}"))
+        };
+        match flag.as_str() {
+            "-h" | "--help" => {
+                println!("{HELP}");
+                return Ok(());
+            }
+            "-f" if input.is_none() => input = Some(value()?),
+            "-s" | "--seed" if seed.is_none() => {
+                seed = Some(value()?.parse::<u32>().map_err(|_| "invalid seed")?)
+            }
+            "-c" | "--coordinate" if coords.is_none() => coords = Some(value()?),
+            "--links" if links.is_none() => links = Some(value()?),
+            "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
+            "-r" | "--restart" if restart.is_none() => restart = Some(value()?),
+            "--contacts" if contacts.is_none() => {
+                contacts = Some(value()?.parse::<f64>().map_err(|_| "invalid site cutoff")?)
+            }
+            "--until" if until.is_none() => {
+                until = Some(value()?.parse::<u64>().map_err(|_| "invalid iteration")?)
+            }
+            "--out" if out.is_none() => out = Some(PathBuf::from(value()?)),
+            "--inspect" if !inspect => inspect = true,
+            "--check" if !check => check = true,
+            _ => return Err(format!("unknown or repeated argument {flag}")),
+        }
+    }
+    let path = input.ok_or("missing -f FILE, see --help")?;
+    if (inspect || check)
+        && (inspect && check
+            || seed.is_some()
+            || cpp.is_some()
+            || links.is_some()
+            || coords.is_some()
+            || restart.is_some()
+            || contacts.is_some()
+            || until.is_some()
+            || out.is_some())
+    {
+        return Err("use inspection and validation separately from run options".into());
+    }
+    if inspect {
+        let doc = Document::parse(&fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?)?;
+        println!(
+            "{} molecule declarations, {} reactions (structure only)",
+            doc.molecule_count(),
+            doc.reaction_count()
+        );
+        return Ok(());
+    }
+    if contacts.is_some() && (out.is_some() || until.is_some()) {
+        return Err("--contacts only reads the starting state, omit --out and --until".into());
+    }
+    let model = Model::load(&path)?;
+    if check {
+        println!(
+            "native input valid, last iteration {}",
+            model.last_iteration()
+        );
+        return Ok(());
+    }
+    let end = until.unwrap_or(model.last_iteration());
+    if end > model.last_iteration() {
+        return Err("target iteration exceeds nItr - 1".into());
+    }
+    if links.is_some() && (cpp.is_some() || restart.is_some()) {
+        return Err("--links is only for new runs".into());
+    }
+    let mut sim = if let Some(file) = cpp {
+        if restart.is_some() || coords.is_some() {
+            return Err("conflicting state inputs".into());
+        }
+        let seed = seed.ok_or("--import-cpp requires an explicit new seed")?;
+        let sim = Simulation::import_cpp(&model, file, seed)?;
+        eprintln!(
+            "Imported C++ particle state. Using input rules and a new random stream (seed {seed})."
+        );
+        sim
+    } else {
+        match restart {
+            Some(_) if seed.is_some() => {
+                return Err("restart already includes RNG state, omit --seed".into())
+            }
+            Some(_) if coords.is_some() => {
+                return Err("restart already includes coordinates".into())
+            }
+            Some(file) => Simulation::restore(&model, file)?,
+            None => match coords {
+                Some(file) => Simulation::with_coordinates(&model, seed.unwrap_or(1), file)?,
+                None => Simulation::new(&model, seed.unwrap_or(1))?,
+            },
+        }
+    };
+    if let Some(file) = links {
+        sim.load_links(file)?;
+    }
+    if let Some(cutoff) = contacts {
+        use std::io::Write;
+        let pairs = sim.nearby_sites(cutoff)?;
+        let mut output = std::io::BufWriter::new(std::io::stdout().lock());
+        writeln!(output, "particle_a,site_a,particle_b,site_b,distance_nm")
+            .map_err(|e| e.to_string())?;
+        for pair in pairs {
+            writeln!(
+                output,
+                "{},{},{},{},{}",
+                pair.a.particle.0, pair.a.site, pair.b.particle.0, pair.b.site, pair.distance
+            )
+            .map_err(|e| e.to_string())?;
+        }
+        return output.flush().map_err(|e| e.to_string());
+    }
+    let dir = out.unwrap_or_else(|| "DATA".into());
+    sim.run_to(end, &dir)?;
+    println!(
+        "iteration {}, {} particles, output {}",
+        sim.iteration(),
+        sim.population(),
+        dir.display()
+    );
+    Ok(())
+}
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("nerdss-rs: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}

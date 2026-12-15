@@ -1,0 +1,254 @@
+//! Box propagation for components with fixed membership, based on
+//! Complex::update_properties and Complex::propagate.
+use crate::{
+    input::Vec3,
+    math::{euler, reflect, rotate, Rng},
+    simulation::Particle,
+    Model, Result,
+};
+
+#[derive(Debug)]
+struct Body {
+    center: Vec3,
+    d: Vec3,
+    dr: Vec3,
+}
+
+impl Body {
+    fn properties(members: impl Iterator<Item = (Vec3, f64, Vec3, Vec3)>) -> Result<Self> {
+        let mut mass = 0.;
+        let mut center = [0.; 3];
+        let mut drag = [0.; 3];
+        let mut rotational = [0.; 3];
+        for (point, m, d, dr) in members {
+            mass += m;
+            for i in 0..3 {
+                center[i] += m * point[i];
+                // An immobile member contributes infinite drag on its axis.
+                drag[i] += d[i].abs().recip();
+                rotational[i] += dr[i].abs().cbrt().recip();
+            }
+        }
+        let center = center.map(|v| v / mass);
+        if !mass.is_finite() || !center.iter().all(|v| v.is_finite()) {
+            return Err("invalid rigid body center".into());
+        }
+        let mobile = |value: f64| if value < 1e-50 { 0. } else { value };
+        Ok(Self {
+            center,
+            d: drag.map(|v| mobile(v.recip())),
+            dr: rotational.map(|v| mobile(v.recip().powi(3))),
+        })
+    }
+}
+
+pub(crate) fn propagate(
+    model: &Model,
+    particles: &mut [Particle],
+    indices: &[usize],
+    rng: &mut Rng,
+) -> Result<()> {
+    let body = Body::properties(indices.iter().map(|&i| {
+        let p = &particles[i];
+        let t = &model.templates[p.kind];
+        (p.center, t.mass, t.d, t.dr)
+    }))?;
+    let translation = rng.displacement(body.d, model.dt);
+    let angles = rng.displacement(body.dr, model.dt);
+    apply(
+        particles,
+        indices,
+        body.center,
+        model.size,
+        translation,
+        angles,
+    )?;
+    Ok(())
+}
+
+// Propose all coordinates before writing any. A rotated body may be wider
+// than the box even though its previous orientation was valid.
+fn apply(
+    particles: &mut [Particle],
+    indices: &[usize],
+    center: Vec3,
+    size: Vec3,
+    translation: Vec3,
+    angles: Vec3,
+) -> Result<bool> {
+    if translation == [0.; 3] && angles == [0.; 3] {
+        return Ok(true);
+    }
+    let q = euler(angles);
+    let mut lo = size.map(|w| -0.5 * w);
+    let mut hi = size.map(|w| 0.5 * w);
+    let mut trial = Vec::with_capacity(indices.len());
+    for &i in indices {
+        let p = &particles[i];
+        let relative = rotate(q, std::array::from_fn(|k| p.center[k] - center[k]));
+        let offsets: Vec<_> = p.offsets.iter().map(|&v| rotate(q, v)).collect();
+        for site in std::iter::once(&[0.; 3]).chain(&offsets) {
+            for k in 0..3 {
+                let x = relative[k] + site[k];
+                if !x.is_finite() {
+                    return Err("non-finite rigid coordinate".into());
+                }
+                lo[k] = lo[k].max(-size[k] * 0.5 - x);
+                hi[k] = hi[k].min(size[k] * 0.5 - x);
+                if lo[k] > hi[k] {
+                    return Ok(false);
+                }
+            }
+        }
+        trial.push((relative, offsets));
+    }
+    let mut origin = [0.; 3];
+    for k in 0..3 {
+        origin[k] = reflect(center[k] + translation[k], lo[k], hi[k]);
+        if !origin[k].is_finite() {
+            return Err("non-finite rigid displacement".into());
+        }
+    }
+    for (&i, (relative, offsets)) in indices.iter().zip(trial) {
+        particles[i].center = std::array::from_fn(|k| origin[k] + relative[k]);
+        particles[i].offsets = offsets;
+    }
+    Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ParticleId;
+    #[test]
+    fn weighted_center_and_drag() {
+        let body = Body::properties(
+            [
+                ([-3., 2., 0.], 1., [2., 0., 6.], [8., 8., 0.]),
+                ([1., 2., 4.], 3., [2., 1., 3.], [8., 1., 8.]),
+            ]
+            .into_iter(),
+        )
+        .unwrap();
+        assert_eq!(body.center, [0., 2., 3.]);
+        assert_eq!(body.d, [1., 0., 2.]);
+        assert_eq!(body.dr[0], 1.);
+        assert_eq!(body.dr[2], 0.);
+        assert!((body.dr[1] - 8. / 27.).abs() < 1e-14);
+    }
+    #[test]
+    fn cpp_fixed_motion() {
+        let mut members = [
+            ([-3., 2., 0.], 1., [2., 0., 6.], [8., 8., 0.]),
+            ([1., 2., 4.], 3., [2., 1., 3.], [8., 1., 8.]),
+        ];
+        let body = Body::properties(members.into_iter()).unwrap();
+        let mut actual = vec![body.center, body.d, body.dr];
+        let mut particles = members.map(|(center, _, _, _)| Particle {
+            id: ParticleId(u64::from(center[0] > 0.)),
+            kind: 0,
+            center,
+            offsets: vec![[0., 0.25, 0.]],
+            states: vec![0],
+        });
+        assert!(apply(
+            &mut particles,
+            &[0, 1],
+            body.center,
+            [100.; 3],
+            [1., -2., 0.5],
+            [0.1, 0.2, -0.3]
+        )
+        .unwrap());
+        for p in particles {
+            actual.push(p.center);
+            actual.push(std::array::from_fn(|i| p.center[i] + p.offsets[0][i]));
+        }
+        members[0].2 = [1e-51, 2., 2.];
+        members[0].3 = [1e-51, 2., 2.];
+        let small = Body::properties(members.into_iter()).unwrap();
+        assert_eq!((small.d[0], small.dr[0]), (0., 0.));
+        actual.extend([small.d, small.dr]);
+        let expected = include_str!("../tests/fixtures/rigid/cpp-motion.txt");
+        let mut values = expected.split_whitespace();
+        for v in actual.into_iter().flatten() {
+            let e = values.next().unwrap().parse::<f64>().unwrap();
+            assert!((v - e).abs() < 1e-13, "{v} vs {e}");
+        }
+        assert!(values.next().is_none());
+    }
+    #[test]
+    fn impossible_rotation_leaves_entire_body_unchanged() {
+        let mut particles = [-2., 2.].map(|x| Particle {
+            id: ParticleId(u64::from(x > 0.)),
+            kind: 0,
+            center: [x, 0., 0.],
+            offsets: vec![[0., 0.25, 0.]],
+            states: vec![0],
+        });
+        let size = [8., 2., 2.];
+        assert!(!apply(
+            &mut particles,
+            &[0, 1],
+            [0.; 3],
+            size,
+            [1., 2., 3.],
+            [0., 0., std::f64::consts::FRAC_PI_2]
+        )
+        .unwrap());
+        for (p, x) in particles.iter().zip([-2., 2.]) {
+            assert_eq!(p.center, [x, 0., 0.]);
+            assert_eq!(p.offsets, [[0., 0.25, 0.]]);
+        }
+        assert!(apply(
+            &mut particles,
+            &[0, 1],
+            [0.; 3],
+            size,
+            [35., 41., 50.],
+            [0.; 3]
+        )
+        .unwrap());
+        assert!(particles.iter().all(|p| p.inside(size)));
+        assert_eq!(particles[1].center[0] - particles[0].center[0], 4.);
+    }
+}
+
+#[cfg(test)]
+mod ensemble {
+    use crate::{Endpoint, Model, Simulation};
+
+    #[test]
+    #[ignore = "multi-seed rigid diffusion test for PBS"]
+    fn rigid_translation_msd() {
+        // Two identical members with D=2 yield D_complex=1 per axis.
+        // Freeze rotation to isolate translation and start far from walls.
+        let mut model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        model.size = [1000.; 3];
+        model.dt = 0.25;
+        model.templates[0].d = [2.; 3];
+        model.templates[0].dr = [0.; 3];
+        let samples = 8192;
+        let mut msd = 0.;
+        for seed in 1..=samples {
+            let mut sim = Simulation::new(&model, seed).unwrap();
+            sim.particles[0].center = [-1., 0., 0.];
+            sim.particles[1].center = [1., 0., 0.];
+            sim.replace_links([(Endpoint::new(0, 0), Endpoint::new(1, 0))])
+                .unwrap();
+            sim.step().unwrap();
+            for i in 0..3 {
+                let left = sim.particles[0].center[i];
+                let right = sim.particles[1].center[i];
+                let expected_spacing = if i == 0 { 2. } else { 0. };
+                assert!((right - left - expected_spacing).abs() < 1e-12);
+                msd += ((left + right) / 2.).powi(2);
+            }
+        }
+        msd /= f64::from(samples);
+        let expected = 1.5;
+        let tolerance = 6. * (1.5 / f64::from(samples)).sqrt();
+        println!("rigid translation MSD {msd}, expected {expected}, tolerance {tolerance}");
+        assert!((msd - expected).abs() < tolerance);
+    }
+}

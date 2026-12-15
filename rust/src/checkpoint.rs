@@ -1,0 +1,175 @@
+//! Native snapshot with a version, source fingerprint and payload checksum.
+//! Decimal floats use Rust's round-trip representation.
+use crate::{
+    checksum,
+    input::{finite, Vec3},
+    math::{Rng, WORDS},
+    read,
+    simulation::Particle,
+    Endpoint, Model, ParticleId, Result, Simulation,
+};
+use std::{
+    fmt::Write,
+    fs,
+    path::Path,
+    str::{FromStr, SplitWhitespace},
+};
+
+struct Tokens<'a>(SplitWhitespace<'a>);
+impl Tokens<'_> {
+    fn get<T: FromStr>(&mut self) -> Result<T> {
+        self.0
+            .next()
+            .ok_or("truncated checkpoint")?
+            .parse()
+            .map_err(|_| "invalid checkpoint field".into())
+    }
+    fn vector(&mut self) -> Result<Vec3> {
+        let mut v = [0.; 3];
+        for x in &mut v {
+            *x = finite(self.0.next().ok_or("missing coordinate")?)?
+        }
+        Ok(v)
+    }
+}
+impl<'a> Simulation<'a> {
+    /// Encode all dynamic state including the index within the MT19937 block.
+    pub fn snapshot(&self) -> String {
+        let mut body = format!(
+            "{} {} {} {} {} {}\n",
+            self.model.fingerprint,
+            self.iteration,
+            self.particles.len(),
+            self.rng.next,
+            self.next_id,
+            self.complexes.len()
+        );
+        for (i, word) in self.rng.words.iter().enumerate() {
+            if i > 0 {
+                body.push(' ')
+            }
+            write!(body, "{word}").unwrap()
+        }
+        body.push('\n');
+        for x in &self.particles {
+            write!(body, "{} {}", x.id.0, x.kind).unwrap();
+            for v in x.center.iter().chain(x.offsets.iter().flatten()) {
+                write!(body, " {v}").unwrap()
+            }
+            for s in &x.states {
+                write!(body, " {s}").unwrap()
+            }
+            body.push('\n');
+        }
+        for (a, b) in self.links() {
+            writeln!(
+                body,
+                "{} {} {} {}",
+                a.particle.0, a.site, b.particle.0, b.site
+            )
+            .unwrap();
+        }
+        format!("NERDSS-RS 2 {:016x}\n{body}", checksum(body.as_bytes()))
+    }
+    /// Restore a native snapshot. The original .inp and .mol contents must match.
+    pub fn restore(model: &'a Model, path: impl AsRef<Path>) -> Result<Self> {
+        let text = read(path.as_ref())?;
+        let (header, body) = text.split_once('\n').ok_or("missing checkpoint header")?;
+        let (version, digest) = header
+            .rsplit_once(' ')
+            .ok_or("missing checkpoint checksum")?;
+        let legacy = match version {
+            "NERDSS-RS 1" => true,
+            "NERDSS-RS 2" => false,
+            _ => return Err("unsupported checkpoint version".into()),
+        };
+        if digest != format!("{:016x}", checksum(body.as_bytes())) {
+            return Err("checkpoint checksum mismatch".into());
+        }
+        let mut tokens = Tokens(body.split_whitespace());
+        if tokens.get::<u64>()? != model.fingerprint {
+            return Err("checkpoint input mismatch".into());
+        }
+        let iteration = tokens.get::<u64>()?;
+        let count = tokens.get::<usize>()?;
+        let next = tokens.get::<usize>()?;
+        let (next_id, links): (u64, usize) = if legacy {
+            (count as u64, 0)
+        } else {
+            (tokens.get()?, tokens.get()?)
+        };
+        if next_id < count as u64 || links > body.len() / 8 {
+            return Err("invalid ID or link count".into());
+        }
+        if iteration > model.last_iteration() || next > WORDS || count > body.len() {
+            return Err("invalid checkpoint counters".into());
+        }
+        let mut words = [0; WORDS];
+        for x in &mut words {
+            *x = tokens.get()?
+        }
+        if words == [0; WORDS] {
+            return Err("invalid random state".into());
+        }
+        let mut particles = vec![];
+        let mut seen = std::collections::BTreeSet::new();
+        for i in 0..count {
+            let id = ParticleId(if legacy { i as u64 } else { tokens.get()? });
+            if id.0 >= next_id || !seen.insert(id) {
+                return Err("duplicate or out of range particle ID".into());
+            }
+            let kind = tokens.get::<usize>()?;
+            let template = model.templates.get(kind).ok_or("unknown particle type")?;
+            let center = tokens.vector()?;
+            let mut offsets = vec![];
+            let mut states = vec![];
+            for _ in &template.sites {
+                offsets.push(tokens.vector()?)
+            }
+            for site in &template.sites {
+                let state = tokens.get::<usize>()?;
+                if state >= site.states.len().max(1) {
+                    return Err("invalid site state".into());
+                }
+                states.push(state)
+            }
+            let p = Particle {
+                id,
+                kind,
+                center,
+                offsets,
+                states,
+            };
+            if !p.inside(model.size) {
+                return Err("particle outside box".into());
+            }
+            particles.push(p)
+        }
+        let mut sim = Self {
+            model,
+            iteration,
+            rng: Rng { words, next },
+            next_id,
+            particles,
+            complexes: Default::default(),
+        };
+        if links > 0 {
+            let mut edges = vec![];
+            for _ in 0..links {
+                let a = Endpoint::new(tokens.get()?, tokens.get()?);
+                let b = Endpoint::new(tokens.get()?, tokens.get()?);
+                edges.push((a, b));
+            }
+            sim.replace_links(edges)?;
+        }
+        if tokens.0.next().is_some() {
+            return Err("unexpected checkpoint fields".into());
+        }
+        Ok(sim)
+    }
+    pub(crate) fn save(&self, dir: &Path) -> std::io::Result<()> {
+        let tmp = dir.join("restart.tmp");
+        fs::write(&tmp, self.snapshot())?;
+        fs::rename(tmp, dir.join("restart.rsdat"))
+    }
+}

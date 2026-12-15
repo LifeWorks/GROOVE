@@ -1,0 +1,188 @@
+//! Deterministic inter-component site queries for a non-periodic box.
+use crate::{input::Vec3, ComplexId, Endpoint, Result, Simulation};
+use std::collections::HashMap;
+
+/// Distinct sites on different components, ordered by particle and site ID.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Contact {
+    pub a: Endpoint,
+    pub b: Endpoint,
+    /// Euclidean distance in nm.
+    pub distance: f64,
+}
+
+#[derive(Clone, Copy)]
+struct Point {
+    key: Endpoint,
+    owner: ComplexId,
+    position: Vec3,
+}
+
+fn distance(a: Vec3, b: Vec3) -> f64 {
+    (a[0] - b[0]).hypot(a[1] - b[1]).hypot(a[2] - b[2])
+}
+
+// The next power of two avoids non-binary division at cell boundaries.
+// Limit the index range so adding the neighboring offsets cannot overflow.
+// Clamping may add candidates, but we still check exact pair distances.
+fn cell_width(radius: f64) -> f64 {
+    let exponent = (radius.to_bits() >> 52) + 1;
+    f64::from_bits(exponent << 52)
+}
+fn visit(
+    points: impl Iterator<Item = Point>,
+    radius: f64,
+    mut emit: impl FnMut(Contact) -> bool,
+) -> Result<()> {
+    if !radius.is_finite() || radius <= 0. {
+        return Err("site cutoff must be positive and finite".into());
+    }
+    let width = cell_width(radius);
+    let mut cells: HashMap<[i64; 3], Vec<Point>> = HashMap::new();
+    for point in points {
+        let cell = point
+            .position
+            .map(|x| ((x / width).floor() as i64).clamp(i64::MIN + 1, i64::MAX - 1));
+        let [x, y, z] = cell;
+        // Only earlier points are in the index, so no pair appears twice.
+        for i in x - 1..=x + 1 {
+            for j in y - 1..=y + 1 {
+                for k in z - 1..=z + 1 {
+                    let Some(previous) = cells.get(&[i, j, k]) else {
+                        continue;
+                    };
+                    for other in previous {
+                        if point.owner == other.owner {
+                            continue;
+                        }
+                        let r = distance(point.position, other.position);
+                        if r <= radius
+                            && !emit(Contact {
+                                a: point.key.min(other.key),
+                                b: point.key.max(other.key),
+                                distance: r,
+                            })
+                        {
+                            return Ok(());
+                        }
+                    }
+                }
+            }
+        }
+        cells.entry(cell).or_default().push(point)
+    }
+    Ok(())
+}
+
+impl Simulation<'_> {
+    fn sites(&self) -> impl Iterator<Item = Point> + '_ {
+        self.particles.iter().flat_map(|p| {
+            let owner = self.complexes.owner(p.id);
+            p.offsets
+                .iter()
+                .enumerate()
+                .map(move |(site, offset)| Point {
+                    key: Endpoint {
+                        particle: p.id,
+                        site,
+                    },
+                    owner,
+                    position: std::array::from_fn(|i| p.center[i] + offset[i]),
+                })
+        })
+    }
+    /// All unordered inter-component site pairs within an inclusive cutoff in nm.
+    /// Rebuilt on each call and sorted by stable IDs. No RNG draws.
+    pub fn nearby_sites(&self, cutoff: f64) -> Result<Vec<Contact>> {
+        let mut pairs = Vec::new();
+        visit(self.sites(), cutoff, |pair| {
+            pairs.push(pair);
+            true
+        })?;
+        pairs.sort_unstable_by_key(|pair| (pair.a, pair.b));
+        Ok(pairs)
+    }
+    /// Test a strict minimum separation between sites of distinct components.
+    /// Stops on the first violation without materializing a pair list.
+    pub fn has_site_overlap(&self, minimum: f64) -> Result<bool> {
+        let mut overlap = false;
+        visit(self.sites(), minimum, |pair| {
+            overlap = pair.distance < minimum;
+            !overlap
+        })?;
+        Ok(overlap)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{math::Rng, ParticleId};
+    fn points(positions: Vec<Vec3>) -> Vec<Point> {
+        positions
+            .into_iter()
+            .enumerate()
+            .map(|(i, position)| Point {
+                key: Endpoint::new(i as u64, 0),
+                owner: ComplexId(ParticleId(i as u64)),
+                position,
+            })
+            .collect()
+    }
+    fn compare(input: &[Point], radius: f64) {
+        let mut expected = vec![];
+        for (i, p) in input.iter().enumerate() {
+            for q in &input[..i] {
+                if p.owner != q.owner && distance(p.position, q.position) <= radius {
+                    expected.push((p.key.min(q.key), p.key.max(q.key)));
+                }
+            }
+        }
+        let mut actual = vec![];
+        visit(input.iter().copied(), radius, |pair| {
+            actual.push((pair.a, pair.b));
+            true
+        })
+        .unwrap();
+        expected.sort();
+        actual.sort();
+        assert_eq!(actual, expected);
+    }
+    #[test]
+    fn grid_agrees_with_all_pairs() {
+        let mut rng = Rng::new(7);
+        let mut data = points(
+            (0..128)
+                .map(|_| std::array::from_fn(|_| 20. * rng.uniform() - 10.))
+                .collect(),
+        );
+        for (i, p) in data.iter_mut().enumerate() {
+            p.owner = ComplexId(ParticleId((i / 4) as u64))
+        }
+        for radius in [0.01, 0.5, 1.125, 4., 32.] {
+            compare(&data, radius);
+            data.reverse();
+            compare(&data, radius);
+        }
+    }
+    #[test]
+    fn signed_cells_duplicates_extremes_and_exact_cutoff() {
+        let mut data = points(vec![
+            [-2., 0., 0.],
+            [-1., 0., 0.],
+            [0.; 3],
+            [0.; 3],
+            [1., 0., 0.],
+            [1.0000000000000002, 0., 0.],
+            [0., 3., 4.],
+            [-1e-80, 0., 0.],
+            [f64::MAX, 0., 0.],
+            [-f64::MAX, 0., 0.],
+        ]);
+        data[1].owner = data[0].owner;
+        for radius in [f64::from_bits(1), 1e-90, 1., 2., 5., f64::MAX] {
+            compare(&data, radius)
+        }
+        compare(&[], 1.);
+    }
+}

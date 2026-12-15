@@ -1,0 +1,10 @@
+Name = A
+D = [4, 3, 2]
+Dr = [0.5, 1, 2]
+mass = 1
+COM 0 0 0
+x 0.25 0 0
+y 0 0.25 0
+bonds = 2
+COM x
+COM y

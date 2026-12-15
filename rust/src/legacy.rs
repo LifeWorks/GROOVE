@@ -1,0 +1,238 @@
+//! State-only importer for the serial write_restart.cpp layout at 8159fc9.
+//! The supplied Model owns all parameters and rules. A new stream is mandatory.
+use crate::{
+    input::{finite, Vec3},
+    math::Rng,
+    read,
+    simulation::Particle,
+    Model, Result, Simulation,
+};
+use std::{path::Path, str::Lines};
+
+struct Rows<'a>(Lines<'a>);
+impl<'a> Rows<'a> {
+    fn row(&mut self) -> Result<&'a str> {
+        self.0
+            .next()
+            .map(str::trim)
+            .ok_or_else(|| "truncated C++ restart".into())
+    }
+    fn fields<const N: usize>(&mut self) -> Result<[&'a str; N]> {
+        let line = self.row()?;
+        line.split_whitespace()
+            .collect::<Vec<_>>()
+            .try_into()
+            .map_err(|_| format!("expected {N} fields in {line}"))
+    }
+    fn expect(&mut self, s: &str) -> Result<()> {
+        let row = self.row()?;
+        if row != s {
+            return Err(format!("expected {s}, found {row}"));
+        }
+        Ok(())
+    }
+    fn vector(&mut self) -> Result<Vec3> {
+        let [a, b, c] = self.fields()?;
+        Ok([finite(a)?, finite(b)?, finite(c)?])
+    }
+}
+fn index(s: &str) -> Result<usize> {
+    s.parse().map_err(|_| format!("invalid index {s}"))
+}
+
+impl<'a> Simulation<'a> {
+    /// Import independent single-site point particles and their iteration.
+    /// Kinetics come from the provided model. This starts a fresh RNG stream.
+    pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
+        if model
+            .templates
+            .iter()
+            .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3])
+        {
+            return Err("C++ import requires single-site point particles".into());
+        }
+        let text = read(path.as_ref())?;
+        let mut sections = text.split('#');
+        if sections.next() != Some("") {
+            return Err("invalid C++ restart".into());
+        }
+        let mut section = |name: &str| -> Result<Rows<'_>> {
+            let mut rows = Rows(sections.next().ok_or("missing restart section")?.lines());
+            rows.expect(name)?;
+            Ok(rows)
+        };
+        let params = section("Parameters--update these for restart")?;
+        let parameter = |name: &str| -> Result<&str> {
+            params
+                .0
+                .clone()
+                .filter_map(|line| line.split_once('='))
+                .find(|(k, _)| k.trim() == name)
+                .map(|(_, v)| v.trim())
+                .ok_or_else(|| format!("missing {name}"))
+        };
+        let iteration = parameter("currItr")?
+            .parse::<u64>()
+            .map_err(|_| "invalid currItr")?;
+        if iteration > model.last_iteration()
+            || index(parameter("numMolTypes")?)? != model.templates.len()
+            || parameter("numLipids")? != "0"
+            || finite(parameter("timestep")?)? != model.dt
+            || Rows(parameter("simulDimensions")?.lines()).vector()? != model.size
+        {
+            return Err("incompatible C++ iteration, geometry or timestep".into());
+        }
+        let mut templates = section("MolTemplates")?;
+        let counts = templates
+            .row()?
+            .split_whitespace()
+            .map(index)
+            .collect::<Result<Vec<_>>>()?;
+        if counts.len() != model.templates.len() + 1 || counts[0] != model.templates.len() {
+            return Err("invalid type counts".into());
+        }
+        templates.row()?; // relative site lookup
+        templates.row()?; // total states
+        for (i, t) in model.templates.iter().enumerate() {
+            let [id, name] = templates.fields()?;
+            if index(id)? != i || name != t.name {
+                return Err("template order mismatch".into());
+            }
+            templates.row()?; // copies, mass and radius
+            let flags = templates.fields::<11>()?;
+            if flags[..2] != ["0", "0"]
+                || flags[4..6] != ["0", "0"]
+                || flags[7..10] != ["0", "0", "0"]
+            {
+                return Err("unsupported C++ template options".into());
+            }
+            if templates.vector()? != [0.; 3]
+                || templates.vector()? != t.d
+                || templates.vector()? != t.dr
+            {
+                return Err("template geometry or diffusion mismatch".into());
+            }
+            templates.expect("0")?; // no reaction partners
+            let bonds = index(templates.row()?)?;
+            for _ in 0..bonds {
+                templates.fields::<2>()?;
+            }
+            templates.expect("1")?;
+            let site = &t.sites[0];
+            if templates.fields::<2>()?[1] != site.name
+                || templates.vector()? != site.offset
+                || index(templates.row()?)? != site.states.len().max(1)
+            {
+                return Err("site mismatch".into());
+            }
+            for j in 0..site.states.len().max(1) {
+                let label = site.states.get(j).map_or("\0", String::as_str);
+                if templates.fields::<2>()?[1] != label {
+                    return Err("state mismatch".into());
+                }
+                for _ in 0..4 {
+                    templates.row()?;
+                }
+            }
+            templates.row()?; // sites with states
+            templates.row()?; // monomer list
+        }
+        if templates.0.any(|s| !s.trim().is_empty()) {
+            return Err("extra template data".into());
+        }
+        let mut reactions = section("Reactions")?;
+        let [_, forward, back, source, transmission, _] = reactions.fields()?;
+        if index(forward)? != model.rules.changes.len()
+            || index(source)? != model.rules.sources.len() + model.rules.removal.len()
+            || back != "0"
+            || transmission != "0"
+        {
+            return Err("reaction class mismatch".into());
+        }
+        let mut rows = section("All Molecules and coordinates")?;
+        let [slots, active] = rows.fields()?;
+        let count = index(slots)?;
+        if active != slots {
+            return Err("empty particle slots unsupported".into());
+        }
+        let mut particles = Vec::new();
+        let mut actual = vec![0; model.templates.len()];
+        for i in 0..count {
+            let [id, empty, _, kind, _] = rows.fields()?;
+            let kind = index(kind)?;
+            let t = model.templates.get(kind).ok_or("invalid template")?;
+            if index(id)? != i || empty != "0" || rows.fields::<6>()?[1..] != ["0"; 5] {
+                return Err("unsupported C++ particle".into());
+            }
+            let center = rows.vector()?;
+            for expected in ["1 0", "0", "0", "1"] {
+                rows.expect(expected)?
+            }
+            let [_, rel, ty, state, label, bound] = rows.fields()?;
+            let state = index(state)?;
+            let states = &t.sites[0].states;
+            if rel != "0"
+                || index(ty)? != kind
+                || bound != "0"
+                || state >= states.len().max(1)
+                || label != states.get(state).map_or("\0", String::as_str)
+                || rows.vector()? != center
+            {
+                return Err("invalid or bound point site".into());
+            }
+            for _ in 0..6 {
+                rows.expect("0")?
+            }
+            let x = Particle {
+                id: crate::ParticleId(i as u64),
+                kind,
+                center,
+                offsets: vec![[0.; 3]],
+                states: vec![state],
+            };
+            if !x.inside(model.size) {
+                return Err("C++ particle outside box".into());
+            }
+            actual[kind] += 1;
+            particles.push(x);
+        }
+        rows.expect("0")?;
+        if actual != counts[1..] || rows.0.any(|s| !s.trim().is_empty()) {
+            return Err("particle count mismatch".into());
+        }
+        let mut complexes = section("All Complexes and their components")?;
+        if complexes.fields::<2>()? != [slots, slots] {
+            return Err("expected one complex per particle".into());
+        }
+        let mut seen = vec![false; count];
+        for _ in 0..count {
+            let [_, empty, _, _] = complexes.fields()?;
+            if empty != "0" {
+                return Err("empty complex".into());
+            }
+            for _ in 0..5 {
+                complexes.row()?;
+            }
+            let [n, id] = complexes.fields()?;
+            let id = index(id)?;
+            if n != "1" || id >= count || seen[id] {
+                return Err("expected unique singleton complex".into());
+            }
+            seen[id] = true;
+            complexes.row()?;
+            complexes.row()?;
+        }
+        complexes.expect("0")?;
+        section("Observables")?.expect("0")?;
+        section("counterArrays.NLoops .nCancels")?;
+        section("counterArrays.bindPairList")?.row()?;
+        Ok(Self {
+            model,
+            iteration,
+            next_id: count as u64,
+            complexes: Default::default(),
+            particles,
+            rng: Rng::new(seed),
+        })
+    }
+}

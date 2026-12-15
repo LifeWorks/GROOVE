@@ -1,0 +1,472 @@
+use nerdss_rs::{Document, Model, Simulation};
+mod common;
+use common::Temp;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+fn reference(name: &str) {
+    let dir = Temp::case(name);
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    let out = dir.0.join("out");
+    sim.run_to(39, &out).unwrap();
+    assert!(sim.step().is_err());
+    let fixture = Path::new("tests/fixtures").join(name);
+    let expected = fs::read_to_string(fixture.join("counts.csv")).unwrap();
+    let actual = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+    assert_eq!(expected, actual);
+    for row in fs::read_to_string(fixture.join("outputs.txt"))
+        .unwrap()
+        .lines()
+    {
+        let (file, digest) = row.split_once(' ').unwrap();
+        let hash = fs::read(out.join(file))
+            .unwrap()
+            .iter()
+            .fold(0xcbf29ce484222325u64, |h, b| {
+                (h ^ u64::from(*b)).wrapping_mul(0x100000001b3)
+            });
+        assert_eq!(format!("{hash:016x}"), digest, "{file}");
+    }
+    let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
+    let mut lines = xyz.split_inclusive('\n');
+    for row in fs::read_to_string(fixture.join("frames.txt"))
+        .unwrap()
+        .lines()
+    {
+        let info: Vec<_> = row.split_whitespace().collect();
+        let n = info[2].parse::<usize>().unwrap();
+        if info[1] != info[2] {
+            assert_eq!(
+                (name, &info[..3]),
+                ("create_destroy", &["39", "274", "270"][..])
+            )
+        }
+        assert_eq!(lines.next().unwrap().trim(), info[2]);
+        assert_eq!(lines.next().unwrap(), format!("iteration: {}\n", info[0]));
+        let mut hash = 0xcbf29ce484222325u64;
+        for _ in 0..n {
+            for byte in lines.next().unwrap().bytes() {
+                hash = (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3)
+            }
+        }
+        assert_eq!(format!("{hash:016x}"), info[3], "frame {}", info[0]);
+    }
+    assert_eq!(lines.next(), None);
+}
+#[test]
+fn cpp_unimolecular() {
+    reference("unimolecular_reverse")
+}
+#[test]
+fn cpp_creation_and_removal() {
+    reference("create_destroy")
+}
+
+#[test]
+fn restart_matches_continuous_for_both_cases() {
+    for name in ["create_destroy", "unimolecular_reverse"] {
+        let dir = Temp::case(name);
+        let model = Model::load(dir.input()).unwrap();
+        let mut full = Simulation::new(&model, 123).unwrap();
+        full.run_to(39, dir.0.join("full")).unwrap();
+        let mut first = Simulation::new(&model, 123).unwrap();
+        first.run_to(17, dir.0.join("first")).unwrap();
+        let mut second = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();
+        assert_eq!(second.iteration(), 17);
+        assert_eq!(first.snapshot(), second.snapshot());
+        second.run_to(39, dir.0.join("second")).unwrap();
+        assert_eq!(full.snapshot(), second.snapshot());
+        for file in ["trajectory.xyz", "copy_numbers_time.dat"] {
+            let read = |d: &str| fs::read_to_string(dir.0.join(d).join(file)).unwrap();
+            let all = read("full");
+            let suffix = if file == "trajectory.xyz" {
+                "iteration: 20"
+            } else {
+                all.lines().nth(5).unwrap()
+            };
+            assert_eq!(
+                all.split_once(suffix).unwrap().1,
+                read("second").split_once(suffix).unwrap().1
+            );
+        }
+    }
+}
+
+#[test]
+fn checkpoint_rejects_truncation_foreign_model_and_legacy_format() {
+    let dir = Temp::case("unimolecular_reverse");
+    let m = Model::load(dir.input()).unwrap();
+    let snapshot = Simulation::new(&m, 77).unwrap().snapshot();
+    let path = dir.0.join("restart");
+    for bad in ["legacy", "", &snapshot[..snapshot.len() - 1]] {
+        fs::write(&path, bad).unwrap();
+        assert!(Simulation::restore(&m, &path).is_err());
+    }
+    fs::write(&path, snapshot).unwrap();
+    dir.replace("A.mol", "20.0", "30.0");
+    let other = Model::load(dir.input()).unwrap();
+    assert!(Simulation::restore(&other, &path).is_err());
+}
+
+#[test]
+fn cli_split_and_overwrite_protection() {
+    let dir = Temp::case("create_destroy");
+    let run = |args: &[&str]| {
+        dir.cmd()
+            .args(["-f", "short.inp"])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(run(&["-s", "123", "--until", "10"]).status.success());
+    let before = fs::read(dir.0.join("DATA/restart.rsdat")).unwrap();
+    assert!(!run(&["--until", "1"]).status.success());
+    assert_eq!(before, fs::read(dir.0.join("DATA/restart.rsdat")).unwrap());
+    assert!(run(&["-r", "DATA/restart.rsdat", "--out", "resumed"])
+        .status
+        .success());
+    assert!(run(&["--seed", "123", "--out", "full"]).status.success());
+    assert_eq!(
+        fs::read(dir.0.join("resumed/restart.rsdat")).unwrap(),
+        fs::read(dir.0.join("full/restart.rsdat")).unwrap()
+    );
+}
+
+#[test]
+fn cli_invalid_options_leave_no_outputs() {
+    let dir = Temp::case("unimolecular_reverse");
+    for args in [
+        "-f",
+        "--bad",
+        "-f short.inp -s",
+        "-f short.inp --seed -2",
+        "-f short.inp -s 1 -r file",
+        "-f short.inp --until 40",
+        "-f short.inp --check --inspect",
+        "-f short.inp -f other",
+    ] {
+        let output = dir.cmd().args(args.split_whitespace()).output().unwrap();
+        assert!(
+            !output.status.success() && !output.stderr.is_empty(),
+            "{args}"
+        );
+        assert!(!dir.0.join("DATA").exists())
+    }
+}
+
+#[test]
+fn structural_inspection_is_not_native_support() {
+    let file = "../run_code_tests/BimolecularTest3D/parms3d.inp";
+    let doc = Document::parse(&fs::read_to_string(file).unwrap()).unwrap();
+    assert_eq!((doc.molecule_count(), doc.reaction_count()), (2, 1));
+    assert!(Model::load(file)
+        .unwrap_err()
+        .contains("unsupported reaction"));
+}
+
+#[test]
+fn mixed_case_crlf_and_scientific_counts() {
+    let d = Temp::case("unimolecular_reverse");
+    d.replace("short.inp", "nItr = 40", "NITR = 3e4 # comment");
+    d.replace("short.inp", "\n", "\r\n");
+    assert_eq!(Model::load(d.input()).unwrap().last_iteration(), 29999);
+}
+#[test]
+fn bad_declarations() {
+    for text in [
+        "start molecules\nA:1",
+        "start molecules\n../A:1\nend molecules",
+        "start molecules\nA:1\nA:2\nend molecules",
+        "start molecules\nA:1\nend molecules\nstart reactions\nrate=2\nend reactions",
+    ] {
+        assert!(Document::parse(text).is_err(), "{text}");
+    }
+}
+#[test]
+fn invalid_models() {
+    for (file, from, to) in [
+        ("short.inp", "nItr = 40", "nItr = 0"),
+        ("short.inp", "timeStep = 0.1", "timeStep = nan"),
+        ("short.inp", "timeWrite = 5", "timeWrite = 0"),
+        ("short.inp", "A:108", "A:0.5"),
+        ("short.inp", "A:108", "Absent:1"),
+        ("short.inp", "144.22", "-1"),
+        ("short.inp", "rate = 20.12", "rate = -1"),
+        ("short.inp", "ser~P", "ser~Q"),
+        ("short.inp", "ser~U", "absent~U"),
+        ("A.mol", "20.0", "inf"),
+        ("A.mol", "COM ser", "COM unknown"),
+        ("A.mol", "ser~U~P", "ser~U~U"),
+        ("A.mol", "Name    = A", "Name=B"),
+    ] {
+        let dir = Temp::case("unimolecular_reverse");
+        dir.replace(file, from, to);
+        assert!(Model::load(dir.input()).is_err(), "accepted {to}");
+    }
+}
+#[test]
+fn state_transitions_and_conservation() {
+    let dir = Temp::case("unimolecular_reverse");
+    dir.replace("short.inp", "rate = 20.12", "rate = 1e12");
+    dir.replace("short.inp", "rate = 10.", "rate = 0");
+    dir.replace("short.inp", "timeWrite = 5", "timeWrite = 1");
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    sim.run_to(3, dir.0.join("data")).unwrap();
+    let output = fs::read_to_string(dir.0.join("data/copy_numbers_time.dat")).unwrap();
+    assert_eq!(output.lines().count(), 5);
+    for row in output.lines().skip(2) {
+        assert!(row.ends_with(",0,108"))
+    }
+    assert_eq!(sim.population(), 108);
+}
+#[test]
+fn zero_step_segment_has_one_frame() {
+    let dir = Temp::case("create_destroy");
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::new(&model, 1).unwrap();
+    sim.run_to(0, dir.0.join("data")).unwrap();
+    let xyz = fs::read_to_string(dir.0.join("data/trajectory.xyz")).unwrap();
+    assert_eq!(xyz.lines().count(), 4);
+    assert!(sim.run_to(40, dir.0.join("bad")).is_err());
+    assert!(!dir.0.join("bad").exists())
+}
+
+#[test]
+fn explicit_initial_states() {
+    let d = Temp::case("unimolecular_reverse");
+    d.replace("short.inp", "A:108", "A:3(ser~P) 4(ser~U) 2");
+    let model = Model::load(d.input()).unwrap();
+    let mut sim = Simulation::new(&model, 10).unwrap();
+    sim.run_to(0, d.0.join("out")).unwrap();
+    let text = fs::read_to_string(d.0.join("out/copy_numbers_time.dat")).unwrap();
+    assert_eq!(text.lines().nth(1), Some("0,6,3"));
+    d.replace("short.inp", "3(ser~P)", "3(ser~Q)");
+    assert!(Model::load(d.input()).is_err());
+}
+
+#[test]
+fn coordinate_input_and_output_conventions() {
+    let d = Temp::case("unimolecular_reverse");
+    d.replace("short.inp", "A:108", "A:1");
+    d.replace("short.inp", "#    pdbWrite = 1000", "pdbWrite = 2");
+    let file = d.0.join("input.pdb");
+    let record = format!(
+        "ATOM      1 COM    A     1    {:8.3}{:8.3}{:8.3}\n",
+        1.0, -2.0, 0.0
+    );
+    fs::write(&file, &record).unwrap();
+    let result = d
+        .cmd()
+        .args(["-f", "short.inp", "-c", "input.pdb", "--until", "3"])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{:?}", result.stderr);
+    let initial = fs::read_to_string(d.0.join("DATA/initial_crds.xyz")).unwrap();
+    assert_eq!(
+        initial
+            .lines()
+            .nth(2)
+            .unwrap()
+            .split_whitespace()
+            .collect::<Vec<_>>(),
+        ["A", "1.000000", "-2.000000", "0.000000"]
+    );
+    let pdb = fs::read_to_string(d.0.join("DATA/PDB/0.pdb")).unwrap();
+    let atom = pdb.lines().nth(2).unwrap();
+    assert_eq!(&atom[12..16], "COM ");
+    assert_eq!(&atom[30..54], "    73.1    70.1    72.1");
+    assert!(!d.0.join("DATA/PDB/1.pdb").exists());
+    assert!(d.0.join("DATA/PDB/2.pdb").exists());
+    assert!(d.0.join("DATA/PDB/3.pdb").exists());
+    let m = Model::load(d.input()).unwrap();
+    for bad in [
+        "ATOM".into(),
+        "END".into(),
+        record.repeat(2),
+        record.replace("1.000", "1e100"),
+        record.replace(" A ", " B "),
+    ] {
+        fs::write(&file, bad).unwrap();
+        assert!(Simulation::with_coordinates(&m, 123, &file).is_err());
+    }
+}
+
+#[test]
+fn rigid_motion_stays_in_box() {
+    let d = Temp::case("unimolecular_reverse");
+    d.replace("short.inp", "A:108", "A:5");
+    d.replace("short.inp", "144.22", "6");
+    d.replace("short.inp", "trajWrite = 10", "trajWrite = 1");
+    d.replace("A.mol", "[0,0,0]", "[1,1,1]");
+    d.replace("A.mol", "ser       0.0000", "ser       2.0000");
+    let model = Model::load(d.input()).unwrap();
+    Simulation::new(&model, 22)
+        .unwrap()
+        .run_to(39, d.0.join("out"))
+        .unwrap();
+    let xyz = fs::read_to_string(d.0.join("out/trajectory.xyz")).unwrap();
+    let parse = |line: &str| {
+        line.split_whitespace()
+            .skip(1)
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>()
+    };
+    let mut lines = xyz.lines();
+    for i in 0..40 {
+        assert_eq!(lines.next(), Some("10"));
+        assert_eq!(lines.next().unwrap(), format!("iteration: {i}"));
+        for _ in 0..5 {
+            let a = parse(lines.next().unwrap());
+            let b = parse(lines.next().unwrap());
+            assert!(a.iter().chain(&b).all(|x| x.abs() <= 3.));
+            let separation = a
+                .iter()
+                .zip(&b)
+                .map(|(x, y)| (x - y).powi(2))
+                .sum::<f64>()
+                .sqrt();
+            assert!((separation - 2.).abs() < 2e-6)
+        }
+    }
+}
+
+#[test]
+fn validation_inventory() {
+    fn inputs(path: &Path, list: &mut Vec<PathBuf>) {
+        for file in fs::read_dir(path).unwrap() {
+            let file = file.unwrap();
+            if file.file_name() == ".ipynb_checkpoints" {
+                continue;
+            }
+            if file.file_type().unwrap().is_dir() {
+                inputs(&file.path(), list)
+            } else if file.path().extension().is_some_and(|e| e == "inp") {
+                list.push(file.path())
+            }
+        }
+    }
+    let mut files = vec![];
+    inputs(Path::new("../sample_inputs/VALIDATE_SUITE"), &mut files);
+    assert!(files.len() >= 23);
+    for path in files {
+        Document::parse(&fs::read_to_string(&path).unwrap())
+            .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        if path.ends_with("create_destroy/create.inp")
+            || path.ends_with("unimolecular_reverse/uni_reverse.inp")
+        {
+            Model::load(path).unwrap();
+        }
+    }
+}
+
+#[test]
+#[ignore = "submit rust/pbs/validation.pbs for multi-seed statistics"]
+fn ensemble() {
+    // 128 independent streams. The gates are six standard errors of the
+    // analytical ensemble means. Use elevated rates to observe both states.
+    let seeds = 128;
+    let steps = 200;
+    let d = Temp::case("unimolecular_reverse");
+    d.replace("short.inp", "nItr = 40", "nItr = 201");
+    d.replace("short.inp", "rate = 20.12", "rate = 200000");
+    d.replace("short.inp", "rate = 10.", "rate = 100000");
+    d.replace("short.inp", "timeWrite = 5", "timeWrite = 200");
+    d.replace("short.inp", "trajWrite = 10", "trajWrite = 200");
+    let model = Model::load(d.input()).unwrap();
+    let mut total = 0.;
+    for seed in 1..=seeds {
+        let mut sim = Simulation::new(&model, seed).unwrap();
+        let out = d.0.join(seed.to_string());
+        sim.run_to(steps, &out).unwrap();
+        assert_eq!(sim.population(), 108);
+        let csv = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+        total += csv
+            .lines()
+            .last()
+            .unwrap()
+            .split(',')
+            .next_back()
+            .unwrap()
+            .parse::<f64>()
+            .unwrap();
+    }
+    let a = 1. - (-0.02f64).exp();
+    let b = 1. - (-0.01f64).exp();
+    let expected = a / (a + b) * (1. - (1. - a - b).powi(steps as i32));
+    let n = f64::from(seeds) * 108.;
+    let observed = total / n;
+    println!("state fraction {observed}, expected {expected}");
+    assert!((observed - expected).abs() < 6. * (expected * (1. - expected) / n).sqrt());
+    let d = Temp::case("create_destroy");
+    d.replace("short.inp", "nItr = 40", "nItr = 201");
+    let model = Model::load(d.input()).unwrap();
+    let mut total = 0.;
+    for seed in 1..=seeds {
+        let mut sim = Simulation::new(&model, seed).unwrap();
+        for _ in 0..steps {
+            sim.step().unwrap()
+        }
+        total += (sim.population() - 1) as f64;
+    }
+    let observed = total / f64::from(seeds);
+    let survival = (-0.0005f64).exp();
+    let expected = 3.011 * (1. - survival.powi(steps as i32)) / (1. - survival);
+    println!("source population {observed}, expected {expected}");
+    assert!((observed - expected).abs() < 6. * (expected / f64::from(seeds)).sqrt());
+}
+
+#[test]
+fn cpp_import_reseeds_and_can_resume_natively() {
+    let d = Temp::case("unimolecular_reverse");
+    d.replace("short.inp", "A:108", "A:1");
+    d.replace("short.inp", "nItr = 40", "nItr = 43");
+    let m = Model::load(d.input()).unwrap();
+    let file = Path::new("tests/fixtures/unimolecular_reverse/one-particle.txt");
+    let mut a = Simulation::import_cpp(&m, file, 321).unwrap();
+    let b = Simulation::import_cpp(&m, file, 322).unwrap();
+    assert_eq!(a.iteration(), 39);
+    assert_eq!(a.population(), 1);
+    assert_ne!(a.snapshot(), b.snapshot());
+    a.run_to(40, d.0.join("first")).unwrap();
+    let xyz = fs::read_to_string(d.0.join("first/initial_crds.xyz")).unwrap();
+    assert_eq!(
+        xyz.lines().nth(2),
+        Some("   A    52.199466    11.050268   -50.331665")
+    );
+    let mut resumed = Simulation::restore(&m, d.0.join("first/restart.rsdat")).unwrap();
+    a.step().unwrap();
+    resumed.step().unwrap();
+    assert_eq!(a.snapshot(), resumed.snapshot());
+    let original = fs::read_to_string(file).unwrap();
+    for bad in [
+        original.replace("0 0 0 0 U 0", "0 0 0 0 U 1"),
+        original.replace("currItr = 39", "currItr = 43"),
+        original.replace("0 A\n", "0 Unknown\n"),
+        original[..original.len() / 2].to_owned(),
+    ] {
+        let path = d.0.join("bad");
+        fs::write(&path, bad).unwrap();
+        assert!(Simulation::import_cpp(&m, path, 1).is_err());
+    }
+}
+
+#[test]
+fn empty_population_can_restart() {
+    let d = Temp::case("create_destroy");
+    d.replace("short.inp", "Phos:1", "Phos:0");
+    d.replace("short.inp", "onRate3Dka = 0.01", "onRate3Dka = 0");
+    let model = Model::load(d.input()).unwrap();
+    let mut sim = Simulation::new(&model, 13).unwrap();
+    sim.run_to(7, d.0.join("run")).unwrap();
+    let mut resumed = Simulation::restore(&model, d.0.join("run/restart.rsdat")).unwrap();
+    resumed.step().unwrap();
+    assert_eq!(resumed.population(), 0);
+    assert_eq!(
+        fs::read_to_string(d.0.join("run/trajectory.xyz")).unwrap(),
+        "0\niteration: 0\n0\niteration: 7\n"
+    );
+}

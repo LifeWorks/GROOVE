@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N nerdss-ref
+#PBS -l select=1:ncpus=2:mem=6gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+run="$root/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+cd "$run"
+exec >job.log 2>&1
+trap 'echo "exit=$?"' EXIT
+hostname
+git -C "$root" rev-parse HEAD
+g++ --version
+gsl-config --version
+for item in src include EXEs Makefile; do ln -s "$root/$item" .; done
+make -j2 serial CFLAGS=-O0 >build.log 2>&1
+for case in unimolecular_reverse create_destroy; do
+    mkdir "$case"
+    (
+        cd "$case"
+        cp "$root/sample_inputs/VALIDATE_SUITE/$case/"*.mol .
+        sed -E 's/^[[:space:]]*nItr *=.*/    nItr = 40/;s/^[[:space:]]*timeWrite *=.*/    timeWrite = 5/;s/^[[:space:]]*trajWrite *=.*/    trajWrite = 10/' "$root/sample_inputs/VALIDATE_SUITE/$case/"*.inp > short.inp
+        ../bin/nerdss -f short.inp -s 123 >reference.log 2>&1
+        test -s DATA/copy_numbers_time.dat
+        test -s DATA/trajectory.xyz
+        grep -iE 'warning|error' reference.log || true
+    )
+done
+mkdir one
+(
+    cd one
+    cp ../unimolecular_reverse/A.mol .
+    sed 's/A:108/A:1/' ../unimolecular_reverse/short.inp >short.inp
+    ../bin/nerdss -f short.inp -s 123 >reference.log 2>&1
+    test -s DATA/restart.dat
+    grep -iE 'warning|error' reference.log || true
+)
+bash "$root/rust/pbs/rigid_reference.sh"

@@ -1,0 +1,2 @@
+# Exact v1 checksum covers the RNG row including its trailing space.
+v1.rsdat -text -diff

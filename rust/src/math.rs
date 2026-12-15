@@ -1,0 +1,209 @@
+//! MT19937 with the seed convention and uniform scaling of gsl_rng_mt19937.
+use crate::input::Vec3;
+pub(crate) const WORDS: usize = 624;
+pub(crate) struct Rng {
+    pub words: [u32; WORDS],
+    pub next: usize,
+}
+impl Rng {
+    pub fn new(seed: u32) -> Self {
+        let mut words = [0; WORDS];
+        words[0] = if seed == 0 { 4357 } else { seed };
+        for i in 1..WORDS {
+            let x = words[i - 1];
+            words[i] = 1812433253u32
+                .wrapping_mul(x ^ (x >> 30))
+                .wrapping_add(i as u32);
+        }
+        Self { words, next: WORDS }
+    }
+    fn word(&mut self) -> u32 {
+        if self.next == WORDS {
+            for i in 0..WORDS {
+                let y = (self.words[i] & 0x80000000) | (self.words[(i + 1) % WORDS] & 0x7fffffff);
+                self.words[i] = self.words[(i + 397) % WORDS] ^ (y >> 1) ^ ((y & 1) * 0x9908b0df);
+            }
+            self.next = 0;
+        }
+        let mut y = self.words[self.next];
+        self.next += 1;
+        y ^= y >> 11;
+        y ^= (y << 7) & 0x9d2c5680;
+        y ^= (y << 15) & 0xefc60000;
+        y ^ (y >> 18)
+    }
+    pub fn uniform(&mut self) -> f64 {
+        f64::from(self.word()) / 4294967296.
+    }
+    // Like GaussV in src/math/rand_gsl.cpp, discard the other polar variate.
+    fn gaussian(&mut self) -> f64 {
+        loop {
+            let x = 2. * self.uniform() - 1.;
+            let y = 2. * self.uniform() - 1.;
+            let r = x * x + y * y;
+            if r > 0. && r < 1. {
+                return x * (-2. * r.ln() / r).sqrt();
+            }
+        }
+    }
+    pub fn displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
+        d.map(|x| {
+            if x == 0. {
+                0.
+            } else {
+                (2. * dt * x).sqrt() * self.gaussian()
+            }
+        })
+    }
+    pub fn orientation(&mut self) -> [f64; 4] {
+        loop {
+            let q: [f64; 4] = std::array::from_fn(|_| 2. * self.uniform() - 1.);
+            let len = q.iter().map(|x| x * x).sum::<f64>().sqrt();
+            if len > 0. {
+                return q.map(|x| x / len);
+            }
+        }
+    }
+    // The sum of independent Poisson variates is Poisson. Split large
+    // means to keep the initial probability representable.
+    pub fn poisson(&mut self, mut mean: f64) -> usize {
+        let mut total = 0;
+        while mean > 0. {
+            let lambda = mean.min(32.);
+            mean -= lambda;
+            let mut p = (-lambda).exp();
+            let mut u = self.uniform();
+            let mut k = 0;
+            while u > p && p > 0. {
+                u -= p;
+                k += 1;
+                p *= lambda / k as f64;
+            }
+            total += k;
+        }
+        total
+    }
+    pub fn binomial(&mut self, n: usize, p: f64) -> usize {
+        if n == 0 || p == 0. {
+            return 0;
+        }
+        if p > 0.5 {
+            return n - self.binomial(n, 1. - p);
+        }
+        if n as f64 * p >= 14. {
+            return (0..n).filter(|_| self.uniform() < p).count();
+        }
+        let mut mass = (1. - p).powf(n as f64);
+        let mut u = self.uniform();
+        for k in 0..n {
+            if u < mass {
+                return k;
+            }
+            u -= mass;
+            mass *= ((n - k) as f64 / (k + 1) as f64) * (p / (1. - p));
+        }
+        n
+    }
+}
+
+pub(crate) fn rotate([w, x, y, z]: [f64; 4], v: Vec3) -> Vec3 {
+    let cross = |[a, b, c]: Vec3| [y * c - z * b, z * a - x * c, x * b - y * a];
+    let t = cross(v).map(|u| 2. * u);
+    let r = cross(t);
+    std::array::from_fn(|i| v[i] + w * t[i] + r[i])
+}
+
+/// Rz Ry Rx, matching create_euler_rotation_matrix.
+pub(crate) fn euler([x, y, z]: Vec3) -> [f64; 4] {
+    let (sx, cx) = (x * 0.5).sin_cos();
+    let (sy, cy) = (y * 0.5).sin_cos();
+    let (sz, cz) = (z * 0.5).sin_cos();
+    [
+        cx * cy * cz + sx * sy * sz,
+        sx * cy * cz - cx * sy * sz,
+        cx * sy * cz + sx * cy * sz,
+        cx * cy * sz - sx * sy * cz,
+    ]
+}
+pub(crate) fn reflect(x: f64, lo: f64, hi: f64) -> f64 {
+    if x >= lo && x <= hi {
+        return x;
+    }
+    if lo == hi {
+        return lo;
+    }
+    let width = hi - lo;
+    let r = (x - lo).rem_euclid(2. * width);
+    if r <= width {
+        lo + r
+    } else {
+        hi - (r - width)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn mt_reference() {
+        let mut r = Rng::new(5489);
+        assert_eq!(
+            [r.word(), r.word(), r.word()],
+            [3499211612, 581869302, 3890346734]
+        );
+        for _ in 3..9999 {
+            r.word();
+        }
+        assert_eq!(r.word(), 4123659995);
+        assert_eq!(Rng::new(0).word(), Rng::new(4357).word());
+    }
+    #[test]
+    fn walls() {
+        for (x, y) in [(2., 0.), (-2., 0.), (13., 1.), (-14.5, 0.5), (1., 1.)] {
+            assert_eq!(reflect(x, -1., 1.), y)
+        }
+        assert_eq!(reflect(10., 3., 3.), 3.);
+    }
+    #[test]
+    fn rotations() {
+        let v = rotate(euler([0., 0., std::f64::consts::FRAC_PI_2]), [1., 0., 0.]);
+        assert!(v[0].abs() < 1e-14 && (v[1] - 1.).abs() < 1e-14);
+        let q = euler([1., 2., 3.]);
+        let [w, x, y, z] = q;
+        let a = [4., -1., 3.];
+        let b = rotate([w, -x, -y, -z], rotate(q, a));
+        for i in 0..3 {
+            assert!((a[i] - b[i]).abs() < 1e-13)
+        }
+    }
+    #[test]
+    fn frozen_and_msd() {
+        let mut r = Rng::new(12);
+        assert_eq!(r.displacement([0.; 3], 1.), [0.; 3]);
+        assert_eq!(r.next, WORDS);
+        let msd = (0..4096)
+            .map(|_| {
+                r.displacement([2.; 3], 0.5)
+                    .iter()
+                    .map(|x| x * x)
+                    .sum::<f64>()
+            })
+            .sum::<f64>()
+            / 4096.;
+        assert!((msd - 6.).abs() < 0.4, "{msd}");
+    }
+    #[test]
+    fn distributions() {
+        let mut r = Rng::new(123);
+        assert_eq!(r.poisson(0.), 0);
+        assert_eq!(r.binomial(15, 1.), 15);
+        for mean in [3., 70.] {
+            let avg = (0..4096).map(|_| r.poisson(mean)).sum::<usize>() as f64 / 4096.;
+            assert!((avg - mean).abs() < 6. * (mean / 4096.).sqrt())
+        }
+        for p in [0.05, 0.5, 0.95] {
+            let avg = (0..2048).map(|_| r.binomial(40, p)).sum::<usize>() as f64 / 2048.;
+            assert!((avg - 40. * p).abs() < 6. * (40. * p * (1. - p) / 2048.).sqrt())
+        }
+    }
+}

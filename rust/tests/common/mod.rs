@@ -1,0 +1,55 @@
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+    sync::atomic::{AtomicUsize, Ordering},
+};
+
+pub struct Temp(pub PathBuf);
+impl Temp {
+    pub fn new() -> Self {
+        static ID: AtomicUsize = AtomicUsize::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "nerdss-test-{}-{}",
+            std::process::id(),
+            ID.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+    pub fn case(name: &str) -> Self {
+        let dir = Self::new();
+        let root = Path::new("../sample_inputs/VALIDATE_SUITE").join(name);
+        for file in fs::read_dir(root).unwrap() {
+            let file = file.unwrap();
+            if file.path().extension().is_some_and(|e| e == "mol") {
+                fs::copy(file.path(), dir.0.join(file.file_name())).unwrap();
+            }
+        }
+        fs::copy(
+            Path::new("tests/fixtures").join(name).join("short.inp"),
+            dir.0.join("short.inp"),
+        )
+        .unwrap();
+        dir
+    }
+    pub fn input(&self) -> PathBuf {
+        self.0.join("short.inp")
+    }
+    pub fn replace(&self, file: &str, old: &str, new: &str) {
+        let path = self.0.join(file);
+        let text = fs::read_to_string(&path).unwrap();
+        assert!(text.contains(old));
+        fs::write(path, text.replace(old, new)).unwrap()
+    }
+    pub fn cmd(&self) -> Command {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_nerdss-rs"));
+        cmd.current_dir(&self.0);
+        cmd
+    }
+}
+impl Drop for Temp {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap()
+    }
+}

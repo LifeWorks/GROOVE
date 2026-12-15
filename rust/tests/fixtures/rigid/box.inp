@@ -1,0 +1,17 @@
+start parameters
+    nItr = 61
+    timeStep = 0.5
+    timeWrite = 5
+    trajWrite = 1
+    restartWrite = 10
+    pdbWrite = 30
+end parameters
+
+start boundaries
+    waterBox = [18, 16, 14]
+end boundaries
+
+start molecules
+    A:4
+    B:1
+end molecules
