@@ -108,3 +108,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Isolate explicit mixed 3D and 2D encounters with one point in solution and one confined to the lower face. Record the original population and controlled normal, oblique, weak and reversible contact traces in PBS. Inspect event labels and bound mobility separately.
 2. Check the relative diffusivity, half-space rate convention, axis-specific displacement and surface anchoring on association and release. Reject unsupported combinations before initialization. Keep distinct event classes recoverable in snapshots.
 3. Compare exact trajectories, counts and RNG positions, retry and restore from each frame. Run full-population validation and independent statistical checks under PBS before adding a model to the inventory.
+
+## Stage 7c verification order
+
+1. Isolate the original serial theta, omega and phi rotations from association, with the sites already at their target distance. Sample unequal rotational mobilities, equal mobilities, the translational fallback, an unconstrained angle and collinear target legs. Save all centers, sites and intermediate positions from a PBS C++ probe before implementing the Rust projection.
+2. Recover world normals from two independent body-frame sites. Compare every stage with the reference, verify rigid distances and angle signs independently and reject ambiguous frames or invalid inputs. Test transformations of the entire system. Check center-of-mass correction separately.
+3. Keep oriented dynamics disabled at the CLI until multi-site candidate keys, geometric acceptance, release, loop closure, observables, count tables and a matching checkpoint schema have independent regression tests.

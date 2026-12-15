@@ -148,12 +148,12 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 17 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
+The current 16 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
 
 | First failure | Inputs | Remaining model requirements |
 | --- | ---: | --- |
 | Unsupported parameter fields | 9 | clathrin, trimers and hexamer use multiple sites and oriented binding. Some use several competing rules. |
-| Mixed dimensions, extended surface sites or implicit lipids | 7 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
+| Extended surface sites or implicit lipids | 6 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
 | Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
 
 ### State-specific pairs
@@ -208,3 +208,7 @@ python3 -B rust/pbs/extract_plane.py target/pbs/311578.bcm11 target/pbs/311579.b
 ```
 
 The example paths use the recorded jobs. Use the IDs returned by qsub when regenerating. Compare ordinary contact with seed 123 and alternating release with seed 1. The population uses seed 123 and the original 800 points of each type for ten steps. Check copy numbers, both event tables, ordered XYZ frame digests, RNG cursor, plane confinement, population conservation and exact continuation after every frame. The C++ duplicate last frame and count block are checked and removed.
+
+### Explicit mixed dimensions
+
+Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/mixed.pbs`. Once the job succeeds, extract with `python3 -B rust/pbs/extract_plane.py target/pbs/311582.bcm11 --mixed` using the returned ID. Verify all five seed-123 traces using the same 11-frame criteria as for the plane. Four small cases exercise normal and oblique contraction, repeated release, and survival with the input rates. The 850 solution and 3,000 surface points first bind at iteration 10 of the population trace. Use validation.pbs for that test and the 8,192-seed frequency checks. The two endpoint orders have the same expected contraction. The analytic contact probability is 0.2153972040464824 using D = 40 + 4/3 and effective rate 484.82. Use six binomial standard errors for contact and conditional release. A rate convention mismatch, an off-plane membrane point or two same-dimension reactants in a mixed model must fail validation.

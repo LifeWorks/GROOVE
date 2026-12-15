@@ -1,7 +1,7 @@
 input	molecules	reactions	model validation
 bimolecular_reversible/rev_2D/parms2D.inp	2	1	ok
 bimolecular_reversible/rev_3D/parms3d.inp	2	1	ok
-bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp	2	1	mixed 2D and 3D models are unsupported
+bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp	2	1	ok
 clathrin/parms_clath_kon0.2uM.inp	1	7	unsupported fields: overlapseplimit
 clathrin/parms_clath_kon100uM.inp	1	7	unsupported fields: overlapseplimit
 clathrin/parms_clath_kon1uM.inp	1	7	unsupported fields: overlapseplimit

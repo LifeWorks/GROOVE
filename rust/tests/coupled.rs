@@ -445,13 +445,23 @@ mod plane {
         tmp
     }
     fn compare(name: &str, copies: usize, seed: u32) {
-        let tmp = prepare(name);
+        compare_surface(name, [copies; 2], seed, false)
+    }
+    fn compare_surface(name: &str, copies: [usize; 2], seed: u32, mixed: bool) {
+        let (dir, case) = if mixed {
+            ("tests/fixtures/mixed", "bimolecular_reversible/rev_3Dto2D")
+        } else {
+            (DIR, CASE)
+        };
+        let tmp = Temp::case(case);
+        fs::copy(Path::new(dir).join(format!("{name}.inp")), tmp.input()).unwrap();
         let model = Model::load(tmp.input()).unwrap();
-        assert!(model.is_planar());
+        assert_eq!(model.is_planar(), !mixed);
+        assert_eq!(model.is_mixed(), mixed);
         verify_trace(
             &tmp,
             &model,
-            DIR,
+            dir,
             name,
             || {
                 if name == "population" {
@@ -460,17 +470,26 @@ mod plane {
                     Simulation::with_coordinates(
                         &model,
                         seed,
-                        Path::new(DIR).join(format!("{name}.txt")),
+                        Path::new(dir).join(format!("{name}.txt")),
                     )
                 }
                 .unwrap()
             },
             |sim, values| {
                 let [a, b, bound]: [usize; 3] = values.try_into().unwrap();
-                assert_eq!([a + bound, b + bound], [copies; 2]);
+                assert_eq!([a + bound, b + bound], copies);
                 assert_eq!(sim.links().count(), bound);
-                for particle in sim.snapshot().lines().skip(3).take(copies * 2) {
-                    assert_eq!(particle.split_whitespace().nth(4), Some("-5"));
+                let z = if mixed { "-500" } else { "-5" };
+                let snapshot = sim.snapshot();
+                let mut rows = snapshot.lines().skip(3);
+                for (i, &n) in copies.iter().enumerate() {
+                    for _ in 0..n {
+                        let mut fields = rows.next().unwrap().split_whitespace();
+                        assert_eq!(fields.nth(1).unwrap().parse::<usize>().unwrap(), i);
+                        if !mixed || i == 1 {
+                            assert_eq!(fields.nth(2), Some(z));
+                        }
+                    }
                 }
             },
         );
@@ -480,8 +499,42 @@ mod plane {
         ] {
             assert_eq!(
                 fs::read(tmp.0.join("out").join(table)).unwrap(),
-                fs::read(Path::new(DIR).join(format!("{name}-{suffix}.txt"))).unwrap()
+                fs::read(Path::new(dir).join(format!("{name}-{suffix}.txt"))).unwrap()
             );
+        }
+    }
+
+    #[test]
+    fn mixed_contact_and_motion() {
+        for name in ["normal", "oblique", "weak", "cycle"] {
+            compare_surface(name, [1; 2], 123, true)
+        }
+    }
+    #[test]
+    #[ignore = "full population on PBS"]
+    fn mixed_population() {
+        compare_surface("population", [850, 3000], 123, true)
+    }
+    #[test]
+    fn mixed_input_guards() {
+        for (old, new) in [
+            (
+                "A(a) + M(r) <-> A(a!1).M(r!1)",
+                "A(a) + A(a) <-> A(a!1).A(a!1)",
+            ),
+            (
+                "onRate3Dka",
+                "length3Dto2D = 4
+    onRate3Dka",
+            ),
+            ("onRate3Dka = 242.41", "onRate3DMacro = 0.1"),
+        ] {
+            let t = Temp::case("bimolecular_reversible/rev_3Dto2D");
+            t.replace("short.inp", old, new);
+            if new.contains("Macro") {
+                t.replace("short.inp", "offRatekb", "offRateMacro");
+            }
+            assert!(Model::load(t.input()).is_err());
         }
     }
     #[test]
@@ -520,7 +573,7 @@ mod plane {
                 "length3Dto2D = 0\n    onRate3Dka",
             ),
             ("short.inp", "onRate3Dka", "onRate3DMacro"),
-            ("A.mol", "true", "false"),
+            ("A.mol", "true", "maybe"),
             ("A.mol", "2.0,2.0,0.0", "2.0,2.0,1.0"),
             ("A.mol", "2.0,2.0,0.0", "2.0,3.0,0.0"),
         ] {

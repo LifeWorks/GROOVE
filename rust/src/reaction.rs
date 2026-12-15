@@ -316,6 +316,11 @@ impl PairRules {
         if templates.iter().any(|t| t.planar) && !others.is_empty() {
             return Err("planar points only support reversible pair rules".into());
         }
+        // One cumulative counter in v4 represents a single encounter class.
+        let mixed = templates.iter().any(|t| t.planar) && templates.iter().any(|t| !t.planar);
+        if mixed && templates.iter().any(|t| !t.sites[0].states.is_empty()) {
+            return Err("mixed dimensions require stateless points".into());
+        }
         let mut labels = std::collections::BTreeMap::new();
         let mut population = PopulationRules::default();
         for row in others {
@@ -355,6 +360,12 @@ impl PairRules {
                 .transpose()?;
             let rule = PairRule::compile(row, change, templates, dt)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
+            if mixed {
+                let [a, b] = rule.reactants.map(|p| templates[p.kind].planar);
+                if a == b {
+                    return Err("mixed dimensions require one membrane partner per rule".into());
+                }
+            }
             let key = canonical(rule.reactants.map(|p| (p.kind, p.state.unwrap_or(0))));
             if rules.by_state.insert(key, rules.entries.len()).is_some() {
                 return Err(format!("reaction line {line}: ambiguous point pair"));
@@ -471,7 +482,16 @@ impl PairRule {
             None => None,
         };
         let off = probability(release, dt);
-        let kernel = if templates[kinds[0]].planar {
+        let [first, second] = kinds.map(|k| &templates[k]);
+        let kernel = if first.planar != second.planar {
+            if macro_rates {
+                return Err("mixed dimensions require intrinsic rates".into());
+            }
+            // Average the relative mobility across the three axes. The
+            // upper half-space contributes twice the intrinsic rate.
+            let d = (0..3).map(|i| (1. / 3.) * (first.d[i] + second.d[i])).sum();
+            crate::pair::Kernel::Bulk(crate::PairKernel3D::new(d, dt, sigma, 2. * rate)?)
+        } else if first.planar {
             if macro_rates {
                 return Err("planar pairs require intrinsic rates".into());
             }

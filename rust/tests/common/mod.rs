@@ -34,6 +34,7 @@ impl Temp {
             match name {
                 "michaelis_menten" => root.join("michaelis.inp"),
                 "bimolecular_reversible/rev_2D" => root.join("parms2D.inp"),
+                "bimolecular_reversible/rev_3Dto2D" => root.join("parms3dto2d.inp"),
                 "clock_model" => root.join("clock_model.inp"),
                 _ => Path::new("tests/fixtures").join(name).join("short.inp"),
             },

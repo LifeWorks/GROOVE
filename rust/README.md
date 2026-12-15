@@ -87,9 +87,15 @@ The original planar validation example can be checked without allocating its 1,6
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp --check
 ```
 
-Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each template. Use one stateless site at the origin and reversible intrinsic rates. The center remains on the lower box face at z = −Lz/2, including in centered COM input and native restarts. The surface rate equals the intrinsic on-rate divided by length3Dto2D in nm, which defaults to twice sigma. Identical reactants double this rate. Independent reactions, mixed dimensions, implicit sites and planar macro rates are rejected.
+Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each template. Use one stateless site at the origin and reversible intrinsic rates. The center remains on the lower box face at z = −Lz/2, including in centered COM input and native restarts. The surface rate equals the intrinsic on-rate divided by length3Dto2D in nm, which defaults to twice sigma. Identical reactants double this rate. Independent reactions, implicit sites and planar macro rates are rejected.
 
 The solver rounds the sum of in-plane diffusivities to the serial table resolution for encounters. It rounds bound surface mobility to the same resolution. The radial cutoff is `sigma + 7 sqrt(D dt)`. The supported interval for `sigma / sqrt(D dt)` is 0.1 through 10,000. The native algorithm computes the sink flux and density in Rust. Numerical differences from C++ can affect individual decisions near a probability threshold. See [TESTING.md](TESTING.md) for the separate mass balance and direct integration comparisons.
+
+### Explicit solution-to-plane pairs
+
+Use `target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. In a mixed box every rule must have one explicit planar point and one solution point. Both are stateless and have a single site at the center. Use intrinsic rates without a length conversion. This restriction keeps the v4 cumulative association count unambiguous.
+
+The mixed encounter uses the radial 3D kernel with the three-axis mean relative diffusivity and twice the intrinsic association rate, following the serial half-space convention. Each coordinate contracts in proportion to mobility on that axis. Only the solution particle moves along z during binding. In a bound pair the height stays fixed and the in-plane mobility is the rounded reciprocal sum of drags. After release the solution point can move in three dimensions again. The event table uses `3Dto2D dimers` for this class.
 
 ### Competing reversible rules
 
@@ -174,7 +180,7 @@ Expect 27 lines including the header. Each link row is `particle_a site_a partic
 | `system.psf` | Initial segment topology with visualization bonds and current links. It becomes stale if population or links change. |
 | `PDB/N.pdb` | Optional frames shifted by half the box, rounded to one decimal. The B-factor column groups component members. |
 | `bound_pair_time.dat` | Current bound counts by unordered pair of particle types, followed by cumulative association statistics. Single-site point models have no loops or rejected orientation changes. |
-| `event_counters_time.dat` | Time block for each count sample. Once positive, the cumulative number of 3D or 2D dimer formations appears below the time. Dissociation leaves the cumulative count unchanged. Fixed links contribute no association events. |
+| `event_counters_time.dat` | Time block for each count sample. Once positive, the cumulative number of 3D, 2D or 3Dto2D dimer formations appears below the time. Dissociation leaves the cumulative count unchanged. Fixed links contribute no association events. |
 | `event_counter_origin.txt` | Present when the cumulative count starts after iteration zero. Contains the absolute starting iteration. |
 | `restart.rsdat` | Most recent complete native checkpoint. |
 

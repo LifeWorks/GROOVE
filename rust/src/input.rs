@@ -462,9 +462,6 @@ impl Model {
             templates.push(t);
         }
         let planar = templates.iter().any(|t| t.planar);
-        if planar && templates.iter().any(|t| !t.planar) {
-            return Err("mixed 2D and 3D models are unsupported".into());
-        }
         let rules = Rules::compile(doc.reactions, &templates, dt, volume)?;
         if planar && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());
@@ -485,7 +482,11 @@ impl Model {
     }
     /// Whether all particles are constrained to the lower face of the box.
     pub fn is_planar(&self) -> bool {
-        self.templates.first().is_some_and(|t| t.planar)
+        self.templates.iter().all(|t| t.planar)
+    }
+    /// True for models with explicit particles both in solution and on the plane.
+    pub fn is_mixed(&self) -> bool {
+        self.templates.iter().any(|t| t.planar) && !self.is_planar()
     }
     /// True for the experimental reversible point-pair engine.
     pub fn uses_dynamic_pairs(&self) -> bool {

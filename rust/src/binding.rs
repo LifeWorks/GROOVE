@@ -40,12 +40,9 @@ impl Simulation<'_> {
             return Ok(());
         };
         self.validate_population(rule)?;
-        if self.model.is_planar()
-            && self
-                .particles
-                .iter()
-                .any(|p| p.center[2] != -0.5 * self.model.size[2])
-        {
+        if self.particles.iter().any(|p| {
+            self.model.templates[p.kind].planar && p.center[2] != -0.5 * self.model.size[2]
+        }) {
             return Err("particle outside the lower membrane plane".into());
         }
         for (a, b) in self.links() {
@@ -77,15 +74,19 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    // The two displacements are proportional to the diffusivities. Both
-    // destinations lie on the original segment inside the reflecting box.
+    // Share the contraction along each mobile axis in proportion to its
+    // diffusivities. The membrane endpoint never moves along z.
     fn join(&mut self, i: usize, j: usize, r: f64, radius: f64) {
         let a = self.particles[i].center;
         let b = self.particles[j].center;
-        let d = |k: usize| self.model.templates[self.particles[k].kind].d[0];
+        let d = |k: usize| self.model.templates[self.particles[k].kind].d;
         let (da, db) = (d(i), d(j));
         let shift = 1. - radius / r;
         for axis in 0..3 {
+            let (da, db) = (da[axis], db[axis]);
+            if da + db == 0. {
+                continue;
+            }
             let delta = (b[axis] - a[axis]) * shift;
             self.particles[i].center[axis] += delta * (da / (da + db));
             self.particles[j].center[axis] -= delta * (db / (da + db));
@@ -429,6 +430,12 @@ mod tests {
 
     fn contact(model: &Model, seed: u32) -> Simulation<'_> {
         let mut sim = Simulation::new(model, seed).unwrap();
+        if model.is_mixed() {
+            let z = -model.size[2] * 0.5;
+            sim.particles[0].center = [0., 0., z + 2.];
+            sim.particles[1].center = [0., 0., z];
+            return sim;
+        }
         let z = if model.is_planar() {
             -model.size[2] * 0.5
         } else {
@@ -558,6 +565,43 @@ mod tests {
         check_ensemble(model, 0.59239687293);
     }
 
+    fn mixed_model() -> Model {
+        let mut model = Model::load(
+            "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp",
+        )
+        .unwrap();
+        for t in &mut model.templates {
+            t.copies = 1;
+            t.groups[0].0 = 1;
+        }
+        model
+    }
+    #[test]
+    fn mixed_projection_and_contact_probability() {
+        let model = mixed_model();
+        let k = &model.rules.pair.as_ref().unwrap().entries[0].kernel;
+        let p = k.encounter(2., None).unwrap().unwrap().probability();
+        // At contact, k/(k+kd) * (1 - exp(b*b) erfc(b)), with k=484.82,
+        // kd=4 pi (40+4/3) 2 and b=(1+k/kd) sqrt((40+4/3) dt) / 2.
+        assert!((p - 0.2153972040464824).abs() < 1e-14);
+        for (i, j) in [(0, 1), (1, 0)] {
+            let mut sim = contact(&model, 1);
+            sim.particles[0].center = [3., 0., -496.];
+            sim.join(i, j, 5., 2.);
+            let [a, b] = [sim.particles[0].center, sim.particles[1].center];
+            assert_eq!(b[2], -500.);
+            assert_eq!(a[2], -498.4);
+            assert!((a[0] - b[0] - 1.2).abs() < 1e-12);
+            assert!((distance(a, b) - 2.).abs() < 1e-12);
+            sim.particles[1].center[2] += 0.1;
+            assert!(sim.validate_pairs().unwrap_err().contains("membrane plane"));
+        }
+    }
+    #[test]
+    #[ignore = "PBS only, 8192 seeds"]
+    fn mixed_ensemble() {
+        check_ensemble(mixed_model(), 0.2153972040464824);
+    }
     fn check_ensemble(mut model: Model, expected: f64) {
         // A deliberately observable release probability for bound samples.
         model.rules.pair.as_mut().unwrap().entries[0].off = 0.5;

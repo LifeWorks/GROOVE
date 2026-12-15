@@ -88,8 +88,14 @@ impl EventTables {
         writeln!(self.pairs, "0\t0\t0\t0\t0\t0\t0\t{hits}")?;
         writeln!(self.events, "time (s): {time}")?;
         if hits > 0 {
-            let dimension = if sim.model.is_planar() { 2 } else { 3 };
-            writeln!(self.events, "{dimension}D dimers: {hits}")?;
+            let dimension = if sim.model.is_planar() {
+                "2D"
+            } else if sim.model.is_mixed() {
+                "3Dto2D"
+            } else {
+                "3D"
+            };
+            writeln!(self.events, "{dimension} dimers: {hits}")?;
         }
         Ok(())
     }
