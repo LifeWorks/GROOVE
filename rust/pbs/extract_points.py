@@ -15,3 +15,12 @@ for name in ["original", "convert", "return", "many", "mixed", "survive"]:
     shutil.copyfile(work / "short.inp", dest / f"{name}.inp")
     if (work / "start.txt").exists():
         shutil.copyfile(work / "start.txt", dest / f"{name}.txt")
+network = dest.parent / "network"
+for path in sorted(network.glob("*.inp")):
+    work = job / path.stem
+    assert path.read_bytes() == (work / "short.inp").read_bytes()
+    assert path.with_suffix(".txt").read_bytes() == (work / "start.txt").read_bytes()
+    for template in network.glob("*.mol"):
+        assert template.read_bytes() == (work / template.name).read_bytes()
+    assert len((work / "cpp.trace").read_text().splitlines()) == 12
+    shutil.copyfile(work / "cpp.trace", path.with_suffix(".trace"))

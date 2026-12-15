@@ -39,8 +39,10 @@ impl Simulation<'_> {
                 }
             }
         }
-        if let Some(rule) = &self.model.rules.pair {
-            write!(out, ",{}", rule.product)?;
+        if let Some(rules) = &self.model.rules.pair {
+            for rule in &rules.entries {
+                write!(out, ",{}", rule.product)?;
+            }
         }
         writeln!(out)
     }
@@ -109,8 +111,20 @@ impl Simulation<'_> {
         for c in counts.iter().flatten().flatten() {
             write!(out, ",{c}")?
         }
-        if self.model.rules.pair.is_some() {
-            write!(out, ",{}", self.complexes.len())?;
+        if let Some(rules) = &self.model.rules.pair {
+            let mut products = vec![0usize; rules.entries.len()];
+            for (a, b) in self.links() {
+                let index = rules
+                    .index(
+                        &self.particles[a.particle.0 as usize],
+                        &self.particles[b.particle.0 as usize],
+                    )
+                    .expect("validated dynamic bond");
+                products[index] += 1;
+            }
+            for n in products {
+                write!(out, ",{n}")?;
+            }
         }
         writeln!(dimers)?;
         writeln!(out)

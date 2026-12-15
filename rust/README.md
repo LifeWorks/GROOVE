@@ -71,13 +71,27 @@ work=$(mktemp -d target/symmetric.XXXXXX)
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
-- Use exactly one rule, either `A(a) + R(r) <-> A(a!1).R(r!1)` with two types or `A(a) + A(a) <-> A(a!1).A(a!1)` with one. Each type must have one site at COM, positive mass, positive isotropic D and zero Dr. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. The only additional rule permitted here is the labeled change below. Fixed links and C++ import are rejected.
+- Use one or more reversible rules of the form `A(a) + R(r) <-> A(a!1).R(r!1)` or `A(a) + A(a) <-> A(a!1).A(a!1)` for identical sites. Each type must have one site at COM, positive mass, positive isotropic D and zero Dr. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. A type can participate in several rules or diffuse as a spectator. Each unordered combination of types and states must select at most one rule. The labeled change below currently requires just one reversible rule. Fixed links and C++ import are rejected.
 - The alternative pair of fields is onRate3DMacro in µM⁻¹ s⁻¹ and offRateMacro in s⁻¹. Always use both macro fields together. For a symmetric pair, the radial calculation doubles the intrinsic on-rate. When using macro rates it instead doubles the macro on-rate before the distinct-type conversion. Supply the original input rates without any manual adjustment. Rust rejects rates at or above the diffusion limit, where a finite intrinsic rate cannot be inferred. Check a complete example with `target/debug/nerdss-rs -f run_code_tests/BimolecularTest3D/parms3d.inp --check`. Use PBS for its full population.
 - `PairKernel3D` uses relative diffusion D equal to the sum of the two diffusivities. The encounter zone ends at `sigma + 3 sqrt(6 D dt)`. A surviving pair carries its previous separation and accumulated density ratio into the next calculation. Leaving the zone or binding drops this history. A probability outside [0,1] fails the step and preserves the previous state.
 - Dissociation is sampled first. Newly released and newly bound points skip diffusion that step. Association moves the endpoints along their connecting line to sigma in proportion to their diffusivities. Existing dimers undergo rigid translation. On release the first endpoint moves 1e-9 nm along x away from its partner, limited by the wall. Free sites that can react must stay apart by sigma, allowing 1e-10 relative roundoff. Initial placement scans ordered pairs and updates the grid after each relocation. Remaining conflicts after 50 passes fail explicitly.
 - Candidates use serial cell and neighbor order. Particle visits follow storage order. Existing dimers draw their displacement at their first member. The public `--contacts` query still sorts by stable ID.
 - Each mobile point retries an overlapping proposal up to ten times from its original center. Later mobile partners can be redrawn together. Already visited points and newly formed dimers stay fixed during these retries. A third point can move away from a newly released site. If a compatible free pair still overlaps after the sweep, Rust restores the free centers and cancels any releases that would still expose an overlap. This last check also catches long jumps from outside the candidate zone. It goes beyond the original C++ sweep.
 - Bound sites and incompatible types have no general excluded volume. **Thin boxes can diverge from C++ starting on the first step.** In the tested 5 nm box the reference missed a free pair closer than sigma. Rust retains all candidates in radial range across grid layers and enforces separation. The tested 500-step runs do not establish long-run equilibrium or production performance.
+
+### Competing reversible rules
+
+The partial release fixture uses two different radii, two off-rates and a shared particle type. Each point can bind only once. The encounter search uses the largest cutoff, then checks the applicable rule for each pair. Dissociation samples each product population separately in input order. Within a population the order follows bond formation.
+
+```bash
+exe=target/debug/nerdss-rs
+d=rust/tests/fixtures/network
+work=$(mktemp -d target/network.XXXXXX)
+"$exe" -f "$d/partial.inp" -s 123 -c "$d/partial.txt" --until 3 --out "$work/first"
+"$exe" -f "$d/partial.inp" -r "$work/first/restart.rsdat" --out "$work/rest"
+"$exe" -f "$d/partial.inp" -s 123 -c "$d/partial.txt" --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
+```
 
 ### State-dependent release
 
@@ -122,7 +136,7 @@ Expect 27 lines including the header. Each link row is `particle_a site_a partic
 
 | File | Contents |
 | --- | --- |
-| `copy_numbers_time.dat` | Time in seconds and per-site state counts, in declaration order. Fixed constraints preserve state counts. Dynamic pairs report one free count per type followed by the bound product count. For a symmetric pair, free + 2 × bound equals the population. |
+| `copy_numbers_time.dat` | Time in seconds and per-site state counts, in declaration order. Fixed constraints preserve state counts. Dynamic pairs report one free count per type and state followed by one bound product count per reversible rule in declaration order. For a symmetric pair, free + 2 × bound equals the population. |
 | `histogram_complexes_time.dat`, `mono_dimer_time.dat` | Components by composition and monomer/dimer counts by type. A homodimer counts once. Histogram row order within a time block can differ from C++. |
 | `trajectory.xyz` | Live coordinate row count, iteration line, centers and sites in nm. Labels use up to four characters. |
 | `initial_crds.xyz`, `final_coords.xyz` | Segment endpoints with full type names. |

@@ -24,20 +24,46 @@ fn start<'a>(model: &'a Model, name: &str) -> Simulation<'a> {
 fn check(name: &str, ns: usize, ne: usize) {
     let tmp = case(name);
     let model = Model::load(tmp.input()).unwrap();
-    let mut sim = start(&model, name);
+    let mut previous = 0;
+    verify_trace(
+        &tmp,
+        &model,
+        BASE,
+        name,
+        || start(&model, name),
+        |split, values| {
+            let [u, p, e, bound]: [usize; 4] = values.try_into().unwrap();
+            assert_eq!(u + p + bound, ns);
+            assert_eq!(e + bound, ne);
+            assert!(p >= previous);
+            previous = p;
+            assert_eq!(split.links().count(), bound);
+            assert_eq!(split.complex_count() + bound, ns + ne);
+        },
+    );
+}
+
+fn verify_trace<'a>(
+    tmp: &Temp,
+    model: &'a Model,
+    base: &str,
+    name: &str,
+    start: impl Fn() -> Simulation<'a>,
+    mut verify: impl FnMut(&Simulation<'_>, &[usize]),
+) {
+    let mut sim = start();
     let out = tmp.0.join("out");
     sim.run_to(10, &out).unwrap();
     let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
     let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
-    let reference = fs::read_to_string(Path::new(BASE).join(format!("{name}.trace"))).unwrap();
+    let reference = fs::read_to_string(Path::new(base).join(format!("{name}.trace"))).unwrap();
     let mut expected = reference.lines();
     let mut actual = counts.lines();
     assert_eq!(actual.next(), expected.next());
-    let mut split = start(&model, name);
-    let mut previous = 0;
+    let mut split = start();
     let path = tmp.0.join("split.rsdat");
     let rows = xyz.split_inclusive('\n').collect::<Vec<_>>();
-    let width = 2 + 2 * (ns + ne);
+    let width = 2 + 2 * sim.population();
     assert_eq!(rows.len(), 11 * width);
     for (step, frame) in rows.chunks_exact(width).enumerate() {
         if step > 0 {
@@ -69,15 +95,9 @@ fn check(name: &str, ns: usize, ne: usize) {
             .skip(1)
             .map(|x| x.parse::<usize>().unwrap())
             .collect::<Vec<_>>();
-        let [u, p, e, bound]: [usize; 4] = values.try_into().unwrap();
-        assert_eq!(u + p + bound, ns);
-        assert_eq!(e + bound, ne);
-        assert!(p >= previous);
-        previous = p;
-        assert_eq!(split.links().count(), bound);
-        assert_eq!(split.complex_count() + bound, ns + ne);
+        verify(&split, &values);
         fs::write(&path, &snapshot).unwrap();
-        split = Simulation::restore(&model, &path).unwrap();
+        split = Simulation::restore(model, &path).unwrap();
         assert_eq!(split.snapshot(), snapshot);
     }
     assert!(actual.next().is_none() && expected.next().is_none());
@@ -213,4 +233,106 @@ fn reject_ineligible_bound_or_surviving_state() {
             "{error}"
         );
     }
+}
+
+const NETWORK: &str = "tests/fixtures/network";
+
+fn network(name: &str) {
+    let tmp = Temp::new();
+    let path = Path::new(NETWORK).join(name);
+    let model = Model::load(path.with_extension("inp")).unwrap();
+    let start = || Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap();
+    let mut initial = None;
+    verify_trace(&tmp, &model, NETWORK, name, start, |sim, counts| {
+        let (free, products) = counts.split_at(counts.len() - 2);
+        let mut totals = free.to_vec();
+        let pairs = match name {
+            "reverse" => [(0, 2), (0, 1)],
+            "self" => [(0, 0), (0, 1)],
+            _ => [(0, 1), (0, 2)],
+        };
+        for ((a, b), n) in pairs.into_iter().zip(products) {
+            totals[a] += n;
+            totals[b] += n;
+        }
+        assert_eq!(&totals, initial.get_or_insert_with(|| totals.clone()));
+        assert_eq!(sim.links().count(), products.iter().sum::<usize>());
+        assert_eq!(sim.complex_count() + sim.links().count(), sim.population());
+        if name == "history" && sim.iteration() == 1 {
+            assert_eq!(sim.snapshot().lines().nth(3 + sim.population()), Some("2"));
+        }
+    });
+}
+
+#[test]
+fn competing_rules_use_spatial_order() {
+    network("compete");
+    network("reverse");
+}
+
+#[test]
+fn simultaneous_distinct_products() {
+    network("dual");
+    network("partial");
+}
+
+#[test]
+fn multiple_surviving_kernels() {
+    network("history");
+}
+
+#[test]
+fn spectator_and_symmetric_competition() {
+    network("spectator");
+    network("self");
+}
+
+#[test]
+fn duplicate_unordered_pair_fails_before_output() {
+    for expr in [
+        "A(a) + R(r) <-> A(a!1).R(r!1)",
+        "R(r) + A(a) <-> R(r!1).A(a!1)",
+    ] {
+        let tmp = Temp::new();
+        for file in ["A.mol", "B.mol", "R.mol", "compete.inp"] {
+            fs::copy(Path::new(NETWORK).join(file), tmp.0.join(file)).unwrap();
+        }
+        tmp.replace("compete.inp", "A(a) + B(b) <-> A(a!1).B(b!1)", expr);
+        let result = tmp.cmd().args(["-f", "compete.inp"]).output().unwrap();
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("ambiguous point pair"));
+        assert!(!tmp.0.join("DATA").exists());
+    }
+}
+
+#[test]
+fn same_types_select_different_kernels_by_state() {
+    let tmp = case("mixed");
+    let input = fs::read_to_string(tmp.input()).unwrap();
+    let input = input.split_once("start reactions").unwrap().0.to_owned()
+        + r#"start reactions
+E(kin) + S(ser~U) <-> E(kin!1).S(ser~U!1)
+    sigma = 1
+    onRate3Dka = 0
+    offRatekb = 0
+E(kin) + S(ser~P) <-> E(kin!1).S(ser~P!1)
+    sigma = 1.499
+    onRate3Dka = 1e9
+    offRatekb = 0
+end reactions
+"#;
+    fs::write(tmp.input(), input).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = start(&model, "mixed");
+    let out = tmp.0.join("seg");
+    sim.run_to(1, &out).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let (a, b) = sim.links().next().unwrap();
+    assert_eq!((a.particle.0, b.particle.0), (1, 2));
+    let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+    assert_eq!(counts.lines().last(), Some("1e-06,1,0,0,0,1"));
+    let mut resumed = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+    sim.step().unwrap();
+    resumed.step().unwrap();
+    assert_eq!(sim.snapshot(), resumed.snapshot());
 }

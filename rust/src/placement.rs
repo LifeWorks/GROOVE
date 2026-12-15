@@ -1,7 +1,7 @@
 //! Ordered serial placement. The grid is updated after every relocation,
 //! so subsequent checks see the new center in the same pass.
 use crate::{
-    reaction::PairRule,
+    reaction::PairRules,
     simulation::Particle,
     spatial::{cell_index, cell_width, distance},
     Result, Simulation,
@@ -9,9 +9,8 @@ use crate::{
 use std::collections::{BTreeSet, HashMap};
 
 impl Simulation<'_> {
-    pub(crate) fn place_points(&mut self, rule: &PairRule, supplied: &[usize]) -> Result<()> {
-        let radius = rule.kernel.radius();
-        let width = cell_width(radius);
+    pub(crate) fn place_points(&mut self, rule: &PairRules, supplied: &[usize]) -> Result<()> {
+        let width = cell_width(rule.max_radius);
         let mut cells = HashMap::<[i64; 3], BTreeSet<usize>>::new();
         for (i, p) in self.particles.iter().enumerate() {
             cells
@@ -46,10 +45,10 @@ impl Simulation<'_> {
                 pending.sort_unstable();
                 for &j in &pending {
                     let p = &self.particles[j];
-                    if i == j
-                        || !rule.compatible(&self.particles[i], p)
-                        || distance(center, p.center) >= radius
-                    {
+                    let Some(pair) = rule.lookup(&self.particles[i], p) else {
+                        continue;
+                    };
+                    if i == j || distance(center, p.center) >= pair.kernel.radius() {
                         continue;
                     }
                     if fixed[j] {

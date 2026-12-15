@@ -1,8 +1,10 @@
-//! Experimental serial dynamics for one reversible pair of point types.
-//! No sources or sinks can coexist with this rule, so ID equals slot.
+//! Experimental serial dynamics for reversible pairs of single-site points.
+//! No sources or sinks can coexist with these rules, so ID equals slot.
 use crate::{
-    complex::Complexes, reaction::PairRule, spatial::distance, Contact, Encounter, Endpoint,
-    ParticleId, Result, Simulation,
+    complex::Complexes,
+    reaction::{PairRule, PairRules},
+    spatial::distance,
+    Contact, Encounter, Endpoint, ParticleId, Result, Simulation,
 };
 use std::collections::BTreeMap;
 
@@ -15,13 +17,14 @@ fn slots(a: Endpoint, b: Endpoint) -> (usize, usize) {
 impl Simulation<'_> {
     // Compatible free sites must stay at least sigma apart. Allow
     // roundoff from translating a dimer many steps before it dissociates.
-    fn conflicts(&self, radius: f64) -> Result<Vec<(usize, usize)>> {
+    fn conflicts(&self) -> Result<Vec<(usize, usize)>> {
         let rule = self.model.rules.pair.as_ref().expect("pair model");
         let mut conflicts = Vec::new();
-        for c in self.nearby_sites(radius)? {
+        for c in self.nearby_sites(rule.max_radius)? {
             let (i, j) = slots(c.a, c.b);
-            if c.distance < radius * (1. - 1e-10)
-                && rule.compatible(&self.particles[i], &self.particles[j])
+            if rule
+                .lookup(&self.particles[i], &self.particles[j])
+                .is_some_and(|r| c.distance < r.kernel.radius() * (1. - 1e-10))
                 && !self.complexes.linked(c.a.particle)
                 && !self.complexes.linked(c.b.particle)
             {
@@ -35,7 +38,6 @@ impl Simulation<'_> {
         let Some(rule) = &self.model.rules.pair else {
             return Ok(());
         };
-        let radius = rule.kernel.radius();
         let mut expected = self
             .model
             .templates
@@ -53,8 +55,9 @@ impl Simulation<'_> {
         for (a, b) in self.links() {
             let (i, j) = slots(a, b);
             let (p, q) = (&self.particles[i], &self.particles[j]);
-            if !rule.compatible(p, q) || (distance(p.center, q.center) / radius - 1.).abs() > 1e-10
-            {
+            if rule.lookup(p, q).is_none_or(|r| {
+                (distance(p.center, q.center) / r.kernel.radius() - 1.).abs() > 1e-10
+            }) {
                 return Err("invalid dynamic bond geometry".into());
             }
         }
@@ -63,14 +66,16 @@ impl Simulation<'_> {
                 || b.0 >= self.next_id
                 || self.complexes.linked(a)
                 || self.complexes.linked(b)
-                || !rule.compatible(&self.particles[a.0 as usize], &self.particles[b.0 as usize])
+                || rule
+                    .lookup(&self.particles[a.0 as usize], &self.particles[b.0 as usize])
+                    .is_none()
                 || encounter.probability() >= 1.
                 || self.iteration == 0
             {
                 return Err("invalid dynamic pair history".into());
             }
         }
-        if !self.conflicts(radius)?.is_empty() {
+        if !self.conflicts()?.is_empty() {
             return Err("overlapping free pair".into());
         }
         Ok(())
@@ -108,13 +113,8 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    fn sweep(
-        &mut self,
-        before: &Self,
-        candidates: &[Vec<Contact>],
-        frozen: &[bool],
-        radius: f64,
-    ) -> Result<()> {
+    fn sweep(&mut self, before: &Self, candidates: &[Vec<Contact>], frozen: &[bool]) -> Result<()> {
+        let rules = self.model.rules.pair.as_ref().expect("pair model");
         // Visit one mobile endpoint at a time. Only later mobile partners
         // can be redrawn. A newly bound endpoint is a stationary obstacle
         // for its former candidates during this sweep.
@@ -127,6 +127,11 @@ impl Simulation<'_> {
                 for c in contacts {
                     let (a, b) = slots(c.a, c.b);
                     let j = if a == i { b } else { a };
+                    let radius = rules
+                        .lookup(&self.particles[i], &self.particles[j])
+                        .expect("candidate pair")
+                        .kernel
+                        .radius();
                     if distance(self.particles[i].center, self.particles[j].center) < radius {
                         overlaps.push(j);
                     }
@@ -145,7 +150,7 @@ impl Simulation<'_> {
         // Also detect long jumps from outside the candidate zone. If a free
         // conflict remains, reject the whole free move. Rolling back just one
         // endpoint could create another overlap elsewhere.
-        if !self.conflicts(radius)?.is_empty() {
+        if !self.conflicts()?.is_empty() {
             for (i, p) in self.particles.iter_mut().enumerate() {
                 if !frozen[i] {
                     p.center = before.particles[i].center;
@@ -155,7 +160,7 @@ impl Simulation<'_> {
             // it the normal sweep first. If rollback exposes that overlap
             // again, cancel the affected releases in original bond order.
             let mut cancel = vec![false; self.population()];
-            for (i, j) in self.conflicts(radius)? {
+            for (i, j) in self.conflicts()? {
                 cancel[i] = true;
                 cancel[j] = true;
             }
@@ -187,17 +192,17 @@ impl Simulation<'_> {
         &self,
         trial: &mut Self,
         rule: &PairRule,
+        edges: &[(Endpoint, Endpoint)],
         occupied: &mut [bool],
         frozen: &mut [bool],
-    ) -> Vec<(Endpoint, Endpoint)> {
-        let edges = &self.complexes.dynamic_bonds;
+    ) {
         // GSL draws once for a nonempty population even at p=0 or p=1.
         if !edges.is_empty() && (rule.off == 0. || rule.off == 1.) {
             trial.rng.uniform();
         }
         let n = trial.rng.binomial(edges.len(), rule.off);
         if n == 0 {
-            return edges.clone();
+            return;
         }
         // The serial sampler draws from the original list and retries
         // duplicate picks. Do not reorder surviving bonds.
@@ -243,6 +248,31 @@ impl Simulation<'_> {
             frozen[i] = true;
             frozen[j] = true;
         }
+    }
+
+    // Each reverse rule samples its own population in declaration order.
+    // Within a population the stable order is the order of association.
+    fn release_groups(
+        &self,
+        trial: &mut Self,
+        rules: &PairRules,
+        occupied: &mut [bool],
+        frozen: &mut [bool],
+    ) -> Vec<(Endpoint, Endpoint)> {
+        let edges = &self.complexes.dynamic_bonds;
+        let mut groups = vec![Vec::new(); rules.entries.len()];
+        for &(a, b) in edges {
+            let (i, j) = slots(a, b);
+            let index = rules
+                .index(&self.particles[i], &self.particles[j])
+                .expect("validated bond");
+            groups[index].push((a, b));
+        }
+        for (rule, group) in rules.entries.iter().zip(groups) {
+            if !group.is_empty() {
+                self.release(trial, rule, &group, occupied, frozen);
+            }
+        }
         edges
             .iter()
             .copied()
@@ -257,8 +287,9 @@ impl Simulation<'_> {
             let (i, j) = slots(c.a, c.b);
             !occupied[i]
                 && !occupied[j]
-                && rule.compatible(&self.particles[i], &self.particles[j])
-                && c.distance < cutoff
+                && rule
+                    .lookup(&self.particles[i], &self.particles[j])
+                    .is_some_and(|r| c.distance < r.kernel.cutoff())
         });
         crate::serial_order::order(&mut contacts, &self.particles, self.model.size, cutoff);
         let mut lists = vec![Vec::new(); self.population()];
@@ -270,9 +301,7 @@ impl Simulation<'_> {
         Ok(lists)
     }
 
-    pub(crate) fn step_pair(&mut self, rule: &PairRule) -> Result<()> {
-        let kernel = rule.kernel;
-        let radius = kernel.radius();
+    pub(crate) fn step_pair(&mut self, rules: &PairRules) -> Result<()> {
         // Stage all RNG draws and moves so a numerical error leaves a
         // checkpointable state with its original random stream.
         let mut trial = Self {
@@ -290,8 +319,12 @@ impl Simulation<'_> {
             .map(|p| self.complexes.linked(p.id))
             .collect();
         let mut frozen = vec![false; self.population()];
-        let mut retained = self.release(&mut trial, rule, &mut occupied, &mut frozen);
-        if let Some(change) = &rule.coupling {
+        let mut retained = self.release_groups(&mut trial, rules, &mut occupied, &mut frozen);
+        for change in rules
+            .entries
+            .iter()
+            .filter_map(|rule| rule.coupling.as_ref())
+        {
             // The serial state-change pass visits free source sites even
             // for a zero independent rate. Freshly released sites skip it.
             for (i, p) in trial.particles.iter().enumerate() {
@@ -302,7 +335,7 @@ impl Simulation<'_> {
         }
         // The staged graph is empty. The occupancy mask excludes retained
         // dimers, while both released sites take part in zero-rate visits.
-        let candidates = trial.candidates(&occupied, kernel.cutoff())?;
+        let candidates = trial.candidates(&occupied, rules.cutoff)?;
 
         // EXEs/nerdss.cpp visits particles in slot order after discovering
         // candidates in cell order. The first member moves an existing dimer.
@@ -332,12 +365,16 @@ impl Simulation<'_> {
                     continue;
                 }
                 let key = (c.a.particle, c.b.particle);
+                let kernel = rules
+                    .lookup(&trial.particles[i], &trial.particles[j])
+                    .expect("candidate pair")
+                    .kernel;
                 let Some(event) = kernel.encounter(c.distance, self.history.get(&key).copied())?
                 else {
                     continue;
                 };
                 if draw < event.probability() || event.probability() == 1. {
-                    trial.join(i, j, c.distance, radius);
+                    trial.join(i, j, c.distance, kernel.radius());
                     retained.push((c.a, c.b));
                     occupied[i] = true;
                     occupied[j] = true;
@@ -355,7 +392,7 @@ impl Simulation<'_> {
             .history
             .retain(|(a, b), _| !occupied[a.0 as usize] && !occupied[b.0 as usize]);
         trial.complexes = Complexes::build(self.model, &trial.particles, retained)?;
-        trial.sweep(self, &candidates, &frozen, radius)?;
+        trial.sweep(self, &candidates, &frozen)?;
         *self = trial;
         Ok(())
     }
@@ -393,7 +430,7 @@ mod tests {
             expected.displacement([20.; 3], 0.1);
             expected.discard_rotation();
         }
-        trial.sweep(&before, &candidates, &[false; 2], 2.).unwrap();
+        trial.sweep(&before, &candidates, &[false; 2]).unwrap();
         assert_eq!(trial.rng.next, expected.next);
         assert_eq!(trial.rng.words, expected.words);
         for (a, b) in trial.particles.iter().zip(before.particles) {
@@ -409,7 +446,7 @@ mod tests {
             t.copies = 2;
             t.groups[0].0 = 2;
         }
-        model.rules.pair.as_mut().unwrap().off = 1.;
+        model.rules.pair.as_mut().unwrap().entries[0].off = 1.;
         let mut sim = Simulation::new(&model, 123).unwrap();
         for (p, x) in sim.particles.iter_mut().zip([-1., 1.5, 1., -0.5]) {
             p.center = [x, 0., 0.];
@@ -442,7 +479,7 @@ mod tests {
     fn numerical_error_does_not_advance_rng_or_state() {
         let model = Model::load("tests/fixtures/pair/short.inp").unwrap();
         let mut sim = contact(&model, 123);
-        let kernel = model.rules.pair.as_ref().unwrap().kernel;
+        let kernel = model.rules.pair.as_ref().unwrap().entries[0].kernel;
         let old = kernel.weighted(2., 2.7).unwrap();
         sim.history.insert((ParticleId(0), ParticleId(1)), old);
         let before = sim.snapshot();
@@ -453,7 +490,7 @@ mod tests {
     #[test]
     fn symmetric_contact_reference() {
         let model = Model::load("tests/fixtures/symmetric/short.inp").unwrap();
-        let rule = model.rules.pair.as_ref().unwrap();
+        let rule = &model.rules.pair.as_ref().unwrap().entries[0];
         // C++ passocF with effective k=2*494.095, D=40 and sigma=2.
         let p = rule.kernel.association(2.).unwrap();
         assert!((p - 0.36819736011401283).abs() < 1e-14);
@@ -470,7 +507,7 @@ mod tests {
 
     fn check_ensemble(mut model: Model) {
         // A deliberately observable release probability for bound samples.
-        model.rules.pair.as_mut().unwrap().off = 0.5;
+        model.rules.pair.as_mut().unwrap().entries[0].off = 0.5;
         let mut count = 0;
         let mut released = 0;
         for seed in 1..=8192 {
@@ -500,7 +537,7 @@ mod tests {
             template.groups[0].0 = 1;
         }
         // Accelerate time while keeping the two original release rates.
-        let rule = model.rules.pair.as_mut().unwrap();
+        let rule = &mut model.rules.pair.as_mut().unwrap().entries[0];
         assert!((rule.off - (1. - (-4e-6_f64).exp())).abs() < 1e-16);
         assert_eq!(rule.coupling.as_ref().unwrap().chance, 0.75);
         rule.off = 0.5;

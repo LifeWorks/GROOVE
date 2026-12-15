@@ -12,9 +12,9 @@ root = Path(__file__).resolve().parents[2]
 source = root / "sample_inputs/VALIDATE_SUITE/michaelis_menten"
 
 
-def run_trace(work, exe, model, copies, steps, coords=None, seed=123):
+def run_trace(work, exe, model, copies, steps, coords=None, seed=123, templates=source):
     work.mkdir()
-    for template in source.glob("*.mol"):
+    for template in templates.glob("*.mol"):
         shutil.copy(template, work)
     (work / "short.inp").write_text(model)
     cpp = model.replace("start parameters", "start parameters\n    RNGwrite = true")
@@ -82,5 +82,16 @@ def coupled(run, exe):
         run_trace(run / case, exe, model, copies, 10, coords)
 
 
+def network(run, exe):
+    templates = root / "rust/tests/fixtures/network"
+    for path in sorted(templates.glob("*.inp")):
+        coords = path.with_suffix(".txt").read_text()
+        run_trace(run / path.stem, exe, path.read_text(), len(coords.splitlines()), 10,
+                  coords, templates=templates)
+
+
 if __name__ == "__main__":
-    coupled(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    directory = Path(sys.argv[1]).resolve()
+    binary = Path(sys.argv[2]).resolve()
+    coupled(directory, binary)
+    network(directory, binary)

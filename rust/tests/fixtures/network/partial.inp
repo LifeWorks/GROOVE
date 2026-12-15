@@ -1,0 +1,32 @@
+start parameters
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+end parameters
+start boundaries
+    waterBox = [120,120,120]
+end boundaries
+start molecules
+    A : 4
+    R : 2
+    B : 2
+end molecules
+start reactions
+    A(a) + R(r) <-> A(a!1).R(r!1)
+    onRate3Dka = 1e8
+    offRatekb = 4000000
+    sigma = 2
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [nan,nan,nan,nan,nan]
+    A(a) + B(b) <-> A(a!1).B(b!1)
+    onRate3Dka = 1e8
+    offRatekb = 8000000
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [nan,nan,nan,nan,nan]
+end reactions

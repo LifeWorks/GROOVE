@@ -200,7 +200,17 @@ impl<'a> Simulation<'a> {
             }
             for _ in 0..n {
                 let key = (ParticleId(tokens.get()?), ParticleId(tokens.get()?));
-                let encounter = rule.kernel.weighted(tokens.get()?, tokens.get()?)?;
+                let endpoint = |id: ParticleId| {
+                    usize::try_from(id.0)
+                        .ok()
+                        .and_then(|i| sim.particles.get(i))
+                        .ok_or("unknown encounter endpoint")
+                };
+                let kernel = rule
+                    .lookup(endpoint(key.0)?, endpoint(key.1)?)
+                    .ok_or("invalid dynamic pair history")?
+                    .kernel;
+                let encounter = kernel.weighted(tokens.get()?, tokens.get()?)?;
                 if sim.history.insert(key, encounter).is_some() {
                     return Err("duplicate pair history".into());
                 }

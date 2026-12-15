@@ -166,3 +166,13 @@ The original short run has 117 particles and no binding in the sampled interval.
 The separate PBS ensemble starts from a single bound pair. Check the original release probability at the supplied time step before setting it to 0.5 to measure both outcomes over 8,192 independent seeds. Keep the original conditional probability 0.75. Each estimate must lie within six binomial standard errors, using the actual release count for the conditional estimate.
 
 To refresh the fixtures, submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/point_reference.pbs` with an available serial reference job ID. Inspect the final exit code and each cpp.log before using `python3 -B rust/pbs/extract_points.py target/pbs/JOBID`. The extractor writes the six shortened inputs, supplied coordinates and C++-only traces. Review their diff before committing.
+
+### Competing single-site rules
+
+The point reference job also processes the inputs and centered coordinates in tests/fixtures/network. Each declared type has one site at its center. Before writing any updated network trace, the extractor checks the input, coordinates and templates against the PBS run. The `coupled` integration target verifies the same frame, count, random-stream and restart criteria as above for 77 additional frames.
+
+- `compete` and `reverse` exchange declaration order. The first bond is A with R in both runs. The output columns exchange positions.
+- `dual` and `partial` distinguish the two radii and two independently sampled release populations. The first product partner in the second rule of `dual` has the higher particle ID.
+- `history` preserves two simultaneous encounter records using different kernels. Each record must be restored using its endpoints and their states.
+- `spectator` adds one nonreacting type. `self` combines a symmetric and a distinct-type rule. Check conservation by adding each product count back to each of its two original types, twice for a homodimer.
+- Additional native cases distinguish two states of the same particle type and reject duplicate definitions even when the second one reverses the reactants.

@@ -43,7 +43,7 @@ impl Pattern {
 }
 #[derive(Default, Debug)]
 pub(crate) struct Rules {
-    pub pair: Option<PairRule>,
+    pub pair: Option<PairRules>,
     pub sources: Vec<(Pattern, f64)>,
     pub removal: Vec<(Pattern, f64)>,
     pub changes: Vec<(Pattern, usize, f64)>,
@@ -60,18 +60,20 @@ impl Rules {
         volume: f64,
     ) -> Result<Self> {
         let mut rules = Self::default();
-        if (1..=2).contains(&rows.len())
-            && rows[0].expression.contains("<->")
-            && (rows[0].fields.contains_key("onrate3dka")
-                || rows[0].fields.contains_key("onrate3dmacro"))
+        let reversible = |row: &Reaction| {
+            row.expression.contains("<->")
+                && (row.fields.contains_key("onrate3dka")
+                    || row.fields.contains_key("onrate3dmacro"))
+        };
+        if rows.first().is_some_and(reversible) && (rows.iter().all(reversible) || rows.len() == 2)
         {
-            let mut rows = rows.into_iter();
-            let row = rows.next().unwrap();
-            let line = row.line;
-            rules.pair = Some(
-                PairRule::compile(row, rows.next(), templates, dt)
-                    .map_err(|e| format!("reaction line {line}: {e}"))?,
-            );
+            let mut rows = rows;
+            let change = if rows.len() == 2 && !reversible(&rows[1]) {
+                rows.pop()
+            } else {
+                None
+            };
+            rules.pair = Some(PairRules::compile(rows, change, templates, dt)?);
             return Ok(rules);
         }
         for row in rows {
@@ -192,6 +194,73 @@ impl Coupling {
     }
 }
 
+// One site per point. An explicit state (index zero on stateless
+// templates) makes the unordered lookup unambiguous even after restart.
+type PairKey = [(usize, usize); 2];
+
+fn canonical(mut key: PairKey) -> PairKey {
+    if key[1] < key[0] {
+        key.swap(0, 1);
+    }
+    key
+}
+
+#[derive(Debug)]
+pub(crate) struct PairRules {
+    pub entries: Vec<PairRule>,
+    by_state: std::collections::BTreeMap<PairKey, usize>,
+    pub max_radius: f64,
+    pub cutoff: f64,
+}
+
+impl PairRules {
+    fn compile(
+        rows: Vec<Reaction>,
+        mut change: Option<Reaction>,
+        templates: &[Template],
+        dt: f64,
+    ) -> Result<Self> {
+        if templates.iter().any(|t| {
+            t.sites.len() != 1
+                || t.sites[0].offset != [0.; 3]
+                || t.d[0] <= 0.
+                || t.d != [t.d[0]; 3]
+                || t.dr != [0.; 3]
+                || t.mass <= 0.
+        }) {
+            return Err("expected isotropic single-site point types without rotation".into());
+        }
+        let mut rules = Self {
+            entries: Vec::new(),
+            by_state: Default::default(),
+            max_radius: 0.,
+            cutoff: 0.,
+        };
+        for row in rows {
+            let line = row.line;
+            let rule = PairRule::compile(row, change.take(), templates, dt)
+                .map_err(|e| format!("reaction line {line}: {e}"))?;
+            let key = canonical(rule.reactants.map(|p| (p.kind, p.state.unwrap_or(0))));
+            if rules.by_state.insert(key, rules.entries.len()).is_some() {
+                return Err(format!("reaction line {line}: ambiguous point pair"));
+            }
+            rules.max_radius = rules.max_radius.max(rule.kernel.radius());
+            rules.cutoff = rules.cutoff.max(rule.kernel.cutoff());
+            rules.entries.push(rule);
+        }
+        Ok(rules)
+    }
+
+    pub fn index(&self, a: &Particle, b: &Particle) -> Option<usize> {
+        let key = canonical([(a.kind, a.states[0]), (b.kind, b.states[0])]);
+        self.by_state.get(&key).copied()
+    }
+
+    pub fn lookup(&self, a: &Particle, b: &Particle) -> Option<&PairRule> {
+        self.index(a, b).map(|i| &self.entries[i])
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct PairRule {
     pub reactants: [Pattern; 2],
@@ -202,11 +271,6 @@ pub(crate) struct PairRule {
 }
 
 impl PairRule {
-    pub fn compatible(&self, a: &Particle, b: &Particle) -> bool {
-        let [first, second] = self.reactants;
-        (a.matches(first) && b.matches(second)) || (b.matches(first) && a.matches(second))
-    }
-
     fn compile(
         row: Reaction,
         change: Option<Reaction>,
@@ -216,20 +280,6 @@ impl PairRule {
         let invalid = || format!("unsupported reaction {}", row.expression);
         let (left, product) = row.expression.split_once("<->").ok_or_else(invalid)?;
         let (a, b) = left.split_once('+').ok_or_else(invalid)?;
-        if !(1..=2).contains(&templates.len())
-            || templates.iter().any(|t| {
-                t.sites.len() != 1
-                    || t.sites[0].offset != [0.; 3]
-                    || t.d[0] <= 0.
-                    || t.d != [t.d[0]; 3]
-                    || t.dr != [0.; 3]
-                    || t.mass <= 0.
-            })
-        {
-            return Err(
-                "expected one or two isotropic single-site point types without rotation".into(),
-            );
-        }
         let bound = |s: &str| s.replace(')', "!1)");
         let reactants = [Pattern::parse(a, templates)?, Pattern::parse(b, templates)?];
         let kinds = reactants.map(|p| p.kind);
@@ -240,7 +290,6 @@ impl PairRule {
         }
         let symmetric = kinds[0] == kinds[1];
         if (symmetric && reactants[0] != reactants[1])
-            || symmetric != (templates.len() == 1)
             || product != format!("{}.{}", bound(a), bound(b))
         {
             return Err(invalid());

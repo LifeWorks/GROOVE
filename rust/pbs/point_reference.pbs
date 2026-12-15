@@ -16,4 +16,5 @@ grep -qx 'exit=0' "$ref/job.log"
 hostname
 git rev-parse HEAD
 sha256sum "$ref/bin/nerdss" rust/pbs/{point_reference.py,extract.py} sample_inputs/VALIDATE_SUITE/michaelis_menten/{*.inp,*.mol}
+sha256sum rust/tests/fixtures/network/{*.mol,*.inp,*.txt}
 python3 -B rust/pbs/point_reference.py "$run" "$ref/bin/nerdss"

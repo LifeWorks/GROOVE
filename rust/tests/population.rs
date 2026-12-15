@@ -165,7 +165,7 @@ fn malformed_symmetric_models_fail_before_output() {
     for (old, new) in [
         ("A(a!1).A(a!1)", "A(a!1).A(a!2)"),
         ("A(a) + A(a)", "A(a) + A(b)"),
-        ("A : 2", "A : 2\n    R : 1"),
+        ("A(a) + A(a)", "A(a) + R(r)"),
         ("494.095", "1e308"),
         ("onRate3Dka = 494.095", "onRate3DMacro = 304"),
     ] {
