@@ -15,6 +15,7 @@ mod legacy;
 mod math;
 mod output;
 mod pair;
+mod placement;
 mod reaction;
 mod rigid;
 mod serial_order;

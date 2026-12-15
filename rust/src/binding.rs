@@ -1,8 +1,8 @@
 //! Experimental serial dynamics for one reversible pair of point types.
 //! No sources or sinks can coexist with this rule, so ID equals slot.
 use crate::{
-    complex::Complexes, reaction::PairRule, simulation::Particle, spatial::distance, Contact,
-    Encounter, Endpoint, PairKernel3D, ParticleId, Result, Simulation,
+    complex::Complexes, reaction::PairRule, spatial::distance, Contact, Encounter, Endpoint,
+    ParticleId, Result, Simulation,
 };
 use std::collections::BTreeMap;
 
@@ -13,14 +13,15 @@ fn slots(a: Endpoint, b: Endpoint) -> (usize, usize) {
 }
 
 impl Simulation<'_> {
-    // Free sites of unlike types must stay at least sigma apart. Allow
+    // Compatible free sites must stay at least sigma apart. Allow
     // roundoff from translating a dimer many steps before it dissociates.
     fn conflicts(&self, radius: f64) -> Result<Vec<(usize, usize)>> {
+        let rule = self.model.rules.pair.as_ref().expect("pair model");
         let mut conflicts = Vec::new();
         for c in self.nearby_sites(radius)? {
             let (i, j) = slots(c.a, c.b);
             if c.distance < radius * (1. - 1e-10)
-                && self.particles[i].kind != self.particles[j].kind
+                && rule.compatible(self.particles[i].kind, self.particles[j].kind)
                 && !self.complexes.linked(c.a.particle)
                 && !self.complexes.linked(c.b.particle)
             {
@@ -28,30 +29,6 @@ impl Simulation<'_> {
             }
         }
         Ok(conflicts)
-    }
-
-    pub(crate) fn place_points(&mut self, kernel: PairKernel3D) -> Result<()> {
-        for _ in 0..1024 {
-            let mut retry = vec![false; self.population()];
-            for (_, j) in self.conflicts(kernel.radius())? {
-                retry[j] = true;
-            }
-            if !retry.contains(&true) {
-                return Ok(());
-            }
-            for (p, replace) in self.particles.iter_mut().zip(retry) {
-                if replace {
-                    *p = Particle::create(
-                        p.id,
-                        p.kind,
-                        &self.model.templates[p.kind],
-                        self.model.size,
-                        &mut self.rng,
-                    )?;
-                }
-            }
-        }
-        Err("failed to place non-overlapping points".into())
     }
 
     pub(crate) fn validate_pairs(&self) -> Result<()> {
@@ -76,7 +53,9 @@ impl Simulation<'_> {
         for (a, b) in self.links() {
             let (i, j) = slots(a, b);
             let (p, q) = (&self.particles[i], &self.particles[j]);
-            if p.kind == q.kind || (distance(p.center, q.center) / radius - 1.).abs() > 1e-10 {
+            if !rule.compatible(p.kind, q.kind)
+                || (distance(p.center, q.center) / radius - 1.).abs() > 1e-10
+            {
                 return Err("invalid dynamic bond geometry".into());
             }
         }
@@ -85,7 +64,10 @@ impl Simulation<'_> {
                 || b.0 >= self.next_id
                 || self.complexes.linked(a)
                 || self.complexes.linked(b)
-                || self.particles[a.0 as usize].kind == self.particles[b.0 as usize].kind
+                || !rule.compatible(
+                    self.particles[a.0 as usize].kind,
+                    self.particles[b.0 as usize].kind,
+                )
                 || encounter.probability() >= 1.
                 || self.iteration == 0
             {
@@ -182,6 +164,13 @@ impl Simulation<'_> {
                 cancel[j] = true;
             }
             if cancel.contains(&true) {
+                for &(a, b) in &before.complexes.dynamic_bonds {
+                    let (i, j) = slots(a, b);
+                    if cancel[i] || cancel[j] {
+                        self.particles[i].center = before.particles[i].center;
+                        self.particles[j].center = before.particles[j].center;
+                    }
+                }
                 let old = before.complexes.dynamic_bonds.iter().filter(|&&(a, b)| {
                     let (i, j) = slots(a, b);
                     self.complexes.linked(a.particle) || cancel[i] || cancel[j]
@@ -226,6 +215,21 @@ impl Simulation<'_> {
             selected[index] = true;
             remaining -= 1;
             let (i, j) = slots(edges[index].0, edges[index].1);
+            // break_interaction.cpp shifts the first reactant by 1e-9 nm
+            // away from contact along x. Keep it inside the reflecting box.
+            let (a, b) = if self.particles[i].kind == rule.kinds[0] {
+                (i, j)
+            } else {
+                (j, i)
+            };
+            let x = self.particles[a].center[0];
+            let dx = if x > self.particles[b].center[0] {
+                1e-9
+            } else {
+                -1e-9
+            };
+            let half = self.model.size[0] * 0.5;
+            trial.particles[a].center[0] = (x + dx).clamp(-half, half);
             occupied[i] = false;
             occupied[j] = false;
             frozen[i] = true;
@@ -239,26 +243,15 @@ impl Simulation<'_> {
     }
 
     fn candidates(&self, occupied: &[bool], cutoff: f64) -> Result<Vec<Vec<Contact>>> {
+        let rule = self.model.rules.pair.as_ref().expect("pair model");
         let mut contacts = self.nearby_sites(cutoff)?;
         contacts.retain(|c| {
             let (i, j) = slots(c.a, c.b);
             !occupied[i]
                 && !occupied[j]
-                && self.particles[i].kind != self.particles[j].kind
+                && rule.compatible(self.particles[i].kind, self.particles[j].kind)
                 && c.distance < cutoff
         });
-        // The spatial query excludes internal edges of the previous graph.
-        // A released pair now contributes two zero-probability trials.
-        for &(a, b) in &self.complexes.dynamic_bonds {
-            let (i, j) = slots(a, b);
-            if !occupied[i] {
-                contacts.push(Contact {
-                    a,
-                    b,
-                    distance: distance(self.particles[i].center, self.particles[j].center),
-                });
-            }
-        }
         crate::serial_order::order(&mut contacts, &self.particles, self.model.size, cutoff);
         let mut lists = vec![Vec::new(); self.population()];
         for c in contacts {
@@ -290,7 +283,9 @@ impl Simulation<'_> {
             .collect();
         let mut frozen = vec![false; self.population()];
         let mut retained = self.release(&mut trial, rule, &mut occupied, &mut frozen);
-        let candidates = self.candidates(&occupied, kernel.cutoff())?;
+        // The staged graph is empty. The occupancy mask excludes retained
+        // dimers, while both released sites take part in zero-rate visits.
+        let candidates = trial.candidates(&occupied, kernel.cutoff())?;
 
         // EXEs/nerdss.cpp visits particles in slot order after discovering
         // candidates in cell order. The first member moves an existing dimer.
@@ -439,9 +434,24 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "PBS only, 8192 seeds"]
+    fn symmetric_contact_reference() {
+        let model = Model::load("tests/fixtures/symmetric/short.inp").unwrap();
+        let rule = model.rules.pair.as_ref().unwrap();
+        // C++ passocF with effective k=2*494.095, D=40 and sigma=2.
+        let p = rule.kernel.association(2.).unwrap();
+        assert!((p - 0.36819736011401283).abs() < 1e-14);
+    }
+
+    #[test]
+    #[ignore = "PBS only, 8192 seeds per model"]
     fn contact_ensemble() {
-        let mut model = Model::load("tests/fixtures/pair/short.inp").unwrap();
+        for name in ["pair", "symmetric"] {
+            println!("model {name}");
+            check_ensemble(Model::load(format!("tests/fixtures/{name}/short.inp")).unwrap());
+        }
+    }
+
+    fn check_ensemble(mut model: Model) {
         // A deliberately observable release probability for bound samples.
         model.rules.pair.as_mut().unwrap().off = 0.5;
         let mut count = 0;

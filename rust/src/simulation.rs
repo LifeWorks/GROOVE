@@ -138,7 +138,7 @@ impl<'a> Simulation<'a> {
             history: Default::default(),
         };
         if let Some(rule) = &model.rules.pair {
-            sim.place_points(rule.kernel)?;
+            sim.place_points(rule, &[])?;
         }
         Ok(sim)
     }

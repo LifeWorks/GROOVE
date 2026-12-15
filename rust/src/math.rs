@@ -92,6 +92,74 @@ impl Rng {
         }
         total
     }
+    // Binomial triangle-parallelogram-exponential rejection sampler (BTPE).
+    // The caller reflects p into (0, 1/2] and uses inversion below mean 14.
+    fn binomial_btpe(&mut self, n: usize, p: f64) -> usize {
+        let q = 1. - p;
+        let mean = n as f64 * p;
+        let peak = mean + p;
+        let mode = peak.floor() as usize;
+        let center = mode as f64 + 0.5;
+        let half = (2.195 * (mean * q).sqrt() - 4.6 * q).floor() + 0.5;
+        let left = center - half;
+        let right = center + half;
+        let height = 0.134 + 20.5 / (15.3 + mode as f64);
+        let tail = |x: f64| x * (1. + 0.5 * x);
+        let kl = tail((peak - left) / (peak - left * p));
+        let kr = tail((right - peak) / (right * q));
+        let rectangle = half * (1. + 2. * height);
+        let left_area = rectangle + height / kl;
+        let total = left_area + height / kr;
+        loop {
+            let u = self.uniform() * total;
+            let mut v = self.uniform();
+            if u <= half {
+                return (center + u - half * v) as usize;
+            }
+            let x = if u <= rectangle {
+                let x = left + (u - half) / height;
+                v = v * height + 1. - (center - x).abs() / half;
+                if v <= 0. || v > 1. {
+                    continue;
+                }
+                x
+            } else if u <= left_area {
+                let x = left + v.ln() / kl;
+                v *= (u - rectangle) * kl;
+                x
+            } else {
+                let x = right - v.ln() / kr;
+                v *= (u - left_area) * kr;
+                x
+            };
+            if x < 0. || x.floor() > n as f64 {
+                continue;
+            }
+            let k = x as usize;
+            // Exact successive mass ratios, avoiding factorials and direct
+            // evaluation of tiny total probabilities. Stop once rejected.
+            let mut ratio = 1.;
+            let odds = p / q;
+            if k > mode {
+                for i in mode + 1..=k {
+                    ratio *= (n - i + 1) as f64 * odds / i as f64;
+                    if ratio < v {
+                        break;
+                    }
+                }
+            } else {
+                for i in (k + 1..=mode).rev() {
+                    ratio *= i as f64 / ((n - i + 1) as f64 * odds);
+                    if ratio < v {
+                        break;
+                    }
+                }
+            }
+            if v <= ratio {
+                return k;
+            }
+        }
+    }
     pub fn binomial(&mut self, n: usize, p: f64) -> usize {
         if n == 0 || p == 0. {
             return 0;
@@ -100,7 +168,7 @@ impl Rng {
             return n - self.binomial(n, 1. - p);
         }
         if n as f64 * p >= 14. {
-            return (0..n).filter(|_| self.uniform() < p).count();
+            return self.binomial_btpe(n, p);
         }
         let mut mass = (1. - p).powf(n as f64);
         let mut u = self.uniform();
@@ -165,6 +233,23 @@ mod tests {
         }
         assert_eq!(r.word(), 4123659995);
         assert_eq!(Rng::new(0).word(), Rng::new(4357).word());
+    }
+    #[test]
+    fn seeded_gsl_binomial() {
+        let reference = include_str!("../tests/fixtures/population/binomial.txt");
+        assert_eq!(reference.lines().count(), 11);
+        for row in reference.lines() {
+            let mut fields = row.split_whitespace();
+            let n = fields.next().unwrap().parse().unwrap();
+            let p = fields.next().unwrap().parse().unwrap();
+            let mut rng = Rng::new(123);
+            for i in 0..64 {
+                let expected = fields.next().unwrap().parse::<usize>().unwrap();
+                assert_eq!(rng.binomial(n, p), expected, "n={n} p={p} draw={i}");
+            }
+            assert_eq!(rng.word(), fields.next().unwrap().parse::<u32>().unwrap());
+            assert!(fields.next().is_none());
+        }
     }
     #[test]
     fn walls() {

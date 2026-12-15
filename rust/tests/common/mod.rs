@@ -19,8 +19,8 @@ impl Temp {
     }
     pub fn case(name: &str) -> Self {
         let dir = Self::new();
-        let root = if name == "pair" {
-            Path::new("tests/fixtures/pair").to_path_buf()
+        let root = if matches!(name, "pair" | "symmetric") {
+            Path::new("tests/fixtures").join(name)
         } else {
             Path::new("../sample_inputs/VALIDATE_SUITE").join(name)
         };

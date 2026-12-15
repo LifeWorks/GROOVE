@@ -348,18 +348,42 @@ fn validation_inventory() {
         }
     }
     let mut files = vec![];
-    inputs(Path::new("../sample_inputs/VALIDATE_SUITE"), &mut files);
-    assert!(files.len() >= 23);
+    let suite = Path::new("../sample_inputs/VALIDATE_SUITE");
+    inputs(suite, &mut files);
+    files.sort();
+    let mut expected = include_str!("fixtures/inventory/validation.tsv")
+        .lines()
+        .skip(1);
     for path in files {
-        Document::parse(&fs::read_to_string(&path).unwrap())
+        let relative = path.strip_prefix(suite).unwrap();
+        let row = expected
+            .next()
+            .unwrap_or_else(|| panic!("unlisted input {}", relative.display()));
+        let mut fields = row.splitn(4, '\t');
+        assert_eq!(
+            Path::new(fields.next().unwrap()),
+            relative,
+            "inventory mismatch"
+        );
+        let doc = Document::parse(&fs::read_to_string(&path).unwrap())
             .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-        if path.ends_with("create_destroy/create.inp")
-            || path.ends_with("bimolecular_reversible/rev_3D/parms3d.inp")
-            || path.ends_with("unimolecular_reverse/uni_reverse.inp")
-        {
-            Model::load(path).unwrap();
-        }
+        assert_eq!(
+            doc.molecule_count(),
+            fields.next().unwrap().parse::<usize>().unwrap(),
+            "{path:?}"
+        );
+        assert_eq!(
+            doc.reaction_count(),
+            fields.next().unwrap().parse::<usize>().unwrap(),
+            "{path:?}"
+        );
+        let result = match Model::load(&path) {
+            Ok(_) => "ok".to_owned(),
+            Err(message) => message.replace(&format!("{}/", suite.display()), ""),
+        };
+        assert_eq!(result, fields.next().unwrap(), "{path:?}");
     }
+    assert_eq!(expected.next(), None, "missing input from validation suite");
 }
 
 #[test]

@@ -11,7 +11,7 @@ cargo test --locked --offline -j 1 -- --test-threads=1
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps -j 1
 ```
 
-The Rust workflow also runs these checks. Four multi-seed tests and the 2,000-point validation run are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
+The Rust workflow also runs these checks. Four multi-seed tests and two 2,000-point tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
 
 ## What the tests establish
 
@@ -31,6 +31,9 @@ The Rust workflow also runs these checks. Four multi-seed tests and the 2,000-po
 | Radial probability | Verify 224 pairs of C++ scalar values, independent numerical integration, near-contact cancellation, scale invariance, density tolerance, survival and reentry. |
 | Reversible point pairs | Compare 33 seeded frames and count rows, restart all three traces, reject corrupt histories and geometry, test unequal diffusivities, competing partners, crowded boxes, invalid inputs and rollback on an invalid weighted probability. |
 | Serial competition | Eight 10-step traces compare counts, XYZ frames and RNG cursor per step. Split at steps 1 and 5. Verify a surviving encounter alongside a bond and a bond list in reverse ID order. |
+| Population traces | Six complete C++ cases covering 111 frames. Check ordered XYZ, counts, all available RNG cursors and two restart boundaries. The 2,000-point case runs in PBS. |
+| Placement | Test ordered relocation, fixed partial coordinates, the 50-pass limit, and separation in a thin box where the reference misses a pair. |
+| Binomial sampling | Compare 704 seeded values and 11 subsequent random words against GSL across the inversion and BTPE branches. |
 | Paired comparison | In PBS only, check 24 seeds for 500 steps each. Require exact initial and final XYZ, sampled counts, monomer/dimer tables and histograms after normalization. |
 | Ensemble | In PBS only, 128 seeds from 1 through 128, 200 steps per case. Both analytical means must be within six standard errors. |
 
@@ -88,6 +91,39 @@ For distinct 3D points, the original parser divides the macro on-rate by 0.60221
 
 Two additional invariant tests cover unresolved conflicts. A very narrow box forces ten rounds of retries per mobile point, consuming 30 displacement and rotation vectors before rollback. Two intersecting dimers releasing simultaneously would leave overlapping frozen points, so the affected bonds are restored in the original order.
 
+### Population and symmetric pair references
+
+Use a successful serial build from `reference.pbs` at the same C++ revision. The following example uses the original build on this cluster. Substitute its successor if the job directory has been cleaned. Run the extraction command only when deliberately refreshing fixtures. It overwrites the files in `rust/tests/fixtures/population`.
+
+```bash
+job=$(qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/population.pbs)
+qstat "$job"
+# After completion, inspect the summary, exit status and diagnostics.
+tail -10 "target/pbs/$job/job.log"
+grep -iE 'warning|error' "target/pbs/$job"/*/cpp.log
+# Optional refresh after review.
+python3 -B rust/pbs/extract_population.py "target/pbs/$job"
+git diff -- rust/tests/fixtures/population
+qsub rust/pbs/validation.pbs
+```
+
+The population job builds Rust in release mode and a small GSL driver on one compute CPU. It records the reference binary hash and compares each printed XYZ frame and count row, including the starting positions. It verifies the repeated C++ endpoint before removing it. The C++ input alone enables RNGwrite and per-step checkpoints. The job compares the final cursor. The Rust regression test also checks every intermediate cursor against the extracted C++ trace. Each line holds step, cursor (a dash at step zero), count row and 64-bit FNV-1a digest of the complete XYZ frame including headers and line endings. Cursor extraction uses the same GSL layout as the serial ordering fixtures. The extractor only takes expected values from the reference.
+
+| Case | Seed | Steps | Expected last cursor | What to check |
+| --- | ---: | ---: | ---: | --- |
+| population | 123 | 25 | 297 | Original rev_3D population, box and rates. Write every step. End with 997 free points of each type and 3 dimers. |
+| crowded | 123 | 25 | 510 | 16 of each type in a 10 nm cube. The C++ log must report initial overlaps. Update the placement grid after every draw. |
+| many | 123 | 25 | 413 | 40 isolated pairs at 2.002 nm. At step 2 release 19. The final population contains 25 dimers. |
+| identical | 123 | 10 | 182 | Same site on two identical particles. Intrinsic rate 494.095 yields effective rate 988.19. |
+| identical_macro | 1 | 10 | 93 | Macro rates 150 and 50. The C++ restart reports intrinsic rates about 493.7482295317321 and 99.11414829515753. |
+| identical_compete | 123 | 10 | 181 | Three identical points. The first bond joins IDs 0 and 2. |
+
+For identical sites check the original macro on-rate against the 1e-15 zero threshold, then use twice its value in both conversion formulas above. This gives the effective radial rate and the unscaled release rate. Count a bound pair once. Require free + 2 × bound = N and compare the monomer and dimer table with the graph. Restore snapshots at step 1 and halfway through each run. Compare the resulting final snapshot byte for byte with uninterrupted execution.
+
+In the earlier solver, crowded placement first differed at step 0, ID 17, despite matching RNG cursors. In the 40-pair case, independent Bernoulli trials released 21 at step 2. The BTPE sampler matches GSL here. An additional position difference after release appeared at step 8, ID 28. The first endpoint now follows the small x displacement in `break_interaction.cpp`. The GSL driver resets MT19937 to seed 123 for each of 11 parameter pairs, records 64 binomial samples and one following word, and covers n from 28 to 10,000,000. The Rust comparison includes reflection above p = 0.5 and the transition at n min(p, 1-p) = 14. These fixed streams do not guarantee agreement for every possible input.
+
+**Known difference in the seventh case.** For 16 points per type in a 60 × 60 × 5 nm box, the serial reference uses four z layers. A neighbor-only search can miss points within radial range. Seed 123 agrees at initialization and diverges at step 1, ID 0. At step 2 the C++ count shows no bonds, yet IDs 7 and 31 are about 1.544757 nm apart with sigma 2 nm. Preserve the common initial frame and those C++ positions. Check the Rust free-pair distances, counts and split-run equivalence at every run. Exclude this case from the 111 matched frames. The population job reports divergence and requires a matching initial frame and the reference overlap.
+
 ### Ensemble calculations
 
 The ensemble test changes the two state-change rates to 200000 and 100000 per second so both directions are sampled. With step probabilities a and b and all particles starting in the first state, the expected second-state fraction after k steps is `p = a/(a+b) * (1-(1-a-b)^k)`. The standard error is `sqrt(p*(1-p)/(128*108))`. Each run must retain exactly 108 particles.
@@ -97,7 +133,7 @@ The source and removal test starts with zero particles of the counted type. Per-
 The second PBS test checks rigid translation across seeds 1 through 8,192. Two equal particles with D = 2 nm²/µs, no rotation and 0.25 µs steps give D = 1 nm²/µs for their component. Starting at the box center, its expected squared displacement after one step is 1.5 nm². The acceptance interval is six standard errors on each side, with standard error `sqrt(1.5 / 8192)`. Each trial also verifies that the relative displacement is unchanged within 1e-12 nm.
 
 
-The point-pair ensemble starts at contact with seeds 1 through 8,192. First-step binding uses the C++ reference probability 0.36819736011401283. The test sets the conditional release probability to 0.5 for the next step and counts only the previously bound sample. Both measured fractions must lie within six standard errors, `6 sqrt(p (1-p) / n)`, using the sample size of the corresponding trial. The release test exercises event selection independently of the input rate conversion.
+The point-pair ensemble runs separately for distinct types and identical sites, each starting at contact with seeds 1 through 8,192. First-step binding uses the C++ reference probability 0.36819736011401283. The test sets the conditional release probability to 0.5 for the next step and counts only the previously bound sample. Both measured fractions must lie within six standard errors, `6 sqrt(p (1-p) / n)`, using the sample size of the corresponding trial. The release test exercises event selection independently of the input rate conversion.
 
 The population check runs the unmodified rev_3D input with seed 123 for 25 steps. It verifies population and component counts and requires an identical final snapshot after restoring at step 10. This is a short continuation check. It does not test equilibrium or the full 700,000-iteration duration.
 
@@ -107,3 +143,16 @@ The population check runs the unmodified rev_3D input with seed 123 for 25 steps
 `reference.pbs` runs `compare_pairs.py` after the C++ and Rust builds. Each engine runs once for each seed 1–24 in alternating order, with 32 points per type, 500 steps, a 100 nm cube, 0.1 µs steps, intrinsic on-rate 988.19 and off-rate 20000. The script checks conservation at all 51 samples per seed, records the first count difference and compares final paired differences against six standard errors. See comparison/results.csv and job.log. The timed processes include startup and output. C++ uses -O0 and Rust uses the release profile. The recorded times and peak RSS only describe these runs.
 
 The extractor stores the exact input and C++-only digests in tests/fixtures/sweep. In order, paired-digests.txt contains seed, initial XYZ, final XYZ, copy-number table, monomer/dimer table and composition histogram. It verifies and removes the duplicated C++ endpoint. For histograms, sort rows within each time block because C++ iterates an unordered map. Preserve times, row multiplicities and whitespace. Run `validation.pbs` to verify Rust against all 120 digests without needing a C++ binary or a previous job directory. Keep both reference and validation logs when updating the baselines.
+
+### Validation input inventory
+
+Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
+
+The current 20 rejected inputs have four groups of first failures. Some have additional requirements beyond the first diagnostic.
+
+| First failure | Inputs | Remaining model requirements |
+| --- | ---: | --- |
+| Unsupported parameter fields | 9 | clathrin, trimers and hexamer use multiple sites and oriented binding. Some use several competing rules. |
+| Explicit or implicit lipid flag | 8 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
+| Unsupported reaction | 2 | clock_model mixes reversible pairs and population changes. michaelis_menten combines a state-specific pair with a coupled change. |
+| Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |

@@ -25,9 +25,12 @@ pub(crate) fn distance(a: Vec3, b: Vec3) -> f64 {
 // The next power of two avoids non-binary division at cell boundaries.
 // Limit the index range so adding the neighboring offsets cannot overflow.
 // Clamping may add candidates, but we still check exact pair distances.
-fn cell_width(radius: f64) -> f64 {
+pub(crate) fn cell_width(radius: f64) -> f64 {
     let exponent = (radius.to_bits() >> 52) + 1;
     f64::from_bits(exponent << 52)
+}
+pub(crate) fn cell_index(position: Vec3, width: f64) -> [i64; 3] {
+    position.map(|x| ((x / width).floor() as i64).clamp(i64::MIN + 1, i64::MAX - 1))
 }
 fn visit(
     points: impl Iterator<Item = Point>,
@@ -40,9 +43,7 @@ fn visit(
     let width = cell_width(radius);
     let mut cells: HashMap<[i64; 3], Vec<Point>> = HashMap::new();
     for point in points {
-        let cell = point
-            .position
-            .map(|x| ((x / width).floor() as i64).clamp(i64::MIN + 1, i64::MAX - 1));
+        let cell = cell_index(point.position, width);
         let [x, y, z] = cell;
         // Only earlier points are in the index, so no pair appears twice.
         for i in x - 1..=x + 1 {

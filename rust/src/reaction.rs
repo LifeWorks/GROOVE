@@ -132,17 +132,22 @@ impl Rules {
 
 #[derive(Debug)]
 pub(crate) struct PairRule {
+    pub kinds: [usize; 2],
     pub kernel: crate::PairKernel3D,
     pub off: f64,
     pub product: String,
 }
 
 impl PairRule {
+    pub fn compatible(&self, a: usize, b: usize) -> bool {
+        self.kinds == [a, b] || self.kinds == [b, a]
+    }
+
     fn compile(row: Reaction, templates: &[Template], dt: f64) -> Result<Self> {
         let invalid = || format!("unsupported reaction {}", row.expression);
         let (left, product) = row.expression.split_once("<->").ok_or_else(invalid)?;
         let (a, b) = left.split_once('+').ok_or_else(invalid)?;
-        if templates.len() != 2
+        if !(1..=2).contains(&templates.len())
             || templates.iter().any(|t| {
                 t.sites.len() != 1
                     || !t.sites[0].states.is_empty()
@@ -154,13 +159,17 @@ impl PairRule {
             })
         {
             return Err(
-                "expected two isotropic single-site points without states or rotation".into(),
+                "expected one or two isotropic single-site point types without states or rotation"
+                    .into(),
             );
         }
         let bound = |s: &str| s.replace(')', "!1)");
-        if Pattern::parse(a, templates)?.kind == Pattern::parse(b, templates)?.kind
-            || product != format!("{}.{}", bound(a), bound(b))
-        {
+        let kinds = [
+            Pattern::parse(a, templates)?.kind,
+            Pattern::parse(b, templates)?.kind,
+        ];
+        let symmetric = kinds[0] == kinds[1];
+        if symmetric != (templates.len() == 1) || product != format!("{}.{}", bound(a), bound(b)) {
             return Err(invalid());
         }
         let mut fields = row.fields;
@@ -187,21 +196,23 @@ impl PairRule {
         let mut number =
             |key: &str| nonnegative(&fields.remove(key).ok_or_else(|| format!("missing {key}"))?);
         let sigma = number("sigma")?;
-        let diffusion = templates[0].d[0] + templates[1].d[0];
+        let diffusion = templates[kinds[0]].d[0] + templates[kinds[1]].d[0];
+        // Symmetric reactions double the intrinsic rate in the radial kernel.
+        // Applying the factor before the macro conversion cancels the half
+        // in the C++ parser and gives the same release rate.
+        let factor = if symmetric { 2. } else { 1. };
         let (rate, release) = if macro_rates {
-            intrinsic_rates(
-                number("onrate3dmacro")?,
-                number("offratemacro")?,
-                sigma,
-                diffusion,
-            )?
+            let on = number("onrate3dmacro")?;
+            let effective = if on <= 1e-15 { 0. } else { on * factor };
+            intrinsic_rates(effective, number("offratemacro")?, sigma, diffusion)?
         } else {
-            (number("onrate3dka")?, number("offratekb")?)
+            (factor * number("onrate3dka")?, number("offratekb")?)
         };
         remaining(&fields)?;
         let off = probability(release, dt);
         let kernel = crate::PairKernel3D::new(diffusion, dt, sigma, rate)?;
         Ok(Self {
+            kinds,
             kernel,
             off,
             product: product.to_string(),
@@ -209,7 +220,7 @@ impl PairRule {
     }
 }
 
-// Distinct, isotropic 3D reactants only. The forward and reverse conversion
+// Effective rates for isotropic 3D point pairs. The forward and reverse conversion
 // constants differ in src/parser/parse_reaction.cpp at 8159fc9.
 fn intrinsic_rates(on: f64, off: f64, sigma: f64, diffusion: f64) -> Result<(f64, f64)> {
     if on <= 1e-15 {

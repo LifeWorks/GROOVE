@@ -49,13 +49,18 @@ impl<'a> Simulation<'a> {
         }
         let mut sim = Self::new(model, seed)?;
         let mut positions: Vec<_> = positions.into_iter().map(Vec::into_iter).collect();
-        for x in &mut sim.particles {
+        let mut supplied = Vec::new();
+        for (slot, x) in sim.particles.iter_mut().enumerate() {
             if let Some(center) = positions[x.kind].next() {
+                supplied.push(slot);
                 x.center = center;
                 if !x.inside(model.size) {
                     return Err(format!("{} outside box", model.templates[x.kind].name));
                 }
             }
+        }
+        if let Some(rule) = &model.rules.pair {
+            sim.place_points(rule, &supplied)?;
         }
         sim.validate_pairs()?;
         Ok(sim)

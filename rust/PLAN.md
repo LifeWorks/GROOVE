@@ -59,3 +59,14 @@ For a longer PBS comparison use 24 paired seeds, 32 points of each type, 500 ste
 2. Isolate remaining differences for very thin boxes, high populations with large binomial means, and overlapping stationary releases. Preserve explicit rollback behavior and document any intentional deviation.
 3. Audit symmetric point-pair support separately. Require a distinct numerical reference for the rate factor, an independent population invariant, competition traces and split-run verification before enabling new syntax. Keep the existing distinct-type semantics unchanged.
 4. Keep the 24 matched runs as a PBS regression. Check earlier checkpoint readers, all existing golden outputs and the supported-input inventory after each change.
+
+### Stage 6d comparison protocol
+
+Reuse a verified serial C++ build with the PBS population job. Seed 123, 25 steps, record all 26 frames including step zero and the GSL cursor at each step after initialization. Keep reference data independent of Rust results. Check the original 2,000-particle population, a 10 nm cube with 32 points and a short time step, a 5 nm thin box, and 40 isolated pairs with an approximately 50% release probability. Record first differences before changing ordering. Preserve free-site separation and explicit errors for impossible placements. Promote matching cases to regression tests only after checking the reference logs.
+
+## Stage 6e verification order
+
+1. Inventory the 20 remaining validation inputs with their first unsupported options, rule shapes and geometry. Track parse-only acceptance separately from executable coverage. Add a repeatable inventory check so broadening the parser cannot silently enable unsupported dynamics.
+2. Audit the restrictions on a single dynamic pair rule, multiple site types and additional nonreactive particles. Identify where particle slots, site IDs and rule identity enter candidate lookup, encounter history, output and restart. Select the smallest independently verifiable extension from the inventory.
+3. Before enabling an extension, freeze small serial reference cases, including invalid configurations and competing sites. Require separate geometry and accounting tests, unchanged v1/v2/v3 readers, exact split-run results and explicit rejection of ambiguous rules. Introduce a new checkpoint version if the old representation loses information.
+4. Repeat the population, multi-seed and release regressions through PBS. Keep the thin-box difference visible. Record any new differences, test evidence and remaining support gaps in STATUS.md before advancing to more complex geometries or MPI.

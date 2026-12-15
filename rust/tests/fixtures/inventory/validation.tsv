@@ -1,0 +1,24 @@
+input	molecules	reactions	model validation
+bimolecular_reversible/rev_2D/parms2D.inp	2	1	bimolecular_reversible/rev_2D/A.mol: unsupported islipid=true
+bimolecular_reversible/rev_3D/parms3d.inp	2	1	ok
+bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp	2	1	bimolecular_reversible/rev_3Dto2D/M.mol: unsupported islipid=true
+clathrin/parms_clath_kon0.2uM.inp	1	7	unsupported fields: overlapseplimit
+clathrin/parms_clath_kon100uM.inp	1	7	unsupported fields: overlapseplimit
+clathrin/parms_clath_kon1uM.inp	1	7	unsupported fields: overlapseplimit
+clock_model/clock_model.inp	6	13	reaction line 29: unsupported reaction A(a)+R(r)<->A(a!1).R(r!1)
+closed_homoTrimer/parmTri6.inp	1	1	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
+create_destroy/create.inp	2	2	ok
+hetTrimer/parm_autodiff_hetTri.inp	3	3	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
+hexamer/parms_phex.inp	1	1	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
+homoTrimer/parmTri6.inp	1	1	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
+implicit_lipid/parms.inp	2	1	implicit_lipid/IL.mol: unsupported isimplicitlipid=true
+mem_localization/LargeBox/IL/parms.inp	3	3	mem_localization/LargeBox/IL/M.mol: unsupported isimplicitlipid=true
+mem_localization/SmallBox/FastDsol/EL/parms.inp	3	3	mem_localization/SmallBox/FastDsol/EL/M.mol: unsupported islipid=true
+mem_localization/SmallBox/FastDsol/IL/parms.inp	3	3	mem_localization/SmallBox/FastDsol/IL/M.mol: unsupported isimplicitlipid=true
+mem_localization/SmallBox/FastDsol/parms.inp	3	3	mem_localization/SmallBox/FastDsol/M.mol: unsupported islipid=true
+mem_localization/SmallBox/SlowDsol/parms.inp	3	3	mem_localization/SmallBox/SlowDsol/M.mol: unsupported islipid=true
+michaelis_menten/michaelis.inp	2	2	reaction line 24: unsupported reaction E(kin)+S(ser~U)<->E(kin!1).S(ser~U!1)
+sphere/parms_sphere.inp	2	1	missing waterbox
+trimer/parm_autodiff_hetTri.inp	3	3	unsupported fields: overlapseplimit, scalemaxdisplace
+trimer/parm_hetTri.inp	3	9	unsupported fields: overlapseplimit, scalemaxdisplace
+unimolecular_reverse/uni_reverse.inp	1	2	ok

@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N nerdss-pop
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:$PATH"
+export CARGO_TARGET_DIR="$run/cargo"
+ref="$PWD/target/pbs/${SOURCE_JOB:?set SOURCE_JOB to a successful serial reference build}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+rustc -V
+sha256sum "$ref/bin/nerdss" rust/pbs/{population.py,binomial_reference.cpp,extract.py} rust/src/*.rs Cargo.* rust/Cargo.toml sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{parms3d.inp,*.mol} rust/tests/fixtures/symmetric/* rust/tests/fixtures/sweep/competition.txt
+g++ -std=c++11 -O0 rust/pbs/binomial_reference.cpp $(gsl-config --cflags --libs) -o "$run/binomial_reference"
+"$run/binomial_reference" > "$run/binomial.txt"
+cargo build --release --offline --locked -j1
+python3 -B rust/pbs/population.py "$run" "$ref/bin/nerdss"

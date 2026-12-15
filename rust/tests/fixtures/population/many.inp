@@ -1,0 +1,31 @@
+# Input file
+
+start parameters
+    nItr = 26
+    timeStep = 0.1
+
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 25
+
+end parameters
+
+start boundaries
+    WaterBox = [939.993,939.993,939.993] #nm
+end boundaries
+
+start molecules
+    A : 40
+    R : 40
+end molecules
+
+start reactions
+    A(a) + R(r) <-> A(a!1).R(r!1)
+    onRate3Dka = 1000000000.0
+    offRatekb = 6931471.805599453
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 2.0
+    assocAngles = [nan,nan,nan,nan,nan]
+    bindRadSameCom = 1.1
+end reactions
