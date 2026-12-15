@@ -183,3 +183,9 @@ First compare the original 117-point rectangular example over a short interval a
 2. Add a native reader for the serial GSL state and expose it alongside the existing explicit reseed option for legacy imports. Reject truncated, invalid and incompatible records and ambiguous combinations before creating output. Keep the original particle import restrictions. Test a native continuation across the next RNG block boundary.
 3. Emit optional compatible word blocks with RNGwrite on supported models and verify all state words and cursor against the reference. Preserve Rust checkpoints as self-contained restart files. Distinguish native files from a complete legacy restart bundle.
 4. Revisit serial geometry, compartment policies and the remaining add models, then general rules, output consumers, long statistics and MPI. Keep the secondary inventory and the production acceptance criteria distinct.
+
+## Stage 7n verification order
+
+1. Port serial text restart output for independent single-site point models with internal state changes. Preserve input rates, state labels, diffusion, geometry and copy order. Build named sections from the current model and state. Reject unsupported kinetics, empty slots and linked components before creating output.
+2. Exercise both directions of restart interoperability. Read an exported file in Rust with its matching GSL state, then run the original serial reader under PBS and compare final coordinates, states and stream. Keep native continuation as the default and record any unused legacy fields and precision constraints.
+3. Cover errors and incompatible inputs in the CLI. Extend legacy support only with matching reference evidence. Next revisit the remaining box and sphere rules, general geometry, statistics, MPI and tools.

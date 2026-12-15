@@ -322,7 +322,23 @@ Version 4 adds the counter origin and cumulative association count after the lin
 
 The header includes a payload checksum. FNV-1a detects accidental changes. It does not authenticate files. Keep the input and template bytes identical, including comments. Both restartWrite and checkPoint replace the same latest snapshot. Output buffers flush before writing a temporary file and renaming it on the same filesystem. A crash can leave a temporary file. Only use the published snapshot. No guarantee is made for power loss or bitwise agreement across toolchains.
 
-Legacy import targets the serial format at commit 8159fc9. It reads the current iteration, type order, point coordinates and states, checks box, time step, diffusion, site identity, population counts and singleton membership. It requires one unbound site at each center, no empty slots, no observables and a matching reaction class count. The supplied input controls rates, rules, output and end iteration. Legacy rate values, counters, timings and external RNG files are not restored. Provide a matching input with a sufficiently large nItr and an explicit new seed. Subsequent Rust checkpoints include that new stream.
+Legacy import targets the serial format at commit 8159fc9. It reads the current iteration, type order, point coordinates and states, checks box, time step, diffusion, site identity, population counts and singleton membership. It requires one unbound site at each center, no empty slots, no observables and a matching reaction class count. The supplied input controls rates, rules, output and end iteration. Legacy rate values, counters and timings are not restored. Provide a matching input with a sufficiently large nItr. Select exactly one of `-s SEED` for a fresh random stream or `--cpp-rng FILE` for the corresponding serial GSL state. Native checkpoints always include the current random stream.
+
+### Continuing a serial GSL stream
+
+This example runs one point from iteration 17 to 39. For C++ checkpoints at a scheduled step, pair RESTARTS/restartN.dat with RESTARTS/rng_stateN. Pair the final DATA/restart.dat with DATA/rng_state from the same run. The binary state has no model identifier, iteration or checksum. A well-formed file from a different step can silently change the trajectory.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/rng
+cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work/"
+cp "$d/1-short.inp" "$work/short.inp"
+target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$d/1-restart17.txt" --cpp-rng "$d/1-rng17.bin" --out "$work/out"
+cmp "$work/out/RESTARTS/rng_state34" "$d/1-rng34.bin"
+cmp "$work/out/rng_state" "$d/1-rng39.bin"
+```
+
+Only the little-endian LP64 MT19937 format used on the reference cluster is supported. Each file has 624 unsigned 64-bit words carrying 32 bits each, a 32-bit cursor and four bytes of padding. Set RNGwrite = true to write `rng_state` at segment endpoints and restartWrite intervals, and `RESTARTS/rng_stateN` at checkPoint intervals after the segment start. Both locations are inside the requested output directory. When checkPoint is absent, the numbered interval is max(1, floor(nItr / 10)). Padding is zeroed on export. GSL files are independent of the native checkpoint. For Rust continuation use restart.rsdat alone.
 
 ## PBS on this cluster
 

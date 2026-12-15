@@ -2,7 +2,7 @@ use nerdss_rs::{Document, Model, Simulation};
 use std::{env, fs, path::PathBuf, process::ExitCode};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE -s SEED] [--contacts NM | [--until ITER] [--out DIR]]]
+    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE)] [--contacts NM | [--until ITER] [--out DIR]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --serial-neighbors  C++ assembly comparison only, may omit reachable contacts
@@ -12,7 +12,8 @@ const HELP: &str =
   -r, --restart   Native restart.rsdat from the same input
   -a, --add       Extend a two-site implicit box on restart. Repeat for continuation.
   --serial-add  C++ comparison only, place at x=0 and reuse placement draws
-  --import-cpp    Import C++ point-particle state with a new seed and -f rules
+  --import-cpp    Import C++ point-particle state with -f rules
+  --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
   --out           New output directory (default DATA)
@@ -28,6 +29,7 @@ fn run() -> Result<(), String> {
     let mut coords = None;
     let mut links = None;
     let mut cpp = None;
+    let mut cpp_rng = None;
     let mut out = None;
     let mut until = None;
     let mut contacts = None;
@@ -52,6 +54,7 @@ fn run() -> Result<(), String> {
             }
             "-c" | "--coordinate" if coords.is_none() => coords = Some(value()?),
             "--links" if links.is_none() => links = Some(value()?),
+            "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
             "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
             "-a" | "--add" if addition.is_none() => addition = Some(value()?),
             "--serial-add" if !serial_add => serial_add = true,
@@ -70,6 +73,9 @@ fn run() -> Result<(), String> {
         }
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
+    if cpp_rng.is_some() && (cpp.is_none() || seed.is_some()) {
+        return Err("--cpp-rng requires --import-cpp and excludes --seed".into());
+    }
     if addition.is_some() && (inspect || (!check && restart.is_none())) {
         return Err("-a requires -r or --check".into());
     }
@@ -138,12 +144,16 @@ fn run() -> Result<(), String> {
         if restart.is_some() || coords.is_some() {
             return Err("conflicting state inputs".into());
         }
-        let seed = seed.ok_or("--import-cpp requires an explicit new seed")?;
-        let sim = Simulation::import_cpp(&model, file, seed)?;
-        eprintln!(
-            "Imported C++ particle state. Using input rules and a new random stream (seed {seed})."
-        );
-        sim
+        if let Some(rng) = cpp_rng {
+            let sim = Simulation::import_cpp_with_rng(&model, file, rng)?;
+            eprintln!("Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.");
+            sim
+        } else {
+            let seed = seed.ok_or("--import-cpp requires --cpp-rng FILE or -s SEED")?;
+            let sim = Simulation::import_cpp(&model, file, seed)?;
+            eprintln!("Imported C++ particle state. Using input rules and a new random stream (seed {seed}).");
+            sim
+        }
     } else {
         match restart {
             Some(_) if seed.is_some() => {

@@ -36,6 +36,7 @@ pub struct Model {
     pub(crate) pdb_write: Option<u64>,
     pub(crate) transition_write: Option<u64>,
     pub(crate) checkpoint: Option<u64>,
+    pub(crate) rng_write: bool,
     pub(crate) size: Vec3,
     pub(crate) templates: Vec<Template>,
     pub(crate) rules: Rules,
@@ -523,6 +524,7 @@ impl Model {
             restart_write: base.restart_write,
             pdb_write: base.pdb_write,
             checkpoint: base.checkpoint,
+            rng_write: base.rng_write,
             transition_write: None,
             templates,
             rules: Rules::default(),
@@ -552,6 +554,15 @@ impl Model {
             .filter(|v| v != "-1")
             .map(|x| interval(&x))
             .transpose()?;
+        let rng_write = match p
+            .remove("rngwrite")
+            .map(|s| s.to_ascii_lowercase())
+            .as_deref()
+        {
+            Some("true" | "1") => true,
+            None | Some("false" | "0") => false,
+            _ => return Err("invalid RNGwrite boolean".into()),
+        };
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
         require_disabled(&mut p, &["fromrestart", "clusteroverlapcheck"])?;
         let mut transition_write = None;
@@ -677,6 +688,7 @@ impl Model {
             traj_write,
             restart_write,
             checkpoint,
+            rng_write,
             transition_write,
             pdb_write,
             size,

@@ -265,6 +265,9 @@ impl Simulation<'_> {
         }
         let io_err = |e: io::Error| format!("{}: {e}", dir.display());
         fs::create_dir(dir).map_err(io_err)?;
+        if self.model.rng_write {
+            fs::create_dir(dir.join("RESTARTS")).map_err(io_err)?;
+        }
         if self.model.pdb_write.is_some() {
             fs::create_dir(dir.join("PDB")).map_err(io_err)?;
         }
@@ -336,6 +339,14 @@ impl Simulation<'_> {
                 self.pdb(&mut pdb).map_err(io_err)?;
                 pdb.flush().map_err(io_err)?;
             }
+            if self.model.rng_write
+                && i > start
+                && i.is_multiple_of(self.model.checkpoint.unwrap_or((self.model.n / 10).max(1)))
+            {
+                self.rng
+                    .save_gsl(&dir.join("RESTARTS"), &format!("rng_state{i}"))
+                    .map_err(io_err)?;
+            }
             if edge
                 || i.is_multiple_of(self.model.restart_write)
                 || self.model.checkpoint.is_some_and(|c| i.is_multiple_of(c))
@@ -348,6 +359,9 @@ impl Simulation<'_> {
                 histogram.flush().map_err(io_err)?;
                 counts.flush().map_err(io_err)?;
                 traj.flush().map_err(io_err)?;
+                if self.model.rng_write && (edge || i.is_multiple_of(self.model.restart_write)) {
+                    self.rng.save_gsl(dir, "rng_state").map_err(io_err)?;
+                }
                 self.save(dir).map_err(io_err)?;
             }
             if i == end {

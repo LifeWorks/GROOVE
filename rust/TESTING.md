@@ -319,3 +319,13 @@ cargo test --locked --offline -j1 --test coupled add:: -- --test-threads=1
 Replace both example job IDs with successful equivalents. The serial job runs in separate directories before and after the addition. The original engine writes DATA/rng_state but reads rng_state from the working directory. Verify that both the restart and random state were copied unchanged. Use nItr 11 and 21. An earlier six-iteration serial probe failed with SIGFPE. The two smaller models exercise unbound and occupied starting states. Use PBS for the 100+100 population and the three unmodified box pairs.
 
 The add comparison uses serial mode. Verify the ten pre-add steps, the boundary at step ten and ten more steps. The old program omits the post-add trajectory at the boundary, repeats the final frame, and counts nine rows per A+B pair while writing six. Verify those conditions in the extractor. Check counts at the boundary, then all printed coordinates and random cursors for steps eleven to twenty. Test the default path separately with the CLI. Preserve the existing particle record and bound site at the switch. Compare direct and segmented v11 endpoints byte for byte. Reject mode changes, stale input fingerprints, impossible durations and invalid additions.
+
+### Legacy random streams
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/rng.pbs
+python3 -B rust/pbs/extract_rng.py target/pbs/311658.bcm11
+cargo test --offline --locked -j1 --test gsl -- --test-threads=1
+```
+
+The reference job uses the serial executable at seed 123 with 1 and 108 independent points. Use successful job IDs. Verify the input template, word widths, cursor range and iteration pairing before extraction. Normalize trailing whitespace in the textual C++ restart. Keep all 5,000 binary bytes. Compare the freshly seeded state file at 17, then verify states at 34 and 39 both from a fresh run and from the step-17 import. Check the XYZ digests at steps 20, 30 and 39. Resume once more at 22 from a native file. Require identical final native snapshots across all paths. The larger case crosses multiple MT19937 block boundaries. Unit tests exercise both cursor endpoints, invalid words, wrong lengths, padding and degenerate states. CLI tests reject missing or conflicting stream arguments and check for unintended output.

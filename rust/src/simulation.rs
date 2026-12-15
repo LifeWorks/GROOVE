@@ -98,7 +98,17 @@ impl Particle {
             if lo > hi {
                 return Ok(());
             } // reject the entire move if it cannot fit
-            center[i] = reflect(center[i] + delta[i], lo, hi);
+              // The serial propagator reflects the displacement before
+              // adding it to the old center. Preserve that rounding on a
+              // single crossing and fold larger jumps over the full interval.
+            let proposed = center[i] + delta[i];
+            let excess = proposed - proposed.clamp(lo, hi);
+            let corrected = center[i] + (delta[i] - 2. * excess);
+            center[i] = if (lo..=hi).contains(&corrected) {
+                corrected
+            } else {
+                reflect(proposed, lo, hi)
+            };
             if !center[i].is_finite() {
                 return Err("non-finite displacement".into());
             }

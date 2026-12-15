@@ -1,5 +1,5 @@
 //! State-only importer for the serial write_restart.cpp layout at 8159fc9.
-//! The supplied Model owns all parameters and rules. A new stream is mandatory.
+//! The supplied Model owns all parameters and rules. The stream is supplied separately.
 use crate::{
     input::{finite, Vec3},
     math::Rng,
@@ -44,6 +44,20 @@ impl<'a> Simulation<'a> {
     /// Import independent single-site point particles and their iteration.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
+        Self::import_with_rng(model, path.as_ref(), Rng::new(seed))
+    }
+
+    /// Restore independent points and a matching serial GSL MT19937 state.
+    /// The state file contains no iteration or model identifier. Both files
+    /// must come from the same run and step.
+    pub fn import_cpp_with_rng(
+        model: &'a Model,
+        path: impl AsRef<Path>,
+        rng: impl AsRef<Path>,
+    ) -> Result<Self> {
+        Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?)
+    }
+    fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
         if model.uses_dynamic_pairs() {
             return Err("C++ import lacks pair history".into());
         }
@@ -54,7 +68,7 @@ impl<'a> Simulation<'a> {
         {
             return Err("C++ import requires single-site point particles".into());
         }
-        let text = read(path.as_ref())?;
+        let text = read(path)?;
         let mut sections = text.split('#');
         if sections.next() != Some("") {
             return Err("invalid C++ restart".into());
@@ -238,7 +252,7 @@ impl<'a> Simulation<'a> {
             history: Default::default(),
             associations: Default::default(),
             particles,
-            rng: Rng::new(seed),
+            rng,
         })
     }
 }
