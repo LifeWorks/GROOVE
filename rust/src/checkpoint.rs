@@ -122,7 +122,32 @@ impl<'a> Simulation<'a> {
                 )
                 .unwrap();
             }
-            5
+            if self.model.records_transitions() {
+                for t in self.sites.transitions.0.iter().flatten() {
+                    write!(body, "{}", t.last).unwrap();
+                    for v in &t.clocks {
+                        write!(body, " {v}").unwrap();
+                    }
+                    body.push('\n');
+                    for row in &t.matrix {
+                        for v in row {
+                            write!(body, "{v} ").unwrap();
+                        }
+                        body.pop();
+                        body.push('\n');
+                    }
+                    for life in &t.lifetimes {
+                        write!(body, "{}", life.len()).unwrap();
+                        for v in life {
+                            write!(body, " {v}").unwrap();
+                        }
+                        body.push('\n');
+                    }
+                }
+                6
+            } else {
+                5
+            }
         } else {
             2
         };
@@ -140,11 +165,12 @@ impl<'a> Simulation<'a> {
             .ok_or("missing checkpoint checksum")?;
         let legacy = match version {
             "NERDSS-RS 1" => true,
-            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" => false,
+            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
         if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some()
-            || (version == "NERDSS-RS 5") != model.uses_assembly()
+            || matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6") != model.uses_assembly()
+            || (version == "NERDSS-RS 6") != model.records_transitions()
         {
             return Err("incompatible pair checkpoint version".into());
         }
@@ -170,7 +196,7 @@ impl<'a> Simulation<'a> {
             return Err("invalid checkpoint counters".into());
         }
         let associations = match version {
-            "NERDSS-RS 4" | "NERDSS-RS 5" => {
+            "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" => {
                 let since = tokens.get::<u64>()?;
                 let total = tokens.get::<u64>()?;
                 if since > iteration
@@ -293,13 +319,57 @@ impl<'a> Simulation<'a> {
                     Endpoint::new(tokens.get()?, tokens.get()?),
                 ];
                 let d = tokens.get()?;
-                let k = crate::PairKernel3D::new(d, model.dt, rule.radius, rule.rate)?;
+                let product = rule.lookup(&sim, key).ok_or("invalid survivor product")?;
+                let rate = product
+                    .rate(&sim, key)
+                    .ok_or("invalid survivor condition")?;
+                let k = crate::PairKernel3D::new(d, model.dt, product.radius, rate.on)?;
                 let event = k.weighted(tokens.get()?, tokens.get()?)?;
                 if sim.sites.history.insert(key, (d, event)).is_some() {
                     return Err("duplicate site history".into());
                 }
             }
             sim.validate_sites(rule)?;
+            sim.sites.transitions = crate::transitions::Transitions::new(model, count);
+            for table in sim.sites.transitions.0.iter_mut().flatten() {
+                table.last = tokens.get()?;
+                if table.last > iteration {
+                    return Err("future transition event".into());
+                }
+                for clock in &mut table.clocks {
+                    *clock = tokens.get()?;
+                    if *clock > iteration {
+                        return Err("future lifetime clock".into());
+                    }
+                }
+                for group in &sim.complexes.groups {
+                    if group
+                        .iter()
+                        .any(|&i| table.clocks[i] != table.clocks[group[0]])
+                    {
+                        return Err("inconsistent component clocks".into());
+                    }
+                }
+                for v in table.matrix.iter_mut().flatten() {
+                    *v = tokens.get()?;
+                    if *v > iteration.saturating_mul(next_id).saturating_mul(3) {
+                        return Err("unreachable transition count".into());
+                    }
+                }
+                for times in &mut table.lifetimes {
+                    let n = tokens.get::<usize>()?;
+                    if n > body.len() / 2 || n as u64 > iteration.saturating_mul(next_id) {
+                        return Err("invalid lifetime count".into());
+                    }
+                    for _ in 0..n {
+                        let duration = tokens.get()?;
+                        if duration > table.last {
+                            return Err("invalid lifetime".into());
+                        }
+                        times.push(duration);
+                    }
+                }
+            }
         }
         if tokens.0.next().is_some() {
             return Err("unexpected checkpoint fields".into());

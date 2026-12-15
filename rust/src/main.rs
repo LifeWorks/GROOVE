@@ -5,6 +5,7 @@ const HELP: &str =
     "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT | --import-cpp FILE -s SEED] [--contacts NM | [--until ITER] [--out DIR]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
+  --serial-neighbors  C++ assembly comparison only, may omit reachable contacts
   -s, --seed      Unsigned 32-bit seed for a new run (default 1)
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
@@ -26,6 +27,7 @@ fn run() -> Result<(), String> {
     let mut out = None;
     let mut until = None;
     let mut contacts = None;
+    let mut serial_neighbors = false;
     let mut inspect = false;
     let mut check = false;
     let mut args = env::args().skip(1);
@@ -55,6 +57,7 @@ fn run() -> Result<(), String> {
                 until = Some(value()?.parse::<u64>().map_err(|_| "invalid iteration")?)
             }
             "--out" if out.is_none() => out = Some(PathBuf::from(value()?)),
+            "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
             "--check" if !check => check = true,
             _ => return Err(format!("unknown or repeated argument {flag}")),
@@ -62,7 +65,7 @@ fn run() -> Result<(), String> {
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
     if (inspect || check)
-        && (inspect && check
+        && (inspect && (check || serial_neighbors)
             || seed.is_some()
             || cpp.is_some()
             || links.is_some()
@@ -86,7 +89,11 @@ fn run() -> Result<(), String> {
     if contacts.is_some() && (out.is_some() || until.is_some()) {
         return Err("--contacts only reads the starting state, omit --out and --until".into());
     }
-    let model = Model::load(&path)?;
+    let mut model = Model::load(&path)?;
+    if serial_neighbors {
+        model = model.with_serial_neighbors()?;
+        eprintln!("C++ serial neighbor comparison may omit reachable contacts.");
+    }
     if model.uses_assembly() {
         eprintln!("Experimental two-site assembly. Encounter ordering, rejection and loop dynamics may differ from C++.");
     } else if model.uses_dynamic_pairs() {

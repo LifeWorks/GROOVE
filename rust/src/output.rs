@@ -45,7 +45,9 @@ impl Simulation<'_> {
             }
         }
         if let Some(rule) = &self.model.assembly {
-            write!(out, ",{}", rule.product)?;
+            for product in &rule.products {
+                write!(out, ",{}", product.label)?;
+            }
         }
         writeln!(out)
     }
@@ -139,8 +141,14 @@ impl Simulation<'_> {
                 write!(out, ",{n}")?;
             }
         }
-        if self.model.uses_assembly() {
-            write!(out, ",{}", self.complexes.len())?;
+        if let Some(rule) = &self.model.assembly {
+            let mut counts = vec![0usize; rule.products.len()];
+            for (a, b) in self.links() {
+                counts[rule.index(self, [a, b]).expect("validated product")] += 1;
+            }
+            for n in counts {
+                write!(out, ",{n}")?;
+            }
         }
         writeln!(dimers)?;
         writeln!(out)
@@ -202,10 +210,24 @@ impl Simulation<'_> {
         }
         writeln!(dimers).map_err(io_err)?;
         self.header(&mut counts).map_err(io_err)?;
+        let mut transitions = self
+            .model
+            .transition_write
+            .map(|period| {
+                File::create(dir.join("transition_matrix_time.dat"))
+                    .map(|file| (period, BufWriter::new(file)))
+            })
+            .transpose()
+            .map_err(io_err)?;
         let start = self.iteration;
         loop {
             let i = self.iteration;
             let edge = i == start || i == end;
+            if let Some((period, writer)) = &mut transitions {
+                if edge || i.is_multiple_of(*period) {
+                    self.write_transitions(writer).map_err(io_err)?;
+                }
+            }
             if edge || i.is_multiple_of(self.model.time_write) {
                 events.record(self).map_err(io_err)?;
                 self.counts(&mut counts, &mut histogram, &mut dimers)
@@ -240,6 +262,9 @@ impl Simulation<'_> {
                 || i.is_multiple_of(self.model.restart_write)
                 || self.model.checkpoint.is_some_and(|c| i.is_multiple_of(c))
             {
+                if let Some((_, writer)) = &mut transitions {
+                    writer.flush().map_err(io_err)?;
+                }
                 events.flush().map_err(io_err)?;
                 dimers.flush().map_err(io_err)?;
                 histogram.flush().map_err(io_err)?;

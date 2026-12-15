@@ -128,3 +128,10 @@ First compare the original 117-point rectangular example over a short interval a
 2. Separate matching by particle type, site and required neighbor occupancy from kinetics. Test distinct products, partner-specific occurrence counts and a single release draw per product. Check ambiguity and rate conversion before using the generalized rules in production.
 3. Compare transition and lifetime files with deterministic merges and splits. Preserve clocks, order and accumulated values in restart state. Check model identity, duplicate counters and out-of-range matrix indices. Keep the single-species v5 reader working.
 4. Expand the input inventory after standalone and resumed executions, population tests and release regressions on PBS. Retain any failed comparisons with explicit reproduction steps.
+
+## Stage 7f verification order
+
+1. Capture the three clathrin inputs with the original serial executable in PBS. Include probes with two bodies, the nominal 100-body boxes and deliberately positioned symmetric and distinct site encounters. Check what the parser does with the zero-rate center rule, implicit parameter defaults and shared observable labels.
+2. Generalize assembly indexing to an unordered pair of typed sites, including equal sites. Keep the two-site occupancy constraints separate. Check rigid frames with spectator sites, free-site order after release, zero-rate exclusion, symmetric rates, encounter limits and rollback. Preserve v5 and v6.
+3. Validate copy numbers, the shared observable, counts, event tables, rotation and the random cursor at every step. Check checkpoint corruption and continuation around release. Run the larger cases on PBS and update the inventory only for verified models.
+4. Then address explicit surface sites and membrane localization, implicit surface populations, spherical geometry and remaining serial behavior. Keep output compatibility, long-run statistics, performance, MPI and supporting programs tracked separately from the input count.

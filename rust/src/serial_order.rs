@@ -67,13 +67,23 @@ fn cell(point: Vec3, size: Vec3, dims: Cell) -> Cell {
 }
 
 pub(crate) fn order_sites(
-    contacts: &mut [Contact],
+    contacts: &mut Vec<Contact>,
     particles: &[Particle],
     size: Vec3,
     cutoff: f64,
     reverse: &[bool],
+    serial_neighbors: bool,
 ) {
     let dims = dimensions(size, cutoff, particles.len());
+    if serial_neighbors {
+        let position =
+            |e: crate::Endpoint| cell(particles[e.particle.0 as usize].center, size, dims);
+        contacts.retain(|c| {
+            let a = position(c.a);
+            let b = position(c.b);
+            (0..3).all(|i| (a[i] - b[i]).abs() <= 1)
+        });
+    }
     // For the same pair of molecules the first visited molecule's free
     // interface list determines which contact gets the first draw.
     contacts.sort_by_key(|c| {

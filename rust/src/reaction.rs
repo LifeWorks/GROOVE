@@ -521,7 +521,7 @@ impl PairRule {
 
 // Effective rates for isotropic 3D point pairs. The forward and reverse conversion
 // constants differ in src/parser/parse_reaction.cpp at 8159fc9.
-fn intrinsic_rates(on: f64, off: f64, sigma: f64, diffusion: f64) -> Result<(f64, f64)> {
+pub(crate) fn intrinsic_rates(on: f64, off: f64, sigma: f64, diffusion: f64) -> Result<(f64, f64)> {
     if on <= 1e-15 {
         return Ok((0., off));
     }

@@ -1,139 +1,18 @@
 //! Experimental two-site assembly in a 3D reflecting box.
 use crate::{
     complex::Complexes,
-    input::{finite, nonnegative, remaining, take, Fields, Reaction, Template, Vec3},
-    reaction::Pattern,
+    input::Vec3,
     rigid::Body,
+    site_rules::{Assembly, Product},
     spatial::distance,
-    AssociationAngles, Encounter, Endpoint, PairKernel3D, ParticleId, Result, Simulation,
+    Encounter, Endpoint, PairKernel3D, ParticleId, Result, Simulation,
 };
-use std::{collections::BTreeMap, f64::consts::PI};
-
-#[derive(Debug)]
-pub(crate) struct Assembly {
-    pub product: String,
-    pub sites: [usize; 2],
-    pub radius: f64,
-    pub angles: AssociationAngles,
-    pub rate: f64,
-    pub release: f64,
-    pub loop_cutoff: f64,
-    pub close: f64,
-    pub correction: f64,
-    pub separation: f64,
-    pub max_move: f64,
-}
-
-fn numbers<const N: usize>(s: &str) -> Result<[&str; N]> {
-    s.strip_prefix('[')
-        .and_then(|s| s.strip_suffix(']'))
-        .ok_or("missing square brackets")?
-        .split(',')
-        .map(str::trim)
-        .collect::<Vec<_>>()
-        .try_into()
-        .map_err(|_| format!("expected {N} components"))
-}
-
-impl Assembly {
-    pub fn compile(
-        rows: Vec<Reaction>,
-        templates: &[Template],
-        dt: f64,
-        separation: f64,
-        max_move: f64,
-    ) -> Result<Self> {
-        let [t] = templates else {
-            return Err("two-site assembly requires one particle type".into());
-        };
-        if t.planar
-            || t.mass <= 0.
-            || t.sites.len() != 2
-            || t.sites
-                .iter()
-                .any(|s| !s.states.is_empty() || s.offset == [0.; 3])
-            || t.d[0] <= 0.
-            || t.d != [t.d[0]; 3]
-            || t.dr != [t.dr[0]; 3]
-        {
-            return Err("expected isotropic 3D bodies with two stateless sites".into());
-        }
-        let [row]: [Reaction; 1] = rows
-            .try_into()
-            .map_err(|_| "expected one reversible site rule")?;
-        let (left, product) = row
-            .expression
-            .split_once("<->")
-            .ok_or("expected reversible binding")?;
-        let (a, b) = left.split_once('+').ok_or("expected two reactants")?;
-        let sites = [
-            Pattern::parse(a, templates)?.site,
-            Pattern::parse(b, templates)?.site,
-        ];
-        if sites[0] == sites[1]
-            || product != format!("{}.{}", a.replace(')', "!1)"), b.replace(')', "!1)"))
-        {
-            return Err("expected two different sites and a single bond".into());
-        }
-        let mut fields = row.fields;
-        let normal = |fields: &mut Fields, key| -> Result<Vec3> {
-            let raw = take(fields, key)?;
-            let [x, y, z] = numbers(&raw)?;
-            Ok([finite(x)?, finite(y)?, finite(z)?])
-        };
-        let normals = [normal(&mut fields, "norm1")?, normal(&mut fields, "norm2")?];
-        let angle = |v: &str| -> Result<Option<f64>> {
-            match v.to_ascii_lowercase().as_str() {
-                "nan" => Ok(None),
-                "m_pi" => Ok(Some(PI)),
-                "-m_pi" => Ok(Some(-PI)),
-                _ => Ok(Some(finite(v)?)),
-            }
-        };
-        let raw = take(&mut fields, "assocangles")?;
-        let [a, b, c, d, e] = numbers(&raw)?;
-        let angles = AssociationAngles {
-            theta: [angle(a)?, angle(b)?],
-            phi: [angle(c)?, angle(d)?],
-            omega: angle(e)?,
-            normals,
-        };
-        angles.validate_template(t, sites)?;
-        let rate = nonnegative(&take(&mut fields, "onrate3dka")?)?;
-        let off = nonnegative(&take(&mut fields, "offratekb")?)?;
-        let radius = nonnegative(&take(&mut fields, "sigma")?)?;
-        let range = fields
-            .remove("bindradsamecom")
-            .map(|v| nonnegative(&v))
-            .transpose()?
-            .unwrap_or(1.1);
-        let coop = nonnegative(&take(&mut fields, "loopcoopfactor")?)?;
-        remaining(&fields)?;
-        PairKernel3D::new(2. * t.d[0], dt, radius, rate)?;
-        let mean = 0.602 * rate * dt * coop;
-        if !mean.is_finite() || range < 1. || !(range * radius).is_finite() || max_move <= 0. {
-            return Err("invalid loop or displacement parameters".into());
-        }
-        let close = -(-mean).exp_m1();
-        Ok(Self {
-            product: product.into(),
-            sites,
-            radius,
-            angles,
-            rate,
-            release: -(-off * dt * 1e-6).exp_m1(),
-            loop_cutoff: range * radius,
-            close,
-            correction: if mean == 0. { 1. } else { close / mean },
-            separation,
-            max_move,
-        })
-    }
-}
+use std::collections::BTreeMap;
 
 pub(crate) type Key = [Endpoint; 2];
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    pub transitions: crate::transitions::Transitions,
     pub history: BTreeMap<Key, (f64, Encounter)>,
     pub reverse: Vec<bool>,
     pub sizes: [u64; 20],
@@ -187,13 +66,6 @@ impl Simulation<'_> {
         let p = &self.particles[self.slot(e.particle)];
         std::array::from_fn(|k| p.center[k] + p.offsets[e.site][k])
     }
-    fn order_sites(&self, rule: &Assembly, a: Endpoint, b: Endpoint) -> Key {
-        if a.site == rule.sites[0] {
-            [a, b]
-        } else {
-            [b, a]
-        }
-    }
 }
 
 impl Simulation<'_> {
@@ -205,10 +77,15 @@ impl Simulation<'_> {
             fixed[i] = true
         }
         self.sites.reverse = vec![false; self.population()];
+        self.sites.transitions =
+            crate::transitions::Transitions::new(self.model, self.population());
         for _ in 0..50 {
             let mut moved = false;
             for c in self.all_free_sites(rule.radius)? {
-                if distance(self.position(c.a), self.position(c.b)) >= rule.radius {
+                let Some(product) = rule.lookup(self, [c.a, c.b]) else {
+                    continue;
+                };
+                if distance(self.position(c.a), self.position(c.b)) >= product.radius {
                     continue;
                 }
                 let (i, j) = (self.slot(c.a.particle), self.slot(c.b.particle));
@@ -218,8 +95,8 @@ impl Simulation<'_> {
                 }
                 self.particles[idx] = crate::simulation::Particle::create(
                     self.particles[idx].id,
-                    0,
-                    &self.model.templates[0],
+                    self.particles[idx].kind,
+                    &self.model.templates[self.particles[idx].kind],
                     self.model.size,
                     &mut self.rng,
                 )?;
@@ -233,7 +110,21 @@ impl Simulation<'_> {
     }
 
     fn release_sites(&mut self, rule: &Assembly, frozen: &mut [bool]) -> Result<()> {
-        let edges = self.complexes.dynamic_bonds.clone();
+        let mut groups = vec![vec![]; rule.products.len()];
+        for &(a, b) in &self.complexes.dynamic_bonds {
+            groups[rule.index(self, [a, b]).ok_or("unknown bound product")?].push((a, b));
+        }
+        for (product, edges) in rule.products.iter().zip(groups) {
+            self.release_product(product, &edges, frozen)?;
+        }
+        Ok(())
+    }
+    fn release_product(
+        &mut self,
+        rule: &Product,
+        edges: &[(Endpoint, Endpoint)],
+        frozen: &mut [bool],
+    ) -> Result<()> {
         if edges.is_empty() {
             return Ok(());
         }
@@ -273,14 +164,15 @@ impl Simulation<'_> {
                 frozen[i] = true;
             }
             if !cycle {
-                let [p, q] = self.order_sites(rule, a, b);
-                let (i, j) = (self.slot(p.particle), self.slot(q.particle));
-                let dx = if self.particles[i].center[0] > self.particles[j].center[0] {
+                let [p, q] = rule.order([a, b]);
+                let i = self.slot(p.particle);
+                let dx = if self.position(p)[0] > self.position(q)[0] {
                     1e-9
                 } else {
                     -1e-9
                 };
                 let members = self.members(i);
+                self.record_change(&members, &self.members(self.slot(q.particle)), false)?;
                 let fits = members.iter().all(|&k| {
                     let x = &self.particles[k];
                     std::iter::once(0.)
@@ -341,8 +233,15 @@ impl Simulation<'_> {
             self.model.size,
             cell,
             &self.sites.reverse,
+            self.model.serial_neighbors,
         );
         for c in contacts {
+            let Some(rule) = rule.lookup(self, [c.a, c.b]) else {
+                continue;
+            };
+            if rule.rate(self, [c.a, c.b]).is_none() {
+                continue;
+            }
             let (i, j) = (self.slot(c.a.particle), self.slot(c.b.particle));
             let same = self.complexes.owner(c.a.particle) == self.complexes.owner(c.b.particle);
             let d = if same {
@@ -365,7 +264,8 @@ impl Simulation<'_> {
     }
 
     fn bind_sites(&mut self, rule: &Assembly, key: Key, frozen: &mut [bool]) -> Result<()> {
-        let [a, b] = self.order_sites(rule, key[0], key[1]);
+        let product = rule.lookup(self, key).ok_or("unknown association")?;
+        let [a, b] = product.order(key);
         let (i, j) = (self.slot(a.particle), self.slot(b.particle));
         let left = self.members(i);
         if self.complexes.owner(a.particle) == self.complexes.owner(b.particle) {
@@ -383,7 +283,7 @@ impl Simulation<'_> {
         let mut trial = self.clone();
         // Pose failures leave every member in its pre-association frame.
         if trial
-            .project_link([a, b], rule.radius, rule.angles)
+            .project_link([a, b], product.radius, product.angles)
             .is_err()
         {
             self.sites.rejected[2] += 1;
@@ -420,6 +320,7 @@ impl Simulation<'_> {
         } else if size >= 10 {
             size = (9 + size / 10).min(19)
         }
+        trial.record_change(&left, &right, true)?;
         trial.sites.sizes[size] += 1;
         trial.associations.total = trial
             .associations
@@ -457,10 +358,14 @@ impl Simulation<'_> {
                 if i != x || frozen[x] || frozen[y] {
                     continue;
                 }
+                let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
+                let Some(rate) = product.rate(&trial, key) else {
+                    continue;
+                };
                 let prob = if d == 0. {
-                    rule.close
+                    rate.close
                 } else {
-                    let k = PairKernel3D::new(d, self.model.dt, rule.radius, rule.rate)?;
+                    let k = PairKernel3D::new(d, self.model.dt, product.radius, rate.on)?;
                     let prior = self
                         .sites
                         .history
@@ -528,6 +433,9 @@ impl Simulation<'_> {
         for _ in 0..10 {
             let mut conflicts = Vec::new();
             for c in self.all_free_sites(rule.radius)? {
+                let Some(rule) = rule.lookup(self, [c.a, c.b]) else {
+                    continue;
+                };
                 let [a, b] = [c.a, c.b].map(|e| self.complexes.owner(e.particle).0);
                 if a == b || c.distance >= rule.radius * (1. - 1e-8) {
                     continue;
@@ -569,7 +477,8 @@ impl Simulation<'_> {
     }
     fn has_assembly_overlap(&self, rule: &Assembly) -> Result<bool> {
         Ok(self.all_free_sites(rule.radius)?.iter().any(|c| {
-            c.distance < rule.radius * (1. - 1e-8)
+            rule.lookup(self, [c.a, c.b])
+                .is_some_and(|p| c.distance < p.radius * (1. - 1e-8))
                 && self.complexes.owner(c.a.particle) != self.complexes.owner(c.b.particle)
         }))
     }
@@ -581,15 +490,17 @@ impl Simulation<'_> {
 impl Simulation<'_> {
     pub(crate) fn validate_sites(&self, rule: &Assembly) -> Result<()> {
         let t = &self.model.templates[0];
-        if self.population() != t.copies
-            || self.next_id != t.copies as u64
-            || self
-                .particles
-                .iter()
-                .enumerate()
-                .any(|(i, p)| p.id != ParticleId(i as u64) || p.kind != 0)
-        {
-            return Err("invalid two-site population".into());
+        let mut particles = self.particles.iter().enumerate();
+        for (kind, template) in self.model.templates.iter().enumerate() {
+            for _ in 0..template.copies {
+                let (i, p) = particles.next().ok_or("missing assembly particle")?;
+                if p.id != ParticleId(i as u64) || p.kind != kind {
+                    return Err("invalid two-site population".into());
+                }
+            }
+        }
+        if particles.next().is_some() || self.next_id != self.population() as u64 {
+            return Err("extra assembly particle".into());
         }
         if self
             .sites
@@ -624,9 +535,9 @@ impl Simulation<'_> {
             return Err("unexpected initial assembly state".into());
         }
         for (a, b) in self.links() {
-            if a.site == b.site
-                || distance(self.position(a), self.position(b)) > rule.loop_cutoff * (1. + 1e-8)
-            {
+            if rule.lookup(self, [a, b]).is_none_or(|p| {
+                distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
+            }) {
                 return Err("invalid assembly bond".into());
             }
         }
@@ -697,8 +608,16 @@ mod tests {
         assert_eq!(candidates[0].len(), 1);
         assert_eq!(candidates[0][0].2, 0.);
         let expected = 1. - (-3.01f64).exp();
-        assert!((rules.close - expected).abs() < 1e-14);
-        assert!((rules.correction - expected / 3.01).abs() < 1e-14);
+        assert!(
+            (rules.products[0]
+                .rate(&sim, candidates[0][0].0)
+                .unwrap()
+                .close
+                - expected)
+                .abs()
+                < 1e-14
+        );
+        assert!((rules.products[0].correction - expected / 3.01).abs() < 1e-14);
         let before = sim.particles.iter().map(|p| p.center).collect::<Vec<_>>();
         sim.bind_sites(rules, candidates[0][0].0, &mut [false; 2])
             .unwrap();
@@ -712,13 +631,23 @@ mod tests {
         assert!(sim.site_candidates(rules).unwrap()[0].is_empty());
         sim.validate_sites(rules).unwrap();
         let mut other = small_model();
-        let reverse = other.assembly.as_mut().unwrap();
+        let reverse = &mut other.assembly.as_mut().unwrap().products[0];
         reverse.release = 1.;
         reverse.correction = 0.;
-        sim.release_sites(reverse, &mut [false; 2]).unwrap();
+        sim.release_product(
+            reverse,
+            &sim.complexes.dynamic_bonds.clone(),
+            &mut [false; 2],
+        )
+        .unwrap();
         assert_eq!(sim.complexes.len(), 2);
         reverse.correction = 1.;
-        sim.release_sites(reverse, &mut [false; 2]).unwrap();
+        sim.release_product(
+            reverse,
+            &sim.complexes.dynamic_bonds.clone(),
+            &mut [false; 2],
+        )
+        .unwrap();
         assert_eq!(sim.complex_count(), 2);
         assert_eq!(sim.complexes.len(), 0);
     }
@@ -726,7 +655,7 @@ mod tests {
     #[ignore = "PBS only, 4096 seeds"]
     fn ring_ensemble() {
         let mut model = small_model();
-        model.assembly.as_mut().unwrap().release = 0.;
+        model.assembly.as_mut().unwrap().products[0].release = 0.;
         let expected = 1. - (-3.01f64).exp();
         let mut closed = 0;
         for seed in 1..=4096 {
@@ -739,5 +668,42 @@ mod tests {
         let observed = closed as f64 / 4096.;
         eprintln!("ring closures {closed}/4096 expected {expected}");
         assert!((observed - expected).abs() < 6. * (expected * (1. - expected) / 4096.).sqrt());
+    }
+}
+
+#[cfg(test)]
+mod trimer_rules {
+    use super::*;
+    use crate::Model;
+    #[test]
+    fn partner_occupancy_changes_on_rate_in_both_orders() {
+        let mut model =
+            Model::load("../sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp").unwrap();
+        for t in &mut model.templates {
+            t.copies = 1;
+            t.groups[0].0 = 1;
+        }
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let rules = model.assembly.as_ref().unwrap();
+        assert_eq!(rules.products.len(), 3);
+        let ac = [Endpoint::new(0, 1), Endpoint::new(2, 0)];
+        let ab = [Endpoint::new(0, 0), Endpoint::new(1, 1)];
+        let cb = [Endpoint::new(2, 1), Endpoint::new(1, 0)];
+        let product = rules.lookup(&sim, ac).unwrap();
+        let expected = |on| crate::reaction::intrinsic_rates(on, 0., 1., 44.).unwrap().0;
+        assert_eq!(product.rate(&sim, ac).unwrap().on, expected(1.));
+        for bonds in [vec![ab], vec![cb], vec![ab, cb]] {
+            sim.complexes = Complexes::build(
+                &model,
+                &sim.particles,
+                bonds.into_iter().map(|[a, b]| (a, b)),
+            )
+            .unwrap();
+            for key in [ac, [ac[1], ac[0]]] {
+                let product = rules.lookup(&sim, key).unwrap();
+                assert_eq!(product.rate(&sim, key).unwrap().on, expected(0.5));
+            }
+        }
+        assert!(rules.lookup(&sim, [ac[0], ab[0]]).is_none());
     }
 }

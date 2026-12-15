@@ -46,8 +46,12 @@ impl EventTables {
                 columns.insert(key, 0);
             }
         }
-        if sim.model.uses_assembly() {
-            columns.insert([0, 0], 0);
+        if let Some(rule) = &sim.model.assembly {
+            for p in &rule.products {
+                let mut key = p.kinds;
+                key.sort_unstable();
+                columns.insert(key, 0);
+            }
         }
         write!(pairs, "TIME(s)\t")?;
         for [a, b] in columns.keys() {

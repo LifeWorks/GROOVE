@@ -148,11 +148,11 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 13 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
+The current 10 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
 
 | First failure | Inputs | Remaining model requirements |
 | --- | ---: | --- |
-| Unsupported parameter fields | 6 | clathrin and distinct-type trimers use multiple sites and oriented binding. Some use several competing rules. |
+| Unsupported parameter fields | 3 | clathrin uses seven sites, symmetric and distinct rules and a shared observable. |
 | Extended surface sites or implicit lipids | 6 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
 | Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
 
@@ -231,3 +231,18 @@ qsub rust/pbs/validation.pbs
 ```
 
 Substitute the new successful reference job ID before extracting or comparing. The comparison job writes diagnostic diffs of raw XYZ, counts and events. A single repeated final C++ frame, row and event block are expected. The validation job checks the normalized data. The two molecules in a contact probe are positioned from the initial orientations of a separate free run. Site ordering depends on serial cell traversal and the order of earlier releases. Test both homoTrimer and hexamer with free motion, binding, repeated release and the full 1,000-body population. For the three unmodified inputs, run through step ten, restore from five and require the same final snapshot. For ring closure with two parallel site pairs, compare 4,096 trials with `1 - exp(-3.01)` to within six binomial standard errors. Check cancellation and acceptance of loop release separately.
+
+### Distinct-type trimers and transition matrices
+
+Run these commands from the repository root. Replace job IDs with the successful jobs from this checkout.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/trimers.pbs
+python3 -B rust/pbs/extract_trimers.py target/pbs/311604.bcm11
+qsub -v SOURCE_JOB=311604.bcm11 rust/pbs/compare_trimers.pbs
+qsub rust/pbs/validation.pbs
+```
+
+The C++ run provides 12 traces with seed 123. The free, contact and release probes each contain one of each type. Only the intrinsic contact probes force rapid binding. The other two variants retain their original forward rates. The population runs have 999, 300 and 300 particles. Remove the repeated terminal C++ records only after checking that they agree. Hash all 189 lines per transition frame including spaces. Check ordered XYZ, noninitial MT19937 cursors, copy numbers, the six site balances, pair and event tables and a native restore after each frame. The macro population has two merges in step 6. A second event within a step must undo the diagonal stay already counted for that component. Corrupt matrix counts, event times, component clocks and lifetimes with a recomputed checksum to test validation independently of the checksum.
+
+The full candidate search matches the short intrinsic population. In the two 118.41 nm boxes the serial grid has four z layers of width 29.6025 nm. After step one two centers lie two layers apart, yet the relevant sites are within the encounter range. Including this encounter changes the random stream from step two. The population replay tests for those boxes use the explicit serial neighborhood. For a direct comparison remove `--serial-neighbors` from the diagnostic script. The validation job separately runs all three original inputs with the default search and compares step 10 with a continuation from step 5. No long-duration agreement is implied.

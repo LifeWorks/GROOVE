@@ -60,7 +60,14 @@ fn corrupt(
         (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
     });
     let path = tmp.0.join("tampered");
-    fs::write(&path, format!("NERDSS-RS 5 {sum:016x}\n{body}")).unwrap();
+    fs::write(
+        &path,
+        format!(
+            "NERDSS-RS {} {sum:016x}\n{body}",
+            original.split_whitespace().nth(1).unwrap()
+        ),
+    )
+    .unwrap();
     assert!(
         Simulation::restore(model, path).is_err(),
         "{line}/{field} = {value}"
@@ -207,4 +214,77 @@ fn oriented_cli_continuation() {
         fs::read(t.0.join("second/restart.rsdat")).unwrap(),
         fs::read(t.0.join("full/restart.rsdat")).unwrap()
     );
+}
+
+#[test]
+fn transition_clocks_counts_and_durations_are_checked() {
+    let tmp = Temp::case("hetTrimer");
+    fs::copy("tests/fixtures/trimers/intrinsic-contact.inp", tmp.input()).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/trimers/intrinsic-contact.txt")
+            .unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 1);
+    for (line, field, value) in [
+        (8, 0, "2"),
+        (8, 1, "2"),
+        (8, 1, "1"),
+        (9, 0, "10"),
+        (49, 0, "2"),
+        (70, 0, "1000"),
+        (70, 1, "2"),
+    ] {
+        corrupt(&sim, &model, &tmp, line, field, value);
+    }
+}
+
+#[test]
+fn comparison_neighborhood_is_explicit_and_part_of_restart_identity() {
+    let tmp = prepare();
+    let result = tmp
+        .cmd()
+        .args(["-f", "short.inp", "--serial-neighbors", "--until", "1"])
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("may omit"));
+    let model = Model::load(tmp.input()).unwrap();
+    let snapshot = tmp.0.join("DATA/restart.rsdat");
+    assert!(Simulation::restore(&model, &snapshot).is_err());
+    let compare = model
+        .with_serial_neighbors()
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    assert!(Simulation::restore(&compare, snapshot).is_ok());
+    assert!(Model::load(Temp::case("pair").input())
+        .unwrap()
+        .with_serial_neighbors()
+        .is_err());
+}
+
+#[test]
+fn reject_ambiguous_conditions_and_invalid_transition_sizes() {
+    for (file, old, new) in [
+        (
+            "A.mol",
+            "transitionMatrixSize = 20",
+            "transitionMatrixSize = 0",
+        ),
+        (
+            "B.mol",
+            "transitionMatrixSize = 20",
+            "transitionMatrixSize = 1025",
+        ),
+        ("short.inp", "a1!*", "a1"),
+        ("short.inp", "A(a1,a2)", "A(a1,a1)"),
+        ("short.inp", "onRate3DMacro = 1.0", "onRate3DMacro = 10000"),
+        ("short.inp", "transitionWrite = 1", "transitionWrite = 0"),
+    ] {
+        let tmp = Temp::case("trimer");
+        fs::copy("tests/fixtures/trimers/conditional-free.inp", tmp.input()).unwrap();
+        tmp.replace(file, old, new);
+        assert!(Model::load(tmp.input()).is_err(), "{new}");
+    }
 }

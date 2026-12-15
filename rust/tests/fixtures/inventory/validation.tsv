@@ -8,7 +8,7 @@ clathrin/parms_clath_kon1uM.inp	1	7	unsupported fields: overlapseplimit
 clock_model/clock_model.inp	6	13	ok
 closed_homoTrimer/parmTri6.inp	1	1	ok
 create_destroy/create.inp	2	2	ok
-hetTrimer/parm_autodiff_hetTri.inp	3	3	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
+hetTrimer/parm_autodiff_hetTri.inp	3	3	ok
 hexamer/parms_phex.inp	1	1	ok
 homoTrimer/parmTri6.inp	1	1	ok
 implicit_lipid/parms.inp	2	1	implicit_lipid/IL.mol: unsupported isimplicitlipid=true
@@ -19,6 +19,6 @@ mem_localization/SmallBox/FastDsol/parms.inp	3	3	mem_localization/SmallBox/FastD
 mem_localization/SmallBox/SlowDsol/parms.inp	3	3	mem_localization/SmallBox/SlowDsol/M.mol: expected a planar point with isotropic xy diffusion, no rotation or states
 michaelis_menten/michaelis.inp	2	2	ok
 sphere/parms_sphere.inp	2	1	missing waterbox
-trimer/parm_autodiff_hetTri.inp	3	3	unsupported fields: overlapseplimit, scalemaxdisplace
-trimer/parm_hetTri.inp	3	9	unsupported fields: overlapseplimit, scalemaxdisplace
+trimer/parm_autodiff_hetTri.inp	3	3	ok
+trimer/parm_hetTri.inp	3	9	ok
 unimolecular_reverse/uni_reverse.inp	1	2	ok

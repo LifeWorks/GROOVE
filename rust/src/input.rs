@@ -20,6 +20,7 @@ pub(crate) struct Template {
     pub d: Vec3,
     pub dr: Vec3,
     pub planar: bool,
+    pub transitions: Option<usize>,
     pub sites: Vec<Site>,
 }
 
@@ -32,11 +33,13 @@ pub struct Model {
     pub(crate) traj_write: u64,
     pub(crate) restart_write: u64,
     pub(crate) pdb_write: Option<u64>,
+    pub(crate) transition_write: Option<u64>,
     pub(crate) checkpoint: Option<u64>,
     pub(crate) size: Vec3,
     pub(crate) templates: Vec<Template>,
     pub(crate) rules: Rules,
-    pub(crate) assembly: Option<crate::assembly::Assembly>,
+    pub(crate) assembly: Option<crate::site_rules::Assembly>,
+    pub(crate) serial_neighbors: bool,
     pub(crate) fingerprint: u64,
 }
 
@@ -326,6 +329,20 @@ impl Template {
         {
             return Err("two-site assembly requires checkOverlap".into());
         }
+        let transitions = if assembly
+            && fields
+                .get("counttransition")
+                .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1")
+        {
+            fields.remove("counttransition");
+            let n = interval(&take(&mut fields, "transitionmatrixsize")?)?;
+            if n > 1024 {
+                return Err("transition matrix size exceeds 1024".into());
+            }
+            Some(n as usize)
+        } else {
+            None
+        };
         require_disabled(
             &mut fields,
             &[
@@ -416,6 +433,7 @@ impl Template {
             d,
             dr,
             planar,
+            transitions,
             sites,
         })
     }
@@ -444,17 +462,16 @@ impl Model {
             .transpose()?;
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
         require_disabled(&mut p, &["fromrestart"])?;
-        let geometry = if p.contains_key("overlapseplimit")
-            && p.contains_key("scalemaxdisplace")
-            && doc.molecules.len() == 1
-        {
+        let mut transition_write = None;
+        let geometry = if p.contains_key("overlapseplimit") && p.contains_key("scalemaxdisplace") {
             let limit = nonnegative(&take(&mut p, "overlapseplimit")?)?;
             let scale = nonnegative(&take(&mut p, "scalemaxdisplace")?)?;
-            // Transition output requires countTransition on a template.
-            // Such templates are still rejected below.
-            if let Some(v) = p.remove("transitionwrite") {
-                interval(&v)?;
-            }
+            transition_write = Some(
+                p.remove("transitionwrite")
+                    .map(|v| interval(&v))
+                    .transpose()?
+                    .unwrap_or((n / 10).max(1)),
+            );
             Some((limit, scale))
         } else {
             None
@@ -491,7 +508,7 @@ impl Model {
         let (rules, assembly) = if let Some((limit, scale)) = geometry {
             (
                 Rules::default(),
-                Some(crate::assembly::Assembly::compile(
+                Some(crate::site_rules::Assembly::compile(
                     doc.reactions,
                     &templates,
                     dt,
@@ -512,13 +529,18 @@ impl Model {
             traj_write,
             restart_write,
             checkpoint,
+            transition_write,
             pdb_write,
             size,
             templates,
             rules,
             assembly,
+            serial_neighbors: false,
             fingerprint: checksum(&bytes),
         })
+    }
+    pub(crate) fn records_transitions(&self) -> bool {
+        self.templates.iter().any(|t| t.transitions.is_some())
     }
     /// Whether all particles are constrained to the lower face of the box.
     pub fn is_planar(&self) -> bool {
@@ -531,6 +553,18 @@ impl Model {
     /// True for the experimental two-site rigid assembly engine.
     pub fn uses_assembly(&self) -> bool {
         self.assembly.is_some()
+    }
+    /// Restrict assembly candidates to C++ serial neighbor cells for comparison.
+    /// This can omit reachable contacts in thin cells. Restarts require the same mode.
+    pub fn with_serial_neighbors(mut self) -> Result<Self> {
+        if !self.uses_assembly() {
+            return Err("--serial-neighbors requires a two-site assembly".into());
+        }
+        if !self.serial_neighbors {
+            self.serial_neighbors = true;
+            self.fingerprint ^= checksum(b"serial-neighbors");
+        }
+        Ok(self)
     }
     /// True for either reversible binding engine.
     pub fn uses_dynamic_pairs(&self) -> bool {

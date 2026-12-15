@@ -8,7 +8,7 @@ use std::f64::consts::PI;
 
 /// Five target angles in radians. An absent angle leaves that degree of freedom free.
 /// Normals are expressed in the original molecule template frame.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AssociationAngles {
     /// Angle between the outward leg and the vector from the other site.
     pub theta: [Option<f64>; 2],

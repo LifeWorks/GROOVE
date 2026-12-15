@@ -648,3 +648,122 @@ mod assembly {
         compare("hexamer", "population")
     }
 }
+
+mod trimers {
+    use super::*;
+    const BASE: &str = "tests/fixtures/trimers";
+    const MODELS: [(&str, &str, &str); 3] = [
+        ("intrinsic", "hetTrimer", "parm_autodiff_hetTri.inp"),
+        ("macro", "trimer", "parm_autodiff_hetTri.inp"),
+        ("conditional", "trimer", "parm_hetTri.inp"),
+    ];
+
+    fn compare(label: &str, template: &str, mode: &str) {
+        let name = format!("{label}-{mode}");
+        let tmp = Temp::case(template);
+        let file = Path::new(BASE).join(&name);
+        fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+        let mut model = Model::load(tmp.input()).unwrap();
+        let copies = match (mode, label) {
+            ("population", "intrinsic") => 333,
+            ("population", _) => {
+                model = model.with_serial_neighbors().unwrap();
+                100
+            }
+            _ => 1,
+        };
+        verify_trace(
+            &tmp,
+            &model,
+            BASE,
+            &name,
+            || {
+                if matches!(mode, "contact" | "cycle") {
+                    Simulation::with_coordinates(&model, 123, file.with_extension("txt"))
+                } else {
+                    Simulation::new(&model, 123)
+                }
+                .unwrap()
+            },
+            |sim, values| {
+                let [a1, a2, b1, b2, c1, c2, ab, ac, cb]: [usize; 9] = values.try_into().unwrap();
+                assert_eq!(
+                    [a1 + ab, a2 + ac, b1 + cb, b2 + ab, c1 + ac, c2 + cb],
+                    [copies; 6]
+                );
+                assert_eq!(sim.links().count(), ab + ac + cb);
+                assert!(sim.snapshot().starts_with("NERDSS-RS 6 "));
+            },
+        );
+        for (table, suffix) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                fs::read_to_string(Path::new(BASE).join(format!("{name}-{suffix}.txt"))).unwrap()
+            );
+        }
+        let data = fs::read_to_string(tmp.0.join("out/transition_matrix_time.dat")).unwrap();
+        let rows = data.split_inclusive('\n').collect::<Vec<_>>();
+        assert_eq!(rows.len(), 11 * 189);
+        let hashes = rows
+            .as_chunks::<189>()
+            .0
+            .iter()
+            .map(|frame| {
+                let h = frame.concat().bytes().fold(0xcbf29ce484222325u64, |h, b| {
+                    (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+                });
+                format!("{h:016x}\n")
+            })
+            .collect::<String>();
+        assert_eq!(
+            hashes,
+            fs::read_to_string(Path::new(BASE).join(format!("{name}-transitions.txt"))).unwrap(),
+            "{name}"
+        );
+    }
+
+    #[test]
+    fn three_species_and_conditional_rules() {
+        for (label, template, _) in MODELS {
+            for mode in ["free", "contact", "cycle"] {
+                compare(label, template, mode);
+            }
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn trimer_reference_populations() {
+        for (label, template, _) in MODELS {
+            compare(label, template, "population");
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn unmodified_trimers_resume_with_complete_search() {
+        for (label, template, filename) in MODELS {
+            let tmp = Temp::new();
+            let path = Path::new("../sample_inputs/VALIDATE_SUITE")
+                .join(template)
+                .join(filename);
+            let model = Model::load(path).unwrap();
+            let mut direct = Simulation::new(&model, 123).unwrap();
+            let mut split = Simulation::new(&model, 123).unwrap();
+            for _ in 0..10 {
+                direct.step().unwrap();
+            }
+            for _ in 0..5 {
+                split.step().unwrap();
+            }
+            let snap = tmp.0.join("state");
+            fs::write(&snap, split.snapshot()).unwrap();
+            let mut restored = Simulation::restore(&model, snap).unwrap();
+            for _ in 5..10 {
+                restored.step().unwrap();
+            }
+            assert_eq!(direct.snapshot(), restored.snapshot(), "{label}");
+        }
+    }
+}

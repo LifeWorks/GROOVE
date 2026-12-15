@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N nerdss-check3
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply a trimers.pbs job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs
+cargo build -j1 --offline --locked
+for case in intrinsic macro conditional; do
+    name="$case-population"
+    "$run/cargo/debug/nerdss-rs" -f "$ref/$name/short.inp" -s 123 --serial-neighbors --out "$run/$name"
+    for file in trajectory.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat transition_matrix_time.dat;do
+        diff -U0 "$ref/$name/DATA/$file" "$run/$name/$file" > "$run/$name/$file.diff" || test "$?" = 1
+        head -10 "$run/$name/$file.diff"
+    done
+done
