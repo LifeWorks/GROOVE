@@ -12,6 +12,10 @@ def extract_case(run, root, out, template, case):
         file = source / path
         if file.exists():
             (out / (case + file.suffix)).write_bytes(file.read_bytes())
+    return extract_tables(source, out, case)
+
+
+def extract_tables(source, out, case):
     data = source / "DATA"
     pairs = (data / "bound_pair_time.dat").read_text().splitlines(keepends=True)
     assert len(pairs) == 13 and pairs[-1] == pairs[-2]

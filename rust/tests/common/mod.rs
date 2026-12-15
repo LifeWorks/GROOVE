@@ -21,6 +21,8 @@ impl Temp {
         let dir = Self::new();
         let root = if matches!(name, "pair" | "symmetric") {
             Path::new("tests/fixtures").join(name)
+        } else if name.starts_with("testAdd") {
+            Path::new("../sample_inputs").join(name)
         } else if name.starts_with("PropagationOnSphereTest/") {
             Path::new("../run_code_tests").join(name)
         } else {
@@ -34,6 +36,7 @@ impl Temp {
         }
         fs::copy(
             match name {
+                path if path.starts_with("testAdd") => root.join("parms.inp"),
                 "michaelis_menten" => root.join("michaelis.inp"),
                 "bimolecular_reversible/rev_2D" => root.join("parms2D.inp"),
                 "bimolecular_reversible/rev_3Dto2D" => root.join("parms3dto2d.inp"),

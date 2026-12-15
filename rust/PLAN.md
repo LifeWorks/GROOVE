@@ -176,3 +176,10 @@ First compare the original 117-point rectangular example over a short interval a
 2. Support the mixed macroscopic association and dissociation pair in the two-type implicit box using the same half-space conversion as the three-type model. Check the unmodified base inputs and small deterministic contacts.
 3. Add native `-r SNAPSHOT -a FILE` for the box extension. Validate the base and additions before creating output. Require distinct type names and the existing reaction topology. Preserve previous IDs, occupancy, iteration and event counts. Define the new fingerprint from both input files and all templates. Test a second restart against uninterrupted post-add execution and guard against duplicate additions, wrong files and stale snapshots.
 4. Review changing nItr without adding particles, the legacy random-state reader, general reaction additions and sphere support separately. Address defaults and conditional rules found in the second inventory. Keep explicit checks on unsupported cluster sweeps.
+
+## Stage 7m verification order
+
+1. Use isolated serial reference jobs with RNGwrite enabled. Save same-iteration checkpoints and MT19937 states at an interior step, plus an uninterrupted final endpoint. Verify the binary word layout, block index and padding on the reference platform. Reproduce a trajectory without reseeding.
+2. Add a native reader for the serial GSL state and expose it alongside the existing explicit reseed option for legacy imports. Reject truncated, invalid and incompatible records and ambiguous combinations before creating output. Keep the original particle import restrictions. Test a native continuation across the next RNG block boundary.
+3. Emit optional compatible word blocks with RNGwrite on supported models and verify all state words and cursor against the reference. Preserve Rust checkpoints as self-contained restart files. Distinguish native files from a complete legacy restart bundle.
+4. Revisit serial geometry, compartment policies and the remaining add models, then general rules, output consumers, long statistics and MPI. Keep the secondary inventory and the production acceptance criteria distinct.

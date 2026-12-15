@@ -106,6 +106,9 @@ impl<'a> Simulation<'a> {
             }
             4
         } else if self.model.uses_assembly() {
+            if self.model.before_add.is_some() {
+                writeln!(body, "{}", self.sites.added_at).unwrap();
+            }
             if self.model.reservoir().is_some() {
                 for &v in &self.sites.attached {
                     body.push(if v { '1' } else { '0' });
@@ -167,7 +170,9 @@ impl<'a> Simulation<'a> {
                     }
                 }
             }
-            if self.model.reservoir().is_some() {
+            if self.model.before_add.is_some() {
+                11
+            } else if self.model.reservoir().is_some() {
                 10
             } else if self.model.uses_localization() {
                 9
@@ -188,11 +193,27 @@ impl<'a> Simulation<'a> {
     }
     /// Restore a native snapshot. The original .inp and .mol contents must match.
     pub fn restore(model: &'a Model, path: impl AsRef<Path>) -> Result<Self> {
-        let text = read(path.as_ref())?;
+        Self::decode(model, &read(path.as_ref())?)
+    }
+    fn decode(model: &'a Model, text: &str) -> Result<Self> {
+        if let Some(original) = &model.before_add {
+            if text.starts_with("NERDSS-RS 8 ") {
+                return Self::decode(original, text)?.extend_box(model);
+            }
+        }
         let (header, body) = text.split_once('\n').ok_or("missing checkpoint header")?;
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
+        // v11 extends the v10 payload with the iteration of the addition.
+        if (version == "NERDSS-RS 11") != model.before_add.is_some() {
+            return Err("checkpoint and add file disagree".into());
+        }
+        let version = if version == "NERDSS-RS 11" {
+            "NERDSS-RS 10"
+        } else {
+            version
+        };
         let legacy = match version {
             "NERDSS-RS 1" => true,
             "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6"
@@ -363,6 +384,12 @@ impl<'a> Simulation<'a> {
             sim.validate_pairs()?;
         }
         if let Some(rule) = &model.assembly {
+            if let Some(base) = &model.before_add {
+                sim.sites.added_at = tokens.get()?;
+                if sim.sites.added_at > iteration || sim.sites.added_at > base.last_iteration() {
+                    return Err("invalid addition iteration".into());
+                }
+            }
             if rule.reservoir.is_some() && count > 0 {
                 let flags = tokens.0.next().ok_or("missing reservoir occupancy")?;
                 if flags.len() != count || !flags.bytes().all(|b| matches!(b, b'0' | b'1')) {

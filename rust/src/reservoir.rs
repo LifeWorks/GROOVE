@@ -27,6 +27,12 @@ struct Contact {
     radius: f64,
     disk: std::sync::OnceLock<Result<f64>>,
 }
+pub(crate) fn valid_height(height: f64, shift: f64, offset: f64) -> bool {
+    let low = shift + (shift - offset - 0.01).max(0.);
+    let high = (2. * shift - offset).max(offset + 0.01);
+    (low - 1e-6..=high + 1e-6).contains(&height)
+}
+
 impl Reservoir {
     pub fn new(t: &[Template], dt: f64, size: Vec3, products: &[Product]) -> Result<Self> {
         let area = size[0] * size[1];
@@ -120,6 +126,48 @@ impl Contact {
             return Err("invalid planar capture probability".into());
         }
         Ok((probability, release))
+    }
+}
+
+impl<'a> Simulation<'a> {
+    // The parent uses a single attachment flag per rod and has no explicit
+    // graph, site order or encounter history. All its events are mixed dimers.
+    pub(crate) fn extend_box(mut self, model: &'a crate::Model) -> Result<Self> {
+        if self.iteration > model.last_iteration() {
+            return Err("add duration precedes checkpoint".into());
+        }
+        let rules = model.assembly.as_ref().ok_or("missing added rules")?;
+        let old = self.population();
+        let template = &model.templates[2];
+        let saved_rng = self.rng.clone();
+        self.model = model;
+        self.particles
+            .try_reserve(template.copies)
+            .map_err(|e| e.to_string())?;
+        self.sites
+            .attached
+            .try_reserve(template.copies)
+            .map_err(|e| e.to_string())?;
+        self.sites.added_at = self.iteration;
+        self.sites.sizes[3] = self.association_count();
+        for _ in 0..template.copies {
+            let id = crate::ParticleId(self.next_id);
+            let mut p = Particle::create(id, 2, template, model.size, &mut self.rng)?;
+            // read_restart restores x but leaves xLeft and xRight at zero.
+            if model.serial_add {
+                p.center[0] = 0.;
+            }
+            self.next_id += 1;
+            self.particles.push(p);
+            self.sites.attached.push(false);
+        }
+        // Rejection sampling may only replace a new particle.
+        self.place_sites(rules, &(0..old).collect::<Vec<_>>())?;
+        self.validate_sites(rules)?;
+        if model.serial_add {
+            self.rng = saved_rng;
+        }
+        Ok(self)
     }
 }
 
@@ -307,11 +355,10 @@ impl Simulation<'_> {
             // A second capture inherits the first site's height, even after
             // the soluble pair separates. Either contact can be the first.
             let offset = self.model.templates[0].sites[0].offset[2];
-            let valid = plane.contacts.iter().any(|c| {
-                let low = c.shift + (c.shift - offset - 0.01).max(0.);
-                let high = (2. * c.shift - offset).max(offset + 0.01);
-                (low - 1e-6..=high + 1e-6).contains(&height)
-            });
+            let valid = plane
+                .contacts
+                .iter()
+                .any(|c| valid_height(height, c.shift, offset));
             if !valid
                 || crate::spatial::distance(
                     p.offsets[1],

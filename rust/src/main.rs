@@ -2,7 +2,7 @@ use nerdss_rs::{Document, Model, Simulation};
 use std::{env, fs, path::PathBuf, process::ExitCode};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT | --import-cpp FILE -s SEED] [--contacts NM | [--until ITER] [--out DIR]]]
+    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE -s SEED] [--contacts NM | [--until ITER] [--out DIR]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --serial-neighbors  C++ assembly comparison only, may omit reachable contacts
@@ -10,6 +10,8 @@ const HELP: &str =
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native restart.rsdat from the same input
+  -a, --add       Extend a two-site implicit box on restart. Repeat for continuation.
+  --serial-add  C++ comparison only, place at x=0 and reuse placement draws
   --import-cpp    Import C++ point-particle state with a new seed and -f rules
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
@@ -21,6 +23,8 @@ fn run() -> Result<(), String> {
     let mut input = None;
     let mut seed = None;
     let mut restart = None;
+    let mut addition = None;
+    let mut serial_add = false;
     let mut coords = None;
     let mut links = None;
     let mut cpp = None;
@@ -49,6 +53,8 @@ fn run() -> Result<(), String> {
             "-c" | "--coordinate" if coords.is_none() => coords = Some(value()?),
             "--links" if links.is_none() => links = Some(value()?),
             "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
+            "-a" | "--add" if addition.is_none() => addition = Some(value()?),
+            "--serial-add" if !serial_add => serial_add = true,
             "-r" | "--restart" if restart.is_none() => restart = Some(value()?),
             "--contacts" if contacts.is_none() => {
                 contacts = Some(value()?.parse::<f64>().map_err(|_| "invalid site cutoff")?)
@@ -64,6 +70,12 @@ fn run() -> Result<(), String> {
         }
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
+    if addition.is_some() && (inspect || (!check && restart.is_none())) {
+        return Err("-a requires -r or --check".into());
+    }
+    if serial_add && (addition.is_none() || restart.is_none()) {
+        return Err("--serial-add requires -r and -a".into());
+    }
     if (inspect || check)
         && (inspect && (check || serial_neighbors)
             || seed.is_some()
@@ -89,7 +101,14 @@ fn run() -> Result<(), String> {
     if contacts.is_some() && (out.is_some() || until.is_some()) {
         return Err("--contacts only reads the starting state, omit --out and --until".into());
     }
-    let mut model = Model::load(&path)?;
+    let mut model = match addition {
+        Some(extra) => Model::load_with_add(&path, extra)?,
+        None => Model::load(&path)?,
+    };
+    if serial_add {
+        model = model.with_serial_add()?;
+        eprintln!("C++ add comparison places new rods at x=0 and reuses their placement draws.");
+    }
     if serial_neighbors {
         model = model.with_serial_neighbors()?;
         eprintln!("C++ serial neighbor comparison may omit reachable contacts.");

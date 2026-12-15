@@ -13,6 +13,7 @@ pub(crate) type Key = [Endpoint; 2];
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
     pub attached: Vec<bool>,
+    pub added_at: u64,
     pub transitions: crate::transitions::Transitions,
     pub history: BTreeMap<Key, (f64, Encounter)>,
     pub order: Vec<Vec<usize>>,
@@ -439,6 +440,11 @@ impl Simulation<'_> {
         let mut trial = self.clone();
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
+        // The serial add traces consume an additional uniform variate
+        // before the first propagation of each step, even with no links.
+        if self.model.serial_add {
+            trial.rng.uniform();
+        }
         trial.release_sites(rule, &mut frozen)?;
         if let Some(plane) = &rule.reservoir {
             trial.release_anchors(plane, &mut frozen)?;
@@ -522,7 +528,10 @@ impl Simulation<'_> {
                 }
             }
         }
-        if rule.reservoir.is_some() && self.iteration == 0 {
+        if rule.reservoir.is_some()
+            && (self.iteration == 0
+                || (self.model.serial_add && self.iteration == self.sites.added_at))
+        {
             trial
                 .rng
                 .displacement(self.model.templates[0].d, self.model.dt);

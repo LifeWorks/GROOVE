@@ -306,4 +306,16 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The fresh-model result for add files documents the missing base parameters. Three missing templates and malformed input syntax are recorded independently from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Three missing templates and malformed input syntax are recorded independently from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+
+### Box restart with an added species
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/add.pbs
+python3 -B rust/pbs/extract_add.py target/pbs/311650.bcm11
+cargo test --locked --offline -j1 --test coupled add:: -- --test-threads=1
+```
+
+Replace both example job IDs with successful equivalents. The serial job runs in separate directories before and after the addition. The original engine writes DATA/rng_state but reads rng_state from the working directory. Verify that both the restart and random state were copied unchanged. Use nItr 11 and 21. An earlier six-iteration serial probe failed with SIGFPE. The two smaller models exercise unbound and occupied starting states. Use PBS for the 100+100 population and the three unmodified box pairs.
+
+The add comparison uses serial mode. Verify the ten pre-add steps, the boundary at step ten and ten more steps. The old program omits the post-add trajectory at the boundary, repeats the final frame, and counts nine rows per A+B pair while writing six. Verify those conditions in the extractor. Check counts at the boundary, then all printed coordinates and random cursors for steps eleven to twenty. Test the default path separately with the CLI. Preserve the existing particle record and bound site at the switch. Compare direct and segmented v11 endpoints byte for byte. Reject mode changes, stale input fingerprints, impossible durations and invalid additions.

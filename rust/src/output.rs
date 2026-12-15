@@ -48,8 +48,12 @@ impl Simulation<'_> {
             write!(out, ",{}", rule.product)?;
         }
         if let Some(rule) = &self.model.assembly {
-            for product in &rule.products {
-                write!(out, ",{}", product.label)?;
+            let mut labels = rule.products.iter().map(|p| &p.label).collect::<Vec<_>>();
+            if self.model.before_add.is_some() {
+                labels.swap(0, 1);
+            }
+            for label in labels {
+                write!(out, ",{label}")?;
             }
         }
         writeln!(out)
@@ -213,6 +217,9 @@ impl Simulation<'_> {
             }
             for (a, b) in self.links() {
                 counts[rule.index(self, [a, b]).expect("validated product")] += 1;
+            }
+            if self.model.before_add.is_some() {
+                counts.swap(0, 1);
             }
             for n in counts {
                 write!(out, ",{n}")?;

@@ -1,4 +1,4 @@
-input	mode	molecules	reactions	fresh model validation
+input	mode	molecules	reactions	model validation
 run_code_tests/BimolecularTest3D/parms3d.inp	fresh	2	1	ok
 run_code_tests/HomoTimerTest/parms.inp	fresh	1	1	ok
 run_code_tests/PropagationOnSphereTest/ParticleDiffusionOnFlatMembrane/parms.inp	fresh	2	1	ok
@@ -57,13 +57,13 @@ sample_inputs/secretion_catalyzed_assembly/membrane/kd10/parms.inp	fresh	2	6	l.m
 sample_inputs/secretion_catalyzed_assembly/membrane/kd100/parms.inp	fresh	2	6	l.mol: rigid assembly requires checkOverlap
 sample_inputs/secretion_catalyzed_assembly/membrane/kd500/parms.inp	fresh	2	6	l.mol: rigid assembly requires checkOverlap
 sample_inputs/sphere/parms_sphere.inp	fresh	2	1	ok
-sample_inputs/testAdd/add.inp	add	1	2	missing timestep
-sample_inputs/testAdd/box/1/add.inp	add	1	2	missing timestep
-sample_inputs/testAdd/box/1/parms.inp	fresh	2	1	missing onrate3dka
-sample_inputs/testAdd/box/add.inp	add	1	2	missing timestep
-sample_inputs/testAdd/box/parms.inp	fresh	2	1	missing onrate3dka
-sample_inputs/testAdd/parms.inp	fresh	2	1	missing onrate3dka
-sample_inputs/testAdd/sphere/1/add.inp	add	1	2	missing timestep
+sample_inputs/testAdd/add.inp	add	1	2	ok
+sample_inputs/testAdd/box/1/add.inp	add	1	2	ok
+sample_inputs/testAdd/box/1/parms.inp	fresh	2	1	ok
+sample_inputs/testAdd/box/add.inp	add	1	2	ok
+sample_inputs/testAdd/box/parms.inp	fresh	2	1	ok
+sample_inputs/testAdd/parms.inp	fresh	2	1	ok
+sample_inputs/testAdd/sphere/1/add.inp	add	1	2	incompatible implicit surface and rod mobility or template
 sample_inputs/testAdd/sphere/1/parms.inp	fresh	2	1	incompatible implicit surface and rod mobility or template
-sample_inputs/testAdd/sphere/add.inp	add	1	2	missing timestep
+sample_inputs/testAdd/sphere/add.inp	add	1	2	incompatible implicit surface and rod mobility or template
 sample_inputs/testAdd/sphere/parms.inp	fresh	2	1	incompatible implicit surface and rod mobility or template

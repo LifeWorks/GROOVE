@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -N nerdss-rng
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the reference job ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+case_dir="$PWD/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
+sha256sum "$ref/bin/nerdss" "$case_dir/A.mol" "$case_dir/uni_reverse.inp"
+for n in 1 108; do
+    mkdir "$run/$n"
+    (
+        cd "$run/$n"
+        cp "$case_dir/A.mol" .
+        sed -E "s/A:108/A:$n/;s/^[[:space:]]*nItr *=.*/    nItr = 40/;s/^[[:space:]]*timeWrite *=.*/    timeWrite = 5/;s/^[[:space:]]*trajWrite *=.*/    trajWrite = 10/;s/^[[:space:]]*checkPoint *=.*/    checkPoint = 17/;s/start parameters/start parameters\\n    RNGwrite = true/" "$case_dir/uni_reverse.inp" >short.inp
+        "$ref/bin/nerdss" -f short.inp -s 123 >cpp.log 2>&1
+        for step in 17 34; do
+            test -s "RESTARTS/restart$step.dat"
+            test "$(wc -c < "RESTARTS/rng_state$step")" = 5000
+        done
+        test "$(wc -c <DATA/rng_state)" = 5000
+        sha256sum short.inp DATA/{rng_state,trajectory.xyz} RESTARTS/{rng_state17,restart17.dat}
+    )
+done

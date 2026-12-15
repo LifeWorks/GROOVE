@@ -17,7 +17,8 @@ pub(crate) struct Surface {
     pub site: usize,
     pub capacity: usize,
     area: f64,
-    radius: f64,
+    pub radius: f64,
+    pub staged: Option<crate::AssociationAngles>,
     limit: f64,
     floor: f64,
     height: f64,
@@ -122,11 +123,32 @@ impl Surface {
         {
             return Err("unsupported implicit rod angles".into());
         }
-        let on = nonnegative(&take(&mut f, "onrate3dka")?)?;
-        let off = nonnegative(&take(&mut f, "offratekb")?)?;
         let radius = nonnegative(&take(&mut f, "sigma")?)?;
-        remaining(&f)?;
         let d = rod.d[0] + 2. * surface.d[0] / 3.;
+        let (on, off) = if !single && f.contains_key("onrate3dmacro") {
+            let (on, off) = crate::reaction::intrinsic_rates(
+                2. * nonnegative(&take(&mut f, "onrate3dmacro")?)?,
+                nonnegative(&take(&mut f, "offratemacro")?)?,
+                radius,
+                d,
+            )?;
+            (0.5 * on, off)
+        } else {
+            (
+                nonnegative(&take(&mut f, "onrate3dka")?)?,
+                nonnegative(&take(&mut f, "offratekb")?)?,
+            )
+        };
+        remaining(&f)?;
+        let staged = if !single && rod.dr == [0.; 3] {
+            Some(crate::AssociationAngles {
+                theta: [Some(finite(values[0])?), Some(finite(values[1])?)],
+                omega: Some(std::f64::consts::PI),
+                ..Default::default()
+            })
+        } else {
+            None
+        };
         let base = SurfaceKernel3D::new(d, dt, radius, on)?;
         let shift = base.reflection_offset();
         let rot = half * half * (1. - (4. * rod.dr[2] * dt).sqrt().cos()) / (3. * dt);
@@ -176,6 +198,7 @@ impl Surface {
         Ok(Self {
             sphere,
             site: x.site,
+            staged,
             capacity: surface.copies,
             area,
             radius,
@@ -257,7 +280,8 @@ impl Simulation<'_> {
         }
         let mut available = trial.surface_free().unwrap();
         let density = available as f64 / plane.area;
-        for (i, p) in trial.particles.iter_mut().enumerate() {
+        for (i, &was_released) in released.iter().enumerate() {
+            let p = &mut trial.particles[i];
             if trial.sites.attached[i] {
                 if let Some(sphere) = &plane.sphere {
                     sphere.move_bound(p, plane.diffusion, model.dt, &mut trial.rng)?;
@@ -281,9 +305,11 @@ impl Simulation<'_> {
             };
             if z < plane.limit {
                 let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
-                if !released[i] && available > 0 && draw < plane.kernel.planar(z, density)? {
+                if !was_released && available > 0 && draw < plane.kernel.planar(z, density)? {
                     if let Some(sphere) = &plane.sphere {
                         sphere.attach(p, &model.templates)?;
+                    } else if plane.staged.is_some() {
+                        trial.align_capture(i, plane.floor + 0.5 * model.size[2])?;
                     } else {
                         plane.attach(p, model.size);
                     }
@@ -297,7 +323,7 @@ impl Simulation<'_> {
                     continue;
                 }
             }
-            if !released[i] {
+            if !was_released {
                 if let Some(sphere) = &plane.sphere {
                     sphere.diffuse(p, rod, model.dt, &mut trial.rng)?;
                     continue;
@@ -344,13 +370,21 @@ impl Simulation<'_> {
             let half = crate::sphere::length(self.model.templates[1].sites[plane.site].offset);
             let leg = p.offsets[plane.site];
             let distance = crate::spatial::distance;
+            let valid_height = if plane.staged.is_some() {
+                crate::reservoir::valid_height(
+                    p.center[2] + leg[2] + self.model.size[2] / 2.,
+                    plane.floor + self.model.size[2] / 2.,
+                    self.model.templates[0].sites[0].offset[2],
+                )
+            } else {
+                p.center[2] == plane.height
+            };
             if (distance(leg, [0.; 3]) - half).abs() > 1e-8 * half
                 || p.offsets
                     .get(plane.site ^ 1)
                     .is_some_and(|&opposite| distance(opposite, leg.map(|v| -v)) > 1e-8 * half)
                 || (self.sites.attached[i]
-                    && (p.center[2] != plane.height
-                        || distance(leg, [0., 0., -half]) > 1e-8 * half))
+                    && (!valid_height || distance(leg, [0., 0., -half]) > 1e-8 * half))
             {
                 return Err("corrupt implicit surface geometry".into());
             }

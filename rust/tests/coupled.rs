@@ -53,7 +53,8 @@ fn verify_trace<'a>(
 ) {
     let mut sim = start();
     let out = tmp.0.join("out");
-    sim.run_to(10, &out).unwrap();
+    let first = sim.iteration();
+    sim.run_to(first + 10, &out).unwrap();
     let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
     let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
     let reference = fs::read_to_string(Path::new(base).join(format!("{name}.trace"))).unwrap();
@@ -83,7 +84,7 @@ fn verify_trace<'a>(
         };
         let count = actual.next().unwrap();
         let expected_row = expected.next().unwrap();
-        let prefix = format!("{step} {cursor} {count} ");
+        let prefix = format!("{} {cursor} {count} ", split.iteration());
         let digests = expected_row
             .strip_prefix(&prefix)
             .unwrap_or_else(|| panic!("{name} step {step}, expected {expected_row}, got {prefix}"));
@@ -97,7 +98,9 @@ fn verify_trace<'a>(
             .split_once(' ')
             .map_or((digests, None), |(a, b)| (a, Some(b)));
         let hash = format!("{:016x}", digest(&text));
-        if hash != raw {
+        if raw == "-" {
+            assert_eq!((first, step, base), (10, 0, "tests/fixtures/add"));
+        } else if hash != raw {
             // Only frames with negative zeros in the serial trace have
             // an additional independently computed canonical digest.
             let canonical = format!("{:016x}", digest(&text.replace(" -0.000000", "  0.000000")));
@@ -1250,6 +1253,237 @@ mod localization {
             let tmp = Temp::case(template("fast"));
             tmp.replace(file, from, to);
             assert!(Model::load(tmp.input()).is_err());
+        }
+    }
+}
+
+mod add {
+    use super::*;
+    const DIR: &str = "tests/fixtures/add";
+
+    fn prepare(case: &str) -> Temp {
+        let tmp = Temp::case("testAdd/box");
+        for (part, target) in [("before", tmp.input()), ("after", tmp.0.join("add.inp"))] {
+            fs::copy(Path::new(DIR).join(format!("{case}-{part}.inp")), target).unwrap();
+        }
+        tmp
+    }
+
+    fn check_events(tmp: &Temp, name: &str) {
+        for (file, suffix) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read(tmp.0.join("out").join(file)).unwrap(),
+                fs::read(Path::new(DIR).join(format!("{name}-{suffix}.txt"))).unwrap()
+            );
+        }
+    }
+
+    fn compare(case: &str) {
+        let before = prepare(case);
+        let base = Model::load(before.input()).unwrap();
+        let name = format!("{case}-before");
+        let rods = if case == "population" { 100 } else { 1 };
+        let sites = if case == "occupied" { 11900 } else { 3755 };
+        verify_trace(
+            &before,
+            &base,
+            DIR,
+            &name,
+            || {
+                if case == "occupied" {
+                    Simulation::with_coordinates(
+                        &base,
+                        123,
+                        Path::new(DIR).join(format!("{name}.txt")),
+                    )
+                } else {
+                    Simulation::new(&base, 123)
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let [m, a, x, am]: [usize; 4] = counts.try_into().unwrap();
+                assert_eq!([m + am, a, x + am], [sites, rods, rods]);
+                assert_eq!(sim.surface_bound(), am);
+            },
+        );
+        check_events(&before, &name);
+        let path = before.0.join("out/restart.rsdat");
+        let after = prepare(case);
+        let model = Model::load_with_add(after.input(), after.0.join("add.inp"))
+            .unwrap()
+            .with_serial_add()
+            .unwrap();
+        let name = format!("{case}-after");
+        verify_trace(
+            &after,
+            &model,
+            DIR,
+            &name,
+            || Simulation::restore(&model, &path).unwrap(),
+            |sim, counts| {
+                let [m, a, x, b, y, am, ab, bm]: [usize; 8] = counts.try_into().unwrap();
+                assert_eq!([a + ab, x + am, b + ab, y + bm], [rods; 4]);
+                assert_eq!(m + am + bm, sites);
+                assert_eq!(sim.links().count(), ab);
+                assert_eq!(sim.surface_bound(), am + bm);
+                assert_eq!(sim.population(), 2 * rods);
+                assert!(sim.snapshot().starts_with("NERDSS-RS 11 "));
+            },
+        );
+        check_events(&after, &name);
+    }
+
+    #[test]
+    fn free_and_occupied_serial_boundary() {
+        compare("free");
+        compare("occupied");
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn original_population() {
+        compare("population");
+        for folder in ["testAdd", "testAdd/box", "testAdd/box/1"] {
+            let root = Path::new("../sample_inputs").join(folder);
+            let input = root.join("parms.inp");
+            let tmp = Temp::new();
+            let base = Model::load(&input).unwrap();
+            let extended = Model::load_with_add(&input, root.join("add.inp")).unwrap();
+            let mut sim = Simulation::new(&base, 123).unwrap();
+            for _ in 0..5 {
+                sim.step().unwrap();
+            }
+            let path = tmp.0.join("checkpoint");
+            fs::write(&path, sim.snapshot()).unwrap();
+            let mut full = Simulation::restore(&extended, &path).unwrap();
+            assert_eq!(full.population(), 200);
+            for _ in 0..3 {
+                full.step().unwrap();
+            }
+            fs::write(&path, full.snapshot()).unwrap();
+            let mut split = Simulation::restore(&extended, &path).unwrap();
+            for _ in 0..3 {
+                full.step().unwrap();
+                split.step().unwrap();
+            }
+            assert_eq!(full.snapshot(), split.snapshot());
+        }
+    }
+
+    #[test]
+    fn native_cli_add_exact_resume_and_reject_mismatches() {
+        let tmp = prepare("occupied");
+        let coords = fs::read(Path::new(DIR).join("occupied-before.txt")).unwrap();
+        fs::write(tmp.0.join("start.txt"), coords).unwrap();
+        let run = |args: &[&str]| {
+            let o = tmp
+                .cmd()
+                .args(["-f", "short.inp"])
+                .args(args)
+                .output()
+                .unwrap();
+            assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+        };
+        run(&["-a", "add.inp", "--check"]);
+        run(&["-s", "123", "-c", "start.txt", "--out", "first"]);
+        run(&[
+            "-a",
+            "add.inp",
+            "-r",
+            "first/restart.rsdat",
+            "--out",
+            "full",
+        ]);
+        run(&[
+            "--add",
+            "add.inp",
+            "-r",
+            "first/restart.rsdat",
+            "--until",
+            "15",
+            "--out",
+            "middle",
+        ]);
+        run(&[
+            "-a",
+            "add.inp",
+            "-r",
+            "middle/restart.rsdat",
+            "--out",
+            "last",
+        ]);
+        let checkpoint =
+            |part: &str| fs::read_to_string(tmp.0.join(part).join("restart.rsdat")).unwrap();
+        assert_eq!(checkpoint("full"), checkpoint("last"));
+        let model = Model::load_with_add(tmp.input(), tmp.0.join("add.inp")).unwrap();
+        let start = tmp.0.join("first/restart.rsdat");
+        let mid = tmp.0.join("middle/restart.rsdat");
+        assert!(Simulation::new(&model, 123).is_err());
+        let sim = Simulation::restore(&model, &start).unwrap();
+        assert_eq!(
+            (
+                sim.iteration(),
+                sim.population(),
+                sim.surface_bound(),
+                sim.association_count()
+            ),
+            (10, 2, 1, 1)
+        );
+        let snapshot = sim.snapshot();
+        assert_eq!(snapshot.lines().nth(3), checkpoint("first").lines().nth(3));
+        let reference = model.with_serial_add().unwrap();
+        assert!(Simulation::restore(&reference, &mid).is_err());
+        let replay = Simulation::restore(&reference, &start).unwrap().snapshot();
+        let field = |s: &str, row: usize, k: usize| {
+            s.lines()
+                .nth(row)
+                .unwrap()
+                .split_whitespace()
+                .nth(k)
+                .unwrap()
+                .to_owned()
+        };
+        assert_ne!(field(&snapshot, 1, 3), field(&replay, 1, 3));
+        assert_ne!(field(&snapshot, 4, 2), "0");
+        assert_eq!(field(&replay, 4, 2), "0");
+        for args in [
+            vec!["-a", "add.inp"],
+            vec!["-r", "middle/restart.rsdat"],
+            vec!["--serial-add", "-r", "first/restart.rsdat"],
+        ] {
+            assert!(!tmp
+                .cmd()
+                .args(["-f", "short.inp"])
+                .args(args)
+                .output()
+                .unwrap()
+                .status
+                .success());
+        }
+        tmp.replace("add.inp", "nItr = 21", "nItr = 22");
+        let changed = Model::load_with_add(tmp.input(), tmp.0.join("add.inp")).unwrap();
+        assert!(Simulation::restore(&changed, &mid).is_err());
+        tmp.replace("add.inp", "nItr = 22", "nItr = 10");
+        let early = Model::load_with_add(tmp.input(), tmp.0.join("add.inp")).unwrap();
+        assert!(Simulation::restore(&early, &start).is_err());
+        assert!(!tmp.0.join("DATA").exists());
+    }
+
+    #[test]
+    fn incompatible_additions_are_rejected() {
+        for (from, to) in [
+            ("B : 1", "A : 1"),
+            ("B : 1", "B : 0"),
+            ("B : 1", "B : 1\nC : 1"),
+            ("nItr = 21", "timeStep = 1\nnItr = 21"),
+            ("B(b)", "B(m)"),
+        ] {
+            let tmp = prepare("free");
+            tmp.replace("add.inp", from, to);
+            assert!(Model::load_with_add(tmp.input(), tmp.0.join("add.inp")).is_err());
         }
     }
 }

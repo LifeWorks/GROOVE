@@ -42,7 +42,7 @@ A successful comparison prints nothing. The default output is a new directory na
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files outside the supported box extension. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -272,6 +272,28 @@ target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/LargeBox
 ```
 
 The planar capture rate for an already anchored pair uses the finite-density escape relation and the integrated disk flux. The approximation and tested tolerances are in [TESTING.md](TESTING.md). Both original populations remained unbound during the first ten steps at seed 123. Denser probes exercise binding and repeated release. Simultaneous competition, long runs and general reaction networks still require validation.
+
+## Add one type on restart
+
+Use a base model with an implicit membrane and one two-site rod in a reflecting box. Both intrinsic rates and a paired onRate3DMacro and offRateMacro are supported for this two-site attachment. The add file supplies a new final nItr, one additional rod type and the soluble pair and new attachment rules, in that order. Resolve each .mol beside the declaring input. The two rod types must have the same mobility, length and zero rotational diffusion. The existing product retains its output column before the new products. Sphere additions and arbitrary rule edits remain unsupported.
+
+```bash
+exe=target/debug/nerdss-rs
+work=$(mktemp -d)
+cp sample_inputs/testAdd/box/*.mol "$work/"
+cp rust/tests/fixtures/add/occupied-before.inp "$work/base.inp"
+cp rust/tests/fixtures/add/occupied-after.inp "$work/add.inp"
+"$exe" -f "$work/base.inp" -a "$work/add.inp" --check
+"$exe" -f "$work/base.inp" -s 123 -c rust/tests/fixtures/add/occupied-before.txt --out "$work/first"
+"$exe" -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$work/add.inp" --out "$work/full"
+"$exe" -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$work/add.inp" --until 15 --out "$work/middle"
+"$exe" -f "$work/base.inp" -r "$work/middle/restart.rsdat" -a "$work/add.inp" --out "$work/last"
+cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
+```
+
+At the first addition, the v8 checkpoint supplies the original particles, occupancy, iteration, counters and stream. New particles receive fresh IDs and random positions throughout the box. The original particles stay fixed during placement. Subsequent v11 snapshots store the addition iteration alongside the v10 state. Repeat both input paths on continuation. The combined fingerprint prevents applying the addition twice or changing the files afterward. For PBS use ADD with INPUT, RESTART and UNTIL in run.pbs.
+
+Use `--serial-add` only to compare a short run to the serial C++ restart behavior. It places added centers at x = 0, resets the random stream after placement and emulates the observed extra draws. This produces correlated placement and motion. Repeat the flag for continuation. The default stream advances through placement. The compatibility mode has limited evidence for other models and later interactions.
 
 ## Files and restart behavior
 

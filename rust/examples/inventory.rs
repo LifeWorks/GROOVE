@@ -29,7 +29,7 @@ pub fn inventory() -> std::io::Result<String> {
         inputs(&root.join(directory), &mut files)?;
     }
     files.sort();
-    let mut report = String::from("input\tmode\tmolecules\treactions\tfresh model validation\n");
+    let mut report = String::from("input\tmode\tmolecules\treactions\tmodel validation\n");
     for path in files {
         let relative = path.strip_prefix(root).unwrap();
         let mode = if relative.ends_with("add.inp") {
@@ -40,7 +40,12 @@ pub fn inventory() -> std::io::Result<String> {
         let counts = Document::parse(&fs::read_to_string(&path)?)
             .map(|d| format!("{}\t{}", d.molecule_count(), d.reaction_count()))
             .unwrap_or_else(|_| "-\t-".into());
-        let result = match Model::load(&path) {
+        let model = if mode == "add" {
+            Model::load_with_add(path.with_file_name("parms.inp"), &path)
+        } else {
+            Model::load(&path)
+        };
+        let result = match model {
             Ok(_) => "ok".to_owned(),
             Err(e) => {
                 let message = e.replace(&format!("{}/", path.parent().unwrap().display()), "");

@@ -4,13 +4,13 @@ use std::{collections::BTreeMap, path::Path};
 pub(crate) type Vec3 = [f64; 3];
 pub(crate) type Fields = BTreeMap<String, String>;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct Site {
     pub name: String,
     pub offset: Vec3,
     pub states: Vec<String>,
 }
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct Template {
     pub name: String,
     pub copies: usize,
@@ -43,9 +43,11 @@ pub struct Model {
     pub(crate) assembly: Option<crate::site_rules::Assembly>,
     pub(crate) serial_neighbors: bool,
     pub(crate) fingerprint: u64,
+    pub(crate) serial_add: bool,
+    pub(crate) before_add: Option<Box<Model>>,
 }
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone)]
 pub(crate) struct Reaction {
     pub line: usize,
     pub expression: String,
@@ -461,6 +463,79 @@ impl Model {
         let path = path.as_ref();
         let text = read(path)?;
         let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        Self::compile(path, text, doc)
+    }
+
+    /// Compile a native restart extension. The existing box has one implicit
+    /// plane and one rod type. The add file supplies a second rod and two rules.
+    /// Molecule templates are resolved beside the file declaring their type.
+    pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
+        let path = path.as_ref();
+        let addition = addition.as_ref();
+        let text = read(path)?;
+        let doc = Document::parse(&text)?;
+        let mut reactions = doc.reactions.clone();
+        let base = Self::compile(path, text, doc)?;
+        if base.implicit.is_none()
+            || base.sphere_radius().is_some()
+            || base.templates[1].sites.len() != 2
+        {
+            return Err("addition requires a two-site implicit box restart".into());
+        }
+        let raw = read(addition)?;
+        let mut extra = Document::parse(&raw)?;
+        let n = interval(&take(&mut extra.parameters, "nitr")?)?;
+        remaining(&extra.parameters)?;
+        remaining(&extra.boundaries)?;
+        if extra.molecules.len() != 1 || extra.reactions.len() != 2 {
+            return Err("expected one new rod type and two reactions".into());
+        }
+        let (name, count) = extra.molecules.pop().unwrap();
+        if base.templates.iter().any(|t| t.name == name) {
+            return Err("duplicate type in add file".into());
+        }
+        let file = addition.with_file_name(format!("{name}.mol"));
+        let template = read(&file)?;
+        let new = Template::parse(name, &count, &template, false, false)
+            .map_err(|e| format!("{}: {e}", file.display()))?;
+        if new.copies == 0 || !(n as f64 * base.dt).is_finite() {
+            return Err("invalid add population or duration".into());
+        }
+        let mut templates = base.templates.clone();
+        templates.push(new);
+        reactions.extend(extra.reactions);
+        // Geometry and kinetics use soluble-pair-first indexing internally.
+        // The files keep declaration order, including the old product first.
+        reactions.swap(0, 1);
+        let assembly =
+            crate::site_rules::Assembly::localization(reactions, &templates, base.dt, base.size)?;
+        let mut bytes = b"nerdss-add-v1".to_vec();
+        bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
+        bytes.extend_from_slice(&(raw.len() as u64).to_le_bytes());
+        bytes.extend_from_slice(raw.as_bytes());
+        bytes.extend_from_slice(template.as_bytes());
+        Ok(Self {
+            n,
+            dt: base.dt,
+            size: base.size,
+            time_write: base.time_write,
+            traj_write: base.traj_write,
+            restart_write: base.restart_write,
+            pdb_write: base.pdb_write,
+            checkpoint: base.checkpoint,
+            transition_write: None,
+            templates,
+            rules: Rules::default(),
+            implicit: None,
+            assembly: Some(assembly),
+            serial_neighbors: false,
+            fingerprint: checksum(&bytes),
+            serial_add: false,
+            before_add: Some(Box::new(base)),
+        })
+    }
+
+    fn compile(path: &Path, text: String, doc: Document) -> Result<Self> {
         let mut bytes = text.into_bytes();
         let mut p = doc.parameters;
         let mut b = doc.boundaries;
@@ -611,6 +686,8 @@ impl Model {
             implicit,
             serial_neighbors: false,
             fingerprint: checksum(&bytes),
+            serial_add: false,
+            before_add: None,
         })
     }
     /// Mixed-dimensional rod and membrane model with three products.
@@ -635,6 +712,18 @@ impl Model {
     /// True for the experimental rigid assembly engine.
     pub fn uses_assembly(&self) -> bool {
         self.assembly.is_some()
+    }
+    /// Reproduce serial restart placement at x=0 and random draw reuse for
+    /// comparison. Keep this disabled for ordinary simulations.
+    pub fn with_serial_add(mut self) -> Result<Self> {
+        if self.before_add.is_none() {
+            return Err("--serial-add requires -a".into());
+        }
+        if !self.serial_add {
+            self.serial_add = true;
+            self.fingerprint ^= checksum(b"serial-add");
+        }
+        Ok(self)
     }
     /// Restrict assembly candidates to C++ serial neighbor cells for comparison.
     /// This can omit reachable contacts in thin cells. Restarts require the same mode.

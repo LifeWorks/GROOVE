@@ -370,7 +370,16 @@ impl Simulation<'_> {
         let p = &self.particles[i];
         let t = &self.model.templates;
         let floor = -self.model.size[2] / 2.;
-        let product = &self.model.assembly.as_ref().unwrap().products[p.kind];
+        let (site, radius, angles) = if let Some(plane) = &self.model.implicit {
+            (
+                plane.site,
+                plane.radius,
+                plane.staged.ok_or("missing capture constraints")?,
+            )
+        } else {
+            let product = &self.model.assembly.as_ref().unwrap().products[p.kind];
+            (1, product.radius, product.angles)
+        };
         let origin = [p.center[0] + 0.1, p.center[1] - 0.1, floor];
         let virtual_partner = Particle {
             id: p.id,
@@ -383,7 +392,7 @@ impl Simulation<'_> {
             self.stage_group(
                 Endpoint {
                     particle: p.id,
-                    site: 1,
+                    site,
                 },
                 None,
             )?,
@@ -406,11 +415,11 @@ impl Simulation<'_> {
         };
         let initial = center(&bodies)?;
         let delta = sub(bodies[0].anchor(), bodies[1].anchor());
-        let change = sub(unit(delta)?.map(|v| v * (product.radius + shift)), delta);
+        let change = sub(unit(delta)?.map(|v| v * (radius + shift)), delta);
         for (_, p) in &mut bodies[0].members {
             p.center = add(p.center, change);
         }
-        product.angles.orient(&mut bodies, |_| {})?;
+        angles.orient(&mut bodies, |_| {})?;
         let pivot = bodies[1].members[0].1.center;
         let leg = unit(bodies[1].leg())?;
         let axis = cross(leg, [0., 0., 1.]);
