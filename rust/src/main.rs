@@ -10,8 +10,8 @@ const HELP: &str =
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native restart.rsdat from the same input
-  -a, --add       Extend a two-site implicit box on restart. Repeat for continuation.
-  --serial-add  C++ comparison only, place at x=0 and reuse placement draws
+  -a, --add       Extend a two-site implicit surface on restart. Repeat for continuation.
+  --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --export-cpp    Write a final C++ restart and GSL stream for state-change points
@@ -119,7 +119,7 @@ fn run() -> Result<(), String> {
     };
     if serial_add {
         model = model.with_serial_add()?;
-        eprintln!("C++ add comparison places new rods at x=0 and reuses their placement draws.");
+        eprintln!("C++ add comparison reuses placement draws and sets x=0 in boxes.");
     }
     if serial_neighbors {
         model = model.with_serial_neighbors()?;

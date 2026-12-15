@@ -16,6 +16,19 @@ pub(crate) struct Particle {
 }
 
 impl Particle {
+    pub(crate) fn place(id: ParticleId, kind: usize, model: &Model, rng: &mut Rng) -> Result<Self> {
+        for _ in 0..1024 {
+            let p = Self::create(id, kind, &model.templates[kind], model.size, rng)?;
+            if model
+                .sphere_radius()
+                .is_none_or(|r| crate::sphere::inside(&p, r))
+            {
+                return Ok(p);
+            }
+        }
+        Err("spherical placement failed".into())
+    }
+
     pub(crate) fn create(
         id: ParticleId,
         kind: usize,
@@ -156,24 +169,8 @@ impl<'a> Simulation<'a> {
             particles.try_reserve(t.copies).map_err(|e| e.to_string())?;
             for (count, states) in &t.groups {
                 for _ in 0..*count {
-                    let mut x = Particle::create(
-                        ParticleId(particles.len() as u64),
-                        kind,
-                        t,
-                        model.size,
-                        &mut rng,
-                    )?;
-                    if let Some(r) = model.sphere_radius() {
-                        for _ in 0..1024 {
-                            if crate::sphere::inside(&x, r) {
-                                break;
-                            }
-                            x = Particle::create(x.id, kind, t, model.size, &mut rng)?;
-                        }
-                        if !crate::sphere::inside(&x, r) {
-                            return Err("spherical placement failed".into());
-                        }
-                    }
+                    let mut x =
+                        Particle::place(ParticleId(particles.len() as u64), kind, model, &mut rng)?;
                     x.states.copy_from_slice(states);
                     particles.push(x);
                 }

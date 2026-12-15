@@ -7,24 +7,13 @@ from add_reference import cases, prepare, source
 from assembly_reference import extract_case, extract_tables
 from extract import digest
 
-run = Path(sys.argv[1]).resolve()
-assert (run / "job.log").read_text().splitlines()[-1] == "exit=0"
-out = Path(__file__).resolve().parents[1] / "tests/fixtures/add"
-out.mkdir(exist_ok=True)
-for case in cases:
-    base, extra, copies, coords = prepare(case)
-    before = run / (case+"-before")
-    assert (before / "short.inp").read_text() == base
-    extract_case(run, None, out, source, case+"-before")
-    name = case+"-after"
-    after = run / name
-    assert (after / "add.inp").read_text() == extra
+
+def extract_after(before, after, source, copies, out, name):
     assert (after / "restart.dat").read_bytes() == (before / "DATA/restart.dat").read_bytes()
     assert (after / "rng_state").read_bytes() == (before / "DATA/rng_state").read_bytes()
     for mol in source.glob("*.mol"):
         assert mol.read_bytes() == (after / mol.name).read_bytes()
     data = extract_tables(after, out, name)
-    (out / (name+".inp")).write_text(extra)
     rows = (data / "trajectory.xyz").read_bytes().splitlines(keepends=True)
     counts = (data / "copy_numbers_time.dat").read_text().splitlines()
     width = 6*copies+2
@@ -44,3 +33,20 @@ for case in cases:
         assert 0 <= cursor <= 624
         records.append(f"{step} {cursor} {counts[i+2]} {digest(b''.join(frame))}")
     (out / (name+".trace")).write_text("\n".join(records)+"\n")
+
+
+if __name__ == "__main__":
+    run = Path(sys.argv[1]).resolve()
+    assert (run / "job.log").read_text().splitlines()[-1] == "exit=0"
+    out = Path(__file__).resolve().parents[1] / "tests/fixtures/add"
+    out.mkdir(exist_ok=True)
+    for case in cases:
+        base, extra, copies, coords = prepare(case)
+        before = run / (case+"-before")
+        assert (before / "short.inp").read_text() == base
+        extract_case(run, None, out, source, case+"-before")
+        name = case+"-after"
+        after = run / name
+        assert (after / "add.inp").read_text() == extra
+        extract_after(before, after, source, copies, out, name)
+        (out / (name+".inp")).write_text(extra)

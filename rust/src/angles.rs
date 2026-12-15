@@ -596,6 +596,14 @@ impl Simulation<'_> {
         let anchored = groups
             .each_ref()
             .map(|g| self.model.uses_localization() && g.d[2] == 0.);
+        if let Some(sphere) = self.model.reservoir().and_then(|m| m.sphere(1)) {
+            if anchored.contains(&true) {
+                let [i, j] = ends.map(|e| self.slot(e.particle));
+                sphere.align_pair(&mut self.particles, i, j)?;
+                self.complexes = graph;
+                return Ok(());
+            }
+        }
         let mut projected = radius;
         if anchored == [true, true] {
             // Independently captured rods can retain different heights.
@@ -636,10 +644,13 @@ impl Simulation<'_> {
         let separation = distance(groups[0].anchor(), groups[1].anchor());
         if !separation.is_finite()
             || (separation / radius - 1.).abs() > 1e-9
-            || groups
-                .iter()
-                .flat_map(|g| &g.members)
-                .any(|(_, p)| !p.inside(self.model.size))
+            || groups.iter().flat_map(|g| &g.members).any(|(_, p)| {
+                !p.inside(self.model.size)
+                    || self
+                        .model
+                        .sphere_radius()
+                        .is_some_and(|r| !crate::sphere::inside(p, r))
+            })
         {
             return Err("invalid association distance or outside box".into());
         }

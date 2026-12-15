@@ -1,4 +1,4 @@
-//! Finite plane coupled to two explicit rod species. A virtual contact
+//! Finite surface coupled to two explicit rod species. A virtual contact
 //! contributes drag and occupancy without allocating a particle or an ID.
 use crate::{
     input::{Template, Vec3},
@@ -19,6 +19,7 @@ pub(crate) struct Reservoir {
 }
 #[derive(Debug)]
 struct Contact {
+    sphere: Option<crate::sphere::Sphere>,
     kernel: SurfaceKernel3D,
     shift: f64,
     release: f64,
@@ -34,8 +35,18 @@ pub(crate) fn valid_height(height: f64, shift: f64, offset: f64) -> bool {
 }
 
 impl Reservoir {
-    pub fn new(t: &[Template], dt: f64, size: Vec3, products: &[Product]) -> Result<Self> {
-        let area = size[0] * size[1];
+    pub fn new(
+        t: &[Template],
+        dt: f64,
+        size: Vec3,
+        products: &[Product],
+        spherical: bool,
+    ) -> Result<Self> {
+        let area = if spherical {
+            PI * size[0] * size[0]
+        } else {
+            size[0] * size[1]
+        };
         if !area.is_finite() || area <= 0. {
             return Err("invalid reservoir area".into());
         }
@@ -54,7 +65,23 @@ impl Reservoir {
                 return Err("insufficient clearance at implicit surface".into());
             }
             kernel.planar(p.radius, t[0].copies as f64 / area)?;
+            let sphere = spherical.then_some(crate::sphere::Sphere {
+                site: 1,
+                radius: size[0] * 0.5,
+                leg: t[kind].sites[0].offset[2],
+                lipid: t[0].sites[0].offset[2],
+                contact: p.radius,
+                shift,
+                staged: Some(p.angles),
+            });
+            if sphere
+                .as_ref()
+                .is_some_and(|s| s.radius <= s.shift + 2. * s.leg + s.contact)
+            {
+                return Err("insufficient sphere radius for rod pair".into());
+            }
             Ok(Contact {
+                sphere,
                 kernel,
                 shift,
                 rate,
@@ -74,6 +101,9 @@ impl Reservoir {
                 .ok_or("rod count overflow")?,
             contacts: [contact(1)?, contact(2)?],
         })
+    }
+    pub fn sphere(&self, kind: usize) -> Option<&crate::sphere::Sphere> {
+        self.contact(kind).sphere.as_ref()
     }
     fn contact(&self, kind: usize) -> &Contact {
         &self.contacts[kind - 1]
@@ -132,7 +162,7 @@ impl Contact {
 impl<'a> Simulation<'a> {
     // The parent uses a single attachment flag per rod and has no explicit
     // graph, site order or encounter history. All its events are mixed dimers.
-    pub(crate) fn extend_box(mut self, model: &'a crate::Model) -> Result<Self> {
+    pub(crate) fn extend_surface(mut self, model: &'a crate::Model) -> Result<Self> {
         if self.iteration > model.last_iteration() {
             return Err("add duration precedes checkpoint".into());
         }
@@ -152,9 +182,9 @@ impl<'a> Simulation<'a> {
         self.sites.sizes[3] = self.association_count();
         for _ in 0..template.copies {
             let id = crate::ParticleId(self.next_id);
-            let mut p = Particle::create(id, 2, template, model.size, &mut self.rng)?;
+            let mut p = Particle::place(id, 2, model, &mut self.rng)?;
             // read_restart restores x but leaves xLeft and xRight at zero.
-            if model.serial_add {
+            if model.serial_add && model.sphere_radius().is_none() {
                 p.center[0] = 0.;
             }
             self.next_id += 1;
@@ -219,6 +249,25 @@ impl Simulation<'_> {
             };
             if self.rng.uniform() < probability {
                 self.sites.attached[i] = false;
+                if let Some(sphere) = &contact.sphere {
+                    if n == 1 {
+                        let before = self.particles[i].center;
+                        sphere.release(&mut self.particles[i])?;
+                        let after = self.particles[i].center;
+                        for &j in &members {
+                            if j != i {
+                                let center = &mut self.particles[j].center;
+                                for k in 0..3 {
+                                    center[k] += after[k] - before[k];
+                                }
+                            }
+                        }
+                    }
+                    for j in members {
+                        frozen[j] = true;
+                    }
+                    continue;
+                }
                 let p = &self.particles[i];
                 let dz = plane.floor + plane.shift(self, &members) - p.offsets[1][2] - p.center[2];
                 for j in members {
@@ -244,8 +293,11 @@ impl Simulation<'_> {
         let p = &self.particles[i];
         let contact = plane.contact(p.kind);
         let leg = p.offsets[1];
-        let z =
-            (p.center[2] + leg[2] - plane.floor - self.model.templates[0].sites[0].offset[2]).abs();
+        let z = if let Some(sphere) = &contact.sphere {
+            sphere.gap(p)
+        } else {
+            (p.center[2] + leg[2] - plane.floor - self.model.templates[0].sites[0].offset[2]).abs()
+        };
         let group = self.members(i);
         let n = self.anchors(&group);
         let lipid = &self.model.templates[0];
@@ -286,7 +338,16 @@ impl Simulation<'_> {
             return Err("unavailable surface site".into());
         }
         if n == 0 {
-            self.align_capture(i, plane.contact(self.particles[i].kind).shift)?;
+            let contact = plane.contact(self.particles[i].kind);
+            if let Some(sphere) = &contact.sphere {
+                if group.len() == 1 {
+                    sphere.attach(&mut self.particles[i], &self.model.templates)?;
+                } else {
+                    sphere.align_pair(&mut self.particles, group[0], group[1])?;
+                }
+            } else {
+                self.align_capture(i, contact.shift)?;
+            }
         }
         self.sites.attached[i] = true;
         *free -= 1;
@@ -307,6 +368,21 @@ impl Simulation<'_> {
         if let Some(plane) = self.model.reservoir() {
             let n = self.anchors(indices);
             let d = self.reservoir_diffusion(indices, n);
+            if let Some(sphere) = plane.sphere(proposed[0].kind) {
+                if n == 0 {
+                    let step = self.rng.displacement([d; 3], plane.dt);
+                    crate::sphere::reflect_group(
+                        &mut proposed,
+                        step,
+                        sphere.radius - plane.shift(self, indices),
+                    )?;
+                } else if proposed.len() == 1 {
+                    sphere.move_bound(&mut proposed[0], d, plane.dt, &mut self.rng)?;
+                } else {
+                    sphere.move_pair(&mut proposed, d, plane.dt, &mut self.rng)?;
+                }
+                return Ok(proposed);
+            }
             let step = self
                 .rng
                 .displacement([d, d, if n == 0 { d } else { 0. }], plane.dt);
@@ -348,6 +424,10 @@ impl Simulation<'_> {
             return Err("invalid surface balance".into());
         }
         for (p, &attached) in self.particles.iter().zip(&self.sites.attached) {
+            if let Some(sphere) = plane.sphere(p.kind) {
+                sphere.validate(p, attached)?;
+                continue;
+            }
             if !attached {
                 continue;
             }

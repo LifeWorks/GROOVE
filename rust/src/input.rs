@@ -467,8 +467,8 @@ impl Model {
         Self::compile(path, text, doc)
     }
 
-    /// Compile a native restart extension. The existing box has one implicit
-    /// plane and one rod type. The add file supplies a second rod and two rules.
+    /// Compile a native restart extension. The existing model has one implicit
+    /// surface and one rod type. The add file supplies a second rod and two rules.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
@@ -477,11 +477,8 @@ impl Model {
         let doc = Document::parse(&text)?;
         let mut reactions = doc.reactions.clone();
         let base = Self::compile(path, text, doc)?;
-        if base.implicit.is_none()
-            || base.sphere_radius().is_some()
-            || base.templates[1].sites.len() != 2
-        {
-            return Err("addition requires a two-site implicit box restart".into());
+        if base.implicit.is_none() || base.templates[1].sites.len() != 2 {
+            return Err("addition requires a two-site implicit surface restart".into());
         }
         let raw = read(addition)?;
         let mut extra = Document::parse(&raw)?;
@@ -508,8 +505,13 @@ impl Model {
         // Geometry and kinetics use soluble-pair-first indexing internally.
         // The files keep declaration order, including the old product first.
         reactions.swap(0, 1);
-        let assembly =
-            crate::site_rules::Assembly::localization(reactions, &templates, base.dt, base.size)?;
+        let assembly = crate::site_rules::Assembly::localization(
+            reactions,
+            &templates,
+            base.dt,
+            base.size,
+            base.sphere_radius().is_some(),
+        )?;
         let mut bytes = b"nerdss-add-v1".to_vec();
         bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
         bytes.extend_from_slice(&(raw.len() as u64).to_le_bytes());
@@ -640,6 +642,7 @@ impl Model {
                     &templates,
                     dt,
                     size,
+                    false,
                 )?),
             )
         } else if templates.iter().any(|t| t.implicit) {
@@ -662,6 +665,7 @@ impl Model {
                     &templates,
                     dt,
                     size,
+                    false,
                 )?),
             )
         } else if let Some((limit, scale)) = geometry {
@@ -725,7 +729,7 @@ impl Model {
     pub fn uses_assembly(&self) -> bool {
         self.assembly.is_some()
     }
-    /// Reproduce serial restart placement at x=0 and random draw reuse for
+    /// Reproduce serial restart placement (x=0 in boxes) and random draw reuse for
     /// comparison. Keep this disabled for ordinary simulations.
     pub fn with_serial_add(mut self) -> Result<Self> {
         if self.before_add.is_none() {
@@ -751,7 +755,11 @@ impl Model {
     }
     /// Radius in nm for a spherical simulation.
     pub fn sphere_radius(&self) -> Option<f64> {
-        self.implicit.as_ref()?.sphere.as_ref().map(|s| s.radius)
+        self.implicit
+            .as_ref()
+            .and_then(|surface| surface.sphere.as_ref())
+            .or_else(|| self.reservoir()?.sphere(1))
+            .map(|s| s.radius)
     }
     /// Whether the model has a shared implicit surface.
     pub fn uses_implicit_surface(&self) -> bool {

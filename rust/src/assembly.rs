@@ -43,6 +43,14 @@ impl Mobility {
     }
 }
 
+#[derive(Clone, Default)]
+struct Candidates {
+    pairs: Vec<(Key, f64, f64)>,
+    // Earlier cells have already appended their contacts when this
+    // particle visits the implicit surface. Its outgoing pairs come next.
+    surface_at: usize,
+}
+
 impl Simulation<'_> {
     pub(crate) fn members(&self, i: usize) -> Vec<usize> {
         self.complexes
@@ -166,11 +174,10 @@ impl Simulation<'_> {
                 if fixed[idx] {
                     return Err("overlapping free sites in supplied coordinates".into());
                 }
-                self.particles[idx] = crate::simulation::Particle::create(
+                self.particles[idx] = crate::simulation::Particle::place(
                     self.particles[idx].id,
                     self.particles[idx].kind,
-                    &self.model.templates[self.particles[idx].kind],
-                    self.model.size,
+                    self.model,
                     &mut self.rng,
                 )?;
                 moved = true;
@@ -259,7 +266,7 @@ impl Simulation<'_> {
                         .chain(x.offsets.iter().map(|v| v[0]))
                         .all(|v| (x.center[0] + v + dx).abs() <= self.model.size[0] / 2.)
                 });
-                if fits {
+                if fits && self.model.sphere_radius().is_none() {
                     for k in members {
                         self.particles[k].center[0] += dx;
                     }
@@ -269,7 +276,7 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    fn site_candidates(&self, rule: &Assembly) -> Result<Vec<Vec<(Key, f64, f64)>>> {
+    fn site_candidates(&self, rule: &Assembly) -> Result<Vec<Candidates>> {
         let dt = self.model.dt;
         let mut mobilities = Vec::with_capacity(self.population());
         for (i, p) in self.particles.iter().enumerate() {
@@ -293,7 +300,7 @@ impl Simulation<'_> {
             maximum = values.iter().copied().fold(maximum, f64::max);
             speeds.push(values);
         }
-        let mut lists = vec![vec![]; self.population()];
+        let mut lists = vec![Candidates::default(); self.population()];
         if maximum == 0. {
             return Ok(lists);
         }
@@ -320,6 +327,10 @@ impl Simulation<'_> {
                 p.radius + 3. * (6. * relative * dt).sqrt() + lengths[0] + lengths[1]
             })
             .fold(0., f64::max);
+        let visits = rule
+            .reservoir
+            .as_ref()
+            .map(|_| crate::serial_order::visit_order(&self.particles, self.model.size, cell));
         crate::serial_order::order_sites(
             &mut contacts,
             &self.particles,
@@ -350,7 +361,7 @@ impl Simulation<'_> {
             } else {
                 rule.radius + 3. * (6. * d * dt).sqrt()
             };
-            let r = if planar {
+            let r = if planar && self.model.sphere_radius().is_none() {
                 let [x, y] = [c.a, c.b].map(|e| self.position(e));
                 (x[0] - y[0]).hypot(x[1] - y[1])
             } else {
@@ -358,8 +369,12 @@ impl Simulation<'_> {
             };
             if r < limit {
                 let entry = ([c.a, c.b], r, d);
-                lists[i].push(entry);
-                lists[j].push(entry);
+                lists[i].pairs.push(entry);
+                lists[j].pairs.push(entry);
+                if let Some(order) = &visits {
+                    let later = if order[i] < order[j] { j } else { i };
+                    lists[later].surface_at += 1;
+                }
             }
         }
         Ok(lists)
@@ -460,7 +475,18 @@ impl Simulation<'_> {
             if frozen[i] && !released[i] {
                 continue;
             }
-            for &(key, r, d) in contacts {
+            for position in 0..=contacts.pairs.len() {
+                if let Some(plane) = &rule.reservoir {
+                    if position == contacts.surface_at {
+                        trial.try_capture(plane, i, &mut frozen, &mut free)?;
+                        if frozen[i] && !released[i] {
+                            break;
+                        }
+                    }
+                }
+                let Some(&(key, r, d)) = contacts.pairs.get(position) else {
+                    break;
+                };
                 let [a, b] = key;
                 // Clearing a candidate after its partner binds suppresses
                 // its reaction probability but leaves the random draw.
@@ -501,11 +527,6 @@ impl Simulation<'_> {
                     break;
                 }
             }
-            if let Some(plane) = &rule.reservoir {
-                if !frozen[i] || released[i] {
-                    trial.try_capture(plane, i, &mut frozen, &mut free)?;
-                }
-            }
             if !visited[i] && !frozen[i] {
                 let indices = trial.members(i);
                 for &slot in &indices {
@@ -535,6 +556,9 @@ impl Simulation<'_> {
             trial
                 .rng
                 .displacement(self.model.templates[0].d, self.model.dt);
+            if self.model.sphere_radius().is_some() {
+                trial.rng.discard_retry_axes(false);
+            }
         }
         if !trial.resolve_overlaps(self, rule, &frozen)? {
             // If retries failed or a long jump generated a new conflict,
@@ -754,12 +778,12 @@ mod tests {
         let mut sim = parallel(&model, 1);
         let rules = model.assembly.as_ref().unwrap();
         let candidates = sim.site_candidates(rules).unwrap();
-        assert_eq!(candidates[0].len(), 1);
-        assert_eq!(candidates[0][0].2, 0.);
+        assert_eq!(candidates[0].pairs.len(), 1);
+        assert_eq!(candidates[0].pairs[0].2, 0.);
         let expected = 1. - (-3.01f64).exp();
         assert!(
             (rules.products[0]
-                .rate(&sim, candidates[0][0].0)
+                .rate(&sim, candidates[0].pairs[0].0)
                 .unwrap()
                 .close
                 - expected)
@@ -768,7 +792,7 @@ mod tests {
         );
         assert!((rules.products[0].correction - expected / 3.01).abs() < 1e-14);
         let before = sim.particles.iter().map(|p| p.center).collect::<Vec<_>>();
-        sim.bind_sites(rules, candidates[0][0].0, &mut [false; 2])
+        sim.bind_sites(rules, candidates[0].pairs[0].0, &mut [false; 2])
             .unwrap();
         assert_eq!(sim.complex_count(), 1);
         assert_eq!(sim.complexes.len(), 2);
@@ -777,7 +801,7 @@ mod tests {
             before,
             sim.particles.iter().map(|p| p.center).collect::<Vec<_>>()
         );
-        assert!(sim.site_candidates(rules).unwrap()[0].is_empty());
+        assert!(sim.site_candidates(rules).unwrap()[0].pairs.is_empty());
         sim.validate_sites(rules).unwrap();
         let mut other = small_model();
         let reverse = &mut other.assembly.as_mut().unwrap().products[0];
@@ -939,6 +963,7 @@ mod localization_tests {
                 model.dt,
                 model.size,
                 &rules.products,
+                false,
             )
             .unwrap(),
         );
@@ -961,6 +986,7 @@ mod localization_tests {
                 model.dt,
                 model.size,
                 &rules.products,
+                false,
             )
             .unwrap(),
         );
@@ -1041,6 +1067,92 @@ mod localization_tests {
     }
 
     #[test]
+    fn surface_draw_between_incoming_and_outgoing_contacts() {
+        let mut model = implicit_model();
+        model.size[0] = 400.;
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let rules = model.assembly.as_ref().unwrap();
+        // Same cell follows particle index. Across the x=0 boundary,
+        // the left cell visits first even if its particle has a higher ID.
+        for (a, b, expected) in [(2., 6., [0, 1]), (2., -2., [1, 0]), (-2., 2., [0, 1])] {
+            sim.particles[0].center = [a, 0., -374.];
+            sim.particles[1].center = [b, 0., -374.];
+            let lists = sim.site_candidates(rules).unwrap();
+            assert_eq!([lists[0].surface_at, lists[1].surface_at], expected);
+            assert!(lists.iter().all(|list| list.pairs.len() == 1));
+        }
+    }
+
+    #[test]
+    fn sphere_pair_binding_transport_and_release() {
+        let dir = std::path::Path::new("../sample_inputs/testAdd/sphere/1");
+        let mut model = Model::load_with_add(dir.join("parms.inp"), dir.join("add.inp")).unwrap();
+        for t in &mut model.templates[1..] {
+            t.copies = 1;
+            t.groups[0].0 = 1;
+        }
+        let base = model.before_add.as_mut().unwrap();
+        base.templates[1] = model.templates[1].clone();
+        let rules = model.assembly.as_mut().unwrap();
+        for p in &mut rules.products[1..] {
+            p.off = 1e15;
+        }
+        rules.reservoir = Some(
+            crate::reservoir::Reservoir::new(
+                &model.templates,
+                model.dt,
+                model.size,
+                &rules.products,
+                true,
+            )
+            .unwrap(),
+        );
+        let rules = model.assembly.as_ref().unwrap();
+        let surface = rules.reservoir.as_ref().unwrap();
+        for anchors in 0..=2 {
+            let mut sim = Simulation::new(model.before_add.as_ref().unwrap(), 123)
+                .unwrap()
+                .extend_surface(&model)
+                .unwrap();
+            let mut free = sim.surface_free().unwrap();
+            for (i, p) in sim.particles.iter_mut().enumerate() {
+                p.center = [i as f64 * 1.5, 0., 68.];
+            }
+            let attach = |sim: &mut Simulation<'_>, i, free: &mut usize| {
+                sim.iteration += 1;
+                sim.attach(surface, i, sim.members(i), &mut [false; 2], free)
+                    .unwrap();
+                sim.validate_sites(rules).unwrap();
+            };
+            for i in 0..anchors {
+                attach(&mut sim, i, &mut free);
+            }
+            sim.iteration += 1;
+            sim.bind_sites(
+                rules,
+                [Endpoint::new(0, 0), Endpoint::new(1, 0)],
+                &mut [false; 2],
+            )
+            .unwrap();
+            assert_eq!(sim.links().count(), 1);
+            sim.validate_sites(rules).unwrap();
+            for i in anchors..2 {
+                sim.particles = sim.move_sites(&[0, 1]).unwrap();
+                sim.validate_sites(rules).unwrap();
+                attach(&mut sim, i, &mut free);
+            }
+            assert_eq!(sim.surface_bound(), 2);
+            for _ in 0..10 {
+                sim.particles = sim.move_sites(&[0, 1]).unwrap();
+                sim.validate_sites(rules).unwrap();
+            }
+            sim.release_anchors(surface, &mut [false; 2]).unwrap();
+            assert_eq!(sim.surface_free(), Some(free + 2));
+            assert_eq!(sim.links().count(), 1);
+            sim.validate_sites(rules).unwrap();
+        }
+    }
+    #[test]
     fn both_components_anchored() {
         let model = model();
         let mut s = Simulation::new(&model, 123).unwrap();
@@ -1062,7 +1174,7 @@ mod localization_tests {
             assert_eq!(s.surface_count(ab), i as usize + 1);
             s.validate_sites(rules).unwrap();
         }
-        let (_, r, d) = s.site_candidates(rules).unwrap()[0][0];
+        let (_, r, d) = s.site_candidates(rules).unwrap()[0].pairs[0];
         assert!((r - 1.05).abs() < 1e-7);
         assert_eq!(d, 1.);
         let p = &rules.products[0];

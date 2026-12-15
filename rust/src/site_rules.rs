@@ -329,6 +329,7 @@ impl Assembly {
         templates: &[Template],
         dt: f64,
         size: Vec3,
+        spherical: bool,
     ) -> Result<Self> {
         let [first, second, third] = templates else {
             return Err("membrane localization requires two rods and one surface".into());
@@ -388,7 +389,7 @@ impl Assembly {
             local: true,
             reservoir: if m.implicit {
                 Some(crate::reservoir::Reservoir::new(
-                    templates, dt, size, &products,
+                    templates, dt, size, &products, spherical,
                 )?)
             } else {
                 None

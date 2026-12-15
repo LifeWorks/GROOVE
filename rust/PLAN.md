@@ -200,3 +200,8 @@ First compare the original 117-point rectangular example over a short interval a
 
 1. Use the existing serial two-site spherical traces as pre-add inputs. Restart the serial solver with a second template in an isolated directory on PBS. Check the restored geometry, added positions, surface occupancy, count tables and random state before choosing any compatibility policy.
 2. Evaluate whether the existing two-type machinery can support spherical groups, including groups attached through either or both members. Keep unsupported transitions explicit until movement, binding, release, persistence and replay are covered.
+
+## Stage 7q verification order
+
+1. Test the remaining explicit localization case under membrane_rev_localization. Both mobile species and the planar partner have the same in-plane diffusivity. Probe free movement, persistent and reversible encounters, and the full population on PBS. Check the explicit drag calculation independently of the implicit inference path.
+2. Check default fields in the serial parser for rigid assemblies. Cover omitted loop cooperation, invalid values and explicit unity with the same template. Re-run the inventory and classify newly accepted inputs before extending the release gate.

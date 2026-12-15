@@ -346,3 +346,16 @@ qsub rust/pbs/validation.pbs
 Use completed job IDs for the serial executable and its two-radius traces. At each radius compare a freely initialized rod, a near-wall start, 100 rods, rapid attachment and repeated release. Verify the two ends, center, event tables, counts and random cursor. Check every printed step against the reference and restore from each native snapshot. The two 100-rod regressions and the unmodified inputs run on PBS.
 
 Keep the original XYZ and digest for three single-rod cases. For a differing hash confirm the hash against the saved C++ frame, require the same row order, labels and step, and compare every Cartesian component in nm. At 341 nm the persistent capture frame at step 7 differs by one printed unit (0.000001 nm). Following repeated releases the largest measured deviations at 70 and 341 nm were 0.000009 and 0.000280 nm. The tests allow 0.000010 nm from step 4 and 0.000300 nm from step 3 respectively. The sign test in the serial normal-alignment routine did not explain the difference. The cause remains open. Other frames require exact hashes. No tolerance applies to counts, event tables, cursors or native replay.
+
+### Spherical restart extensions
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11,ROD_JOB=311667.bcm11 rust/pbs/sphere_add.pbs
+python3 -B rust/pbs/extract_sphere_add.py target/pbs/311683.bcm11 target/pbs/311667.bcm11
+cargo test --locked --offline -j1 --lib --test coupled sphere -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Replace the sample IDs with matching successful jobs. Extract the pre-add cases first. Check that the C++ reader used the exact restart and state bytes from step 10. As for the box, the trajectory omits the initial frame, duplicates the last one and counts nine rows per rod pair instead of six. Check the header discrepancy before normalization. Compare all common frames, the random stream cursors, counts, event and pair tables. Check v11 replay under both placement policies and reject switching modes. The native geometry test forces soluble binding before, between and after the two surface captures. It checks bond and site constraints during diffusion and after release. Use PBS for both 100+100 rod cases.
+
+To investigate particle order, use `qsub -v ROD_JOB=311667.bcm11,ADD_JOB=311683.bcm11 rust/pbs/compare_sphere_add.pbs`. The job preserves raw XYZ differences for both the full neighbor set and the restricted neighborhood. Inspect the diffs and the count output in job.log. Its exit code only covers running the diagnostic. The release tests enforce the comparisons. At step 12 of the 70 nm run the second species' rod with zero-based index 77 sees both a surface and a possible soluble contact. Early versions drew its pair variate first. In the serial cell traversal, each particle checks its surface after the pairs arriving from earlier cells and before outgoing pairs. Preserve this order even for an endpoint whose soluble partner has already had its own reaction draw.

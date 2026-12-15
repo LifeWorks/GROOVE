@@ -282,7 +282,7 @@ The planar capture rate for an already anchored pair uses the finite-density esc
 
 ## Add one type on restart
 
-Use a base model with an implicit membrane and one two-site rod in a reflecting box. Both intrinsic rates and a paired onRate3DMacro and offRateMacro are supported for this two-site attachment. The add file supplies a new final nItr, one additional rod type and the soluble pair and new attachment rules, in that order. Resolve each .mol beside the declaring input. The two rod types must have the same mobility, length and zero rotational diffusion. The existing product retains its output column before the new products. Sphere additions and arbitrary rule edits remain unsupported.
+Use a base model with an implicit membrane and one two-site rod type in a reflecting box or sphere. Both intrinsic rates and a paired onRate3DMacro and offRateMacro are supported for this two-site attachment. The add file supplies a new final nItr, one additional rod type and the soluble pair and new attachment rules, in that order. Resolve each .mol beside the declaring input. The two rod types must have the same mobility, length and zero rotational diffusion. The existing product retains its output column before the new products. Arbitrary rule edits remain unsupported.
 
 ```bash
 exe=target/debug/nerdss-rs
@@ -298,9 +298,24 @@ cp rust/tests/fixtures/add/occupied-after.inp "$work/add.inp"
 cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
 ```
 
-At the first addition, the v8 checkpoint supplies the original particles, occupancy, iteration, counters and stream. New particles receive fresh IDs and random positions throughout the box. The original particles stay fixed during placement. Subsequent v11 snapshots store the addition iteration alongside the v10 state. Repeat both input paths on continuation. The combined fingerprint prevents applying the addition twice or changing the files afterward. For PBS use ADD with INPUT, RESTART and UNTIL in run.pbs.
+At the first addition, the v8 checkpoint supplies the original particles, occupancy, iteration, counters and stream. New particles receive fresh IDs and random positions throughout the container. The original particles stay fixed during placement. Subsequent v11 snapshots store the addition iteration alongside the v10 state. Repeat both input paths on continuation. The combined fingerprint prevents applying the addition twice or changing the files afterward. For PBS use ADD with INPUT, RESTART and UNTIL in run.pbs.
 
-Use `--serial-add` only to compare a short run to the serial C++ restart behavior. It places added centers at x = 0, resets the random stream after placement and emulates the observed extra draws. This produces correlated placement and motion. Repeat the flag for continuation. The default stream advances through placement. The compatibility mode has limited evidence for other models and later interactions.
+Use `--serial-add` only to compare a short run to the serial C++ restart behavior. It resets the random stream after placement and emulates the observed extra draws. Only the box comparison places added centers at x = 0. This produces correlated placement and motion. Repeat the flag for continuation. The default stream advances through placement. The compatibility mode has limited evidence for other models and later interactions.
+
+### Adding rods in a sphere
+
+Use the same commands with a matched pair from `sample_inputs/testAdd/sphere` or its subdirectory `1`. For a short native example run the following after a debug build.
+
+```bash
+work=$(mktemp -d)
+cp sample_inputs/testAdd/sphere/1/*.mol "$work/"
+cp rust/tests/fixtures/sphere_rod/small-capture.inp "$work/base.inp"
+cp rust/tests/fixtures/add/sphere-1.inp "$work/add.inp"
+target/debug/nerdss-rs -f "$work/base.inp" -c rust/tests/fixtures/sphere_rod/small-capture.txt -s 123 --out "$work/start"
+target/debug/nerdss-rs -f "$work/base.inp" -a "$work/add.inp" -r "$work/start/restart.rsdat" --out "$work/added"
+```
+
+The sphere uses its physical surface area for the shared site density. Rejection sampling checks the center and both ends of every new rod. In the experimental pair geometry, two parallel rods on the surface have their outer sites at opposite ends of a chord of length sigma. A shared rotation about the sphere center moves the pair. The short serial addition traces test occupancy and single-rod transport. They do not establish C++ parity for joined pairs, which have separate geometric and conservation tests. The disk encounter kernel for two attached rods uses their 3D site separation as a local approximation.
 
 ## Files and restart behavior
 

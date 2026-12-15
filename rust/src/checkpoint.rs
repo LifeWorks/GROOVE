@@ -198,7 +198,7 @@ impl<'a> Simulation<'a> {
     fn decode(model: &'a Model, text: &str) -> Result<Self> {
         if let Some(original) = &model.before_add {
             if text.starts_with("NERDSS-RS 8 ") {
-                return Self::decode(original, text)?.extend_box(model);
+                return Self::decode(original, text)?.extend_surface(model);
             }
         }
         let (header, body) = text.split_once('\n').ok_or("missing checkpoint header")?;

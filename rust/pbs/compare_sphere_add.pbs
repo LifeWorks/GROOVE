@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -N nerdss-replay
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+before="$PWD/target/pbs/${ROD_JOB:?supply pre-add job ID}"
+after="$PWD/target/pbs/${ADD_JOB:?supply post-add job ID}"
+grep -qx 'exit=0' "$before/job.log"
+grep -qx 'exit=0' "$after/job.log"
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/src/pair/*.rs > "$run/manifest.sha256"
+cargo build -j1 --offline --locked
+exe="$run/cargo/debug/nerdss-rs"
+for name in small-population large-population; do
+    input="$before/$name/short.inp"
+    "$exe" -f "$input" -s 123 --out "$run/$name-before"
+    for policy in complete restricted; do
+        args=()
+        if [[ "$policy" = restricted ]]; then args=(--serial-neighbors); fi
+        out="$run/$name-$policy"
+        "$exe" -f "$input" -a "$after/$name/add.inp" -r "$run/$name-before/restart.rsdat" --serial-add "${args[@]}" --out "$out"
+        diff -U0 <(head -n 6020 "$after/$name/DATA/trajectory.xyz" | sed 's/^900$/600/') <(tail -n +603 "$out/trajectory.xyz") >"$out/xyz.diff" || test "$?" = 1
+        head -12 "$out/xyz.diff"
+        diff -U0 <(head -n 12 "$after/$name/DATA/copy_numbers_time.dat") "$out/copy_numbers_time.dat" || test "$?" = 1
+    done
+done

@@ -66,6 +66,19 @@ fn cell(point: Vec3, size: Vec3, dims: Cell) -> Cell {
     })
 }
 
+/// Order in which the serial loop reaches each particle's surface test.
+pub(crate) fn visit_order(particles: &[Particle], size: Vec3, cutoff: f64) -> Vec<(Cell, usize)> {
+    let dims = dimensions(size, cutoff, particles.len());
+    particles
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            let [x, y, z] = cell(p.center, size, dims);
+            ([z, y, x], i)
+        })
+        .collect()
+}
+
 pub(crate) fn order_sites(
     contacts: &mut Vec<Contact>,
     particles: &[Particle],

@@ -1320,12 +1320,23 @@ mod add {
             .with_serial_add()
             .unwrap();
         let name = format!("{case}-after");
+        check_added(&after, &model, &path, &name, rods, sites);
+    }
+
+    fn check_added(
+        after: &Temp,
+        model: &Model,
+        path: &Path,
+        name: &str,
+        rods: usize,
+        sites: usize,
+    ) {
         verify_trace(
-            &after,
-            &model,
+            after,
+            model,
             DIR,
-            &name,
-            || Simulation::restore(&model, &path).unwrap(),
+            name,
+            || Simulation::restore(model, path).unwrap(),
             |sim, counts| {
                 let [m, a, x, b, y, am, ab, bm]: [usize; 8] = counts.try_into().unwrap();
                 assert_eq!([a + ab, x + am, b + ab, y + bm], [rods; 4]);
@@ -1336,7 +1347,64 @@ mod add {
                 assert!(sim.snapshot().starts_with("NERDSS-RS 11 "));
             },
         );
-        check_events(&after, &name);
+        check_events(after, name);
+    }
+
+    fn sphere_add(mode: &str) {
+        for (label, folder, r, normal, dense) in [
+            ("small", "testAdd/sphere/1", 70., 3755, 3300),
+            ("large", "testAdd/sphere", 341., 24839, 79000),
+        ] {
+            let tmp = Temp::case(folder);
+            let key = format!("{label}-{mode}");
+            let file = Path::new(super::sphere_rod::DIR).join(&key);
+            fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+            let rods = if mode == "population" { 100 } else { 1 };
+            let sites = if mode == "capture" { dense } else { normal };
+            let base = Model::load(tmp.input()).unwrap();
+            let mut before = if mode == "capture" {
+                Simulation::with_coordinates(&base, 123, file.with_extension("txt"))
+            } else {
+                Simulation::new(&base, 123)
+            }
+            .unwrap();
+            for _ in 0..10 {
+                before.step().unwrap();
+            }
+            let path = tmp.0.join("boundary");
+            fs::write(&path, before.snapshot()).unwrap();
+            let extra = tmp.0.join("add.inp");
+            fs::copy(Path::new(DIR).join(format!("sphere-{rods}.inp")), &extra).unwrap();
+            let native = Model::load_with_add(tmp.input(), &extra).unwrap();
+            assert_eq!(native.sphere_radius(), Some(r));
+            let mut sim = Simulation::restore(&native, &path).unwrap();
+            assert_eq!(sim.surface_bound(), before.surface_bound());
+            assert_eq!(sim.association_count(), before.association_count());
+            let resume = tmp.0.join("native");
+            for _ in 0..5 {
+                sim.step().unwrap();
+            }
+            fs::write(&resume, sim.snapshot()).unwrap();
+            let mut split = Simulation::restore(&native, &resume).unwrap();
+            for _ in 0..5 {
+                sim.step().unwrap();
+                split.step().unwrap();
+            }
+            assert_eq!(sim.snapshot(), split.snapshot());
+            let serial = native.with_serial_add().unwrap();
+            assert!(Simulation::restore(&serial, resume).is_err());
+            check_added(&tmp, &serial, &path, &format!("sphere-{key}"), rods, sites);
+        }
+    }
+    #[test]
+    fn sphere_add_free_and_occupied() {
+        sphere_add("free");
+        sphere_add("capture");
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn sphere_add_populations() {
+        sphere_add("population");
     }
 
     #[test]
@@ -1348,7 +1416,13 @@ mod add {
     #[ignore = "population on PBS"]
     fn original_population() {
         compare("population");
-        for folder in ["testAdd", "testAdd/box", "testAdd/box/1"] {
+        for folder in [
+            "testAdd",
+            "testAdd/box",
+            "testAdd/box/1",
+            "testAdd/sphere",
+            "testAdd/sphere/1",
+        ] {
             let root = Path::new("../sample_inputs").join(folder);
             let input = root.join("parms.inp");
             let tmp = Temp::new();

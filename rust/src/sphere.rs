@@ -37,6 +37,49 @@ pub(crate) fn carrier(r: f64, rng: &mut Rng) -> Result<()> {
     Err("cannot initialize spherical carrier".into())
 }
 
+fn transport(center: Vec3, next: Vec3) -> Result<[f64; 4]> {
+    let [a, b, c] = radial(center, 1.)?;
+    let [x, y, z] = radial(next, 1.)?;
+    let axis = [b * z - c * y, c * x - a * z, a * y - b * x];
+    let sine = length(axis);
+    let cosine = a * x + b * y + c * z;
+    if sine > 1e-14 {
+        let (s, w) = (0.5 * sine.atan2(cosine)).sin_cos();
+        let [i, j, k] = radial(axis, s)?;
+        Ok([w, i, j, k])
+    } else if cosine < 0. {
+        Err("ambiguous antipodal surface motion".into())
+    } else {
+        Ok([1., 0., 0., 0.])
+    }
+}
+
+// Reflect all members together using the furthest center or site.
+// An extreme jump may require another reflection on the far side.
+pub(crate) fn reflect_group(group: &mut [Particle], mut step: Vec3, limit: f64) -> Result<()> {
+    for _ in 0..64 {
+        let mut furthest = [0.; 3];
+        for p in group.iter() {
+            let center = plus(p.center, step);
+            for v in std::iter::once([0.; 3]).chain(p.offsets.iter().copied()) {
+                let site = plus(center, v);
+                if length(site) > length(furthest) {
+                    furthest = site;
+                }
+            }
+        }
+        let norm = length(furthest);
+        if norm <= limit {
+            for p in group {
+                p.center = plus(p.center, step);
+            }
+            return Ok(());
+        }
+        step = plus(step, furthest.map(|v| v * (-2. * (norm - limit) / norm)));
+    }
+    Err("spherical reflection did not converge".into())
+}
+
 #[derive(Debug)]
 pub(crate) struct Sphere {
     pub radius: f64,
@@ -66,29 +109,44 @@ impl Sphere {
     pub fn diffuse(&self, p: &mut Particle, rod: &Template, dt: f64, rng: &mut Rng) -> Result<()> {
         let delta = rng.displacement(rod.d, dt);
         let rotation = euler(rng.displacement(rod.dr, dt));
-        let mut center = plus(p.center, delta);
         for leg in &mut p.offsets {
             *leg = rotate(rotation, *leg);
         }
-        let limit = self.radius - self.shift;
-        // Each reflection translates the entire particle using its furthest
-        // point. An extreme jump may require another reflection on the far side.
-        for _ in 0..64 {
-            let mut furthest = center;
-            for &v in &p.offsets {
-                let site = plus(center, v);
-                if length(site) > length(furthest) {
-                    furthest = site;
-                }
-            }
-            let norm = length(furthest);
-            if norm <= limit {
-                p.center = center;
-                return Ok(());
-            }
-            center = plus(center, furthest.map(|v| v * (-2. * (norm - limit) / norm)));
+        reflect_group(std::slice::from_mut(p), delta, self.radius - self.shift)
+    }
+
+    /// The supported pair has parallel, equal legs and a perpendicular
+    /// soluble bond. Place the two outer sites at the ends of a chord.
+    pub fn align_pair(&self, particles: &mut [Particle], i: usize, j: usize) -> Result<()> {
+        let [a, b] = [i, j].map(|k| particles[k].center);
+        let normal = radial(plus(a, b), 1.)?;
+        let delta: Vec3 = std::array::from_fn(|k| b[k] - a[k]);
+        let projection: f64 = delta.iter().zip(normal).map(|(x, y)| x * y).sum();
+        let tangent = std::array::from_fn(|k| delta[k] - projection * normal[k]);
+        let half = self.contact / 2.;
+        let axis = radial(tangent, half)?;
+        let height = (self.radius * self.radius - half * half).sqrt() - self.leg;
+        for (index, sign) in [(i, -1.), (j, 1.)] {
+            let p = &mut particles[index];
+            p.center = std::array::from_fn(|k| height * normal[k] + sign * axis[k]);
+            p.offsets[0] = normal.map(|x| -self.leg * x);
+            p.offsets[1] = normal.map(|x| self.leg * x);
         }
-        Err("spherical reflection did not converge".into())
+        Ok(())
+    }
+
+    pub fn move_pair(&self, pair: &mut [Particle], d: f64, dt: f64, rng: &mut Rng) -> Result<()> {
+        let [dx, dy, _] = rng.displacement([d, d, 0.], dt);
+        rng.discard_retry_axes(false);
+        let mid = plus(pair[0].center, pair[1].center).map(|v| v * 0.5);
+        let q = transport(mid, self.translate(mid, dx, dy)?)?;
+        for p in pair {
+            p.center = rotate(q, p.center);
+            for leg in &mut p.offsets {
+                *leg = rotate(q, *leg);
+            }
+        }
+        Ok(())
     }
 
     pub fn move_bound(&self, p: &mut Particle, d: f64, dt: f64, rng: &mut Rng) -> Result<()> {
@@ -100,19 +158,9 @@ impl Sphere {
         if self.staged.is_some() {
             // Transport the tilted rod along the great circle between
             // the old and new center directions.
-            let [a, b, c] = radial(p.center, 1.)?;
-            let [x, y, z] = radial(next, 1.)?;
-            let axis = [b * z - c * y, c * x - a * z, a * y - b * x];
-            let sine = length(axis);
-            let cosine = a * x + b * y + c * z;
-            if sine > 1e-14 {
-                let (s, w) = (0.5 * sine.atan2(cosine)).sin_cos();
-                let [i, j, k] = radial(axis, s)?;
-                for leg in &mut p.offsets {
-                    *leg = rotate([w, i, j, k], *leg);
-                }
-            } else if cosine < 0. {
-                return Err("ambiguous antipodal surface motion".into());
+            let q = transport(p.center, next)?;
+            for leg in &mut p.offsets {
+                *leg = rotate(q, *leg);
             }
             p.center = next;
             let site = plus(next, p.offsets[self.site]);
