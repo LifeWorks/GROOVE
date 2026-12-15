@@ -62,6 +62,9 @@ impl<'a> Simulation<'a> {
         if let Some(rule) = &model.rules.pair {
             sim.place_points(rule, &supplied)?;
         }
+        if let Some(rule) = &model.assembly {
+            sim.place_sites(rule, &supplied)?;
+        }
         sim.validate_pairs()?;
         Ok(sim)
     }

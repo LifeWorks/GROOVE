@@ -55,6 +55,11 @@ impl Complexes {
             .get(&id)
             .map_or(ComplexId(id), |entry| entry.key)
     }
+    pub fn members(&self, id: ParticleId) -> Option<&[usize]> {
+        self.owners
+            .get(&id)
+            .map(|entry| self.groups[entry.group].as_slice())
+    }
     pub fn linked(&self, id: ParticleId) -> bool {
         self.owners.contains_key(&id)
     }
@@ -192,7 +197,7 @@ impl Simulation<'_> {
         &mut self,
         edges: impl IntoIterator<Item = (Endpoint, Endpoint)>,
     ) -> Result<()> {
-        if self.model.rules.pair.is_some() {
+        if self.model.uses_dynamic_pairs() {
             return Err("fixed links cannot be mixed with dynamic pairs".into());
         }
         self.complexes = Complexes::build(self.model, &self.particles, edges)?;

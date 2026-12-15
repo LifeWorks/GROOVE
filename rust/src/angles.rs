@@ -143,6 +143,26 @@ fn turn_pair(
 }
 
 impl AssociationAngles {
+    pub(crate) fn validate_template(
+        &self,
+        t: &crate::input::Template,
+        sites: [usize; 2],
+    ) -> Result<()> {
+        self.check()?;
+        let base: Vec<_> = t.sites.iter().map(|s| s.offset).collect();
+        for i in 0..2 {
+            if self.phi[i].is_some() || (self.omega.is_some() && self.uses_normals()) {
+                let normal = world_normal(&base, &base, self.normals[i])?;
+                if self.phi[i].is_some() && unit(cross(unit(base[sites[i]])?, normal)).is_err() {
+                    return Err("phi requires a normal independent of the binding leg".into());
+                }
+            }
+            if self.phi[i].is_some() && matches!(self.theta[i],Some(v) if v==0. || v==PI) {
+                return Err("phi undefined at a collinear leg".into());
+            }
+        }
+        Ok(())
+    }
     fn uses_normals(&self) -> bool {
         self.theta.iter().flatten().any(|&v| (v - PI).abs() < 1e-10)
     }
@@ -290,7 +310,25 @@ impl Simulation<'_> {
         if self.model.uses_dynamic_pairs() || !radius.is_finite() || radius <= 0. {
             return Err("expected fixed links and a positive site distance".into());
         }
-        let graph = Complexes::build(self.model, &self.particles, self.links().chain([(a, b)]))?;
+        self.project_link([a, b], radius, angles)
+    }
+    pub(crate) fn project_link(
+        &mut self,
+        [a, b]: [Endpoint; 2],
+        radius: f64,
+        angles: AssociationAngles,
+    ) -> Result<()> {
+        let ends = [a, b];
+        let previous = if self.model.uses_dynamic_pairs() {
+            self.complexes.dynamic_bonds.clone()
+        } else {
+            self.links().collect()
+        };
+        let graph = Complexes::build(
+            self.model,
+            &self.particles,
+            previous.into_iter().chain([(a, b)]),
+        )?;
         if self.complexes.owner(a.particle) == self.complexes.owner(b.particle) {
             return Err("association rotation needs separate components".into());
         }

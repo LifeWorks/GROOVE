@@ -63,7 +63,7 @@ fn verify_trace<'a>(
     let mut split = start();
     let path = tmp.0.join("split.rsdat");
     let rows = xyz.split_inclusive('\n').collect::<Vec<_>>();
-    let width = 2 + 2 * sim.population();
+    let width = 2 + if model.uses_assembly() { 3 } else { 2 } * sim.population();
     assert_eq!(rows.len(), 11 * width);
     for (step, frame) in rows.chunks_exact(width).enumerate() {
         if step > 0 {
@@ -581,5 +581,70 @@ mod plane {
             t.replace(file, old, new);
             assert!(Model::load(t.input()).is_err());
         }
+    }
+}
+
+mod assembly {
+    use super::*;
+    const BASE: &str = "tests/fixtures/sites";
+    fn compare(template: &str, mode: &str) {
+        let name = format!("{template}-{mode}");
+        let tmp = Temp::case(template);
+        let file = Path::new(BASE).join(&name);
+        fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        assert!(model.uses_assembly());
+        let copies = if mode == "population" { 1000 } else { 2 };
+        verify_trace(
+            &tmp,
+            &model,
+            BASE,
+            &name,
+            || {
+                if matches!(mode, "contact" | "cycle") {
+                    Simulation::with_coordinates(&model, 123, file.with_extension("txt"))
+                } else {
+                    Simulation::new(&model, 123)
+                }
+                .unwrap()
+            },
+            |sim, values| {
+                let [a, b, n]: [usize; 3] = values.try_into().unwrap();
+                assert_eq!([a + n, b + n], [copies; 2]);
+                assert_eq!(sim.links().count(), n);
+                for (x, y) in sim.links() {
+                    assert_ne!(x.site, y.site);
+                    assert_eq!(sim.partner(y), Some(x));
+                }
+                assert!(sim.snapshot().starts_with("NERDSS-RS 5 "));
+            },
+        );
+        for (table, suffix) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                fs::read_to_string(Path::new(BASE).join(format!("{name}-{suffix}.txt"))).unwrap()
+            );
+        }
+    }
+    #[test]
+    fn small_oriented_cases() {
+        for template in ["homoTrimer", "hexamer"] {
+            for mode in ["free", "contact", "cycle"] {
+                compare(template, mode)
+            }
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn homo_population() {
+        compare("homoTrimer", "population")
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn hex_population() {
+        compare("hexamer", "population")
     }
 }

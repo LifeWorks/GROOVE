@@ -36,6 +36,7 @@ pub struct Model {
     pub(crate) size: Vec3,
     pub(crate) templates: Vec<Template>,
     pub(crate) rules: Rules,
+    pub(crate) assembly: Option<crate::assembly::Assembly>,
     pub(crate) fingerprint: u64,
 }
 
@@ -201,7 +202,7 @@ fn array(s: &str) -> Result<Vec3> {
         .try_into()
         .map_err(|_| "expected three components".into())
 }
-fn take(m: &mut Fields, key: &str) -> Result<String> {
+pub(crate) fn take(m: &mut Fields, key: &str) -> Result<String> {
     m.remove(key).ok_or_else(|| format!("missing {key}"))
 }
 pub(crate) fn remaining(m: &Fields) -> Result<()> {
@@ -224,7 +225,7 @@ fn require_disabled(map: &mut Fields, keys: &[&str]) -> Result<()> {
     Ok(())
 }
 impl Template {
-    fn parse(name: String, counts: &str, text: &str) -> Result<Self> {
+    fn parse(name: String, counts: &str, text: &str, assembly: bool) -> Result<Self> {
         let mut fields = Fields::new();
         let mut sites: Vec<Site> = Vec::new();
         let mut com = false;
@@ -315,6 +316,16 @@ impl Template {
         }
         let d = array(&take(&mut fields, "d")?)?;
         let dr = array(&take(&mut fields, "dr")?)?;
+        if assembly
+            && !matches!(
+                take(&mut fields, "checkoverlap")?
+                    .to_ascii_lowercase()
+                    .as_str(),
+                "true" | "1"
+            )
+        {
+            return Err("two-site assembly requires checkOverlap".into());
+        }
         require_disabled(
             &mut fields,
             &[
@@ -433,6 +444,21 @@ impl Model {
             .transpose()?;
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
         require_disabled(&mut p, &["fromrestart"])?;
+        let geometry = if p.contains_key("overlapseplimit")
+            && p.contains_key("scalemaxdisplace")
+            && doc.molecules.len() == 1
+        {
+            let limit = nonnegative(&take(&mut p, "overlapseplimit")?)?;
+            let scale = nonnegative(&take(&mut p, "scalemaxdisplace")?)?;
+            // Transition output requires countTransition on a template.
+            // Such templates are still rejected below.
+            if let Some(v) = p.remove("transitionwrite") {
+                interval(&v)?;
+            }
+            Some((limit, scale))
+        } else {
+            None
+        };
         remaining(&p)?;
         let size = array(&take(&mut b, "waterbox")?)?;
         let volume = size.iter().product::<f64>();
@@ -454,7 +480,7 @@ impl Model {
             let raw = read(&file)?;
             bytes.push(0);
             bytes.extend_from_slice(raw.as_bytes());
-            let t = Template::parse(name, &num, &raw)
+            let t = Template::parse(name, &num, &raw, geometry.is_some())
                 .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
                 return Err("diffusion variance overflow".into());
@@ -462,7 +488,20 @@ impl Model {
             templates.push(t);
         }
         let planar = templates.iter().any(|t| t.planar);
-        let rules = Rules::compile(doc.reactions, &templates, dt, volume)?;
+        let (rules, assembly) = if let Some((limit, scale)) = geometry {
+            (
+                Rules::default(),
+                Some(crate::assembly::Assembly::compile(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                    limit,
+                    scale,
+                )?),
+            )
+        } else {
+            (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
+        };
         if planar && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());
         }
@@ -477,6 +516,7 @@ impl Model {
             size,
             templates,
             rules,
+            assembly,
             fingerprint: checksum(&bytes),
         })
     }
@@ -488,9 +528,13 @@ impl Model {
     pub fn is_mixed(&self) -> bool {
         self.templates.iter().any(|t| t.planar) && !self.is_planar()
     }
-    /// True for the experimental reversible point-pair engine.
+    /// True for the experimental two-site rigid assembly engine.
+    pub fn uses_assembly(&self) -> bool {
+        self.assembly.is_some()
+    }
+    /// True for either reversible binding engine.
     pub fn uses_dynamic_pairs(&self) -> bool {
-        self.rules.pair.is_some()
+        self.rules.pair.is_some() || self.uses_assembly()
     }
 
     /// Iteration zero is the initial state, as in the C++ serial loop.

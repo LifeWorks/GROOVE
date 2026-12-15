@@ -121,3 +121,10 @@ First compare the original 117-point rectangular example over a short interval a
 2. Introduce endpoint-indexed reactions, independent site occupancy, effective diffusion about the component center, and loop rates. Verify the geometry and the encounter set separately before adding stochastic updates. Keep the current point engine and its v4 format intact.
 3. Account for conflicting reactions, movement of entire components, rollback, free-site overlap, per-product dissociation and constrained cycles. Include linked-state and free-site conservation and explicit errors for unimplemented combinations. Record both endpoints of encounters and their previous kernel data in a new checkpoint format. Require exact round trips, corruption tests and continuation with the original RNG.
 4. Distinguish unsupported inputs from short-run evidence. Inventory transition tables and output consumers. Use independent ensemble bounds and PBS population comparisons to document deviations prior to enabling any additional validation model.
+
+## Stage 7e verification order
+
+1. Characterize two-site assemblies containing several types. Capture short trajectories and transition tables for the three distinct-type validation inputs with independent copies of the original .mol files. Check product ordering, mixed macro-on and intrinsic-off units, conditional occupancy and any differences between C++ input intent and output.
+2. Separate matching by particle type, site and required neighbor occupancy from kinetics. Test distinct products, partner-specific occurrence counts and a single release draw per product. Check ambiguity and rate conversion before using the generalized rules in production.
+3. Compare transition and lifetime files with deterministic merges and splits. Preserve clocks, order and accumulated values in restart state. Check model identity, duplicate counters and out-of-range matrix indices. Keep the single-species v5 reader working.
+4. Expand the input inventory after standalone and resumed executions, population tests and release regressions on PBS. Retain any failed comparisons with explicit reproduction steps.

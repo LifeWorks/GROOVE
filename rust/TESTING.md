@@ -148,11 +148,11 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 16 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
+The current 13 rejected inputs have three groups of first failures. Some have additional requirements beyond the first diagnostic.
 
 | First failure | Inputs | Remaining model requirements |
 | --- | ---: | --- |
-| Unsupported parameter fields | 9 | clathrin, trimers and hexamer use multiple sites and oriented binding. Some use several competing rules. |
+| Unsupported parameter fields | 6 | clathrin and distinct-type trimers use multiple sites and oriented binding. Some use several competing rules. |
 | Extended surface sites or implicit lipids | 6 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
 | Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
 
@@ -218,3 +218,16 @@ Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/mixed.pbs`. Once the job succee
 Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/angles.pbs`. After exit=0, compare the job's angles.txt with tests/fixtures/angles.txt. The recorded probe is `311588.bcm11`. The probe calls the original rotation functions on two rigid bodies at fixed initial separation. For each of five settings it emits six stages, starting with the initial pose and then theta1, theta2, omega, phi1 and phi2. Each stage contains both centers and two sites per molecule. Missing rotations repeat the prior pose. Test equal and unequal rotational mobilities, translational fallback, an omitted phi and a collinear target using normals.
 
 Use `cargo test -j1 --locked --offline --lib angles::` for the 180 coordinate comparisons (Euclidean error below 2e-8 nm), independent final angles, coordinate frame covariance, rigid geometry and rollback. The original bulk path measures the combined mass center after rotation without imposing an additional translation. The surface correction is separate. Use `cargo test -j1 --locked --offline --test complexes oriented_components` to exercise the public API with a v2 snapshot and 60-step continuation. Require exact snapshots after each step and a squared site-distance error below 1e-12 nm².
+
+### Dynamic two-site assembly
+
+Use `cargo test -j1 --locked --offline --test assembly` and `cargo test -j1 --locked --offline --test coupled assembly::` for small cases. Invalid parameters, distorted geometry, altered counters, equal endpoints and changed diffusion must be rejected even after recomputing a checksum. Two surviving orders between the same particles must remain distinct. Check cancellation by both separation and displacement limits. Test CLI split-run equivalence and compare every frame with the serial reference.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/sites.pbs
+python3 -B rust/pbs/extract_sites.py target/pbs/311598.bcm11
+qsub -v SOURCE_JOB=311598.bcm11 rust/pbs/compare_sites.pbs
+qsub rust/pbs/validation.pbs
+```
+
+Substitute the new successful reference job ID before extracting or comparing. The comparison job writes diagnostic diffs of raw XYZ, counts and events. A single repeated final C++ frame, row and event block are expected. The validation job checks the normalized data. The two molecules in a contact probe are positioned from the initial orientations of a separate free run. Site ordering depends on serial cell traversal and the order of earlier releases. Test both homoTrimer and hexamer with free motion, binding, repeated release and the full 1,000-body population. For the three unmodified inputs, run through step ten, restore from five and require the same final snapshot. For ring closure with two parallel site pairs, compare 4,096 trials with `1 - exp(-3.01)` to within six binomial standard errors. Check cancellation and acceptance of loop release separately.

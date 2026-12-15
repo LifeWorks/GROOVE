@@ -1,6 +1,6 @@
 # Native serial NERDSS in Rust
 
-The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups and a restricted reversible point-pair model in a reflecting rectangular box. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and a restricted two-site assembly model in a reflecting rectangular box. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
 ## Quick start
 
@@ -42,7 +42,7 @@ A successful comparison prints nothing. The default output is a new directory na
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, dynamic multisite binding, explicit checkOverlap, spherical and compartment models, implicit lipids, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the two-site assembly model, spherical and compartment models, implicit lipids, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -188,7 +188,23 @@ assert_eq!(sim.complex_count(), 4);
 # Ok::<(), String>(())
 ```
 
-The operation moves every member of both components, preserves existing links and consumes no random numbers. An invalid axis, inconsistent constraint, occupied endpoint or wall crossing leaves the simulation unchanged. This API applies fixed constraints and does not check overlap with other components. The resulting pose and link are stored in native v2 snapshots. Stochastic oriented assembly and loop closure still require separate model support.
+The operation moves every member of both components, preserves existing links and consumes no random numbers. An invalid axis, inconsistent constraint, occupied endpoint or wall crossing leaves the simulation unchanged. This API applies fixed constraints and does not check overlap with other components. The resulting pose and link are stored in native v2 snapshots. The two-site solver below uses the same rotations with its own event and overlap tests.
+
+## Experimental two-site assembly
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/homoTrimer/parmTri6.inp --check
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/closed_homoTrimer/parmTri6.inp --check
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp --check
+```
+
+These examples request up to a billion iterations. Submit simulations through PBS. The measured comparisons cover ten steps.
+
+- Use one freely translating isotropic 3D type with two different stateless sites away from COM, positive mass and checkOverlap enabled. Supply one reversible rule, intrinsic rates, positive sigma, two normals, five angles and loopCoopFactor. The parser accepts M_PI and nan. Set overlapSepLimit and scaleMaxDisplace explicitly. The optional bindRadSameCom defaults to 1.1. The transitionWrite interval is checked, but this solver does not yet enable countTransition or write transition tables.
+- An endpoint can have one partner. Binding rotates all members of two components, then checks walls, center exclusion and maximum displacement. A loop within a component can close without moving it. A failed pose leaves the components separate. Nearby free sites are checked after motion. An overlapping proposal can trigger ten rounds of rigid redraws. If an overlap remains, the step restores particle geometry, links and counters, keeps the advanced random stream and clears encounter weights.
+- Distinct-site encounters use the translational mobility of the components plus the rotational contribution at each site's distance from the component center. A loop within bindRadSameCom times sigma uses mean `0.602 * onRate3Dka * loopCoopFactor * timeStep`. Its probability is one minus the exponential of the negative mean. A release that leaves a loop connected is thinned by this probability divided by the mean, with limiting value one at zero.
+- Copy numbers report each free site and the bound product separately. The event tables distinguish loop count, failed placements, dimer formation and assembly by size of the smaller component. The native v5 snapshot includes both endpoint IDs and sites, diffusion coefficients, survivor weights, free-site order, bond order and cumulative counters. A v5 file requires the same input and templates.
+- The comparison does not cover all orderings or long runs. Trial poses that would cross a wall are rejected. Degenerate poses and wall failures share the span counter. The overlap fallback and group retry order can diverge from C++. Large assemblies currently copy and rebuild component data on binding and release.
 
 ## Files and restart behavior
 
@@ -211,7 +227,7 @@ Each segment writes both endpoints once and uses absolute intervals between them
 
 Independent particles and fixed groups write v2. Its first payload line stores the input fingerprint, iteration, particle count, MT19937 cursor, next particle ID and number of fixed links. The 624 RNG words precede particle rows with ID, type, center, site offsets and states. The final rows contain each fixed link once. Restore derives component membership from those links, so omit `--links` on restart. The v1 reader assigns IDs in the saved row order and starts with no links. IDs before v1 import cannot be reconstructed.
 
-Dynamic models write v4 and accept v3 and v4. Link rows preserve bond creation order for the dissociation sampler. The public `links()` iterator remains sorted. Older v3 files load in their stored order, but their original creation order cannot be recovered. For exact replay use the same solver revision and toolchain. The v3 payload extends v2 with a row count after the links, then one row per surviving encounter in ascending ID order. Each row holds the two particle IDs, the separation used before diffusion and the accumulated weight. Restore checks population order, free and bound geometry, history keys, distances and weights, then reconstructs the survival probability from the original model. Never append these rows manually to a v2 file.
+Dynamic point models write v4 and accept v3 and v4. Link rows preserve bond creation order for the dissociation sampler. The public `links()` iterator remains sorted. Older v3 files load in their stored order, but their original creation order cannot be recovered. For exact replay use the same solver revision and toolchain. The v3 payload extends v2 with a row count after the links, then one row per surviving encounter in ascending ID order. Each row holds the two particle IDs, the separation used before diffusion and the accumulated weight. Restore checks population order, free and bound geometry, history keys, distances and weights, then reconstructs the survival probability from the original model. Never append these rows manually to a v2 file.
 
 Version 4 adds the counter origin and cumulative association count after the link count on the first payload line. Read them with `Simulation::association_origin()` and `Simulation::association_count()`. New runs start at zero. A v3 file cannot recover earlier association events. When loading v3, counting starts from zero at the saved iteration. The origin file and subsequent v4 snapshots preserve that boundary. Current pair counts always include surviving links from before the boundary.
 

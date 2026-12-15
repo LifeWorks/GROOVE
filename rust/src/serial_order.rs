@@ -66,6 +66,29 @@ fn cell(point: Vec3, size: Vec3, dims: Cell) -> Cell {
     })
 }
 
+pub(crate) fn order_sites(
+    contacts: &mut [Contact],
+    particles: &[Particle],
+    size: Vec3,
+    cutoff: f64,
+    reverse: &[bool],
+) {
+    let dims = dimensions(size, cutoff, particles.len());
+    // For the same pair of molecules the first visited molecule's free
+    // interface list determines which contact gets the first draw.
+    contacts.sort_by_key(|c| {
+        let key = |end: crate::Endpoint| {
+            let i = end.particle.0 as usize;
+            let [x, y, z] = cell(particles[i].center, size, dims);
+            (z, y, x, i, end.site ^ usize::from(reverse[i]))
+        };
+        let a = key(c.a);
+        let b = key(c.b);
+        a.min(b).4
+    });
+    order(contacts, particles, size, cutoff)
+}
+
 pub(crate) fn order(contacts: &mut [Contact], particles: &[Particle], size: Vec3, cutoff: f64) {
     if contacts.len() < 2 {
         return;
@@ -75,7 +98,7 @@ pub(crate) fn order(contacts: &mut [Contact], particles: &[Particle], size: Vec3
         let [x, y, z] = cell(particles[i].center, size, dims);
         ([z, y, x], i)
     };
-    contacts.sort_unstable_by_key(|c| {
+    contacts.sort_by_key(|c| {
         let a =
             index(crate::turnover::point_slot(particles, c.a.particle).expect("live candidate"));
         let b =

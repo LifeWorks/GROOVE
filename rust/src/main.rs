@@ -87,7 +87,9 @@ fn run() -> Result<(), String> {
         return Err("--contacts only reads the starting state, omit --out and --until".into());
     }
     let model = Model::load(&path)?;
-    if model.uses_dynamic_pairs() {
+    if model.uses_assembly() {
+        eprintln!("Experimental two-site assembly. Encounter ordering, rejection and loop dynamics may differ from C++.");
+    } else if model.uses_dynamic_pairs() {
         eprintln!("Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.");
     }
     if check {

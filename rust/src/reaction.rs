@@ -12,7 +12,7 @@ pub(crate) struct Pattern {
     pub state: Option<usize>,
 }
 impl Pattern {
-    fn parse(text: &str, templates: &[Template]) -> Result<Self> {
+    pub(crate) fn parse(text: &str, templates: &[Template]) -> Result<Self> {
         let (name, site) = text
             .strip_suffix(')')
             .and_then(|s| s.split_once('('))

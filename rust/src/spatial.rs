@@ -92,6 +92,26 @@ impl Simulation<'_> {
                 })
         })
     }
+    // Give each particle a separate key when looking for loop closure.
+    pub(crate) fn all_free_sites(&self, radius: f64) -> Result<Vec<Contact>> {
+        let mut pairs = Vec::new();
+        visit(
+            self.sites()
+                .filter(|p| self.partner(p.key).is_none())
+                .map(|mut p| {
+                    p.owner = ComplexId(p.key.particle);
+                    p
+                }),
+            radius,
+            |pair| {
+                if pair.a.site != pair.b.site {
+                    pairs.push(pair);
+                }
+                true
+            },
+        )?;
+        Ok(pairs)
+    }
     /// All unordered inter-component site pairs within an inclusive cutoff in nm.
     /// Rebuilt on each call and sorted by stable IDs. No RNG draws.
     pub fn nearby_sites(&self, cutoff: f64) -> Result<Vec<Contact>> {

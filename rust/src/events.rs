@@ -46,6 +46,9 @@ impl EventTables {
                 columns.insert(key, 0);
             }
         }
+        if sim.model.uses_assembly() {
+            columns.insert([0, 0], 0);
+        }
         write!(pairs, "TIME(s)\t")?;
         for [a, b] in columns.keys() {
             let t = &sim.model.templates;
@@ -85,9 +88,31 @@ impl EventTables {
         // Single-site points cannot close loops or attempt oriented joins.
         // Free-motion retries are not rejected associations.
         let hits = sim.association_count();
-        writeln!(self.pairs, "0\t0\t0\t0\t0\t0\t0\t{hits}")?;
+        let loops = if sim.model.uses_assembly() {
+            sim.complexes.len() + sim.complex_count() - sim.population()
+        } else {
+            0
+        };
+        let [partner, system, span, displace] = sim.sites.rejected;
+        writeln!(
+            self.pairs,
+            "{loops}\t{partner}\t{system}\t{span}\t0\t{displace}\t0\t{hits}"
+        )?;
         writeln!(self.events, "time (s): {time}")?;
-        if hits > 0 {
+        if sim.model.uses_assembly() {
+            for (i, n) in sim.sites.sizes.iter().enumerate() {
+                if *n == 0 {
+                    continue;
+                }
+                let label = match i {
+                    0 => "dimers".to_owned(),
+                    1..=9 => format!("n={i}"),
+                    19 => "n>100".to_owned(),
+                    _ => format!("n={} to {}", (i - 9) * 10, (i - 9) * 10 + 9),
+                };
+                writeln!(self.events, "3D {label}: {n}")?;
+            }
+        } else if hits > 0 {
             let dimension = if sim.model.is_planar() {
                 "2D"
             } else if sim.model.is_mixed() {

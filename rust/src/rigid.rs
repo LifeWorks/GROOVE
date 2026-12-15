@@ -9,7 +9,7 @@ use crate::{
 
 #[derive(Debug)]
 pub(crate) struct Body {
-    center: Vec3,
+    pub(crate) center: Vec3,
     pub(crate) d: Vec3,
     pub(crate) dr: Vec3,
 }

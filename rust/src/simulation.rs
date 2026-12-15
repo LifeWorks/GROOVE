@@ -121,6 +121,7 @@ pub struct Simulation<'a> {
     pub(crate) next_id: u64,
     pub(crate) complexes: Complexes,
     pub(crate) associations: crate::events::Associations,
+    pub(crate) sites: crate::assembly::SiteState,
     pub(crate) history: crate::binding::History,
 }
 impl<'a> Simulation<'a> {
@@ -151,11 +152,15 @@ impl<'a> Simulation<'a> {
             particles,
             rng,
             iteration: 0,
+            sites: Default::default(),
             history: Default::default(),
             associations: Default::default(),
         };
         if let Some(rule) = &model.rules.pair {
             sim.place_points(rule, &[])?;
+        }
+        if let Some(rule) = &model.assembly {
+            sim.place_sites(rule, &[])?;
         }
         Ok(sim)
     }
@@ -193,6 +198,9 @@ impl<'a> Simulation<'a> {
         }
         if let Some(rule) = &model.rules.pair {
             return self.step_pair(rule);
+        }
+        if let Some(rule) = &model.assembly {
+            return self.step_sites(rule);
         }
         let mut vacant = vec![];
         for &(pattern, p) in &model.rules.removal {

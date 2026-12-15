@@ -6,11 +6,11 @@ clathrin/parms_clath_kon0.2uM.inp	1	7	unsupported fields: overlapseplimit
 clathrin/parms_clath_kon100uM.inp	1	7	unsupported fields: overlapseplimit
 clathrin/parms_clath_kon1uM.inp	1	7	unsupported fields: overlapseplimit
 clock_model/clock_model.inp	6	13	ok
-closed_homoTrimer/parmTri6.inp	1	1	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
+closed_homoTrimer/parmTri6.inp	1	1	ok
 create_destroy/create.inp	2	2	ok
 hetTrimer/parm_autodiff_hetTri.inp	3	3	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
-hexamer/parms_phex.inp	1	1	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
-homoTrimer/parmTri6.inp	1	1	unsupported fields: overlapseplimit, scalemaxdisplace, transitionwrite
+hexamer/parms_phex.inp	1	1	ok
+homoTrimer/parmTri6.inp	1	1	ok
 implicit_lipid/parms.inp	2	1	implicit_lipid/IL.mol: unsupported isimplicitlipid=true
 mem_localization/LargeBox/IL/parms.inp	3	3	mem_localization/LargeBox/IL/M.mol: unsupported isimplicitlipid=true
 mem_localization/SmallBox/FastDsol/EL/parms.inp	3	3	mem_localization/SmallBox/FastDsol/EL/M.mol: expected a planar point with isotropic xy diffusion, no rotation or states

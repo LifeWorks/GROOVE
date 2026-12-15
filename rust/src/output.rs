@@ -44,6 +44,9 @@ impl Simulation<'_> {
                 write!(out, ",{}", rule.product)?;
             }
         }
+        if let Some(rule) = &self.model.assembly {
+            write!(out, ",{}", rule.product)?;
+        }
         writeln!(out)
     }
     fn counts(
@@ -75,6 +78,16 @@ impl Simulation<'_> {
                 continue;
             }
             for (site, &state) in x.states.iter().enumerate() {
+                if self.model.uses_assembly()
+                    && self
+                        .partner(crate::Endpoint {
+                            particle: x.id,
+                            site,
+                        })
+                        .is_some()
+                {
+                    continue;
+                }
                 counts[x.kind][site][state] += 1
             }
         }
@@ -125,6 +138,9 @@ impl Simulation<'_> {
             for n in products {
                 write!(out, ",{n}")?;
             }
+        }
+        if self.model.uses_assembly() {
+            write!(out, ",{}", self.complexes.len())?;
         }
         writeln!(dimers)?;
         writeln!(out)

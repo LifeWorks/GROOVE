@@ -324,6 +324,7 @@ impl Simulation<'_> {
             particles: self.particles.clone(),
             rng: self.rng.clone(),
             complexes: Complexes::default(),
+            sites: Default::default(),
             history: History::new(),
             associations: self.associations,
         };

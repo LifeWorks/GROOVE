@@ -35,6 +35,8 @@ impl Temp {
                 "michaelis_menten" => root.join("michaelis.inp"),
                 "bimolecular_reversible/rev_2D" => root.join("parms2D.inp"),
                 "bimolecular_reversible/rev_3Dto2D" => root.join("parms3dto2d.inp"),
+                "homoTrimer" | "closed_homoTrimer" => root.join("parmTri6.inp"),
+                "hexamer" => root.join("parms_phex.inp"),
                 "clock_model" => root.join("clock_model.inp"),
                 _ => Path::new("tests/fixtures").join(name).join("short.inp"),
             },

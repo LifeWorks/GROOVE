@@ -7,6 +7,7 @@
 //! # Ok::<(), String>(())
 //! ```
 mod angles;
+mod assembly;
 mod binding;
 mod checkpoint;
 mod complex;

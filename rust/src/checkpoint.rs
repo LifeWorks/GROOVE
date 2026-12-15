@@ -99,6 +99,30 @@ impl<'a> Simulation<'a> {
                 .unwrap();
             }
             4
+        } else if self.model.uses_assembly() {
+            for v in self.sites.sizes.into_iter().chain(self.sites.rejected) {
+                write!(body, "{v} ").unwrap();
+            }
+            writeln!(body, "{}", self.sites.history.len()).unwrap();
+            for &flag in &self.sites.reverse {
+                body.push(if flag { '1' } else { '0' });
+            }
+            body.push('\n');
+            for ([a, b], (d, event)) in &self.sites.history {
+                writeln!(
+                    body,
+                    "{} {} {} {} {} {} {}",
+                    a.particle.0,
+                    a.site,
+                    b.particle.0,
+                    b.site,
+                    d,
+                    event.distance(),
+                    event.weight()
+                )
+                .unwrap();
+            }
+            5
         } else {
             2
         };
@@ -116,10 +140,12 @@ impl<'a> Simulation<'a> {
             .ok_or("missing checkpoint checksum")?;
         let legacy = match version {
             "NERDSS-RS 1" => true,
-            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" => false,
+            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
-        if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some() {
+        if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some()
+            || (version == "NERDSS-RS 5") != model.uses_assembly()
+        {
             return Err("incompatible pair checkpoint version".into());
         }
         if digest != format!("{:016x}", checksum(body.as_bytes())) {
@@ -144,12 +170,13 @@ impl<'a> Simulation<'a> {
             return Err("invalid checkpoint counters".into());
         }
         let associations = match version {
-            "NERDSS-RS 4" => {
+            "NERDSS-RS 4" | "NERDSS-RS 5" => {
                 let since = tokens.get::<u64>()?;
                 let total = tokens.get::<u64>()?;
                 if since > iteration
                     || total > (iteration - since).saturating_mul(next_id / 2)
-                    || (since == 0 && total < links as u64)
+                    || (!model.uses_assembly() && since == 0 && total < links as u64)
+                    || (model.uses_assembly() && since != 0)
                 {
                     return Err("invalid association counters".into());
                 }
@@ -209,6 +236,7 @@ impl<'a> Simulation<'a> {
             next_id,
             particles,
             complexes: Default::default(),
+            sites: Default::default(),
             history: Default::default(),
             associations,
         };
@@ -243,6 +271,35 @@ impl<'a> Simulation<'a> {
                 }
             }
             sim.validate_pairs()?;
+        }
+        if let Some(rule) = &model.assembly {
+            for value in sim.sites.sizes.iter_mut().chain(&mut sim.sites.rejected) {
+                *value = tokens.get()?;
+            }
+            let histories = tokens.get::<usize>()?;
+            if histories > body.len() / 14 {
+                return Err("invalid site history length".into());
+            }
+            if count > 0 {
+                let order = tokens.0.next().ok_or("missing site order")?;
+                if order.len() != count || !order.bytes().all(|c| matches!(c, b'0' | b'1')) {
+                    return Err("invalid site order".into());
+                }
+                sim.sites.reverse = order.bytes().map(|c| c == b'1').collect();
+            }
+            for _ in 0..histories {
+                let key = [
+                    Endpoint::new(tokens.get()?, tokens.get()?),
+                    Endpoint::new(tokens.get()?, tokens.get()?),
+                ];
+                let d = tokens.get()?;
+                let k = crate::PairKernel3D::new(d, model.dt, rule.radius, rule.rate)?;
+                let event = k.weighted(tokens.get()?, tokens.get()?)?;
+                if sim.sites.history.insert(key, (d, event)).is_some() {
+                    return Err("duplicate site history".into());
+                }
+            }
+            sim.validate_sites(rule)?;
         }
         if tokens.0.next().is_some() {
             return Err("unexpected checkpoint fields".into());
