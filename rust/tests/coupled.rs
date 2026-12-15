@@ -865,3 +865,87 @@ mod branches {
         }
     }
 }
+
+mod implicit {
+    use super::*;
+    const BASE: &str = "tests/fixtures/implicit";
+    fn compare(name: &str) {
+        let tmp = Temp::case("implicit_lipid");
+        let file = Path::new(BASE).join(name);
+        fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        assert!(model.uses_implicit_surface());
+        let capacity = if matches!(name, "contact" | "cycle") {
+            3900
+        } else {
+            500
+        };
+        let copies = if name == "population" { 200 } else { 1 };
+        verify_trace(
+            &tmp,
+            &model,
+            BASE,
+            name,
+            || {
+                if matches!(name, "free" | "population") {
+                    Simulation::new(&model, 123)
+                } else {
+                    Simulation::with_coordinates(&model, 123, file.with_extension("txt"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let [lipids, b, m, bound]: [usize; 4] = counts.try_into().unwrap();
+                assert_eq!(lipids + bound, capacity);
+                assert_eq!(b, copies);
+                assert_eq!(m + bound, copies);
+                assert_eq!(sim.surface_bound(), bound);
+                assert_eq!(sim.surface_free(), Some(lipids));
+                assert_eq!(sim.population(), copies);
+                assert_eq!(sim.links().count(), 0);
+                assert!(sim.snapshot().starts_with("NERDSS-RS 8 "));
+            },
+        );
+        for (table, suffix) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                fs::read_to_string(Path::new(BASE).join(format!("{name}-{suffix}.txt"))).unwrap()
+            );
+        }
+    }
+    #[test]
+    fn plane_attachment_release_and_surface_motion() {
+        for name in ["free", "near", "contact", "cycle"] {
+            compare(name);
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn implicit_population() {
+        compare("population");
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn original_implicit_continuation() {
+        let tmp = Temp::case("implicit_lipid");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut direct = Simulation::new(&model, 123).unwrap();
+        let mut split = Simulation::new(&model, 123).unwrap();
+        for _ in 0..10 {
+            direct.step().unwrap();
+        }
+        for _ in 0..5 {
+            split.step().unwrap();
+        }
+        let path = tmp.0.join("state");
+        fs::write(&path, split.snapshot()).unwrap();
+        let mut restored = Simulation::restore(&model, path).unwrap();
+        for _ in 5..10 {
+            restored.step().unwrap();
+        }
+        assert_eq!(direct.snapshot(), restored.snapshot());
+    }
+}

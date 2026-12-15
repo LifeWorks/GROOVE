@@ -20,6 +20,7 @@ pub(crate) struct Template {
     pub d: Vec3,
     pub dr: Vec3,
     pub planar: bool,
+    pub implicit: bool,
     pub transitions: Option<usize>,
     pub sites: Vec<Site>,
 }
@@ -38,6 +39,7 @@ pub struct Model {
     pub(crate) size: Vec3,
     pub(crate) templates: Vec<Template>,
     pub(crate) rules: Rules,
+    pub(crate) implicit: Option<crate::implicit::Plane>,
     pub(crate) assembly: Option<crate::site_rules::Assembly>,
     pub(crate) serial_neighbors: bool,
     pub(crate) fingerprint: u64,
@@ -228,7 +230,13 @@ fn require_disabled(map: &mut Fields, keys: &[&str]) -> Result<()> {
     Ok(())
 }
 impl Template {
-    fn parse(name: String, counts: &str, text: &str, assembly: bool) -> Result<Self> {
+    fn parse(
+        name: String,
+        counts: &str,
+        text: &str,
+        assembly: bool,
+        allow_implicit: bool,
+    ) -> Result<Self> {
         let mut fields = Fields::new();
         let mut sites: Vec<Site> = Vec::new();
         let mut com = false;
@@ -328,6 +336,13 @@ impl Template {
             )
         {
             return Err("rigid assembly requires checkOverlap".into());
+        }
+        let implicit = allow_implicit
+            && fields
+                .get("isimplicitlipid")
+                .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1");
+        if implicit {
+            fields.remove("isimplicitlipid");
         }
         let transitions = if assembly
             && fields
@@ -433,6 +448,7 @@ impl Template {
             d,
             dr,
             planar,
+            implicit,
             transitions,
             sites,
         })
@@ -496,12 +512,13 @@ impl Model {
         }
         remaining(&b)?;
         let mut templates = vec![];
+        let allow_implicit = doc.molecules.len() == 2 && geometry.is_none();
         for (name, num) in doc.molecules {
             let file = path.with_file_name(format!("{name}.mol"));
             let raw = read(&file)?;
             bytes.push(0);
             bytes.extend_from_slice(raw.as_bytes());
-            let t = Template::parse(name, &num, &raw, geometry.is_some())
+            let t = Template::parse(name, &num, &raw, geometry.is_some(), allow_implicit)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
                 return Err("diffusion variance overflow".into());
@@ -509,7 +526,16 @@ impl Model {
             templates.push(t);
         }
         let planar = templates.iter().any(|t| t.planar);
-        let (rules, assembly) = if let Some((limit, scale)) = geometry {
+        let mut implicit = None;
+        let (rules, assembly) = if templates.iter().any(|t| t.implicit) {
+            implicit = Some(crate::implicit::Plane::compile(
+                &templates,
+                doc.reactions,
+                dt,
+                size,
+            )?);
+            (Rules::default(), None)
+        } else if let Some((limit, scale)) = geometry {
             (
                 Rules::default(),
                 Some(crate::site_rules::Assembly::compile(
@@ -539,6 +565,7 @@ impl Model {
             templates,
             rules,
             assembly,
+            implicit,
             serial_neighbors: false,
             fingerprint: checksum(&bytes),
         })
@@ -555,7 +582,8 @@ impl Model {
     }
     /// True for models with explicit particles both in solution and on the plane.
     pub fn is_mixed(&self) -> bool {
-        self.templates.iter().any(|t| t.planar) && !self.is_planar()
+        self.uses_implicit_surface()
+            || (self.templates.iter().any(|t| t.planar) && !self.is_planar())
     }
     /// True for the experimental rigid assembly engine.
     pub fn uses_assembly(&self) -> bool {
@@ -573,9 +601,13 @@ impl Model {
         }
         Ok(self)
     }
-    /// True for either reversible binding engine.
+    /// Whether the model has a shared implicit plane.
+    pub fn uses_implicit_surface(&self) -> bool {
+        self.implicit.is_some()
+    }
+    /// True for a dynamic binding engine.
     pub fn uses_dynamic_pairs(&self) -> bool {
-        self.rules.pair.is_some() || self.uses_assembly()
+        self.rules.pair.is_some() || self.uses_assembly() || self.uses_implicit_surface()
     }
 
     /// Iteration zero is the initial state, as in the C++ serial loop.

@@ -49,6 +49,9 @@ impl EventTables {
                 columns.insert(key, 0);
             }
         }
+        if sim.model.uses_implicit_surface() {
+            columns.insert([0, 1], 0);
+        }
         if let Some(rule) = &sim.model.assembly {
             for p in &rule.products {
                 if let Some(label) = &p.observable {
@@ -96,6 +99,9 @@ impl EventTables {
         write!(self.pairs, "{time}\t")?;
         for n in self.columns.values_mut() {
             *n = 0;
+        }
+        if sim.model.uses_implicit_surface() {
+            self.columns.insert([0, 1], sim.surface_bound());
         }
         for n in self.labels.values_mut() {
             *n = 0;

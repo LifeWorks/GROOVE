@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 pub(crate) type Key = [Endpoint; 2];
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    pub attached: Vec<bool>,
     pub transitions: crate::transitions::Transitions,
     pub history: BTreeMap<Key, (f64, Encounter)>,
     pub order: Vec<Vec<usize>>,

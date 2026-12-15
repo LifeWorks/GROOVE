@@ -34,6 +34,9 @@ impl<'a> Simulation<'a> {
                 .iter()
                 .position(|t| t.name == name)
                 .ok_or_else(|| format!("unknown COM type {name}"))?;
+            if model.templates[kind].implicit {
+                return Err("implicit surfaces do not accept coordinates".into());
+            }
             let mut center = [0.; 3];
             for (axis, x) in center.iter_mut().enumerate() {
                 let col = 30 + 8 * axis;

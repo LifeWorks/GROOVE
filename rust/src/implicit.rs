@@ -1,0 +1,281 @@
+//! A shared plane with finite capacity and one binding leg per soluble rod.
+//! No dummy particles or fabricated particle IDs represent the reservoir.
+use crate::{
+    input::{finite, nonnegative, remaining, take, Reaction, Template, Vec3},
+    math::reflect,
+    plane::quantize,
+    reaction::Pattern,
+    simulation::Particle,
+    Result, Simulation, SurfaceKernel3D,
+};
+use std::f64::consts::FRAC_PI_2;
+
+#[derive(Debug)]
+pub(crate) struct Plane {
+    pub product: String,
+    pub site: usize,
+    pub capacity: usize,
+    area: f64,
+    radius: f64,
+    limit: f64,
+    floor: f64,
+    height: f64,
+    mass_share: f64,
+    diffusion: f64,
+    kernel: SurfaceKernel3D,
+    release: f64,
+}
+
+impl Plane {
+    pub fn compile(
+        templates: &[Template],
+        mut rows: Vec<Reaction>,
+        dt: f64,
+        size: Vec3,
+    ) -> Result<Self> {
+        let [surface, rod] = templates else {
+            return Err("expected one plane and one soluble type".into());
+        };
+        if !surface.implicit
+            || rod.implicit
+            || rod.planar
+            || rows.len() != 1
+            || surface.sites.len() != 1
+            || rod.sites.len() != 2
+            || templates
+                .iter()
+                .any(|t| t.mass <= 0. || t.sites.iter().any(|s| !s.states.is_empty()))
+            || surface.d != [surface.d[0], surface.d[0], 0.]
+            || surface.dr != [0.; 3]
+            || surface.d[0] <= 0.
+            || rod.d != [rod.d[0]; 3]
+            || rod.dr != [rod.dr[0]; 3]
+            || rod.d[0] <= surface.d[0]
+        {
+            return Err("expected a slower implicit plane and an isotropic two-site rod".into());
+        }
+        let row = rows.pop().unwrap();
+        let (left, product) = row
+            .expression
+            .split_once("<->")
+            .ok_or("expected reversible surface association")?;
+        let (a, b) = left
+            .split_once('+')
+            .ok_or("expected two surface reactants")?;
+        let x = Pattern::parse(a, templates)?;
+        let y = Pattern::parse(b, templates)?;
+        let bound = |s: &str| s.replace(')', "!1)");
+        if x.kind != 1 || y.kind != 0 || product != format!("{}.{}", bound(a), bound(b)) {
+            return Err("expected soluble leg followed by the implicit site".into());
+        }
+        let half = rod.sites[x.site ^ 1].offset[2];
+        let lipid = surface.sites[0].offset[2];
+        if half <= 0.
+            || lipid <= 0.
+            || rod.sites[x.site].offset != [0., 0., -half]
+            || rod.sites[x.site ^ 1].offset != [0., 0., half]
+            || surface.sites[0].offset != [0., 0., lipid]
+        {
+            return Err("expected opposed vertical sites and an upward surface normal".into());
+        }
+        let mut f = row.fields;
+        for name in ["norm1", "norm2"] {
+            if take(&mut f, name)?.split_whitespace().collect::<String>() != "[0,0,1]" {
+                return Err("expected positive z normals".into());
+            }
+        }
+        let angles = take(&mut f, "assocangles")?;
+        let values: Vec<_> = angles
+            .trim_start_matches('[')
+            .trim_end_matches(']')
+            .split(',')
+            .map(str::trim)
+            .collect();
+        if !angles.starts_with('[')
+            || !angles.ends_with(']')
+            || values.len() != 5
+            || (finite(values[0])? - FRAC_PI_2).abs() > 1e-7
+            || (finite(values[1])? - FRAC_PI_2).abs() > 1e-7
+            || !values[2].eq_ignore_ascii_case("nan")
+            || !values[3].eq_ignore_ascii_case("nan")
+            || !values[4].eq_ignore_ascii_case("m_pi")
+        {
+            return Err("unsupported implicit rod angles".into());
+        }
+        let on = nonnegative(&take(&mut f, "onrate3dka")?)?;
+        let off = nonnegative(&take(&mut f, "offratekb")?)?;
+        let radius = nonnegative(&take(&mut f, "sigma")?)?;
+        remaining(&f)?;
+        let d = rod.d[0] + 2. * surface.d[0] / 3.;
+        let base = SurfaceKernel3D::new(d, dt, radius, on)?;
+        let shift = base.reflection_offset();
+        let rot = half * half * (1. - (4. * rod.dr[2] * dt).sqrt().cos()) / (3. * dt);
+        let kernel = SurfaceKernel3D::new(d + rot, dt, radius, on)?;
+        let area = size[0] * size[1];
+        kernel.planar(radius, surface.copies as f64 / area)?;
+        let diffusion = quantize((rod.d[0].recip() + surface.d[0].recip()).recip());
+        let inferred = if (diffusion - surface.d[0]).abs() < 1e-10 {
+            rod.d[0]
+        } else {
+            (diffusion.recip() - surface.d[0].recip()).recip()
+        };
+        let release = SurfaceKernel3D::new(
+            (2. * (inferred + surface.d[0]) + rod.d[0]) / 3.,
+            dt,
+            radius,
+            on,
+        )?
+        .dissociation(off)?;
+        let floor = -0.5 * size[2] + shift;
+        let height = floor + (shift - lipid).abs() + half;
+        if diffusion <= 0.
+            || !area.is_finite()
+            || area <= 0.
+            || shift < lipid
+            || height + half > 0.5 * size[2]
+            || size[0].min(size[1]) <= 2. * half
+        {
+            return Err("unrepresentable implicit surface or insufficient clearance".into());
+        }
+        Ok(Self {
+            site: x.site,
+            capacity: surface.copies,
+            area,
+            radius,
+            limit: radius + 3. * (6. * (d + rot) * dt).sqrt(),
+            floor,
+            height,
+            mass_share: surface.mass / (surface.mass + rod.mass),
+            diffusion,
+            kernel,
+            release,
+            product: product.into(),
+        })
+    }
+
+    fn attach(&self, p: &mut Particle, size: Vec3) {
+        // The serial plane places its temporary partner at (+0.1,-0.1)
+        // relative to the rod. After the two right-angle rotations, the
+        // contact vector lies in the plane. Restore the lateral mass center.
+        let leg = p.offsets[self.site];
+        let dx = leg[0] - 0.1;
+        let dy = leg[1] + 0.1;
+        let norm = dx.hypot(dy);
+        let direction = if norm > 0. {
+            [dx / norm, dy / norm]
+        } else {
+            [1., 0.]
+        };
+        let span = self.radius + self.floor + 0.5 * size[2];
+        for k in 0..2 {
+            let change = self.mass_share * ([0.1, -0.1][k] + direction[k] * span);
+            p.center[k] = reflect(p.center[k] + change, -size[k] / 2., size[k] / 2.);
+        }
+        p.center[2] = self.height;
+        let half = crate::spatial::distance(leg, [0.; 3]);
+        p.offsets[self.site] = [0., 0., -half];
+        p.offsets[self.site ^ 1] = [0., 0., half];
+    }
+}
+
+impl Simulation<'_> {
+    /// Bound implicit sites. These do not belong to the explicit link graph.
+    pub fn surface_bound(&self) -> usize {
+        self.sites.attached.iter().filter(|&&v| v).count()
+    }
+    /// Remaining capacity of an implicit surface, if present.
+    pub fn surface_free(&self) -> Option<usize> {
+        self.model
+            .implicit
+            .as_ref()
+            .map(|p| p.capacity - self.surface_bound())
+    }
+
+    pub(crate) fn step_implicit(&mut self, plane: &Plane) -> Result<()> {
+        let mut trial = self.clone();
+        let model = trial.model;
+        let rod = &model.templates[1];
+        let mut released = vec![false; trial.population()];
+        for (i, attached) in trial.sites.attached.iter_mut().enumerate() {
+            if *attached && trial.rng.uniform() < plane.release {
+                *attached = false;
+                released[i] = true;
+                let p = &mut trial.particles[i];
+                p.center[2] = plane.floor - p.offsets[plane.site][2];
+            }
+        }
+        let mut available = trial.surface_free().unwrap();
+        let density = available as f64 / plane.area;
+        for (i, p) in trial.particles.iter_mut().enumerate() {
+            if trial.sites.attached[i] {
+                let dp = trial
+                    .rng
+                    .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
+                for (k, &v) in dp.iter().enumerate().take(2) {
+                    let wall = model.size[k] / 2.;
+                    p.center[k] = reflect(p.center[k] + v, -wall, wall);
+                }
+                continue;
+            }
+            let z = (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2.).abs();
+            if z < plane.limit {
+                let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
+                if !released[i] && available > 0 && draw < plane.kernel.planar(z, density)? {
+                    plane.attach(p, model.size);
+                    trial.sites.attached[i] = true;
+                    available -= 1;
+                    trial.associations.total = trial
+                        .associations
+                        .total
+                        .checked_add(1)
+                        .ok_or("surface count overflow")?;
+                    continue;
+                }
+            }
+            if !released[i] {
+                let mut size = model.size;
+                let mid = (plane.floor + size[2] / 2.) * 0.5;
+                size[2] -= 2. * mid;
+                p.center[2] -= mid;
+                p.propagate(rod, size, model.dt, &mut trial.rng)?;
+                p.center[2] += mid;
+            }
+        }
+        if self.iteration == 0 {
+            trial.rng.displacement(model.templates[0].d, model.dt);
+        }
+        trial.iteration += 1;
+        *self = trial;
+        Ok(())
+    }
+}
+
+impl Simulation<'_> {
+    pub(crate) fn validate_implicit(&self, plane: &Plane) -> Result<()> {
+        let bound = self.surface_bound();
+        if bound > plane.capacity
+            || bound as u64 > self.association_count()
+            || (plane.release == 0. && bound as u64 != self.association_count())
+        {
+            return Err("impossible implicit binding counters".into());
+        }
+        let half = self.model.templates[1].sites[plane.site ^ 1].offset[2];
+        for (i, p) in self.particles.iter().enumerate() {
+            if p.kind != 1 || p.id.0 != i as u64 {
+                return Err("invalid implicit model particle".into());
+            }
+            let leg = p.offsets[plane.site];
+            let opposite = p.offsets[plane.site ^ 1];
+            let distance = crate::spatial::distance;
+            if (distance(leg, [0.; 3]) - half).abs() > 1e-8 * half
+                || distance(opposite, leg.map(|v| -v)) > 1e-8 * half
+                || (self.sites.attached[i]
+                    && (p.center[2] != plane.height
+                        || distance(leg, [0., 0., -half]) > 1e-8 * half))
+            {
+                return Err("corrupt implicit surface geometry".into());
+            }
+        }
+        Ok(())
+    }
+}

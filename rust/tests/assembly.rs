@@ -354,3 +354,74 @@ fn reject_reactive_center_and_ambiguous_observables() {
         assert!(Model::load(tmp.input()).is_err(), "{new}");
     }
 }
+
+#[test]
+fn implicit_surface_rejects_corrupt_occupancy_and_pose() {
+    let tmp = Temp::case("implicit_lipid");
+    fs::copy("tests/fixtures/implicit/contact.inp", tmp.input()).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/implicit/contact.txt").unwrap();
+    corrupt(&sim, &model, &tmp, 3, 0, "1");
+    sim.step().unwrap();
+    assert_eq!(sim.surface_bound(), 1);
+    for (row, field, value) in [
+        (0, 6, "1"),
+        (0, 7, "0"),
+        (2, 4, "-99"),
+        (2, 8, "1"),
+        (3, 0, "0"),
+        (3, 0, "2"),
+        (3, 0, "11"),
+    ] {
+        corrupt(&sim, &model, &tmp, row, field, value);
+    }
+}
+
+#[test]
+fn surface_model_validates_capacity_orientation_and_coordinates() {
+    for (file, old, new) in [
+        ("short.inp", "IL : 3900", "IL : 100000"),
+        ("short.inp", "1.5707963", "0.1"),
+        ("short.inp", "B(m!1)", "B(b!1)"),
+        ("short.inp", "offRatekb", "offRateMacro"),
+        ("IL.mol", "[1,1,0]", "[1,2,0]"),
+        ("B.mol", "-0.1000", "-0.2000"),
+    ] {
+        let tmp = Temp::case("implicit_lipid");
+        fs::copy("tests/fixtures/implicit/contact.inp", tmp.input()).unwrap();
+        tmp.replace(file, old, new);
+        assert!(Model::load(tmp.input()).is_err(), "{new}");
+    }
+    let tmp = Temp::case("implicit_lipid");
+    fs::copy("tests/fixtures/implicit/contact.inp", tmp.input()).unwrap();
+    let path = tmp.0.join("bad.txt");
+    let lines = fs::read_to_string("tests/fixtures/implicit/contact.txt").unwrap();
+    fs::write(&path, lines.replace(" B ", "IL ")).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    assert!(Simulation::with_coordinates(&model, 123, path).is_err());
+}
+
+#[test]
+fn depleted_plane_never_overdraws_capacity() {
+    let tmp = Temp::case("implicit_lipid");
+    fs::copy("tests/fixtures/implicit/contact.inp", tmp.input()).unwrap();
+    tmp.replace("short.inp", "IL : 3900", "IL : 1");
+    tmp.replace("short.inp", "B  : 1", "B  : 2");
+    tmp.replace("short.inp", "200.0,200.0,200.0", "3.2,3.2,200.0");
+    let start = tmp.0.join("start.txt");
+    let lines = fs::read_to_string("tests/fixtures/implicit/contact.txt").unwrap();
+    fs::write(&start, lines.repeat(2)).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut filled = false;
+    for seed in 1..=8 {
+        let mut sim = Simulation::with_coordinates(&model, seed, &start).unwrap();
+        for _ in 0..10 {
+            sim.step().unwrap();
+            assert_eq!(sim.surface_free().unwrap() + sim.surface_bound(), 1);
+            assert_eq!(sim.surface_bound() as u64, sim.association_count());
+            filled |= sim.surface_free() == Some(0);
+        }
+    }
+    assert!(filled);
+}

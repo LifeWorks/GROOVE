@@ -85,7 +85,13 @@ impl<'a> Simulation<'a> {
             )
             .unwrap();
         }
-        let version = if self.model.rules.pair.is_some() {
+        let version = if self.model.uses_implicit_surface() {
+            for &attached in &self.sites.attached {
+                body.push(if attached { '1' } else { '0' });
+            }
+            body.push('\n');
+            8
+        } else if self.model.rules.pair.is_some() {
             writeln!(body, "{}", self.history.len()).unwrap();
             for ((a, b), event) in &self.history {
                 writeln!(
@@ -180,12 +186,13 @@ impl<'a> Simulation<'a> {
         let legacy = match version {
             "NERDSS-RS 1" => true,
             "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6"
-            | "NERDSS-RS 7" => false,
+            | "NERDSS-RS 7" | "NERDSS-RS 8" => false,
             _ => return Err("unsupported checkpoint version".into()),
         };
         if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some()
             || matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7")
                 != model.uses_assembly()
+            || (version == "NERDSS-RS 8") != model.uses_implicit_surface()
             || (version == "NERDSS-RS 7") != model.wide_sites()
             || (!model.wide_sites() && (version == "NERDSS-RS 6") != model.records_transitions())
         {
@@ -213,11 +220,16 @@ impl<'a> Simulation<'a> {
             return Err("invalid checkpoint counters".into());
         }
         let associations = match version {
-            "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" => {
+            "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 8" => {
                 let since = tokens.get::<u64>()?;
                 let total = tokens.get::<u64>()?;
                 if since > iteration
-                    || total > (iteration - since).saturating_mul(next_id / 2)
+                    || total
+                        > (iteration - since).saturating_mul(if model.uses_implicit_surface() {
+                            next_id
+                        } else {
+                            next_id / 2
+                        })
                     || (!model.uses_assembly() && since == 0 && total < links as u64)
                     || (model.uses_assembly() && since != 0)
                 {
@@ -283,6 +295,23 @@ impl<'a> Simulation<'a> {
             history: Default::default(),
             associations,
         };
+        if let Some(plane) = &model.implicit {
+            if links != 0
+                || sim.association_origin() != 0
+                || count != model.templates[1].copies
+                || next_id != count as u64
+            {
+                return Err("invalid surface population".into());
+            }
+            if count > 0 {
+                let flags = tokens.0.next().ok_or("missing surface occupancy")?;
+                if flags.len() != count || !flags.bytes().all(|b| matches!(b, b'0' | b'1')) {
+                    return Err("invalid surface occupancy".into());
+                }
+                sim.sites.attached = flags.bytes().map(|b| b == b'1').collect();
+            }
+            sim.validate_implicit(plane)?;
+        }
         if links > 0 {
             let mut edges = vec![];
             for _ in 0..links {

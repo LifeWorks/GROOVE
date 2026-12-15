@@ -148,11 +148,11 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The current 7 rejected inputs have two groups of first failures. Some have additional requirements beyond the first diagnostic.
+The current 6 rejected inputs have two groups of first failures. Some have additional requirements beyond the first diagnostic.
 
 | First failure | Inputs | Remaining model requirements |
 | --- | ---: | --- |
-| Extended surface sites or implicit lipids | 6 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
+| Extended surface sites or implicit lipids | 5 | Surface motion, mixed dimensions or implicit sites. Several membrane localization cases combine three reactions. |
 | Missing rectangular box | 1 | sphere provides spherical geometry and a surface partner. |
 
 ### State-specific pairs
@@ -249,3 +249,18 @@ The full candidate search matches the short intrinsic population. In the two 118
 ### Single-type seven-site assembly
 
 Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/branches.pbs` with a completed serial reference build. Once successful, use `python3 -B rust/pbs/extract_branches.py target/pbs/311612.bcm11` with the returned ID. Three free probes, symmetric and distinct binding, repeated release and three 100-particle inputs give 99 frames. Compare all eight coordinates per particle, seven free and seven bound columns, the shared leg count, event and pair tables and random cursor after each step. Each symmetric product consumes two copies of its site. Spectator and zero-rate sites stay free. Require exact v7 continuation and reject invalid ranks and distorted spectator coordinates even with a corrected checksum. Run all three original inputs to step ten, comparing a continuation from five. The population tests and original model checks run through validation.pbs.
+
+### Implicit plane and bulk surface kernels
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/surface.pbs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/implicit.pbs
+cmp target/pbs/311617.bcm11/surface.txt rust/tests/fixtures/surface.txt
+python3 -B rust/pbs/extract_implicit.py target/pbs/311620.bcm11
+cargo test --locked --offline -j1 --test surface -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Replace each PBS ID with its successful equivalent. The 72 rows cover three relative diffusion constants, four intrinsic rates and six distances. Compare integrated capture area, escape probability and both compartment directions. At zero gap the inward and outward calculations use different contact positions. The absolute tolerances are 1e-10 for ordinary cases and 1e-9 at the highest rate, where the reference uses an asymptotic approximation. Independently integrate the 3D pair probability times 2πr over rings on the plane. Test the large-radius limit and approach to the sphere center.
+
+The implicit plane traces cover free diffusion, reflection, stable binding, release and the original 200-particle population. Check the 11 frames in each case, the six-digit coordinate strings, both event files, free and bound counts, the random cursor and a v8 round trip after every step. Run the untouched input to step 10 and compare a continuation from 5. The single-capacity test places two particles near the plane and checks that simultaneous encounters cannot consume more sites than exist.

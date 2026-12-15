@@ -142,3 +142,10 @@ First compare the original 117-point rectangular example over a short interval a
 2. Evaluate without exponent overflow. Compare ordinary cases within 1e-10 absolute error. Document any differences in the C++ asymptotic branch. Check nonnegative probabilities, limiting cases and independent integration of the bulk pair probability over a plane.
 3. Identify how the serial program represents the shared surface, free counts, time counters, reflected positions and trajectories. Capture a short box model separately from the spherical and mixed surface examples. Keep input validation closed until initialization, events, release and restart actually work together.
 4. Integrate the box case first. Test depletion, movement after attachment, release, reflection at the effective surface, conservation and exact resume before expanding to other surfaces. Re-run the full suite on PBS.
+
+## Stage 7h verification order
+
+1. Capture spherical trajectories in PBS with a free interior particle, one near the wall, reversible surface binding, repeated release and all 500 soluble particles. Check orientation, position, copy numbers, the shared surface count and the serial cursor.
+2. Factor a spherical boundary policy with rejection sampling of initial bodies, rotation, radial reflection of the furthest point and surface translation. Verify the north and south poles, vanishing translation, exact contact, large jumps and initial coordinates. Use geometry checks in every checkpoint reader.
+3. Use the implicit surface binding kernel from 7g with the appropriate area and site gap. Keep spherical compartment transmission separate. Require explicit particle and free-site conservation, resume and bounded radial errors in addition to direct trajectory comparisons. Report numerical differences and unsupported shapes.
+4. Continue with the membrane localization family, starting with its explicitly represented surface and the unbound and bound 3D, mixed and planar cases before combining them.

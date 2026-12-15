@@ -1,6 +1,8 @@
 //! Radial 3D point-pair probabilities. Distances in nm, time in µs.
+mod surface;
 use crate::Result;
 use std::f64::consts::{FRAC_2_SQRT_PI, PI};
+pub use surface::SurfaceKernel3D;
 
 // Compute erfcx(x) and h(x) = 1 - sqrt(pi) x erfcx(x) together.
 // The latter is also -sqrt(pi)/2 times the derivative of erfcx.

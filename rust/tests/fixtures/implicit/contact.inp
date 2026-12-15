@@ -1,0 +1,39 @@
+# Input file
+
+start parameters
+    checkPoint = 1
+
+    nItr = 11
+    timeStep     = 0.2     #in us
+
+    timeWrite = 1
+
+    trajWrite = 1
+
+    restartWrite = 10
+end parameters
+
+start boundaries
+    WaterBox      = [200.0,200.0,200.0]
+    xBCtype       = reflect
+    yBCtype       = reflect
+    zBCtype       = reflect
+end boundaries
+
+start molecules
+    IL : 3900
+    B  : 1
+end molecules
+
+start reactions
+    ### B+IL
+    B(m) + IL(m) <-> B(m!1).IL(m!1)
+    onRate3Dka  = 173.59  #ka in nm3/us: kon = 3.2E7 M-1s-1
+
+    offRatekb = 0.0
+    sigma       = 1  #nm
+    norm1       = [0,0,1]
+    norm2       = [0,0,1]
+    #lipids are normal to membrane plane, so M has theta value
+    assocAngles = [1.5707963, 1.5707963, nan, nan, M_PI]
+end reactions

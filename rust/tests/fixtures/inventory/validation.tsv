@@ -11,7 +11,7 @@ create_destroy/create.inp	2	2	ok
 hetTrimer/parm_autodiff_hetTri.inp	3	3	ok
 hexamer/parms_phex.inp	1	1	ok
 homoTrimer/parmTri6.inp	1	1	ok
-implicit_lipid/parms.inp	2	1	implicit_lipid/IL.mol: unsupported isimplicitlipid=true
+implicit_lipid/parms.inp	2	1	ok
 mem_localization/LargeBox/IL/parms.inp	3	3	mem_localization/LargeBox/IL/M.mol: unsupported isimplicitlipid=true
 mem_localization/SmallBox/FastDsol/EL/parms.inp	3	3	mem_localization/SmallBox/FastDsol/EL/M.mol: expected a planar point with isotropic xy diffusion, no rotation or states
 mem_localization/SmallBox/FastDsol/IL/parms.inp	3	3	mem_localization/SmallBox/FastDsol/IL/M.mol: unsupported isimplicitlipid=true

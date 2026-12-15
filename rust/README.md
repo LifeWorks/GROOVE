@@ -42,7 +42,7 @@ A successful comparison prints nothing. The default output is a new directory na
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, spherical and compartment models, implicit lipids, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, spherical and compartment input models, general implicit surfaces, MPI and add files. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -221,6 +221,18 @@ target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1
 The single-type extension accepts 3 to 64 stateless sites on a non-collinear 3D template, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric rules require intrinsic rates. The bulk encounter kernel doubles the on rate for identical sites. Conditions on auxiliary sites are limited to the two-site solver. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
 
 Use observeLabel to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
+
+## Implicit plane
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/implicit_lipid/parms.inp --check
+```
+
+The box model supports one finite implicit plane followed by one soluble rod type. The plane template has one upward site, no rotation and equal lateral diffusion. The rod has two opposed sites on the local z axis, isotropic diffusion and faster translation than the plane. The single reversible rule binds the negative leg to the plane. The validated geometry uses two right angles, unconstrained phi angles and omega of π. Supply intrinsic rates. The plane is uniform, with area equal to the product of the box widths. Density times the integrated reaction area must be at most one per step.
+
+Use `Simulation::surface_bound()` and `surface_free()` for occupancy. Particle IDs, coordinates and explicit graph links exclude the implicit sites. Copy numbers, pair counts and association events include them. The monomer table reports the explicit particles. The legacy table has an additional carrier entry without a column label. V8 stores one occupancy bit per explicit particle, cumulative events and the full random stream. Restore checks rod geometry, pose on the surface, available capacity and event totals. Only explicit particles may receive coordinates.
+
+The library type `SurfaceKernel3D` provides the bulk capture area, planar binding probability, dissociation probability, reflection offset and spherical compartment crossing probability. Rates passed to its constructor are intrinsic, before the half-space factor of two. Use nanometers and microseconds except for the off rate in inverse seconds. The compartment calculation takes a radial coordinate with the boundary itself treated as entry. It does not enable compartment input files.
 
 ## Files and restart behavior
 

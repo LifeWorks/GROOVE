@@ -130,6 +130,12 @@ impl<'a> Simulation<'a> {
         let mut rng = Rng::new(seed);
         let mut particles = Vec::new();
         for (kind, t) in model.templates.iter().enumerate() {
+            if t.implicit {
+                // The serial carrier is initialized with two planar coordinates.
+                rng.uniform();
+                rng.uniform();
+                continue;
+            }
             particles.try_reserve(t.copies).map_err(|e| e.to_string())?;
             for (count, states) in &t.groups {
                 for _ in 0..*count {
@@ -156,6 +162,9 @@ impl<'a> Simulation<'a> {
             history: Default::default(),
             associations: Default::default(),
         };
+        if model.uses_implicit_surface() {
+            sim.sites.attached = vec![false; sim.population()];
+        }
         if let Some(rule) = &model.rules.pair {
             sim.place_points(rule, &[])?;
         }
@@ -201,6 +210,9 @@ impl<'a> Simulation<'a> {
         }
         if let Some(rule) = &model.assembly {
             return self.step_sites(rule);
+        }
+        if let Some(rule) = &model.implicit {
+            return self.step_implicit(rule);
         }
         let mut vacant = vec![];
         for &(pattern, p) in &model.rules.removal {

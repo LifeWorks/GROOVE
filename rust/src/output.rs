@@ -44,6 +44,9 @@ impl Simulation<'_> {
                 write!(out, ",{}", rule.product)?;
             }
         }
+        if let Some(rule) = &self.model.implicit {
+            write!(out, ",{}", rule.product)?;
+        }
         if let Some(rule) = &self.model.assembly {
             for product in &rule.products {
                 write!(out, ",{}", product.label)?;
@@ -62,6 +65,26 @@ impl Simulation<'_> {
         writeln!(histogram, "Time (s): {time}")?;
         write!(dimers, "{time}\t")?;
         let templates = &self.model.templates;
+        if let Some(plane) = &self.model.implicit {
+            let n = self.population();
+            let bound = self.surface_bound();
+            let free = n - bound;
+            let capacity = plane.capacity - bound;
+            let [a, b] = [&templates[0].name, &templates[1].name];
+            if capacity > 0 {
+                writeln!(histogram, "{capacity}\t{a}: 1.")?;
+            }
+            if free > 0 {
+                writeln!(histogram, "{free}\t{b}: 1. ")?;
+            }
+            if bound > 0 {
+                writeln!(histogram, "{bound}\t{a}: 1. {b}: 1. ")?;
+            }
+            writeln!(dimers, "{n}\t0\t")?;
+            let mut counts = [n; 2];
+            counts[plane.site] = free;
+            return writeln!(out, ",{capacity},{},{},{bound}", counts[0], counts[1]);
+        }
         let mut monomers = vec![0usize; templates.len()];
         let mut pairs = vec![0usize; templates.len()];
         let mut counts: Vec<Vec<Vec<usize>>> = templates
@@ -206,6 +229,9 @@ impl Simulation<'_> {
             BufWriter::new(File::create(dir.join("mono_dimer_time.dat")).map_err(io_err)?);
         write!(dimers, "TIME (s) \t").map_err(io_err)?;
         for t in &self.model.templates {
+            if t.implicit {
+                continue;
+            }
             write!(dimers, "MONO:{}\tDIMERS W:{}\t", t.name, t.name).map_err(io_err)?;
         }
         writeln!(dimers).map_err(io_err)?;
