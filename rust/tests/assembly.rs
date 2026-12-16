@@ -516,3 +516,63 @@ fn cooperative_variants_reject_ambiguity_and_missing_geometry() {
         .unwrap_err()
         .contains("earlier product geometry"));
 }
+
+#[test]
+fn spherical_assembly_rejects_impossible_spans_and_exterior_sites() {
+    let tmp = Temp::case("clathrin");
+    fs::copy("tests/fixtures/sphere_assembly/seven.inp", tmp.input()).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let coords = tmp.0.join("start.txt");
+    // COM lies in the sphere. The second site is beyond the curved wall
+    // even though all of its Cartesian coordinates fit the bounding box.
+    fs::write(
+        &coords,
+        "ATOM      1 COM  clat    1      90.000   0.000 -15.000\n",
+    )
+    .unwrap();
+    assert!(Simulation::with_coordinates(&model, 123, &coords)
+        .err()
+        .unwrap()
+        .contains("outside sphere"));
+    let sim =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/sphere_assembly/seven-wall.txt")
+            .unwrap();
+    corrupt(&sim, &model, &tmp, 2, 4, "-15");
+    tmp.replace("short.inp", "sphereR = 100", "sphereR = 8");
+    assert!(Model::load(tmp.input()).unwrap_err().contains("cannot fit"));
+    tmp.replace("short.inp", "sphereR = 8", "sphereR = 0.5");
+    assert!(Model::load(tmp.input())
+        .unwrap_err()
+        .contains("contact distance"));
+}
+
+#[test]
+fn spherical_assembly_rejects_a_projected_site_at_the_wall() {
+    let tmp = Temp::case("clathrin");
+    fs::copy("tests/fixtures/sphere_assembly/seven.inp", tmp.input()).unwrap();
+    let coords = tmp.0.join("start.txt");
+    fs::write(&coords, "ATOM      1 COM  clat    1      90.000   0.000  -6.500\nATOM      2 COM  clat    2      81.195 -15.710   0.821\n").unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut s = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+    let out = tmp.0.join("sphere");
+    s.run_to(1, &out).unwrap();
+    assert_eq!(s.links().count(), 0);
+    assert!(fs::read_to_string(out.join("bound_pair_time.dat"))
+        .unwrap()
+        .ends_with("1e-07\t0\t0\t0\t0\t1\t0\t0\t0\t0\n"));
+    assert_eq!(
+        Simulation::restore(&model, out.join("restart.rsdat"))
+            .unwrap()
+            .snapshot(),
+        s.snapshot()
+    );
+    tmp.replace(
+        "short.inp",
+        "isSphere = true\n    sphereR = 100",
+        "waterBox = [200,200,200]",
+    );
+    let cube = Model::load(tmp.input()).unwrap();
+    let mut control = Simulation::with_coordinates(&cube, 123, &coords).unwrap();
+    control.step().unwrap();
+    assert_eq!(control.links().count(), 1);
+}

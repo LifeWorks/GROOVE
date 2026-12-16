@@ -2266,3 +2266,100 @@ mod sphere_pair {
         compare("many");
     }
 }
+
+mod sphere_assembly {
+    use super::*;
+    const DIR: &str = "tests/fixtures/sphere_assembly";
+    fn fixture(label: &str, mode: &str) -> Temp {
+        let tmp = Temp::case(if label == "two" {
+            "homoTrimer"
+        } else {
+            "clathrin"
+        });
+        let suffix = if mode == "cycle" { "-cycle" } else { "" };
+        fs::copy(format!("{DIR}/{label}{suffix}.inp"), tmp.input()).unwrap();
+        tmp
+    }
+    #[test]
+    fn rotating_bulk_assembly_traces() {
+        for label in ["two", "seven"] {
+            for mode in ["free", "bound", "cycle", "wall", "bounce"] {
+                let tmp = fixture(label, mode);
+                let model = Model::load(tmp.input()).unwrap();
+                let name = format!("{label}-{mode}");
+                let coords = if mode == "cycle" { "bound" } else { mode };
+                verify_trace(
+                    &tmp,
+                    &model,
+                    DIR,
+                    &name,
+                    || {
+                        if mode == "free" {
+                            Simulation::new(&model, 123)
+                        } else {
+                            Simulation::with_coordinates(
+                                &model,
+                                123,
+                                format!("{DIR}/{label}-{coords}.txt"),
+                            )
+                        }
+                        .unwrap()
+                    },
+                    |sim, counts| {
+                        let sites = if label == "two" { 2 } else { 7 };
+                        let links = sim.links().count();
+                        assert_eq!(links, counts[sites..].iter().sum::<usize>());
+                        assert_eq!(counts[..sites].iter().sum::<usize>() + 2 * links, 2 * sites);
+                        let version = if sites == 2 { 5 } else { 7 };
+                        assert!(sim.snapshot().starts_with(&format!("NERDSS-RS {version} ")));
+                    },
+                );
+                for (table, suffix) in [
+                    ("bound_pair_time.dat", "pairs"),
+                    ("event_counters_time.dat", "events"),
+                    ("observables_time.dat", "observables"),
+                ] {
+                    if suffix == "observables" && label == "two" {
+                        continue;
+                    }
+                    assert_eq!(
+                        fs::read_to_string(tmp.0.join("out").join(table)).unwrap(),
+                        fs::read_to_string(format!("{DIR}/{name}-{suffix}.txt")).unwrap(),
+                        "{name} {table}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "long rigid reflections on PBS"]
+    fn long_rigid_reflection_and_restart() {
+        for label in ["two", "seven"] {
+            let tmp = fixture(label, "bound");
+            tmp.replace("short.inp", "nItr = 11", "nItr = 2049");
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim =
+                Simulation::with_coordinates(&model, 123, format!("{DIR}/{label}-bounce.txt"))
+                    .unwrap();
+            let mut split: Option<Simulation<'_>> = None;
+            let path = tmp.0.join("resume.rsdat");
+            for step in 1..=2048 {
+                sim.step().unwrap();
+                assert_eq!(sim.links().count(), 1);
+                if let Some(rest) = &mut split {
+                    rest.step().unwrap();
+                    assert_eq!(rest.snapshot(), sim.snapshot());
+                }
+                if step == 733 || step % 128 == 0 {
+                    fs::write(&path, sim.snapshot()).unwrap();
+                    let restored = Simulation::restore(&model, &path).unwrap();
+                    assert_eq!(restored.snapshot(), sim.snapshot());
+                    if step == 733 {
+                        split = Some(restored);
+                    }
+                }
+            }
+        }
+    }
+}

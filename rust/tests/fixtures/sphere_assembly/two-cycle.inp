@@ -1,0 +1,51 @@
+# Input file
+
+start parameters
+    checkPoint = 1
+
+    nItr = 11
+    timestep = 0.3
+
+    timeWrite = 1
+
+    trajWrite = 1
+
+    restartWrite = 10
+    fromRestart = false
+    overlapSepLimit = 2.3
+    scaleMaxDisplace = 30.0
+    pdbWrite = 1000000
+
+    transitionWrite = 10
+end parameters
+
+start boundaries
+    isSphere = true
+    sphereR = 100
+    implicitLipid = false
+    xBCtype = reflect
+    yBCtype = reflect
+    zBCtype = reflect
+end boundaries
+
+start molecules
+
+    A : 2
+end molecules
+
+start reactions
+
+    #### A - C (Trimer) ####
+    A(c) + A(q) <-> A(c!1).A(q!1)
+
+    onRate3Dka = 10000000.0
+
+    offRatekb = 1e9
+    sigma = 0.729108
+    norm1 = [-0.051846,-0.002660,0.998652]
+    norm2 = [-0.051846,-0.002660,0.998652]
+    assocAngles = [2.664786,2.493340,0.333380,-0.238772,-0.089999]
+    loopCoopFactor = 1
+
+
+end reactions

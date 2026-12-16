@@ -675,11 +675,8 @@ impl Model {
             templates.push(t);
         }
         let planar = templates.iter().any(|t| t.planar);
-        if spherical && !templates.iter().any(|t| t.implicit) && (planar || geometry.is_some()) {
-            return Err(
-                "independent spherical motion requires bulk particles without assembly rules"
-                    .into(),
-            );
+        if spherical && !templates.iter().any(|t| t.implicit) && planar {
+            return Err("spherical confinement requires bulk particles".into());
         }
         let localization = templates
             .iter()
@@ -743,6 +740,25 @@ impl Model {
                 .is_some_and(|rule| rule.max_radius >= size[0])
         {
             return Err("spherical pair contact distance must be smaller than the diameter".into());
+        }
+        if let Some(rule) = assembly.as_ref().filter(|a| spherical && !a.local) {
+            let diameter = size[0];
+            if rule.radius >= diameter {
+                return Err(
+                    "assembly contact distance must be smaller than the sphere diameter".into(),
+                );
+            }
+            for t in &templates {
+                for (i, site) in t.sites.iter().enumerate() {
+                    if crate::sphere::length(site.offset) >= diameter
+                        || t.sites[..i].iter().any(|other| {
+                            crate::spatial::distance(site.offset, other.offset) >= diameter
+                        })
+                    {
+                        return Err(format!("{} cannot fit inside the sphere", t.name));
+                    }
+                }
+            }
         }
         if planar && !localization && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());

@@ -22,18 +22,22 @@ def prepare(label, mode):
     if mode == "cycle":
         model, n = re.subn(r"    offRatekb = .*", "    offRatekb = 1e9", model, count=1)
         assert n == 1
-    if mode == "wall":
+    if mode in ("wall", "bounce"):
         rows = []
         for line in coords.splitlines():
-            x = float(line[30:38]) + (98.28 if sites == 2 else 89.99)
-            rows.append(line[:30] + f"{x:8.3f}" + line[38:] + "\n")
+            if mode == "wall":
+                col, shift = 30, (98.28 if sites == 2 else 89.99)
+            else:
+                col, shift = 46, (96 if sites == 2 else 83)
+            x = float(line[col:col+8]) + shift
+            rows.append(line[:col] + f"{x:8.3f}" + line[col+8:] + "\n")
         coords = "".join(rows)
     return d, model, coords, sites
 
 
 if __name__ == "__main__":
     run, exe = (Path(x).resolve() for x in sys.argv[1:])
-    for mode in ("free", "bound", "cycle", "wall"):
+    for mode in ("free", "bound", "cycle", "wall", "bounce"):
         for label in cases:
             d, model, coords, sites = prepare(label, mode)
             run_trace(run / (label + "-" + mode), exe, model, 2, 10, coords, templates=d, sites=sites)

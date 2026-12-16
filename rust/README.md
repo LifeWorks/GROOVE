@@ -1,6 +1,6 @@
 # Native serial NERDSS in Rust
 
-The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
 ## Quick start
 
@@ -291,7 +291,24 @@ cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
 
 Particle centers and all sites must fit within the radius. Random placements, including births, use rejection sampling. The source volume is 4πR³/3. A displacement beyond the wall reflects along the radius of the furthest proposed point. Fixed groups rotate about their mass center and reflect together. Extreme point displacements fold across multiple diameters. An extended object that still fails to fit after 64 reflection attempts stops the run. Keep a recent native checkpoint when testing crowded or very large groups.
 
-Independent models use v2 or v12 native checkpoints. Serial import checks the sphere flag and radius even if a box has identical bounding dimensions. Point export writes the sphere radius and surface area. **The unmodified C++ baseline stopped after initialization for these no-surface spheres.** The [serial comparison](TESTING.md#independent-particles-in-a-sphere) uses a compute-node copy with a conditional lookup. Use native restart for ordinary continuation. Explicit planar templates and rigid association models are unsupported in this geometry.
+Independent models use v2 or v12 native checkpoints. Serial import checks the sphere flag and radius even if a box has identical bounding dimensions. Point export writes the sphere radius and surface area. **The unmodified C++ baseline stopped after initialization for these no-surface spheres.** The [serial comparison](TESTING.md#independent-particles-in-a-sphere) uses a compute-node copy with a conditional lookup. Use native restart for ordinary continuation. Explicit planar templates are unsupported in this geometry.
+
+### Soluble rigid assemblies in a sphere
+
+The bulk assembly rules also accept a spherical container. All template sites count for confinement, including nonreactive sites. A group rotates about its mass center and reflects as one body. A trial join that would put any member outside the sphere is rejected with the span counter. The original bond graph stays intact. A contact distance or template span at least as large as the diameter fails validation. Smaller spans still require successful placement.
+
+```bash
+exe=target/debug/nerdss-rs
+work=$(mktemp -d target/assembly.XXXXXX)
+cp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol "$work/"
+cp rust/tests/fixtures/sphere_assembly/seven{.inp,-bounce.txt} "$work/"
+"$exe" -f "$work/seven.inp" -s 123 -c "$work/seven-bounce.txt" --until 3 --out "$work/first"
+"$exe" -f "$work/seven.inp" -r "$work/first/restart.rsdat" --out "$work/last"
+"$exe" -f "$work/seven.inp" -s 123 -c "$work/seven-bounce.txt" --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
+```
+
+The example starts two seven-site bodies near the wall. A site reaches the wall on step 2 even though both centers would stay inside. The comparison covers small groups and short runs. The serial reference uses the same two job-local guards as the soluble point pair tests. The longer reflection tests check native consistency.
 
 ## Spherical container with implicit surface
 

@@ -264,3 +264,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Reuse the no-surface guarded serial build from 7w for two- and seven-site bulk assemblies inside a reflecting sphere. Keep the guards and all reference changes out of the tracked C++ sources. Compare seeded free motion, capture, release and a wall encounter with the same templates as the box tests.
 2. Audit placement, staged association, rotation, reflection, release shifts, overlap retries, supplied coordinates and native checkpoint validation. Treat a wall-crossing association as an atomic failure. Keep planar and implicit models on their existing paths.
 3. Exercise both native v5 and v7 restore, validate each reconstructed site against the sphere, run longer confinement and restart tests under PBS, and document any serial numerical or ordering differences.
+
+## Stage 7ab verification order
+
+1. Port assocDissocWrite using C++ BOND and BREAK records from fixed-seed point pairs, two- and seven-site assemblies and explicit and implicit surfaces. Inspect serial molecule indices and local site order for both events, including coupled release and simultaneous changes.
+2. Record accepted changes in simulation order. Discard events when moves or releases roll back, leave checkpoints and draws untouched and emit no synthetic changes at segment boundaries. Test schedule toggles, invalid values and legacy parameter spelling.
+3. Compare the event logs and replay both sides of a native split, including empty segments and sparse output intervals. Reserve full builds and longer regressions for PBS.

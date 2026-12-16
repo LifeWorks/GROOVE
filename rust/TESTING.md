@@ -489,3 +489,15 @@ cargo test --offline --locked -j1 --test coupled --test assembly cooperative -- 
 Use successful build and trace job IDs. With the original nItr of 2, C++ sets both checkPoint and transitionWrite to zero by integer division and stops during the first step. The job explicitly sets both to one for that run. The extractor compares the nonduplicated frames, copy numbers and observable against the first two records of a longer 100-particle run. Four two-body cases also exercise free motion, equal sites, distinct sites and repeated release. Verify all 55 frames, RNG cursors, v7 restarts, pair counts, events and the shared leg observable. The 100-particle Rust test is reserved for PBS.
 
 The original 45 declarations have the same rates, so matching their trajectories cannot establish correct conditional rate selection. The unit test assigns distinct values to each occupation class and checks all 16 auxiliary masks in both orders for each of six products. It also covers bit 63 on a synthetic template. Negative tests cover duplicate site conditions, inconsistent off rates, conflicting overlaps and missing or partial geometry. The secondary inventory now validates 23 fresh inputs and five additions out of 68 files.
+
+### Soluble rigid assemblies in a sphere
+
+```bash
+qsub -v SPHERE_JOB=311745.bcm11 rust/pbs/sphere_assembly.pbs
+python3 -B rust/pbs/extract_sphere_assembly.py target/pbs/311770.bcm11
+cargo test --locked --offline -j1 --test coupled --test assembly assembly -- --test-threads=1
+```
+
+Supply the successful sphere_pair build ID and the resulting reference job ID. This binary bypasses two lookups for an absent implicit surface. The extractor checks the templates and all 110 XYZ frames from the ten two-body runs, including the radial extent of every center and site. It checks a duplicate terminal record before dropping it. Compare frame digests, counts, GSL cursors, pair and event tables, shared labels where present and a v5 or v7 restore at every frame.
+
+Compare the bound controls with their translations by 96 and 83 nm along z. Before reflection the translated paths agree within 2e-6 nm. Without reflection the first crossings are at steps 3 and 2 respectively. In the seven-site case the unreflected centers stay below 98 nm while a site exceeds 103 nm. The separate x shifts are near-wall contacts and can change the chosen binding orientation. Negative tests include a point inside the bounding cube but outside the sphere, an invalid checkpoint, spans larger than the diameter and a rejected join that succeeds in the corresponding cube. On PBS run both reflected dimers through 2,048 steps, check the graph on every step, restore every 128 steps, and compare each state after a split at 733.

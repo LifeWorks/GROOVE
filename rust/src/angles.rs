@@ -707,7 +707,7 @@ impl Simulation<'_> {
                         .is_some_and(|r| !crate::sphere::inside(p, r))
             })
         {
-            return Err("invalid association distance or outside box".into());
+            return Err("invalid association distance or outside container".into());
         }
         for group in groups {
             for (slot, p) in group.members {

@@ -1,4 +1,4 @@
-//! Experimental two-site assembly in a 3D reflecting box.
+//! Experimental assembly in a reflecting box or sphere.
 use crate::{
     complex::Complexes,
     input::Vec3,

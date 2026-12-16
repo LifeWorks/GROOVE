@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N nerdss-bondlog
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply original serial build ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss"
+fixtures=rust/tests/fixtures
+validation=sample_inputs/VALIDATE_SUITE
+capture() {
+    local dir="$run/$1"
+    mkdir "$dir"
+    cp "$2"/*.mol "$dir/"
+    sed '/start parameters/a\    assocDissocWrite = true' "$fixtures/$3.inp" >"$dir/short.inp"
+    cp "$fixtures/$4.txt" "$dir/start.txt"
+    (cd "$dir" && sha256sum *.mol short.inp start.txt && "$ref/bin/nerdss" -f short.inp -s 123 -c start.txt >cpp.log 2>&1)
+    wc -l "$dir/DATA/assoc_dissoc_time.dat"
+}
+capture pair "$fixtures/pair" bonded/pair/short bonded/pair/start
+capture two "$validation/homoTrimer" sites/homoTrimer-cycle sites/homoTrimer-cycle
+capture seven "$validation/clathrin" branches/1-cycle branches/1-cycle
+capture convert "$validation/michaelis_menten" coupled/convert coupled/convert
+capture dual "$fixtures/network" network/dual network/dual
+capture implicit "$validation/implicit_lipid" implicit/cycle implicit/cycle
+capture sphere "$validation/sphere" sphere/cycle sphere/cycle
+capture explicit "$validation/mem_localization/SmallBox/FastDsol" localization/fast-memcycle localization/fast-memcycle
+capture anchors "$validation/mem_localization/SmallBox/FastDsol/IL" localization/implicit-memcycle localization/implicit-memcycle
+capture rods "$validation/mem_localization/SmallBox/FastDsol/IL" localization/implicit-paircycle localization/implicit-paircycle

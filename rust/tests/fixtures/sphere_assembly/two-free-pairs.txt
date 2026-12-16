@@ -1,0 +1,12 @@
+TIME(s)	'A,A'	Nloops	nOverlapPartner	nOverlapSystem	nOverlapSpanBox	nDisplace2D	nDisplace3D	nDisplace3Dto2D	nAssocSuccess
+0	0	0	0	0	0	0	0	0	0
+3e-07	0	0	0	0	0	0	0	0	0
+6e-07	0	0	0	0	0	0	0	0	0
+9e-07	0	0	0	0	0	0	0	0	0
+1.2e-06	0	0	0	0	0	0	0	0	0
+1.5e-06	0	0	0	0	0	0	0	0	0
+1.8e-06	0	0	0	0	0	0	0	0	0
+2.1e-06	0	0	0	0	0	0	0	0	0
+2.4e-06	0	0	0	0	0	0	0	0	0
+2.7e-06	0	0	0	0	0	0	0	0	0
+3e-06	0	0	0	0	0	0	0	0	0
