@@ -1,0 +1,58 @@
+3     nItr = 11
+6     timeWrite = 1
+7     trajWrite = 1
+10     restartWrite = 10
+11     checkPoint = 1
+26     ap2 : 1 #0.4uM
+27     clat : 2 #0.65uM
+101     offRatekb = 0
+113     offRatekb = 0
+124     onRate3Dka = 10000000
+125     offRatekb = 0
+137     offRatekb = 0
+149     offRatekb = 0
+161     offRatekb = 0
+174     offRatekb = 0
+185     offRatekb = 0
+189     offRatekb = 0
+193     offRatekb = 0
+198     offRatekb = 0
+202     offRatekb = 0
+206     offRatekb = 0
+211     offRatekb = 0
+215     offRatekb = 0
+219     offRatekb = 0
+224     offRatekb = 0
+228     offRatekb = 0
+232     offRatekb = 0
+237     offRatekb = 0
+241     offRatekb = 0
+245     offRatekb = 0
+250     offRatekb = 0
+254     offRatekb = 0
+258     offRatekb = 0
+264     offRatekb = 0
+268     offRatekb = 0
+272     offRatekb = 0
+277     offRatekb = 0
+281     offRatekb = 0
+285     offRatekb = 0
+290     offRatekb = 0
+294     offRatekb = 0
+298     offRatekb = 0
+---
+ATOM      1 COM  ap2     1    -100.000   0.000   0.000
+ATOM      2 COM  clat    2       0.000   0.000   0.000
+ATOM      3 COM  clat    3       3.243 -13.686  -5.572
+---
+Time (s),ap2Mem,leg
+3e-06,0,1
+6e-06,0,1
+9e-06,0,1
+1.2e-05,0,1
+1.5e-05,0,1
+1.8e-05,0,1
+2.1e-05,0,1
+2.4e-05,0,1
+2.7e-05,0,1
+3e-05,0,1

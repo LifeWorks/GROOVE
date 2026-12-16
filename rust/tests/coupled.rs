@@ -4332,3 +4332,141 @@ mod slab {
         }
     }
 }
+
+mod adapter {
+    use super::*;
+    const DIR: &str = "tests/fixtures/adapter";
+    const SOURCE: &str = "../sample_inputs/clathrin_pioneer/ap2cla";
+
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::new();
+        let folder = Path::new(SOURCE);
+        for file in ["pip2.mol", "ap2.mol", "clat.mol"] {
+            fs::copy(folder.join(file), tmp.0.join(file)).unwrap();
+        }
+        let text = fs::read_to_string(Path::new(DIR).join(format!("{name}.case"))).unwrap();
+        let (changes, tail) = text.split_once("---\n").unwrap();
+        let (coords, obs) = tail.split_once("---\n").unwrap();
+        let input = fs::read_to_string(folder.join("parms.inp")).unwrap();
+        let mut lines: Vec<_> = input.lines().collect();
+        for line in changes.lines() {
+            let (i, row) = line.split_once(' ').unwrap();
+            lines[i.parse::<usize>().unwrap()] = row;
+        }
+        fs::write(tmp.input(), lines.join("\n") + "\n").unwrap();
+        fs::write(tmp.0.join("coords"), coords).unwrap();
+        fs::write(tmp.0.join("obs"), obs).unwrap();
+        tmp
+    }
+
+    fn check(name: &str, seed: u32) {
+        let tmp = prepare(name);
+        let model = Model::load(tmp.input()).unwrap();
+        let full = name == "population";
+        let model = if full {
+            model.with_serial_neighbors().unwrap()
+        } else {
+            model
+        };
+        let (adapters, partners) = if full {
+            (18, 6)
+        } else if name == "triple" || name.starts_with("join") || name.starts_with("cycle") {
+            (1, 2)
+        } else {
+            (1, 1)
+        };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            name,
+            || {
+                if full {
+                    Simulation::new(&model, seed)
+                } else {
+                    Simulation::with_coordinates(&model, seed, tmp.0.join("coords"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let &[free, anchor, bridge, x, y, a, b, c, d, e, f, center, bound, ad, ae, af, ab, ac, bc, aa, bb, cc, excluded] =
+                    counts
+                else {
+                    panic!("wrong columns")
+                };
+                assert_eq!(sim.surface_free(), Some(free));
+                assert_eq!(sim.surface_bound(), bound);
+                assert_eq!(free + bound, 10000);
+                assert_eq!([anchor + bound, bridge + ad + ae + af, x, y], [adapters; 4]);
+                assert_eq!(
+                    [
+                        a + ab + ac + 2 * aa,
+                        b + ab + bc + 2 * bb,
+                        c + ac + bc + 2 * cc,
+                        d + ad,
+                        e + ae,
+                        f + af,
+                        center
+                    ],
+                    [partners; 7]
+                );
+                assert_eq!(excluded, 0);
+                assert_eq!(
+                    sim.links().count(),
+                    ad + ae + af + ab + ac + bc + aa + bb + cc
+                );
+            },
+        );
+        assert_eq!(
+            fs::read_to_string(tmp.0.join("out/observables_time.dat")).unwrap(),
+            fs::read_to_string(tmp.0.join("obs")).unwrap(),
+            "{name}"
+        );
+    }
+
+    #[test]
+    fn adapter_occupancy_replay() {
+        for case in [
+            "far",
+            "population",
+            "wall",
+            "capture",
+            "escape",
+            "later",
+            "triple",
+        ] {
+            check(case, 123);
+        }
+        for seed in [1, 2, 3, 4, 5, 6, 7, 8, 123] {
+            check(&format!("seed{seed}"), seed);
+        }
+    }
+    #[test]
+    fn each_conditional_pair_replays_both_directions() {
+        for (i, seed) in [2, 3, 1].into_iter().enumerate() {
+            for op in ["held", "break", "gated"] {
+                check(&format!("arm{}{op}_{seed}", i + 1), seed);
+            }
+        }
+        for pair in [11, 12, 13, 22, 23, 33] {
+            for op in ["join", "cycle"] {
+                check(&format!("{op}{pair}"), 123);
+            }
+        }
+    }
+
+    #[test]
+    fn invalid_auxiliary_conditions_and_sweep_are_rejected() {
+        for (from, to) in [
+            ("m2muh!*", "a2eps!*"),
+            ("td1,td2,td3", "td1,td2"),
+            ("clat(cd1,td2!*)", "clat(cd1,td1!*)"),
+            ("clusterOverlapCheck = false", "clusterOverlapCheck = true"),
+            ("onRate3Dka = 0\n", "onRate3Dka = 1\n"),
+        ] {
+            let tmp = prepare("far");
+            tmp.replace("short.inp", from, to);
+            assert!(Model::load(tmp.input()).is_err(), "{from}");
+        }
+    }
+}

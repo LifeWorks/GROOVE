@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 37 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 38 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -814,3 +814,18 @@ qsub rust/pbs/validation.pbs
 The 19 two-body controls include four forced joins, four releases, wall motion, a high-rate miss and eight orientations. Seeds 1, 3, 4, 6, 7 and 8 reach the plane. Compare eleven frames, ten RNG files, all counts, events and 500-bin transition output per case. Quick tests reduce only the matrix size to four bins. Release tests also replay the four 200-body controls at 500 bins and restart every frame.
 
 Each full population uses seed 123 with serial neighbor order. Through step nine the trajectories and full RNG records agree. In the last C++ frame the d sites of zero-based bodies 8 and 14 are 0.857508 nm apart, inside a 1 nm exclusion. Rust resamples both moves, leaving 2.390756 nm and advancing the cursor from 253 to 281. The portable test verifies the Rust digest and reconstructs the exact C++ digest by restoring only those fourteen rows. The PBS comparator pins both complete trajectory SHA-256 hashes, checks the other tables byte for byte and requires the exact cursor change with all other RNG bytes identical. The cause of the skipped serial rejection remains open.
+
+### Three-type surface adapter
+
+```sh
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/adapter.pbs
+qsub -v TRACE_JOB=312097.bcm11,SUITE=adapter rust/pbs/compare_mixed_body.pbs
+python3 -B rust/pbs/extract_adapter.py target/pbs/312097.bcm11 target/adapter-controls
+diff -ru rust/tests/fixtures/adapter target/adapter-controls
+cargo test -j1 --offline --locked --test coupled adapter:: -- --test-threads=1
+cargo test -j1 --offline --locked --lib carrier_and_explicit
+```
+
+Substitute completed reference and trace jobs. The extractor records zero-based line edits to ap2cla/parms.inp, fixed-width coordinates and the two serial observables in each case file. The trace contains the raw count header, eleven samples, coordinate digests and ten random cursors. Keep four-character type names in columns 18 through 21.
+
+The 37 controls include the original population, six independent joins and six cycles, nine initial orientations, and held, released and inactive contacts for all three targets. Active contacts attach to a carrier at step one and form the explicit link at step two. Inactive controls keep the adapter free. Check all 23 counts and the two observables and resume after every frame. PBS checks complete XYZ, copy, pair, event, observable and RNG records. Unit tests independently vary all six auxiliary bits on two partners, every pair of leg sites and both endpoint orders. Reject inconsistent conditions, active default rates and unsupported surface cluster sweeps.

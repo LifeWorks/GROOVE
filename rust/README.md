@@ -380,6 +380,18 @@ Use the mixed-network commands above with `input=sample_inputs/clathrin_pioneer/
 
 When two freely moving components in a mixed network join close to a box wall, the solver reflects the combined pose by a common translation. A component that still crosses a wall after the reflection is rejected. This path leaves components with an existing anchor subject to their separate pose checks. These models also use v14 checkpoints.
 
+### Conditional adapter binding
+
+`sample_inputs/clathrin_pioneer/ap2cla/parms.inp` has 18 adapters, six seven-site partners and 10,000 implicit carriers. An adapter needs a carrier to start a link to one of three target sites. An inactive fallback keeps the explicit partner available for exclusion checks. Once a target is occupied, the partner's three leg sites use different association rates. The inactive center site enforces an additional minimum distance. The two attachment types have independent counts.
+
+```sh
+input=sample_inputs/clathrin_pioneer/ap2cla/parms.inp
+target/debug/nerdss-rs -f "$input" --check
+target/debug/nerdss-rs -f "$input" -s 123 --serial-neighbors --until 10 --out "$work/adapter"
+```
+
+Restore with the same input and neighbor mode. Use the supplied ten-step controls for per-step output. The original file requests sparse output. The variants with a surface cluster sweep still fail validation.
+
 ### Side arm in a thin box
 
 The four `membrane/kd*/parms.inp` inputs under `sample_inputs/secretion_catalyzed_assembly` use an implicit carrier first in the rule. The negative x arm rolls by π into a downward orientation during capture. The model has one irreversible anchor, four reversible symmetric pairs and a fifth, inactive pair that still excludes overlaps. Version 14 saves the anchor state, free site order and transition statistics. The full 500-bin matrix makes frequent checkpoint writes expensive.

@@ -387,3 +387,7 @@ Four additional models share a six-site body with four mobile binding sites, a z
 ### Anchored adapters and conditional partners
 
 Next exercise the three-type implicit-plane models with one adapter and a seven-site partner. Check occupancy conditions on the implicit site separately from explicit links. Establish serial ordering for the zero-rate fallback, symmetric conditions, asymmetric partner reversal, inactive center exclusion and surface immobilization. Preserve model identity on replay. Compare supplied coordinates and generated populations on PBS before extending to the larger five-type files. Continue to reject unsupported carrier geometries and ambiguous rate combinations.
+
+### Combined five-type surface network
+
+Compare the two parmscross inputs against their own template directories. Check site names before assuming equivalent models. Reuse the axial carrier and adapter tests for the three additional indirect target rules. Establish how the reference combines macroscopic rate variants and selects reverse rates. Keep a missing site diagnostic for inconsistent data. Verify the 500-bin transition matrix, release, occupancy of both carrier types, all observables and full RNG records with the original 292 explicit particles on PBS. Retain the separate surface cluster sweep milestone.

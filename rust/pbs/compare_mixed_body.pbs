@@ -24,6 +24,10 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    adapter)
+        cases=(population far wall capture later escape triple {join,cycle}{11,12,13,22,23,33}
+               seed{1..8} seed123 arm1{held,break,gated}_2 arm2{held,break,gated}_3 arm3{held,break,gated}_1)
+        ;;
     slab) cases=(far wall kd{1,10,100,500} {a,b,c,d}_{bound,cycle} capture surface{1..8}) ;;
     legacy_counts) cases=({ten,flat}_{population,near,same,distinct,cycle}) ;;
     axial_surface) cases=(population far near anchor_bound anchor_cycle bridge_bound bridge_cycle escape shared shared_escape carry1 carry2 carry4 probe{0,1,2,3,4}_{1,2,4}) ;;
@@ -64,6 +68,12 @@ for case in "${cases[@]}"; do
         args+=(--serial-neighbors)
     elif [[ "${SUITE:-mixed}" != groups ]]; then
         args+=(-c "$src/start.txt")
+    fi
+    if [[ "${SUITE:-mixed}" == adapter ]]; then
+        case "$case" in
+            seed*) seed=${case#seed} ;;
+            arm*) seed=${case##*_} ;;
+        esac
     fi
     out="$run/$case"
     sha256sum "$src"/*.mol "$src/cpp.inp" "$src/cpp.trace"

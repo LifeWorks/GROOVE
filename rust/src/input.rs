@@ -473,6 +473,16 @@ impl Template {
             }
             Some(n as usize)
         } else {
+            // Some legacy files retain a size while recording is disabled.
+            if assembly
+                && fields
+                    .get("counttransition")
+                    .is_some_and(|v| v.eq_ignore_ascii_case("false") || v == "0")
+            {
+                if let Some(size) = fields.remove("transitionmatrixsize") {
+                    interval(&size)?;
+                }
+            }
             None
         };
         require_disabled(
@@ -867,7 +877,7 @@ impl Model {
         let mut templates = vec![];
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
             || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6)
-            || doc.molecules.len() == 3 && doc.reactions.len() == 6
+            || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 41)
             || doc.molecules.len() == 4 && doc.reactions.len() == 8;
         for (name, num) in doc.molecules {
             let file = path.with_file_name(format!("{name}.mol"));

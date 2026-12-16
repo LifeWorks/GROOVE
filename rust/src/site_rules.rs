@@ -61,7 +61,13 @@ impl Condition {
         let mut bits = self.checked;
         while bits != 0 {
             endpoint.site = bits.trailing_zeros() as usize;
-            if sim.partner(endpoint).is_some() != (self.occupied & (1 << endpoint.site) != 0) {
+            let occupied = sim.partner(endpoint).is_some()
+                || sim.model.reservoir().is_some_and(|plane| {
+                    let slot = sim.slot(endpoint.particle);
+                    sim.sites.attached[slot]
+                        && plane.site(sim.particles[slot].kind) == endpoint.site
+                });
+            if occupied != (self.occupied & (1 << endpoint.site) != 0) {
                 return false;
             }
             bits &= bits - 1;
@@ -161,7 +167,7 @@ impl Product {
         let kinds = [x.kind, y.kind];
         let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
         let conditional = req1.checked | req2.checked != 0;
-        if local && conditional && kinds != [2, 2] {
+        if local && conditional && !matches!(kinds, [2, 2] | [1, 2]) {
             return Err("auxiliary occupancy requires bulk templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
@@ -310,7 +316,7 @@ impl Product {
             .unwrap_or(1.1);
         let coop = if let Some(product) = inherited {
             product.cooperation
-        } else if local {
+        } else if local && kinds != [2, 2] {
             1.
         } else {
             // ParsedRxn inherits ForwardRxn's unit cooperation default.
@@ -428,9 +434,91 @@ impl Product {
     }
 }
 
+// One anchor gates an adapter site. Each target on the indirect body
+// switches its soluble rates whenever any of these targets is occupied.
+fn validate_adapter(
+    anchor: &Product,
+    offsets: &[Vec3],
+    products: &[Product],
+    target: &Template,
+) -> Result<()> {
+    let arm = offsets[anchor.sites[0]];
+    if arm[2] >= 0.
+        || arm != [0., 0., arm[2]]
+        || offsets.iter().any(|v| v[2] < arm[2])
+        || !anchor.can_bind()
+        || products.len() != 11
+    {
+        return Err("invalid adapter anchor or product count".into());
+    }
+    let occupied = 1 << anchor.sites[0];
+    let gate = Condition {
+        checked: occupied,
+        occupied,
+    };
+    let mut targets = 0u64;
+    let mut source = None;
+    for p in products.iter().filter(|p| p.kinds == [1, 2]) {
+        if p.sites[0] == anchor.sites[0]
+            || source
+                .replace(p.sites[0])
+                .is_some_and(|prev| prev != p.sites[0])
+            || p.rates.len() != 2
+            || p.rates[0].required != [gate, Condition::default()]
+            || p.rates[0].on == 0.
+            || p.rates[1].on != 0.
+            || p.rates[1].required != [Condition::default(); 2]
+        {
+            return Err("adapter requires an occupied anchor and an inactive fallback".into());
+        }
+        targets |= 1 << p.sites[1];
+    }
+    let mut legs = 0u64;
+    let mut pairs = 0;
+    let mut centers = 0;
+    for p in products.iter().filter(|p| p.kinds == [2, 2]) {
+        if !p.can_bind() {
+            if !p.symmetric() || target.sites[p.sites[0]].offset != [0.; 3] || p.rates.len() != 1 {
+                return Err("expected an inactive center exclusion".into());
+            }
+            centers += 1;
+            continue;
+        }
+        let empty = Condition {
+            checked: targets,
+            occupied: 0,
+        };
+        if p.rates[0].required != [empty; 2]
+            || p.rates.len() != if p.symmetric() { 4 } else { 7 }
+            || p.rates.iter().skip(1).any(|rate| {
+                let [a, b] = rate.required;
+                let combined = a.occupied | b.occupied;
+                combined.count_ones() != 1
+                    || combined & targets == 0
+                    || a.occupied & b.occupied != 0
+                    || a.checked != a.occupied
+                    || b.checked != b.occupied
+            })
+        {
+            return Err("incomplete conditional partner rates".into());
+        }
+        pairs += 1;
+        legs |= (1 << p.sites[0]) | (1 << p.sites[1]);
+    }
+    if targets.count_ones() != 3
+        || legs.count_ones() != 3
+        || targets & legs != 0
+        || pairs != 6
+        || centers != 1
+    {
+        return Err("incomplete adapter network".into());
+    }
+    Ok(())
+}
+
 impl Assembly {
-    // A single symmetric pair site bounds the explicit graph to dimers.
-    // The other active site consumes a virtual carrier independently.
+    // Each contacting type consumes the carrier at one designated site.
+    // Explicit partners can also bind through occupancy-dependent rules.
     pub fn surface_pair(
         rows: Vec<Reaction>,
         templates: &[Template],
@@ -444,6 +532,7 @@ impl Assembly {
         };
         let network = !rest.is_empty();
         let sideways = !network && rows.len() == 6;
+        let adapter = rest.len() == 1 && rows.len() == 41;
         let axial = rest.get(1);
         if let Some(u) = rest.first() {
             if u.implicit
@@ -472,8 +561,9 @@ impl Assembly {
         }
         if !m.implicit
             || t.implicit
-            || rows.len()
-                != 2 + 4 * usize::from(network || sideways) + 2 * usize::from(axial.is_some())
+            || (!adapter
+                && rows.len()
+                    != 2 + 4 * usize::from(network || sideways) + 2 * usize::from(axial.is_some()))
             || max_move <= 0.
             || m.check_overlap
             || m.sites.len() != 1
@@ -502,11 +592,14 @@ impl Assembly {
             let p = Product::compile(row, templates, dt, true, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             if let Some(prior) = products.iter_mut().find(|q| q.matches(p.kinds, p.sites)) {
-                if !network || p.kinds != [2, 2] || p.symmetric() {
+                if !(adapter && matches!(p.kinds, [1, 2] | [2, 2]))
+                    && (!network || p.kinds != [2, 2] || p.symmetric())
+                {
                     return Err("unexpected duplicate surface product".into());
                 }
                 let reverse = prior.sites != p.sites;
-                prior.merge(p, reverse, true)?;
+                let fallback = !adapter || p.kinds == [1, 2];
+                prior.merge(p, reverse, fallback)?;
             } else {
                 products.push(p);
             }
@@ -522,7 +615,9 @@ impl Assembly {
         {
             return Err("unexpected carrier-first product".into());
         }
-        if sideways {
+        if adapter {
+            validate_adapter(anchor, &offsets, &products, &rest[0])?;
+        } else if sideways {
             let arm = offsets[anchor.sites[0]];
             let mut sites = 1u64 << anchor.sites[0];
             if arm[0] >= 0.
@@ -545,96 +640,86 @@ impl Assembly {
             if sites.count_ones() != 6 {
                 return Err("expected one anchor and five symmetric sites".into());
             }
-            return Ok(Self {
-                local: true,
-                reservoir: Some(crate::reservoir::Reservoir::new(
-                    templates, dt, size, &products, false,
-                )?),
-                radius: products.iter().map(|p| p.radius).fold(0., f64::max),
-                loop_cutoff: products.iter().map(|p| p.loop_cutoff).fold(0., f64::max),
-                products,
-                separation,
-                max_move,
-            });
-        }
-        let pair = products
-            .iter()
-            .find(|p| p.kinds == [1, 1] && p.sites[0] == p.sites[1])
-            .ok_or("missing symmetric soluble pair")?;
-        if network {
-            let symmetric = products
+        } else {
+            let pair = products
                 .iter()
-                .find(|p| p.kinds == [2, 2] && p.symmetric())
-                .ok_or("missing indirect symmetric pair")?;
-            let gated = products
-                .iter()
-                .find(|p| p.kinds == [2, 2] && !p.symmetric())
-                .ok_or("missing indirect conditional pair")?;
-            let bridge = products
-                .iter()
-                .find(|p| p.kinds == [2, 1])
-                .ok_or("missing indirect attachment")?;
-            let occupied = 1u64 << symmetric.sites[0];
-            let distinct = [
-                symmetric.sites[0],
-                gated.sites[0],
-                gated.sites[1],
-                bridge.sites[0],
-            ]
-            .into_iter()
-            .fold(0u64, |mask, site| mask | 1 << site);
-            if let Some(v) = axial {
-                let extra = products
+                .find(|p| p.kinds == [1, 1] && p.sites[0] == p.sites[1])
+                .ok_or("missing symmetric soluble pair")?;
+            if network {
+                let symmetric = products
                     .iter()
-                    .find(|p| p.kinds == [3, 0])
-                    .ok_or("missing axial anchor")?;
-                let link = products
+                    .find(|p| p.kinds == [2, 2] && p.symmetric())
+                    .ok_or("missing indirect symmetric pair")?;
+                let gated = products
                     .iter()
-                    .find(|p| p.kinds == [3, 2])
-                    .ok_or("missing axial bridge")?;
-                let a = v.sites[extra.sites[0]].offset;
-                if a[2] >= 0.
-                    || a != [0., 0., a[2]]
-                    || v.sites.iter().any(|s| s.offset[2] < a[2])
-                    || v.sites[link.sites[0]].offset[2] <= 0.
-                    || distinct & (1 << link.sites[1]) != 0
+                    .find(|p| p.kinds == [2, 2] && !p.symmetric())
+                    .ok_or("missing indirect conditional pair")?;
+                let bridge = products
+                    .iter()
+                    .find(|p| p.kinds == [2, 1])
+                    .ok_or("missing indirect attachment")?;
+                let occupied = 1u64 << symmetric.sites[0];
+                let distinct = [
+                    symmetric.sites[0],
+                    gated.sites[0],
+                    gated.sites[1],
+                    bridge.sites[0],
+                ]
+                .into_iter()
+                .fold(0u64, |mask, site| mask | 1 << site);
+                if let Some(v) = axial {
+                    let extra = products
+                        .iter()
+                        .find(|p| p.kinds == [3, 0])
+                        .ok_or("missing axial anchor")?;
+                    let link = products
+                        .iter()
+                        .find(|p| p.kinds == [3, 2])
+                        .ok_or("missing axial bridge")?;
+                    let a = v.sites[extra.sites[0]].offset;
+                    if a[2] >= 0.
+                        || a != [0., 0., a[2]]
+                        || v.sites.iter().any(|s| s.offset[2] < a[2])
+                        || v.sites[link.sites[0]].offset[2] <= 0.
+                        || distinct & (1 << link.sites[1]) != 0
+                    {
+                        return Err("expected distinct axial contact and bridge sites".into());
+                    }
+                }
+                if products.len() != 5 + 2 * usize::from(axial.is_some())
+                    || distinct.count_ones() != 4
+                    || [anchor.sites[0], pair.sites[0]].contains(&bridge.sites[1])
+                    || symmetric.rates[0].required != [Condition::default(); 2]
+                    || gated.rates.len() != 2
+                    || gated.rates[1].on != 0.
+                    || gated.rates[1].required != [Condition::default(); 2]
+                    || (0..2).any(|i| {
+                        gated.rates[0].required[i]
+                            != Condition {
+                                occupied,
+                                checked: occupied | 1 << gated.sites[1 - i],
+                            }
+                    })
                 {
-                    return Err("expected distinct axial contact and bridge sites".into());
+                    return Err("invalid surface network or conditional fallback".into());
                 }
             }
-            if products.len() != 5 + 2 * usize::from(axial.is_some())
-                || distinct.count_ones() != 4
-                || [anchor.sites[0], pair.sites[0]].contains(&bridge.sites[1])
-                || symmetric.rates[0].required != [Condition::default(); 2]
-                || gated.rates.len() != 2
-                || gated.rates[1].on != 0.
-                || gated.rates[1].required != [Condition::default(); 2]
-                || (0..2).any(|i| {
-                    gated.rates[0].required[i]
-                        != Condition {
-                            occupied,
-                            checked: occupied | 1 << gated.sites[1 - i],
-                        }
-                })
+            let a = offsets[anchor.sites[0]];
+            let b = offsets[pair.sites[0]];
+            if a[2] >= 0.
+                || a != [0., 0., a[2]]
+                || offsets.iter().any(|v| v[2] < a[2])
+                || b[2] != 0.
+                || b == [0.; 3]
+                || pair.angles.theta != [Some(PI); 2]
+                || pair.angles.phi != [None; 2]
+                || pair.angles.omega != Some(0.)
+                || pair.angles.normals != [[0., 0., 1.]; 2]
             {
-                return Err("invalid surface network or conditional fallback".into());
+                return Err(
+                    "expected a downward anchor and a perpendicular symmetric pair site".into(),
+                );
             }
-        }
-        let a = offsets[anchor.sites[0]];
-        let b = offsets[pair.sites[0]];
-        if a[2] >= 0.
-            || a != [0., 0., a[2]]
-            || offsets.iter().any(|v| v[2] < a[2])
-            || b[2] != 0.
-            || b == [0.; 3]
-            || pair.angles.theta != [Some(PI); 2]
-            || pair.angles.phi != [None; 2]
-            || pair.angles.omega != Some(0.)
-            || pair.angles.normals != [[0., 0., 1.]; 2]
-        {
-            return Err(
-                "expected a downward anchor and a perpendicular symmetric pair site".into(),
-            );
         }
         Ok(Self {
             local: true,
@@ -912,6 +997,52 @@ mod tests {
                         p.rate(&sim, key).unwrap().on,
                         expected,
                         "{key:?} mask {mask}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn carrier_and_explicit_occupancy_in_both_orders() {
+        let model = Model::load("../sample_inputs/clathrin_pioneer/ap2cla/parms.inp").unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let products = &model.assembly.as_ref().unwrap().products;
+        assert_eq!(products.len(), 11);
+        for attached in [false, true] {
+            sim.sites.attached[0] = attached;
+            for p in products.iter().filter(|p| p.kinds == [1, 2]) {
+                let a = Endpoint::new(0, 1);
+                let b = Endpoint::new(18, p.sites[1]);
+                for key in [[a, b], [b, a]] {
+                    assert_eq!(
+                        p.rate(&sim, key).unwrap().on,
+                        if attached { 1. } else { 0. }
+                    );
+                }
+            }
+        }
+        for mask in 0..64 {
+            // Three explicit targets on each of the first two indirect bodies.
+            let edges = (0..6).filter(|i| mask & (1 << i) != 0).map(|i| {
+                (
+                    Endpoint::new(18 + i / 3, 3 + (i % 3) as usize),
+                    Endpoint::new(i, 1),
+                )
+            });
+            sim.complexes = Complexes::build(&model, &sim.particles, edges).unwrap();
+            for p in products
+                .iter()
+                .filter(|p| p.kinds == [2, 2] && p.can_bind())
+            {
+                let a = Endpoint::new(18, p.sites[0]);
+                let b = Endpoint::new(19, p.sites[1]);
+                for key in [[a, b], [b, a]] {
+                    let rate = p.rate(&sim, key).unwrap();
+                    assert_eq!(
+                        rate.on,
+                        if mask == 0 { 0.277 } else { 30. },
+                        "{key:?} {mask}"
                     );
                 }
             }
