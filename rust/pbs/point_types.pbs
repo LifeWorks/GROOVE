@@ -1,0 +1,85 @@
+#!/bin/bash
+#PBS -N nerdss-points
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ulimit -c 0
+ref="$PWD/target/pbs/${SOURCE_JOB:?}"
+original="$ref/bin/nerdss"
+sphere="$PWD/target/pbs/${SPHERE_JOB:?}"
+grep -qx 'exit=0' "$sphere/job.log"
+cat "$sphere/guard.diff"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$original" "$sphere/nerdss"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/point_types.pbs \
+    rust/tests/fixtures/point_types/* "$run/source"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked -j1 --bin nerdss-rs
+serial="$run/cargo/debug/nerdss-rs"
+fixture="$PWD/rust/tests/fixtures/point_types"
+trial() (
+    name=$1
+    exe="$original"
+    mkdir -p "$run/$name"/{original,exported}
+    cd "$run/$name"
+    cp "$fixture"/*.mol .
+    case "$name" in
+        free|states) cp "$fixture/$name.inp" model.inp ;;
+        reverse) sed 's/^    A : 4/    C : 5/;t;s/^    C : 5/    A : 4/' "$fixture/states.inp" >model.inp ;;
+        sphere25|sphere100)
+            # The unmodified executable indexes an absent implicit-surface table.
+            exe="$sphere/nerdss"
+            sed "s/WaterBox = .*/isSphere = true\n    sphereR = ${name#sphere}/" "$fixture/states.inp" >model.inp ;;
+    esac
+    "$exe" -f model.inp -s 123 -v >cpp.log 2>&1
+    "$serial" -f model.inp -s 123 -vv --export-cpp --out rust >rust.log 2>&1
+    # The C++ serial writer duplicates the final row and trajectory frame.
+    for file in trajectory.xyz copy_numbers_time.dat;do
+        rows=$(wc -l <"rust/$file")
+        extra=1
+        if [[ "$file" == trajectory.xyz ]];then extra=$((2+$(head -1 "rust/$file")));fi
+        test "$(wc -l <"DATA/$file")" -eq "$((rows+extra))"
+        head -n "$rows" "DATA/$file" | diff -b - "rust/$file"
+        tail -n "$extra" "DATA/$file" | diff -b - <(tail -n "$extra" "rust/$file")
+    done
+    for i in {1..10};do
+        cmp "RESTARTS/rng_state$i" "rust/RESTARTS/rng_state$i"
+        "$serial" -f model.inp --import-cpp "RESTARTS/restart$i.dat" --cpp-rng "RESTARTS/rng_state$i" \
+            --out "continue$i" >>rust.log 2>&1
+        for file in final_coords.xyz rng_state;do cmp "continue$i/$file" "rust/$file";done
+    done
+    for kind in original exported;do
+        src=RESTARTS
+        if [[ "$kind" == exported ]];then src=rust/RESTARTS;fi
+        cp "$src/restart5.dat" "$kind/restart.dat"
+        cp "$src/rng_state5" "$kind/rng_state"
+        (cd "$kind" && "$exe" -r restart.dat -s 123 >restart.log 2>&1)
+    done
+    for file in rng_state trajectory.xyz copy_numbers_time.dat;do
+        cmp "original/DATA/$file" "exported/DATA/$file"
+    done
+    cmp rust/rng_state exported/DATA/rng_state
+    echo "verified $name"
+)
+failed=0
+for name in free states reverse sphere25 sphere100;do
+    set +e
+    (set -e; trial "$name")
+    status=$?
+    set -e
+    if (( status != 0 ));then echo "failed $name $status";failed=$((failed+1));fi
+done
+echo "5 cases, failures=$failed"
+test "$failed" = 0

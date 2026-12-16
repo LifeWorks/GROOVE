@@ -600,3 +600,13 @@ execution, C++ reloading an exported file, every numbered random state,
 malformed inputs and mixed template order. Keep unsupported mobility and
 topology combinations explicit. Complete the serial argument audit for
 verbosity flags, which the baseline parser stores without further use.
+
+### Spherical checkpoints with variable populations
+
+Test stateless point births and removal against the guarded sphere
+reference. Preserve the ordered pool and RNG. Compare fresh random
+states, resume external checkpoints in Rust and test Rust exports with
+the guarded C++ reader. Compare both C++ restart sources separately
+from continuity with a fresh run, including empty populations and
+endpoints after compaction. Report any serial placement or reader
+limitations. Keep the native checkpoint authoritative.

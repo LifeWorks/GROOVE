@@ -21,6 +21,7 @@ const HELP: &str =
   --export-cpp    Write scheduled and final C++ restart pairs for supported single-site points
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability
   --debug-force-dissoc  Debug only. Force implicit surface release
+  -v, -vv         Accept the legacy verbosity flags (no effect)
   --print-system-info  Write particle and complex reports alongside count tables
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
@@ -97,6 +98,7 @@ pub fn run(
                 }
                 return Ok(());
             }
+            "-v" | "-vv" => {}
             "-f" if input.is_none() => input = Some(value()?),
             "-s" | "--seed" if seed.is_none() => {
                 seed = Some(value()?.parse::<u32>().map_err(|_| "invalid seed")?)

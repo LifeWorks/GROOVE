@@ -18,8 +18,8 @@ impl Simulation<'_> {
     /// Run a segment with the usual native checkpoint and a final serial
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
-    /// intervals. Supports reversible point pairs in a box, on a plane or in a sphere, one type of
-    /// state-changing points or stateless
+    /// intervals. Supports reversible point pairs in a box, on a plane or in a sphere, independent fixed
+    /// point populations with optional state changes or stateless
     /// point populations with sources and sinks in a box. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
     /// native checkpoints to maintain uniform source placement.
@@ -63,27 +63,41 @@ impl Simulation<'_> {
             }
             return Ok(());
         }
-        let [t] = m.templates.as_slice() else {
-            return Err("C++ export requires one point type".into());
-        };
         if m.uses_dynamic_pairs()
             || self.complexes.len() != 0
-            || m.rules.changes.is_empty()
             || self.population() == 0
-            || t.copies != self.population()
-            || t.sites.len() != 1
-            || t.sites[0].offset != [0.; 3]
-            || t.sites[0]
-                .states
-                .iter()
-                .any(|v| v.len() != 1 || !v.is_ascii())
+            || m.templates.iter().any(|t| {
+                t.implicit
+                    || t.sites.len() != 1
+                    || t.sites[0].offset != [0.; 3]
+                    || t.sites[0]
+                        .states
+                        .iter()
+                        .any(|v| v.len() != 1 || !v.is_ascii())
+            })
             || self
                 .particles
                 .iter()
                 .enumerate()
                 .any(|(i, p)| p.id.0 != i as u64)
         {
-            return Err("C++ export requires unlinked, single-site state-change points with single-character labels".into());
+            return Err(
+                "C++ export requires unlinked single-site points with single-character labels"
+                    .into(),
+            );
+        }
+        let mut actual = vec![0usize; m.templates.len()];
+        for p in &self.particles {
+            actual[p.kind] += 1;
+        }
+        if actual
+            .iter()
+            .zip(&m.templates)
+            .any(|(&count, t)| count != t.copies)
+        {
+            return Err(
+                "C++ export requires fixed point populations to match their templates".into(),
+            );
         }
         Ok(())
     }
@@ -197,6 +211,7 @@ impl Simulation<'_> {
         let n = self.species_count();
         let mut counts = vec![0; m.templates.len()];
         let mut pools = vec![Vec::new(); m.templates.len()];
+        let offsets = m.serial_state_offsets();
         let mut keep = vec![m.rules.population_rows.is_empty(); m.templates.len()];
         for (pattern, _) in &m.rules.removal {
             keep[pattern.kind] = true;
@@ -233,15 +248,18 @@ impl Simulation<'_> {
                 site.states.len().max(1)
             )?;
             if site.states.is_empty() {
-                writeln!(out, "{kind} \0")?;
+                writeln!(out, "{} \0", offsets[kind])?;
                 pairs::list(out, &partners)?;
                 pairs::list(out, &indices)?;
                 writeln!(out, "0\n0\n0")?;
             } else {
                 for (i, state) in site.states.iter().enumerate() {
-                    writeln!(out, "{i} {state}\n0\n0\n0")?;
-                    if let Some(index) =
-                        m.rules.changes.iter().position(|c| c.from.state == Some(i))
+                    writeln!(out, "{} {state}\n0\n0\n0", offsets[kind] + i)?;
+                    if let Some(index) = m
+                        .rules
+                        .changes
+                        .iter()
+                        .position(|c| c.from.kind == kind && c.from.state == Some(i))
                     {
                         writeln!(out, "1 {index} -1")?;
                     } else {
@@ -296,11 +314,14 @@ impl Simulation<'_> {
         if !self.model.rules.population_rows.is_empty() {
             return self.cpp_population_rules(out);
         }
-        let site = &self.model.templates[0].sites[0];
+        let offsets = self.model.serial_state_offsets();
         let changes = &self.model.rules.changes;
         let n = changes.len();
-        writeln!(out, "#Reactions\n{n} {n} 0 0 0 {}", site.states.len())?;
+        writeln!(out, "#Reactions\n{n} {n} 0 0 0 {}", self.species_count())?;
         for (index, change) in changes.iter().enumerate() {
+            let kind = change.from.kind;
+            let site = &self.model.templates[kind].sites[0];
+            let base = offsets[kind];
             let from = change.from.state.expect("compiled state change");
             let to = change.to;
             // One-way unimolecular change, no binding geometry or coupling.
@@ -309,12 +330,14 @@ impl Simulation<'_> {
                 out,
                 "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
             )?;
-            writeln!(out, "1 {from}\n1 {to}")?;
+            writeln!(out, "1 {}\n1 {}", base + from, base + to)?;
             for state in [from, to] {
                 writeln!(
                     out,
-                    "1\n0\n{} {state} 0\n{} 0",
-                    site.name, site.states[state]
+                    "1\n{kind}\n{} {} 0\n{} 0",
+                    site.name,
+                    base + state,
+                    site.states[state]
                 )?;
             }
             writeln!(out, "1\n{:.20e}\n1\n0", change.rate)?;
@@ -326,6 +349,7 @@ impl Simulation<'_> {
         if let Some(rules) = &self.model.rules.pair {
             return self.cpp_pair_points(out, rules);
         }
+        let offsets = self.model.serial_state_offsets();
         let types = self.model.templates.len();
         let n = self.population();
         writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;
@@ -348,11 +372,7 @@ impl Simulation<'_> {
             )?;
             vector(out, p.center)?;
             let state = p.states[0];
-            let absolute = if t.sites[0].states.is_empty() {
-                kind
-            } else {
-                state
-            };
+            let absolute = offsets[kind] + state;
             let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
             writeln!(out, "1 0\n0\n0\n1\n{absolute} 0 {kind} {state} {label} 0")?;
             vector(out, p.center)?;

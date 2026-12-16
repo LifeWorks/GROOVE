@@ -96,6 +96,22 @@ fn removal_order(
     Ok(order)
 }
 
+impl Model {
+    // Serial point checkpoints number states consecutively over all types,
+    // including a single unnamed state for a stateless site.
+    pub(crate) fn serial_state_offsets(&self) -> Vec<usize> {
+        let mut next = 0;
+        self.templates
+            .iter()
+            .map(|t| {
+                let base = next;
+                next += t.sites[0].states.len().max(1);
+                base
+            })
+            .collect()
+    }
+}
+
 impl<'a> Simulation<'a> {
     /// Import supported single-site point particles and their iteration.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
@@ -179,6 +195,7 @@ impl<'a> Simulation<'a> {
         if counts.len() != model.templates.len() + 1 || counts[0] != model.templates.len() {
             return Err("invalid type counts".into());
         }
+        let offsets = model.serial_state_offsets();
         let mut pools = Vec::new();
         templates.row()?; // relative site lookup
         templates.row()?; // total states
@@ -220,7 +237,8 @@ impl<'a> Simulation<'a> {
             }
             for j in 0..site.states.len().max(1) {
                 let label = site.states.get(j).map_or("\0", String::as_str);
-                if templates.fields::<2>()?[1] != label {
+                let [absolute, name] = templates.fields()?;
+                if index(absolute)? != offsets[i] + j || name != label {
                     return Err("state mismatch".into());
                 }
                 for _ in 0..4 {
@@ -298,13 +316,14 @@ impl<'a> Simulation<'a> {
             for expected in ["1 0", "0", "0", "1"] {
                 rows.expect(expected)?
             }
-            let [_, rel, ty, state, label, bound] = rows.fields()?;
+            let [absolute, rel, ty, state, label, bound] = rows.fields()?;
             let state = index(state)?;
             let states = &t.sites[0].states;
             if rel != "0"
                 || index(ty)? != kind
                 || bound != "0"
                 || state >= states.len().max(1)
+                || index(absolute)? != offsets[kind] + state
                 || label != states.get(state).map_or("\0", String::as_str)
                 || rows.vector()? != center
             {

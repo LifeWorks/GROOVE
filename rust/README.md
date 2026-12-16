@@ -813,7 +813,7 @@ Only the little-endian LP64 MT19937 format used on the reference cluster is supp
 
 Use `--export-cpp` for any of these models.
 
-- One template of independent single-site points with single-character internal states and state changes only.
+- A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case supports one type.
 - Stateless independent point sources and sinks in a box.
 - [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
 

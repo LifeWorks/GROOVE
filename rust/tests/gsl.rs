@@ -447,3 +447,62 @@ fn reject_incompatible_source_exports_before_starting() {
         .is_err());
     assert!(!out.exists());
 }
+
+#[test]
+fn independent_types_use_global_species_and_local_labels() {
+    for name in ["free", "states", "reverse", "sphere", "large"] {
+        let dir = Temp::new();
+        let base = Path::new("tests/fixtures/point_types");
+        for t in ["A.mol", "B.mol", "C.mol"] {
+            fs::copy(base.join(t), dir.0.join(t)).unwrap();
+        }
+        let mut text = fs::read_to_string(base.join(if name == "free" {
+            "free.inp"
+        } else {
+            "states.inp"
+        }))
+        .unwrap();
+        match name {
+            "reverse" => {
+                text = text.replace("A : 4\n    B : 3\n    C : 5", "C : 5\n    B : 3\n    A : 4")
+            }
+            "sphere" | "large" => {
+                text = text.replace(
+                    "WaterBox = [200,200,200]",
+                    if name == "sphere" {
+                        "isSphere = true\n    sphereR = 25"
+                    } else {
+                        "isSphere = true\n    sphereR = 100"
+                    },
+                )
+            }
+            _ => {}
+        }
+        fs::write(dir.input(), text).unwrap();
+        let m = Model::load(dir.input()).unwrap();
+        let out = dir.0.join("full");
+        let mut full = Simulation::new(&m, 123).unwrap();
+        full.run_to_with_cpp(10, &out).unwrap();
+        for i in [1, 5, 10] {
+            let src = out.join(format!("RESTARTS/restart{i}.dat"));
+            let rng = out.join(format!("RESTARTS/rng_state{i}"));
+            let mut resumed = Simulation::import_cpp_with_rng(&m, &src, &rng).unwrap();
+            while resumed.iteration() < 10 {
+                resumed.step().unwrap();
+            }
+            assert_eq!(full.snapshot(), resumed.snapshot(), "{name} {i}");
+        }
+        if name == "states" {
+            let file = fs::read_to_string(out.join("restart.dat")).unwrap();
+            assert!(file.contains("#Reactions\n4 4 0 0 0 5\n"));
+            assert!(file.contains("1 4\n1 3\n1\n2\nx 4 0\nQ 0"));
+            for (before, after) in [("3 P\n", "0 P\n"), ("2 0 1 0 \0 0", "0 0 1 0 \0 0")] {
+                let damaged = file.replacen(before, after, 1);
+                assert_ne!(file, damaged);
+                let path = dir.0.join("wrong.dat");
+                fs::write(&path, damaged).unwrap();
+                assert!(Simulation::import_cpp(&m, &path, 1).is_err());
+            }
+        }
+    }
+}

@@ -1193,3 +1193,23 @@ C++ duplicate final frame and count row. The release suite checks the
 ordinary scan stopping point, zero first probability, native restart flag
 identity and surface occupancy. The MPI suite compares forced runs for
 points, implicit sites and rigid assemblies in replicated and worker modes.
+
+### Several independent point types
+
+Run `qsub -v SOURCE_JOB=311340.bcm11,SPHERE_JOB=311739.bcm11 rust/pbs/point_types.pbs`.
+Job 313010 compares a free stateless population, three types in two
+template orders, and spheres with radii 25 and 100 nm. The middle type
+has no named states. The last type starts at absolute index 3 and uses
+local indices 0 and 1. All fresh trajectory and count fields matched,
+as did 50 numbered random states and terminal coordinates and streams
+after all 50 imports. C++ also ran from both engines' iteration 5 exports
+and produced matching coordinates, counts and random states in each case.
+The CLI accepts the baseline's unused `-v` and `-vv` flags.
+
+Box cases use the original serial program. Both sphere sizes reproduce
+the C++ frame-zero crash with the original binary (313006 and 313007).
+The fault at 0x40bbb0 of that particular binary in 313008 is the
+RS3Dvect lookup in EXEs/nerdss.cpp after propagation. The sphere controls
+use the same guarded main as the independent sphere tests above. No C++
+files in the source tree were changed. The Rust-only integration test
+also rejects corruption of template and live particle species numbers.
