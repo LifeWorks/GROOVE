@@ -1,0 +1,80 @@
+#!/bin/bash
+#PBS -N nerdss-lrates
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ulimit -c 0
+ref="$PWD/target/pbs/${SOURCE_JOB:?}"
+exe="$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$exe"
+controls="$PWD/target/pbs/${POINT_JOB:?}"
+grep -qx 'exit=0' "$controls/job.log"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/labeled_rates.pbs "$run/source"
+cp -R rust/src "$run/source/rust/"
+cases=(cycle second weak multiple opposite cross)
+for name in "${cases[@]}";do
+    mkdir "$run/source/$name"
+    cp "$controls/$name"/{*.mol,model.inp,RESTARTS/restart1.dat,RESTARTS/rng_state1} "$run/source/$name/"
+done
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked -j1 --bin nerdss-rs
+serial="$run/cargo/debug/nerdss-rs"
+trial() (
+    name=$1
+    base="$run/source/$name"
+    mkdir "$run/$name"
+    cd "$run/$name"
+    cp "$base/restart1.dat" restart.dat
+    cp "$base/rng_state1" rng_state
+    {
+        sed -n '/^start reactions/,+1p' "$base/model.inp"
+        echo '    onRate3Dka = 100'
+        echo '    offRatekb = 5'
+        echo 'end reactions'
+    } >rates.inp
+    "$exe" -r restart.dat -a rates.inp -s 123 >cpp.log 2>&1
+    "$serial" -f "$base/model.inp" -a rates.inp --import-cpp restart.dat --cpp-rng rng_state \
+        --export-cpp --out rust >rust.log 2>&1
+    for step in {2..10};do
+        cmp "RESTARTS/rng_state$step" "rust/RESTARTS/rng_state$step"
+    done
+    # Restarted C++ omits the starting frame and repeats its last update.
+    { tail -n +7 rust/trajectory.xyz; tail -6 rust/trajectory.xyz; } | diff -b - DATA/trajectory.xyz
+    { cat rust/copy_numbers_time.dat;tail -1 rust/copy_numbers_time.dat; } | cmp - DATA/copy_numbers_time.dat
+    for step in 2 5;do
+        (
+            mkdir "continued$step"
+            cd "continued$step"
+            cp "../rust/RESTARTS/restart$step.dat" restart.dat
+            cp "../rust/RESTARTS/rng_state$step" rng_state
+            "$exe" -r restart.dat -s 123 >cpp.log 2>&1
+            cmp DATA/rng_state ../DATA/rng_state
+            { head -1 ../DATA/copy_numbers_time.dat;tail -n "+$((step+1))" ../DATA/copy_numbers_time.dat; } | cmp - DATA/copy_numbers_time.dat
+            tail -n "+$(((step-1)*6+1))" ../DATA/trajectory.xyz | cmp - DATA/trajectory.xyz
+        )
+    done
+    echo "verified $name"
+)
+failed=0
+for name in "${cases[@]}";do
+    set +e
+    (set -e; trial "$name")
+    status=$?
+    set -e
+    if (( status != 0 ));then echo "failed $name $status";failed=$((failed+1));fi
+done
+sha256sum --check --quiet "$run/manifest.sha256"
+echo "cases=${#cases[@]} failures=$failed"
+test "$failed" = 0

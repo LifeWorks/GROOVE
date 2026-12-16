@@ -776,10 +776,9 @@ impl Model {
         raw: &str,
     ) -> Result<Self> {
         if !self.supports_serial_pairs()
-            || self.templates.iter().any(|t| !t.sites[0].states.is_empty())
             || rows.len() != self.rules.pair.as_ref().unwrap().entries.len()
         {
-            return Err("rate updates require fixed stateless bulk point pairs".into());
+            return Err("rate updates require fixed uncoupled point pairs".into());
         }
         let mut seen = std::collections::BTreeSet::new();
         for change in extra.reactions {

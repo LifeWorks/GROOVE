@@ -598,7 +598,7 @@ The species extension below uses the same `-a` slot. A v11 restart still require
 
 ## Change reversible point pair rates on restart
 
-In a box or sphere with fixed populations of stateless, single-site points, use `-a` to replace the rates of one or more existing reversible reactions. Copy the original reaction expressions into a reactions block. Spacing may differ. Supply both nonnegative intrinsic rates `onRate3Dka` and `offRatekb` for each replacement. Keep geometry and all other properties in the base file. A parameters block can also set the output schedule.
+In a box or sphere with fixed populations of uncoupled single-site points, use `-a` to replace the rates of one or more existing reversible reactions. Copy the original reaction expressions into a reactions block. Spacing may differ. Keep the exact state labels and endpoint order. Other products, including those involving a different state of the same type, keep their original rates. Supply both nonnegative intrinsic rates `onRate3Dka` and `offRatekb` for each replacement. Keep geometry and all other properties in the base file. A parameters block can also set the output schedule.
 
 Run this short example from the repository root after a debug build.
 

@@ -640,3 +640,15 @@ reject changes to unsupported coupling or geometry, and keep the native
 fingerprint and old survival history checks. Compare the bound and
 unbound paths from native and C++ snapshots with a serial reference.
 Test changing just one rule in a multiple-product model.
+
+### Point pair checkpoints with a coupled state change
+
+Retain original state change rates and reaction labels in the immutable
+model. Audit serial absolute, relative and product IDs and the sampling
+order for reversible binding followed by another labeled transition.
+Write and validate both directions, preserving free transition draws
+and release probabilities. Cover one and multiple products, asymmetric
+endpoints, no-op, certain and intermediate changes, and a population
+run. Reject unsupported coupled removals and avoid reinterpreting a
+coupled change as a simple rate replacement. Test native and C++ readers
+and restart consistency with the original version in PBS.

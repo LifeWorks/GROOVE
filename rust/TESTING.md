@@ -1259,3 +1259,15 @@ together. The Rust tests compare continuation through release, reject
 altered partner, rule, label and state indices and reject the wrong
 endpoint in the dissociation list. MPI tests resume the same pair with
 four ranks in replicated and local contact modes.
+
+### Rate updates on labeled points
+
+After the point types job, submit
+`qsub -v SOURCE_JOB=311340.bcm11,POINT_JOB=313027.bcm11 rust/pbs/labeled_rates.pbs`.
+Job 313030 covered six labeled reactions, including a weak unbound
+encounter, a second available product and a stateless partner. Each
+case resumes the C++ step 1 checkpoint with new rates. The remaining
+nine random states, XYZ frames and count rows match the serial update.
+C++ also resumes Rust exports at steps 2 and 5. The `rate_restart`
+integration test checks native v4 to v13 continuation and model identity,
+checks all intermediate exports, and rejects a mismatched reactant label.

@@ -340,3 +340,74 @@ fn sphere_zero_rate_and_multiple_products_preserve_state_and_order() {
         assert!(Simulation::restore(&model, &path).is_err());
     }
 }
+
+#[test]
+fn labeled_rate_update_preserves_order_and_only_replaces_the_requested_product() {
+    let fixture = Path::new("tests/fixtures/labeled_pair");
+    for variant in ["bound", "history", "multiple"] {
+        let tmp = Temp::new();
+        let mut input = fs::read_to_string(fixture.join("short.inp")).unwrap();
+        fs::copy(fixture.join("A.mol"), tmp.0.join("A.mol")).unwrap();
+        fs::copy(
+            "tests/fixtures/state_pair/cycle.txt",
+            tmp.0.join("contact.txt"),
+        )
+        .unwrap();
+        if variant == "history" {
+            input = input.replace("100000000.0", "0.01");
+        }
+        let row = input
+            .split_once("start reactions\n")
+            .unwrap()
+            .1
+            .split_once("end reactions")
+            .unwrap()
+            .0
+            .to_owned();
+        if variant == "multiple" {
+            input = input.replace(
+                "end reactions",
+                &format!("{}end reactions", row.replace("~U", "~P")),
+            );
+        }
+        fs::write(tmp.input(), input).unwrap();
+        let expr = row.lines().next().unwrap();
+        let add = format!(
+            "start reactions\n{expr}\n    onRate3Dka = 100\n    offRatekb = 5\nend reactions\n"
+        );
+        let rates = tmp.0.join("rates.inp");
+        fs::write(&rates, &add).unwrap();
+        let base = parent(&tmp);
+        let updated = update(&tmp);
+        let mut sim = Simulation::restore(&updated, tmp.0.join("parent")).unwrap();
+        assert_eq!(sim.links().count(), usize::from(variant != "history"));
+        let out = tmp.0.join("out");
+        sim.run_to_with_cpp(10, &out).unwrap();
+        if variant == "multiple" {
+            let text = fs::read_to_string(out.join("restart.dat")).unwrap();
+            for value in [100., 5., 1e8, 1e9] {
+                assert!(text.contains(&format!("\n{value:.20e}\n")));
+            }
+        }
+        let snap = out.join("restart.rsdat");
+        assert!(Simulation::restore(&base, &snap).is_err());
+        let mut native = Simulation::restore(&updated, tmp.0.join("parent")).unwrap();
+        for step in 2..=10 {
+            native.step().unwrap();
+            let serial = Simulation::import_cpp_with_rng(
+                &updated,
+                out.join(format!("RESTARTS/restart{step}.dat")),
+                out.join(format!("RESTARTS/rng_state{step}")),
+            )
+            .unwrap();
+            assert_eq!(
+                serial.snapshot(),
+                native.snapshot(),
+                "{variant} step {step}"
+            );
+        }
+        assert_eq!(sim.snapshot(), native.snapshot());
+        fs::write(&rates, add.replace("~P", "~U")).unwrap();
+        assert!(Model::load_with_add(tmp.input(), rates).is_err());
+    }
+}
