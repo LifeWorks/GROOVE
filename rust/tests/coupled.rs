@@ -100,6 +100,32 @@ fn verify_trace<'a>(
         let hash = format!("{:016x}", digest(&text));
         if raw == "-" {
             assert_eq!((first, step, base), (10, 0, "tests/fixtures/add"));
+        } else if hash != raw && base == localization::BASE && name == "equal-mem" {
+            assert!(matches!(step, 2 | 5 | 7));
+            let text = fs::read_to_string(Path::new(base).join("equal-mem-xyz.txt")).unwrap();
+            let rows = text.split_inclusive('\n').collect::<Vec<_>>();
+            let expected = &rows[step * 10..step * 10 + 10];
+            assert_eq!(format!("{:016x}", digest(&expected.concat())), raw);
+            assert_eq!(frame.len(), expected.len());
+            for (index, (a, b)) in frame.iter().zip(expected).enumerate() {
+                let rounded = match step {
+                    2 | 5 => index >= 8,
+                    7 => (2..5).contains(&index),
+                    _ => false,
+                };
+                if !rounded {
+                    assert_eq!(a, b);
+                    continue;
+                }
+                let a = a.split_whitespace().collect::<Vec<_>>();
+                let b = b.split_whitespace().collect::<Vec<_>>();
+                assert_eq!(a.len(), 4);
+                assert_eq!(b.len(), 4);
+                assert_eq!([a[0], a[1], a[3]], [b[0], b[1], b[3]]);
+                assert!(
+                    (a[2].parse::<f64>().unwrap() - b[2].parse::<f64>().unwrap()).abs() <= 1.01e-6
+                );
+            }
         } else if hash != raw && base == sphere_rod::DIR {
             sphere_rod::compare_coordinates(name, step, frame, raw, digest);
         } else if hash != raw {
@@ -795,7 +821,11 @@ mod branches {
     const BASE: &str = "tests/fixtures/branches";
     fn compare(label: &str, mode: &str) {
         let name = format!("{label}-{mode}");
-        let tmp = Temp::case("clathrin");
+        let tmp = Temp::case(match label {
+            "flat" => "clathrin_coat/flat_clat.dir",
+            "pucker" | "puckered" => "clathrin_coat/puckered_clat.dir",
+            _ => "clathrin",
+        });
         let reference = |suffix: &str| Path::new(BASE).join(format!("{name}{suffix}"));
         fs::copy(reference(".inp"), tmp.input()).unwrap();
         let model = Model::load(tmp.input()).unwrap();
@@ -814,21 +844,34 @@ mod branches {
                 .unwrap()
             },
             |sim, values| {
-                let [a, b, c, x, y, z, r, aa, bb, cc, ab, ac, bc, rr]: [usize; 14] =
-                    values.try_into().unwrap();
+                let sites = if matches!(label, "pucker" | "puckered") {
+                    6
+                } else {
+                    7
+                };
+                let (free, products) = values.split_at(sites);
+                assert!(free[3..].iter().all(|&n| n == copies));
+                let [a, b, c] = [free[0], free[1], free[2]];
+                let (same, different) = if matches!(label, "flat" | "puckered") {
+                    (&products[3..6], &products[..3])
+                } else {
+                    (&products[..3], &products[3..6])
+                };
+                let [aa, bb, cc]: [usize; 3] = same.try_into().unwrap();
+                let [ab, ac, bc]: [usize; 3] = different.try_into().unwrap();
                 assert_eq!(
                     [
                         a + 2 * aa + ab + ac,
                         b + 2 * bb + ab + bc,
-                        c + 2 * cc + ac + bc,
-                        x,
-                        y,
-                        z,
-                        r
+                        c + 2 * cc + ac + bc
                     ],
-                    [copies; 7]
+                    [copies; 3]
                 );
-                assert_eq!(rr, 0);
+                if sites == 7 && label != "flat" {
+                    assert_eq!(&products[6..], &[0]);
+                } else {
+                    assert_eq!(products.len(), 6);
+                }
                 assert_eq!(sim.links().count(), aa + bb + cc + ab + ac + bc);
                 assert!(sim.snapshot().starts_with("NERDSS-RS 7 "));
             },
@@ -843,6 +886,21 @@ mod branches {
                 fs::read_to_string(reference(&format!("-{suffix}.txt"))).unwrap(),
                 "{name} {table}"
             );
+        }
+    }
+    #[test]
+    fn default_cooperation_six_and_seven_sites() {
+        for label in ["flat", "puckered", "pucker"] {
+            for mode in ["free", "same", "distinct", "cycle"] {
+                compare(label, mode);
+            }
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn default_cooperation_populations() {
+        for label in ["flat", "puckered", "pucker"] {
+            compare(label, "population");
         }
     }
     #[test]
@@ -1083,7 +1141,7 @@ mod propagation {
 
 mod localization {
     use super::*;
-    const BASE: &str = "tests/fixtures/localization";
+    pub(super) const BASE: &str = "tests/fixtures/localization";
     fn template(label: &str) -> &'static str {
         match label {
             "implicit" => "mem_localization/SmallBox/FastDsol/IL",
@@ -1091,6 +1149,7 @@ mod localization {
             "fast" => "mem_localization/SmallBox/FastDsol",
             "macro" => "mem_localization/SmallBox/FastDsol/EL",
             "slow" => "mem_localization/SmallBox/SlowDsol",
+            "equal" => "membrane_rev_localization/SmallBox/SlowDsol",
             _ => unreachable!(),
         }
     }
@@ -1160,24 +1219,25 @@ mod localization {
     }
     #[test]
     fn free_and_reactive_contacts() {
-        for label in ["fast", "slow", "macro"] {
+        for label in ["fast", "slow", "macro", "equal"] {
             compare(label, "free");
         }
         for mode in ["pair", "paircycle", "mem", "memcycle"] {
             compare("fast", mode);
+            compare("equal", mode);
         }
     }
     #[test]
     #[ignore = "population on PBS"]
     fn explicit_population() {
-        for label in ["fast", "slow", "macro"] {
+        for label in ["fast", "slow", "macro", "equal"] {
             compare(label, "population");
         }
     }
     #[test]
     #[ignore = "population on PBS"]
     fn original_explicit_continuation() {
-        for label in ["fast", "slow", "macro"] {
+        for label in ["fast", "slow", "macro", "equal"] {
             super::implicit::continuation(template(label));
         }
     }

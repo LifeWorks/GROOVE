@@ -221,7 +221,12 @@ impl Product {
         let coop = if local {
             1.
         } else {
-            nonnegative(&take(&mut fields, "loopcoopfactor")?)?
+            // ParsedRxn inherits ForwardRxn's unit cooperation default.
+            fields
+                .remove("loopcoopfactor")
+                .map(|value| nonnegative(&value))
+                .transpose()?
+                .unwrap_or(1.)
         };
         remaining(&fields)?;
         let encounter_rate = if symmetric { 2. * on } else { on };
@@ -341,7 +346,8 @@ impl Assembly {
         };
         if a.d != b.d
             || a.d != [a.d[0]; 3]
-            || a.d[0] <= m.d[0]
+            || a.d[0] < m.d[0]
+            || (m.implicit && a.d[0] == m.d[0])
             || a.implicit
             || b.implicit
             || !(m.planar || m.implicit)
@@ -366,7 +372,9 @@ impl Assembly {
             || a.sites[0].offset != b.sites[0].offset
             || m.mass <= 0.
         {
-            return Err("expected identical nonrotating rods and a slower surface".into());
+            return Err(
+                "expected identical nonrotating rods and compatible surface mobility".into(),
+            );
         }
         let products = rows
             .into_iter()

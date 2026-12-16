@@ -11,7 +11,11 @@ for job in (equal, coats):
     assert (job / "job.log").read_text().splitlines()[-1] == "exit=0"
 fixtures = Path(__file__).resolve().parents[1] / "tests/fixtures"
 for mode in modes:
-    extract_case(equal, None, fixtures / "localization", source, "equal-"+mode)
+    data = extract_case(equal, None, fixtures / "localization", source, "equal-"+mode)
+    if mode == "mem":
+        rows = (data / "trajectory.xyz").read_bytes().splitlines(keepends=True)
+        assert len(rows) == 120 and rows[-10:] == rows[-20:-10]
+        (fixtures / "localization/equal-mem-xyz.txt").write_bytes(b"".join(rows[:-10]))
 out = fixtures / "branches"
 for label, (file, sites) in variants.items():
     for mode in ("free", "population", "same", "distinct", "cycle"):

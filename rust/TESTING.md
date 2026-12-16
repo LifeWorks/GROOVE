@@ -359,3 +359,17 @@ qsub rust/pbs/validation.pbs
 Replace the sample IDs with matching successful jobs. Extract the pre-add cases first. Check that the C++ reader used the exact restart and state bytes from step 10. As for the box, the trajectory omits the initial frame, duplicates the last one and counts nine rows per rod pair instead of six. Check the header discrepancy before normalization. Compare all common frames, the random stream cursors, counts, event and pair tables. Check v11 replay under both placement policies and reject switching modes. The native geometry test forces soluble binding before, between and after the two surface captures. It checks bond and site constraints during diffusion and after release. Use PBS for both 100+100 rod cases.
 
 To investigate particle order, use `qsub -v ROD_JOB=311667.bcm11,ADD_JOB=311683.bcm11 rust/pbs/compare_sphere_add.pbs`. The job preserves raw XYZ differences for both the full neighbor set and the restricted neighborhood. Inspect the diffs and the count output in job.log. Its exit code only covers running the diagnostic. The release tests enforce the comparisons. At step 12 of the 70 nm run the second species' rod with zero-based index 77 sees both a surface and a possible soluble contact. Early versions drew its pair variate first. In the serial cell traversal, each particle checks its surface after the pairs arriving from earlier cells and before outgoing pairs. Preserve this order even for an endpoint whose soluble partner has already had its own reaction draw.
+
+### Equal mobility and default loop cooperation
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/equal_localization.pbs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/coats.pbs
+python3 -B rust/pbs/extract_defaults.py target/pbs/311690.bcm11 target/pbs/311701.bcm11
+cargo test --locked --offline -j1 --test assembly --test coupled -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Use the corresponding completed job IDs. The explicit localization case has D = 5 for the soluble rods and both mobile surface axes. Compare free motion, soluble binding, attachment and rapid release at seed 123. The persistent attachment case differs by one printed unit in y for the two M rows at steps 2 and 5 and the three A rows at step 7. The original step-1 restart shows a difference below 0.0000001 nm between the two computed poses. Recheck the serial frame hash before allowing 0.000001 nm on those coordinates. All other fields and frames require exact matches.
+
+ParsedRxn inherits the unit loop cooperation factor from ForwardRxn. Test omitted versus explicit unity and reject negative values. Compare three six-reaction inputs with distinct or identical site pairs, repeated release, conserved inactive sites, a shared observable label and both product orderings. Run all population cases under PBS.

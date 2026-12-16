@@ -1,0 +1,2 @@
+ATOM      1 COM  clat    1       0.000   0.000   0.000
+ATOM      2 COM  clat    2       7.913   3.286  -3.789

@@ -37,6 +37,25 @@ fn unsupported_parameters_and_frames() {
     }
 }
 
+#[test]
+fn omitted_loop_cooperation_matches_explicit_unity() {
+    let tmp = prepare();
+    let explicit = Model::load(tmp.input()).unwrap();
+    tmp.replace("short.inp", "loopCoopFactor = 1", "");
+    let default = Model::load(tmp.input()).unwrap();
+    let mut a = Simulation::with_coordinates(&explicit, 123, CONTACT).unwrap();
+    let mut b = Simulation::with_coordinates(&default, 123, CONTACT).unwrap();
+    for _ in 0..10 {
+        a.step().unwrap();
+        b.step().unwrap();
+        // Ignore the checksum line and the input fingerprint in the body.
+        fn state(text: &str) -> &str {
+            text.split_once('\n').unwrap().1.split_once(' ').unwrap().1
+        }
+        assert_eq!(state(&a.snapshot()), state(&b.snapshot()));
+    }
+}
+
 fn corrupt(
     sim: &Simulation<'_>,
     model: &Model,

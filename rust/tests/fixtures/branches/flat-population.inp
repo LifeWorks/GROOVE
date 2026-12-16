@@ -1,0 +1,89 @@
+# Input file
+
+start parameters
+
+    checkPoint = 1
+
+    nItr = 11
+    timeStep = 0.1
+
+    timeWrite = 1
+
+    trajWrite = 1
+
+    restartWrite = 10
+    fromRestart = false
+
+    overlapSepLimit = 7.0
+end parameters
+
+start boundaries
+    WaterBox = [500,500,500]
+end boundaries
+
+start molecules
+    clat : 100
+end molecules
+
+start reactions
+    ### CLAT - CLAT ###
+    clat(cd1) + clat(cd2) <-> clat(cd1!1).clat(cd2!1)
+    onRate3Dka = 3.3971
+    offRatekb = 1.0225
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1.0
+    assocAngles = [M_PI,M_PI,nan,nan,0]
+    observeLabel = leg
+    bindRadSameCom = 5.0
+
+    clat(cd1) + clat(cd3) <-> clat(cd1!1).clat(cd3!1)
+    onRate3Dka = 3.3971
+    offRatekb = 1.0225
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1.0
+    assocAngles = [M_PI,M_PI,nan,nan,0]
+    observeLabel = leg
+    bindRadSameCom = 5.0
+
+    clat(cd2) + clat(cd3) <-> clat(cd2!1).clat(cd3!1)
+    onRate3Dka = 3.3971
+    offRatekb = 1.0225
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1.0
+    assocAngles = [M_PI,M_PI,nan,nan,0]
+    observeLabel = leg
+    bindRadSameCom = 5.0
+
+    clat(cd1) + clat(cd1) <-> clat(cd1!1).clat(cd1!1)
+    onRate3Dka = 3.3971
+    offRatekb = 1.0225
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1.0
+    assocAngles = [M_PI,M_PI,nan,nan,0]
+    observeLabel = leg
+    bindRadSameCom = 5.0
+
+    clat(cd2) + clat(cd2) <-> clat(cd2!1).clat(cd2!1)
+    onRate3Dka = 3.3971
+    offRatekb = 1.0225
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1.0
+    assocAngles = [M_PI,M_PI,nan,nan,0]
+    observeLabel = leg
+    bindRadSameCom = 5.0
+
+    clat(cd3) + clat(cd3) <-> clat(cd3!1).clat(cd3!1)
+    onRate3Dka = 3.3971
+    offRatekb = 1.0225
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1.0
+    assocAngles = [M_PI,M_PI,nan,nan,0]
+    observeLabel = leg
+    bindRadSameCom = 5.0
+end reactions

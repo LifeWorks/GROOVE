@@ -205,3 +205,9 @@ First compare the original 117-point rectangular example over a short interval a
 
 1. Test the remaining explicit localization case under membrane_rev_localization. Both mobile species and the planar partner have the same in-plane diffusivity. Probe free movement, persistent and reversible encounters, and the full population on PBS. Check the explicit drag calculation independently of the implicit inference path.
 2. Check default fields in the serial parser for rigid assemblies. Cover omitted loop cooperation, invalid values and explicit unity with the same template. Re-run the inventory and classify newly accepted inputs before extending the release gate.
+
+## Stage 7r verification order
+
+1. Extend bulk rigid-site reactions with paired macroscopic rates and the symmetric conversion used by the serial parser. Use synthetic short variants of the existing same-site and distinct-site contact probes. Read converted rates from the original solver and compare the resulting trajectories. Preserve existing mixed and intrinsic behavior.
+2. Carry an explicit positive length3Dto2D through site compilation, merging, disk flux, implicit release and planar encounters. The omitted value is twice sigma. Test invalid values and ensure purely bulk motion is independent of this length.
+3. Recheck the secondary inventory. Restrict the supported torsion and topology to cases already handled by the projection solver. Reassess complex mixed assemblies and multiple conditioning sites separately.
