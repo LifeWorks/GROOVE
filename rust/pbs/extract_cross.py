@@ -27,13 +27,17 @@ def extract(run, out):
                 raise ValueError(f"missing adapter events in {case}")
         if case == "shared" and not any(row[20] == row[25] == 1 for row in counts):
             raise ValueError("missing shared carrier")
-        if case in CROSS_AXES:
-            xyz = expected("trajectory.xyz", (source / "DATA/trajectory.xyz").read_bytes())
-            lines = []
-            for row, axes in CROSS_AXES[case].items():
-                cols = axes if isinstance(axes, tuple) else (axes,)
-                lines.append(f"{row} {''.join(map(str, cols))} " + xyz[row].decode())
-            (out / f"{case}.round").write_text("".join(lines))
+        save_rounding(source, out, case, CROSS_AXES)
+
+
+def save_rounding(source, out, case, axes_by_case):
+    if case in axes_by_case:
+        xyz = expected("trajectory.xyz", (source / "DATA/trajectory.xyz").read_bytes())
+        lines = []
+        for row, axes in axes_by_case[case].items():
+            cols = axes if isinstance(axes, tuple) else (axes,)
+            lines.append(f"{row} {''.join(map(str, cols))} " + xyz[row].decode())
+        (out / f"{case}.round").write_text("".join(lines))
 
 
 if __name__ == "__main__":

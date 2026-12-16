@@ -395,3 +395,7 @@ Compare the two parmscross inputs against their own template directories. Check 
 ### Surface cluster sweep in a box
 
 Trace the actual dispatch in EXEs/nerdss.cpp and src/classes/class_Cluster.cpp. Cover the ordered connected component of candidate pairs, site-level duplicate suppression, xy distance when both groups are anchored, the prefix redraw after a conflict, immobile particles, the retry bound and the ten shortened moves above thirty pairs. Preserve the final three-dimensional exclusion invariant. Use forced conflicts and same-seed controls with the cluster flag disabled. Check the two-site adapter separately from the noncollinear variant. Keep other geometries disabled until their propagation rules have their own controls.
+
+### Networks with two noncollinear binders
+
+Unify adapter validation across carrier slots and support the three ap2clafcho input families with one or four target choices on an optional axial body. Validate signed positions on both x and z axes and preserve rotations of noncollinear bodies. Include paired carrier occupancy, soluble joins and releases, free and attached orientations, adapter gates, a zero-rate center, the three original populations and restart at each output. Do not infer active sites from the order of template declarations.

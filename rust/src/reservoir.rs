@@ -182,7 +182,7 @@ impl Reservoir {
     fn contact(&self, kind: usize) -> &Contact {
         self.optional(kind).expect("validated direct anchor")
     }
-    fn shift(&self, sim: &Simulation<'_>, group: &[usize]) -> f64 {
+    pub(crate) fn shift(&self, sim: &Simulation<'_>, group: &[usize]) -> f64 {
         group
             .iter()
             .filter_map(|&i| self.optional(sim.particles[i].kind).map(|c| c.shift))
@@ -495,6 +495,13 @@ impl Simulation<'_> {
         Ok(())
     }
     pub(crate) fn move_sites(&mut self, indices: &[usize]) -> Result<Vec<Particle>> {
+        self.propose_sites(indices, None)
+    }
+    pub(crate) fn propose_sites(
+        &mut self,
+        indices: &[usize],
+        retry: Option<(f64, f64)>,
+    ) -> Result<Vec<Particle>> {
         let mut proposed: Vec<_> = indices.iter().map(|&i| self.particles[i].clone()).collect();
         let slots: Vec<_> = (0..indices.len()).collect();
         if let Some(plane) = self.model.reservoir() {
@@ -515,15 +522,17 @@ impl Simulation<'_> {
                 }
                 return Ok(proposed);
             }
-            let step = self
-                .rng
-                .displacement([d, d, if n == 0 { d } else { 0. }], plane.dt);
-            let mut size = self.model.size;
-            let mid = if n == 0 {
-                0.5 * plane.shift(self, indices)
+            let draw = if retry.is_some() {
+                crate::math::Rng::cluster_displacement
             } else {
-                0.
+                crate::math::Rng::displacement
             };
+            // A retry uses the initiating complex's reflecting offset for
+            // every partner, even one with no direct surface product.
+            let (dt, shift) = retry.unwrap_or_else(|| (plane.dt, plane.shift(self, indices)));
+            let step = draw(&mut self.rng, [d, d, if n == 0 { d } else { 0. }], dt);
+            let mut size = self.model.size;
+            let mid = if n == 0 { 0.5 * shift } else { 0. };
             size[2] -= 2. * mid;
             for p in &mut proposed {
                 p.center[2] -= mid;
@@ -531,7 +540,7 @@ impl Simulation<'_> {
             let body = self.component_body(indices)?;
             let mut origin = body.center;
             origin[2] -= mid;
-            let angles = self.rng.displacement(body.dr, plane.dt);
+            let angles = draw(&mut self.rng, body.dr, dt);
             crate::rigid::apply(&mut proposed, &slots, origin, size, step, angles)?;
             for p in &mut proposed {
                 p.center[2] += mid;

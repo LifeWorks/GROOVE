@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 39 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 42 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -844,3 +844,18 @@ qsub rust/pbs/validation.pbs
 Replace job IDs with completed jobs. The 35 controls cover all five types, two direct captures, one shared carrier pool, two indirect contacts, four soluble pair configurations and three gated targets. Shortened horizon and output intervals are recorded per case. Forced events use separate rate changes. The full population has no join in its first ten steps. Keep the full 500-bin matrix for every PBS comparison and the full-population release test. Two-partner tests on the login node use four bins. Compare all 37 count columns, eight observables, events, bound pairs, transitions and RNG records. Resume every frame.
 
 The C++ executable warns about an angle with a zero-length vector in the axial attachment controls. All emitted coordinates are finite. Across 385 frames, 18 printed coordinates in four controls differ by 0.000001 nm. The affected rows are stored with their permitted axes in the round files. The test first checks each difference, then substitutes only those rows to reconstruct the original serial digest. Verify the extraction script and the list in compare_short.py when updating the references.
+
+### Box surface cluster sweep
+
+```sh
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/cluster.pbs
+qsub -v TRACE_JOB=312116.bcm11,SUITE=cluster rust/pbs/compare_mixed_body.pbs
+python3 -B rust/pbs/extract_cluster.py target/pbs/312116.bcm11 target/cluster-controls
+diff -ru rust/tests/fixtures/cluster target/cluster-controls
+cargo test --locked --offline -j1 cluster:: -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Use completed job IDs. The reference checks both identical macro input trees before running one copy. In 17 cases verify 187 frames, 170 full RNG states, observables, copy numbers, bound pairs, events and 500-bin transitions. The quick tests reduce the bin count to four. The held and cycle controls have 22 coordinate components within 0.000001 nm of the reference. All other components must match exactly. The three paired retry controls require identical draws on mobile and frozen axes and apply the initiating body's reflecting offset to the other member.
+
+In the seed 5 three-body case, step two takes the reference stream to cursor 266 with the flag off and 540 with it on. In the reference code, cluster_one_complex assigns newPair.i2 but tests an uninitialized local i2. An instrumented copy counted 32 directed visits. Serial comparison reproduces these visits and the second partner draw on each substep. Native mode counts 16 physical contacts and ends the step at cursor 266. Check that native mode restarts without divergence and rejects a different cluster setting. Unit tests also cover projected distance, fixed groups and the threshold of 30 versus 31 pairs.

@@ -24,6 +24,10 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    cluster)
+        cases=(macro intrinsic far wall miss capture escape retry{1,2,3}_{true,false}
+               prefix_{true,false} held cycle)
+        ;;
     cross)
         cases=(population far wall anchor escape shared release {bridge,indirect}_{join,cycle}
                double {near,join,cycle}{12,13,22,33} leg{1,2,3}{held,break} seed{1..4} seed123)
@@ -68,6 +72,12 @@ for case in "${cases[@]}"; do
             args+=(-c "$src/start.txt")
         fi
         if [[ "$case" == surface* ]]; then seed=${case#surface}; fi
+    elif [[ "${SUITE:-mixed}" == cluster ]]; then
+        case "$case" in
+            macro|intrinsic) args+=(--serial-neighbors) ;;
+            prefix_*) args+=(--serial-neighbors -c "$src/start.txt"); seed=5 ;;
+            *) args+=(-c "$src/start.txt") ;;
+        esac
     elif [[ "$case" == population || "$case" == alternate ]]; then
         args+=(--serial-neighbors)
     elif [[ "${SUITE:-mixed}" != groups ]]; then
@@ -93,6 +103,8 @@ for case in "${cases[@]}"; do
         check+=(--slab)
     elif [[ "${SUITE:-mixed}" == cross ]]; then
         check+=(--cross)
+    elif [[ "${SUITE:-mixed}" == cluster ]]; then
+        check+=(--cluster)
     fi
     python3 -B rust/pbs/compare_short.py "$src" "$out" "${check[@]}" || bad=1
 done

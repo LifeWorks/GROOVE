@@ -180,8 +180,8 @@ fn verify_trace<'a>(
                 a[axis] = b[axis];
                 assert_eq!(a, b);
             }
-        } else if hash != raw && base == cross::DIR {
-            cross::check_coordinates(name, step, frame, raw);
+        } else if hash != raw && (base == cross::DIR || base == cluster::DIR) {
+            check_rounded_frame(base, name, step, frame, raw);
         } else if hash != raw && base == sphere_rod::DIR {
             sphere_rod::compare_coordinates(name, step, frame, raw, digest);
         } else if hash != raw {
@@ -4466,12 +4466,11 @@ mod adapter {
     }
 
     #[test]
-    fn invalid_auxiliary_conditions_and_sweep_are_rejected() {
+    fn invalid_auxiliary_conditions_are_rejected() {
         for (from, to) in [
             ("m2muh!*", "a2eps!*"),
             ("td1,td2,td3", "td1,td2"),
             ("clat(cd1,td2!*)", "clat(cd1,td1!*)"),
-            ("clusterOverlapCheck = false", "clusterOverlapCheck = true"),
             ("onRate3Dka = 0\n", "onRate3Dka = 1\n"),
         ] {
             let tmp = prepare("far");
@@ -4479,6 +4478,38 @@ mod adapter {
             assert!(Model::load(tmp.input()).is_err(), "{from}");
         }
     }
+}
+
+fn check_rounded_frame(dir: &str, name: &str, step: usize, frame: &[&str], raw: &str) {
+    let width = frame.len();
+    let data = fs::read_to_string(Path::new(dir).join(format!("{name}.round"))).unwrap();
+    let mut restored = frame.to_vec();
+    for line in data.split_inclusive('\n') {
+        let (row, rest) = line.split_once(' ').unwrap();
+        let row = row.parse::<usize>().unwrap();
+        if row / width != step {
+            continue;
+        }
+        let (axes, expected) = rest.split_once(' ').unwrap();
+        let index = row % width;
+        let mut actual: Vec<_> = frame[index].split_whitespace().collect();
+        let original: Vec<_> = expected.split_whitespace().collect();
+        for axis in axes.chars() {
+            let i = axis.to_digit(10).unwrap() as usize;
+            assert!((1..=3).contains(&i));
+            assert!(
+                (actual[i].parse::<f64>().unwrap() - original[i].parse::<f64>().unwrap()).abs()
+                    <= 1.01e-6
+            );
+            actual[i] = original[i];
+        }
+        assert_eq!(actual, original);
+        restored[index] = expected;
+    }
+    assert_eq!(
+        format!("{:016x}", digest_bytes(restored.concat().as_bytes())),
+        raw
+    );
 }
 
 mod cross {
@@ -4500,37 +4531,6 @@ mod cross {
             );
         }
         tmp
-    }
-    pub(super) fn check_coordinates(name: &str, step: usize, frame: &[&str], raw: &str) {
-        assert_eq!(frame.len(), 25);
-        let data = fs::read_to_string(Path::new(DIR).join(format!("{name}.round"))).unwrap();
-        let mut restored = frame.to_vec();
-        for line in data.split_inclusive('\n') {
-            let (row, rest) = line.split_once(' ').unwrap();
-            let row = row.parse::<usize>().unwrap();
-            if row / 25 != step {
-                continue;
-            }
-            let (axes, expected) = rest.split_once(' ').unwrap();
-            let index = row % 25;
-            let mut actual: Vec<_> = frame[index].split_whitespace().collect();
-            let original: Vec<_> = expected.split_whitespace().collect();
-            for axis in axes.chars() {
-                let i = axis.to_digit(10).unwrap() as usize;
-                assert!((1..=3).contains(&i));
-                assert!(
-                    (actual[i].parse::<f64>().unwrap() - original[i].parse::<f64>().unwrap()).abs()
-                        <= 1.01e-6
-                );
-                actual[i] = original[i];
-            }
-            assert_eq!(actual, original);
-            restored[index] = expected;
-        }
-        assert_eq!(
-            format!("{:016x}", digest_bytes(restored.concat().as_bytes())),
-            raw
-        );
     }
     fn check(name: &str) {
         let tmp = prepare(name);
@@ -4667,5 +4667,162 @@ mod cross {
             fs::write(tmp.input(), text.replacen(from, to, 1)).unwrap();
             assert!(Model::load(tmp.input()).is_err(), "{from}");
         }
+    }
+}
+
+mod cluster {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/cluster";
+    const FOLDER: &str = "../sample_inputs/clathrin_invitro_invivo/invivo";
+
+    fn prepare(name: &str) -> Temp {
+        let file = if name == "macro" {
+            "parmsMacroRate.inp"
+        } else {
+            "parms.inp"
+        };
+        let tmp = line_edit_case(
+            DIR,
+            name,
+            &format!("{FOLDER}/{file}"),
+            &["pip2.mol", "ap2.mol", "clat.mol"],
+        );
+        if !matches!(name, "macro" | "intrinsic") {
+            tmp.replace(
+                "clat.mol",
+                "transitionMatrixSize = 500",
+                "transitionMatrixSize = 4",
+            );
+        }
+        tmp
+    }
+
+    fn check(name: &str) {
+        let tmp = prepare(name);
+        let model = Model::load(tmp.input()).unwrap();
+        let full = matches!(name, "macro" | "intrinsic");
+        let model = if full || name.starts_with("prefix") {
+            model.with_serial_neighbors().unwrap()
+        } else {
+            model
+        };
+        let (na, nc) = if full {
+            (59, 192)
+        } else {
+            (1, 1 + usize::from(name.starts_with("prefix")))
+        };
+        let seed = if name.starts_with("prefix") { 5 } else { 123 };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            name,
+            || {
+                if full {
+                    Simulation::new(&model, seed)
+                } else {
+                    Simulation::with_coordinates(&model, seed, tmp.0.join("coords"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let &[free, anchor, arm, a, b, c, x, y, z, center, bound, ax, ay, az, ab, ac, bc, aa, bb, cc, excluded] =
+                    counts
+                else {
+                    panic!("wrong columns")
+                };
+                assert_eq!(sim.surface_bound(), bound);
+                assert_eq!(sim.surface_free(), Some(free));
+                assert_eq!(free + bound, 10000);
+                assert_eq!([anchor + bound, arm + ax + ay + az], [na; 2]);
+                assert_eq!(
+                    [
+                        a + ab + ac + 2 * aa,
+                        b + ab + bc + 2 * bb,
+                        c + ac + bc + 2 * cc,
+                        x + ax,
+                        y + ay,
+                        z + az,
+                        center
+                    ],
+                    [nc; 7]
+                );
+                assert_eq!(excluded, 0);
+                assert_eq!(
+                    sim.links().count(),
+                    ax + ay + az + ab + ac + bc + aa + bb + cc
+                );
+            },
+        );
+        assert_eq!(
+            fs::read_to_string(tmp.0.join("out/observables_time.dat")).unwrap(),
+            fs::read_to_string(tmp.0.join("obs")).unwrap(),
+            "{name}"
+        );
+    }
+
+    #[test]
+    fn two_body_retries_and_conditional_links() {
+        for name in ["far", "wall", "capture", "escape", "miss", "held", "cycle"] {
+            check(name)
+        }
+        for i in 1..=3 {
+            for flag in [true, false] {
+                check(&format!("retry{i}_{flag}"));
+            }
+        }
+    }
+    #[test]
+    fn ordered_cluster_prefix() {
+        for flag in [true, false] {
+            check(&format!("prefix_{flag}"));
+        }
+    }
+    #[test]
+    #[ignore = "PBS only, 251 particles with 500 transition bins"]
+    fn collinear_populations() {
+        check("macro");
+        check("intrinsic");
+    }
+
+    #[test]
+    fn native_sweep_counts_unique_contacts_and_resumes() {
+        let tmp = prepare("prefix_true");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 5, tmp.0.join("coords")).unwrap();
+        sim.step().unwrap();
+        sim.step().unwrap();
+        let state = sim.snapshot();
+        // 16 physical contacts take one full step. The diagnostic build
+        // instead counts 32 visits and reaches cursor 540 via substeps.
+        assert_eq!(
+            state.lines().nth(1).unwrap().split_whitespace().nth(3),
+            Some("266")
+        );
+        let file = tmp.0.join("state");
+        fs::write(&file, state).unwrap();
+        let mut restored = Simulation::restore(&model, &file).unwrap();
+        for _ in 2..10 {
+            sim.step().unwrap();
+            restored.step().unwrap();
+            assert_eq!(restored.snapshot(), sim.snapshot());
+        }
+    }
+
+    #[test]
+    fn cluster_flag_is_part_of_checkpoint_identity() {
+        let tmp = prepare("retry1_true");
+        let m = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&m, 123, tmp.0.join("coords")).unwrap();
+        sim.step().unwrap();
+        let state = tmp.0.join("state");
+        fs::write(&state, sim.snapshot()).unwrap();
+        tmp.replace(
+            "short.inp",
+            "clusterOverlapCheck = true",
+            "clusterOverlapCheck = false",
+        );
+        let simple = Model::load(tmp.input()).unwrap();
+        assert!(Simulation::restore(&simple, state).is_err());
     }
 }

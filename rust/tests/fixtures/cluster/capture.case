@@ -1,0 +1,25 @@
+3     nItr = 11
+4     timeStep = 1
+6     timeWrite = 1
+7     trajWrite = 1
+10     restartWrite = 10
+11     checkPoint = 1
+26     ap2 : 1 #0.2uM
+27     clat : 1 #0.65uM
+33     onRate3Dka = 10000000
+34     offRatekb = 0
+---
+ATOM      1 COM  ap2     1       0.000   0.000-497.000
+ATOM      2 COM  clat    2     100.000   0.000   0.000
+---
+Time (s),ap2Mem,leg
+1e-06,1,0
+2e-06,1,0
+3e-06,1,0
+4e-06,1,0
+5e-06,1,0
+6e-06,1,0
+7e-06,1,0
+8e-06,1,0
+9e-06,1,0
+1e-05,1,0

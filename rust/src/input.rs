@@ -893,7 +893,10 @@ impl Model {
             templates.push(t);
         }
         // EXEs/nerdss.cpp dispatches to the cluster sweep only on the surface.
-        if cluster_overlap && templates.iter().any(|t| t.planar || t.implicit) {
+        if cluster_overlap
+            && templates.iter().any(|t| t.planar || t.implicit)
+            && !(geometry.is_some() && !spherical && templates[0].implicit)
+        {
             return Err(
                 "clusterOverlapCheck requires the unsupported surface cluster sweep".into(),
             );

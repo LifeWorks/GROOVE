@@ -1,4 +1,5 @@
 //! Experimental assembly in a reflecting box or sphere.
+mod cluster;
 use crate::events::Action;
 use crate::{
     complex::Complexes,
@@ -707,7 +708,11 @@ impl Simulation<'_> {
                 trial.rng.discard_retry_axes(false);
             }
         }
-        if !trial.resolve_overlaps(self, rule, &frozen)? {
+        if (self.model.cluster_overlap
+            && rule.reservoir.is_some()
+            && !trial.sweep_clusters(self, rule, &lists, &frozen)?)
+            || !trial.resolve_overlaps(self, rule, &frozen)?
+        {
             // If retries failed or a long jump generated a new conflict,
             // reject the physical step and advance only time and RNG.
             self.rng = trial.rng;
@@ -740,14 +745,27 @@ impl Simulation<'_> {
                 if frozen[a] && frozen[b] {
                     return Ok(false);
                 }
-                conflicts.push(if frozen[a] { (b, a) } else { (a, b) });
+                let (first, second) = if frozen[a] { (b, a) } else { (a, b) };
+                conflicts.push((first, second, c.a, c.b, rule.radius));
             }
             if conflicts.is_empty() {
                 return Ok(true);
             }
-            conflicts.sort_unstable();
+            conflicts.sort_unstable_by_key(|&(a, b, ..)| (a, b));
             let mut moved = vec![false; self.population()];
-            for (a, b) in conflicts {
+            for (a, b, x, y, radius) in conflicts {
+                // A prior redraw can clear a later neighbor's overlap.
+                if rule.reservoir.is_some()
+                    && (moved[a] || moved[b])
+                    && distance(self.position(x), self.position(y)) >= radius * (1. - 1e-8)
+                {
+                    continue;
+                }
+                let retry = rule
+                    .reservoir
+                    .as_ref()
+                    .filter(|_| self.model.sphere_radius().is_none())
+                    .map(|plane| (self.model.dt, plane.shift(self, &self.members(a))));
                 for i in [a, b] {
                     if frozen[i] || moved[i] {
                         continue;
@@ -757,13 +775,14 @@ impl Simulation<'_> {
                         self.particles[k] = before.particles[k].clone();
                         moved[k] = true;
                     }
-                    let moved_group = self.move_sites(&indices)?;
+                    let moved_group = self.propose_sites(&indices, retry)?;
                     for (&slot, p) in indices.iter().zip(moved_group) {
                         self.particles[slot] = p;
                     }
-                    if indices
-                        .iter()
-                        .any(|&j| self.model.templates[self.particles[j].kind].dr == [0.; 3])
+                    if retry.is_none()
+                        && indices
+                            .iter()
+                            .any(|&j| self.model.templates[self.particles[j].kind].dr == [0.; 3])
                     {
                         self.rng.discard_retry_axes(false);
                     }
@@ -826,7 +845,7 @@ impl Simulation<'_> {
                 }
                 continue;
             }
-            if self.model.surface_network() && p.kind == 3 {
+            if self.model.surface_network() && (p.kind == 3 || template.sites.len() == 2) {
                 crate::angles::validate_axis(template, &p.offsets)?;
                 continue;
             }

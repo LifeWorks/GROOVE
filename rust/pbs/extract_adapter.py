@@ -15,7 +15,7 @@ def write_case(source, out, base, original, header):
     if len(original) != len(short):
         raise ValueError(f"line count changed in {case}")
     changes = "".join(f"{i} {row}\n" for i, row in enumerate(short) if row != original[i])
-    coords = "" if case == "population" else (source / "start.txt").read_text()
+    coords = (source / "start.txt").read_text() if (source / "start.txt").is_file() else ""
     text = (source / "cpp.trace").read_text()
     trace = text.splitlines()[1:]
     if len(trace) != 11:

@@ -390,7 +390,15 @@ target/debug/nerdss-rs -f "$input" --check
 target/debug/nerdss-rs -f "$input" -s 123 --serial-neighbors --until 10 --out "$work/adapter"
 ```
 
-Restore with the same input and neighbor mode. Use the supplied ten-step controls for per-step output. The original file requests sparse output. The variants with a surface cluster sweep still fail validation.
+Restore with the same input and neighbor mode. Use the supplied ten-step controls for per-step output. The original file requests sparse output. The two-site variant can use a surface cluster sweep in a reflecting box.
+
+### Surface cluster retries
+
+The box assembly engine supports `clusterOverlapCheck = true` for implicit surfaces. Contacts on two attached groups use xy distance. Other contacts use all three axes. At a conflict, retry each movable group through the conflicting pair in encounter order. Above 30 contacts, use ten shorter moves. If the search exhausts 100 retries, Rust rejects the physical step and retains the advanced random stream. A final check still enforces site exclusion. Spherical and explicit-membrane cluster sweeps remain unsupported.
+
+The serial build compared an uninitialized local site index in `src/classes/class_Cluster.cpp`. In our three-body control, this kept both directions of 16 contacts and triggered substeps. Native mode counts the 16 physical pairs once. The comparison option `--serial-neighbors` deliberately counts 32 directed visits and reproduces the extra serial proposals. Other C++ builds may behave differently. Keep the neighbor mode and cluster flag unchanged on restart.
+
+The two-site models under `sample_inputs/clathrin_invitro_invivo/invivo` and the matching macro input under `sample_inputs/clathrin_pioneer/macro` use 251 explicit bodies. Use PBS for these runs and set an explicit stopping iteration.
 
 ### Five-type network
 

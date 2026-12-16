@@ -592,21 +592,27 @@ impl Assembly {
             || m.d[0] <= 0.
             || m.d != [m.d[0], m.d[0], 0.]
             || m.dr != [0., 0., m.dr[2]]
-            || !(3..=64).contains(&t.sites.len())
+            || !(3..=64).contains(&t.sites.len()) && !(adapter && t.sites.len() == 2)
             || t.d[0] <= m.d[0]
             || t.d != [t.d[0]; 3]
             || t.dr != [t.dr[0]; 3]
             || templates.iter().enumerate().any(|(kind, x)| {
                 x.mass <= 0.
                     || (x.transitions.is_some()
-                        && !(sideways && kind == 1 || extended && kind == 4))
+                        && !(sideways && kind == 1
+                            || extended && kind == 4
+                            || adapter && kind == 2))
                     || x.sites.iter().any(|s| !s.states.is_empty())
             })
         {
             return Err("expected a stateless isotropic body and a planar carrier".into());
         }
         let offsets: Vec<_> = t.sites.iter().map(|s| s.offset).collect();
-        crate::angles::validate_pose(t, &offsets)?;
+        if t.sites.len() == 2 {
+            crate::angles::validate_axis(t, &offsets)?;
+        } else {
+            crate::angles::validate_pose(t, &offsets)?;
+        }
         let mut products = Vec::new();
         for row in rows {
             let line = row.line;

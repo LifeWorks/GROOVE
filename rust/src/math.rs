@@ -56,6 +56,10 @@ impl Rng {
         }
     }
 
+    // Cluster retries use a Gaussian even on each frozen axis.
+    pub(crate) fn cluster_displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
+        d.map(|x| (2. * dt * x).sqrt() * self.gaussian())
+    }
     pub fn displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
         d.map(|x| {
             if x == 0. {
