@@ -497,3 +497,13 @@ Inspect the original explicit plane template flag, planar geometry, particle and
 ### Repeated spherical attachment
 
 The first substantial coordinate difference for seed 123 on the large sphere appears at the third attachment. Compare the positions of the carrier and its site, the pose just before attachment and the frame after restoring the normal. Determine which numerical decision amplifies the deviation. A change must improve the long tests on both seed groups and preserve prior controls, including state, random streams and native continuation.
+
+### Preserving a short spherical carrier between attachments
+
+1. Trace both solvers on isolated PBS copies, comparing the initial pose, contact shift, both bend angles, twist, normal restoration and release. Check which quantities persist when the reference discards temporary coordinates.
+2. Keep absolute coordinates through rotation for the two-site implicit spherical model. Match the reference quaternion normalization, projected twist, radial shifts and reflection. Keep the carrier length in simulation state. A restart must restore that length and reject malformed values. Continue reading earlier v8 snapshots with their earlier calculation.
+3. Preserve event ordering on all MPI ranks. Keep the original controls for flat, single-site, rigid and added models. Compare per-frame results for all short controls and run both long PBS groups with the original native split at step 333. Tighten tolerances only after both groups, release tests and the distributed restart cases pass.
+
+### Joining restart output for downstream analysis
+
+Port the sequential table operation separately from rank summation. Accept ordered count files, histogram files or native XYZ files. Require a matching shared frame at each boundary and keep all other observations, including timestamps that round to the same decimal string. Reject changed schemas, truncated records and inconsistent overlaps. Check native split runs with an output at every step against the original unsplit files. Document the additional boundary observation when a split occurs between periodic output steps.

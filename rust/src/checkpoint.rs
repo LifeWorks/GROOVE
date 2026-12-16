@@ -107,7 +107,14 @@ impl<'a> Simulation<'a> {
                 body.push(if attached { '1' } else { '0' });
             }
             body.push('\n');
-            8
+            if let Some(carrier) = self.sites.carrier {
+                for [x, y, z] in [carrier.center, carrier.site] {
+                    writeln!(body, "{x} {y} {z}").unwrap();
+                }
+                22
+            } else {
+                8
+            }
         } else if self.model.rules.pair.is_some() {
             if let Some(prior) = &self.model.before_rates {
                 let old = self.previous_rate_history();
@@ -261,7 +268,7 @@ impl<'a> Simulation<'a> {
     }
     fn decode(model: &'a Model, text: &str) -> Result<Self> {
         if let Some(original) = &model.before_add {
-            if text.starts_with("NERDSS-RS 8 ") {
+            if text.starts_with("NERDSS-RS 8 ") || text.starts_with("NERDSS-RS 22 ") {
                 return Self::decode(original, text)?.extend_surface(model);
             }
         }
@@ -343,6 +350,17 @@ impl<'a> Simulation<'a> {
             "NERDSS-RS 9"
         } else if version == "NERDSS-RS 14" {
             "NERDSS-RS 10"
+        } else {
+            version
+        };
+        // v8 has no stored carrier. Continue those runs with the original
+        // relative-coordinate path, including when writing the next snapshot.
+        let stored_carrier = version == "NERDSS-RS 22";
+        let version = if stored_carrier {
+            if model.spherical_rod().is_none() {
+                return Err("unexpected spherical carrier".into());
+            }
+            "NERDSS-RS 8"
         } else {
             version
         };
@@ -506,6 +524,14 @@ impl<'a> Simulation<'a> {
                     return Err("invalid surface occupancy".into());
                 }
                 sim.sites.attached = flags.bytes().map(|b| b == b'1').collect();
+            }
+            if stored_carrier {
+                let carrier = crate::angles::rod::Carrier {
+                    center: tokens.vector()?,
+                    site: tokens.vector()?,
+                };
+                carrier.validate(model.spherical_rod().unwrap(), iteration == 0)?;
+                sim.sites.carrier = Some(carrier);
             }
             sim.validate_implicit(plane)?;
         }

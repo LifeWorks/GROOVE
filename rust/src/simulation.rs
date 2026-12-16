@@ -60,8 +60,12 @@ impl Particle {
             {
                 continue;
             }
-            let q = rng.orientation();
-            let offsets = t.sites.iter().map(|s| rotate(q, s.offset)).collect();
+            let offsets = if model.spherical_rod().is_some() {
+                crate::angles::rod::initial_offsets(center, t, rng)
+            } else {
+                let q = rng.orientation();
+                t.sites.iter().map(|s| rotate(q, s.offset)).collect()
+            };
             let p = Self {
                 id,
                 kind,
@@ -187,11 +191,15 @@ impl<'a> Simulation<'a> {
             return Err("an add file requires a restart".into());
         }
         let mut rng = Rng::new(seed);
+        let mut carrier = None;
         let mut particles = Vec::new();
         for (kind, t) in model.templates.iter().enumerate() {
             if t.implicit {
                 if let Some(r) = model.sphere_radius() {
-                    crate::sphere::carrier(r, &mut rng)?;
+                    let point = crate::sphere::carrier(r, &mut rng)?;
+                    if let Some(s) = model.spherical_rod() {
+                        carrier = Some(crate::angles::rod::Carrier::new(point, s)?);
+                    }
                     continue;
                 }
                 // The serial carrier is initialized with two planar coordinates.
@@ -216,7 +224,10 @@ impl<'a> Simulation<'a> {
             particles,
             rng,
             iteration: 0,
-            sites: Default::default(),
+            sites: crate::assembly::SiteState {
+                carrier,
+                ..Default::default()
+            },
             removal_order: Vec::new(),
             bond_changes: Vec::new(),
             history: Default::default(),

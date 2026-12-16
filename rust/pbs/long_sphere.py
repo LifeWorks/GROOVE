@@ -28,6 +28,7 @@ def measurements(data, radius, serial):
     for i, line in enumerate(pairs):
         begin = 5*i
         assert rows[begin:begin+2] == ["3", f"iteration: {i}"]
+        assert all(s.split()[0] == "A" for s in rows[begin+2:begin+5])
         points = [tuple(map(float, s.split()[1:])) for s in rows[begin+2:begin+5]]
         assert all(len(p) == 3 and all(map(isfinite, p)) for p in points)
         center, a, m = points
@@ -67,6 +68,8 @@ def probe(work, cpp, rust, label, mode, seed):
     r = cases[label][1]
     a, u, count_a, err_a = measurements(work / "DATA", r, True)
     b, v, count_b, err_b = measurements(work / "full", r, False)
+    for frame, (left, right) in enumerate(zip(a, b)):
+        assert left == right, (label, mode, seed, frame, left, right)
     max_coord = max(abs(x-y) for l, m in zip(a, b) for p, q in zip(l, m) for x, y in zip(p, q))
     stream = (work / "DATA/rng_state").read_bytes() == (work / "full/rng_state").read_bytes()
     return [label, mode, seed, count_a, count_b, sum(u), sum(v), sum(x != y for x, y in zip(u, v)),
@@ -91,11 +94,6 @@ if __name__ == "__main__":
                         print(*values, sep="\t", file=output, flush=True)
                         assert values[3] == values[4] and values[5] == values[6]
                         assert values[7] == 0 and values[8] == 1
-                        # Regression ceilings for these fixed seeds and printed coordinates.
-                        limit = 1.01e-6
-                        if mode == "cycle":
-                            limit = 0.000070 if label == "small" else (0.020 if holdout == "1" else 0.012)
-                        assert float(values[9]) <= limit, (values[9], limit)
                     except (AssertionError, ValueError, subprocess.SubprocessError, OSError) as error:
                         print(name, repr(error), flush=True)
                         traceback.print_exc()

@@ -184,8 +184,6 @@ fn verify_trace<'a>(
             && (base == cross::DIR || base == cluster::DIR || base == binders::DIR)
         {
             check_rounded_frame(base, name, step, frame, raw);
-        } else if hash != raw && base == sphere_rod::DIR {
-            sphere_rod::compare_coordinates(name, step, frame, raw, digest);
         } else if hash != raw {
             // Only frames with negative zeros in the serial trace have
             // an additional independently computed canonical digest.
@@ -1733,41 +1731,51 @@ mod add {
 mod sphere_rod {
     use super::*;
     pub(super) const DIR: &str = "tests/fixtures/sphere_rod";
-    pub(super) fn compare_coordinates(
-        name: &str,
-        step: usize,
-        frame: &[&str],
-        raw: &str,
-        digest: impl Fn(&str) -> u64,
-    ) {
-        // Keep the serial hashes even where a rounded coordinate differs.
-        let limit = match (name, step) {
-            ("large-capture", 7) => 1.01e-6,
-            ("small-cycle", 4..=10) => 1e-5,
-            ("large-cycle", 3..=10) => 3e-4,
-            _ => panic!("{name} step {step}: unexpected XYZ difference"),
+    #[test]
+    fn spherical_carrier_checkpoint_and_legacy_replay() {
+        let tmp = Temp::case("testAdd/sphere");
+        let file = Path::new(DIR).join("large-cycle");
+        fs::copy(file.with_extension("inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 2, file.with_extension("txt")).unwrap();
+        let path = tmp.0.join("carrier.rsdat");
+        let snapshot = sim.snapshot();
+        let (_, body) = snapshot.split_once('\n').unwrap();
+        let lines = body.lines().collect::<Vec<_>>();
+        let at = lines.len() - 2;
+        let old = format!("{}\n", lines[..at].join("\n"));
+        let write = |version, body: &str| {
+            let sum = digest_bytes(body.as_bytes());
+            fs::write(&path, format!("NERDSS-RS {version} {sum:016x}\n{body}")).unwrap();
         };
-        let reference = fs::read_to_string(Path::new(DIR).join(format!("{name}.xyz"))).unwrap();
-        let rows = reference.split_inclusive('\n').collect::<Vec<_>>();
-        assert_eq!(rows.len(), 55);
-        let expected = &rows[step * 5..step * 5 + 5];
-        assert_eq!(format!("{:016x}", digest(&expected.concat())), raw);
-        assert_eq!(frame.len(), 5);
-        assert_eq!(frame[..2], expected[..2]);
-        for (a, b) in frame[2..].iter().zip(&expected[2..]) {
-            let parse = |row: &str| {
-                let mut words = row.split_whitespace();
-                assert_eq!(words.next(), Some("A"));
-                let xyz: [f64; 3] = words
-                    .map(|v| v.parse().unwrap())
-                    .collect::<Vec<_>>()
-                    .try_into()
-                    .unwrap();
-                xyz
-            };
-            for (x, y) in parse(a).into_iter().zip(parse(b)) {
-                assert!((x - y).abs() <= limit, "{name} step {step}: {x} vs {y}");
-            }
+        // Recompute checksums so each failure exercises payload validation.
+        for tail in [
+            String::new(),
+            format!("{}\n{}\n", lines[at], lines[at]),
+            format!("{}\n{}\n", lines[at + 1], lines[at]),
+            "0 0 0\n0 0 0.0001\n".into(),
+            "100 0 0\n99.9999 0 0\n".into(),
+            format!("{}\nNaN 0 0\n", lines[at]),
+        ] {
+            write(22, &format!("{old}{tail}"));
+            assert!(Simulation::restore(&model, &path).is_err());
+        }
+        write(8, body);
+        assert!(Simulation::restore(&model, &path).is_err());
+        write(8, &old);
+        let mut legacy = Simulation::restore(&model, &path).unwrap();
+        assert_eq!(legacy.snapshot(), fs::read_to_string(&path).unwrap());
+        for _ in 0..10 {
+            let state = sim.snapshot();
+            fs::write(&path, &state).unwrap();
+            let mut split = Simulation::restore(&model, &path).unwrap();
+            assert_eq!(state, split.snapshot());
+            sim.step().unwrap();
+            split.step().unwrap();
+            legacy.step().unwrap();
+            assert_eq!(sim.snapshot(), split.snapshot());
+            assert!(legacy.snapshot().starts_with("NERDSS-RS 8 "));
+            assert_eq!(legacy.surface_bound(), sim.surface_bound());
         }
     }
     fn check(mode: &str) {
@@ -1807,7 +1815,7 @@ mod sphere_rod {
                     assert_eq!(sim.surface_bound(), bound);
                     assert_eq!(sim.surface_free(), Some(available));
                     assert_eq!(sim.links().count(), 0);
-                    assert!(sim.snapshot().starts_with("NERDSS-RS 8 "));
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 22 "));
                 },
             );
             for (table, suffix) in [

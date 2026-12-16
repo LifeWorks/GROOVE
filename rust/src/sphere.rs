@@ -27,17 +27,17 @@ pub(crate) fn inside(p: &Particle, r: f64) -> bool {
     length(p.center) <= r && p.offsets.iter().all(|&v| length(plus(p.center, v)) <= r)
 }
 
-pub(crate) fn carrier(r: f64, rng: &mut Rng) -> Result<()> {
+pub(crate) fn carrier(r: f64, rng: &mut Rng) -> Result<Vec3> {
     for _ in 0..1024 {
         let c = [r; 3].map(|x| 2. * x * rng.uniform() - x);
         if length(c) <= r {
-            return Ok(());
+            return Ok(c);
         }
     }
     Err("cannot initialize spherical carrier".into())
 }
 
-fn transport(center: Vec3, next: Vec3) -> Result<[f64; 4]> {
+pub(crate) fn transport(center: Vec3, next: Vec3) -> Result<[f64; 4]> {
     let [a, b, c] = radial(center, 1.)?;
     let [x, y, z] = radial(next, 1.)?;
     let axis = [b * z - c * y, c * x - a * z, a * y - b * x];

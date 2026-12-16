@@ -19,6 +19,7 @@ pub(crate) struct SiteState {
     // bodies can still be closer than their reaction radius on release.
     pub released: BTreeMap<[ParticleId; 2], [usize; 2]>,
     pub attached: Vec<bool>,
+    pub carrier: Option<crate::angles::rod::Carrier>,
     pub anchor_sites: Vec<Vec<usize>>,
     pub added_at: u64,
     pub transitions: crate::transitions::Transitions,

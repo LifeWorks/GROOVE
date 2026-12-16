@@ -1,5 +1,6 @@
 //! A shared surface with finite capacity and one binding leg per soluble rod.
 //! No dummy particles or fabricated particle IDs represent the reservoir.
+use crate::angles::rod;
 use crate::events::Action;
 use crate::{
     input::{association_angles, nonnegative, normal, remaining, take, Reaction, Template, Vec3},
@@ -263,6 +264,16 @@ impl Surface {
     }
 }
 
+impl crate::Model {
+    pub(crate) fn spherical_rod(&self) -> Option<&crate::sphere::Sphere> {
+        self.implicit
+            .as_ref()?
+            .sphere
+            .as_ref()
+            .filter(|s| s.staged.is_some())
+    }
+}
+
 impl Simulation<'_> {
     /// Bound implicit sites. These do not belong to the explicit link graph.
     pub fn surface_bound(&self) -> usize {
@@ -293,7 +304,11 @@ impl Simulation<'_> {
                 self.log_surface(Action::Break, i, plane.site);
                 let p = &mut self.particles[i];
                 if let Some(sphere) = &plane.sphere {
-                    sphere.release(p)?;
+                    if self.sites.carrier.is_some() {
+                        rod::release(p, sphere)?;
+                    } else {
+                        sphere.release(p)?;
+                    }
                 } else {
                     p.center[2] = plane.floor - p.offsets[plane.site][2];
                 }
@@ -313,7 +328,15 @@ impl Simulation<'_> {
                     continue;
                 }
                 if let Some(sphere) = &plane.sphere {
-                    sphere.move_bound(p, plane.diffusion, model.dt, &mut self.rng)?;
+                    if self.sites.carrier.is_some() {
+                        let d = self
+                            .rng
+                            .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
+                        self.rng.discard_retry_axes(false);
+                        rod::bound(p, sphere, rod.mass, d)?;
+                    } else {
+                        sphere.move_bound(p, plane.diffusion, model.dt, &mut self.rng)?;
+                    }
                     continue;
                 }
                 let dp = self
@@ -347,7 +370,10 @@ impl Simulation<'_> {
             if z < plane.limit {
                 let draw = self.rng.uniform() + self.rng.uniform() / 4294967296.;
                 if !was_released && available > 0 && draw < plane.kernel.planar(z, density)? {
-                    if owns(i) {
+                    if let (Some(sphere), Some(carrier)) = (&plane.sphere, &mut self.sites.carrier)
+                    {
+                        rod::attach(p, sphere, &model.templates, carrier, owns(i))?;
+                    } else if owns(i) {
                         if let Some(sphere) = &plane.sphere {
                             sphere.attach(p, &model.templates)?;
                         } else if plane.staged.is_some() {
@@ -374,7 +400,12 @@ impl Simulation<'_> {
                     continue;
                 }
                 if let Some(sphere) = &plane.sphere {
-                    sphere.diffuse(p, rod, model.dt, &mut self.rng)?;
+                    if self.sites.carrier.is_some() {
+                        let d = self.rng.displacement(rod.d, model.dt);
+                        rod::diffuse(p, sphere, rod.mass, d)?;
+                    } else {
+                        sphere.diffuse(p, rod, model.dt, &mut self.rng)?;
+                    }
                     continue;
                 }
                 let mut size = model.size;
@@ -387,7 +418,10 @@ impl Simulation<'_> {
         }
         if self.iteration == 0 {
             // The implicit carrier itself draws a proposal only on step one.
-            self.rng.displacement(model.templates[0].d, model.dt);
+            let delta = self.rng.displacement(model.templates[0].d, model.dt);
+            if let (Some(sphere), Some(carrier)) = (&plane.sphere, &mut self.sites.carrier) {
+                carrier.advance(sphere.radius, model.templates[0].mass, delta)?;
+            }
             if plane.sphere.is_some() {
                 self.rng.discard_retry_axes(false);
             }

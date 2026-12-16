@@ -1,5 +1,6 @@
 //! Rigid association geometry in the bulk. All transformations operate
 //! on staged coordinates until both the links and the final pose are valid.
+pub(crate) mod rod;
 use crate::{
     complex::Complexes, input::Vec3, math::rotate, rigid::Body, simulation::Particle,
     spatial::distance, Endpoint, Result, Simulation,

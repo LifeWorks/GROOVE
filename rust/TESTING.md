@@ -390,7 +390,7 @@ qsub rust/pbs/validation.pbs
 
 Use completed job IDs for the serial executable and its two-radius traces. At each radius compare a freely initialized rod, a near-wall start, 100 rods, rapid attachment and repeated release. Verify the two ends, center, event tables, counts and random cursor. Check every printed step against the reference and restore from each native snapshot. The two 100-rod regressions and the unmodified inputs run on PBS.
 
-Keep the original XYZ and digest for three single-rod cases. For a differing hash confirm the hash against the saved C++ frame, require the same row order, labels and step, and compare every Cartesian component in nm. At 341 nm the persistent capture frame at step 7 differs by one printed unit (0.000001 nm). Following repeated releases the largest measured deviations at 70 and 341 nm were 0.000009 and 0.000280 nm. The tests allow 0.000010 nm from step 4 and 0.000300 nm from step 3 respectively. Other frames require exact hashes. No tolerance applies to counts, event tables, cursors or native replay.
+All short two-site controls now require the original coordinate hashes. No numeric tolerance applies to these checks. The earlier XYZ files are retained for diagnosis. Check that v22 records survive every split, including iteration zero. With a recomputed checksum, reject missing, reversed, nonfinite, misplaced and coincident carrier coordinates. Check that a v8 payload remains readable and keeps v8 on subsequent writes.
 
 ### Long spherical trajectories and alignment
 
@@ -416,13 +416,15 @@ The angle diagnostic instruments a job-local copy of a single C++ translation un
 
 For the current regression run the long job twice, once as above and once with `qsub -v SOURCE_JOB=311340.bcm11,SPHERE_HOLDOUT=1 rust/pbs/long_sphere.pbs`. The latter uses seeds 8 through 15. Run `python3 -B rust/pbs/extract_long_sphere.py target/pbs/312230.bcm11 --holdout` to regenerate `holdout.txt` from C++ only. Use the new job ID. Both sets are exercised by the release job. The table below gives component differences in nm. The ceilings apply only to the stated seed sets.
 
-| Radius | Mode | Original seeds, job 312231 | Seeds 8–15, job 312230 | Current ceilings |
-| --- | --- | ---: | ---: | --- |
-| 70 and 341 | capture | 0.000001 | 0.000001 | 0.00000101 |
-| 70 | cycle | 0.000062 | 0.000034 | 0.000070 |
-| 341 | cycle | 0.010433 | 0.019709 | 0.012 and 0.020 |
+| Radius | Mode | Original seeds, job 312317 | Seeds 8–15, job 312318 |
+| --- | --- | ---: | ---: |
+| 70 | capture or cycle | 0 | 0 |
+| 341 | cycle | 0 | 0 |
+| 341 | capture | 0 | 0 |
 
-All 64 histories, event totals, full terminal RNG files and native continuations matched. On the original seeds the preceding Rust code in job 312221 reached 0.052433 nm for the larger sphere. Reconstructing every short offset from absolute world coordinates increased that error compared with the selected correction. Job 312224 also exceeded the earlier small-sphere limit. Keep relative offsets and use absolute components only for the temporary partner orientation. Repeated release still has measurable coordinate drift. No tolerance applies to the random state, counts or native continuation.
+All 64 histories, event totals, full terminal RNG files and native continuations matched. Compare nine position components per frame at the six printed decimals. Require all nine printed values to match. Job 312308 still differed by one printed unit on the binding site's y coordinate at frame 221 for sustained attachment with seed 13 at radius 341 nm. Using the serial tangent-plane displacement and mass-weighted center for bound motion eliminated that difference in jobs 312313 and 312314. The earlier jobs 312231 and 312230 measured up to 0.010433 and 0.019709 nm on repeated large-sphere release.
+
+The first rotation trace in 312290 exposed an error of about 4e-9 nm after the second bend. It grew by several orders of magnitude by the third attachment. The diagnostic runs used private copies of the association code. The normal comparison, world-coordinate rotations, first-step motion of the implicit carrier, subsequent reuse of its measured length and the order of reflection corrections all matter. The long comparison uses the unmodified serial binary. Its duplicate terminal frame is checked before removal. Use the generated summary and compare the raw XYZ files if a difference recurs.
 
 ### Spherical restart extensions
 

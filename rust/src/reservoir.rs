@@ -277,6 +277,7 @@ impl<'a> Simulation<'a> {
             .attached
             .try_reserve(template.copies)
             .map_err(|e| e.to_string())?;
+        self.sites.carrier = None;
         self.sites.added_at = self.iteration;
         self.sites.sizes.resize(model.event_bins(), 0);
         self.sites.sizes[3] = self.association_count();

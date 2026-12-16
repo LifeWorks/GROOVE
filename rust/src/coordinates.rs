@@ -63,13 +63,14 @@ impl<'a> Simulation<'a> {
                 {
                     return Err("supplied center on wrong compartment side".into());
                 }
-                // The serial initializer translates an already randomized
-                // center. Preserve its rounding for the validated plane path.
-                x.center = if model.independent_plane() {
-                    std::array::from_fn(|k| (center[k] - x.center[k]) + x.center[k])
+                // The serial initializer translates an already randomized body.
+                if model.spherical_rod().is_some() {
+                    crate::angles::rod::translate(x, center);
+                } else if model.independent_plane() {
+                    x.center = std::array::from_fn(|k| (center[k] - x.center[k]) + x.center[k]);
                 } else {
-                    center
-                };
+                    x.center = center;
+                }
                 x.validate_independent_plane(model)?;
                 if model
                     .sphere_radius()
