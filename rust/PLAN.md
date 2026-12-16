@@ -383,3 +383,7 @@ Two cooperative examples declare a single name without a count and use historica
 ### Six-site assembly in a thin reflecting box
 
 Four additional models share a six-site body with four mobile binding sites, a zero-rate exclusion and a reversed implicit-plane rule. First collect free, wall, original population, forced join and release controls. Keep the original off rates separate. Establish how C++ projects the sideways capture arm near a wall and preserves planar drag. Check the single-site exclusion and ensure every positive product can join. Verify transitions on a small matrix as well as the 500-bin original. Compare iteration, site order, occupancy, clocks, event tables and RNG through restart. Keep any numerical or surface discrepancies explicit.
+
+### Anchored adapters and conditional partners
+
+Next exercise the three-type implicit-plane models with one adapter and a seven-site partner. Check occupancy conditions on the implicit site separately from explicit links. Establish serial ordering for the zero-rate fallback, symmetric conditions, asymmetric partner reversal, inactive center exclusion and surface immobilization. Preserve model identity on replay. Compare supplied coordinates and generated populations on PBS before extending to the larger five-type files. Continue to reject unsupported carrier geometries and ambiguous rate combinations.

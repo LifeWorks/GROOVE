@@ -380,6 +380,18 @@ Use the mixed-network commands above with `input=sample_inputs/clathrin_pioneer/
 
 When two freely moving components in a mixed network join close to a box wall, the solver reflects the combined pose by a common translation. A component that still crosses a wall after the reflection is rejected. This path leaves components with an existing anchor subject to their separate pose checks. These models also use v14 checkpoints.
 
+### Side arm in a thin box
+
+The four `membrane/kd*/parms.inp` inputs under `sample_inputs/secretion_catalyzed_assembly` use an implicit carrier first in the rule. The negative x arm rolls by π into a downward orientation during capture. The model has one irreversible anchor, four reversible symmetric pairs and a fifth, inactive pair that still excludes overlaps. Version 14 saves the anchor state, free site order and transition statistics. The full 500-bin matrix makes frequent checkpoint writes expensive.
+
+Use PBS for the 200-body controls. Limit the run explicitly. The original horizon is ten billion steps.
+
+```sh
+qsub -v INPUT=sample_inputs/secretion_catalyzed_assembly/membrane/kd1/parms.inp,UNTIL=10,SEED=123 rust/pbs/run.pbs
+```
+
+With serial neighbor order, step ten of seed 123 requires a redraw to enforce the 1 nm separation. Two bodies and the random stream then differ from C++. Restarting Rust preserves the redrawn state. The short controls do not establish long-run agreement.
+
 ## Single-site propagation
 
 Both examples under `run_code_tests/PropagationOnSphereTest` support one offset site on a freely rotating particle and an implicit carrier with equal lateral translation. Set both theta angles to π and leave phi and omega unspecified. For the flat geometry the site points downward on capture. Its normal position incorporates the lipid length, the contact distance and the reflecting offset. The distance entering the capture probability is measured to the surface site. The spherical geometry uses the local radial direction. Both support v8 checkpoints.

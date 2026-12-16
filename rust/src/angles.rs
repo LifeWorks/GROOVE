@@ -617,7 +617,23 @@ impl Simulation<'_> {
         for (_, p) in &mut bodies[0].members {
             p.center = add(p.center, change);
         }
-        angles.orient(&mut bodies, |_| {})?;
+        if self.model.side_anchor() {
+            // Both legs coincide with the contact axis. The projected
+            // dihedral is undefined for two exactly collinear legs.
+            bodies.swap(0, 1);
+            AssociationAngles {
+                omega: None,
+                ..angles
+            }
+            .orient(&mut bodies, |_| {})?;
+            // At the pole the serial convention starts the roll at zero.
+            let pivot = bodies[1].anchor();
+            let axis = unit(bodies[1].leg())?;
+            bodies[1].turn(pivot, axis, angles.omega.ok_or("missing axial roll")?);
+            bodies.swap(0, 1);
+        } else {
+            angles.orient(&mut bodies, |_| {})?;
+        }
         let pivot = bodies[1].members[0].1.center;
         let leg = unit(bodies[1].leg())?;
         let axis = cross(leg, [0., 0., 1.]);

@@ -16,6 +16,7 @@ pub(crate) struct Reservoir {
     floor: f64,
     dt: f64,
     bodies: usize,
+    pub side_anchor: bool,
     contacts: Vec<Option<Contact>>,
 }
 #[derive(Debug)]
@@ -78,6 +79,9 @@ impl Reservoir {
         if !area.is_finite() || area <= 0. {
             return Err("invalid reservoir area".into());
         }
+        let side_anchor = products
+            .iter()
+            .any(|p| p.kinds == [1, 0] && p.angles.theta == [Some(0.); 2]);
         let contact = |kind: usize| -> Result<Contact> {
             let (product, p) = products
                 .iter()
@@ -85,7 +89,7 @@ impl Reservoir {
                 .find(|(_, p)| p.kinds == [kind, 0])
                 .ok_or("missing surface product")?;
             let site = p.sites[0];
-            let leg = -t[kind].sites[site].offset[2];
+            let leg = distance(t[kind].sites[site].offset, [0.; 3]);
             let rate = p.base_rate();
             let d = t[kind].d[0] + 2. * t[0].d[0] / 3.;
             let base = SurfaceKernel3D::new(d, dt, p.radius, rate)?;
@@ -103,7 +107,14 @@ impl Reservoir {
                     return Err("insufficient clearance for surface body".into());
                 }
             }
-            if shift < t[0].sites[0].offset[2] || 2. * (shift + leg) >= size[2] {
+            if side_anchor {
+                let height = t[0].sites[0].offset[2] - p.radius - shift;
+                let tip = t[kind].sites.iter().map(|s| s.offset[0]).fold(0., f64::max);
+                if height < 0. || height + leg + tip + 0.01 >= size[2] {
+                    return Err("side anchor would leave the box".into());
+                }
+            }
+            if (!side_anchor && shift < t[0].sites[0].offset[2]) || 2. * (shift + leg) >= size[2] {
                 return Err("insufficient clearance at implicit surface".into());
             }
             kernel.planar(p.radius, t[0].copies as f64 / area)?;
@@ -137,6 +148,7 @@ impl Reservoir {
             })
         };
         Ok(Self {
+            side_anchor,
             area,
             floor: -size[2] / 2.,
             dt,
@@ -435,7 +447,7 @@ impl Simulation<'_> {
             } else {
                 let rule = self.model.assembly.as_ref().unwrap();
                 let check = self.model.templates[self.particles[i].kind].check_overlap;
-                let saved = check.then(|| {
+                let saved = (check || plane.side_anchor).then(|| {
                     group
                         .iter()
                         .map(|&j| (j, self.particles[j].clone()))
@@ -443,18 +455,20 @@ impl Simulation<'_> {
                 });
                 self.align_capture(i, contact.shift)?;
                 if let Some(original) = saved {
-                    let overlap = group.iter().any(|&j| {
-                        self.particles.iter().enumerate().any(|(k, q)| {
-                            !group.contains(&k)
-                                && self.model.templates[q.kind].check_overlap
-                                && capture_overlap(&self.particles[j], q, rule.separation)
-                        })
-                    });
-                    if overlap {
+                    let overlap = check
+                        && group.iter().any(|&j| {
+                            self.particles.iter().enumerate().any(|(k, q)| {
+                                !group.contains(&k)
+                                    && self.model.templates[q.kind].check_overlap
+                                    && capture_overlap(&self.particles[j], q, rule.separation)
+                            })
+                        });
+                    let invalid = plane.side_anchor && !self.valid_anchor(i);
+                    if overlap || invalid {
                         for (j, p) in original {
                             self.particles[j] = p;
                         }
-                        self.sites.rejected[1] += 1;
+                        self.sites.rejected[if overlap { 1 } else { 2 }] += 1;
                         frozen[i] = true;
                         return Ok(());
                     }
@@ -542,6 +556,12 @@ impl Simulation<'_> {
         let height = p.center[2] + p.offsets[site][2] - plane.floor;
         // A second capture can inherit the first site's height.
         let offset = self.model.templates[0].sites[0].offset[2];
+        if plane.side_anchor {
+            let length = distance(self.model.templates[p.kind].sites[site].offset, [0.; 3]);
+            let target = offset - contact.radius - contact.shift;
+            return (target - 1e-6..=target + 0.010001).contains(&height)
+                && distance(p.offsets[site], [0., 0., -length]) <= 1e-7;
+        }
         plane
             .contacts
             .iter()

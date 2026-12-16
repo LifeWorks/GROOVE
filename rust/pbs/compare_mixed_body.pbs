@@ -24,6 +24,7 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    slab) cases=(far wall kd{1,10,100,500} {a,b,c,d}_{bound,cycle} capture surface{1..8}) ;;
     legacy_counts) cases=({ten,flat}_{population,near,same,distinct,cycle}) ;;
     axial_surface) cases=(population far near anchor_bound anchor_cycle bridge_bound bridge_cycle escape shared shared_escape carry1 carry2 carry4 probe{0,1,2,3,4}_{1,2,4}) ;;
     surface_network) cases=(population alternate far near near_self self_bound self_cycle cross_bound cross_cycle capture loop indirect20 indirect30 indirect40 carry separate gated closure chain) ;;
@@ -39,6 +40,7 @@ esac
 for case in "${cases[@]}"; do
     src="$ref/$case"
     args=()
+    seed=123
     input="$src/cpp.inp"
     if [[ "${SUITE:-mixed}" == legacy_counts ]]; then
         input="$run/$case-input/legacy.inp"
@@ -51,6 +53,13 @@ for case in "${cases[@]}"; do
         else
             args+=(--legacy-copies clat=2 -c "$src/start.txt")
         fi
+    elif [[ "${SUITE:-mixed}" == slab ]]; then
+        if [[ "$case" == kd* ]]; then
+            args+=(--serial-neighbors)
+        else
+            args+=(-c "$src/start.txt")
+        fi
+        if [[ "$case" == surface* ]]; then seed=${case#surface}; fi
     elif [[ "$case" == population || "$case" == alternate ]]; then
         args+=(--serial-neighbors)
     elif [[ "${SUITE:-mixed}" != groups ]]; then
@@ -58,7 +67,7 @@ for case in "${cases[@]}"; do
     fi
     out="$run/$case"
     sha256sum "$src"/*.mol "$src/cpp.inp" "$src/cpp.trace"
-    "$run/cargo/debug/nerdss-rs" -f "$input" -s 123 "${args[@]}" --out "$out"
+    "$run/cargo/debug/nerdss-rs" -f "$input" -s "$seed" "${args[@]}" --out "$out" || { bad=1; continue; }
     check=()
     if [[ "${SUITE:-mixed}" == surface_pair ]]; then
         check+=(--surface-pair)
@@ -66,6 +75,8 @@ for case in "${cases[@]}"; do
         check+=(--surface-network)
     elif [[ "${SUITE:-mixed}" == axial_surface ]]; then
         check+=(--axial-surface)
+    elif [[ "${SUITE:-mixed}" == slab ]]; then
+        check+=(--slab)
     fi
     python3 -B rust/pbs/compare_short.py "$src" "$out" "${check[@]}" || bad=1
 done

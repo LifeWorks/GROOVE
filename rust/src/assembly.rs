@@ -864,7 +864,8 @@ impl Simulation<'_> {
             if rule.lookup(self, [a, b]).is_none_or(|p| {
                 !p.can_bind()
                     || (rule.local
-                        && (!self.model.surface_network() || p.kinds == [1, 1])
+                        && (!self.model.surface_network()
+                            || (p.kinds == [1, 1] && !self.model.side_anchor()))
                         && (distance(self.position(a), self.position(b)) / p.radius - 1.).abs()
                             > 1e-7)
                     || distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
@@ -873,7 +874,7 @@ impl Simulation<'_> {
             }
             if let Some(plane) = rule.reservoir.as_ref().filter(|_| self.model.wide_sites()) {
                 let [x, y] = [a, b].map(|e| &self.particles[self.slot(e.particle)]);
-                if x.kind == 1 && y.kind == 1 {
+                if x.kind == 1 && y.kind == 1 && !plane.side_anchor {
                     crate::angles::validate_surface_dimer(x, y, a.site, plane.site(x.kind))?;
                 }
             }

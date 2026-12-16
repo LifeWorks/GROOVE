@@ -155,6 +155,8 @@ impl Product {
         let (c, d) = product.split_once('.').ok_or("expected a bound pair")?;
         let (x, req1, label1) = parse_end(a, c, templates)?;
         let (y, req2, label2) = parse_end(b, d, templates)?;
+        let reversed = local && templates[x.kind].implicit;
+        let (x, y) = if reversed { (y, x) } else { (x, y) };
         let sites = [x.site, y.site];
         let kinds = [x.kind, y.kind];
         let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
@@ -233,7 +235,18 @@ impl Product {
             parse_geometry(&mut fields)?
         };
         let surface = templates[kinds[1]].planar || templates[kinds[1]].implicit;
-        if local && (surface || !wide) {
+        if reversed {
+            // The zero polar angles align the arm with the inward normal.
+            if !wide
+                || !surface
+                || angles.theta != [Some(0.); 2]
+                || angles.phi != [None; 2]
+                || angles.omega != Some(PI)
+                || angles.normals != [[0., 0., 1.]; 2]
+            {
+                return Err("unsupported carrier-first geometry".into());
+            }
+        } else if local && (surface || !wide) {
             let target = if surface { PI } else { 0. };
             if angles
                 .theta
@@ -430,6 +443,7 @@ impl Assembly {
             return Err("expected a carrier and rigid bodies".into());
         };
         let network = !rest.is_empty();
+        let sideways = !network && rows.len() == 6;
         let axial = rest.get(1);
         if let Some(u) = rest.first() {
             if u.implicit
@@ -458,7 +472,8 @@ impl Assembly {
         }
         if !m.implicit
             || t.implicit
-            || rows.len() != 2 + 4 * usize::from(network) + 2 * usize::from(axial.is_some())
+            || rows.len()
+                != 2 + 4 * usize::from(network || sideways) + 2 * usize::from(axial.is_some())
             || max_move <= 0.
             || m.check_overlap
             || m.sites.len() != 1
@@ -473,7 +488,7 @@ impl Assembly {
             || t.dr != [t.dr[0]; 3]
             || templates.iter().any(|x| {
                 x.mass <= 0.
-                    || x.transitions.is_some()
+                    || (x.transitions.is_some() && (!sideways || x.implicit))
                     || x.sites.iter().any(|s| !s.states.is_empty())
             })
         {
@@ -500,6 +515,48 @@ impl Assembly {
             .iter()
             .find(|p| p.kinds == [1, 0])
             .ok_or("missing planar attachment")?;
+        if !sideways
+            && products
+                .iter()
+                .any(|p| p.kinds[1] == 0 && p.angles.theta == [Some(0.); 2])
+        {
+            return Err("unexpected carrier-first product".into());
+        }
+        if sideways {
+            let arm = offsets[anchor.sites[0]];
+            let mut sites = 1u64 << anchor.sites[0];
+            if arm[0] >= 0.
+                || arm != [arm[0], 0., 0.]
+                || anchor.angles.theta != [Some(0.); 2]
+                || !anchor.can_bind()
+                || offsets.iter().any(|v| v[0] < arm[0])
+                || anchor.off != 0.
+                || products.len() != 6
+                || products.iter().filter(|p| !p.can_bind()).count() != 1
+            {
+                return Err("expected an irreversible side anchor and one zero-rate site".into());
+            }
+            for p in products.iter().filter(|p| p.kinds != [1, 0]) {
+                if p.kinds != [1, 1] || !p.symmetric() || sites & (1 << p.sites[0]) != 0 {
+                    return Err("expected distinct symmetric side sites".into());
+                }
+                sites |= 1 << p.sites[0];
+            }
+            if sites.count_ones() != 6 {
+                return Err("expected one anchor and five symmetric sites".into());
+            }
+            return Ok(Self {
+                local: true,
+                reservoir: Some(crate::reservoir::Reservoir::new(
+                    templates, dt, size, &products, false,
+                )?),
+                radius: products.iter().map(|p| p.radius).fold(0., f64::max),
+                loop_cutoff: products.iter().map(|p| p.loop_cutoff).fold(0., f64::max),
+                products,
+                separation,
+                max_move,
+            });
+        }
         let pair = products
             .iter()
             .find(|p| p.kinds == [1, 1] && p.sites[0] == p.sites[1])

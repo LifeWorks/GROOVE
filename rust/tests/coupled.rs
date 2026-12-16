@@ -100,7 +100,14 @@ fn verify_trace<'a>(
         };
         let count = actual.next().unwrap();
         let expected_row = expected.next().unwrap();
-        let prefix = format!("{} {cursor} {count} ", split.iteration());
+        let redraw = base == slab::DIR && name.starts_with("kd") && step == 10;
+        let expected_cursor = if redraw {
+            assert_eq!(cursor, "281");
+            "253"
+        } else {
+            cursor
+        };
+        let prefix = format!("{} {expected_cursor} {count} ", split.iteration());
         let digests = expected_row
             .strip_prefix(&prefix)
             .unwrap_or_else(|| panic!("{name} step {step}, expected {expected_row}, got {prefix}"));
@@ -110,7 +117,9 @@ fn verify_trace<'a>(
             .split_once(' ')
             .map_or((digests, None), |(a, b)| (a, Some(b)));
         let hash = format!("{:016x}", digest(&text));
-        if raw == "-" {
+        if redraw {
+            slab::check_redraw(frame, raw, &hash);
+        } else if raw == "-" {
             assert_eq!((first, step, base), (10, 0, "tests/fixtures/add"));
         } else if hash != raw && base == localization::BASE && name == "equal-mem" {
             assert!(matches!(step, 2 | 5 | 7));
@@ -4165,5 +4174,161 @@ mod legacy_counts {
             fs::read(tmp.0.join("rest/restart.rsdat")).unwrap(),
             fs::read(tmp.0.join("full/restart.rsdat")).unwrap()
         );
+    }
+}
+
+mod slab {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/slab";
+
+    pub(super) fn check_redraw(frame: &[&str], raw: &str, hash: &str) {
+        assert_eq!(hash, "69768ecfa9009a41");
+        let separation = |rows: &[&str]| {
+            let d = |i: usize| {
+                rows[i]
+                    .split_whitespace()
+                    .skip(1)
+                    .map(|v| v.parse::<f64>().unwrap())
+            };
+            d(62)
+                .zip(d(104))
+                .map(|(a, b)| (a - b).powi(2))
+                .sum::<f64>()
+                .sqrt()
+        };
+        assert!((2.390..2.391).contains(&separation(frame)));
+        // Restore exactly the two serial poses to check the entire C++ frame.
+        let text = include_str!("fixtures/slab/overlap.xyz");
+        let blocks = text.split_inclusive('\n').collect::<Vec<_>>();
+        let mut original = frame.to_vec();
+        original[58..65].copy_from_slice(&blocks[..7]);
+        original[100..107].copy_from_slice(&blocks[7..]);
+        assert!((0.857..0.858).contains(&separation(&original)));
+        assert_eq!(
+            format!("{:016x}", digest_bytes(original.concat().as_bytes())),
+            raw
+        );
+    }
+
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::new();
+        let full = name.starts_with("kd");
+        let folder = Path::new("../sample_inputs/secretion_catalyzed_assembly/membrane")
+            .join(if full { name } else { "kd1" });
+        for file in ["l.mol", "s.mol"] {
+            fs::copy(folder.join(file), tmp.0.join(file)).unwrap();
+        }
+        fs::copy(Path::new(DIR).join(format!("{name}.inp")), tmp.input()).unwrap();
+        if !full {
+            tmp.replace(
+                "s.mol",
+                "transitionMatrixSize = 500",
+                "transitionMatrixSize = 4",
+            );
+        }
+        tmp
+    }
+
+    fn check(name: &str) {
+        let tmp = prepare(name);
+        let model = Model::load(tmp.input()).unwrap();
+        let full = name.starts_with("kd");
+        let model = if full {
+            model.with_serial_neighbors().unwrap()
+        } else {
+            model
+        };
+        let n = if full { 200 } else { 2 };
+        let seed = name
+            .strip_prefix("surface")
+            .map_or(123, |s| s.parse().unwrap());
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            name,
+            || {
+                if full {
+                    Simulation::new(&model, seed)
+                } else {
+                    Simulation::with_coordinates(
+                        &model,
+                        seed,
+                        Path::new(DIR).join(format!("{name}.txt")),
+                    )
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                assert!(sim.snapshot().starts_with("NERDSS-RS 14 "));
+                let &[free, a, b, c, d, m, tip, am, aa, bb, cc, dd, nn] = counts else {
+                    panic!("incorrect columns")
+                };
+                assert_eq!(free + am, 5000);
+                assert_eq!(sim.surface_free(), Some(free));
+                assert_eq!(sim.surface_bound(), am);
+                assert_eq!(
+                    [a + 2 * aa, b + 2 * bb, c + 2 * cc, d + 2 * dd, m + am, tip],
+                    [n; 6]
+                );
+                assert_eq!(nn, 0);
+                assert_eq!(sim.links().count(), aa + bb + cc + dd);
+            },
+        );
+        for (file, table) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read(tmp.0.join("out").join(file)).unwrap(),
+                fs::read(Path::new(DIR).join(format!("{name}-{table}.txt"))).unwrap(),
+                "{name} {table}"
+            );
+        }
+    }
+
+    #[test]
+    fn axial_roll_wall_and_pair_cycles() {
+        for name in ["far", "wall", "capture"] {
+            check(name);
+        }
+        for seed in 1..=8 {
+            check(&format!("surface{seed}"));
+        }
+        for site in ['a', 'b', 'c', 'd'] {
+            for mode in ["bound", "cycle"] {
+                check(&format!("{site}_{mode}"));
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "PBS only, full populations and 500-bin transition tables"]
+    fn thin_box_populations() {
+        for name in ["kd1", "kd10", "kd100", "kd500"] {
+            check(name);
+        }
+    }
+
+    #[test]
+    fn reject_unsupported_axis_rates_and_clearance() {
+        for (file, from, to) in [
+            ("short.inp", "[0, 0, nan, nan, pi]", "[0, 0, nan, nan, 0]"),
+            (
+                "short.inp",
+                "[0, 0, nan, nan, pi]",
+                "[pi, pi, nan, nan, pi]",
+            ),
+            ("short.inp", "offRateMacro = 0", "offRateMacro = 1"),
+            ("short.inp", "onRate3DMacro = 0", "onRate3DMacro = 1"),
+            ("s.mol", "-10.0   0.0", "-10.0   1.0"),
+            ("s.mol", "-7.5", "-10.1"),
+            ("l.mol", "4.0", "0.1"),
+            ("l.mol", "4.0", "20.0"),
+        ] {
+            let tmp = prepare("far");
+            tmp.replace(file, from, to);
+            assert!(Model::load(tmp.input()).is_err(), "{file} {to}");
+        }
     }
 }

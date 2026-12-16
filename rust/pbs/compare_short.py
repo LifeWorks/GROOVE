@@ -49,7 +49,17 @@ def rounded_coordinates(a, b, rows, axes):
     return True
 
 
-def differences(source, out, surface_pair=False, surface_network=False, axial_surface=False):
+def slab_redraw(a, b):
+    # Pin *both* complete traces. The serial last frame has overlapping d sites.
+    import hashlib
+    hashes = ("770612d5124dc19d53f6081751fa76aeeb06b9b99d23801d3c1bb36921e967c4",
+              "8629cecf90bf4ef98d0922e0dcaef0af7cd08182adfeabc81c0f0be170d7d3ea")
+    return all(hashlib.sha256(b"".join(rows)).hexdigest() == digest
+               for rows, digest in zip((a, b), hashes))
+
+
+def differences(source, out, surface_pair=False, surface_network=False, axial_surface=False,
+                slab=False):
     exceptions = {}
     if surface_pair:
         exceptions["two"] = (132, {126: 1, 131: 2})
@@ -62,9 +72,20 @@ def differences(source, out, surface_pair=False, surface_network=False, axial_su
         exceptions["probe1_1"] = (187, {117: 3})
         for dt in (1, 2, 4):
             exceptions[f"probe2_{dt}"] = (187, {32: 3})
+    redraw = slab and source.name in ("kd1", "kd10", "kd100", "kd500")
+    if slab:
+        name = "transition_matrix_time.dat"
+        if (source / "DATA" / name).read_bytes() != (out / name).read_bytes():
+            yield name, 0
     for name in TABLES:
         a = expected(name, (source / "DATA" / name).read_bytes())
         b = (out / name).read_bytes().splitlines(keepends=True)
+        if redraw and name == "trajectory.xyz":
+            if not slab_redraw(a, b):
+                yield name, "unexpected redraw"
+            else:
+                print(f"{source.name} verified step 10 exclusion redraw")
+            continue
         if a != b:
             if (name == "trajectory.xyz" and source.name in exceptions
                     and rounded_coordinates(a, b, *exceptions[source.name])):
@@ -74,7 +95,12 @@ def differences(source, out, surface_pair=False, surface_network=False, axial_su
             yield name, line
     for step in range(1, 11):
         path = f"RESTARTS/rng_state{step}"
-        if (source / path).read_bytes() != (out / path).read_bytes():
+        a, b = (source / path).read_bytes(), (out / path).read_bytes()
+        if redraw and step == 10:
+            if len(a) != 5000 or int.from_bytes(a[4992:4996], "little") != 253:
+                yield "unexpected serial cursor", step
+            a = a[:4992] + (281).to_bytes(4, "little") + a[4996:]
+        if a != b:
             yield "rng", step
 
 
@@ -83,6 +109,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--slab", action="store_true")
     parser.add_argument("--surface-pair", action="store_true")
     parser.add_argument("--surface-network", action="store_true")
     parser.add_argument("--axial-surface", action="store_true")
