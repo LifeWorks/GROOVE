@@ -988,7 +988,7 @@ impl Model {
                 || state_plane;
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
             || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6 | 39)
-            || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 41)
+            || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 14 | 41)
             || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
             || doc.molecules.len() == 5 && matches!(doc.reactions.len(), 47 | 48 | 50);
         for (name, num) in doc.molecules {
@@ -1049,6 +1049,33 @@ impl Model {
                         dt,
                         size,
                         false,
+                    )?),
+                )
+            } else if let Some((limit, scale)) = geometry.filter(|_| {
+                templates.len() == 3 && templates[0].implicit && doc.reactions.len() == 14
+            }) {
+                if spherical || planar {
+                    return Err("expected two soluble sources in a box".into());
+                }
+                let mut population = Rules::default();
+                for kind in 1..=2 {
+                    let change = doc.reactions.remove(0);
+                    let rules = body_population(vec![change], &templates, kind, dt, volume, false)?;
+                    if rules.sources.len() != 1 {
+                        return Err("expected one source per soluble type".into());
+                    }
+                    population.sources.extend(rules.sources);
+                    population.population_rows.extend(rules.population_rows);
+                }
+                (
+                    population,
+                    Some(crate::site_rules::Assembly::two_sources(
+                        doc.reactions,
+                        &templates,
+                        dt,
+                        size,
+                        limit,
+                        scale,
                     )?),
                 )
             } else if let Some((limit, scale)) = geometry.filter(|_| templates[0].implicit) {
@@ -1214,8 +1241,11 @@ impl Model {
             && self.templates.len() == 1
             && (!self.rules.sources.is_empty() || !self.rules.removal.is_empty())
     }
+    pub(crate) fn two_sources(&self) -> bool {
+        self.uses_assembly() && self.rules.sources.len() == 2
+    }
     pub(crate) fn changing_assembly(&self) -> bool {
-        self.multi_anchor() || self.bulk_population()
+        self.multi_anchor() || self.bulk_population() || self.two_sources()
     }
     pub(crate) fn multi_anchor(&self) -> bool {
         self.reservoir().is_some_and(|r| r.multi())

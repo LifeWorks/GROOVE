@@ -194,6 +194,10 @@ impl Product {
         if symmetric && !wide && !local {
             return Err("expected complementary site indices".into());
         }
+        let inactive_plane = local
+            && templates.len() == 3
+            && templates[0].implicit
+            && templates[0].sites[0].offset[2] == 0.;
         let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
         let mut fields = row.fields;
         let exclude_bound = fields
@@ -232,7 +236,10 @@ impl Product {
             return Err("invalid observable label".into());
         }
         if at_center {
-            if !symmetric
+            let two_centers = inactive_plane
+                && kinds == [1, 2]
+                && (0..2).all(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
+            if !(symmetric || two_centers)
                 || nonnegative(
                     fields
                         .get("onrate3dka")
@@ -292,6 +299,15 @@ impl Product {
                 || angles.normals != [[0., 0., 1.]; 2]
             {
                 return Err("unsupported carrier-first geometry".into());
+            }
+        } else if inactive_plane
+            && surface
+            && fields
+                .get("onrate3dka")
+                .is_some_and(|x| nonnegative(x) == Ok(0.))
+        {
+            if angles.theta != [Some(PI); 2] || angles.phi != [None; 2] || angles.omega.is_some() {
+                return Err("invalid inactive surface angles".into());
             }
         } else if local && (surface || !wide) {
             let target = if surface { PI } else { 0. };
@@ -366,7 +382,7 @@ impl Product {
             .unwrap_or(1.1);
         let coop = if let Some(product) = inherited {
             product.cooperation
-        } else if local && !multi && !matches!(kinds, [2, 2] | [3, 3] | [4, 4]) {
+        } else if local && !multi && !inactive_plane && !matches!(kinds, [2, 2] | [3, 3] | [4, 4]) {
             1.
         } else {
             // ParsedRxn inherits ForwardRxn's unit cooperation default.
@@ -868,6 +884,81 @@ impl Assembly {
             local: true,
             reservoir: Some(crate::reservoir::Reservoir::new(
                 templates, dt, size, &products, false,
+            )?),
+            radius: products.iter().map(|p| p.radius).fold(0., f64::max),
+            loop_cutoff: products.iter().map(|p| p.loop_cutoff).fold(0., f64::max),
+            products,
+            separation,
+            max_move,
+        })
+    }
+
+    pub fn two_sources(
+        rows: Vec<Reaction>,
+        t: &[Template],
+        dt: f64,
+        size: Vec3,
+        separation: f64,
+        max_move: f64,
+    ) -> Result<Self> {
+        let plane = &t[0];
+        if max_move <= 0.
+            || plane.check_overlap
+            || plane.sites.len() != 1
+            || plane.d[0] <= 0.
+            || plane.d != [plane.d[0], plane.d[0], 0.]
+            || plane.dr != [0.; 3]
+            || plane.sites[0].offset[2] != 0.
+            || t.iter().any(|x| {
+                x.transitions.is_some()
+                    || x.mass <= 0.
+                    || x.sites.iter().any(|s| !s.states.is_empty())
+            })
+        {
+            return Err("invalid inactive plane or body template".into());
+        }
+        for body in &t[1..] {
+            if body.implicit
+                || !(3..=64).contains(&body.sites.len())
+                || body.d[0] <= 0.
+                || body.d != [body.d[0]; 3]
+                || body.dr != [body.dr[0]; 3]
+            {
+                return Err("expected two isotropic rigid bodies".into());
+            }
+            crate::angles::validate_pose(
+                body,
+                &body.sites.iter().map(|s| s.offset).collect::<Vec<_>>(),
+            )?;
+        }
+        let mut products = Vec::new();
+        let mut inactive = [false; 2];
+        for row in rows {
+            let line = row.line;
+            let p = Product::compile(row, t, dt, true, &products)
+                .map_err(|e| format!("reaction line {line}: {e}"))?;
+            if p.kinds[0] == 0
+                || p.rates[0].required != [Condition::default(); 2]
+                || products.iter().any(|other| other.matches(p.kinds, p.sites))
+            {
+                return Err("duplicate or conditional two-source product".into());
+            }
+            if p.kinds[1] == 0 {
+                let flag = &mut inactive[p.kinds[0] - 1];
+                if p.can_bind() || *flag {
+                    return Err("expected one inactive plane rule per source".into());
+                }
+                *flag = true;
+            }
+            products.push(p);
+        }
+        if !inactive.iter().all(|&v| v) {
+            return Err("missing inactive plane rules".into());
+        }
+        Ok(Self {
+            local: true,
+            reservoir: Some(crate::reservoir::Reservoir::new(
+                t, dt, size, &products, false,
             )?),
             radius: products.iter().map(|p| p.radius).fold(0., f64::max),
             loop_cutoff: products.iter().map(|p| p.loop_cutoff).fold(0., f64::max),

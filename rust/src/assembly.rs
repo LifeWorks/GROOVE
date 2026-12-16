@@ -924,7 +924,21 @@ impl Simulation<'_> {
                 return Err("wrong compartment side".into());
             }
         }
-        if self.model.changing_assembly() && self.iteration > 0 {
+        if self.model.two_sources() && self.iteration > 0 {
+            let n = self.model.templates[1].copies;
+            let initial = n + self.model.templates[2].copies;
+            if self.population() < initial
+                || self.next_id != self.population() as u64
+                || self.sites.attached.contains(&true)
+                || self.particles.iter().enumerate().any(|(i, p)| {
+                    p.id != ParticleId(i as u64)
+                        || (i < initial && p.kind != 1 + usize::from(i >= n))
+                        || (i >= initial && self.model.rules.sources[p.kind - 1].1 == 0.)
+                })
+            {
+                return Err("invalid two-source population".into());
+            }
+        } else if self.model.changing_assembly() && self.iteration > 0 {
             let kind = usize::from(self.model.multi_anchor());
             let initial = self.model.templates[kind].copies as u64;
             if self

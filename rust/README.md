@@ -853,3 +853,9 @@ Native v18 snapshots include the free-site order, next particle ID and endpoints
 `sample_inputs/enzyme/parms_clat_enzyme.inp` uses a plane point with two ordered states. The initial state can bind the three-site adapter or change state in a collision with the fourth type. Only a free plane site can change state. The collision aligns the two components and restores their joint center of mass in the plane. Both components skip further movement during that step. The contact leaves no bond, contributes no association event and has no bound-product column in the copy table. The state observable counts converted plane points.
 
 The converted state is terminal in this model. Native v19 checkpoints keep the plane state, free-site order and encounter history. They reject an initially converted point, a bond involving a converted point or a bond recorded for the transient collision. The ten-step control includes the supplied 6,410-particle population. The original input requests a billion iterations. Use PBS for production-sized computations.
+
+### Two independent sources in a box
+
+`sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp` uses two whole-body creation rules followed by twelve pair rules. Each soluble type has one zero-rate interaction with the implicit plane. Near the wall the simulator still draws the encounter variates. The plane population remains constant and both plane products remain in the copy table.
+
+This path requires both sources in template order and excludes removal and active capture. Each source draws its count and places its new bodies before the next source draws. IDs increase without gaps. Native v20 checkpoints check the original type order and reject extra particles from a disabled source. The short comparisons exercise both separate and simultaneous growth. Large populations and full-length trajectories require PBS.

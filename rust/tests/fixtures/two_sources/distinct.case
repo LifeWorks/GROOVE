@@ -1,0 +1,14 @@
+3     nItr = 11
+5     timeWrite = 1
+6     trajWrite = 1
+7     restartWrite = 10
+8     checkPoint = 1
+59     onRate3Dka = 10000000
+83     onRate3Dka = 10000000
+95     onRate3Dka = 10000000
+119     onRate3Dka = 10000000
+131     onRate3Dka = 10000000
+---
+ATOM      1 COM  gag     1       0.000   0.000   0.000
+ATOM      2 COM  pol     2      -2.677   1.484   1.564
+---

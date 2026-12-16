@@ -42,7 +42,7 @@ impl Simulation<'_> {
     }
     pub(super) fn update_population(&mut self, rule: &Assembly) -> Result<usize> {
         let surface = self.model.multi_anchor();
-        let kind = usize::from(surface);
+
         let mut remove = BTreeSet::new();
         if let Some(&(_, probability)) = self.model.rules.removal.first() {
             let pool: Vec<_> = self
@@ -88,36 +88,38 @@ impl Simulation<'_> {
             )?;
         }
         let old = self.population();
-        let Some(&(_, mean)) = self.model.rules.sources.first() else {
-            return Ok(old);
-        };
-        let births = self.rng.poisson(mean);
-        for _ in 0..births {
-            let id = ParticleId(self.next_id);
-            self.next_id = self
-                .next_id
-                .checked_add(1)
-                .ok_or("assembly particle ID exhaustion")?;
-            let mut placed = false;
-            for _ in 0..50 {
-                let body = Particle::place(id, kind, self.model, &mut self.rng)?;
-                self.particles.push(body);
-                if !self.has_assembly_overlap(rule)? {
-                    placed = true;
-                    break;
+        for &(pattern, mean) in &self.model.rules.sources {
+            let kind = pattern.kind;
+            let births = self.rng.poisson(mean);
+            for _ in 0..births {
+                let id = ParticleId(self.next_id);
+                self.next_id = self
+                    .next_id
+                    .checked_add(1)
+                    .ok_or("assembly particle ID exhaustion")?;
+                let mut placed = false;
+                for _ in 0..50 {
+                    let body = Particle::place(id, kind, self.model, &mut self.rng)?;
+                    self.particles.push(body);
+                    if !self.has_assembly_overlap(rule)? {
+                        placed = true;
+                        break;
+                    }
+                    self.particles.pop();
                 }
-                self.particles.pop();
+                if !placed {
+                    return Err("unable to place a new rigid body".into());
+                }
+                if self.model.reservoir().is_some() {
+                    self.sites.attached.push(false);
+                }
+                if surface {
+                    self.sites.anchor_sites.push(vec![]);
+                }
+                self.sites
+                    .order
+                    .push((0..self.model.templates[kind].sites.len()).collect());
             }
-            if !placed {
-                return Err("unable to place a new rigid body".into());
-            }
-            if surface {
-                self.sites.attached.push(false);
-                self.sites.anchor_sites.push(vec![]);
-            }
-            self.sites
-                .order
-                .push((0..self.model.templates[kind].sites.len()).collect());
         }
         Ok(old)
     }

@@ -6003,3 +6003,99 @@ mod state_plane {
         }
     }
 }
+
+mod two_sources {
+    use super::*;
+    const DIR: &str = "tests/fixtures/two_sources";
+    fn prepare(case: &str) -> Temp {
+        line_edit_case(
+            DIR,
+            case,
+            "../sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp",
+            &["IL.mol", "gag.mol", "pol.mol"],
+        )
+    }
+    #[test]
+    fn ordered_births_and_cross_type_pairs() {
+        for case in [
+            "random", "far", "wall", "first", "second", "both", "equal", "distinct",
+        ] {
+            let tmp = prepare(case);
+            let model = Model::load(tmp.input()).unwrap();
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                case,
+                || {
+                    if matches!(case, "far" | "wall" | "equal" | "distinct") {
+                        Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap()
+                    } else {
+                        Simulation::new(&model, 123).unwrap()
+                    }
+                },
+                |sim, r| {
+                    assert_eq!(r.len(), 23);
+                    assert_eq!(r[0], 4000);
+                    assert_eq!(&r[11..13], &[0, 0]);
+                    assert_eq!(r[1] + r[6], sim.population());
+                    assert!(sim
+                        .particle_ids()
+                        .enumerate()
+                        .all(|(i, id)| id.0 == i as u64));
+                    assert_eq!(r[13..].iter().sum::<usize>(), sim.links().count());
+                    if sim.iteration() == 10 {
+                        let expected = match case {
+                            "first" => [3, 1],
+                            "second" => [1, 3],
+                            "both" => [4, 8],
+                            _ => [1, 1],
+                        };
+                        assert_eq!([r[1], r[6]], expected);
+                        assert_eq!(r[15], usize::from(case == "equal"));
+                        assert_eq!(r[19], usize::from(case == "distinct"));
+                    }
+                },
+            );
+        }
+    }
+    #[test]
+    fn reject_incompatible_source_or_surface() {
+        let tmp = prepare("random");
+        let original = fs::read_to_string(tmp.input()).unwrap();
+        for (from, to) in [
+            ("onRate3Dka  = 0  #", "onRate3Dka  = 1  #"),
+            ("0 -> pol(", "0 -> gag("),
+            ("0 -> gag(mem,", "0 -> gag("),
+            ("0.00006", "0.00006\n    offRatekb = 0.1"),
+            ("IL:4000", "IL:-1"),
+        ] {
+            assert!(original.contains(from));
+            fs::write(tmp.input(), original.replacen(from, to, 1)).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{to}");
+        }
+    }
+    #[test]
+    fn snapshots_require_original_types_and_active_sources() {
+        let tmp = prepare("first");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        for _ in 0..10 {
+            sim.step().unwrap();
+        }
+        let snapshot = sim.snapshot();
+        assert!(snapshot.starts_with("NERDSS-RS 20 "));
+        let path = tmp.0.join("invalid");
+        fs::write(&path, snapshot.replace("NERDSS-RS 20 ", "NERDSS-RS 14 ")).unwrap();
+        assert!(Simulation::restore(&model, &path).is_err());
+        let (_, body) = snapshot.split_once('\n').unwrap();
+        for id in [0, 2] {
+            let row = body.lines().nth(2 + id).unwrap();
+            let rest = row.strip_prefix(&format!("{id} 1 ")).unwrap();
+            let data = body.replacen(row, &format!("{id} 2 {rest}"), 1);
+            let hash = digest_bytes(data.as_bytes());
+            fs::write(&path, format!("NERDSS-RS 20 {hash:016x}\n{data}")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err());
+        }
+    }
+}

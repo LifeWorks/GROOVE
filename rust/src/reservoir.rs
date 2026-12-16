@@ -500,7 +500,7 @@ impl Simulation<'_> {
             return Ok(());
         }
         let draw = self.rng.uniform() + self.rng.uniform() / 4294967296.;
-        if frozen[i] || *free == 0 {
+        if frozen[i] || *free == 0 || contact.rate == 0. {
             return Ok(());
         }
         let probability = if n > 0 {

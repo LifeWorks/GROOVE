@@ -221,6 +221,8 @@ impl<'a> Simulation<'a> {
                 19
             } else if self.model.explicit_network() {
                 16
+            } else if self.model.two_sources() {
+                20
             } else if self.model.surface_network() {
                 14
             } else if self.model.reservoir().is_some() {
@@ -293,6 +295,14 @@ impl<'a> Simulation<'a> {
         }
         let version = if version == "NERDSS-RS 11" {
             "NERDSS-RS 10"
+        } else {
+            version
+        };
+        if (version == "NERDSS-RS 20") != model.two_sources() {
+            return Err("incompatible two-source checkpoint".into());
+        }
+        let version = if model.two_sources() {
+            "NERDSS-RS 14"
         } else {
             version
         };

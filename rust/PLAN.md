@@ -427,3 +427,7 @@ Then address the mixed-state plane, the remaining spherical rigid-body geometry 
 ### Two independent rigid sources
 
 The next box has an implicit plane with zero association rates, two soluble types, independent creation rows and no removal. Verify per-type counts, insertion order and ID continuity through growth and restart. Keep zero-rate products in the output. Check whether a near-wall visit consumes random draws. Compare the two sources separately and together, plus binding of separate types. Reject active capture until its geometry has its own reference tests. Continue with the remaining spherical motion and restart work.
+
+### Rotating bodies in spheres
+
+The two-source tests now cover growth, wall visits, two cross-type contacts and v20 continuation. For the remaining fresh geometry, establish the serial behavior of the historical boundary flag, free rotation and wall placement separately. Test center and site containment, surface capture, motion of attached bodies, release and joined components. Limit accepted geometries to those with tested propagation and restart. Record any reference defects separately from solver coverage.
