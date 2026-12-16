@@ -276,3 +276,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Restore per-type monomer order from serial independent-particle checkpoints. At step 3 of the 7x reuse trace, the current importer skips this list. Compare the resumed step 7 coordinates to continuous execution even if the final RNG bytes match.
 2. Validate list lengths, kind membership, unique live slots, completeness for removable types and zero entries for inactive populations where appropriate. Merge orders into the existing native v12 permutation without changing versions for ordinary runs. Document re-numbered identities on C++ import.
 3. Verify the remaining trajectory and RNG states at multiple splits with independent C++ files and check a second native continuation. Keep malformed inputs out of output directories. Repeat the full release suite on PBS.
+
+## Stage 7ad verification order
+
+1. Extend scheduled C++ export to stateless independent points with creation and destruction in a box. Preserve input reaction order, original rates and creation radii, live counts, per-type monomer permutation, null state bytes and the matching GSL stream. Retain existing state-change exports and reject incompatible models before writing output.
+2. Use the serial reader on the compute node with the original and Rust-written checkpoint at each split. Compare live trajectory rows, counts and RNG with the uninterrupted serial run. Separate incorrect XYZ row counts in the serial program from physical coordinates.
+3. Round-trip the Rust exports via the native importer and verify further sampling with v12. Document any differences, run release tests and keep the reference job reproducible.

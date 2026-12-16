@@ -603,6 +603,95 @@ mod independent {
     }
 
     #[test]
+    fn serial_removal_pools_resume_through_a_second_native_split() {
+        for (name, start) in [("reuse", 3), ("growth", 1), ("zero", 2)] {
+            let tmp = setup(name);
+            let model = Model::load(tmp.input()).unwrap();
+            let fixtures = Path::new("tests/fixtures/independent");
+            let serial = fixtures.join(format!("{name}-restart{start}.txt"));
+            let stream = fixtures.join(format!("{name}-rng{start}.bin"));
+            let mut imported = Simulation::import_cpp_with_rng(&model, serial, stream).unwrap();
+            assert_eq!(imported.iteration(), start);
+            assert_eq!(
+                imported.snapshot().starts_with("NERDSS-RS 12 "),
+                name != "zero"
+            );
+            let saved = tmp.0.join("second.rsdat");
+            let mut full = Simulation::new(&model, 123).unwrap();
+            let out = tmp.0.join("full");
+            full.run_to(model.last_iteration(), &out).unwrap();
+            let trace = fs::read_to_string(fixtures.join(format!("{name}.trace"))).unwrap();
+            let mut again = imported.clone();
+            let dir = tmp.0.join("serial");
+            imported.run_to(model.last_iteration(), &dir).unwrap();
+            let xyz = fs::read_to_string(dir.join("trajectory.xyz")).unwrap();
+            let mut rows = xyz.split_inclusive('\n');
+            let counts = fs::read_to_string(dir.join("copy_numbers_time.dat")).unwrap();
+            let mut numbers = counts.lines().skip(1);
+            for line in trace.lines().skip(1 + start as usize) {
+                let [i, count, header, frame, rng]: [&str; 5] = line
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .try_into()
+                    .unwrap();
+                assert_eq!(numbers.next(), Some(count));
+                let n = rows.next().unwrap().trim().parse::<usize>().unwrap();
+                let body = rows.by_ref().take(n + 1).collect::<String>();
+                assert_eq!(
+                    hash(format!("{header}\n{body}").as_bytes()),
+                    frame,
+                    "{name} step {i}"
+                );
+                if i != start.to_string() {
+                    again.step().unwrap();
+                    let bytes = fs::read(dir.join(format!("RESTARTS/rng_state{i}"))).unwrap();
+                    assert_eq!(hash(&bytes), rng, "{name} step {i}");
+                }
+                fs::write(&saved, again.snapshot()).unwrap();
+                again = Simulation::restore(&model, &saved).unwrap();
+            }
+            assert!(rows.next().is_none() && numbers.next().is_none());
+            assert_eq!(again.snapshot(), imported.snapshot());
+            for file in ["final_coords.xyz", "rng_state"] {
+                assert_eq!(
+                    fs::read(dir.join(file)).unwrap(),
+                    fs::read(out.join(file)).unwrap(),
+                    "{name} {file}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn serial_removal_pool_corruption_is_rejected() {
+        let tmp = setup("reuse");
+        let model = Model::load(tmp.input()).unwrap();
+        let serial = fs::read_to_string("tests/fixtures/independent/reuse-restart3.txt").unwrap();
+        let target = tmp.0.join("corrupt.txt");
+        let needle = "\n38 0 2 3 4 6 ";
+        assert_eq!(serial.matches(needle).count(), 1);
+        for replacement in [
+            "38 0 0 3 4 6",
+            "38 0 24 3 4 6",
+            "38 99 2 3 4 6",
+            "37 0 2 3 4 6",
+            "37 0 3 4 6",
+            "38 x 2 3 4 6",
+        ] {
+            fs::write(
+                &target,
+                serial.replace(needle, &format!("\n{replacement} ")),
+            )
+            .unwrap();
+            let err = Simulation::import_cpp(&model, &target, 123).err().unwrap();
+            assert!(
+                err.contains("monomer list") || err.contains("invalid index"),
+                "{err}"
+            );
+        }
+    }
+
+    #[test]
     fn reject_corrupt_removal_orders_with_valid_checksums() {
         let tmp = setup("growth");
         let model = Model::load(tmp.input()).unwrap();

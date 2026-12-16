@@ -486,6 +486,21 @@ The header includes a payload checksum. FNV-1a detects accidental changes. It do
 
 Legacy import targets the serial format at commit 8159fc9. It reads the current iteration, type order, point coordinates and states, checks boundary type, dimensions, sphere radius, time step, diffusion, site identity, population counts and singleton membership. It requires one unbound site at each center, no empty slots, no observables and a matching reaction class count. The supplied input controls rates, rules, output and end iteration. Legacy rate values, counters and timings are not restored. Provide a matching input with a sufficiently large nItr. Select exactly one of `-s SEED` for a fresh random stream or `--cpp-rng FILE` for the corresponding serial GSL state. Native checkpoints always include the current random stream.
 
+### Importing ordered removal pools
+
+For a source and sink model the C++ monomer list determines which live slot corresponds to each draw. Rust validates each list against the particle types. A type with a removal rule needs every live member exactly once. The importer restores the per-type order while keeping unrelated types interleaved. Inputs with holes in the storage array remain unsupported. Serial checkpoints identify particles by their current slots, so imported IDs can differ from the historical IDs assigned by a continuous Rust run. Compare physical coordinates and the random stream after import.
+
+```bash
+work=$(mktemp -d target/reuse.XXXXX)
+cp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol "$work/"
+cp rust/tests/fixtures/independent/reuse.inp "$work/short.inp"
+d=rust/tests/fixtures/independent
+target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$d/reuse-restart3.txt" --cpp-rng "$d/reuse-rng3.bin" --out "$work/out"
+target/debug/nerdss-rs -f "$work/short.inp" -s 123 --out "$work/full"
+cmp "$work/out/rng_state" "$work/full/rng_state"
+cmp "$work/out/final_coords.xyz" "$work/full/final_coords.xyz"
+```
+
 ### Continuing a serial GSL stream
 
 This example runs one point from iteration 17 to 39. For C++ checkpoints at a scheduled step, pair RESTARTS/restartN.dat with RESTARTS/rng_stateN. Pair the final DATA/restart.dat with DATA/rng_state from the same run. The binary state has no model identifier, iteration or checksum. A well-formed file from a different step can silently change the trajectory.

@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -N nerdss-popexp
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply original serial reference build ID}"
+pop="$PWD/target/pbs/${TRACE_JOB:?supply a completed independent.pbs job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+grep -qx 'exit=0' "$pop/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/population_export.pbs "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+if [[ "${CONTROL_ONLY:-0}" != 1 ]]; then cargo build -j1 --offline --locked; fi
+for name in zero reuse growth; do
+    case "$name" in
+        zero) step=2 ;;
+        reuse) step=3 ;;
+        growth) step=1 ;;
+    esac
+    (
+        src="$pop/$name"
+        mkdir -p "$run/$name"/{serial,native}
+        cd "$run/$name"
+        sha256sum "$src"/*.mol "$src/cpp.inp" "$src/RESTARTS/restart$step.dat" "$src/RESTARTS/rng_state$step"
+        cp "$src/RESTARTS/restart$step.dat" serial/restart.dat
+        cp "$src/RESTARTS/rng_state$step" serial/rng_state
+        (cd serial && "$ref/bin/nerdss" -r restart.dat -s 123 >restart.log 2>&1)
+        cmp serial/DATA/rng_state "$src/DATA/rng_state"
+        tail -n "+$((step + 2))" "$src/DATA/copy_numbers_time.dat" | cmp - <(tail -n +2 serial/DATA/copy_numbers_time.dat)
+        echo "verified $name control stream"
+        if [[ "${CONTROL_ONLY:-0}" == 1 ]]; then exit 0; fi
+        cp "$src"/*.mol .
+        sed '/^    transitionWrite = 1$/d' "$src/cpp.inp" >short.inp
+        "$run/cargo/debug/nerdss-rs" -f short.inp -s 123 --export-cpp --out out
+        cmp out/rng_state "$src/DATA/rng_state"
+        cmp serial/rng_state "out/RESTARTS/rng_state$step"
+        cp "out/RESTARTS/restart$step.dat" native/restart.dat
+        cp "out/RESTARTS/rng_state$step" native/rng_state
+        (cd native && "$ref/bin/nerdss" -r restart.dat -s 123 >restart.log 2>&1)
+        for file in rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat; do
+            cmp "serial/DATA/$file" "native/DATA/$file"
+        done
+        for variant in serial native; do
+            # The serial writer sometimes includes retired rows in the header.
+            tail -n "$(wc -l <"$variant/DATA/trajectory.xyz")" "$src/DATA/trajectory.xyz" | sed '/^ *[0-9][0-9]* *$/d' >expected.xyz
+            sed '/^ *[0-9][0-9]* *$/d' "$variant/DATA/trajectory.xyz" | cmp - expected.xyz
+        done
+        echo "verified $name Rust export"
+    )
+done
+sha256sum --check --quiet "$run/manifest.sha256"

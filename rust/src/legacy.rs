@@ -40,6 +40,41 @@ fn index(s: &str) -> Result<usize> {
     s.parse().map_err(|_| format!("invalid index {s}"))
 }
 
+// C++ keeps one ordered sampling list per type. Native removal filters
+// one global permutation by type and state. Replace just the positions of
+// each removable type so ordinary storage order stays on v2 when possible.
+fn removal_order(
+    model: &Model,
+    particles: &[Particle],
+    pools: Vec<Vec<usize>>,
+) -> Result<Vec<usize>> {
+    let mut seen = vec![false; particles.len()];
+    let mut ordered = Vec::with_capacity(pools.len());
+    for (kind, slots) in pools.into_iter().enumerate() {
+        for &slot in &slots {
+            if particles.get(slot).is_none_or(|p| p.kind != kind) || seen[slot] {
+                return Err("invalid C++ monomer list membership".into());
+            }
+            seen[slot] = true;
+        }
+        let removable = model.rules.removal.iter().any(|(p, _)| p.kind == kind);
+        ordered.push(removable.then(|| slots.into_iter()));
+    }
+    let mut order = Vec::new();
+    for (i, p) in particles.iter().enumerate() {
+        if let Some(pool) = &mut ordered[p.kind] {
+            let slot = pool.next().ok_or("incomplete C++ monomer list")?;
+            if slot != i {
+                if order.is_empty() {
+                    order.extend(0..particles.len());
+                }
+                order[i] = slot;
+            }
+        }
+    }
+    Ok(order)
+}
+
 impl<'a> Simulation<'a> {
     /// Import independent single-site point particles and their iteration.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
@@ -119,6 +154,7 @@ impl<'a> Simulation<'a> {
         if counts.len() != model.templates.len() + 1 || counts[0] != model.templates.len() {
             return Err("invalid type counts".into());
         }
+        let mut pools = Vec::new();
         templates.row()?; // relative site lookup
         templates.row()?; // total states
         for (i, t) in model.templates.iter().enumerate() {
@@ -163,7 +199,13 @@ impl<'a> Simulation<'a> {
                 }
             }
             templates.row()?; // sites with states
-            templates.row()?; // monomer list
+            let mut row = templates.row()?.split_whitespace();
+            let n = index(row.next().ok_or("missing C++ monomer list")?)?;
+            let slots = row.map(index).collect::<Result<Vec<_>>>()?;
+            if n != slots.len() || n > counts[i + 1] {
+                return Err("invalid C++ monomer list length".into());
+            }
+            pools.push(slots);
         }
         if templates.0.any(|s| !s.trim().is_empty()) {
             return Err("extra template data".into());
@@ -234,6 +276,7 @@ impl<'a> Simulation<'a> {
         if actual != counts[1..] || rows.0.any(|s| !s.trim().is_empty()) {
             return Err("particle count mismatch".into());
         }
+        let removal_order = removal_order(model, &particles, pools)?;
         let mut complexes = section("All Complexes and their components")?;
         if complexes.fields::<2>()? != [slots, slots] {
             return Err("expected one complex per particle".into());
@@ -266,7 +309,7 @@ impl<'a> Simulation<'a> {
             next_id: count as u64,
             complexes: Default::default(),
             sites: Default::default(),
-            removal_order: Vec::new(),
+            removal_order,
             bond_changes: Vec::new(),
             history: Default::default(),
             associations: Default::default(),

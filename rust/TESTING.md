@@ -513,3 +513,15 @@ cargo test --locked --offline -j1 --test bond_events -- --test-threads=1
 Use successful job IDs. Compare all 80 serial event rows in ten examples, including simultaneous changes, a reversed pair, a coupled release and an empty log. For implicit/cycle, the C++ box writer only logs BOND in the branch where reactMol1 is the carrier. With the carrier second, the C++ log contains four BREAK rows. Check these directly and recover the four missing captures at 1, 3, 5 and 9 from the single-particle copy counts. The other nine files compare byte for byte. The separate shared-surface escape test checks the carrier and rod site numbers.
 
 Split every case at step three and compare concatenated logs and final snapshots. Also check a zero-length segment, a sparse timeWrite, disabled and invalid options, the original accocDissocWrite spelling in restart.dat, canceled point releases, loop closure and a rejected loop break. A step's temporary events are excluded from checkpoint data.
+
+### C++ monomer list import
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/independent.pbs
+python3 -B rust/pbs/extract_independent.py target/pbs/311750.bcm11
+cargo test --locked --offline -j1 --test serial serial_removal -- --test-threads=1
+```
+
+Use completed job IDs and retain the exact serial files including null state labels. The import tests start at step 3 for reuse, step 1 for growth and step 2 for zero intensity. Verify the live XYZ records, counts and following GSL stream hashes at every remaining step. Use the original serial XYZ header in the frame hash. Restore a second time through a native snapshot after each step. Compare the final coordinates and RNG bytes against continuous Rust execution. A storage-order import previously gave the same final RNG in reuse but a different coordinate at line 25 of final_coords.xyz.
+
+Reject wrong lengths, missing or duplicate members, assignments to another type, out-of-range slots and invalid integers. A nonremovable template can have an empty list. C++ supplies no original stable IDs after reuse.

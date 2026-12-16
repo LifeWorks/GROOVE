@@ -34,3 +34,14 @@ for name, steps in (("zero", 10), ("reuse", 7), ("growth", 10)):
     assert xyz == frame and (data / "rng_state").read_bytes() == state
     (out / f"{name}.inp").write_text(text)
     (out / f"{name}.trace").write_text("\n".join(rows)+"\n")
+
+    # Keep the exact text (including NUL state labels) and matching binary
+    # GSL stream. Each sample has both removable and nonremovable types.
+    split = {"reuse": 3, "growth": 1, "zero": 2}[name]
+    checkpoints = work / "RESTARTS"
+    serial = (checkpoints / f"restart{split}.dat").read_bytes()
+    state = (checkpoints / f"rng_state{split}").read_bytes()
+    assert f"currItr = {split}\n".encode() in serial
+    assert digest(state) == rows[1+split].split()[-1]
+    (out / f"{name}-restart{split}.txt").write_bytes(serial)
+    (out / f"{name}-rng{split}.bin").write_bytes(state)
