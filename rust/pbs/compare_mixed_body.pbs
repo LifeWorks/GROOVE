@@ -24,6 +24,7 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    mapped) cases=({radius,plane}_{random,wall}) ;;
     compartment) cases=(population inside outside {inside,outside}{0..3} double pair{1,2}_{held,cycle}) ;;
     explicit_plane)
         cases=({small,large}_{random,far,wall,survive,double} {small,large}_{plane,arm1,arm2,arm3,chain,pair11,pair12}_{held,cycle})
@@ -78,6 +79,18 @@ for case in "${cases[@]}"; do
         else
             args+=(--legacy-copies clat=2 -c "$src/start.txt")
         fi
+    elif [[ "${SUITE:-mixed}" == mapped ]]; then
+        inputs="$run/$case-input"
+        mkdir "$inputs"
+        cp "$input" "$inputs/"
+        input="$inputs/cpp.inp"
+        if [[ "$case" == plane_* ]]; then
+            cp "$src"/{ap2,clat}.mol "$inputs/"
+            args+=(--template "pip2=$src/pip2.mol")
+        else
+            args+=(--template "A=$src/A.mol")
+        fi
+        if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
     elif [[ "${SUITE:-mixed}" == explicit_plane || "${SUITE:-mixed}" == compartment ]]; then
         if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
     elif [[ "${SUITE:-mixed}" == multi_anchor ]]; then

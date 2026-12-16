@@ -618,6 +618,30 @@ impl Model {
         Self::compile(path, text, doc)
     }
 
+    /// Supply one missing template by path. A sibling file always takes
+    /// precedence, so an attempt to replace an existing file is an error.
+    /// The file content participates in the same fingerprint as ordinary lookup.
+    pub fn load_with_template(
+        path: impl AsRef<Path>,
+        name: &str,
+        file: impl AsRef<Path>,
+    ) -> Result<Self> {
+        let path = path.as_ref();
+        let text = read(path)?;
+        let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        if !doc.molecules.iter().any(|(n, _)| n == name) {
+            return Err(format!("unknown template {name}"));
+        }
+        let sibling = path.with_file_name(format!("{name}.mol"));
+        if sibling
+            .try_exists()
+            .map_err(|e| format!("{}: {e}", sibling.display()))?
+        {
+            return Err(format!("template {} already exists", sibling.display()));
+        }
+        Self::compile_resolved(path, text, doc, Some((name, file.as_ref())))
+    }
+
     /// Load an uncounted historical assembly input with explicit population.
     /// The original file and the chosen count both participate in restart identity.
     pub fn load_legacy(path: impl AsRef<Path>, name: &str, copies: usize) -> Result<Self> {
@@ -810,7 +834,15 @@ impl Model {
         })
     }
 
-    fn compile(path: &Path, text: String, mut doc: Document) -> Result<Self> {
+    fn compile(path: &Path, text: String, doc: Document) -> Result<Self> {
+        Self::compile_resolved(path, text, doc, None)
+    }
+    fn compile_resolved(
+        path: &Path,
+        text: String,
+        mut doc: Document,
+        mapped: Option<(&str, &Path)>,
+    ) -> Result<Self> {
         let mut bytes = text.into_bytes();
         let mut p = doc.parameters;
         let mut b = doc.boundaries;
@@ -912,7 +944,10 @@ impl Model {
             || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
             || doc.molecules.len() == 5 && matches!(doc.reactions.len(), 47 | 48 | 50);
         for (name, num) in doc.molecules {
-            let file = path.with_file_name(format!("{name}.mol"));
+            let file = match mapped {
+                Some((target, file)) if target == name => file.to_owned(),
+                _ => path.with_file_name(format!("{name}.mol")),
+            };
             let raw = read(&file)?;
             bytes.push(0);
             bytes.extend_from_slice(raw.as_bytes());

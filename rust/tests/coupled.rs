@@ -5528,3 +5528,145 @@ mod compartment {
         }
     }
 }
+
+mod mapped {
+    use super::*;
+    const DIR: &str = "tests/fixtures/mapped";
+    const R50: &str = "../sample_inputs/RefinedGagSphere/R50";
+    const PLANE: &str = "../sample_inputs/clathrin_pioneer";
+
+    fn prepare(plane: bool) -> (Temp, &'static str, std::path::PathBuf) {
+        let tmp = Temp::new();
+        let (source, name, mol) = if plane {
+            for file in ["ap2.mol", "clat.mol"] {
+                fs::copy(Path::new(PLANE).join(file), tmp.0.join(file)).unwrap();
+            }
+            (
+                Path::new(PLANE).join("parms.inp"),
+                "pip2",
+                Path::new(PLANE).join("macro/pip2.mol"),
+            )
+        } else {
+            (
+                Path::new(R50).join("parm_R50.inp"),
+                "A",
+                Path::new(R50).join("A_R50.mol"),
+            )
+        };
+        let mut text = String::new();
+        for line in fs::read_to_string(source).unwrap().lines() {
+            let key = line.split_whitespace().next().unwrap_or("");
+            let value = match key {
+                "nItr" => 11,
+                "timeWrite" | "trajWrite" | "checkPoint" => 1,
+                "restartWrite" => 10,
+                _ => {
+                    text.push_str(line);
+                    text.push('\n');
+                    continue;
+                }
+            };
+            text.push_str(&format!("    {key} = {value}\n"));
+        }
+        fs::write(
+            tmp.input(),
+            text.replace("A:2000", "A:2")
+                .replace("ap2 : 59", "ap2 : 1")
+                .replace("clat : 192", "clat : 1"),
+        )
+        .unwrap();
+        (tmp, name, mol)
+    }
+
+    #[test]
+    fn explicit_file_matches_conventional_serial_lookup() {
+        for plane in [false, true] {
+            for wall in [false, true] {
+                let (tmp, name, file) = prepare(plane);
+                assert!(Model::load(tmp.input()).is_err());
+                let model = Model::load_with_template(tmp.input(), name, &file).unwrap();
+                let label = if plane { "plane" } else { "radius" };
+                let case = format!("{label}_{}", if wall { "wall" } else { "random" });
+                let coords = if plane {
+                    "ATOM      1 COM  ap2     1       0.000   0.000-497.000\nATOM      2 COM  clat    2     100.000   0.000   0.000\n"
+                } else {
+                    "ATOM      1 COM  A       1       0.000   0.000   0.000\nATOM      2 COM  A       2     200.000   0.000   0.000\n"
+                };
+                fs::write(tmp.0.join("coords"), coords).unwrap();
+                verify_trace(
+                    &tmp,
+                    &model,
+                    DIR,
+                    &case,
+                    || {
+                        if wall {
+                            Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap()
+                        } else {
+                            Simulation::new(&model, 123).unwrap()
+                        }
+                    },
+                    |s, _| assert_eq!(s.population(), 2),
+                );
+                fs::copy(&file, tmp.0.join(format!("{name}.mol"))).unwrap();
+                assert!(Model::load_with_template(tmp.input(), name, file).is_err());
+                let conventional = Model::load(tmp.input()).unwrap();
+                let a = Simulation::new(&model, 123).unwrap();
+                let path = tmp.0.join("saved");
+                fs::write(&path, a.snapshot()).unwrap();
+                assert_eq!(
+                    Simulation::restore(&conventional, &path)
+                        .unwrap()
+                        .snapshot(),
+                    a.snapshot()
+                );
+            }
+        }
+    }
+    #[test]
+    fn file_contents_and_declared_name_are_checked() {
+        let (tmp, name, mol) = prepare(false);
+        let original = Model::load_with_template(tmp.input(), name, &mol).unwrap();
+        let saved = tmp.0.join("save");
+        fs::write(&saved, Simulation::new(&original, 1).unwrap().snapshot()).unwrap();
+        let text = fs::read_to_string(&mol).unwrap();
+        let other = tmp.0.join("alternate.mol");
+        fs::write(&other, format!("{text}\n# changed\n")).unwrap();
+        let model = Model::load_with_template(tmp.input(), name, &other).unwrap();
+        assert!(Simulation::restore(&model, &saved).is_err());
+        fs::write(&other, text.replace("= A", "= B")).unwrap();
+        assert!(Model::load_with_template(tmp.input(), name, &other).is_err());
+        assert!(Model::load_with_template(tmp.input(), "B", &mol).is_err());
+        assert!(Model::load_with_template(tmp.input(), name, "missing.mol").is_err());
+        assert!(Model::load_with_template(
+            Path::new(PLANE).join("parmsMacroRate.inp"),
+            "pip2",
+            Path::new(PLANE).join("macro/pip2.mol")
+        )
+        .unwrap_err()
+        .contains("inconsistent geometry"));
+    }
+    #[test]
+    fn cli_uses_working_directory_and_rejects_ambiguous_mapping() {
+        let (tmp, _, file) = prepare(false);
+        fs::copy(file, tmp.0.join("mapped.mol")).unwrap();
+        let run = |args: &[&str]| {
+            tmp.cmd()
+                .args(["-f", "short.inp", "--check", "--template"])
+                .args(args)
+                .output()
+                .unwrap()
+        };
+        assert!(run(&["A=mapped.mol"]).status.success());
+        for args in [
+            &["A"][..],
+            &["A="],
+            &["=mapped.mol"],
+            &["B=mapped.mol"],
+            &["A=mapped.mol", "--template", "A=mapped.mol"],
+            &["A=mapped.mol", "--legacy-copies", "A=3"],
+        ] {
+            assert!(!run(args).status.success());
+        }
+        assert!(!tmp.0.join("DATA").exists());
+    }
+}

@@ -826,3 +826,16 @@ See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate the label, center, total number of bodies and pose.
 
 The serial executable sometimes lets a center cross a closed boundary without changing label. Rust reflects the center in that case. A forced exit also crashed the serial executable in a separate probe. Successful transfer and restart tests in Rust do not establish C++ parity for that event. The comparison covers ten steps, including the original population. Use PBS for a full run.
+
+### Supplying a missing template
+
+The default lookup requires a sibling named `NAME.mol`. Use `--template NAME=FILE` to supply one missing file. Paths are relative to the working directory. A name must occur in the input and match the file's internal declaration. The option cannot replace a sibling that already exists. The library equivalent is `Model::load_with_template(input, name, file)`. For example, from the repository root run
+
+```bash
+p=sample_inputs/RefinedGagSphere/R50
+target/debug/nerdss-rs -f "$p/parm_R50.inp" --template "A=$p/A_R50.mol" --check
+p=sample_inputs/clathrin_pioneer
+target/debug/nerdss-rs -f "$p/parms.inp" --template "pip2=$p/macro/pip2.mol" --check
+```
+
+The second command explicitly chooses a template from a related example. The original directory does not identify which copy was intended. Both choices pass model validation. The separate parent `parmsMacroRate.inp` still has incompatible geometry for the same product after supplying that template. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
