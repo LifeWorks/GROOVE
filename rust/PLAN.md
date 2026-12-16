@@ -551,3 +551,7 @@ Check the original serial restart records for all-planar and mixed-dimensional p
 ### Offline package integration
 
 Verify the serial and MPI distributions from a committed snapshot after the checkpoint and reader updates. Include one explicit plane example with a reference state and its matching RNG. Test imports and re-exports against native restarts, explicit template resolution, local MPI contact searches and rank-frame merging in the extracted directory. Keep the ordinary serial example and plain MPI continuation as controls. Recheck archive hashes and record the source revision and build IDs. Do not install or publish artifacts.
+
+### Secondary inventory restart coverage
+
+Exercise every directly loadable secondary model and every explicit historical choice from the inventory. For the two legacy cases record the chosen copy count in each result. For each add file first run the original model for one step and load the addition at the checkpoint. Bound all cases to two updates of the chosen model, with original input sizes. Compare the complete second snapshot against a continuation from the first. Use one PBS CPU, a timeout for each case, an isolated directory and a source manifest. Verify that the two incomplete entries still give the expected diagnostics. Report each result separately so an unsupported original population or a timeout cannot be counted as a pass.
