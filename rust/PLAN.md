@@ -258,3 +258,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Exercise the cooperative three-site example on the unmodified serial reference. Record its 45 declarations, merged product count, shared observable and single-step output. Run short two-body traces with defined contacts as a separate check.
 2. Compile auxiliary-site conditions by site index for stateless bulk assemblies. Check symmetry when the endpoints are interchangeable, reversed products, overlapping rates, repeated sites, omitted sites and the highest supported index. Permit rate-only variants to reuse a previous matching product's geometry. Preserve the restrictions on membrane rules and on distinct off rates.
 3. Confirm the reference traces, exhaustive free/bound assignments, event counts and v7 restart. Regenerate the secondary inventory and review each change. Re-run the release suite on PBS.
+
+## Stage 7aa verification order
+
+1. Reuse the no-surface guarded serial build from 7w for two- and seven-site bulk assemblies inside a reflecting sphere. Keep the guards and all reference changes out of the tracked C++ sources. Compare seeded free motion, capture, release and a wall encounter with the same templates as the box tests.
+2. Audit placement, staged association, rotation, reflection, release shifts, overlap retries, supplied coordinates and native checkpoint validation. Treat a wall-crossing association as an atomic failure. Keep planar and implicit models on their existing paths.
+3. Exercise both native v5 and v7 restore, validate each reconstructed site against the sphere, run longer confinement and restart tests under PBS, and document any serial numerical or ordering differences.

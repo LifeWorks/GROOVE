@@ -491,3 +491,28 @@ fn spherical_checkpoint_consistency_and_invalid_model() {
         assert!(Model::load(dir.input()).is_err());
     }
 }
+
+#[test]
+fn cooperative_variants_reject_ambiguity_and_missing_geometry() {
+    let tmp = Temp::case("clathrin_coat/cooperative_flat_clat.dir");
+    let initial = fs::read_to_string(tmp.input()).unwrap();
+    let (base, variants) = initial
+        .split_once("### MONOMER -- NON-MONOMER ###")
+        .unwrap();
+    for changed in [
+        variants.replacen("onRate3Dka = 0.00332", "onRate3Dka = 0.008", 1),
+        variants.replacen("offRatekb = 1.00022", "offRatekb = 1.00023", 1),
+        variants.replacen("offRatekb = 1.00022", "offRatekb = 1.00022\n sigma = 1", 1),
+        variants
+            .replacen("clat(cd1,cd2!*)", "clat(cd1,cd3!*)", 1)
+            .replacen("clat(cd1!1,cd2!*)", "clat(cd1!1,cd3!*)", 1),
+    ] {
+        fs::write(tmp.input(), format!("{base}{changed}")).unwrap();
+        assert!(Model::load(tmp.input()).is_err());
+    }
+    let prefix = base.split_once("### MONOMER - MONOMER ###").unwrap().0;
+    fs::write(tmp.input(), format!("{prefix}{variants}")).unwrap();
+    assert!(Model::load(tmp.input())
+        .unwrap_err()
+        .contains("earlier product geometry"));
+}

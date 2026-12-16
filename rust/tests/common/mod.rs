@@ -40,7 +40,9 @@ impl Temp {
         fs::copy(
             match name {
                 "clathrin_coat/flat_clat.dir" => root.join("parms_rev.inp"),
-                "clathrin_coat/puckered_clat.dir" => root.join("parms.inp"),
+                "clathrin_coat/puckered_clat.dir" | "clathrin_coat/cooperative_flat_clat.dir" => {
+                    root.join("parms.inp")
+                }
                 path if path.starts_with("testAdd")
                     || path.starts_with("membrane_rev_localization/") =>
                 {

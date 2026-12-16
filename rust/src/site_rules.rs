@@ -1,5 +1,5 @@
 //! Compile the two binding endpoints and optional constraints on the
-//! other site. Reverse rates are attached to the product population.
+//! other sites. Reverse rates are attached to the product population.
 use crate::{
     assembly::Key,
     input::{finite, nonnegative, remaining, take, Fields, Reaction, Template, Vec3},
@@ -32,14 +32,41 @@ pub(crate) struct Product {
     pub off: f64,
     pub loop_cutoff: f64,
     pub correction: f64,
+    cooperation: f64,
     rates: Vec<Rate>,
 }
 #[derive(Debug)]
 pub(crate) struct Rate {
-    required: [Option<bool>; 2],
+    required: [Condition; 2],
     pub on: f64,
     pub close: f64,
 }
+
+/// Bits are indexed by template site. Unmentioned sites are unconstrained.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+struct Condition {
+    checked: u64,
+    occupied: u64,
+}
+
+impl Condition {
+    fn overlaps(self, other: Self) -> bool {
+        (self.occupied ^ other.occupied) & self.checked & other.checked == 0
+    }
+
+    fn matches(self, sim: &Simulation<'_>, mut endpoint: crate::Endpoint) -> bool {
+        let mut bits = self.checked;
+        while bits != 0 {
+            endpoint.site = bits.trailing_zeros() as usize;
+            if sim.partner(endpoint).is_some() != (self.occupied & (1 << endpoint.site) != 0) {
+                return false;
+            }
+            bits &= bits - 1;
+        }
+        true
+    }
+}
+
 fn numbers<const N: usize>(s: &str) -> Result<[&str; N]> {
     s.strip_prefix('[')
         .and_then(|s| s.strip_suffix(']'))
@@ -57,7 +84,7 @@ fn parse_end(
     before: &str,
     after: &str,
     templates: &[Template],
-) -> Result<(Pattern, Option<bool>, String)> {
+) -> Result<(Pattern, Condition, String)> {
     let (name, fields) = after
         .strip_suffix(')')
         .and_then(|s| s.split_once('('))
@@ -66,7 +93,7 @@ fn parse_end(
         return Err("expected a single new bond".into());
     }
     let mut target = None;
-    let mut other = None;
+    let mut other = Condition::default();
     for site in fields.split(',') {
         if let Some(site) = site.strip_suffix("!1") {
             let label = format!("{name}({site})");
@@ -75,25 +102,70 @@ fn parse_end(
                 format!("{name}({site}!1)"),
             ));
         } else {
-            if other.is_some() {
+            let id = site.strip_suffix("!*").unwrap_or(site);
+            let aux = Pattern::parse(&format!("{name}({id})"), templates)?;
+            if aux.state.is_some() || aux.site >= 64 {
+                return Err("invalid auxiliary site".into());
+            }
+            let bit = 1 << aux.site;
+            if other.checked & bit != 0 {
                 return Err("duplicate site condition".into());
             }
-            let id = site.strip_suffix("!*").unwrap_or(site);
-            other = Some((
-                Pattern::parse(&format!("{name}({id})"), templates)?,
-                id != site,
-            ));
+            other.checked |= bit;
+            if id != site {
+                other.occupied |= bit;
+            }
         }
     }
     let (p, label) = target.ok_or("missing active site")?;
-    if p.state.is_some() || other.is_some_and(|(s, _)| s.site == p.site || s.state.is_some()) {
+    if p.state.is_some() || p.site >= 64 || other.checked & (1 << p.site) != 0 {
         return Err("invalid auxiliary site".into());
     }
-    Ok((p, other.map(|(_, bound)| bound), label))
+    Ok((p, other, label))
+}
+
+fn reverse_angles(angles: &mut AssociationAngles) {
+    angles.theta.reverse();
+    angles.phi.reverse();
+    angles.normals.reverse();
+}
+
+fn parse_geometry(fields: &mut Fields) -> Result<(AssociationAngles, f64, f64)> {
+    let normal = |fields: &mut Fields, key| -> Result<Vec3> {
+        let raw = take(fields, key)?;
+        let [x, y, z] = numbers(&raw)?;
+        Ok([finite(x)?, finite(y)?, finite(z)?])
+    };
+    let normals = [normal(fields, "norm1")?, normal(fields, "norm2")?];
+    let angle = |v: &str| -> Result<Option<f64>> {
+        match v.to_ascii_lowercase().as_str() {
+            "nan" => Ok(None),
+            "m_pi" => Ok(Some(PI)),
+            "-m_pi" => Ok(Some(-PI)),
+            _ => Ok(Some(finite(v)?)),
+        }
+    };
+    let raw = take(fields, "assocangles")?;
+    let [a, b, c, d, e] = numbers(&raw)?;
+    let angles = AssociationAngles {
+        theta: [angle(a)?, angle(b)?],
+        phi: [angle(c)?, angle(d)?],
+        omega: angle(e)?,
+        normals,
+    };
+    let radius = nonnegative(&take(fields, "sigma")?)?;
+    let surface_length = crate::reaction::surface_length(fields, radius)?;
+    Ok((angles, radius, surface_length))
 }
 
 impl Product {
-    fn compile(row: Reaction, templates: &[Template], dt: f64, local: bool) -> Result<Self> {
+    fn compile(
+        row: Reaction,
+        templates: &[Template],
+        dt: f64,
+        local: bool,
+        prior: &[Product],
+    ) -> Result<Self> {
         let (left, product) = row
             .expression
             .split_once("<->")
@@ -105,22 +177,44 @@ impl Product {
         let sites = [x.site, y.site];
         let kinds = [x.kind, y.kind];
         let wide = templates[kinds[0]].sites.len() > 2;
-        if (wide || local) && (req1.is_some() || req2.is_some()) {
-            return Err("auxiliary occupancy requires two-site templates".into());
+        let conditional = req1.checked | req2.checked != 0;
+        if local && conditional {
+            return Err("auxiliary occupancy requires bulk templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
         if sites[0] == sites[1] && !wide && !local {
             return Err("expected complementary site indices".into());
         }
+        let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
         let mut fields = row.fields;
-        let observable = fields.remove("observelabel");
+        // A later rate-only declaration belongs to the same physical
+        // product, even if its two active sites occur in reverse order.
+        let inherited = if !at_center
+            && wide
+            && conditional
+            && fields.keys().all(|k| {
+                matches!(
+                    k.as_str(),
+                    "onrate3dka" | "offratekb" | "onrate3dmacro" | "offratemacro"
+                )
+            }) {
+            Some(
+                prior
+                    .iter()
+                    .find(|p| p.kinds == kinds && (p.sites == sites || p.sites == [y.site, x.site]))
+                    .ok_or("rate-only variant needs an earlier product geometry")?,
+            )
+        } else {
+            None
+        };
+        let observable =
+            inherited.map_or_else(|| fields.remove("observelabel"), |p| p.observable.clone());
         if observable
             .as_ref()
             .is_some_and(|v| v.is_empty() || v.contains(','))
         {
             return Err("invalid observable label".into());
         }
-        let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
         if at_center {
             if !symmetric
                 || nonnegative(
@@ -141,27 +235,14 @@ impl Product {
                 fields.entry(key.into()).or_insert_with(|| value.into());
             }
         }
-        let normal = |fields: &mut Fields, key| -> Result<Vec3> {
-            let raw = take(fields, key)?;
-            let [x, y, z] = numbers(&raw)?;
-            Ok([finite(x)?, finite(y)?, finite(z)?])
-        };
-        let normals = [normal(&mut fields, "norm1")?, normal(&mut fields, "norm2")?];
-        let angle = |v: &str| -> Result<Option<f64>> {
-            match v.to_ascii_lowercase().as_str() {
-                "nan" => Ok(None),
-                "m_pi" => Ok(Some(PI)),
-                "-m_pi" => Ok(Some(-PI)),
-                _ => Ok(Some(finite(v)?)),
+        let (angles, radius, surface_length) = if let Some(product) = inherited {
+            let mut angles = product.angles;
+            if product.sites != sites {
+                reverse_angles(&mut angles);
             }
-        };
-        let raw = take(&mut fields, "assocangles")?;
-        let [a, b, c, d, e] = numbers(&raw)?;
-        let angles = AssociationAngles {
-            theta: [angle(a)?, angle(b)?],
-            phi: [angle(c)?, angle(d)?],
-            omega: angle(e)?,
-            normals,
+            (angles, product.radius, product.surface_length)
+        } else {
+            parse_geometry(&mut fields)?
         };
         if local {
             let target = if templates[kinds[1]].planar || templates[kinds[1]].implicit {
@@ -175,21 +256,19 @@ impl Product {
                 .any(|v| v.is_none_or(|a| (a - PI / 2.).abs() > 1e-7))
                 || angles.phi != [None; 2]
                 || angles.omega != Some(target)
-                || normals != [[0., 0., 1.]; 2]
+                || angles.normals != [[0., 0., 1.]; 2]
             {
                 return Err("unsupported membrane network angles".into());
             }
         } else {
             angles.validate_template(&templates[kinds[0]], sites)?;
         }
-        let radius = nonnegative(&take(&mut fields, "sigma")?)?;
         let mixed = local && (templates[kinds[1]].planar || templates[kinds[1]].implicit);
         let diffusion = if mixed {
             templates[kinds[0]].d[0] + 2. * templates[kinds[1]].d[0] / 3.
         } else {
             templates[kinds[0]].d[0] + templates[kinds[1]].d[0]
         };
-        let surface_length = crate::reaction::surface_length(&mut fields, radius)?;
         let (on, off) = if let Some(v) = fields.remove("onrate3dmacro") {
             // For interchangeable reactants and for capture from a half-space,
             // the serial solver doubles the macro rate before conversion.
@@ -231,7 +310,9 @@ impl Product {
             .map(|v| nonnegative(&v))
             .transpose()?
             .unwrap_or(1.1);
-        let coop = if local {
+        let coop = if let Some(product) = inherited {
+            product.cooperation
+        } else if local {
             1.
         } else {
             // ParsedRxn inherits ForwardRxn's unit cooperation default.
@@ -265,7 +346,8 @@ impl Product {
             surface_length,
             off,
             release: -(-off * dt * 1e-6).exp_m1(),
-            loop_cutoff: range * radius,
+            loop_cutoff: inherited.map_or(range * radius, |p| p.loop_cutoff),
+            cooperation: coop,
             correction: if mean == 0. { 1. } else { close / mean },
             rates,
         })
@@ -275,30 +357,26 @@ impl Product {
         let mut rate = next.rates.pop().unwrap();
         if reverse {
             rate.required.reverse();
-            next.angles.theta.reverse();
-            next.angles.phi.reverse();
-            next.angles.normals.reverse();
+            reverse_angles(&mut next.angles);
         }
         if self.observable != next.observable
             || self.radius != next.radius
             || self.surface_length != next.surface_length
             || self.angles != next.angles
             || self.loop_cutoff != next.loop_cutoff
-            || self.release != next.release
+            || self.off != next.off
         {
             return Err("inconsistent geometry or release for one product".into());
         }
+        let [a, b] = rate.required;
+        let symmetric = self.symmetric();
         for prev in &self.rates {
-            let overlap = prev
-                .required
-                .into_iter()
-                .zip(rate.required)
-                .all(|(x, y)| x.is_none() || y.is_none() || x == y);
-            if overlap
-                && (prev.required == rate.required
-                    || prev.on != rate.on
-                    || prev.close != rate.close)
-            {
+            let overlaps = |[x, y]: [Condition; 2]| {
+                prev.required[0].overlaps(x) && prev.required[1].overlaps(y)
+            };
+            let overlap = overlaps([a, b]) || (symmetric && overlaps([b, a]));
+            let duplicate = prev.required == [a, b] || (symmetric && prev.required == [b, a]);
+            if duplicate || (overlap && (prev.on != rate.on || prev.close != rate.close)) {
                 return Err("ambiguous site conditions".into());
             }
         }
@@ -318,20 +396,17 @@ impl Product {
         self.rates.iter().any(|rate| rate.on > 0.)
     }
 
+    fn symmetric(&self) -> bool {
+        self.sites[0] == self.sites[1] && self.kinds[0] == self.kinds[1]
+    }
+
     pub fn rate(&self, sim: &Simulation<'_>, key: Key) -> Option<&Rate> {
-        if self.rates.len() == 1 && self.rates[0].required == [None; 2] {
-            return self.rates.first();
-        }
-        let ordered = self.order(key);
-        let occupied = ordered.map(|mut e| {
-            e.site ^= 1;
-            sim.partner(e).is_some()
-        });
+        let [a, b] = self.order(key);
+        let symmetric = self.symmetric();
         self.rates.iter().find(|r| {
-            r.required
-                .iter()
-                .zip(occupied)
-                .all(|(req, got)| req.is_none_or(|v| v == got))
+            let [x, y] = r.required;
+            (x.matches(sim, a) && y.matches(sim, b))
+                || (symmetric && x.matches(sim, b) && y.matches(sim, a))
         })
     }
     pub fn order(&self, [a, b]: Key) -> Key {
@@ -393,7 +468,7 @@ impl Assembly {
         }
         let products = rows
             .into_iter()
-            .map(|row| Product::compile(row, templates, dt, true))
+            .map(|row| Product::compile(row, templates, dt, true, &[]))
             .collect::<Result<Vec<_>>>()?;
         for (product, (kinds, sites)) in
             products
@@ -475,7 +550,7 @@ impl Assembly {
         let (mut radius, mut loop_cutoff) = (0f64, 0f64);
         for row in rows {
             let line = row.line;
-            let product = Product::compile(row, templates, dt, false)
+            let product = Product::compile(row, templates, dt, false, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             radius = radius.max(product.radius);
             loop_cutoff = loop_cutoff.max(product.loop_cutoff);
@@ -517,5 +592,121 @@ impl Assembly {
     }
     pub fn lookup(&self, sim: &Simulation<'_>, key: Key) -> Option<&Product> {
         self.index(sim, key).map(|i| &self.products[i])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{complex::Complexes, Endpoint, Model};
+
+    fn sample() -> Model {
+        let mut model =
+            Model::load("../sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp")
+                .unwrap();
+        model.templates[0].copies = 6;
+        model.templates[0].groups[0].0 = 6;
+        model
+    }
+
+    #[test]
+    fn every_auxiliary_configuration_in_both_orders() {
+        let mut model = sample();
+        let products = &mut model.assembly.as_mut().unwrap().products;
+        assert_eq!(
+            products.iter().map(|p| p.rates.len()).collect::<Vec<_>>(),
+            [6, 6, 6, 9, 9, 9]
+        );
+        // Distinguish conditions even though the original file uses equal
+        // rates. A missing constraint or swapped endpoint changes the result.
+        for p in products.iter_mut() {
+            assert_eq!(p.observable.as_deref(), Some("leg"));
+            assert_eq!(p.loop_cutoff, 5.);
+            let symmetric = p.symmetric();
+            for r in &mut p.rates {
+                let [x, y] = r.required.map(|c| c.occupied != 0);
+                r.on = match (x, y) {
+                    (false, false) => 1.,
+                    (true, false) if !symmetric => 2.,
+                    (false, true) | (true, false) => 3.,
+                    (true, true) => 4.,
+                };
+            }
+        }
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        for p in &model.assembly.as_ref().unwrap().products {
+            let [x, y] = p.sites;
+            let a = Endpoint::new(0, x);
+            let b = Endpoint::new(1, y);
+            let mut aux = vec![];
+            for e in [a, b] {
+                for site in 0..3 {
+                    if site != e.site {
+                        aux.push(Endpoint { site, ..e });
+                    }
+                }
+            }
+            for mask in 0..16 {
+                let edges = aux
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| mask & (1 << i) != 0)
+                    .map(|(i, &end)| (end, Endpoint::new(2 + i as u64, 0)));
+                sim.complexes = Complexes::build(&model, &sim.particles, edges).unwrap();
+                let expected = match mask {
+                    0 => 1.,
+                    1..=3 if x != y => 2.,
+                    1..=4 | 8 | 12 => 3.,
+                    _ => 4.,
+                };
+                for key in [[a, b], [b, a]] {
+                    assert_eq!(
+                        p.rate(&sim, key).unwrap().on,
+                        expected,
+                        "{key:?} mask {mask}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn highest_site_bit_is_distinct_and_duplicate_requirements_fail() {
+        let mut model = sample();
+        let t = &mut model.templates[0];
+        t.groups[0].1.resize(64, 0);
+        while t.sites.len() < 64 {
+            let mut site = t.sites[0].clone();
+            site.name = format!("s{}", t.sites.len());
+            t.sites.push(site);
+        }
+        let parse = |fields: &str| {
+            let before = format!("clat(cd1,{fields})");
+            let after = format!("clat(cd1!1,{fields})");
+            parse_end(&before, &after, &model.templates)
+        };
+        let (_, c, _) = parse("cd2,s63!*").unwrap();
+        assert_eq!(c.occupied, 1 << 63);
+        assert_eq!(c.checked, (1 << 63) | 2);
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let a = Endpoint::new(0, 0);
+        assert!(!c.matches(&sim, a));
+        sim.complexes = Complexes::build(
+            &model,
+            &sim.particles,
+            [(Endpoint::new(0, 63), Endpoint::new(1, 0))],
+        )
+        .unwrap();
+        assert!(c.matches(&sim, a));
+        for fields in [
+            "cd1",
+            "cd1!*",
+            "cd2,cd2!*",
+            "cd2,cd2",
+            "s63!*,s63!*",
+            "missing",
+        ] {
+            assert!(parse(fields).is_err(), "{fields}");
+        }
     }
 }

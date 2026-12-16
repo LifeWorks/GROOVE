@@ -240,7 +240,15 @@ These examples request up to a billion iterations. Submit simulations through PB
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1uM.inp --check
 ```
 
-The single-type extension accepts 3 to 64 stateless sites on a non-collinear 3D template, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric and distinct-site rules accept paired macroscopic rates. For identical sites, convert twice the macroscopic association rate and halve the result to obtain the per-orientation intrinsic rate. The bulk encounter kernel doubles this intrinsic rate. An explicit offRatekb stays in inverse seconds. A zero-rate center exclusion still requires an intrinsic rate. Conditions on auxiliary sites are limited to the two-site solver. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
+The single-type extension accepts 3 to 64 stateless sites on a non-collinear 3D template, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric and distinct-site rules accept paired macroscopic rates. For identical sites, convert twice the macroscopic association rate and halve the result to obtain the per-orientation intrinsic rate. The bulk encounter kernel doubles this intrinsic rate. An explicit offRatekb stays in inverse seconds. A zero-rate center exclusion still requires an intrinsic rate. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
+
+For a bulk assembly, a listed auxiliary site must be free unless it carries `!*`, in which case it must be occupied. An omitted site can be in either state. Write the same site list in the product and add `!1` to just the active site. The first declaration defines the product geometry. For a single type with three or more sites, a later conditional variant of the same active pair may supply only rates and inherit the geometry, label and loop settings. All variants of one product need the same off rate. Duplicate conditions and overlaps with incompatible association rates or loop probabilities are rejected. Interchangeable endpoints are tested in both orders.
+
+```bash
+target/debug/nerdss-rs -f sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp --check
+```
+
+This sample combines 45 declarations into six bound products and one shared observable. Two-site bulk templates still require full declarations. Auxiliary conditions are unavailable for membrane networks.
 
 Use observeLabel to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
 

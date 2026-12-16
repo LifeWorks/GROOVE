@@ -476,3 +476,16 @@ python3 -B rust/tests/check_bonded.py --extract target/pbs/311759.bcm11
 ```
 
 The three seed-123 cases cover a point pair, two different sites with asymmetric angles, and identical sites with repeated release. Require exactly 3, 6, 9 and 10.json. Compare parsed bond types, edge endpoints and names after indexing by centers within 1e-10 nm. For identical symmetric sites the endpoints may interchange. Accept either quaternion sign within Euclidean distance 1e-10 and require unit length within 1e-12. The serial comparison covers two-member groups. The fixed three-member component is a Rust-only test.
+
+### Conditional three-site assembly
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/cooperative.pbs
+python3 -B rust/pbs/extract_cooperative.py target/pbs/311767.bcm11
+cargo test --offline --locked -j1 --lib site_rules -- --test-threads=1
+cargo test --offline --locked -j1 --test coupled --test assembly cooperative -- --test-threads=1
+```
+
+Use successful build and trace job IDs. With the original nItr of 2, C++ sets both checkPoint and transitionWrite to zero by integer division and stops during the first step. The job explicitly sets both to one for that run. The extractor compares the nonduplicated frames, copy numbers and observable against the first two records of a longer 100-particle run. Four two-body cases also exercise free motion, equal sites, distinct sites and repeated release. Verify all 55 frames, RNG cursors, v7 restarts, pair counts, events and the shared leg observable. The 100-particle Rust test is reserved for PBS.
+
+The original 45 declarations have the same rates, so matching their trajectories cannot establish correct conditional rate selection. The unit test assigns distinct values to each occupation class and checks all 16 auxiliary masks in both orders for each of six products. It also covers bit 63 on a synthetic template. Negative tests cover duplicate site conditions, inconsistent off rates, conflicting overlaps and missing or partial geometry. The secondary inventory now validates 23 fresh inputs and five additions out of 68 files.

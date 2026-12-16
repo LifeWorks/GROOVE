@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N nerdss-sphrig
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SPHERE_JOB:?supply a completed sphere_pair job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/nerdss" "$ref/sweep.diff" rust/pbs/{sphere_assembly,point_reference,extract}.py sample_inputs/VALIDATE_SUITE/{homoTrimer,clathrin}/*.mol rust/tests/fixtures/{sites/homoTrimer-contact,branches/1-same}.{inp,txt}
+python3 -B rust/pbs/sphere_assembly.py "$run" "$ref/nerdss"

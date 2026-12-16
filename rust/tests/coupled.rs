@@ -827,12 +827,34 @@ mod branches {
     fn compare(label: &str, mode: &str) {
         let name = format!("{label}-{mode}");
         let tmp = Temp::case(match label {
+            "coop" => "clathrin_coat/cooperative_flat_clat.dir",
             "flat" => "clathrin_coat/flat_clat.dir",
             "pucker" | "puckered" => "clathrin_coat/puckered_clat.dir",
             _ => "clathrin",
         });
         let reference = |suffix: &str| Path::new(BASE).join(format!("{name}{suffix}"));
-        fs::copy(reference(".inp"), tmp.input()).unwrap();
+        if label == "coop" {
+            tmp.replace(
+                "short.inp",
+                "start parameters",
+                "start parameters\n    checkPoint = 1",
+            );
+            tmp.replace("short.inp", "    nItr = 2\n", "    nItr = 11\n");
+            if mode != "population" {
+                tmp.replace("short.inp", "clat : 100", "clat : 2");
+            }
+            if !matches!(mode, "free" | "population") {
+                let off = if mode == "cycle" { "1e9" } else { "0" };
+                tmp.replace("short.inp", "onRate3Dka = 0.00332", "onRate3Dka = 1e7");
+                tmp.replace(
+                    "short.inp",
+                    "offRatekb = 1.00022",
+                    &format!("offRatekb = {off}"),
+                );
+            }
+        } else {
+            fs::copy(reference(".inp"), tmp.input()).unwrap();
+        }
         let model = Model::load(tmp.input()).unwrap();
         let copies = if mode == "population" { 100 } else { 2 };
         verify_trace(
@@ -849,7 +871,9 @@ mod branches {
                 .unwrap()
             },
             |sim, values| {
-                let sites = if matches!(label, "pucker" | "puckered") {
+                let sites = if label == "coop" {
+                    3
+                } else if matches!(label, "pucker" | "puckered") {
                     6
                 } else {
                     7
@@ -892,6 +916,17 @@ mod branches {
                 "{name} {table}"
             );
         }
+    }
+    #[test]
+    fn cooperative_three_site_contacts() {
+        for mode in ["free", "same", "distinct", "cycle"] {
+            compare("coop", mode);
+        }
+    }
+    #[test]
+    #[ignore = "population on PBS"]
+    fn cooperative_three_site_population() {
+        compare("coop", "population");
     }
     #[test]
     fn macroscopic_same_and_distinct_sites() {
