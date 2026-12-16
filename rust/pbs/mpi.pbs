@@ -1,0 +1,86 @@
+#!/bin/bash
+#PBS -N nerdss-mpi
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=4gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust" "$run/models" "$run/results"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+mpicc --showme:version
+rustc -V
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi.pbs "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp -R rust/mpi/src "$run/source/rust/mpi/"
+cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j1 --locked --offline
+manifest=rust/mpi/Cargo.toml
+cargo clippy -j1 --manifest-path "$manifest" --offline --locked --all-targets -- -D warnings
+cargo test -j1 --manifest-path "$manifest" --offline --locked
+cargo build -j1 --manifest-path "$manifest" --offline --locked
+serial="$run/cargo/debug/nerdss-rs"
+parallel="$run/cargo/debug/nerdss-rs-mpi"
+# One PBS chunk. Only launch on the assigned host.
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+for name in rigid growth zero reuse free wall states source removal;do
+    model="$run/models/$name"
+    mkdir "$model"
+    base=rust/tests/fixtures
+    templates=sample_inputs/VALIDATE_SUITE
+    case "$name" in
+        rigid) cp "$base"/rigid/*.mol "$model/"; input="$base/rigid/box.inp" ;;
+        zero|reuse|growth) cp "$templates"/create_destroy/*.mol "$model/";input="$base/independent/$name.inp" ;;
+        source|removal) cp "$templates"/create_destroy/*.mol "$model/";input="$base/free_sphere/$name.inp" ;;
+        *) cp "$templates"/unimolecular_reverse/*.mol "$model/";input="$base/free_sphere/$name.inp" ;;
+    esac
+    cp "$input" "$model/model.inp"
+    common=(-f "$model/model.inp")
+    start=(-s 123)
+    if [[ "$name" == wall ]];then start+=(-c "$base/free_sphere/wall.txt");fi
+    out="$run/results/$name"
+    mkdir "$out"
+    "$serial" "${common[@]}" "${start[@]}" --out "$out/serial"
+    for ranks in 1 2 4;do
+        "${launch[@]}" -np "$ranks" "$parallel" "${common[@]}" "${start[@]}" --out "$out/rank$ranks"
+        diff -qr "$out/serial" "$out/rank$ranks"
+    done
+    "${launch[@]}" -np 2 "$parallel" "${common[@]}" "${start[@]}" --until 3 --out "$out/prefix"
+    "${launch[@]}" -np 4 "$parallel" "${common[@]}" -r "$out/prefix/restart.rsdat" --out "$out/resumed"
+    "$serial" "${common[@]}" -r "$out/prefix/restart.rsdat" --out "$out/suffix"
+    diff -qr "$out/resumed" "$out/suffix"
+    cmp "$out/serial/restart.rsdat" "$out/resumed/restart.rsdat"
+    echo "verified $name"
+done
+# Mismatched ranks must fail together before the first output.
+input="$run/models/rigid/model.inp"
+if timeout 25s "${launch[@]}" -np 1 "$parallel" -f "$input" -s 123 --out "$run/unexpected" : -np 1 "$parallel" -f "$input" -s 321 --out "$run/unexpected" >"$run/disagree.log" 2>&1; then
+    echo "inconsistent starting state accepted"
+    exit 1
+else
+    status=$?
+    test "$status" -ne 124
+    test ! -e "$run/unexpected"
+    grep -q "ranks disagree" "$run/disagree.log"
+fi
+# A rank-zero output failure must also terminate its peers.
+if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$input" --out "$run/results" >"$run/exists.log" 2>&1; then
+    echo "overwriting an existing output directory"
+    exit 1
+else
+    status=$?
+    test "$status" -ne 124
+    grep -q "rank 0: .*results:" "$run/exists.log"
+fi
+sha256sum --check --quiet "$run/manifest.sha256"

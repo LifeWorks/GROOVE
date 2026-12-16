@@ -1,0 +1,403 @@
+//! Deterministic distributed propagation of independent particles.
+//!
+//! Every rank retains the same model, slot order, random stream and population.
+//! Only the owner transforms a particle. All ranks replace the old positions
+//! with the validated union of the owned updates at each step. The transport
+//! owns error coordination and must stop other ranks if any rank fails.
+
+use crate::{checksum, simulation::Particle, Result, Simulation};
+use std::{ops::Range, path::Path};
+
+/// Ordered variable-length exchange on a fixed group of ranks.
+pub trait Exchange {
+    /// Zero-based rank in the group.
+    fn rank(&self) -> usize;
+    /// Number of ranks including the caller.
+    fn size(&self) -> usize;
+    /// Return one byte buffer per rank, in increasing rank order.
+    fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>>;
+}
+
+/// Partition along x. The first ranks receive one extra cell when needed.
+#[derive(Clone, Copy, Debug)]
+pub struct Partition {
+    cells: usize,
+    ranks: usize,
+}
+
+impl Partition {
+    /// Require at least one cell per rank. Ranks may have zero particles.
+    pub fn new(cells: usize, ranks: usize) -> Result<Self> {
+        if ranks == 0 || ranks > cells || cells > u32::MAX as usize {
+            return Err("invalid cell or rank count".into());
+        }
+        Ok(Self { cells, ranks })
+    }
+    fn start(self, rank: usize) -> usize {
+        rank * (self.cells / self.ranks) + rank.min(self.cells % self.ranks)
+    }
+    /// Half-open interval of owned global cells, excluding halo cells.
+    pub fn owned(self, rank: usize) -> Option<Range<usize>> {
+        (rank < self.ranks).then(|| self.start(rank)..self.start(rank + 1))
+    }
+    /// Half-open interval with one extra cell at each interior boundary.
+    pub fn visible(self, rank: usize) -> Option<Range<usize>> {
+        let cells = self.owned(rank)?;
+        Some(cells.start.saturating_sub(1)..cells.end.saturating_add(1).min(self.cells))
+    }
+    /// Local index including the left halo when present.
+    pub fn local(self, rank: usize, cell: usize) -> Option<usize> {
+        let cells = self.visible(rank)?;
+        cells.contains(&cell).then(|| cell - cells.start)
+    }
+    /// The unique owner of a valid global cell.
+    pub fn owner(self, cell: usize) -> Option<usize> {
+        if cell >= self.cells {
+            return None;
+        }
+        let base = self.cells / self.ranks;
+        let extra = self.cells % self.ranks;
+        let prefix = extra * base + extra;
+        Some(if cell < prefix {
+            cell / (base + 1)
+        } else {
+            extra + (cell - prefix) / base
+        })
+    }
+    fn at(self, x: f64, width: f64) -> Result<usize> {
+        if !x.is_finite() || x.abs() > width * 0.5 {
+            return Err("distributed particle outside x domain".into());
+        }
+        let cell = ((x / width + 0.5) * self.cells as f64) as usize;
+        self.owner(cell.min(self.cells - 1))
+            .ok_or_else(|| "missing domain owner".into())
+    }
+}
+
+// Little-endian fields, independent of the MPI implementation and host ABI.
+// Bodies in each message follow serial slot order, including after compaction.
+const VERSION: &[u8; 8] = b"NRSX\x01\0\0\0";
+
+fn put(out: &mut Vec<u8>, x: u64) {
+    out.extend_from_slice(&x.to_le_bytes());
+}
+fn take(input: &mut &[u8]) -> Result<u64> {
+    let (word, tail) = input
+        .split_first_chunk::<8>()
+        .ok_or("truncated motion record")?;
+    *input = tail;
+    Ok(u64::from_le_bytes(*word))
+}
+fn header(s: &Simulation<'_>, ranks: usize, rank: usize, n: usize) -> Vec<u8> {
+    let mut out = VERSION.to_vec();
+    for v in [
+        s.model.fingerprint,
+        s.iteration,
+        ranks as u64,
+        rank as u64,
+        n as u64,
+    ] {
+        put(&mut out, v);
+    }
+    out
+}
+fn write_particle(out: &mut Vec<u8>, p: &Particle) {
+    for v in [p.id.0, p.kind as u64, p.offsets.len() as u64] {
+        put(out, v);
+    }
+    for x in p.center.iter().chain(p.offsets.iter().flatten()) {
+        put(out, x.to_bits());
+    }
+}
+fn read_particle(input: &mut &[u8], p: &mut Particle) -> Result<()> {
+    if take(input)? != p.id.0
+        || take(input)? != p.kind as u64
+        || take(input)? != p.offsets.len() as u64
+    {
+        return Err("wrong motion identity or site count".into());
+    }
+    for x in p.center.iter_mut().chain(p.offsets.iter_mut().flatten()) {
+        *x = f64::from_bits(take(input)?);
+        if !x.is_finite() {
+            return Err("non-finite motion coordinate".into());
+        }
+    }
+    Ok(())
+}
+fn seal(out: &mut Vec<u8>) {
+    let hash = checksum(out);
+    put(out, hash);
+}
+
+impl Simulation<'_> {
+    fn merge_motion(&mut self, owners: &[Vec<usize>], packets: Vec<Vec<u8>>) -> Result<()> {
+        if packets.len() != owners.len() {
+            return Err("missing motion rank".into());
+        }
+        for (rank, (slots, bytes)) in owners.iter().zip(packets).enumerate() {
+            let (body, digest) = bytes
+                .split_last_chunk::<8>()
+                .ok_or("missing motion checksum")?;
+            if checksum(body) != u64::from_le_bytes(*digest) {
+                return Err("bad motion checksum".into());
+            }
+            let expected = header(self, owners.len(), rank, slots.len());
+            let mut input = body
+                .strip_prefix(expected.as_slice())
+                .ok_or("wrong motion header")?;
+            for &slot in slots {
+                let p = &mut self.particles[slot];
+                read_particle(&mut input, p)?;
+                if !p.inside(self.model.size)
+                    || self
+                        .model
+                        .sphere_radius()
+                        .is_some_and(|r| !crate::sphere::inside(p, r))
+                {
+                    return Err("motion outside container".into());
+                }
+            }
+            if !input.is_empty() {
+                return Err("trailing motion data".into());
+            }
+        }
+        Ok(())
+    }
+
+    fn distribute_motion(
+        &mut self,
+        skip: &[bool],
+        world: &mut impl Exchange,
+        domain: Partition,
+    ) -> Result<()> {
+        let rank = world.rank();
+        let mut owners = vec![Vec::new(); domain.ranks];
+        for (slot, p) in self.particles.iter().enumerate() {
+            if !skip[slot] {
+                owners[domain.at(p.center[0], self.model.size[0])?].push(slot);
+            }
+        }
+        let mut out = header(self, domain.ranks, rank, owners[rank].len());
+        let mut local = owners[rank].iter().copied().peekable();
+        for (slot, p) in self.particles.iter_mut().enumerate() {
+            if skip[slot] {
+                continue;
+            }
+            if local.next_if_eq(&slot).is_some() {
+                p.diffuse_bulk(self.model, &mut self.rng)?;
+                write_particle(&mut out, p);
+            } else {
+                // The Gaussian sampler has a variable draw count. Preserve
+                // the serial stream on ranks that do not own this transform.
+                let t = &self.model.templates[p.kind];
+                self.rng.displacement(t.d, self.model.dt);
+                self.rng.displacement(t.dr, self.model.dt);
+            }
+        }
+        seal(&mut out);
+        self.merge_motion(&owners, world.gather(&out)?)
+    }
+
+    fn distributed_step(&mut self, world: &mut impl Exchange, domain: Partition) -> Result<()> {
+        let mut trial = self.clone();
+        trial.bond_changes.clear();
+        trial.step_independent(|s, skip| s.distribute_motion(skip, world, domain))?;
+        *self = trial;
+        Ok(())
+    }
+
+    fn agree(&self, world: &mut impl Exchange, end: u64) -> Result<()> {
+        let mut message = VERSION.to_vec();
+        put(&mut message, end);
+        put(&mut message, checksum(self.snapshot().as_bytes()));
+        let reports = world.gather(&message)?;
+        if reports.len() != world.size() || reports.iter().any(|r| r != &message) {
+            return Err("ranks disagree on simulation state or target".into());
+        }
+        Ok(())
+    }
+
+    /// Run the same independent model and seed or restart on every rank.
+    /// Only rank zero opens the output directory. A transport error discards
+    /// the uncommitted step. Callers must terminate the group on any error.
+    pub fn run_distributed(
+        &mut self,
+        end: u64,
+        dir: impl AsRef<Path>,
+        world: &mut impl Exchange,
+    ) -> Result<()> {
+        if world.rank() >= world.size() || end < self.iteration || end > self.model.last_iteration()
+        {
+            return Err("invalid rank or target iteration".into());
+        }
+        if self.model.rules.pair.is_some()
+            || self.model.uses_assembly()
+            || self.model.uses_implicit_surface()
+            || !self.complexes.groups.is_empty()
+        {
+            return Err("distributed propagation requires independent particles".into());
+        }
+        let domain = Partition::new(world.size(), world.size())?;
+        self.agree(world, end)?;
+        if world.rank() == 0 {
+            self.run_segment_by(end, dir.as_ref(), false, |s| {
+                s.distributed_step(world, domain)
+            })?;
+        } else {
+            while self.iteration < end {
+                self.distributed_step(world, domain)?;
+            }
+        }
+        self.agree(world, end)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Model;
+
+    #[test]
+    fn cells_have_one_owner_and_clipped_halos() {
+        assert!(Partition::new(2, 3).is_err());
+        assert!(Partition::new(0, 0).is_err());
+        let example = Partition::new(12, 5).unwrap();
+        assert_eq!(example.owned(1), Some(3..6));
+        assert_eq!(example.visible(1), Some(2..7));
+        assert_eq!(example.local(1, 2), Some(0));
+        assert_eq!(example.local(1, 7), None);
+        assert_eq!(example.at(-6., 12.), Ok(0));
+        assert_eq!(example.at(-3., 12.), Ok(1));
+        assert_eq!(example.at(6., 12.), Ok(4));
+        assert!(example.at(f64::NAN, 12.).is_err());
+        assert!(example.at(-6.01, 12.).is_err());
+        for cells in 1..30 {
+            for ranks in 1..=cells {
+                let p = Partition::new(cells, ranks).unwrap();
+                let mut next = 0;
+                for rank in 0..ranks {
+                    let owned = p.owned(rank).unwrap();
+                    assert_eq!(next, owned.start);
+                    assert_eq!(
+                        owned.len(),
+                        cells / ranks + usize::from(rank < cells % ranks)
+                    );
+                    let visible = p.visible(rank).unwrap();
+                    assert_eq!(
+                        visible.len(),
+                        owned.len() + usize::from(rank > 0) + usize::from(rank + 1 < ranks)
+                    );
+                    next = owned.end;
+                    for cell in owned {
+                        assert_eq!(p.owner(cell), Some(rank));
+                    }
+                }
+                assert_eq!(next, cells);
+                assert_eq!(p.owner(cells), None);
+                assert_eq!(p.local(ranks, 0), None);
+            }
+        }
+    }
+
+    struct Recorded {
+        rank: usize,
+        packets: Vec<Vec<u8>>,
+    }
+    impl Exchange for Recorded {
+        fn rank(&self) -> usize {
+            self.rank
+        }
+        fn size(&self) -> usize {
+            self.packets.len()
+        }
+        fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>> {
+            assert_eq!(self.packets[self.rank], local);
+            Ok(self.packets.clone())
+        }
+    }
+    #[test]
+    fn crossing_ranks_and_empty_parts_reproduce_serial_motion() {
+        let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        for ranks in [1, 2, 4, 8] {
+            let mut reference = Simulation::new(&model, 123).unwrap();
+            let domain = Partition::new(17, ranks).unwrap();
+            let mut copies = vec![reference.clone(); ranks];
+            let mut changes = 0;
+            for _ in 0..30 {
+                let old = reference.clone();
+                reference.step().unwrap();
+                let mut groups = vec![vec![]; ranks];
+                for (i, (a, b)) in old.particles.iter().zip(&reference.particles).enumerate() {
+                    let owner = |p: &Particle| domain.at(p.center[0], model.size[0]).unwrap();
+                    groups[owner(a)].push(i);
+                    changes += usize::from(owner(a) != owner(b));
+                }
+                let mut packets = vec![];
+                for (rank, slots) in groups.iter().enumerate() {
+                    let mut data = header(&old, ranks, rank, slots.len());
+                    for &i in slots {
+                        write_particle(&mut data, &reference.particles[i]);
+                    }
+                    seal(&mut data);
+                    packets.push(data);
+                }
+                for (rank, copy) in copies.iter_mut().enumerate() {
+                    let mut group = Recorded {
+                        rank,
+                        packets: packets.clone(),
+                    };
+                    copy.distributed_step(&mut group, domain).unwrap();
+                    assert_eq!(copy.snapshot(), reference.snapshot());
+                }
+            }
+            assert_eq!(changes == 0, ranks == 1);
+        }
+    }
+
+    struct Damage(usize);
+    impl Exchange for Damage {
+        fn rank(&self) -> usize {
+            0
+        }
+        fn size(&self) -> usize {
+            1
+        }
+        fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>> {
+            let mut data = local[..local.len() - 8].to_vec();
+            match self.0 {
+                0 => return Ok(vec![]),
+                1 => return Ok(vec![local.to_vec(), local.to_vec()]),
+                2 => return Ok(vec![local[..local.len() - 1].to_vec()]),
+                3 => data.push(0),
+                4 => data.truncate(data.len() - 1),
+                5 => data[72..80].copy_from_slice(&f64::NAN.to_le_bytes()),
+                6 => data[72..80].copy_from_slice(&1e30f64.to_le_bytes()),
+                7 => data.clear(),
+                n => data[(n - 8) * 8] ^= 1,
+            }
+            seal(&mut data);
+            Ok(vec![data])
+        }
+    }
+    #[test]
+    fn failures_leave_rng_and_coordinates_unchanged() {
+        let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let old = sim.snapshot();
+        for case in 0..=16 {
+            let err = sim.distributed_step(&mut Damage(case), Partition::new(1, 1).unwrap());
+            assert!(err.is_err(), "corruption {case} accepted");
+            assert_eq!(sim.snapshot(), old);
+        }
+    }
+    #[test]
+    fn linked_particles_are_rejected_before_output() {
+        let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        sim.load_links("tests/fixtures/rigid/pairs.links").unwrap();
+        assert!(sim
+            .run_distributed(1, ".", &mut Damage(0))
+            .unwrap_err()
+            .contains("independent"));
+    }
+}

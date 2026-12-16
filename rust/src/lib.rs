@@ -14,6 +14,7 @@ mod checkpoint;
 mod compartment;
 mod complex;
 mod coordinates;
+pub mod distributed;
 mod events;
 mod export;
 mod gsl;

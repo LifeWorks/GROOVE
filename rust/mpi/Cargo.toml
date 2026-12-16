@@ -1,0 +1,18 @@
+[package]
+name = "nerdss-rs-mpi"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+description = "Optional Open MPI transport for native NERDSS"
+
+[workspace]
+
+[dependencies]
+nerdss-rs = { path = ".." }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

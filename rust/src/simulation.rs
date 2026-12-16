@@ -303,6 +303,28 @@ impl<'a> Simulation<'a> {
         if let Some(rule) = &model.implicit {
             return self.step_implicit(rule);
         }
+        self.step_independent(Self::move_independent)
+    }
+
+    fn move_independent(&mut self, skip: &[bool]) -> Result<()> {
+        let model = self.model;
+        for (i, x) in self.particles.iter_mut().enumerate() {
+            if skip[i] || self.complexes.linked(x.id) {
+                continue;
+            }
+            x.diffuse_bulk(model, &mut self.rng)?;
+        }
+        for members in &self.complexes.groups {
+            crate::rigid::propagate(model, &mut self.particles, members, &mut self.rng)?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn step_independent(
+        &mut self,
+        motion: impl FnOnce(&mut Self, &[bool]) -> Result<()>,
+    ) -> Result<()> {
+        let model = self.model;
         let mut skip = vec![false; self.population()];
         let mut vacant = vec![];
         let mut births = vec![];
@@ -346,15 +368,7 @@ impl<'a> Simulation<'a> {
             }
         }
 
-        for (i, x) in self.particles.iter_mut().enumerate() {
-            if skip[i] || self.complexes.linked(x.id) {
-                continue;
-            }
-            x.diffuse_bulk(model, &mut self.rng)?;
-        }
-        for members in &self.complexes.groups {
-            crate::rigid::propagate(model, &mut self.particles, members, &mut self.rng)?;
-        }
+        motion(self, &skip)?;
         if !vacant.is_empty() || !births.is_empty() {
             let mut order = std::mem::take(&mut self.removal_order);
             let reordered = !vacant.is_empty() || !order.is_empty();

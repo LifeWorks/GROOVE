@@ -1,0 +1,34 @@
+# Experimental Open MPI runner
+
+`nerdss-rs-mpi` distributes the motion of independent particles in reflecting boxes and spheres. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
+
+## Run the regression on this cluster
+
+From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of two expected failures. Run MPI only inside the scheduler allocation.
+
+For a custom job, use the environment and launch options in [mpi.pbs](../pbs/mpi.pbs). The example below runs inside such an allocation with the checkout as the working directory and `run` pointing to the job directory. Both output directories must be new.
+
+```bash
+export CARGO_TARGET_DIR="$run/cargo"
+cargo build --manifest-path rust/mpi/Cargo.toml --offline --locked -j1
+exe="$CARGO_TARGET_DIR/debug/nerdss-rs-mpi"
+input=rust/tests/fixtures/rigid/box.inp
+mpiexec -np 2 "$exe" -f "$input" -s 123 --until 3 --out "$run/first"
+mpiexec -np 4 "$exe" -f "$input" -r "$run/first/restart.rsdat" --out "$run/rest"
+```
+
+The example uses unlinked bodies. The MPI runner accepts `-f FILE`, `-s SEED`, `-c PDB`, `-r SNAPSHOT`, `--until ITER` and `--out DIR`. The default seed is 1. The default output directory is DATA. Restart includes the seed state, positions, states, allocation cursor and sampling order. Supplying replacement positions or a seed with a restart is an error. All processes must see identical model files and the same arguments. Rank zero writes the serial file formats. Either executable can continue the other's independent-particle snapshot.
+
+## Ownership and communication
+
+Ranks divide the x axis into equal slabs, with closed outer faces. Interior boundaries belong to the rank on the right. The general partition helper also supports uneven cell counts and one halo cell on either side. The independent solver requires no halo records. At the start of a step, the current center determines each particle's owner. A long jump can move it across several slabs before the next assignment.
+
+Every rank retains the full population, evaluates the same population events in serial order and consumes the same Gaussian draws. The owner alone computes the spatial transform. Every step uses an all-gather of message sizes followed by an all-gather of the owner records. All ranks validate and merge in serial slot order. A failure discards the incomplete step. Each segment starts and ends by comparing target iterations and snapshot checksums across ranks. Rank zero runs the usual output loop. The MPI adapter aborts the communicator on error so that other ranks cannot wait indefinitely for a failed writer.
+
+Messages start with the eight bytes `NRSX 01 00 00 00`, where NRSX is ASCII and the four trailing bytes are hexadecimal. The remaining words are little-endian u64 values. The header holds the model fingerprint, starting iteration, number of ranks, sender and record count. Each record holds the particle ID, type index, site count, center and site offsets. Each coordinate is stored as the bit pattern of an f64. An FNV-1a checksum covers all preceding bytes. The receiver obtains the expected slots and sizes from its own model and checks all coordinates before committing. Checksums detect accidental corruption. Use trusted MPI peers.
+
+## Limits
+
+This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. Fixed links and reactions between particles or with implicit carriers are rejected. C++ MPI restart files and rank-local output formats are outside this path. The tests compare to native Rust serial trajectories. No C++ MPI equivalence is implied.
+
+The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.

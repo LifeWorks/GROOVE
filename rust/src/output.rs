@@ -271,6 +271,16 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn run_segment(&mut self, end: u64, dir: &Path, export_cpp: bool) -> Result<()> {
+        self.run_segment_by(end, dir, export_cpp, Self::step)
+    }
+
+    pub(crate) fn run_segment_by(
+        &mut self,
+        end: u64,
+        dir: &Path,
+        export_cpp: bool,
+        mut step: impl FnMut(&mut Self) -> Result<()>,
+    ) -> Result<()> {
         if end < self.iteration || end > self.model.last_iteration() {
             return Err("target iteration out of range".into());
         }
@@ -396,7 +406,7 @@ impl Simulation<'_> {
                 }
                 break;
             }
-            self.step()?;
+            step(self)?;
             events.record_changes(self).map_err(io_err)?;
         }
         Ok(())
