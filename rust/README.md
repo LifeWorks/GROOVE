@@ -159,6 +159,15 @@ Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each templa
 
 The solver rounds the sum of in-plane diffusivities to the serial table resolution for encounters. It rounds bound surface mobility to the same resolution. The radial cutoff is `sigma + 7 sqrt(D dt)`. The supported interval for `sigma / sqrt(D dt)` is 0.1 through 10,000. The native algorithm computes the sink flux and density in Rust. Numerical differences from C++ can affect individual decisions near a probability threshold. See [TESTING.md](TESTING.md) for the separate mass balance and direct integration comparisons.
 
+Repeated encounters can give a finite selection threshold above one.
+For a live explicit planar point pair, Rust consumes the ordinary random
+draw and selects the contact with certainty, as in the serial scan.
+Such a contact cannot remain in the next step's survival history.
+The native reader rejects impossible survivors. Nonfinite thresholds
+and invalid weights still fail. This rule is specific to planar point
+selection, where no orientation can veto a selected contact.
+See the [step 95 comparison](TESTING.md#planar-point-selection-and-longer-continuation).
+
 ### Explicit solution-to-plane pairs
 
 Use `target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. In a mixed box every rule must have one explicit planar point and one solution point. Both are stateless and have a single site at the center. Use intrinsic rates without a length conversion. This restriction keeps the v4 cumulative association count unambiguous.

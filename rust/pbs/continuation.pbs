@@ -1,0 +1,99 @@
+#!/bin/bash
+#PBS -N nerdss-resume
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:40:00
+#PBS -j oe
+#PBS -R oe
+# Exercise the extracted serial executable against its matching input revision.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+[[ ${SERIAL_PACKAGE:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+pkg="$PWD/target/pbs/$SERIAL_PACKAGE"
+test "$(tail -1 "$pkg/job.log")" = exit=0
+(cd "$pkg" && sha256sum --strict --check *.tar.gz.sha256)
+archives=("$pkg"/*.tar.gz)
+test "${#archives[@]}" -eq 1
+mkdir "$run/package" "$run/source"
+tar -xzf "${archives[0]}" -C "$run/package"
+dist="$run/package/$(basename "${archives[0]}" .tar.gz)"
+(cd "$dist" && sha256sum --strict --check --quiet SHA256SUMS)
+rev=$(awk '/^Source revision /{print $3}' "$dist/BUILD.txt")
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev from $SERIAL_PACKAGE"
+serial="$dist/bin/nerdss-rs"
+test -x "$serial"
+inventory=rust/tests/fixtures/inventory/validation.tsv
+git archive "$rev" "$inventory" ':(glob)sample_inputs/VALIDATE_SUITE/**/*.inp' \
+    ':(glob)sample_inputs/VALIDATE_SUITE/**/*.mol' | tar -xf - -C "$run/source"
+cp rust/pbs/continuation.pbs "$run/source/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+trial() (
+    set -ex
+    local out=$1 input=$2 seed=$3 rows
+    local solver=(timeout --kill-after=5s 180s "$serial" -f "$input")
+    "${solver[@]}" -s "$seed" --until 200 --out "$out/full"
+    "${solver[@]}" -s "$seed" --until 97 --out "$out/first"
+    "${solver[@]}" -r "$out/first/restart.rsdat" --until 200 --out "$out/last"
+    "${solver[@]}" -r "$out/last/restart.rsdat" --until 200 --out "$out/readback"
+    for file in restart.rsdat final_coords.xyz;do
+        cmp "$out/full/$file" "$out/last/$file"
+        cmp "$out/full/$file" "$out/readback/$file"
+    done
+    # Header and shared endpoint occupy two rows in the resumed segment.
+    # No original schedule in this inventory writes on iteration 97.
+    rows=$(wc -l < "$out/last/copy_numbers_time.dat")
+    test "$rows" -ge 3
+    cmp <(head -1 "$out/full/copy_numbers_time.dat") <(head -1 "$out/last/copy_numbers_time.dat")
+    cmp <(tail -1 "$out/first/copy_numbers_time.dat") <(sed -n '2p' "$out/last/copy_numbers_time.dat")
+    { head -n -1 "$out/first/copy_numbers_time.dat"; tail -n +3 "$out/last/copy_numbers_time.dat"; } |
+        cmp - "$out/full/copy_numbers_time.dat"
+)
+sweep() (
+    local seed=$1 dest="$run/seed-$1" i=0 file types rules expected start status digest
+    mkdir "$dest"
+    while IFS=$'\t' read -r file types rules expected;do
+        if [[ "$file" == input ]];then continue;fi
+        test "$expected" = ok
+        i=$((i+1))
+        mkdir "$dest/$i"
+        start=$SECONDS
+        set +e
+        trial "$dest/$i" "sample_inputs/VALIDATE_SUITE/$file" "$seed" </dev/null >"$dest/$i/commands.log" 2>&1
+        status=$?
+        set -e
+        digest=-
+        if [[ "$status" == 0 ]];then
+            digest=$(sha256sum "$dest/$i/full/restart.rsdat" | cut -d' ' -f1)
+        else
+            tail -6 "$dest/$i/commands.log"
+        fi
+        printf '%s\t%s\t%s\t%s\t%s\n' "$file" "$seed" "$status" "$((SECONDS-start))" "$digest" >>"$dest/results.tsv"
+        echo "$seed $i $status $file"
+    done <"$inventory"
+    test "$i" -eq 23
+)
+seeds=(1 17 123 4096)
+workers=()
+for seed in "${seeds[@]}";do
+    sweep "$seed" &
+    workers+=("$!")
+done
+failed=0
+for pid in "${workers[@]}";do
+    wait "$pid" || failed=1
+done
+test "$failed" -eq 0
+printf 'input\tseed\texit\tseconds\tsha256\n' >"$run/results.tsv"
+for seed in "${seeds[@]}";do cat "$run/seed-$seed/results.tsv" >>"$run/results.tsv";done
+sha256sum --check --quiet "$run/manifest.sha256"
+awk -F '\t' 'NR>1 {n++; if ($3!="0" || length($5)!=64) failed++}
+    END {printf "cases=%d failures=%d\n",n,failed; if (failed || n!=92) exit 1}' "$run/results.tsv"

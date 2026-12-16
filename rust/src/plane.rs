@@ -342,12 +342,42 @@ impl Plane {
             return Err("history outside planar reaction zone".into());
         }
         let probability = weight * self.interpolate(&self.probabilities, distance);
+        Self::checked_event(distance, weight, probability)
+    }
+    fn checked_event(distance: f64, weight: f64, probability: f64) -> Result<Encounter> {
         if !weight.is_finite() || weight <= 0. || !(0. ..=1.).contains(&probability) {
-            return Err("out-of-range weighted planar probability".into());
+            return Err(format!("out-of-range weighted planar probability {probability} at separation {distance}, weight {weight}"));
         }
         Ok(Encounter::planar(distance, weight, probability))
     }
     pub fn encounter(&self, r: f64, previous: Option<Encounter>) -> Result<Option<Encounter>> {
+        self.advance(r, previous)?
+            .map(|(distance, weight)| self.weighted(distance, weight))
+            .transpose()
+    }
+
+    // The serial point scan compares U in [0,1) directly with the
+    // reweighted threshold. A finite value above one always ends the
+    // scan. A point cannot reject the pose, so this event cannot survive
+    // into history. Keep assembly proposals and stored histories strict.
+    pub(crate) fn point_encounter(
+        &self,
+        r: f64,
+        previous: Option<Encounter>,
+    ) -> Result<Option<Encounter>> {
+        let Some((distance, weight)) = self.advance(r, previous)? else {
+            return Ok(None);
+        };
+        let threshold = weight * self.interpolate(&self.probabilities, distance);
+        let probability = if threshold.is_finite() && threshold > 1. {
+            1.
+        } else {
+            threshold
+        };
+        Self::checked_event(distance, weight, probability).map(Some)
+    }
+
+    fn advance(&self, r: f64, previous: Option<Encounter>) -> Result<Option<(f64, f64)>> {
         if !r.is_finite() || r < 0. {
             return Err("invalid planar distance".into());
         }
@@ -356,6 +386,9 @@ impl Plane {
         }
         let r = r.max(self.radius);
         let weight = if let Some(old) = previous {
+            if !(0. ..1.).contains(&old.probability()) {
+                return Err("impossible planar survivor".into());
+            }
             let x = old.distance();
             let density = self.transition(x, r);
             let surviving = free(x / self.scale, r / self.scale) / self.scale.powi(2)
@@ -369,7 +402,7 @@ impl Plane {
         } else {
             1.
         };
-        self.weighted(r, weight).map(Some)
+        Ok(Some((r, weight)))
     }
 }
 
@@ -446,6 +479,24 @@ mod tests {
         assert!(k.weighted(2., 2.).is_err());
         assert!(k.weighted(2., f64::NAN).is_err());
     }
+    #[test]
+    fn planar_point_step_95_is_certain_and_never_a_survivor() {
+        // rev_2D, seed 1, slots 584 and 1298.
+        let k = Plane::new(2., 4., 0.1, 100.).unwrap();
+        let old = k.weighted(2.8104150470317837, 1.9200736523889472).unwrap();
+        let r = 2.036363417588901;
+        let e = k.point_encounter(r, Some(old)).unwrap().unwrap();
+        assert!((e.weight() - 1.8098821417473345).abs() < 1e-10);
+        assert_eq!(e.probability(), 1.);
+        assert!(k.weighted(r, e.weight()).is_err());
+        assert!(k.encounter(r, Some(old)).is_err());
+        assert!(k.point_encounter(r, Some(e)).is_err());
+        assert!(k
+            .point_encounter(r, Some(Encounter::planar(r, f64::INFINITY, 0.)))
+            .is_err());
+        assert!(k.point_encounter(k.cutoff(), Some(old)).unwrap().is_none());
+    }
+
     #[test]
     fn reflecting_disk_and_unresolved_scales() {
         let reflecting = Plane::new(2., 4., 0.1, 0.).unwrap();

@@ -767,6 +767,39 @@ mod plane {
         compare("population", 800, 123);
     }
     #[test]
+    #[ignore = "original planar population, seed 1, on PBS"]
+    fn certain_contact_across_a_planar_restart() {
+        use nerdss_rs::Endpoint;
+        let dir = Temp::new();
+        let m = Model::load(
+            Path::new("../sample_inputs/VALIDATE_SUITE")
+                .join(CASE)
+                .join("parms2D.inp"),
+        )
+        .unwrap();
+        let mut continuous = Simulation::new(&m, 1).unwrap();
+        for _ in 0..94 {
+            continuous.step().unwrap();
+        }
+        assert_eq!(continuous.links().count(), 96);
+        let checkpoint = dir.0.join("before.rsdat");
+        fs::write(&checkpoint, continuous.snapshot()).unwrap();
+        let mut resumed = Simulation::restore(&m, checkpoint).unwrap();
+        for sim in [&mut continuous, &mut resumed] {
+            sim.step().unwrap();
+            assert_eq!(sim.links().count(), 98);
+            assert_eq!(
+                sim.partner(Endpoint::new(584, 0)),
+                Some(Endpoint::new(1298, 0))
+            );
+            while sim.iteration() < 200 {
+                sim.step().unwrap();
+            }
+            assert_eq!(sim.links().count(), 137);
+        }
+        assert_eq!(continuous.snapshot(), resumed.snapshot());
+    }
+    #[test]
     fn reject_wrong_plane_and_invalid_rates() {
         let tmp = prepare("contact");
         let model = Model::load(tmp.input()).unwrap();

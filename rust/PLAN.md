@@ -684,3 +684,27 @@ the primary and secondary inventories, the full release and MPI tests
 and the serial exchange checks. Tie the results to source manifests,
 check log completion and inventories, and provide a repeatable way to
 check the reports after an interruption. Keep unsupported cases visible.
+
+### Longer restart comparisons across the primary inventory
+
+Use the extracted serial release binary and the primary inventory from
+the same commit. Exercise every entry at its original population size
+with four fixed seeds (1, 17, 123, 4096). Compare an uninterrupted 200
+updates with a split at step 97, including a second validation by reading
+the last checkpoint. Require byte-identical native snapshots and final
+coordinates. Compare every scheduled time row after the split, accounting
+for the extra split endpoint. Run one worker per seed on a four-core PBS
+allocation. Retain an input manifest, job log, timings, exit codes and
+checkpoint digests, and preserve failures for diagnosis. This checks
+continuation under changing state, not agreement with C++ distributions.
+
+### Long-lived planar encounters
+
+Job 313147 found an out-of-range weighted encounter before update 100
+for the original planar point input at seed 1. Compare the raw C++
+choice, number of draws, trajectories, counts and stream at 10-update
+intervals against this case, with only the output schedule and endpoint
+changed. Distinguish live selection thresholds from valid persistent
+survivors. Reject nonfinite or negative weights and impossible saved
+histories. Preserve bulk, multi-site pose rejection and native rollback
+behavior. Repeat the interrupted path and the full continuation matrix.

@@ -425,7 +425,13 @@ impl Simulation<'_> {
                         e.kernel = Some(*k);
                     }
                 }
-                let Some(event) = kernel.encounter(c.distance, prior)? else {
+                let event = match kernel {
+                    crate::pair::Kernel::Surface(k) => k.point_encounter(c.distance, prior),
+                    crate::pair::Kernel::Bulk(k) => k.encounter(c.distance, prior),
+                };
+                let Some(event) =
+                    event.map_err(|e| format!("step {} pair {key:?}: {e}", self.iteration + 1))?
+                else {
                     continue;
                 };
                 let probability = event.probability();

@@ -1,0 +1,57 @@
+#!/bin/bash
+#PBS -N nerdss-2dhist
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust" "$run/cpp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+export LC_ALL=C
+ulimit -c 0
+ref="$PWD/target/pbs/${SOURCE_JOB:?}"
+grep -qx 'exit=0' "$ref/job.log"
+exe="$ref/bin/nerdss"
+hostname
+git rev-parse HEAD
+sha256sum "$exe"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/planar_history.pbs "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A.mol,R.mol,parms2D.inp} "$run/source/"
+cd "$run/source"
+sed -e 's/nItr = .*/nItr = 201/' -e 's/timeWrite = .*/timeWrite = 1/' \
+    -e 's/trajWrite = .*/trajWrite = 10/' \
+    -e '/^start parameters/a\    checkPoint = 10\n    RNGwrite = true' parms2D.inp >model.inp
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cp A.mol R.mol model.inp "$run/cpp/"
+cargo build --offline --locked -j1 --bin nerdss-rs
+"$run/cargo/debug/nerdss-rs" -f model.inp -s 1 --out "$run/rust"
+sha256sum --check --quiet "$run/manifest.sha256"
+if [[ -n "${CPP_JOB:-}" ]];then
+    cpp="$PBS_O_WORKDIR/target/pbs/$CPP_JOB/cpp"
+    for file in model.inp A.mol R.mol;do cmp "$cpp/$file" "$file";done
+    grep -Fxq "$(sha256sum "$exe")" "$PBS_O_WORKDIR/target/pbs/$CPP_JOB/job.log"
+    grep -qx "End simulation" "$cpp/log"
+    test -s "$cpp/RESTARTS/rng_state200"
+else
+    cpp="$run/cpp"
+    (cd "$cpp" && "$exe" -f model.inp -s 1 >log 2>&1)
+fi
+for step in {10..200..10};do
+    cmp "$run/rust/RESTARTS/rng_state$step" "$cpp/RESTARTS/rng_state$step"
+done
+for file in trajectory.xyz copy_numbers_time.dat;do
+    rows=$(wc -l <"$run/rust/$file")
+    head -n "$rows" "$cpp/DATA/$file" | diff -b - "$run/rust/$file"
+done
+serial="$run/cargo/debug/nerdss-rs"
+"$serial" -f model.inp -s 1 --until 94 --out "$run/first"
+"$serial" -f model.inp -r "$run/first/restart.rsdat" --out "$run/last"
+for file in final_coords.xyz rng_state restart.rsdat;do
+    cmp "$run/rust/$file" "$run/last/$file"
+done
+echo "200 planar updates, 20 matching random states and restart at step 94"

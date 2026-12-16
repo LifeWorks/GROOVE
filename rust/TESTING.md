@@ -1357,3 +1357,40 @@ read validation.tsv and other.tsv. The two blocked entries must remain
 visible. The checker expects the current 32-case bridge and inventory
 totals. Review these gates when the tested model set changes. Passing this
 check does not establish long-run parity or authorize deployment.
+
+### Planar point selection and longer continuation
+
+Use a completed serial package job and the serial C++ reference build.
+
+```bash
+qsub -v SERIAL_PACKAGE=313145.bcm11 rust/pbs/continuation.pbs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/planar_history.pbs
+```
+
+The first example deliberately identifies the pre-fix archive. For a
+candidate run substitute the new serial package ID. The four PBS workers
+use seeds 1, 17, 123 and 4096 independently. For every primary input use
+the archived solver and the original population sizes. Compare 200
+updates against 97 plus 103, then load the endpoint again. Require
+identical snapshots and final coordinates and check every copy count
+after removing both extra rows at the unscheduled split. Job 313147
+found one failure in 92 trials on revision `3f3c2eb`. The failure
+happened before the split, on the original rev_2D model with seed 1.
+
+The point scan at step 95 visits particles 584 and 1298 at separation
+2.036363417588901 nm. Weight 1.8098821417473345 gives a threshold of
+1.0196360698620903. The serial code compares its uniform draw with the
+weighted threshold. A value above one ends the scan. The Rust live point
+path now makes the same selection, leaving the stored history and
+rigid assembly probability checks strict. An isolated unit test checks
+both contracts. The release suite repeats the original 1,600-particle
+case from a step 94 native checkpoint and checks the selected endpoints.
+
+In 313149 the C++ control reached 200 and the old Rust build stopped
+at 95. Job 313157 reused the completed C++ control with
+`CPP_JOB=313149.bcm11` after checking the executable hash, inputs and
+completion marker. The corrected build matched all 20 numbered GSL
+states, printed XYZ and count rows through step 200, ignoring the extra
+serial endpoint. The step 94 split also matched the uninterrupted
+native snapshot and final random state. The schedule changes only
+the stopping point and write intervals.
