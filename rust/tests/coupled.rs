@@ -2813,3 +2813,157 @@ fn serial_rigid_overlap_masks_and_cancelled_pose_history() {
         }
     }
 }
+
+mod mixed_body {
+    use super::*;
+    const BASE: &str = "tests/fixtures/mixed_body";
+    const SOURCE: &str = "../sample_inputs/clathrin_invitro_invivo/curved_clathrin_solution";
+
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::new();
+        for file in ["ap2.mol", "clat.mol"] {
+            fs::copy(Path::new(SOURCE).join(file), tmp.0.join(file)).unwrap();
+        }
+        fs::copy(Path::new(BASE).join(format!("{name}.inp")), tmp.input()).unwrap();
+        tmp
+    }
+
+    fn compare(name: &str, disable_cluster: bool) {
+        let tmp = prepare(if name == "seed11" { "cycle" } else { name });
+        if disable_cluster {
+            tmp.replace(
+                "short.inp",
+                "clusterOverlapCheck = true",
+                "clusterOverlapCheck = false",
+            );
+        }
+        let mut model = Model::load(tmp.input()).unwrap();
+        if name == "population" {
+            model = model.with_serial_neighbors().unwrap();
+        }
+        verify_trace(
+            &tmp,
+            &model,
+            BASE,
+            name,
+            || {
+                if name == "population" {
+                    Simulation::new(&model, 123)
+                } else {
+                    Simulation::with_coordinates(
+                        &model,
+                        if name == "seed11" { 11 } else { 123 },
+                        Path::new(BASE).join(format!("{name}.txt")),
+                    )
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                assert!(sim.snapshot().starts_with("NERDSS-RS 7 "));
+                let (a, b) = if name == "population" {
+                    (472, 192)
+                } else {
+                    (1, 1)
+                };
+                assert_eq!(sim.population(), a + b);
+                assert_eq!(counts[0], a);
+                assert_eq!(counts[1] + counts[9..12].iter().sum::<usize>(), a);
+                assert_eq!(
+                    counts[5..8].iter().sum::<usize>() + counts[9..12].iter().sum::<usize>(),
+                    3 * b
+                );
+                assert_eq!(counts[9..].iter().sum::<usize>(), sim.links().count());
+                if matches!(name, "cycle" | "seed11") {
+                    assert_eq!(sim.links().count() as u64, sim.iteration() % 2);
+                }
+                if name == "seed11" && sim.iteration() == 9 {
+                    assert_eq!(&counts[9..12], &[0, 0, 1]);
+                }
+            },
+        );
+        for (file, label) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+            ("observables_time.dat", "observables"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                fs::read_to_string(Path::new(BASE).join(format!("{name}-{label}.txt"))).unwrap(),
+                "{name} {file}"
+            );
+        }
+    }
+
+    #[test]
+    fn unequal_widths_preserve_pose_and_stream_across_rebinding() {
+        for name in ["far", "near", "contact", "cycle"] {
+            compare(name, false);
+        }
+        compare("contact", true);
+    }
+
+    #[test]
+    fn repeated_capture_uses_swap_removal_order_after_restart() {
+        compare("seed11", false);
+    }
+
+    #[test]
+    #[ignore = "664-particle serial trace on PBS"]
+    fn serial_population() {
+        compare("population", false);
+        let model = Model::load(Path::new(SOURCE).join("parms.inp")).unwrap();
+        assert_eq!(model.last_iteration(), 499_999_999);
+        let mut full = Simulation::new(&model, 123).unwrap();
+        let tmp = Temp::new();
+        full.run_to(4, tmp.0.join("first")).unwrap();
+        let mut second = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+        for _ in 4..10 {
+            second.step().unwrap();
+            full.step().unwrap();
+        }
+        assert_eq!(full.snapshot(), second.snapshot());
+    }
+
+    #[test]
+    fn compact_template_can_come_second_and_both_widths_are_checked() {
+        let tmp = prepare("near");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let mut rows = text.lines().collect::<Vec<_>>();
+        let a = rows
+            .iter()
+            .position(|s| s.trim().starts_with("ap2 :"))
+            .unwrap();
+        rows.swap(a, a + 1);
+        fs::write(tmp.input(), rows.join("\n")).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        sim.step().unwrap();
+        let saved = sim.snapshot();
+        let path = tmp.0.join("checkpoint");
+        fs::write(&path, &saved).unwrap();
+        assert_eq!(
+            Simulation::restore(&model, &path).unwrap().snapshot(),
+            saved
+        );
+        for i in [3, 4] {
+            let mut rows = saved.lines().map(str::to_owned).collect::<Vec<_>>();
+            let mut particle = rows[i].split_whitespace().collect::<Vec<_>>();
+            particle[5] = "100";
+            rows[i] = particle.join(" ");
+            let body = rows[1..].join("\n") + "\n";
+            fs::write(
+                &path,
+                format!("NERDSS-RS 7 {:016x}\n{body}", digest_bytes(body.as_bytes())),
+            )
+            .unwrap();
+            let error = Simulation::restore(&model, &path).err().unwrap();
+            assert!(error.contains("distorted"), "{error}");
+        }
+        tmp.replace(
+            "short.inp",
+            "ap2(b2clat) + clat(td1)",
+            "ap2(td1) + clat(td1)",
+        );
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}

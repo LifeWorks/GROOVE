@@ -318,3 +318,15 @@ First compare the original 117-point rectangular example over a short interval a
 1. Compare the serial bulk sweep with clusterOverlapCheck enabled and disabled on a soluble mixed-width assembly. Keep the cluster sweep unavailable when any component can reach an implicit or explicit membrane.
 2. Resolve each endpoint against its own template for frame validation, candidate cells, conditional rules and checkpoint geometry. Check both type orders. Preserve the two-site checkpoint format for all-two-site models and switch to v7 if any template has more sites.
 3. Compare mixed two- and seven-site motion, contact, repeated release, neighbor modes and short original-population controls with PBS. Test malformed endpoints, heterogeneous diffusion, membership, history and restart. Record exact limits on parity.
+
+## Mixed rigid-body validation beyond the first seed
+
+1. The 664-particle ten-step control has no successful joins. Supplement it with independent two-body initial orientations. Recompute the offset-site separation from each seed's free frame and check the two centers before interpreting the result.
+2. Use PBS to compare serial and Rust first-contact and alternating-release cases over several seeds. Keep full outputs per seed to distinguish angle, draw ordering and output formatting differences.
+3. Keep any mismatch in the status record even if the standard seed passes. Do not treat ten-step agreement as a production-scale or statistical guarantee.
+
+## Bound-site volume exclusion in bulk
+
+1. Compare serial two-site dimers with the exclusion flag omitted, disabled and enabled. Check the number of zero-probability visits per occupied endpoint even within one rigid component. Add a third particle to exercise occupied to free contacts.
+2. Separate contacts eligible for reactions from volume checks. Restrict the additional checks to the marked product's two template and site pairs. Never use the zero-probability visits for association, loop closure or encounter history.
+3. Verify cross-component separation during moves and checkpoint validation. Test invalid flags, disabled controls and restoration before enabling additional inventory rows. Retain the surface restriction until it has independent evidence.

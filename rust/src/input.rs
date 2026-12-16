@@ -47,6 +47,7 @@ pub struct Model {
     pub(crate) implicit: Option<crate::implicit::Surface>,
     pub(crate) assembly: Option<crate::site_rules::Assembly>,
     pub(crate) serial_neighbors: bool,
+    pub(crate) cluster_overlap: bool,
     pub(crate) fingerprint: u64,
     pub(crate) serial_add: bool,
     pub(crate) before_add: Option<Box<Model>>,
@@ -629,6 +630,7 @@ impl Model {
             implicit: None,
             assembly: Some(assembly),
             serial_neighbors: false,
+            cluster_overlap: base.cluster_overlap,
             fingerprint: checksum(&bytes),
             serial_add: false,
             before_add: Some(Box::new(base)),
@@ -659,7 +661,13 @@ impl Model {
             p.remove("assocdissocwrite").as_deref().unwrap_or("false"),
         )?;
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
-        require_disabled(&mut p, &["fromrestart", "clusteroverlapcheck"])?;
+        require_disabled(&mut p, &["fromrestart"])?;
+        let cluster_overlap = output_flag(
+            "clusterOverlapCheck",
+            p.remove("clusteroverlapcheck")
+                .as_deref()
+                .unwrap_or("false"),
+        )?;
         let mut transition_write = None;
         let geometry = if p.contains_key("overlapseplimit") {
             let limit = nonnegative(&take(&mut p, "overlapseplimit")?)?;
@@ -719,6 +727,12 @@ impl Model {
                 return Err("diffusion variance overflow".into());
             }
             templates.push(t);
+        }
+        // EXEs/nerdss.cpp dispatches to the cluster sweep only on the surface.
+        if cluster_overlap && templates.iter().any(|t| t.planar || t.implicit) {
+            return Err(
+                "clusterOverlapCheck requires the unsupported surface cluster sweep".into(),
+            );
         }
         let planar = templates.iter().any(|t| t.planar);
         if spherical && !templates.iter().any(|t| t.implicit) && planar {
@@ -828,6 +842,7 @@ impl Model {
             assembly,
             implicit,
             serial_neighbors: false,
+            cluster_overlap,
             fingerprint: checksum(&bytes),
             serial_add: false,
             before_add: None,
@@ -838,7 +853,7 @@ impl Model {
         self.assembly.as_ref().is_some_and(|a| a.local)
     }
     pub(crate) fn wide_sites(&self) -> bool {
-        self.uses_assembly() && self.templates[0].sites.len() > 2
+        self.uses_assembly() && self.templates.iter().any(|t| t.sites.len() > 2)
     }
     pub(crate) fn records_transitions(&self) -> bool {
         self.templates.iter().any(|t| t.transitions.is_some())

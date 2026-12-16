@@ -1,0 +1,43 @@
+#!/bin/bash
+#PBS -N nerdss-widths
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${TRACE_JOB:?supply successful mixed_body job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/compare_mixed_body.pbs "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j1 --offline --locked
+bad=0
+for case in population far near contact default cycle; do
+    src="$ref/$case"
+    args=()
+    if [[ "$case" == population ]]; then
+        args+=(--serial-neighbors)
+    else
+        args+=(-c "$src/start.txt")
+    fi
+    out="$run/$case"
+    sha256sum "$src"/*.mol "$src/cpp.inp" "$src/cpp.trace"
+    "$run/cargo/debug/nerdss-rs" -f "$src/cpp.inp" -s 123 "${args[@]}" --out "$out"
+    for file in trajectory.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat; do
+        # The serial loop emits its final sample twice.
+        head -n "$(wc -l <"$out/$file")" "$src/DATA/$file" | cmp - "$out/$file" || bad=1
+    done
+    for i in {1..10}; do
+        cmp "$src/RESTARTS/rng_state$i" "$out/RESTARTS/rng_state$i" || bad=1
+    done
+done
+sha256sum --check --quiet "$run/manifest.sha256"
+exit "$bad"

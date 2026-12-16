@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Three missing templates and malformed input syntax are recorded independently from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 25 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -600,3 +600,23 @@ cargo test --locked --offline -j1 --test coupled serial_rigid_overlap -- --test-
 The ten short controls yield six distinct traces. Compare digests, cursors, counts, pair tables, event histograms and native restarts at each iteration. A 10 nm center limit makes the first partner check fail when both templates opt in. Disabling either template changes the outcome, while disabling the distant third template leaves it unchanged. Moving that third center to the projected position of the first tests system rejection independently. Keep the standard 2.3 nm limit for the latter test.
 
 In the two-particle rejected case the first step has two cancellations and cursor 18. There are two prior weights, including the site not reached after selection. Dropping that second site changes the second step. The previous implementation moved the bodies immediately, giving one cancellation and cursor 46. The additional sphere test checks two rejected wall projections in Rust. The serial comparison here covers box center checks.
+
+### Mixed rigid bodies
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/mixed_body.pbs
+qsub -v TRACE_JOB=311821.bcm11 rust/pbs/compare_mixed_body.pbs
+work=$(mktemp -d)
+qsub -v SOURCE_JOB=311340.bcm11,TRACE_JOB=311821.bcm11,BUILD_JOB=311827.bcm11 rust/pbs/mixed_repeats.pbs
+python3 -B rust/pbs/extract_mixed_body.py target/pbs/311821.bcm11 "$work/mixed" target/pbs/311828.bcm11
+diff -qr rust/tests/fixtures/mixed_body "$work/mixed"
+cargo test --offline --locked -j1 --test coupled mixed_body -- --test-threads=1
+```
+
+Use completed job IDs. The C++ probe verifies the supplied distant COM before deriving a close placement from two rotated sites. It checks that the serial bulk sweep is unchanged by clusterOverlapCheck. In the two-body cycle a successful join on each odd iteration alternates with release on even iterations. An unnecessary full turn split by rotational mobility previously changed the third frame without changing the RNG. Check all site coordinates including spectators.
+
+Compare six cases under PBS, including 472 two-site and 192 seven-site particles in the population control. Each population frame contains 2,952 coordinate rows. Compare both writers' frames, copies, bonds, event and observable tables, plus every numbered GSL stream. The Rust fixture test restores each frame, checks site counts, and exercises the unmodified population model with a split at iteration four. It also reverses template declaration order and verifies that corrupted offsets on either body fail after recomputing the checksum. The reference population uses --serial-neighbors. The additional native population split uses the complete search.
+
+Use the completed compare job as BUILD_JOB. The repeat job uses its binary with the original C++ executable on 12 seeds and three placements per seed. It checks 396 frames including iteration zero and 360 numbered random streams. The large population did not form a bond during its short run. Only the small controls exercise the repeated join geometry here.
+
+For seed 11 at step 8 the seven-site free list in the serial restart is `0 1 2 6 5 3 4`. At step 9 the serial code chooses td3. Stable removal gives td1 despite identical random streams. The regression reuses cycle.inp with the seed-specific placement and checks all frames through the next release.

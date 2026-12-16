@@ -239,7 +239,9 @@ fn turn_pair(
     axis: Vec3,
     change: f64,
 ) -> Result<()> {
-    if change.abs() < 1e-8 {
+    // A signed dihedral can cross the -pi/pi cut on release. Splitting
+    // an unnecessary full turn between bodies would rotate both of them.
+    if change.abs() < 1e-8 || (change.abs() - std::f64::consts::TAU).abs() < 1e-8 {
         return Ok(());
     }
     let axis = unit(axis)?;
@@ -261,12 +263,12 @@ fn turn_pair(
 impl AssociationAngles {
     pub(crate) fn validate_template(
         &self,
-        t: &crate::input::Template,
+        templates: [&crate::input::Template; 2],
         sites: [usize; 2],
     ) -> Result<()> {
         self.check()?;
-        let base: Vec<_> = t.sites.iter().map(|s| s.offset).collect();
         for i in 0..2 {
+            let base: Vec<_> = templates[i].sites.iter().map(|s| s.offset).collect();
             if self.phi[i].is_some() || (self.omega.is_some() && self.uses_normals()) {
                 let normal = world_normal(&base, &base, self.normals[i])?;
                 if self.phi[i].is_some() && unit(cross(unit(base[sites[i]])?, normal)).is_err() {

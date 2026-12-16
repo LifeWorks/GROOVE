@@ -234,7 +234,7 @@ impl Simulation<'_> {
             }
             let old = self.members(self.slot(a.particle));
             self.complexes = new;
-            self.log_change(Action::Break, rule.order([a, b]));
+            self.log_change(Action::Break, rule.order(self, [a, b]));
             for e in [a, b] {
                 let i = self.slot(e.particle);
                 let order = &mut self.sites.order[i];
@@ -250,7 +250,7 @@ impl Simulation<'_> {
                 frozen[i] = true;
             }
             if !cycle {
-                let [p, q] = rule.order([a, b]);
+                let [p, q] = rule.order(self, [a, b]);
                 let i = self.slot(p.particle);
                 let dx = if self.position(p)[0] > self.position(q)[0] {
                     1e-9
@@ -308,22 +308,33 @@ impl Simulation<'_> {
             cutoff = cutoff.max(rule.radius + 7. * (2. * maximum * dt).sqrt());
         }
         let mut contacts = self.all_free_sites(cutoff.max(rule.loop_cutoff))?;
-        let t = &self.model.templates[usize::from(rule.reservoir.is_some())];
-
-        let single = Mobility {
-            planar: false,
-            center: [0.; 3],
-            d: t.d[0],
-            dr: t.dr[0],
-            radius: 0.,
-        };
         let cell = rule
             .products
             .iter()
             .map(|p| {
-                let lengths = p.sites.map(|i| distance(t.sites[i].offset, [0.; 3]));
-                let relative = lengths.iter().map(|&r| single.diffuse(r, dt)).sum::<f64>();
-                p.radius + 3. * (6. * relative * dt).sqrt() + lengths[0] + lengths[1]
+                let mut relative = 0.;
+                let mut reach = 0.;
+                for i in 0..2 {
+                    // Localized networks use the soluble rod as their grid
+                    // reference. Bulk reactions use each endpoint's own body.
+                    let kind = if rule.local {
+                        usize::from(rule.reservoir.is_some())
+                    } else {
+                        p.kinds[i]
+                    };
+                    let t = &self.model.templates[kind];
+                    let single = Mobility {
+                        planar: false,
+                        center: [0.; 3],
+                        d: t.d[0],
+                        dr: t.dr[0],
+                        radius: 0.,
+                    };
+                    let length = distance(t.sites[p.sites[i]].offset, [0.; 3]);
+                    relative += single.diffuse(length, dt);
+                    reach += length;
+                }
+                p.radius + 3. * (6. * relative * dt).sqrt() + reach
             })
             .fold(0., f64::max);
         let visits = rule
@@ -379,9 +390,30 @@ impl Simulation<'_> {
         Ok(lists)
     }
 
+    // The serial freelist removes a site by moving the last free site into
+    // its slot. Ranks also cover bound sites for checkpointing, so skip
+    // older bonds when finding that last slot. Release appends as before.
+    fn remove_free_sites(&mut self, key: Key) {
+        for end in key {
+            let i = self.slot(end.particle);
+            let order = &self.sites.order[i];
+            if order.len() <= 2 {
+                // At most one free site remains, so its rank is immaterial.
+                continue;
+            }
+            let last = (0..order.len())
+                .filter(|&site| {
+                    site == end.site || self.partner(Endpoint { site, ..end }).is_none()
+                })
+                .max_by_key(|&site| order[site])
+                .expect("the newly bound site was free");
+            self.sites.order[i].swap(last, end.site);
+        }
+    }
+
     fn bind_sites(&mut self, rule: &Assembly, key: Key, frozen: &mut [bool]) -> Result<()> {
         let product = rule.lookup(self, key).ok_or("unknown association")?;
-        let [a, b] = product.order(key);
+        let [a, b] = product.order(self, key);
         let (i, j) = (self.slot(a.particle), self.slot(b.particle));
         let left = self.members(i);
         if self.complexes.owner(a.particle) == self.complexes.owner(b.particle) {
@@ -390,6 +422,7 @@ impl Simulation<'_> {
                 &self.particles,
                 self.complexes.dynamic_bonds.iter().copied().chain([(a, b)]),
             )?;
+            self.remove_free_sites(key);
             self.log_change(Action::Bond, [a, b]);
             for i in left {
                 frozen[i] = true;
@@ -444,6 +477,7 @@ impl Simulation<'_> {
             size = (9 + size / 10).min(19)
         }
         trial.record_change(&left, &right, true)?;
+        trial.remove_free_sites(key);
         trial.log_change(Action::Bond, [a, b]);
         trial.sites.sizes[self.surface_count(key) * 3 + size] += 1;
         trial.associations.total = trial
@@ -643,7 +677,10 @@ impl Simulation<'_> {
                     for (&slot, p) in indices.iter().zip(moved_group) {
                         self.particles[slot] = p;
                     }
-                    if self.model.templates[0].dr == [0.; 3] {
+                    if indices
+                        .iter()
+                        .any(|&j| self.model.templates[self.particles[j].kind].dr == [0.; 3])
+                    {
                         self.rng.discard_retry_axes(false);
                     }
                 }
@@ -662,7 +699,6 @@ impl Simulation<'_> {
 
 impl Simulation<'_> {
     pub(crate) fn validate_sites(&self, rule: &Assembly) -> Result<()> {
-        let t = &self.model.templates[usize::from(rule.reservoir.is_some())];
         let mut particles = self.particles.iter().enumerate();
         for (kind, template) in self.model.templates.iter().enumerate() {
             if template.implicit {
@@ -706,13 +742,13 @@ impl Simulation<'_> {
                 }
                 continue;
             }
-            if self.model.wide_sites() {
-                crate::angles::validate_pose(t, &p.offsets)?;
+            if template.sites.len() > 2 {
+                crate::angles::validate_pose(template, &p.offsets)?;
                 continue;
             }
             let triangle = |a, b| [distance(a, [0.; 3]), distance(b, [0.; 3]), distance(a, b)];
             let actual = triangle(p.offsets[0], p.offsets[1]);
-            let expected = triangle(t.sites[0].offset, t.sites[1].offset);
+            let expected = triangle(template.sites[0].offset, template.sites[1].offset);
             if actual
                 .into_iter()
                 .zip(expected)

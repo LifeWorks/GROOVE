@@ -156,13 +156,13 @@ impl Product {
         let (y, req2, label2) = parse_end(b, d, templates)?;
         let sites = [x.site, y.site];
         let kinds = [x.kind, y.kind];
-        let wide = templates[kinds[0]].sites.len() > 2;
+        let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
         let conditional = req1.checked | req2.checked != 0;
         if local && conditional {
             return Err("auxiliary occupancy requires bulk templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
-        if sites[0] == sites[1] && !wide && !local {
+        if symmetric && !wide && !local {
             return Err("expected complementary site indices".into());
         }
         let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
@@ -181,7 +181,7 @@ impl Product {
             Some(
                 prior
                     .iter()
-                    .find(|p| p.kinds == kinds && (p.sites == sites || p.sites == [y.site, x.site]))
+                    .find(|p| p.matches(kinds, sites))
                     .ok_or("rate-only variant needs an earlier product geometry")?,
             )
         } else {
@@ -217,7 +217,7 @@ impl Product {
         }
         let (angles, radius, surface_length) = if let Some(product) = inherited {
             let mut angles = product.angles;
-            if product.sites != sites {
+            if product.sites != sites || product.kinds != kinds {
                 reverse_angles(&mut angles);
             }
             (angles, product.radius, product.surface_length)
@@ -241,7 +241,7 @@ impl Product {
                 return Err("unsupported membrane network angles".into());
             }
         } else {
-            angles.validate_template(&templates[kinds[0]], sites)?;
+            angles.validate_template(kinds.map(|kind| &templates[kind]), sites)?;
         }
         let mixed = local && (templates[kinds[1]].planar || templates[kinds[1]].implicit);
         let diffusion = if mixed {
@@ -306,7 +306,7 @@ impl Product {
         let encounter_rate = if symmetric { 2. * on } else { on };
         PairKernel3D::new(diffusion, dt, radius, encounter_rate)?;
         let mean = 0.602 * on * dt * coop;
-        if !mean.is_finite() || range < 1. || !(range * radius).is_finite() {
+        if !mean.is_finite() || (range < 1. && on > 0.) || !(range * radius).is_finite() {
             return Err("invalid loop parameters".into());
         }
         let close = -(-mean).exp_m1();
@@ -381,7 +381,7 @@ impl Product {
     }
 
     pub fn rate(&self, sim: &Simulation<'_>, key: Key) -> Option<&Rate> {
-        let [a, b] = self.order(key);
+        let [a, b] = self.order(sim, key);
         let symmetric = self.symmetric();
         self.rates.iter().find(|r| {
             let [x, y] = r.required;
@@ -389,8 +389,12 @@ impl Product {
                 || (symmetric && x.matches(sim, b) && y.matches(sim, a))
         })
     }
-    pub fn order(&self, [a, b]: Key) -> Key {
-        if a.site == self.sites[0] {
+    fn matches(&self, kinds: [usize; 2], sites: [usize; 2]) -> bool {
+        (self.kinds == kinds && self.sites == sites)
+            || (self.kinds == [kinds[1], kinds[0]] && self.sites == [sites[1], sites[0]])
+    }
+    pub fn order(&self, sim: &Simulation<'_>, [a, b]: Key) -> Key {
+        if a.site == self.sites[0] && sim.particles[sim.slot(a.particle)].kind == self.kinds[0] {
             [a, b]
         } else {
             [b, a]
@@ -487,10 +491,6 @@ impl Assembly {
         separation: f64,
         max_move: f64,
     ) -> Result<Self> {
-        let base = templates.first().ok_or("missing two-site template")?;
-        if base.sites.len() > 2 && templates.len() != 1 {
-            return Err("multi-site reactions require a single type".into());
-        }
         if rows.is_empty() || max_move <= 0. {
             return Err("expected a reversible site rule and positive displacement scale".into());
         }
@@ -498,7 +498,6 @@ impl Assembly {
             if t.planar
                 || t.mass <= 0.
                 || !(2..=64).contains(&t.sites.len())
-                || t.sites.len() != base.sites.len()
                 || t.sites
                     .iter()
                     .any(|s| !s.states.is_empty() || (t.sites.len() == 2 && s.offset == [0.; 3]))
@@ -508,23 +507,12 @@ impl Assembly {
             {
                 return Err("expected isotropic 3D bodies with 2 to 64 stateless sites".into());
             }
-            if t.d != base.d
-                || t.dr != base.dr
-                || t.sites
-                    .iter()
-                    .zip(&base.sites)
-                    .any(|(a, b)| a.offset != b.offset)
-            {
-                return Err(
-                    "two-site types require identical template geometry and diffusion".into(),
-                );
+            if t.sites.len() > 2 {
+                crate::angles::validate_pose(
+                    t,
+                    &t.sites.iter().map(|s| s.offset).collect::<Vec<_>>(),
+                )?;
             }
-        }
-        if base.sites.len() > 2 {
-            crate::angles::validate_pose(
-                base,
-                &base.sites.iter().map(|s| s.offset).collect::<Vec<_>>(),
-            )?;
         }
         let mut products: Vec<Product> = vec![];
         let (mut radius, mut loop_cutoff) = (0f64, 0f64);
@@ -534,13 +522,11 @@ impl Assembly {
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             radius = radius.max(product.radius);
             loop_cutoff = loop_cutoff.max(product.loop_cutoff);
-            let mut reversed = product.kinds;
-            reversed.reverse();
-            if let Some(p) = products.iter_mut().find(|p| {
-                (p.sites == product.sites && p.kinds == product.kinds)
-                    || (p.sites == [product.sites[1], product.sites[0]] && p.kinds == reversed)
-            }) {
-                let reverse = p.sites != product.sites;
+            if let Some(p) = products
+                .iter_mut()
+                .find(|p| p.matches(product.kinds, product.sites))
+            {
+                let reverse = p.sites != product.sites || p.kinds != product.kinds;
                 p.merge(product, reverse)?;
             } else {
                 products.push(product);

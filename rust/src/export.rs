@@ -182,7 +182,8 @@ impl Simulation<'_> {
         )?;
         writeln!(
             out,
-            "clusterOverlapCheck = 0\nRNGwrite = {}\nbondedComplexWrite = {}\n{types}{}",
+            "clusterOverlapCheck = {}\nRNGwrite = {}\nbondedComplexWrite = {}\n{types}{}",
+            u8::from(m.cluster_overlap),
             u8::from(m.rng_write),
             m.bonded_write.map_or(-1, i128::from),
             " 0".repeat(types)

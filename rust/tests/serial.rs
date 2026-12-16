@@ -497,12 +497,12 @@ fn empty_population_can_restart() {
 }
 
 #[test]
-fn explicit_disabled_cluster_check_preserves_default_solver() {
+fn cluster_switch_only_selects_a_surface_sweep() {
     let original = Temp::case("pair");
     let model = Model::load(original.input()).unwrap();
     let mut baseline = Simulation::new(&model, 123).unwrap();
     baseline.step().unwrap();
-    for setting in ["false", "0", "true", "unrecognized"] {
+    for setting in ["false", "0", "true", "1", "unrecognized"] {
         let tmp = Temp::case("pair");
         tmp.replace(
             "short.inp",
@@ -510,7 +510,7 @@ fn explicit_disabled_cluster_check_preserves_default_solver() {
             &format!("start parameters\n    clusterOverlapCheck = {setting}"),
         );
         let parsed = Model::load(tmp.input());
-        if matches!(setting, "false" | "0") {
+        if setting != "unrecognized" {
             let model = parsed.unwrap();
             let mut sim = Simulation::new(&model, 123).unwrap();
             sim.step().unwrap();
@@ -529,6 +529,17 @@ fn explicit_disabled_cluster_check_preserves_default_solver() {
         } else {
             assert!(parsed.is_err());
         }
+    }
+    for case in ["bimolecular_reversible/rev_2D", "implicit_lipid", "sphere"] {
+        let tmp = Temp::case(case);
+        tmp.replace(
+            "short.inp",
+            "start parameters",
+            "start parameters\n    clusterOverlapCheck = true",
+        );
+        assert!(Model::load(tmp.input())
+            .unwrap_err()
+            .contains("surface cluster sweep"));
     }
 }
 

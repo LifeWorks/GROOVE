@@ -227,7 +227,7 @@ target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp --
 
 These examples request up to a billion iterations. Submit simulations through PBS. The measured comparisons cover ten steps.
 
-- Use isotropic 3D types with identical site offsets and diffusion coefficients, two stateless sites away from COM, and positive mass. Each reversible rule connects complementary site indices. Supply onRate3Dka with offRatekb, or onRate3DMacro with offRateMacro or offRatekb. Use positive sigma, two normals and five angles. The optional loopCoopFactor defaults to 1. The parser accepts M_PI and nan. Set overlapSepLimit explicitly. The default scaleMaxDisplace is 100. The optional bindRadSameCom defaults to 1.1.
+- Use isotropic 3D types with two stateless sites away from COM and positive mass. A rule within one such type requires complementary site indices. Different types can use different site offsets, site indices and diffusion coefficients. Supply onRate3Dka with offRatekb, or onRate3DMacro with offRateMacro or offRatekb. Use positive sigma, two normals and five angles. The optional loopCoopFactor defaults to 1. The parser accepts M_PI and nan. Set overlapSepLimit explicitly. The default scaleMaxDisplace is 100. The optional bindRadSameCom defaults to 1.1.
 - The active product sites carry !1. Listing the other site requires it to be free, adding !* requires it to be occupied, and omitting it imposes no condition. Conditional rules for the same unordered endpoints share a product count, geometry and release probability. Overlapping conditions require identical forward and closure rates. Loop release uses the smallest correction for this product.
 - Set countTransition = true and transitionMatrixSize (1 to 1024) per tracked type. The transition file contains cumulative matrices and lifetimes in seconds. Rows represent destination sizes and columns represent source sizes. Updates follow serial merge and split events. The transitionWrite interval defaults to max(1, floor(nItr / 10)). Each segment also writes its initial and final state. Size overflow stops the step.
 - For comparison only, pass `--serial-neighbors` to restrict encounters to adjacent C++ center cells. These cells can be too thin to cover every possible encounter. The default retains all reachable candidates. Use the same option when resuming a comparison run. The option changes the model fingerprint.
@@ -238,13 +238,29 @@ These examples request up to a billion iterations. Submit simulations through PB
 - Copy numbers report each free site and the bound product separately. The event tables distinguish loop count, failed placements, dimer formation and assembly by size of the smaller component. The native v5 snapshot includes both endpoint IDs and sites, diffusion coefficients, survivor weights, free-site order, bond order and cumulative counters. With transition tracking enabled the solver writes v6. It appends the last event step, per-particle clocks, matrix and lifetime lists in steps for each tracked type. Both formats require matching input and templates.
 - The comparison does not cover all orderings or long runs. Trial poses that would cross a wall are rejected. Degenerate poses and wall failures share the span counter. The overlap fallback and group retry order can diverge from C++. Large assemblies currently copy and rebuild component data on binding and release.
 
-## Single-type assemblies with more than two sites
+## Assemblies with different site counts
 
 ```bash
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1uM.inp --check
 ```
 
-The single-type extension accepts 3 to 64 stateless sites on a non-collinear 3D template, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric and distinct-site rules accept paired macroscopic rates. For identical sites, convert twice the macroscopic association rate and halve the result to obtain the per-orientation intrinsic rate. The bulk encounter kernel doubles this intrinsic rate. An explicit offRatekb stays in inverse seconds. A zero-rate center exclusion still requires an intrinsic rate. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
+Each bulk template may have two sites or 3 to 64 stateless sites on a non-collinear 3D body, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric and distinct-site rules accept paired macroscopic rates. For identical sites, convert twice the macroscopic association rate and halve the result to obtain the per-orientation intrinsic rate. The bulk encounter kernel doubles this intrinsic rate. An explicit offRatekb stays in inverse seconds. A zero-rate center exclusion still requires an intrinsic rate. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
+
+A two-site rod and a seven-site body can share one model. The engine uses each endpoint's own template for site coordinates, mobility and orientation. The v7 checkpoint records a separate site permutation of the appropriate length for each body. A signed angle near −π is treated as equivalent to π when the difference is within 1e−8 radians of a full turn. This prevents a spurious shared rotation on rebinding. The clusterOverlapCheck switch selects a surface algorithm in C++. Bulk-only runs accept either value and use the same sweep. Enabled surface cluster checks remain unsupported.
+
+This ten-step example alternates binding and release. The full source input requests 500 million iterations. Run that model only through PBS.
+
+```bash
+exe=target/debug/nerdss-rs
+work=$(mktemp -d)
+cp sample_inputs/clathrin_invitro_invivo/curved_clathrin_solution/*.mol "$work/"
+d=rust/tests/fixtures/mixed_body
+cp "$d/cycle.inp" "$work/"
+"$exe" -f "$work/cycle.inp" -c "$d/cycle.txt" -s 123 --until 3 --out "$work/first"
+"$exe" -f "$work/cycle.inp" -r "$work/first/restart.rsdat" --out "$work/second"
+"$exe" -f "$work/cycle.inp" -c "$d/cycle.txt" -s 123 --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/second/restart.rsdat"
+```
 
 For a bulk assembly, a listed auxiliary site must be free unless it carries `!*`, in which case it must be occupied. An omitted site can be in either state. Write the same site list in the product and add `!1` to just the active site. The first declaration defines the product geometry. For a single type with three or more sites, a later conditional variant of the same active pair may supply only rates and inherit the geometry, label and loop settings. All variants of one product need the same off rate. Duplicate conditions and overlaps with incompatible association rates or loop probabilities are rejected. Interchangeable endpoints are tested in both orders.
 
