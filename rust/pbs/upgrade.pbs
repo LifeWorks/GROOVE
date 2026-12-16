@@ -1,0 +1,77 @@
+#!/bin/bash
+#PBS -N nerdss-upgrade
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -R oe
+# Resume checkpoints from an older continuation job with a newer serial package.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+cp rust/pbs/upgrade.pbs "$run/"
+hostname
+for id in "${OLD_LONG:?}" "${NEW_LONG:?}" "${SERIAL_PACKAGE:?}"; do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+old="$root/$OLD_LONG"
+new="$root/$NEW_LONG"
+pkg="$root/$SERIAL_PACKAGE"
+(cd "$pkg" && sha256sum --strict --check *.tar.gz.sha256)
+archives=("$pkg"/nerdss-rs-*.tar.gz)
+test "${#archives[@]}" -eq 1
+mkdir "$run/package"
+tar -xzf "${archives[0]}" -C "$run/package"
+dist="$run/package/$(basename "${archives[0]}" .tar.gz)"
+(cd "$dist" && sha256sum --strict --check --quiet SHA256SUMS)
+rev=$(awk '/^Source revision /{print $3}' "$dist/BUILD.txt")
+prior=$(awk '/^Testing /{print $2}' "$old/job.log")
+[[ $rev =~ ^[0-9a-f]{40}$ && $prior =~ ^[0-9a-f]{40}$ && $rev != "$prior" ]]
+grep -Fx "Testing $rev from $SERIAL_PACKAGE" "$new/job.log"
+echo "Upgrading $prior ($OLD_LONG) to $rev ($NEW_LONG)"
+for job in "$old" "$new"; do
+    grep -Fx 'cases=92 failures=0' "$job/job.log"
+    (cd "$job/source" && sha256sum --strict --check --quiet "$job/manifest.sha256")
+done
+# The two jobs must have identical inputs and terminal digests. Ignore timings.
+diff -u <(grep -v '  ./continuation.pbs$' "$old/manifest.sha256") \
+    <(grep -v '  ./continuation.pbs$' "$new/manifest.sha256")
+diff -u <(cut -f1-3,5 "$old/results.tsv") <(cut -f1-3,5 "$new/results.tsv")
+inventory=rust/tests/fixtures/inventory/validation.tsv
+cd "$new/source"
+seeds=(1 17 123 4096)
+for seed in "${seeds[@]}"; do
+    diff -u <(tail -n +2 "$inventory" | cut -f1) \
+        <(awk -F '\t' -v s="$seed" '$2==s {print $1}' "$new/results.tsv")
+done
+printf 'input\tseed\told_step97_sha256\tresumed_step200_sha256\n' >"$run/results.tsv"
+count=0
+while IFS=$'\t' read -r file seed status seconds digest; do
+    if [[ $file == input ]]; then continue; fi
+    [[ $seed =~ ^(1|17|123|4096)$ && $status == 0 && $digest =~ ^[0-9a-f]{64}$ ]]
+    count=$((count+1))
+    test "$seed" = "${seeds[(count-1)/23]}"
+    index=$(((count-1)%23+1))
+    dir="seed-$seed/$index"
+    checkpoint="$old/$dir/first/restart.rsdat"
+    dest="$run/$count"
+    echo "$count $file $seed"
+    cmp "$checkpoint" "$new/$dir/first/restart.rsdat"
+    timeout --kill-after=5s 180s "$dist/bin/nerdss-rs" -f "sample_inputs/VALIDATE_SUITE/$file" \
+        -r "$checkpoint" --until 200 --out "$dest" </dev/null
+    for result in restart.rsdat final_coords.xyz copy_numbers_time.dat; do
+        cmp "$dest/$result" "$old/$dir/last/$result"
+        cmp "$dest/$result" "$new/$dir/last/$result"
+    done
+    terminal=$(sha256sum "$dest/restart.rsdat" | cut -d' ' -f1)
+    test "$digest" = "$terminal"
+    printf '%s\t%s\t%s\t%s\n' "$file" "$seed" "$(sha256sum "$checkpoint" | cut -d' ' -f1)" "$terminal" >>"$run/results.tsv"
+done <"$new/results.tsv"
+test "$count" -eq 92
+echo "Verified $count upgrades from 97 to 200"

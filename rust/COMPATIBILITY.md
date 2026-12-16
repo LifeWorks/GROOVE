@@ -6,6 +6,9 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+See the [verification report for 2c5403a6df37](reports/2c5403a6df37/README.md)
+for package checksums, inventory rows and a checkpoint upgrade test.
+
 ## Choosing a workflow
 
 | Task | Rust entry point | Scope |

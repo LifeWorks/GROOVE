@@ -10,6 +10,9 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 
 ## Local release archives
 
+The [verified build report](reports/2c5403a6df37/README.md) identifies
+the tested revision, serial and MPI archives and the supported upgrade test.
+
 Submit from the repository root. The build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
 
 ```bash
@@ -22,7 +25,7 @@ Both variants include release binaries for the serial solver and reader, their b
 The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
 
 ```bash
-run=target/pbs/312371.bcm11
+run=target/pbs/313214.bcm11
 (cd "$run" && sha256sum --check *.tar.gz.sha256)
 dest=$(mktemp -d target/try-archive.XXXXXX)
 tar -xzf "$run"/*.tar.gz -C "$dest"

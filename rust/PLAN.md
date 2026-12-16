@@ -776,3 +776,24 @@ including a guarded comparison. Run the full evidence checker on that
 revision. Record the exact candidate ID, archive paths, reproducible
 checks and known limits. Recheck inventory failures against the source
 files before deciding whether any further port can resolve them.
+
+### Cross-version checkpoint acceptance
+
+For revisions intended to preserve native behavior, compare two four-seed
+continuation sweeps. Load every older step 97 file with the new package.
+Require both step 200 snapshot digests and all counts and final coordinates
+to agree. Preserve the results and exact input order under rust/reports.
+See the [first report](reports/2c5403a6df37/README.md).
+
+### Outstanding production work
+
+1. Replace model selection by exact reaction counts in input.rs with
+   validated rule and geometry constraints. Check reordered, extra and
+   missing declarations against both accepted and rejected fixtures.
+2. Extend legacy restart validation to currently unsupported assemblies,
+   implicit surfaces and rank files. Preserve failure on ambiguous input.
+   Keep the two documented inventory exceptions visible.
+3. Extend local MPI ownership to ordered interactions and verify load,
+   conservation and restart across ranks on the target machines.
+4. Validate longer distributions and downstream consumers for each new
+   class. Keep the C++ default and reference available during review.

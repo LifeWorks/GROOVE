@@ -1520,3 +1520,28 @@ to C++. Each case has ten serial imports and three pairs of C++
 reloads. The full job now covers 38 cases. The MPI job includes
 the fresh and imported examples, local and resident motion, and
 partitioned outputs.
+
+### Resuming across Rust builds
+
+Use two successful [continuation jobs](#planar-point-selection-and-longer-continuation)
+with the same input snapshots, four seeds in the same order and matching
+terminal digests. Supply the serial package used by the second job.
+Keep the raw job directories until this check has completed.
+
+```bash
+qsub -v OLD_LONG=313190.bcm11,NEW_LONG=313216.bcm11,SERIAL_PACKAGE=313214.bcm11 rust/pbs/upgrade.pbs
+```
+
+Job 313219 resumed step 97 from d89c575 with the extracted 2c5403a binary
+through step 200 for all 92 cases. The job first checks the job logs,
+input manifests, binary checksums, revision IDs and input order. The
+old and new step 97 files must match. The new binary opens the old
+file and the resulting native checkpoint, final coordinates and count
+table must match both builds' split runs byte for byte. The new terminal
+digest must match the uninterrupted run. See the [saved digests](reports/2c5403a6df37/upgrades.tsv).
+
+This checks upgrades that preserve the checkpoint encoding and dynamics
+on the primary inventory. When a format or algorithm intentionally
+changes, test its migration separately. New models have no prior output
+in this comparison. The script fails if the two builds are identical,
+a job is incomplete or any compared field changes.

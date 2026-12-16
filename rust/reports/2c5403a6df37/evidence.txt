@@ -1,0 +1,30 @@
+n065
+2c5403a6df37f002ed8d620d03c7577d8ee16f1f
+Candidate 2c5403a6df37f002ed8d620d03c7577d8ee16f1f
+Checking package 313214.bcm11
+nerdss-rs-2c5403a6df37-x86_64-unknown-linux-gnu.tar.gz: OK
+Checking package-mpi 313215.bcm11
+nerdss-rs-2c5403a6df37-x86_64-unknown-linux-gnu-mpi.tar.gz: OK
+Checking validation 313213.bcm11
+Testing git archive 2c5403a6df37f002ed8d620d03c7577d8ee16f1f
+464 release tests
+Checking mpi 313208.bcm11
+compared rigid-change
+Checking point_types 313209.bcm11
+38 cases, failures=0
+Checking suite 313210.bcm11
+cases=23 failures=0
+Checking secondary 313211.bcm11
+cases=68 passed=66 blocked=2
+sample_inputs/clathrin_pioneer/parmsMacroRate.inp	conflicting-rates	0	blocked reaction line 184: inconsistent release rates for one product (10.001708261418417 and 11.018049633069186)
+sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp	rates	0	blocked needs a matching base model
+Checking continuation 313216.bcm11
+Testing 2c5403a6df37f002ed8d620d03c7577d8ee16f1f from 313214.bcm11
+cases=92 failures=0
+Checking planar_history 313212.bcm11
+200 planar updates, 20 matching random states and restart at step 94
+verified C++ import at 90
+verified C++ import at 95
+verified C++ import at 100
+Verified candidate 2c5403a6df37f002ed8d620d03c7577d8ee16f1f with two blocked inputs
+exit=0
