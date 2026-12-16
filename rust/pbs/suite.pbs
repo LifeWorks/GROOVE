@@ -1,0 +1,78 @@
+#!/bin/bash
+#PBS -N nerdss-suite
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=5gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust" "$run/results"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+mpicc --showme:version
+rustc -V
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} \
+    rust/pbs/suite.pbs rust/tests/fixtures/inventory/validation.tsv "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp -R rust/mpi/src "$run/source/rust/mpi/"
+find sample_inputs/VALIDATE_SUITE -type f \( -name '*.mol' -o -name '*.inp' \) \
+    -exec cp --parents -t "$run/source" {} +
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --release --locked --offline -j1 --bin nerdss-rs
+cargo build --release --locked --offline -j1 --manifest-path rust/mpi/Cargo.toml
+serial="$run/cargo/release/nerdss-rs"
+parallel="$run/cargo/release/nerdss-rs-mpi"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+limit=(timeout --kill-after=5s 90s)
+inventory=rust/tests/fixtures/inventory/validation.tsv
+printf 'input\tworker_mode\texit\n' > "$run/results.tsv"
+count=0
+failed=0
+while IFS=$'\t' read -r file types rules expected;do
+    if [[ "$file" == input ]];then continue;fi
+    test "$expected" = ok
+    count=$((count+1))
+    case "$file" in
+        create_destroy/*|unimolecular_reverse/*|implicit_lipid/*|sphere/*) mode=--local-motion ;;
+        *) mode=--local-contacts ;;
+    esac
+    out="$run/results/$count"
+    mkdir "$out"
+    args=(-f "sample_inputs/VALIDATE_SUITE/$file")
+    set +e
+    (
+        set -ex
+        "${limit[@]}" "$serial" "${args[@]}" -s 123 --until 10 --out "$out/serial"
+        "${limit[@]}" "${launch[@]}" -np 4 "$parallel" "${args[@]}" -s 123 --until 10 "$mode" --out "$out/mpi"
+        diff -qr "$out/serial" "$out/mpi"
+        "${limit[@]}" "${launch[@]}" -np 2 "$parallel" "${args[@]}" -s 123 --until 3 --out "$out/prefix"
+        suffix=(-r "$out/prefix/restart.rsdat" --until 10)
+        "${limit[@]}" "$serial" "${args[@]}" "${suffix[@]}" --out "$out/suffix"
+        "${limit[@]}" "${launch[@]}" -np 4 "$parallel" "${args[@]}" "${suffix[@]}" "$mode" --out "$out/resumed"
+        diff -qr "$out/suffix" "$out/resumed"
+        for f in restart.rsdat final_coords.xyz;do
+            cmp "$out/serial/$f" "$out/resumed/$f"
+        done
+    ) </dev/null >"$out/commands.log" 2>&1
+    status=$?
+    set -e
+    printf '%s\t%s\t%s\n' "$file" "$mode" "$status" >> "$run/results.tsv"
+    echo "$count $file $status"
+    if (( status != 0 ));then
+        failed=$((failed+1))
+        tail -10 "$out/commands.log"
+    fi
+done < "$inventory"
+sha256sum --check --quiet "$run/manifest.sha256"
+echo "cases=$count failures=$failed"
+test "$count" -eq 23
+test "$failed" -eq 0

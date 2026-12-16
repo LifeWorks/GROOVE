@@ -1091,3 +1091,15 @@ The two lightweight `template_directory` tests cover missing members with valid 
 ### Merged CIF frames
 
 Run `cargo test --locked --offline -j1 --test data -- --test-threads=1` for the reader regression. The merge tests include nonsequential IDs, differently sized particles, an intervening empty rank, an empty frame and a partial unrelated iteration. Invalid frames must fail before writing any bytes. The MPI regression uses an independent Python reader to compare all merged coordinates, site order and stable IDs to the rank files at each reported iteration. It also requires the merged one-rank center table to match the table read directly from the original ranks.
+
+### All validation inputs at original population sizes
+
+From the repository root run `qsub rust/pbs/suite.pbs`. The job takes one four-core PBS chunk. It copies the Rust sources, MPI wrapper, inventory, original validation inputs and template files to a private directory, records a SHA-256 manifest, and builds offline release binaries. It reads the 23 non-backup entries in `rust/tests/fixtures/inventory/validation.tsv`. Each input keeps its own parameters and full starting population. Only the output path, seed (123) and stopping iteration are supplied.
+
+1. Run serial and four-rank local workers to iteration ten. Compare all output files recursively.
+2. Write a replicated two-rank checkpoint at iteration three. Resume in serial and with four local workers to iteration ten. Compare every suffix file recursively.
+3. Compare the final native checkpoint and final coordinates with the uninterrupted serial run.
+
+Four models use local motion. The other nineteen use local contact searches. Each process launch has a 90-second limit. A failed comparison records a nonzero code and the job continues with the next model. Inspect `target/pbs/JOB_ID/results.tsv` and `results/INDEX/commands.log` inside the job directory. The job checks the manifest again before reporting totals.
+
+Job 312359 passed all 23 cases with the sources in `bfc422e`. This covers short serial, MPI and restart behavior. It does not establish long-time statistics, full-duration feasibility, or agreement with C++ for every input.

@@ -543,3 +543,7 @@ Port the rank-coordinate merge used by the Python tools to the current CIF diale
 ### End-to-end validation inventory
 
 Add one reproducible PBS job to exercise all 23 unmodified validation inputs at original population sizes. Bound the segment at ten steps. Check a fresh local-worker MPI run against every serial output file, then change rank count at a replicated prefix and compare the local-worker continuation to the serial suffix. Compare the final native checkpoint against the uninterrupted run. Record failures per input, preserve command logs, and include the exact inputs and source manifest. This measures executable and restart coverage independently of parse coverage and statistical parity.
+
+### Explicit plane checkpoint bridge for point pairs
+
+Check the original serial restart records for all-planar and mixed-dimensional pairs against the existing bulk bridge. Cover membrane counts, per-type and per-particle flags, surface membership of complexes, mobility, surface length, history and observation counters. Test the original C++ checkpoint reader in both directions with free and bound states. Require geometry validation, reject conflicting records and keep existing unsupported combinations explicit.

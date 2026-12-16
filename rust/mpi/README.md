@@ -4,6 +4,8 @@
 
 ## Run the regression on this cluster
 
+For the 23 original validation models use [the full input smoke test](../TESTING.md#all-validation-inputs-at-original-population-sizes). The ten-step job exercises both local modes and switches rank counts at restart.
+
 From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of five expected failures. Run MPI only inside the scheduler allocation.
 
 For a custom job, use the environment and launch options in [mpi.pbs](../pbs/mpi.pbs). The example below runs inside such an allocation with the checkout as the working directory and `run` pointing to the job directory. Both output directories must be new.
