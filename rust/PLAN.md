@@ -306,3 +306,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Audit serial parse_input_array and the independent Rust parsers for box dimensions, diffusion vectors, normals and association angles. Use one checked parser for matched square brackets or parentheses and fixed element counts.
 2. Accept the serial case-insensitive pi and M_PI constants. Keep NaN restricted to unconstrained angle entries and retain existing Rust compatibility for negative M_PI angles. Avoid accepting malformed tokens or unmatched delimiters.
 3. Compare deterministic trajectories on equivalent spellings for free, point, rigid and implicit cases. Update the input inventory only after inspecting the new diagnostics. Re-run full PBS validation including sphere checkpoints.
+
+## Stage 7ai verification order
+
+1. Check the serial template default for checkOverlap. Isolate partner-center and third-party-center rejection using the existing two- and three-particle geometry controls. Test both enabled, one disabled, both disabled, an unrelated flag and an omitted flag under PBS.
+2. Apply the per-template mask only to center checks on attempted joins. Preserve initial site exclusion, rigid displacement limits, free site retries, geometry validation and rollback. Keep clusterOverlapCheck separate.
+3. Test a masked spectator and an unmasked one, native restart, malformed booleans, changes to the secondary inventory and all older geometry controls. Record any residual differences in rejection outputs.

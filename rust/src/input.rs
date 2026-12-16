@@ -219,16 +219,56 @@ fn optional_interval(s: &str) -> Result<Option<u64>> {
         interval(s).map(Some)
     }
 }
-fn array(s: &str) -> Result<Vec3> {
+// Serial parse_input_array accepts both delimiters. Require complete,
+// matched pairs and whole numeric tokens before interpreting the field.
+fn components<T, const N: usize>(s: &str, parse: impl Fn(&str) -> Result<T>) -> Result<[T; N]> {
+    let s = s.trim();
     let raw = s
         .strip_prefix('[')
-        .and_then(|x| x.strip_suffix(']'))
-        .ok_or_else(|| format!("expected [x,y,z], got {s}"))?;
+        .and_then(|s| s.strip_suffix(']'))
+        .or_else(|| s.strip_prefix('(').and_then(|s| s.strip_suffix(')')))
+        .ok_or_else(|| format!("expected matching array delimiters, got {s}"))?;
     raw.split(',')
-        .map(nonnegative)
+        .take(N + 1)
+        .map(|v| parse(v.trim()))
         .collect::<Result<Vec<_>>>()?
         .try_into()
-        .map_err(|_| "expected three components".into())
+        .map_err(|_| format!("expected {N} array components"))
+}
+
+fn array_value(s: &str) -> Result<f64> {
+    if s.eq_ignore_ascii_case("pi") || s.eq_ignore_ascii_case("m_pi") {
+        Ok(std::f64::consts::PI)
+    } else {
+        finite(s)
+    }
+}
+
+pub(crate) fn normal(s: &str) -> Result<Vec3> {
+    components(s, array_value)
+}
+
+pub(crate) fn association_angles(s: &str) -> Result<[Option<f64>; 5]> {
+    components(s, |v| {
+        if v.eq_ignore_ascii_case("nan") {
+            Ok(None)
+        } else if v.eq_ignore_ascii_case("-m_pi") {
+            // Retain the negative angle literal accepted by earlier Rust inputs.
+            Ok(Some(-std::f64::consts::PI))
+        } else {
+            array_value(v).map(Some)
+        }
+    })
+}
+
+fn array(s: &str) -> Result<Vec3> {
+    components(s, |v| {
+        let n = array_value(v)?;
+        if n < 0. {
+            return Err(format!("negative value {v}"));
+        }
+        Ok(n)
+    })
 }
 pub(crate) fn take(m: &mut Fields, key: &str) -> Result<String> {
     m.remove(key).ok_or_else(|| format!("missing {key}"))
@@ -869,6 +909,27 @@ impl Model {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn constants_are_local_to_arrays() {
+        let pi = std::f64::consts::PI;
+        assert_eq!(array("(pi, Pi, m_PI)").unwrap(), [pi; 3]);
+        assert_eq!(normal("[-1,PI,0]").unwrap(), [-1., pi, 0.]);
+        assert_eq!(
+            association_angles("( -m_pi, pi, M_PI, nAN, 1e-2 )").unwrap(),
+            [Some(-pi), Some(pi), Some(pi), None, Some(0.01)]
+        );
+        for raw in [
+            "[nan,nan,nan,nan,inf]",
+            "[0,0,0,0,pi/2]",
+            "[0,0,0,0,-pi]",
+            "0,0,0,0,0",
+            "[0,0,0,0,0,0]",
+        ] {
+            assert!(association_angles(raw).is_err(), "{raw}");
+        }
+        assert!(finite("pi").is_err());
+    }
 
     fn branches(text: &str) -> Result<Model> {
         let path = Path::new("../sample_inputs/VALIDATE_SUITE/clathrin/short.inp");

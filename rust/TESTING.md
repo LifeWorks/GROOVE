@@ -576,3 +576,13 @@ cargo test -j1 --locked --offline --test coupled serial_sphere_pair -- --test-th
 Use a completed sphere_pair.pbs job with the two private guards described in the sphere pair reference section. The six reference restarts come from iteration 3. Check every resumed frame, cursor and count, and round-trip all 60 numbered Rust exports. Replace a center and its site together by (20,20,0) to check radial bounds at radius 25. Test a different radius and an equal-sized box separately.
 
 The exchange script also imports the serial checkpoint through the CLI and compares the resulting XYZ, copy counts, bond tables, event counters and final GSL stream to continuous Rust output. Only the many case needs the serial neighbor mode. The same reverse check runs for the eight box controls with the stock C++ reader.
+
+### Serial numeric arrays
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/array_reference.pbs
+cargo test -j1 --locked --offline --test serial serial_array -- --test-threads=1
+cargo test -j1 --locked --offline --lib constants_are_local_to_arrays
+```
+
+Use a successful stock serial build. The PBS job runs five pairs of short inputs, changing square brackets to parentheses and M_PI to mixed-case pi. Compare both complete XYZ files, copy tables and all 50 pairs of numbered GSL states. Independently, Rust compares the payload after initialization and five steps, ignoring only the input-dependent checksum and fingerprint. Reject invalid field counts, mismatched delimiters, nonnumeric suffixes, NaN outside angle entries, negative diffusion and unsupported point orientations.

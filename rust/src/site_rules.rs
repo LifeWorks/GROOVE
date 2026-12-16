@@ -2,7 +2,9 @@
 //! other sites. Reverse rates are attached to the product population.
 use crate::{
     assembly::Key,
-    input::{finite, nonnegative, remaining, take, Fields, Reaction, Template, Vec3},
+    input::{
+        association_angles, nonnegative, normal, remaining, take, Fields, Reaction, Template, Vec3,
+    },
     reaction::{intrinsic_rates, Pattern},
     AssociationAngles, PairKernel3D, Result, Simulation,
 };
@@ -67,17 +69,6 @@ impl Condition {
     }
 }
 
-fn numbers<const N: usize>(s: &str) -> Result<[&str; N]> {
-    s.strip_prefix('[')
-        .and_then(|s| s.strip_suffix(']'))
-        .ok_or("missing square brackets")?
-        .split(',')
-        .map(str::trim)
-        .collect::<Vec<_>>()
-        .try_into()
-        .map_err(|_| format!("expected {N} components"))
-}
-
 // The newly occupied site is the one carrying !1 in the product. Other
 // sites must keep their original condition, either free or bound (!*).
 fn parse_end(
@@ -131,26 +122,15 @@ fn reverse_angles(angles: &mut AssociationAngles) {
 }
 
 fn parse_geometry(fields: &mut Fields) -> Result<(AssociationAngles, f64, f64)> {
-    let normal = |fields: &mut Fields, key| -> Result<Vec3> {
-        let raw = take(fields, key)?;
-        let [x, y, z] = numbers(&raw)?;
-        Ok([finite(x)?, finite(y)?, finite(z)?])
-    };
-    let normals = [normal(fields, "norm1")?, normal(fields, "norm2")?];
-    let angle = |v: &str| -> Result<Option<f64>> {
-        match v.to_ascii_lowercase().as_str() {
-            "nan" => Ok(None),
-            "m_pi" => Ok(Some(PI)),
-            "-m_pi" => Ok(Some(-PI)),
-            _ => Ok(Some(finite(v)?)),
-        }
-    };
-    let raw = take(fields, "assocangles")?;
-    let [a, b, c, d, e] = numbers(&raw)?;
+    let normals = [
+        normal(&take(fields, "norm1")?)?,
+        normal(&take(fields, "norm2")?)?,
+    ];
+    let [a, b, c, d, e] = association_angles(&take(fields, "assocangles")?)?;
     let angles = AssociationAngles {
-        theta: [angle(a)?, angle(b)?],
-        phi: [angle(c)?, angle(d)?],
-        omega: angle(e)?,
+        theta: [a, b],
+        phi: [c, d],
+        omega: e,
         normals,
     };
     let radius = nonnegative(&take(fields, "sigma")?)?;

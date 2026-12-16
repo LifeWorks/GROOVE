@@ -2,14 +2,14 @@
 //! No dummy particles or fabricated particle IDs represent the reservoir.
 use crate::events::Action;
 use crate::{
-    input::{finite, nonnegative, remaining, take, Reaction, Template, Vec3},
+    input::{association_angles, nonnegative, normal, remaining, take, Reaction, Template, Vec3},
     math::reflect,
     plane::quantize,
     reaction::Pattern,
     simulation::Particle,
     Result, Simulation, SurfaceKernel3D,
 };
-use std::f64::consts::FRAC_PI_2;
+use std::f64::consts::{FRAC_PI_2, PI};
 
 #[derive(Debug)]
 pub(crate) struct Surface {
@@ -95,33 +95,19 @@ impl Surface {
         }
         let mut f = row.fields;
         for name in ["norm1", "norm2"] {
-            if take(&mut f, name)?.split_whitespace().collect::<String>() != "[0,0,1]" {
+            if normal(&take(&mut f, name)?)? != [0., 0., 1.] {
                 return Err("expected positive z normals".into());
             }
         }
-        let angles = take(&mut f, "assocangles")?;
-        let values: Vec<_> = angles
-            .trim_start_matches('[')
-            .trim_end_matches(']')
-            .split(',')
-            .map(str::trim)
-            .collect();
+        let [a, b, c, d, e] = association_angles(&take(&mut f, "assocangles")?)?;
         if single {
-            if !angles
-                .split_whitespace()
-                .collect::<String>()
-                .eq_ignore_ascii_case("[M_PI,M_PI,nan,nan,nan]")
-            {
+            if [a, b, c, d, e] != [Some(PI), Some(PI), None, None, None] {
                 return Err("expected collinear single-site association".into());
             }
-        } else if !angles.starts_with('[')
-            || !angles.ends_with(']')
-            || values.len() != 5
-            || (finite(values[0])? - FRAC_PI_2).abs() > 1e-7
-            || (finite(values[1])? - FRAC_PI_2).abs() > 1e-7
-            || !values[2].eq_ignore_ascii_case("nan")
-            || !values[3].eq_ignore_ascii_case("nan")
-            || !values[4].eq_ignore_ascii_case("m_pi")
+        } else if [a, b]
+            .iter()
+            .any(|v| v.is_none_or(|angle| (angle - FRAC_PI_2).abs() > 1e-7))
+            || [c, d, e] != [None, None, Some(PI)]
         {
             return Err("unsupported implicit rod angles".into());
         }
@@ -147,8 +133,8 @@ impl Surface {
         remaining(&f)?;
         let staged = if !single && rod.dr == [0.; 3] {
             Some(crate::AssociationAngles {
-                theta: [Some(finite(values[0])?), Some(finite(values[1])?)],
-                omega: Some(std::f64::consts::PI),
+                theta: [a, b],
+                omega: e,
                 ..Default::default()
             })
         } else {

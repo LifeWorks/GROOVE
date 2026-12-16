@@ -40,6 +40,8 @@ A successful comparison prints nothing. The default output is a new directory na
 
 ## Input and computation
 
+Arrays accept matched square brackets or parentheses, including waterBox, D, Dr, norm1, norm2 and assocAngles. Use three entries for vectors and five for angles. `pi` and `M_PI` are case insensitive and denote π. Use `nan` only for an unconstrained angle where the model allows one. The Rust angle parser also retains `-M_PI`. The stock serial reader does not recognize this negative literal. Use a decimal value when sharing negative angles. Array constants do not apply to scalars or coordinate rows.
+
 - Block and assignment keys are case insensitive. Names and state labels are case sensitive. Comments start with `#`. CRLF and scientific notation such as `3e4` are supported. Use `start` and `end` around parameters, boundaries, molecules and optional reactions.
 - Supply positive nItr, timeStep, timeWrite, trajWrite and restartWrite. Optional checkPoint and pdbWrite control additional snapshots and PDB output. Use positive intervals or omit the option. A pdbWrite of -1 disables PDB. Set bondedComplexWrite to a positive interval to save [bonded groups](#bonded-complex-json).
 - For a box use a positive three-component waterBox in nm. For a sphere see [spherical confinement](#spherical-confinement). Explicit xBCtype, yBCtype and zBCtype accept reflect. The center is the origin. The solver constrains the center and all sites to the box. It rejects rotations that cannot fit. Only the dynamic point-pair model enforces a minimum distance between free sites that can react with each other.

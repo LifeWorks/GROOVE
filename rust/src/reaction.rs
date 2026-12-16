@@ -1,6 +1,6 @@
 //! Compile site and state names to indices once, before initializing particles.
 use crate::{
-    input::{nonnegative, remaining, Fields, Reaction, Template},
+    input::{association_angles, nonnegative, normal, remaining, Fields, Reaction, Template},
     simulation::Particle,
     Result,
 };
@@ -471,19 +471,16 @@ impl PairRule {
             return Err(invalid());
         }
         let mut fields = row.fields;
-        for (key, expected) in [
-            ("norm1", "[0,0,1]"),
-            ("norm2", "[0,0,1]"),
-            ("assocangles", "[nan,nan,nan,nan,nan]"),
-        ] {
-            if let Some(v) = fields.remove(key) {
-                if !v
-                    .split_whitespace()
-                    .collect::<String>()
-                    .eq_ignore_ascii_case(expected)
-                {
+        for key in ["norm1", "norm2"] {
+            if let Some(value) = fields.remove(key) {
+                if normal(&value)? != [0., 0., 1.] {
                     return Err(format!("unsupported pair orientation {key}"));
                 }
+            }
+        }
+        if let Some(value) = fields.remove("assocangles") {
+            if association_angles(&value)? != [None; 5] {
+                return Err("unsupported pair orientation assocangles".into());
             }
         }
         // One site per particle precludes any intra-component association.

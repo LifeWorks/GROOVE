@@ -767,3 +767,78 @@ mod independent {
         assert!(retired.len() > 12);
     }
 }
+
+#[test]
+fn serial_array_spellings_preserve_the_simulated_state() {
+    for (case, population) in [
+        ("unimolecular_reverse", None),
+        ("pair", None),
+        ("hexamer", Some(("hex : 1000", "hex : 3"))),
+        ("implicit_lipid", Some(("B  : 200", "B  : 3"))),
+        ("sphere", Some(("A  : 500", "A  : 3"))),
+    ] {
+        let dir = Temp::case(case);
+        if let Some((before, after)) = population {
+            dir.replace("short.inp", before, after);
+        }
+        let original = Model::load(dir.input()).unwrap();
+        for entry in fs::read_dir(&dir.0).unwrap() {
+            let path = entry.unwrap().path();
+            let text = fs::read_to_string(&path).unwrap();
+            let alternate = text
+                .replace('[', "(")
+                .replace(']', ")")
+                .replace("M_PI", "pI")
+                .replace("0,0,1", "-0.0, 0.0, 1e0");
+            fs::write(path, alternate).unwrap();
+        }
+        let alternate = Model::load(dir.input()).unwrap();
+        let mut a = Simulation::new(&original, 123).unwrap();
+        let mut b = Simulation::new(&alternate, 123).unwrap();
+        for step in 0..=5 {
+            if step != 0 {
+                a.step().unwrap();
+                b.step().unwrap();
+            }
+            let saved = a.snapshot();
+            let changed = b.snapshot();
+            // Input fingerprint and payload checksum include the spelling.
+            assert_ne!(saved, changed);
+            assert!(
+                saved
+                    .split_whitespace()
+                    .skip(4)
+                    .eq(changed.split_whitespace().skip(4)),
+                "{case} at {step}"
+            );
+        }
+    }
+}
+
+#[test]
+fn malformed_serial_arrays_fail_before_output() {
+    for (file, from, to) in [
+        ("short.inp", "[939.993,939.993,939.993]", "(939,939,939]"),
+        ("short.inp", "[939.993,939.993,939.993]", "(939,939,939,)"),
+        ("short.inp", "[0,0,1]", "[0,0,1junk]"),
+        ("short.inp", "[0,0,1]", "[0,0,nan]"),
+        ("short.inp", "[nan,nan,nan,nan,nan]", "(nan,nan,nan,nan)"),
+        ("short.inp", "[nan,nan,nan,nan,nan]", "[nan,nan,nan,nan,pi]"),
+        ("A.mol", "[20.0,20.0,20.0]", "(nan,nan,nan)"),
+        ("A.mol", "[20.0,20.0,20.0]", "(-1,-1,-1)"),
+        ("A.mol", "[20.0,20.0,20.0]", "((20,20,20))"),
+    ] {
+        let dir = Temp::case("pair");
+        dir.replace(file, from, to);
+        assert!(
+            !dir.cmd()
+                .args(["-f", "short.inp"])
+                .output()
+                .unwrap()
+                .status
+                .success(),
+            "{to}"
+        );
+        assert!(!dir.0.join("DATA").exists());
+    }
+}
