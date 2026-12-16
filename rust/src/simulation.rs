@@ -301,7 +301,11 @@ impl<'a> Simulation<'a> {
             return self.step_sites(rule, Self::assembly_contacts);
         }
         if let Some(rule) = &model.implicit {
-            return self.step_implicit(rule);
+            let mut trial = self.clone();
+            trial.advance_implicit(rule, |_| true)?;
+            trial.iteration += 1;
+            *self = trial;
+            return Ok(());
         }
         self.step_independent(Self::move_independent)
     }

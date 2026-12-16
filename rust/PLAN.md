@@ -454,3 +454,7 @@ Keep the same serial event order while distributing the spatial search. Rebuild 
 ### Distributed surface motion
 
 Assign isolated particles to the slab containing the center at step start. Repeat release and capture decisions and finite capacity accounting in serial order. Preserve every random draw on every rank, including first-step and curved-surface draws. Exchange coordinates before publishing the new state. Test free, attached and released motions in both geometries and verify a change of rank count across a native restart.
+
+### Shared serial and MPI command line
+
+Use a common parser, model loader and restart checks. Compare argument lists before any mode-specific collective and require rank zero to be the only writer. Include structural inspection, external templates, historical counts, a schedule change, comparison-only flags and the restricted serial C++ checkpoint bridge. Verify that mismatched flags and unsupported exports fail promptly without creating output. Preserve serial help and diagnostics.

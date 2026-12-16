@@ -1,6 +1,6 @@
 # Experimental Open MPI runner
 
-`nerdss-rs-mpi` distributes the motion of independent particles and fixed groups in reflecting boxes and spheres. It divides the main contact search for point pairs and rigid assemblies among the ranks. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
+`nerdss-rs-mpi` distributes the motion of independent particles and fixed groups in reflecting boxes and spheres. It also supports the isolated planar and spherical surface models. It divides the main contact search for point pairs and rigid assemblies among the ranks. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
 
 ## Run the regression on this cluster
 
@@ -27,6 +27,8 @@ Every rank retains the full population, evaluates the same population events in 
 
 Messages start with the eight bytes `NRSX 01 00 00 00`, where NRSX is ASCII and the four trailing bytes are hexadecimal. The remaining words are little-endian u64 values. The header holds the model fingerprint, starting iteration, number of ranks, sender and record count. Each record holds the particle ID, type index, site count, center and site offsets. Each coordinate is stored as the bit pattern of an f64. An FNV-1a checksum covers all preceding bytes. The receiver obtains the expected slots and sizes from its own model and checks all coordinates before committing. Checksums detect accidental corruption. Use trusted MPI peers.
 
+For isolated surface motion the owner is chosen before release. Ranks repeat releases to keep the subsequent gap tests consistent, share the same capacity accounting and consume the same random draws. Only the owner projects a new capture or diffuses a free or attached body. The receiver validates the merged surface geometry before accepting the step.
+
 ## Contact searches
 
 Use `--contacts 8` to print the initial or resumed contacts within 8 nm as CSV on rank zero and exit. This query consumes no random draws. The same partition is used during the main pair and assembly searches. Each rank indexes local sites and sites within the cutoff on both sides. At each search it rebuilds the index from the replicated population. A site can be on a different rank from the particle center. The rank owning the later site in the traversal emits the pair. The halo can span several slabs.
@@ -35,6 +37,6 @@ Contact messages use `NRSC` in place of `NRSX` and population in place of record
 
 ## Limits
 
-This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. Isolated implicit carriers are still unsupported. C++ MPI restart files and rank-local output formats are outside this path. The tests compare to native Rust serial trajectories. No C++ MPI equivalence is implied.
+This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. C++ MPI restart files and rank-local output formats are outside this path. The tests compare to native Rust serial trajectories. No C++ MPI equivalence is implied.
 
 The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.

@@ -22,6 +22,7 @@ rustc -V
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi.pbs "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cp -R rust/mpi/src "$run/source/rust/mpi/"
+cp --parents rust/tests/fixtures/implicit/{cycle.inp,cycle.txt,population.inp} rust/tests/fixtures/sphere_rod/large-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol sample_inputs/testAdd/sphere/{A,M}.mol "$run/source/"
 cp --parents rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} rust/tests/fixtures/turnover/bound_parent.{inp,txt} rust/tests/fixtures/sites/{hexamer-cycle,homoTrimer-contact}.{inp,txt} sample_inputs/VALIDATE_SUITE/{homoTrimer,clock_model,hexamer}/*.mol "$run/source/"
 cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol,*.links,crossing.txt} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
 cd "$run/source"
@@ -35,12 +36,14 @@ serial="$run/cargo/debug/nerdss-rs"
 parallel="$run/cargo/debug/nerdss-rs-mpi"
 # One PBS chunk. Only launch on the assigned host.
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
-for name in point bound_parent hexamer-cycle homoTrimer-contact rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
+for name in cycle population large-cycle point bound_parent hexamer-cycle homoTrimer-contact rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
     model="$run/models/$name"
     mkdir "$model"
     base=rust/tests/fixtures
     templates=sample_inputs/VALIDATE_SUITE
     case "$name" in
+        cycle|population) cp "$templates"/implicit_lipid/*.mol "$model/";input="$base/implicit/$name.inp" ;;
+        large-cycle) cp sample_inputs/testAdd/sphere/*.mol "$model/";input="$base/sphere_rod/$name.inp" ;;
         point) cp "$base"/pair/*.mol "$model/";input="$base/pair/short.inp" ;;
         bound_parent) cp "$templates"/clock_model/*.mol "$model/";input="$base/turnover/bound_parent.inp" ;;
         hexamer-cycle|homoTrimer-contact) cp "$templates/${name%-*}"/*.mol "$model/";input="$base/sites/$name.inp" ;;
@@ -53,6 +56,8 @@ for name in point bound_parent hexamer-cycle homoTrimer-contact rigid linked lin
     common=(-f "$model/model.inp")
     start=(-s 123)
     case "$name" in
+        cycle) start+=(-c "$base/implicit/cycle.txt") ;;
+        large-cycle) start+=(-c "$base/sphere_rod/large-cycle.txt") ;;
         point) start+=(-c "$base/pair/contact.txt") ;;
         bound_parent) start+=(-c "$base/turnover/bound_parent.txt") ;;
         hexamer-cycle|homoTrimer-contact) start+=(-c "$base/sites/$name.txt") ;;

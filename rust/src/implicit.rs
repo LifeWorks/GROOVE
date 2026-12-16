@@ -278,17 +278,20 @@ impl Simulation<'_> {
             .then(|| self.model.templates[0].copies - self.surface_bound())
     }
 
-    pub(crate) fn step_implicit(&mut self, plane: &Surface) -> Result<()> {
-        let mut trial = self.clone();
-        let model = trial.model;
+    pub(crate) fn advance_implicit(
+        &mut self,
+        plane: &Surface,
+        owns: impl Fn(usize) -> bool,
+    ) -> Result<()> {
+        let model = self.model;
         let rod = &model.templates[1];
-        let mut released = vec![false; trial.population()];
+        let mut released = vec![false; self.population()];
         for (i, released_now) in released.iter_mut().enumerate() {
-            if trial.sites.attached[i] && trial.rng.uniform() < plane.release {
-                trial.sites.attached[i] = false;
+            if self.sites.attached[i] && self.rng.uniform() < plane.release {
+                self.sites.attached[i] = false;
                 *released_now = true;
-                trial.log_surface(Action::Break, i, plane.site);
-                let p = &mut trial.particles[i];
+                self.log_surface(Action::Break, i, plane.site);
+                let p = &mut self.particles[i];
                 if let Some(sphere) = &plane.sphere {
                     sphere.release(p)?;
                 } else {
@@ -296,16 +299,24 @@ impl Simulation<'_> {
                 }
             }
         }
-        let mut available = trial.surface_free().unwrap();
+        let mut available = self.surface_free().unwrap();
         let density = available as f64 / plane.area;
         for (i, &was_released) in released.iter().enumerate() {
-            let p = &mut trial.particles[i];
-            if trial.sites.attached[i] {
-                if let Some(sphere) = &plane.sphere {
-                    sphere.move_bound(p, plane.diffusion, model.dt, &mut trial.rng)?;
+            let p = &mut self.particles[i];
+            if self.sites.attached[i] {
+                if !owns(i) {
+                    self.rng
+                        .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
+                    if plane.sphere.is_some() {
+                        self.rng.discard_retry_axes(false);
+                    }
                     continue;
                 }
-                let dp = trial
+                if let Some(sphere) = &plane.sphere {
+                    sphere.move_bound(p, plane.diffusion, model.dt, &mut self.rng)?;
+                    continue;
+                }
+                let dp = self
                     .rng
                     .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
                 if p.offsets.len() > 2 {
@@ -334,19 +345,21 @@ impl Simulation<'_> {
                 (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2. - lipid).abs()
             };
             if z < plane.limit {
-                let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
+                let draw = self.rng.uniform() + self.rng.uniform() / 4294967296.;
                 if !was_released && available > 0 && draw < plane.kernel.planar(z, density)? {
-                    if let Some(sphere) = &plane.sphere {
-                        sphere.attach(p, &model.templates)?;
-                    } else if plane.staged.is_some() {
-                        trial.align_capture(i, plane.floor + 0.5 * model.size[2], plane.site)?;
-                    } else {
-                        plane.attach(p, model.size);
+                    if owns(i) {
+                        if let Some(sphere) = &plane.sphere {
+                            sphere.attach(p, &model.templates)?;
+                        } else if plane.staged.is_some() {
+                            self.align_capture(i, plane.floor + 0.5 * model.size[2], plane.site)?;
+                        } else {
+                            plane.attach(p, model.size);
+                        }
                     }
-                    trial.sites.attached[i] = true;
-                    trial.log_surface(Action::Bond, i, plane.site);
+                    self.sites.attached[i] = true;
+                    self.log_surface(Action::Bond, i, plane.site);
                     available -= 1;
-                    trial.associations.total = trial
+                    self.associations.total = self
                         .associations
                         .total
                         .checked_add(1)
@@ -355,27 +368,30 @@ impl Simulation<'_> {
                 }
             }
             if !was_released {
+                if !owns(i) {
+                    self.rng.displacement(rod.d, model.dt);
+                    self.rng.displacement(rod.dr, model.dt);
+                    continue;
+                }
                 if let Some(sphere) = &plane.sphere {
-                    sphere.diffuse(p, rod, model.dt, &mut trial.rng)?;
+                    sphere.diffuse(p, rod, model.dt, &mut self.rng)?;
                     continue;
                 }
                 let mut size = model.size;
                 let mid = (plane.floor + size[2] / 2.) * 0.5;
                 size[2] -= 2. * mid;
                 p.center[2] -= mid;
-                p.propagate(rod, size, model.dt, &mut trial.rng)?;
+                p.propagate(rod, size, model.dt, &mut self.rng)?;
                 p.center[2] += mid;
             }
         }
         if self.iteration == 0 {
             // The implicit carrier itself draws a proposal only on step one.
-            trial.rng.displacement(model.templates[0].d, model.dt);
+            self.rng.displacement(model.templates[0].d, model.dt);
             if plane.sphere.is_some() {
-                trial.rng.discard_retry_axes(false);
+                self.rng.discard_retry_axes(false);
             }
         }
-        trial.iteration += 1;
-        *self = trial;
         Ok(())
     }
 }

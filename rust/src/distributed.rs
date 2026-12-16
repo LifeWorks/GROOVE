@@ -1,8 +1,8 @@
-//! Deterministic distributed propagation of independent particles and fixed groups.
+//! Deterministic distributed motion and contact searches.
 //!
 //! Every rank retains the same model, slot order, random stream and population.
-//! Only the owner transforms a particle. All ranks replace the old positions
-//! with the validated union of the owned updates at each step. The transport
+//! Independent motion uses owned transforms. Interacting systems distribute
+//! the main contact search and replay events and motion on every rank. The transport
 //! owns error coordination and must stop other ranks if any rank fails.
 
 mod contacts;
@@ -151,10 +151,11 @@ impl Simulation<'_> {
                 let p = &mut self.particles[slot];
                 read_particle(&mut input, p)?;
                 if !p.inside(self.model.size)
-                    || self
-                        .model
-                        .sphere_radius()
-                        .is_some_and(|r| !crate::sphere::inside(p, r))
+                    || self.model.implicit.is_none()
+                        && self
+                            .model
+                            .sphere_radius()
+                            .is_some_and(|r| !crate::sphere::inside(p, r))
                 {
                     return Err("motion outside container".into());
                 }
@@ -166,27 +167,39 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    fn distribute_motion(
-        &mut self,
-        skip: &[bool],
-        world: &mut impl Exchange,
+    fn motion_owners(
+        &self,
         domain: Partition,
-    ) -> Result<()> {
-        let rank = world.rank();
+        skip: impl Fn(usize) -> bool,
+    ) -> Result<Vec<Vec<usize>>> {
         let mut owners = vec![Vec::new(); domain.ranks];
         for (slot, p) in self.particles.iter().enumerate() {
-            if !skip[slot] {
+            if !skip(slot) {
                 // Components are in particle ID order, even when storage
                 // slots change. Keep all members on the lowest ID's rank.
                 let root = self.complexes.members(p.id).map_or(slot, |group| group[0]);
                 owners[domain.at(self.particles[root].center[0], self.model.size[0])?].push(slot);
             }
         }
-        let mut out = header(self, domain.ranks, rank, owners[rank].len());
+        Ok(owners)
+    }
+
+    fn local_motion(&self, slots: &[usize]) -> Vec<bool> {
         let mut local = vec![false; self.population()];
-        for &slot in &owners[rank] {
+        for &slot in slots {
             local[slot] = true;
         }
+        local
+    }
+
+    fn distribute_motion(
+        &mut self,
+        skip: &[bool],
+        world: &mut impl Exchange,
+        domain: Partition,
+    ) -> Result<()> {
+        let owners = self.motion_owners(domain, |i| skip[i])?;
+        let local = self.local_motion(&owners[world.rank()]);
         for (slot, p) in self.particles.iter_mut().enumerate() {
             if skip[slot] || self.complexes.linked(p.id) {
                 continue;
@@ -210,11 +223,17 @@ impl Simulation<'_> {
                 local[group[0]],
             )?;
         }
+        self.exchange_motion(world, &owners)
+    }
+
+    fn exchange_motion(&mut self, world: &mut impl Exchange, owners: &[Vec<usize>]) -> Result<()> {
+        let rank = world.rank();
+        let mut out = header(self, owners.len(), rank, owners[rank].len());
         for &slot in &owners[rank] {
             write_particle(&mut out, &self.particles[slot]);
         }
         seal(&mut out);
-        self.merge_motion(&owners, world.gather(&out)?)
+        self.merge_motion(owners, world.gather(&out)?)
     }
 
     fn distributed_step(&mut self, world: &mut impl Exchange, domain: Partition) -> Result<()> {
@@ -224,6 +243,15 @@ impl Simulation<'_> {
             trial.step_pair(rule, |s, r| s.collect_contacts(r, false, world))?;
         } else if let Some(rule) = &self.model.assembly {
             trial.step_sites(rule, |s, r| s.collect_contacts(r, true, world))?;
+        } else if let Some(rule) = &self.model.implicit {
+            // Release affects subsequent gap tests. All ranks compute it,
+            // but only the owner projects a capture or diffuses a body.
+            let owners = self.motion_owners(domain, |_| false)?;
+            let local = self.local_motion(&owners[world.rank()]);
+            trial.advance_implicit(rule, |i| local[i])?;
+            trial.exchange_motion(world, &owners)?;
+            trial.iteration += 1;
+            trial.validate_implicit(rule)?;
         } else {
             trial.step_independent(|s, skip| s.distribute_motion(skip, world, domain))?;
         }
@@ -254,11 +282,6 @@ impl Simulation<'_> {
         if world.rank() >= world.size() || end < self.iteration || end > self.model.last_iteration()
         {
             return Err("invalid rank or target iteration".into());
-        }
-        if self.model.implicit.is_some() {
-            return Err(
-                "distributed motion of an isolated implicit-surface model is unavailable".into(),
-            );
         }
         let domain = Partition::new(world.size(), world.size())?;
         self.agree(world, end)?;
@@ -396,6 +419,66 @@ mod tests {
             }
             assert_eq!(changes == 0, ranks == 1);
         }
+    }
+
+    #[test]
+    fn planar_and_spherical_surface_roles_follow_serial_decisions() {
+        use std::fs;
+        let dir =
+            std::env::temp_dir().join(format!("nerdss-owned-surfaces-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        for (base, key, types) in [
+            (
+                "VALIDATE_SUITE/implicit_lipid",
+                "implicit/cycle",
+                ["IL", "B"],
+            ),
+            ("testAdd/sphere", "sphere_rod/large-cycle", ["M", "A"]),
+        ] {
+            for name in types {
+                fs::copy(
+                    format!("../sample_inputs/{base}/{name}.mol"),
+                    dir.join(format!("{name}.mol")),
+                )
+                .unwrap();
+            }
+            let input = dir.join("control.inp");
+            fs::copy(format!("tests/fixtures/{key}.inp"), &input).unwrap();
+            let m = Model::load(input).unwrap();
+            let mut serial =
+                Simulation::with_coordinates(&m, 123, format!("tests/fixtures/{key}.txt")).unwrap();
+            assert!(m.implicit.is_some());
+            let ranks = 4;
+            let domain = Partition::new(ranks, ranks).unwrap();
+            let mut copies = vec![serial.clone(); ranks];
+            let mut released = false;
+            while serial.iteration < m.last_iteration() {
+                let old = serial.clone();
+                let owner = domain.at(old.particles[0].center[0], m.size[0]).unwrap();
+                serial.step().unwrap();
+                released |= old.surface_bound() > serial.surface_bound();
+                let packets: Vec<_> = (0..ranks)
+                    .map(|rank| {
+                        let mut bytes = header(&old, ranks, rank, usize::from(rank == owner));
+                        if rank == owner {
+                            write_particle(&mut bytes, &serial.particles[0]);
+                        }
+                        seal(&mut bytes);
+                        bytes
+                    })
+                    .collect();
+                for (rank, copy) in copies.iter_mut().enumerate() {
+                    let mut team = Recorded {
+                        rank,
+                        packets: packets.clone(),
+                    };
+                    copy.distributed_step(&mut team, domain).unwrap();
+                    assert_eq!(copy.snapshot(), serial.snapshot());
+                }
+            }
+            assert!(released && serial.association_count() > 1, "{key}");
+        }
+        fs::remove_dir_all(dir).unwrap();
     }
 
     struct Damage(usize);
