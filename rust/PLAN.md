@@ -578,3 +578,14 @@ physical properties. Document indexing and output cadence, handle
 empty populations and restarts, and verify enabling diagnostics leaves
 all other files unchanged. Evaluate the force-event switches separately
 since they can change the simulation itself.
+
+### Forced diagnostic events
+
+Keep the serial loop's ordinary candidate draws, then apply its forced
+choice of the first contact only when its probability is positive. Cover
+explicit points, rigid sites, implicit anchors and competing visits.
+Check the actual dissociation path used by EXEs/nerdss.cpp. Keep the
+population-based explicit release sampler unchanged. Separate diagnostic
+checkpoints from ordinary simulations and reject non-simulation uses.
+Test zero and positive probabilities, competing contacts, capture,
+release, native continuation, MPI consistency and selected C++ runs.

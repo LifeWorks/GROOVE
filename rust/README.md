@@ -67,6 +67,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
 | `-a`, `--add FILE` | Apply a schedule, supported point rate change or species addition with `-r`. Validate both inputs with `--check`. |
+| `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported independent points and reversible 3D pairs. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible point pairs with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
@@ -948,3 +949,24 @@ exe=target/debug/nerdss-rs
 "$exe" -f "$fixture/states.inp" --import-cpp "$fixture/states-5.txt" --cpp-rng "$fixture/states-5.bin" --out "$work/rest"
 cmp "$work/direct/restart.rsdat" "$work/rest/restart.rsdat"
 ```
+
+### Inspecting the simulated system
+
+Add `--print-system-info` to a serial or MPI run to inspect the system in
+the selected output directory. For a single initial snapshot use
+`--until 0` on a fresh input. The file can grow quickly. The writer
+streams each report and flushes it before publishing a native checkpoint.
+The flag may be enabled or disabled on continuation. The library method
+`Simulation::write_system_information` emits one frame to any writer.
+
+The file follows the C++ diagnostic sections for molecules and complexes.
+Unlike the C++ split between the working directory and DATA, all samples
+are in one file, including each segment endpoint exactly once. Live particle
+indices are stable zero-based Rust IDs. Each explicit component is indexed
+by its lowest ID. Site indices are template-relative. Omitted C++ details
+include empty slots, cell indices, promoter flags and absolute species indices.
+Implicit surface partners are identified separately and capacity is reported
+per frame. Coordinates use nm. The radius is the largest center distance
+plus that member's maximum site offset, maximized over members. Diffusion
+constants use the rigid body calculation before confinement corrections.
+This human-readable report is unsuitable as a checkpoint.

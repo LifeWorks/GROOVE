@@ -1,4 +1,5 @@
 mod ranks;
+mod system;
 use crate::{Result, Simulation};
 use std::{
     collections::BTreeMap,
@@ -333,6 +334,12 @@ impl Simulation<'_> {
         if let Some(n) = rank_count {
             self.start_rank_output(dir, n).map_err(io_err)?;
         }
+        let mut system_info = self
+            .model
+            .system_info
+            .then(|| File::create(dir.join("system_information.dat")).map(BufWriter::new))
+            .transpose()
+            .map_err(io_err)?;
         let mut events = crate::events::EventTables::new(dir, self).map_err(io_err)?;
         let mut counts =
             BufWriter::new(File::create(dir.join("copy_numbers_time.dat")).map_err(io_err)?);
@@ -372,6 +379,9 @@ impl Simulation<'_> {
                 }
             }
             if edge || i.is_multiple_of(self.model.time_write) {
+                if let Some(writer) = &mut system_info {
+                    self.write_system_information(writer).map_err(io_err)?;
+                }
                 events.record(self).map_err(io_err)?;
                 self.counts(&mut counts, &mut histogram, &mut dimers, None)
                     .map_err(io_err)?
@@ -431,6 +441,9 @@ impl Simulation<'_> {
                 || (archive && (export_cpp || self.model.checkpoint.is_some()))
             {
                 if let Some((_, writer)) = &mut transitions {
+                    writer.flush().map_err(io_err)?;
+                }
+                if let Some(writer) = &mut system_info {
                     writer.flush().map_err(io_err)?;
                 }
                 events.flush().map_err(io_err)?;

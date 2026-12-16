@@ -92,19 +92,22 @@ impl Simulation<'_> {
         let carrier = &self.model.templates[0];
         Body::properties(members.chain((0..count).map(|_| ([0.; 3], 0., carrier.d, carrier.dr))))
     }
-    fn mobility(&self, indices: &[usize]) -> Result<Mobility> {
-        let body = self.component_body(indices)?;
-        let radius = indices
+    pub(crate) fn component_radius(&self, indices: &[usize], center: [f64; 3]) -> f64 {
+        indices
             .iter()
             .map(|&i| {
                 let p = &self.particles[i];
-                distance(body.center, p.center)
+                distance(center, p.center)
                     + p.offsets
                         .iter()
                         .map(|&v| distance([0.; 3], v))
                         .fold(0., f64::max)
             })
-            .fold(0., f64::max);
+            .fold(0., f64::max)
+    }
+    fn mobility(&self, indices: &[usize]) -> Result<Mobility> {
+        let body = self.component_body(indices)?;
+        let radius = self.component_radius(indices, body.center);
         let n = self.anchors(indices);
         let planar = n > 0;
         Ok(Mobility {

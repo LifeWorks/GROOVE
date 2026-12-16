@@ -3,7 +3,7 @@ use crate::{distributed::Exchange, Document, Model, Simulation};
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
@@ -19,6 +19,7 @@ const HELP: &str =
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --export-cpp    Write scheduled and final C++ restart pairs for supported single-site points
+  --print-system-info  Write particle and complex reports alongside count tables
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
   --out           New output directory (default DATA)
@@ -55,6 +56,7 @@ pub fn run(
     let mut coords = None;
     let mut links = None;
     let mut cpp = None;
+    let mut system_info = false;
     let mut export = false;
     let mut cpp_rng = None;
     let mut out = None;
@@ -100,6 +102,7 @@ pub fn run(
                 resolution = Some((flag.clone(), value()?))
             }
             "--links" if links.is_none() => links = Some(value()?),
+            "--print-system-info" if !system_info => system_info = true,
             "--export-cpp" if !export => export = true,
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
             "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
@@ -124,6 +127,9 @@ pub fn run(
         }
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
+    if system_info && (check || inspect || contacts.is_some()) {
+        return Err("--print-system-info requires simulation output".into());
+    }
     if rank_output && (check || inspect || contacts.is_some()) {
         return Err("--rank-output requires simulation output".into());
     }
@@ -218,6 +224,7 @@ pub fn run(
     if local_contacts && !interacting {
         return Err("--local-contacts requires pair or assembly rules".into());
     }
+    model.system_info = system_info;
     if serial_add {
         model = model.with_serial_add()?;
         if writer {

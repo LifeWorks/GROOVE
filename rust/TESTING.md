@@ -1172,3 +1172,12 @@ of slot order, removal order, stable IDs, migration and the random stream.
 312385 repeated all 23 short original validation cases. 312386 repeated
 the secondary inventory with 66 split runs and two expected diagnostics.
 These comparisons test Rust execution modes and restart consistency.
+
+### System information
+
+`cargo test --locked --offline -j1 --test system` checks stable reciprocal
+links, masses, radii, diffusion, labels, an empty population and read-only
+output. A seven-step segment with timeWrite=5 emits 0, 5 and 7. Continuing
+from a plain checkpoint at 7 through 10 emits 7 and 10. The MPI suite
+enables the same report on linked, stateful, population, implicit, point
+and assembly models. It compares complete directories across rank counts.

@@ -87,6 +87,9 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
             cmp "$out/query.csv" "$out/query4.csv"
             ;;
     esac
+    case "$name" in
+        ring|cycle|reuse|states|point|zero|hexamer-cycle) common+=(--print-system-info) ;;
+    esac
     "$serial" "${common[@]}" "${start[@]}" --out "$out/serial"
     for ranks in 1 2 4;do
         "${launch[@]}" -np "$ranks" "$parallel" "${common[@]}" "${start[@]}" --out "$out/rank$ranks"
