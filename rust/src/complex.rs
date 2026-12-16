@@ -121,11 +121,14 @@ impl Complexes {
                 if t.mass <= 0. {
                     return Err("rigid components require positive masses".into());
                 }
-                if model
-                    .rules
-                    .removal
-                    .iter()
-                    .any(|(pattern, _)| pattern.kind == p.kind)
+                // Variable rigid populations only remove free monomers. A
+                // binding product remains protected for its entire lifetime.
+                if (!model.changing_assembly()
+                    && model
+                        .rules
+                        .removal
+                        .iter()
+                        .any(|(pattern, _)| pattern.kind == p.kind))
                     || model.rules.changes.iter().any(|c| c.from.kind == p.kind)
                 {
                     return Err(format!(

@@ -609,6 +609,50 @@ impl Template {
         })
     }
 }
+// Reuse the independent source and sink rate conversions after verifying
+// that the pattern enumerates every free site of this rigid type exactly once.
+fn body_population(
+    mut changes: Vec<Reaction>,
+    templates: &[Template],
+    kind: usize,
+    dt: f64,
+    volume: f64,
+    require_both: bool,
+) -> Result<Rules> {
+    let t = &templates[kind];
+    let free = format!(
+        "{}({})",
+        t.name,
+        t.sites
+            .iter()
+            .map(|s| s.name.as_str())
+            .collect::<Vec<_>>()
+            .join(",")
+    );
+    let point = format!("{}({})", t.name, t.sites[0].name);
+    let mut create = false;
+    let mut remove = false;
+    for row in &mut changes {
+        let bad = "expected creation and removal of a free rigid body";
+        if row.fields.len() != 1 {
+            return Err(bad.into());
+        }
+        if row.expression == format!("0->{free}") && !create {
+            create = true;
+            row.expression = format!("NULL->{point}");
+        } else if row.expression == format!("{free}->0") && !remove {
+            remove = true;
+            row.expression = format!("{point}->NULL");
+        } else {
+            return Err(bad.into());
+        }
+    }
+    if require_both && !(create && remove) {
+        return Err("expected free body source and removal".into());
+    }
+    Rules::compile(changes, templates, dt, volume)
+}
+
 impl Model {
     /// Resolve .mol files next to the .inp file and reject unsupported features.
     pub fn load(path: impl AsRef<Path>) -> Result<Self> {
@@ -1005,34 +1049,8 @@ impl Model {
                     return Err("expected a rigid body and an implicit plane in a box".into());
                 }
                 let population = if templates.len() == 2 && doc.reactions.len() == 39 {
-                    let mut changes = doc.reactions.split_off(37);
-                    let t = &templates[1];
-                    let free = format!(
-                        "{}({})",
-                        t.name,
-                        t.sites
-                            .iter()
-                            .map(|s| s.name.as_str())
-                            .collect::<Vec<_>>()
-                            .join(",")
-                    );
-                    let point = format!("{}({})", t.name, t.sites[0].name);
-                    for (row, create) in changes.iter_mut().zip([true, false]) {
-                        let expected = if create {
-                            format!("0->{free}")
-                        } else {
-                            format!("{free}->0")
-                        };
-                        if row.expression != expected || row.fields.len() != 1 {
-                            return Err("expected creation and removal of a free rigid body".into());
-                        }
-                        row.expression = if create {
-                            format!("NULL->{point}")
-                        } else {
-                            format!("{point}->NULL")
-                        };
-                    }
-                    Rules::compile(changes, &templates, dt, volume)?
+                    let changes = doc.reactions.split_off(37);
+                    body_population(changes, &templates, 1, dt, volume, true)?
                 } else {
                     Rules::default()
                 };
@@ -1077,8 +1095,21 @@ impl Model {
             {
                 return Err("overlap and transition settings require rigid assembly".into());
             } else if let Some((limit, scale)) = geometry {
+                let population = if templates.len() == 1
+                    && templates[0].sites.len() > 2
+                    && templates[0].transitions.is_none()
+                    && !spherical
+                {
+                    let (changes, products) = doc.reactions.into_iter().partition(|r| {
+                        r.expression.starts_with("0->") || r.expression.ends_with("->0")
+                    });
+                    doc.reactions = products;
+                    body_population(changes, &templates, 0, dt, volume, false)?
+                } else {
+                    Rules::default()
+                };
                 (
-                    Rules::default(),
+                    population,
                     Some(crate::site_rules::Assembly::compile(
                         doc.reactions,
                         &templates,
@@ -1163,6 +1194,14 @@ impl Model {
     }
     pub(crate) fn side_anchor(&self) -> bool {
         self.reservoir().is_some_and(|p| p.side_anchor)
+    }
+    pub(crate) fn bulk_population(&self) -> bool {
+        self.uses_assembly()
+            && self.templates.len() == 1
+            && (!self.rules.sources.is_empty() || !self.rules.removal.is_empty())
+    }
+    pub(crate) fn changing_assembly(&self) -> bool {
+        self.multi_anchor() || self.bulk_population()
     }
     pub(crate) fn multi_anchor(&self) -> bool {
         self.reservoir().is_some_and(|r| r.multi())

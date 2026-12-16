@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 51 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 52 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -932,3 +932,19 @@ Jobs 312172 and 312173 matched all 160 complete random states and the four non-c
 Run `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/mapped.pbs` with a successful serial build ID. After successful completion use its ID in `qsub -v TRACE_JOB=312176.bcm11,SUITE=mapped rust/pbs/compare_mixed_body.pbs`. Jobs 312176 and 312178 compared four two-body cases. In isolated folders C++ reads conventional sibling names and Rust reads a separate path for the missing file. All five tables and the 40 complete random states matched.
 
 For each of `radius_random`, `radius_wall`, `plane_random` and `plane_wall`, copy the reference case's `cpp.trace` to `rust/tests/fixtures/mapped/CASE.trace` to regenerate fixtures. Run `cargo test -j1 --offline --locked --test coupled mapped:: -- --test-threads=1`. These tests also restore with a conventional sibling, reject changed content, check CLI errors and verify the separate geometry failure in the parent macro input. The default inventory still reports four missing paths.
+
+### Rigid bulk population controls
+
+Run the following commands from the repository root. Substitute completed job IDs. Check for `exit=0` before reading reference output.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/bulk_population.pbs
+python3 -B rust/pbs/extract_bulk_population.py target/pbs/312183.bcm11 target/bulk-refs
+diff -ru rust/tests/fixtures/bulk_population target/bulk-refs
+qsub -v TRACE_JOB=312183.bcm11,SUITE=bulk_population rust/pbs/compare_mixed_body.pbs
+cargo test -j1 --locked --offline --lib --test coupled population:: -- --test-threads=1
+```
+
+Each type has random, separated, growing, held and alternating cases. Growth changes the population from two to three or twelve. The paired release case exposes another pair of sites 0.919801 nm apart immediately after separation. Restore the snapshot on each frame, including these releases. Negative tests remove or forge the released endpoints and recompute the checksum. Separate native tests cover an initially empty system, a sink removing the last monomer, deletion before a bound pair, gapped IDs and transaction rollback at ID exhaustion.
+
+Probe 312182 with accelerated removal from 12 bodies crashed in C++ after the first step. It supplies no passing fixture. The short serial controls with a sink do not validate an actual deletion against C++.

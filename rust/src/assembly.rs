@@ -15,6 +15,9 @@ use std::collections::BTreeMap;
 pub(crate) type Key = [Endpoint; 2];
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    // Endpoints of newly separated dimers. Other sites of the two frozen
+    // bodies can still be closer than their reaction radius on release.
+    pub released: BTreeMap<[ParticleId; 2], [usize; 2]>,
     pub attached: Vec<bool>,
     pub anchor_sites: Vec<Vec<usize>>,
     pub added_at: u64,
@@ -301,6 +304,11 @@ impl Simulation<'_> {
                 continue;
             }
             let old = self.members(self.slot(a.particle));
+            if self.model.bulk_population() && old.len() == 2 && !cycle {
+                self.sites
+                    .released
+                    .insert([a.particle, b.particle], [a.site, b.site]);
+            }
             self.complexes = new;
             self.log_change(Action::Break, rule.order(self, [a, b]));
             for e in [a, b] {
@@ -461,7 +469,9 @@ impl Simulation<'_> {
             // Serial candidates exclude a second link between direct
             // partners. Longer cycles within the same component remain eligible.
             if same
-                && (self.model.surface_network() || self.model.serial_neighbors)
+                && (self.model.surface_network()
+                    || self.model.bulk_population()
+                    || self.model.serial_neighbors)
                 && (rate.on == 0. || self.complexes.directly_linked(c.a.particle, c.b.particle))
             {
                 continue;
@@ -611,7 +621,7 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn step_sites(&mut self, rule: &Assembly) -> Result<()> {
-        if self.model.multi_anchor() {
+        if self.model.changing_assembly() {
             let mut next = self.clone();
             let old = next.update_population(rule)?;
             next.propagate_sites(rule, old)?;
@@ -630,6 +640,7 @@ impl Simulation<'_> {
         if self.model.serial_add {
             trial.rng.uniform();
         }
+        trial.sites.released.clear();
         trial.release_sites(rule, &mut frozen)?;
         if let Some(plane) = &rule.reservoir {
             trial.release_anchors(plane, &mut frozen)?;
@@ -825,6 +836,13 @@ impl Simulation<'_> {
                 }
                 let (a, b) = (self.slot(a.min(b)), self.slot(a.max(b)));
                 if frozen[a] && frozen[b] {
+                    if self
+                        .sites
+                        .released
+                        .contains_key(&[c.a.particle, c.b.particle])
+                    {
+                        continue;
+                    }
                     return Ok(false);
                 }
                 let (first, second) = if frozen[a] { (b, a) } else { (a, b) };
@@ -878,6 +896,10 @@ impl Simulation<'_> {
             rule.lookup(self, [c.a, c.b])
                 .is_some_and(|p| c.distance < p.radius * (1. - 1e-8))
                 && self.complexes.owner(c.a.particle) != self.complexes.owner(c.b.particle)
+                && !self
+                    .sites
+                    .released
+                    .contains_key(&[c.a.particle, c.b.particle])
         }))
     }
 }
@@ -889,13 +911,17 @@ impl Simulation<'_> {
                 return Err("wrong compartment side".into());
             }
         }
-        if self.model.multi_anchor() && self.iteration > 0 {
+        if self.model.changing_assembly() && self.iteration > 0 {
+            let kind = usize::from(self.model.multi_anchor());
+            let initial = self.model.templates[kind].copies as u64;
             if self
                 .particles
                 .iter()
-                .any(|p| p.kind != 1 || p.id.0 >= self.next_id)
+                .any(|p| p.kind != kind || p.id.0 >= self.next_id)
                 || !self.particles.windows(2).all(|w| w[0].id < w[1].id)
-                || self.next_id < self.model.templates[1].copies as u64
+                || self.next_id < initial
+                || (self.model.rules.sources.is_empty() && self.next_id != initial)
+                || (self.model.rules.removal.is_empty() && self.population() as u64 != self.next_id)
             {
                 return Err("invalid variable assembly population".into());
             }
@@ -979,7 +1005,9 @@ impl Simulation<'_> {
         }
         let mut endpoints = std::collections::BTreeSet::new();
         for (a, b) in self.links() {
-            if self.model.surface_network() && !endpoints.insert((a.particle, b.particle)) {
+            if (self.model.surface_network() || self.model.bulk_population())
+                && !endpoints.insert((a.particle, b.particle))
+            {
                 return Err("duplicate network partners".into());
             }
             if rule.lookup(self, [a, b]).is_none_or(|p| {
@@ -1003,6 +1031,9 @@ impl Simulation<'_> {
                     crate::angles::validate_surface_dimer(x, y, a.site, plane.site(x.kind))?;
                 }
             }
+        }
+        if !self.sites.released.is_empty() {
+            self.validate_releases(rule)?;
         }
         if self.has_assembly_overlap(rule)? {
             return Err("overlapping assembly sites in checkpoint".into());

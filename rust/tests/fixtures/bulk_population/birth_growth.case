@@ -1,0 +1,9 @@
+3     nItr = 11
+5     timeWrite = 1
+6     trajWrite = 1
+7     restartWrite = 10
+11     checkPoint = 1
+24      A:2
+30     onRate3Dka = 0.05
+---
+---

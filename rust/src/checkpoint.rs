@@ -134,6 +134,12 @@ impl<'a> Simulation<'a> {
             if self.model.before_add.is_some() {
                 writeln!(body, "{}", self.sites.added_at).unwrap();
             }
+            if self.model.bulk_population() {
+                writeln!(body, "{}", self.sites.released.len()).unwrap();
+                for ([a, b], [x, y]) in &self.sites.released {
+                    writeln!(body, "{} {x} {} {y}", a.0, b.0).unwrap();
+                }
+            }
             if self.model.multi_anchor() {
                 for sites in &self.sites.anchor_sites {
                     write!(body, "{}", sites.len()).unwrap();
@@ -205,6 +211,8 @@ impl<'a> Simulation<'a> {
             }
             if self.model.before_add.is_some() {
                 11
+            } else if self.model.bulk_population() {
+                18
             } else if self.model.compartment.is_some() {
                 17
             } else if self.model.multi_anchor() {
@@ -255,6 +263,14 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
+        if (version == "NERDSS-RS 18") != model.bulk_population() {
+            return Err("incompatible bulk population checkpoint".into());
+        }
+        let version = if model.bulk_population() {
+            "NERDSS-RS 7"
+        } else {
+            version
+        };
         if (version == "NERDSS-RS 17") != model.compartment.is_some() {
             return Err("incompatible compartment checkpoint".into());
         }
@@ -385,7 +401,7 @@ impl<'a> Simulation<'a> {
             let id = ParticleId(if legacy { i as u64 } else { tokens.get()? });
             if id.0 >= next_id
                 || !seen.insert(id)
-                || (model.uses_assembly() && !model.multi_anchor() && id.0 != i as u64)
+                || (model.uses_assembly() && !model.changing_assembly() && id.0 != i as u64)
             {
                 return Err("duplicate or out of range particle ID".into());
             }
@@ -517,6 +533,24 @@ impl<'a> Simulation<'a> {
                 sim.sites.added_at = tokens.get()?;
                 if sim.sites.added_at > iteration || sim.sites.added_at > base.last_iteration() {
                     return Err("invalid addition iteration".into());
+                }
+            }
+            if model.bulk_population() {
+                let n = tokens.get::<usize>()?;
+                if n > count / 2 {
+                    return Err("too many released dimers".into());
+                }
+                for _ in 0..n {
+                    let a = Endpoint::new(tokens.get()?, tokens.get()?);
+                    let b = Endpoint::new(tokens.get()?, tokens.get()?);
+                    if sim
+                        .sites
+                        .released
+                        .insert([a.particle, b.particle], [a.site, b.site])
+                        .is_some()
+                    {
+                        return Err("duplicate released dimer".into());
+                    }
                 }
             }
             if model.multi_anchor() {

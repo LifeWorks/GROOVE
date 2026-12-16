@@ -1,0 +1,10 @@
+3     nItr = 11
+5     timeWrite = 1
+6     trajWrite = 1
+7     restartWrite = 10
+11     checkPoint = 1
+24      A:2
+---
+ATOM      1 COM  A       1       0.000   0.000   0.000
+ATOM      2 COM  A       2      40.000   0.000   0.000
+---

@@ -24,6 +24,7 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    bulk_population) cases=({both,birth}_{random,far,growth,held,cycle}) ;;
     mapped) cases=({radius,plane}_{random,wall}) ;;
     compartment) cases=(population inside outside {inside,outside}{0..3} double pair{1,2}_{held,cycle}) ;;
     explicit_plane)
@@ -91,7 +92,7 @@ for case in "${cases[@]}"; do
             args+=(--template "A=$src/A.mol")
         fi
         if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
-    elif [[ "${SUITE:-mixed}" == explicit_plane || "${SUITE:-mixed}" == compartment ]]; then
+    elif [[ "${SUITE:-mixed}" == bulk_population || "${SUITE:-mixed}" == explicit_plane || "${SUITE:-mixed}" == compartment ]]; then
         if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
     elif [[ "${SUITE:-mixed}" == multi_anchor ]]; then
         if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi

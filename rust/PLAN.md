@@ -417,3 +417,9 @@ Trace the compartment input separately from confinement in a sphere. Check the i
 Keep the default name lookup strict. Four inventory entries lack a template at the expected path. Add an explicit file mapping for the missing name. Check the internal template name and include the file content in checkpoint identity. Reject unused names and ambiguous choices. Test a renamed file inside the input directory and a user-selected file outside it. Keep missing sources visible in the unmodified inventory. Check the actual model after resolving a missing path since further errors can remain.
 
 For single-type bulk assembly, check complete-body sources and sinks independently. Reuse stable IDs and ordered removal of free bodies. Test zero initial count, linked survivors, source rejection, snapshot restoration after holes in the ID sequence and repeated removal of the last monomer. Use PBS for serial controls and statistical checks. Preserve all previous checkpoint formats for fixed populations.
+
+### Conditional fallback geometry and remaining models
+
+The parent clathrin_pioneer macro input has three active conditional rules with different angles from the zero-rate defaults. Use an explicit template mapping in a scratch copy. Verify which geometry the reference uses when the condition is active and how it handles the inactive rule. Preserve conflict detection for two active rules. The separate parent cross input references a missing site and should continue to fail until its intended template is available.
+
+Then address the mixed-state plane, the remaining spherical rigid-body geometry and the two-type plane with changing populations. Keep model loading, short trajectory comparisons, long statistical checks and restart compatibility separate. Confirm the provenance of any rate-only continuation before attempting a restart. Serial feature work, MPI and downstream cutover remain open.

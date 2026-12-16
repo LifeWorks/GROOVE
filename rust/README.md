@@ -839,3 +839,11 @@ target/debug/nerdss-rs -f "$p/parms.inp" --template "pip2=$p/macro/pip2.mol" --c
 ```
 
 The second command explicitly chooses a template from a related example. The original directory does not identify which copy was intended. Both choices pass model validation. The separate parent `parmsMacroRate.inp` still has incompatible geometry for the same product after supplying that template. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
+
+### Variable populations in rigid bulk assemblies
+
+A single stateless rigid type with three or more sites in a reflecting box can have a whole-body source, a free-body sink, or both. The pattern must list all sites in template order. The engine samples free monomers for removal, creates new bodies, then processes the existing particles. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
+
+Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
+
+Native v18 snapshots include the free-site order, next particle ID and endpoints of dimers that just separated. Two released bodies skip diffusion on that step. Their other sites can be closer than the contact radius until the next proposal. The exemption applies only to the released partners. Restore checks the former bond distance, endpoint order, release rule and absence of other bonds. The next proposal uses the ordinary overlap checks. Directly linked partners cannot add a second bond.

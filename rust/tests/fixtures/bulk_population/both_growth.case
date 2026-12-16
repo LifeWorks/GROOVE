@@ -1,0 +1,9 @@
++3     checkPoint = 1
+4     nItr = 11
+7     timeWrite = 1
+8     trajWrite = 1
+10     restartWrite = 10
+23     gag : 2
+53     onRate3Dka = 0.005 #M/s
+---
+---

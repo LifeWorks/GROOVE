@@ -5670,3 +5670,142 @@ mod mapped {
         assert!(!tmp.0.join("DATA").exists());
     }
 }
+
+mod bulk_population {
+    use super::*;
+    const DIR: &str = "tests/fixtures/bulk_population";
+    const BOTH: &str = "../sample_inputs/gag_coat/solution/parms.inp";
+    const BIRTH: &str = "../sample_inputs/RefinedGagSphere/R65/parm_R65.inp";
+    fn prepare(case: &str) -> Temp {
+        if case.starts_with("both_") {
+            line_edit_case(DIR, case, BOTH, &["gag.mol"])
+        } else {
+            line_edit_case(DIR, case, BIRTH, &["A_R65.mol"])
+        }
+    }
+    #[test]
+    fn serial_turnover_and_binding() {
+        for tag in ["both", "birth"] {
+            for case in ["random", "far", "growth", "held", "cycle"] {
+                let name = format!("{tag}_{case}");
+                let tmp = prepare(&name);
+                let model = if tag == "birth" {
+                    Model::load_with_template(tmp.input(), "A", tmp.0.join("A_R65.mol"))
+                } else {
+                    Model::load(tmp.input())
+                }
+                .unwrap();
+                let width = if tag == "birth" { 7 } else { 5 };
+                verify_trace(
+                    &tmp,
+                    &model,
+                    DIR,
+                    &name,
+                    || {
+                        match case {
+                            "random" | "growth" => Simulation::new(&model, 123),
+                            _ => Simulation::with_coordinates(&model, 123, tmp.0.join("coords")),
+                        }
+                        .unwrap()
+                    },
+                    |sim, counts| {
+                        let n = sim.population();
+                        let mut free = vec![n; width];
+                        for (a, b) in sim.links() {
+                            free[a.site] -= 1;
+                            free[b.site] -= 1;
+                        }
+                        assert_eq!(&counts[..width], free);
+                        assert_eq!(counts[width..].iter().sum::<usize>(), sim.links().count());
+                        if sim.iteration() == 10 && case == "growth" {
+                            assert_eq!(n, if tag == "birth" { 12 } else { 3 });
+                        }
+                    },
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn remove_free_particles_and_restore_with_id_gaps() {
+        for (n, rate) in [(1, "1e12"), (12, "500000")] {
+            let tmp = prepare("both_random");
+            tmp.replace("short.inp", "gag : 1", &format!("gag : {n}"));
+            tmp.replace("short.inp", "0.000033", "0");
+            tmp.replace(
+                "short.inp",
+                "onRate3Dka = 1\n",
+                &format!("onRate3Dka = {rate}\n"),
+            );
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::new(&model, 123).unwrap();
+            let path = tmp.0.join("state");
+            let mut gap = false;
+            for _ in 0..10 {
+                sim.step().unwrap();
+                gap |= sim
+                    .particle_ids()
+                    .enumerate()
+                    .any(|(i, id)| i as u64 != id.0);
+                let snapshot = sim.snapshot();
+                assert!(snapshot.starts_with("NERDSS-RS 18 "));
+                fs::write(&path, snapshot.replace("NERDSS-RS 18 ", "NERDSS-RS 7 ")).unwrap();
+                assert!(Simulation::restore(&model, &path).is_err());
+                fs::write(&path, &snapshot).unwrap();
+                sim = Simulation::restore(&model, &path).unwrap();
+                assert_eq!(sim.snapshot(), snapshot);
+            }
+            if n == 1 {
+                assert_eq!(sim.population(), 0);
+            } else {
+                assert!(gap && (1..12).contains(&sim.population()));
+            }
+        }
+    }
+
+    #[test]
+    fn released_pairs_require_valid_endpoints_and_release_distance() {
+        let tmp = prepare("both_cycle");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        sim.step().unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 0);
+        let snapshot = sim.snapshot();
+        let (_, body) = snapshot.split_once('\n').unwrap();
+        let marker = "\n1\n0 0 1 0\n";
+        assert!(body.contains(marker));
+        let path = tmp.0.join("damaged");
+        for line in [
+            "0",
+            "1\n0 0 0 0",
+            "1\n0 0 4 0",
+            "1\n0 4 1 3",
+            "2\n0 0 1 0\n0 0 1 0",
+        ] {
+            let data = body.replacen(marker, &format!("\n{line}\n"), 1);
+            let hash = digest_bytes(data.as_bytes());
+            fs::write(&path, format!("NERDSS-RS 18 {hash:016x}\n{data}")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err(), "{line}");
+        }
+    }
+    #[test]
+    fn initial_empty_population_and_strict_patterns() {
+        let tmp = prepare("both_growth");
+        tmp.replace("short.inp", "gag : 2", "gag : 0");
+        tmp.replace("short.inp", "0.005 #M/s", "0.05 #M/s");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        assert_eq!(sim.population(), 0);
+        for _ in 0..10 {
+            sim.step().unwrap();
+        }
+        assert!(sim.population() > 0);
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let pattern = "0 -> gag(homo,mem,rna,het1,het2)";
+        for bad in ["0 -> gag(homo,mem,rna,het1)", "0 -> gag(homo,mem,rna,het1,het1)", "0 -> gag(homo,mem,rna,het1,het2)\n    onRate3Dka = 0\n    0 -> gag(homo,mem,rna,het1,het2)"]{
+            fs::write(tmp.input(),text.replace(pattern,bad)).unwrap();
+            assert!(Model::load(tmp.input()).is_err(),"{bad}");
+        }
+    }
+}
