@@ -43,7 +43,7 @@ The default path replicates memory and performs a global exchange every step. Th
 
 The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.
 
-See the [C++ MPI comparison](../TESTING.md#c-mpi-reference) for the separate reference job. The original four-rank state-only example reports a growing population. The Rust runner preserves the original 108 particles through all 40 updates. The reference discrepancy is reproducible and its cause remains under investigation.
+See the [C++ MPI comparison](../TESTING.md#c-mpi-reference) for the separate reference job. The original four-rank state-only example reports a growing population. The Rust runner preserves the original 108 particles through all 40 updates. The ownership diagnostic found 16 duplicated IDs across partitions at step 40. The underlying C++ exchange error remains under investigation.
 
 ## Local motion on workers
 

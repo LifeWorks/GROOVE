@@ -30,6 +30,9 @@ impl Simulation<'_> {
 
     pub(crate) fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
+        if m.independent_plane() {
+            return Err("C++ export of independent planar points is unsupported".into());
+        }
         if m.rules.pair.is_some() {
             if !m.supports_serial_pairs() {
                 return Err(

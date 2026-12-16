@@ -114,6 +114,9 @@ impl<'a> Simulation<'a> {
         Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?)
     }
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
+        if model.independent_plane() {
+            return Err("C++ import of independent planar points is unsupported".into());
+        }
         if model.uses_dynamic_pairs() && !model.supports_serial_pairs() {
             return Err(
                 "C++ pair import requires stateless bulk point pairs with fixed population".into(),

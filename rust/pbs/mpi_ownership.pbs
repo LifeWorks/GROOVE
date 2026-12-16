@@ -1,0 +1,64 @@
+#!/bin/bash
+#PBS -N nerdss-mids
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=4gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the successful MPI reference job ID}"
+mkdir -p "$run/tmp" "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+grep -qx 'exit=0' "$ref/job.log"
+cp "$ref/source/bin/nerdss_mpi" "$ref/rank1/"{short.inp,A.mol} rust/pbs/mpi_ownership.pbs "$run/source/"
+cd "$run/source"
+sha256sum * >"$run/manifest.sha256"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+for ranks in 1 2 4;do
+    work="$run/rank$ranks"
+    mkdir "$work"
+    (
+        cd "$work"
+        cp "$run/source/A.mol" .
+        sed -E 's/.*pdbWrite *=.*/    pdbWrite = 1/' "$run/source/short.inp" >model.inp
+        grep -q 'pdbWrite = 1' model.inp
+        timeout 90s "${launch[@]}" -np "$ranks" "$run/source/nerdss_mpi" -f model.inp -s 123 >reference.log 2>&1
+        cmp mergeOUT/copy_numbers_time.dat "$ref/rank$ranks/mergeOUT/copy_numbers_time.dat"
+        python3 -B - "$ranks" <<'PY'
+from collections import defaultdict
+from pathlib import Path
+import csv
+import sys
+
+n = int(sys.argv[1])
+expected = set(range(108))
+with open("mergeOUT/copy_numbers_time.dat") as f:
+    samples = [sum(map(int,row[1:])) for row in list(csv.reader(f))[1:]]
+with open("ownership.csv","w",newline="") as f:
+    table = csv.writer(f)
+    table.writerow(["step","centers","unique","missing","duplicates","owners"])
+    for step in range(41):
+        owners = defaultdict(list)
+        for rank in range(n):
+            for line in Path(f"PDB/{rank}_{step}.cif").read_text().splitlines():
+                fields = line.split()
+                if fields[:1] == ["ATOM"] and fields[3] == "COM":
+                    owners[int(fields[5])].append((rank, *map(float,fields[7:10])))
+        total = sum(len(records) for records in owners.values())
+        missing = sorted(expected - owners.keys())
+        duplicates = {k:v for k,v in owners.items() if len(v)>1}
+        table.writerow([step,total,len(owners),missing,sorted(duplicates),duplicates])
+        if step % 5 == 0:
+            print(n,step,"count",samples[step//5],"centers",total,"unique",len(owners),"missing",len(missing),"duplicated",len(duplicates))
+PY
+    )
+done
+sha256sum --check --quiet "$run/manifest.sha256"

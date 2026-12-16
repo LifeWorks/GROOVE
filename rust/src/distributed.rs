@@ -153,6 +153,7 @@ impl Simulation<'_> {
             for &slot in slots {
                 let p = &mut self.particles[slot];
                 read_particle(&mut input, p)?;
+                p.validate_independent_plane(self.model)?;
                 if !p.inside(self.model.size)
                     || self.model.implicit.is_none()
                         && self

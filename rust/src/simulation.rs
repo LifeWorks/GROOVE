@@ -75,6 +75,14 @@ impl Particle {
         }
         Err(format!("failed to place {} after 1024 trials", t.name))
     }
+    pub(crate) fn validate_independent_plane(&self, model: &Model) -> Result<()> {
+        if model.independent_plane()
+            && (self.center[2] != -0.5 * model.size[2] || self.offsets != [[0.; 3]])
+        {
+            return Err("particle outside the lower membrane plane or nonzero site offset".into());
+        }
+        Ok(())
+    }
     pub fn inside(&self, size: Vec3) -> bool {
         (0..3).all(|i| {
             self.center[i].abs() <= size[i] / 2.

@@ -64,6 +64,7 @@ impl<'a> Simulation<'a> {
                     return Err("supplied center on wrong compartment side".into());
                 }
                 x.center = center;
+                x.validate_independent_plane(model)?;
                 if model
                     .sphere_radius()
                     .is_some_and(|r| !crate::sphere::inside(x, r))

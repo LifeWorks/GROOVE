@@ -489,3 +489,7 @@ These checks can proceed while the outstanding numerical and MPI differences sta
 ### Independent points on a plane
 
 Compare three independent flat-surface controls to an unmodified serial executable under PBS. Use a single point type, no rotation, identical diffusion in x and y, a fixed lower face and zero site offset. Check free motion, state changes and wall reflection at every frame. Require native restart after every step and exact RNG position. Reject off-plane coordinates, altered checkpoint geometry, incompatible rotations and unvalidated C++ imports or exports. Keep the existing pair and implicit surface validation unchanged.
+
+### Independent planar checkpoint bridge
+
+Inspect the original explicit plane template flag, planar geometry, particle and complex fields. Validate the count, lower face, mobility and singleton membership when importing. Emit a serial pair of checkpoint and random state only for the stateful point model covered by the bridge. Compare the midpoint import to the native state. Resume the Rust export in the original C++ program under PBS and compare the remaining coordinates, counts and final RNG state.

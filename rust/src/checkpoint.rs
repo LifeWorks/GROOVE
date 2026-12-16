@@ -387,6 +387,11 @@ impl<'a> Simulation<'a> {
         } else {
             (tokens.get()?, tokens.get()?)
         };
+        if model.independent_plane()
+            && (count != model.templates[0].copies || next_id != count as u64 || links != 0)
+        {
+            return Err("invalid independent planar population".into());
+        }
         if next_id < count as u64 || links > body.len() / 8 {
             return Err("invalid ID or link count".into());
         }
@@ -468,6 +473,7 @@ impl<'a> Simulation<'a> {
             {
                 return Err("particle outside sphere".into());
             }
+            p.validate_independent_plane(model)?;
             if !p.inside(model.size) {
                 return Err("particle outside box".into());
             }

@@ -108,6 +108,10 @@ cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
 cmp "$work/full/bound_pair_time.dat" rust/tests/fixtures/sphere_pair/many-pairs.txt
 ```
 
+### Independent points on the lower plane
+
+For a fixed population of one point type use `isLipid = true`, equal positive x and y diffusion, zero z diffusion and no rotation. The single site must be centered. Internal state changes are supported. Centers stay at z = −Lz/2. Off-plane input, incompatible checkpoints, sources and removal are rejected. Try `target/debug/nerdss-rs -f rust/tests/fixtures/flat_free/states.inp -s 123 --out planar-run`. The same input works in replicated MPI and local motion mode.
+
 ### Explicit planar point pairs
 
 The original planar validation example can be checked without allocating its 1,600 particles. Use PBS for the simulation.
@@ -116,7 +120,7 @@ The original planar validation example can be checked without allocating its 1,6
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp --check
 ```
 
-Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each template. Use one stateless site at the origin and reversible intrinsic rates. The center remains on the lower box face at z = −Lz/2, including in centered COM input and native restarts. The surface rate equals the intrinsic on-rate divided by length3Dto2D in nm, which defaults to twice sigma. Identical reactants double this rate. Independent reactions, implicit sites and planar macro rates are rejected.
+Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each template. Use one stateless site at the origin and reversible intrinsic rates. The center remains on the lower box face at z = −Lz/2, including in centered COM input and native restarts. The surface rate equals the intrinsic on-rate divided by length3Dto2D in nm, which defaults to twice sigma. Identical reactants double this rate. Combining these pair rules with independent reactions, implicit sites or planar macro rates is unsupported.
 
 The solver rounds the sum of in-plane diffusivities to the serial table resolution for encounters. It rounds bound surface mobility to the same resolution. The radial cutoff is `sigma + 7 sqrt(D dt)`. The supported interval for `sigma / sqrt(D dt)` is 0.1 through 10,000. The native algorithm computes the sink flux and density in Rust. Numerical differences from C++ can affect individual decisions near a probability threshold. See [TESTING.md](TESTING.md) for the separate mass balance and direct integration comparisons.
 

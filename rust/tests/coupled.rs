@@ -6221,3 +6221,94 @@ mod rotate_sphere {
         assert!(Simulation::restore(&model, &path).is_err());
     }
 }
+
+mod flat_free {
+    use super::*;
+    const DIR: &str = "tests/fixtures/flat_free";
+    #[test]
+    fn every_serial_frame_and_native_restart() {
+        for name in ["free", "states", "wall"] {
+            let tmp = Temp::new();
+            let model = Model::load(Path::new(DIR).join(format!("{name}.inp"))).unwrap();
+            assert!(model.is_planar() && !model.uses_dynamic_pairs());
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                name,
+                || {
+                    if name == "wall" {
+                        Simulation::with_coordinates(&model, 123, Path::new(DIR).join("wall.txt"))
+                    } else {
+                        Simulation::new(&model, 123)
+                    }
+                    .unwrap()
+                },
+                |s, counts| assert_eq!(s.population(), counts.iter().sum::<usize>()),
+            );
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_heights_offsets_and_serial_export() {
+        let tmp = Temp::new();
+        let root = Path::new(DIR);
+        let model = Model::load(root.join("wall.inp")).unwrap();
+        let coords = fs::read_to_string(root.join("wall.txt")).unwrap();
+        let invalid = tmp.0.join("bad.txt");
+        fs::write(&invalid, coords.replace("-10.000", " -9.000")).unwrap();
+        assert!(Simulation::with_coordinates(&model, 123, &invalid).is_err());
+        let mut sim = Simulation::with_coordinates(&model, 123, root.join("wall.txt")).unwrap();
+        let snap = sim.snapshot();
+        let body = snap.split_once('\n').unwrap().1;
+        for replacement in [" -9 0 0 0 ", " -10 1 0 0 "] {
+            let broken = body.replace(" -10 0 0 0 ", replacement);
+            assert_ne!(broken, body);
+            fs::write(
+                &invalid,
+                format!(
+                    "NERDSS-RS 2 {:016x}\n{broken}",
+                    digest_bytes(broken.as_bytes())
+                ),
+            )
+            .unwrap();
+            let error = Simulation::restore(&model, &invalid).err().unwrap();
+            assert!(error.contains("lower membrane plane"), "{error}");
+        }
+        let out = tmp.0.join("out");
+        assert!(sim.run_to_with_cpp(3, &out).is_err());
+        assert!(!out.exists());
+        assert!(Simulation::import_cpp(&model, &invalid, 123)
+            .err()
+            .unwrap()
+            .contains("planar"));
+    }
+
+    #[test]
+    fn rejects_incompatible_mobility_offset_and_sources() {
+        let tmp = Temp::new();
+        let root = Path::new(DIR);
+        let text = fs::read_to_string(root.join("states.inp")).unwrap();
+        let mol = fs::read_to_string(root.join("A.mol")).unwrap();
+        fs::write(tmp.input(), &text).unwrap();
+        for (before, after) in [
+            ("[20.0,20.0,0.0]", "[20,21,0]"),
+            ("[0,0,0]", "[0,0,1]"),
+            ("ser       0.0000    0.0000    0.0000", "ser 0 0 1"),
+        ] {
+            assert!(mol.contains(before));
+            fs::write(tmp.0.join("A.mol"), mol.replace(before, after)).unwrap();
+            assert!(Model::load(tmp.input()).is_err());
+        }
+        fs::write(tmp.0.join("A.mol"), mol).unwrap();
+        fs::write(
+            tmp.input(),
+            text.replace(
+                "start reactions",
+                "start reactions\n    0 -> A(ser~U)\n    rate = 1",
+            ),
+        )
+        .unwrap();
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}

@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N nerdss-flat
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the reference job ID}"
+mkdir -p "$run/source" "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+hostname
+git rev-parse HEAD
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+cp "$ref/bin/nerdss" "$run/source/"
+cp --parents rust/pbs/{flat_free.pbs,point_reference.py,extract.py} rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+export TMPDIR="$run/tmp"
+ulimit -c 0
+PYTHONPATH=rust/pbs python3 -B - "$run" <<'PY'
+from pathlib import Path
+from point_reference import run_trace
+import sys
+root = Path(sys.argv[1])
+templates = Path("rust/tests/fixtures/flat_free").resolve()
+for case in ("free", "states", "wall"):
+    model = (templates / f"{case}.inp").read_text()
+    coords = (templates / "wall.txt").read_text() if case == "wall" else None
+    run_trace(root / case, Path("nerdss").resolve(), model, 1 if coords else 12,
+              10, coords, templates=templates)
+PY
+sha256sum --check --quiet "$run/manifest.sha256"

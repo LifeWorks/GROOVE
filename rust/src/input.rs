@@ -523,11 +523,10 @@ impl Template {
                 || dr != [0.; 3]
                 || sites.len() != 1
                 || sites[0].offset != [0., 0., sites[0].offset[2]]
-                || sites[0].offset[2] < 0.
-                || (!sites[0].states.is_empty() && !assembly))
+                || sites[0].offset[2] < 0.)
         {
             return Err(
-                "expected a planar point with isotropic xy diffusion, no rotation or states".into(),
+                "expected a planar point with isotropic xy diffusion and no rotation".into(),
             );
         }
         let radius = sites
@@ -1001,6 +1000,10 @@ impl Model {
             || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 14 | 41)
             || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
             || doc.molecules.len() == 5 && matches!(doc.reactions.len(), 47 | 48 | 50);
+        let flat_free = doc.molecules.len() == 1
+            && geometry.is_none()
+            && !spherical
+            && doc.reactions.iter().all(|r| !r.expression.contains('<'));
         for (name, num) in doc.molecules {
             let file = match mapped {
                 Some((target, file)) if target == name => file.to_owned(),
@@ -1021,7 +1024,7 @@ impl Model {
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
                 return Err("diffusion variance overflow".into());
             }
-            if t.planar && !t.sites[0].states.is_empty() && !state_plane {
+            if t.planar && !t.sites[0].states.is_empty() && !state_plane && !flat_free {
                 return Err("unsupported stateful planar particle".into());
             }
             templates.push(t);
@@ -1218,7 +1221,17 @@ impl Model {
                 return Err("only interior compartment bodies may form bonds".into());
             }
         }
-        if planar && !localization && rules.pair.is_none() {
+        if flat_free && planar {
+            if localization
+                || !rules.population_rows.is_empty()
+                || !rules.sources.is_empty()
+                || !rules.removal.is_empty()
+            {
+                return Err(
+                    "independent planar points require a centered site and fixed population".into(),
+                );
+            }
+        } else if planar && !localization && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());
         }
         Ok(Self {
@@ -1310,6 +1323,12 @@ impl Model {
     /// Whether all particles are constrained to the lower face of the box.
     pub fn is_planar(&self) -> bool {
         self.templates.iter().all(|t| t.planar)
+    }
+    pub(crate) fn independent_plane(&self) -> bool {
+        self.rules.pair.is_none()
+            && self.assembly.is_none()
+            && self.implicit.is_none()
+            && self.is_planar()
     }
     /// True for models with explicit particles both in solution and on the plane.
     pub fn is_mixed(&self) -> bool {
