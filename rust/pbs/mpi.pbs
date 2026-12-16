@@ -22,7 +22,7 @@ rustc -V
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi.pbs "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cp -R rust/mpi/src "$run/source/rust/mpi/"
-cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
+cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol,*.links,crossing.txt} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
 cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j1 --locked --offline
@@ -34,13 +34,13 @@ serial="$run/cargo/debug/nerdss-rs"
 parallel="$run/cargo/debug/nerdss-rs-mpi"
 # One PBS chunk. Only launch on the assigned host.
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
-for name in rigid growth zero reuse free wall states source removal;do
+for name in rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
     model="$run/models/$name"
     mkdir "$model"
     base=rust/tests/fixtures
     templates=sample_inputs/VALIDATE_SUITE
     case "$name" in
-        rigid) cp "$base"/rigid/*.mol "$model/"; input="$base/rigid/box.inp" ;;
+        rigid|linked|linked_sphere|ring) cp "$base"/rigid/*.mol "$model/"; input="$base/rigid/box.inp" ;;
         zero|reuse|growth) cp "$templates"/create_destroy/*.mol "$model/";input="$base/independent/$name.inp" ;;
         source|removal) cp "$templates"/create_destroy/*.mol "$model/";input="$base/free_sphere/$name.inp" ;;
         *) cp "$templates"/unimolecular_reverse/*.mol "$model/";input="$base/free_sphere/$name.inp" ;;
@@ -48,6 +48,15 @@ for name in rigid growth zero reuse free wall states source removal;do
     cp "$input" "$model/model.inp"
     common=(-f "$model/model.inp")
     start=(-s 123)
+    case "$name" in
+        linked|linked_sphere)
+            start+=(-c "$base/rigid/crossing.txt" --links "$base/rigid/pairs.links")
+            if [[ "$name" == linked_sphere ]];then
+                sed -i 's/^    waterBox = .*/    isSphere = true\n    sphereR = 12/' "$model/model.inp"
+            fi
+            ;;
+        ring) start+=(-c "$base/rigid/crossing.txt" --links "$base/rigid/ring.links") ;;
+    esac
     if [[ "$name" == wall ]];then start+=(-c "$base/free_sphere/wall.txt");fi
     out="$run/results/$name"
     mkdir "$out"

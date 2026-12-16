@@ -1,6 +1,6 @@
 # Experimental Open MPI runner
 
-`nerdss-rs-mpi` distributes the motion of independent particles in reflecting boxes and spheres. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
+`nerdss-rs-mpi` distributes the motion of independent particles and fixed groups in reflecting boxes and spheres. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
 
 ## Run the regression on this cluster
 
@@ -17,7 +17,7 @@ mpiexec -np 2 "$exe" -f "$input" -s 123 --until 3 --out "$run/first"
 mpiexec -np 4 "$exe" -f "$input" -r "$run/first/restart.rsdat" --out "$run/rest"
 ```
 
-The example uses unlinked bodies. The MPI runner accepts `-f FILE`, `-s SEED`, `-c PDB`, `-r SNAPSHOT`, `--until ITER` and `--out DIR`. The default seed is 1. The default output directory is DATA. Restart includes the seed state, positions, states, allocation cursor and sampling order. Supplying replacement positions or a seed with a restart is an error. All processes must see identical model files and the same arguments. Rank zero writes the serial file formats. Either executable can continue the other's independent-particle snapshot.
+The example uses unlinked bodies. To constrain two pairs, pass `--links rust/tests/fixtures/rigid/pairs.links` on the first run. The native checkpoint preserves the links. A new link file on restart is an error. Cross-domain groups belong to the rank containing the center of their lowest-ID member. All members move together and the group is reassigned at the next step. An isolated particle's owner is determined by its own center. The MPI runner accepts `-f FILE`, `-s SEED`, `-c PDB`, `-r SNAPSHOT`, `--until ITER` and `--out DIR`. The default seed is 1. The default output directory is DATA. Restart includes the seed state, positions, states, allocation cursor and sampling order. Supplying replacement positions or a seed with a restart is an error. All processes must see identical model files and the same arguments. Rank zero writes the serial file formats. Either executable can continue the other's independent-particle snapshot.
 
 ## Ownership and communication
 
@@ -29,6 +29,6 @@ Messages start with the eight bytes `NRSX 01 00 00 00`, where NRSX is ASCII and 
 
 ## Limits
 
-This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. Fixed links and reactions between particles or with implicit carriers are rejected. C++ MPI restart files and rank-local output formats are outside this path. The tests compare to native Rust serial trajectories. No C++ MPI equivalence is implied.
+This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. Reactions between particles or with implicit carriers are rejected. C++ MPI restart files and rank-local output formats are outside this path. The tests compare to native Rust serial trajectories. No C++ MPI equivalence is implied.
 
 The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.

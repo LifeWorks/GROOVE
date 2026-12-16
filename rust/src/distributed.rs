@@ -1,4 +1,4 @@
-//! Deterministic distributed propagation of independent particles.
+//! Deterministic distributed propagation of independent particles and fixed groups.
 //!
 //! Every rank retains the same model, slot order, random stream and population.
 //! Only the owner transforms a particle. All ranks replace the old positions
@@ -174,18 +174,23 @@ impl Simulation<'_> {
         let mut owners = vec![Vec::new(); domain.ranks];
         for (slot, p) in self.particles.iter().enumerate() {
             if !skip[slot] {
-                owners[domain.at(p.center[0], self.model.size[0])?].push(slot);
+                // Components are in particle ID order, even when storage
+                // slots change. Keep all members on the lowest ID's rank.
+                let root = self.complexes.members(p.id).map_or(slot, |group| group[0]);
+                owners[domain.at(self.particles[root].center[0], self.model.size[0])?].push(slot);
             }
         }
         let mut out = header(self, domain.ranks, rank, owners[rank].len());
-        let mut local = owners[rank].iter().copied().peekable();
+        let mut local = vec![false; self.population()];
+        for &slot in &owners[rank] {
+            local[slot] = true;
+        }
         for (slot, p) in self.particles.iter_mut().enumerate() {
-            if skip[slot] {
+            if skip[slot] || self.complexes.linked(p.id) {
                 continue;
             }
-            if local.next_if_eq(&slot).is_some() {
+            if local[slot] {
                 p.diffuse_bulk(self.model, &mut self.rng)?;
-                write_particle(&mut out, p);
             } else {
                 // The Gaussian sampler has a variable draw count. Preserve
                 // the serial stream on ranks that do not own this transform.
@@ -193,6 +198,18 @@ impl Simulation<'_> {
                 self.rng.displacement(t.d, self.model.dt);
                 self.rng.displacement(t.dr, self.model.dt);
             }
+        }
+        for group in &self.complexes.groups {
+            crate::rigid::propagate_owned(
+                self.model,
+                &mut self.particles,
+                group,
+                &mut self.rng,
+                local[group[0]],
+            )?;
+        }
+        for &slot in &owners[rank] {
+            write_particle(&mut out, &self.particles[slot]);
         }
         seal(&mut out);
         self.merge_motion(&owners, world.gather(&out)?)
@@ -217,7 +234,7 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    /// Run the same independent model and seed or restart on every rank.
+    /// Run the same independent or fixed-group model and seed or restart on every rank.
     /// Only rank zero opens the output directory. A transport error discards
     /// the uncommitted step. Callers must terminate the group on any error.
     pub fn run_distributed(
@@ -230,12 +247,10 @@ impl Simulation<'_> {
         {
             return Err("invalid rank or target iteration".into());
         }
-        if self.model.rules.pair.is_some()
-            || self.model.uses_assembly()
-            || self.model.uses_implicit_surface()
-            || !self.complexes.groups.is_empty()
-        {
-            return Err("distributed propagation requires independent particles".into());
+        if self.model.uses_dynamic_pairs() {
+            return Err(
+                "distributed propagation requires independent particles or fixed groups".into(),
+            );
         }
         let domain = Partition::new(world.size(), world.size())?;
         self.agree(world, end)?;
@@ -317,9 +332,25 @@ mod tests {
     }
     #[test]
     fn crossing_ranks_and_empty_parts_reproduce_serial_motion() {
+        check_moves(false);
+    }
+
+    #[test]
+    fn components_stay_together_across_partitions() {
+        check_moves(true);
+    }
+
+    fn check_moves(linked: bool) {
         let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
         for ranks in [1, 2, 4, 8] {
             let mut reference = Simulation::new(&model, 123).unwrap();
+            if linked {
+                reference
+                    .load_links("tests/fixtures/rigid/pairs.links")
+                    .unwrap();
+                reference.particles[0].center = [-4., 0., 0.];
+                reference.particles[1].center = [4., 0., 0.];
+            }
             let domain = Partition::new(17, ranks).unwrap();
             let mut copies = vec![reference.clone(); ranks];
             let mut changes = 0;
@@ -329,7 +360,12 @@ mod tests {
                 let mut groups = vec![vec![]; ranks];
                 for (i, (a, b)) in old.particles.iter().zip(&reference.particles).enumerate() {
                     let owner = |p: &Particle| domain.at(p.center[0], model.size[0]).unwrap();
-                    groups[owner(a)].push(i);
+                    let leader = match (linked, i) {
+                        (true, 1) => 0,
+                        (true, 4) => 2,
+                        _ => i,
+                    };
+                    groups[owner(&old.particles[leader])].push(i);
                     changes += usize::from(owner(a) != owner(b));
                 }
                 let mut packets = vec![];
@@ -391,10 +427,12 @@ mod tests {
         }
     }
     #[test]
-    fn linked_particles_are_rejected_before_output() {
-        let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+    fn dynamic_links_are_rejected_before_output() {
+        let mut model =
+            Model::load("../sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp").unwrap();
+        model.templates[0].copies = 2;
+        model.templates[0].groups[0].0 = 2;
         let mut sim = Simulation::new(&model, 123).unwrap();
-        sim.load_links("tests/fixtures/rigid/pairs.links").unwrap();
         assert!(sim
             .run_distributed(1, ".", &mut Damage(0))
             .unwrap_err()

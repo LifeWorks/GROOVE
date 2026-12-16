@@ -33,7 +33,7 @@ Structure-Resolved Reaction-Diffusion Simulation Software by Johnson Lab, JHU
 
 The [Rust guide](rust/README.md) covers the serial subset for independent particles, fixed rigid groups and reversible 3D, planar and mixed-dimensional point pairs, rigid multi-site assembly, spatial queries, offline tests, PBS jobs and restart formats. See the [migration plan](rust/PLAN.md) and [current handoff](rust/STATUS.md) before continuing development. The C++ builds below remain available for the full simulation feature set.
 
-The separate [Rust Open MPI runner](rust/mpi/README.md) supports independent particles and native restart across different rank counts.
+The separate [Rust Open MPI runner](rust/mpi/README.md) supports independent particles, fixed groups and native restart across different rank counts.
 
 ### Installation
 

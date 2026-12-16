@@ -50,6 +50,18 @@ pub(crate) fn propagate(
     indices: &[usize],
     rng: &mut Rng,
 ) -> Result<()> {
+    propagate_owned(model, particles, indices, rng, true)
+}
+
+// Ranks holding replicas consume the component's random draws in the
+// same order. Only its owner computes and commits the transformed poses.
+pub(crate) fn propagate_owned(
+    model: &Model,
+    particles: &mut [Particle],
+    indices: &[usize],
+    rng: &mut Rng,
+    owned: bool,
+) -> Result<()> {
     let mut body = Body::properties(indices.iter().map(|&i| {
         let p = &particles[i];
         let t = &model.templates[p.kind];
@@ -64,6 +76,9 @@ pub(crate) fn propagate(
     }
     let translation = rng.displacement(body.d, model.dt);
     let angles = rng.displacement(body.dr, model.dt);
+    if !owned {
+        return Ok(());
+    }
     let compartment = model.compartment.as_ref();
     let interior = compartment.filter(|_| particles[indices[0]].kind == 1);
     if let Some(radius) = model.sphere_radius().or_else(|| interior.map(|c| c.radius)) {

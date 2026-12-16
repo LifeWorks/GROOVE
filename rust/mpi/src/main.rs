@@ -4,7 +4,7 @@ use nerdss_rs::{distributed::Exchange, Model, Simulation};
 use std::{collections::BTreeMap, env, process::ExitCode};
 
 const USAGE: &str =
-    "nerdss-rs-mpi -f FILE [-s SEED [-c PDB] | -r SNAPSHOT] [--until ITER] [--out DIR]";
+    "nerdss-rs-mpi -f FILE [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT] [--until ITER] [--out DIR]";
 
 fn execute(world: &mut transport::World) -> Result<(), String> {
     let mut args = env::args().skip(1);
@@ -18,7 +18,7 @@ fn execute(world: &mut transport::World) -> Result<(), String> {
         }
         if !matches!(
             flag.as_str(),
-            "-f" | "-s" | "-c" | "-r" | "--out" | "--until"
+            "-f" | "-s" | "-c" | "--links" | "-r" | "--out" | "--until"
         ) {
             return Err(format!("unknown option {flag}\n{USAGE}"));
         }
@@ -37,8 +37,11 @@ fn execute(world: &mut transport::World) -> Result<(), String> {
         .transpose()?
         .unwrap_or_else(|| model.last_iteration());
     let mut sim = if let Some(path) = options.get("-r") {
-        if options.contains_key("-s") || options.contains_key("-c") {
-            return Err("cannot replace RNG or positions on restart".into());
+        if options.contains_key("-s")
+            || options.contains_key("-c")
+            || options.contains_key("--links")
+        {
+            return Err("cannot replace RNG, positions or links on restart".into());
         }
         Simulation::restore(&model, path)?
     } else {
@@ -53,6 +56,9 @@ fn execute(world: &mut transport::World) -> Result<(), String> {
             Simulation::new(&model, seed)?
         }
     };
+    if let Some(path) = options.get("--links") {
+        sim.load_links(path)?;
+    }
     let dir = options.get("--out").map(String::as_str).unwrap_or("DATA");
     sim.run_distributed(end, dir, world)?;
     if world.rank() == 0 {
