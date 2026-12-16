@@ -423,3 +423,7 @@ For single-type bulk assembly, check complete-body sources and sinks independent
 The parent clathrin_pioneer macro input has three active conditional rules with different angles from the zero-rate defaults. Use an explicit template mapping in a scratch copy. Verify which geometry the reference uses when the condition is active and how it handles the inactive rule. Preserve conflict detection for two active rules. The separate parent cross input references a missing site and should continue to fail until its intended template is available.
 
 Then address the mixed-state plane, the remaining spherical rigid-body geometry and the two-type plane with changing populations. Keep model loading, short trajectory comparisons, long statistical checks and restart compatibility separate. Confirm the provenance of any rate-only continuation before attempting a restart. Serial feature work, MPI and downstream cutover remain open.
+
+### Two independent rigid sources
+
+The next box has an implicit plane with zero association rates, two soluble types, independent creation rows and no removal. Verify per-type counts, insertion order and ID continuity through growth and restart. Keep zero-rate products in the output. Check whether a near-wall visit consumes random draws. Compare the two sources separately and together, plus binding of separate types. Reject active capture until its geometry has its own reference tests. Continue with the remaining spherical motion and restart work.

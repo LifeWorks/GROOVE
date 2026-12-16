@@ -217,6 +217,8 @@ impl<'a> Simulation<'a> {
                 17
             } else if self.model.multi_anchor() {
                 15
+            } else if self.model.state_plane() {
+                19
             } else if self.model.explicit_network() {
                 16
             } else if self.model.surface_network() {
@@ -299,6 +301,14 @@ impl<'a> Simulation<'a> {
         }
         let version = if version == "NERDSS-RS 15" {
             "NERDSS-RS 14"
+        } else {
+            version
+        };
+        if (version == "NERDSS-RS 19") != model.state_plane() {
+            return Err("incompatible plane state checkpoint".into());
+        }
+        let version = if model.state_plane() {
+            "NERDSS-RS 16"
         } else {
             version
         };

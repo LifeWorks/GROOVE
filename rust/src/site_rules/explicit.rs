@@ -1,18 +1,49 @@
-//! One explicit planar species, a rotating adapter and a soluble body.
+//! Explicit planar points, rotating adapters and soluble bodies.
+//! The optional fourth type can switch the state of a free planar point.
 use super::{Assembly, Product, Reaction, Result, Template};
+use crate::reaction::Pattern;
+
+fn conversion(row: &mut Reaction, t: &[Template]) -> Result<()> {
+    let bad = "expected a single irreversible state change at the free plane site";
+    let (left, right) = row.expression.split_once("->").ok_or(bad)?;
+    let (a, b) = left.split_once('+').ok_or(bad)?;
+    let (c, d) = right.split_once('+').ok_or(bad)?;
+    let catalyst = Pattern::parse(a, t)?;
+    let before = Pattern::parse(b, t)?;
+    let after = Pattern::parse(d, t)?;
+    if a != c
+        || catalyst.kind != 3
+        || before.kind != 0
+        || after.kind != 0
+        || before.state != Some(0)
+        || after.state != Some(1)
+        || !row.fields.contains_key("onrate3dka")
+        || row.fields.insert("offratekb".into(), "0".into()).is_some()
+    {
+        return Err(bad.into());
+    }
+    // Reuse the encounter geometry compiler. A transient encounter never
+    // enters the stored bond graph or the list of bound species.
+    let bound = |s: &str| format!("{}!1)", s.trim_end_matches(')'));
+    row.expression = format!("{left}<->{}.{}", bound(a), bound(b));
+    Ok(())
+}
 
 pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<Assembly> {
-    let [plane, rod, body] = t else {
+    let [plane, rod, body, extra @ ..] = t else {
         return Err("missing explicit surface type".into());
     };
+    let stateful = extra.len() == 1;
     if !plane.planar
-        || rod.sites.len() != 2
+        || plane.sites[0].states.len() != 2 * usize::from(stateful)
+        || plane.groups.iter().any(|(_, s)| s != &[0])
+        || rod.sites.len() != 2 + usize::from(stateful)
         || body.sites.len() != 6
         || t.iter().any(|t| {
             t.mass <= 0.
                 || t.transitions.is_some()
                 || t.implicit
-                || t.sites.iter().any(|s| !s.states.is_empty())
+                || (!t.planar && t.sites.iter().any(|s| !s.states.is_empty()))
         })
         || t[1..]
             .iter()
@@ -26,10 +57,26 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     let mut arm = None;
     let mut anchor = None;
     let (mut tips, mut legs) = (0u64, 0u64);
-    for row in rows {
+    let mut source = None;
+    let mut link = None;
+    if stateful {
+        crate::angles::validate_pose(rod, &rod.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
+        if extra[0].sites.len() != 2
+            || extra[0].sites[0].offset == [0.; 3]
+            || extra[0].sites[0].offset != extra[0].sites[1].offset.map(|x| -x)
+        {
+            return Err("expected opposed switching sites".into());
+        }
+    }
+    for mut row in rows {
         let line = row.line;
-        let p = Product::compile(row, t, dt, true, &products)
+        let switch = stateful && !row.expression.contains("<->");
+        if switch {
+            conversion(&mut row, t)?;
+        }
+        let mut p = Product::compile(row, t, dt, true, &products)
             .map_err(|e| format!("reaction line {line}: {e}"))?;
+        p.converts = switch;
         if !p.can_bind()
             || p.rates[0].required != [Default::default(); 2]
             || products.iter().any(|q| q.matches(p.kinds, p.sites))
@@ -43,10 +90,22 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
                 arm = Some(a);
                 tips |= 1 << b;
             }
+            [3, 0] if switch && source.is_none() => source = Some(a),
+            [3, 1] if stateful && link.is_none() => link = Some([a, b]),
             [2, 2] => legs |= (1 << a) | (1 << b),
             _ => return Err("invalid explicit surface network".into()),
         }
         products.push(p);
+    }
+    if stateful {
+        let [end, adapter] = link.ok_or("missing fourth-type bond")?;
+        if source.is_none()
+            || source == Some(end)
+            || arm == Some(adapter)
+            || anchor == Some(adapter)
+        {
+            return Err("switch and bond sites must be separate".into());
+        }
     }
     let base = rod.sites[anchor.ok_or("missing planar anchor")?].offset;
     if base[2] >= 0.

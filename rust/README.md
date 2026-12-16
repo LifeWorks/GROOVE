@@ -847,3 +847,9 @@ A single stateless rigid type with three or more sites in a reflecting box can h
 Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
 
 Native v18 snapshots include the free-site order, next particle ID and endpoints of dimers that just separated. Two released bodies skip diffusion on that step. Their other sites can be closer than the contact radius until the next proposal. The exemption applies only to the released partners. Restore checks the former bond distance, endpoint order, release rule and absence of other bonds. The next proposal uses the ordinary overlap checks. Directly linked partners cannot add a second bond.
+
+### State changes at an explicit plane
+
+`sample_inputs/enzyme/parms_clat_enzyme.inp` uses a plane point with two ordered states. The initial state can bind the three-site adapter or change state in a collision with the fourth type. Only a free plane site can change state. The collision aligns the two components and restores their joint center of mass in the plane. Both components skip further movement during that step. The contact leaves no bond, contributes no association event and has no bound-product column in the copy table. The state observable counts converted plane points.
+
+The converted state is terminal in this model. Native v19 checkpoints keep the plane state, free-site order and encounter history. They reject an initially converted point, a bond involving a converted point or a bond recorded for the transient collision. The ten-step control includes the supplied 6,410-particle population. The original input requests a billion iterations. Use PBS for production-sized computations.

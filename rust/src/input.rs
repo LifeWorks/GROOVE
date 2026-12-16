@@ -524,7 +524,7 @@ impl Template {
                 || sites.len() != 1
                 || sites[0].offset != [0., 0., sites[0].offset[2]]
                 || sites[0].offset[2] < 0.
-                || !sites[0].states.is_empty())
+                || (!sites[0].states.is_empty() && !assembly))
         {
             return Err(
                 "expected a planar point with isotropic xy diffusion, no rotation or states".into(),
@@ -981,7 +981,11 @@ impl Model {
         }
         remaining(&b)?;
         let mut templates = vec![];
-        let explicit = doc.molecules.len() == 3 && doc.reactions.len() == 10 && geometry.is_none();
+        let state_plane =
+            doc.molecules.len() == 4 && doc.reactions.len() == 12 && geometry.is_none();
+        let explicit =
+            (doc.molecules.len() == 3 && doc.reactions.len() == 10 && geometry.is_none())
+                || state_plane;
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
             || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6 | 39)
             || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 41)
@@ -1006,6 +1010,9 @@ impl Model {
             .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
                 return Err("diffusion variance overflow".into());
+            }
+            if t.planar && !t.sites[0].states.is_empty() && !state_plane {
+                return Err("unsupported stateful planar particle".into());
             }
             templates.push(t);
         }
@@ -1074,6 +1081,13 @@ impl Model {
                     spherical,
                 )?);
                 (Rules::default(), None)
+            } else if state_plane
+                && !localization
+                && templates
+                    .iter()
+                    .any(|t| t.planar && !t.sites[0].states.is_empty())
+            {
+                return Err("expected explicit surface state model".into());
             } else if localization {
                 if geometry.is_some() {
                     return Err("unexpected assembly parameters for a membrane network".into());
@@ -1205,6 +1219,9 @@ impl Model {
     }
     pub(crate) fn multi_anchor(&self) -> bool {
         self.reservoir().is_some_and(|r| r.multi())
+    }
+    pub(crate) fn state_plane(&self) -> bool {
+        self.explicit_network() && self.templates.len() == 4
     }
     pub(crate) fn explicit_network(&self) -> bool {
         self.surface_network() && self.reservoir().is_none()

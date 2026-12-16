@@ -201,6 +201,25 @@ impl EventTables {
         for n in self.labels.values_mut() {
             *n = 0;
         }
+        if sim.model.state_plane() {
+            if let Some(label) = sim
+                .model
+                .assembly
+                .as_ref()
+                .unwrap()
+                .products
+                .iter()
+                .find(|p| p.converts)
+                .and_then(|p| p.observable.as_ref())
+            {
+                let changed = sim
+                    .particles
+                    .iter()
+                    .filter(|p| p.kind == 0 && p.states[0] == 1)
+                    .count();
+                *self.labels.get_mut(label).expect("state observable") += changed;
+            }
+        }
         if let Some(plane) = sim.model.reservoir() {
             let products = &sim.model.assembly.as_ref().unwrap().products;
             for (i, (p, &attached)) in sim.particles.iter().zip(&sim.sites.attached).enumerate() {

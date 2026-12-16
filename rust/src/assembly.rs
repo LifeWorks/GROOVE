@@ -598,6 +598,17 @@ impl Simulation<'_> {
                 }
             }
         }
+        if product.converts {
+            // Only the encounter pose survives. The two bodies remain in
+            // their original components and no association is counted.
+            trial.complexes = self.complexes.clone();
+            trial.particles[j].states[b.site] = 1;
+            for &slot in left.iter().chain(&right) {
+                frozen[slot] = true;
+            }
+            *self = trial;
+            return Ok(());
+        }
         let mut size = left.len().min(right.len());
         if left.len() == 1 && right.len() == 1 {
             size = 0
@@ -755,7 +766,9 @@ impl Simulation<'_> {
                 if draw < prob {
                     selected[i] = true;
                     trial.bind_sites(rule, key, &mut frozen)?;
-                    if trial.partner(a) == Some(b) {
+                    if trial.partner(a) == Some(b)
+                        || (self.model.state_plane() && frozen[x] && frozen[y])
+                    {
                         cleared[x] = true;
                         cleared[y] = true;
                     }
@@ -966,6 +979,9 @@ impl Simulation<'_> {
         for p in &self.particles {
             let template = &self.model.templates[p.kind];
             if template.planar {
+                if self.model.state_plane() && self.iteration == 0 && p.states[0] != 0 {
+                    return Err("invalid initial plane state".into());
+                }
                 if distance(p.offsets[0], template.sites[0].offset) > 1e-8
                     || (p.center[2] + self.model.size[2] / 2.).abs() > 1e-8
                 {
@@ -1011,7 +1027,8 @@ impl Simulation<'_> {
                 return Err("duplicate network partners".into());
             }
             if rule.lookup(self, [a, b]).is_none_or(|p| {
-                !p.can_bind()
+                p.converts
+                    || !p.can_bind()
                     || (rule.local
                         && (!self.model.surface_network()
                             || (p.kinds == [1, 1]

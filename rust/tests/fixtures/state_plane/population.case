@@ -1,0 +1,18 @@
+3     nItr = 11
+5     timeWrite = 1
+6     trajWrite = 1
+7     restartWrite = 10
+8     checkPoint = 1
+---
+---
+Time (s),ap2Mem,leg,pip2P
+1e-07,0,0,0
+2e-07,0,0,0
+3e-07,0,0,0
+4e-07,0,0,0
+5e-07,0,0,0
+6e-07,0,0,0
+7e-07,0,0,0
+8e-07,0,0,0
+9e-07,0,0,0
+1e-06,0,0,0

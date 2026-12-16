@@ -48,7 +48,7 @@ impl Simulation<'_> {
             write!(out, ",{}", rule.product)?;
         }
         if let Some(rule) = &self.model.assembly {
-            for product in &rule.products {
+            for product in rule.products.iter().filter(|p| !p.converts) {
                 write!(out, ",{}", product.label)?;
             }
         }
@@ -227,8 +227,10 @@ impl Simulation<'_> {
             for (a, b) in self.links() {
                 counts[rule.index(self, [a, b]).expect("validated product")] += 1;
             }
-            for n in counts {
-                write!(out, ",{n}")?;
+            for (product, n) in rule.products.iter().zip(counts) {
+                if !product.converts {
+                    write!(out, ",{n}")?;
+                }
             }
         }
         writeln!(dimers)?;

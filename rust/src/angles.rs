@@ -874,7 +874,32 @@ impl Simulation<'_> {
             [true, true] if !self.model.wide_sites() => {}
             _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
         }
-        if self.model.surface_network() && !anchored.contains(&true) {
+        let state_change = self.model.state_plane()
+            && self
+                .model
+                .assembly
+                .as_ref()
+                .and_then(|r| r.lookup(self, ends))
+                .is_some_and(|p| p.converts);
+        if state_change {
+            // A catalytic collision restores the in-plane center of mass
+            // after rotation, unlike formation of a persistent planar bond.
+            let mut delta = [0.; 2];
+            let mut total = 0.;
+            for (i, p) in groups.iter().flat_map(|g| &g.members) {
+                let mass = self.model.templates[p.kind].mass;
+                total += mass;
+                for (k, v) in delta.iter_mut().enumerate() {
+                    *v += mass * (self.particles[*i].center[k] - p.center[k]);
+                }
+            }
+            for (_, p) in groups.iter_mut().flat_map(|g| &mut g.members) {
+                for (k, v) in delta.iter().enumerate() {
+                    p.center[k] += v / total;
+                }
+            }
+        }
+        if state_change || self.model.surface_network() && !anchored.contains(&true) {
             reflect_join(&mut groups, self.model.size)?;
         }
         let separation = distance(groups[0].anchor(), groups[1].anchor());

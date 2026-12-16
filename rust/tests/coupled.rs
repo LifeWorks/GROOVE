@@ -5875,3 +5875,131 @@ mod fallback {
         }
     }
 }
+
+mod state_plane {
+    use super::*;
+    const DIR: &str = "tests/fixtures/state_plane";
+    fn prepare(case: &str) -> Temp {
+        line_edit_case(
+            DIR,
+            case,
+            "../sample_inputs/enzyme/parms_clat_enzyme.inp",
+            &["pip2.mol", "ap2.mol", "clat.mol", "syn.mol"],
+        )
+    }
+    fn check(case: &str) {
+        let tmp = prepare(case);
+        let model = Model::load(tmp.input()).unwrap();
+        let [m, a, b, c] = if case == "population" {
+            [6000, 300, 100, 10]
+        } else {
+            [1; 4]
+        };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            case,
+            || {
+                if matches!(case, "random" | "population") {
+                    Simulation::new(&model, 123).unwrap()
+                } else {
+                    Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap()
+                }
+            },
+            |s, r| {
+                assert_eq!(r.len(), 24);
+                assert_eq!(s.population(), m + a + b + c);
+                assert_eq!(s.links().count(), r[13..].iter().sum::<usize>());
+                assert_eq!(r[0] + r[1] + r[13], m);
+                assert_eq!(
+                    [
+                        r[2] + r[13],
+                        r[3] + r[14..17].iter().sum::<usize>(),
+                        r[4] + r[23]
+                    ],
+                    [a; 3]
+                );
+                for i in 0..3 {
+                    assert_eq!(r[8 + i] + r[14 + i], b);
+                }
+                assert_eq!(
+                    [
+                        r[5] + r[17] + r[18] + 2 * r[20],
+                        r[6] + r[17] + r[19] + 2 * r[21],
+                        r[7] + r[18] + r[19] + 2 * r[22]
+                    ],
+                    [b; 3]
+                );
+                assert_eq!([r[11] + r[23], r[12]], [c; 2]);
+                if case == "switch" {
+                    assert_eq!(r[1], usize::from(s.iteration() > 0));
+                    assert_eq!(s.association_count(), 0);
+                }
+            },
+        );
+        assert_eq!(
+            fs::read(tmp.0.join("obs")).unwrap(),
+            fs::read(tmp.0.join("out/observables_time.dat")).unwrap()
+        );
+    }
+    #[test]
+    fn explicit_encounters_and_state_changes() {
+        for case in [
+            "random", "far", "switch", "plane", "release", "ordinary", "survive", "side", "arm1",
+            "arm2", "arm3",
+        ] {
+            check(case);
+        }
+    }
+    #[test]
+    #[ignore = "6410 particle serial comparison on PBS"]
+    fn original_population() {
+        check("population");
+    }
+    #[test]
+    fn changed_state_cannot_keep_or_create_a_bond() {
+        let tmp = prepare("plane");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        for step in 0..=1 {
+            if step > 0 {
+                sim.step().unwrap();
+                assert_eq!(sim.links().count(), 1);
+            }
+            let snapshot = sim.snapshot();
+            assert!(snapshot.starts_with("NERDSS-RS 19 "));
+            let path = tmp.0.join("invalid");
+            fs::write(&path, snapshot.replace("NERDSS-RS 19 ", "NERDSS-RS 16 ")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err());
+            let (_, body) = snapshot.split_once('\n').unwrap();
+            let first = body.lines().nth(2).unwrap();
+            let prefix = first.strip_suffix(" 0").unwrap();
+            for state in [1, 2] {
+                let data = body.replacen(first, &format!("{prefix} {state}"), 1);
+                let hash = digest_bytes(data.as_bytes());
+                fs::write(&path, format!("NERDSS-RS 19 {hash:016x}\n{data}")).unwrap();
+                assert!(Simulation::restore(&model, &path).is_err());
+            }
+        }
+    }
+    #[test]
+    fn reject_ambiguous_conversion() {
+        let tmp = prepare("random");
+        let original = fs::read_to_string(tmp.input()).unwrap();
+        for (from, to) in [
+            ("pip2 : 1", "pip2 : 1(head~P)"),
+            ("pip2(head~U) + ap2", "pip2(head~P) + ap2"),
+            ("syn(pi) + pip2(head~P)", "syn(ap) + pip2(head~P)"),
+            ("head~P)", "head~U)"),
+            (
+                "syn(ap) + ap2(sy) <-> syn(ap!1)",
+                "syn(pi) + ap2(sy) <-> syn(pi!1)",
+            ),
+        ] {
+            assert!(original.contains(from));
+            fs::write(tmp.input(), original.replace(from, to)).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{to}");
+        }
+    }
+}

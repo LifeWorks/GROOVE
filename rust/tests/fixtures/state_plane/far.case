@@ -1,0 +1,26 @@
+3     nItr = 11
+5     timeWrite = 1
+6     trajWrite = 1
+7     restartWrite = 10
+8     checkPoint = 1
+17     pip2 : 1
+18     ap2 : 1
+19     clat : 1
+20     syn : 1
+---
+ATOM      1 COM  pip2    1       0.000   0.000-247.000
+ATOM      2 COM  ap2     2     -60.000   0.000   0.000
+ATOM      3 COM  clat    3      70.000   0.000   0.000
+ATOM      4 COM  syn     4     120.000   0.000   0.000
+---
+Time (s),ap2Mem,leg,pip2P
+1e-07,0,0,0
+2e-07,0,0,0
+3e-07,0,0,0
+4e-07,0,0,0
+5e-07,0,0,0
+6e-07,0,0,0
+7e-07,0,0,0
+8e-07,0,0,0
+9e-07,0,0,0
+1e-06,0,0,0

@@ -25,6 +25,7 @@ pub(crate) struct Assembly {
 #[derive(Debug)]
 pub(crate) struct Product {
     pub label: String,
+    pub converts: bool,
     pub planar: crate::plane::TableCache<std::sync::Arc<crate::plane::Plane>>,
     pub observable: Option<String>,
     pub kinds: [usize; 2],
@@ -118,7 +119,10 @@ fn parse_end(
         }
     }
     let (p, label) = target.ok_or("missing active site")?;
-    if p.state.is_some() || p.site >= 64 || other.checked & (1 << p.site) != 0 {
+    if (p.state.is_some() && !(p.state == Some(0) && templates[p.kind].planar))
+        || p.site >= 64
+        || other.checked & (1 << p.site) != 0
+    {
         return Err("invalid auxiliary site".into());
     }
     Ok((p, other, label))
@@ -163,6 +167,14 @@ impl Product {
         let (c, d) = product.split_once('.').ok_or("expected a bound pair")?;
         let (x, req1, label1) = parse_end(a, c, templates)?;
         let (y, req2, label2) = parse_end(b, d, templates)?;
+        for pat in [x, y] {
+            if templates[pat.kind].planar
+                && !templates[pat.kind].sites[pat.site].states.is_empty()
+                && pat.state != Some(0)
+            {
+                return Err("expected the initial plane state".into());
+            }
+        }
         let reversed = local && templates[x.kind].implicit;
         let (x, y) = if reversed { (y, x) } else { (x, y) };
         let sites = [x.site, y.site];
@@ -259,7 +271,12 @@ impl Product {
                     .any(|v| v.is_none_or(|v| (v - PI / 2.).abs() > 1e-5))
                 || angles.phi != [None; 2]
                 || angles.omega != Some(PI)
-                || angles.normals != [[0., 1., 0.]; 2]
+                || angles.normals
+                    != if x.state.is_some() {
+                        [[0., 0., 1.]; 2]
+                    } else {
+                        [[0., 1., 0.]; 2]
+                    }
             {
                 return Err("unsupported explicit surface angle".into());
             }
@@ -376,6 +393,7 @@ impl Product {
             planar: Default::default(),
             observable,
             label: format!("{label1}.{label2}"),
+            converts: false,
             kinds,
             sites,
             exclude_bound: exclude_bound
@@ -866,6 +884,9 @@ impl Assembly {
         size: Vec3,
         spherical: bool,
     ) -> Result<Self> {
+        if templates.len() == 4 && templates[0].planar && !spherical && rows.len() == 12 {
+            return explicit::compile(rows, templates, dt);
+        }
         let [first, second, third] = templates else {
             return Err("membrane localization requires two rods and one surface".into());
         };
@@ -1007,12 +1028,13 @@ impl Assembly {
     }
     pub fn index(&self, sim: &Simulation<'_>, key: Key) -> Option<usize> {
         let end = |e: crate::Endpoint| {
-            Some((
-                sim.particles
-                    .get(crate::turnover::point_slot(&sim.particles, e.particle)?)?
-                    .kind,
-                e.site,
-            ))
+            let p = sim
+                .particles
+                .get(crate::turnover::point_slot(&sim.particles, e.particle)?)?;
+            if p.kind == 0 && sim.model.state_plane() && p.states[0] != 0 {
+                return None;
+            }
+            Some((p.kind, e.site))
         };
         let a = end(key[0])?;
         let b = end(key[1])?;
