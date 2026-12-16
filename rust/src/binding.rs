@@ -203,10 +203,6 @@ impl Simulation<'_> {
         frozen: &mut [bool],
         removed: &mut [bool],
     ) {
-        // GSL draws once for a nonempty population even at p=0 or p=1.
-        if !edges.is_empty() && (rule.off == 0. || rule.off == 1.) {
-            trial.rng.uniform();
-        }
         let n = trial.rng.binomial(edges.len(), rule.off);
         if n == 0 {
             return;

@@ -162,7 +162,9 @@ impl Rng {
         }
     }
     pub fn binomial(&mut self, n: usize, p: f64) -> usize {
-        if n == 0 || p == 0. {
+        // GSL samples even at the probability endpoints for a nonempty
+        // population. Keep this in one place for all reaction engines.
+        if n == 0 {
             return 0;
         }
         if p > 0.5 {
@@ -235,6 +237,19 @@ mod tests {
         assert_eq!(r.word(), 4123659995);
         assert_eq!(Rng::new(0).word(), Rng::new(4357).word());
     }
+    #[test]
+    fn binomial_endpoint_draws() {
+        let mut a = Rng::new(123);
+        let mut b = Rng::new(123);
+        assert_eq!(a.binomial(0, 0.5), 0);
+        assert_eq!(a.word(), b.word());
+        for (p, expected) in [(0., 0), (1., 9)] {
+            assert_eq!(a.binomial(9, p), expected);
+            b.uniform();
+            assert_eq!(a.word(), b.word());
+        }
+    }
+
     #[test]
     fn seeded_gsl_binomial() {
         let reference = include_str!("../tests/fixtures/population/binomial.txt");

@@ -1,6 +1,6 @@
 # Native serial NERDSS in Rust
 
-The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. It also supports a finite implicit surface in a box or sphere. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
 ## Quick start
 
@@ -41,10 +41,10 @@ A successful comparison prints nothing. The default output is a new directory na
 
 - Block and assignment keys are case insensitive. Names and state labels are case sensitive. Comments start with `#`. CRLF and scientific notation such as `3e4` are supported. Use `start` and `end` around parameters, boundaries, molecules and optional reactions.
 - Supply positive nItr, timeStep, timeWrite, trajWrite and restartWrite. Optional checkPoint and pdbWrite control additional snapshots and PDB output. Use positive intervals or omit the option. A pdbWrite of -1 disables PDB.
-- Use a positive three-component waterBox in nm. Explicit xBCtype, yBCtype and zBCtype accept reflect. The center is the origin. The solver constrains the center and all sites to the box. It rejects rotations that cannot fit. Only the dynamic point-pair model enforces a minimum distance between free sites that can react with each other.
+- For a box use a positive three-component waterBox in nm. For a sphere see [spherical confinement](#spherical-confinement). Explicit xBCtype, yBCtype and zBCtype accept reflect. The center is the origin. The solver constrains the center and all sites to the box. It rejects rotations that cannot fit. Only the dynamic point-pair model enforces a minimum distance between free sites that can react with each other.
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
-- Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
+- Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for container volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
 - The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files beyond the parameter schedules and two-type extensions described below. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
@@ -247,6 +247,25 @@ target/debug/nerdss-rs -f "$d/ParticleDiffusionOnFlatMembrane/parms.inp" --check
 target/debug/nerdss-rs -f "$d/SingleParticleBindingToImplicitLipid/parms.inp" --check
 ```
 
+## Spherical confinement
+
+Use `isSphere = true` and positive `sphereR` in nm in place of the waterBox entry. The origin is the center. An implicit surface is optional. This example uses independent state changes, saves paired checkpoints and resumes natively.
+
+```bash
+exe=target/debug/nerdss-rs
+work=$(mktemp -d target/sphere.XXXXXX)
+cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work/"
+cp rust/tests/fixtures/free_sphere/states.inp "$work/short.inp"
+"$exe" -f "$work/short.inp" -s 123 --export-cpp --until 5 --out "$work/first"
+"$exe" -f "$work/short.inp" -r "$work/first/restart.rsdat" --out "$work/last"
+"$exe" -f "$work/short.inp" -s 123 --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
+```
+
+Particle centers and all sites must fit within the radius. Random placements, including births, use rejection sampling. The source volume is 4πR³/3. A displacement beyond the wall reflects along the radius of the furthest proposed point. Fixed groups rotate about their mass center and reflect together. Extreme point displacements fold across multiple diameters. An extended object that still fails to fit after 64 reflection attempts stops the run. Keep a recent native checkpoint when testing crowded or very large groups.
+
+Independent models use v2 native checkpoints. Serial import checks the sphere flag and radius even if a box has identical bounding dimensions. Point export writes the sphere radius and surface area. **The unmodified C++ baseline stopped after initialization for these no-surface spheres.** The [serial comparison](TESTING.md#independent-particles-in-a-sphere) uses a compute-node copy with a conditional lookup. Use native restart for ordinary continuation. Explicit planar templates and rigid association models are unsupported in this geometry.
+
 ## Spherical container with implicit surface
 
 ```bash
@@ -257,7 +276,7 @@ Set isSphere = true with positive sphereR in place of WaterBox. Declare the impl
 
 Coordinates and initial placements must fit the sphere including the site. Free motion reflects the furthest point against the effective radius. For attachment, the virtual surface partner and soluble leg are aligned and the site is projected onto the sphere. During bound motion the center receives the displacement of its radial projection and the offset follows the new radial direction. Reflection can leave the site slightly inside the nominal radius. Release returns the site to the effective reflecting surface. The validation model requests one million iterations. Use PBS for the original population and long runs.
 
-The two pre-add inputs under `sample_inputs/testAdd/sphere` use nonrotating rods with two opposed sites and an immobile rotational axis on the surface partner. The rod binds through its negative-z template site. Both polar angles are π/2 and omega is π. During capture the virtual partner rotates back to the local inward normal. The binding site is projected onto the wall. The resulting tilt is transported along a great circle and release shifts the whole rod along the site radius. Both ends participate in reflection. Over 1,000 steps the 32 seeded runs matched C++ occupancy and terminal RNG. Repeated release produced coordinate differences up to 0.052505 nm at radius 341 nm. See the [long-run comparison](TESTING.md#long-spherical-trajectories-and-alignment) before using these trajectories.
+The two pre-add inputs under `sample_inputs/testAdd/sphere` use nonrotating rods with two opposed sites and an immobile rotational axis on the surface partner. The rod binds through its negative-z template site. Both polar angles are π/2 and omega is π. During capture the virtual partner rotates back to the local inward normal. The binding site is projected onto the wall. The resulting tilt is transported along a great circle and release shifts the whole rod along the site radius. Both ends participate in reflection. Over 1,000 steps the 32 seeded runs matched C++ occupancy and terminal RNG. Repeated release produced coordinate differences up to 0.052410 nm at radius 341 nm in the latest comparison. See the [long-run comparison](TESTING.md#long-spherical-trajectories-and-alignment) before using these trajectories.
 
 ```bash
 target/debug/nerdss-rs -f sample_inputs/testAdd/sphere/1/parms.inp --check
@@ -366,7 +385,7 @@ Version 4 adds the counter origin and cumulative association count after the lin
 
 The header includes a payload checksum. FNV-1a detects accidental changes. It does not authenticate files. Keep the input and template bytes identical, including comments. Both restartWrite and checkPoint replace the same latest snapshot. Output buffers flush before writing a temporary file and renaming it on the same filesystem. A crash can leave a temporary file. Only use the published snapshot. No guarantee is made for power loss or bitwise agreement across toolchains.
 
-Legacy import targets the serial format at commit 8159fc9. It reads the current iteration, type order, point coordinates and states, checks box, time step, diffusion, site identity, population counts and singleton membership. It requires one unbound site at each center, no empty slots, no observables and a matching reaction class count. The supplied input controls rates, rules, output and end iteration. Legacy rate values, counters and timings are not restored. Provide a matching input with a sufficiently large nItr. Select exactly one of `-s SEED` for a fresh random stream or `--cpp-rng FILE` for the corresponding serial GSL state. Native checkpoints always include the current random stream.
+Legacy import targets the serial format at commit 8159fc9. It reads the current iteration, type order, point coordinates and states, checks boundary type, dimensions, sphere radius, time step, diffusion, site identity, population counts and singleton membership. It requires one unbound site at each center, no empty slots, no observables and a matching reaction class count. The supplied input controls rates, rules, output and end iteration. Legacy rate values, counters and timings are not restored. Provide a matching input with a sufficiently large nItr. Select exactly one of `-s SEED` for a fresh random stream or `--cpp-rng FILE` for the corresponding serial GSL state. Native checkpoints always include the current random stream.
 
 ### Continuing a serial GSL stream
 

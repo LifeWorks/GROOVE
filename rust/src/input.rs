@@ -38,6 +38,7 @@ pub struct Model {
     pub(crate) checkpoint: Option<u64>,
     pub(crate) rng_write: bool,
     pub(crate) size: Vec3,
+    radius: Option<f64>,
     pub(crate) templates: Vec<Template>,
     pub(crate) rules: Rules,
     pub(crate) implicit: Option<crate::implicit::Surface>,
@@ -568,6 +569,7 @@ impl Model {
             n,
             dt: base.dt,
             size: base.size,
+            radius: base.radius,
             time_write: base.time_write,
             traj_write: base.traj_write,
             restart_write: base.restart_write,
@@ -639,7 +641,11 @@ impl Model {
         } else {
             array(&take(&mut b, "waterbox")?)?
         };
-        let volume = size.iter().product::<f64>();
+        let radius = spherical.then_some(size[0] / 2.);
+        let volume = match radius {
+            Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
+            None => size.iter().product::<f64>(),
+        };
         if volume <= 0. || !volume.is_finite() || size.iter().any(|x| !(2. * x).is_finite()) {
             return Err("invalid waterBox dimensions".into());
         }
@@ -667,8 +673,11 @@ impl Model {
             templates.push(t);
         }
         let planar = templates.iter().any(|t| t.planar);
-        if spherical && !templates.iter().any(|t| t.implicit) {
-            return Err("sphere requires a supported implicit surface".into());
+        if spherical && !templates.iter().any(|t| t.implicit) && (planar || geometry.is_some()) {
+            return Err(
+                "independent spherical motion requires bulk particles without assembly rules"
+                    .into(),
+            );
         }
         let localization = templates
             .iter()
@@ -725,6 +734,9 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
+        if spherical && rules.pair.is_some() {
+            return Err("spherical pair encounters are unsupported".into());
+        }
         if planar && !localization && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());
         }
@@ -739,6 +751,7 @@ impl Model {
             transition_write,
             pdb_write,
             size,
+            radius,
             templates,
             rules,
             assembly,
@@ -798,11 +811,7 @@ impl Model {
     }
     /// Radius in nm for a spherical simulation.
     pub fn sphere_radius(&self) -> Option<f64> {
-        self.implicit
-            .as_ref()
-            .and_then(|surface| surface.sphere.as_ref())
-            .or_else(|| self.reservoir()?.sphere(1))
-            .map(|s| s.radius)
+        self.radius
     }
     /// Whether the model has a shared implicit surface.
     pub fn uses_implicit_surface(&self) -> bool {

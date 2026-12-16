@@ -1,4 +1,4 @@
-//! Box propagation for components with fixed membership, based on
+//! Reflecting boundaries for components with fixed membership, based on
 //! Complex::update_properties and Complex::propagate.
 use crate::{
     input::Vec3,
@@ -64,6 +64,22 @@ pub(crate) fn propagate(
     }
     let translation = rng.displacement(body.d, model.dt);
     let angles = rng.displacement(body.dr, model.dt);
+    if let Some(radius) = model.sphere_radius() {
+        let q = euler(angles);
+        let mut group: Vec<_> = indices.iter().map(|&i| particles[i].clone()).collect();
+        for p in &mut group {
+            let rel = rotate(q, std::array::from_fn(|k| p.center[k] - body.center[k]));
+            p.center = std::array::from_fn(|k| body.center[k] + rel[k]);
+            for site in &mut p.offsets {
+                *site = rotate(q, *site);
+            }
+        }
+        crate::sphere::reflect_group(&mut group, translation, radius)?;
+        for (&slot, p) in indices.iter().zip(group) {
+            particles[slot] = p;
+        }
+        return Ok(());
+    }
     apply(
         particles,
         indices,

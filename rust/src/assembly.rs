@@ -208,9 +208,6 @@ impl Simulation<'_> {
         if edges.is_empty() {
             return Ok(());
         }
-        if rule.release == 0. || rule.release == 1. {
-            self.rng.uniform();
-        }
         let mut n = self.rng.binomial(edges.len(), rule.release);
         let mut selected = vec![false; edges.len()];
         while n > 0 {

@@ -96,10 +96,14 @@ impl Simulation<'_> {
         )?;
         write!(out, "simulDimensions = ")?;
         vector(out, m.size)?;
-        writeln!(out, "membrane = -1 0 0 0 0 {:.20}", m.size[0] * m.size[1])?;
+        let (area, geometry) = match m.sphere_radius() {
+            Some(r) => (4. * std::f64::consts::PI * r * r, format!("0 1 {r:.20}")),
+            None => (m.size[0] * m.size[1], "1 0 0".to_string()),
+        };
+        writeln!(out, "membrane = -1 0 0 0 0 {area:.20}")?;
         writeln!(
             out,
-            "implicitLipidStates =\nimplicitLipidsParams = 0 0 1 0 0 0 0"
+            "implicitLipidStates =\nimplicitLipidsParams = 0 0 {geometry} 0 0"
         )?;
         writeln!(out, "ifaceOverlapSepLimit = 0.1\nrMaxLimit = 0")?;
         writeln!(

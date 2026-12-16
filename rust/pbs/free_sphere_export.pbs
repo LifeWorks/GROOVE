@@ -1,0 +1,42 @@
+#!/bin/bash
+#PBS -N nerdss-exp-sph
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${SPHERE_JOB:?supply successful free_sphere job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/nerdss" "$ref/guard.diff"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/free_sphere_export.pbs "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j1 --offline --locked
+for name in free wall states; do
+    (
+        mkdir "$run/$name"
+        cd "$run/$name"
+        args=()
+        if [[ "$name" == wall ]]; then args=(-c "$ref/$name/start.txt"); fi
+        "$run/cargo/debug/nerdss-rs" -f "$ref/$name/cpp.inp" -s 123 "${args[@]}" --out out --export-cpp
+        cmp "$ref/$name/RESTARTS/rng_state5" out/RESTARTS/rng_state5
+        cmp "$ref/$name/DATA/rng_state" out/rng_state
+        cp out/RESTARTS/restart5.dat restart.dat
+        cp out/RESTARTS/rng_state5 rng_state
+        "$ref/nerdss" -r restart.dat -s 123 >restart.log 2>&1
+        cmp "$ref/$name/DATA/rng_state" DATA/rng_state
+        tail -n "$(wc -l <DATA/trajectory.xyz)" "$ref/$name/DATA/trajectory.xyz" | cmp - DATA/trajectory.xyz
+        diff -u <(tail -n +8 "$ref/$name/DATA/copy_numbers_time.dat") <(tail -n +3 DATA/copy_numbers_time.dat)
+        echo "verified $name"
+    )
+done
+sha256sum --check --quiet "$run/manifest.sha256"

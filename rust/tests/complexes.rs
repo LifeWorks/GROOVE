@@ -451,3 +451,38 @@ fn oriented_components_preserve_geometry_across_restart() {
         assert!((squared - 0.25).abs() < 1e-12);
     }
 }
+
+#[test]
+fn sphere_reflects_whole_rotating_components() {
+    let tmp = Temp::new();
+    for f in ["A.mol", "B.mol", "box.inp"] {
+        fs::copy(Path::new(BOX).with_file_name(f), tmp.0.join(f)).unwrap();
+    }
+    tmp.replace(
+        "box.inp",
+        "waterBox = [18, 16, 14]",
+        "isSphere = true\n    sphereR = 6",
+    );
+    let model = Model::load(tmp.0.join("box.inp")).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    sim.load_links(PAIRS).unwrap();
+    let mut split = sim.clone();
+    sim.run_to(23, tmp.0.join("full")).unwrap();
+    split.run_to(11, tmp.0.join("first")).unwrap();
+    split = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+    split.run_to(23, tmp.0.join("last")).unwrap();
+    assert_eq!(sim.snapshot(), split.snapshot());
+    let text = fs::read_to_string(tmp.0.join("full/trajectory.xyz")).unwrap();
+    assert_rigid(&text);
+    for frame in text.lines().collect::<Vec<_>>().as_chunks::<16>().0 {
+        for row in &frame[2..] {
+            let r = row
+                .split_whitespace()
+                .skip(1)
+                .map(|s| s.parse::<f64>().unwrap().powi(2))
+                .sum::<f64>()
+                .sqrt();
+            assert!(r <= 6.000001);
+        }
+    }
+}

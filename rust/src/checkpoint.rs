@@ -318,6 +318,14 @@ impl<'a> Simulation<'a> {
                 offsets,
                 states,
             };
+            // Surface-bound sites have their own projection tolerance.
+            if !model.uses_implicit_surface()
+                && model
+                    .sphere_radius()
+                    .is_some_and(|r| !crate::sphere::inside(&p, r))
+            {
+                return Err("particle outside sphere".into());
+            }
             if !p.inside(model.size) {
                 return Err("particle outside box".into());
             }

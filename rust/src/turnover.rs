@@ -87,13 +87,6 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    fn sample_count(&mut self, n: usize, p: f64) -> usize {
-        if n != 0 && (p == 0. || p == 1.) {
-            self.rng.uniform();
-        }
-        self.rng.binomial(n, p)
-    }
-
     fn remove_free(&mut self, rules: &PairRules) -> Result<()> {
         let mut removed = vec![false; self.population()];
         for &(pattern, p) in &rules.population.deaths {
@@ -105,7 +98,7 @@ impl Simulation<'_> {
                     (x.matches(pattern) && !self.complexes.linked(x.id)).then_some(i)
                 })
                 .collect();
-            let mut n = self.sample_count(pool.len(), p);
+            let mut n = self.rng.binomial(pool.len(), p);
             while n > 0 {
                 let i = pool[(self.rng.uniform() * pool.len() as f64) as usize];
                 if !removed[i] {
@@ -181,7 +174,7 @@ impl Simulation<'_> {
         let mut used = vec![false; self.population()];
         for birth in &rules.population.births {
             let pool = self.birth_pool(birth, rules, &used);
-            let mut n = self.sample_count(pool.len(), birth.probability);
+            let mut n = self.rng.binomial(pool.len(), birth.probability);
             self.particles.try_reserve(n).map_err(|e| e.to_string())?;
             while n > 0 {
                 let i = pool[(self.rng.uniform() * pool.len() as f64) as usize];

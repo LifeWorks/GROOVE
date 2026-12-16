@@ -60,7 +60,8 @@ fn verify_trace<'a>(
     let mut sim = start();
     let out = tmp.0.join("out");
     let first = sim.iteration();
-    sim.run_to(first + 10, &out).unwrap();
+    let last = model.last_iteration().min(first + 10);
+    sim.run_to(last, &out).unwrap();
     let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
     let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
     let reference = fs::read_to_string(Path::new(base).join(format!("{name}.trace"))).unwrap();
@@ -70,9 +71,11 @@ fn verify_trace<'a>(
     let mut split = start();
     let path = tmp.0.join("split.rsdat");
     let rows = xyz.split_inclusive('\n').collect::<Vec<_>>();
-    let width = 2 + rows[0].trim().parse::<usize>().unwrap();
-    assert_eq!(rows.len(), 11 * width);
-    for (step, frame) in rows.chunks_exact(width).enumerate() {
+    let mut remaining = rows.as_slice();
+    for step in 0..=(last - first) as usize {
+        let width = 2 + remaining[0].trim().parse::<usize>().unwrap();
+        let (frame, tail) = remaining.split_at(width);
+        remaining = tail;
         if step > 0 {
             split.step().unwrap();
         }
@@ -150,7 +153,7 @@ fn verify_trace<'a>(
         split = Simulation::restore(model, &path).unwrap();
         assert_eq!(split.snapshot(), snapshot);
     }
-    assert!(actual.next().is_none() && expected.next().is_none());
+    assert!(remaining.is_empty() && actual.next().is_none() && expected.next().is_none());
     assert_eq!(split.snapshot(), sim.snapshot());
 }
 
@@ -1819,6 +1822,207 @@ mod sphere_rod {
             let tmp = Temp::case("testAdd/sphere/1");
             tmp.replace(file, from, to);
             assert!(Model::load(tmp.input()).is_err());
+        }
+    }
+}
+
+mod free_sphere {
+    use super::*;
+    const DIR: &str = "tests/fixtures/free_sphere";
+
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::case(if matches!(name, "source" | "removal") {
+            "create_destroy"
+        } else {
+            "unimolecular_reverse"
+        });
+        fs::copy(Path::new(DIR).join(format!("{name}.inp")), tmp.input()).unwrap();
+        tmp
+    }
+
+    #[test]
+    fn guarded_serial_controls() {
+        for name in ["free", "wall", "states", "source", "removal"] {
+            let tmp = prepare(name);
+            let model = Model::load(tmp.input()).unwrap();
+            let radius = if matches!(name, "source" | "removal") {
+                100.
+            } else {
+                25.
+            };
+            assert_eq!(model.sphere_radius(), Some(radius));
+            assert!(!model.is_mixed() && !model.uses_implicit_surface());
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                name,
+                || {
+                    if name == "wall" {
+                        Simulation::with_coordinates(&model, 123, Path::new(DIR).join("wall.txt"))
+                    } else {
+                        Simulation::new(&model, 123)
+                    }
+                    .unwrap()
+                },
+                |sim, counts| {
+                    assert_eq!(sim.population(), counts.iter().sum::<usize>());
+                    if matches!(name, "source" | "removal") {
+                        assert_eq!(counts[1], 1);
+                    }
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 2 "));
+                },
+            );
+            if name == "removal" {
+                let text = fs::read_to_string(tmp.0.join("out/trajectory.xyz")).unwrap();
+                let raw = fs::read_to_string(Path::new(DIR).join("removal-raw.txt")).unwrap();
+                let mut hashes = raw.lines();
+                let mut lines = text.split_inclusive('\n');
+                for i in 0..=6 {
+                    let rows = lines.next().unwrap().trim().parse::<usize>().unwrap();
+                    let body = lines.by_ref().take(rows + 1).collect::<String>();
+                    if i >= 5 {
+                        let frame = format!("{}\n{body}", rows + 2);
+                        let hash = digest_bytes(frame.as_bytes());
+                        assert_eq!(hashes.next().unwrap(), format!("{i} {hash:016x}"));
+                    }
+                }
+                assert_eq!(hashes.next(), None);
+            }
+        }
+    }
+
+    #[test]
+    fn serial_checkpoint_and_equal_sized_box_are_distinct() {
+        let tmp = prepare("states");
+        let model = Model::load(tmp.input()).unwrap();
+        let file = Path::new(DIR).join("restart5.txt");
+        let mut resumed =
+            Simulation::import_cpp_with_rng(&model, &file, Path::new(DIR).join("rng5.bin"))
+                .unwrap();
+        let mut full = Simulation::new(&model, 123).unwrap();
+        full.run_to_with_cpp(5, tmp.0.join("export")).unwrap();
+        let export = tmp.0.join("export/restart.dat");
+        let mut roundtrip =
+            Simulation::import_cpp_with_rng(&model, &export, tmp.0.join("export/rng_state"))
+                .unwrap();
+        assert_eq!(roundtrip.snapshot(), full.snapshot());
+        for sim in [&mut full, &mut resumed, &mut roundtrip] {
+            for _ in 5..10 {
+                sim.step().unwrap();
+            }
+        }
+        assert_eq!(roundtrip.snapshot(), full.snapshot());
+        assert_eq!(resumed.snapshot(), full.snapshot());
+        tmp.replace(
+            "short.inp",
+            "isSphere = true\n    sphereR = 25",
+            "waterBox = [50,50,50]",
+        );
+        let cube = Model::load(tmp.input()).unwrap();
+        assert!(Simulation::import_cpp(&cube, &file, 1).is_err());
+        Simulation::new(&cube, 123)
+            .unwrap()
+            .run_to_with_cpp(5, tmp.0.join("cube"))
+            .unwrap();
+        assert!(Simulation::import_cpp(&model, tmp.0.join("cube/restart.dat"), 1).is_err());
+    }
+
+    #[test]
+    fn corners_do_not_belong_to_the_sphere() {
+        let tmp = prepare("wall");
+        let model = Model::load(tmp.input()).unwrap();
+        let path = tmp.0.join("start");
+        fs::write(
+            &path,
+            "ATOM      1 COM    A     1      15.000  20.000   0.000\n",
+        )
+        .unwrap();
+        let sim = Simulation::with_coordinates(&model, 123, &path).unwrap();
+        fs::write(
+            &path,
+            "ATOM      1 COM    A     1      15.001  20.000   0.000\n",
+        )
+        .unwrap();
+        assert!(Simulation::with_coordinates(&model, 123, &path).is_err());
+        let snapshot = sim.snapshot();
+        let body = snapshot
+            .split_once('\n')
+            .unwrap()
+            .1
+            .replace("\n0 0 15 20 ", "\n0 0 16 20 ");
+        let hash = digest_bytes(body.as_bytes());
+        fs::write(&path, format!("NERDSS-RS 2 {hash:016x}\n{body}")).unwrap();
+        assert!(Simulation::restore(&model, &path)
+            .err()
+            .unwrap()
+            .contains("outside sphere"));
+        let tmp = Temp::case("pair");
+        tmp.replace(
+            "short.inp",
+            "WaterBox = [939.993,939.993,939.993]",
+            "isSphere = true\nsphereR = 50",
+        );
+        assert!(Model::load(tmp.input())
+            .unwrap_err()
+            .contains("spherical pair"));
+    }
+
+    #[test]
+    #[ignore = "spherical placement and turnover statistics on PBS"]
+    fn spherical_population_ensemble() {
+        let tmp = prepare("removal");
+        tmp.replace("short.inp", "nItr = 7", "nItr = 201");
+        let model = Model::load(tmp.input()).unwrap();
+        let seeds = 256;
+        let mut total = 0.;
+        let mut radial = 0.;
+        for seed in 1..=seeds {
+            let mut sim = Simulation::new(&model, seed).unwrap();
+            // Initially there is one tracer, sampled uniformly in volume.
+            radial += sim
+                .snapshot()
+                .lines()
+                .nth(3)
+                .unwrap()
+                .split_whitespace()
+                .skip(2)
+                .take(3)
+                .map(|s| (s.parse::<f64>().unwrap() / 100.).powi(2))
+                .sum::<f64>();
+            for _ in 0..200 {
+                sim.step().unwrap();
+            }
+            total += (sim.population() - 1) as f64;
+        }
+        let n = f64::from(seeds);
+        let survival = (-0.1_f64).exp();
+        let mean =
+            0.6022 * (4. * std::f64::consts::PI / 3.) * (1. - survival.powi(200)) / (1. - survival);
+        println!(
+            "sphere mean r²/R² {}, surviving population {}, expected {mean}",
+            radial / n,
+            total / n
+        );
+        assert!((radial / n - 0.6).abs() < 6. * ((3. / 7. - 0.36) / n).sqrt());
+        assert!((total / n - mean).abs() < 6. * (mean / n).sqrt());
+    }
+
+    #[test]
+    fn repeated_replacement_never_escapes_the_wall() {
+        let tmp = prepare("source");
+        tmp.replace("short.inp", "onRate3Dka = 0   # s-1", "onRate3Dka = 1e12");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let mut split = sim.clone();
+        let file = tmp.0.join("resume");
+        for _ in 0..10 {
+            sim.step().unwrap();
+            split.step().unwrap();
+            fs::write(&file, split.snapshot()).unwrap();
+            split = Simulation::restore(&model, &file).unwrap();
+            assert_eq!(sim.snapshot(), split.snapshot());
+            assert!(sim.population() < 12);
         }
     }
 }

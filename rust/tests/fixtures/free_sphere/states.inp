@@ -1,0 +1,32 @@
+# Input file
+
+start parameters
+    nItr = 11
+    timeStep = 0.1
+   #    pdbWrite = 1000
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+end parameters
+
+start boundaries
+    isSphere = true
+    sphereR = 25
+end boundaries
+
+start molecules
+    A:12
+end molecules
+
+start reactions
+
+    #Rxn, autoPhosphorylation
+    A(ser~U) -> A(ser~P)
+    rate = 3000000   # s-1
+
+    #Rxn auto-DEphosphorylation
+    A(ser~P) -> A(ser~U)
+    rate = 5000000   # s-1.
+
+end reactions

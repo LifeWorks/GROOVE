@@ -99,6 +99,17 @@ impl<'a> Simulation<'a> {
         {
             return Err("incompatible C++ iteration, geometry or timestep".into());
         }
+        let geometry = parameter("implicitLipidsParams")?
+            .split_whitespace()
+            .collect::<Vec<_>>();
+        let compatible = match (geometry.as_slice(), model.sphere_radius()) {
+            (["0", "0", "0", "1", radius, "0", _], Some(r)) => finite(radius)? == r,
+            (["0", "0", "1", "0", _, "0", _], None) => true,
+            _ => false,
+        };
+        if !compatible {
+            return Err("incompatible C++ boundary geometry".into());
+        }
         let mut templates = section("MolTemplates")?;
         let counts = templates
             .row()?
@@ -207,6 +218,12 @@ impl<'a> Simulation<'a> {
                 offsets: vec![[0.; 3]],
                 states: vec![state],
             };
+            if model
+                .sphere_radius()
+                .is_some_and(|r| !crate::sphere::inside(&x, r))
+            {
+                return Err("C++ particle outside sphere".into());
+            }
             if !x.inside(model.size) {
                 return Err("C++ particle outside box".into());
             }

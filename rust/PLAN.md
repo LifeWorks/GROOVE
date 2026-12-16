@@ -234,3 +234,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Decouple reflecting spheres from implicit surface chemistry for independent particles. Keep radial rejection sampling for initial coordinates and births. Use the physical volume for source intensities. Test supplied coordinates and native restarts at the boundary, beyond it and in corners of the visualization cube.
 2. Establish serial PBS controls for seeded free motion, rapid state changes, near-wall reflection and changing populations. Check the sequence of counts, coordinates and RNG consumption. Keep unsupported pair and planar models out of this path. Check fixed groups and legacy formats explicitly before enabling them.
 3. Run the quick suite and strict checks. Run release and statistical tests on PBS. Document the validated input subset, remaining limitations and the commands to regenerate reference data.
+
+## Stage 7w verification order
+
+1. Generate independent serial controls on PBS using the guarded no-surface spherical reference from stage 7v. Cover two freely moving points, encounter histories, capture, release cycles, dimers at the wall and several potential partners. Keep placement, child creation and post-release shifts inside the sphere.
+2. Reuse the bulk encounter kernel only for soluble point particles. Validate separation, containment of free and linked centers, association totals, RNG cursors and restart equivalence. Keep planar and rigid association rules out of this path.
+3. Check geometry near a pole and with a chord parallel to the wall. Exercise malformed checkpoints. Submit the full regression suite through PBS before documenting this stage.

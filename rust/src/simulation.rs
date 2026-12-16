@@ -134,7 +134,7 @@ impl Particle {
     }
 }
 
-/// Particles and fixed rigid components in a reflecting box, including the full random stream.
+/// Particles and fixed rigid components in a reflecting container, including the full random stream.
 #[derive(Clone)]
 pub struct Simulation<'a> {
     pub(crate) model: &'a Model,
@@ -254,13 +254,8 @@ impl<'a> Simulation<'a> {
             let n = self.rng.poisson(mean);
             self.particles.try_reserve(n).map_err(|e| e.to_string())?;
             for _ in 0..n {
-                let mut x = Particle::create(
-                    ParticleId(self.next_id),
-                    pattern.kind,
-                    &model.templates[pattern.kind],
-                    model.size,
-                    &mut self.rng,
-                )?;
+                let mut x =
+                    Particle::place(ParticleId(self.next_id), pattern.kind, model, &mut self.rng)?;
                 self.next_id = self
                     .next_id
                     .checked_add(1)
@@ -293,12 +288,12 @@ impl<'a> Simulation<'a> {
             if skip[i] || self.complexes.linked(x.id) {
                 continue;
             }
-            x.propagate(
-                &model.templates[x.kind],
-                model.size,
-                model.dt,
-                &mut self.rng,
-            )?;
+            let t = &model.templates[x.kind];
+            if let Some(r) = model.sphere_radius() {
+                crate::sphere::diffuse_free(x, t, model.dt, &mut self.rng, r)?;
+            } else {
+                x.propagate(t, model.size, model.dt, &mut self.rng)?;
+            }
         }
         for members in &self.complexes.groups {
             crate::rigid::propagate(model, &mut self.particles, members, &mut self.rng)?;

@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N nerdss-sph-pair
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SPHERE_JOB:?supply successful free_sphere job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/nerdss" "$ref/guard.diff" rust/pbs/{sphere_pair,point_reference,extract}.py rust/tests/fixtures/pair/{*.mol,short.inp}
+src="$PWD/target/pbs/${SOURCE_JOB:?supply the original serial build ID}"
+grep -qx 'exit=0' "$src/job.log"
+file=src/trajectory_functions/sweep_separation_complex_rot_sphere.cpp
+sed '/for (int RS3Dindex = 0; RS3Dindex < 100; RS3Dindex++) {/s/for (/if (membraneObject.implicitLipid) for (/' "$file" >"$run/sweep.cpp"
+diff -u "$file" "$run/sweep.cpp" >"$run/sweep.diff" || test "$?" -eq 1
+test "$(grep -c '^+ ' "$run/sweep.diff")" = 1
+cat "$ref/guard.diff" "$run/sweep.diff"
+objects=()
+for obj in "$src"/obj/*/*.o; do
+    if [[ "$obj" != */sweep_separation_complex_rot_sphere.o ]]; then objects+=("$obj"); fi
+done
+g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) "$ref/nerdss.cpp" "$run/sweep.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/nerdss"
+python3 -B rust/pbs/sphere_pair.py "$run" "$run/nerdss"

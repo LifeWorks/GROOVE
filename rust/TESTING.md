@@ -11,7 +11,7 @@ cargo test --locked --offline -j 1 -- --test-threads=1
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps -j 1
 ```
 
-The Rust workflow also runs these checks. Seven multi-seed tests and two 2,000-point tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. The job copies the Rust sources, fixtures and input models into its own source directory. It writes manifest.sha256 and verifies the files again after testing. To compare a checkout with the tested files, run `sha256sum --check --quiet target/pbs/JOBID/manifest.sha256` from the repository root. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
+The Rust workflow also runs these checks. Multi-seed, population and long-running tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. The job copies the Rust sources, fixtures and input models into its own source directory. It writes manifest.sha256 and verifies the files again after testing. To compare a checkout with the tested files, run `sha256sum --check --quiet target/pbs/JOBID/manifest.sha256` from the repository root. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
 
 ## What the tests establish
 
@@ -334,6 +334,24 @@ The reference job uses the serial executable at seed 123 with 1 and 108 independ
 
 Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/export.pbs` with a successful reference build ID. Require verified messages for 1, 108 and rapid, followed by exit=0. The job runs Rust to step 39, compares the GSL streams at 17, 34 and 39 and runs C++ twice in fresh directories, once from each writer’s numbered checkpoint at step 17. Compare all five output files byte for byte. Compare the trajectory suffix, common count rows and final stream with the uninterrupted serial run. The rapid case increases both rates and requires mixed states. C++ may warn about the absence of an earlier trajectory in the fresh directories. Grid cell IDs can differ at the boundary as the serial writer records pre-move cells. Use the reconstructed trajectory for comparison.
 
+### Independent particles in a sphere
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/free_sphere.pbs
+python3 -B rust/pbs/extract_free_sphere.py target/pbs/311739.bcm11
+qsub -v SPHERE_JOB=311739.bcm11 rust/pbs/free_sphere_export.pbs
+cargo test --offline --locked -j1 --test coupled --test complexes sphere -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Replace IDs with completed equivalent jobs. The unmodified reference stopped after frame zero for an independent sphere. The first job saves guard.diff, recompiles a private copy of the serial entry point against the original objects and skips the implicit lookup when no implicit surface exists. The tracked C++ sources remain unchanged. The short creation and removal cases set transitionWrite to 1 in the serial copy to avoid a zero default for nItr below 10. Serial RNG output is enabled for cursor comparisons.
+
+Compare 11 frames each for free motion, near-wall reflection, state changes and creation with a zero removal rate. For a nonempty removal pool the GSL binomial call consumes a draw even for probability zero or one. Compare seven frames including the initial frame for active removal. The longer serial run stopped after step 6. At steps 5 and 6 C++ overstates the XYZ row count by two. Verify both raw hashes by reconstructing the serial header, then compare the corrected frame hashes and every CSV row and cursor. Test native restore from every frame. The state-change case also compares a real serial step-5 restart and GSL stream through step 10. The export job tests the converse with the guarded serial reader on all three fixed-population cases.
+
+Check the exact radius, points just beyond it, same-size cube and sphere imports, a checksummed native record outside the wall and repeated slot replacement. Rigid groups must preserve all internal distances within 0.000004 nm in printed XYZ and stay inside the radius to 0.000001 nm. These are geometry tests for fixed groups, without a serial trajectory claim.
+
+The release suite uses 256 seeds with R = 100 nm. The initial uniform tracer has expected squared fractional radius 3/5 and variance 3/7 − 9/25. With mean births λ = 0.6022 × 4π/3 per step and survival s = exp(−0.1), the number of surviving births after 200 steps is Poisson with mean λ(1−s²⁰⁰)/(1−s). Both sample means must fall within six standard errors.
+
 ### Two-site rods in a sphere
 
 ```bash
@@ -365,7 +383,7 @@ Substitute the completed serial build, long run and two-site rod reference job I
 | 70 | cycle | 225–387 | 0.000238 | 0.000250 |
 | 341 | cycle | 43–316 | 0.052505 | 0.053000 |
 
-All 32 histories and terminal streams matched. The ceilings track those specific seeds and printed coordinates. They do not establish an error bound for other simulations.
+The table records job 311728. After matching the serial wall correction arithmetic, job 311742 measured cycle maxima of 0.000172 and 0.052410 nm. All 32 histories and terminal streams matched in both runs. The ceilings track those specific seeds and printed coordinates. They do not establish an error bound for other simulations.
 
 The angle diagnostic instruments a job-local copy of a single C++ translation unit and checks the two trajectories against the uninstrumented executable. At radius 341 nm, seed 123, step 3, the normal residual for a 0.0001 nm leg increased from 4.97e-9 to 9.95e-9 nm during alignment. Both results pass the original 1e-8 nm component tolerance. Rust normalizes the leg first and turns toward the inward direction. A unit test checks both signs and zero tilt. This identifies one source of divergence. Reproducing the sign check alone did not reproduce all later rotations. The accumulated drift during repeated release remains unresolved.
 

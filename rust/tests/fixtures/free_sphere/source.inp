@@ -1,0 +1,33 @@
+# Input file
+
+start parameters
+    nItr = 11
+    timeStep = 0.5
+   #    pdbWrite = 1000
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+end parameters
+
+start boundaries
+    isSphere = true
+    sphereR = 100
+end boundaries
+
+start molecules
+    A:0
+    Phos:1
+end molecules
+
+start reactions
+    # Rxn Nums: 0,1. BIMOLECULAR #
+    NULL  -> A(ser)
+    onRate3Dka = 2   # M/s
+    sigma = 1
+
+    #Rxn Num: 2,3
+    A(ser) -> NULL
+    onRate3Dka = 0   # s-1
+
+end reactions

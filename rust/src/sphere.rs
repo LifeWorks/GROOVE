@@ -59,25 +59,64 @@ fn transport(center: Vec3, next: Vec3) -> Result<[f64; 4]> {
 pub(crate) fn reflect_group(group: &mut [Particle], mut step: Vec3, limit: f64) -> Result<()> {
     for _ in 0..64 {
         let mut furthest = [0.; 3];
+        let mut norm = 0.;
         for p in group.iter() {
             let center = plus(p.center, step);
             for v in std::iter::once([0.; 3]).chain(p.offsets.iter().copied()) {
                 let site = plus(center, v);
-                if length(site) > length(furthest) {
+                let extent = length(site);
+                if !extent.is_finite() {
+                    return Err("non-finite spherical displacement".into());
+                }
+                if extent > norm {
                     furthest = site;
+                    norm = extent;
                 }
             }
         }
-        let norm = length(furthest);
         if norm <= limit {
             for p in group {
                 p.center = plus(p.center, step);
             }
             return Ok(());
         }
+        // A point remains on the same diameter through every bounce.
+        // Fold very large steps directly rather than exhausting the retry limit.
+        if norm > 4. * limit && group.len() == 1 && group[0].offsets.iter().all(|&v| v == [0.; 3]) {
+            let folded = crate::math::reflect(norm, -limit, limit);
+            let center = furthest.map(|x| (x / norm) * folded);
+            if length(center) <= limit {
+                group[0].center = center;
+                return Ok(());
+            }
+            step = std::array::from_fn(|i| center[i] - group[0].center[i]);
+            continue;
+        }
+        // Match Coord::get_magnitude when computing the serial correction.
+        // Fall back to hypot for extreme values and grazing contact.
+        let [x, y, z] = furthest;
+        let direct = (x * x + y * y + z * z).sqrt();
+        if direct.is_finite() && direct > limit {
+            norm = direct;
+        }
         step = plus(step, furthest.map(|v| v * (-2. * (norm - limit) / norm)));
     }
     Err("spherical reflection did not converge".into())
+}
+
+pub(crate) fn diffuse_free(
+    p: &mut Particle,
+    t: &Template,
+    dt: f64,
+    rng: &mut Rng,
+    limit: f64,
+) -> Result<()> {
+    let delta = rng.displacement(t.d, dt);
+    let rotation = euler(rng.displacement(t.dr, dt));
+    for leg in &mut p.offsets {
+        *leg = rotate(rotation, *leg);
+    }
+    reflect_group(std::slice::from_mut(p), delta, limit)
 }
 
 #[derive(Debug)]
@@ -107,12 +146,7 @@ impl Sphere {
     }
 
     pub fn diffuse(&self, p: &mut Particle, rod: &Template, dt: f64, rng: &mut Rng) -> Result<()> {
-        let delta = rng.displacement(rod.d, dt);
-        let rotation = euler(rng.displacement(rod.dr, dt));
-        for leg in &mut p.offsets {
-            *leg = rotate(rotation, *leg);
-        }
-        reflect_group(std::slice::from_mut(p), delta, self.radius - self.shift)
+        diffuse_free(p, rod, dt, rng, self.radius - self.shift)
     }
 
     /// The supported pair has parallel, equal legs and a perpendicular
@@ -288,6 +322,25 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn point_crosses_more_than_the_iteration_limit() {
+        let mut p = Particle {
+            id: crate::ParticleId(0),
+            kind: 0,
+            center: [0.; 3],
+            offsets: vec![[0.; 3]],
+            states: vec![0],
+        };
+        for (dx, expected) in [(4000.25, 0.25), (-4000.25, -0.25), (4002.25, -0.25)] {
+            p.center = [0.; 3];
+            reflect_group(std::slice::from_mut(&mut p), [dx, 0., 0.], 1.).unwrap();
+            assert_eq!(p.center, [expected, 0., 0.]);
+        }
+        let before = p.center;
+        assert!(reflect_group(std::slice::from_mut(&mut p), [f64::NAN, 0., 0.], 1.).is_err());
+        assert_eq!(before, p.center);
+    }
+
     #[test]
     fn reflection_covers_multiple_diameters() {
         let model =
