@@ -373,3 +373,13 @@ qsub rust/pbs/validation.pbs
 Use the corresponding completed job IDs. The explicit localization case has D = 5 for the soluble rods and both mobile surface axes. Compare free motion, soluble binding, attachment and rapid release at seed 123. The persistent attachment case differs by one printed unit in y for the two M rows at steps 2 and 5 and the three A rows at step 7. The original step-1 restart shows a difference below 0.0000001 nm between the two computed poses. Recheck the serial frame hash before allowing 0.000001 nm on those coordinates. All other fields and frames require exact matches.
 
 ParsedRxn inherits the unit loop cooperation factor from ForwardRxn. Test omitted versus explicit unity and reject negative values. Compare three six-reaction inputs with distinct or identical site pairs, repeated release, conserved inactive sites, a shared observable label and both product orderings. Run all population cases under PBS.
+
+### Rigid-site rate conversion
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/branch_rates.pbs
+python3 -B rust/pbs/extract_branch_rates.py target/pbs/311717.bcm11
+cargo test --locked --offline -j1 --lib --test coupled -- --test-threads=1
+```
+
+Use successful reference job IDs. Compare six site rules at equal macroscopic rates of 50 and 1,000,000 in the input conventions, leaving the center exclusion at zero. Read both converted forward and reverse rates from the C++ restart for the symmetric and distinct pairs. The two short traces at these rates remain unbound. At 98 for symmetric pairs and 196 for distinct pairs, require both formation and release in the observable table. Check all four trajectories, shared labels, event tables, stream cursors and intermediate native restarts. Separately check that changing length3Dto2D leaves bulk motion unchanged and scales the planar pair kernel and finite-reservoir capture and release calculations. Reject zero, negative and nonfinite lengths, contradictory rate labels and rates above the diffusion limit.

@@ -123,7 +123,7 @@ impl Simulation<'_> {
                             product.radius,
                             d,
                             self.model.dt,
-                            on / (2. * product.radius),
+                            on / product.surface_length,
                         )
                         .map(Into::into)
                     })
@@ -1154,7 +1154,8 @@ mod localization_tests {
     }
     #[test]
     fn both_components_anchored() {
-        let model = model();
+        let mut model = model();
+        model.assembly.as_mut().unwrap().products[0].surface_length = 5.;
         let mut s = Simulation::new(&model, 123).unwrap();
         let rules = model.assembly.as_ref().unwrap();
         for (p, x) in s.particles.iter_mut().zip([1., 2.05, 0., 3.05]) {
@@ -1184,6 +1185,12 @@ mod localization_tests {
         let k = s.site_kernel(p, ab, d, on).unwrap();
         let event = k.encounter(r, None).unwrap().unwrap();
         assert!(event.probability() > 0.);
+        let expected = crate::plane::Plane::new(p.radius, d, model.dt, on / 5.)
+            .unwrap()
+            .encounter(r, None)
+            .unwrap()
+            .unwrap();
+        assert_eq!(event.probability(), expected.probability());
         s.sites.history.insert(ab, (d, event));
         s.validate_sites(rules).unwrap();
         s.sites.history.clear();

@@ -889,6 +889,14 @@ mod branches {
         }
     }
     #[test]
+    fn macroscopic_same_and_distinct_sites() {
+        for label in ["macro", "rapid"] {
+            for mode in ["same", "distinct"] {
+                compare(label, mode);
+            }
+        }
+    }
+    #[test]
     fn default_cooperation_six_and_seven_sites() {
         for label in ["flat", "puckered", "pucker"] {
             for mode in ["free", "same", "distinct", "cycle"] {

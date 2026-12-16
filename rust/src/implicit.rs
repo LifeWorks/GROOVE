@@ -125,6 +125,9 @@ impl Surface {
             return Err("unsupported implicit rod angles".into());
         }
         let radius = nonnegative(&take(&mut f, "sigma")?)?;
+        // A single attachment is always a bulk-to-surface encounter.
+        // Validate the length here for reuse in a later two-type extension.
+        crate::reaction::surface_length(&mut f, radius)?;
         let d = rod.d[0] + 2. * surface.d[0] / 3.;
         let (on, off) = if !single && f.contains_key("onrate3dmacro") {
             let (on, off) = crate::reaction::intrinsic_rates(

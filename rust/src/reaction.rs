@@ -506,14 +506,7 @@ impl PairRule {
             if macro_rates {
                 return Err("planar pairs require intrinsic rates".into());
             }
-            let length = fields
-                .remove("length3dto2d")
-                .map(|s| nonnegative(&s))
-                .transpose()?
-                .unwrap_or(2. * sigma);
-            if length <= 0. || !length.is_finite() {
-                return Err("expected positive length3Dto2D".into());
-            }
+            let length = surface_length(&mut fields, sigma)?;
             let d = crate::plane::quantize(diffusion);
             crate::pair::Kernel::Surface(
                 crate::plane::Plane::new(sigma, d, dt, rate / length)?.into(),
@@ -530,6 +523,19 @@ impl PairRule {
             product: product.to_string(),
         })
     }
+}
+
+/// Length used to convert an intrinsic volume rate to a surface rate.
+pub(crate) fn surface_length(fields: &mut Fields, sigma: f64) -> Result<f64> {
+    let length = fields
+        .remove("length3dto2d")
+        .map(|s| nonnegative(&s))
+        .transpose()?
+        .unwrap_or(2. * sigma);
+    if length <= 0. || !length.is_finite() {
+        return Err("expected positive length3Dto2D".into());
+    }
+    Ok(length)
 }
 
 // Effective rates for isotropic 3D point pairs. The forward and reverse conversion

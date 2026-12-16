@@ -778,3 +778,65 @@ impl Model {
         self.n - 1
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn branches(text: &str) -> Result<Model> {
+        let path = Path::new("../sample_inputs/VALIDATE_SUITE/clathrin/short.inp");
+        Model::compile(path, text.to_owned(), Document::parse(text)?)
+    }
+
+    #[test]
+    fn macro_conversion_matches_serial_rate_records() {
+        let text = include_str!("../tests/fixtures/branches/macro-same.inp");
+        let model = branches(text).unwrap();
+        let rules = model.assembly.as_ref().unwrap();
+        // The encounter kernel doubles the intrinsic on rate for a same-site pair.
+        // Compare against individual serial records before that factor.
+        for (i, factor, on, off) in [
+            (0, 2., 168.83514146930895, 2033500.1016481658),
+            (3, 1., 111.31383168756264, 1340696.5284691805),
+        ] {
+            let p = &rules.products[i];
+            assert!((p.base_rate() / factor / on - 1.).abs() < 1e-13);
+            assert!((p.off / off - 1.).abs() < 1e-13);
+            assert_eq!(p.surface_length, 3.5);
+        }
+        let explicit = branches(&text.replace("offRateMacro = 1000000", "offRatekb = 5")).unwrap();
+        assert_eq!(explicit.assembly.unwrap().products[0].off, 5.);
+        let default = branches(&text.replace("length3Dto2D = 3.5", "")).unwrap();
+        assert_eq!(
+            default.assembly.as_ref().unwrap().products[0].surface_length,
+            2.
+        );
+        let mut a = crate::Simulation::new(&model, 123).unwrap();
+        let mut b = crate::Simulation::new(&default, 123).unwrap();
+        for _ in 0..10 {
+            a.step().unwrap();
+            b.step().unwrap();
+        }
+        assert!(a
+            .snapshot()
+            .split_whitespace()
+            .skip(4)
+            .eq(b.snapshot().split_whitespace().skip(4)));
+    }
+
+    #[test]
+    fn reject_ambiguous_and_invalid_site_rates() {
+        let text = include_str!("../tests/fixtures/branches/macro-same.inp");
+        for (from, to) in [
+            ("length3Dto2D = 3.5", "length3Dto2D = 0"),
+            ("length3Dto2D = 3.5", "length3Dto2D = -1"),
+            ("length3Dto2D = 3.5", "length3Dto2D = nan"),
+            ("onRate3DMacro = 50", "onRate3DMacro = 99"),
+            ("onRate3DMacro = 50", "onRate3DMacro = 50\nonRate3Dka = 1"),
+            ("offRateMacro = 1000000", "offRateMacro = 1\noffRatekb = 1"),
+        ] {
+            assert!(text.contains(from));
+            assert!(branches(&text.replacen(from, to, 1)).is_err(), "{to}");
+        }
+    }
+}

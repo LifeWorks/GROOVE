@@ -40,8 +40,8 @@ sample_inputs/enzyme/parms_clat_enzyme.inp	fresh	4	12	pip2.mol: expected a plana
 sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp	fresh	3	14	IL.mol: missing checkoverlap
 sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp	fresh	-	-	newRates.inp: missing molecules
 sample_inputs/gag_coat/gagpol/parms_gag_pol.inp	fresh	2	7	multi-site reactions require a single type
-sample_inputs/gag_coat/solution/parms.inp	fresh	1	4	reaction line 27: unsupported fields: length3dto2d
-sample_inputs/gagsphere/gagOriginalModelSolution.inp	fresh	1	2	reaction line 25: symmetric sites require intrinsic rates
+sample_inputs/gag_coat/solution/parms.inp	fresh	1	4	reaction line 39: expected finite number, got pi
+sample_inputs/gagsphere/gagOriginalModelSolution.inp	fresh	1	2	reaction line 25: unsupported fields: excludevolumebound
 sample_inputs/gagsphere/parms.inp	fresh	2	4	unsupported implicitlipid=true
 sample_inputs/genetic_oscillator/clock_model.inp	fresh	6	13	ok
 sample_inputs/implicit_lipid/parms.inp	fresh	2	1	ok

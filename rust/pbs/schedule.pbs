@@ -1,0 +1,44 @@
+#!/bin/bash
+#PBS -N nerdss-sched
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the reference job ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+ulimit -c 0
+case_dir="$PWD/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
+fixtures="$PWD/rust/tests/fixtures/rng"
+sha256sum "$ref/bin/nerdss" "$case_dir/A.mol" "$fixtures/"*-short.inp "$fixtures/schedule.inp"
+for n in 1 108; do
+    mkdir -p "$run/$n"/{before,after,full}
+    (
+        cd "$run/$n"
+        cp "$case_dir/A.mol" before/
+        cp "$case_dir/A.mol" full/
+        cp "$fixtures/$n-short.inp" before/short.inp
+        cp "$fixtures/schedule.inp" after/add.inp
+        sed -E 's/nItr = 40/nItr = 60/;s/timeWrite = 5/timeWrite = 4/;s/trajWrite = 10/trajWrite = 7/;s/checkPoint = 17/checkPoint = 11/' before/short.inp >full/long.inp
+        (cd before && "$ref/bin/nerdss" -f short.inp -s 123 >cpp.log 2>&1)
+        cp before/DATA/{restart.dat,rng_state} after/
+        (cd full && "$ref/bin/nerdss" -f long.inp -s 123 >cpp.log 2>&1)
+        (cd after && "$ref/bin/nerdss" -r restart.dat -s 123 -a add.inp >cpp.log 2>&1)
+        grep 'iteration:' after/DATA/trajectory.xyz
+        for step in 44 55; do
+            cmp "after/RESTARTS/rng_state$step" "full/RESTARTS/rng_state$step"
+        done
+        cmp after/DATA/rng_state full/DATA/rng_state
+        tail -n "$(wc -l <after/DATA/trajectory.xyz)" full/DATA/trajectory.xyz | cmp - after/DATA/trajectory.xyz
+        diff -u <(tail -n +12 full/DATA/copy_numbers_time.dat) <(tail -n +3 after/DATA/copy_numbers_time.dat)
+        echo "verified $n"
+    )
+done

@@ -1,0 +1,6 @@
+start parameters
+    nItr = 60
+    timeWrite = 4
+    trajWrite = 7
+    checkPoint = 11
+end parameters

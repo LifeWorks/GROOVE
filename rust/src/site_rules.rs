@@ -27,6 +27,7 @@ pub(crate) struct Product {
     pub sites: [usize; 2],
     pub radius: f64,
     pub angles: AssociationAngles,
+    pub surface_length: f64,
     pub release: f64,
     pub off: f64,
     pub loop_cutoff: f64,
@@ -188,31 +189,43 @@ impl Product {
         } else {
             templates[kinds[0]].d[0] + templates[kinds[1]].d[0]
         };
+        let surface_length = crate::reaction::surface_length(&mut fields, radius)?;
         let (on, off) = if let Some(v) = fields.remove("onrate3dmacro") {
-            if symmetric {
-                return Err("symmetric sites require intrinsic rates".into());
-            }
-            let factor = if mixed { 2. } else { 1. };
-            if local {
-                let (on, off) = intrinsic_rates(
-                    factor * nonnegative(&v)?,
-                    nonnegative(&take(&mut fields, "offratemacro")?)?,
-                    radius,
-                    diffusion,
-                )?;
-                (on / factor, off)
+            // For interchangeable reactants and for capture from a half-space,
+            // the serial solver doubles the macro rate before conversion.
+            // The loop kernel uses the intrinsic rate per orientation.
+            let factor = if mixed || symmetric { 2. } else { 1. };
+            let macro_on = nonnegative(&v)?;
+            let paired = local || fields.contains_key("offratemacro");
+            let macro_off = if paired {
+                nonnegative(&take(&mut fields, "offratemacro")?)?
             } else {
-                (
-                    intrinsic_rates(nonnegative(&v)?, 0., radius, diffusion)?.0,
-                    nonnegative(&take(&mut fields, "offratekb")?)?,
-                )
-            }
+                0.
+            };
+            let scaled = if macro_on <= 1e-15 {
+                0.
+            } else {
+                factor * macro_on
+            };
+            let (on, off) = intrinsic_rates(scaled, macro_off, radius, diffusion)?;
+            let release = if paired {
+                off
+            } else {
+                nonnegative(&take(&mut fields, "offratekb")?)?
+            };
+            (on / factor, release)
         } else {
             (
                 nonnegative(&take(&mut fields, "onrate3dka")?)?,
                 nonnegative(&take(&mut fields, "offratekb")?)?,
             )
         };
+        if local && on > 0. {
+            let rate = on / surface_length;
+            if rate == 0. || !rate.is_finite() {
+                return Err("unrepresentable surface rate".into());
+            }
+        }
         let range = fields
             .remove("bindradsamecom")
             .map(|v| nonnegative(&v))
@@ -249,6 +262,7 @@ impl Product {
             sites,
             radius,
             angles,
+            surface_length,
             off,
             release: -(-off * dt * 1e-6).exp_m1(),
             loop_cutoff: range * radius,
@@ -267,6 +281,7 @@ impl Product {
         }
         if self.observable != next.observable
             || self.radius != next.radius
+            || self.surface_length != next.surface_length
             || self.angles != next.angles
             || self.loop_cutoff != next.loop_cutoff
             || self.release != next.release

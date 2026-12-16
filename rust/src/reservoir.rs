@@ -24,6 +24,7 @@ struct Contact {
     shift: f64,
     release: f64,
     rate: f64,
+    surface_length: f64,
     off: f64,
     radius: f64,
     disk: std::sync::OnceLock<Result<f64>>,
@@ -85,6 +86,7 @@ impl Reservoir {
                 kernel,
                 shift,
                 rate,
+                surface_length: p.surface_length,
                 release: kernel.dissociation(p.off)?,
                 off: p.off,
                 radius: p.radius,
@@ -135,7 +137,7 @@ fn planar_rates(k: f64, off: f64, d: f64, sigma: f64, dt: f64, area_per_site: f6
 
 impl Contact {
     fn planar(&self, plane: &Reservoir, d: f64, free: usize) -> Result<(f64, f64)> {
-        let k = self.rate / (2. * self.radius);
+        let k = self.rate / self.surface_length;
         let d = quantize(d);
         let (capture, release) = planar_rates(
             k,
@@ -457,6 +459,40 @@ mod tests {
     use super::*;
     use crate::plane::Plane;
 
+    #[test]
+    fn custom_surface_length_scales_disk_capture_and_release() {
+        let model = crate::Model::load(
+            "../sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/parms.inp",
+        )
+        .unwrap();
+        let mut rules = model.assembly.unwrap();
+        rules.products[1].surface_length = 10.;
+        let reservoir = Reservoir::new(
+            &model.templates,
+            model.dt,
+            model.size,
+            &rules.products,
+            false,
+        )
+        .unwrap();
+        let c = reservoir.contact(1);
+        let k = c.rate / 10.;
+        let free = 3754;
+        let (capture, release) = c.planar(&reservoir, 1., free).unwrap();
+        let (area, expected) = planar_rates(
+            k,
+            c.off,
+            1.,
+            c.radius,
+            model.dt,
+            reservoir.area / free as f64,
+        );
+        let max = Plane::new(c.radius, 1., model.dt, k)
+            .unwrap()
+            .capture_area();
+        assert!((release - expected).abs() < 1e-16);
+        assert!((capture - area.min(max) * free as f64 / reservoir.area).abs() < 1e-14);
+    }
     #[test]
     fn disk_flux_and_release_against_serial_quadrature() {
         let data = include_str!("../tests/fixtures/localization/disk.tsv");

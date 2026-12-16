@@ -211,3 +211,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Extend bulk rigid-site reactions with paired macroscopic rates and the symmetric conversion used by the serial parser. Use synthetic short variants of the existing same-site and distinct-site contact probes. Read converted rates from the original solver and compare the resulting trajectories. Preserve existing mixed and intrinsic behavior.
 2. Carry an explicit positive length3Dto2D through site compilation, merging, disk flux, implicit release and planar encounters. The omitted value is twice sigma. Test invalid values and ensure purely bulk motion is independent of this length.
 3. Recheck the secondary inventory. Restrict the supported torsion and topology to cases already handled by the projection solver. Reassess complex mixed assemblies and multiple conditioning sites separately.
+
+## Stage 7s verification order
+
+1. Probe parameter-only restart extensions in the original serial reader. Compare the old and new stopping iterations, absolute sampling intervals, state rows, coordinates and GSL streams to one uninterrupted run. Use the original input bytes to check the native model identity.
+2. Parse parameter-only files separately from full model validation. Allow a new nItr and selected output intervals on native restart without changing timeStep, dynamics, particle state or counters. Reject mixed parameter and reaction edits outside the supported two-type extensions. Preserve version and identity across successive schedule changes.
+3. Test a second extension beyond the first deadline and invalid endpoints before writing. Include an interacting case and PBS run examples.
