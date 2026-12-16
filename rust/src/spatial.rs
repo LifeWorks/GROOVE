@@ -11,6 +11,19 @@ pub struct Contact {
     pub distance: f64,
 }
 
+/// Write the command-line contact table in the supplied order.
+pub fn write_contacts(mut output: impl std::io::Write, pairs: &[Contact]) -> std::io::Result<()> {
+    writeln!(output, "particle_a,site_a,particle_b,site_b,distance_nm")?;
+    for pair in pairs {
+        writeln!(
+            output,
+            "{},{},{},{},{}",
+            pair.a.particle.0, pair.a.site, pair.b.particle.0, pair.b.site, pair.distance
+        )?;
+    }
+    Ok(())
+}
+
 #[derive(Clone, Copy)]
 struct Point {
     key: Endpoint,
@@ -46,6 +59,18 @@ fn visit_after(
     points: impl Iterator<Item = Point>,
     radius: f64,
     prefix: u64,
+    emit: impl FnMut(Contact) -> bool,
+) -> Result<()> {
+    visit_region(points, radius, prefix, None, emit)
+}
+
+// Rebuild the halo on every query. Only an owned site probes the
+// previously indexed sites, so exactly one rank emits a given pair.
+fn visit_region(
+    points: impl Iterator<Item = Point>,
+    radius: f64,
+    prefix: u64,
+    region: Option<crate::distributed::Slab>,
     mut emit: impl FnMut(Contact) -> bool,
 ) -> Result<()> {
     if !radius.is_finite() || radius <= 0. {
@@ -54,8 +79,12 @@ fn visit_after(
     let width = cell_width(radius);
     let mut cells: HashMap<[i64; 3], Vec<Point>> = HashMap::new();
     for point in points {
+        let x = point.position[0];
+        if region.is_some_and(|part| !part.visible(x, radius)) {
+            continue;
+        }
         let cell = cell_index(point.position, width);
-        if point.key.particle.0 < prefix {
+        if point.key.particle.0 < prefix || region.is_some_and(|part| !part.owns(x)) {
             cells.entry(cell).or_default().push(point);
             continue;
         }
@@ -110,6 +139,14 @@ impl Simulation<'_> {
     // Include occupied endpoints only for products that retain their
     // volume. Distinct particle keys also allow intracomponent visits.
     pub(crate) fn assembly_contacts(&self, radius: f64) -> Result<Vec<Contact>> {
+        self.assembly_region(radius, None)
+    }
+
+    pub(crate) fn assembly_region(
+        &self,
+        radius: f64,
+        region: Option<crate::distributed::Slab>,
+    ) -> Result<Vec<Contact>> {
         let mut pairs = Vec::new();
         let rules = self.model.assembly.as_ref().ok_or("missing site rules")?;
         let include_bound = rules.products.iter().any(|p| p.exclude_bound);
@@ -120,7 +157,7 @@ impl Simulation<'_> {
         } else {
             0
         };
-        visit_after(
+        visit_region(
             self.sites()
                 .filter(|p| include_bound || self.partner(p.key).is_none())
                 .map(|mut p| {
@@ -129,6 +166,7 @@ impl Simulation<'_> {
                 }),
             radius,
             prefix,
+            region,
             |pair| {
                 if rules.lookup(self, [pair.a, pair.b]).is_some_and(|p| {
                     !include_bound
@@ -145,8 +183,16 @@ impl Simulation<'_> {
     /// All unordered inter-component site pairs within an inclusive cutoff in nm.
     /// Rebuilt on each call and sorted by stable IDs. No RNG draws.
     pub fn nearby_sites(&self, cutoff: f64) -> Result<Vec<Contact>> {
+        self.nearby_region(cutoff, None)
+    }
+
+    pub(crate) fn nearby_region(
+        &self,
+        cutoff: f64,
+        region: Option<crate::distributed::Slab>,
+    ) -> Result<Vec<Contact>> {
         let mut pairs = Vec::new();
-        visit(self.sites(), cutoff, |pair| {
+        visit_region(self.sites(), cutoff, 0, region, |pair| {
             pairs.push(pair);
             true
         })?;

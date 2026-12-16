@@ -450,3 +450,7 @@ Serial validation now covers all 23 VALIDATE_SUITE inputs. The remaining traject
 ### Parallel contact discovery
 
 Keep the same serial event order while distributing the spatial search. Rebuild local sites and halos from current state before each search. Choose an owner by the site position, including for long rigid arms that extend outside the center's slab. Assign each contact to one owner, gather records and sort by the existing stable keys before any selection draws. Test exact cutoffs, a halo wider than a slab, stale records, free and occupied sites and cross-boundary contacts. Compare serial and parallel trajectories after state changes and changes to the set of live IDs. Continue to distinguish replicated state from fully rank-local memory.
+
+### Distributed surface motion
+
+Assign isolated particles to the slab containing the center at step start. Repeat release and capture decisions and finite capacity accounting in serial order. Preserve every random draw on every rank, including first-step and curved-surface draws. Exchange coordinates before publishing the new state. Test free, attached and released motions in both geometries and verify a change of rank count across a native restart.

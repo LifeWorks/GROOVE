@@ -295,10 +295,10 @@ impl<'a> Simulation<'a> {
         }
         self.bond_changes.clear();
         if let Some(rule) = &model.rules.pair {
-            return self.step_pair(rule);
+            return self.step_pair(rule, Self::nearby_sites);
         }
         if let Some(rule) = &model.assembly {
-            return self.step_sites(rule);
+            return self.step_sites(rule, Self::assembly_contacts);
         }
         if let Some(rule) = &model.implicit {
             return self.step_implicit(rule);

@@ -298,9 +298,14 @@ impl Simulation<'_> {
             .collect()
     }
 
-    fn candidates(&self, occupied: &[bool], cutoff: f64) -> Result<Vec<Vec<Contact>>> {
+    fn candidates(
+        &self,
+        occupied: &[bool],
+        cutoff: f64,
+        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+    ) -> Result<Vec<Vec<Contact>>> {
         let rule = self.model.rules.pair.as_ref().expect("pair model");
-        let mut contacts = self.nearby_sites(cutoff)?;
+        let mut contacts = search(self, cutoff)?;
         contacts.retain(|c| {
             let (i, j) = self.slots(c.a, c.b);
             !occupied[i]
@@ -325,7 +330,12 @@ impl Simulation<'_> {
         Ok(lists)
     }
 
-    pub(crate) fn move_pairs(&mut self, rules: &PairRules, mut frozen: Vec<bool>) -> Result<()> {
+    pub(crate) fn move_pairs(
+        &mut self,
+        rules: &PairRules,
+        mut frozen: Vec<bool>,
+        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+    ) -> Result<()> {
         // Stage all RNG draws and moves so a numerical error leaves a
         // checkpointable state with its original random stream.
         let mut trial = Self {
@@ -371,7 +381,7 @@ impl Simulation<'_> {
         }
         // The staged graph is empty. The occupancy mask excludes retained
         // dimers, while both released sites take part in zero-rate visits.
-        let candidates = trial.candidates(&occupied, rules.cutoff)?;
+        let candidates = trial.candidates(&occupied, rules.cutoff, search)?;
 
         // EXEs/nerdss.cpp visits particles in slot order after discovering
         // candidates in cell order. The first member moves an existing dimer.
@@ -489,7 +499,9 @@ mod tests {
         before.model = &narrow;
         trial.model = &narrow;
         trial.particles[0].center = [0.; 3];
-        let candidates = before.candidates(&[false; 2], 3.).unwrap();
+        let candidates = before
+            .candidates(&[false; 2], 3., Simulation::nearby_sites)
+            .unwrap();
         let mut expected = trial.rng.clone();
         // Ten rounds at the first point redraw both. At the second point
         // only that point can be redrawn, for a total of 30 new moves.

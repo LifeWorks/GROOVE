@@ -352,7 +352,15 @@ impl Simulation<'_> {
         Ok(())
     }
 
+    #[cfg(test)]
     fn site_candidates(&self, rule: &Assembly) -> Result<Vec<Candidates>> {
+        self.find_candidates(rule, Self::assembly_contacts)
+    }
+    fn find_candidates(
+        &self,
+        rule: &Assembly,
+        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+    ) -> Result<Vec<Candidates>> {
         let dt = self.model.dt;
         let mut mobilities = Vec::with_capacity(self.population());
         for (i, p) in self.particles.iter().enumerate() {
@@ -387,7 +395,7 @@ impl Simulation<'_> {
         if rule.local {
             cutoff = cutoff.max(rule.radius + 7. * (2. * maximum * dt).sqrt());
         }
-        let mut contacts = self.assembly_contacts(cutoff.max(rule.loop_cutoff))?;
+        let mut contacts = search(self, cutoff.max(rule.loop_cutoff))?;
         let cell = rule
             .products
             .iter()
@@ -631,17 +639,26 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    pub(crate) fn step_sites(&mut self, rule: &Assembly) -> Result<()> {
+    pub(crate) fn step_sites(
+        &mut self,
+        rule: &Assembly,
+        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+    ) -> Result<()> {
         if self.model.changing_assembly() {
             let mut next = self.clone();
             let old = next.update_population(rule)?;
-            next.propagate_sites(rule, old)?;
+            next.propagate_sites(rule, old, search)?;
             *self = next;
             return Ok(());
         }
-        self.propagate_sites(rule, self.population())
+        self.propagate_sites(rule, self.population(), search)
     }
-    fn propagate_sites(&mut self, rule: &Assembly, existing: usize) -> Result<()> {
+    fn propagate_sites(
+        &mut self,
+        rule: &Assembly,
+        existing: usize,
+        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+    ) -> Result<()> {
         let mut trial = self.clone();
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
@@ -657,7 +674,7 @@ impl Simulation<'_> {
             trial.release_anchors(plane, &mut frozen)?;
         }
         let mut free = trial.surface_free().unwrap_or(0);
-        let lists = trial.site_candidates(rule)?;
+        let lists = trial.find_candidates(rule, search)?;
         trial.sites.history.clear();
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts

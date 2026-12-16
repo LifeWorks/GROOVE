@@ -5,7 +5,9 @@
 //! with the validated union of the owned updates at each step. The transport
 //! owns error coordination and must stop other ranks if any rank fails.
 
+mod contacts;
 use crate::{checksum, simulation::Particle, Result, Simulation};
+pub(crate) use contacts::Slab;
 use std::{ops::Range, path::Path};
 
 /// Ordered variable-length exchange on a fixed group of ranks.
@@ -218,7 +220,13 @@ impl Simulation<'_> {
     fn distributed_step(&mut self, world: &mut impl Exchange, domain: Partition) -> Result<()> {
         let mut trial = self.clone();
         trial.bond_changes.clear();
-        trial.step_independent(|s, skip| s.distribute_motion(skip, world, domain))?;
+        if let Some(rule) = &self.model.rules.pair {
+            trial.step_pair(rule, |s, r| s.collect_contacts(r, false, world))?;
+        } else if let Some(rule) = &self.model.assembly {
+            trial.step_sites(rule, |s, r| s.collect_contacts(r, true, world))?;
+        } else {
+            trial.step_independent(|s, skip| s.distribute_motion(skip, world, domain))?;
+        }
         *self = trial;
         Ok(())
     }
@@ -234,7 +242,7 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    /// Run the same independent or fixed-group model and seed or restart on every rank.
+    /// Run the same model and seed or restart on every rank.
     /// Only rank zero opens the output directory. A transport error discards
     /// the uncommitted step. Callers must terminate the group on any error.
     pub fn run_distributed(
@@ -247,9 +255,9 @@ impl Simulation<'_> {
         {
             return Err("invalid rank or target iteration".into());
         }
-        if self.model.uses_dynamic_pairs() {
+        if self.model.implicit.is_some() {
             return Err(
-                "distributed propagation requires independent particles or fixed groups".into(),
+                "distributed motion of an isolated implicit-surface model is unavailable".into(),
             );
         }
         let domain = Partition::new(world.size(), world.size())?;
@@ -427,7 +435,7 @@ mod tests {
         }
     }
     #[test]
-    fn dynamic_links_are_rejected_before_output() {
+    fn mismatched_start_is_rejected_before_output() {
         let mut model =
             Model::load("../sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp").unwrap();
         model.templates[0].copies = 2;
@@ -436,6 +444,6 @@ mod tests {
         assert!(sim
             .run_distributed(1, ".", &mut Damage(0))
             .unwrap_err()
-            .contains("independent"));
+            .contains("ranks disagree"));
     }
 }

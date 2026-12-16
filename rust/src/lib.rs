@@ -42,7 +42,7 @@ pub use complex::{ComplexId, Endpoint, ParticleId};
 pub use input::{Document, Model};
 pub use pair::{Encounter, PairKernel3D, SurfaceKernel3D};
 pub use simulation::Simulation;
-pub use spatial::Contact;
+pub use spatial::{write_contacts, Contact};
 type Result<T> = std::result::Result<T, String>;
 
 fn read(path: &std::path::Path) -> Result<String> {

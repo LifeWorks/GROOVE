@@ -22,6 +22,7 @@ rustc -V
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi.pbs "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cp -R rust/mpi/src "$run/source/rust/mpi/"
+cp --parents rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} rust/tests/fixtures/turnover/bound_parent.{inp,txt} rust/tests/fixtures/sites/{hexamer-cycle,homoTrimer-contact}.{inp,txt} sample_inputs/VALIDATE_SUITE/{homoTrimer,clock_model,hexamer}/*.mol "$run/source/"
 cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol,*.links,crossing.txt} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
 cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
@@ -34,12 +35,15 @@ serial="$run/cargo/debug/nerdss-rs"
 parallel="$run/cargo/debug/nerdss-rs-mpi"
 # One PBS chunk. Only launch on the assigned host.
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
-for name in rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
+for name in point bound_parent hexamer-cycle homoTrimer-contact rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
     model="$run/models/$name"
     mkdir "$model"
     base=rust/tests/fixtures
     templates=sample_inputs/VALIDATE_SUITE
     case "$name" in
+        point) cp "$base"/pair/*.mol "$model/";input="$base/pair/short.inp" ;;
+        bound_parent) cp "$templates"/clock_model/*.mol "$model/";input="$base/turnover/bound_parent.inp" ;;
+        hexamer-cycle|homoTrimer-contact) cp "$templates/${name%-*}"/*.mol "$model/";input="$base/sites/$name.inp" ;;
         rigid|linked|linked_sphere|ring) cp "$base"/rigid/*.mol "$model/"; input="$base/rigid/box.inp" ;;
         zero|reuse|growth) cp "$templates"/create_destroy/*.mol "$model/";input="$base/independent/$name.inp" ;;
         source|removal) cp "$templates"/create_destroy/*.mol "$model/";input="$base/free_sphere/$name.inp" ;;
@@ -49,6 +53,9 @@ for name in rigid linked linked_sphere ring growth zero reuse free wall states s
     common=(-f "$model/model.inp")
     start=(-s 123)
     case "$name" in
+        point) start+=(-c "$base/pair/contact.txt") ;;
+        bound_parent) start+=(-c "$base/turnover/bound_parent.txt") ;;
+        hexamer-cycle|homoTrimer-contact) start+=(-c "$base/sites/$name.txt") ;;
         linked|linked_sphere)
             start+=(-c "$base/rigid/crossing.txt" --links "$base/rigid/pairs.links")
             if [[ "$name" == linked_sphere ]];then
@@ -60,6 +67,14 @@ for name in rigid linked linked_sphere ring growth zero reuse free wall states s
     if [[ "$name" == wall ]];then start+=(-c "$base/free_sphere/wall.txt");fi
     out="$run/results/$name"
     mkdir "$out"
+    case "$name" in
+        point|linked|ring|hexamer-cycle|homoTrimer-contact)
+            "$serial" "${common[@]}" "${start[@]}" --contacts 8 >"$out/query.csv"
+            test "$(wc -l <"$out/query.csv")" -gt 1
+            "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --contacts 8 >"$out/query4.csv"
+            cmp "$out/query.csv" "$out/query4.csv"
+            ;;
+    esac
     "$serial" "${common[@]}" "${start[@]}" --out "$out/serial"
     for ranks in 1 2 4;do
         "${launch[@]}" -np "$ranks" "$parallel" "${common[@]}" "${start[@]}" --out "$out/rank$ranks"

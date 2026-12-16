@@ -216,16 +216,7 @@ fn run() -> Result<(), String> {
         use std::io::Write;
         let pairs = sim.nearby_sites(cutoff)?;
         let mut output = std::io::BufWriter::new(std::io::stdout().lock());
-        writeln!(output, "particle_a,site_a,particle_b,site_b,distance_nm")
-            .map_err(|e| e.to_string())?;
-        for pair in pairs {
-            writeln!(
-                output,
-                "{},{},{},{},{}",
-                pair.a.particle.0, pair.a.site, pair.b.particle.0, pair.b.site, pair.distance
-            )
-            .map_err(|e| e.to_string())?;
-        }
+        nerdss_rs::write_contacts(&mut output, &pairs).map_err(|e| e.to_string())?;
         return output.flush().map_err(|e| e.to_string());
     }
     let dir = out.unwrap_or_else(|| "DATA".into());
