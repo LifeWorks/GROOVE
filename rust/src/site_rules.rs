@@ -769,6 +769,38 @@ mod tests {
     }
 
     #[test]
+    fn historical_rate_classes_and_units() {
+        for variant in ["10x", "coop_none"] {
+            let path=format!("../sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_{variant}.inp");
+            let model = Model::load_legacy(path, "clat", 100).unwrap();
+            let products = &model.assembly.as_ref().unwrap().products;
+            assert_eq!(products.len(), 6);
+            let mut classes = [0; 3];
+            for p in products {
+                assert_eq!(p.off, 1.00022);
+                assert_eq!(p.loop_cutoff, 5.);
+                for rate in &p.rates {
+                    let occupied = rate.required.iter().filter(|c| c.occupied != 0).count();
+                    classes[occupied] += 1;
+                    let base = if p.symmetric() { 2. * 0.01661 } else { 0.0332 };
+                    let expected = if variant == "10x" {
+                        base * [1., 10., 100.][occupied]
+                    } else {
+                        base
+                    };
+                    assert!(
+                        (rate.on - expected).abs() < 1e-12,
+                        "{variant} {} {occupied} {}",
+                        p.label,
+                        rate.on
+                    );
+                }
+            }
+            assert_eq!(classes, [6, 18, 21]);
+        }
+    }
+
+    #[test]
     fn every_auxiliary_configuration_in_both_orders() {
         let mut model = sample();
         let products = &mut model.assembly.as_mut().unwrap().products;

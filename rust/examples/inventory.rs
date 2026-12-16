@@ -47,6 +47,16 @@ pub fn inventory() -> std::io::Result<String> {
                 continue;
             }
         }
+        if let Ok((name, doc)) = Document::parse_legacy(&text) {
+            writeln!(
+                report,
+                "{}\tlegacy\t1\t{}\tneeds --legacy-copies {name}=N",
+                relative.display(),
+                doc.reaction_count()
+            )
+            .unwrap();
+            continue;
+        }
         let mode = if relative.ends_with("add.inp") {
             "add"
         } else {

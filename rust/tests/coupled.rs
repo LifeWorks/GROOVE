@@ -3962,3 +3962,208 @@ mod axial_surface {
         }
     }
 }
+
+mod legacy_counts {
+    use super::*;
+    use nerdss_rs::Document;
+    const DIR: &str = "tests/fixtures/legacy_counts";
+    const SRC: &str = "../sample_inputs/clathrin_coat/cooperative_flat_clat.dir";
+    fn prepare(variant: &str) -> Temp {
+        let tmp = Temp::new();
+        fs::copy(Path::new(SRC).join("clat.mol"), tmp.0.join("clat.mol")).unwrap();
+        fs::copy(
+            Path::new(SRC).join(format!("parms_kd100_{variant}.inp")),
+            tmp.input(),
+        )
+        .unwrap();
+        tmp
+    }
+    #[test]
+    fn historical_inputs_replay_modern_serial_traces() {
+        for (tag, variant) in [("ten", "10x"), ("flat", "coop_none")] {
+            for mode in ["population", "near", "same", "distinct", "cycle"] {
+                let tmp = prepare(variant);
+                let name = format!("{tag}_{mode}");
+                let copies = if mode == "population" { 100 } else { 2 };
+                for (old, new) in [
+                    ("start parameters", "start parameters\n    checkPoint = 1"),
+                    ("nItr = 500000000", "nItr = 11"),
+                    ("timeWrite = 10000", "timeWrite = 1"),
+                    ("trajWrite = 10000", "trajWrite = 1"),
+                    ("restartWrite = 50000", "restartWrite = 10"),
+                ] {
+                    tmp.replace("short.inp", old, new);
+                }
+                if matches!(mode, "same" | "distinct" | "cycle") {
+                    let input = fs::read_to_string(tmp.input()).unwrap();
+                    let changed = input
+                        .lines()
+                        .map(|line| {
+                            if line.trim_start().starts_with("onRate =") {
+                                "    onRate = 1e7"
+                            } else {
+                                line
+                            }
+                        })
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    fs::write(tmp.input(), changed).unwrap();
+                    tmp.replace(
+                        "short.inp",
+                        "offRate = 1.00022",
+                        if mode == "cycle" {
+                            "offRate = 1e9"
+                        } else {
+                            "offRate = 0"
+                        },
+                    );
+                }
+                let model = Model::load_legacy(tmp.input(), "clat", copies).unwrap();
+                verify_trace(
+                    &tmp,
+                    &model,
+                    DIR,
+                    &name,
+                    || {
+                        if mode == "population" {
+                            Simulation::new(&model, 123)
+                        } else {
+                            let sites = if mode == "distinct" {
+                                "distinct"
+                            } else {
+                                "same"
+                            };
+                            Simulation::with_coordinates(
+                                &model,
+                                123,
+                                format!("tests/fixtures/branches/coop-{sites}.txt"),
+                            )
+                        }
+                        .unwrap()
+                    },
+                    |sim, counts| {
+                        let &[a, b, c, aa, bb, cc, ab, ac, bc] = counts else {
+                            panic!("invalid products")
+                        };
+                        assert_eq!(
+                            [
+                                a + 2 * aa + ab + ac,
+                                b + 2 * bb + ab + bc,
+                                c + 2 * cc + ac + bc
+                            ],
+                            [copies; 3]
+                        );
+                        assert_eq!(sim.links().count(), aa + bb + cc + ab + ac + bc);
+                    },
+                );
+                for (file, label) in [
+                    ("bound_pair_time.dat", "pairs"),
+                    ("observables_time.dat", "observables"),
+                    ("event_counters_time.dat", "events"),
+                ] {
+                    assert_eq!(
+                        fs::read(tmp.0.join("out").join(file)).unwrap(),
+                        fs::read(format!("{DIR}/{name}-{label}.txt")).unwrap()
+                    );
+                }
+            }
+        }
+    }
+    #[test]
+    fn explicit_count_and_exact_legacy_identity() {
+        let tmp = prepare("10x");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        assert!(Document::parse(&text).is_err());
+        assert!(Model::load(tmp.input()).is_err());
+        let (name, doc) = Document::parse_legacy(&text).unwrap();
+        assert_eq!(
+            (name.as_str(), doc.molecule_count(), doc.reaction_count()),
+            ("clat", 1, 45)
+        );
+        for (key, count) in [("CLAT", 100), ("clat", 0), ("other", 3)] {
+            assert!(Model::load_legacy(tmp.input(), key, count).is_err());
+        }
+        let model = Model::load_legacy(tmp.input(), "clat", 3).unwrap();
+        assert_eq!(model.last_iteration(), 499999999);
+        let sim = Simulation::new(&model, 123).unwrap();
+        let path = tmp.0.join("restart");
+        fs::write(&path, sim.snapshot()).unwrap();
+        let changed = Model::load_legacy(tmp.input(), "clat", 4).unwrap();
+        assert!(Simulation::restore(&changed, &path).is_err());
+        for (old, new) in [
+            ("    clat\n", "    clat : 3\n"),
+            ("    clat\n", "    c lat\n"),
+            ("    clat\n", "    clat\n    other\n"),
+            ("onRate =", "onRate3Dka ="),
+            ("offRate =", "offRatekb ="),
+            ("onRate =", "onRate3Dka = 1\n onRate ="),
+            ("onRate =", "onRate3DMacro = 1\n onRate ="),
+            ("<->", "->"),
+        ] {
+            assert!(
+                Document::parse_legacy(&text.replacen(old, new, 1)).is_err(),
+                "{new}"
+            );
+        }
+    }
+    #[test]
+    fn legacy_cli_check_schedule_and_native_resume() {
+        let tmp = prepare("coop_none");
+        let exec = |args: &[&str]| {
+            tmp.cmd()
+                .args(["-f", "short.inp"])
+                .args(args)
+                .output()
+                .unwrap()
+        };
+        let inspect = exec(&["--inspect"]);
+        assert!(inspect.status.success());
+        assert!(String::from_utf8(inspect.stdout)
+            .unwrap()
+            .contains("--legacy-copies clat=N"));
+        for args in [
+            &["--check"][..],
+            &["--legacy-copies", "clat", "--check"],
+            &["--legacy-copies", "clat=2.5", "--check"],
+            &[
+                "--legacy-copies",
+                "clat=3",
+                "--legacy-copies",
+                "clat=3",
+                "--check",
+            ],
+        ] {
+            assert!(!exec(args).status.success());
+        }
+        let run = |args: &[&str]| {
+            let mut flags = vec!["--legacy-copies", "clat=3"];
+            flags.extend(args);
+            let result = exec(&flags);
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+        };
+        run(&["--check"]);
+        run(&["--until", "2", "--out", "start"]);
+        fs::write(
+            tmp.0.join("schedule"),
+            "start parameters\n nItr = 6\n timeWrite = 1\nend parameters\n",
+        )
+        .unwrap();
+        run(&[
+            "-r",
+            "start/restart.rsdat",
+            "-a",
+            "schedule",
+            "--out",
+            "rest",
+        ]);
+        run(&["--until", "5", "--out", "full"]);
+        assert_eq!(
+            fs::read(tmp.0.join("rest/restart.rsdat")).unwrap(),
+            fs::read(tmp.0.join("full/restart.rsdat")).unwrap()
+        );
+    }
+}

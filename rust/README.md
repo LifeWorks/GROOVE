@@ -24,6 +24,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | --- | --- |
 | `-f FILE` | Required .inp file. Resolve .mol files relative to its directory. |
 | `--inspect` | Read block structure and count declarations. No template loading, rule validation or simulation. |
+| `--legacy-copies NAME=N` | Supply the missing population of a historical single-type assembly input. |
 | `--check` | Compile the supported model and exit before initializing particles or creating output. |
 | `-s`, `--seed` | Unsigned 32-bit seed. Fresh runs default to 1. Zero selects the GSL MT19937 convention. |
 | `-c`, `--coordinate` | Supply centered COM positions for a fresh run. |
@@ -31,7 +32,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Apply a restart schedule or a supported species addition with `-r`. Validate both inputs with `--check`. |
+| `-a`, `--add FILE` | Apply a schedule, supported point rate change or species addition with `-r`. Validate both inputs with `--check`. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported independent points and reversible 3D pairs. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible 3D point pairs with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
@@ -290,6 +291,24 @@ target/debug/nerdss-rs -f sample_inputs/clathrin_coat/cooperative_flat_clat.dir/
 This sample combines 45 declarations into six bound products and one shared observable. Two-site bulk templates still require full declarations. Auxiliary conditions are unavailable for membrane networks.
 
 Use observeLabel to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. With no labels the writer creates an empty file. The serial writer includes the zero-time row for one label and omits it for multiple labels. A segment starting later includes the current counts at its first sample. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
+
+### Historical inputs with no copy count
+
+The two `parms_kd100_*.inp` examples in the cooperative flat model directory omit the initial population. Use `--inspect` to identify the missing name. Supply its exact case and a positive count with `--legacy-copies`. The following uses 100 for a short test. Select the intended population for a new simulation.
+
+```bash
+work=$(mktemp -d)
+file=sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_10x.inp
+exe=target/debug/nerdss-rs
+"$exe" -f "$file" --inspect
+"$exe" -f "$file" --legacy-copies clat=100 --check
+"$exe" -f "$file" --legacy-copies clat=100 -s 123 --until 5 --out "$work/before"
+"$exe" -f "$file" --legacy-copies clat=100 -r "$work/before/restart.rsdat" --until 10 --out "$work/rest"
+"$exe" -f "$file" --legacy-copies clat=100 -s 123 --until 10 --out "$work/full"
+cmp "$work/rest/restart.rsdat" "$work/full/restart.rsdat"
+```
+
+This mode accepts a single bare template name and reversible bulk multisite rules in a reflecting box. It interprets `onRate` as intrinsic nm³/µs and `offRate` as s⁻¹, following the units in the example directory. Every rule must supply both fields. Existing counts and mixed old and new rate keys are rejected. Repeat the same count on restart. A parameter-only schedule can be used with `-a`. For PBS set `LEGACY_COPIES=clat=100` in addition to INPUT and UNTIL. The original schedule is 500 million iterations.
 
 ## Implicit plane
 

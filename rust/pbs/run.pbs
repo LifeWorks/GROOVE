@@ -16,6 +16,7 @@ git rev-parse HEAD
 rustc -V
 sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/src/pair/*.rs
 args=(-f "${INPUT:?pass INPUT with qsub -v}" --out "$run/DATA")
+if [[ -n ${LEGACY_COPIES:-} ]]; then args+=(--legacy-copies "$LEGACY_COPIES"); fi
 if [[ -n ${IMPORT_CPP:-} || -n ${CPP_RNG:-} ]]; then
     if [[ -n ${RESTART:-} || -n ${SEED:-} || -n ${LINKS:-} || -n ${COORDINATES:-} ]]; then
         echo "IMPORT_CPP and CPP_RNG require a serial point restart without other state inputs" >&2

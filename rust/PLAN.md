@@ -379,3 +379,7 @@ Extend the mixed plane only after testing the collinear three-site template sepa
 ### Older cooperative input files
 
 Two cooperative examples declare a single name without a count and use historical onRate and offRate names. The example directory explicitly documents the missing counts and intrinsic rate units. Avoid inferring a population from a neighboring file. Provide an opt-in path for supplying a named count, require unambiguous fields and keep ordinary input validation strict. Bind the chosen count to the checkpoint. Build independent C++ fixtures by writing a temporary modern equivalent with an explicit population and intrinsic rate keys, then shorten its schedule for reference runs. Verify both variants, different copy counts, conflicting keys, malformed or unused options and restart identity. Report these models separately from directly runnable inputs.
+
+### Six-site assembly in a thin reflecting box
+
+Four additional models share a six-site body with four mobile binding sites, a zero-rate exclusion and a reversed implicit-plane rule. First collect free, wall, original population, forced join and release controls. Keep the original off rates separate. Establish how C++ projects the sideways capture arm near a wall and preserves planar drag. Check the single-site exclusion and ensure every positive product can join. Verify transitions on a small matrix as well as the 500-bin original. Compare iteration, site order, occupancy, clocks, event tables and RNG through restart. Keep any numerical or surface discrepancies explicit.

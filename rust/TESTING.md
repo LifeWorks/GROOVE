@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 33 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 33 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -781,3 +781,19 @@ cargo test --offline --locked -j1 --test coupled axial_surface -- --test-threads
 The first ten cases cover the original population and short controls with isolated contacts, reversible joining and two types using the same carrier pool. The moderate release rate in anchor_cycle produces no release in the observed window. The separate escape case produces a release after each capture. The other 18 cases cover approach along six coordinate directions at time steps of 1, 2 and 4 µs, with 10,000, 6,000 and 4,000 carriers respectively. The positive x controls start at a center height of 20 nm. The other five start at 21 nm. All 18 form a link at the first step. Seven then attach as a pair. The negative x and negative z controls test a common wall reflection during the join.
 
 Check all 280 numbered RNG files, the five output tables and all 308 frames. The only allowed coordinate differences are one last printed unit on the axial center x in carry4 step 7, and the middle site's z in probe1_1 step 6 and probe2_1, probe2_2 and probe2_4 step 1. In these rows the full-precision differences were below 1e-8 nm. Tests verify the raw frames before comparing. Independently flip each axial offset in a checksummed restart. Each edit must fail, including the one that reverses the chosen reference direction.
+
+### Explicit population for historical cooperative models
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/legacy_counts.pbs
+trace=312076.bcm11
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_legacy_counts.py target/pbs/"$trace" "$work/fixtures"
+diff -ru rust/tests/fixtures/legacy_counts "$work/fixtures"
+qsub -v TRACE_JOB=312076.bcm11,SUITE=legacy_counts rust/pbs/compare_mixed_body.pbs
+qsub -v INPUT=sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_10x.inp,LEGACY_COPIES=clat=100,UNTIL=10,SEED=123 rust/pbs/run.pbs
+cargo test -j1 --locked --offline --test coupled legacy_counts -- --test-threads=1
+cargo test -j1 --locked --offline --lib historical_rate_classes -- --test-threads=1
+```
+
+Use the completed first job for both trace references. The C++ reader needs modern input. The generator supplies a count and renames the two rate keys in a private copy. The extractor reverses those edits and compares the original short input. The comparison job feeds the uncounted version to Rust. For each variant replay a 100-body population and four two-body controls with the original near-contact rates, forced same-site joining, forced distinct-site joining and repeated release. Check all five tables, 110 frames and 100 numbered GSL files across the two variants. The original rates are too low for the short controls to test every condition. A unit test independently checks all 45 per-variant rates by occupied endpoint count, symmetry and units. Other tests require the exact declared name, reject an omitted or conflicting count, and compare scheduled restart to uninterrupted execution.

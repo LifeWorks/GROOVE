@@ -98,22 +98,52 @@ fn put(map: &mut Fields, key: String, value: String) -> Result<()> {
 fn name_ok(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
+#[derive(Clone, Copy, PartialEq)]
+enum Syntax {
+    Standard,
+    Addition,
+    Legacy,
+}
 impl Document {
     /// Parse the four standard blocks and retain reaction options for later compilation.
     pub fn parse(text: &str) -> Result<Self> {
-        Self::parse_blocks(text, true)
+        Self::parse_blocks(text, Syntax::Standard)
     }
     /// Parse the structure of an add file without requiring a population.
     /// Use Model::load_with_add to check the declarations against a base.
     pub fn parse_add(text: &str) -> Result<Self> {
-        let doc = Self::parse_blocks(text, false)?;
+        let doc = Self::parse_blocks(text, Syntax::Addition)?;
         if doc.molecules.is_empty() && doc.parameters.is_empty() && doc.reactions.is_empty() {
             return Err("empty restart schedule".into());
         }
         remaining(&doc.boundaries)?;
         Ok(doc)
     }
-    fn parse_blocks(text: &str, require_molecules: bool) -> Result<Self> {
+    /// Read one uncounted historical molecule name and its intrinsic rates.
+    /// The returned name needs an explicit count before simulation.
+    pub fn parse_legacy(text: &str) -> Result<(String, Self)> {
+        let mut doc = Self::parse_blocks(text, Syntax::Legacy)?;
+        if doc.molecules.len() != 1 || doc.reactions.is_empty() {
+            return Err("expected one uncounted molecule and reversible reactions".into());
+        }
+        for row in &mut doc.reactions {
+            if !row.expression.contains("<->") {
+                return Err(format!(
+                    "line {}: expected a reversible assembly rule",
+                    row.line
+                ));
+            }
+            for (old, new) in [("onrate", "onrate3dka"), ("offrate", "offratekb")] {
+                let value = take(&mut row.fields, old)?;
+                put(&mut row.fields, new.into(), value)?;
+            }
+            if row.fields.contains_key("onrate3dmacro") || row.fields.contains_key("offratemacro") {
+                return Err("cannot mix legacy intrinsic rates and macro rates".into());
+            }
+        }
+        Ok((doc.molecules[0].0.clone(), doc))
+    }
+    fn parse_blocks(text: &str, syntax: Syntax) -> Result<Self> {
         let mut doc = Self::default();
         let mut block = String::new();
         let mut seen = Vec::new();
@@ -140,9 +170,16 @@ impl Document {
             let parse_line = || -> Result<()> {
                 match block.as_str() {
                     "molecules" => {
-                        let (name, count) = compact.split_once(':').ok_or("expected Name:count")?;
+                        let (name, count) = if syntax == Syntax::Legacy {
+                            if !name_ok(line) {
+                                return Err("expected a bare molecule name".into());
+                            }
+                            (line, "")
+                        } else {
+                            compact.split_once(':').ok_or("expected Name:count")?
+                        };
                         if !name_ok(name)
-                            || count.is_empty()
+                            || (count.is_empty() && syntax != Syntax::Legacy)
                             || doc.molecules.iter().any(|(n, _)| n == name)
                         {
                             return Err(format!("invalid or duplicate molecule {name}"));
@@ -179,7 +216,7 @@ impl Document {
         if !block.is_empty() {
             return Err(format!("missing end {block}"));
         }
-        if require_molecules && doc.molecules.is_empty() {
+        if syntax != Syntax::Addition && doc.molecules.is_empty() {
             return Err("missing molecules".into());
         }
         Ok(doc)
@@ -557,6 +594,33 @@ impl Model {
         let text = read(path)?;
         let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         Self::compile(path, text, doc)
+    }
+
+    /// Load an uncounted historical assembly input with explicit population.
+    /// The original file and the chosen count both participate in restart identity.
+    pub fn load_legacy(path: impl AsRef<Path>, name: &str, copies: usize) -> Result<Self> {
+        let path = path.as_ref();
+        let mut text = read(path)?;
+        let (declared, mut doc) = Document::parse_legacy(&text)?;
+        if declared != name || copies == 0 {
+            return Err(format!("expected a positive copy count for {declared}"));
+        }
+        doc.molecules[0].1 = copies.to_string();
+        text.push_str(&format!("\0legacy-copies={name}={copies}"));
+        let model = Self::compile(path, text, doc)?;
+        if !model.wide_sites() || model.uses_localization() || model.sphere_radius().is_some() {
+            return Err("legacy rates require a bulk multisite assembly in a box".into());
+        }
+        Ok(model)
+    }
+
+    /// Apply a parameter-only continuation file, preserving the model identity.
+    pub fn with_schedule(self, path: impl AsRef<Path>) -> Result<Self> {
+        let doc = Document::parse_add(&read(path.as_ref())?)?;
+        if !doc.molecules.is_empty() || !doc.reactions.is_empty() {
+            return Err("expected only a restart schedule".into());
+        }
+        self.apply_schedule(doc.parameters)
     }
 
     // A restart schedule changes no dynamic state. Keep the original
