@@ -35,6 +35,10 @@ does not establish the others.
 
 ## Differences that affect interpretation
 
+- The [complete source and removal schedule](TESTING.md#full-source-and-removal-schedule)
+  passed in Rust with a restart at 30,000. The unmodified serial C++
+  stopped at update 133 in the overlap loop. A private empty-slot guard
+  allowed the first 500 updates to be compared. All count rows matched.
 - For a [thin box](TESTING.md#six-site-thin-box), the C++ neighbor search missed
   an overlap. The Rust default checks all reachable sites and resamples.
   `--serial-neighbors` is a comparison option for supported models.

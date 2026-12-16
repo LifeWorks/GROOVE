@@ -1440,3 +1440,51 @@ nonfinite numbers and field overflow. In `suite.pbs` extract step 10 for
 each primary input and match the terminal XYZ atom count. Compare the
 scheduled PDB when one was produced. The packaging job repeats the
 comparison with its own extracted reader and rotating example.
+
+### Full source and removal schedule
+
+The `d89c575` solver passed 461 committed release checks (313187),
+the package checks (313188, 313189), the 92 continuations (313190)
+and the extended report (313191). The report includes 313183 through
+313186 and 313180. All 23 extracted PDB frames had the expected atom
+counts. The seven with contemporaneous native PDBs also matched every
+byte except the component field.
+
+```bash
+qsub -v SERIAL_PACKAGE=313188.bcm11,SOURCE_JOB=311340.bcm11,GUARD_EMPTY=1 rust/pbs/population_long.pbs
+```
+
+Run the complete original create_destroy input from the packaged
+revision. Seed 123 runs through 59,999 updates. A second worker
+splits at 30,000. Job 313192 produced identical terminal native
+checkpoints, coordinates and 30,001 joined count rows before the
+reference comparison failed. On n065, the continuous run took 58.97 s
+and 4,608 KiB peak RSS. The two segments took 28.47 and 30.61 s with
+peak RSS at most 5,120 KiB. The final count was 6,130 plus one tracer.
+The eight prespecified observations passed the Poisson checks from
+[the plan](PLAN.md#complete-original-source-and-sink-schedule).
+These timings describe one allocation and seed.
+
+The baseline serial build fails the 500-update control at both
+-O3 (312328 used in 313192) and -O0 (311340 used in 313193).
+Its 67 observations through step 132 agree with Rust. Job 313197
+rebuilt only main and the propagation function with debug symbols
+in a private directory. At step 133, slot 341 is empty and has
+myComIndex −1. The overlap pass at EXEs/nerdss.cpp line 1377 still
+requests propagation. The group member list is empty at line 58 of
+create_complex_propagation_vectors.cpp. The baseline terminates with
+SIGSEGV. Rust compacts removed slots before further movement.
+
+The explicit GUARD_EMPTY option inserts a skip for an empty slot only
+in the private C++ overlap loop and saves guard.diff. In 313196, all
+251 count observations through step 500 matched after this change.
+For a repeat of the failure omit GUARD_EMPTY. To recheck the two
+saved Rust results before running just the C++ control, supply
+`POPULATION_JOB=313192.bcm11` with the same serial package. Use
+`DIAGNOSE=2` with the -O0 reference job to reproduce the debugger
+trace. Failure in the reference keeps the job unsuccessful.
+The remaining 59,499 updates were checked by Rust continuation alone.
+
+Job 313198 repeated the whole procedure from the package with
+`GUARD_EMPTY=1`, including both full Rust runs, the time column and
+the 500-update guarded C++ control. It exited successfully.

@@ -1,0 +1,140 @@
+#!/bin/bash
+#PBS -N nerdss-fullpop
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -R oe
+# Full repository schedule with independent uninterrupted and split runs.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+pkg="$root/${SERIAL_PACKAGE:?}"
+ref="$root/${SOURCE_JOB:?}"
+test "$(tail -1 "$pkg/job.log")" = exit=0
+test "$(tail -1 "$ref/job.log")" = exit=0
+(cd "$pkg" && sha256sum --strict --check *.tar.gz.sha256)
+archives=("$pkg"/*.tar.gz)
+test "${#archives[@]}" -eq 1
+mkdir "$run/tmp" "$run/package" "$run/source" "$run/cpp"
+tar -xzf "${archives[0]}" -C "$run/package"
+dist="$run/package/$(basename "${archives[0]}" .tar.gz)"
+(cd "$dist" && sha256sum --strict --check --quiet SHA256SUMS)
+rev=$(awk '/^Source revision /{print $3}' "$dist/BUILD.txt")
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev from $SERIAL_PACKAGE"
+model=sample_inputs/VALIDATE_SUITE/create_destroy
+git archive "$rev" "$model"/{A.mol,Phos.mol,create.inp} | tar -xf - -C "$run/source"
+cp rust/pbs/population_long.pbs "$run/source/"
+export TMPDIR="$run/tmp"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+sha256sum "$dist/bin/nerdss-rs" "$ref/bin/nerdss"
+args=("$dist/bin/nerdss-rs" -f "$model/create.inp")
+timed() {
+    local label=$1
+    shift
+    /usr/bin/time -o "$run/$label.time" -f 'wall=%e cpu=%P peak_kib=%M' "$@"
+}
+if [[ -n "${POPULATION_JOB:-}" ]];then
+    data="$root/$POPULATION_JOB"
+    grep -Fx "Testing $rev from $SERIAL_PACKAGE" "$data/job.log"
+    for f in create.inp A.mol Phos.mol;do cmp "$model/$f" "$data/source/$model/$f";done
+    for f in full first last;do test -s "$data/$f.time";done
+    echo "Rechecking saved Rust outputs from $POPULATION_JOB"
+else
+    data="$run"
+    timed full "${args[@]}" -s 123 --out "$run/continuous" &
+    full=$!
+    (
+        timed first "${args[@]}" -s 123 --until 30000 --out "$run/first"
+        timed last "${args[@]}" -r "$run/first/restart.rsdat" --out "$run/last"
+    ) &
+    split=$!
+    failed=0
+    wait "$full" || failed=1
+    wait "$split" || failed=1
+    cat "$run"/*.time
+    test "$failed" -eq 0
+fi
+for file in restart.rsdat final_coords.xyz;do
+    cmp "$data/continuous/$file" "$data/last/$file"
+done
+counts=copy_numbers_time.dat
+table="$data/continuous/$counts"
+"$dist/bin/nerdss-data" join counts "$data"/{first,last}/"$counts" | cmp - "$table"
+awk -F, '
+    BEGIN {
+        split("2 50 500 5000 10000 20000 30000 59999",samples," ")
+        for(i in samples) selected[samples[i]]=1
+    }
+    NR==1 {if ($0!="Time (s),A(ser),Phos(de)") exit 1; next}
+    {
+        step=2*(NR-2)
+        if(step==60000)step=59999
+        err=$1-step*5e-7
+        if($1!~/^[0-9.e+-]+$/ || err>1e-12 || err< -1e-12) exit 1
+        if(NF!=3 || $2!~/^[0-9]+$/ || $3!="1" || (step==0 && $2!=0)) exit 1
+        if(step in selected) {
+            mu=3.011*(1-exp(-0.0005*step))/(1-exp(-0.0005))
+            bound=6*sqrt(mu)+6
+            print step,$2,mu,bound
+            if($2>mu+bound || $2<mu-bound) exit 1
+            n++
+        }
+    }
+    END {if (n!=8 || NR!=30002) exit 1}
+' "$table" | tee "$run/samples.txt"
+sha256sum "$table" "$data/continuous/restart.rsdat" "$data/continuous/final_coords.xyz"
+echo "Rust verified 59999 updates and 30001 samples"
+sha256sum --strict --check --quiet "$run/manifest.sha256"
+cp "$model"/{A,Phos}.mol "$run/cpp/"
+sed 's/nItr = 60000/nItr = 501/' "$model/create.inp" >"$run/cpp/model.inp"
+if [[ "${GUARD_EMPTY:-0}" == 1 ]];then
+    # Only the private control skips retired slots in the overlap pass.
+    (cd "$PBS_O_WORKDIR" && git archive 8159fc9 EXEs/nerdss.cpp include) | tar -xf - -C "$run/tmp"
+    (
+        cd "$run/tmp"
+        sed '/^    for (auto &mol : moleculeList) {/a\      if (mol.isEmpty) continue;' EXEs/nerdss.cpp >guarded.cpp
+        diff -u EXEs/nerdss.cpp guarded.cpp >"$run/guard.diff" || test "$?" -eq 1
+        test "$(grep -c '^+ ' "$run/guard.diff")" = 1
+        cat "$run/guard.diff"
+        g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) guarded.cpp "$ref"/obj/*/*.o $(gsl-config --libs) -o "$run/guarded"
+    )
+    sha256sum "$run/guarded"
+    (cd "$run/cpp" && timed cpp "$run/guarded" -f model.inp -s 123 >log 2>&1)
+elif [[ "${DIAGNOSE:-0}" == 2 ]];then
+    (cd "$PBS_O_WORKDIR" && git archive 8159fc9 EXEs/nerdss.cpp include src/trajectory_functions/create_complex_propagation_vectors.cpp) |
+        tar -xf - -C "$run/tmp"
+    (
+        cd "$run/tmp"
+        objects=()
+        for obj in "$ref"/obj/*/*.o;do
+            if [[ ${obj##*/} != create_complex_propagation_vectors.o ]];then objects+=("$obj");fi
+        done
+        g++ -std=c++0x -O0 -g -Iinclude $(gsl-config --cflags) EXEs/nerdss.cpp \
+            src/trajectory_functions/create_complex_propagation_vectors.cpp "${objects[@]}" \
+            $(gsl-config --libs) -o "$run/debug"
+    )
+    (cd "$run/cpp" && gdb --batch -nx -ex run -ex 'bt 3' -ex 'p targCom.memberList.size()' \
+        -ex 'p targCom.isEmpty' -ex 'frame 1' -ex 'p simItr' -ex 'p mol.index' \
+        -ex 'p mol.isEmpty' -ex 'p mol.myComIndex' \
+        --args "$run/debug" -f model.inp -s 123 >log 2>&1)
+elif [[ "${DIAGNOSE:-0}" == 1 ]];then
+    (cd "$run/cpp" && gdb --batch -nx -ex run -ex 'bt 10' --args "$ref/bin/nerdss" -f model.inp -s 123 >log 2>&1)
+    tail -12 "$run/cpp/log"
+else
+    (cd "$run/cpp" && timed cpp "$ref/bin/nerdss" -f model.inp -s 123 >log 2>&1)
+fi
+grep -Fxq 'End simulation' "$run/cpp/log"
+test "$(wc -l <"$run/cpp/DATA/$counts")" -ge 252
+head -n 252 "$table" | diff -b - <(head -n 252 "$run/cpp/DATA/$counts")
+sha256sum --strict --check --quiet "$run/manifest.sha256"
+echo "verified 59999 updates, 30001 samples and first 500 updates with serial C++ (GUARD_EMPTY=${GUARD_EMPTY:-0})"

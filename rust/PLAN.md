@@ -746,3 +746,13 @@ These correlated samples are a trajectory sanity check. Retain the
 separate ensemble distribution test. Compare the first 500 updates
 with unmodified serial C++ using a short private output schedule.
 Record resources and failures under the job ID.
+
+### Multiple independent planar point types
+
+Extend independent planar simulation with multiple centered, fixed
+types on the same lower face, with or without one-way state changes.
+Keep mixed free geometries and sources outside this path. Check each
+type's declared copies on native and serial import. Resolve singleton
+mobility using the member ID, including unequal diffusivities and
+reordered types. Test the original C++ serial executable, both
+checkpoint directions, resident MPI continuation and damaged counts.
