@@ -344,7 +344,7 @@ pub fn run(
         crate::write_contacts(&mut output, &pairs).map_err(|e| e.to_string())?;
         return output.flush().map_err(|e| e.to_string());
     }
-    if writer && export && model.has_independent_sources() {
+    if writer && export && model.has_independent_sources() && model.sphere_radius().is_none() {
         eprintln!("The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.");
     }
     if local_workers {

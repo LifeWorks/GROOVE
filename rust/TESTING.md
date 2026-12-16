@@ -1213,3 +1213,21 @@ RS3Dvect lookup in EXEs/nerdss.cpp after propagation. The sphere controls
 use the same guarded main as the independent sphere tests above. No C++
 files in the source tree were changed. The Rust-only integration test
 also rejects corruption of template and live particle species numbers.
+
+### Spherical population checkpoints
+
+`qsub -v SPHERE_JOB=311739.bcm11 rust/pbs/sphere_population.pbs` uses
+the guarded no-surface C++ executable and the ten-step creation and
+six-step removal traces from the independent sphere probes. Job 313019
+matched all 16 imports, including the final coordinates and random states.
+Both the original and the exported step 2 and step 5 pairs were read by
+C++ and compared with uninterrupted Rust. Every continuation matched the
+count rows, coordinates and final GSL stream. The check also verifies
+the extra C++ endpoint and the exact XYZ overcount of two rows after the
+missed removal at step 5. Exporting at step 5 corrects that header.
+Transition files match after accounting for the extra C++ endpoint.
+
+The integration target `gsl` reloads each numbered Rust export for the
+two models and a zero-population case. It compares subsequent C++ exports,
+coordinates and GSL, including slot reuse. A separate test uses a transition
+period of four steps and checks the period in the exported text.

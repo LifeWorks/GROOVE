@@ -20,7 +20,7 @@ impl Simulation<'_> {
     /// for C++ continuation. Also publish numbered pairs at checkPoint
     /// intervals. Supports reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point populations with optional state changes or stateless
-    /// point populations with sources and sinks in a box. The original
+    /// point populations with sources and sinks in a box or sphere. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
     /// native checkpoints to maintain uniform source placement.
     pub fn run_to_with_cpp(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
@@ -48,8 +48,7 @@ impl Simulation<'_> {
             return self.validate_pairs();
         }
         if !m.rules.population_rows.is_empty() {
-            if m.sphere_radius().is_some()
-                || !m.rules.changes.is_empty()
+            if !m.rules.changes.is_empty()
                 || self.complexes.len() != 0
                 || m.templates.iter().any(|t| {
                     t.sites.len() != 1
@@ -58,7 +57,7 @@ impl Simulation<'_> {
                 })
             {
                 return Err(
-                    "C++ source/sink export requires independent stateless points in a box".into(),
+                    "C++ source/sink export requires independent stateless points in a box or sphere".into(),
                 );
             }
             return Ok(());
@@ -145,6 +144,7 @@ impl Simulation<'_> {
         let n = self.species_count() + m.rules.pair.as_ref().map_or(0, |r| r.entries.len());
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
+        let transition = m.transition_write.unwrap_or(period);
         let time = self.iteration as f64 * m.dt * 1e-6;
         writeln!(out, "#Parameters--update these for restart")?;
         writeln!(
@@ -193,7 +193,7 @@ impl Simulation<'_> {
         )?;
         writeln!(
             out,
-            "checkPoint = {}\nscaleMaxDisplace = 100\ntransitionWrite = {period}",
+            "checkPoint = {}\nscaleMaxDisplace = 100\ntransitionWrite = {transition}",
             m.checkpoint.unwrap_or(period)
         )?;
         writeln!(

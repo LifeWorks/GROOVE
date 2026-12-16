@@ -814,7 +814,7 @@ Only the little-endian LP64 MT19937 format used on the reference cluster is supp
 Use `--export-cpp` for any of these models.
 
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case supports one type.
-- Stateless independent point sources and sinks in a box.
+- Stateless independent point sources and sinks in a box or sphere.
 - [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
 
 From the repository root, export the reversible pair example and continue from iteration 5.
@@ -841,6 +841,14 @@ cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng39.bin
 ### Exporting sources and sinks
 
 For independent stateless points the text checkpoint contains current per-type counts, the original rule order and rates, source radii and the live monomer lists in sampling order. The C++ format uses a null byte for the empty state label. Keep the files byte intact. Rust writes the live particle and coordinate counts. After slot reuse, the original serial writer can retain old counts in its header.
+
+Spherical source and removal checkpoints require a C++ reader that skips
+the implicit-surface lookup when that surface is absent. See the
+[guarded reference procedure](TESTING.md#independent-particles-in-a-sphere).
+The Rust reader does not require a C++ installation. Rust exports
+`numTotalUnits` from actual live slots after compaction. For independent
+models, a positive explicit `transitionWrite` produces the sampled time
+and section headings even when no template requests a transition matrix.
 
 **The original serial C++ reader leaves both x placement bounds at zero when restarting a box.** It places new particles at x = 0 for both C++ and Rust checkpoints. For continuous uniform source placement, resume with Rust. The following command checks a Rust-written C++ checkpoint and matching GSL state against the uninterrupted run.
 

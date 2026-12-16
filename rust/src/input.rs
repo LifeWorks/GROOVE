@@ -947,7 +947,10 @@ impl Model {
                 .as_deref()
                 .unwrap_or("false"),
         )?;
-        let mut transition_write = None;
+        let mut transition_write = p
+            .remove("transitionwrite")
+            .map(|v| interval(&v))
+            .transpose()?;
         let geometry = if p.contains_key("overlapseplimit") {
             let limit = nonnegative(&take(&mut p, "overlapseplimit")?)?;
             let scale = p
@@ -955,12 +958,7 @@ impl Model {
                 .map(|s| nonnegative(&s))
                 .transpose()?
                 .unwrap_or(100.);
-            transition_write = Some(
-                p.remove("transitionwrite")
-                    .map(|v| interval(&v))
-                    .transpose()?
-                    .unwrap_or((n / 10).max(1)),
-            );
+            transition_write.get_or_insert((n / 10).max(1));
             Some((limit, scale))
         } else {
             None

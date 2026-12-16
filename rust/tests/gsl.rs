@@ -425,16 +425,8 @@ fn population_export_uses_input_rates_even_after_probability_saturates() {
 
 #[test]
 fn reject_incompatible_source_exports_before_starting() {
-    let tmp = Temp::case("create_destroy");
-    fs::copy("tests/fixtures/free_sphere/source.inp", tmp.input()).unwrap();
-    let m = Model::load(tmp.input()).unwrap();
-    let out = tmp.0.join("bad");
-    assert!(Simulation::new(&m, 123)
-        .unwrap()
-        .run_to_with_cpp(1, &out)
-        .is_err());
-    assert!(!out.exists());
     let tmp = Temp::case("unimolecular_reverse");
+    let out = tmp.0.join("bad");
     tmp.replace(
         "short.inp",
         "start reactions",
@@ -505,4 +497,73 @@ fn independent_types_use_global_species_and_local_labels() {
             }
         }
     }
+}
+
+#[test]
+fn spherical_source_and_removal_resume_after_every_update() {
+    for name in ["source", "removal", "empty"] {
+        let tmp = Temp::case("create_destroy");
+        let file = if name == "empty" { "source" } else { name };
+        fs::copy(
+            format!("tests/fixtures/free_sphere/{file}.inp"),
+            tmp.input(),
+        )
+        .unwrap();
+        if name == "empty" {
+            tmp.replace("short.inp", "Phos:1", "Phos:0");
+            tmp.replace("short.inp", "onRate3Dka = 2 ", "onRate3Dka = 0 ");
+        }
+        let m = Model::load(tmp.input()).unwrap();
+        let full = tmp.0.join("full");
+        let mut sim = Simulation::new(&m, 123).unwrap();
+        sim.run_to_with_cpp(m.last_iteration(), &full).unwrap();
+        assert_eq!(sim.population() == 0, name == "empty");
+        for step in 1..=m.last_iteration() {
+            let restart = full.join(format!("RESTARTS/restart{step}.dat"));
+            let rng = full.join(format!("RESTARTS/rng_state{step}"));
+            let mut resumed = Simulation::import_cpp_with_rng(&m, &restart, &rng).unwrap();
+            let out = tmp.0.join(format!("continued{step}"));
+            resumed.run_to_with_cpp(m.last_iteration(), &out).unwrap();
+            // Compact C++ slot IDs may differ from the persistent Rust IDs.
+            for file in ["final_coords.xyz", "rng_state", "restart.dat"] {
+                assert_eq!(
+                    fs::read(full.join(file)).unwrap(),
+                    fs::read(out.join(file)).unwrap(),
+                    "{name} {step} {file}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn independent_transition_schedule_is_preserved_on_export() {
+    let dir = Temp::case("create_destroy");
+    fs::copy("tests/fixtures/free_sphere/source.inp", dir.input()).unwrap();
+    dir.replace(
+        "short.inp",
+        "start parameters",
+        "start parameters\n    transitionWrite = 4",
+    );
+    let m = Model::load(dir.input()).unwrap();
+    let out = dir.0.join("run");
+    Simulation::new(&m, 123)
+        .unwrap()
+        .run_to_with_cpp(9, &out)
+        .unwrap();
+    let text = fs::read_to_string(out.join("transition_matrix_time.dat")).unwrap();
+    let expected = ["0", "2e-06", "4e-06", "4.5e-06"]
+        .iter()
+        .map(|t| {
+            format!(
+                "time: {t}\ntransition matrix for each mol type: \nlifetime for each mol type: \n"
+            )
+        })
+        .collect::<String>();
+    assert_eq!(text, expected);
+    assert!(fs::read_to_string(out.join("restart.dat"))
+        .unwrap()
+        .contains("transitionWrite = 4\n"));
+    dir.replace("short.inp", "transitionWrite = 4", "transitionWrite = 0");
+    assert!(Model::load(dir.input()).is_err());
 }

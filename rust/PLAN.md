@@ -610,3 +610,14 @@ the guarded C++ reader. Compare both C++ restart sources separately
 from continuity with a fresh run, including empty populations and
 endpoints after compaction. Report any serial placement or reader
 limitations. Keep the native checkpoint authoritative.
+
+### Reviewable release evidence
+
+Publish a short compatibility index linking the major user workflows to
+their evidence, limits and repeatable checks. Include it and a multitype
+point example in both local archives. Test the installed executables with
+system reports, direct migration, changing population size and C++ imports
+as well as the existing pair and reader checks. Rebuild from a committed
+revision in PBS and verify extracted source and binary checksums. Keep the
+C++ defaults while the remaining compatibility and statistical checks are
+open.

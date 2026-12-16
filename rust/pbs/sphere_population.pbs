@@ -1,0 +1,99 @@
+#!/bin/bash
+#PBS -N nerdss-sphpop
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${SPHERE_JOB:?supply successful free_sphere job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/nerdss" "$ref/guard.diff"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/sphere_population.pbs "$run/source"
+cp -R rust/src "$run/source/rust"
+for name in source removal;do
+    mkdir "$run/source/$name"
+    cp "$ref/$name"/{cpp.inp,*.mol} "$run/source/$name/"
+    cp "$ref/$name/DATA/transition_matrix_time.dat" "$run/source/$name/"
+    cp -R "$ref/$name/RESTARTS" "$run/source/$name/"
+done
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j1 --offline --locked --bin nerdss-rs
+rs="$run/cargo/debug/nerdss-rs"
+for name in source removal;do
+    root="$run/check-$name"
+    mkdir "$root"
+    base="$run/source/$name"
+    "$rs" -f "$base/cpp.inp" -s 123 --export-cpp --out "$root/out"
+    for file in "$base"/RESTARTS/restart*.dat;do
+        step=${file##*/restart}
+        step=${step%.dat}
+        rng="rng_state$step"
+        cmp "$base/RESTARTS/$rng" "$root/out/RESTARTS/$rng"
+        "$rs" -f "$base/cpp.inp" --import-cpp "$file" --cpp-rng "$base/RESTARTS/$rng" --out "$root/continued$step"
+        cmp "$root/continued$step/final_coords.xyz" "$root/out/final_coords.xyz"
+        cmp "$root/continued$step/rng_state" "$root/out/rng_state"
+    done
+    # C++ repeats its last scheduled sample on exit.
+    table=transition_matrix_time.dat
+    { cat "$root/out/$table"; tail -3 "$root/out/$table"; } | cmp - "$base/$table"
+    echo "imports $name"
+done
+for name in source removal;do
+    root="$run/check-$name"
+    base="$run/source/$name"
+    for step in 2 5;do
+        for origin in original export;do
+            src="$base"
+            if [[ "$origin" == export ]];then src="$root/out";fi
+            dir="$root/$origin$step"
+            mkdir "$dir"
+            cp "$src/RESTARTS/restart$step.dat" "$dir/restart.dat"
+            cp "$src/RESTARTS/rng_state$step" "$dir/rng_state"
+            (cd "$dir" && timeout 30 "$ref/nerdss" -r restart.dat -s 123 >restart.log 2>&1)
+        done
+        python3 -B - "$root" "$name" "$step" <<'CHECK'
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+name, start = sys.argv[2], int(sys.argv[3])
+out = root / "out"
+table = (out / "copy_numbers_time.dat").read_bytes().splitlines()
+sizes = [2 * sum(map(int, row.split(b",")[1:])) for row in table[1:]]
+xyz = (out / "trajectory.xyz").read_bytes().splitlines()
+frames = []
+for i, n in enumerate(sizes):
+    assert xyz[:2] == [str(n).encode(), f"iteration: {i}".encode()]
+    frames.append(xyz[:n+2])
+    xyz = xyz[n+2:]
+assert not xyz
+for origin in ("original", "export"):
+    d = root / f"{origin}{start}" / "DATA"
+    assert (out / "rng_state").read_bytes() == (d / "rng_state").read_bytes()
+    rows = (d / "copy_numbers_time.dat").read_bytes().splitlines()
+    assert rows == table[:1] + table[start+1:] + table[-1:]
+    actual = (d / "trajectory.xyz").read_bytes().splitlines()
+    # The C++ unit counter misses one removal at step 5. An exported
+    # step-5 file starts the C++ suffix with the correct live count.
+    for i in [*range(start+1, len(frames)), len(frames)-1]:
+        stale = name == "removal" and i >= 5 and (origin == "original" or start < 5)
+        frame = frames[i]
+        assert actual[0] == str(sizes[i] + (2 if stale else 0)).encode()
+        assert actual[1:len(frame)] == frame[1:]
+        actual = actual[len(frame):]
+    assert not actual
+CHECK
+        echo "exports $name $step"
+    done
+done
+sha256sum --check --quiet "$run/manifest.sha256"

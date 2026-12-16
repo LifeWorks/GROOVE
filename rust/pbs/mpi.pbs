@@ -89,6 +89,7 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
     esac
     case "$name" in
         ring|cycle|reuse|states|point|zero|hexamer-cycle) common+=(--print-system-info) ;;
+        source|removal) common+=(--export-cpp) ;;
     esac
     "$serial" "${common[@]}" "${start[@]}" --out "$out/serial"
     for ranks in 1 2 4;do
