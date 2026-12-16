@@ -488,13 +488,27 @@ impl Template {
                         return Err(format!("repeated initial site {id}"));
                     }
                     seen[i] = true;
-                    states[i] = sites[i]
-                        .states
+                    let labels = &sites[i].states;
+                    states[i] = labels
                         .iter()
                         .position(|s| s == value)
+                        // parse_number_bngl folds a single initial state
+                        // character to uppercase. Keep exact Rust labels first.
+                        .or_else(|| {
+                            if value.len() == 1 && value.as_bytes()[0].is_ascii_lowercase() {
+                                let upper = value.to_ascii_uppercase();
+                                labels.iter().position(|s| s == &upper)
+                            } else {
+                                None
+                            }
+                        })
                         .ok_or_else(|| format!("invalid initial state {part}"))?;
                 }
-                rest = tail;
+                rest = match tail.strip_prefix(',') {
+                    Some("") => return Err("missing count after group separator".into()),
+                    Some(next) => next,
+                    None => tail,
+                };
                 n
             } else {
                 std::mem::take(&mut rest)

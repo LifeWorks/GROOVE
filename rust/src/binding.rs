@@ -352,17 +352,20 @@ impl Simulation<'_> {
         for (busy, dead) in occupied.iter_mut().zip(&removed) {
             *busy |= *dead;
         }
-        for change in rules
-            .entries
-            .iter()
-            .filter_map(|rule| rule.coupling.as_ref())
-            .filter(|change| matches!(change.action, ReleaseAction::Change(_)))
-        {
-            // The serial state-change pass visits free source sites even
-            // for a zero independent rate. Freshly released sites skip it.
-            for (i, p) in trial.particles.iter().enumerate() {
-                if !occupied[i] && !frozen[i] && p.matches(change.source) {
-                    trial.rng.uniform();
+        // At most one transition per free particle, in slot order. Even
+        // a zero independent rate consumes a draw. Newly released sites
+        // have already had their chance to change during dissociation.
+        if !rules.free_changes.is_empty() {
+            for (i, p) in trial.particles.iter_mut().enumerate() {
+                if occupied[i] || frozen[i] {
+                    continue;
+                }
+                if let Some(&(target, probability)) = rules.free_changes.get(&(p.kind, p.states[0]))
+                {
+                    if trial.rng.uniform() < probability {
+                        p.states[0] = target;
+                        frozen[i] = true;
+                    }
                 }
             }
         }

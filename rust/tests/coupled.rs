@@ -226,7 +226,7 @@ fn invalid_coupling_is_rejected_before_simulation() {
     for (old, new) in [
         ("rxnLabel = autoP", "rxnLabel = other"),
         ("coupledRxnLabel", "coupledRxn"),
-        ("rate = 0.0", "rate = 0.001"),
+        ("rate = 0.0", "rate = -0.001"),
         ("kcat = 1000000000.0", "kcat = -1"),
         ("kcat = 1000000000.0", "kcat = 0"),
         ("kcat = 1000000000.0", ""),
@@ -3019,5 +3019,171 @@ fn bound_volume_visits_and_releases() {
             );
             assert!(Model::load(tmp.input()).is_err());
         }
+    }
+}
+
+#[test]
+fn initial_count_groups_match_serial_order_and_replay() {
+    const DIR: &str = "tests/fixtures/count_groups";
+    for groups in [
+        "3(ser~P)6(ser~U)",
+        "3(ser~P), 6(ser~U)",
+        "3(ser~p), 6(ser~u)",
+        "3(ser~P), 4(ser~U), 2(ser~U)",
+        // Native default-state extension.
+        "3(ser~P), 4(ser~U), 2",
+    ] {
+        let tmp = Temp::case("unimolecular_reverse");
+        fs::copy(Path::new(DIR).join("groups.inp"), tmp.input()).unwrap();
+        if groups != "3(ser~P)6(ser~U)" {
+            tmp.replace("short.inp", "3(ser~P)6(ser~U)", groups);
+        }
+        let model = Model::load(tmp.input()).unwrap();
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            "groups",
+            || Simulation::new(&model, 123).unwrap(),
+            |sim, values| {
+                assert_eq!(values[0] + values[1], 9);
+                if sim.iteration() == 0 {
+                    assert_eq!(values, &[6, 3]);
+                }
+            },
+        );
+    }
+}
+
+mod state_pair {
+    use super::*;
+    const DIR: &str = "tests/fixtures/state_pair";
+
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::case("unimolecular_reverse");
+        fs::copy(Path::new(DIR).join(format!("{name}.inp")), tmp.input()).unwrap();
+        tmp
+    }
+
+    #[test]
+    fn distinct_states_select_one_endpoint_and_replay() {
+        for name in ["left", "right", "cycle", "partial", "free", "chance"] {
+            let tmp = prepare(name);
+            let model = Model::load(tmp.input()).unwrap();
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                name,
+                || {
+                    Simulation::with_coordinates(
+                        &model,
+                        123,
+                        Path::new(DIR).join(format!("{name}.txt")),
+                    )
+                    .unwrap()
+                },
+                |sim, counts| {
+                    assert_eq!(counts[0] + counts[1] + 2 * counts[2], 2);
+                    assert_eq!(sim.links().count(), counts[2]);
+                    let step = sim.iteration();
+                    match name {
+                        "left" | "right" if step >= 2 => assert_eq!(counts, &[0, 2, 0]),
+                        "cycle" => assert_eq!(counts[2], (step % 2) as usize),
+                        "free" if step >= 1 => assert_eq!(counts, &[0, 2, 0]),
+                        "chance" => assert_eq!(counts[0], usize::from(step < 4)),
+                        _ => (),
+                    }
+                },
+            );
+            for (file, label) in [
+                ("bound_pair_time.dat", "pairs"),
+                ("event_counters_time.dat", "events"),
+            ] {
+                assert_eq!(
+                    fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                    fs::read_to_string(Path::new(DIR).join(format!("{name}-{label}.txt"))).unwrap()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn two_labels_cannot_schedule_the_same_free_site_twice() {
+        let tmp = prepare("left");
+        tmp.replace("A.mol", "ser~U~P", "ser~U~P~Q");
+        let input = fs::read_to_string(tmp.input()).unwrap();
+        let second = input
+            .split_once("start reactions")
+            .unwrap()
+            .1
+            .replace("autoP", "other")
+            .replace("ser~P", "ser~Q");
+        tmp.replace("short.inp", "end reactions", &second);
+        assert!(Model::load(tmp.input())
+            .unwrap_err()
+            .contains("ambiguous free state change"));
+    }
+
+    #[test]
+    fn identical_states_cannot_select_a_unique_target() {
+        let tmp = prepare("left");
+        tmp.replace(
+            "short.inp",
+            "A(ser~P) + A(ser~U) <-> A(ser~P!1).A(ser~U!1)",
+            "A(ser~U) + A(ser~U) <-> A(ser~U!1).A(ser~U!1)",
+        );
+        assert!(Model::load(tmp.input())
+            .unwrap_err()
+            .contains("distinct reactant"));
+    }
+
+    #[test]
+    #[ignore = "original 117-particle serial trace on PBS"]
+    fn original_grouped_population() {
+        let tmp = Temp::new();
+        let model = Model::load("../sample_inputs/auto_phos/autophos_D10.inp")
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut input = fs::read_to_string("../sample_inputs/auto_phos/autophos_D10.inp").unwrap();
+        for (from, to) in [
+            ("timeWrite = 500", "timeWrite = 1"),
+            ("trajWrite = 100000", "trajWrite = 1"),
+        ] {
+            input = input.replace(from, to);
+        }
+        for file in ["A.mol", "Phos.mol"] {
+            fs::copy(
+                Path::new("../sample_inputs/auto_phos").join(file),
+                tmp.0.join(file),
+            )
+            .unwrap();
+        }
+        fs::write(tmp.input(), input).unwrap();
+        let observed = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        verify_trace(
+            &tmp,
+            &observed,
+            DIR,
+            "population",
+            || Simulation::new(&observed, 123).unwrap(),
+            |sim, counts| {
+                assert_eq!(sim.population(), 117);
+                assert_eq!(counts[0] + counts[1] + 2 * counts[3] + counts[4], 108);
+                assert_eq!(counts[2] + counts[4], 9);
+            },
+        );
+        let mut native = Simulation::new(&model, 123).unwrap();
+        native.run_to(5, tmp.0.join("prefix")).unwrap();
+        let mut resumed = Simulation::restore(&model, tmp.0.join("prefix/restart.rsdat")).unwrap();
+        for _ in 5..10 {
+            native.step().unwrap();
+            resumed.step().unwrap();
+        }
+        assert_eq!(native.snapshot(), resumed.snapshot());
     }
 }

@@ -1,0 +1,28 @@
+start parameters
+    nItr = 11
+    timeStep = 1.0
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+end parameters
+start boundaries
+    waterBox = [144.22,144.22,144.22]
+end boundaries
+start molecules
+    A : 1(ser~U),1(ser~P)
+end molecules
+start reactions
+    A(ser~P) + A(ser~U) <-> A(ser~P!1).A(ser~U!1)
+    onRate3Dka = 100000000.0
+    offRatekb = 0
+    kcat = 1000000000.0
+    sigma = 1
+    coupledRxnLabel = autoP
+    norm1=[0,0,1]
+    norm2=[0,0,1]
+    assocAngles=[nan, nan, nan, nan, nan]
+    A(ser~U) -> A(ser~P)
+    rate = 0.0
+    rxnLabel = autoP
+end reactions

@@ -1,0 +1,31 @@
+# Input file
+
+start parameters
+    nItr = 11
+    timeStep = 0.1
+   #    pdbWrite = 1000
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+end parameters
+
+start boundaries
+    waterBox = [144.22,144.22,144.22] #in nm
+end boundaries
+
+start molecules
+    A:3(ser~P)6(ser~U)
+end molecules
+
+start reactions
+
+    #Rxn, autoPhosphorylation
+    A(ser~U) -> A(ser~P)
+    rate = 3000000   # s-1
+
+    #Rxn auto-DEphosphorylation
+    A(ser~P) -> A(ser~U)
+    rate = 1000000   # s-1.
+
+end reactions

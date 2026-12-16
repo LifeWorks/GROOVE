@@ -173,6 +173,7 @@ pub(crate) struct Coupling {
     pub source: Pattern,
     pub action: ReleaseAction,
     pub chance: f64,
+    pub free_probability: f64,
 }
 
 impl Coupling {
@@ -182,6 +183,7 @@ impl Coupling {
         templates: &[Template],
         reactants: [Pattern; 2],
         release: &mut f64,
+        dt: f64,
     ) -> Result<Self> {
         let label = fields
             .remove("coupledrxnlabel")
@@ -196,20 +198,19 @@ impl Coupling {
             .split_once("->")
             .ok_or("missing coupled reaction")?;
         let source = Pattern::parse(from, templates)?;
-        if !reactants.contains(&source) || reactants[0].kind == reactants[1].kind {
+        if !reactants.contains(&source) || reactants[0] == reactants[1] {
             return Err("coupled transition must select a distinct reactant".into());
         }
         let action = if to.eq_ignore_ascii_case("NULL") {
             ReleaseAction::Remove
         } else {
             let product = Pattern::parse(to, templates)?;
-            if independent != 0.
-                || source.kind != product.kind
+            if source.kind != product.kind
                 || source.site != product.site
                 || source.state.is_none()
                 || source == product
             {
-                return Err("expected a state change with zero independent rate".into());
+                return Err("expected a change on the same site".into());
             }
             ReleaseAction::Change(product.state.ok_or("missing coupled product state")?)
         };
@@ -222,6 +223,7 @@ impl Coupling {
             source,
             action,
             chance: rate / *release,
+            free_probability: probability(independent, dt),
         })
     }
 }
@@ -325,6 +327,8 @@ pub(crate) struct PairRules {
     pub population: PopulationRules,
     pub entries: Vec<PairRule>,
     by_state: std::collections::BTreeMap<PairKey, usize>,
+    // One site per point. Resolve a free change by (type, initial state).
+    pub free_changes: std::collections::BTreeMap<(usize, usize), (usize, f64)>,
     pub max_radius: f64,
     pub cutoff: f64,
 }
@@ -377,6 +381,7 @@ impl PairRules {
             population,
             entries: Vec::new(),
             by_state: Default::default(),
+            free_changes: Default::default(),
             max_radius: 0.,
             cutoff: 0.,
         };
@@ -397,6 +402,19 @@ impl PairRules {
                 let [a, b] = rule.reactants.map(|p| templates[p.kind].planar);
                 if a == b {
                     return Err("mixed dimensions require one membrane partner per rule".into());
+                }
+            }
+            if let Some(change) = &rule.coupling {
+                if let ReleaseAction::Change(target) = change.action {
+                    let src = change.source;
+                    let key = (src.kind, src.state.ok_or("missing source state")?);
+                    if rules
+                        .free_changes
+                        .insert(key, (target, change.free_probability))
+                        .is_some()
+                    {
+                        return Err(format!("reaction line {line}: ambiguous free state change"));
+                    }
                 }
             }
             let key = canonical(rule.reactants.map(|p| (p.kind, p.state.unwrap_or(0))));
@@ -464,10 +482,8 @@ impl PairRule {
                 return Err("stateful point reactants require an explicit state".into());
             }
         }
-        let symmetric = kinds[0] == kinds[1];
-        if (symmetric && reactants[0] != reactants[1])
-            || product != format!("{}.{}", bound(a), bound(b))
-        {
+        let symmetric = reactants[0] == reactants[1];
+        if product != format!("{}.{}", bound(a), bound(b)) {
             return Err(invalid());
         }
         let mut fields = row.fields;
@@ -514,6 +530,7 @@ impl PairRule {
                 templates,
                 reactants,
                 &mut release,
+                dt,
             )?),
             None => None,
         };

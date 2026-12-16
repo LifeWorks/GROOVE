@@ -334,3 +334,20 @@ First compare the original 117-point rectangular example over a short interval a
 ### Spherical cross-check for occupied sites
 
 Keep the particle templates, coordinates and step counts of the box controls. Substitute the 100 nm sphere and use the existing sphere comparison executable with its two documented guards. Require that the individual RNG states, complete trajectories and tables agree for the same six controls. Report this evidence separately from comparisons with the unmodified serial program.
+
+## Initial count groups
+
+1. Check how the serial reader handles adjacent and comma-separated counts, a trailing default count and lowercase initial state letters. Use a nine-particle ten-step control to distinguish state order from total count.
+2. Keep commas within parentheses as assignment separators. Permit a single comma between completed groups and a following count. Reject leading, doubled and trailing separators, duplicate assignments and unknown states. Preserve an exact label match before applying any single-letter fallback.
+3. Compare frame digests, counts, stream cursors and restarts from the equivalent input forms. Check the larger sample inventory independently of these short trajectories.
+
+### Distinguishing state patterns on one point type
+
+Compare the serial behavior of two states on one type in both particle orders. Verify the factor used for unlike states, bond release state selection and the ordering of independent transitions. A labeled change may have a nonzero free rate. Preserve the release probability separately and test that each eligible free site is visited once per step. Keep refusing ambiguous endpoint selections.
+
+## Generalizing the implicit surface
+
+1. Preserve the current two-rod v10 behavior first. In site_rules.rs and reservoir.rs identify each explicit template’s surface product, anchor site and release parameters from the compiled endpoints. Remove assumptions that the contact is always at offset 1 and that product index equals template index. Reject ambiguous contacts and keep existing spherical constraints until tested.
+2. Verify that permuting the input product declarations preserves physical observables after remapping columns. For each accepted mapping, exercise release, capture and restart with the original v10 fixtures. Check event logging, counting and angle projection for any additional hard-coded endpoint indices.
+3. Add a single explicit rigid template with one anchor and spectator sites. Collect independent serial controls for both a free and an attached body. Compute surface drag from the actual members. Check the geometry of all spectator coordinates on restore and after rotation. Only widen the parser after the runtime checks pass.
+4. Extend the secondary inventory one supported combination at a time. The current 22 implicit-template failures cover several different model shapes. Multiple anchors, surface clusters, stateful templates and compartment geometry each need separate validation.

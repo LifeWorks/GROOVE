@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 25 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 28 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -649,3 +649,26 @@ qsub -v TRACE_JOB=311840.bcm11,SUITE=bound rust/pbs/compare_mixed_body.pbs
 ```
 
 At the center of the 100 nm sphere the six serial trajectories agree with the box. Shifting the starting positions by 96 nm along z yields the first wall correction at step 2 for contact-true and step 3 for third-true. Each comparison checks every frame, table and numbered stream. The Python failure probes check truncated output, extra rows, altered duplicate samples and multiple stream differences.
+
+### Grouped counts and point pairs with two states of the same type
+
+Use the original serial build for both reference jobs. Run the comparisons after the respective reference jobs finish, then use the state comparison build in the repeat job. Replace each example ID with the corresponding completed job.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/count_groups.pbs
+qsub -v TRACE_JOB=311843.bcm11,SUITE=groups rust/pbs/compare_mixed_body.pbs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/state_pair.pbs
+qsub -v TRACE_JOB=311847.bcm11,SUITE=state rust/pbs/compare_mixed_body.pbs
+qsub -v SOURCE_JOB=311340.bcm11,TRACE_JOB=311847.bcm11,BUILD_JOB=311851.bcm11 rust/pbs/state_repeats.pbs
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_count_groups.py target/pbs/311843.bcm11 "$work/groups"
+python3 -B rust/pbs/extract_state_pair.py target/pbs/311847.bcm11 "$work/states"
+diff -qr rust/tests/fixtures/count_groups "$work/groups"
+diff -qr rust/tests/fixtures/state_pair "$work/states"
+cargo test --offline --locked -j1 initial_count_group -- --test-threads=1
+cargo test --offline --locked -j1 --test coupled state_pair -- --test-threads=1
+```
+
+- Adjacent groups, comma separation, lowercase state letters and a split count produce identical output and GSL states for nine points. A trailing bare count after a state group crashed the original executable during initialization in job 311842. Keep that syntax in Rust-only tests. Use explicit states for comparisons.
+- Two-point controls cover both endpoint orders, repeated release without a state change, partial association, immediate free conversion and delayed free conversion. The delayed change occurs on step four at seed 123. Reload the native snapshot before every step and compare the bond count, state totals, event files, coordinates and RNG cursor. Reject an identical-pattern target and duplicate independent changes. The additional 117-point comparison uses the original counts and rates with shorter output intervals. No bonds formed there in ten steps.
+- Probe 64 seeds each for partial association and independent changes. Compare every numbered random stream and all five output files. For seed 37 in the partial case the separation after step four is 46.769079 nm, within the 47.475800 nm search radius. The z cells differ by two with four cells across 144.22 nm. At step five the serial search skips the visit and reaches cursor 111. The complete search keeps the visit and reaches 117. The repeat job checks this difference explicitly, preserves both directories under grid-comparison, and still requires serial-neighbor agreement for every seed.

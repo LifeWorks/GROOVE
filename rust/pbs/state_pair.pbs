@@ -1,0 +1,19 @@
+#!/bin/bash
+#PBS -N nerdss-state
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply successful serial reference job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss" rust/pbs/state_pair.{pbs,py} rust/pbs/{point_reference,extract}.py sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol rust/tests/fixtures/coupled/convert.{inp,txt} sample_inputs/auto_phos/{autophos_D10.inp,A.mol,Phos.mol}
+python3 -B rust/pbs/state_pair.py "$run" "$ref/bin/nerdss"

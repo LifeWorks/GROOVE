@@ -853,3 +853,22 @@ fn malformed_serial_arrays_fail_before_output() {
         assert!(!dir.0.join("DATA").exists());
     }
 }
+
+#[test]
+fn initial_count_group_separators_are_not_empty_counts() {
+    for groups in [
+        ",1(ser~U)",
+        "1(ser~U),",
+        "1(ser~U),,2(ser~P)",
+        "1(ser~U),(ser~P)",
+        "1,2(ser~U)",
+        "1(ser~U),2(ser~Q)",
+        "1(ser~P,ser~U)",
+        "1(ser~U,)",
+        "1(ser~P),2(ser~pp)",
+    ] {
+        let d = Temp::case("unimolecular_reverse");
+        d.replace("short.inp", "A:108", &format!("A:{groups}"));
+        assert!(Model::load(d.input()).is_err(), "{groups}");
+    }
+}

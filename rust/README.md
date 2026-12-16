@@ -42,10 +42,10 @@ A successful comparison prints nothing. The default output is a new directory na
 
 Arrays accept matched square brackets or parentheses, including waterBox, D, Dr, norm1, norm2 and assocAngles. Use three entries for vectors and five for angles. `pi` and `M_PI` are case insensitive and denote π. Use `nan` only for an unconstrained angle where the model allows one. The Rust angle parser also retains `-M_PI`. The stock serial reader does not recognize this negative literal. Use a decimal value when sharing negative angles. Array constants do not apply to scalars or coordinate rows.
 
-- Block and assignment keys are case insensitive. Names and state labels are case sensitive. Comments start with `#`. CRLF and scientific notation such as `3e4` are supported. Use `start` and `end` around parameters, boundaries, molecules and optional reactions.
+- Block and assignment keys are case insensitive. Names and state labels are case sensitive except for the initial single-letter fallback below. Comments start with `#`. CRLF and scientific notation such as `3e4` are supported. Use `start` and `end` around parameters, boundaries, molecules and optional reactions.
 - Supply positive nItr, timeStep, timeWrite, trajWrite and restartWrite. Optional checkPoint and pdbWrite control additional snapshots and PDB output. Use positive intervals or omit the option. A pdbWrite of -1 disables PDB. Set bondedComplexWrite to a positive interval to save [bonded groups](#bonded-complex-json).
 - For a box use a positive three-component waterBox in nm. For a sphere see [spherical confinement](#spherical-confinement). Explicit xBCtype, yBCtype and zBCtype accept reflect. The center is the origin. The solver constrains the center and all sites to the box. It rejects rotations that cannot fit. Only the dynamic point-pair model enforces a minimum distance between free sites that can react with each other.
-- An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
+- An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. You can separate count groups with commas. For C++ compatibility write every state group explicitly, e.g. `A:3(ser~P),4(ser~U),2(ser~U)`. Rust accepts a trailing bare count, but the serial reader can crash on this form. An initial lowercase ASCII state letter can match an uppercase label when no exact match exists. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for container volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
 - The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files beyond the parameter schedules and two-type extensions described below. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
@@ -149,7 +149,25 @@ work=$(mktemp -d target/coupled.XXXXXX)
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
-Use distinct particle types and intrinsic rates for this extension. Supply `coupledRxnLabel` and a nonnegative `kcat` on the reversible rule. The following one-way change must have the same `rxnLabel`, an independent rate of zero and an explicit change of state on one of the original sites. The total release rate is `offRatekb + kcat` and must be finite and positive. The conditional probability of changing state is `kcat / (offRatekb + kcat)`. A release without a change leaves the original states available for later events. Both v3 and v4 store the required states.
+Use intrinsic rates and two distinct reactant patterns. A single point type can supply both partners when its two states differ. For example, `A(ser~P) + A(ser~U)` uses the ordinary association rate. The symmetric factor of two applies only to identical reactant patterns.
+
+Supply `coupledRxnLabel` and a nonnegative `kcat` on the reversible rule. The following one-way change must have the same `rxnLabel`, a nonnegative independent rate and an explicit change of state on one of the original sites. The total release rate is `offRatekb + kcat` and must be finite and positive. The conditional probability of changing state is `kcat / (offRatekb + kcat)`. A release without a change leaves the original states available for later events. Both v3 and v4 store the required states.
+
+Free sites are checked in particle order after release. A matching site consumes a random draw even if the independent rate is zero. A site that changes independently skips motion and binding for the rest of the step. Newly released sites skip the independent change pass. Two labels cannot schedule separate free changes from the same state.
+
+To reproduce a controlled two-point trajectory from the repository root, run
+
+```bash
+work=$(mktemp -d)
+cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work/"
+cp rust/tests/fixtures/state_pair/chance.{inp,txt} "$work/"
+target/debug/nerdss-rs -f "$work/chance.inp" -c "$work/chance.txt" -s 123 --until 3 --out "$work/first"
+target/debug/nerdss-rs -f "$work/chance.inp" -r "$work/first/restart.rsdat" --out "$work/rest"
+target/debug/nerdss-rs -f "$work/chance.inp" -c "$work/chance.txt" -s 123 --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
+```
+
+With seed 123 the independent change occurs immediately after the split at iteration 3.
 
 ### Population changes in point models
 

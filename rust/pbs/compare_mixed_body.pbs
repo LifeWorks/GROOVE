@@ -21,6 +21,8 @@ find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.s
 cargo build -j1 --offline --locked
 bad=0
 case "${SUITE:-mixed}" in
+    groups) cases=(adjacent comma lower split) ;;
+    state) cases=(left right cycle partial free chance population) ;;
     mixed) cases=(population far near contact default cycle) ;;
     bound) cases=({contact,cycle,third}-{false,true}) ;;
     *) echo "unknown comparison suite"; exit 2 ;;
@@ -30,7 +32,7 @@ for case in "${cases[@]}"; do
     args=()
     if [[ "$case" == population ]]; then
         args+=(--serial-neighbors)
-    else
+    elif [[ "${SUITE:-mixed}" != groups ]]; then
         args+=(-c "$src/start.txt")
     fi
     out="$run/$case"
