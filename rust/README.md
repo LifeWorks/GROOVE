@@ -6,6 +6,34 @@ See the [optional Open MPI runner](mpi/README.md) for distributed independent an
 
 The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables, joining consecutive restart segments and reading trajectories.
 
+## Local release archives
+
+Submit from the repository root. The build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
+
+```bash
+qsub rust/pbs/package.pbs
+qsub -v INCLUDE_MPI=1 rust/pbs/package.pbs
+```
+
+Both variants include release binaries for the serial solver and reader, their build sources, the license, a small example and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
+
+The job extracts a private copy and verifies a short serial run, a split run, joined counts and trajectory, and the MPI continuation when requested. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
+
+```bash
+run=target/pbs/312324.bcm11
+(cd "$run" && sha256sum --check *.tar.gz.sha256)
+dest=$(mktemp -d target/try-archive.XXXXXX)
+tar -xzf "$run"/*.tar.gz -C "$dest"
+(
+    cd "$dest"/nerdss-rs-*
+    sha256sum --check --quiet SHA256SUMS
+    bin/nerdss-rs -f example/short.inp -c example/contact.txt -s 123 --out demo
+    bin/nerdss-data counts demo/copy_numbers_time.dat
+)
+```
+
+Use PBS for large runs, recompilation and all MPI operations. The checksums detect changes to a trusted local build. They do not authenticate an archive from a third party.
+
 ## Quick start
 
 Run from the repository root with Rust and Cargo on PATH. Tested with Rust 1.100.0. These small checks are suitable for a login node. Keep the explicit iteration limits in the example. The original input requests twenty million iterations.

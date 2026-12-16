@@ -511,3 +511,7 @@ Port the sequential table operation separately from rank summation. Accept order
 ### Offline distribution rehearsal
 
 Retain both reference builds. Produce a local, versioned archive with the Rust binaries, matching rebuild sources, license, example, toolchain metadata, checksums and generated API documentation. Take the build source from a recorded commit. Build with a locked offline toolchain in a private PBS directory and test the extracted copy from a different path. Check a segmented run, the data reader and an optional Open MPI continuation. Include neither simulation outputs nor local machine configuration in the archive. Do not install globally, publish or change the default engine.
+
+### Serial benchmark with optimized builds
+
+Build C++ at baseline 8159fc9 with -O3 and Rust at a recorded commit in release mode on one PBS node. Use two CPUs only while building and run one solver at a time. Reuse the alternating 24-seed point-pair comparison, including conservation and its paired six-standard-error check. Also use seeds 1 through 6 for 50,000 independent points over 80 steps. Compare counts, initial and final positions and terminal RNG for each seed. Report differences separately from elapsed time and peak resident memory. Record compiler versions, node, archive revisions, hashes, inputs, raw measurements and output scope. These are local measurements, not a speed requirement.

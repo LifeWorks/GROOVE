@@ -1,0 +1,112 @@
+#!/bin/bash
+#PBS -N nerdss-package
+#PBS -l select=1:ncpus=2:mpiprocs=2:mem=4gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Build a local distribution from a single commit. No publish or install.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+mkdir "$run/tmp" "$run/unpack"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+export PATH="$HOME/.cargo/bin:$PATH"
+export RUSTDOCFLAGS="-D warnings"
+ulimit -c 0
+rev=$(git rev-parse --verify HEAD)
+export SOURCE_DATE_EPOCH
+SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
+host=$(rustc -vV | awk '$1 == "host:" {print $2}')
+test -n "$host"
+name="nerdss-rs-${rev:0:12}-$host"
+case "${INCLUDE_MPI:-0}" in
+    0) ;;
+    1)
+        name+=-mpi
+        export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+        export PATH="$OPAL_PREFIX/bin:$PATH"
+        export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        ;;
+    *) echo "INCLUDE_MPI must be 0 or 1" >&2;exit 2 ;;
+esac
+echo "$rev"
+hostname
+pkg="$run/$name"
+mkdir -p "$pkg/src" "$pkg/bin"
+# Include everything required to rebuild the binaries, excluding test
+# snapshots, other checkouts, generated files and untracked local edits.
+git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
+    rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md} \
+    rust/{README,TESTING,DOWNSTREAM}.md \
+    rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
+    tar -xf - -C "$pkg/src"
+cd "$pkg/src"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cp LICENSE "$pkg/"
+cp -R rust/tests/fixtures/pair "$pkg/example"
+{
+    echo "Source revision $rev"
+    rustc -vV
+    cargo -V
+    if [[ "${INCLUDE_MPI:-0}" == 1 ]];then mpicc --showme:version;fi
+} >"$pkg/BUILD.txt"
+cargo build --locked --offline --release -j1 --bins
+cargo doc --locked --offline --no-deps -j1 --lib
+cp -R "$run/cargo/doc" "$pkg/api"
+test -s "$pkg/api/nerdss_rs/index.html"
+install -m 755 "$run/cargo/release/"{nerdss-rs,nerdss-data} "$pkg/bin/"
+if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
+    cargo build --manifest-path rust/mpi/Cargo.toml --locked --offline --release -j1
+    install -m 755 "$run/cargo/release/nerdss-rs-mpi" "$pkg/bin/"
+fi
+sha256sum --check --quiet "$run/manifest.sha256"
+cd "$pkg"
+cat >README.txt <<'TXT'
+Experimental Rust NERDSS build
+
+Verify the extracted files from this directory with
+    sha256sum --check --quiet SHA256SUMS
+Check the target and toolchain in BUILD.txt.
+Run a short example from this directory using a new output directory.
+    bin/nerdss-rs -f example/short.inp -c example/contact.txt -s 123 --out demo
+    bin/nerdss-data counts demo/copy_numbers_time.dat
+See src/rust/README.md for scope and limitations, src/rust/DOWNSTREAM.md
+for the reader and api/nerdss_rs/index.html for the Rust API.
+Rebuild the serial binaries from src with
+    cargo build --release --locked --offline -j1 --bins
+For the optional MPI binary use Open MPI 4 and run from src
+    cargo build --manifest-path rust/mpi/Cargo.toml --release --locked --offline -j1
+The MPI runtime is external. Use the scheduler on a cluster. The full test
+suite and reference models are in the repository at the recorded revision.
+TXT
+find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
+cd "$run"
+archive="$name.tar.gz"
+tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+    -cf - "$name" | gzip -n >"$archive.pending"
+tar -xzf "$archive.pending" -C unpack
+cd "$run/unpack/$name"
+sha256sum --check --quiet SHA256SUMS
+# All paths below are relative to the extracted archive, outside the build tree.
+args=(-f example/short.inp -c example/contact.txt -s 123)
+bin/nerdss-rs "${args[@]}" --out "$run/full"
+bin/nerdss-rs "${args[@]}" --until 3 --out "$run/first"
+resume=(-f example/short.inp -r "$run/first/restart.rsdat")
+bin/nerdss-rs "${resume[@]}" --out "$run/last"
+cmp "$run/full/restart.rsdat" "$run/last/restart.rsdat"
+bin/nerdss-data join counts "$run"/{first,last}/copy_numbers_time.dat |
+    cmp - "$run/full/copy_numbers_time.dat"
+bin/nerdss-data join xyz "$run"/{first,last}/trajectory.xyz |
+    cmp - "$run/full/trajectory.xyz"
+if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+        ./bin/nerdss-rs-mpi "${resume[@]}" --out "$run/resumed-mpi"
+    diff -qr "$run/last" "$run/resumed-mpi"
+fi
+sha256sum --check --quiet SHA256SUMS
+cd "$run"
+mv "$archive.pending" "$archive"
+sha256sum "$archive" | tee "$archive.sha256"
