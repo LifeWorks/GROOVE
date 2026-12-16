@@ -1,6 +1,6 @@
 # Native serial NERDSS in Rust
 
-The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
 ## Quick start
 
@@ -27,6 +27,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--check` | Compile the supported model and exit before initializing particles or creating output. |
 | `-s`, `--seed` | Unsigned 32-bit seed. Fresh runs default to 1. Zero selects the GSL MT19937 convention. |
 | `-c`, `--coordinate` | Supply centered COM positions for a fresh run. |
+| `--serial-neighbors` | Restrict point and rigid assembly candidates to neighboring serial cells for comparisons. This can omit reachable contacts. |
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
@@ -81,6 +82,24 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 - Candidates use serial cell and neighbor order. Particle visits follow storage order. Existing dimers draw their displacement at their first member. The public `--contacts` query still sorts by stable ID.
 - Each mobile point retries an overlapping proposal up to ten times from its original center. Later mobile partners can be redrawn together. Already visited points and newly formed dimers stay fixed during these retries. A third point can move away from a newly released site. If a compatible free pair still overlaps after the sweep, Rust restores the free centers and cancels any releases that would still expose an overlap. This last check also catches long jumps from outside the candidate zone. It goes beyond the original C++ sweep.
 - Bound sites and incompatible types have no general excluded volume. **Thin boxes can diverge from C++ starting on the first step.** In the tested 5 nm box the reference missed a free pair closer than sigma. Rust retains all candidates in radial range across grid layers and enforces separation. The tested 500-step runs do not establish long-run equilibrium or production performance.
+
+### Soluble point pairs in a sphere
+
+Use the bulk rules above with `isSphere = true` and positive `sphereR`. Each contact distance must be smaller than the diameter. Sites are centered, with isotropic translation and no rotation. The wall reflects free points and the furthest end of an existing dimer. Association contracts a chord between the two centers. If the small x adjustment on release would cross the wall, the endpoint stays at contact. The model uses the bulk encounter kernel even close to a curved wall. Native v4 restart retains the encounter weights.
+
+The following six-particle comparison requires the restricted neighborhood to match the serial grid. Omit the option consistently for ordinary runs. Even in comparison mode the final overlap check covers all compatible free points.
+
+```bash
+exe=target/debug/nerdss-rs
+work=$(mktemp -d target/sphere-pair.XXXXXX)
+cp rust/tests/fixtures/pair/*.mol "$work/"
+cp rust/tests/fixtures/sphere_pair/many.inp "$work/"
+"$exe" -f "$work/many.inp" -c rust/tests/fixtures/sphere_pair/many.txt -s 123 --serial-neighbors --until 5 --out "$work/first"
+"$exe" -f "$work/many.inp" -r "$work/first/restart.rsdat" --serial-neighbors --out "$work/last"
+"$exe" -f "$work/many.inp" -c rust/tests/fixtures/sphere_pair/many.txt -s 123 --serial-neighbors --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
+cmp "$work/full/bound_pair_time.dat" rust/tests/fixtures/sphere_pair/many-pairs.txt
+```
 
 ### Explicit planar point pairs
 

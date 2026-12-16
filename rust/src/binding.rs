@@ -94,13 +94,7 @@ impl Simulation<'_> {
     }
 
     fn propose(&mut self, i: usize) -> Result<()> {
-        let p = &mut self.particles[i];
-        p.propagate(
-            &self.model.templates[p.kind],
-            self.model.size,
-            self.model.dt,
-            &mut self.rng,
-        )
+        self.particles[i].diffuse_bulk(self.model, &mut self.rng)
     }
 
     fn retry_point(&mut self, before: &Self, i: usize) -> Result<()> {
@@ -220,7 +214,8 @@ impl Simulation<'_> {
             remaining -= 1;
             let (i, j) = self.slots(edges[index].0, edges[index].1);
             // break_interaction.cpp shifts the first reactant by 1e-9 nm
-            // away from contact along x. Keep it inside the reflecting box.
+            // away from contact along x. At a curved wall, keep the
+            // original contact if the precision adjustment would leave it.
             let (a, b) = if self.particles[i].matches(rule.reactants[0]) {
                 (i, j)
             } else {
@@ -233,7 +228,15 @@ impl Simulation<'_> {
                 -1e-9
             };
             let half = self.model.size[0] * 0.5;
-            trial.particles[a].center[0] = (x + dx).clamp(-half, half);
+            let point = &mut trial.particles[a];
+            point.center[0] = (x + dx).clamp(-half, half);
+            if self
+                .model
+                .sphere_radius()
+                .is_some_and(|r| !crate::sphere::inside(point, r))
+            {
+                point.center[0] = x;
+            }
             if let Some(change) = &rule.coupling {
                 // Draw immediately after each successful selection, including
                 // the two deterministic endpoints of the probability range.
@@ -300,7 +303,13 @@ impl Simulation<'_> {
                     .lookup(&self.particles[i], &self.particles[j])
                     .is_some_and(|r| c.distance < r.kernel.cutoff())
         });
-        crate::serial_order::order(&mut contacts, &self.particles, self.model.size, cutoff);
+        crate::serial_order::order(
+            &mut contacts,
+            &self.particles,
+            self.model.size,
+            cutoff,
+            self.model.serial_neighbors,
+        );
         let mut lists = vec![Vec::new(); self.population()];
         for c in contacts {
             let (i, j) = self.slots(c.a, c.b);

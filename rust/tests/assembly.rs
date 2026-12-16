@@ -277,7 +277,7 @@ fn comparison_neighborhood_is_explicit_and_part_of_restart_identity() {
         .with_serial_neighbors()
         .unwrap();
     assert!(Simulation::restore(&compare, snapshot).is_ok());
-    assert!(Model::load(Temp::case("pair").input())
+    assert!(Model::load(Temp::case("unimolecular_reverse").input())
         .unwrap()
         .with_serial_neighbors()
         .is_err());

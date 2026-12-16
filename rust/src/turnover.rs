@@ -125,7 +125,12 @@ impl Simulation<'_> {
             child.center = std::array::from_fn(|i| {
                 self.particles[parent].center[i] + birth.radius * direction[i]
             });
-            if !child.inside(self.model.size) {
+            if !child.inside(self.model.size)
+                || self
+                    .model
+                    .sphere_radius()
+                    .is_some_and(|r| !crate::sphere::inside(&child, r))
+            {
                 continue;
             }
             if self.particles.iter().any(|p| {

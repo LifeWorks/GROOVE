@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N nerdss-sinks
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the original serial reference ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss" rust/tests/fixtures/create_destroy/short.inp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol
+for name in zero reuse growth; do
+    case "$name" in
+        zero) source_rate=0; sink_rate=0 ;;
+        reuse) source_rate=0.024; sink_rate=100000 ;;
+        growth) source_rate=0.06; sink_rate=125000 ;;
+    esac
+    dir="$run/$name"
+    mkdir "$dir"
+    cp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol "$dir/"
+    sed -e 's/nItr = 40/nItr = 11/;s/timeWrite = 5/timeWrite = 1/;s/trajWrite = 10/trajWrite = 1/;s/checkPoint = 10000000/checkPoint = 1/;s/A:0/A:24/' \
+        -e "s/onRate3Dka = 0.01 /onRate3Dka = $source_rate /;s/onRate3Dka = 1000 /onRate3Dka = $sink_rate /" \
+        rust/tests/fixtures/create_destroy/short.inp >"$dir/short.inp"
+    if [[ "$name" == reuse ]]; then sed -i "s/nItr = 11/nItr = 8/" "$dir/short.inp"; fi
+    sed '/start parameters/a\    RNGwrite = true\n    transitionWrite = 1' "$dir/short.inp" >"$dir/cpp.inp"
+    (cd "$dir" && "$ref/bin/nerdss" -f cpp.inp -s 123 >output.log 2>&1)
+    echo "$name"
+    cat "$dir/DATA/copy_numbers_time.dat"
+done

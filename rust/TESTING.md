@@ -352,6 +352,21 @@ Check the exact radius, points just beyond it, same-size cube and sphere imports
 
 The release suite uses 256 seeds with R = 100 nm. The initial uniform tracer has expected squared fractional radius 3/5 and variance 3/7 − 9/25. With mean births λ = 0.6022 × 4π/3 per step and survival s = exp(−0.1), the number of surviving births after 200 steps is Poisson with mean λ(1−s²⁰⁰)/(1−s). Both sample means must fall within six standard errors.
 
+### Soluble point pairs in a sphere
+
+```bash
+qsub -v SPHERE_JOB=311739.bcm11,SOURCE_JOB=311340.bcm11 rust/pbs/sphere_pair.pbs
+python3 -B rust/pbs/extract_sphere_pair.py target/pbs/311745.bcm11
+cargo test --offline --locked -j1 --test coupled --test turnover spher -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Supply the no-surface reference and the original object build. The job reuses the guarded main and adds the same guard to a private copy of the spherical collision sweep. The first guard alone was insufficient for the interacting case. Compare 11 frames, cursors, counts, event and association tables per case for random placement, surviving contact, stable binding, repeated release, near-wall translation and three competing pairs. Restore native v4 from each step. Test packed relocation, a released endpoint on the wall, an invalid dimer translated into the bounding cube, birth near the wall and rollback when the child radius exceeds the diameter.
+
+The three-pair case spans four z layers of width 12.5 nm. A 15 nm z separation can span two layers while remaining within the 16.697 nm radial cutoff. The first-step cursors are 52 for full search and 50 for serial comparison. Only this probe uses `--serial-neighbors` for the reference. Check native replay in both modes and require cross-mode restore to fail. Use stable IDs after removal when mapping a candidate to its cell.
+
+The statistical control places two points at contact along a chord at y = 24.975 nm in a 25 nm sphere. Across 8,192 seeds compare the fraction binding on step one with the bulk contact probability 0.36819736011401283 and the fraction releasing on step two with 0.5, each within six standard errors. This tests the chosen bulk kernel near a wall. It does not validate a separate confined-domain Green function.
+
 ### Two-site rods in a sphere
 
 ```bash

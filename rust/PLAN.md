@@ -240,3 +240,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Generate independent serial controls on PBS using the guarded no-surface spherical reference from stage 7v. Cover two freely moving points, encounter histories, capture, release cycles, dimers at the wall and several potential partners. Keep placement, child creation and post-release shifts inside the sphere.
 2. Reuse the bulk encounter kernel only for soluble point particles. Validate separation, containment of free and linked centers, association totals, RNG cursors and restart equivalence. Keep planar and rigid association rules out of this path.
 3. Check geometry near a pole and with a chord parallel to the wall. Exercise malformed checkpoints. Submit the full regression suite through PBS before documenting this stage.
+
+## Stage 7x verification order
+
+1. Check independent point sources and sinks with zero source intensity, several simultaneous removals, immediate reuse and compaction. Generate short box trajectories on PBS with a persistent tracer, including repeated selections of the same index. Compare actual live rows, counters and the entire random stream independently of any stale XYZ header.
+2. Reproduce the serial sampling order and vacant-slot updates. Preserve stable external IDs and fixed links. Record any extra state needed for exact native continuation and verify earlier snapshots still load. Check all-empty cases without invoking the reference on an empty final population.
+3. Run regression and statistical gates. Document source intensity limits and differences in unsupported legacy restarts.

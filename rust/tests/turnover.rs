@@ -216,6 +216,15 @@ fn surviving_encounter_uses_ids_after_removal() {
         "RNA(a) -> NULL",
     );
     tmp.replace("short.inp", "onRate3Dka = 1e10", "onRate3Dka = 1");
+    let serial = Model::load(tmp.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut restricted =
+        Simulation::with_coordinates(&serial, 123, Path::new(BASE).join("bound_parent.txt"))
+            .unwrap();
+    restricted.step().unwrap();
+    assert!(restricted.snapshot().ends_with("1 2 2 1\n"));
     let model = Model::load(tmp.input()).unwrap();
     let mut sim =
         Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
@@ -324,4 +333,35 @@ fn longer_clock_samples() {
         rest.run_to(2000, tmp.0.join("rest")).unwrap();
         assert_eq!(sim.snapshot(), rest.snapshot());
     }
+}
+
+#[test]
+fn spherical_child_rejection_and_transactional_failure() {
+    let tmp = case("parent");
+    tmp.replace(
+        "short.inp",
+        "waterBox = [1612,1612,1612]",
+        "isSphere = true\nsphereR = 100",
+    );
+    let path = tmp.0.join("wall");
+    fs::write(&path,"ATOM      1 COM    A     1      60.000  80.000   0.000\nATOM      2 COM    R     2     -60.000 -80.000   0.000\n").unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, &path).unwrap();
+    let file = tmp.0.join("save");
+    for i in 1..=10 {
+        sim.step().unwrap();
+        assert_eq!(sim.population(), 2 + i);
+        fs::write(&file, sim.snapshot()).unwrap();
+        sim = Simulation::restore(&model, &file).unwrap();
+    }
+    tmp.replace(
+        "short.inp",
+        "rate = 1e9",
+        "rate = 1e9\n    creationRadius = 201",
+    );
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, &path).unwrap();
+    let before = sim.snapshot();
+    assert!(sim.step().unwrap_err().contains("place a child"));
+    assert_eq!(sim.snapshot(), before);
 }

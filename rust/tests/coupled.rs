@@ -1961,7 +1961,7 @@ mod free_sphere {
         tmp.replace(
             "short.inp",
             "WaterBox = [939.993,939.993,939.993]",
-            "isSphere = true\nsphereR = 50",
+            "isSphere = true\nsphereR = 1",
         );
         assert!(Model::load(tmp.input())
             .unwrap_err()
@@ -2024,5 +2024,205 @@ mod free_sphere {
             assert_eq!(sim.snapshot(), split.snapshot());
             assert!(sim.population() < 12);
         }
+    }
+}
+
+mod sphere_pair {
+    use super::*;
+    const DIR: &str = "tests/fixtures/sphere_pair";
+
+    fn compare(name: &str) {
+        let tmp = Temp::case("pair");
+        let path = Path::new(DIR).join(name);
+        fs::copy(path.with_extension("inp"), tmp.input()).unwrap();
+        let mut model = Model::load(tmp.input()).unwrap();
+        if name == "many" {
+            model = model.with_serial_neighbors().unwrap();
+        }
+        assert_eq!(model.sphere_radius(), Some(25.));
+        assert!(model.uses_dynamic_pairs() && !model.is_mixed());
+        let copies = if name == "many" { 3 } else { 1 };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            name,
+            || {
+                if name == "random" {
+                    Simulation::new(&model, 123)
+                } else {
+                    Simulation::with_coordinates(&model, 123, path.with_extension("txt"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let [a, b, joined]: [usize; 3] = counts.try_into().unwrap();
+                assert_eq!((a + joined, b + joined), (copies, copies));
+                assert_eq!(sim.links().count(), joined);
+                assert_eq!(sim.complex_count(), 2 * copies - joined);
+                assert!(sim.snapshot().starts_with("NERDSS-RS 4 "));
+            },
+        );
+        for (file, label) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                fs::read_to_string(Path::new(DIR).join(format!("{name}-{label}.txt"))).unwrap(),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn packed_points_restart_after_relocation() {
+        let tmp = Temp::case("pair");
+        fs::copy(Path::new(DIR).join("many.inp"), tmp.input()).unwrap();
+        tmp.replace("short.inp", "sphereR = 25", "sphereR = 4");
+        tmp.replace("short.inp", " : 3", " : 8");
+        let model = Model::load(tmp.input()).unwrap();
+        let path = tmp.0.join("save");
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        for i in 0..=10 {
+            if i != 0 {
+                sim.step().unwrap();
+            }
+            assert_eq!(sim.population(), 16);
+            let snapshot = sim.snapshot();
+            fs::write(&path, &snapshot).unwrap();
+            sim = Simulation::restore(&model, &path).unwrap();
+            assert_eq!(sim.snapshot(), snapshot);
+        }
+    }
+
+    #[test]
+    fn serial_neighbor_comparison_changes_only_the_requested_run() {
+        let tmp = Temp::case("pair");
+        let path = Path::new(DIR).join("many");
+        fs::copy(path.with_extension("inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let serial = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let start = path.with_extension("txt");
+        let mut full = Simulation::with_coordinates(&model, 123, &start).unwrap();
+        let mut restricted = Simulation::with_coordinates(&serial, 123, &start).unwrap();
+        let restart = tmp.0.join("state");
+        let cursor = |sim: &Simulation<'_>| {
+            sim.snapshot()
+                .lines()
+                .nth(1)
+                .unwrap()
+                .split_whitespace()
+                .nth(3)
+                .unwrap()
+                .parse::<usize>()
+                .unwrap()
+        };
+        full.step().unwrap();
+        restricted.step().unwrap();
+        assert_eq!((cursor(&full), cursor(&restricted)), (52, 50));
+        assert_eq!(full.links().count(), 3);
+        fs::write(&restart, restricted.snapshot()).unwrap();
+        assert!(Simulation::restore(&model, &restart).is_err());
+        fs::write(&restart, full.snapshot()).unwrap();
+        assert!(Simulation::restore(&serial, &restart).is_err());
+        let mut split = Simulation::restore(&model, &restart).unwrap();
+        for _ in 1..10 {
+            full.step().unwrap();
+            split.step().unwrap();
+            assert_eq!(full.snapshot(), split.snapshot());
+        }
+    }
+
+    #[test]
+    fn release_precision_shift_cannot_leave_the_wall() {
+        let tmp = Temp::case("pair");
+        fs::copy(Path::new(DIR).join("cycle.inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let path = tmp.0.join("coords");
+        // A is at the wall. Its usual x displacement would be outward.
+        fs::write(&path,"ATOM      1 COM    A     1      15.000  20.000   0.000\nATOM      2 COM    R     2      13.000  20.000   0.000\n").unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, &path).unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 1);
+        // Translate both ends together to keep the distance valid while
+        // moving one end into the bounding cube outside the sphere.
+        let saved = sim.snapshot();
+        let body = saved
+            .split_once('\n')
+            .unwrap()
+            .1
+            .replace(" 15 20 0 ", " 16 20 0 ")
+            .replace(" 13 20 0 ", " 14 20 0 ");
+        let hash = digest_bytes(body.as_bytes());
+        fs::write(&path, format!("NERDSS-RS 4 {hash:016x}\n{body}")).unwrap();
+        assert!(Simulation::restore(&model, &path)
+            .err()
+            .unwrap()
+            .contains("outside sphere"));
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 0);
+        let snapshot = sim.snapshot();
+        assert!(snapshot.lines().nth(3).unwrap().starts_with("0 0 15 20 0 "));
+        fs::write(&path, &snapshot).unwrap();
+        assert_eq!(
+            Simulation::restore(&model, &path).unwrap().snapshot(),
+            snapshot
+        );
+    }
+
+    #[test]
+    #[ignore = "8192 spherical contact and release trials on PBS"]
+    fn contact_statistics_at_wall() {
+        let tmp = Temp::case("pair");
+        fs::copy(Path::new(DIR).join("ordinary.inp"), tmp.input()).unwrap();
+        tmp.replace(
+            "short.inp",
+            "offRatekb = 99.15",
+            "offRatekb = 6931471.805599453",
+        );
+        let model = Model::load(tmp.input()).unwrap();
+        let path = tmp.0.join("coords");
+        fs::write(&path,"ATOM      1 COM    A     1      -1.000  24.975   0.000\nATOM      2 COM    R     2       1.000  24.975   0.000\n").unwrap();
+        let mut bound = 0;
+        let mut released = 0;
+        for seed in 1..=8192 {
+            let mut sim = Simulation::with_coordinates(&model, seed, &path).unwrap();
+            sim.step().unwrap();
+            if sim.links().count() == 1 {
+                bound += 1;
+                sim.step().unwrap();
+                released += usize::from(sim.links().count() == 0);
+            }
+        }
+        for (count, total, p) in [
+            (bound, 8192, 0.36819736011401283_f64),
+            (released, bound, 0.5),
+        ] {
+            let n = total as f64;
+            println!("wall {count}/{total}, expected {p}");
+            assert!((count as f64 / n - p).abs() < 6. * (p * (1. - p) / n).sqrt());
+        }
+    }
+
+    #[test]
+    fn survival_and_free_motion() {
+        compare("random");
+        compare("ordinary");
+    }
+
+    #[test]
+    fn wall_and_bulk_dimers() {
+        compare("bound");
+        compare("edge");
+    }
+
+    #[test]
+    fn repeated_release() {
+        compare("cycle");
+        compare("many");
     }
 }

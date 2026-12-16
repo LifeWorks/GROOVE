@@ -734,8 +734,13 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
-        if spherical && rules.pair.is_some() {
-            return Err("spherical pair encounters are unsupported".into());
+        if spherical
+            && rules
+                .pair
+                .as_ref()
+                .is_some_and(|rule| rule.max_radius >= size[0])
+        {
+            return Err("spherical pair contact distance must be smaller than the diameter".into());
         }
         if planar && !localization && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());
@@ -797,11 +802,11 @@ impl Model {
         }
         Ok(self)
     }
-    /// Restrict assembly candidates to C++ serial neighbor cells for comparison.
+    /// Restrict point pair and assembly candidates to C++ serial neighbor cells for comparison.
     /// This can omit reachable contacts in thin cells. Restarts require the same mode.
     pub fn with_serial_neighbors(mut self) -> Result<Self> {
-        if !self.uses_assembly() {
-            return Err("--serial-neighbors requires a rigid assembly".into());
+        if !self.uses_assembly() && self.rules.pair.is_none() {
+            return Err("--serial-neighbors requires point pairs or a rigid assembly".into());
         }
         if !self.serial_neighbors {
             self.serial_neighbors = true;

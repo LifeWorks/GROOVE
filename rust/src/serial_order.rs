@@ -88,15 +88,6 @@ pub(crate) fn order_sites(
     serial_neighbors: bool,
 ) {
     let dims = dimensions(size, cutoff, particles.len());
-    if serial_neighbors {
-        let position =
-            |e: crate::Endpoint| cell(particles[e.particle.0 as usize].center, size, dims);
-        contacts.retain(|c| {
-            let a = position(c.a);
-            let b = position(c.b);
-            (0..3).all(|i| (a[i] - b[i]).abs() <= 1)
-        });
-    }
     // For the same pair of molecules the first visited molecule's free
     // interface list determines which contact gets the first draw.
     contacts.sort_by_key(|c| {
@@ -109,23 +100,33 @@ pub(crate) fn order_sites(
         let b = key(c.b);
         a.min(b).4
     });
-    order(contacts, particles, size, cutoff)
+    order(contacts, particles, size, cutoff, serial_neighbors)
 }
 
-pub(crate) fn order(contacts: &mut [Contact], particles: &[Particle], size: Vec3, cutoff: f64) {
-    if contacts.len() < 2 {
-        return;
-    }
+pub(crate) fn order(
+    contacts: &mut Vec<Contact>,
+    particles: &[Particle],
+    size: Vec3,
+    cutoff: f64,
+    serial_neighbors: bool,
+) {
     let dims = dimensions(size, cutoff, particles.len());
-    let index = |i: usize| {
+    let index = |end: crate::Endpoint| {
+        // Population edits can leave holes in the ID sequence.
+        let i = crate::turnover::point_slot(particles, end.particle).expect("live candidate");
         let [x, y, z] = cell(particles[i].center, size, dims);
         ([z, y, x], i)
     };
+    if serial_neighbors {
+        contacts.retain(|c| {
+            let a = index(c.a).0;
+            let b = index(c.b).0;
+            (0..3).all(|i| (a[i] - b[i]).abs() <= 1)
+        });
+    }
     contacts.sort_by_key(|c| {
-        let a =
-            index(crate::turnover::point_slot(particles, c.a.particle).expect("live candidate"));
-        let b =
-            index(crate::turnover::point_slot(particles, c.b.particle).expect("live candidate"));
+        let a = index(c.a);
+        let b = index(c.b);
         let (([z, y, x], i), ([v, u, t], j)) = if a < b { (a, b) } else { (b, a) };
         let delta = [t - x, u - y, v - z];
         // Exceptionally thin boxes may span more than one neighbor. Retain

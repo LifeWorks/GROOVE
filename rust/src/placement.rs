@@ -61,13 +61,7 @@ impl Simulation<'_> {
                         return Err("failed to place non-overlapping points after 50 passes".into());
                     }
                     let old = cell_index(p.center, width);
-                    let mut next = Particle::create(
-                        p.id,
-                        p.kind,
-                        &self.model.templates[p.kind],
-                        self.model.size,
-                        &mut self.rng,
-                    )?;
+                    let mut next = Particle::place(p.id, p.kind, self.model, &mut self.rng)?;
                     next.states.clone_from(&p.states);
                     let new = cell_index(next.center, width);
                     if old != new {

@@ -5,7 +5,7 @@ const HELP: &str =
     "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE)] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
-  --serial-neighbors  C++ assembly comparison only, may omit reachable contacts
+  --serial-neighbors  C++ pair and assembly comparison only, may omit reachable contacts
   -s, --seed      Unsigned 32-bit seed for a new run (default 1)
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row

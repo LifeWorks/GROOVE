@@ -79,6 +79,14 @@ impl Particle {
     pub(crate) fn matches(&self, pattern: Pattern) -> bool {
         self.kind == pattern.kind && pattern.state.is_none_or(|s| s == self.states[pattern.site])
     }
+    pub(crate) fn diffuse_bulk(&mut self, model: &Model, rng: &mut Rng) -> Result<()> {
+        let t = &model.templates[self.kind];
+        if let Some(r) = model.sphere_radius() {
+            crate::sphere::diffuse_free(self, t, model.dt, rng, r)
+        } else {
+            self.propagate(t, model.size, model.dt, rng)
+        }
+    }
     pub(crate) fn propagate(
         &mut self,
         t: &Template,
@@ -288,12 +296,7 @@ impl<'a> Simulation<'a> {
             if skip[i] || self.complexes.linked(x.id) {
                 continue;
             }
-            let t = &model.templates[x.kind];
-            if let Some(r) = model.sphere_radius() {
-                crate::sphere::diffuse_free(x, t, model.dt, &mut self.rng, r)?;
-            } else {
-                x.propagate(t, model.size, model.dt, &mut self.rng)?;
-            }
+            x.diffuse_bulk(model, &mut self.rng)?;
         }
         for members in &self.complexes.groups {
             crate::rigid::propagate(model, &mut self.particles, members, &mut self.rng)?;
