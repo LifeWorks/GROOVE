@@ -91,6 +91,15 @@ for name in cycle population large-cycle point bound_parent hexamer-cycle homoTr
     "$serial" "${common[@]}" -r "$out/prefix/restart.rsdat" --out "$out/suffix"
     diff -qr "$out/resumed" "$out/suffix"
     cmp "$out/serial/restart.rsdat" "$out/resumed/restart.rsdat"
+    case "$name" in
+        rigid|growth|zero|reuse|free|wall|states|source|removal)
+            "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --local-motion --out "$out/local"
+            diff -qr "$out/serial" "$out/local"
+            "${launch[@]}" -np 2 "$parallel" "${common[@]}" -r "$out/prefix/restart.rsdat" --local-motion --out "$out/local_suffix"
+            diff -qr "$out/suffix" "$out/local_suffix"
+            echo "local motion $name"
+            ;;
+    esac
     echo "verified $name"
 done
 # Shared CLI. Queries produce a single copy of stdout.
@@ -126,6 +135,15 @@ else
     test "$status" -ne 124
     test ! -e "$run/invalid"
     grep -q 'C++ export' "$run/badexport.log"
+fi
+if timeout 25s "${launch[@]}" -np 2 "$parallel" "${point[@]}" --out "$run/rejected" --local-motion >"$run/badlocal.log" 2>&1; then
+    echo "interacting model used independent motion"
+    exit 1
+else
+    status=$?
+    test "$status" -ne 124
+    test ! -e "$run/rejected"
+    grep -q 'requires independent' "$run/badlocal.log"
 fi
 # Mismatched ranks must fail together before the first output.
 input="$run/models/rigid/model.inp"

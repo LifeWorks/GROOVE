@@ -1,0 +1,276 @@
+//! Independent transforms on workers without persistent particle replicas.
+use super::{packet_header, put, read_particle, seal, take, write_particle, Exchange, Partition};
+use crate::{checksum, input::Vec3, simulation::Particle, Model, ParticleId, Result, Simulation};
+use std::path::Path;
+
+fn work_header(m: &Model, step: u64, domain: Partition, rank: usize, n: usize) -> Vec<u8> {
+    let mut out = packet_header(m.fingerprint, step, domain.ranks, rank, n);
+    out[..4].copy_from_slice(b"NRSW");
+    out
+}
+
+fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) -> Result<Vec<u8>> {
+    let (body, hash) = data
+        .split_last_chunk::<8>()
+        .ok_or("missing work checksum")?;
+    if checksum(body) != u64::from_le_bytes(*hash) {
+        return Err("bad work checksum".into());
+    }
+    let head = work_header(m, step, domain, rank, 0);
+    let mut rows = body
+        .strip_prefix(&head[..head.len() - 8])
+        .ok_or("wrong work header")?;
+    let count = usize::try_from(take(&mut rows)?).map_err(|_| "invalid work count")?;
+    // Three identifiers, center and six draws, plus any site offsets.
+    if count > rows.len() / 96 {
+        return Err("truncated work records".into());
+    }
+    let mut result = packet_header(m.fingerprint, step, domain.ranks, rank, count);
+    for _ in 0..count {
+        let mut fields = rows;
+        let id = ParticleId(take(&mut fields)?);
+        let kind = usize::try_from(take(&mut fields)?).map_err(|_| "invalid work type")?;
+        let t = m.templates.get(kind).ok_or("unknown work type")?;
+        let mut p = Particle {
+            id,
+            kind,
+            center: [0.; 3],
+            offsets: vec![[0.; 3]; t.sites.len()],
+            states: Vec::new(),
+        };
+        read_particle(&mut rows, &mut p)?;
+        if domain.at(p.center[0], m.size[0])? != rank {
+            return Err("misrouted work".into());
+        }
+        let mut vector = || -> Result<Vec3> {
+            let mut v = [0.; 3];
+            for x in &mut v {
+                *x = f64::from_bits(take(&mut rows)?);
+                if !x.is_finite() {
+                    return Err("invalid work displacement".into());
+                }
+            }
+            Ok(v)
+        };
+        let delta = vector()?;
+        let angles = vector()?;
+        if let Some(radius) = m.sphere_radius() {
+            crate::sphere::move_free(&mut p, delta, angles, radius)?;
+        } else {
+            p.move_box(m.size, delta, angles)?;
+        }
+        write_particle(&mut result, &p);
+    }
+    if !rows.is_empty() {
+        return Err("trailing work records".into());
+    }
+    seal(&mut result);
+    Ok(result)
+}
+
+fn route_work(
+    m: &Model,
+    step: u64,
+    domain: Partition,
+    team: &mut dyn Exchange,
+    requests: Vec<Vec<u8>>,
+) -> Result<Vec<Vec<u8>>> {
+    let incoming = team.route(requests)?;
+    if incoming.len() != domain.ranks || incoming[1..].iter().any(|v| !v.is_empty()) {
+        return Err("unexpected work sender".into());
+    }
+    let mut replies = vec![vec![]; domain.ranks];
+    replies[0] = transform(m, step, domain, team.rank(), &incoming[0])?;
+    drop(incoming);
+    let results = team.route(replies)?;
+    if results.len() != domain.ranks || (team.rank() != 0 && results.iter().any(|v| !v.is_empty()))
+    {
+        return Err("unexpected work reply".into());
+    }
+    Ok(results)
+}
+
+impl Simulation<'_> {
+    fn requests(&mut self, domain: Partition, owners: &[Vec<usize>]) -> Vec<Vec<u8>> {
+        let mut dest = vec![None; self.population()];
+        let mut tasks = Vec::with_capacity(domain.ranks);
+        for (rank, slots) in owners.iter().enumerate() {
+            tasks.push(work_header(
+                self.model,
+                self.iteration,
+                domain,
+                rank,
+                slots.len(),
+            ));
+            for &slot in slots {
+                dest[slot] = Some(rank);
+            }
+        }
+        // Sample in serial slot order, even when consecutive bodies have
+        // different owners. Skipped bodies consume no motion draws.
+        for (p, rank) in self.particles.iter().zip(dest) {
+            let Some(rank) = rank else { continue };
+            let t = &self.model.templates[p.kind];
+            let task = &mut tasks[rank];
+            write_particle(task, p);
+            for d in [t.d, t.dr] {
+                for x in self.rng.displacement(d, self.model.dt) {
+                    put(task, x.to_bits());
+                }
+            }
+        }
+        for task in &mut tasks {
+            seal(task);
+        }
+        tasks
+    }
+
+    fn dispatch_step(&mut self, team: &mut dyn Exchange, domain: Partition) -> Result<()> {
+        let mut trial = self.clone();
+        trial.bond_changes.clear();
+        trial.step_independent(|s, skip| {
+            let owners = s.motion_owners(domain, |slot| skip[slot])?;
+            let requests = s.requests(domain, &owners);
+            let results = route_work(s.model, s.iteration, domain, team, requests)?;
+            s.merge_motion(&owners, results)
+        })?;
+        *self = trial;
+        Ok(())
+    }
+
+    /// Consume the starting state so workers can release it after agreement.
+    /// Only the writer returns the final population.
+    pub(crate) fn run_local_motion(
+        mut self,
+        end: u64,
+        dir: &Path,
+        team: &mut dyn Exchange,
+        export: bool,
+    ) -> Result<usize> {
+        if self.model.rules.pair.is_some()
+            || self.model.assembly.is_some()
+            || self.model.implicit.is_some()
+            || self.complexes.len() != 0
+        {
+            return Err("--local-motion requires independent unlinked particles".into());
+        }
+        if export {
+            self.check_cpp_export()?;
+        }
+        if team.rank() >= team.size() || end < self.iteration || end > self.model.last_iteration() {
+            return Err("invalid rank or target iteration".into());
+        }
+        let domain = Partition::new(team.size(), team.size())?;
+        self.agree(team, end)?;
+        let population = if team.rank() == 0 {
+            self.run_segment_by(end, dir, export, |s| s.dispatch_step(team, domain))?;
+            self.population()
+        } else {
+            let m = self.model;
+            let start = self.iteration;
+            drop(self);
+            for step in start..end {
+                route_work(m, step, domain, team, vec![vec![]; domain.ranks])?;
+            }
+            0
+        };
+        let done = end.to_le_bytes();
+        let reports = team.gather(&done)?;
+        if reports.len() != domain.ranks || reports.iter().any(|r| r != &done) {
+            return Err("worker completion mismatch".into());
+        }
+        Ok(population)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    struct Loopback<'a> {
+        model: &'a Model,
+        step: u64,
+        replies: Option<Vec<Vec<u8>>>,
+        damage: bool,
+    }
+    impl Exchange for Loopback<'_> {
+        fn rank(&self) -> usize {
+            0
+        }
+        fn size(&self) -> usize {
+            8
+        }
+        fn gather(&mut self, _: &[u8]) -> Result<Vec<Vec<u8>>> {
+            panic!("unexpected global gather")
+        }
+        fn route(&mut self, mut out: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
+            let domain = Partition::new(8, 8)?;
+            if let Some(mut replies) = self.replies.take() {
+                assert!(out[1..].iter().all(Vec::is_empty));
+                assert_eq!(out[0], replies[0]);
+                if self.damage {
+                    replies[7].pop();
+                }
+                self.step += 1;
+                return Ok(replies);
+            }
+            self.replies = Some(
+                out.iter()
+                    .enumerate()
+                    .map(|(rank, data)| transform(self.model, self.step, domain, rank, data))
+                    .collect::<Result<_>>()?,
+            );
+            out[1..].iter_mut().for_each(Vec::clear);
+            Ok(out)
+        }
+    }
+
+    #[test]
+    fn routed_motion_matches_serial_and_rolls_back_on_failure() {
+        let m = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut serial = Simulation::new(&m, 123).unwrap();
+        let mut sim = serial.clone();
+        let mut team = Loopback {
+            model: &m,
+            step: 0,
+            replies: None,
+            damage: false,
+        };
+        let d = Partition::new(8, 8).unwrap();
+        for _ in 0..20 {
+            serial.step().unwrap();
+            sim.dispatch_step(&mut team, d).unwrap();
+            assert_eq!(sim.snapshot(), serial.snapshot());
+        }
+        team.damage = true;
+        assert!(sim.dispatch_step(&mut team, d).is_err());
+        assert_eq!(sim.snapshot(), serial.snapshot());
+    }
+
+    #[test]
+    fn validate_work_identity_count_target_and_displacements() {
+        let m = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut sim = Simulation::new(&m, 123).unwrap();
+        let d = Partition::new(2, 2).unwrap();
+        let owners = sim.motion_owners(d, |_| false).unwrap();
+        let rank = usize::from(owners[0].is_empty());
+        let tasks = sim.requests(d, &owners);
+        let task = &tasks[rank];
+        let apply = |data: &[u8]| transform(&m, 0, d, rank, data);
+        assert!(apply(task).is_ok());
+        assert!(apply(&task[..task.len() - 1]).is_err());
+        assert!(transform(&m, 1, d, rank, task).is_err());
+        assert!(transform(&m, 0, d, 1 - rank, task).is_err());
+        let head = work_header(&m, 0, d, rank, 0).len();
+        for (offset, bits) in [
+            (head - 8, u64::MAX),
+            (head + 8, u64::MAX),
+            (head + 24, if rank == 0 { 1f64 } else { -1f64 }.to_bits()),
+            (task.len() - 16, f64::NAN.to_bits()),
+        ] {
+            let mut bytes = task[..task.len() - 8].to_vec();
+            bytes[offset..offset + 8].copy_from_slice(&bits.to_le_bytes());
+            seal(&mut bytes);
+            assert!(apply(&bytes).is_err());
+        }
+    }
+}

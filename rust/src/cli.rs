@@ -63,6 +63,7 @@ pub fn run(
     let mut serial_neighbors = false;
     let mut inspect = false;
     let mut check = false;
+    let mut local_motion = false;
     let mut args = args.into_iter();
     while let Some(flag) = args.next() {
         let mut value = || {
@@ -78,7 +79,7 @@ pub fn run(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "Experimental MPI engine. Use PBS for all MPI runs."
+                                "  --local-motion  Keep only assigned motion on workers for unlinked independent models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -110,11 +111,15 @@ pub fn run(
             "--out" if out.is_none() => out = Some(PathBuf::from(value()?)),
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
+            "--local-motion" if !local_motion && world.is_some() => local_motion = true,
             "--check" if !check => check = true,
             _ => return Err(format!("unknown or repeated argument {flag}")),
         }
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
+    if local_motion && (check || inspect || contacts.is_some()) {
+        return Err("--local-motion requires simulation output".into());
+    }
     if cpp_rng.is_some() && (cpp.is_none() || seed.is_some()) {
         return Err("--cpp-rng requires --import-cpp and excludes --seed".into());
     }
@@ -277,6 +282,17 @@ pub fn run(
     let dir = out.unwrap_or_else(|| "DATA".into());
     if writer && export && model.has_independent_sources() {
         eprintln!("The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.");
+    }
+    if local_motion {
+        let population =
+            sim.run_local_motion(end, &dir, world.ok_or("missing MPI world")?, export)?;
+        if writer {
+            println!(
+                "iteration {end}, {population} particles, output {}",
+                dir.display()
+            );
+        }
+        return Ok(());
     }
     if let Some(team) = world {
         sim.distributed_segment(end, &dir, team, export)?;

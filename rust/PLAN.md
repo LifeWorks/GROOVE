@@ -466,3 +466,7 @@ Build the unmodified 8159fc9 MPI target in a PBS job. Run the 108-particle state
 ### Worker memory during independent motion
 
 Add an opt-in MPI mode for unlinked independent particles. Keep population changes, the RNG stream, checkpoints and serial output on rank zero. After verifying the starting snapshot, release the full population on workers. Use MPI_Alltoallv to distribute only owned transforms and return only the resulting geometry to the writer. Check packet sizes, receiver, model, iteration, particle identity, ownership and finite values. Preserve the safe library API and default replicated execution until the new path has tests for vacant slots, changes of rank count, boxes, spheres, empty ranks and errors. Measure worker and writer memory separately. The writer and initial setup still hold the full population.
+
+### Loading independent state on the writer
+
+The first worker-memory measurement includes initialization of a full population on each process. Restrict initial coordinates, links, checkpoints and RNG initialization to the writer in local motion mode. Validate model identity across all ranks and distribute the verified iteration interval before motion. Reject a disagreement before opening the output. Re-run the previous workload with the same size, seed and step count. Check both ordinary and native restart inputs. Keep the replicated path available for differential testing.

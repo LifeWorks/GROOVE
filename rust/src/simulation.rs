@@ -104,6 +104,10 @@ impl Particle {
     ) -> Result<()> {
         let delta = rng.displacement(t.d, dt);
         let angles = rng.displacement(t.dr, dt);
+        self.move_box(size, delta, angles)
+    }
+
+    pub(crate) fn move_box(&mut self, size: Vec3, delta: Vec3, angles: Vec3) -> Result<()> {
         let rotated = if angles != [0.; 3] {
             let q = euler(angles);
             Some(

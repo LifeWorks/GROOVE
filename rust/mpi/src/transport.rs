@@ -28,6 +28,26 @@ unsafe extern "C" {
         recv_type: Handle,
         comm: Handle,
     ) -> c_int;
+    fn MPI_Alltoall(
+        send: *const c_void,
+        n: c_int,
+        send_type: Handle,
+        recv: *mut c_void,
+        per_rank: c_int,
+        recv_type: Handle,
+        comm: Handle,
+    ) -> c_int;
+    fn MPI_Alltoallv(
+        send: *const c_void,
+        counts: *const c_int,
+        displacements: *const c_int,
+        send_type: Handle,
+        recv: *mut c_void,
+        sizes: *const c_int,
+        offsets: *const c_int,
+        recv_type: Handle,
+        comm: Handle,
+    ) -> c_int;
     fn MPI_Allgatherv(
         send: *const c_void,
         n: c_int,
@@ -85,6 +105,65 @@ impl Exchange for World {
     }
     fn size(&self) -> usize {
         self.size
+    }
+    fn route(&mut self, outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
+        if outgoing.len() != self.size {
+            return Err("expected one payload per rank".into());
+        }
+        let lengths: Vec<_> = outgoing
+            .iter()
+            .map(|v| (v.len() as u64).to_le_bytes())
+            .collect();
+        let (send_counts, send_offsets, sent) = layout(&lengths)?;
+        let mut incoming = vec![[0u8; 8]; self.size];
+        // SAFETY: Each rank exchanges one 8-byte count with each peer.
+        // Both buffers have exactly size entries and do not overlap.
+        check(unsafe {
+            MPI_Alltoall(
+                lengths.as_ptr().cast(),
+                8,
+                byte(),
+                incoming.as_mut_ptr().cast(),
+                8,
+                byte(),
+                world(),
+            )
+        })?;
+        let (recv_counts, recv_offsets, received) = layout(&incoming)?;
+        let mut send = Vec::new();
+        send.try_reserve_exact(sent.max(1))
+            .map_err(|e| e.to_string())?;
+        for part in outgoing {
+            send.extend_from_slice(&part);
+        }
+        if send.is_empty() {
+            send.push(0);
+        }
+        let mut recv = Vec::new();
+        recv.try_reserve_exact(received.max(1))
+            .map_err(|e| e.to_string())?;
+        recv.resize(received.max(1), 0u8);
+        // SAFETY: The prefix sums are checked by layout for both buffers.
+        // The preceding all-to-all matched each sender count to its receiver.
+        // Dummy bytes provide live pointers even for entirely idle ranks.
+        check(unsafe {
+            MPI_Alltoallv(
+                send.as_ptr().cast(),
+                send_counts.as_ptr(),
+                send_offsets.as_ptr(),
+                byte(),
+                recv.as_mut_ptr().cast(),
+                recv_counts.as_ptr(),
+                recv_offsets.as_ptr(),
+                byte(),
+                world(),
+            )
+        })?;
+        Ok(recv_counts
+            .iter()
+            .zip(recv_offsets)
+            .map(|(&n, start)| recv[start as usize..(start + n) as usize].to_vec())
+            .collect())
     }
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>> {
         let length = (local.len() as u64).to_le_bytes();

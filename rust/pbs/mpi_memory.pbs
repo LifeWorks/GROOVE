@@ -1,0 +1,48 @@
+#!/bin/bash
+#PBS -N nerdss-mmem
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+mpicc --showme:version
+rustc -V
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi_memory.pbs rust/tests/fixtures/unimolecular_reverse/short.inp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp -R rust/mpi/src "$run/source/rust/mpi/"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --release -j1 --offline --locked --manifest-path rust/mpi/Cargo.toml
+cargo build --release -j1 --offline --locked
+cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$run/"
+sed -E 's/nItr = 40/nItr = 81/;s/A:108/A:50000/;s/trajWrite = 10/trajWrite = 80/' rust/tests/fixtures/unimolecular_reverse/short.inp >"$run/model.inp"
+args=(-f "$run/model.inp" -s 123)
+echo "mode rank maxRSS_KiB seconds"
+/usr/bin/time -o "$run/serial.txt" -f 'serial 0 %M %e' "$run/cargo/release/nerdss-rs" "${args[@]}" --out "$run/serial"
+cat "$run/serial.txt"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+for mode in replicated local;do
+    extra=()
+    if [[ "$mode" == local ]];then extra+=(--local-motion);fi
+    "${launch[@]}" -np 4 bash -c '
+        prefix=$1
+        shift
+        rank=${OMPI_COMM_WORLD_RANK:?}
+        exec /usr/bin/time -o "$prefix-$rank.txt" -f "${prefix##*/} $rank %M %e" "$@"
+    ' measure "$run/$mode" "$run/cargo/release/nerdss-rs-mpi" "${args[@]}" "${extra[@]}" --out "$run/$mode"
+    diff -qr "$run/serial" "$run/$mode"
+    cat "$run/$mode"-{0,1,2,3}.txt
+done
+sha256sum --check --quiet "$run/manifest.sha256"

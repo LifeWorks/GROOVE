@@ -123,7 +123,11 @@ pub(crate) fn diffuse_free(
     limit: f64,
 ) -> Result<()> {
     let delta = rng.displacement(t.d, dt);
-    let rotation = euler(rng.displacement(t.dr, dt));
+    move_free(p, delta, rng.displacement(t.dr, dt), limit)
+}
+
+pub(crate) fn move_free(p: &mut Particle, delta: Vec3, angles: Vec3, limit: f64) -> Result<()> {
+    let rotation = euler(angles);
     for leg in &mut p.offsets {
         *leg = rotate(rotation, *leg);
     }

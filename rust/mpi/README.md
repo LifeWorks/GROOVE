@@ -4,7 +4,7 @@
 
 ## Run the regression on this cluster
 
-From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of three expected failures. Run MPI only inside the scheduler allocation.
+From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of four expected failures. Run MPI only inside the scheduler allocation.
 
 For a custom job, use the environment and launch options in [mpi.pbs](../pbs/mpi.pbs). The example below runs inside such an allocation with the checkout as the working directory and `run` pointing to the job directory. Both output directories must be new.
 
@@ -25,7 +25,7 @@ The bridge flags `--export-cpp`, `--import-cpp` and `--cpp-rng` apply only to su
 
 Ranks divide the x axis into equal slabs, with closed outer faces. Interior boundaries belong to the rank on the right. The general partition helper also supports uneven cell counts and one halo cell on either side. The independent solver requires no halo records. At the start of a step, the current center determines each particle's owner. A long jump can move it across several slabs before the next assignment.
 
-Every rank retains the full population, evaluates the same population events in serial order and consumes the same Gaussian draws. For independent particles and fixed groups the owner alone computes the spatial transform. Every step uses an all-gather of message sizes followed by an all-gather of the owner records. All ranks validate and merge in serial slot order. A failure discards the incomplete step. Each segment starts and ends by comparing target iterations and snapshot checksums across ranks. Rank zero runs the usual output loop. The MPI adapter aborts the communicator on error so that other ranks cannot wait indefinitely for a failed writer.
+In the default mode every rank retains the full population, evaluates the same population events in serial order and consumes the same Gaussian draws. For independent particles and fixed groups the owner alone computes the spatial transform. Every step uses an all-gather of message sizes followed by an all-gather of the owner records. All ranks validate and merge in serial slot order. A failure discards the incomplete step. Each segment starts and ends by comparing target iterations and snapshot checksums across ranks. Rank zero runs the usual output loop. The MPI adapter aborts the communicator on error so that other ranks cannot wait indefinitely for a failed writer.
 
 Messages start with the eight bytes `NRSX 01 00 00 00`, where NRSX is ASCII and the four trailing bytes are hexadecimal. The remaining words are little-endian u64 values. The header holds the model fingerprint, starting iteration, number of ranks, sender and record count. Each record holds the particle ID, type index, site count, center and site offsets. Each coordinate is stored as the bit pattern of an f64. An FNV-1a checksum covers all preceding bytes. The receiver obtains the expected slots and sizes from its own model and checks all coordinates before committing. Checksums detect accidental corruption. Use trusted MPI peers.
 
@@ -39,8 +39,16 @@ Contact messages use `NRSC` in place of `NRSX` and population in place of record
 
 ## Limits
 
-This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. C++ MPI restart files and rank-local output formats are outside this path. The default regression compares to native Rust serial trajectories. The separate C++ MPI comparison has known discrepancies.
+The default path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. C++ MPI restart files and rank-local output formats are outside this path. The default regression compares to native Rust serial trajectories. The separate C++ MPI comparison has known discrepancies.
 
 The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.
 
 See the [C++ MPI comparison](../TESTING.md#c-mpi-reference) for the separate reference job. The original four-rank state-only example reports a growing population. The Rust runner preserves the original 108 particles through all 40 updates. The reference discrepancy is reproducible and its cause remains under investigation.
+
+## Local motion on workers
+
+For an unlinked independent model, pass `--local-motion` to the MPI executable. Use the same launch command and fixtures as in the example above. You can omit this option when resuming an existing native checkpoint and add it again after another restart. Queries and linked or interacting models reject this option.
+
+All ranks load and compare the initial snapshot. Workers then drop the full simulation. Rank zero applies population events and draws the translation and rotation for each active body in serial order. It partitions this work by the current center. Two variable-length all-to-all exchanges send only each owner's work and return only that owner's results to rank zero. A worker needs no persistent particle state between steps. Rank zero retains the full population, output and checkpoint state. It also temporarily holds both old and new states for rollback. This mode still has a central memory limit, and initial model loading and snapshot comparison still affect worker peak memory.
+
+An `NRSW` request uses the motion header with the destination rank and the number of active bodies. After each particle's site offsets are six f64 bit patterns for the translation and rotation. State labels stay with the writer. An idle rank gets a checked zero-record request. The reply is the usual `NRSX` record. Receivers validate packet checksums, header, record count, type, site count, owner and finite proposals. The writer verifies the expected ID sequence and container bounds before committing. MPI lengths and offsets have signed 32-bit limits in each direction.

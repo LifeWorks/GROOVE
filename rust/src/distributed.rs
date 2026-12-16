@@ -6,6 +6,7 @@
 //! owns error coordination and must stop other ranks if any rank fails.
 
 mod contacts;
+mod local;
 use crate::{checksum, simulation::Particle, Result, Simulation};
 pub(crate) use contacts::Slab;
 use std::{ops::Range, path::Path};
@@ -18,6 +19,11 @@ pub trait Exchange {
     fn size(&self) -> usize;
     /// Return one byte buffer per rank, in increasing rank order.
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>>;
+    /// Send one buffer per destination, returning one buffer per source.
+    /// Required only when the CLI requests local motion.
+    fn route(&mut self, _outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
+        Err("transport has no per-rank routing".into())
+    }
 }
 
 /// Partition along x. The first ranks receive one extra cell when needed.
@@ -91,14 +97,11 @@ fn take(input: &mut &[u8]) -> Result<u64> {
     Ok(u64::from_le_bytes(*word))
 }
 fn header(s: &Simulation<'_>, ranks: usize, rank: usize, n: usize) -> Vec<u8> {
+    packet_header(s.model.fingerprint, s.iteration, ranks, rank, n)
+}
+fn packet_header(fingerprint: u64, iteration: u64, ranks: usize, rank: usize, n: usize) -> Vec<u8> {
     let mut out = VERSION.to_vec();
-    for v in [
-        s.model.fingerprint,
-        s.iteration,
-        ranks as u64,
-        rank as u64,
-        n as u64,
-    ] {
+    for v in [fingerprint, iteration, ranks as u64, rank as u64, n as u64] {
         put(&mut out, v);
     }
     out
