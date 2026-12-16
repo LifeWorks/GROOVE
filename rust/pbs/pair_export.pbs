@@ -66,6 +66,26 @@ for spec in "${cases[@]}"; do
             cmp "serial/DATA/$file" "native/DATA/$file"
         done
         echo "verified $spec native"
+        # Exercise the CLI in the other direction, with the same neighbor
+        # policy as in the uninterrupted Rust control.
+        modes=()
+        if [[ "$name" == many ]]; then modes+=(--serial-neighbors); fi
+        "$run/cargo/debug/nerdss-rs" -f "$src/cpp.inp" "${modes[@]}" \
+            --import-cpp serial/restart.dat --cpp-rng serial/rng_state --out imported
+        cmp imported/rng_state out/rng_state
+        for file in trajectory.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat; do
+            # Tables retain their header, XYZ and event counters have none.
+            case "$file" in
+                copy_numbers_time.dat|bound_pair_time.dat) header=1 ;;
+                *) header=0 ;;
+            esac
+            rows=$(wc -l <"imported/$file")
+            if ((header)); then
+                head -n 1 "imported/$file" | cmp - <(head -n 1 "out/$file")
+            fi
+            tail -n "$((rows-header))" "out/$file" | cmp - <(tail -n "+$((header+1))" "imported/$file")
+        done
+        echo "verified $spec import"
     )
 done
 sha256sum --check --quiet "$run/manifest.sha256"

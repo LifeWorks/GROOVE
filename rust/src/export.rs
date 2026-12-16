@@ -18,7 +18,7 @@ impl Simulation<'_> {
     /// Run a segment with the usual native checkpoint and a final serial
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
-    /// intervals. Supports reversible bulk pairs in a box, one type of
+    /// intervals. Supports reversible bulk pairs in a box or sphere, one type of
     /// state-changing points or stateless
     /// point populations with sources and sinks in a box. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
@@ -33,8 +33,7 @@ impl Simulation<'_> {
         if m.rules.pair.is_some() {
             if !m.supports_serial_pairs() {
                 return Err(
-                    "C++ export requires stateless bulk point pairs in a box with fixed population"
-                        .into(),
+                    "C++ export requires stateless bulk point pairs with fixed population".into(),
                 );
             }
             if self.associations.since != 0

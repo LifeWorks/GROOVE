@@ -69,7 +69,7 @@ fn verify_trace<'a>(
     let mut actual = counts.lines();
     assert_eq!(actual.next(), expected.next());
     // Network fixtures store the full serial run including iteration zero.
-    let from_cpp = base == NETWORK && first != 0;
+    let from_cpp = (base == NETWORK || base == sphere_pair::DIR) && first != 0;
     if from_cpp {
         for _ in 0..first {
             expected.next().unwrap();
@@ -2076,7 +2076,103 @@ mod free_sphere {
 
 mod sphere_pair {
     use super::*;
-    const DIR: &str = "tests/fixtures/sphere_pair";
+    pub(super) const DIR: &str = "tests/fixtures/sphere_pair";
+
+    #[test]
+    fn serial_sphere_pair_restarts_cover_all_six_controls() {
+        for name in ["random", "ordinary", "bound", "cycle", "edge", "many"] {
+            let tmp = Temp::case("pair");
+            let path = Path::new(DIR).join(name);
+            fs::copy(path.with_extension("inp"), tmp.input()).unwrap();
+            let mut model = Model::load(tmp.input()).unwrap();
+            if name == "many" {
+                model = model.with_serial_neighbors().unwrap();
+            }
+            let original = || {
+                if name == "random" {
+                    Simulation::new(&model, 123).unwrap()
+                } else {
+                    Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap()
+                }
+            };
+            let mut control = original();
+            let mut full = original();
+            let serial = Path::new("tests/fixtures/serial_sphere_pairs").join(format!("{name}-3"));
+            let read = || {
+                Simulation::import_cpp_with_rng(
+                    &model,
+                    serial.with_extension("txt"),
+                    serial.with_extension("bin"),
+                )
+                .unwrap()
+            };
+            let out = tmp.0.join("export");
+            full.run_to_with_cpp(10, &out).unwrap();
+            for step in 1..=10 {
+                control.step().unwrap();
+                let restored = Simulation::import_cpp_with_rng(
+                    &model,
+                    out.join(format!("RESTARTS/restart{step}.dat")),
+                    out.join(format!("RESTARTS/rng_state{step}")),
+                )
+                .unwrap();
+                assert_eq!(control.snapshot(), restored.snapshot(), "{name} {step}");
+            }
+            let mut control = original();
+            for _ in 0..3 {
+                control.step().unwrap();
+            }
+            verify_trace(&tmp, &model, DIR, name, read, |sim, _| {
+                assert_eq!(control.iteration(), sim.iteration());
+                assert_eq!(control.association_count(), sim.association_count());
+                assert!(control.links().eq(sim.links()));
+                assert!(control.snapshot().lines().skip(1).take(2).eq(sim
+                    .snapshot()
+                    .lines()
+                    .skip(1)
+                    .take(2)));
+                if control.iteration() < 10 {
+                    control.step().unwrap();
+                }
+            });
+        }
+    }
+
+    #[test]
+    fn serial_sphere_pair_rejects_cube_and_radial_escapes() {
+        let tmp = Temp::case("pair");
+        fs::copy(Path::new(DIR).join("edge.inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let case = Path::new("tests/fixtures/serial_sphere_pairs/edge-3.txt");
+        let state = fs::read_to_string(case).unwrap();
+        let xyz = state
+            .split("#All Molecules and coordinates")
+            .nth(1)
+            .unwrap()
+            .lines()
+            .nth(4)
+            .unwrap();
+        let path = tmp.0.join("corrupt");
+        // Keep the site and center together. Both lie inside the enclosing cube.
+        assert_eq!(state.matches(xyz).count(), 2);
+        fs::write(&path, state.replace(xyz, "20 20 0")).unwrap();
+        assert!(Simulation::import_cpp(&model, &path, 1)
+            .err()
+            .unwrap()
+            .contains("outside sphere"));
+        fs::write(&path, state.replace("0 0 0 1 25.", "0 0 0 1 24.")).unwrap();
+        assert!(Simulation::import_cpp(&model, &path, 1)
+            .err()
+            .unwrap()
+            .contains("boundary geometry"));
+        tmp.replace("short.inp", "isSphere = true", "waterBox = [50,50,50]");
+        tmp.replace("short.inp", "sphereR = 25", "");
+        let cube = Model::load(tmp.input()).unwrap();
+        assert!(Simulation::import_cpp(&cube, case, 1)
+            .err()
+            .unwrap()
+            .contains("boundary geometry"));
+    }
 
     fn compare(name: &str) {
         let tmp = Temp::case("pair");

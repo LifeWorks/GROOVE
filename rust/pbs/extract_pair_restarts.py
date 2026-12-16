@@ -1,9 +1,8 @@
-"""Copy small state/stream pairs from a successful point_reference.pbs run."""
+"""Copy small state/stream pairs from a successful point_reference.pbs or sphere_pair.pbs run."""
 from pathlib import Path
-import sys
 
 
-def extract(run, dest):
+def extract(run, dest, sphere=False):
     models = Path(__file__).resolve().parents[1] / "tests/fixtures/network"
     if (run / "job.log").read_text().splitlines()[-1] != "exit=0":
         raise ValueError("incomplete serial run")
@@ -11,6 +10,9 @@ def extract(run, dest):
         ("history", 3), ("dual", 1), ("self", 3), ("partial", 5),
         ("compete", 1), ("reverse", 2), ("spectator", 3), ("partial", 3),
     ]
+    if sphere:
+        models = models.with_name("sphere_pair")
+        samples = [(name, 3) for name in ("random", "ordinary", "bound", "cycle", "edge", "many")]
     dest.mkdir(parents=True, exist_ok=True)
     for name, step in samples:
         case = run / name
@@ -26,4 +28,10 @@ def extract(run, dest):
 
 
 if __name__ == "__main__":
-    extract(*map(Path, sys.argv[1:]))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", type=Path)
+    parser.add_argument("dest", type=Path)
+    parser.add_argument("--sphere", action="store_true")
+    extract(**vars(parser.parse_args()))

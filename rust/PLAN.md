@@ -300,3 +300,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Apply the serial box point-pair checks to the six existing soluble sphere controls. Verify the reader against its own files under PBS, using the same two private C++ guards required for the original sphere run.
 2. Require the exact sphere flag and radius during import, and test a point outside the sphere but inside its enclosing cube. Cover both native search and the explicit serial neighbor mode.
 3. Compare history, RNG, event tables and trajectories after export and after reading serial files. Preserve the distinction between a guarded reference result and an unmodified serial result.
+
+## Stage 7ah verification order
+
+1. Audit serial parse_input_array and the independent Rust parsers for box dimensions, diffusion vectors, normals and association angles. Use one checked parser for matched square brackets or parentheses and fixed element counts.
+2. Accept the serial case-insensitive pi and M_PI constants. Keep NaN restricted to unconstrained angle entries and retain existing Rust compatibility for negative M_PI angles. Avoid accepting malformed tokens or unmatched delimiters.
+3. Compare deterministic trajectories on equivalent spellings for free, point, rigid and implicit cases. Update the input inventory only after inspecting the new diagnostics. Re-run full PBS validation including sphere checkpoints.

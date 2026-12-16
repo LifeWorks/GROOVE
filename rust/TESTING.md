@@ -562,3 +562,17 @@ cargo test --offline --locked -j1 --test binding serial_single_rule -- --test-th
 Use successful reference and point reference jobs. Add CONTROL_ONLY=1 to the variable list for the original writer alone. Serial XYZ resumes at the next iteration. Copy numbers include the restart iteration. Compare each stream against the appropriate uninterrupted suffix. The same original reader must then produce byte-identical XYZ, copy counts, event and bond tables and final GSL state for both writers.
 
 Rust tests reimport all 70 numbered files and all seven final files for the network examples. Compare native payloads on import and after continuation, allowing only a permutation of bond rows. A wrong permutation within one product changes future sampling and is covered by partial-5. Test a single rule at iteration zero and after binding, a nondefault same-complex radius, rejection of v3 counter origins and rejection of coupled and planar models before output.
+
+### Spherical point-pair exchange
+
+```bash
+qsub -v SPHERE_JOB=311745.bcm11 rust/pbs/pair_export.pbs
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_pair_restarts.py --sphere target/pbs/311745.bcm11 "$work/samples"
+diff -qr rust/tests/fixtures/serial_sphere_pairs "$work/samples"
+cargo test -j1 --locked --offline --test coupled serial_sphere_pair -- --test-threads=1
+```
+
+Use a completed sphere_pair.pbs job with the two private guards described in the sphere pair reference section. The six reference restarts come from iteration 3. Check every resumed frame, cursor and count, and round-trip all 60 numbered Rust exports. Replace a center and its site together by (20,20,0) to check radial bounds at radius 25. Test a different radius and an equal-sized box separately.
+
+The exchange script also imports the serial checkpoint through the CLI and compares the resulting XYZ, copy counts, bond tables, event counters and final GSL stream to continuous Rust output. Only the many case needs the serial neighbor mode. The same reverse check runs for the eight box controls with the stock C++ reader.

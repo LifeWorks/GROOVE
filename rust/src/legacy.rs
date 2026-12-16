@@ -115,7 +115,9 @@ impl<'a> Simulation<'a> {
     }
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
         if model.uses_dynamic_pairs() && !model.supports_serial_pairs() {
-            return Err("C++ pair import requires stateless bulk point pairs in a box with fixed population".into());
+            return Err(
+                "C++ pair import requires stateless bulk point pairs with fixed population".into(),
+            );
         }
         if model
             .templates

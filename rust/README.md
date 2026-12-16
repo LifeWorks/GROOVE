@@ -488,7 +488,7 @@ Legacy import targets the serial format at commit 8159fc9. It reads the current 
 
 ### Importing reversible 3D point pairs
 
-Use a rectangular box, fixed population, stateless single-site points and uncoupled reversible reactions. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The box reader rejects holes, observables, planar points, state changes and rigid assemblies on this path.
+Use a rectangular box or sphere, fixed population, stateless single-site points and uncoupled reversible reactions. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The pair reader rejects holes, observables, planar points, state changes and rigid assemblies on this path.
 
 From the repository root, resume a case with four live bonds at step 5. The two bonds of the first product are in reverse particle order. The output starts at iteration 5 and ends at 10.
 
@@ -500,6 +500,15 @@ target/debug/nerdss-rs -f rust/tests/fixtures/network/partial.inp --import-cpp "
 ```
 
 Keep the matching GSL file with its text restart. The stream contains no step identifier. The C++ text contains null bytes in stateless labels and must be copied byte for byte. For subsequent Rust runs use the new restart.rsdat, which includes the complete stream and input fingerprint.
+
+For a spherical container the radius must agree with the input. Points must lie inside the sphere, including both ends of a dimer. The legacy text does not record the neighbor search mode. Use `--serial-neighbors` when reproducing the three-pair sphere control. Its C++ reference required two guards for absent implicit surfaces in a private compute-node build. The stock executable can stop in that geometry.
+
+```bash
+work=$(mktemp -d)
+cp rust/tests/fixtures/pair/*.mol rust/tests/fixtures/sphere_pair/many.inp "$work/"
+d=rust/tests/fixtures/serial_sphere_pairs
+target/debug/nerdss-rs -f "$work/many.inp" --serial-neighbors --import-cpp "$d/many-3.txt" --cpp-rng "$d/many-3.bin" --export-cpp --out "$work/out"
+```
 
 ### Importing ordered removal pools
 

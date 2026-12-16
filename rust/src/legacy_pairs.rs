@@ -1,4 +1,4 @@
-//! Serial 8159fc9 checkpoints for reversible point pairs in a box.
+//! Serial 8159fc9 checkpoints for reversible point pairs in a box or sphere.
 use super::{finite, index, Model, Particle, Result, Rng, Rows, Simulation};
 use crate::{
     binding::History, complex::Complexes, events::Associations, input::nonnegative,
@@ -9,8 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 impl Model {
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
-            self.sphere_radius().is_none()
-                && !rules.population.active()
+            !rules.population.active()
                 && rules.entries.iter().all(|r| r.coupling.is_none())
                 && self
                     .templates
@@ -242,6 +241,12 @@ impl Points {
                 offsets: vec![[0.; 3]],
                 states: vec![0],
             };
+            if model
+                .sphere_radius()
+                .is_some_and(|r| !crate::sphere::inside(&particle, r))
+            {
+                return Err("C++ pair point outside sphere".into());
+            }
             if !particle.inside(model.size) {
                 return Err("C++ point outside box".into());
             }
