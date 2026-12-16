@@ -115,7 +115,7 @@ impl Simulation<'_> {
             let attached = shared && self.sites.attached[i];
             if !self.complexes.linked(x.id) {
                 if attached {
-                    let composition = BTreeMap::from([(0, 1usize), (x.kind, 1)]);
+                    let composition = BTreeMap::from([(0, self.anchors(&[i])), (x.kind, 1)]);
                     *histogram_counts.entry(composition).or_insert(0usize) += 1;
                 }
                 monomers[x.kind] += 1;
@@ -123,7 +123,7 @@ impl Simulation<'_> {
                 continue;
             }
             for (site, &state) in x.states.iter().enumerate() {
-                if attached && plane.is_some_and(|s| site == s.site(x.kind)) {
+                if attached && plane.is_some_and(|s| self.surface_occupied(s, i, site)) {
                     continue;
                 }
                 if self.model.uses_assembly()
@@ -210,8 +210,16 @@ impl Simulation<'_> {
         if let Some(rule) = &self.model.assembly {
             let mut counts = vec![0usize; rule.products.len()];
             if let Some(plane) = plane {
-                for (p, &attached) in self.particles.iter().zip(&self.sites.attached) {
-                    if attached {
+                for (i, (p, &attached)) in
+                    self.particles.iter().zip(&self.sites.attached).enumerate()
+                {
+                    if plane.multi() {
+                        for &site in &self.sites.anchor_sites[i] {
+                            counts[plane
+                                .for_site(p.kind, site)
+                                .expect("validated surface site")] += 1;
+                        }
+                    } else if attached {
                         counts[plane.product(p.kind)] += 1;
                     }
                 }

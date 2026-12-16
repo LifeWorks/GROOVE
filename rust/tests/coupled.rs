@@ -4350,7 +4350,11 @@ fn line_edit_case(dir: &str, name: &str, source: &str, files: &[&str]) -> Temp {
     let mut lines: Vec<_> = input.lines().collect();
     for line in changes.lines() {
         let (i, row) = line.split_once(' ').unwrap();
-        lines[i.parse::<usize>().unwrap()] = row;
+        if let Some(index) = i.strip_prefix('+') {
+            lines.insert(index.parse::<usize>().unwrap(), row);
+        } else {
+            lines[i.parse::<usize>().unwrap()] = row;
+        }
     }
     fs::write(tmp.input(), lines.join("\n") + "\n").unwrap();
     fs::write(tmp.0.join("coords"), coords).unwrap();
@@ -4994,6 +4998,201 @@ mod binders {
         }
         fs::write(tmp.input(), text).unwrap();
         tmp.replace("eps.mol", "-14.0000   0.0000", "-14.0000   0.1000");
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}
+
+mod multi_anchor {
+    use super::*;
+    const DIR: &str = "tests/fixtures/multi_anchor";
+    fn prepare(name: &str) -> Temp {
+        let file = match name.split_once('_').unwrap().0 {
+            "legacy" => "#pucadyil#/parms.inp",
+            "small" => "pucadyil/parms_pucadyil_ka3d.inp",
+            "cluster" => "clathrin_invitro_invivo/invitro/parms.inp",
+            _ => unreachable!(),
+        };
+        line_edit_case(
+            DIR,
+            name,
+            &format!("../sample_inputs/{file}"),
+            &["IL.mol", "clat.mol"],
+        )
+    }
+    fn check(tag: &str, case: &str, seed: u32) {
+        let name = format!("{tag}_{case}");
+        let tmp = prepare(&name);
+        let model = Model::load(tmp.input()).unwrap();
+        let capacity = if tag == "small" { 7000 } else { 9000 };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            &name,
+            || {
+                if matches!(case, "random" | "growth") {
+                    Simulation::new(&model, seed)
+                } else {
+                    Simulation::with_coordinates(&model, seed, tmp.0.join("coords"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let &[free, a, b, c, x, y, z, center, ax, ay, az, ab, ac, bc, aa, bb, cc, excluded] =
+                    counts
+                else {
+                    panic!("unexpected columns")
+                };
+                assert_eq!(free + ax + ay + az, capacity);
+                assert_eq!(sim.surface_bound(), ax + ay + az);
+                assert_eq!(sim.surface_free(), Some(free));
+                assert_eq!(
+                    [
+                        a + ab + ac + 2 * aa,
+                        b + ab + bc + 2 * bb,
+                        c + ac + bc + 2 * cc,
+                        x + ax,
+                        y + ay,
+                        z + az,
+                        center
+                    ],
+                    [sim.population(); 7]
+                );
+                assert_eq!(excluded, 0);
+                assert_eq!(sim.links().count(), ab + ac + bc + aa + bb + cc);
+            },
+        );
+        assert_eq!(
+            fs::read_to_string(tmp.0.join("out/observables_time.dat")).unwrap(),
+            fs::read_to_string(tmp.0.join("obs")).unwrap(),
+            "{name}"
+        );
+    }
+    #[test]
+    fn original_random_wall_and_far() {
+        for tag in ["legacy", "small", "cluster"] {
+            for case in ["random", "wall", "far"] {
+                check(tag, case, 123);
+            }
+        }
+    }
+    #[test]
+    fn growth_and_variable_width_frames() {
+        check("cluster", "growth", 123);
+    }
+    #[test]
+    #[ignore = "planar quadrature on PBS"]
+    fn captures_and_last_release() {
+        for tag in ["legacy", "small", "cluster"] {
+            for op in ["held", "escape"] {
+                for seed in [123, 1, 2, 3] {
+                    check(tag, &format!("{op}{seed}"), seed);
+                }
+            }
+        }
+    }
+    #[test]
+    #[ignore = "planar quadrature on PBS"]
+    fn second_third_and_partial_release() {
+        for seed in 4..=11 {
+            check("cluster", &format!("held{seed}"), seed);
+        }
+        for seed in 1..=4 {
+            check("cluster", &format!("partial{seed}"), seed);
+        }
+    }
+    #[test]
+    fn remove_last_free_body_and_restore() {
+        let tmp = prepare("cluster_random");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let (prefix, _) = text.rsplit_once("onRate3Dka = ").unwrap();
+        fs::write(
+            tmp.input(),
+            format!("{prefix}onRate3Dka = 1e10\nend reactions\n"),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.population(), 0);
+        let save = tmp.0.join("empty");
+        fs::write(&save, sim.snapshot()).unwrap();
+        let mut other = Simulation::restore(&model, &save).unwrap();
+        other.step().unwrap();
+        sim.step().unwrap();
+        assert_eq!(other.snapshot(), sim.snapshot());
+    }
+
+    #[test]
+    fn changing_population_keeps_ids_through_compaction() {
+        let tmp = prepare("cluster_growth");
+        tmp.replace("short.inp", "13.0   #/s", "500000   #/s");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let mut previous = std::collections::BTreeSet::new();
+        let mut gone = std::collections::BTreeSet::new();
+        let path = tmp.0.join("save");
+        for _ in 0..10 {
+            sim.step().unwrap();
+            let live = sim
+                .particle_ids()
+                .collect::<std::collections::BTreeSet<_>>();
+            gone.extend(previous.difference(&live).copied());
+            assert!(live.is_disjoint(&gone));
+            previous = live;
+            fs::write(&path, sim.snapshot()).unwrap();
+            let restored = Simulation::restore(&model, &path).unwrap();
+            assert_eq!(restored.snapshot(), sim.snapshot());
+            sim = restored;
+        }
+        assert!(gone.len() > 1);
+    }
+
+    #[test]
+    #[ignore = "planar quadrature on PBS"]
+    fn corrupted_occupancy_even_with_valid_checksum() {
+        let tmp = prepare("cluster_held10");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 10, tmp.0.join("coords")).unwrap();
+        for _ in 0..10 {
+            sim.step().unwrap();
+        }
+        let save = sim.snapshot();
+        assert!(save.starts_with("NERDSS-RS 15 "));
+        let (_, body) = save.split_once('\n').unwrap();
+        let sites = body.lines().nth(3).unwrap();
+        assert_eq!(sites, "3 3 5 4");
+        let path = tmp.0.join("bad");
+        for wrong in ["3 3 5 5", "3 3 5 0", "4 3 5 4 1", "3 3 5 99"] {
+            let data = body.replace(&format!("\n{sites}\n"), &format!("\n{wrong}\n"));
+            let hash = digest_bytes(data.as_bytes());
+            fs::write(&path, format!("NERDSS-RS 15 {hash:016x}\n{data}")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err(), "{wrong}");
+        }
+        fs::write(&path, save.replacen("NERDSS-RS 15", "NERDSS-RS 14", 1)).unwrap();
+        assert!(Simulation::restore(&model, &path).is_err());
+    }
+
+    #[test]
+    fn reject_incomplete_source_and_nonplanar_targets() {
+        let tmp = prepare("cluster_wall");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        for (from, to) in [
+            ("0 -> clat(cd1,cd2,cd3", "0 -> clat(cd1,cd2"),
+            ("2.466852", "2.467852"),
+            ("IL(b2clat) + clat(td2)", "IL(b2clat) + clat(td1)"),
+        ] {
+            let invalid = text.replacen(from, to, 1);
+            assert_ne!(invalid, text);
+            fs::write(tmp.input(), invalid).unwrap();
+            assert!(Model::load(tmp.input()).is_err());
+        }
+        fs::write(tmp.input(), text).unwrap();
+        tmp.replace(
+            "clat.mol",
+            "-3.7500    0.0000   -3.0000",
+            "-3.7500    0.0000   -2.0000",
+        );
         assert!(Model::load(tmp.input()).is_err());
     }
 }

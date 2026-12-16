@@ -797,7 +797,7 @@ impl Model {
         })
     }
 
-    fn compile(path: &Path, text: String, doc: Document) -> Result<Self> {
+    fn compile(path: &Path, text: String, mut doc: Document) -> Result<Self> {
         let mut bytes = text.into_bytes();
         let mut p = doc.parameters;
         let mut b = doc.boundaries;
@@ -876,7 +876,7 @@ impl Model {
         remaining(&b)?;
         let mut templates = vec![];
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
-            || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6)
+            || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6 | 39)
             || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 41)
             || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
             || doc.molecules.len() == 5 && matches!(doc.reactions.len(), 47 | 48 | 50);
@@ -928,8 +928,40 @@ impl Model {
                 if spherical || planar {
                     return Err("expected a rigid body and an implicit plane in a box".into());
                 }
+                let population = if templates.len() == 2 && doc.reactions.len() == 39 {
+                    let mut changes = doc.reactions.split_off(37);
+                    let t = &templates[1];
+                    let free = format!(
+                        "{}({})",
+                        t.name,
+                        t.sites
+                            .iter()
+                            .map(|s| s.name.as_str())
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    );
+                    let point = format!("{}({})", t.name, t.sites[0].name);
+                    for (row, create) in changes.iter_mut().zip([true, false]) {
+                        let expected = if create {
+                            format!("0->{free}")
+                        } else {
+                            format!("{free}->0")
+                        };
+                        if row.expression != expected || row.fields.len() != 1 {
+                            return Err("expected creation and removal of a free rigid body".into());
+                        }
+                        row.expression = if create {
+                            format!("NULL->{point}")
+                        } else {
+                            format!("{point}->NULL")
+                        };
+                    }
+                    Rules::compile(changes, &templates, dt, volume)?
+                } else {
+                    Rules::default()
+                };
                 (
-                    Rules::default(),
+                    population,
                     Some(crate::site_rules::Assembly::surface_pair(
                         doc.reactions,
                         &templates,
@@ -1042,10 +1074,13 @@ impl Model {
     pub(crate) fn side_anchor(&self) -> bool {
         self.reservoir().is_some_and(|p| p.side_anchor)
     }
+    pub(crate) fn multi_anchor(&self) -> bool {
+        self.reservoir().is_some_and(|r| r.multi())
+    }
     pub(crate) fn surface_network(&self) -> bool {
         self.wide_sites()
             && self.reservoir().is_some()
-            && (self.templates.len() >= 3 || self.side_anchor())
+            && (self.templates.len() >= 3 || self.side_anchor() || self.multi_anchor())
     }
     // v9 and v10 localized dimers use three size bins per dimension.
     pub(crate) fn event_stride(&self) -> usize {

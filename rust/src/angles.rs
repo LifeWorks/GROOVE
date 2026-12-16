@@ -600,7 +600,7 @@ impl Simulation<'_> {
     // Stage a virtual partner at the physical floor, as in the serial
     // implicit-plane projection. Its rotation can lift the temporary
     // center by up to 0.01 nm before the reflecting offset is applied.
-    pub(crate) fn align_capture(&mut self, i: usize, shift: f64) -> Result<()> {
+    pub(crate) fn align_capture(&mut self, i: usize, shift: f64, target: usize) -> Result<()> {
         let p = &self.particles[i];
         let t = &self.model.templates;
         let floor = -self.model.size[2] / 2.;
@@ -612,8 +612,11 @@ impl Simulation<'_> {
             )
         } else {
             let plane = self.model.reservoir().ok_or("missing implicit surface")?;
-            let product = &self.model.assembly.as_ref().unwrap().products[plane.product(p.kind)];
-            (plane.site(p.kind), product.radius, product.angles)
+            let idx = plane
+                .for_site(p.kind, target)
+                .ok_or("invalid capture site")?;
+            let product = &self.model.assembly.as_ref().unwrap().products[idx];
+            (target, product.radius, product.angles)
         };
         let origin = [p.center[0] + 0.1, p.center[1] - 0.1, floor];
         let virtual_partner = Particle {
@@ -629,7 +632,7 @@ impl Simulation<'_> {
                     particle: p.id,
                     site,
                 },
-                None,
+                self.model.multi_anchor().then_some(angles.normals[1]),
             )?,
             Group {
                 members: vec![(0, virtual_partner)],
@@ -654,7 +657,11 @@ impl Simulation<'_> {
         for (_, p) in &mut bodies[0].members {
             p.center = add(p.center, change);
         }
-        if self.model.side_anchor() {
+        if self.model.multi_anchor() {
+            bodies.swap(0, 1);
+            angles.orient(&mut bodies, |_| {})?;
+            bodies.swap(0, 1);
+        } else if self.model.side_anchor() {
             // Both legs coincide with the contact axis. The projected
             // dihedral is undefined for two exactly collinear legs.
             bodies.swap(0, 1);
@@ -693,7 +700,7 @@ impl Simulation<'_> {
             floor - pivot[2]
         };
         let gap = bodies[0].anchor()[2] + change[2] - floor;
-        if gap < shift {
+        if gap < shift && !self.model.multi_anchor() {
             change[2] += 2. * (shift - gap);
         }
         let [mut body, _] = bodies;

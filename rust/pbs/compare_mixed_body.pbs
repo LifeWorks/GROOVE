@@ -24,6 +24,10 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    multi_anchor)
+        cases=({legacy,small,cluster}_{random,far,wall} {legacy,small,cluster}_{held,escape}{123,1,2,3}
+               cluster_held{4..11} cluster_partial{1..4} cluster_growth)
+        ;;
     binders)
         cases=({base,one,four}_{population,far,wall,capture,escape,bridge_held,bridge_cycle}
                {base,one,four}_fcho_{far,held,cycle} {one,four}_eps_{far,held,cycle}
@@ -70,6 +74,9 @@ for case in "${cases[@]}"; do
         else
             args+=(--legacy-copies clat=2 -c "$src/start.txt")
         fi
+    elif [[ "${SUITE:-mixed}" == multi_anchor ]]; then
+        if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
+        if [[ "$case" =~ (held|escape|partial)([0-9]+)$ ]]; then seed=${BASH_REMATCH[2]}; fi
     elif [[ "${SUITE:-mixed}" == slab ]]; then
         if [[ "$case" == kd* ]]; then
             args+=(--serial-neighbors)

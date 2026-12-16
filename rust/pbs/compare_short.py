@@ -11,8 +11,13 @@ def expected(name, data):
     if name == "observables_time.dat" and not rows:
         return []
     if name == "trajectory.xyz":
-        width = int(rows[0]) + 2
-        valid = len(rows) == 12 * width
+        offset = 0
+        for i in range(12):
+            width = int(rows[offset]) + 2
+            if width < 2 or rows[offset+1].strip() != f"iteration: {min(i, 10)}".encode():
+                raise ValueError("bad XYZ frame header")
+            offset += width
+        valid = offset == len(rows)
     elif name == "event_counters_time.dat":
         samples = [i for i, row in enumerate(rows) if row.startswith(b"time (s):")]
         if len(samples) != 12:

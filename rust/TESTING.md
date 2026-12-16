@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 45 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 48 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -874,3 +874,20 @@ qsub rust/pbs/validation.pbs
 Substitute completed job IDs. The 50 cases include the original 41, 292 and 292 explicit bodies, near-wall and separated starts, both captures and releases, bridges, symmetric contacts and every axial target. The extractor requires the intended product to persist or alternate on every step of each forced control. The Rust tests check each site balance, carrier pool, link count, four observables, frame digests, random stream cursor and restart after each step. PBS also checks the full random states and output tables.
 
 In the four pole cases C++ warns about a vector of zero magnitude. All resulting positions are finite. Of 550 frames only the x field at zero-based trajectory rows 234 and 259 in base_fcho_cycle differs at printed precision, by 0.000001 nm. Both references are stored and the tests reconstruct the original digest after checking those fields.
+
+### Multiple carrier sites and changing populations
+
+```sh
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/multi_anchor.pbs
+qsub -v TRACE_JOB=312144.bcm11,SUITE=multi_anchor rust/pbs/compare_mixed_body.pbs
+python3 -B rust/pbs/extract_multi_anchor.py target/pbs/312144.bcm11 target/anchor-controls
+diff -ru rust/tests/fixtures/multi_anchor target/anchor-controls
+cargo test --locked --offline -j1 --test coupled multi_anchor:: -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Substitute the actual completed job IDs. The 46 controls use seed 123 for the original random starts, fixed far and near-wall starts, and the growing population. The other cases use the seed in the name. In cluster_held10 the body has three bound sites at step 5. In cluster_partial4 one of the two sites detaches at step 9. The planar reaction list is empty during that release step. The bulk path after the last release still consumes draws. The growth case has 1, 2, 3, 5, 5, 5, 5, 5, 5, 6 and 7 bodies. Validate all 506 frames, five output tables and 460 serial random states. Restart after every step, including the variable-width frames. Check duplicate, impossible and excessive site records with a recomputed checksum.
+
+These comparisons use a forced intrinsic on rate of 1000. In a separate stress test at 10000000 (job 312139), seed 1, the cluster model captured a second site at step 3 in Rust and step 6 in C++. The instrumented serial copy (312140) preserved the trajectory bytes. It reported a planar probability of 0.16577 at rounded relative diffusion 1.08. Rust computed 0.19054 at that diffusion. The C++ integral has an absolute tolerance of 0.00001 before multiplying by four times the planar rate. The difference at extreme rates remains unresolved. No trajectory tolerance is used for the 46 controls.
+
+The initial probe at z = -493 placed a site below the box in the larger template at seed 123. Those supplied centers now use z = -491.5. The reference in job 312143 terminated with SIGSEGV on forced loss of the last body. The tests for removal through zero, repeated removal with growth, permanent retirement of IDs and restore of an empty population are Rust-only.

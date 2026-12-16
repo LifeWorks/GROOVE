@@ -1,5 +1,6 @@
 //! Experimental assembly in a reflecting box or sphere.
 mod cluster;
+mod population;
 use crate::events::Action;
 use crate::{
     complex::Complexes,
@@ -15,6 +16,7 @@ pub(crate) type Key = [Endpoint; 2];
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
     pub attached: Vec<bool>,
+    pub anchor_sites: Vec<Vec<usize>>,
     pub added_at: u64,
     pub transitions: crate::transitions::Transitions,
     pub history: BTreeMap<Key, (f64, Encounter)>,
@@ -180,6 +182,9 @@ impl Simulation<'_> {
         if self.model.serial_neighbors && self.model.surface_network() && supplied.is_empty() {
             self.place_serial_sites(rule)?;
         }
+        if self.model.multi_anchor() {
+            self.sites.anchor_sites.resize(self.population(), vec![]);
+        }
         self.sites.sizes.resize(self.model.event_bins(), 0);
         self.sites.order = self
             .particles
@@ -319,7 +324,10 @@ impl Simulation<'_> {
         for (i, m) in mobilities.iter().enumerate() {
             let values = (0..self.particles[i].offsets.len())
                 .map(|site| {
-                    let pos = self.position(Endpoint::new(i as u64, site));
+                    let pos = self.position(Endpoint {
+                        particle: self.particles[i].id,
+                        site,
+                    });
                     m.diffuse(distance(pos, m.center), dt)
                 })
                 .collect::<Vec<_>>();
@@ -565,9 +573,20 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn step_sites(&mut self, rule: &Assembly) -> Result<()> {
+        if self.model.multi_anchor() {
+            let mut next = self.clone();
+            let old = next.update_population(rule)?;
+            next.propagate_sites(rule, old)?;
+            *self = next;
+            return Ok(());
+        }
+        self.propagate_sites(rule, self.population())
+    }
+    fn propagate_sites(&mut self, rule: &Assembly, existing: usize) -> Result<()> {
         let mut trial = self.clone();
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
+        frozen[existing..].fill(true);
         // The serial add traces consume an additional uniform variate
         // before the first propagation of each step, even with no links.
         if self.model.serial_add {
@@ -687,8 +706,8 @@ impl Simulation<'_> {
         }
         trial.sites.history.retain(|[a, b], (_, event)| {
             event.probability() < 1.
-                && !frozen[a.particle.0 as usize]
-                && !frozen[b.particle.0 as usize]
+                && !frozen[self.slot(a.particle)]
+                && !frozen[self.slot(b.particle)]
         });
         for (members, next) in moves {
             if !frozen[members[0]] {
@@ -805,20 +824,32 @@ impl Simulation<'_> {
 
 impl Simulation<'_> {
     pub(crate) fn validate_sites(&self, rule: &Assembly) -> Result<()> {
-        let mut particles = self.particles.iter().enumerate();
-        for (kind, template) in self.model.templates.iter().enumerate() {
-            if template.implicit {
-                continue;
+        if self.model.multi_anchor() && self.iteration > 0 {
+            if self
+                .particles
+                .iter()
+                .any(|p| p.kind != 1 || p.id.0 >= self.next_id)
+                || !self.particles.windows(2).all(|w| w[0].id < w[1].id)
+                || self.next_id < self.model.templates[1].copies as u64
+            {
+                return Err("invalid variable assembly population".into());
             }
-            for _ in 0..template.copies {
-                let (i, p) = particles.next().ok_or("missing assembly particle")?;
-                if p.id != ParticleId(i as u64) || p.kind != kind {
-                    return Err("invalid assembly population".into());
+        } else {
+            let mut particles = self.particles.iter().enumerate();
+            for (kind, template) in self.model.templates.iter().enumerate() {
+                if template.implicit {
+                    continue;
+                }
+                for _ in 0..template.copies {
+                    let (i, p) = particles.next().ok_or("missing assembly particle")?;
+                    if p.id != ParticleId(i as u64) || p.kind != kind {
+                        return Err("invalid assembly population".into());
+                    }
                 }
             }
-        }
-        if particles.next().is_some() || self.next_id != self.population() as u64 {
-            return Err("extra assembly particle".into());
+            if particles.next().is_some() || self.next_id != self.population() as u64 {
+                return Err("extra assembly particle".into());
+            }
         }
         if rule.reservoir.is_some() {
             self.validate_anchors()?;

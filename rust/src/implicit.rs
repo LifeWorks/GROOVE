@@ -266,6 +266,9 @@ impl Surface {
 impl Simulation<'_> {
     /// Bound implicit sites. These do not belong to the explicit link graph.
     pub fn surface_bound(&self) -> usize {
+        if self.model.multi_anchor() {
+            return self.sites.anchor_sites.iter().map(Vec::len).sum();
+        }
         self.sites.attached.iter().filter(|&&v| v).count()
     }
     /// Remaining capacity of an implicit surface, if present.
@@ -336,7 +339,7 @@ impl Simulation<'_> {
                     if let Some(sphere) = &plane.sphere {
                         sphere.attach(p, &model.templates)?;
                     } else if plane.staged.is_some() {
-                        trial.align_capture(i, plane.floor + 0.5 * model.size[2])?;
+                        trial.align_capture(i, plane.floor + 0.5 * model.size[2], plane.site)?;
                     } else {
                         plane.attach(p, model.size);
                     }

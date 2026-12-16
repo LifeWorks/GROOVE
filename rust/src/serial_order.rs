@@ -94,7 +94,7 @@ pub(crate) fn order_sites(
     // index. A release reorders only the outer free list here.
     contacts.sort_by_key(|c| {
         let key = |end: crate::Endpoint| {
-            let i = end.particle.0 as usize;
+            let i = crate::turnover::point_slot(particles, end.particle).expect("live site");
             let [x, y, z] = cell(particles[i].center, size, dims);
             (z, y, x, i, order_rank[i][end.site])
         };

@@ -134,7 +134,15 @@ impl<'a> Simulation<'a> {
             if self.model.before_add.is_some() {
                 writeln!(body, "{}", self.sites.added_at).unwrap();
             }
-            if self.model.reservoir().is_some() {
+            if self.model.multi_anchor() {
+                for sites in &self.sites.anchor_sites {
+                    write!(body, "{}", sites.len()).unwrap();
+                    for site in sites {
+                        write!(body, " {site}").unwrap();
+                    }
+                    body.push('\n');
+                }
+            } else if self.model.reservoir().is_some() {
                 for &v in &self.sites.attached {
                     body.push(if v { '1' } else { '0' });
                 }
@@ -197,6 +205,8 @@ impl<'a> Simulation<'a> {
             }
             if self.model.before_add.is_some() {
                 11
+            } else if self.model.multi_anchor() {
+                15
             } else if self.model.surface_network() {
                 14
             } else if self.model.reservoir().is_some() {
@@ -253,6 +263,14 @@ impl<'a> Simulation<'a> {
         }
         let version = if version == "NERDSS-RS 11" {
             "NERDSS-RS 10"
+        } else {
+            version
+        };
+        if (version == "NERDSS-RS 15") != model.multi_anchor() {
+            return Err("incompatible multi-anchor checkpoint".into());
+        }
+        let version = if version == "NERDSS-RS 15" {
+            "NERDSS-RS 14"
         } else {
             version
         };
@@ -347,7 +365,10 @@ impl<'a> Simulation<'a> {
         let mut seen = std::collections::BTreeSet::new();
         for i in 0..count {
             let id = ParticleId(if legacy { i as u64 } else { tokens.get()? });
-            if id.0 >= next_id || !seen.insert(id) || (model.uses_assembly() && id.0 != i as u64) {
+            if id.0 >= next_id
+                || !seen.insert(id)
+                || (model.uses_assembly() && !model.multi_anchor() && id.0 != i as u64)
+            {
                 return Err("duplicate or out of range particle ID".into());
             }
             let kind = tokens.get::<usize>()?;
@@ -480,7 +501,20 @@ impl<'a> Simulation<'a> {
                     return Err("invalid addition iteration".into());
                 }
             }
-            if rule.reservoir.is_some() && count > 0 {
+            if model.multi_anchor() {
+                for _ in 0..count {
+                    let n = tokens.get::<usize>()?;
+                    if n > 3 {
+                        return Err("too many anchors on one body".into());
+                    }
+                    let mut sites = Vec::new();
+                    for _ in 0..n {
+                        sites.push(tokens.get()?);
+                    }
+                    sim.sites.attached.push(n != 0);
+                    sim.sites.anchor_sites.push(sites);
+                }
+            } else if rule.reservoir.is_some() && count > 0 {
                 let flags = tokens.0.next().ok_or("missing reservoir occupancy")?;
                 if flags.len() != count || !flags.bytes().all(|b| matches!(b, b'0' | b'1')) {
                     return Err("invalid reservoir occupancy".into());

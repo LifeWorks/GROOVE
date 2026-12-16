@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[2]
 source = root / "sample_inputs/VALIDATE_SUITE/michaelis_menten"
 
 
-def run_trace(work, exe, model, copies, steps, coords=None, seed=123, templates=source, timeout=60, sites=1, units=None):
+def run_trace(work, exe, model, copies, steps, coords=None, seed=123, templates=source, timeout=60, sites=1, units=None, variable=False):
     work.mkdir()
     for template in templates.glob("*.mol"):
         shutil.copy(template, work)
@@ -30,11 +30,18 @@ def run_trace(work, exe, model, copies, steps, coords=None, seed=123, templates=
     rows = (data / "trajectory.xyz").read_bytes().splitlines(keepends=True)
     counts = (data / "copy_numbers_time.dat").read_text().splitlines()
     width = 2 + ((sites + 1) * copies if units is None else units)
-    assert len(rows) == (steps + 2) * width and rows[-width:] == rows[-2*width:-width]
+    frames = []
+    start = 0
+    for _ in range(steps+2):
+        size = int(rows[start])+2
+        assert size >= 2 and (variable or width == size)
+        frames.append(rows[start:start+size])
+        start += size
+    assert start == len(rows) and frames[-1] == frames[-2]
     assert len(counts) == steps + 3 and counts[-1] == counts[-2]
     records = [counts[0] + "\n"]
     for step, count in enumerate(counts[1:-1]):
-        frame = rows[step*width:(step+1)*width]
+        frame = frames[step]
         assert frame[1].strip() == f"iteration: {step}".encode()
         cursor = "-"
         if step:

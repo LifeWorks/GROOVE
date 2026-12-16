@@ -18,7 +18,7 @@ pub(crate) struct Reservoir {
     bodies: usize,
     pub side_anchor: bool,
     pub symmetric_dimer: bool,
-    contacts: Vec<Option<Contact>>,
+    contacts: Vec<Vec<Contact>>,
 }
 #[derive(Debug)]
 struct Contact {
@@ -83,12 +83,8 @@ impl Reservoir {
         let side_anchor = products
             .iter()
             .any(|p| p.kinds == [1, 0] && p.angles.theta == [Some(0.); 2]);
-        let contact = |kind: usize| -> Result<Contact> {
-            let (product, p) = products
-                .iter()
-                .enumerate()
-                .find(|(_, p)| p.kinds == [kind, 0])
-                .ok_or("missing surface product")?;
+        let multi = products.iter().filter(|p| p.kinds == [1, 0]).count() > 1;
+        let contact = |kind: usize, product: usize, p: &Product| -> Result<Contact> {
             let site = p.sites[0];
             let leg = distance(t[kind].sites[site].offset, [0.; 3]);
             let rate = p.base_rate();
@@ -115,7 +111,9 @@ impl Reservoir {
                     return Err("side anchor would leave the box".into());
                 }
             }
-            if (!side_anchor && shift < t[0].sites[0].offset[2]) || 2. * (shift + leg) >= size[2] {
+            if (!side_anchor && !multi && shift < t[0].sites[0].offset[2])
+                || 2. * (shift + leg) >= size[2]
+            {
                 return Err("insufficient clearance at implicit surface".into());
             }
             kernel.planar(p.radius, t[0].copies as f64 / area)?;
@@ -165,12 +163,23 @@ impl Reservoir {
                 .map(|k| {
                     products
                         .iter()
-                        .any(|p| p.kinds == [k, 0])
-                        .then(|| contact(k))
-                        .transpose()
+                        .enumerate()
+                        .filter(|(_, p)| p.kinds == [k, 0])
+                        .map(|(idx, p)| contact(k, idx, p))
+                        .collect::<Result<Vec<_>>>()
                 })
                 .collect::<Result<_>>()?,
         })
+    }
+    pub(crate) fn multi(&self) -> bool {
+        self.contacts.first().is_some_and(|v| v.len() > 1)
+    }
+    pub(crate) fn for_site(&self, kind: usize, site: usize) -> Option<usize> {
+        self.contacts
+            .get(kind.checked_sub(1)?)?
+            .iter()
+            .find(|c| c.site == site)
+            .map(|c| c.product)
     }
     pub fn site(&self, kind: usize) -> usize {
         self.contact(kind).site
@@ -182,7 +191,7 @@ impl Reservoir {
         self.optional(kind)?.sphere.as_ref()
     }
     fn optional(&self, kind: usize) -> Option<&Contact> {
-        self.contacts.get(kind.checked_sub(1)?)?.as_ref()
+        self.contacts.get(kind.checked_sub(1)?)?.first()
     }
     fn contact(&self, kind: usize) -> &Contact {
         self.optional(kind).expect("validated direct anchor")
@@ -292,7 +301,21 @@ impl<'a> Simulation<'a> {
 }
 
 impl Simulation<'_> {
+    pub(crate) fn surface_occupied(&self, plane: &Reservoir, i: usize, site: usize) -> bool {
+        if plane.multi() {
+            self.sites.anchor_sites[i].contains(&site)
+        } else {
+            self.sites.attached[i] && plane.site(self.particles[i].kind) == site
+        }
+    }
+
     pub(crate) fn anchors(&self, members: &[usize]) -> usize {
+        if self.model.multi_anchor() {
+            return members
+                .iter()
+                .map(|&i| self.sites.anchor_sites[i].len())
+                .sum();
+        }
         members
             .iter()
             .filter(|&&i| {
@@ -319,58 +342,97 @@ impl Simulation<'_> {
             if !self.sites.attached[i] {
                 continue;
             }
-            let members = self.members(i);
-            let n = self.anchors(&members);
-            let contact = plane.contact(self.particles[i].kind);
-            let probability = if n > 1 {
-                contact
-                    .rates(
-                        plane,
-                        self.reservoir_diffusion(&members, n - 1) + self.model.templates[0].d[0],
-                        self.surface_free().unwrap(),
-                    )?
-                    .1
-            } else if members.len() == 1 {
-                contact.release
+            // The reference advances the bound list cursor even after an
+            // erase. A contact shifted into that slot waits until next step.
+            let mut cursor = 0;
+            while let Some(contact) = if plane.multi() {
+                self.sites.anchor_sites[i]
+                    .get(cursor)
+                    .and_then(|s| plane.contacts[0].iter().find(|c| c.site == *s))
             } else {
-                SurfaceKernel3D::new(
-                    self.reservoir_diffusion(&members, 0) + 2. * self.model.templates[0].d[0] / 3.,
-                    plane.dt,
-                    contact.radius,
-                    contact.rate,
-                )?
-                .dissociation(contact.off)?
-            };
-            if self.rng.uniform() < probability {
-                self.sites.attached[i] = false;
-                self.log_surface(Action::Break, i, contact.site);
-                if let Some(sphere) = &contact.sphere {
-                    if n == 1 {
-                        let before = self.particles[i].center;
-                        sphere.release(&mut self.particles[i])?;
-                        let after = self.particles[i].center;
-                        for &j in &members {
-                            if j != i {
-                                let center = &mut self.particles[j].center;
-                                for k in 0..3 {
-                                    center[k] += after[k] - before[k];
+                (cursor == 0).then(|| plane.contact(self.particles[i].kind))
+            } {
+                cursor += 1;
+                let members = self.members(i);
+                let n = self.anchors(&members);
+                let probability = if n > 1 {
+                    contact
+                        .rates(
+                            plane,
+                            self.reservoir_diffusion(&members, n - 1)
+                                + self.model.templates[0].d[0],
+                            self.surface_free().unwrap(),
+                        )?
+                        .1
+                } else if members.len() == 1 {
+                    contact.release
+                } else {
+                    SurfaceKernel3D::new(
+                        self.reservoir_diffusion(&members, 0)
+                            + 2. * self.model.templates[0].d[0] / 3.,
+                        plane.dt,
+                        contact.radius,
+                        contact.rate,
+                    )?
+                    .dissociation(contact.off)?
+                };
+                if self.rng.uniform() < probability {
+                    if plane.multi() {
+                        self.sites.anchor_sites[i].remove(cursor - 1);
+                        let order = &mut self.sites.order[i];
+                        let rank = order[contact.site];
+                        for r in order.iter_mut() {
+                            if *r > rank {
+                                *r -= 1
+                            }
+                        }
+                        order[contact.site] = order.len() - 1;
+                        self.sites.attached[i] = !self.sites.anchor_sites[i].is_empty();
+                    } else {
+                        self.sites.attached[i] = false;
+                    }
+                    self.log_surface(Action::Break, i, contact.site);
+                    if let Some(sphere) = &contact.sphere {
+                        if n == 1 {
+                            let before = self.particles[i].center;
+                            sphere.release(&mut self.particles[i])?;
+                            let after = self.particles[i].center;
+                            for &j in &members {
+                                if j != i {
+                                    let center = &mut self.particles[j].center;
+                                    for k in 0..3 {
+                                        center[k] += after[k] - before[k];
+                                    }
                                 }
                             }
                         }
+                        for j in members {
+                            frozen[j] = true;
+                        }
+                        continue;
+                    }
+                    let p = &self.particles[i];
+                    let mut dz = plane.floor + plane.shift(self, &members)
+                        - p.offsets[contact.site][2]
+                        - p.center[2];
+                    // The last released site is placed at the reflecting
+                    // boundary. Reflect the full body about the lowest tip.
+                    if plane.multi() && n == 1 {
+                        let tip = p.center[2] + p.offsets[contact.site][2];
+                        let bottom = members
+                            .iter()
+                            .flat_map(|&j| {
+                                let q = &self.particles[j];
+                                q.offsets.iter().map(|v| q.center[2] + v[2])
+                            })
+                            .fold(tip, f64::min);
+                        dz += 2. * (tip - bottom);
                     }
                     for j in members {
                         frozen[j] = true;
-                    }
-                    continue;
-                }
-                let p = &self.particles[i];
-                let dz = plane.floor + plane.shift(self, &members)
-                    - p.offsets[contact.site][2]
-                    - p.center[2];
-                for j in members {
-                    frozen[j] = true;
-                    if n == 1 {
-                        self.particles[j].center[2] += dz;
+                        if n == 1 {
+                            self.particles[j].center[2] += dz;
+                        }
                     }
                 }
             }
@@ -384,13 +446,40 @@ impl Simulation<'_> {
         frozen: &mut [bool],
         free: &mut usize,
     ) -> Result<()> {
-        if self.sites.attached[i] {
-            return Ok(());
+        if plane.multi() {
+            // After partial release the planar path skips all reaction
+            // draws. Releasing the last site switches to the bulk path.
+            if frozen[i] && self.sites.attached[i] {
+                return Ok(());
+            }
+            let mut contacts: Vec<_> = plane.contacts[0]
+                .iter()
+                .filter(|c| !self.sites.anchor_sites[i].contains(&c.site))
+                .collect();
+            contacts.sort_by_key(|c| self.sites.order[i][c.site]);
+            for c in contacts {
+                let previous = frozen[i];
+                self.try_site(plane, c, i, frozen, free)?;
+                if !previous && frozen[i] {
+                    break;
+                }
+            }
+        } else if !self.sites.attached[i] {
+            if let Some(c) = plane.optional(self.particles[i].kind) {
+                self.try_site(plane, c, i, frozen, free)?;
+            }
         }
+        Ok(())
+    }
+    fn try_site(
+        &mut self,
+        plane: &Reservoir,
+        contact: &Contact,
+        i: usize,
+        frozen: &mut [bool],
+        free: &mut usize,
+    ) -> Result<()> {
         let p = &self.particles[i];
-        let Some(contact) = plane.optional(p.kind) else {
-            return Ok(());
-        };
         let leg = p.offsets[contact.site];
         let z = if let Some(sphere) = &contact.sphere {
             sphere.gap(p)
@@ -427,8 +516,9 @@ impl Simulation<'_> {
         if draw >= probability {
             return Ok(());
         }
-        self.attach(plane, i, group, frozen, free)
+        self.attach_site(plane, contact, i, group, frozen, free)
     }
+    #[cfg(test)]
     pub(crate) fn attach(
         &mut self,
         plane: &Reservoir,
@@ -437,12 +527,29 @@ impl Simulation<'_> {
         frozen: &mut [bool],
         free: &mut usize,
     ) -> Result<()> {
+        self.attach_site(
+            plane,
+            plane.contact(self.particles[i].kind),
+            i,
+            group,
+            frozen,
+            free,
+        )
+    }
+    fn attach_site(
+        &mut self,
+        plane: &Reservoir,
+        contact: &Contact,
+        i: usize,
+        group: Vec<usize>,
+        frozen: &mut [bool],
+        free: &mut usize,
+    ) -> Result<()> {
         let n = self.anchors(&group);
-        if *free == 0 || self.sites.attached[i] {
+        if *free == 0 || self.surface_occupied(plane, i, contact.site) {
             return Err("unavailable surface site".into());
         }
         if n == 0 {
-            let contact = plane.contact(self.particles[i].kind);
             if let Some(sphere) = &contact.sphere {
                 if group.len() == 1 {
                     sphere.attach(&mut self.particles[i], &self.model.templates)?;
@@ -458,7 +565,7 @@ impl Simulation<'_> {
                         .map(|&j| (j, self.particles[j].clone()))
                         .collect::<Vec<_>>()
                 });
-                self.align_capture(i, contact.shift)?;
+                self.align_capture(i, contact.shift, contact.site)?;
                 if let Some(original) = saved {
                     let overlap = check
                         && group.iter().any(|&j| {
@@ -484,8 +591,18 @@ impl Simulation<'_> {
             self.sites.rejected[2] += 1;
             return Ok(());
         }
+        if plane.multi() {
+            let order = &mut self.sites.order[i];
+            let bound = &mut self.sites.anchor_sites[i];
+            let last = (0..order.len())
+                .filter(|site| !bound.contains(site))
+                .max_by_key(|&site| order[site])
+                .unwrap();
+            order.swap(last, contact.site);
+            bound.push(contact.site);
+        }
         self.sites.attached[i] = true;
-        self.log_surface(Action::Bond, i, plane.site(self.particles[i].kind));
+        self.log_surface(Action::Bond, i, contact.site);
         *free -= 1;
         self.sites.sizes[(1 + usize::from(n > 0)) * self.model.event_stride()
             + usize::from(group.len() > 1)] += 1;
@@ -570,6 +687,13 @@ impl Simulation<'_> {
         let height = p.center[2] + p.offsets[site][2] - plane.floor;
         // A second capture can inherit the first site's height.
         let offset = self.model.templates[0].sites[0].offset[2];
+        if plane.multi() {
+            return plane.contacts[0].iter().all(|c| {
+                let v = p.offsets[c.site];
+                (v[2] - self.model.templates[p.kind].sites[c.site].offset[2]).abs() < 1e-4
+                    && (p.center[2] + v[2] - plane.floor - offset).abs() <= 0.0101
+            });
+        }
         if plane.side_anchor {
             let length = distance(self.model.templates[p.kind].sites[site].offset, [0.; 3]);
             let target = offset - contact.radius - contact.shift;
@@ -589,6 +713,22 @@ impl Simulation<'_> {
     pub(crate) fn validate_anchors(&self) -> Result<()> {
         let plane = self.model.reservoir().ok_or("missing shared plane")?;
         let bound = self.surface_bound();
+        if plane.multi()
+            && (self.sites.anchor_sites.len() != self.population()
+                || self
+                    .sites
+                    .anchor_sites
+                    .iter()
+                    .zip(&self.sites.attached)
+                    .any(|(sites, &attached)| {
+                        sites.is_empty() == attached
+                            || sites.iter().enumerate().any(|(i, &site)| {
+                                plane.for_site(1, site).is_none() || sites[..i].contains(&site)
+                            })
+                    }))
+        {
+            return Err("invalid per-site carrier occupancy".into());
+        }
         if self.sites.attached.len() != self.population()
             || bound > self.model.templates[0].copies
             || (!self.model.surface_network()

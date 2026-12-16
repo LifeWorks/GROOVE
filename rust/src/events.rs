@@ -203,7 +203,7 @@ impl EventTables {
         }
         if let Some(plane) = sim.model.reservoir() {
             let products = &sim.model.assembly.as_ref().unwrap().products;
-            for (p, &attached) in sim.particles.iter().zip(&sim.sites.attached) {
+            for (i, (p, &attached)) in sim.particles.iter().zip(&sim.sites.attached).enumerate() {
                 if !attached {
                     continue;
                 }
@@ -213,7 +213,7 @@ impl EventTables {
                 *self
                     .columns
                     .get_mut(&[0, p.kind])
-                    .expect("reservoir column") += usize::from(attached);
+                    .expect("reservoir column") += sim.anchors(&[i]);
             }
         } else if sim.model.uses_implicit_surface() {
             self.columns.insert([0, 1], sim.surface_bound());

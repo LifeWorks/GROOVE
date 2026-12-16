@@ -66,8 +66,7 @@ impl Condition {
             let occupied = sim.partner(endpoint).is_some()
                 || sim.model.reservoir().is_some_and(|plane| {
                     let slot = sim.slot(endpoint.particle);
-                    sim.sites.attached[slot]
-                        && plane.site(sim.particles[slot].kind) == endpoint.site
+                    sim.surface_occupied(plane, slot, endpoint.site)
                 });
             if occupied != (self.occupied & (1 << endpoint.site) != 0) {
                 return false;
@@ -169,7 +168,10 @@ impl Product {
         let kinds = [x.kind, y.kind];
         let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
         let conditional = req1.checked | req2.checked != 0;
+        let multi =
+            local && templates.len() == 2 && templates[0].implicit && templates[1].sites.len() == 7;
         if local
+            && !(multi && kinds == [1, 1])
             && conditional
             && !matches!(kinds, [2, 2] | [1, 2] | [2, 3] | [3, 3] | [3, 4] | [4, 4])
         {
@@ -249,10 +251,12 @@ impl Product {
         let surface = templates[kinds[1]].planar || templates[kinds[1]].implicit;
         if reversed {
             // The zero polar angles align the arm with the inward normal.
+            let flat = multi
+                && angles.theta[0].is_some_and(|v| (v - PI / 2.).abs() < 1e-7)
+                && angles.phi == [None, Some(PI)];
             if !wide
                 || !surface
-                || angles.theta != [Some(0.); 2]
-                || angles.phi != [None; 2]
+                || (!flat && (angles.theta != [Some(0.); 2] || angles.phi != [None; 2]))
                 || angles.omega != Some(PI)
                 || angles.normals != [[0., 0., 1.]; 2]
             {
@@ -326,7 +330,7 @@ impl Product {
             .unwrap_or(1.1);
         let coop = if let Some(product) = inherited {
             product.cooperation
-        } else if local && !matches!(kinds, [2, 2] | [3, 3] | [4, 4]) {
+        } else if local && !multi && !matches!(kinds, [2, 2] | [3, 3] | [4, 4]) {
             1.
         } else {
             // ParsedRxn inherits ForwardRxn's unit cooperation default.
@@ -496,6 +500,15 @@ fn validate_adapter(
         }
         targets |= 1 << p.sites[1];
     }
+    validate_legs(products, partner, target, targets)
+}
+
+fn validate_legs(
+    products: &[Product],
+    partner: usize,
+    target: &Template,
+    targets: u64,
+) -> Result<()> {
     let mut legs = 0u64;
     let mut pairs = 0;
     let mut centers = 0;
@@ -557,6 +570,7 @@ impl Assembly {
             return binders::compile(rows, templates, dt, size, separation, max_move);
         }
         let network = !rest.is_empty();
+        let multi = !network && rows.len() == 37;
         let sideways = !network && rows.len() == 6;
         let adapter = rest.len() == 1 && rows.len() == 41;
         let extended = rest.len() == 3 && rows.len() == 48;
@@ -588,6 +602,7 @@ impl Assembly {
         if !m.implicit
             || t.implicit
             || (!adapter
+                && !multi
                 && !extended
                 && rows.len()
                     != 2 + 4 * usize::from(network || sideways) + 2 * usize::from(axial.is_some()))
@@ -627,6 +642,7 @@ impl Assembly {
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             if let Some(prior) = products.iter_mut().find(|q| q.matches(p.kinds, p.sites)) {
                 let supported = match p.kinds {
+                    [1, 1] => multi,
                     [1, 2] => adapter,
                     [2, 2] => adapter || network && !p.symmetric(),
                     [3, 4] | [4, 4] => extended,
@@ -655,7 +671,34 @@ impl Assembly {
         {
             return Err("unexpected carrier-first product".into());
         }
-        if adapter {
+        if multi {
+            if offsets.len() != 7 || products.len() != 10 {
+                return Err("expected a seven-site body with three surface targets".into());
+            }
+            let mut mask = 0u64;
+            for p in products.iter().filter(|p| p.kinds == [1, 0]) {
+                let offset = offsets[p.sites[0]];
+                let lean = offset[2].atan2(offset[0].hypot(offset[1]));
+                if p.angles.phi != [None, Some(PI)]
+                    || p.angles != anchor.angles
+                    || p.rates.len() != 1
+                    || !p.can_bind()
+                    || p.rates[0].required != [Condition::default(); 2]
+                    || p.observable.is_some()
+                    || p.radius != anchor.radius
+                    || p.surface_length != anchor.surface_length
+                    || p.base_rate() != anchor.base_rate()
+                    || offset[2] != offsets[anchor.sites[0]][2]
+                    || offsets.iter().any(|v| v[2] < offset[2])
+                    || offset[2] >= 0.
+                    || p.angles.theta[1].is_none_or(|v| (PI + lean - v).abs() > 1e-5)
+                {
+                    return Err("expected equivalent coplanar surface sites".into());
+                }
+                mask |= 1 << p.sites[0];
+            }
+            validate_legs(&products, 1, t, mask)?;
+        } else if adapter {
             validate_adapter(anchor, &offsets, &products, &rest[0])?;
         } else if sideways {
             let arm = offsets[anchor.sites[0]];
@@ -932,7 +975,9 @@ impl Assembly {
     pub fn index(&self, sim: &Simulation<'_>, key: Key) -> Option<usize> {
         let end = |e: crate::Endpoint| {
             Some((
-                sim.particles.get(usize::try_from(e.particle.0).ok()?)?.kind,
+                sim.particles
+                    .get(crate::turnover::point_slot(&sim.particles, e.particle)?)?
+                    .kind,
                 e.site,
             ))
         };

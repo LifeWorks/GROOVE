@@ -412,6 +412,19 @@ The three `sample_inputs/clathrin_pioneer/ap2clafcho*/parms.inp` models have two
 
 Use the adapter commands above with the matching input. For the original populations use `--serial-neighbors` to reproduce the serial placement order. For a randomly initialized surface network this mode checks the first matching rule for each source site against every destination site in the reference center cutoff. The grid is updated after each redraw. Rust still checks reactive site separation independently. Supplied centers remain fixed. After a release the source free list can change order, while candidate partners for the same site are ordered by template index.
 
+### Multiple carrier sites on each body
+
+The example files under `sample_inputs/pucadyil`, `sample_inputs/#pucadyil#` and `sample_inputs/clathrin_invitro_invivo/invitro` start with one rigid body. Each can hold up to three carriers. The first attachment orients the body, subsequent contacts add drag, and losing the last attachment returns it to bulk motion. The source creates free bodies and the removal rule acts on free bodies only. Each new body gets a fresh ID. Creation and removal must list all seven sites in template order.
+
+```sh
+input=sample_inputs/clathrin_invitro_invivo/invitro/parms.inp
+target/debug/nerdss-rs -f "$input" --check
+work=$(mktemp -d)
+target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/short"
+```
+
+Native v15 stores the occupied sites in attachment order for each body, separately from free-site ranks. Each release uses the rate of that site. The original long runs, turnover in crowded assemblies and large-rate planar capture are experimental. See [the serial comparison notes](TESTING.md#multiple-carrier-sites-and-changing-populations) before using the model for quantitative work.
+
 ### Side arm in a thin box
 
 The four `membrane/kd*/parms.inp` inputs under `sample_inputs/secretion_catalyzed_assembly` use an implicit carrier first in the rule. The negative x arm rolls by π into a downward orientation during capture. The model has one irreversible anchor, four reversible symmetric pairs and a fifth, inactive pair that still excludes overlaps. Version 14 saves the anchor state, free site order and transition statistics. The full 500-bin matrix makes frequent checkpoint writes expensive.

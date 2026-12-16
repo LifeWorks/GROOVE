@@ -23,7 +23,7 @@ def write_case(source, out, base, original, header):
     counts = [list(map(int, row.split()[2].split(",")[1:])) for row in trace]
     name = "observables_time.dat"
     obs = expected(name, (source / "DATA" / name).read_bytes())
-    if obs[0] != header or len(obs) != 11:
+    if obs[0] != header or len(obs) != (12 if header.count(b',') == 1 else 11):
         raise ValueError(f"invalid observable rows in {case}")
     (out / f"{case}.case").write_text(changes + "---\n" + coords + "---\n"
                                       + b"".join(obs).decode())
