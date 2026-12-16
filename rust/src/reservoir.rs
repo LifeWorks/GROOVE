@@ -1,6 +1,6 @@
-//! Finite surface coupled to two explicit rod species. A virtual contact
+//! Finite surface coupled to explicit rigid bodies. A virtual contact
 //! contributes drag and occupancy without allocating a particle or an ID.
-use crate::events::Action;
+use crate::{assembly::rotational_diffusion, events::Action, spatial::distance};
 use crate::{
     input::{Template, Vec3},
     plane::quantize,
@@ -15,8 +15,8 @@ pub(crate) struct Reservoir {
     area: f64,
     floor: f64,
     dt: f64,
-    rods: usize,
-    contacts: [Contact; 2],
+    bodies: usize,
+    contacts: Vec<Contact>,
 }
 #[derive(Debug)]
 struct Contact {
@@ -36,6 +36,30 @@ pub(crate) fn valid_height(height: f64, shift: f64, offset: f64) -> bool {
     let low = shift + (shift - offset - 0.01).max(0.);
     let high = (2. * shift - offset).max(offset + 0.01);
     (low - 1e-6..=high + 1e-6).contains(&height)
+}
+
+// The serial surface join tests all interface pairs inside the sum of
+// template radii. Its fixed 1 nm cutoff includes nonreactive sites.
+fn capture_overlap(p: &Particle, q: &Particle, separation: f64) -> bool {
+    let centers = distance(p.center, q.center);
+    if centers < separation {
+        return true;
+    }
+    let reach = |body: &Particle| {
+        body.offsets
+            .iter()
+            .map(|&v| distance([0.; 3], v))
+            .fold(0., f64::max)
+    };
+    if centers >= reach(p) + reach(q) {
+        return false;
+    }
+    let site = |body: &Particle, v: Vec3| std::array::from_fn(|k| body.center[k] + v[k]);
+    p.offsets.iter().any(|&v| {
+        q.offsets
+            .iter()
+            .any(|&w| distance(site(p, v), site(q, w)) < 1.)
+    })
 }
 
 impl Reservoir {
@@ -62,13 +86,23 @@ impl Reservoir {
                 .ok_or("missing surface product")?;
             let site = p.sites[0];
             let leg = -t[kind].sites[site].offset[2];
-            if p.observable.is_some() {
-                return Err("surface observables unavailable".into());
-            }
             let rate = p.base_rate();
-            let kernel =
-                SurfaceKernel3D::new(t[kind].d[0] + 2. * t[0].d[0] / 3., dt, p.radius, rate)?;
-            let shift = kernel.reflection_offset();
+            let d = t[kind].d[0] + 2. * t[0].d[0] / 3.;
+            let base = SurfaceKernel3D::new(d, dt, p.radius, rate)?;
+            let rotation = rotational_diffusion(leg, t[kind].dr[2], dt, false)
+                + rotational_diffusion(t[0].sites[0].offset[2], t[0].dr[2], dt, true);
+            let kernel = SurfaceKernel3D::new(d + rotation, dt, p.radius, rate)?;
+            let shift = base.reflection_offset();
+            if t[kind].sites.len() > 2 {
+                let reach = t[kind]
+                    .sites
+                    .iter()
+                    .map(|s| distance([0.; 3], s.offset))
+                    .fold(0., f64::max);
+                if size[0].min(size[1]).min(size[2] - 2. * shift) <= 2. * reach {
+                    return Err("insufficient clearance for surface body".into());
+                }
+            }
             if shift < t[0].sites[0].offset[2] || 2. * (shift + leg) >= size[2] {
                 return Err("insufficient clearance at implicit surface".into());
             }
@@ -96,7 +130,7 @@ impl Reservoir {
                 shift,
                 rate,
                 surface_length: p.surface_length,
-                release: kernel.dissociation(p.off)?,
+                release: base.dissociation(p.off)?,
                 off: p.off,
                 radius: p.radius,
                 disk: Default::default(),
@@ -106,11 +140,11 @@ impl Reservoir {
             area,
             floor: -size[2] / 2.,
             dt,
-            rods: t[1]
-                .copies
-                .checked_add(t[2].copies)
-                .ok_or("rod count overflow")?,
-            contacts: [contact(1)?, contact(2)?],
+            bodies: t[1..]
+                .iter()
+                .try_fold(0usize, |n, t| n.checked_add(t.copies))
+                .ok_or("body count overflow")?,
+            contacts: (1..t.len()).map(contact).collect::<Result<_>>()?,
         })
     }
     pub fn site(&self, kind: usize) -> usize {
@@ -151,17 +185,30 @@ fn planar_rates(k: f64, off: f64, d: f64, sigma: f64, dt: f64, area_per_site: f6
 }
 
 impl Contact {
-    fn planar(&self, plane: &Reservoir, d: f64, free: usize) -> Result<(f64, f64)> {
-        let k = self.rate / self.surface_length;
+    fn rates(&self, plane: &Reservoir, d: f64, free: usize) -> Result<(f64, f64)> {
         let d = quantize(d);
+        if d <= 0. || !d.is_finite() {
+            return Err("invalid planar mobility".into());
+        }
         let (capture, release) = planar_rates(
-            k,
+            self.rate / self.surface_length,
             self.off,
             d,
             self.radius,
             plane.dt,
-            plane.area / free.max(plane.rods).max(1) as f64,
+            plane.area / free.max(plane.bodies).max(1) as f64,
         );
+        if !(0.0..=1.).contains(&release) {
+            return Err("invalid planar release probability".into());
+        }
+        Ok((capture, release))
+    }
+    fn planar(&self, plane: &Reservoir, d: f64, free: usize) -> Result<(f64, f64)> {
+        let (capture, release) = self.rates(plane, d, free)?;
+        let k = self.rate / self.surface_length;
+        let d = quantize(d);
+        // Only capture uses this table. The reverse transition may have
+        // different mobility when the dimer can rotate in the plane.
         let maximum = self
             .disk
             .get_or_init(|| {
@@ -230,7 +277,11 @@ impl Simulation<'_> {
     }
     pub(crate) fn reservoir_diffusion(&self, members: &[usize], n: usize) -> f64 {
         let t = &self.model.templates;
-        let drag = members.len() as f64 / t[1].d[0] + n as f64 / t[0].d[0];
+        let drag = members
+            .iter()
+            .map(|&i| t[self.particles[i].kind].d[0].recip())
+            .sum::<f64>()
+            + n as f64 / t[0].d[0];
         if n == 0 {
             drag.recip()
         } else {
@@ -247,7 +298,7 @@ impl Simulation<'_> {
             let contact = plane.contact(self.particles[i].kind);
             let probability = if n > 1 {
                 contact
-                    .planar(
+                    .rates(
                         plane,
                         self.reservoir_diffusion(&members, n - 1) + self.model.templates[0].d[0],
                         self.surface_free().unwrap(),
@@ -322,7 +373,12 @@ impl Simulation<'_> {
         let n = self.anchors(&group);
         let lipid = &self.model.templates[0];
         let d = self.reservoir_diffusion(&group, n);
-        let relative = d + 2. * lipid.d[0] / 3.;
+        let body = self.component_body(&group)?;
+        let anchor = std::array::from_fn(|k| p.center[k] + leg[k]);
+        let rotation =
+            rotational_diffusion(distance(body.center, anchor), body.dr[2], plane.dt, n > 0)
+                + rotational_diffusion(lipid.sites[0].offset[2], lipid.dr[2], plane.dt, true);
+        let relative = d + 2. * lipid.d[0] / 3. + rotation;
         if n == 0 && z >= contact.radius + 3. * (6. * relative * plane.dt).sqrt() {
             return Ok(());
         }
@@ -331,7 +387,7 @@ impl Simulation<'_> {
             return Ok(());
         }
         let probability = if n > 0 {
-            contact.planar(plane, d + lipid.d[0], *free)?.0
+            contact.planar(plane, d + lipid.d[0] + rotation, *free)?.0
         } else {
             let kernel = if group.len() == 1 {
                 contact.kernel
@@ -366,7 +422,32 @@ impl Simulation<'_> {
                     sphere.align_pair(&mut self.particles, group[0], group[1], plane)?;
                 }
             } else {
+                let rule = self.model.assembly.as_ref().unwrap();
+                let check = self.model.templates[self.particles[i].kind].check_overlap;
+                let saved = check.then(|| {
+                    group
+                        .iter()
+                        .map(|&j| (j, self.particles[j].clone()))
+                        .collect::<Vec<_>>()
+                });
                 self.align_capture(i, contact.shift)?;
+                if let Some(original) = saved {
+                    let overlap = group.iter().any(|&j| {
+                        self.particles.iter().enumerate().any(|(k, q)| {
+                            !group.contains(&k)
+                                && self.model.templates[q.kind].check_overlap
+                                && capture_overlap(&self.particles[j], q, rule.separation)
+                        })
+                    });
+                    if overlap {
+                        for (j, p) in original {
+                            self.particles[j] = p;
+                        }
+                        self.sites.rejected[1] += 1;
+                        frozen[i] = true;
+                        return Ok(());
+                    }
+                }
             }
         }
         self.sites.attached[i] = true;
@@ -417,8 +498,11 @@ impl Simulation<'_> {
             for p in &mut proposed {
                 p.center[2] -= mid;
             }
-            let origin = proposed[0].center;
-            crate::rigid::apply(&mut proposed, &slots, origin, size, step, [0.; 3])?;
+            let body = self.component_body(indices)?;
+            let mut origin = body.center;
+            origin[2] -= mid;
+            let angles = self.rng.displacement(body.dr, plane.dt);
+            crate::rigid::apply(&mut proposed, &slots, origin, size, step, angles)?;
             for p in &mut proposed {
                 p.center[2] += mid;
             }

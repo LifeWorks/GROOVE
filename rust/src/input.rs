@@ -726,7 +726,8 @@ impl Model {
         }
         remaining(&b)?;
         let mut templates = vec![];
-        let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none();
+        let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
+            || doc.molecules.len() == 2 && doc.reactions.len() == 2;
         for (name, num) in doc.molecules {
             let file = path.with_file_name(format!("{name}.mol"));
             let raw = read(&file)?;
@@ -765,6 +766,21 @@ impl Model {
                     dt,
                     size,
                     false,
+                )?),
+            )
+        } else if let Some((limit, scale)) = geometry.filter(|_| templates[0].implicit) {
+            if spherical || planar {
+                return Err("expected a rigid body and an implicit plane in a box".into());
+            }
+            (
+                Rules::default(),
+                Some(crate::site_rules::Assembly::surface_pair(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                    size,
+                    limit,
+                    scale,
                 )?),
             )
         } else if templates.iter().any(|t| t.implicit) {

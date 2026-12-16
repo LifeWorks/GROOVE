@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 28 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 30 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -702,3 +702,29 @@ cargo test --offline --locked -j1 --test coupled surface_body -- --test-threads=
 ```
 
 Use successful reference IDs for the two comparisons and the extractor. The shape has one downward site and three other sites. Compare anchor indices 0 and 2, with and without rotational diffusion. Cases cover free motion, persistent attachment, alternating release and a negative x wall. The extractor requires the wall case to diverge from the translated center trajectory at step two. In each case compare all site positions and counts, event tables and ten numbered RNG files. Restore v8 at each step. With a valid new checksum neither a mirror image of all offsets nor a stretched spectator may restore. The mirror test preserves every distance while changing the handedness.
+
+### One rigid type with independent pair and surface sites
+
+Run the ten short references on a compute node. Wait for each job to finish successfully before using its ID. The initial reference build is described above.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_pair.pbs
+trace=312044.bcm11
+tail target/pbs/"$trace"/job.log
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_surface_pair.py target/pbs/"$trace" "$work/fixtures"
+diff -ru rust/tests/fixtures/surface_pair "$work/fixtures"
+qsub -v TRACE_JOB="$trace",SUITE=surface_pair rust/pbs/compare_mixed_body.pbs
+cargo test --locked --offline -j1 --test coupled surface_pair -- --test-threads=1
+cargo test --locked --offline -j1 --lib rotating_dimer -- --test-threads=1
+```
+
+The generator checks both copies of the unmodified input and templates. The additional Rust case moves the second center from x = −4.989 to −7.009 nm, checks two anchors on step one, then requires a persistent explicit link and exact native replay from step two. The population case uses all 13 bodies and serial neighbor ordering. The other cases use two supplied centers. For each step require free carriers plus anchors to equal 10,000, free downward sites plus anchors to equal the population, and free lateral sites plus twice the pair count to equal the population. Both spectator counts stay constant. The multi-label table starts at the first positive time. The shared-label test reverses product order and checks the initial sample, a restart at step five and the suffix.
+
+The crowded case exercises four rejected attachments before the first capture at step six. At step three the body centers clear the separation threshold but a spectator approaches another site within 1 nm. Keep both original poses on rejection. Independent Rust tests cover all six orders of creating a pair and two anchors, subsequent rigid motion and rejection of a rotated endpoint with the original bond length and a recomputed checksum.
+
+In the two-body control named `two`, only the x coordinate of the first outer spectator and the y coordinate of the second outer spectator at step ten can differ by one final printed unit (0.000001 nm). The original serial frame is kept in `two-last.xyz` and checked against its raw digest. Both centers agree at full precision. In that run the full-precision site differences were below 5e-9 nm. All other coordinates in this control, all counts, tables and GSL streams require exact matches. The general comparison runs with no rounding exception unless explicitly enabled for this suite.
+
+The PBS-only rotational test uses 4,096 independent one-step proposals per occupancy for the same dimer with one or two carriers. For lateral diffusion coefficients 0.48 and 0.25 nm²/µs respectively, the expected squared displacement in the plane is 4 D Δt. The expected squared azimuthal change is 2 Dr Δt, with Dr obtained from the inverse cube of the sum of the reciprocal cube roots of the individual angular diffusion coefficients. Check both means against six standard errors and require an unchanged center height on every proposal.
+
+The optional command `qsub -v SOURCE_JOB=311340.bcm11,PLANAR=1 rust/pbs/surface_pair.pbs` also generates a direct C++ planar join. For this extra case the intrinsic pair rate is 1,500. The separate native replay test uses 30,000. Only use a completed reference with exit=0 in the comparison job. Keep the extracted optional case in a separate output directory. The checked-in ten-case baseline excludes this expensive table construction.

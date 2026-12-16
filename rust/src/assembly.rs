@@ -30,17 +30,23 @@ struct Mobility {
     dr: f64,
     radius: f64,
 }
+pub(crate) fn rotational_diffusion(r: f64, dr: f64, dt: f64, planar: bool) -> f64 {
+    let dimensions = if planar { 2. } else { 3. };
+    let angle = (2. * (dimensions - 1.) * dr * dt).sqrt();
+    2. * r * r * (1. - angle.cos()) / (2. * dimensions * dt)
+}
+
 impl Mobility {
     fn relative(self, other: Self, x: f64, y: f64) -> f64 {
         match (self.planar, other.planar) {
             (true, true) => crate::plane::quantize(x + y),
-            (false, true) => x + 2. * y / 3.,
-            (true, false) => y + 2. * x / 3.,
+            (false, true) => x + y - other.d / 3.,
+            (true, false) => y + x - self.d / 3.,
             _ => x + y,
         }
     }
     fn diffuse(self, r: f64, dt: f64) -> f64 {
-        self.d + 2. * r * r * (1. - (4. * self.dr * dt).sqrt().cos()) / (6. * dt)
+        self.d + rotational_diffusion(r, self.dr, dt, self.planar)
     }
 }
 
@@ -64,12 +70,23 @@ impl Simulation<'_> {
             .members(self.particles[i].id)
             .map_or_else(|| vec![i], |m| m.to_vec())
     }
-    fn mobility(&self, indices: &[usize]) -> Result<Mobility> {
-        let body = Body::properties(indices.iter().map(|&i| {
+    pub(crate) fn component_body(&self, indices: &[usize]) -> Result<Body> {
+        let members = indices.iter().map(|&i| {
             let p = &self.particles[i];
             let t = &self.model.templates[p.kind];
             (p.center, t.mass, t.d, t.dr)
-        }))?;
+        });
+        // Virtual carriers contribute drag without shifting the center of mass.
+        let count = if self.model.reservoir().is_some() {
+            self.anchors(indices)
+        } else {
+            0
+        };
+        let carrier = &self.model.templates[0];
+        Body::properties(members.chain((0..count).map(|_| ([0.; 3], 0., carrier.d, carrier.dr))))
+    }
+    fn mobility(&self, indices: &[usize]) -> Result<Mobility> {
+        let body = self.component_body(indices)?;
         let radius = indices
             .iter()
             .map(|&i| {
@@ -118,8 +135,11 @@ impl Simulation<'_> {
             2 => {
                 // In this topology each product has a unique pair of anchored
                 // components. Never initialize a shared table from unchecked input.
-                let [a, b] = key.map(|e| self.mobility(&self.members(self.slot(e.particle))));
-                let expected = crate::plane::quantize(a?.d + b?.d);
+                let [a, b] = key.map(|e| -> Result<f64> {
+                    let m = self.mobility(&self.members(self.slot(e.particle)))?;
+                    Ok(m.diffuse(distance(m.center, self.position(e)), self.model.dt))
+                });
+                let expected = crate::plane::quantize(a? + b?);
                 if d != expected {
                     return Err("invalid planar encounter mobility".into());
                 }
@@ -659,6 +679,9 @@ impl Simulation<'_> {
             trial
                 .rng
                 .displacement(self.model.templates[0].d, self.model.dt);
+            trial
+                .rng
+                .displacement(self.model.templates[0].dr, self.model.dt);
             if self.model.sphere_radius().is_some() {
                 trial.rng.discard_retry_axes(false);
             }
@@ -814,6 +837,10 @@ impl Simulation<'_> {
                     || distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
             }) {
                 return Err("invalid assembly bond".into());
+            }
+            if let Some(plane) = rule.reservoir.as_ref().filter(|_| self.model.wide_sites()) {
+                let [x, y] = [a, b].map(|e| &self.particles[self.slot(e.particle)]);
+                crate::angles::validate_surface_dimer(x, y, a.site, plane.site(x.kind))?;
             }
         }
         if self.has_assembly_overlap(rule)? {
@@ -1157,6 +1184,125 @@ mod localization_tests {
                 < 6. * (expected * (1. - expected) / 2048.).sqrt()
         );
     }
+    #[test]
+    #[ignore = "PBS only, 4096 seeds"]
+    fn rotating_dimer_planar_displacement_and_spin() {
+        let mut model = Model::load("../sample_inputs/clathrin_pioneer/ffl/parmsffl.inp").unwrap();
+        model.templates[1].copies = 2;
+        model.templates[1].groups[0].0 = 2;
+        let rules = model.assembly.as_ref().unwrap();
+        let plane = rules.reservoir.as_ref().unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let mut free = sim.surface_free().unwrap();
+        for (i, particle) in sim.particles.iter_mut().enumerate() {
+            particle.center = [i as f64 * 11., 0., -490.];
+        }
+        sim.iteration = 1;
+        sim.bind_sites(
+            rules,
+            [Endpoint::new(0, 1), Endpoint::new(1, 1)],
+            &mut [false; 2],
+        )
+        .unwrap();
+        assert_eq!(sim.links().count(), 1);
+        let group = [0, 1];
+        for anchors in 1..=2 {
+            sim.iteration += 1;
+            sim.attach(
+                plane,
+                anchors - 1,
+                group.to_vec(),
+                &mut [false; 2],
+                &mut free,
+            )
+            .unwrap();
+            assert_eq!(sim.surface_bound(), anchors);
+            sim.validate_sites(rules).unwrap();
+            let position = |ps: &[crate::simulation::Particle]| -> Vec3 {
+                std::array::from_fn(|k| 0.5 * (ps[0].center[k] + ps[1].center[k]))
+            };
+            let start = position(&sim.particles);
+            let a = sim.particles[0].offsets[1];
+            let mut msd = 0.;
+            let mut spin = 0.;
+            const N: u32 = 4096;
+            for seed in 1..=N {
+                sim.rng = crate::math::Rng::new(seed);
+                let proposed = sim.move_sites(&group).unwrap();
+                let after = position(&proposed);
+                assert_eq!(after[2], start[2]);
+                msd += distance(after, start).powi(2);
+                let b = proposed[0].offsets[1];
+                let angle = (a[0] * b[1] - a[1] * b[0]).atan2(a[0] * b[0] + a[1] * b[1]);
+                spin += angle * angle;
+            }
+            let n = f64::from(N);
+            // The lateral coefficients round to 0.48 and 0.25 nm^2/us.
+            let translation = 4. * [0.48, 0.25][anchors - 1] * model.dt;
+            let drag = 2. * 0.5f64.cbrt().recip() + anchors as f64 * 0.01f64.cbrt().recip();
+            let rotation = 2. * model.dt * drag.powi(-3);
+            eprintln!(
+                "anchors={anchors} MSD {} expected {translation}, spin {} expected {rotation}",
+                msd / n,
+                spin / n
+            );
+            assert!((msd / n / translation - 1.).abs() < 6. / n.sqrt());
+            assert!((spin / n / rotation - 1.).abs() < 6. * (2. / n).sqrt());
+        }
+    }
+
+    #[test]
+    fn rotating_dimer_preserves_anchors_in_each_binding_order() {
+        let mut model = Model::load("../sample_inputs/clathrin_pioneer/ffl/parmsffl.inp").unwrap();
+        model.templates[1].copies = 2;
+        model.templates[1].groups[0].0 = 2;
+        let rules = model.assembly.as_ref().unwrap();
+        let plane = rules.reservoir.as_ref().unwrap();
+        for order in [
+            [0, 1, 2],
+            [1, 0, 2],
+            [2, 0, 1],
+            [1, 2, 0],
+            [2, 1, 0],
+            [0, 2, 1],
+        ] {
+            let mut sim = Simulation::new(&model, 123).unwrap();
+            let mut free = sim.surface_free().unwrap();
+            sim.particles[0].center = [0., 0., -490.];
+            sim.particles[1].center = [11., 0., -490.];
+            for event in order {
+                sim.iteration += 1;
+                let mut frozen = [false; 2];
+                if event == 0 {
+                    sim.bind_sites(
+                        rules,
+                        [Endpoint::new(0, 1), Endpoint::new(1, 1)],
+                        &mut frozen,
+                    )
+                    .unwrap();
+                    assert_eq!(sim.links().count(), 1, "{order:?}");
+                } else {
+                    let i = event - 1;
+                    sim.attach(plane, i, sim.members(i), &mut frozen, &mut free)
+                        .unwrap();
+                    assert!(sim.sites.attached[i], "{order:?}");
+                }
+                sim.validate_sites(rules).unwrap();
+            }
+            assert_eq!(sim.surface_bound(), 2);
+            assert_eq!(sim.association_count(), 3);
+            let group = [0, 1];
+            let body = sim.component_body(&group).unwrap();
+            assert_eq!(body.dr[..2], [0.; 2]);
+            let drag = 2. * (0.5f64.cbrt().recip() + 0.01f64.cbrt().recip());
+            assert!((body.dr[2] - drag.powi(-3)).abs() < 1e-16);
+            for _ in 0..16 {
+                sim.particles = sim.move_sites(&group).unwrap();
+                sim.validate_sites(rules).unwrap();
+            }
+        }
+    }
+
     #[test]
     fn implicit_dimer_capture_in_both_orders_and_release() {
         let model = implicit_model();

@@ -350,7 +350,7 @@ Compare the serial behavior of two states on one type in both particle orders. V
 1. Preserve the current two-rod v10 behavior first. In site_rules.rs and reservoir.rs identify each explicit template’s surface product, anchor site and release parameters from the compiled endpoints. Remove assumptions that the contact is always at offset 1 and that product index equals template index. Reject ambiguous contacts and keep existing spherical constraints until tested.
 2. Verify that permuting the input product declarations preserves physical observables after remapping columns. For each accepted mapping, exercise release, capture and restart with the original v10 fixtures. Check event logging, counting and angle projection for any additional hard-coded endpoint indices.
 3. Add a single explicit rigid template with one anchor and spectator sites. Collect independent serial controls for both a free and an attached body. Compute surface drag from the actual members. Check the geometry of all spectator coordinates on restore and after rotation. Only widen the parser after the runtime checks pass.
-4. Extend the secondary inventory one supported combination at a time. The current 22 implicit-template failures cover several different model shapes. Multiple anchors, surface clusters, stateful templates and compartment geometry each need separate validation.
+4. Extend the secondary inventory one supported combination at a time. The initial 22 implicit-template failures cover several different model shapes. Multiple anchors, surface clusters, stateful templates and compartment geometry each need separate validation.
 
 ### One rigid body type with a single planar anchor
 
@@ -359,3 +359,15 @@ Start with the implicit plane, isotropic translation, no rotation during free mo
 ### Single explicit type with a planar anchor and a soluble pair
 
 Use the two equivalent ffl inputs as short serial references. Check the original population first. Use a far-separated baseline for rotated site offsets, then reproduce a controlled contact, a repeated release, and plane capture. Map products from endpoints, account for the carrier in translational and rotational drag, and preserve count and observable labels. Keep both v8 and v10 contracts for the existing model families. Support only geometries with a validated orientation path. Compare actual state transitions in addition to free diffusion.
+
+### Checks for the rotating surface pair
+
+Keep separate controls for a pair of independent surface captures, a rejection on a crowded surface, a solution encounter near the plane and an encounter after both bodies have attached. A successful join must preserve both downward directions, all spectator sites and the explicit link length. Check all six orders of the three events. Under PBS sample 4,096 one-step proposals per occupancy and compare the translational and rotational second moments to the corresponding drag coefficients. Corrupt one pose while preserving the bond length to verify the checkpoint reader independently of the file checksum.
+
+### Rate changes on restart
+
+The secondary inventory includes a reactions-only add file. Recognize this as an overlay and report its structure separately from complete inputs. Check the C++ handling of conditional rates before accepting a rate change. Start with exact matches on reversible, stateless pairs using intrinsic rates. Preserve geometry, time, IDs, occupancy and the RNG. Reject changes to model structure, ambiguous matches and unrecognized fields. Derive a new fingerprint and distinguish loading the original checkpoint from continuing a checkpoint already written with new rates. Recompute any derived kernels and address surviving encounter weights explicitly. Validate a rate change while an edge is occupied and once more during an unbound encounter. A parsed overlay alone cannot establish that its original C++ restart is importable.
+
+### Multiple rigid types sharing a plane
+
+The two equivalent fel inputs require a second mobile type with no direct anchor. First check mobility and event streams for free motion with distinct templates, including particles which have no eligible surface contact. Validate auxiliary occupancy and rate-only exclusions in the bulk, then check motion of anchored complexes with indirect members. Extend the graph and event-size validation before accepting components larger than dimers. Test every product with a controlled encounter, retain the full-population control, and compare restart continuations after different binding orders.

@@ -198,8 +198,15 @@ impl EventTables {
         for n in self.columns.values_mut() {
             *n = 0;
         }
-        if sim.model.reservoir().is_some() {
+        for n in self.labels.values_mut() {
+            *n = 0;
+        }
+        if let Some(plane) = sim.model.reservoir() {
+            let products = &sim.model.assembly.as_ref().unwrap().products;
             for (p, &attached) in sim.particles.iter().zip(&sim.sites.attached) {
+                if let Some(label) = &products[plane.product(p.kind)].observable {
+                    *self.labels.get_mut(label).expect("known observable") += usize::from(attached);
+                }
                 *self
                     .columns
                     .get_mut(&[0, p.kind])
@@ -207,9 +214,6 @@ impl EventTables {
             }
         } else if sim.model.uses_implicit_surface() {
             self.columns.insert([0, 1], sim.surface_bound());
-        }
-        for n in self.labels.values_mut() {
-            *n = 0;
         }
         for &(a, b) in &sim.complexes.dynamic_bonds {
             if let Some(label) = sim
@@ -228,7 +232,12 @@ impl EventTables {
                 .get_mut(&key)
                 .expect("validated bond has a rule") += 1;
         }
-        if let Some(out) = &mut self.observables {
+        // The serial writer emits a zero-time sample only for a single label.
+        if let Some(out) = self
+            .observables
+            .as_mut()
+            .filter(|_| sim.iteration != 0 || self.labels.len() == 1)
+        {
             write!(out, "{time}")?;
             for n in self.labels.values() {
                 write!(out, ",{n}")?;

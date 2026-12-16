@@ -138,6 +138,28 @@ fn verify_trace<'a>(
                     (a[2].parse::<f64>().unwrap() - b[2].parse::<f64>().unwrap()).abs() <= 1.01e-6
                 );
             }
+        } else if hash != raw && base == surface_pair::DIR && name == "two" && step == 10 {
+            let saved = fs::read_to_string(Path::new(base).join("two-last.xyz")).unwrap();
+            assert_eq!(format!("{:016x}", digest(&saved)), raw);
+            assert_eq!(frame.len(), 12);
+            for (i, (a, b)) in frame.iter().zip(saved.split_inclusive('\n')).enumerate() {
+                let axis = match i {
+                    6 => 1,
+                    11 => 2,
+                    _ => {
+                        assert_eq!(*a, b);
+                        continue;
+                    }
+                };
+                let mut a = a.split_whitespace().collect::<Vec<_>>();
+                let b = b.split_whitespace().collect::<Vec<_>>();
+                assert!(
+                    (a[axis].parse::<f64>().unwrap() - b[axis].parse::<f64>().unwrap()).abs()
+                        <= 1.01e-6
+                );
+                a[axis] = b[axis];
+                assert_eq!(a, b);
+            }
         } else if hash != raw && base == sphere_rod::DIR {
             sphere_rod::compare_coordinates(name, step, frame, raw, digest);
         } else if hash != raw {
@@ -3394,6 +3416,243 @@ mod surface_body {
             let tmp = prepare("fixed", 0, "capture");
             tmp.replace("A.mol", from, to);
             assert!(Model::load(tmp.input()).is_err(), "{to}");
+        }
+    }
+}
+
+mod surface_pair {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/surface_pair";
+    const EXAMPLE: &str = "../sample_inputs/clathrin_pioneer/ffl";
+
+    fn prepare(case: &str) -> Temp {
+        let tmp = Temp::new();
+        for file in ["p.mol", "f.mol"] {
+            fs::copy(Path::new(EXAMPLE).join(file), tmp.0.join(file)).unwrap();
+        }
+        fs::copy(Path::new(DIR).join(format!("{case}.inp")), tmp.input()).unwrap();
+        tmp
+    }
+
+    #[test]
+    fn rigid_surface_pair_replays_serial_frames_and_tables() {
+        for name in [
+            "population",
+            "far",
+            "near",
+            "contact",
+            "cycle",
+            "capture",
+            "escape",
+            "two",
+            "crowded",
+            "soluble",
+        ] {
+            let tmp = prepare(name);
+            let model = Model::load(tmp.input()).unwrap();
+            let population = if name == "population" { 13 } else { 2 };
+            let model = if name == "population" {
+                model.with_serial_neighbors().unwrap()
+            } else {
+                model
+            };
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                name,
+                || {
+                    if name == "population" {
+                        Simulation::new(&model, 123)
+                    } else {
+                        Simulation::with_coordinates(
+                            &model,
+                            123,
+                            Path::new(DIR).join(format!("{name}.txt")),
+                        )
+                    }
+                    .unwrap()
+                },
+                |sim, counts| {
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 10 "));
+                    assert_eq!(sim.surface_free(), Some(counts[0]));
+                    assert_eq!(sim.surface_bound(), counts[5]);
+                    assert_eq!(sim.links().count(), counts[6]);
+                    assert_eq!(counts[0] + counts[5], 10000);
+                    assert_eq!(counts[1] + counts[5], population);
+                    assert_eq!(counts[2] + 2 * counts[6], population);
+                    assert_eq!(counts[3..5], [population; 2]);
+                },
+            );
+            for (file, table) in [
+                ("bound_pair_time.dat", "pairs"),
+                ("event_counters_time.dat", "events"),
+                ("observables_time.dat", "observables"),
+            ] {
+                assert_eq!(
+                    fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                    fs::read_to_string(Path::new(DIR).join(format!("{name}-{table}.txt"))).unwrap(),
+                    "{name} {table}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn two_anchored_bodies_join_and_resume_at_each_step() {
+        let tmp = prepare("crowded");
+        tmp.replace("short.inp", "onRate3Dka = 100000000", "onRate3Dka = 30000");
+        let coords = tmp.0.join("planar.txt");
+        let text = fs::read_to_string(Path::new(DIR).join("crowded.txt")).unwrap();
+        assert!(text.contains("-4.989"));
+        fs::write(&coords, text.replace("-4.989", "-7.009")).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+        let mut split = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+        let checkpoint = tmp.0.join("split.rsdat");
+        for step in 1..=10 {
+            sim.step().unwrap();
+            split.step().unwrap();
+            assert_eq!(sim.surface_bound(), 2);
+            assert_eq!(sim.surface_free(), Some(9998));
+            assert_eq!(sim.links().count(), usize::from(step >= 2));
+            assert_eq!(sim.association_count(), if step >= 2 { 3 } else { 2 });
+            fs::write(&checkpoint, split.snapshot()).unwrap();
+            split = Simulation::restore(&model, &checkpoint).unwrap();
+            assert_eq!(sim.snapshot(), split.snapshot());
+        }
+    }
+    #[test]
+    fn reversed_products_and_shared_observable_survive_a_split() {
+        for name in ["cycle", "escape"] {
+            let tmp = prepare(name);
+            let src = fs::read_to_string(tmp.input()).unwrap();
+            let (head, rules) = src.split_once("start reactions\n").unwrap();
+            let (first, second) = rules.split_once("    #### FCHo1/2 -").unwrap();
+            let (_, second) = second.split_once('\n').unwrap();
+            let second = second.split_once("end reactions").unwrap().0;
+            let reordered = format!("{head}start reactions\n{second}{first}end reactions\n");
+            fs::write(
+                tmp.input(),
+                reordered.replace("observeLabel = fp", "observeLabel = ff"),
+            )
+            .unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(
+                &model,
+                123,
+                Path::new(DIR).join(format!("{name}.txt")),
+            )
+            .unwrap();
+            let first = tmp.0.join("first");
+            sim.run_to(5, &first).unwrap();
+            let rest = tmp.0.join("rest");
+            let mut split = Simulation::restore(&model, first.join("restart.rsdat")).unwrap();
+            split.run_to(10, &rest).unwrap();
+            for (dir, start) in [(&first, 0), (&rest, 5)] {
+                let obs = fs::read_to_string(dir.join("observables_time.dat")).unwrap();
+                let counts = fs::read_to_string(dir.join("copy_numbers_time.dat")).unwrap();
+                assert_eq!(obs.lines().next(), Some("Time (s),ff"));
+                assert!(counts
+                    .lines()
+                    .next()
+                    .unwrap()
+                    .ends_with("f(ff!1).f(ff!1),f(fl!1).p(head!1)"));
+                assert_eq!(obs.lines().count(), 7);
+                assert_eq!(counts.lines().count(), 7);
+                for (j, (line, copy)) in obs.lines().skip(1).zip(counts.lines().skip(1)).enumerate()
+                {
+                    let bound = (start + j) % 2;
+                    assert_eq!(line, format!("{},{bound}", copy.split(',').next().unwrap()));
+                    let expected = if name == "cycle" {
+                        format!(",{bound},0")
+                    } else {
+                        format!(",0,{bound}")
+                    };
+                    assert!(copy.ends_with(&expected));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn rotated_link_with_intact_sites_and_valid_checksum_is_rejected() {
+        let tmp = prepare("contact");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, Path::new(DIR).join("contact.txt")).unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 1);
+        let snapshot = sim.snapshot();
+        let (_, body) = snapshot.split_once('\n').unwrap();
+        let mut lines = body.lines().map(str::to_owned).collect::<Vec<_>>();
+        let mut row = lines[2]
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        // Turn one entire body through pi around the z axis at the bond endpoint.
+        for axis in 0..2 {
+            let center = row[2 + axis].parse::<f64>().unwrap();
+            let leg = row[8 + axis].parse::<f64>().unwrap();
+            row[2 + axis] = (center + 2. * leg).to_string();
+            for i in (5 + axis..17).step_by(3) {
+                row[i] = (-row[i].parse::<f64>().unwrap()).to_string();
+            }
+        }
+        lines[2] = row.join(" ");
+        let changed = lines.join("\n") + "\n";
+        let checksum = digest_bytes(changed.as_bytes());
+        let file = tmp.0.join("bad.rsdat");
+        fs::write(&file, format!("NERDSS-RS 10 {checksum:016x}\n{changed}")).unwrap();
+        let err = Simulation::restore(&model, file).err().unwrap();
+        assert!(err.contains("invalid surface dimer orientation"), "{err}");
+    }
+    #[test]
+    fn both_original_inputs_resume_in_default_neighbor_mode() {
+        for base in [EXAMPLE, "../sample_inputs/clathrin_pioneer"] {
+            let model = Model::load(Path::new(base).join("parmsffl.inp")).unwrap();
+            assert!(model.uses_localization() && model.uses_implicit_surface());
+            let mut full = Simulation::new(&model, 123).unwrap();
+            let tmp = Temp::new();
+            for _ in 0..5 {
+                full.step().unwrap();
+            }
+            let path = tmp.0.join("mid");
+            fs::write(&path, full.snapshot()).unwrap();
+            let mut split = Simulation::restore(&model, &path).unwrap();
+            for _ in 5..10 {
+                full.step().unwrap();
+                split.step().unwrap();
+            }
+            assert_eq!(full.snapshot(), split.snapshot());
+        }
+    }
+
+    #[test]
+    fn reject_unsupported_surface_topologies_and_motion() {
+        for (file, old, new) in [
+            ("f.mol", "0.5,0.5,0.5", "0.5,0.5,0.1"),
+            ("f.mol", "-0.0001", "0.0001"),
+            ("f.mol", "5.0000    0.0000", "5.0000    1.0000"),
+            ("p.mol", "0, 0, 0.01", "0.01, 0, 0.01"),
+            ("model", "f(ff)", "f(fl)"),
+            ("model", "M_PI,M_PI,nan,nan,0", "M_PI,M_PI,nan,nan,M_PI"),
+            ("model", "700,700,1000", "15,700,1000"),
+            (
+                "model",
+                "f(ff) + f(ff) <-> f(ff!1).f(ff!1)",
+                "f(ff) + f(fk) <-> f(ff!1).f(fk!1)",
+            ),
+        ] {
+            let tmp = prepare("near");
+            let path = if file == "model" {
+                tmp.input()
+            } else {
+                tmp.0.join(file)
+            };
+            let src = fs::read_to_string(&path).unwrap();
+            assert!(src.contains(old));
+            fs::write(path, src.replace(old, new)).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{file} {new}");
         }
     }
 }

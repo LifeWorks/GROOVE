@@ -27,13 +27,13 @@ sample_inputs/clathrin_pioneer/ap2clafchoeps/parms.inp	fresh	5	47	pip2.mol: unsu
 sample_inputs/clathrin_pioneer/ap2clafchoeps4site/parms.inp	fresh	5	50	pip2.mol: unsupported isimplicitlipid=true
 sample_inputs/clathrin_pioneer/fel/parmsfel.inp	fresh	3	6	p.mol: unsupported isimplicitlipid=true
 sample_inputs/clathrin_pioneer/fela/parmsfela.inp	fresh	4	8	p.mol: unsupported isimplicitlipid=true
-sample_inputs/clathrin_pioneer/ffl/parmsffl.inp	fresh	2	2	p.mol: unsupported isimplicitlipid=true
+sample_inputs/clathrin_pioneer/ffl/parmsffl.inp	fresh	2	2	ok
 sample_inputs/clathrin_pioneer/macro/parmsMacroRate.inp	fresh	3	41	pip2.mol: unsupported isimplicitlipid=true
 sample_inputs/clathrin_pioneer/parms.inp	fresh	3	41	missing template pip2.mol
 sample_inputs/clathrin_pioneer/parmsMacroRate.inp	fresh	3	41	missing template pip2.mol
 sample_inputs/clathrin_pioneer/parmscross.inp	fresh	5	48	p.mol: unsupported isimplicitlipid=true
 sample_inputs/clathrin_pioneer/parmsfel.inp	fresh	3	6	p.mol: unsupported isimplicitlipid=true
-sample_inputs/clathrin_pioneer/parmsffl.inp	fresh	2	2	p.mol: unsupported isimplicitlipid=true
+sample_inputs/clathrin_pioneer/parmsffl.inp	fresh	2	2	ok
 sample_inputs/clathrin_pioneer/test/parmscross.inp	fresh	5	48	p.mol: unsupported isimplicitlipid=true
 sample_inputs/compartment/clath_compartment.inp	fresh	2	8	unsupported hascompartment=true
 sample_inputs/enzyme/parms_clat_enzyme.inp	fresh	4	12	pip2.mol: expected a planar point with isotropic xy diffusion, no rotation or states

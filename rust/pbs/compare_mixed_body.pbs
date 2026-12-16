@@ -24,6 +24,10 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    surface_pair)
+        cases=(population far near contact cycle capture escape two crowded soluble)
+        if [[ -d "$ref/planar" ]]; then cases+=(planar); fi
+        ;;
     state) cases=(left right cycle partial free chance population) ;;
     mixed) cases=(population far near contact default cycle) ;;
     bound) cases=({contact,cycle,third}-{false,true}) ;;
@@ -40,7 +44,11 @@ for case in "${cases[@]}"; do
     out="$run/$case"
     sha256sum "$src"/*.mol "$src/cpp.inp" "$src/cpp.trace"
     "$run/cargo/debug/nerdss-rs" -f "$src/cpp.inp" -s 123 "${args[@]}" --out "$out"
-    python3 -B rust/pbs/compare_short.py "$src" "$out" || bad=1
+    check=()
+    if [[ "${SUITE:-mixed}" == surface_pair ]]; then
+        check+=(--surface-pair)
+    fi
+    python3 -B rust/pbs/compare_short.py "$src" "$out" "${check[@]}" || bad=1
 done
 sha256sum --check --quiet "$run/manifest.sha256"
 exit "$bad"

@@ -84,6 +84,24 @@ pub(crate) fn validate_pose(t: &crate::input::Template, offsets: &[Vec3]) -> Res
     }
     Ok(())
 }
+// A symmetric surface dimer has theta = pi at each end and equal
+// template normals. A correct link length alone cannot establish either.
+pub(crate) fn validate_surface_dimer(
+    a: &Particle,
+    b: &Particle,
+    site: usize,
+    anchor: usize,
+) -> Result<()> {
+    let endpoint = |p: &Particle| add(p.center, p.offsets[site]);
+    let axis = unit(sub(endpoint(b), endpoint(a)))?;
+    if distance(axis, unit(a.offsets[site])?) > 1e-7
+        || distance(axis, unit(b.offsets[site])?.map(|x| -x)) > 1e-7
+        || distance(unit(a.offsets[anchor])?, unit(b.offsets[anchor])?) > 1e-7
+    {
+        return Err("invalid surface dimer orientation".into());
+    }
+    Ok(())
+}
 fn world_normal(base: &[Vec3], offsets: &[Vec3], normal: Vec3) -> Result<Vec3> {
     let i = base
         .iter()
@@ -200,6 +218,7 @@ fn orient_on_surface(
     let fast = 1 - slow;
     let before = groups.each_ref().map(|g| g.leg());
     let saved = groups[slow].members[0].1.center;
+    let normal = groups[slow].normal;
     angles.orient(groups, |_| {})?;
     let pivot = groups[slow].members[0].1.center;
     let from = unit(groups[slow].leg())?;
@@ -215,6 +234,15 @@ fn orient_on_surface(
             p.center = add(saved, sub(p.center, pivot));
         }
     }
+    // An axial rod has no roll constraint. A rigid body's surface normal
+    // fixes the remaining rotation around the restored binding leg.
+    if normal != [0.; 3] {
+        let now = groups[slow].normal;
+        let roll = dot(to, cross(now, normal)).atan2(dot(now, normal));
+        for group in groups.iter_mut() {
+            group.turn(saved, to, roll);
+        }
+    }
     let midpoint = add(groups[0].anchor(), groups[1].anchor()).map(|v| v / 2.);
     let a = unit(before[fast])?;
     let b = unit(groups[fast].leg())?;
@@ -224,7 +252,11 @@ fn orient_on_surface(
     if axis[2] > -1e-9 {
         displacement = -displacement;
     }
-    let d = groups.each_ref().map(|g| g.d.iter().sum::<f64>());
+    let d = if groups[0].dr + groups[1].dr > 1e-11 {
+        groups.each_ref().map(|g| g.dr)
+    } else {
+        groups.each_ref().map(|g| g.d.iter().sum::<f64>())
+    };
     let rotation = displacement * d[slow] / (d[0] + d[1]);
     for group in groups.iter_mut() {
         group.turn(midpoint, [0., 0., 1.], rotation);
@@ -604,7 +636,7 @@ impl Simulation<'_> {
             site: endpoint.site,
             normal,
             d,
-            dr: body.dr[0],
+            dr: if d[2] == 0. { 0. } else { body.dr[0] },
         })
     }
 
@@ -696,7 +728,7 @@ impl Simulation<'_> {
         match anchored {
             [false, false] => angles.orient(&mut groups, |_| {})?,
             // The allowed surface-bound rods are already parallel to z.
-            [true, true] => {}
+            [true, true] if !self.model.wide_sites() => {}
             _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
         }
         let separation = distance(groups[0].anchor(), groups[1].anchor());

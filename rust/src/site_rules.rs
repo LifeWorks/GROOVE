@@ -232,12 +232,9 @@ impl Product {
         } else {
             parse_geometry(&mut fields)?
         };
-        if local {
-            let target = if templates[kinds[1]].planar || templates[kinds[1]].implicit {
-                PI
-            } else {
-                0.
-            };
+        let surface = templates[kinds[1]].planar || templates[kinds[1]].implicit;
+        if local && (surface || !wide) {
+            let target = if surface { PI } else { 0. };
             if angles
                 .theta
                 .iter()
@@ -251,7 +248,7 @@ impl Product {
         } else {
             angles.validate_template(kinds.map(|kind| &templates[kind]), sites)?;
         }
-        let mixed = local && (templates[kinds[1]].planar || templates[kinds[1]].implicit);
+        let mixed = local && surface;
         let diffusion = if mixed {
             templates[kinds[0]].d[0] + 2. * templates[kinds[1]].d[0] / 3.
         } else {
@@ -414,6 +411,85 @@ impl Product {
 }
 
 impl Assembly {
+    // A single symmetric pair site bounds the explicit graph to dimers.
+    // The other active site consumes a virtual carrier independently.
+    pub fn surface_pair(
+        rows: Vec<Reaction>,
+        templates: &[Template],
+        dt: f64,
+        size: Vec3,
+        separation: f64,
+        max_move: f64,
+    ) -> Result<Self> {
+        let [m, t] = templates else {
+            return Err("expected one carrier and one rigid body".into());
+        };
+        if !m.implicit
+            || t.implicit
+            || rows.len() != 2
+            || max_move <= 0.
+            || m.check_overlap
+            || m.sites.len() != 1
+            || m.sites[0].offset[2] <= 0.
+            || m.sites[0].offset != [0., 0., m.sites[0].offset[2]]
+            || m.d[0] <= 0.
+            || m.d != [m.d[0], m.d[0], 0.]
+            || m.dr != [0., 0., m.dr[2]]
+            || !(3..=64).contains(&t.sites.len())
+            || t.d[0] <= m.d[0]
+            || t.d != [t.d[0]; 3]
+            || t.dr != [t.dr[0]; 3]
+            || templates.iter().any(|x| {
+                x.mass <= 0.
+                    || x.transitions.is_some()
+                    || x.sites.iter().any(|s| !s.states.is_empty())
+            })
+        {
+            return Err("expected a stateless isotropic body and a planar carrier".into());
+        }
+        let offsets: Vec<_> = t.sites.iter().map(|s| s.offset).collect();
+        crate::angles::validate_pose(t, &offsets)?;
+        let products = rows
+            .into_iter()
+            .map(|row| Product::compile(row, templates, dt, true, &[]))
+            .collect::<Result<Vec<_>>>()?;
+        let anchor = products
+            .iter()
+            .find(|p| p.kinds == [1, 0])
+            .ok_or("missing planar attachment")?;
+        let pair = products
+            .iter()
+            .find(|p| p.kinds == [1, 1] && p.sites[0] == p.sites[1])
+            .ok_or("missing symmetric soluble pair")?;
+        let a = offsets[anchor.sites[0]];
+        let b = offsets[pair.sites[0]];
+        if a[2] >= 0.
+            || a != [0., 0., a[2]]
+            || offsets.iter().any(|v| v[2] < a[2])
+            || b[2] != 0.
+            || b == [0.; 3]
+            || pair.angles.theta != [Some(PI); 2]
+            || pair.angles.phi != [None; 2]
+            || pair.angles.omega != Some(0.)
+            || pair.angles.normals != [[0., 0., 1.]; 2]
+        {
+            return Err(
+                "expected a downward anchor and a perpendicular symmetric pair site".into(),
+            );
+        }
+        Ok(Self {
+            local: true,
+            reservoir: Some(crate::reservoir::Reservoir::new(
+                templates, dt, size, &products, false,
+            )?),
+            radius: anchor.radius.max(pair.radius),
+            loop_cutoff: anchor.loop_cutoff.max(pair.loop_cutoff),
+            products,
+            separation,
+            max_move,
+        })
+    }
+
     pub fn localization(
         rows: Vec<Reaction>,
         templates: &[Template],

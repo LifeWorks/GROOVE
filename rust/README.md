@@ -289,7 +289,7 @@ target/debug/nerdss-rs -f sample_inputs/clathrin_coat/cooperative_flat_clat.dir/
 
 This sample combines 45 declarations into six bound products and one shared observable. Two-site bulk templates still require full declarations. Auxiliary conditions are unavailable for membrane networks.
 
-Use observeLabel to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. With no labels the writer creates an empty file, matching the serial output. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
+Use observeLabel to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. With no labels the writer creates an empty file. The serial writer includes the zero-time row for one label and omits it for multiple labels. A segment starting later includes the current counts at its first sample. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
 
 ## Implicit plane
 
@@ -317,6 +317,26 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 Use `Simulation::surface_bound()` and `surface_free()` for occupancy. Particle IDs, coordinates and explicit graph links exclude the implicit sites. Copy numbers, pair counts and association events include them. The monomer table reports the explicit particles. The legacy table has an additional carrier entry without a column label. V8 stores one occupancy bit per explicit particle, cumulative events and the full random stream. Restore checks rod geometry, pose on the surface, available capacity and event totals. Only explicit particles may receive coordinates.
 
 The library type `SurfaceKernel3D` provides the bulk capture area, planar binding probability, dissociation probability, reflection offset and spherical compartment crossing probability. Rates passed to its constructor are intrinsic, before the half-space factor of two. Use nanometers and microseconds except for the off rate in inverse seconds. The compartment calculation takes a radial coordinate with the boundary itself treated as entry. It does not enable compartment input files.
+
+### Planar capture and a symmetric rigid pair
+
+The two copies of `clathrin_pioneer/ffl/parmsffl.inp` describe the same four-site body and implicit carrier. Run a short segment from the repository root with the following commands. The original input requests 50 million iterations. Use PBS for a long run.
+
+```bash
+work=$(mktemp -d)
+input=sample_inputs/clathrin_pioneer/ffl/parmsffl.inp
+target/debug/nerdss-rs -f "$input" --check
+target/debug/nerdss-rs -f "$input" -s 123 --until 5 --out "$work/start"
+target/debug/nerdss-rs -f "$input" -r "$work/start/restart.rsdat" --until 10 --out "$work/rest"
+target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/full"
+cmp "$work/rest/restart.rsdat" "$work/full/restart.rsdat"
+```
+
+Use a reflecting box with `overlapSepLimit`, a single upward carrier site and one stateless mobile type with 3 to 64 sites. The downward anchor is the lowest site. The pair site is perpendicular to the anchor and binds its counterpart on another body. The pair angles are π, π, unconstrained, unconstrained and zero with both normals along positive z. This permits at most one explicit link per body. Declare either product first. Keep the body first within the surface rule. Both products accept paired macro rates or intrinsic rates.
+
+The carrier can rotate around z. Each occupied anchor adds drag and removes one carrier from the available pool. After capture the body can move and spin in the plane. Capturing a dimer moves both members. With `checkOverlap` enabled a capture can fail because of center separation or a site approaching a neighbor within 1 nm, including a nonbinding site. The v10 checkpoint stores the explicit graph, occupancy flags, site order and counters. It checks both the pose of each body and the relative orientation across a bond.
+
+The two example labels `ff` and `fp` count live explicit links and occupied anchors. Sharing a label sums both counts. The short reference cases exercise individual events and restarts. Long-run kinetics and larger networks still require separate validation.
 
 ## Single-site propagation
 
