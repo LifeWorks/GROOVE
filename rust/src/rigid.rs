@@ -62,6 +62,16 @@ pub(crate) fn propagate_owned(
     rng: &mut Rng,
     owned: bool,
 ) -> Result<()> {
+    let body = component(model, particles, indices)?;
+    let translation = rng.displacement(body.d, model.dt);
+    let angles = rng.displacement(body.dr, model.dt);
+    if !owned {
+        return Ok(());
+    }
+    move_component(model, particles, indices, body.center, translation, angles)
+}
+
+pub(crate) fn component(model: &Model, particles: &[Particle], indices: &[usize]) -> Result<Body> {
     let mut body = Body::properties(indices.iter().map(|&i| {
         let p = &particles[i];
         let t = &model.templates[p.kind];
@@ -74,19 +84,25 @@ pub(crate) fn propagate_owned(
         let d = crate::plane::quantize(body.d[0]);
         body.d = [d, d, 0.];
     }
-    let translation = rng.displacement(body.d, model.dt);
-    let angles = rng.displacement(body.dr, model.dt);
-    if !owned {
-        return Ok(());
-    }
+    Ok(body)
+}
+
+pub(crate) fn move_component(
+    model: &Model,
+    particles: &mut [Particle],
+    indices: &[usize],
+    center: Vec3,
+    translation: Vec3,
+    angles: Vec3,
+) -> Result<()> {
     let compartment = model.compartment.as_ref();
     let interior = compartment.filter(|_| particles[indices[0]].kind == 1);
     if let Some(radius) = model.sphere_radius().or_else(|| interior.map(|c| c.radius)) {
         let q = euler(angles);
         let mut group: Vec<_> = indices.iter().map(|&i| particles[i].clone()).collect();
         for p in &mut group {
-            let rel = rotate(q, std::array::from_fn(|k| p.center[k] - body.center[k]));
-            p.center = std::array::from_fn(|k| body.center[k] + rel[k]);
+            let rel = rotate(q, std::array::from_fn(|k| p.center[k] - center[k]));
+            p.center = std::array::from_fn(|k| center[k] + rel[k]);
             for site in &mut p.offsets {
                 *site = rotate(q, *site);
             }
@@ -97,23 +113,16 @@ pub(crate) fn propagate_owned(
         }
         return Ok(());
     }
-    apply(
-        particles,
-        indices,
-        body.center,
-        model.size,
-        translation,
-        angles,
-    )?;
+    apply(particles, indices, center, model.size, translation, angles)?;
     if let Some(c) = compartment {
         let p = &mut particles[indices[0]];
         if !c.accepts(0, p.center) {
             p.center = c
                 .mirror(p.center)
                 .filter(|&center| c.accepts(0, center))
-                .unwrap_or(body.center);
+                .unwrap_or(center);
             if !p.inside(model.size) {
-                p.center = body.center;
+                p.center = center;
             }
         }
     }

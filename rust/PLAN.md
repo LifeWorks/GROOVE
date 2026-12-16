@@ -531,3 +531,7 @@ Support selecting one complete template directory from the CLI and library. The 
 ### Fixed components on local motion workers
 
 Extend local MPI motion to rigid bodies with persistent links. Keep the existing message for unlinked populations. Sample free particles in slot order then components in stable member order. Route each complete component and a single translation and rotation to the slab containing its lowest ID. Use the serial transform for reflection and rotation. Validate owners, counts, IDs, lengths and finite draws before commit. Cover mixed free and linked particles, rings, migration, restarts, rank output, corrupt requests and rollback with the serial and replicated controls.
+
+### Local motion for the single implicit surface
+
+Share proposal generation and coordinate transforms across serial, replicated and local MPI. Retain release, capture, capacity, event logging and carrier position on rank zero. Only distribute free and bound movement, preserving draw order, legacy checkpoint behavior and the first-step carrier proposal. Compare plane and sphere controls including a two-site rod, idle owners and restarts. Keep dynamic assembly contacts on the existing local search path.

@@ -10,6 +10,40 @@ fn work_header(m: &Model, step: u64, domain: Partition, rank: usize, n: usize) -
     out
 }
 
+fn read_member(m: &Model, rows: &mut &[u8]) -> Result<Particle> {
+    let mut fields = *rows;
+    let id = ParticleId(take(&mut fields)?);
+    let kind = usize::try_from(take(&mut fields)?).map_err(|_| "invalid work type")?;
+    let t = m.templates.get(kind).ok_or("unknown work type")?;
+    let mut p = Particle {
+        id,
+        kind,
+        center: [0.; 3],
+        offsets: vec![[0.; 3]; t.sites.len()],
+        states: Vec::new(),
+    };
+    read_particle(rows, &mut p)?;
+
+    Ok(p)
+}
+
+fn read_motion(rows: &mut &[u8]) -> Result<(Vec3, Vec3)> {
+    let mut vector = || -> Result<Vec3> {
+        let mut v = [0.; 3];
+        for x in &mut v {
+            *x = f64::from_bits(take(rows)?);
+            if !x.is_finite() {
+                return Err("invalid work displacement".into());
+            }
+        }
+        Ok(v)
+    };
+    let delta = vector()?;
+    let angles = vector()?;
+
+    Ok((delta, angles))
+}
+
 fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) -> Result<Vec<u8>> {
     let (body, hash) = data
         .split_last_chunk::<8>()
@@ -17,50 +51,64 @@ fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) 
     if checksum(body) != u64::from_le_bytes(*hash) {
         return Err("bad work checksum".into());
     }
-    let head = work_header(m, step, domain, rank, 0);
+    let grouped = body.starts_with(b"NRSG");
+    let mut head = work_header(m, step, domain, rank, 0);
+    if grouped {
+        head[..4].copy_from_slice(b"NRSG");
+    }
     let mut rows = body
         .strip_prefix(&head[..head.len() - 8])
         .ok_or("wrong work header")?;
     let count = usize::try_from(take(&mut rows)?).map_err(|_| "invalid work count")?;
-    // Three identifiers, center and six draws, plus any site offsets.
-    if count > rows.len() / 96 {
+    // Each member has three identifiers and a center at minimum.
+    if count > rows.len() / if grouped { 48 } else { 96 } {
         return Err("truncated work records".into());
     }
     let mut result = packet_header(m.fingerprint, step, domain.ranks, rank, count);
-    for _ in 0..count {
-        let mut fields = rows;
-        let id = ParticleId(take(&mut fields)?);
-        let kind = usize::try_from(take(&mut fields)?).map_err(|_| "invalid work type")?;
-        let t = m.templates.get(kind).ok_or("unknown work type")?;
-        let mut p = Particle {
-            id,
-            kind,
-            center: [0.; 3],
-            offsets: vec![[0.; 3]; t.sites.len()],
-            states: Vec::new(),
+    let mut remaining = count;
+    let mut seen = std::collections::HashSet::new();
+    while remaining > 0 {
+        let len = if grouped {
+            usize::try_from(take(&mut rows)?).map_err(|_| "invalid group length")?
+        } else {
+            1
         };
-        read_particle(&mut rows, &mut p)?;
+        if len == 0 || len > remaining {
+            return Err("invalid work group size".into());
+        }
+        remaining -= len;
+        let mut p = read_member(m, &mut rows)?;
         if domain.at(p.center[0], m.size[0])? != rank {
             return Err("misrouted work".into());
         }
-        let mut vector = || -> Result<Vec3> {
-            let mut v = [0.; 3];
-            for x in &mut v {
-                *x = f64::from_bits(take(&mut rows)?);
-                if !x.is_finite() {
-                    return Err("invalid work displacement".into());
-                }
-            }
-            Ok(v)
-        };
-        let delta = vector()?;
-        let angles = vector()?;
-        if let Some(radius) = m.sphere_radius() {
-            crate::sphere::move_free(&mut p, delta, angles, radius)?;
-        } else {
-            p.move_box(m.size, delta, angles)?;
+        if grouped && !seen.insert(p.id) {
+            return Err("duplicate work member".into());
         }
-        write_particle(&mut result, &p);
+        if len == 1 {
+            let (delta, angles) = read_motion(&mut rows)?;
+            if let Some(radius) = m.sphere_radius() {
+                crate::sphere::move_free(&mut p, delta, angles, radius)?;
+            } else {
+                p.move_box(m.size, delta, angles)?;
+            }
+            write_particle(&mut result, &p);
+        } else {
+            let mut group = vec![p];
+            for i in 1..len {
+                let p = read_member(m, &mut rows)?;
+                if p.id <= group[i - 1].id || !seen.insert(p.id) {
+                    return Err("unordered or duplicate work member".into());
+                }
+                group.push(p);
+            }
+            let indices: Vec<_> = (0..len).collect();
+            let body = crate::rigid::component(m, &group, &indices)?;
+            let (delta, angles) = read_motion(&mut rows)?;
+            crate::rigid::move_component(m, &mut group, &indices, body.center, delta, angles)?;
+            for p in &group {
+                write_particle(&mut result, p);
+            }
+        }
     }
     if !rows.is_empty() {
         return Err("trailing work records".into());
@@ -96,7 +144,15 @@ pub(super) fn route_work(
 }
 
 impl Simulation<'_> {
-    fn requests(&mut self, domain: Partition, owners: &[Vec<usize>]) -> Vec<Vec<u8>> {
+    fn requests(&mut self, domain: Partition, owners: &mut [Vec<usize>]) -> Result<Vec<Vec<u8>>> {
+        let grouped = !self.complexes.groups.is_empty();
+        let mut targets = Vec::with_capacity(self.complexes.groups.len());
+        let mut counts: Vec<_> = owners.iter().map(Vec::len).collect();
+        for group in &self.complexes.groups {
+            let owner = domain.at(self.particles[group[0]].center[0], self.model.size[0])?;
+            counts[owner] += group.len();
+            targets.push(owner);
+        }
         let mut dest = vec![None; self.population()];
         let mut tasks = Vec::with_capacity(domain.ranks);
         for (rank, slots) in owners.iter().enumerate() {
@@ -105,8 +161,11 @@ impl Simulation<'_> {
                 self.iteration,
                 domain,
                 rank,
-                slots.len(),
+                counts[rank],
             ));
+            if grouped {
+                tasks[rank][..4].copy_from_slice(b"NRSG");
+            }
             for &slot in slots {
                 dest[slot] = Some(rank);
             }
@@ -117,8 +176,27 @@ impl Simulation<'_> {
             let Some(rank) = rank else { continue };
             let t = &self.model.templates[p.kind];
             let task = &mut tasks[rank];
+            if grouped {
+                put(task, 1);
+            }
             write_particle(task, p);
             for d in [t.d, t.dr] {
+                for x in self.rng.displacement(d, self.model.dt) {
+                    put(task, x.to_bits());
+                }
+            }
+        }
+        // Serial order is all free particles followed by whole components.
+        // Reply order follows this per-rank list, including any slot reuse.
+        for (group, rank) in self.complexes.groups.iter().zip(targets) {
+            let task = &mut tasks[rank];
+            put(task, group.len() as u64);
+            owners[rank].extend_from_slice(group);
+            for &slot in group {
+                write_particle(task, &self.particles[slot]);
+            }
+            let body = crate::rigid::component(self.model, &self.particles, group)?;
+            for d in [body.d, body.dr] {
                 for x in self.rng.displacement(d, self.model.dt) {
                     put(task, x.to_bits());
                 }
@@ -127,15 +205,17 @@ impl Simulation<'_> {
         for task in &mut tasks {
             seal(task);
         }
-        tasks
+        Ok(tasks)
     }
 
     fn dispatch_step(&mut self, team: &mut dyn Exchange, domain: Partition) -> Result<()> {
         let mut trial = self.clone();
         trial.bond_changes.clear();
         trial.step_independent(|s, skip| {
-            let owners = s.motion_owners(domain, |slot| skip[slot])?;
-            let requests = s.requests(domain, &owners);
+            let mut owners = s.motion_owners(domain, |slot| {
+                skip[slot] || s.complexes.linked(s.particles[slot].id)
+            })?;
+            let requests = s.requests(domain, &mut owners)?;
             let results = route_work(s.model, s.iteration, domain, team, requests)?;
             s.merge_motion(&owners, results)
         })?;
@@ -184,10 +264,8 @@ impl Simulation<'_> {
         rank_output: bool,
     ) -> Result<usize> {
         let contacts = m.rules.pair.is_some() || m.assembly.is_some();
-        if m.implicit.is_some()
-            || (!contacts && initial.as_ref().is_some_and(|s| s.complexes.len() != 0))
-        {
-            return Err("--local-motion requires independent unlinked particles".into());
+        if m.implicit.is_some() {
+            return Err("--local-motion requires independent particles or fixed links".into());
         }
         if team.rank() >= team.size()
             || (team.rank() == 0) != initial.is_some()
@@ -324,6 +402,73 @@ mod tests {
     }
 
     #[test]
+    fn local_groups_cross_slabs_and_preserve_serial_member_order() {
+        let m = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let d = Partition::new(8, 8).unwrap();
+        for file in ["pairs", "ring"] {
+            let mut serial =
+                Simulation::with_coordinates(&m, 123, "tests/fixtures/rigid/crossing.txt").unwrap();
+            serial
+                .load_links(format!("tests/fixtures/rigid/{file}.links"))
+                .unwrap();
+            let mut sim = serial.clone();
+            let mut team = Loopback {
+                model: &m,
+                step: 0,
+                replies: None,
+                damage: false,
+            };
+            let mut moved = false;
+            for _ in 0..40 {
+                let slab = |s: &Simulation<'_>| d.at(s.particles[0].center[0], m.size[0]).unwrap();
+                let old = slab(&serial);
+                serial.step().unwrap();
+                moved |= old != slab(&serial);
+                sim.dispatch_step(&mut team, d).unwrap();
+                assert_eq!(sim.snapshot(), serial.snapshot());
+            }
+            assert!(moved);
+            team.damage = true;
+            assert!(sim.dispatch_step(&mut team, d).is_err());
+            assert_eq!(sim.snapshot(), serial.snapshot());
+        }
+    }
+
+    #[test]
+    fn validate_component_lengths_members_and_ownership() {
+        let m = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut s = Simulation::new(&m, 123).unwrap();
+        s.load_links("tests/fixtures/rigid/pairs.links").unwrap();
+        s.particles[0].center[0] = -4.;
+        for p in &mut s.particles[1..] {
+            p.center[0] = 4.;
+        }
+        let d = Partition::new(2, 2).unwrap();
+        let mut owners = vec![vec![], vec![3]];
+        let tasks = s.requests(d, &mut owners).unwrap();
+        assert_eq!(owners, [vec![0, 1], vec![3, 2, 4]]);
+        let task = &tasks[0];
+        assert!(transform(&m, 0, d, 0, task).is_ok());
+        let start = work_header(&m, 0, d, 0, 0).len();
+        let first = start + 8;
+        let second = first + 48 + 24 * s.particles[0].offsets.len();
+        for (offset, bits) in [
+            (start, 0),
+            (start, 3),
+            (start, u64::MAX),
+            (first + 24, 4f64.to_bits()),
+            (first, 2),
+            (second, 0),
+            (task.len() - 16, f64::NAN.to_bits()),
+        ] {
+            let mut data = task[..task.len() - 8].to_vec();
+            data[offset..offset + 8].copy_from_slice(&bits.to_le_bytes());
+            seal(&mut data);
+            assert!(transform(&m, 0, d, 0, &data).is_err());
+        }
+    }
+
+    #[test]
     fn contact_workers_match_serial_and_roll_back_on_bad_replies() {
         for file in [
             "tests/fixtures/pair/short.inp",
@@ -363,9 +508,9 @@ mod tests {
         let m = Model::load("tests/fixtures/rigid/box.inp").unwrap();
         let mut sim = Simulation::new(&m, 123).unwrap();
         let d = Partition::new(2, 2).unwrap();
-        let owners = sim.motion_owners(d, |_| false).unwrap();
+        let mut owners = sim.motion_owners(d, |_| false).unwrap();
         let rank = usize::from(owners[0].is_empty());
-        let tasks = sim.requests(d, &owners);
+        let tasks = sim.requests(d, &mut owners).unwrap();
         let task = &tasks[rank];
         let apply = |data: &[u8]| transform(&m, 0, d, rank, data);
         assert!(apply(task).is_ok());

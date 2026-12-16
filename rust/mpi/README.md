@@ -53,7 +53,7 @@ Only rank zero loads the starting population. It retains the full graph, consume
 
 An `NRSH` request uses the motion header with the destination rank, new step number and global population. It carries the cutoff as f64 bits, then six words per site (particle ID, site, component ID and three coordinates), a site count and the checksum. Assembly uses the particle ID as the component key so the search can find loop closures. Inactive searches send a header with zero population followed directly by its checksum. Active searches respond with `NRSC` records, including an explicit zero count on empty ranks. Workers and the writer exchange data using two variable-length all-to-all operations per step.
 
-Use `--local-motion` for independent unlinked particles. The local worker options are mutually exclusive and require simulation output. A standalone `--contacts` query still uses the replicated search. Restart files remain portable between the modes and rank counts.
+Use `--local-motion` for independent particles and fixed components. The local worker options are mutually exclusive and require simulation output. A standalone `--contacts` query still uses the replicated search. Restart files remain portable between the modes and rank counts.
 
 ## Limits
 
@@ -65,11 +65,13 @@ See the [C++ MPI comparison](../TESTING.md#c-mpi-reference) for the separate ref
 
 ## Local motion on workers
 
-For an unlinked independent model, pass `--local-motion` to the MPI executable. Use the same launch command and fixtures as in the example above. You can omit this option when resuming an existing native checkpoint and add it again after another restart. Queries and linked or interacting models reject this option.
+For independent particles with optional fixed links, pass `--local-motion` to the MPI executable. Use the same launch command and fixtures as in the example above. You can omit this option when resuming an existing native checkpoint and add it again after another restart. Queries and models with dynamic binding reject this option.
 
 All ranks compare the model fingerprint and target iteration. Only the writer reads coordinates, links or a restart and initializes the simulation. Its validated start iteration is sent to the workers. Rank zero applies population events and draws the translation and rotation for each active body in serial order. It partitions this work by the current center. Two variable-length all-to-all exchanges send only each owner's work and return only that owner's results to rank zero. A worker needs no persistent particle state between steps. Rank zero retains the full population, output and checkpoint state. It also temporarily holds both old and new states for rollback. This mode still has a central memory limit, and each worker still loads the model and template files.
 
 An `NRSW` request uses the motion header with the destination rank and the number of active bodies. After each particle's site offsets are six f64 bit patterns for the translation and rotation. State labels stay with the writer. An idle rank gets a checked zero-record request. The reply is the usual `NRSX` record. Receivers validate packet checksums, header, record count, type, site count, owner and finite proposals. The writer verifies the expected ID sequence and container bounds before committing. MPI lengths and offsets have signed 32-bit limits in each direction.
+
+When a population contains fixed links, the request starts with `NRSG`. Its count is the total number of particles in the packet. Each group starts with its member count, then all members in ascending ID order and one translation and rotation for the whole group. A free particle uses a group of length one. Free particles consume draws in physical slot order, followed by components in the same order as the serial engine. The owner is determined by the first member, so the other members can be across a slab boundary. Workers recalculate the mass center and use the serial box or sphere transform. Duplicate and unordered members, empty groups and wrong destinations are errors. The writer retains the links across steps and restarts.
 
 ## Partitioned output
 

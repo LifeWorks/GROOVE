@@ -122,7 +122,7 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
             diff -qr "$out/suffix" "$out/halo_suffix"
             echo "local contacts $name"
             ;;
-        flat-*|rigid|growth|zero|reuse|free|wall|states|source|removal)
+        flat-*|rigid|linked|linked_sphere|ring|growth|zero|reuse|free|wall|states|source|removal)
             "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --local-motion --out "$out/local"
             diff -qr "$out/serial" "$out/local"
             "${launch[@]}" -np 2 "$parallel" "${common[@]}" -r "$out/prefix/restart.rsdat" --local-motion --out "$out/local_suffix"
@@ -131,7 +131,7 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
             ;;
     esac
     extra=()
-    if [[ "$name" == growth || "$name" == wall ]];then extra+=(--local-motion);fi
+    if [[ "$name" == growth || "$name" == wall || "$name" == linked_sphere ]];then extra+=(--local-motion);fi
     if [[ "$name" == point || "$name" == hexamer-cycle ]];then extra+=(--local-contacts);fi
     "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --rank-output "${extra[@]}" --out "$out/shards"
     python3 -B rust/pbs/mpi_output.py "$out/shards" "$out/serial" 4

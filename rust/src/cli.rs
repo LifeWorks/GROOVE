@@ -81,7 +81,7 @@ pub fn run(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --local-motion  Keep only assigned motion on workers for unlinked independent models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --local-motion  Keep only assigned motion on workers for free and fixed components\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -208,7 +208,7 @@ pub fn run(
     };
     let interacting = model.rules.pair.is_some() || model.assembly.is_some();
     if local_motion && interacting {
-        return Err("--local-motion requires independent unlinked particles".into());
+        return Err("--local-motion requires independent particles or fixed links".into());
     }
     if local_contacts && !interacting {
         return Err("--local-contacts requires pair or assembly rules".into());
