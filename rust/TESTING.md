@@ -1271,3 +1271,15 @@ nine random states, XYZ frames and count rows match the serial update.
 C++ also resumes Rust exports at steps 2 and 5. The `rate_restart`
 integration test checks native v4 to v13 continuation and model identity,
 checks all intermediate exports, and rejects a mismatched reactant label.
+
+### Coupled point restart exchange
+
+The point types job now includes 25 cases. Job 313056 compared all
+fresh frames and counts, 250 C++ imports into Rust and 75 C++ reloads
+against control continuations. The 13 coupled controls include both
+orders of the two states, zero, certain and intermediate chances of a
+change, free transitions, two products and population controls. The
+reader checks the coupled transition on both forward and reverse records
+and the following state declaration. The Rust tests cover altered
+indices, labels, chances, free rates and native continuation. The MPI
+suite resumes an exported step 1 pair with local contact searches.

@@ -652,3 +652,14 @@ endpoints, no-op, certain and intermediate changes, and a population
 run. Reject unsupported coupled removals and avoid reinterpreting a
 coupled change as a simple rate replacement. Test native and C++ readers
 and restart consistency with the original version in PBS.
+
+### Unlinked rigid particles in serial restart files
+
+Start with independent fixed stateless bodies and one or more offset
+sites. Confirm the per-site absolute and relative numbering, template
+bonds, radii, group motion and global coordinates in C++ records.
+Restore body offsets from world coordinates and validate the shape,
+orientation, boundaries and singleton ownership before accepting a
+snapshot. Compare an unmodified box and guarded sphere, resume in both
+directions and test malformed offsets, flipped frames, wrong counts
+and links. Keep native snapshots as the lossless representation.

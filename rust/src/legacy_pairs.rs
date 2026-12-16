@@ -26,14 +26,19 @@ impl Model {
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
             !rules.population.active()
-                && rules.free_changes.is_empty()
+                && rules.serial_pairs_first
                 && rules.entries.iter().all(|r| {
-                    r.coupling.is_none()
-                        && r.reactants
-                            .iter()
-                            .filter(|p| self.templates[p.kind].planar)
-                            .count()
-                            == self.serial_pair_dimension()
+                    r.coupling.as_ref().is_none_or(|c| {
+                        matches!(c.action, crate::reaction::ReleaseAction::Change(_))
+                            && !c.label.is_empty()
+                            && !c.label.contains('#')
+                            && !c.label.contains(char::is_whitespace)
+                    }) && r
+                        .reactants
+                        .iter()
+                        .filter(|p| self.templates[p.kind].planar)
+                        .count()
+                        == self.serial_pair_dimension()
                 })
                 && self.templates.iter().all(|t| {
                     !t.implicit
@@ -69,6 +74,7 @@ pub(super) fn check_partners(rows: &mut Rows<'_>, rules: &PairRules, kind: usize
 // The product index also selects the dissociation sampling list.
 fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()> {
     let n = rules.entries.len();
+    let changes = rules.serial_changes();
     let types = model.serial_species_count();
     let offsets = model.serial_state_offsets();
     if rows
@@ -76,7 +82,7 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
         .map(index)
         .into_iter()
         .collect::<Result<Vec<_>>>()?
-        != [2 * n, n, n, 0, 0, types + n]
+        != [2 * n + changes.len(), n + changes.len(), n, 0, 0, types + n]
     {
         return Err("C++ pair reaction count mismatch".into());
     }
@@ -129,7 +135,24 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 rows.vector()?;
                 rows.expect("0")?;
             }
-            rows.expect("0")?;
+            if let Some(c) = &rule.coupling {
+                let [active, abs, rel, kind, label, chance] = rows.fields()?;
+                let k = changes
+                    .iter()
+                    .position(|p| p.line == c.line)
+                    .ok_or("missing coupled transition")?;
+                if active != "1"
+                    || index(abs)? != 2 * n + k
+                    || index(rel)? != n + k
+                    || kind != "0"
+                    || label != c.label
+                    || (finite(chance)? - c.chance).abs() > 1e-12 * c.chance
+                {
+                    return Err("C++ coupled transition mismatch".into());
+                }
+            } else {
+                rows.expect("0")?;
+            }
             for bound in [back, !back] {
                 if bound {
                     if rows.indices()? != [product] {
@@ -169,8 +192,67 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
             rows.expect("0")?;
             rows.expect("0")?;
         }
+        if !back {
+            for (k, c) in changes.iter().enumerate() {
+                read_state_change(&mut rows, model, &offsets, n, k, c)?;
+            }
+        }
     }
     rows.finish()
+}
+
+// Forward state changes follow the reversible declarations, before
+// the block of reverse records. A binding consumes two absolute IDs.
+fn read_state_change(
+    rows: &mut Rows<'_>,
+    model: &Model,
+    offsets: &[usize],
+    n: usize,
+    k: usize,
+    c: &crate::reaction::Coupling,
+) -> Result<()> {
+    let kind = c.source.kind;
+    let site = &model.templates[kind].sites[0];
+    let from = c.source.state.ok_or("missing coupled state")?;
+    let crate::reaction::ReleaseAction::Change(to) = c.action else {
+        return Err("unexpected coupled removal".into());
+    };
+    rows.expect(&format!("{} {} {}", 2 * n + k, n + k, c.label))?;
+    rows.expect("0 0 0 1")?;
+    if rows.fields()? != ["0", "oneStates"] {
+        return Err("C++ coupled action mismatch".into());
+    }
+    let [rev, reverse, bind, _, _] = rows.fields()?;
+    if [rev, reverse, bind] != ["0", "-1", "0"] {
+        return Err("C++ state transition flags".into());
+    }
+    if finite(rows.row()?)? != -1. || finite(rows.row()?)? != -1. {
+        return Err("C++ state change geometry".into());
+    }
+    let [radius, angles @ ..] = rows.fields::<6>()?;
+    if finite(radius)? != 1. || !angles.iter().all(|a| a.eq_ignore_ascii_case("nan")) {
+        return Err("C++ state change angles".into());
+    }
+    rows.vector()?;
+    rows.vector()?;
+    rows.expect("0")?;
+    rows.expect("0")?;
+    for state in [from, to] {
+        rows.expect(&format!("1 {}", offsets[kind] + state))?;
+    }
+    for state in [from, to] {
+        rows.expect("1")?;
+        rows.expect(&kind.to_string())?;
+        rows.expect(&format!("{} {} 0", site.name, offsets[kind] + state))?;
+        rows.expect(&format!("{} 0", site.states[state]))?;
+    }
+    rows.expect("1")?;
+    if (nonnegative(rows.row()?)? - c.free_rate).abs() > 1e-12 * c.free_rate {
+        return Err("C++ coupled free rate mismatch".into());
+    }
+    rows.expect("1")?;
+    rows.expect("0")?;
+    Ok(())
 }
 
 struct Slot {

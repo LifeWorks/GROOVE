@@ -739,15 +739,19 @@ Legacy import targets the serial format at commit 8159fc9. It reads the current 
 
 ### Importing reversible 3D point pairs
 
-Use a rectangular box or sphere, fixed population, single-site points and uncoupled reversible reactions. Bulk points can have explicit single-character state labels. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The pair reader rejects holes, observables, state changes and rigid assemblies on this path. For explicit surfaces see the [planar and mixed bridge](#planar-and-mixed-pair-checkpoints).
+Use a rectangular box or sphere, fixed population, single-site points and reversible reactions. Bulk points can have explicit single-character state labels. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The pair reader rejects holes, observables, state changes and rigid assemblies on this path. For explicit surfaces see the [planar and mixed bridge](#planar-and-mixed-pair-checkpoints).
 
 A label is local to a template. Serial checkpoints also carry global
 species indices and a separate product index while a site is bound.
 The reader checks each label, both reaction directions and the indexed
 bond lists. For two particles of the same type with different labels,
 the first reactant in the rule determines which member is stored for
-dissociation. A reaction coupled to a separate state change or a removal
-requires native continuation.
+dissociation. Bulk pairs can also couple release to a labeled state
+change. For exchange, declare all pair rules before the state changes.
+Keep each coupled label and the separate free and release rates unchanged.
+A coupled removal, a population change or an interleaved declaration
+order still requires native continuation. Rate overlays remain limited
+to uncoupled pairs.
 
 To resume a two-particle labeled example from a serial C++ bond, use
 the matched fixture files from the repository root.

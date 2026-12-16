@@ -22,7 +22,9 @@ hostname
 git rev-parse HEAD
 sha256sum "$original" "$sphere/nerdss"
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/point_types.pbs \
-    rust/tests/fixtures/labeled_pair/* rust/tests/fixtures/state_pair/cycle.txt \
+    rust/tests/fixtures/labeled_pair/* rust/tests/fixtures/state_pair/{*.inp,*.txt} \
+    rust/tests/fixtures/coupled/{*.inp,*.txt} sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol \
+    sample_inputs/auto_phos/{autophos_D10.inp,A.mol,Phos.mol} \
     rust/tests/fixtures/point_types/* "$run/source"
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
@@ -39,6 +41,22 @@ trial() (
     labels="$fixture/../labeled_pair"
     cp "$fixture"/*.mol .
     case "$name" in
+        change-*)
+            input="$fixture/../state_pair/${name#change-}"
+            cp "$labels/A.mol" .
+            sed '/^start parameters/a\    RNGwrite = true' "$input.inp" >model.inp
+            coords=(-c "$input.txt") ;;
+        coupled-*)
+            input="$fixture/../coupled/${name#coupled-}"
+            cp "$run/source/sample_inputs/VALIDATE_SUITE/michaelis_menten/"{E,S}.mol .
+            sed '/^start parameters/a\    RNGwrite = true' "$input.inp" >model.inp
+            if [[ "$name" != coupled-original ]];then coords=(-c "$input.txt");fi ;;
+        two-products)
+            input="$run/source/sample_inputs/auto_phos"
+            cp "$input/"{A,Phos}.mol .
+            sed -E -e '/^start parameters/a\    RNGwrite = true' \
+                -e 's/^(    nItr = ).*/\111/' -e 's/^(    (timeWrite|trajWrite|checkPoint) = ).*/\11/' \
+                -e 's/^(    restartWrite = ).*/\110/' "$input/autophos_D10.inp" >model.inp ;;
         cycle|symmetric|second|multiple|weak|opposite|cross)
             cp "$labels/A.mol" .
             cp "$labels/short.inp" model.inp
@@ -99,12 +117,14 @@ trial() (
     echo "verified $name"
 )
 failed=0
-for name in free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross;do
+cases=(free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross
+    change-{cycle,left,right,partial,chance,free} coupled-{convert,return,mixed,many,survive,original} two-products)
+for name in "${cases[@]}";do
     set +e
     (set -e; trial "$name")
     status=$?
     set -e
     if (( status != 0 ));then echo "failed $name $status";failed=$((failed+1));fi
 done
-echo "12 cases, failures=$failed"
+echo "${#cases[@]} cases, failures=$failed"
 test "$failed" = 0

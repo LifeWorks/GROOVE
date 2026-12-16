@@ -104,6 +104,17 @@ impl Model {
             .sum()
     }
 
+    pub(crate) fn serial_site_change(&self, kind: usize, state: usize) -> Option<usize> {
+        let matches = |p: crate::reaction::Pattern| p.kind == kind && p.state == Some(state);
+        match &self.rules.pair {
+            Some(rules) => rules
+                .serial_changes()
+                .iter()
+                .position(|c| matches(c.source))
+                .map(|i| rules.entries.len() + i),
+            None => self.rules.changes.iter().position(|c| matches(c.from)),
+        }
+    }
     pub(crate) fn serial_site_lists(
         &self,
         offsets: &[usize],
@@ -163,7 +174,7 @@ impl<'a> Simulation<'a> {
         let flag = if planar { "1" } else { "0" };
         if model.uses_dynamic_pairs() && !model.supports_serial_pairs() {
             return Err(
-                "C++ pair import requires uncoupled bulk, planar or mixed point pairs with fixed population and single-character state labels".into(),
+                "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
             );
         }
         if model
@@ -278,7 +289,11 @@ impl<'a> Simulation<'a> {
                         return Err("C++ site partner or rule index mismatch".into());
                     }
                     templates.expect("0")?;
-                    templates.expect("0")?;
+                    if let Some(index) = model.serial_site_change(i, j) {
+                        templates.expect(&format!("1 {index} -1"))?;
+                    } else {
+                        templates.expect("0")?;
+                    }
                 } else {
                     for _ in 0..4 {
                         templates.row()?;

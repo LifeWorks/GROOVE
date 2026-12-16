@@ -32,7 +32,14 @@ impl Simulation<'_> {
         let n = rules.entries.len();
         let species = self.model.serial_species_count();
         let offsets = self.model.serial_state_offsets();
-        writeln!(out, "#Reactions\n{} {n} {n} 0 0 {}", 2 * n, species + n)?;
+        let changes = rules.serial_changes();
+        writeln!(
+            out,
+            "#Reactions\n{} {} {n} 0 0 {}",
+            2 * n + changes.len(),
+            n + changes.len(),
+            species + n
+        )?;
         for back in [false, true] {
             for (i, rule) in rules.entries.iter().enumerate() {
                 let id = 2 * i + usize::from(back);
@@ -42,7 +49,7 @@ impl Simulation<'_> {
                 let sym = usize::from(a == b);
                 let product = species + i;
                 if back {
-                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n0 \n{i}\n0")?;
+                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n0 \n{i}")?;
                 } else {
                     let r = rule.kernel.radius();
                     writeln!(
@@ -57,7 +64,23 @@ impl Simulation<'_> {
                         rule.surface_length,
                         4. * std::f64::consts::PI * r * r
                     )?;
-                    writeln!(out, "0 0 1\n0 0 1\n0\n0")?;
+                    writeln!(out, "0 0 1\n0 0 1\n0")?;
+                }
+                if let Some(c) = &rule.coupling {
+                    let k = changes
+                        .iter()
+                        .position(|p| p.line == c.line)
+                        .expect("indexed coupled label");
+                    writeln!(
+                        out,
+                        "1 {} {} 0 {} {:.20e}",
+                        2 * n + k,
+                        n + k,
+                        c.label,
+                        c.chance
+                    )?;
+                } else {
+                    writeln!(out, "0")?;
                 }
                 for bound in [back, !back] {
                     if bound {
@@ -89,6 +112,21 @@ impl Simulation<'_> {
                     "1\n{:.20e}\n2\n0\n0",
                     rule.serial_rates[usize::from(back)]
                 )?;
+            }
+            if !back {
+                for (i, c) in changes.iter().enumerate() {
+                    let crate::reaction::ReleaseAction::Change(to) = c.action else {
+                        return Err(io::Error::other("cannot export coupled removal"));
+                    };
+                    self.cpp_state_change(
+                        out,
+                        (2 * n + i, n + i, &c.label),
+                        offsets[c.source.kind],
+                        c.source,
+                        to,
+                        c.free_rate,
+                    )?;
+                }
             }
         }
         Ok(())

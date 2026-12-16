@@ -2799,7 +2799,7 @@ fn damaged_serial_pair_records_are_rejected() {
 }
 
 #[test]
-fn serial_pair_seed_replaces_only_the_stream_and_coupled_models_fail_early() {
+fn serial_pair_seed_replaces_only_the_stream_and_population_models_fail_early() {
     let model = Model::load(Path::new(NETWORK).join("history.inp")).unwrap();
     let path = Path::new(SERIAL_PAIRS).join("history-3.txt");
     let a = Simulation::import_cpp(&model, &path, 17)
@@ -2810,12 +2810,13 @@ fn serial_pair_seed_replaces_only_the_stream_and_coupled_models_fail_early() {
         .snapshot();
     assert_ne!(a.lines().nth(2), b.lines().nth(2));
     assert!(a.lines().skip(3).eq(b.lines().skip(3)));
-    let tmp = case("convert");
+    let tmp = Temp::case("clock_model");
+    fs::copy("tests/fixtures/turnover/bound_parent.inp", tmp.input()).unwrap();
     let model = Model::load(tmp.input()).unwrap();
     assert!(Simulation::import_cpp(&model, &path, 17)
         .err()
         .unwrap()
-        .contains("uncoupled bulk"));
+        .contains("fixed point pairs"));
 }
 
 // Serial bond lists keep separate sampling orders for each product. Interleaving
@@ -2895,12 +2896,14 @@ fn serial_pair_export_needs_complete_history_and_supported_model() {
         .unwrap_err()
         .contains("complete serial"));
     assert!(!out.exists());
-    let tmp = case("convert");
+    let tmp = Temp::case("clock_model");
+    fs::copy("tests/fixtures/turnover/bound_parent.inp", tmp.input()).unwrap();
     let model = Model::load(tmp.input()).unwrap();
-    assert!(start(&model, "convert")
+    assert!(Simulation::new(&model, 123)
+        .unwrap()
         .run_to_with_cpp(3, &out)
         .unwrap_err()
-        .contains("uncoupled bulk"));
+        .contains("fixed point pairs"));
     assert!(!out.exists());
 }
 
@@ -6579,5 +6582,59 @@ mod flat_free {
         )
         .unwrap();
         assert!(Model::load(tmp.input()).is_err());
+    }
+}
+
+#[test]
+fn coupled_state_changes_round_trip_all_numbered_serial_restarts() {
+    for name in ["convert", "return", "mixed", "many", "survive", "original"] {
+        let tmp = case(name);
+        let m = Model::load(tmp.input()).unwrap();
+        let out = tmp.0.join("full");
+        let mut expected = start(&m, name);
+        expected.run_to_with_cpp(10, &out).unwrap();
+        for i in 1..=10 {
+            let mut split = Simulation::import_cpp_with_rng(
+                &m,
+                out.join(format!("RESTARTS/restart{i}.dat")),
+                out.join(format!("RESTARTS/rng_state{i}")),
+            )
+            .unwrap();
+            while split.iteration() < 10 {
+                split.step().unwrap();
+            }
+            check_serial_point_state(&expected, &split, name);
+        }
+    }
+}
+
+#[test]
+fn reject_corrupt_coupled_transition_indices_labels_rates_and_probability() {
+    let dir = case("many");
+    let m = Model::load(dir.input()).unwrap();
+    let out = dir.0.join("full");
+    start(&m, "many").run_to_with_cpp(1, &out).unwrap();
+    let text = fs::read_to_string(out.join("restart.dat")).unwrap();
+    let bad = dir.0.join("bad.dat");
+    for (key, replacement) in [
+        ("1 1 -1\n", "1 0 -1\n"),
+        ("1 2 1 0 autoP ", "1 2 1 0 other "),
+        ("1 2 1 0 autoP ", "1 3 1 0 autoP "),
+        ("1 2 1 0 autoP ", "1 2 0 0 autoP "),
+        ("1 2 1 0 autoP ", "1 2 1 1 autoP "),
+        ("5.00000000000000000000e-1", "0.51"),
+        ("2 1 autoP\n", "2 1 other\n"),
+        ("\n0.00000000000000000000e0\n", "\n100\n"),
+    ] {
+        for (pos, _) in text.match_indices(key) {
+            let mut changed = text.clone();
+            changed.replace_range(pos..pos + key.len(), replacement);
+            fs::write(&bad, changed).unwrap();
+            assert!(
+                Simulation::import_cpp(&m, &bad, 1).is_err(),
+                "{key} at {pos}"
+            );
+        }
+        assert!(text.contains(key), "{key}");
     }
 }

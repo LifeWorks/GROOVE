@@ -170,6 +170,9 @@ pub(crate) enum ReleaseAction {
 /// A labeled event sampled on dissociation.
 #[derive(Debug)]
 pub(crate) struct Coupling {
+    pub label: String,
+    pub line: usize,
+    pub free_rate: f64,
     pub source: Pattern,
     pub action: ReleaseAction,
     pub chance: f64,
@@ -220,6 +223,9 @@ impl Coupling {
             return Err("invalid total release rate".into());
         }
         Ok(Self {
+            line: row.line,
+            label,
+            free_rate: independent,
             source,
             action,
             chance: rate / *release,
@@ -326,6 +332,7 @@ fn canonical(mut key: PairKey) -> PairKey {
 pub(crate) struct PairRules {
     pub population: PopulationRules,
     pub entries: Vec<PairRule>,
+    pub serial_pairs_first: bool,
     by_state: std::collections::BTreeMap<PairKey, usize>,
     // One site per point. Resolve a free change by (type, initial state).
     pub free_changes: std::collections::BTreeMap<(usize, usize), (usize, f64)>,
@@ -377,7 +384,11 @@ impl PairRules {
                 }
             }
         }
+        // The C++ writer assigns the forward and reverse absolute IDs
+        // while reading declarations. Our pair records precede transitions.
+        let last = rows.iter().map(|r| r.line).max().unwrap_or(0);
         let mut rules = Self {
+            serial_pairs_first: labels.values().all(|r| r.line > last),
             population,
             entries: Vec::new(),
             by_state: Default::default(),
@@ -438,6 +449,15 @@ impl PairRules {
         Ok(rules)
     }
 
+    pub(crate) fn serial_changes(&self) -> Vec<&Coupling> {
+        let mut changes: Vec<_> = self
+            .entries
+            .iter()
+            .filter_map(|r| r.coupling.as_ref())
+            .collect();
+        changes.sort_by_key(|c| c.line);
+        changes
+    }
     pub fn matches_parent(&self, parent: &Parent, a: &Particle, b: &Particle) -> bool {
         matches!(parent, Parent::Bound(key) if self.by_state.get(key).copied()==self.index(a,b))
     }

@@ -33,7 +33,7 @@ impl Simulation<'_> {
         if m.rules.pair.is_some() {
             if !m.supports_serial_pairs() {
                 return Err(
-                    "C++ export requires uncoupled bulk, planar or mixed point pairs with fixed population and single-character state labels".into(),
+                    "C++ export requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
                 );
             }
             if self.associations.since != 0
@@ -247,12 +247,7 @@ impl Simulation<'_> {
                 pairs::list(out, &partners)?;
                 pairs::list(out, &indices)?;
                 writeln!(out, "0")?;
-                if let Some(index) = m
-                    .rules
-                    .changes
-                    .iter()
-                    .position(|c| c.from.kind == kind && c.from.state == Some(i))
-                {
+                if let Some(index) = m.serial_site_change(kind, i) {
                     writeln!(out, "1 {index} -1")?;
                 } else {
                     writeln!(out, "0")?;
@@ -318,29 +313,46 @@ impl Simulation<'_> {
             self.model.serial_species_count()
         )?;
         for (index, change) in changes.iter().enumerate() {
-            let kind = change.from.kind;
-            let site = &self.model.templates[kind].sites[0];
-            let base = offsets[kind];
-            let from = change.from.state.expect("compiled state change");
-            let to = change.to;
-            // One-way unimolecular change, no binding geometry or coupling.
-            writeln!(out, "{index} {index} nonspecified\n0 0 0 1\n0  oneStates")?;
+            self.cpp_state_change(
+                out,
+                (index, index, "nonspecified"),
+                offsets[change.from.kind],
+                change.from,
+                change.to,
+                change.rate,
+            )?;
+        }
+        Ok(())
+    }
+    fn cpp_state_change(
+        &self,
+        out: &mut impl Write,
+        (abs, rel, label): (usize, usize, &str),
+        base: usize,
+        source: crate::reaction::Pattern,
+        to: usize,
+        rate: f64,
+    ) -> io::Result<()> {
+        let kind = source.kind;
+        let site = &self.model.templates[kind].sites[0];
+        let from = source.state.expect("compiled state change");
+        // One-way unimolecular change, no binding geometry or coupling.
+        writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n0  oneStates")?;
+        writeln!(
+            out,
+            "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
+        )?;
+        writeln!(out, "1 {}\n1 {}", base + from, base + to)?;
+        for state in [from, to] {
             writeln!(
                 out,
-                "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
+                "1\n{kind}\n{} {} 0\n{} 0",
+                site.name,
+                base + state,
+                site.states[state]
             )?;
-            writeln!(out, "1 {}\n1 {}", base + from, base + to)?;
-            for state in [from, to] {
-                writeln!(
-                    out,
-                    "1\n{kind}\n{} {} 0\n{} 0",
-                    site.name,
-                    base + state,
-                    site.states[state]
-                )?;
-            }
-            writeln!(out, "1\n{:.20e}\n1\n0", change.rate)?;
         }
+        writeln!(out, "1\n{:.20e}\n1\n0", rate)?;
         Ok(())
     }
 
