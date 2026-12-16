@@ -145,10 +145,12 @@ impl EventTables {
                 format!("{}\n", sim.association_origin()),
             )?;
         }
+        // The serial writer creates an empty file even with no labels.
+        let file = File::create(dir.join("observables_time.dat"))?;
         let observables = if labels.is_empty() {
             None
         } else {
-            let mut out = BufWriter::new(File::create(dir.join("observables_time.dat"))?);
+            let mut out = BufWriter::new(file);
             write!(out, "Time (s)")?;
             for label in labels.keys() {
                 write!(out, ",{label}")?;

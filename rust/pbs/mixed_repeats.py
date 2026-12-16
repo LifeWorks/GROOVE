@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from compare_short import differences
 from mixed_body import coordinates
 from point_reference import run_trace
 
@@ -36,21 +37,8 @@ def compare(run, cpp, rust, trace):
             if status.returncode:
                 failures.append((seed, case, "execution"))
                 continue
-            for name in ("trajectory.xyz", "copy_numbers_time.dat", "bound_pair_time.dat",
-                         "observables_time.dat", "event_counters_time.dat"):
-                a = (dest / "DATA" / name).read_bytes().splitlines()
-                b = (dest / "rust" / name).read_bytes().splitlines()
-                extra = 13 if name == "trajectory.xyz" else 1
-                if name == "event_counters_time.dat":
-                    extra = next(i for i, row in enumerate(reversed(a), 1) if row.startswith(b"time (s):"))
-                if a[:-extra] != b:
-                    line = next((i for i, (x, y) in enumerate(zip(a, b), 1) if x != y), len(b)+1)
-                    failures.append((seed, case, name, line))
-            for step in range(1, 11):
-                path = f"RESTARTS/rng_state{step}"
-                if (dest / path).read_bytes() != (dest / "rust" / path).read_bytes():
-                    failures.append((seed, case, "rng", step))
-                    break
+            for name, step in differences(dest, dest / "rust"):
+                failures.append((seed, case, name, step))
     for mismatch in failures:
         print("mismatch", *mismatch)
     if failures:

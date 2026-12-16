@@ -200,7 +200,7 @@ fn integer(s: &str) -> Result<u64> {
     }
     Ok(n as u64)
 }
-fn output_flag(name: &str, s: &str) -> Result<bool> {
+pub(crate) fn output_flag(name: &str, s: &str) -> Result<bool> {
     match s.to_ascii_lowercase().as_str() {
         "true" | "1" => Ok(true),
         "false" | "0" => Ok(false),

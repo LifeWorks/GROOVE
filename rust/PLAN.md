@@ -330,3 +330,7 @@ First compare the original 117-point rectangular example over a short interval a
 1. Compare serial two-site dimers with the exclusion flag omitted, disabled and enabled. Check the number of zero-probability visits per occupied endpoint even within one rigid component. Add a third particle to exercise occupied to free contacts.
 2. Separate contacts eligible for reactions from volume checks. Restrict the additional checks to the marked product's two template and site pairs. Never use the zero-probability visits for association, loop closure or encounter history.
 3. Verify cross-component separation during moves and checkpoint validation. Test invalid flags, disabled controls and restoration before enabling additional inventory rows. Retain the surface restriction until it has independent evidence.
+
+### Spherical cross-check for occupied sites
+
+Keep the particle templates, coordinates and step counts of the box controls. Substitute the 100 nm sphere and use the existing sphere comparison executable with its two documented guards. Require that the individual RNG states, complete trajectories and tables agree for the same six controls. Report this evidence separately from comparisons with the unmodified serial program.

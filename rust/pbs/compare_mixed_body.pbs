@@ -10,17 +10,22 @@ mkdir -p "$run/tmp" "$run/source/rust"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
-ref="$PWD/target/pbs/${TRACE_JOB:?supply successful mixed_body job ID}"
+ref="$PWD/target/pbs/${TRACE_JOB:?supply successful serial trace job ID}"
 grep -qx 'exit=0' "$ref/job.log"
 hostname
 git rev-parse HEAD
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/compare_mixed_body.pbs "$run/source"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{compare_mixed_body.pbs,compare_short.py} "$run/source"
 cp -R rust/src "$run/source/rust"
 cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j1 --offline --locked
 bad=0
-for case in population far near contact default cycle; do
+case "${SUITE:-mixed}" in
+    mixed) cases=(population far near contact default cycle) ;;
+    bound) cases=({contact,cycle,third}-{false,true}) ;;
+    *) echo "unknown comparison suite"; exit 2 ;;
+esac
+for case in "${cases[@]}"; do
     src="$ref/$case"
     args=()
     if [[ "$case" == population ]]; then
@@ -31,13 +36,7 @@ for case in population far near contact default cycle; do
     out="$run/$case"
     sha256sum "$src"/*.mol "$src/cpp.inp" "$src/cpp.trace"
     "$run/cargo/debug/nerdss-rs" -f "$src/cpp.inp" -s 123 "${args[@]}" --out "$out"
-    for file in trajectory.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat; do
-        # The serial loop emits its final sample twice.
-        head -n "$(wc -l <"$out/$file")" "$src/DATA/$file" | cmp - "$out/$file" || bad=1
-    done
-    for i in {1..10}; do
-        cmp "$src/RESTARTS/rng_state$i" "$out/RESTARTS/rng_state$i" || bad=1
-    done
+    python3 -B rust/pbs/compare_short.py "$src" "$out" || bad=1
 done
 sha256sum --check --quiet "$run/manifest.sha256"
 exit "$bad"

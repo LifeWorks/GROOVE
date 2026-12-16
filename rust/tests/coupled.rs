@@ -1363,6 +1363,11 @@ mod localization {
     #[test]
     fn invalid_surface_and_angles() {
         for (file, from, to) in [
+            (
+                "short.inp",
+                "sigma = 1",
+                "excludeVolumeBound = true\n    sigma = 1",
+            ),
             ("M.mol", "0.0001", "-0.0001"),
             ("short.inp", "1.5707963", "1.3"),
             ("short.inp", "M_PI", "0"),
@@ -2965,5 +2970,54 @@ mod mixed_body {
             "ap2(td1) + clat(td1)",
         );
         assert!(Model::load(tmp.input()).is_err());
+    }
+}
+
+#[test]
+fn bound_volume_visits_and_releases() {
+    const DIR: &str = "tests/fixtures/bound_volume";
+    for stem in ["contact", "cycle", "third"] {
+        for enabled in [false, true] {
+            let name = format!("{stem}-{enabled}");
+            let tmp = Temp::case("homoTrimer");
+            let base = Path::new(DIR).join(&name);
+            fs::copy(base.with_extension("inp"), tmp.input()).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                &name,
+                || Simulation::with_coordinates(&model, 123, base.with_extension("txt")).unwrap(),
+                |sim, counts| {
+                    let expected = if stem == "cycle" {
+                        sim.iteration() % 2
+                    } else {
+                        sim.iteration().min(1)
+                    };
+                    assert_eq!(sim.links().count(), expected as usize);
+                    assert_eq!(counts[2], expected as usize);
+                },
+            );
+            assert!(fs::read(tmp.0.join("out/observables_time.dat"))
+                .unwrap()
+                .is_empty());
+            for (file, table) in [
+                ("bound_pair_time.dat", "pairs"),
+                ("event_counters_time.dat", "events"),
+            ] {
+                assert_eq!(
+                    fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                    fs::read_to_string(Path::new(DIR).join(format!("{name}-{table}.txt"))).unwrap(),
+                    "{name} {file}"
+                );
+            }
+            tmp.replace(
+                "short.inp",
+                &format!("excludeVolumeBound = {enabled}"),
+                "excludeVolumeBound = maybe",
+            );
+            assert!(Model::load(tmp.input()).is_err());
+        }
     }
 }

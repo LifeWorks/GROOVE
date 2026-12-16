@@ -27,6 +27,7 @@ pub(crate) struct Product {
     pub observable: Option<String>,
     pub kinds: [usize; 2],
     pub sites: [usize; 2],
+    pub exclude_bound: bool,
     pub radius: f64,
     pub angles: AssociationAngles,
     pub surface_length: f64,
@@ -167,6 +168,13 @@ impl Product {
         }
         let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
         let mut fields = row.fields;
+        let exclude_bound = fields
+            .remove("excludevolumebound")
+            .map(|v| crate::input::output_flag("excludeVolumeBound", &v))
+            .transpose()?;
+        if local && exclude_bound == Some(true) {
+            return Err("excludeVolumeBound requires bulk assembly".into());
+        }
         // A later rate-only declaration belongs to the same physical
         // product, even if its two active sites occur in reverse order.
         let inherited = if !at_center
@@ -321,6 +329,8 @@ impl Product {
             label: format!("{label1}.{label2}"),
             kinds,
             sites,
+            exclude_bound: exclude_bound
+                .unwrap_or_else(|| inherited.is_some_and(|p| p.exclude_bound)),
             radius,
             angles,
             surface_length,
@@ -340,6 +350,7 @@ impl Product {
             reverse_angles(&mut next.angles);
         }
         if self.observable != next.observable
+            || self.exclude_bound != next.exclude_bound
             || self.radius != next.radius
             || self.surface_length != next.surface_length
             || self.angles != next.angles

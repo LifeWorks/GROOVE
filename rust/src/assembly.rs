@@ -46,10 +46,16 @@ impl Mobility {
 
 #[derive(Clone, Default)]
 struct Candidates {
-    pairs: Vec<(Key, f64, f64)>,
+    pairs: Vec<Visit>,
     // Earlier cells have already appended their contacts when this
     // particle visits the implicit surface. Its outgoing pairs come next.
     surface_at: usize,
+}
+
+#[derive(Clone, Copy)]
+enum Visit {
+    Reaction(Key, f64, f64),
+    Exclusion,
 }
 
 impl Simulation<'_> {
@@ -163,7 +169,7 @@ impl Simulation<'_> {
             crate::transitions::Transitions::new(self.model, self.population());
         for _ in 0..50 {
             let mut moved = false;
-            for c in self.all_free_sites(rule.radius)? {
+            for c in self.assembly_contacts(rule.radius)? {
                 let Some(product) = rule.lookup(self, [c.a, c.b]) else {
                     continue;
                 };
@@ -307,7 +313,7 @@ impl Simulation<'_> {
         if rule.local {
             cutoff = cutoff.max(rule.radius + 7. * (2. * maximum * dt).sqrt());
         }
-        let mut contacts = self.all_free_sites(cutoff.max(rule.loop_cutoff))?;
+        let mut contacts = self.assembly_contacts(cutoff.max(rule.loop_cutoff))?;
         let cell = rule
             .products
             .iter()
@@ -349,14 +355,42 @@ impl Simulation<'_> {
             &self.sites.order,
             self.model.serial_neighbors,
         );
+        // Each molecule pair is scanned for free sites first, then once
+        // from each occupied end. Keep the order between molecule pairs.
+        let occupied = |c: &crate::Contact| {
+            [c.a, c.b]
+                .into_iter()
+                .filter(|&e| self.partner(e).is_some())
+                .count()
+        };
+        if rule.products.iter().any(|p| p.exclude_bound) {
+            for group in contacts
+                .chunk_by_mut(|x, y| x.a.particle == y.a.particle && x.b.particle == y.b.particle)
+            {
+                group.sort_by_key(|c| occupied(c) > 0);
+            }
+        }
         for c in contacts {
             let Some(rule) = rule.lookup(self, [c.a, c.b]) else {
                 continue;
             };
+            let (i, j) = (self.slot(c.a.particle), self.slot(c.b.particle));
+            if rule.exclude_bound {
+                let count = occupied(&c);
+                if count > 0 {
+                    let d = speeds[i][c.a.site] + speeds[j][c.b.site];
+                    if c.distance < rule.radius + 3. * (6. * d * dt).sqrt() {
+                        for _ in 0..count {
+                            lists[i].pairs.push(Visit::Exclusion);
+                            lists[j].pairs.push(Visit::Exclusion);
+                        }
+                    }
+                    continue;
+                }
+            }
             if rule.rate(self, [c.a, c.b]).is_none() {
                 continue;
             }
-            let (i, j) = (self.slot(c.a.particle), self.slot(c.b.particle));
             let same = self.complexes.owner(c.a.particle) == self.complexes.owner(c.b.particle);
             let d = if same {
                 0.
@@ -378,7 +412,7 @@ impl Simulation<'_> {
                 c.distance
             };
             if r < limit {
-                let entry = ([c.a, c.b], r, d);
+                let entry = Visit::Reaction([c.a, c.b], r, d);
                 lists[i].pairs.push(entry);
                 lists[j].pairs.push(entry);
                 if let Some(order) = &visits {
@@ -513,7 +547,10 @@ impl Simulation<'_> {
         // selection. A cancelled join may keep weights even for contacts
         // beyond the first selected site. The two visits share one value.
         for (i, contacts) in lists.iter().enumerate() {
-            for &(key, r, d) in &contacts.pairs {
+            for &visit in &contacts.pairs {
+                let Visit::Reaction(key, r, d) = visit else {
+                    continue;
+                };
                 let [x, y] = key.map(|e| trial.slot(e.particle));
                 if i != x || d == 0. || frozen[x] || frozen[y] {
                     continue;
@@ -557,13 +594,16 @@ impl Simulation<'_> {
                         }
                     }
                 }
-                let Some(&(key, _, d)) = contacts.pairs.get(position) else {
+                let Some(&visit) = contacts.pairs.get(position) else {
                     break;
                 };
-                let [a, b] = key;
                 // Clearing a candidate after its partner binds suppresses
                 // its reaction probability but leaves the random draw.
                 let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
+                let Visit::Reaction(key, _, d) = visit else {
+                    continue;
+                };
+                let [a, b] = key;
                 let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
                 if (i != x && !selected[x]) || frozen[x] || frozen[y] {
                     continue;
@@ -644,7 +684,7 @@ impl Simulation<'_> {
         // their pre-step coordinates. A rigid group gets one draw per pass.
         for _ in 0..10 {
             let mut conflicts = Vec::new();
-            for c in self.all_free_sites(rule.radius)? {
+            for c in self.assembly_contacts(rule.radius)? {
                 let Some(rule) = rule.lookup(self, [c.a, c.b]) else {
                     continue;
                 };
@@ -689,7 +729,7 @@ impl Simulation<'_> {
         Ok(!self.has_assembly_overlap(rule)?)
     }
     fn has_assembly_overlap(&self, rule: &Assembly) -> Result<bool> {
-        Ok(self.all_free_sites(rule.radius)?.iter().any(|c| {
+        Ok(self.assembly_contacts(rule.radius)?.iter().any(|c| {
             rule.lookup(self, [c.a, c.b])
                 .is_some_and(|p| c.distance < p.radius * (1. - 1e-8))
                 && self.complexes.owner(c.a.particle) != self.complexes.owner(c.b.particle)
@@ -777,7 +817,7 @@ impl Simulation<'_> {
             }
         }
         if self.has_assembly_overlap(rule)? {
-            return Err("overlapping free sites in checkpoint".into());
+            return Err("overlapping assembly sites in checkpoint".into());
         }
         for (&[a, b], &(d, event)) in &self.sites.history {
             if self.iteration == 0
@@ -838,6 +878,47 @@ mod tests {
         sim
     }
     #[test]
+    fn bound_volume_blocks_an_external_site_but_not_the_bond_itself() {
+        for enabled in [false, true] {
+            let mut model = small_model();
+            model.templates[0].copies = 3;
+            model.templates[0].groups[0].0 = 3;
+            model.assembly.as_mut().unwrap().products[0].exclude_bound = enabled;
+            let rules = model.assembly.as_ref().unwrap();
+            let mut sim = parallel(&model, 17);
+            sim.particles[2].center = [40.; 3];
+            sim.validate_sites(rules).unwrap();
+            let lists = sim.site_candidates(rules).unwrap();
+            for list in &lists[..2] {
+                let exclusions = list
+                    .pairs
+                    .iter()
+                    .filter(|v| matches!(v, Visit::Exclusion))
+                    .count();
+                assert_eq!(exclusions, if enabled { 2 } else { 0 });
+                assert!(matches!(list.pairs[0], Visit::Reaction(_, _, _)));
+            }
+            let before = sim.clone();
+            let target = sim.position(Endpoint::new(0, 0));
+            let offset = sim.particles[2].offsets[1];
+            sim.particles[2].center = std::array::from_fn(|i| target[i] - offset[i]);
+            assert_eq!(sim.has_assembly_overlap(rules).unwrap(), enabled);
+            assert_eq!(sim.validate_sites(rules).is_err(), enabled);
+            let mut frozen = sim.clone();
+            assert_eq!(
+                frozen.resolve_overlaps(&before, rules, &[true; 3]).unwrap(),
+                !enabled
+            );
+            assert!(sim
+                .resolve_overlaps(&before, rules, &[true, true, false])
+                .unwrap());
+            sim.validate_sites(rules).unwrap();
+            assert_eq!(sim.particles[2].center[0] > 20., enabled);
+            assert_eq!(sim.particles[0].center, before.particles[0].center);
+        }
+    }
+
+    #[test]
     fn loop_geometry_and_release_correction() {
         let mut model = small_model();
         model.bond_log = true;
@@ -845,21 +926,15 @@ mod tests {
         let rules = model.assembly.as_ref().unwrap();
         let candidates = sim.site_candidates(rules).unwrap();
         assert_eq!(candidates[0].pairs.len(), 1);
-        assert_eq!(candidates[0].pairs[0].2, 0.);
+        let Visit::Reaction(key, _, d) = candidates[0].pairs[0] else {
+            panic!()
+        };
+        assert_eq!(d, 0.);
         let expected = 1. - (-3.01f64).exp();
-        assert!(
-            (rules.products[0]
-                .rate(&sim, candidates[0].pairs[0].0)
-                .unwrap()
-                .close
-                - expected)
-                .abs()
-                < 1e-14
-        );
+        assert!((rules.products[0].rate(&sim, key).unwrap().close - expected).abs() < 1e-14);
         assert!((rules.products[0].correction - expected / 3.01).abs() < 1e-14);
         let before = sim.particles.iter().map(|p| p.center).collect::<Vec<_>>();
-        sim.bind_sites(rules, candidates[0].pairs[0].0, &mut [false; 2])
-            .unwrap();
+        sim.bind_sites(rules, key, &mut [false; 2]).unwrap();
         assert_eq!(sim.complex_count(), 1);
         assert_eq!(sim.complexes.len(), 2);
         assert_eq!(sim.bond_changes.len(), 1);
@@ -1244,7 +1319,9 @@ mod localization_tests {
             assert_eq!(s.surface_count(ab), i as usize + 1);
             s.validate_sites(rules).unwrap();
         }
-        let (_, r, d) = s.site_candidates(rules).unwrap()[0].pairs[0];
+        let Visit::Reaction(_, r, d) = s.site_candidates(rules).unwrap()[0].pairs[0] else {
+            panic!()
+        };
         assert!((r - 1.05).abs() < 1e-7);
         assert_eq!(d, 1.);
         let p = &rules.products[0];

@@ -17,5 +17,5 @@ for job in "$stock" "$build" "$trace"; do grep -qx 'exit=0' "$job/job.log"; done
 ulimit -c 0
 hostname
 git rev-parse HEAD
-sha256sum "$stock/bin/nerdss" "$build/cargo/debug/nerdss-rs" rust/pbs/{mixed_repeats.py,mixed_body.py,point_reference.py,extract.py}
+sha256sum "$stock/bin/nerdss" "$build/cargo/debug/nerdss-rs" rust/pbs/{mixed_repeats.py,compare_short.py,mixed_body.py,point_reference.py,extract.py}
 python3 -B rust/pbs/mixed_repeats.py "$run" "$stock/bin/nerdss" "$build/cargo/debug/nerdss-rs" "$trace"

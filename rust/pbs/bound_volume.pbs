@@ -10,10 +10,19 @@ mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp"
-ref="$PWD/target/pbs/${SOURCE_JOB:?supply successful serial reference job ID}"
+if [[ -n "${SPHERE_JOB:-}" ]]; then
+    ref="$PWD/target/pbs/$SPHERE_JOB"
+    sha256sum "$ref/sweep.diff"
+    exe="$ref/nerdss"
+    shape=sphere
+else
+    ref="$PWD/target/pbs/${SOURCE_JOB:?supply successful serial reference job ID}"
+    exe="$ref/bin/nerdss"
+    shape=box
+fi
 grep -qx 'exit=0' "$ref/job.log"
 ulimit -c 0
 hostname
 git rev-parse HEAD
-sha256sum "$ref/bin/nerdss" rust/pbs/bound_volume.{pbs,py} rust/pbs/{point_reference,extract}.py rust/tests/fixtures/sites/homoTrimer-{contact,cycle}.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/*.mol
-python3 -B rust/pbs/bound_volume.py "$run" "$ref/bin/nerdss"
+sha256sum "$exe" rust/pbs/bound_volume.{pbs,py} rust/pbs/{point_reference,extract}.py rust/tests/fixtures/sites/homoTrimer-{contact,cycle}.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/*.mol
+python3 -B rust/pbs/bound_volume.py "$run" "$exe" "$shape" "${SPHERE_Z:-0}"

@@ -92,20 +92,26 @@ impl Simulation<'_> {
                 })
         })
     }
-    // Give each particle a separate key when looking for loop closure.
-    pub(crate) fn all_free_sites(&self, radius: f64) -> Result<Vec<Contact>> {
+    // Include occupied endpoints only for products that retain their
+    // volume. Distinct particle keys also allow intracomponent visits.
+    pub(crate) fn assembly_contacts(&self, radius: f64) -> Result<Vec<Contact>> {
         let mut pairs = Vec::new();
         let rules = self.model.assembly.as_ref().ok_or("missing site rules")?;
+        let include_bound = rules.products.iter().any(|p| p.exclude_bound);
         visit(
             self.sites()
-                .filter(|p| self.partner(p.key).is_none())
+                .filter(|p| include_bound || self.partner(p.key).is_none())
                 .map(|mut p| {
                     p.owner = ComplexId(p.key.particle);
                     p
                 }),
             radius,
             |pair| {
-                if rules.lookup(self, [pair.a, pair.b]).is_some() {
+                if rules.lookup(self, [pair.a, pair.b]).is_some_and(|p| {
+                    !include_bound
+                        || p.exclude_bound
+                        || (self.partner(pair.a).is_none() && self.partner(pair.b).is_none())
+                }) {
                     pairs.push(pair);
                 }
                 true

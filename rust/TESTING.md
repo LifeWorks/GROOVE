@@ -620,3 +620,32 @@ Compare six cases under PBS, including 472 two-site and 192 seven-site particles
 Use the completed compare job as BUILD_JOB. The repeat job uses its binary with the original C++ executable on 12 seeds and three placements per seed. It checks 396 frames including iteration zero and 360 numbered random streams. The large population did not form a bond during its short run. Only the small controls exercise the repeated join geometry here.
 
 For seed 11 at step 8 the seven-site free list in the serial restart is `0 1 2 6 5 3 4`. At step 9 the serial code chooses td3. Stable removal gives td1 despite identical random streams. The regression reuses cycle.inp with the seed-specific placement and checks all frames through the next release.
+
+### Bound-site volume exclusion
+
+Run from the root and substitute successful reference IDs. The reference script reads the two-site contact and cycle fixtures and adds the switch explicitly. The third-particle case also adds one position and increments the population.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/bound_volume.pbs
+qsub -v TRACE_JOB=311830.bcm11,SUITE=bound rust/pbs/compare_mixed_body.pbs
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_bound_volume.py target/pbs/311830.bcm11 "$work/bound"
+diff -qr rust/tests/fixtures/bound_volume "$work/bound"
+cargo test --locked --offline -j1 bound_volume -- --test-threads=1
+```
+
+All six controls have ten steps. At step two the dimer has GSL cursor 31 with the flag disabled and 39 with the flag enabled. The two occupied ends each add a zero-probability candidate to both particles, and each visit draws twice. The release control loses its bond before the next search, so both traces agree. The third particle adds occupied to free visits. The fixture checks positions, counts, cursors, pair and event tables and native continuation at every frame. The unit test moves a third site directly onto a bound site and verifies frozen conflicts, mobile retries and checkpoint validation with both settings.
+
+The shared comparison in `compare_short.py` checks complete output files including an empty observables file when labels are absent. It verifies that the final serial sample occurs twice before removing one copy. The inventory checks parsing of larger models only. Longer multi-component trajectories and simultaneous retries still need separate comparisons.
+
+Use the guarded sphere build described in the sphere pair section for the following additional controls. The serial executable contains two guards for the absence of an implicit surface. Use the unmodified executable for the box.
+
+```bash
+python3 -B rust/pbs/test_compare_short.py
+qsub -v SPHERE_JOB=311745.bcm11 rust/pbs/bound_volume.pbs
+qsub -v TRACE_JOB=311838.bcm11,SUITE=bound rust/pbs/compare_mixed_body.pbs
+qsub -v SPHERE_JOB=311745.bcm11,SPHERE_Z=96 rust/pbs/bound_volume.pbs
+qsub -v TRACE_JOB=311840.bcm11,SUITE=bound rust/pbs/compare_mixed_body.pbs
+```
+
+At the center of the 100 nm sphere the six serial trajectories agree with the box. Shifting the starting positions by 96 nm along z yields the first wall correction at step 2 for contact-true and step 3 for third-true. Each comparison checks every frame, table and numbered stream. The Python failure probes check truncated output, extra rows, altered duplicate samples and multiple stream differences.
