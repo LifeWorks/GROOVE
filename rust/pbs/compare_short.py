@@ -28,15 +28,14 @@ def expected(name, data):
     return rows[:-width]
 
 
-def rounded_spectators(a,b):
-    # Only the two outermost sites of the last frame in the two-body
-    # control lie on opposite sides of a six-decimal printing boundary.
-    if len(a) != 132 or len(b) != len(a):
+def rounded_coordinates(a, b, rows, axes):
+    # Limit the tolerance to previously verified frame, site and axis triples.
+    if len(a) != rows or len(b) != len(a):
         return False
     for row, (x, y) in enumerate(zip(a,b)):
         if x == y:
             continue
-        axis = {126: 1, 131: 2}.get(row)
+        axis = axes.get(row)
         if axis is None:
             return False
         lhs, rhs = x.split(), y.split()
@@ -50,13 +49,21 @@ def rounded_spectators(a,b):
     return True
 
 
-def differences(source, out, surface_pair=False):
+def differences(source, out, surface_pair=False, surface_network=False):
+    exceptions = {}
+    if surface_pair:
+        exceptions["two"] = (132, {126: 1, 131: 2})
+    if surface_network:
+        exceptions["carry"] = (209, {154: 2, 155: 2, 157: 2})
+        for case in ("closure", "chain"):
+            exceptions[case] = (341, {340: 2})
     for name in TABLES:
         a = expected(name, (source / "DATA" / name).read_bytes())
         b = (out / name).read_bytes().splitlines(keepends=True)
         if a != b:
-            if surface_pair and source.name == "two" and name == "trajectory.xyz" and rounded_spectators(a,b):
-                print("two: verified final spectator rounding at step 10")
+            if (name == "trajectory.xyz" and source.name in exceptions
+                    and rounded_coordinates(a, b, *exceptions[source.name])):
+                print(f"{source.name} verified coordinate rounding")
                 continue
             line = next((i for i, (x, y) in enumerate(zip(a, b), 1) if x != y), min(len(a), len(b))+1)
             yield name, line
@@ -72,6 +79,7 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--surface-pair", action="store_true")
+    parser.add_argument("--surface-network", action="store_true")
     failures = list(differences(**vars(parser.parse_args())))
     if failures:
         raise SystemExit(f"{sys.argv[2]} mismatches {failures}")

@@ -16,7 +16,7 @@ pub(crate) struct Reservoir {
     floor: f64,
     dt: f64,
     bodies: usize,
-    contacts: Vec<Contact>,
+    contacts: Vec<Option<Contact>>,
 }
 #[derive(Debug)]
 struct Contact {
@@ -30,7 +30,7 @@ struct Contact {
     surface_length: f64,
     off: f64,
     radius: f64,
-    disk: std::sync::OnceLock<Result<f64>>,
+    disk: crate::plane::TableCache<f64>,
 }
 pub(crate) fn valid_height(height: f64, shift: f64, offset: f64) -> bool {
     let low = shift + (shift - offset - 0.01).max(0.);
@@ -144,7 +144,15 @@ impl Reservoir {
                 .iter()
                 .try_fold(0usize, |n, t| n.checked_add(t.copies))
                 .ok_or("body count overflow")?,
-            contacts: (1..t.len()).map(contact).collect::<Result<_>>()?,
+            contacts: (1..t.len())
+                .map(|k| {
+                    products
+                        .iter()
+                        .any(|p| p.kinds == [k, 0])
+                        .then(|| contact(k))
+                        .transpose()
+                })
+                .collect::<Result<_>>()?,
         })
     }
     pub fn site(&self, kind: usize) -> usize {
@@ -154,15 +162,18 @@ impl Reservoir {
         self.contact(kind).product
     }
     pub fn sphere(&self, kind: usize) -> Option<&crate::sphere::Sphere> {
-        self.contact(kind).sphere.as_ref()
+        self.optional(kind)?.sphere.as_ref()
+    }
+    fn optional(&self, kind: usize) -> Option<&Contact> {
+        self.contacts.get(kind.checked_sub(1)?)?.as_ref()
     }
     fn contact(&self, kind: usize) -> &Contact {
-        &self.contacts[kind - 1]
+        self.optional(kind).expect("validated direct anchor")
     }
     fn shift(&self, sim: &Simulation<'_>, group: &[usize]) -> f64 {
         group
             .iter()
-            .map(|&i| self.contact(sim.particles[i].kind).shift)
+            .filter_map(|&i| self.optional(sim.particles[i].kind).map(|c| c.shift))
             .fold(0., f64::max)
     }
 }
@@ -209,12 +220,9 @@ impl Contact {
         let d = quantize(d);
         // Only capture uses this table. The reverse transition may have
         // different mobility when the dimer can rotate in the plane.
-        let maximum = self
-            .disk
-            .get_or_init(|| {
-                crate::plane::Plane::new(self.radius, d, plane.dt, k).map(|p| p.capture_area())
-            })
-            .clone()?;
+        let maximum = self.disk.resolve(d, k, || {
+            crate::plane::Plane::new(self.radius, d, plane.dt, k).map(|p| p.capture_area())
+        })?;
         let probability = free as f64 / plane.area * capture.min(maximum);
         if !(0.0..=1.).contains(&probability) {
             return Err("invalid planar capture probability".into());
@@ -243,6 +251,7 @@ impl<'a> Simulation<'a> {
             .try_reserve(template.copies)
             .map_err(|e| e.to_string())?;
         self.sites.added_at = self.iteration;
+        self.sites.sizes.resize(model.event_bins(), 0);
         self.sites.sizes[3] = self.association_count();
         for _ in 0..template.copies {
             let id = crate::ParticleId(self.next_id);
@@ -362,7 +371,9 @@ impl Simulation<'_> {
             return Ok(());
         }
         let p = &self.particles[i];
-        let contact = plane.contact(p.kind);
+        let Some(contact) = plane.optional(p.kind) else {
+            return Ok(());
+        };
         let leg = p.offsets[contact.site];
         let z = if let Some(sphere) = &contact.sphere {
             sphere.gap(p)
@@ -450,10 +461,15 @@ impl Simulation<'_> {
                 }
             }
         }
+        if n > 0 && self.model.surface_network() && !self.valid_anchor(i) {
+            self.sites.rejected[2] += 1;
+            return Ok(());
+        }
         self.sites.attached[i] = true;
         self.log_surface(Action::Bond, i, plane.site(self.particles[i].kind));
         *free -= 1;
-        self.sites.sizes[3 + 3 * n + usize::from(group.len() > 1)] += 1;
+        self.sites.sizes[(1 + usize::from(n > 0)) * self.model.event_stride()
+            + usize::from(group.len() > 1)] += 1;
         self.associations.total = self
             .associations
             .total
@@ -514,21 +530,44 @@ impl Simulation<'_> {
 }
 
 impl Simulation<'_> {
+    pub(crate) fn valid_anchor(&self, i: usize) -> bool {
+        let Some(plane) = self.model.reservoir() else {
+            return false;
+        };
+        let p = &self.particles[i];
+        let Some(contact) = plane.optional(p.kind) else {
+            return false;
+        };
+        let site = contact.site;
+        let height = p.center[2] + p.offsets[site][2] - plane.floor;
+        // A second capture can inherit the first site's height.
+        let offset = self.model.templates[0].sites[0].offset[2];
+        plane
+            .contacts
+            .iter()
+            .flatten()
+            .any(|c| valid_height(height, c.shift, offset))
+            && distance(
+                p.offsets[site],
+                self.model.templates[p.kind].sites[site].offset,
+            ) <= 1e-7
+    }
     pub(crate) fn validate_anchors(&self) -> Result<()> {
         let plane = self.model.reservoir().ok_or("missing shared plane")?;
         let bound = self.surface_bound();
         if self.sites.attached.len() != self.population()
             || bound > self.model.templates[0].copies
-            || [1, 2, 5, 8].into_iter().any(|i| self.sites.sizes[i] != 0)
-            || self.association_count() < (bound + self.complexes.len()) as u64
-            || self.sites.sizes[3..9]
+            || (!self.model.surface_network()
+                && [1, 2, 5, 8].into_iter().any(|i| self.sites.sizes[i] != 0))
+            || self.association_count() < (bound + self.population() - self.complex_count()) as u64
+            || self.sites.sizes[self.model.event_stride()..]
                 .iter()
                 .try_fold(0u64, |v, &n| v.checked_add(n))
                 .is_none_or(|n| n < bound as u64)
         {
             return Err("invalid surface balance".into());
         }
-        for (p, &attached) in self.particles.iter().zip(&self.sites.attached) {
+        for (i, (p, &attached)) in self.particles.iter().zip(&self.sites.attached).enumerate() {
             if let Some(sphere) = plane.sphere(p.kind) {
                 sphere.validate(p, attached)?;
                 continue;
@@ -536,21 +575,7 @@ impl Simulation<'_> {
             if !attached {
                 continue;
             }
-            let site = plane.site(p.kind);
-            let height = p.center[2] + p.offsets[site][2] - plane.floor;
-            // A second capture inherits the first site's height, even after
-            // the soluble pair separates. Either contact can be the first.
-            let offset = self.model.templates[0].sites[0].offset[2];
-            let valid = plane
-                .contacts
-                .iter()
-                .any(|c| valid_height(height, c.shift, offset));
-            if !valid
-                || crate::spatial::distance(
-                    p.offsets[site],
-                    self.model.templates[p.kind].sites[site].offset,
-                ) > 1e-7
-            {
+            if !self.valid_anchor(i) {
                 return Err("invalid attached pose".into());
             }
         }

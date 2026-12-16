@@ -60,6 +60,19 @@ impl Complexes {
             .get(&id)
             .map(|entry| self.groups[entry.group].as_slice())
     }
+    pub fn directly_linked(&self, a: ParticleId, b: ParticleId) -> bool {
+        self.partners
+            .range(
+                Endpoint {
+                    particle: a,
+                    site: 0,
+                }..=Endpoint {
+                    particle: a,
+                    site: usize::MAX,
+                },
+            )
+            .any(|(_, p)| p.particle == b)
+    }
     pub fn linked(&self, id: ParticleId) -> bool {
         self.owners.contains_key(&id)
     }

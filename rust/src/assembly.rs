@@ -18,7 +18,7 @@ pub(crate) struct SiteState {
     pub transitions: crate::transitions::Transitions,
     pub history: BTreeMap<Key, (f64, Encounter)>,
     pub order: Vec<Vec<usize>>,
-    pub sizes: [u64; 20],
+    pub sizes: Vec<u64>,
     pub rejected: [u64; 4],
 }
 
@@ -133,8 +133,7 @@ impl Simulation<'_> {
         use crate::pair::Kernel;
         match self.surface_count(key) {
             2 => {
-                // In this topology each product has a unique pair of anchored
-                // components. Never initialize a shared table from unchecked input.
+                // Validate the mobility before using it to construct a table.
                 let [a, b] = key.map(|e| -> Result<f64> {
                     let m = self.mobility(&self.members(self.slot(e.particle)))?;
                     Ok(m.diffuse(distance(m.center, self.position(e)), self.model.dt))
@@ -143,18 +142,15 @@ impl Simulation<'_> {
                 if d != expected {
                     return Err("invalid planar encounter mobility".into());
                 }
-                let table = product
-                    .planar
-                    .get_or_init(|| {
-                        crate::plane::Plane::new(
-                            product.radius,
-                            d,
-                            self.model.dt,
-                            on / product.surface_length,
-                        )
-                        .map(Into::into)
-                    })
-                    .clone()?;
+                let table = product.planar.resolve(d, on, || {
+                    crate::plane::Plane::new(
+                        product.radius,
+                        d,
+                        self.model.dt,
+                        on / product.surface_length,
+                    )
+                    .map(Into::into)
+                })?;
                 Ok(Kernel::Surface(table))
             }
             count => Ok(Kernel::Bulk(PairKernel3D::new(
@@ -180,6 +176,7 @@ impl Simulation<'_> {
         for &i in supplied {
             fixed[i] = true
         }
+        self.sites.sizes.resize(self.model.event_bins(), 0);
         self.sites.order = self
             .particles
             .iter()
@@ -343,7 +340,7 @@ impl Simulation<'_> {
                 for i in 0..2 {
                     // Localized networks use the soluble rod as their grid
                     // reference. Bulk reactions use each endpoint's own body.
-                    let kind = if rule.local {
+                    let kind = if rule.local && !self.model.surface_network() {
                         usize::from(rule.reservoir.is_some())
                     } else {
                         p.kinds[i]
@@ -408,10 +405,18 @@ impl Simulation<'_> {
                     continue;
                 }
             }
-            if rule.rate(self, [c.a, c.b]).is_none() {
+            let Some(rate) = rule.rate(self, [c.a, c.b]) else {
+                continue;
+            };
+            let same = self.complexes.owner(c.a.particle) == self.complexes.owner(c.b.particle);
+            // Serial candidates exclude a second link between direct
+            // partners. Longer cycles within the same component remain eligible.
+            if same
+                && (self.model.surface_network() || self.model.serial_neighbors)
+                && (rate.on == 0. || self.complexes.directly_linked(c.a.particle, c.b.particle))
+            {
                 continue;
             }
-            let same = self.complexes.owner(c.a.particle) == self.complexes.owner(c.b.particle);
             let d = if same {
                 0.
             } else {
@@ -493,6 +498,15 @@ impl Simulation<'_> {
             self.sites.rejected[2] += 1;
             return Ok(());
         }
+        if self.model.surface_network()
+            && left
+                .iter()
+                .chain(&right)
+                .any(|&i| trial.sites.attached[i] && !trial.valid_anchor(i))
+        {
+            self.sites.rejected[2] += 1;
+            return Ok(());
+        }
         let body = self.complexes.owner(a.particle);
         let other = self.complexes.owner(b.particle);
         for group in [&left, &right] {
@@ -533,7 +547,7 @@ impl Simulation<'_> {
         trial.record_change(&left, &right, true)?;
         trial.remove_free_sites(key);
         trial.log_change(Action::Bond, [a, b]);
-        trial.sites.sizes[self.surface_count(key) * 3 + size] += 1;
+        trial.sites.sizes[self.surface_count(key) * self.model.event_stride() + size] += 1;
         trial.associations.total = trial
             .associations
             .total
@@ -560,7 +574,6 @@ impl Simulation<'_> {
             trial.release_anchors(plane, &mut frozen)?;
         }
         let mut free = trial.surface_free().unwrap_or(0);
-        let released = frozen.clone();
         let lists = trial.site_candidates(rule)?;
         trial.sites.history.clear();
         // The serial neighbor pass computes every encounter before any
@@ -600,16 +613,20 @@ impl Simulation<'_> {
         // Only a visit without a selected reaction clears the reverse
         // probabilities. A rejected pose leaves its partner eligible.
         let mut selected = vec![false; self.population()];
+        // Only the two reacting particles lose their candidate lists. Other
+        // members stop moving but still consume draws for their visits.
+        let mut cleared = vec![false; self.population()];
         for (i, contacts) in lists.iter().enumerate() {
             // Just-released endpoints still visit their candidate lists.
-            if frozen[i] && !released[i] {
+            if cleared[i] {
                 continue;
             }
             for position in 0..=contacts.pairs.len() {
                 if let Some(plane) = &rule.reservoir {
                     if position == contacts.surface_at {
+                        let was_frozen = frozen[i];
                         trial.try_capture(plane, i, &mut frozen, &mut free)?;
-                        if frozen[i] && !released[i] {
+                        if frozen[i] && !was_frozen {
                             break;
                         }
                     }
@@ -646,6 +663,10 @@ impl Simulation<'_> {
                 if draw < prob {
                     selected[i] = true;
                     trial.bind_sites(rule, key, &mut frozen)?;
+                    if trial.partner(a) == Some(b) {
+                        cleared[x] = true;
+                        cleared[y] = true;
+                    }
                     break;
                 }
             }
@@ -820,7 +841,10 @@ impl Simulation<'_> {
                 return Err("distorted site geometry".into());
             }
         }
-        if rule.local && self.sites.sizes[9..].iter().any(|&v| v != 0) {
+        if rule.local
+            && !self.model.surface_network()
+            && self.sites.sizes[9..].iter().any(|&v| v != 0)
+        {
             return Err("invalid localization event class".into());
         }
         if self.iteration == 0
@@ -828,10 +852,15 @@ impl Simulation<'_> {
         {
             return Err("unexpected initial assembly state".into());
         }
+        let mut endpoints = std::collections::BTreeSet::new();
         for (a, b) in self.links() {
+            if self.model.surface_network() && !endpoints.insert((a.particle, b.particle)) {
+                return Err("duplicate network partners".into());
+            }
             if rule.lookup(self, [a, b]).is_none_or(|p| {
                 !p.can_bind()
                     || (rule.local
+                        && (!self.model.surface_network() || p.kinds == [1, 1])
                         && (distance(self.position(a), self.position(b)) / p.radius - 1.).abs()
                             > 1e-7)
                     || distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
@@ -840,7 +869,9 @@ impl Simulation<'_> {
             }
             if let Some(plane) = rule.reservoir.as_ref().filter(|_| self.model.wide_sites()) {
                 let [x, y] = [a, b].map(|e| &self.particles[self.slot(e.particle)]);
-                crate::angles::validate_surface_dimer(x, y, a.site, plane.site(x.kind))?;
+                if x.kind == 1 && y.kind == 1 {
+                    crate::angles::validate_surface_dimer(x, y, a.site, plane.site(x.kind))?;
+                }
             }
         }
         if self.has_assembly_overlap(rule)? {
@@ -903,6 +934,15 @@ mod tests {
         )
         .unwrap();
         sim
+    }
+    #[test]
+    fn serial_neighbors_exclude_a_second_direct_bond() {
+        let model = small_model().with_serial_neighbors().unwrap();
+        let sim = parallel(&model, 17);
+        let lists = sim
+            .site_candidates(model.assembly.as_ref().unwrap())
+            .unwrap();
+        assert!(lists.iter().all(|list| list.pairs.is_empty()));
     }
     #[test]
     fn bound_volume_blocks_an_external_site_but_not_the_bond_itself() {
@@ -1473,7 +1513,7 @@ mod localization_tests {
         let p = &rules.products[0];
         let on = p.rate(&s, ab).unwrap().on;
         assert!(s.site_kernel(p, ab, d * 2., on).is_err());
-        assert!(p.planar.get().is_none());
+        assert!(p.planar.is_empty());
         let k = s.site_kernel(p, ab, d, on).unwrap();
         let event = k.encounter(r, None).unwrap().unwrap();
         assert!(event.probability() > 0.);

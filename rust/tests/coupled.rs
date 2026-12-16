@@ -138,18 +138,20 @@ fn verify_trace<'a>(
                     (a[2].parse::<f64>().unwrap() - b[2].parse::<f64>().unwrap()).abs() <= 1.01e-6
                 );
             }
-        } else if hash != raw && base == surface_pair::DIR && name == "two" && step == 10 {
-            let saved = fs::read_to_string(Path::new(base).join("two-last.xyz")).unwrap();
+        } else if hash != raw && (base == surface_pair::DIR || base == surface_network::DIR) {
+            let (file, width, axes): (_, _, &[(usize, usize)]) = match (name, step) {
+                ("two", 10) => ("two-last.xyz", 12, &[(6, 1), (11, 2)]),
+                ("carry", 8) => ("carry-8.xyz", 19, &[(2, 2), (3, 2), (5, 2)]),
+                ("closure" | "chain", 10) => ("closure-last.xyz", 31, &[(30, 2)]),
+                _ => panic!("{name} step {step} unexpected frame {hash}"),
+            };
+            let saved = fs::read_to_string(Path::new(base).join(file)).unwrap();
             assert_eq!(format!("{:016x}", digest(&saved)), raw);
-            assert_eq!(frame.len(), 12);
+            assert_eq!(frame.len(), width);
             for (i, (a, b)) in frame.iter().zip(saved.split_inclusive('\n')).enumerate() {
-                let axis = match i {
-                    6 => 1,
-                    11 => 2,
-                    _ => {
-                        assert_eq!(*a, b);
-                        continue;
-                    }
+                let Some(&(_, axis)) = axes.iter().find(|&&(row, _)| row == i) else {
+                    assert_eq!(*a, b);
+                    continue;
                 };
                 let mut a = a.split_whitespace().collect::<Vec<_>>();
                 let b = b.split_whitespace().collect::<Vec<_>>();
@@ -3447,6 +3449,7 @@ mod surface_pair {
             "two",
             "crowded",
             "soluble",
+            "planar",
         ] {
             let tmp = prepare(name);
             let model = Model::load(tmp.input()).unwrap();
@@ -3653,6 +3656,164 @@ mod surface_pair {
             assert!(src.contains(old));
             fs::write(path, src.replace(old, new)).unwrap();
             assert!(Model::load(tmp.input()).is_err(), "{file} {new}");
+        }
+    }
+}
+
+mod surface_network {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/surface_network";
+    const EXAMPLE: &str = "../sample_inputs/clathrin_pioneer";
+
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::new();
+        let base = Path::new(EXAMPLE);
+        let templates = if name == "alternate" {
+            base.to_path_buf()
+        } else {
+            base.join("fel")
+        };
+        for file in ["p.mol", "f.mol", "e.mol"] {
+            fs::copy(templates.join(file), tmp.0.join(file)).unwrap();
+        }
+        fs::copy(Path::new(DIR).join(format!("{name}.inp")), tmp.input()).unwrap();
+        tmp
+    }
+    fn start<'a>(model: &'a Model, name: &str) -> Simulation<'a> {
+        if matches!(name, "population" | "alternate") {
+            Simulation::new(model, 123)
+        } else {
+            Simulation::with_coordinates(model, 123, Path::new(DIR).join(format!("{name}.txt")))
+        }
+        .unwrap()
+    }
+    #[test]
+    fn serial_mixed_surface_and_loop_replay() {
+        for name in [
+            "population",
+            "alternate",
+            "far",
+            "near",
+            "near_self",
+            "self_bound",
+            "self_cycle",
+            "cross_bound",
+            "cross_cycle",
+            "capture",
+            "loop",
+            "indirect20",
+            "indirect30",
+            "indirect40",
+            "carry",
+            "separate",
+            "gated",
+            "closure",
+            "chain",
+        ] {
+            let tmp = prepare(name);
+            let full = matches!(name, "population" | "alternate");
+            let model = Model::load(tmp.input()).unwrap();
+            let model = if full {
+                model.with_serial_neighbors().unwrap()
+            } else {
+                model
+            };
+            let (first, second) = match name {
+                "population" | "alternate" => (13, 28),
+                "separate" | "gated" | "closure" | "chain" => (1, 4),
+                _ => (1, 2),
+            };
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                name,
+                || start(&model, name),
+                |sim, counts| {
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 14 "));
+                    let &[free, a, b, c, d, e, f, g, h, j, fp, ff, ee, tt, ef] = counts else {
+                        panic!("incorrect columns")
+                    };
+                    assert_eq!(sim.surface_free(), Some(free));
+                    assert_eq!(sim.surface_bound(), fp);
+                    assert_eq!(free + fp, if name == "carry" { 6000 } else { 10000 });
+                    assert_eq!([a + fp, b + 2 * ff, c, d + ef], [first; 4]);
+                    assert_eq!([e + 2 * ee, f + tt, g + ef, h, j + tt], [second; 5]);
+                    assert_eq!(sim.links().count(), ff + ee + tt + ef);
+                    if matches!(name, "closure" | "chain") && sim.iteration() >= 3 {
+                        assert_eq!(
+                            (
+                                sim.complex_count(),
+                                sim.links().count(),
+                                sim.association_count()
+                            ),
+                            (2, 4, 3)
+                        );
+                    }
+                },
+            );
+            for (file, table) in [
+                ("bound_pair_time.dat", "pairs"),
+                ("event_counters_time.dat", "events"),
+                ("observables_time.dat", "observables"),
+            ] {
+                assert_eq!(
+                    fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                    fs::read_to_string(Path::new(DIR).join(format!("{name}-{table}.txt"))).unwrap(),
+                    "{name} {table}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn invalid_indirect_anchor_and_counter_layout() {
+        let tmp = prepare("carry");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = start(&model, "carry");
+        for _ in 0..6 {
+            sim.step().unwrap();
+        }
+        let original = sim.snapshot();
+        let (_, body) = original.split_once('\n').unwrap();
+        let path = tmp.0.join("invalid");
+        let mut lines = body.lines().map(String::from).collect::<Vec<_>>();
+        assert_eq!(lines[6], "100");
+        assert_eq!(lines[7].split_whitespace().count(), 65);
+        let mut wrong = lines[7].split_whitespace().collect::<Vec<_>>();
+        wrong.swap(21, 1);
+        for (row, value) in [
+            (7, wrong.join(" ")),
+            (6, "010".to_string()),
+            (6, "001".to_string()),
+        ] {
+            let old = std::mem::replace(&mut lines[row], value);
+            let changed = lines.join("\n") + "\n";
+            let sum = digest_bytes(changed.as_bytes());
+            fs::write(&path, format!("NERDSS-RS 14 {sum:016x}\n{changed}")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err());
+            lines[row] = old;
+        }
+        fs::write(&path, original.replacen("NERDSS-RS 14", "NERDSS-RS 10", 1)).unwrap();
+        assert!(Simulation::restore(&model, &path).is_err());
+    }
+    #[test]
+    fn reject_ambiguous_default_and_reused_sites() {
+        let tmp = prepare("far");
+        let model = fs::read_to_string(tmp.input()).unwrap();
+        for (from, to) in [
+            ("onRate3Dka = 0\n", "onRate3Dka = 1\n"),
+            ("eh,cc!*,ee", "eh,cc!*,ea"),
+            ("f(fu", "f(fl"),
+            ("e(ef", "e(ee"),
+            (
+                "offRatekb = 0.1\n\n    #### EH - uHD",
+                "offRatekb = 0.2\n\n    #### EH - uHD",
+            ),
+        ] {
+            let invalid = model.replace(from, to);
+            assert_ne!(invalid, model);
+            fs::write(tmp.input(), invalid).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{from}");
         }
     }
 }

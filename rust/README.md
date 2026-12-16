@@ -338,6 +338,23 @@ The carrier can rotate around z. Each occupied anchor adds drag and removes one 
 
 The two example labels `ff` and `fp` count live explicit links and occupied anchors. Sharing a label sums both counts. The short reference cases exercise individual events and restarts. Long-run kinetics and larger networks still require separate validation.
 
+### A rigid partner without a direct anchor
+
+The inputs `sample_inputs/clathrin_pioneer/fel/parmsfel.inp` and `sample_inputs/clathrin_pioneer/parmsfel.inp` each have 13 direct binders and 28 indirect partners. The second partner template differs at one spectator. Resolve the templates next to the chosen input and keep that directory unchanged when restarting.
+
+```bash
+work=$(mktemp -d)
+input=sample_inputs/clathrin_pioneer/fel/parmsfel.inp
+target/debug/nerdss-rs -f "$input" -s 123 --until 5 --out "$work/start"
+target/debug/nerdss-rs -f "$input" -r "$work/start/restart.rsdat" --until 10 --out "$work/rest"
+target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/full"
+cmp "$work/rest/restart.rsdat" "$work/full/restart.rsdat"
+```
+
+The indirect partner can form a symmetric pair, join the directly anchored body or connect two existing pairs. The connector needs both symmetric sites occupied and the complementary tips free. Its final zero-rate rule inherits the earlier geometry and label. Both variants must have the same release rate. A second direct link between the same particles is excluded in these models and in serial neighbor mode. Longer cycles can close without moving the component or counting another component merger. Native bulk assembly retains support for parallel bonds.
+
+Only direct captures consume a carrier. Checkpoints for this mixed network use v14, with the same pose and history fields as v10. The event row has 20 bins each for 3D, mixed and planar events, followed by four rejection counters and the history length. Other v10 models retain their original row width. Mobile members inherit planar motion from the component. A join that would tilt an existing anchor is rejected. The short controls do not establish parity for arbitrary multi-anchor projections or the full 50 million iteration schedule.
+
 ## Single-site propagation
 
 Both examples under `run_code_tests/PropagationOnSphereTest` support one offset site on a freely rotating particle and an implicit carrier with equal lateral translation. Set both theta angles to π and leave phi and omega unspecified. For the flat geometry the site points downward on capture. Its normal position incorporates the lipid length, the contact distance and the reflecting offset. The distance entering the capture probability is measured to the surface site. The spherical geometry uses the local radial direction. Both support v8 checkpoints.

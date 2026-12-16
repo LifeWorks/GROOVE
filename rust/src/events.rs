@@ -204,6 +204,9 @@ impl EventTables {
         if let Some(plane) = sim.model.reservoir() {
             let products = &sim.model.assembly.as_ref().unwrap().products;
             for (p, &attached) in sim.particles.iter().zip(&sim.sites.attached) {
+                if !attached {
+                    continue;
+                }
                 if let Some(label) = &products[plane.product(p.kind)].observable {
                     *self.labels.get_mut(label).expect("known observable") += usize::from(attached);
                 }
@@ -267,7 +270,8 @@ impl EventTables {
                     continue;
                 }
                 let (dimension, i) = if sim.model.uses_localization() {
-                    (["3D", "3Dto2D", "2D"][i / 3], i % 3)
+                    let stride = sim.model.event_stride();
+                    (["3D", "3Dto2D", "2D"][i / stride], i % stride)
                 } else {
                     ("3D", i)
                 };

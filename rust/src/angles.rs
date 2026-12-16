@@ -314,7 +314,8 @@ impl AssociationAngles {
         Ok(())
     }
     fn uses_normals(&self) -> bool {
-        self.theta.iter().flatten().any(|&v| (v - PI).abs() < 1e-10)
+        // calculate_omega uses the serial areSameAngle tolerance.
+        self.theta.iter().flatten().any(|&v| (v - PI).abs() < 1e-4)
     }
     fn check(&self) -> Result<()> {
         if self.theta.iter().flatten().any(|v| !(0. ..=PI).contains(v))
@@ -341,6 +342,13 @@ impl AssociationAngles {
     }
     fn orient(&self, g: &mut [Group; 2], mut observe: impl FnMut(&[Group; 2])) -> Result<()> {
         self.check()?;
+        let matches = |actual: f64, target: f64| {
+            let delta = actual - target;
+            delta.sin().atan2(delta.cos()).abs() <= 2e-8
+        };
+        let same_pole = |actual: f64, target: f64| {
+            (target.abs() - PI).abs() < 1e-4 && (actual.abs() - target.abs()).abs() < 1e-4
+        };
         observe(g);
         for (i, target) in self.theta.iter().enumerate() {
             if let Some(target) = target {
@@ -368,6 +376,9 @@ impl AssociationAngles {
             let axis = sub(g[0].anchor(), g[1].anchor());
             let current = self.omega_now(g)?;
             turn_pair(g, 0, g[1].anchor(), axis, target - current)?;
+            if !matches(self.omega_now(g)?, target) {
+                return Err("inconsistent intermediate omega".into());
+            }
         }
         observe(g);
         for (i, target) in self.phi.iter().enumerate() {
@@ -375,16 +386,14 @@ impl AssociationAngles {
                 let origin = g[i].anchor();
                 let axis = g[i].leg();
                 let current = signed(axis, sub(origin, g[1 - i].anchor()), g[i].normal)?;
-                turn_pair(g, i, origin, axis, current - target)?;
+                if !same_pole(current, *target) {
+                    turn_pair(g, i, origin, axis, current - target)?;
+                }
             }
             observe(g);
         }
         // Later rotations must preserve earlier constraints. This also
         // catches an overdetermined phi/omega combination at a pole.
-        let matches = |actual: f64, target: f64| {
-            let delta = actual - target;
-            delta.sin().atan2(delta.cos()).abs() <= 2e-8
-        };
         for i in 0..2 {
             let sigma = sub(g[i].anchor(), g[1 - i].anchor());
             let leg = g[i].leg();
@@ -396,13 +405,19 @@ impl AssociationAngles {
                 }
             }
             if let Some(t) = self.phi[i] {
-                if !matches(signed(leg, sigma, g[i].normal)?, t) {
+                let actual = signed(leg, sigma, g[i].normal)?;
+                if !matches(actual, t) && !same_pole(actual, t) {
                     return Err("inconsistent phi constraint".into());
                 }
             }
         }
         if let Some(t) = self.omega {
-            if !matches(self.omega_now(g)?, t) {
+            // In the serial near-pole branch omega aligns the two normals
+            // before the final axial phi turn changes their projection.
+            let staged = self.theta.iter().zip(self.phi).any(|(t, p)| {
+                p.is_some() && t.is_some_and(|v| (1e-10..1e-4).contains(&(v - PI).abs()))
+            });
+            if !staged && !matches(self.omega_now(g)?, t) {
                 return Err("inconsistent omega constraint".into());
             }
         }

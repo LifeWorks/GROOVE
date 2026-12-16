@@ -23,7 +23,7 @@ pub(crate) struct Assembly {
 #[derive(Debug)]
 pub(crate) struct Product {
     pub label: String,
-    pub planar: std::sync::OnceLock<Result<std::sync::Arc<crate::plane::Plane>>>,
+    pub planar: crate::plane::TableCache<std::sync::Arc<crate::plane::Plane>>,
     pub observable: Option<String>,
     pub kinds: [usize; 2],
     pub sites: [usize; 2],
@@ -159,7 +159,7 @@ impl Product {
         let kinds = [x.kind, y.kind];
         let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
         let conditional = req1.checked | req2.checked != 0;
-        if local && conditional {
+        if local && conditional && kinds != [2, 2] {
             return Err("auxiliary occupancy requires bulk templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
@@ -179,7 +179,7 @@ impl Product {
         // product, even if its two active sites occur in reverse order.
         let inherited = if !at_center
             && wide
-            && conditional
+            && (conditional || local && kinds == [2, 2])
             && fields.keys().all(|k| {
                 matches!(
                     k.as_str(),
@@ -340,7 +340,7 @@ impl Product {
         })
     }
 
-    fn merge(&mut self, mut next: Product, reverse: bool) -> Result<()> {
+    fn merge(&mut self, mut next: Product, reverse: bool, allow_fallback: bool) -> Result<()> {
         let mut rate = next.rates.pop().unwrap();
         if reverse {
             rate.required.reverse();
@@ -358,13 +358,18 @@ impl Product {
         }
         let [a, b] = rate.required;
         let symmetric = self.symmetric();
+        // A final, inactive default lets the conditional rate take precedence.
+        let fallback =
+            allow_fallback && rate.on == 0. && rate.required == [Condition::default(); 2];
         for prev in &self.rates {
             let overlaps = |[x, y]: [Condition; 2]| {
                 prev.required[0].overlaps(x) && prev.required[1].overlaps(y)
             };
             let overlap = overlaps([a, b]) || (symmetric && overlaps([b, a]));
             let duplicate = prev.required == [a, b] || (symmetric && prev.required == [b, a]);
-            if duplicate || (overlap && (prev.on != rate.on || prev.close != rate.close)) {
+            if duplicate
+                || (!fallback && overlap && (prev.on != rate.on || prev.close != rate.close))
+            {
                 return Err("ambiguous site conditions".into());
             }
         }
@@ -421,12 +426,27 @@ impl Assembly {
         separation: f64,
         max_move: f64,
     ) -> Result<Self> {
-        let [m, t] = templates else {
-            return Err("expected one carrier and one rigid body".into());
+        let [m, t, rest @ ..] = templates else {
+            return Err("expected a carrier and rigid bodies".into());
         };
+        let network = !rest.is_empty();
+        if let [u] = rest {
+            if u.implicit
+                || u.planar
+                || !(4..=64).contains(&u.sites.len())
+                || u.d[0] <= 0.
+                || u.d != [u.d[0]; 3]
+                || u.dr != [u.dr[0]; 3]
+            {
+                return Err("invalid indirect surface partner".into());
+            }
+            crate::angles::validate_pose(u, &u.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
+        } else if network {
+            return Err("expected at most one indirect surface partner".into());
+        }
         if !m.implicit
             || t.implicit
-            || rows.len() != 2
+            || rows.len() != if network { 6 } else { 2 }
             || max_move <= 0.
             || m.check_overlap
             || m.sites.len() != 1
@@ -449,10 +469,21 @@ impl Assembly {
         }
         let offsets: Vec<_> = t.sites.iter().map(|s| s.offset).collect();
         crate::angles::validate_pose(t, &offsets)?;
-        let products = rows
-            .into_iter()
-            .map(|row| Product::compile(row, templates, dt, true, &[]))
-            .collect::<Result<Vec<_>>>()?;
+        let mut products = Vec::new();
+        for row in rows {
+            let line = row.line;
+            let p = Product::compile(row, templates, dt, true, &products)
+                .map_err(|e| format!("reaction line {line}: {e}"))?;
+            if let Some(prior) = products.iter_mut().find(|q| q.matches(p.kinds, p.sites)) {
+                if !network || p.kinds != [2, 2] || p.symmetric() {
+                    return Err("unexpected duplicate surface product".into());
+                }
+                let reverse = prior.sites != p.sites;
+                prior.merge(p, reverse, true)?;
+            } else {
+                products.push(p);
+            }
+        }
         let anchor = products
             .iter()
             .find(|p| p.kinds == [1, 0])
@@ -461,6 +492,46 @@ impl Assembly {
             .iter()
             .find(|p| p.kinds == [1, 1] && p.sites[0] == p.sites[1])
             .ok_or("missing symmetric soluble pair")?;
+        if network {
+            let symmetric = products
+                .iter()
+                .find(|p| p.kinds == [2, 2] && p.symmetric())
+                .ok_or("missing indirect symmetric pair")?;
+            let gated = products
+                .iter()
+                .find(|p| p.kinds == [2, 2] && !p.symmetric())
+                .ok_or("missing indirect conditional pair")?;
+            let bridge = products
+                .iter()
+                .find(|p| p.kinds == [2, 1])
+                .ok_or("missing indirect attachment")?;
+            let occupied = 1u64 << symmetric.sites[0];
+            let distinct = [
+                symmetric.sites[0],
+                gated.sites[0],
+                gated.sites[1],
+                bridge.sites[0],
+            ]
+            .into_iter()
+            .fold(0u64, |mask, site| mask | 1 << site);
+            if products.len() != 5
+                || distinct.count_ones() != 4
+                || [anchor.sites[0], pair.sites[0]].contains(&bridge.sites[1])
+                || symmetric.rates[0].required != [Condition::default(); 2]
+                || gated.rates.len() != 2
+                || gated.rates[1].on != 0.
+                || gated.rates[1].required != [Condition::default(); 2]
+                || (0..2).any(|i| {
+                    gated.rates[0].required[i]
+                        != Condition {
+                            occupied,
+                            checked: occupied | 1 << gated.sites[1 - i],
+                        }
+                })
+            {
+                return Err("invalid surface network or conditional fallback".into());
+            }
+        }
         let a = offsets[anchor.sites[0]];
         let b = offsets[pair.sites[0]];
         if a[2] >= 0.
@@ -482,8 +553,8 @@ impl Assembly {
             reservoir: Some(crate::reservoir::Reservoir::new(
                 templates, dt, size, &products, false,
             )?),
-            radius: anchor.radius.max(pair.radius),
-            loop_cutoff: anchor.loop_cutoff.max(pair.loop_cutoff),
+            radius: products.iter().map(|p| p.radius).fold(0., f64::max),
+            loop_cutoff: products.iter().map(|p| p.loop_cutoff).fold(0., f64::max),
             products,
             separation,
             max_move,
@@ -618,7 +689,7 @@ impl Assembly {
                 .find(|p| p.matches(product.kinds, product.sites))
             {
                 let reverse = p.sites != product.sites || p.kinds != product.kinds;
-                p.merge(product, reverse)?;
+                p.merge(product, reverse, false)?;
             } else {
                 products.push(product);
             }

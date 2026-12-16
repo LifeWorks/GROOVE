@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 30 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 32 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -705,11 +705,11 @@ Use successful reference IDs for the two comparisons and the extractor. The shap
 
 ### One rigid type with independent pair and surface sites
 
-Run the ten short references on a compute node. Wait for each job to finish successfully before using its ID. The initial reference build is described above.
+Run the eleven references on a compute node. Wait for each job to finish successfully before using its ID. The initial reference build is described above.
 
 ```bash
-qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_pair.pbs
-trace=312044.bcm11
+qsub -v SOURCE_JOB=311340.bcm11,PLANAR=1 rust/pbs/surface_pair.pbs
+trace=312048.bcm11
 tail target/pbs/"$trace"/job.log
 work=$(mktemp -d)
 python3 -B rust/pbs/extract_surface_pair.py target/pbs/"$trace" "$work/fixtures"
@@ -727,7 +727,7 @@ In the two-body control named `two`, only the x coordinate of the first outer sp
 
 The PBS-only rotational test uses 4,096 independent one-step proposals per occupancy for the same dimer with one or two carriers. For lateral diffusion coefficients 0.48 and 0.25 nm²/µs respectively, the expected squared displacement in the plane is 4 D Δt. The expected squared azimuthal change is 2 Dr Δt, with Dr obtained from the inverse cube of the sum of the reciprocal cube roots of the individual angular diffusion coefficients. Check both means against six standard errors and require an unchanged center height on every proposal.
 
-The optional command `qsub -v SOURCE_JOB=311340.bcm11,PLANAR=1 rust/pbs/surface_pair.pbs` also generates a direct C++ planar join. For this extra case the intrinsic pair rate is 1,500. The separate native replay test uses 30,000. Only use a completed reference with exit=0 in the comparison job. Keep the extracted optional case in a separate output directory. The checked-in ten-case baseline excludes this expensive table construction.
+The full reference includes a direct C++ planar join after two independent captures. For this extra case the intrinsic pair rate is 1,500. The separate native replay test uses 30,000. Only use a completed reference with exit=0 in the comparison job. Omitting PLANAR skips the costly table construction. The resulting ten-case extraction will lack the six planar files.
 
 ### Changing reversible point pair rates
 
@@ -745,3 +745,21 @@ qsub -v INPUT=target/pbs/312049.bcm11/pair-history/before/base.inp,ADD=target/pb
 ```
 
 The comparison resumes C++ from Rust exports at steps 2 and 5. Check for eight verified suffixes and exit=0. The final command tests the PBS import path. Compare its DATA/rng_state to pair-history/after/DATA/rng_state in the trace job. The serial continuation omits the initial frame and duplicates the endpoint. The extractor includes the original step 1 frame and keeps a single final frame.
+
+### Two mobile templates and one shared plane
+
+Use the serial build job for SOURCE_JOB. After the first job succeeds, substitute its ID in both the extraction and comparison.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_network.pbs
+trace=312062.bcm11
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_surface_network.py target/pbs/"$trace" "$work/fixtures"
+diff -ru rust/tests/fixtures/surface_network "$work/fixtures"
+qsub -v TRACE_JOB="$trace",SUITE=surface_network rust/pbs/compare_mixed_body.pbs
+cargo test --offline --locked -j1 --test coupled surface_network -- --test-threads=1
+```
+
+The 19 controls cover both 41-body model variants, isolated and near encounters, symmetric and cross-type joins, repeated release, capture with and without an indirect partner, disabled fallback rates and a four-member cycle. In the direct-pair control, widening the loop cutoff cannot create a second bond. The two positive four-member controls each form two dimers, one join and one loop. At the end they must have four links and three association events. The carrier count falls at step six in the mixed capture control. Require a fresh native restore at each iteration, identical counts and event tables, and exact agreement on all 190 numbered random states in the PBS comparison.
+
+The two near-pole controls use the serial threshold of 0.0001 radians for computing omega from normals. Check omega immediately after that turn. The later axial rotation can change its projection. The printed-coordinate comparison permits at most one last-place unit on the y axis of the first center and its first and third sites in carry at step 8, and the last site of the final body at step 10 in closure and chain. In those rows the unrounded differences were below 1e-8 nm. The original frames are hashed and every other field must match. This exception is enabled only in the surface_network comparison.

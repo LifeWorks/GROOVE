@@ -371,3 +371,7 @@ The secondary inventory includes a reactions-only add file. Recognize this as an
 ### Multiple rigid types sharing a plane
 
 The two fel inputs differ at a spectator coordinate by 0.0001 nm. Both require a second mobile type with no direct anchor. First check mobility and event streams for free motion with distinct templates, including particles which have no eligible surface contact. Validate auxiliary occupancy and rate-only exclusions in the bulk, then check motion of anchored complexes with indirect members. Extend the graph and event-size validation before accepting components larger than dimers. Test every product with a controlled encounter, retain the full-population control, and compare restart continuations after different binding orders.
+
+### An axial third partner
+
+Extend the mixed plane only after testing the collinear three-site template separately. Validate its signed axial positions, including sites on opposite sides of the center. An axial normal can be reconstructed without a roll angle. Reject an unobservable transverse normal. Check direct capture of either template, transfer of planar mobility to an indirectly linked member, and depletion of the same free carrier count. Retain all earlier mixed controls. Cross-check the 100-body population and small fixed-coordinate controls in PBS. Test the limits of the pose reconstruction at the poles and after checkpoint edits.

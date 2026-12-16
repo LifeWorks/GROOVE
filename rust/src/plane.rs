@@ -189,6 +189,39 @@ pub(crate) fn quantize(d: f64) -> f64 {
     (d * factor).round() * step
 }
 
+// Bound memory to one cached table per product. A different complex can
+// present the same site with a different diffusion coefficient or rate.
+#[derive(Debug)]
+pub(crate) struct TableCache<T>(std::sync::OnceLock<(f64, f64, Result<T>)>);
+impl<T> Default for TableCache<T> {
+    fn default() -> Self {
+        Self(Default::default())
+    }
+}
+impl<T: Clone> TableCache<T> {
+    pub fn resolve(&self, d: f64, k: f64, build: impl Fn() -> Result<T>) -> Result<T> {
+        let (mobility, rate, result) = self.0.get_or_init(|| (d, k, build()));
+        if d == *mobility && k == *rate {
+            result.clone()
+        } else {
+            build()
+        }
+    }
+    #[cfg(test)]
+    pub fn is_empty(&self) -> bool {
+        self.0.get().is_none()
+    }
+}
+
+#[test]
+fn planar_cache_separates_mobilities_and_rates() {
+    let cache = TableCache::default();
+    assert_eq!(cache.resolve(1., 2., || Ok(1)), Ok(1));
+    assert_eq!(cache.resolve(2., 2., || Ok(2)), Ok(2));
+    assert_eq!(cache.resolve(1., 3., || Ok(3)), Ok(3));
+    assert_eq!(cache.resolve(1., 2., || panic!("cache miss")), Ok(1));
+}
+
 #[derive(Debug)]
 pub(crate) struct Plane {
     pub radius: f64,

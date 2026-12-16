@@ -140,7 +140,7 @@ impl<'a> Simulation<'a> {
                 }
                 body.push('\n');
             }
-            for v in self.sites.sizes.into_iter().chain(self.sites.rejected) {
+            for v in self.sites.sizes.iter().copied().chain(self.sites.rejected) {
                 write!(body, "{v} ").unwrap();
             }
             writeln!(body, "{}", self.sites.history.len()).unwrap();
@@ -197,6 +197,8 @@ impl<'a> Simulation<'a> {
             }
             if self.model.before_add.is_some() {
                 11
+            } else if self.model.surface_network() {
+                14
             } else if self.model.reservoir().is_some() {
                 10
             } else if self.model.uses_localization() {
@@ -250,6 +252,14 @@ impl<'a> Simulation<'a> {
             return Err("checkpoint and add file disagree".into());
         }
         let version = if version == "NERDSS-RS 11" {
+            "NERDSS-RS 10"
+        } else {
+            version
+        };
+        if (version == "NERDSS-RS 14") != model.surface_network() {
+            return Err("incompatible surface event counters".into());
+        }
+        let version = if version == "NERDSS-RS 14" {
             "NERDSS-RS 10"
         } else {
             version
@@ -477,6 +487,7 @@ impl<'a> Simulation<'a> {
                 }
                 sim.sites.attached = flags.bytes().map(|b| b == b'1').collect();
             }
+            sim.sites.sizes.resize(model.event_bins(), 0);
             for value in sim.sites.sizes.iter_mut().chain(&mut sim.sites.rejected) {
                 *value = tokens.get()?;
             }

@@ -211,7 +211,9 @@ impl Simulation<'_> {
             let mut counts = vec![0usize; rule.products.len()];
             if let Some(plane) = plane {
                 for (p, &attached) in self.particles.iter().zip(&self.sites.attached) {
-                    counts[plane.product(p.kind)] += usize::from(attached);
+                    if attached {
+                        counts[plane.product(p.kind)] += 1;
+                    }
                 }
             }
             for (a, b) in self.links() {

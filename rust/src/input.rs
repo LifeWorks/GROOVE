@@ -802,7 +802,8 @@ impl Model {
         remaining(&b)?;
         let mut templates = vec![];
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
-            || doc.molecules.len() == 2 && doc.reactions.len() == 2;
+            || doc.molecules.len() == 2 && doc.reactions.len() == 2
+            || doc.molecules.len() == 3 && doc.reactions.len() == 6;
         for (name, num) in doc.molecules {
             let file = path.with_file_name(format!("{name}.mol"));
             let raw = read(&file)?;
@@ -829,72 +830,73 @@ impl Model {
             .iter()
             .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let mut implicit = None;
-        let (rules, assembly) = if templates.len() == 3 && templates[0].implicit {
-            if spherical || planar || geometry.is_some() {
-                return Err("expected a single implicit plane in a box".into());
-            }
-            (
-                Rules::default(),
-                Some(crate::site_rules::Assembly::localization(
-                    doc.reactions,
+        let (rules, assembly) =
+            if templates.len() == 3 && templates[0].implicit && geometry.is_none() {
+                if spherical || planar {
+                    return Err("expected a single implicit plane in a box".into());
+                }
+                (
+                    Rules::default(),
+                    Some(crate::site_rules::Assembly::localization(
+                        doc.reactions,
+                        &templates,
+                        dt,
+                        size,
+                        false,
+                    )?),
+                )
+            } else if let Some((limit, scale)) = geometry.filter(|_| templates[0].implicit) {
+                if spherical || planar {
+                    return Err("expected a rigid body and an implicit plane in a box".into());
+                }
+                (
+                    Rules::default(),
+                    Some(crate::site_rules::Assembly::surface_pair(
+                        doc.reactions,
+                        &templates,
+                        dt,
+                        size,
+                        limit,
+                        scale,
+                    )?),
+                )
+            } else if templates.iter().any(|t| t.implicit) {
+                implicit = Some(crate::implicit::Surface::compile(
                     &templates,
+                    doc.reactions,
                     dt,
                     size,
-                    false,
-                )?),
-            )
-        } else if let Some((limit, scale)) = geometry.filter(|_| templates[0].implicit) {
-            if spherical || planar {
-                return Err("expected a rigid body and an implicit plane in a box".into());
-            }
-            (
-                Rules::default(),
-                Some(crate::site_rules::Assembly::surface_pair(
-                    doc.reactions,
-                    &templates,
-                    dt,
-                    size,
-                    limit,
-                    scale,
-                )?),
-            )
-        } else if templates.iter().any(|t| t.implicit) {
-            implicit = Some(crate::implicit::Surface::compile(
-                &templates,
-                doc.reactions,
-                dt,
-                size,
-                spherical,
-            )?);
-            (Rules::default(), None)
-        } else if localization {
-            if geometry.is_some() {
-                return Err("unexpected assembly parameters for a membrane network".into());
-            }
-            (
-                Rules::default(),
-                Some(crate::site_rules::Assembly::localization(
-                    doc.reactions,
-                    &templates,
-                    dt,
-                    size,
-                    false,
-                )?),
-            )
-        } else if let Some((limit, scale)) = geometry {
-            (
-                Rules::default(),
-                Some(crate::site_rules::Assembly::compile(
-                    doc.reactions,
-                    &templates,
-                    dt,
-                    limit,
-                    scale,
-                )?),
-            )
-        } else {
-            (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
-        };
+                    spherical,
+                )?);
+                (Rules::default(), None)
+            } else if localization {
+                if geometry.is_some() {
+                    return Err("unexpected assembly parameters for a membrane network".into());
+                }
+                (
+                    Rules::default(),
+                    Some(crate::site_rules::Assembly::localization(
+                        doc.reactions,
+                        &templates,
+                        dt,
+                        size,
+                        false,
+                    )?),
+                )
+            } else if let Some((limit, scale)) = geometry {
+                (
+                    Rules::default(),
+                    Some(crate::site_rules::Assembly::compile(
+                        doc.reactions,
+                        &templates,
+                        dt,
+                        limit,
+                        scale,
+                    )?),
+                )
+            } else {
+                (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
+            };
         if spherical
             && rules
                 .pair
@@ -957,6 +959,24 @@ impl Model {
     }
     pub(crate) fn wide_sites(&self) -> bool {
         self.uses_assembly() && self.templates.iter().any(|t| t.sites.len() > 2)
+    }
+    pub(crate) fn surface_network(&self) -> bool {
+        self.wide_sites() && self.reservoir().is_some() && self.templates.len() == 3
+    }
+    // v9 and v10 localized dimers use three size bins per dimension.
+    pub(crate) fn event_stride(&self) -> usize {
+        if self.uses_localization() && !self.surface_network() {
+            3
+        } else {
+            20
+        }
+    }
+    pub(crate) fn event_bins(&self) -> usize {
+        if self.surface_network() {
+            60
+        } else {
+            20
+        }
     }
     pub(crate) fn records_transitions(&self) -> bool {
         self.templates.iter().any(|t| t.transitions.is_some())

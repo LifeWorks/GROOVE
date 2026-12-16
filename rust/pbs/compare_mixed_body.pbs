@@ -24,6 +24,7 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    surface_network) cases=(population alternate far near near_self self_bound self_cycle cross_bound cross_cycle capture loop indirect20 indirect30 indirect40 carry separate gated closure chain) ;;
     surface_pair)
         cases=(population far near contact cycle capture escape two crowded soluble)
         if [[ -d "$ref/planar" ]]; then cases+=(planar); fi
@@ -36,7 +37,7 @@ esac
 for case in "${cases[@]}"; do
     src="$ref/$case"
     args=()
-    if [[ "$case" == population ]]; then
+    if [[ "$case" == population || "$case" == alternate ]]; then
         args+=(--serial-neighbors)
     elif [[ "${SUITE:-mixed}" != groups ]]; then
         args+=(-c "$src/start.txt")
@@ -47,6 +48,8 @@ for case in "${cases[@]}"; do
     check=()
     if [[ "${SUITE:-mixed}" == surface_pair ]]; then
         check+=(--surface-pair)
+    elif [[ "${SUITE:-mixed}" == surface_network ]]; then
+        check+=(--surface-network)
     fi
     python3 -B rust/pbs/compare_short.py "$src" "$out" "${check[@]}" || bad=1
 done
