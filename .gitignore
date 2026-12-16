@@ -48,3 +48,6 @@ OUTPUT
 
 /target/
 /nerdss-*.o[0-9]*
+
+# Cargo discovers package binaries under this source directory.
+!/rust/src/bin/

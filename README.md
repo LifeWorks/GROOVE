@@ -35,6 +35,8 @@ The [Rust guide](rust/README.md) covers the serial subset for independent partic
 
 The separate [Rust Open MPI runner](rust/mpi/README.md) supports independent particles, fixed groups, contact searches for interacting particles and native restart across different rank counts.
 
+The [Rust data reader](rust/DOWNSTREAM.md) combines rank tables and extracts plot-ready series from count, histogram, XYZ and CIF files.
+
 ### Installation
 
 To build serial NERDSS, you need:

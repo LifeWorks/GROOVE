@@ -4,6 +4,8 @@ The `nerdss-rs` package is experimental. It runs independent particles, fixed ri
 
 See the [optional Open MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
 
+The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables and reading trajectories.
+
 ## Quick start
 
 Run from the repository root with Rust and Cargo on PATH. Tested with Rust 1.100.0. These small checks are suitable for a login node. Keep the explicit iteration limits in the example. The original input requests twenty million iterations.

@@ -1,0 +1,182 @@
+//! Read the solver's XYZ and rank CIF dialects. XYZ row numbers are
+//! deliberately kept separate from stable particle IDs.
+use super::{inputs, Input, Result, Write, HELP};
+use std::{collections::BTreeMap, fs, path::Path};
+
+pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<()> {
+    match (mode, args) {
+        ("xyz", [_]) => xyz(inputs(args)?.pop().unwrap(), out),
+        ("centers", [flag, n, rest @ ..]) if flag == "--ranks" => {
+            let (path, id) = match rest {
+                [path] => (path, None),
+                [flag, id, path] if flag == "--id" => (path, Some(id.parse::<u64>()?)),
+                _ => return Err(HELP.into()),
+            };
+            centers(Path::new(path), n.parse()?, id, out)
+        }
+        _ => Err(HELP.into()),
+    }
+}
+fn coordinates(row: &[&str]) -> Result<[f64; 3]> {
+    let mut v = [0.; 3];
+    for (x, field) in v.iter_mut().zip(row) {
+        *x = field.parse::<f64>()?;
+        if !x.is_finite() {
+            return Err("nonfinite coordinate".into());
+        }
+    }
+    Ok(v)
+}
+
+fn xyz(mut input: Input, out: &mut impl Write) -> Result<()> {
+    let mut last = None;
+    writeln!(out, "iteration,row,type,x,y,z")?;
+    while let Some(header) = input.next()? {
+        let n = header
+            .trim()
+            .parse::<usize>()
+            .map_err(|_| input.error("invalid XYZ length"))?;
+        let iteration = input.next()?.ok_or("truncated XYZ frame")?;
+        let step = iteration
+            .strip_prefix("iteration: ")
+            .and_then(|v| v.parse::<u64>().ok())
+            .ok_or_else(|| input.error("missing XYZ iteration"))?;
+        if last.is_some_and(|i| step <= i) {
+            return Err(input.error("out of order XYZ iteration").into());
+        }
+        last = Some(step);
+        for i in 0..n {
+            let line = input.next()?.ok_or("truncated XYZ coordinates")?;
+            let row: Vec<_> = line.split_whitespace().collect();
+            if row.len() != 4 || row[0].contains(',') {
+                return Err(input.error("invalid XYZ row").into());
+            }
+            let [x, y, z] = coordinates(&row[1..]).map_err(|e| input.error(&e.to_string()))?;
+            writeln!(out, "{step},{i},{},{x},{y},{z}", row[0])?;
+        }
+    }
+    last.ok_or("empty XYZ")?;
+    Ok(())
+}
+
+type Centers = BTreeMap<u64, (String, [f64; 3])>;
+
+fn read_rank(path: &Path, rank: usize, step: u64, all: &mut Centers) -> Result<[f64; 3]> {
+    let text = fs::read_to_string(path)?;
+    let mut lines = text.lines();
+    let tag = format!("{rank}_{step}");
+    if lines.next() != Some(format!("data_{tag}").as_str()) || lines.next() != Some("#") {
+        return Err("wrong CIF frame".into());
+    }
+    let mut size = [0.; 3];
+    for (axis, len) in ["a", "b", "c"].into_iter().zip(&mut size) {
+        *len = lines
+            .next()
+            .and_then(|l| l.strip_prefix(&format!("_cell.length_{axis} ")))
+            .ok_or("missing cell length")?
+            .parse::<f64>()?;
+        if !len.is_finite() || *len <= 0. {
+            return Err("invalid cell length".into());
+        }
+    }
+    for label in ["alpha", "beta", "gamma"] {
+        if lines.next() != Some(format!("_cell.angle_{label} 90").as_str()) {
+            return Err("invalid cell angles".into());
+        }
+    }
+    if lines.next() != Some(format!("_cell.entry_id {tag}").as_str())
+        || lines.next() != Some("#")
+        || lines.next() != Some("loop_")
+    {
+        return Err("invalid cell header".into());
+    }
+    for name in [
+        "group_PDB",
+        "id",
+        "type_symbol",
+        "label_atom_id",
+        "label_comp_id",
+        "label_entity_id",
+        "label_seq_id",
+        "Cartn_x",
+        "Cartn_y",
+        "Cartn_z",
+        "occupancy",
+        "B_iso_or_equiv",
+    ] {
+        if lines.next().and_then(|s| s.strip_prefix("_atom_site.")) != Some(name) {
+            return Err("unexpected CIF columns".into());
+        }
+    }
+    let mut current = None;
+    for (number, line) in lines.by_ref().enumerate() {
+        if line == "#" {
+            if lines.any(|l| !l.trim().is_empty()) {
+                return Err("trailing CIF data".into());
+            }
+            return Ok(size);
+        }
+        let row: Vec<_> = line.split_whitespace().collect();
+        if row.len() != 12
+            || row[0] != "ATOM"
+            || row[1].parse::<usize>()? != number + 1
+            || row[4].contains(',')
+        {
+            return Err("invalid CIF atom".into());
+        }
+        let key = row[5].parse::<u64>()?;
+        let position = coordinates(&row[7..10])?;
+        if row[3] == "COM" {
+            if all.insert(key, (row[4].into(), position)).is_some() {
+                return Err(format!("duplicate particle {key}").into());
+            }
+            current = Some((key, row[4]));
+        } else if current != Some((key, row[4])) {
+            return Err("orphan CIF site".into());
+        }
+    }
+    Err("truncated CIF".into())
+}
+
+fn centers(dir: &Path, ranks: usize, id: Option<u64>, out: &mut impl Write) -> Result<()> {
+    let mut frames = BTreeMap::<u64, BTreeMap<usize, _>>::new();
+    for entry in fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "cif") {
+            continue;
+        }
+        let (r, s) = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .and_then(|s| s.split_once('_'))
+            .ok_or("expected RANK_ITER.cif")?;
+        let (rank, step) = (r.parse::<usize>()?, s.parse::<u64>()?);
+        if rank >= ranks || frames.entry(step).or_default().insert(rank, path).is_some() {
+            return Err("unexpected or repeated CIF rank".into());
+        }
+    }
+    if frames.is_empty() {
+        return Err("no CIF files".into());
+    }
+    writeln!(out, "iteration,id,type,x,y,z")?;
+    for (step, files) in frames {
+        if files.len() != ranks {
+            return Err(format!("missing CIF rank at step {step}").into());
+        }
+        let mut all = Centers::new();
+        let mut dimensions = None;
+        for (rank, path) in files {
+            let size = read_rank(&path, rank, step, &mut all)
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+            if dimensions.replace(size).is_some_and(|old| old != size) {
+                return Err("different CIF cell lengths".into());
+            }
+        }
+        for (key, (kind, [x, y, z])) in all {
+            if id.is_none_or(|i| i == key) {
+                writeln!(out, "{step},{key},{kind},{x},{y},{z}")?;
+            }
+        }
+    }
+    Ok(())
+}

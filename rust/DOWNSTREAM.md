@@ -18,3 +18,26 @@ Keep the original consumers available during migration. The serial Rust runner w
 | Nine tracked notebooks | The bimolecular and flat assembly notebooks name the global count file. The trimer and ODE examples read the histogram. Other notebooks include commands, analysis and input generation. The inventory examines code cells only. |
 
 The inventory does not establish end-to-end GUI, notebook or MATLAB compatibility. The original scripts have not been changed.
+
+## Rust data reader
+
+Build from the repository root with `cargo build --locked --offline -j1`. The simulator remains the default for `cargo run`. The second binary has no third-party dependencies. These examples assume an existing MPI output directory with `--rank-output`, four ranks and the state-change control.
+
+```bash
+reader=target/debug/nerdss-data
+run=DATA
+"$reader" counts "$run"/DATA/copy_numbers_time_*.dat | cmp - "$run/copy_numbers_time.dat"
+"$reader" counts --column 'A(ser~P)' "$run/copy_numbers_time.dat"
+"$reader" histogram "$run"/DATA/histogram_complexes_time_*.dat
+"$reader" histogram --composition A=1 "$run/histogram_complexes_time.dat"
+"$reader" clusters --type A "$run/histogram_complexes_time.dat"
+"$reader" centers --ranks 4 --id 0 "$run/PDB"
+"$reader" xyz "$run/trajectory.xyz"
+```
+
+- `counts` sums integer columns by row. Headers must agree. A requested label must occur exactly once. `histogram` combines identical compositions irrespective of type order. It sorts the resulting keys. Use `--composition A=1,B=2` for an exact match. A missing composition contributes zero.
+- `clusters` counts complexes containing a type, including monomers, and reports the largest copy count of that type in a single complex. Times are in seconds. All table inputs must be simultaneous observations with the same printed times and row count. Repeated times caused by decimal rounding stay separate. A repeated path or symlink to the same file is rejected. Do not combine a global table with its component ranks.
+- `xyz` reads the native trajectory with iteration headers and whitespace-padded coordinates. The CSV row number starts at zero within each frame. One particle can have several rows, and a row can change identity over time. Zero-particle frames have no coordinate rows. Coordinates stay centered.
+- `centers` reads the NERDSS MPI CIF layout, with one `RANK_ITER.cif` file per rank per frame. It verifies rank coverage, header identity, cell dimensions and unique particle IDs and emits coordinates in the original positive box convention. It orders iterations and IDs numerically. Omit `--id` for all centers. A particle contributes no row when absent. General CIF structures and other XYZ dialects are outside the supported input formats.
+
+Use stdout for data and stderr for errors. The reader streams results and may already have emitted earlier rows when a later one fails. Check the exit status before publishing redirected output. Use PBS for large data sets.

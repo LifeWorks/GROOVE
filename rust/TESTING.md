@@ -1018,3 +1018,7 @@ Add `-v ENSEMBLE=1` before `rust/pbs/mpi_reference.pbs` in the qsub command to r
 In job 312261 Rust conserved 108 particles and matched every file across all 48 MPI runs. The C++ MPI population changed in 15 of 16 four-rank histories and in none of the one- or two-rank histories. Final second-state means and standard errors were 44.69 ± 1.29 in Rust and 45.44 ± 1.27, 46.56 ± 1.54 and 45.88 ± 1.52 with one, two and four C++ ranks. These are descriptive results. Differences in total population complicate the four-rank comparison.
 
 The normal MPI job runs an additional four-rank output check per case. The Python reader adds each count column and histogram composition, checks timestamps, compares all standard files, checks CIF IDs across partitions, and compares the first and last emitted coordinates to XYZ within rounding. The C++ reference job compares initial one-rank CIF rows by particle ID and site, ignoring the order of output rows.
+
+### Downstream reader
+
+Run `cargo test -j1 --offline --locked --test data -- --test-threads=1`. The integration tests invoke the installed-style commands, including malformed files, mixed line endings, repeated decimal times, incorrect column counts, arithmetic overflow, missing ranks and ID migration. One test generates a short trajectory with the simulator and compares exact composition counts with a product column. The MPI job also requires Rust-reduced rank counts and normalized histograms to match the global samples, and parses all CIF and XYZ controls.
