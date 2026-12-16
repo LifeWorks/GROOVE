@@ -523,3 +523,7 @@ Keep the default replicated algorithm as an oracle. Add an opt-in MPI mode for i
 ### Short point-pair performance
 
 Use the optimized comparison in TESTING.md as the baseline. Investigate the cost of allocating and hashing 27 neighboring cells per point for sparse, small populations. Compare a bounded direct search with the existing grid. Require exact inclusive contacts, component exclusion, deterministic sorting, identical seeded output, native restart, and the full MPI and release suites. Reuse the original optimized C++ binary under PBS and report both timings and memory. Retain the grid for larger searches.
+
+### Explicit template directory
+
+Support selecting one complete template directory from the CLI and library. The historical parent and test copies of `parmscross.inp` are identical, but two templates differ. Keep default sibling lookup and the existing missing-file option unchanged. Require a complete selected directory and validate every template. Compare the result to the colocated control including restart identity. Test errors, conflicting options, and partial directories. Record this as an explicit user choice and preserve the default inventory.

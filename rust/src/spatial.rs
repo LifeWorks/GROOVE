@@ -119,6 +119,41 @@ pub(crate) fn visit_region(
     Ok(())
 }
 
+// A linear scan of contiguous earlier points is cheaper than probing 27
+// hash buckets per site for a short point-pair population. Test each axis
+// first, then use the same inclusive Euclidean comparison as the grid.
+fn direct_contacts(
+    points: &[Point],
+    cutoff: f64,
+    region: Option<crate::distributed::Slab>,
+) -> Result<Vec<Contact>> {
+    if !cutoff.is_finite() || cutoff <= 0. {
+        return Err("site cutoff must be positive and finite".into());
+    }
+    let mut pairs = Vec::new();
+    for (i, p) in points.iter().enumerate() {
+        if region.is_some_and(|r| !r.owns(p.position[0])) {
+            continue;
+        }
+        for q in &points[..i] {
+            if p.owner == q.owner
+                || (0..3).any(|axis| (p.position[axis] - q.position[axis]).abs() > cutoff)
+            {
+                continue;
+            }
+            let d = distance(p.position, q.position);
+            if d <= cutoff {
+                pairs.push(Contact {
+                    a: p.key.min(q.key),
+                    b: p.key.max(q.key),
+                    distance: d,
+                });
+            }
+        }
+    }
+    Ok(pairs)
+}
+
 impl crate::Model {
     pub(crate) fn assembly_filter(&self) -> Result<(u64, bool)> {
         let rules = self.assembly.as_ref().ok_or("missing site rules")?;
@@ -206,11 +241,16 @@ impl Simulation<'_> {
         cutoff: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
-        let mut pairs = Vec::new();
-        visit_region(self.sites(), cutoff, 0, region, |pair| {
-            pairs.push(pair);
-            true
-        })?;
+        let mut pairs = if self.model.rules.pair.is_some() && self.population() <= 128 {
+            direct_contacts(&self.sites().collect::<Vec<_>>(), cutoff, region)?
+        } else {
+            let mut pairs = Vec::new();
+            visit_region(self.sites(), cutoff, 0, region, |pair| {
+                pairs.push(pair);
+                true
+            })?;
+            pairs
+        };
         pairs.sort_unstable_by_key(|pair| (pair.a, pair.b));
         Ok(pairs)
     }
@@ -257,6 +297,13 @@ mod tests {
         })
         .unwrap();
         expected.sort();
+        let mut direct = direct_contacts(input, radius, None)
+            .unwrap()
+            .into_iter()
+            .map(|c| (c.a, c.b))
+            .collect::<Vec<_>>();
+        direct.sort();
+        assert_eq!(direct, expected);
         actual.sort();
         assert_eq!(actual, expected);
     }
@@ -291,6 +338,34 @@ mod tests {
             compare(&data, radius);
         }
     }
+    #[test]
+    fn direct_and_grid_return_the_same_order_across_the_population_threshold() {
+        for n in [0, 1, 2, 127, 128, 129, 256] {
+            let mut m = crate::Model::load("tests/fixtures/pair/short.inp").unwrap();
+            for (template, count) in m.templates.iter_mut().zip([n / 2, n - n / 2]) {
+                template.copies = count;
+                template.groups[0].0 = count;
+            }
+            let mut s = Simulation::new(&m, 123).unwrap();
+            assert_eq!(s.population(), n);
+            // Stable keys and current slots can disagree after a compaction.
+            s.particles.reverse();
+            for cutoff in [1., 100., 1000.] {
+                let mut grid = vec![];
+                visit(s.sites(), cutoff, |c| {
+                    grid.push(c);
+                    true
+                })
+                .unwrap();
+                grid.sort_unstable_by_key(|c| (c.a, c.b));
+                assert_eq!(s.nearby_sites(cutoff).unwrap(), grid);
+            }
+            for cutoff in [0., -1., f64::INFINITY, f64::NAN] {
+                assert!(s.nearby_sites(cutoff).is_err());
+            }
+        }
+    }
+
     #[test]
     fn signed_cells_duplicates_extremes_and_exact_cutoff() {
         let mut data = points(vec![

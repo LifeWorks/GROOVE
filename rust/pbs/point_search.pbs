@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N nerdss-search
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/grid" "$run/current/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C PATH="$HOME/.cargo/bin:$PATH"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+rustc -V
+git archive aac7193707c24ecc2fa175e3b710e062b3e0afe6 Cargo.toml Cargo.lock rust/Cargo.toml rust/src | tar -xf - -C "$run/grid"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/point_search.{pbs,py} \
+    rust/tests/fixtures/pair/{A.mol,R.mol,short.inp} "$run/current"
+cp -R rust/src "$run/current/rust/"
+cd "$run"
+find grid current -type f -print0 | sort -z | xargs -0 sha256sum >manifest.sha256
+for version in grid current;do
+    CARGO_TARGET_DIR="$run/cargo-$version" cargo build --release --bin nerdss-rs \
+        --manifest-path "$version/Cargo.toml" --locked --offline -j1
+done
+python3 -B current/rust/pbs/point_search.py
+sha256sum --check --quiet manifest.sha256

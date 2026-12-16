@@ -1065,3 +1065,21 @@ All 24 paired count series agreed. For all six independent seeds the count table
 Run `cargo test -j1 --locked --offline --lib distributed -- --test-threads=1` to test simulated exchanges. Check inclusive cutoffs, reversed storage order, changes of ownership, stale requests, invalid site IDs, corrupt lengths and checksums, empty work and rollback after a damaged response. The local worker tests use the same packet decoder as the MPI executable.
 
 Run `qsub rust/pbs/mpi.pbs` for Open MPI. The point pair, bound-parent, hexamer and homotrimer controls each use `--local-contacts` at 1, 2 and 4 ranks and resume at 2 ranks after a replicated prefix. Each full directory must match native serial output. The point and hexamer cases also exercise partitioned tables and CIF. A negative launch must reject independent state updates before output without hanging. See the [MPI guide](mpi/README.md#contact-searches-with-local-worker-data) for the message formats and memory limits.
+
+### Point search crossover
+
+Submit `qsub rust/pbs/point_search.pbs` from the repository root. The job builds the grid version from `aac7193` and the working tree in separate directories. Each case runs 500 steps at fixed number density with seeds 1 through 4, alternating executable order. The job compares entire output directories, including restart state, then records elapsed times and peak resident memory in `results.csv`. The unit tests separately cover empty and singleton inputs, the boundary at 128, reordered sites, component exclusion and exact cutoff distances.
+
+Job 312335 on n079 produced 28 identical pairs of directories. Medians include process startup, placement and output.
+
+| Points | Grid (s) | Current (s) | Maximum KiB for each version |
+| ---: | ---: | ---: | ---: |
+| 16 | 0.0396 | 0.0228 | 2560 |
+| 32 | 0.0677 | 0.0305 | 3072 |
+| 64 | 0.1258 | 0.0503 | 3072 |
+| 96 | 0.1848 | 0.0728 | 3072 |
+| 128 | 0.2581 | 0.0979 | 3072 |
+| 130 | 0.2545 | 0.2491 | 3072 |
+| 256 | 0.5059 | 0.5056 | 3584 |
+
+The last two rows use the grid in both versions. The cutoff bounds quadratic work. These data do not determine the optimal cutoff on every system. Pilot 312332 repeated the 64-point comparison with the optimized C++ binary from 312326, across 24 seeds. The median was 0.0575 s for C++ and 0.0483 s for Rust, with peak memory 5120 and 3072 KiB. All count histories agreed across engines. Rust output was byte-identical to the grid run from 312328.
