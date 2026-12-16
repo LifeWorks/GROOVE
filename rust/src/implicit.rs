@@ -274,6 +274,63 @@ impl crate::Model {
     }
 }
 
+/// One independently applicable displacement after surface events.
+#[derive(Clone, Copy)]
+pub(crate) struct Motion {
+    pub bound: bool,
+    pub carrier: bool,
+    pub delta: Vec3,
+    pub angles: Vec3,
+}
+
+impl Motion {
+    pub fn apply(self, model: &crate::Model, plane: &Surface, p: &mut Particle) -> Result<()> {
+        let Self {
+            bound,
+            carrier,
+            delta,
+            angles,
+        } = self;
+        if let Some(sphere) = &plane.sphere {
+            let mass = model.templates[1].mass;
+            return match (bound, carrier) {
+                (true, true) => rod::bound(p, sphere, mass, delta),
+                (true, false) => sphere.move_bound_by(p, delta[0], delta[1]),
+                (false, true) => rod::diffuse(p, sphere, mass, delta),
+                (false, false) => {
+                    crate::sphere::move_free(p, delta, angles, sphere.radius - sphere.shift)
+                }
+            };
+        }
+        if bound {
+            if p.offsets.len() > 2 {
+                let center = p.center;
+                crate::rigid::apply(
+                    std::slice::from_mut(p),
+                    &[0],
+                    center,
+                    model.size,
+                    delta,
+                    [0.; 3],
+                )?;
+            } else {
+                for (k, &v) in delta.iter().enumerate().take(2) {
+                    let wall = model.size[k] / 2.;
+                    p.center[k] = reflect(p.center[k] + v, -wall, wall);
+                }
+            }
+        } else {
+            let mut size = model.size;
+            let mid = (plane.floor + size[2] / 2.) * 0.5;
+            size[2] -= 2. * mid;
+            p.center[2] -= mid;
+            p.move_box(size, delta, angles)?;
+            p.center[2] += mid;
+        }
+        Ok(())
+    }
+}
+
 impl Simulation<'_> {
     /// Bound implicit sites. These do not belong to the explicit link graph.
     pub fn surface_bound(&self) -> usize {
@@ -294,6 +351,17 @@ impl Simulation<'_> {
         plane: &Surface,
         owns: impl Fn(usize) -> bool,
     ) -> Result<()> {
+        let model = self.model;
+        self.advance_implicit_by(plane, owns, |_, p, motion| motion.apply(model, plane, p))
+    }
+
+    pub(crate) fn advance_implicit_by(
+        &mut self,
+        plane: &Surface,
+        owns: impl Fn(usize) -> bool,
+        mut apply: impl FnMut(usize, &mut Particle, Motion) -> Result<()>,
+    ) -> Result<()> {
+        let carrier = self.sites.carrier.is_some();
         let model = self.model;
         let rod = &model.templates[1];
         let mut released = vec![false; self.population()];
@@ -319,44 +387,23 @@ impl Simulation<'_> {
         for (i, &was_released) in released.iter().enumerate() {
             let p = &mut self.particles[i];
             if self.sites.attached[i] {
-                if !owns(i) {
-                    self.rng
-                        .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
-                    if plane.sphere.is_some() {
-                        self.rng.discard_retry_axes(false);
-                    }
-                    continue;
-                }
-                if let Some(sphere) = &plane.sphere {
-                    if self.sites.carrier.is_some() {
-                        let d = self
-                            .rng
-                            .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
-                        self.rng.discard_retry_axes(false);
-                        rod::bound(p, sphere, rod.mass, d)?;
-                    } else {
-                        sphere.move_bound(p, plane.diffusion, model.dt, &mut self.rng)?;
-                    }
-                    continue;
-                }
-                let dp = self
+                let delta = self
                     .rng
                     .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
-                if p.offsets.len() > 2 {
-                    let center = p.center;
-                    crate::rigid::apply(
-                        std::slice::from_mut(p),
-                        &[0],
-                        center,
-                        model.size,
-                        dp,
-                        [0.; 3],
-                    )?;
-                    continue;
+                if plane.sphere.is_some() {
+                    self.rng.discard_retry_axes(false);
                 }
-                for (k, &v) in dp.iter().enumerate().take(2) {
-                    let wall = model.size[k] / 2.;
-                    p.center[k] = reflect(p.center[k] + v, -wall, wall);
+                if owns(i) {
+                    apply(
+                        i,
+                        p,
+                        Motion {
+                            bound: true,
+                            carrier,
+                            delta,
+                            angles: [0.; 3],
+                        },
+                    )?;
                 }
                 continue;
             }
@@ -394,26 +441,20 @@ impl Simulation<'_> {
                 }
             }
             if !was_released {
-                if !owns(i) {
-                    self.rng.displacement(rod.d, model.dt);
-                    self.rng.displacement(rod.dr, model.dt);
-                    continue;
+                let delta = self.rng.displacement(rod.d, model.dt);
+                let angles = self.rng.displacement(rod.dr, model.dt);
+                if owns(i) {
+                    apply(
+                        i,
+                        p,
+                        Motion {
+                            bound: false,
+                            carrier,
+                            delta,
+                            angles,
+                        },
+                    )?;
                 }
-                if let Some(sphere) = &plane.sphere {
-                    if self.sites.carrier.is_some() {
-                        let d = self.rng.displacement(rod.d, model.dt);
-                        rod::diffuse(p, sphere, rod.mass, d)?;
-                    } else {
-                        sphere.diffuse(p, rod, model.dt, &mut self.rng)?;
-                    }
-                    continue;
-                }
-                let mut size = model.size;
-                let mid = (plane.floor + size[2] / 2.) * 0.5;
-                size[2] -= 2. * mid;
-                p.center[2] -= mid;
-                p.propagate(rod, size, model.dt, &mut self.rng)?;
-                p.center[2] += mid;
             }
         }
         if self.iteration == 0 {

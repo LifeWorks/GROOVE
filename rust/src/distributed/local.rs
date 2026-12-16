@@ -44,6 +44,51 @@ fn read_motion(rows: &mut &[u8]) -> Result<(Vec3, Vec3)> {
     Ok((delta, angles))
 }
 
+fn surface_transform(
+    m: &Model,
+    domain: Partition,
+    rank: usize,
+    count: usize,
+    mut rows: &[u8],
+    result: &mut Vec<u8>,
+) -> Result<()> {
+    let plane = m.implicit.as_ref().ok_or("expected implicit surface")?;
+    let mut last = None;
+    for _ in 0..count {
+        let mut p = read_member(m, &mut rows)?;
+        if p.kind != 1
+            || last.is_some_and(|id| p.id <= id)
+            || domain.at(p.center[0], m.size[0])? != rank
+        {
+            return Err("invalid surface member or owner".into());
+        }
+        last = Some(p.id);
+        let flags = take(&mut rows)?;
+        let bound = flags & 1 != 0;
+        let carrier = flags & 2 != 0;
+        let (delta, angles) = read_motion(&mut rows)?;
+        if flags > 3
+            || carrier && m.spherical_rod().is_none()
+            || bound && (delta[2] != 0. || angles != [0.; 3])
+            || carrier && angles != [0.; 3]
+        {
+            return Err("invalid surface motion".into());
+        }
+        crate::implicit::Motion {
+            bound,
+            carrier,
+            delta,
+            angles,
+        }
+        .apply(m, plane, &mut p)?;
+        write_particle(result, &p);
+    }
+    if !rows.is_empty() {
+        return Err("trailing surface work".into());
+    }
+    Ok(())
+}
+
 fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) -> Result<Vec<u8>> {
     let (body, hash) = data
         .split_last_chunk::<8>()
@@ -53,7 +98,9 @@ fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) 
     }
     let grouped = body.starts_with(b"NRSG");
     let mut head = work_header(m, step, domain, rank, 0);
-    if grouped {
+    if m.implicit.is_some() {
+        head[..4].copy_from_slice(b"NRSP");
+    } else if grouped {
         head[..4].copy_from_slice(b"NRSG");
     }
     let mut rows = body
@@ -65,6 +112,11 @@ fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) 
         return Err("truncated work records".into());
     }
     let mut result = packet_header(m.fingerprint, step, domain.ranks, rank, count);
+    if m.implicit.is_some() {
+        surface_transform(m, domain, rank, count, rows, &mut result)?;
+        seal(&mut result);
+        return Ok(result);
+    }
     let mut remaining = count;
     let mut seen = std::collections::HashSet::new();
     while remaining > 0 {
@@ -208,6 +260,53 @@ impl Simulation<'_> {
         Ok(tasks)
     }
 
+    // Events and the shared carrier update in serial order. A newly
+    // captured or just released body receives no independent motion.
+    fn dispatch_surface(&mut self, team: &mut dyn Exchange, domain: Partition) -> Result<()> {
+        let model = self.model;
+        let plane = model.implicit.as_ref().ok_or("missing surface")?;
+        let mut trial = self.clone();
+        trial.bond_changes.clear();
+        let mut owners = vec![Vec::new(); domain.ranks];
+        let mut tasks: Vec<_> = (0..domain.ranks)
+            .map(|r| {
+                let mut bytes = work_header(model, self.iteration, domain, r, 0);
+                bytes[..4].copy_from_slice(b"NRSP");
+                bytes
+            })
+            .collect();
+        let count_offset = tasks[0].len() - 8;
+        trial.advance_implicit_by(
+            plane,
+            |_| true,
+            |slot, p, motion| {
+                let rank = domain.at(p.center[0], model.size[0])?;
+                owners[rank].push(slot);
+                let task = &mut tasks[rank];
+                write_particle(task, p);
+                put(
+                    task,
+                    u64::from(motion.bound) | (u64::from(motion.carrier) << 1),
+                );
+                for x in motion.delta.into_iter().chain(motion.angles) {
+                    put(task, x.to_bits());
+                }
+                Ok(())
+            },
+        )?;
+        for (task, slots) in tasks.iter_mut().zip(&owners) {
+            task[count_offset..count_offset + 8]
+                .copy_from_slice(&(slots.len() as u64).to_le_bytes());
+            seal(task);
+        }
+        let results = route_work(model, self.iteration, domain, team, tasks)?;
+        trial.merge_motion(&owners, results)?;
+        trial.iteration += 1;
+        trial.validate_implicit(plane)?;
+        *self = trial;
+        Ok(())
+    }
+
     fn dispatch_step(&mut self, team: &mut dyn Exchange, domain: Partition) -> Result<()> {
         let mut trial = self.clone();
         trial.bond_changes.clear();
@@ -264,9 +363,6 @@ impl Simulation<'_> {
         rank_output: bool,
     ) -> Result<usize> {
         let contacts = m.rules.pair.is_some() || m.assembly.is_some();
-        if m.implicit.is_some() {
-            return Err("--local-motion requires independent particles or fixed links".into());
-        }
         if team.rank() >= team.size()
             || (team.rank() == 0) != initial.is_some()
             || end > m.last_iteration()
@@ -306,6 +402,8 @@ impl Simulation<'_> {
             sim.run_segment_by(end, dir, export, rank_output.then_some(domain.ranks), |s| {
                 if contacts {
                     s.dispatch_search(team, domain)
+                } else if m.implicit.is_some() {
+                    s.dispatch_surface(team, domain)
                 } else {
                     s.dispatch_step(team, domain)
                 }
@@ -333,7 +431,7 @@ impl Simulation<'_> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     struct Loopback<'a> {
         model: &'a Model,
@@ -430,6 +528,52 @@ mod tests {
             assert!(moved);
             team.damage = true;
             assert!(sim.dispatch_step(&mut team, d).is_err());
+            assert_eq!(sim.snapshot(), serial.snapshot());
+        }
+    }
+
+    pub(in crate::distributed) fn verify_surface(mut serial: Simulation<'_>) {
+        let d = Partition::new(8, 8).unwrap();
+        let mut sim = serial.clone();
+        let mut team = Loopback {
+            model: sim.model,
+            step: 0,
+            replies: None,
+            damage: false,
+        };
+        let rank = d.at(sim.particles[0].center[0], sim.model.size[0]).unwrap();
+        let mut packet = work_header(sim.model, 0, d, rank, 1);
+        packet[..4].copy_from_slice(b"NRSP");
+        write_particle(&mut packet, &sim.particles[0]);
+        let draw = packet.len();
+        packet.extend_from_slice(&[0; 56]);
+        let check = |mut packet: Vec<u8>| {
+            seal(&mut packet);
+            transform(sim.model, 0, d, rank, &packet)
+        };
+        assert!(check(packet.clone()).is_ok());
+        for (offset, value) in [
+            (0, 4u64),
+            (8, f64::NAN.to_bits()),
+            (24, 1f64.to_bits()),
+            (48, 2f64.to_bits()),
+        ] {
+            let mut bad = packet.clone();
+            bad[draw] = 1;
+            bad[draw + offset..draw + offset + 8].copy_from_slice(&value.to_le_bytes());
+            assert!(check(bad).is_err());
+        }
+        while serial.iteration < serial.model.last_iteration() {
+            let mut broken = Loopback {
+                model: sim.model,
+                step: sim.iteration,
+                replies: None,
+                damage: true,
+            };
+            assert!(sim.dispatch_surface(&mut broken, d).is_err());
+            assert_eq!(sim.snapshot(), serial.snapshot());
+            serial.step().unwrap();
+            sim.dispatch_surface(&mut team, d).unwrap();
             assert_eq!(sim.snapshot(), serial.snapshot());
         }
     }

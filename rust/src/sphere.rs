@@ -160,6 +160,7 @@ impl Sphere {
         Ok(())
     }
 
+    #[cfg(test)]
     pub fn diffuse(&self, p: &mut Particle, rod: &Template, dt: f64, rng: &mut Rng) -> Result<()> {
         diffuse_free(p, rod, dt, rng, self.radius - self.shift)
     }
@@ -221,6 +222,10 @@ impl Sphere {
         // The serial solver samples all three rotation angles even when
         // spinning the radial rod has no visible effect.
         rng.discard_retry_axes(false);
+        self.move_bound_by(p, dx, dy)
+    }
+
+    pub(crate) fn move_bound_by(&self, p: &mut Particle, dx: f64, dy: f64) -> Result<()> {
         let next = self.translate(p.center, dx, dy)?;
         if self.staged.is_some() {
             // Transport the tilted rod along the great circle between

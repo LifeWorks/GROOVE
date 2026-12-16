@@ -535,3 +535,7 @@ Extend local MPI motion to rigid bodies with persistent links. Keep the existing
 ### Local motion for the single implicit surface
 
 Share proposal generation and coordinate transforms across serial, replicated and local MPI. Retain release, capture, capacity, event logging and carrier position on rank zero. Only distribute free and bound movement, preserving draw order, legacy checkpoint behavior and the first-step carrier proposal. Compare plane and sphere controls including a two-site rod, idle owners and restarts. Keep dynamic assembly contacts on the existing local search path.
+
+### Merged coordinate files for downstream analysis
+
+Port the rank-coordinate merge used by the Python tools to the current CIF dialect. Add a data-reader command for one iteration, preserve centers and all sites, regenerate atom serials and retain stable entity IDs. Share the validation path with the center reader. Require exactly one file per rank, consistent cells and one center per entity. Do not emit partial data on validation errors. Verify merged frames against the original shards and read them back as one rank.

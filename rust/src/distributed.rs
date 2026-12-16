@@ -466,6 +466,7 @@ mod tests {
             let mut serial =
                 Simulation::with_coordinates(&m, 123, format!("tests/fixtures/{key}.txt")).unwrap();
             assert!(m.implicit.is_some());
+            super::local::tests::verify_surface(serial.clone());
             let ranks = 4;
             let domain = Partition::new(ranks, ranks).unwrap();
             let mut copies = vec![serial.clone(); ranks];
