@@ -15,9 +15,9 @@ qsub rust/pbs/package.pbs
 qsub -v INCLUDE_MPI=1 rust/pbs/package.pbs
 ```
 
-Both variants include release binaries for the serial solver and reader, their build sources, the license, a small example and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
+Both variants include release binaries for the serial solver and reader, their build sources, the license, two small examples and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
 
-The job extracts a private copy and verifies a short serial run, a split run, joined counts and trajectory, and the MPI continuation when requested. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
+The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports a planar C++ checkpoint with its RNG and checks native and C++ restart continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
 
 ```bash
 run=target/pbs/312324.bcm11

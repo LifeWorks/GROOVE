@@ -41,12 +41,17 @@ mkdir -p "$pkg/src" "$pkg/bin"
 git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md} \
     rust/{README,TESTING,DOWNSTREAM}.md \
+    rust/tests/fixtures/plane/cycle.inp rust/tests/fixtures/serial_plane_pairs/plane-1.{txt,bin} \
+    sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol \
     rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
     tar -xf - -C "$pkg/src"
 cd "$pkg/src"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cp LICENSE "$pkg/"
 cp -R rust/tests/fixtures/pair "$pkg/example"
+mkdir "$pkg/example/plane"
+cp rust/tests/fixtures/plane/cycle.inp rust/tests/fixtures/serial_plane_pairs/plane-1.{txt,bin} "$pkg/example/plane/"
+cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol "$pkg/example/plane/"
 {
     echo "Source revision $rev"
     rustc -vV
@@ -73,6 +78,10 @@ Check the target and toolchain in BUILD.txt.
 Run a short example from this directory using a new output directory.
     bin/nerdss-rs -f example/short.inp -c example/contact.txt -s 123 --out demo
     bin/nerdss-data counts demo/copy_numbers_time.dat
+Resume the planar example from a matching C++ checkpoint and random state.
+The text checkpoint contains zero bytes. Copy the file without conversion.
+    p=example/plane
+    bin/nerdss-rs -f "$p/cycle.inp" --import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin" --export-cpp --out planar
 See src/rust/README.md for scope and limitations, src/rust/DOWNSTREAM.md
 for the reader and api/nerdss_rs/index.html for the Rust API.
 Rebuild the serial binaries from src with
@@ -101,10 +110,30 @@ bin/nerdss-data join counts "$run"/{first,last}/copy_numbers_time.dat |
     cmp - "$run/full/copy_numbers_time.dat"
 bin/nerdss-data join xyz "$run"/{first,last}/trajectory.xyz |
     cmp - "$run/full/trajectory.xyz"
+p=example/plane
+plane=(-f "$p/cycle.inp" --template-dir "$p" --export-cpp)
+start=(--import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin")
+bin/nerdss-rs "${plane[@]}" "${start[@]}" --out "$run/planar"
+bin/nerdss-rs "${plane[@]}" "${start[@]}" --until 4 --out "$run/planar-prefix"
+bin/nerdss-rs "${plane[@]}" -r "$run/planar-prefix/restart.rsdat" --out "$run/planar-native"
+bin/nerdss-rs "${plane[@]}" --import-cpp "$run/planar-prefix/restart.dat" \
+    --cpp-rng "$run/planar-prefix/rng_state" --out "$run/planar-legacy"
+diff -qr "$run/planar-native" "$run/planar-legacy"
+cmp "$run/planar/restart.rsdat" "$run/planar-native/restart.rsdat"
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
         ./bin/nerdss-rs-mpi "${resume[@]}" --out "$run/resumed-mpi"
     diff -qr "$run/last" "$run/resumed-mpi"
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+        ./bin/nerdss-rs-mpi "${plane[@]}" "${start[@]}" --local-contacts --rank-output --out "$run/plane-mpi"
+    for file in restart.rsdat restart.dat rng_state trajectory.xyz copy_numbers_time.dat;do
+        cmp "$run/planar/$file" "$run/plane-mpi/$file"
+    done
+    mkdir "$run/merged"
+    bin/nerdss-data merge-cif --ranks 2 --step 1 "$run/plane-mpi/PDB" > "$run/merged/0_1.cif"
+    bin/nerdss-data centers --ranks 1 "$run/merged" > "$run/frame.csv"
+    test "$(wc -l <"$run/frame.csv")" -eq 3
+    bin/nerdss-data centers --ranks 2 "$run/plane-mpi/PDB" | awk 'NR==1 || /^1,/' | cmp - "$run/frame.csv"
 fi
 sha256sum --check --quiet SHA256SUMS
 cd "$run"
