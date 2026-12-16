@@ -61,6 +61,12 @@ check_snapshot() {
     # PBS log retention is a site choice that does not change a test.
     diff -u <(sed '/^#PBS -R oe$/d' "$run/source/rust/pbs/$2.pbs") \
         <(sed '/^#PBS -R oe$/d' "$job/source/rust/pbs/$2.pbs")
+    if [[ "$2" == planar_history ]];then
+        for f in A.mol R.mol parms2D.inp;do
+            cmp "$run/source/sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/$f" "$job/source/$f"
+        done
+        return
+    fi
     grep -E '  (\./)?(rust/(tests|examples)|sample_inputs|run_code_tests)/' "$job/manifest.sha256" |
         (cd "$run/source" && sha256sum --strict --check --quiet)
 }
@@ -97,4 +103,23 @@ check_inventory other
 grep -Fx 'cases=68 passed=66 blocked=2' "$job/job.log"
 awk -F '\t' 'NR>1 && $4~/^blocked / {print; n++; if ($2!="rates" && $2!="conflicting-rates") exit 1}
     END {if(n!=2) exit 1}' "$job/results.tsv"
+if [[ -n "${LONG_JOB:-}" || -n "${HISTORY_JOB:-}" ]];then
+    check_log "${LONG_JOB:?}" continuation
+    grep -Fx "Testing $rev from $SERIAL_PACKAGE" "$job/job.log"
+    (cd "$job/source" && sha256sum --strict --check --quiet "$job/manifest.sha256")
+    cmp "$job/source/continuation.pbs" "$run/source/rust/pbs/continuation.pbs"
+    grep -E '  (\./)?(rust/tests|sample_inputs)/' "$job/manifest.sha256" |
+        (cd "$run/source" && sha256sum --strict --check --quiet)
+    grep -Fx 'cases=92 failures=0' "$job/job.log"
+    awk -F '\t' 'NR>1 && ($3!="0" || length($5)!=64 || $5~/[^0-9a-f]/) {exit 1}' "$job/results.tsv"
+    for seed in 1 17 123 4096;do
+        diff -u <(tail -n +2 "$run/validation.tsv" | cut -f1) \\
+            <(awk -F '\t' -v seed="$seed" '$2==seed {print $1}' "$job/results.tsv")
+    done
+    test "$(wc -l <"$job/results.tsv")" -eq 93
+    cp "$job/results.tsv" "$run/continuation.tsv"
+    check_snapshot "${HISTORY_JOB:?}" planar_history
+    grep -Fx '200 planar updates, 20 matching random states and restart at step 94' "$job/job.log"
+    for step in 90 95 100;do grep -Fx "verified C++ import at $step" "$job/job.log";done
+fi
 echo "Verified candidate $rev with two blocked inputs"

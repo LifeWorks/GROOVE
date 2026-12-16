@@ -538,6 +538,21 @@ impl Points {
         for (&(i, j), &[distance, weight, survival]) in &self.previous {
             let (a, b) = (&self.particles[i], &self.particles[j]);
             let entry = rules.lookup(a, b).ok_or("unknown C++ encounter pair")?;
+            // A serial capture retains the old encounter arrays for one
+            // step. Validate 1 - threshold even when it is negative, but
+            // only for the two reciprocal endpoints of that capture.
+            if let crate::pair::Kernel::Surface(k) = &entry.kernel {
+                if survival < 0.
+                    && self.slots[i].bond.is_some_and(|(other, _)| other == j)
+                    && self.slots[j].bond.is_some_and(|(other, _)| other == i)
+                {
+                    let threshold = k.threshold(distance, weight)?;
+                    if threshold <= 1. || (1. - threshold - survival).abs() > PLANAR_TOLERANCE {
+                        return Err("invalid C++ captured encounter threshold".into());
+                    }
+                    continue;
+                }
+            }
             let event = entry.kernel.weighted(distance, weight)?;
             // Recompute, never install the legacy probability. The
             // planar direct integral can be slightly negative at the
@@ -555,9 +570,11 @@ impl Points {
     }
 }
 
+const PLANAR_TOLERANCE: f64 = 1e-4;
+
 fn compatible_survival(planar: bool, probability: f64, stored: f64) -> bool {
     let (maximum, tolerance) = if planar {
-        (1. + 1e-6, 1e-4)
+        (1. + 1e-6, PLANAR_TOLERANCE)
     } else {
         (1., 1e-10)
     };

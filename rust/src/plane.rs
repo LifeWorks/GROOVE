@@ -333,7 +333,9 @@ impl Plane {
         }
         total / weight
     }
-    pub fn weighted(&self, distance: f64, weight: f64) -> Result<Encounter> {
+    // May exceed one before a point contact is selected. Never install
+    // that unbounded value as a survivor probability.
+    pub(crate) fn threshold(&self, distance: f64, weight: f64) -> Result<f64> {
         if !distance.is_finite()
             || distance < self.radius
             || distance >= self.cutoff()
@@ -341,11 +343,15 @@ impl Plane {
         {
             return Err("history outside planar reaction zone".into());
         }
-        let probability = weight * self.interpolate(&self.probabilities, distance);
-        Self::checked_event(distance, weight, probability)
+        let threshold = weight * self.interpolate(&self.probabilities, distance);
+        if !weight.is_finite() || weight <= 0. || !threshold.is_finite() || threshold < 0. {
+            return Err("invalid weighted planar threshold".into());
+        }
+        Ok(threshold)
     }
-    fn checked_event(distance: f64, weight: f64, probability: f64) -> Result<Encounter> {
-        if !weight.is_finite() || weight <= 0. || !(0. ..=1.).contains(&probability) {
+    pub fn weighted(&self, distance: f64, weight: f64) -> Result<Encounter> {
+        let probability = self.threshold(distance, weight)?;
+        if probability > 1. {
             return Err(format!("out-of-range weighted planar probability {probability} at separation {distance}, weight {weight}"));
         }
         Ok(Encounter::planar(distance, weight, probability))
@@ -368,13 +374,8 @@ impl Plane {
         let Some((distance, weight)) = self.advance(r, previous)? else {
             return Ok(None);
         };
-        let threshold = weight * self.interpolate(&self.probabilities, distance);
-        let probability = if threshold.is_finite() && threshold > 1. {
-            1.
-        } else {
-            threshold
-        };
-        Self::checked_event(distance, weight, probability).map(Some)
+        let probability = self.threshold(distance, weight)?.min(1.);
+        Ok(Some(Encounter::planar(distance, weight, probability)))
     }
 
     fn advance(&self, r: f64, previous: Option<Encounter>) -> Result<Option<(f64, f64)>> {

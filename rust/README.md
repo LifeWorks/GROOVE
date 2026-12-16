@@ -808,7 +808,14 @@ for key in plane mixed; do
 done
 ```
 
-Rust reconstructs the previous encounter probability from its own radial solver. For a planar pair it allows an absolute survival difference up to `1e-4` and a stored value between zero and `1 + 1e-6`. The C++ direct integral can become slightly negative near the outer edge of the table. Only the reconstructed probability in [0, 1] is used for subsequent draws. Bulk and mixed rates retain the `1e-10` check. A draw very close to the threshold can still change the subsequent trajectory.
+Rust reconstructs the previous encounter probability from its own radial solver. For a surviving planar pair it allows an absolute survival difference up to `1e-4` and a stored value between zero and `1 + 1e-6`. The C++ direct integral can become slightly negative near the outer edge of the table. Only the reconstructed probability in [0, 1] is used for subsequent draws.
+
+A serial checkpoint taken on the capture step can also contain the old
+encounter for two now-bonded sites. The stored value is one minus the
+weighted threshold and can be negative. Rust checks the reciprocal
+bond, separation, weight and recomputed value to the same absolute
+tolerance before discarding this record. A negative value on an
+unbound pair fails validation. Bulk and mixed rates retain the `1e-10` check. A draw very close to the threshold can still change the subsequent trajectory.
 
 ### Importing ordered removal pools
 

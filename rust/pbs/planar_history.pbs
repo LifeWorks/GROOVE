@@ -26,6 +26,9 @@ cd "$run/source"
 sed -e 's/nItr = .*/nItr = 201/' -e 's/timeWrite = .*/timeWrite = 1/' \
     -e 's/trajWrite = .*/trajWrite = 10/' \
     -e '/^start parameters/a\    checkPoint = 10\n    RNGwrite = true' parms2D.inp >model.inp
+if [[ "${CAPTURE:-0}" == 1 ]];then
+    sed -i 's/checkPoint = 10/checkPoint = 5/' model.inp
+fi
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cp A.mol R.mol model.inp "$run/cpp/"
 cargo build --offline --locked -j1 --bin nerdss-rs
@@ -55,3 +58,11 @@ for file in final_coords.xyz rng_state restart.rsdat;do
     cmp "$run/rust/$file" "$run/last/$file"
 done
 echo "200 planar updates, 20 matching random states and restart at step 94"
+if [[ "${CAPTURE:-0}" == 1 ]];then
+    for step in 90 95 100;do
+        "$serial" -f model.inp --import-cpp "$cpp/RESTARTS/restart$step.dat" \
+            --cpp-rng "$cpp/RESTARTS/rng_state$step" --out "$run/import$step"
+        for file in final_coords.xyz rng_state;do cmp "$run/rust/$file" "$run/import$step/$file";done
+        echo "verified C++ import at $step"
+    done
+fi

@@ -708,3 +708,26 @@ changed. Distinguish live selection thresholds from valid persistent
 survivors. Reject nonfinite or negative weights and impossible saved
 histories. Preserve bulk, multi-site pose rejection and native rollback
 behavior. Repeat the interrupted path and the full continuation matrix.
+
+### Serial restart at the contact step
+
+Collect the actual serial arrays before, at and after the seed 1 event.
+C++ saves pre-selection history for bound pairs. Check the signed
+survival against the reconstructed threshold and require reciprocal
+endpoints before discarding a consumed contact. Never store a negative
+survival in a live history. Verify damaged signs, weights, distances,
+inconsistent survival and a free pair in a minimal two-slot fixture.
+Resume from serial records at 90, 95 and 100 and compare the step 200
+coordinates and stream. Track the hashes and any differences for the
+latest release separately from the pre-fix packages.
+
+### Converting trajectory frames for desktop viewers
+
+Port the XYZ conversion task from helper_scripts to nerdss-data.
+Use the model to recover each particle's site names and multiplicity.
+Stream native XYZ, select an iteration, reuse the simulator's PDB columns
+and half-box shift, and leave unknown component membership blank.
+Reject unknown types, ambiguous four-character labels, partial particles
+and invalid coordinates. Test a mixed-size body frame, a population
+change and matching scheduled solver output. Document where the historical
+script assumes a fixed number of sites or adds placeholder records.

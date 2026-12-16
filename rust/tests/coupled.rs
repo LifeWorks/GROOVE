@@ -722,6 +722,50 @@ mod plane {
     }
 
     #[test]
+    fn only_captured_planar_contacts_can_have_negative_serial_survival() {
+        // Give the two-slot fixture the reweighting from population step
+        // 95. The bound slot retains the prior distance for one step.
+        let tmp = prepare("cycle");
+        let m = Model::load(tmp.input()).unwrap();
+        let original = Path::new(BRIDGE).join("plane-1.txt");
+        let expected = Simulation::import_cpp(&m, &original, 1).unwrap().snapshot();
+        let raw = fs::read_to_string(&original).unwrap();
+        let file = tmp.0.join("edited.dat");
+        let prior =
+            "1 1\n1 0\n1 0\n1 1.80988695172285263268\n1 -0.01963897260110525345\n1 2.03636341758890138109\n";
+        let before = concat!(
+            "1 1\n1 0\n1 0\n1 1.00000000000000000000\n",
+            "1 0.40760312721463598518\n1 2.00000000000000000000\n"
+        );
+        let record = raw.replacen(before, prior, 1);
+        assert_ne!(raw, record);
+        fs::write(&file, &record).unwrap();
+        assert_eq!(
+            Simulation::import_cpp(&m, &file, 1).unwrap().snapshot(),
+            expected
+        );
+        for invalid in [
+            record.replace("-0.01963897260110525345", "-0.08"),
+            record.replace("-0.01963897260110525345", "0"),
+            record.replace("1.80988695172285263268", "-1"),
+            record.replace("2.03636341758890138109", "20"),
+        ] {
+            assert_ne!(invalid, record);
+            fs::write(&file, invalid).unwrap();
+            assert!(Simulation::import_cpp(&m, &file, 1).is_err());
+        }
+        let free = fs::read_to_string(Path::new(BRIDGE).join("plane-2.txt")).unwrap();
+        let bad = free.replacen(
+            "\n0\n0\n0\n0\n0\n0\n1 0 1 1 ",
+            &format!("\n{prior}1 0 1 1 "),
+            1,
+        );
+        assert_ne!(bad, free);
+        fs::write(&file, bad).unwrap();
+        assert!(Simulation::import_cpp(&m, &file, 1).is_err());
+    }
+
+    #[test]
     fn malformed_surface_pair_restart_is_rejected() {
         let tmp = prepare("cycle");
         let model = Model::load(tmp.input()).unwrap();

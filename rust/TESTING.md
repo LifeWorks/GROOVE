@@ -1394,3 +1394,36 @@ states, printed XYZ and count rows through step 200, ignoring the extra
 serial endpoint. The step 94 split also matched the uninterrupted
 native snapshot and final random state. The schedule changes only
 the stopping point and write intervals.
+
+The committed fix is `24e472b`. Job 313160 passed 457 release tests
+from the Git archive. Jobs 313161 and 313162 verified the serial and
+Open MPI packages, respectively. Job 313165 reconciled those artifacts
+with the MPI, bridge and two inventory checks in 313153 through 313156.
+Using `SERIAL_PACKAGE=313161.bcm11`, job 313164 completed all 92 trials,
+including the previously failing seed. These are finite restart checks.
+The input schedules cover up to a billion iterations in production.
+
+### Importing at the instant of capture
+
+Run `qsub -v SOURCE_JOB=311340.bcm11,CAPTURE=1 rust/pbs/planar_history.pbs`.
+This version saves a checkpoint every five steps. Load the C++ records
+at 90, 95 and 100 with their own random states and run to 200. Require
+the same terminal coordinates and stream. The separate two-site test
+alters a bound checkpoint and a free checkpoint. It checks that only
+a matching captured pair can have a negative residual and that the
+reader rejects a wrong distance, sign, weight or residual.
+
+At step 95, job 313163 recorded the old weight 1.80988695172285263268,
+signed survival −0.01963897260110525345 and distance 2.03636341758890138109
+for the bond between slots 584 and 1298. The previous reader loaded
+step 90 and failed on the step 95 value. Job 313166 used the same
+finished control with `CAPTURE=1,CPP_JOB=313163.bcm11`. All three
+continuations matched through 200. These numbers are also in the
+minimal test so it requires no cluster files.
+
+For the extended candidate check add both `LONG_JOB` and `HISTORY_JOB`
+to the variable list of [the evidence job](#checking-a-committed-candidate).
+Use the continuation job from the candidate's serial package and the
+planar comparison with `CAPTURE=1`. Supplying just one ID fails. The job
+compares the seed and input lists and gathers all 92 terminal digests
+in continuation.tsv alongside the two inventory reports.
