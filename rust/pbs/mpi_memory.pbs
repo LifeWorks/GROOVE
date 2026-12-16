@@ -33,9 +33,10 @@ echo "mode rank maxRSS_KiB seconds"
 /usr/bin/time -o "$run/serial.txt" -f 'serial 0 %M %e' "$run/cargo/release/nerdss-rs" "${args[@]}" --out "$run/serial"
 cat "$run/serial.txt"
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
-for mode in replicated local;do
+for mode in replicated local resident;do
     extra=()
     if [[ "$mode" == local ]];then extra+=(--local-motion);fi
+    if [[ "$mode" == resident ]];then extra+=(--resident-motion);fi
     "${launch[@]}" -np 4 bash -c '
         prefix=$1
         shift

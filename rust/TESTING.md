@@ -1141,3 +1141,18 @@ Job 312373 exposed the one-step limit in the historical cooperative flat input. 
 | 1 | Rate-only continuation with no matching fresh model |
 
 The explicit selections are test choices. The original input files and default diagnostics are unchanged. This bounded run checks initialization and native restart reproducibility. It makes no statement about equilibria or long-duration agreement with C++.
+
+### Resident motion
+
+The Rust unit tests replay routing independently from serial poses for 30 steps on eight simulated slabs. Include a jump over multiple slab boundaries, empty owners, damaged checksums, wrong message phase, incomplete frames, duplicate members, reordered initial IDs and unequal output schedules. The real MPI job compares six models with `--resident-motion` on 1, 2 and 4 ranks plus a continuation on four ranks from a replicated two-rank checkpoint. It checks rank output and staggered frame intervals separately.
+
+Submit `qsub rust/pbs/mpi_memory.pbs` for the benchmark. On n069, 312378 ran 50,000 independent particles for 80 steps. Every serial file and MPI output matched. Maximum RSS is per process. Times include startup and output, measured once per configuration.
+
+| Mode | Seconds | Rank zero KiB | Other ranks KiB |
+| --- | ---: | ---: | ---: |
+| Serial | 1.06 | 17100 | |
+| Replicated MPI | 2.81 | 38496 | 37056–37972 |
+| Local motion | 3.69 | 47196 | 17148–17988 |
+| Resident motion | 1.61 | 35720 | 17764–19028 |
+
+Frequent output can remove the benefit of keeping poses local. The benchmark does not establish scaling beyond this single host.

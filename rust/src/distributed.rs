@@ -9,6 +9,7 @@ mod contacts;
 mod local;
 use crate::{checksum, simulation::Particle, Result, Simulation};
 pub(crate) use contacts::Slab;
+pub(crate) use local::WorkerOptions;
 use std::{ops::Range, path::Path};
 
 /// Ordered variable-length exchange on a fixed group of ranks.

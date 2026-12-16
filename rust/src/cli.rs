@@ -63,6 +63,7 @@ pub fn run(
     let mut serial_neighbors = false;
     let mut inspect = false;
     let mut check = false;
+    let mut resident = false;
     let mut local_motion = false;
     let mut local_contacts = false;
     let mut rank_output = false;
@@ -81,7 +82,7 @@ pub fn run(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate unlinked particles directly between owners at fixed population\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -115,6 +116,7 @@ pub fn run(
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
             "--rank-output" if !rank_output && world.is_some() => rank_output = true,
+            "--resident-motion" if !resident && world.is_some() => resident = true,
             "--local-motion" if !local_motion && world.is_some() => local_motion = true,
             "--local-contacts" if !local_contacts && world.is_some() => local_contacts = true,
             "--check" if !check => check = true,
@@ -125,10 +127,10 @@ pub fn run(
     if rank_output && (check || inspect || contacts.is_some()) {
         return Err("--rank-output requires simulation output".into());
     }
-    if local_motion && local_contacts {
+    if (local_motion && local_contacts) || (resident && (local_motion || local_contacts)) {
         return Err("choose only one MPI worker mode".into());
     }
-    let local_workers = local_motion || local_contacts;
+    let local_workers = resident || local_motion || local_contacts;
     if local_workers && (check || inspect || contacts.is_some()) {
         return Err("local workers require simulation output".into());
     }
@@ -207,6 +209,17 @@ pub fn run(
         Model::load(&path)?
     };
     let interacting = model.rules.pair.is_some() || model.assembly.is_some();
+    if resident
+        && (interacting
+            || model.implicit.is_some()
+            || links.is_some()
+            || !model.rules.sources.is_empty()
+            || !model.rules.removal.is_empty())
+    {
+        return Err(
+            "--resident-motion requires fixed numbers of unlinked independent particles".into(),
+        );
+    }
     if local_motion && interacting {
         return Err("--local-motion requires independent particles, fixed links or a single implicit surface".into());
     }
@@ -258,8 +271,11 @@ pub fn run(
             end,
             &dir,
             world.ok_or("missing MPI world")?,
-            export,
-            rank_output,
+            crate::distributed::WorkerOptions {
+                export,
+                rank_output,
+                resident,
+            },
         )?;
         return Ok(());
     }
@@ -322,8 +338,11 @@ pub fn run(
             end,
             &dir,
             world.ok_or("missing MPI world")?,
-            export,
-            rank_output,
+            crate::distributed::WorkerOptions {
+                export,
+                rank_output,
+                resident,
+            },
         )?;
         if writer {
             println!(

@@ -132,7 +132,19 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
             echo "local motion $name"
             ;;
     esac
+    case "$name" in
+        flat-*|rigid|free|wall|states)
+            for ranks in 1 2 4;do
+                "${launch[@]}" -np "$ranks" "$parallel" "${common[@]}" "${start[@]}" --resident-motion --out "$out/resident$ranks"
+                diff -qr "$out/serial" "$out/resident$ranks"
+            done
+            "${launch[@]}" -np 4 "$parallel" "${common[@]}" -r "$out/prefix/restart.rsdat" --resident-motion --out "$out/resident_suffix"
+            diff -qr "$out/suffix" "$out/resident_suffix"
+            echo "resident motion $name"
+            ;;
+    esac
     extra=()
+    if [[ "$name" == states || "$name" == rigid ]];then extra+=(--resident-motion);fi
     if [[ "$name" == growth || "$name" == wall || "$name" == linked_sphere || "$name" == large-cycle ]];then extra+=(--local-motion);fi
     if [[ "$name" == point || "$name" == hexamer-cycle ]];then extra+=(--local-contacts);fi
     "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --rank-output "${extra[@]}" --out "$out/shards"
@@ -208,6 +220,27 @@ else
     test ! -e "$run/rejected"
     grep -q 'requires pair or assembly' "$run/badcontacts.log"
 fi
+# Keep positions on their owners between staggered output intervals.
+sparse="$run/models/rigid/sparse.inp"
+sed 's/trajWrite = 1$/trajWrite = 7/' "$run/models/rigid/model.inp" >"$sparse"
+"$serial" -f "$sparse" -s 123 --out "$run/sparse-serial"
+"${launch[@]}" -np 4 "$parallel" -f "$sparse" -s 123 --resident-motion --out "$run/sparse-workers"
+diff -qr "$run/sparse-serial" "$run/sparse-workers"
+echo "resident sparse output"
+for bad in growth linked point cycle;do
+    opts=(-s 123)
+    if [[ "$bad" == linked ]];then opts=(-r "$run/results/linked/prefix/restart.rsdat");fi
+    if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/$bad/model.inp" "${opts[@]}" \
+        --resident-motion --out "$run/rejected" >"$run/bad-resident-$bad.log" 2>&1;then
+        echo "unsupported resident input $bad accepted"
+        exit 1
+    else
+        status=$?
+        test "$status" -ne 124
+        test ! -e "$run/rejected"
+        grep -q 'requires fixed numbers' "$run/bad-resident-$bad.log"
+    fi
+done
 # Mismatched ranks must fail together before the first output.
 input="$run/models/rigid/model.inp"
 if timeout 25s "${launch[@]}" -np 1 "$parallel" -f "$input" -s 123 --out "$run/unexpected" : -np 1 "$parallel" -f "$input" -s 321 --out "$run/unexpected" >"$run/disagree.log" 2>&1; then

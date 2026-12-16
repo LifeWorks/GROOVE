@@ -4,6 +4,14 @@ use super::{packet_header, put, read_particle, seal, take, write_particle, Excha
 use crate::{checksum, input::Vec3, simulation::Particle, Model, ParticleId, Result, Simulation};
 use std::path::Path;
 
+mod resident;
+
+pub(crate) struct WorkerOptions {
+    pub export: bool,
+    pub rank_output: bool,
+    pub resident: bool,
+}
+
 fn work_header(m: &Model, step: u64, domain: Partition, rank: usize, n: usize) -> Vec<u8> {
     let mut out = packet_header(m.fingerprint, step, domain.ranks, rank, n);
     out[..4].copy_from_slice(b"NRSW");
@@ -359,9 +367,13 @@ impl Simulation<'_> {
         end: u64,
         dir: &Path,
         team: &mut dyn Exchange,
-        export: bool,
-        rank_output: bool,
+        options: WorkerOptions,
     ) -> Result<usize> {
+        let WorkerOptions {
+            export,
+            rank_output,
+            resident,
+        } = options;
         let contacts = m.rules.pair.is_some() || m.assembly.is_some();
         if team.rank() >= team.size()
             || (team.rank() == 0) != initial.is_some()
@@ -398,7 +410,9 @@ impl Simulation<'_> {
         {
             return Err("invalid worker start".into());
         }
-        let population = if let Some(mut sim) = initial {
+        let population = if resident {
+            resident::run(m, initial, start..end, dir, team, export, rank_output)?
+        } else if let Some(mut sim) = initial {
             sim.run_segment_by(end, dir, export, rank_output.then_some(domain.ranks), |s| {
                 if contacts {
                     s.dispatch_search(team, domain)

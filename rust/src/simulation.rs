@@ -15,6 +15,22 @@ pub(crate) struct Particle {
     pub states: Vec<usize>,
 }
 
+impl Model {
+    pub(crate) fn change_state(&self, kind: usize, states: &mut [usize], rng: &mut Rng) -> bool {
+        for change in &self.rules.changes {
+            let from = change.from;
+            if kind == from.kind
+                && from.state.is_none_or(|s| s == states[from.site])
+                && rng.uniform() < change.probability
+            {
+                states[from.site] = change.to;
+                return true;
+            }
+        }
+        false
+    }
+}
+
 impl Particle {
     pub(crate) fn place(id: ParticleId, kind: usize, model: &Model, rng: &mut Rng) -> Result<Self> {
         for _ in 0..1024 {
@@ -385,13 +401,7 @@ impl<'a> Simulation<'a> {
                 if skip[i] {
                     continue;
                 }
-                for change in &model.rules.changes {
-                    if x.matches(change.from) && self.rng.uniform() < change.probability {
-                        x.states[change.from.site] = change.to;
-                        skip[i] = true;
-                        break;
-                    }
-                }
+                skip[i] = model.change_state(x.kind, &mut x.states, &mut self.rng);
             }
         }
 

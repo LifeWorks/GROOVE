@@ -89,3 +89,15 @@ Pass `--rank-output` for additional files beneath the output directory. This wor
 | `PDB/R_I.cif` | Rank R's centers and sites at iteration I, including the initial frame and the PDB schedule when enabled |
 
 The CIF rows follow the C++ MPI convention. Atom numbers start at one within each file, entity IDs are stable zero-based particle IDs, labels use the first three characters and positions are shifted by half the container width on each axis. Row order is physical slot order. Empty ranks still have headers. This output deliberately excludes ghosts. It is written centrally and may be expensive for large rank counts.
+
+## Direct migration between output frames
+
+For fixed populations of independent particles, use `--resident-motion` on all ranks. The flag is exclusive with `--local-motion` and `--local-contacts`. It accepts internal state changes, reflecting boxes, lower-plane diffusion, spheres and supported serial checkpoint exchange. Start from the original template and particle order, with contiguous IDs beginning at zero. Changes in population, links and implicit surfaces are excluded. Restart files remain independent of the MPI mode and rank count.
+
+```bash
+mpiexec -np 4 "$exe" -f rust/tests/fixtures/rigid/box.inp -s 123 --resident-motion --out "$run/resident"
+```
+
+Rank zero loads the initial state and writes each scheduled output. The `NRST` start message carries the model identity, iteration, random stream and state labels in template order. Each rank keeps its own particle poses and replicates the state labels of stateful types and the random stream. Every rank processes state switches and consumes motion draws in serial order. Only the owner computes the transform. A particle crossing several slabs goes directly to the final owner via Open MPI all-to-all exchange. Stationary owners send no pose for that particle during migration.
+
+`NRSD` packets identify initialization, migration or frame collection and include fingerprint, iteration, group size, source, destination and checksum. Each sender uses increasing particle ID order. For scheduled outputs the writer checks the complete sorted population before serializing it, then releases the global coordinates before the next propagation. This still requires memory for a complete frame on the writer. Every rank still incurs random sampling work proportional to the total population. See the [benchmark](../TESTING.md#resident-motion) before selecting a mode.

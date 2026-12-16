@@ -559,3 +559,7 @@ Exercise every directly loadable secondary model and every explicit historical c
 ### Particle ownership between MPI output frames
 
 Add a separate optional MPI mode for fixed populations of independent unlinked particles. Preserve serial slot order, internal changes, skip flags and random draws. Route starting coordinates to the current owner, transfer particles directly to their new owners after each move and materialize global poses only for scheduled output. Keep metadata needed for reproducibility compact and quantify replication. Validate order, ownership, packet structure, checksums and the exact set of returned IDs. Test multi-slab crossings, state switches, sparse output intervals, empty ranks, multiple types, restart and bad inputs. Compare the complete output with serial and measure time and memory under PBS. Keep the existing local and replicated modes available.
+
+### Resident motion for fixed links
+
+Extend the fixed population protocol to stable connected components. Share ordered membership and constant diffusion coefficients. Preserve free draws followed by component draws across all ranks. Move only on the lowest ID's owner and transfer all members together. Reject partial transfers and wrong destinations. Test mixed populations of linked and free particles, rings, spherical reflection, cross-slab migrations, sparse output and rank changes at restart.
