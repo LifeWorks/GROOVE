@@ -3,11 +3,12 @@ use crate::{distributed::Exchange, Document, Model, Simulation};
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
   --template NAME=FILE  Supply one missing molecule file by path
+  --template-dir DIR  Read all molecule files exclusively from DIR
   --serial-neighbors  C++ pair and assembly comparison only, may omit reachable contacts
   -s, --seed      Unsigned 32-bit seed for a new run (default 1)
   -c, --coordinate  Set initial COM positions from centered PDB records
@@ -49,8 +50,7 @@ pub fn run(
     let mut seed = None;
     let mut restart = None;
     let mut addition = None;
-    let mut legacy = None;
-    let mut template = None;
+    let mut resolution = None;
     let mut serial_add = false;
     let mut coords = None;
     let mut links = None;
@@ -95,8 +95,9 @@ pub fn run(
                 seed = Some(value()?.parse::<u32>().map_err(|_| "invalid seed")?)
             }
             "-c" | "--coordinate" if coords.is_none() => coords = Some(value()?),
-            "--template" if template.is_none() && legacy.is_none() => template = Some(value()?),
-            "--legacy-copies" if legacy.is_none() && template.is_none() => legacy = Some(value()?),
+            "--template" | "--template-dir" | "--legacy-copies" if resolution.is_none() => {
+                resolution = Some((flag.clone(), value()?))
+            }
             "--links" if links.is_none() => links = Some(value()?),
             "--export-cpp" if !export => export = true,
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
@@ -141,7 +142,7 @@ pub fn run(
         return Err("--serial-add requires -r and -a".into());
     }
     if (inspect || check)
-        && (inspect && (check || serial_neighbors || legacy.is_some() || template.is_some())
+        && (inspect && (check || serial_neighbors || resolution.is_some())
             || seed.is_some()
             || export
             || cpp.is_some()
@@ -177,23 +178,24 @@ pub fn run(
             "--contacts only reads the starting state, omit --out, --until and --export-cpp".into(),
         );
     }
-    let mut model = if let Some(spec) = template {
-        let (name, file) = spec
-            .split_once('=')
-            .filter(|(n, f)| !n.is_empty() && !f.is_empty())
-            .ok_or("expected --template NAME=FILE")?;
-        let model = Model::load_with_template(&path, name, file)?;
-        if let Some(extra) = addition {
-            model.with_schedule(extra)?
-        } else {
-            model
-        }
-    } else if let Some(spec) = legacy {
-        let (name, count) = spec
-            .split_once('=')
-            .ok_or("expected --legacy-copies NAME=N")?;
-        let count = count.parse().map_err(|_| "invalid legacy copy count")?;
-        let model = Model::load_legacy(&path, name, count)?;
+    let mut model = if let Some((flag, spec)) = resolution {
+        let model = match flag.as_str() {
+            "--template-dir" => Model::load_with_template_dir(&path, spec)?,
+            "--template" => {
+                let (name, file) = spec
+                    .split_once('=')
+                    .filter(|(n, f)| !n.is_empty() && !f.is_empty())
+                    .ok_or("expected --template NAME=FILE")?;
+                Model::load_with_template(&path, name, file)?
+            }
+            _ => {
+                let (name, count) = spec
+                    .split_once('=')
+                    .ok_or("expected --legacy-copies NAME=N")?;
+                let count = count.parse().map_err(|_| "invalid legacy copy count")?;
+                Model::load_legacy(&path, name, count)?
+            }
+        };
         if let Some(extra) = addition {
             model.with_schedule(extra)?
         } else {

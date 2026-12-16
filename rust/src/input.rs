@@ -682,7 +682,31 @@ impl Model {
         {
             return Err(format!("template {} already exists", sibling.display()));
         }
-        Self::compile_resolved(path, text, doc, Some((name, file.as_ref())))
+        Self::compile_resolved(
+            path.parent().unwrap_or(Path::new(".")),
+            text,
+            doc,
+            Some((name, file.as_ref())),
+        )
+    }
+
+    /// Read all declared templates from one explicit directory, without
+    /// falling back to siblings. Restart identity depends on the contents.
+    pub fn load_with_template_dir(
+        path: impl AsRef<Path>,
+        directory: impl AsRef<Path>,
+    ) -> Result<Self> {
+        let path = path.as_ref();
+        let directory = directory.as_ref();
+        if !directory.is_dir() {
+            return Err(format!(
+                "expected a template directory at {}",
+                directory.display()
+            ));
+        }
+        let text = read(path)?;
+        let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        Self::compile_resolved(directory, text, doc, None)
     }
 
     /// Load an uncounted historical assembly input with explicit population.
@@ -878,10 +902,10 @@ impl Model {
     }
 
     fn compile(path: &Path, text: String, doc: Document) -> Result<Self> {
-        Self::compile_resolved(path, text, doc, None)
+        Self::compile_resolved(path.parent().unwrap_or(Path::new(".")), text, doc, None)
     }
     fn compile_resolved(
-        path: &Path,
+        directory: &Path,
         text: String,
         mut doc: Document,
         mapped: Option<(&str, &Path)>,
@@ -1007,7 +1031,7 @@ impl Model {
         for (name, num) in doc.molecules {
             let file = match mapped {
                 Some((target, file)) if target == name => file.to_owned(),
-                _ => path.with_file_name(format!("{name}.mol")),
+                _ => directory.join(format!("{name}.mol")),
             };
             let raw = read(&file)?;
             bytes.push(0);

@@ -164,6 +164,7 @@ compare_query -f "$external/parm_R50.inp" --template "A=$external/A_R50.mol" --c
 compare_segment historical -f "$old" --legacy-copies clat=8 --seed 123 --until 5
 compare_segment schedule -f "$run/models/states/model.inp" --restart "$run/results/states/prefix/restart.rsdat" --add "$base/rng/schedule.inp" --until 8
 point=(-f "$run/models/point/model.inp" --serial-neighbors)
+compare_segment directory -f "$base/pair/short.inp" --template-dir "$run/models/point" -s 123 --coordinate "$base/pair/contact.txt" --until 3
 compare_segment export "${point[@]}" -s 123 --coordinate "$base/pair/contact.txt" --until 3 --export-cpp
 dir="$run/results/export-mpi"
 compare_segment import "${point[@]}" --import-cpp "$dir/restart.dat" --cpp-rng "$dir/rng_state" --export-cpp

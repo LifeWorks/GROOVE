@@ -1083,3 +1083,7 @@ Job 312335 on n079 produced 28 identical pairs of directories. Medians include p
 | 256 | 0.5059 | 0.5056 | 3584 |
 
 The last two rows use the grid in both versions. The cutoff bounds quadratic work. These data do not determine the optimal cutoff on every system. Pilot 312332 repeated the 64-point comparison with the optimized C++ binary from 312326, across 24 seeds. The median was 0.0575 s for C++ and 0.0483 s for Rust, with peak memory 5120 and 3072 KiB. All count histories agreed across engines. Rust output was byte-identical to the grid run from 312328.
+
+### Complete template directories
+
+The two lightweight `template_directory` tests cover missing members with valid siblings, incorrect declarations, empty and invalid directories, conflicting flags, identical restart identity after relocation and rejection after a template edit. The ignored `cross::explicit_directory_reproduces_the_colocated_control` first checks both historical inputs byte for byte. It then compares snapshots at each step of the shortened 292-particle control and switches to a checkpoint from the colocated run after step four. Use `qsub rust/pbs/validation.pbs` for this population. The MPI job compares the full output of a separate three-step case using the same explicit directory on four ranks.

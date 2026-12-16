@@ -4672,6 +4672,37 @@ mod cross {
         check("population")
     }
     #[test]
+    #[ignore = "PBS only, compare two ten-step 292-particle runs"]
+    fn explicit_directory_reproduces_the_colocated_control() {
+        let parent = "../sample_inputs/clathrin_pioneer/parmscross.inp";
+        assert_eq!(fs::read(parent).unwrap(), fs::read(SOURCE).unwrap());
+        let folder = Path::new(SOURCE).parent().unwrap();
+        Model::load_with_template_dir(parent, folder).unwrap();
+        let tmp = prepare("population");
+        let control = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let separate = Temp::new();
+        fs::copy(tmp.input(), separate.input()).unwrap();
+        let model = Model::load_with_template_dir(separate.input(), folder)
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut a = Simulation::new(&control, 123).unwrap();
+        let mut b = Simulation::new(&model, 123).unwrap();
+        for step in 1..=10 {
+            a.step().unwrap();
+            b.step().unwrap();
+            assert_eq!(a.snapshot(), b.snapshot());
+            if step == 4 {
+                let file = tmp.0.join("save");
+                fs::write(&file, a.snapshot()).unwrap();
+                b = Simulation::restore(&model, file).unwrap();
+            }
+        }
+    }
+    #[test]
     fn diagnose_missing_site_and_inconsistent_rates() {
         let err = Model::load("../sample_inputs/clathrin_pioneer/parmscross.inp")
             .err()
@@ -5684,6 +5715,65 @@ mod mapped {
             &["A=mapped.mol", "--legacy-copies", "A=3"],
         ] {
             assert!(!run(args).status.success());
+        }
+        assert!(!tmp.0.join("DATA").exists());
+    }
+}
+
+mod template_directory {
+    use super::*;
+
+    #[test]
+    fn incomplete_or_changed_directory_does_not_reuse_siblings() {
+        let tmp = Temp::case("pair");
+        let dir = tmp.0.join("selected");
+        fs::create_dir(&dir).unwrap();
+        let load = || Model::load_with_template_dir(tmp.input(), &dir);
+        fs::copy(tmp.0.join("A.mol"), dir.join("A.mol")).unwrap();
+        assert!(load().unwrap_err().contains("selected/R.mol"));
+        fs::copy(tmp.0.join("R.mol"), dir.join("R.mol")).unwrap();
+        let original = Model::load(tmp.input()).unwrap();
+        let expected = Simulation::new(&original, 123).unwrap().snapshot();
+        let saved = tmp.0.join("save");
+        fs::write(&saved, &expected).unwrap();
+        assert_eq!(
+            Simulation::restore(&load().unwrap(), &saved)
+                .unwrap()
+                .snapshot(),
+            expected
+        );
+        let file = dir.join("A.mol");
+        let text = fs::read_to_string(&file).unwrap();
+        fs::write(&file, format!("{text}\n# changed\n")).unwrap();
+        assert!(Simulation::restore(&load().unwrap(), &saved).is_err());
+        fs::write(&file, text.replace("= A", "= B")).unwrap();
+        assert!(load().is_err());
+        assert!(Model::load_with_template_dir(tmp.input(), tmp.input()).is_err());
+        assert!(Model::load_with_template_dir(tmp.input(), "").is_err());
+    }
+
+    #[test]
+    fn cli_selects_only_one_resolution_mode() {
+        let tmp = Temp::case("pair");
+        let run = |args: &[&str]| {
+            tmp.cmd()
+                .args(["-f", "short.inp"])
+                .args(args)
+                .output()
+                .unwrap()
+                .status
+                .success()
+        };
+        assert!(run(&["--check", "--template-dir", "."]));
+        for args in [
+            &["--template-dir"][..],
+            &["--template-dir", "missing"],
+            &["--template-dir", ".", "--inspect"],
+            &["--template-dir", ".", "--template-dir", "."],
+            &["--template-dir", ".", "--template", "A=A.mol"],
+            &["--legacy-copies", "A=1", "--template-dir", "."],
+        ] {
+            assert!(!run(args), "{args:?}");
         }
         assert!(!tmp.0.join("DATA").exists());
     }

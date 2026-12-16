@@ -527,3 +527,7 @@ Use the optimized comparison in TESTING.md as the baseline. Investigate the cost
 ### Explicit template directory
 
 Support selecting one complete template directory from the CLI and library. The historical parent and test copies of `parmscross.inp` are identical, but two templates differ. Keep default sibling lookup and the existing missing-file option unchanged. Require a complete selected directory and validate every template. Compare the result to the colocated control including restart identity. Test errors, conflicting options, and partial directories. Record this as an explicit user choice and preserve the default inventory.
+
+### Fixed components on local motion workers
+
+Extend local MPI motion to rigid bodies with persistent links. Keep the existing message for unlinked populations. Sample free particles in slot order then components in stable member order. Route each complete component and a single translation and rotation to the slab containing its lowest ID. Use the serial transform for reflection and rotation. Validate owners, counts, IDs, lengths and finite draws before commit. Cover mixed free and linked particles, rings, migration, restarts, rank output, corrupt requests and rollback with the serial and replicated controls.

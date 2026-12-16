@@ -438,7 +438,7 @@ The two-site models under `sample_inputs/clathrin_invitro_invivo/invivo` and the
 
 ### Five-type network
 
-The model at `sample_inputs/clathrin_pioneer/test/parmscross.inp` combines the two direct carrier binders from the axial network with the indirect seven-site partner. It has 292 explicit bodies and 10,000 carriers. Use the commands above with the new path. Keep the same directory for all five templates. Its parent directory has a different `ap2.mol` with no `ae` site, so loading the parent input returns an error at line 110.
+The model at `sample_inputs/clathrin_pioneer/test/parmscross.inp` combines the two direct carrier binders from the axial network with the indirect seven-site partner. It has 292 explicit bodies and 10,000 carriers. Use the commands above with the new path. Keep the same directory for all five templates. Its parent directory has a different `ap2.mol` with no `ae` site, so default lookup for the parent input returns an error at line 110. See [selecting a complete template directory](#selecting-a-complete-template-directory) to select the test set explicitly.
 
 For surface products with one common macroscopic release rate, conversion to intrinsic units can give slightly different values for different association rates. The serial population routine uses the first value and requires the others to be within 1% of it. Rust checks this during input validation. Each association retains its own rate and conditions. A conditional adapter rule retains its geometry if followed by an unconditional zero-rate default with different angles. For a later row that supplies only rates, serial conversion uses the initial 1 nm radius before inheriting the product geometry. The encounter itself still uses the product radius. The 500-bin transition matrix is included in the v14 restart. Use PBS for full populations.
 
@@ -875,6 +875,17 @@ target/debug/nerdss-rs -f "$p/parms.inp" --template "pip2=$p/macro/pip2.mol" --c
 ```
 
 The second command explicitly chooses a template from a related example. The original directory does not identify which copy was intended. Both choices pass model validation. The separate parent `parmsMacroRate.inp` fails at line 184 after mapping. Its converted release rates differ by more than 1% for one product. The serial executable checks this only when that product is present. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
+
+### Selecting a complete template directory
+
+Use `--template-dir DIR` or `Model::load_with_template_dir(input, directory)` to load **every** declared `NAME.mol` from one directory. Relative directories are resolved from the working directory. A missing or invalid file is an error even when a valid sibling exists. This option works for both executables, including a schedule-only addition. Use it separately from `--template`, `--legacy-copies` and structural inspection.
+
+```bash
+p=sample_inputs/clathrin_pioneer
+target/debug/nerdss-rs -f "$p/parmscross.inp" --template-dir "$p/test" --check
+```
+
+This selects the complete test variant intentionally. Its input is byte-identical to the parent input. The test directory changes both the sites on one type and transition recording on another. Choosing this set makes the command equivalent to loading `test/parmscross.inp` with its siblings. The actual template contents enter the restart fingerprint, so a relocated copy works and a changed file invalidates the checkpoint.
 
 ### Variable populations in rigid bulk assemblies
 
