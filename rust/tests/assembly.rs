@@ -24,7 +24,6 @@ fn unsupported_parameters_and_frames() {
             "scaleMaxDisplace = 30.0",
             "scaleMaxDisplace = 0",
         ),
-        ("A.mol", "true", "false"),
         (
             "A.mol",
             "-0.810468 1.126829 0.785970",
@@ -164,7 +163,8 @@ fn rejected_association_has_no_partial_links() {
         let text = fs::read_to_string(out.join("bound_pair_time.dat")).unwrap();
         assert_eq!(
             text.lines().last().unwrap().split_whitespace().nth(index),
-            Some("1")
+            // Both ends selected a contact and both trial poses failed.
+            Some("2")
         );
         assert_eq!(
             Simulation::restore(&model, out.join("restart.rsdat"))
@@ -559,7 +559,7 @@ fn spherical_assembly_rejects_a_projected_site_at_the_wall() {
     assert_eq!(s.links().count(), 0);
     assert!(fs::read_to_string(out.join("bound_pair_time.dat"))
         .unwrap()
-        .ends_with("1e-07\t0\t0\t0\t0\t1\t0\t0\t0\t0\n"));
+        .ends_with("1e-07\t0\t0\t0\t0\t2\t0\t0\t0\t0\n"));
     assert_eq!(
         Simulation::restore(&model, out.join("restart.rsdat"))
             .unwrap()
@@ -575,4 +575,29 @@ fn spherical_assembly_rejects_a_projected_site_at_the_wall() {
     let mut control = Simulation::with_coordinates(&cube, 123, &coords).unwrap();
     control.step().unwrap();
     assert_eq!(control.links().count(), 1);
+}
+
+#[test]
+fn disabling_center_checks_preserves_join_displacement_limits() {
+    let tmp = prepare();
+    tmp.replace("A.mol", "checkOverlap = true", "checkOverlap = maybe");
+    assert!(Model::load(tmp.input())
+        .unwrap_err()
+        .contains("invalid checkOverlap"));
+    tmp.replace("A.mol", "checkOverlap = maybe", "checkOverlap = 0");
+    tmp.replace(
+        "short.inp",
+        "scaleMaxDisplace = 30.0",
+        "scaleMaxDisplace = 0.00001",
+    );
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, CONTACT).unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 0);
+    assert_eq!(sim.association_count(), 0);
+    let checkpoint = tmp.0.join("saved");
+    fs::write(&checkpoint, sim.snapshot()).unwrap();
+    tmp.replace("A.mol", "checkOverlap = 0", "checkOverlap = 1");
+    let changed = Model::load(tmp.input()).unwrap();
+    assert!(Simulation::restore(&changed, &checkpoint).is_err());
 }

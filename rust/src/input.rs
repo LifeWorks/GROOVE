@@ -19,6 +19,7 @@ pub(crate) struct Template {
     pub bonds: Vec<[usize; 2]>,
     pub d: Vec3,
     pub dr: Vec3,
+    pub check_overlap: bool,
     pub planar: bool,
     pub implicit: bool,
     pub transitions: Option<usize>,
@@ -390,16 +391,14 @@ impl Template {
         }
         let d = array(&take(&mut fields, "d")?)?;
         let dr = array(&take(&mut fields, "dr")?)?;
-        if assembly
-            && !matches!(
-                take(&mut fields, "checkoverlap")?
-                    .to_ascii_lowercase()
-                    .as_str(),
-                "true" | "1"
-            )
-        {
-            return Err("rigid assembly requires checkOverlap".into());
-        }
+        // MolTemplate defaults to false. Only the rigid join algorithm
+        // has a center separation test. Keep rejecting an enabled option
+        // in engines that cannot enforce it.
+        let check_overlap = assembly
+            && output_flag(
+                "checkOverlap",
+                fields.remove("checkoverlap").as_deref().unwrap_or("false"),
+            )?;
         let implicit = allow_implicit
             && fields
                 .get("isimplicitlipid")
@@ -511,6 +510,7 @@ impl Template {
             mass,
             d,
             dr,
+            check_overlap,
             planar,
             implicit,
             transitions,

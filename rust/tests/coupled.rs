@@ -2722,3 +2722,94 @@ fn serial_pair_export_needs_complete_history_and_supported_model() {
         .contains("stateless bulk"));
     assert!(!out.exists());
 }
+
+#[test]
+fn serial_rigid_overlap_masks_and_cancelled_pose_history() {
+    const OVERLAP: &str = "tests/fixtures/overlap";
+    for (template, stem, masks) in [
+        (
+            "homoTrimer",
+            "sites/homoTrimer-contact",
+            &["all", "A", "omitted"][..],
+        ),
+        (
+            "hetTrimer",
+            "trimers/intrinsic-contact",
+            &["all", "A", "B", "AB", "C", "near", "nearC"][..],
+        ),
+    ] {
+        for &mask in masks {
+            let tmp = Temp::case(template);
+            let base = Path::new("tests/fixtures").join(stem);
+            fs::copy(base.with_extension("inp"), tmp.input()).unwrap();
+            fs::copy(base.with_extension("txt"), tmp.0.join("start.txt")).unwrap();
+            if mask.starts_with("near") {
+                tmp.replace(
+                    "start.txt",
+                    "40.000  40.000  40.000",
+                    "-1.700  -0.751  -1.352",
+                );
+            } else {
+                tmp.replace("short.inp", "overlapSepLimit = 2.3", "overlapSepLimit = 10");
+            }
+            if mask == "omitted" {
+                tmp.replace("A.mol", "checkOverlap = true", "");
+            } else {
+                for kind in mask.chars().filter(char::is_ascii_uppercase) {
+                    tmp.replace(
+                        &format!("{kind}.mol"),
+                        "checkOverlap = true",
+                        "checkOverlap = false",
+                    );
+                }
+            }
+            let model = Model::load(tmp.input()).unwrap();
+            let label = match mask {
+                "B" | "AB" | "omitted" => "A",
+                "C" => "all",
+                _ => mask,
+            };
+            let reference = format!("{template}-{label}");
+            verify_trace(
+                &tmp,
+                &model,
+                OVERLAP,
+                &reference,
+                || Simulation::with_coordinates(&model, 123, tmp.0.join("start.txt")).unwrap(),
+                |sim, _| {
+                    if sim.iteration() == 1 {
+                        assert_eq!(
+                            sim.links().count(),
+                            usize::from(matches!(label, "A" | "nearC"))
+                        );
+                        if reference == "homoTrimer-all" {
+                            // Even the contact past the rejected draw has a prior weight.
+                            assert_eq!(
+                                sim.snapshot()
+                                    .lines()
+                                    .nth(5)
+                                    .unwrap()
+                                    .split_whitespace()
+                                    .last(),
+                                Some("2")
+                            );
+                        }
+                    }
+                },
+            );
+            for (file, suffix) in [
+                ("bound_pair_time.dat", "pairs"),
+                ("event_counters_time.dat", "events"),
+            ] {
+                assert_eq!(
+                    fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                    fs::read_to_string(
+                        Path::new(OVERLAP).join(format!("{reference}-{suffix}.txt"))
+                    )
+                    .unwrap(),
+                    "{template} {mask} {file}"
+                );
+            }
+        }
+    }
+}

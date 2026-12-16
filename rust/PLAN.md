@@ -312,3 +312,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Check the serial template default for checkOverlap. Isolate partner-center and third-party-center rejection using the existing two- and three-particle geometry controls. Test both enabled, one disabled, both disabled, an unrelated flag and an omitted flag under PBS.
 2. Apply the per-template mask only to center checks on attempted joins. Preserve initial site exclusion, rigid displacement limits, free site retries, geometry validation and rollback. Keep clusterOverlapCheck separate.
 3. Test a masked spectator and an unmasked one, native restart, malformed booleans, changes to the secondary inventory and all older geometry controls. Record any residual differences in rejection outputs.
+
+## Stage 7aj verification order
+
+1. Compare the serial bulk sweep with clusterOverlapCheck enabled and disabled on a soluble mixed-width assembly. Keep the cluster sweep unavailable when any component can reach an implicit or explicit membrane.
+2. Resolve each endpoint against its own template for frame validation, candidate cells, conditional rules and checkpoint geometry. Check both type orders. Preserve the two-site checkpoint format for all-two-site models and switch to v7 if any template has more sites.
+3. Compare mixed two- and seven-site motion, contact, repeated release, neighbor modes and short original-population controls with PBS. Test malformed endpoints, heterogeneous diffusion, membership, history and restart. Record exact limits on parity.

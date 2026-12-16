@@ -586,3 +586,17 @@ cargo test -j1 --locked --offline --lib constants_are_local_to_arrays
 ```
 
 Use a successful stock serial build. The PBS job runs five pairs of short inputs, changing square brackets to parentheses and M_PI to mixed-case pi. Compare both complete XYZ files, copy tables and all 50 pairs of numbered GSL states. Independently, Rust compares the payload after initialization and five steps, ignoring only the input-dependent checksum and fingerprint. Reject invalid field counts, mismatched delimiters, nonnumeric suffixes, NaN outside angle entries, negative diffusion and unsupported point orientations.
+
+### Rigid center overlap
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/overlap_reference.pbs
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_overlap.py target/pbs/311818.bcm11 "$work/overlap"
+diff -qr rust/tests/fixtures/overlap "$work/overlap"
+cargo test --locked --offline -j1 --test coupled serial_rigid_overlap -- --test-threads=1
+```
+
+The ten short controls yield six distinct traces. Compare digests, cursors, counts, pair tables, event histograms and native restarts at each iteration. A 10 nm center limit makes the first partner check fail when both templates opt in. Disabling either template changes the outcome, while disabling the distant third template leaves it unchanged. Moving that third center to the projected position of the first tests system rejection independently. Keep the standard 2.3 nm limit for the latter test.
+
+In the two-particle rejected case the first step has two cancellations and cursor 18. There are two prior weights, including the site not reached after selection. Dropping that second site changes the second step. The previous implementation moved the bodies immediately, giving one cancellation and cursor 46. The additional sphere test checks two rejected wall projections in Rust. The serial comparison here covers box center checks.

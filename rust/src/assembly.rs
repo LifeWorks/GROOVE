@@ -418,7 +418,13 @@ impl Simulation<'_> {
                     self.sites.rejected[3] += 1;
                     return Ok(());
                 }
+                if !self.model.templates[p.kind].check_overlap {
+                    continue;
+                }
                 for q in &trial.particles {
+                    if !self.model.templates[q.kind].check_overlap {
+                        continue;
+                    }
                     let owner = self.complexes.owner(q.id);
                     if owner == self.complexes.owner(p.id) {
                         continue;
@@ -469,8 +475,40 @@ impl Simulation<'_> {
         let released = frozen.clone();
         let lists = trial.site_candidates(rule)?;
         trial.sites.history.clear();
+        // The serial neighbor pass computes every encounter before any
+        // selection. A cancelled join may keep weights even for contacts
+        // beyond the first selected site. The two visits share one value.
+        for (i, contacts) in lists.iter().enumerate() {
+            for &(key, r, d) in &contacts.pairs {
+                let [x, y] = key.map(|e| trial.slot(e.particle));
+                if i != x || d == 0. || frozen[x] || frozen[y] {
+                    continue;
+                }
+                let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
+                let Some(rate) = product.rate(&trial, key) else {
+                    continue;
+                };
+                if rate.on == 0. {
+                    continue;
+                }
+                let k = trial.site_kernel(product, key, d, rate.on)?;
+                let prior = self
+                    .sites
+                    .history
+                    .get(&key)
+                    .filter(|(old, _)| (old / d - 1.).abs() < 1e-10)
+                    .map(|(_, v)| k.weighted(v.distance(), v.weight()))
+                    .transpose()?;
+                if let Some(event) = k.encounter(r, prior)? {
+                    trial.sites.history.insert(key, (d, event));
+                }
+            }
+        }
         let mut moves = Vec::new();
         let mut visited = vec![false; self.population()];
+        // Only a visit without a selected reaction clears the reverse
+        // probabilities. A rejected pose leaves its partner eligible.
+        let mut selected = vec![false; self.population()];
         for (i, contacts) in lists.iter().enumerate() {
             // Just-released endpoints still visit their candidate lists.
             if frozen[i] && !released[i] {
@@ -485,7 +523,7 @@ impl Simulation<'_> {
                         }
                     }
                 }
-                let Some(&(key, r, d)) = contacts.pairs.get(position) else {
+                let Some(&(key, _, d)) = contacts.pairs.get(position) else {
                     break;
                 };
                 let [a, b] = key;
@@ -493,42 +531,31 @@ impl Simulation<'_> {
                 // its reaction probability but leaves the random draw.
                 let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
                 let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
-                if i != x || frozen[x] || frozen[y] {
-                    continue;
-                }
-                let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
-                let Some(rate) = product.rate(&trial, key) else {
-                    continue;
-                };
-                if rate.on == 0. {
+                if (i != x && !selected[x]) || frozen[x] || frozen[y] {
                     continue;
                 }
                 let prob = if d == 0. {
-                    rate.close
-                } else {
-                    let k = trial.site_kernel(product, key, d, rate.on)?;
-                    let prior = self
-                        .sites
-                        .history
-                        .get(&key)
-                        .filter(|(old, _)| (old / d - 1.).abs() < 1e-10)
-                        .map(|(_, v)| k.weighted(v.distance(), v.weight()))
-                        .transpose()?;
-                    let Some(event) = k.encounter(r, prior)? else {
+                    let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
+                    let Some(rate) = product.rate(&trial, key) else {
                         continue;
                     };
-                    trial.sites.history.insert(key, (d, event));
+                    if rate.on == 0. {
+                        continue;
+                    }
+                    rate.close
+                } else {
+                    let Some((_, event)) = trial.sites.history.get(&key) else {
+                        continue;
+                    };
                     event.probability()
                 };
                 if draw < prob {
-                    // A selected contact has no surviving-pair weight, even
-                    // if a geometry test subsequently cancels the placement.
-                    trial.sites.history.remove(&key);
+                    selected[i] = true;
                     trial.bind_sites(rule, key, &mut frozen)?;
                     break;
                 }
             }
-            if !visited[i] && !frozen[i] {
+            if !selected[i] && !visited[i] && !frozen[i] {
                 let indices = trial.members(i);
                 for &slot in &indices {
                     visited[slot] = true;
@@ -539,10 +566,11 @@ impl Simulation<'_> {
                 moves.push((indices, proposed));
             }
         }
-        trial
-            .sites
-            .history
-            .retain(|[a, b], _| !frozen[a.particle.0 as usize] && !frozen[b.particle.0 as usize]);
+        trial.sites.history.retain(|[a, b], (_, event)| {
+            event.probability() < 1.
+                && !frozen[a.particle.0 as usize]
+                && !frozen[b.particle.0 as usize]
+        });
         for (members, next) in moves {
             if !frozen[members[0]] {
                 for (i, p) in members.into_iter().zip(next) {
