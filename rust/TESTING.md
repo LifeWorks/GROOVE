@@ -1354,7 +1354,7 @@ the source trees, build files, test and example inputs, job scripts
 Earlier jobs can supply the same sources even when their worktree revision
 label predates the commit. Check the resulting job.log for exit=0 and
 read validation.tsv and other.tsv. The two blocked entries must remain
-visible. The checker expects the current 35-case bridge and inventory
+visible. The checker expects the current 38-case bridge and inventory
 totals. Review these gates when the tested model set changes. Passing this
 check does not establish long-run parity or authorize deployment.
 
@@ -1502,3 +1502,21 @@ step 5 through 10 snapshots with native continuation. They reject
 changed populations even at constant total count, a group with the wrong
 type's mobility and fixed links on independent points. The MPI job
 compares rank output, motion modes and four-rank step 5 imports.
+
+### Independent bulk and planar points
+
+Use `qsub -v FLAT_ONLY=1,SOURCE_JOB=311340.bcm11,SPHERE_JOB=311739.bcm11 rust/pbs/point_types.pbs`
+for the six independent plane cases. The three mixed models place a
+free solution type between planar types, put the bulk type first, or
+allow internal state changes on the bulk type. Job 313206 supplied
+the step 5 text and GSL files for flat-mixed. The first case has nine
+planar points and three bulk points. C++ writes zero for the global
+plane flag and individual surface flags on particles and groups.
+Validate each template count, group membership, composition,
+mobility and redundant group center. Verify that only the planar points
+stay at the bottom. Check that the unrelated template order and
+state-changing types do not alter the random draw schedule relative
+to C++. Each case has ten serial imports and three pairs of C++
+reloads. The full job now covers 38 cases. The MPI job includes
+the fresh and imported examples, local and resident motion, and
+partitioned outputs.

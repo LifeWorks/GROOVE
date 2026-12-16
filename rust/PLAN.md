@@ -767,3 +767,12 @@ lower-face constraints only on planar members and check both kinds of
 singleton on import. Compare RNG order, checkpoint exchange, particle
 z coordinates and rank-local continuation. Keep existing mixed binding
 and implicit surface paths separate from independent motion.
+
+### Final checks for independent bulk and plane motion
+
+Build the source archive and both local packages from the new commit.
+Repeat the 92 long controls and dual-mode full source and removal runs
+including a guarded comparison. Run the full evidence checker on that
+revision. Record the exact candidate ID, archive paths, reproducible
+checks and known limits. Recheck inventory failures against the source
+files before deciding whether any further port can resolve them.

@@ -25,7 +25,7 @@ cp -R rust/mpi/src "$run/source/rust/mpi/"
 cp --parents rust/tests/fixtures/rng/schedule.inp sample_inputs/RefinedGagSphere/R50/{parm_R50.inp,A_R50.mol} sample_inputs/clathrin_coat/cooperative_flat_clat.dir/{parms_kd100_10x.inp,clat.mol} "$run/source/"
 cp --parents rust/tests/fixtures/rigid/labeled/* rust/tests/fixtures/rigid/short.inp rust/tests/fixtures/rigid/serial/{frame.txt,frame.bin} "$run/source/"
 cp --parents rust/tests/fixtures/state_pair/chance.{inp,txt} rust/tests/fixtures/labeled_pair/* "$run/source/"
-cp --parents rust/tests/fixtures/flat_many/* rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
+cp --parents rust/tests/fixtures/point_types/B.mol rust/tests/fixtures/flat_many/* rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
 cp --parents rust/tests/fixtures/implicit/{cycle.inp,cycle.txt,population.inp} rust/tests/fixtures/sphere_rod/large-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol sample_inputs/testAdd/sphere/{A,M}.mol "$run/source/"
 cp --parents rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} rust/tests/fixtures/turnover/bound_parent.{inp,txt} rust/tests/fixtures/sites/{hexamer-cycle,homoTrimer-contact}.{inp,txt} sample_inputs/VALIDATE_SUITE/{homoTrimer,clock_model,hexamer}/*.mol "$run/source/"
 cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol,*.links,crossing.txt} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
@@ -43,12 +43,13 @@ reader="$run/cargo/debug/nerdss-data"
 parallel="$run/cargo/debug/nerdss-rs-mpi"
 # One PBS chunk. Only launch on the assigned host.
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
-for name in flat-many flat-states flat-wall cycle population large-cycle point bound_parent hexamer-cycle homoTrimer-contact rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
+for name in flat-mixed flat-many flat-states flat-wall cycle population large-cycle point bound_parent hexamer-cycle homoTrimer-contact rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
     model="$run/models/$name"
     mkdir "$model"
     base=rust/tests/fixtures
     templates=sample_inputs/VALIDATE_SUITE
     case "$name" in
+        flat-mixed) cp "$base"/flat_many/{A,C}.mol "$base/point_types/B.mol" "$model/";input="$base/flat_many/states.inp" ;;
         flat-many) cp "$base"/flat_many/*.mol "$model/";input="$base/flat_many/states.inp" ;;
         flat-*) cp "$base"/flat_free/A.mol "$model/";input="$base/flat_free/${name#flat-}.inp" ;;
         cycle|population) cp "$templates"/implicit_lipid/*.mol "$model/";input="$base/implicit/$name.inp" ;;
@@ -183,6 +184,10 @@ flat_reload=(-f "$many/states.inp" --import-cpp "$many/states-5.txt" --cpp-rng "
 compare_segment flat-reload "${flat_reload[@]}"
 "${launch[@]}" -np 4 "$parallel" "${flat_reload[@]}" --resident-motion --out "$run/results/flat-reload-resident"
 diff -qr "$run/results/flat-reload-serial" "$run/results/flat-reload-resident"
+mixed_reload=(-f "$many/states.inp" --template-dir "$run/models/flat-mixed" --import-cpp "$many/mixed-5.txt" --cpp-rng "$many/mixed-5.bin" --export-cpp)
+compare_segment flat-mixed-reload "${mixed_reload[@]}"
+"${launch[@]}" -np 4 "$parallel" "${mixed_reload[@]}" --resident-motion --out "$run/results/flat-mixed-reload-resident"
+diff -qr "$run/results/flat-mixed-reload-serial" "$run/results/flat-mixed-reload-resident"
 rigid_reload=(-f "$base/rigid/short.inp" --import-cpp "$base/rigid/serial/frame.txt" --cpp-rng "$base/rigid/serial/frame.bin" --export-cpp --print-system-info)
 compare_segment rigid-reload "${rigid_reload[@]}"
 "${launch[@]}" -np 4 "$parallel" "${rigid_reload[@]}" --resident-motion --out "$run/results/rigid-reload-resident"

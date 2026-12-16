@@ -1251,14 +1251,13 @@ impl Model {
             }
         }
         if flat_free && planar {
-            if templates.iter().any(|t| !t.planar) {
-                return Err("independent planar types must all use the lower face".into());
-            }
             templates
                 .iter()
                 .try_fold(0usize, |n, t| n.checked_add(t.copies))
                 .ok_or("planar population overflow")?;
-            if localization
+            if templates
+                .iter()
+                .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3])
                 || !rules.population_rows.is_empty()
                 || !rules.sources.is_empty()
                 || !rules.removal.is_empty()
@@ -1367,7 +1366,7 @@ impl Model {
         self.rules.pair.is_none()
             && self.assembly.is_none()
             && self.implicit.is_none()
-            && self.is_planar()
+            && self.templates.iter().any(|t| t.planar)
     }
     /// True for models with explicit particles both in solution and on the plane.
     pub fn is_mixed(&self) -> bool {

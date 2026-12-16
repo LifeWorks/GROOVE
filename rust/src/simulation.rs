@@ -98,7 +98,8 @@ impl Particle {
     }
     pub(crate) fn validate_independent_plane(&self, model: &Model) -> Result<()> {
         if model.independent_plane()
-            && (self.center[2] != -0.5 * model.size[2] || self.offsets != [[0.; 3]])
+            && ((model.templates[self.kind].planar && self.center[2] != -0.5 * model.size[2])
+                || self.offsets != [[0.; 3]])
         {
             return Err("particle outside the lower membrane plane or nonzero site offset".into());
         }

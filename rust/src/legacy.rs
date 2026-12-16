@@ -189,6 +189,7 @@ impl<'a> Simulation<'a> {
             );
         }
         let bodies = model.serial_bodies();
+        let fixed_groups = bodies || model.independent_plane();
         if bodies {
             model.check_serial_bodies()?;
         }
@@ -443,9 +444,9 @@ impl<'a> Simulation<'a> {
             let t = model.templates.get(kind).ok_or("invalid template")?;
             let [mass, flags @ ..] = rows.fields::<6>()?;
             if index(id)? != i
-                || (bodies && (index(parent)? != i || finite(mass)? != t.mass))
+                || (fixed_groups && (index(parent)? != i || finite(mass)? != t.mass))
                 || empty != "0"
-                || flags != [flag, "0", "0", "0", "0"]
+                || flags != [if t.planar { "1" } else { "0" }, "0", "0", "0", "0"]
             {
                 return Err("unsupported C++ particle".into());
             }
@@ -505,7 +506,7 @@ impl<'a> Simulation<'a> {
         }
         let mut seen = vec![false; count];
         for (slot, particle) in particles.iter().enumerate() {
-            if bodies {
+            if fixed_groups {
                 body::group(&mut complexes, model, particle, slot)?;
                 continue;
             }
@@ -513,41 +514,13 @@ impl<'a> Simulation<'a> {
             if empty != "0" {
                 return Err("empty complex".into());
             }
-            let plane_group = if planar {
-                complexes.expect("0 0 1")?;
-                complexes.expect("0")?;
-                Some((
-                    complexes.vector()?,
-                    complexes.vector()?,
-                    complexes.vector()?,
-                ))
-            } else {
-                for _ in 0..5 {
-                    complexes.row()?;
-                }
-                None
-            };
+            for _ in 0..5 {
+                complexes.row()?;
+            }
             let [n, id] = complexes.fields()?;
             let id = index(id)?;
             if n != "1" || id >= count || seen[id] {
                 return Err("expected unique singleton complex".into());
-            }
-            // C++ recomputes the mass-weighted center even for a singleton.
-            // Allow roundoff in that redundant record. The actual particle
-            // and its site must still agree exactly on the plane.
-            if let Some((center, d, dr)) = plane_group {
-                let member = &particles[id];
-                let t = &model.templates[member.kind];
-                if d != t.d || dr != t.dr {
-                    return Err("planar complex mobility mismatch".into());
-                }
-                if center
-                    .iter()
-                    .zip(member.center)
-                    .any(|(x, y)| (x - y).abs() > 8. * f64::EPSILON * y.abs().max(1.))
-                {
-                    return Err("planar complex center mismatch".into());
-                }
             }
             seen[id] = true;
             complexes.row()?;

@@ -46,6 +46,11 @@ trial() (
             cp "$fixture"/../flat_many/*.mol .
             cp "$fixture/../flat_many/states.inp" model.inp
             case "$name" in
+                flat-mixed) cp "$fixture/B.mol" . ;;
+                flat-mixed-first)
+                    cp "$fixture/B.mol" .
+                    sed -i 's/^    A : 4/    B : 3/;t;s/^    B : 3/    A : 4/' model.inp ;;
+                flat-mixed-labels) cp "$fixture/A.mol" . ;;
                 flat-reverse) sed -i 's/^    A : 4/    C : 5/;t;s/^    C : 5/    A : 4/' model.inp ;;
                 flat-free) sed -i '/^start reactions/,/^end reactions/{ /^    /d; }' model.inp ;;
             esac ;;
@@ -155,9 +160,11 @@ trial() (
 )
 failed=0
 rigid_cases=(rigid-state-{x,y,inert,both,sphere} rigid-box rigid-sphere)
-cases=(flat-{states,free,reverse} "${rigid_cases[@]}" free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross
+flat_cases=(flat-{mixed,mixed-first,mixed-labels,states,free,reverse})
+cases=("${flat_cases[@]}" "${rigid_cases[@]}" free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross
     change-{cycle,left,right,partial,chance,free} coupled-{convert,return,mixed,many,survive,original} two-products)
 if [[ "${RIGID_ONLY:-0}" == 1 ]];then cases=("${rigid_cases[@]}");fi
+if [[ "${FLAT_ONLY:-0}" == 1 ]];then cases=("${flat_cases[@]}");fi
 for name in "${cases[@]}";do
     set +e
     (set -e; trial "$name")

@@ -169,9 +169,12 @@ pub(super) fn group(
         || super::finite(mass)? != t.mass
         || (super::finite(radius)? - t.serial_radius()).abs() > 1e-10 * t.serial_radius().max(1.)
     {
-        return Err("C++ rigid group mismatch".into());
+        return Err("C++ singleton group mismatch".into());
     }
-    rows.expect("0 0 0")?;
+    let [first, second, surface] = rows.fields()?;
+    if [first, second] != ["0", "0"] || surface != if t.planar { "1" } else { "0" } {
+        return Err("independent complex surface mismatch".into());
+    }
     rows.expect("0")?;
     // Serial recomputes center, reciprocal drag and a cube root/cube even
     // for a singleton. The particle and template fields are authoritative.
@@ -184,7 +187,7 @@ pub(super) fn group(
         || !agrees(rows.vector()?, t.d)
         || !agrees(rows.vector()?, t.dr)
     {
-        return Err("invalid C++ rigid group center or mobility".into());
+        return Err("invalid C++ singleton group center or mobility".into());
     }
     rows.expect(&format!("1 {slot}"))?;
     if rows
@@ -193,7 +196,7 @@ pub(super) fn group(
         .ne((0..model.templates.len()).map(|k| usize::from(k == p.kind)))
         || rows.indices()?.len() != model.templates.len()
     {
-        return Err("invalid C++ rigid group composition".into());
+        return Err("invalid C++ singleton group composition".into());
     }
     Ok(())
 }

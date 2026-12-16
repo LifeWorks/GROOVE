@@ -66,7 +66,7 @@ impl<'a> Simulation<'a> {
                 // The serial initializer translates an already randomized body.
                 if model.spherical_rod().is_some() {
                     crate::angles::rod::translate(x, center);
-                } else if model.independent_plane() {
+                } else if model.independent_plane() && model.templates[x.kind].planar {
                     x.center = std::array::from_fn(|k| (center[k] - x.center[k]) + x.center[k]);
                 } else {
                     x.center = center;

@@ -6568,8 +6568,7 @@ mod flat_free {
     }
 
     #[test]
-    fn independent_plane_rejects_fixed_links_and_mixed_free_particles() {
-        let tmp = Temp::new();
+    fn independent_plane_rejects_fixed_links() {
         let base = Path::new("tests/fixtures/flat_many");
         let m = Model::load(base.join("states.inp")).unwrap();
         let mut sim = Simulation::new(&m, 123).unwrap();
@@ -6582,12 +6581,87 @@ mod flat_free {
             .unwrap_err();
         assert!(err.contains("independent planar"));
         assert_eq!(before, sim.snapshot());
+    }
+
+    #[test]
+    fn mixed_free_particles_keep_distinct_constraints_during_continuation() {
+        let tmp = Temp::new();
+        let base = Path::new("tests/fixtures/flat_many");
         for name in ["A.mol", "C.mol"] {
             fs::copy(base.join(name), tmp.0.join(name)).unwrap();
         }
-        fs::copy(base.join("states.inp"), tmp.input()).unwrap();
         fs::copy("tests/fixtures/point_types/B.mol", tmp.0.join("B.mol")).unwrap();
-        assert!(Model::load(tmp.input()).unwrap_err().contains("lower face"));
+        let m = Model::load_with_template_dir(base.join("states.inp"), &tmp.0).unwrap();
+        assert!(m.is_mixed() && !m.is_planar() && !m.uses_dynamic_pairs());
+        let mut direct = Simulation::new(&m, 123).unwrap();
+        let out = tmp.0.join("full");
+        direct.run_to_with_cpp(10, &out).unwrap();
+        let raw = base.join("mixed-5.txt");
+        let mut cpp = Simulation::import_cpp_with_rng(&m, &raw, base.join("mixed-5.bin")).unwrap();
+        let file = tmp.0.join("split");
+        fs::write(&file, cpp.snapshot()).unwrap();
+        let mut native = Simulation::restore(&m, &file).unwrap();
+        for i in 5..=10 {
+            let archive = out.join("RESTARTS");
+            let from_export = Simulation::import_cpp_with_rng(
+                &m,
+                archive.join(format!("restart{i}.dat")),
+                archive.join(format!("rng_state{i}")),
+            )
+            .unwrap();
+            assert_eq!(from_export.snapshot(), native.snapshot());
+            assert_eq!(cpp.snapshot(), native.snapshot());
+            if i < 10 {
+                cpp.step().unwrap();
+                native.step().unwrap();
+            }
+        }
+        assert_eq!(native.snapshot(), direct.snapshot());
+        let frames = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
+        for row in frames
+            .lines()
+            .filter(|line| line.split_whitespace().count() == 4)
+        {
+            let values: Vec<_> = row.split_whitespace().collect();
+            let z = values[3].parse::<f64>().unwrap();
+            assert_eq!(z == -100., values[0] != "B");
+        }
+        let text = fs::read_to_string(raw).unwrap();
+        let (before, groups) = text.split_once("#All Complexes").unwrap();
+        for (a, b) in [
+            ("\n0 0 1\n0\n", "\n0 0 0\n0\n"),
+            ("\n0 0 0\n0\n", "\n0 0 1\n0\n"),
+        ] {
+            let changed = groups.replacen(a, b, 1);
+            assert_ne!(changed, groups);
+            fs::write(&file, format!("{before}#All Complexes{changed}")).unwrap();
+            assert!(Simulation::import_cpp(&m, &file, 1)
+                .err()
+                .unwrap()
+                .contains("surface mismatch"));
+        }
+        for (a, b) in [
+            ("numLipids = 9", "numLipids = 12"),
+            ("\n1 4\n3 0 1 0", "\n1 4\n3 1 0 0"),
+            ("\n1 4\n3 0 1 0", "\n1 5\n3 0 1 0"),
+        ] {
+            let damage = text.replacen(a, b, 1);
+            assert_ne!(damage, text);
+            fs::write(&file, damage).unwrap();
+            assert!(Simulation::import_cpp(&m, &file, 1).is_err());
+        }
+        let input = fs::read_to_string(base.join("states.inp")).unwrap();
+        fs::write(
+            tmp.input(),
+            input.replace(
+                "start reactions",
+                "start reactions\n    NULL -> B(x)\n    rate = 0.001",
+            ),
+        )
+        .unwrap();
+        assert!(Model::load(tmp.input())
+            .unwrap_err()
+            .contains("fixed population"));
     }
 
     #[test]

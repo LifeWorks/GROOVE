@@ -147,6 +147,26 @@ cmp "$work/full/bound_pair_time.dat" rust/tests/fixtures/sphere_pair/many-pairs.
 
 For one or more independent point types with fixed copy counts, use `isLipid = true`, equal positive x and y diffusion, zero z diffusion and no rotation. The single site must be centered. Internal state changes are supported. Centers stay at z = −Lz/2. Off-plane input, incompatible checkpoints, sources and removal are rejected. Try `target/debug/nerdss-rs -f rust/tests/fixtures/flat_free/states.inp -s 123 --out planar-run`. The same input works in replicated MPI and local motion mode.
 
+### Independent mixed point populations
+
+In a reflecting box, combine the lower-face types above with centered
+bulk point types. Use a fixed population with no links, sources or
+removal. Each planar particle must lie at the lower boundary and has
+no vertical motion. Bulk particles can move in three dimensions. The
+same state rules and checkpoint flags apply regardless of template
+order. The following command uses a bulk B template between two planar
+types and resumes the serial step 5 checkpoint.
+
+```bash
+work=$(mktemp -d)
+base=rust/tests/fixtures/flat_many
+cp "$base/A.mol" "$base/C.mol" rust/tests/fixtures/point_types/B.mol "$work/"
+target/debug/nerdss-rs -f "$base/states.inp" --template-dir "$work" --import-cpp "$base/mixed-5.txt" --cpp-rng "$base/mixed-5.bin" --export-cpp --out "$work/out"
+```
+
+See [mixed independent controls](TESTING.md#independent-bulk-and-planar-points).
+For association across the interface use the explicit mixed pair rules below.
+
 ### Explicit planar point pairs
 
 The original planar validation example can be checked without allocating its 1,600 particles. Use PBS for the simulation.
@@ -876,7 +896,7 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
 Use `--export-cpp` for any of these models.
 
-- A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants.
+- A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.
 - [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
