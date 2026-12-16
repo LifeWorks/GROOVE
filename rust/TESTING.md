@@ -687,3 +687,18 @@ cargo test --locked --offline -j1 --test coupled surface_order -- --test-threads
 ```
 
 The serial controls put the B attachment before the soluble pair and the A attachment last. In four versions the templates with a reversed site list are neither, A, B or both. Compare persistent attachment, repeated release and repeated soluble pair formation for each version. The extractor checks conservation after permuting the columns back, identical pair and event tables, and identical numbered RNG files. The Rust tests compare each frame with its own serial digest, restore v10 after every step, and check the endpoint numbers in the event log. Missing, duplicate and shared anchor roles must fail at load time. The v11 additions retain the old product as the first output column. Existing snapshots remain tied to the exact input files.
+
+### Planar capture of a body with spectator sites
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_body.pbs
+qsub -v SOURCE_JOB=311340.bcm11,BODY_MODE=rotating rust/pbs/surface_body.pbs
+qsub -v TRACE_JOB=312009.bcm11,SUITE=surface_body rust/pbs/compare_mixed_body.pbs
+qsub -v TRACE_JOB=312011.bcm11,SUITE=surface_body rust/pbs/compare_mixed_body.pbs
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_surface_body.py target/pbs/312009.bcm11 target/pbs/312011.bcm11 "$work/body"
+diff -qr rust/tests/fixtures/surface_body "$work/body"
+cargo test --offline --locked -j1 --test coupled surface_body -- --test-threads=1
+```
+
+Use successful reference IDs for the two comparisons and the extractor. The shape has one downward site and three other sites. Compare anchor indices 0 and 2, with and without rotational diffusion. Cases cover free motion, persistent attachment, alternating release and a negative x wall. The extractor requires the wall case to diverge from the translated center trajectory at step two. In each case compare all site positions and counts, event tables and ten numbered RNG files. Restore v8 at each step. With a valid new checksum neither a mirror image of all offsets nor a stretched spectator may restore. The mirror test preserves every distance while changing the handedness.

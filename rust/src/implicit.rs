@@ -41,12 +41,14 @@ impl Surface {
             return Err("expected one plane and one soluble type".into());
         };
         let single = rod.sites.len() == 1;
+        let wide = rod.sites.len() > 2;
         if !surface.implicit
             || rod.implicit
             || rod.planar
             || rows.len() != 1
             || surface.sites.len() != 1
-            || (!single && rod.sites.len() != 2)
+            || !(1..=64).contains(&rod.sites.len())
+            || (wide && spherical)
             || (!single && spherical && (rod.dr != [0.; 3] || surface.dr != [0.; 3]))
             || templates
                 .iter()
@@ -78,7 +80,15 @@ impl Surface {
         if x.kind != 1 || y.kind != 0 || product != format!("{}.{}", bound(a), bound(b)) {
             return Err("expected soluble leg followed by the implicit site".into());
         }
-        let half = if single {
+        let half = if wide {
+            let offsets = rod.sites.iter().map(|s| s.offset).collect::<Vec<_>>();
+            crate::angles::validate_pose(rod, &offsets)?;
+            let anchor = offsets[x.site];
+            if anchor[0] != 0. || anchor[1] != 0. || offsets.iter().any(|v| v[2] < anchor[2]) {
+                return Err("expected the lowest site on the negative z axis as anchor".into());
+            }
+            -anchor[2]
+        } else if single {
             crate::sphere::length(rod.sites[0].offset)
         } else {
             rod.sites[x.site ^ 1].offset[2]
@@ -86,7 +96,7 @@ impl Surface {
         let lipid = surface.sites[0].offset[2];
         if half <= 0.
             || lipid <= 0.
-            || (!single
+            || (rod.sites.len() == 2
                 && (rod.sites[x.site].offset != [0., 0., -half]
                     || rod.sites[x.site ^ 1].offset != [0., 0., half]))
             || surface.sites[0].offset != [0., 0., lipid]
@@ -131,7 +141,7 @@ impl Surface {
             )
         };
         remaining(&f)?;
-        let staged = if !single && rod.dr == [0.; 3] {
+        let staged = if wide || (!single && rod.dr == [0.; 3]) {
             Some(crate::AssociationAngles {
                 theta: [a, b],
                 omega: e,
@@ -173,6 +183,17 @@ impl Surface {
         )?
         .dissociation(off)?;
         let floor = -0.5 * size[2] + shift;
+        if wide {
+            // Free motion reflects the entire shape above the shifted floor.
+            let reach = rod
+                .sites
+                .iter()
+                .map(|s| crate::sphere::length(s.offset))
+                .fold(0., f64::max);
+            if size[0].min(size[1]).min(size[2] - 2. * shift) <= 2. * reach {
+                return Err("insufficient clearance for surface body".into());
+            }
+        }
         let height = if single {
             floor + radius + lipid + half
         } else {
@@ -284,6 +305,18 @@ impl Simulation<'_> {
                 let dp = trial
                     .rng
                     .displacement([plane.diffusion, plane.diffusion, 0.], model.dt);
+                if p.offsets.len() > 2 {
+                    let center = p.center;
+                    crate::rigid::apply(
+                        std::slice::from_mut(p),
+                        &[0],
+                        center,
+                        model.size,
+                        dp,
+                        [0.; 3],
+                    )?;
+                    continue;
+                }
                 for (k, &v) in dp.iter().enumerate().take(2) {
                     let wall = model.size[k] / 2.;
                     p.center[k] = reflect(p.center[k] + v, -wall, wall);
@@ -374,10 +407,12 @@ impl Simulation<'_> {
             } else {
                 p.center[2] == plane.height
             };
+            if p.offsets.len() > 2 {
+                crate::angles::validate_pose(&self.model.templates[1], &p.offsets)?;
+            }
             if (distance(leg, [0.; 3]) - half).abs() > 1e-8 * half
-                || p.offsets
-                    .get(plane.site ^ 1)
-                    .is_some_and(|&opposite| distance(opposite, leg.map(|v| -v)) > 1e-8 * half)
+                || (p.offsets.len() == 2
+                    && distance(p.offsets[plane.site ^ 1], leg.map(|v| -v)) > 1e-8 * half)
                 || (self.sites.attached[i]
                     && (!valid_height || distance(leg, [0., 0., -half]) > 1e-8 * half))
             {

@@ -299,6 +299,21 @@ target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/implicit_lipid/parms.inp 
 
 The two-site box model supports one finite implicit plane followed by one soluble rod type. The plane template has one upward site, no rotation and equal lateral diffusion. The rod has two opposed sites on the local z axis, isotropic diffusion and faster translation than the plane. The single reversible rule binds the negative leg to the plane. The validated geometry uses two right angles, unconstrained phi angles and omega of π. Supply intrinsic rates. The plane is uniform, with area equal to the product of the box widths. Density times the integrated reaction area must be at most one per step.
 
+The same plane accepts a stateless rigid body with 3 to 64 sites and one attachment rule. Choose a noncollinear shape with the anchor on the negative z axis at the lowest point. Other sites move with the body but do not bind. Free motion permits isotropic rotational diffusion. On capture the entire shape rotates into place. Motion along the plane reflects at the outermost site. The v8 reader validates the full three-dimensional pose including handedness. These extra sites are supported in a box.
+
+Run this short wall case from the repository root after building the debug binary.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/surface_body
+cp "$d"/{M.mol,capture.inp,wall.txt} "$work/"
+cp "$d/rotating-2.mol" "$work/A.mol"
+target/debug/nerdss-rs -f "$work/capture.inp" -s 123 -c "$work/wall.txt" --until 1 --out "$work/first"
+target/debug/nerdss-rs -f "$work/capture.inp" -r "$work/first/restart.rsdat" --out "$work/rest"
+target/debug/nerdss-rs -f "$work/capture.inp" -s 123 -c "$work/wall.txt" --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
+```
+
 Use `Simulation::surface_bound()` and `surface_free()` for occupancy. Particle IDs, coordinates and explicit graph links exclude the implicit sites. Copy numbers, pair counts and association events include them. The monomer table reports the explicit particles. The legacy table has an additional carrier entry without a column label. V8 stores one occupancy bit per explicit particle, cumulative events and the full random stream. Restore checks rod geometry, pose on the surface, available capacity and event totals. Only explicit particles may receive coordinates.
 
 The library type `SurfaceKernel3D` provides the bulk capture area, planar binding probability, dissociation probability, reflection offset and spherical compartment crossing probability. Rates passed to its constructor are intrinsic, before the half-space factor of two. Use nanometers and microseconds except for the off rate in inverse seconds. The compartment calculation takes a radial coordinate with the boundary itself treated as entry. It does not enable compartment input files.

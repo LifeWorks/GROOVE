@@ -23,6 +23,7 @@ bad=0
 case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
+    surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
     state) cases=(left right cycle partial free chance population) ;;
     mixed) cases=(population far near contact default cycle) ;;
     bound) cases=({contact,cycle,third}-{false,true}) ;;

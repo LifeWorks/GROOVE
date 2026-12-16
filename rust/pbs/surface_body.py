@@ -6,9 +6,10 @@ import sys
 from point_reference import root, run_trace
 
 
-def probe(run, exe):
+def probe(run, exe, rotation):
     source = root / "sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL"
     cases = root / "rust/tests/fixtures/localization"
+    dr = {"fixed": "0", "rotating": "0.5"}[rotation]
     for anchor in (0, 2):
         folder = run / "templates" / str(anchor)
         folder.mkdir(parents=True)
@@ -16,7 +17,7 @@ def probe(run, exe):
         sites = ["x 0.20 0 0", "y 0 0.15 0", "z 0 0 0.25"]
         sites.insert(anchor, "m 0 0 -0.1")
         (folder / "A.mol").write_text("\n".join([
-            "Name = A", "D = [50,50,50]", "Dr = [0,0,0]", "COM 0 0 0",
+            "Name = A", "D = [50,50,50]", f"Dr = [{dr},{dr},{dr}]", "COM 0 0 0",
             *sites, "bonds = 4", "com x", "com y", "com z", "com m", ""]))
         for mode in ("free", "capture", "escape", "wall"):
             stem = "escape" if mode == "escape" else "capture"
@@ -30,4 +31,4 @@ def probe(run, exe):
 
 
 if __name__ == "__main__":
-    probe(*map(Path, sys.argv[1:]))
+    probe(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])

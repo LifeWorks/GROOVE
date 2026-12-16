@@ -16,4 +16,4 @@ ulimit -c 0
 hostname
 git rev-parse HEAD
 sha256sum "$ref/bin/nerdss" rust/pbs/surface_body.{pbs,py} rust/pbs/{point_reference,extract}.py sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/*.mol rust/tests/fixtures/localization/implicit-{capture,escape}.{inp,txt}
-python3 -B rust/pbs/surface_body.py "$run" "$ref/bin/nerdss"
+python3 -B rust/pbs/surface_body.py "$run" "$ref/bin/nerdss" "${BODY_MODE:-fixed}"

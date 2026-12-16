@@ -355,3 +355,7 @@ Compare the serial behavior of two states on one type in both particle orders. V
 ### One rigid body type with a single planar anchor
 
 Start with the implicit plane, isotropic translation, no rotation during free motion and one downward-facing site. Keep the other points rigid while projecting the body, moving along the plane, reflecting at box walls and releasing. Use an asymmetric noncoplanar test shape to expose changes to any coordinate and to detect reflections in checkpoint validation. Measure changes to the rotation stream before enabling rotational diffusion. Check activation and release with the anchor at more than one site index.
+
+### Single explicit type with a planar anchor and a soluble pair
+
+Use the two equivalent ffl inputs as short serial references. Check the original population first. Use a far-separated baseline for rotated site offsets, then reproduce a controlled contact, a repeated release, and plane capture. Map products from endpoints, account for the carrier in translational and rotational drag, and preserve count and observable labels. Keep both v8 and v10 contracts for the existing model families. Support only geometries with a validated orientation path. Compare actual state transitions in addition to free diffusion.

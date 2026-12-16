@@ -84,9 +84,11 @@ impl Simulation<'_> {
             if templates[1].sites.len() == 1 {
                 return writeln!(out, ",{capacity},{free},{bound}");
             }
-            let mut counts = [n; 2];
-            counts[plane.site] = free;
-            return writeln!(out, ",{capacity},{},{},{bound}", counts[0], counts[1]);
+            write!(out, ",{capacity}")?;
+            for site in 0..templates[1].sites.len() {
+                write!(out, ",{}", if site == plane.site { free } else { n })?;
+            }
+            return writeln!(out, ",{bound}");
         }
         let mut monomers = vec![0usize; templates.len()];
         let mut pairs = vec![0usize; templates.len()];

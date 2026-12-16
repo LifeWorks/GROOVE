@@ -3281,3 +3281,119 @@ mod surface_order {
         }
     }
 }
+
+mod surface_body {
+    use super::*;
+    const DIR: &str = "tests/fixtures/surface_body";
+    fn prepare(tag: &str, index: usize, mode: &str) -> Temp {
+        let tmp = Temp::new();
+        let base = Path::new(DIR);
+        fs::copy(base.join("M.mol"), tmp.0.join("M.mol")).unwrap();
+        fs::copy(base.join(format!("{tag}-{index}.mol")), tmp.0.join("A.mol")).unwrap();
+        let input = if mode == "escape" {
+            "escape.inp"
+        } else {
+            "capture.inp"
+        };
+        fs::copy(base.join(input), tmp.input()).unwrap();
+        tmp
+    }
+
+    #[test]
+    fn surface_pose_and_occupancy_restore_after_every_step() {
+        for tag in ["fixed", "rotating"] {
+            for index in [0, 2] {
+                for mode in ["free", "capture", "escape", "wall"] {
+                    let tmp = prepare(tag, index, mode);
+                    let model = Model::load(tmp.input()).unwrap();
+                    let name = format!("{tag}-{index}-{mode}");
+                    verify_trace(
+                        &tmp,
+                        &model,
+                        DIR,
+                        &name,
+                        || {
+                            Simulation::with_coordinates(
+                                &model,
+                                123,
+                                Path::new(DIR).join(format!("{mode}.txt")),
+                            )
+                            .unwrap()
+                        },
+                        |sim, counts| {
+                            assert!(sim.snapshot().starts_with("NERDSS-RS 8 "));
+                            assert_eq!(sim.surface_free(), Some(counts[0]));
+                            assert_eq!(sim.surface_bound(), counts[5]);
+                            assert_eq!(counts[1 + index] + counts[5], 1);
+                            assert_eq!(counts[1..].iter().sum::<usize>(), 4);
+                        },
+                    );
+                    for (file, table) in [
+                        ("bound_pair_time.dat", "pairs"),
+                        ("event_counters_time.dat", "events"),
+                    ] {
+                        assert_eq!(
+                            fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                            fs::read_to_string(Path::new(DIR).join(format!("{mode}-{table}.txt")))
+                                .unwrap()
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn mirror_or_stretch_of_spectators_fails_even_with_valid_checksum() {
+        for mode in ["free", "capture"] {
+            let tmp = prepare("rotating", 0, mode);
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(
+                &model,
+                123,
+                Path::new(DIR).join(format!("{mode}.txt")),
+            )
+            .unwrap();
+            sim.step().unwrap();
+            let snapshot = sim.snapshot();
+            let (_, body) = snapshot.split_once('\n').unwrap();
+            for mirror in [true, false] {
+                let mut lines = body.lines().map(str::to_owned).collect::<Vec<_>>();
+                let mut row = lines[2]
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>();
+                if mirror {
+                    // Mirroring every offset keeps all pair distances.
+                    for i in (5..17).step_by(3) {
+                        row[i] = (-row[i].parse::<f64>().unwrap()).to_string();
+                    }
+                } else {
+                    row[8] = (row[8].parse::<f64>().unwrap() + 0.01).to_string();
+                }
+                lines[2] = row.join(" ");
+                let changed = lines.join("\n") + "\n";
+                let checksum = digest_bytes(changed.as_bytes());
+                let path = tmp.0.join("mutation.rsdat");
+                fs::write(&path, format!("NERDSS-RS 8 {checksum:016x}\n{changed}")).unwrap();
+                let err = Simulation::restore(&model, &path).err().unwrap();
+                assert!(err.contains("distorted multi-site geometry"), "{err}");
+            }
+        }
+    }
+
+    #[test]
+    fn inconsistent_anchor_or_body_is_rejected_before_motion() {
+        for (from, to) in [
+            ("m 0 0 -0.1", "m 0.01 0 -0.1"),
+            ("m 0 0 -0.1", "m 0 0 0.1"),
+            ("x 0.20 0 0", "x 0.20 0 -0.2"),
+            ("x 0.20 0 0", "x 235 0 0"),
+            ("Dr = [0,0,0]", "Dr = [0,0,0.1]"),
+        ] {
+            let tmp = prepare("fixed", 0, "capture");
+            tmp.replace("A.mol", from, to);
+            assert!(Model::load(tmp.input()).is_err(), "{to}");
+        }
+    }
+}
