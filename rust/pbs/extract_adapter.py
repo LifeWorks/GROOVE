@@ -6,6 +6,31 @@ from compare_short import expected
 from point_reference import root
 
 
+def write_case(source, out, base, original, header):
+    case = source.name
+    for f in base.glob("*.mol"):
+        if f.read_bytes() != (source / f.name).read_bytes():
+            raise ValueError(f"template mismatch in {case}")
+    short = (source / "short.inp").read_text().splitlines()
+    if len(original) != len(short):
+        raise ValueError(f"line count changed in {case}")
+    changes = "".join(f"{i} {row}\n" for i, row in enumerate(short) if row != original[i])
+    coords = "" if case == "population" else (source / "start.txt").read_text()
+    text = (source / "cpp.trace").read_text()
+    trace = text.splitlines()[1:]
+    if len(trace) != 11:
+        raise ValueError(f"incomplete trace in {case}")
+    counts = [list(map(int, row.split()[2].split(",")[1:])) for row in trace]
+    name = "observables_time.dat"
+    obs = expected(name, (source / "DATA" / name).read_bytes())
+    if obs[0] != header or len(obs) != 11:
+        raise ValueError(f"invalid observable rows in {case}")
+    (out / f"{case}.case").write_text(changes + "---\n" + coords + "---\n"
+                                      + b"".join(obs).decode())
+    (out / f"{case}.trace").write_text(text)
+    return counts
+
+
 def extract(run, out):
     if (run / "job.log").read_text().splitlines()[-1] != "exit=0":
         raise ValueError("unfinished adapter reference")
@@ -18,19 +43,7 @@ def extract(run, out):
     for case in ("population", "far", "wall", "capture", "escape", "later", "triple",
                  *pairs, *arms, *(f"seed{i}" for i in [1, 2, 3, 4, 5, 6, 7, 8, 123])):
         source = run / case
-        for f in base.glob("*.mol"):
-            if f.read_bytes() != (source / f.name).read_bytes():
-                raise ValueError(f"template mismatch in {case}")
-        short = (source / "short.inp").read_text().splitlines()
-        if len(original) != len(short):
-            raise ValueError(f"line count changed in {case}")
-        changes = "".join(f"{i} {row}\n" for i, row in enumerate(short) if row != original[i])
-        coords = "" if case == "population" else (source / "start.txt").read_text()
-        text = (source / "cpp.trace").read_text()
-        trace = text.splitlines()[1:]
-        if len(trace) != 11:
-            raise ValueError(f"incomplete trace in {case}")
-        counts = [list(map(int, row.split()[2].split(",")[1:])) for row in trace]
+        counts = write_case(source, out, base, original, b"Time (s),ap2Mem,leg\n")
         attached = [row[12] for row in counts]
         bridge = [sum(row[13:16]) for row in counts]
         legs = [sum(row[16:22]) for row in counts]
@@ -45,13 +58,6 @@ def extract(run, out):
                     [0]+[0, 1]*5 if "break" in case else [0, 0]+[1]*9)
             if not valid:
                 raise ValueError(f"wrong adapter events in {case}")
-        name = "observables_time.dat"
-        obs = expected(name, (source / "DATA" / name).read_bytes())
-        if obs[0] != b"Time (s),ap2Mem,leg\n" or len(obs) != 11:
-            raise ValueError(f"invalid observable rows in {case}")
-        (out / f"{case}.case").write_text(changes + "---\n" + coords + "---\n"
-                                          + b"".join(obs).decode())
-        (out / f"{case}.trace").write_text(text)
 
 
 if __name__ == "__main__":

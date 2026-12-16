@@ -33,6 +33,7 @@ pub(crate) struct Product {
     pub surface_length: f64,
     pub release: f64,
     pub off: f64,
+    macro_off: Option<f64>,
     pub loop_cutoff: f64,
     pub correction: f64,
     cooperation: f64,
@@ -167,7 +168,7 @@ impl Product {
         let kinds = [x.kind, y.kind];
         let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
         let conditional = req1.checked | req2.checked != 0;
-        if local && conditional && !matches!(kinds, [2, 2] | [1, 2]) {
+        if local && conditional && !matches!(kinds, [2, 2] | [1, 2] | [3, 4] | [4, 4]) {
             return Err("auxiliary occupancy requires bulk templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
@@ -216,7 +217,8 @@ impl Product {
                 || nonnegative(
                     fields
                         .get("onrate3dka")
-                        .ok_or("center requires an intrinsic rate")?,
+                        .or_else(|| fields.get("onrate3dmacro").filter(|_| local))
+                        .ok_or("center requires a zero rate")?,
                 )? != 0.
             {
                 return Err("center sites only support zero-rate exclusion".into());
@@ -273,6 +275,10 @@ impl Product {
         } else {
             templates[kinds[0]].d[0] + templates[kinds[1]].d[0]
         };
+        let declared_off = fields
+            .get("offratemacro")
+            .map(|v| nonnegative(v))
+            .transpose()?;
         let (on, off) = if let Some(v) = fields.remove("onrate3dmacro") {
             // For interchangeable reactants and for capture from a half-space,
             // the serial solver doubles the macro rate before conversion.
@@ -316,7 +322,7 @@ impl Product {
             .unwrap_or(1.1);
         let coop = if let Some(product) = inherited {
             product.cooperation
-        } else if local && kinds != [2, 2] {
+        } else if local && !matches!(kinds, [2, 2] | [4, 4]) {
             1.
         } else {
             // ParsedRxn inherits ForwardRxn's unit cooperation default.
@@ -351,6 +357,7 @@ impl Product {
             angles,
             surface_length,
             off,
+            macro_off: declared_off.filter(|_| local),
             release: -(-off * dt * 1e-6).exp_m1(),
             loop_cutoff: inherited.map_or(range * radius, |p| p.loop_cutoff),
             cooperation: coop,
@@ -365,13 +372,19 @@ impl Product {
             rate.required.reverse();
             reverse_angles(&mut next.angles);
         }
+        // C++ population release samples the first converted rate when
+        // the remaining rates differ by at most 1% of that value.
+        let same_release = self.off == next.off
+            || (self.macro_off.is_some()
+                && self.macro_off == next.macro_off
+                && (self.off - next.off).abs() <= self.off * 0.01);
         if self.observable != next.observable
             || self.exclude_bound != next.exclude_bound
             || self.radius != next.radius
             || self.surface_length != next.surface_length
             || self.angles != next.angles
             || self.loop_cutoff != next.loop_cutoff
-            || self.off != next.off
+            || !same_release
         {
             return Err("inconsistent geometry or release for one product".into());
         }
@@ -442,12 +455,18 @@ fn validate_adapter(
     products: &[Product],
     target: &Template,
 ) -> Result<()> {
+    let adapter = anchor.kinds[0];
+    let partner = adapter + 1;
     let arm = offsets[anchor.sites[0]];
     if arm[2] >= 0.
         || arm != [0., 0., arm[2]]
         || offsets.iter().any(|v| v[2] < arm[2])
         || !anchor.can_bind()
-        || products.len() != 11
+        || products
+            .iter()
+            .filter(|p| p.kinds.contains(&partner))
+            .count()
+            != 10
     {
         return Err("invalid adapter anchor or product count".into());
     }
@@ -458,7 +477,7 @@ fn validate_adapter(
     };
     let mut targets = 0u64;
     let mut source = None;
-    for p in products.iter().filter(|p| p.kinds == [1, 2]) {
+    for p in products.iter().filter(|p| p.kinds == [adapter, partner]) {
         if p.sites[0] == anchor.sites[0]
             || source
                 .replace(p.sites[0])
@@ -476,7 +495,7 @@ fn validate_adapter(
     let mut legs = 0u64;
     let mut pairs = 0;
     let mut centers = 0;
-    for p in products.iter().filter(|p| p.kinds == [2, 2]) {
+    for p in products.iter().filter(|p| p.kinds == [partner; 2]) {
         if !p.can_bind() {
             if !p.symmetric() || target.sites[p.sites[0]].offset != [0.; 3] || p.rates.len() != 1 {
                 return Err("expected an inactive center exclusion".into());
@@ -533,8 +552,9 @@ impl Assembly {
         let network = !rest.is_empty();
         let sideways = !network && rows.len() == 6;
         let adapter = rest.len() == 1 && rows.len() == 41;
+        let extended = rest.len() == 3 && rows.len() == 48;
         let axial = rest.get(1);
-        if let Some(u) = rest.first() {
+        for u in rest.first().into_iter().chain(rest.get(2)) {
             if u.implicit
                 || u.planar
                 || !(4..=64).contains(&u.sites.len())
@@ -547,7 +567,7 @@ impl Assembly {
             crate::angles::validate_pose(u, &u.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
         }
         if let Some(v) = axial {
-            if rest.len() != 2
+            if rest.len() != 2 && !extended
                 || v.implicit
                 || v.planar
                 || !(3..=64).contains(&v.sites.len())
@@ -557,11 +577,11 @@ impl Assembly {
             {
                 return Err("invalid axial surface partner".into());
             }
-            crate::angles::validate_axis(v, &v.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
         }
         if !m.implicit
             || t.implicit
             || (!adapter
+                && !extended
                 && rows.len()
                     != 2 + 4 * usize::from(network || sideways) + 2 * usize::from(axial.is_some()))
             || max_move <= 0.
@@ -576,9 +596,10 @@ impl Assembly {
             || t.d[0] <= m.d[0]
             || t.d != [t.d[0]; 3]
             || t.dr != [t.dr[0]; 3]
-            || templates.iter().any(|x| {
+            || templates.iter().enumerate().any(|(kind, x)| {
                 x.mass <= 0.
-                    || (x.transitions.is_some() && (!sideways || x.implicit))
+                    || (x.transitions.is_some()
+                        && !(sideways && kind == 1 || extended && kind == 4))
                     || x.sites.iter().any(|s| !s.states.is_empty())
             })
         {
@@ -592,14 +613,20 @@ impl Assembly {
             let p = Product::compile(row, templates, dt, true, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             if let Some(prior) = products.iter_mut().find(|q| q.matches(p.kinds, p.sites)) {
-                if !(adapter && matches!(p.kinds, [1, 2] | [2, 2]))
-                    && (!network || p.kinds != [2, 2] || p.symmetric())
-                {
+                let supported = match p.kinds {
+                    [1, 2] => adapter,
+                    [2, 2] => adapter || network && !p.symmetric(),
+                    [3, 4] | [4, 4] => extended,
+                    _ => false,
+                };
+                if !supported {
                     return Err("unexpected duplicate surface product".into());
                 }
                 let reverse = prior.sites != p.sites;
-                let fallback = !adapter || p.kinds == [1, 2];
-                prior.merge(p, reverse, fallback)?;
+                let fallback = matches!(p.kinds, [1, 2] | [3, 4]) || !adapter && p.kinds == [2, 2];
+                prior
+                    .merge(p, reverse, fallback)
+                    .map_err(|e| format!("reaction line {line}: {e}"))?;
             } else {
                 products.push(p);
             }
@@ -668,6 +695,8 @@ impl Assembly {
                 .into_iter()
                 .fold(0u64, |mask, site| mask | 1 << site);
                 if let Some(v) = axial {
+                    let offsets = v.sites.iter().map(|s| s.offset).collect::<Vec<_>>();
+                    crate::angles::validate_axis(v, &offsets)?;
                     let extra = products
                         .iter()
                         .find(|p| p.kinds == [3, 0])
@@ -676,6 +705,15 @@ impl Assembly {
                         .iter()
                         .find(|p| p.kinds == [3, 2])
                         .ok_or("missing axial bridge")?;
+                    if extended {
+                        validate_adapter(extra, &offsets, &products, &rest[2])?;
+                        if products
+                            .iter()
+                            .any(|p| p.kinds == [3, 4] && p.sites[0] == link.sites[0])
+                        {
+                            return Err("axial partner requires a separate adapter site".into());
+                        }
+                    }
                     let a = v.sites[extra.sites[0]].offset;
                     if a[2] >= 0.
                         || a != [0., 0., a[2]]
@@ -686,7 +724,8 @@ impl Assembly {
                         return Err("expected distinct axial contact and bridge sites".into());
                     }
                 }
-                if products.len() != 5 + 2 * usize::from(axial.is_some())
+                if products.len()
+                    != 5 + 2 * usize::from(axial.is_some()) + 10 * usize::from(extended)
                     || distinct.count_ones() != 4
                     || [anchor.sites[0], pair.sites[0]].contains(&bridge.sites[1])
                     || symmetric.rates[0].required != [Condition::default(); 2]

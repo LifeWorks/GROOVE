@@ -28,6 +28,14 @@ def expected(name, data):
     return rows[:-width]
 
 
+CROSS_AXES = {
+    "indirect_join": {179: 2, 257: 3},
+    "leg1held": {198: 2},
+    "leg3held": {73: 2, 143: 2, 244: 1, 247: (1, 2), 273: 2},
+    "leg3break": {row: 2 for row in range(73, 274, 25)},
+}
+
+
 def rounded_coordinates(a, b, rows, axes):
     # Limit the tolerance to previously verified frame, site and axis triples.
     if len(a) != rows or len(b) != len(a):
@@ -41,9 +49,10 @@ def rounded_coordinates(a, b, rows, axes):
         lhs, rhs = x.split(), y.split()
         if len(lhs) != 4 or len(rhs) != 4:
             return False
-        if not abs(float(lhs[axis]) - float(rhs[axis])) <= 1.01e-6:
-            return False
-        lhs[axis] = rhs[axis]
+        for col in (axis if isinstance(axis, tuple) else (axis,)):
+            if not abs(float(lhs[col]) - float(rhs[col])) <= 1.01e-6:
+                return False
+            lhs[col] = rhs[col]
         if lhs != rhs:
             return False
     return True
@@ -59,7 +68,7 @@ def slab_redraw(a, b):
 
 
 def differences(source, out, surface_pair=False, surface_network=False, axial_surface=False,
-                slab=False):
+                slab=False, cross=False):
     exceptions = {}
     if surface_pair:
         exceptions["two"] = (132, {126: 1, 131: 2})
@@ -73,7 +82,9 @@ def differences(source, out, surface_pair=False, surface_network=False, axial_su
         for dt in (1, 2, 4):
             exceptions[f"probe2_{dt}"] = (187, {32: 3})
     redraw = slab and source.name in ("kd1", "kd10", "kd100", "kd500")
-    if slab:
+    if cross:
+        exceptions.update({case: (275, axes) for case, axes in CROSS_AXES.items()})
+    if slab or cross:
         name = "transition_matrix_time.dat"
         if (source / "DATA" / name).read_bytes() != (out / name).read_bytes():
             yield name, 0
@@ -110,6 +121,7 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--slab", action="store_true")
+    parser.add_argument("--cross", action="store_true")
     parser.add_argument("--surface-pair", action="store_true")
     parser.add_argument("--surface-network", action="store_true")
     parser.add_argument("--axial-surface", action="store_true")

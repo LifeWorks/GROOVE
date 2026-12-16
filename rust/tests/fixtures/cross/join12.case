@@ -1,0 +1,95 @@
+3     nItr = 11
+6     timeWrite = 1
+7     trajWrite = 1
+10     restartWrite = 10
+11     checkPoint = 1
+26     f : 1 #0.042uM
+27     e : 1 #0.094uM
+28     ap2 : 1 #0.2uM
+29     clat : 2 #0.65uM
+179     onRate3Dka = 10000000
+180     offRatekb = 0
+191     onRate3Dka = 0.167
+192     offRatekb = 0
+203     onRate3Dka = 0.167
+204     offRatekb = 0
+215     onRate3Dka = 0.083
+216     offRatekb = 0
+227     onRate3Dka = 0.083
+228     offRatekb = 0
+239     onRate3Dka = 0.083
+240     offRatekb = 0
+252     onRate3Dka = 0
+253     offRatekb = 0
+263     onRate3Dka = 1.818
+264     offRatekb = 0
+267     onRate3Dka = 1.818
+268     offRatekb = 0
+271     onRate3Dka = 1.818
+272     offRatekb = 0
+276     onRate3Dka = 1.818
+277     offRatekb = 0
+280     onRate3Dka = 1.818
+281     offRatekb = 0
+284     onRate3Dka = 1.818
+285     offRatekb = 0
+289     onRate3Dka = 1.818
+290     offRatekb = 0
+293     onRate3Dka = 1.818
+294     offRatekb = 0
+297     onRate3Dka = 1.818
+298     offRatekb = 0
+302     onRate3Dka = 1.818
+303     offRatekb = 0
+306     onRate3Dka = 1.818
+307     offRatekb = 0
+310     onRate3Dka = 1.818
+311     offRatekb = 0
+315     onRate3Dka = 1.818
+316     offRatekb = 0
+319     onRate3Dka = 1.818
+320     offRatekb = 0
+323     onRate3Dka = 1.818
+324     offRatekb = 0
+328     onRate3Dka = 1.818
+329     offRatekb = 0
+332     onRate3Dka = 1.818
+333     offRatekb = 0
+336     onRate3Dka = 1.818
+337     offRatekb = 0
+342     onRate3Dka = 0.917
+343     offRatekb = 0
+346     onRate3Dka = 0.917
+347     offRatekb = 0
+350     onRate3Dka = 0.917
+351     offRatekb = 0
+355     onRate3Dka = 0.917
+356     offRatekb = 0
+359     onRate3Dka = 0.917
+360     offRatekb = 0
+363     onRate3Dka = 0.917
+364     offRatekb = 0
+368     onRate3Dka = 0.917
+369     offRatekb = 0
+372     onRate3Dka = 0.917
+373     offRatekb = 0
+376     onRate3Dka = 0.917
+377     offRatekb = 0
+---
+ATOM      1 COM  f       1    -150.000   0.000   0.000
+ATOM      2 COM  e       2     -70.000   0.000   0.000
+ATOM      3 COM  ap2     3       0.000   0.000   0.000
+ATOM      4 COM  clat    4     120.000   0.000   0.000
+ATOM      5 COM  clat    5     133.802   0.407  -5.444
+---
+Time (s),ae,ap,ee,ef,ff,fp,leg,tt
+3e-06,0,0,0,0,0,0,1,0
+6e-06,0,0,0,0,0,0,1,0
+9e-06,0,0,0,0,0,0,1,0
+1.2e-05,0,0,0,0,0,0,1,0
+1.5e-05,0,0,0,0,0,0,1,0
+1.8e-05,0,0,0,0,0,0,1,0
+2.1e-05,0,0,0,0,0,0,1,0
+2.4e-05,0,0,0,0,0,0,1,0
+2.7e-05,0,0,0,0,0,0,1,0
+3e-05,0,0,0,0,0,0,1,0

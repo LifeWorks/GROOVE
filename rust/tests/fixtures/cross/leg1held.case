@@ -1,0 +1,36 @@
+3     nItr = 11
+4     timeStep = 0.25
+6     timeWrite = 1
+7     trajWrite = 1
+10     restartWrite = 10
+11     checkPoint = 1
+26     f : 1 #0.042uM
+27     e : 1 #0.094uM
+28     ap2 : 1 #0.2uM
+29     clat : 1 #0.65uM
+98     onRate3Dka = 10000000
+99     offRatekb = 0
+123     onRate3Dka = 10000000
+124     offRatekb = 0
+133     offRateMacro = 0
+142     offRateMacro = 0
+152     offRateMacro = 0
+161     offRateMacro = 0
+170     offRateMacro = 0
+---
+ATOM      1 COM  f       1    -150.000   0.000   0.000
+ATOM      2 COM  e       2     -70.000   0.000   0.000
+ATOM      3 COM  ap2     3       0.000   0.000-498.000
+ATOM      4 COM  clat    4      -0.288   0.869-488.017
+---
+Time (s),ae,ap,ee,ef,ff,fp,leg,tt
+2.5e-07,0,1,0,0,0,0,0,0
+5e-07,0,1,0,0,0,0,0,0
+7.5e-07,0,1,0,0,0,0,0,0
+1e-06,0,1,0,0,0,0,0,0
+1.25e-06,0,1,0,0,0,0,0,0
+1.5e-06,0,1,0,0,0,0,0,0
+1.75e-06,0,1,0,0,0,0,0,0
+2e-06,0,1,0,0,0,0,0,0
+2.25e-06,0,1,0,0,0,0,0,0
+2.5e-06,0,1,0,0,0,0,0,0

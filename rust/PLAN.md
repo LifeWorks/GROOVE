@@ -391,3 +391,7 @@ Next exercise the three-type implicit-plane models with one adapter and a seven-
 ### Combined five-type surface network
 
 Compare the two parmscross inputs against their own template directories. Check site names before assuming equivalent models. Reuse the axial carrier and adapter tests for the three additional indirect target rules. Establish how the reference combines macroscopic rate variants and selects reverse rates. Keep a missing site diagnostic for inconsistent data. Verify the 500-bin transition matrix, release, occupancy of both carrier types, all observables and full RNG records with the original 292 explicit particles on PBS. Retain the separate surface cluster sweep milestone.
+
+### Surface cluster sweep in a box
+
+Trace the actual dispatch in EXEs/nerdss.cpp and src/classes/class_Cluster.cpp. Cover the ordered connected component of candidate pairs, site-level duplicate suppression, xy distance when both groups are anchored, the prefix redraw after a conflict, immobile particles, the retry bound and the ten shortened moves above thirty pairs. Preserve the final three-dimensional exclusion invariant. Use forced conflicts and same-seed controls with the cluster flag disabled. Check the two-site adapter separately from the noncollinear variant. Keep other geometries disabled until their propagation rules have their own controls.

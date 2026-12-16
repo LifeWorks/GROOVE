@@ -392,6 +392,12 @@ target/debug/nerdss-rs -f "$input" -s 123 --serial-neighbors --until 10 --out "$
 
 Restore with the same input and neighbor mode. Use the supplied ten-step controls for per-step output. The original file requests sparse output. The variants with a surface cluster sweep still fail validation.
 
+### Five-type network
+
+The model at `sample_inputs/clathrin_pioneer/test/parmscross.inp` combines the two direct carrier binders from the axial network with the indirect seven-site partner. It has 292 explicit bodies and 10,000 carriers. Use the commands above with the new path. Keep the same directory for all five templates. Its parent directory has a different `ap2.mol` with no `ae` site, so loading the parent input returns an error at line 110.
+
+For surface products with one common macroscopic release rate, conversion to intrinsic units can give slightly different values for different association rates. The serial population routine uses the first value and requires the others to be within 1% of it. Rust checks this during input validation. Each association retains its own rate and conditions. The 500-bin transition matrix is included in the v14 restart. Use PBS for full populations.
+
 ### Side arm in a thin box
 
 The four `membrane/kd*/parms.inp` inputs under `sample_inputs/secretion_catalyzed_assembly` use an implicit carrier first in the rule. The negative x arm rolls by π into a downward orientation during capture. The model has one irreversible anchor, four reversible symmetric pairs and a fifth, inactive pair that still excludes overlaps. Version 14 saves the anchor state, free site order and transition statistics. The full 500-bin matrix makes frequent checkpoint writes expensive.

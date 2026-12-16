@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 38 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 39 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -829,3 +829,18 @@ cargo test -j1 --offline --locked --lib carrier_and_explicit
 Substitute completed reference and trace jobs. The extractor records zero-based line edits to ap2cla/parms.inp, fixed-width coordinates and the two serial observables in each case file. The trace contains the raw count header, eleven samples, coordinate digests and ten random cursors. Keep four-character type names in columns 18 through 21.
 
 The 37 controls include the original population, six independent joins and six cycles, nine initial orientations, and held, released and inactive contacts for all three targets. Active contacts attach to a carrier at step one and form the explicit link at step two. Inactive controls keep the adapter free. Check all 23 counts and the two observables and resume after every frame. PBS checks complete XYZ, copy, pair, event, observable and RNG records. Unit tests independently vary all six auxiliary bits on two partners, every pair of leg sites and both endpoint orders. Reject inconsistent conditions, active default rates and unsupported surface cluster sweeps.
+
+### Five-type network
+
+```sh
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/cross.pbs
+qsub -v TRACE_JOB=312107.bcm11,SUITE=cross rust/pbs/compare_mixed_body.pbs
+python3 -B rust/pbs/extract_cross.py target/pbs/312107.bcm11 target/cross-controls
+diff -ru rust/tests/fixtures/cross target/cross-controls
+cargo test --locked --offline -j1 --test coupled cross:: -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Replace job IDs with completed jobs. The 35 controls cover all five types, two direct captures, one shared carrier pool, two indirect contacts, four soluble pair configurations and three gated targets. Shortened horizon and output intervals are recorded per case. Forced events use separate rate changes. The full population has no join in its first ten steps. Keep the full 500-bin matrix for every PBS comparison and the full-population release test. Two-partner tests on the login node use four bins. Compare all 37 count columns, eight observables, events, bound pairs, transitions and RNG records. Resume every frame.
+
+The C++ executable warns about an angle with a zero-length vector in the axial attachment controls. All emitted coordinates are finite. Across 385 frames, 18 printed coordinates in four controls differ by 0.000001 nm. The affected rows are stored with their permitted axes in the round files. The test first checks each difference, then substitutes only those rows to reconstruct the original serial digest. Verify the extraction script and the list in compare_short.py when updating the references.

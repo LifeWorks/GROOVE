@@ -180,6 +180,8 @@ fn verify_trace<'a>(
                 a[axis] = b[axis];
                 assert_eq!(a, b);
             }
+        } else if hash != raw && base == cross::DIR {
+            cross::check_coordinates(name, step, frame, raw);
         } else if hash != raw && base == sphere_rod::DIR {
             sphere_rod::compare_coordinates(name, step, frame, raw, digest);
         } else if hash != raw {
@@ -4333,30 +4335,38 @@ mod slab {
     }
 }
 
+fn line_edit_case(dir: &str, name: &str, source: &str, files: &[&str]) -> Temp {
+    let tmp = Temp::new();
+    let folder = Path::new(source).parent().unwrap();
+    for file in files {
+        fs::copy(folder.join(file), tmp.0.join(file)).unwrap();
+    }
+    let text = fs::read_to_string(Path::new(dir).join(format!("{name}.case"))).unwrap();
+    let (changes, tail) = text.split_once("---\n").unwrap();
+    let (coords, obs) = tail.split_once("---\n").unwrap();
+    let input = fs::read_to_string(source).unwrap();
+    let mut lines: Vec<_> = input.lines().collect();
+    for line in changes.lines() {
+        let (i, row) = line.split_once(' ').unwrap();
+        lines[i.parse::<usize>().unwrap()] = row;
+    }
+    fs::write(tmp.input(), lines.join("\n") + "\n").unwrap();
+    fs::write(tmp.0.join("coords"), coords).unwrap();
+    fs::write(tmp.0.join("obs"), obs).unwrap();
+    tmp
+}
+
 mod adapter {
     use super::*;
     const DIR: &str = "tests/fixtures/adapter";
-    const SOURCE: &str = "../sample_inputs/clathrin_pioneer/ap2cla";
 
     fn prepare(name: &str) -> Temp {
-        let tmp = Temp::new();
-        let folder = Path::new(SOURCE);
-        for file in ["pip2.mol", "ap2.mol", "clat.mol"] {
-            fs::copy(folder.join(file), tmp.0.join(file)).unwrap();
-        }
-        let text = fs::read_to_string(Path::new(DIR).join(format!("{name}.case"))).unwrap();
-        let (changes, tail) = text.split_once("---\n").unwrap();
-        let (coords, obs) = tail.split_once("---\n").unwrap();
-        let input = fs::read_to_string(folder.join("parms.inp")).unwrap();
-        let mut lines: Vec<_> = input.lines().collect();
-        for line in changes.lines() {
-            let (i, row) = line.split_once(' ').unwrap();
-            lines[i.parse::<usize>().unwrap()] = row;
-        }
-        fs::write(tmp.input(), lines.join("\n") + "\n").unwrap();
-        fs::write(tmp.0.join("coords"), coords).unwrap();
-        fs::write(tmp.0.join("obs"), obs).unwrap();
-        tmp
+        line_edit_case(
+            DIR,
+            name,
+            "../sample_inputs/clathrin_pioneer/ap2cla/parms.inp",
+            &["pip2.mol", "ap2.mol", "clat.mol"],
+        )
     }
 
     fn check(name: &str, seed: u32) {
@@ -4466,6 +4476,195 @@ mod adapter {
         ] {
             let tmp = prepare("far");
             tmp.replace("short.inp", from, to);
+            assert!(Model::load(tmp.input()).is_err(), "{from}");
+        }
+    }
+}
+
+mod cross {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/cross";
+    const SOURCE: &str = "../sample_inputs/clathrin_pioneer/test/parmscross.inp";
+    fn prepare(name: &str) -> Temp {
+        let tmp = line_edit_case(
+            DIR,
+            name,
+            SOURCE,
+            &["p.mol", "f.mol", "e.mol", "ap2.mol", "clat.mol"],
+        );
+        if name != "population" {
+            tmp.replace(
+                "clat.mol",
+                "transitionMatrixSize = 500",
+                "transitionMatrixSize = 4",
+            );
+        }
+        tmp
+    }
+    pub(super) fn check_coordinates(name: &str, step: usize, frame: &[&str], raw: &str) {
+        assert_eq!(frame.len(), 25);
+        let data = fs::read_to_string(Path::new(DIR).join(format!("{name}.round"))).unwrap();
+        let mut restored = frame.to_vec();
+        for line in data.split_inclusive('\n') {
+            let (row, rest) = line.split_once(' ').unwrap();
+            let row = row.parse::<usize>().unwrap();
+            if row / 25 != step {
+                continue;
+            }
+            let (axes, expected) = rest.split_once(' ').unwrap();
+            let index = row % 25;
+            let mut actual: Vec<_> = frame[index].split_whitespace().collect();
+            let original: Vec<_> = expected.split_whitespace().collect();
+            for axis in axes.chars() {
+                let i = axis.to_digit(10).unwrap() as usize;
+                assert!((1..=3).contains(&i));
+                assert!(
+                    (actual[i].parse::<f64>().unwrap() - original[i].parse::<f64>().unwrap()).abs()
+                        <= 1.01e-6
+                );
+                actual[i] = original[i];
+            }
+            assert_eq!(actual, original);
+            restored[index] = expected;
+        }
+        assert_eq!(
+            format!("{:016x}", digest_bytes(restored.concat().as_bytes())),
+            raw
+        );
+    }
+    fn check(name: &str) {
+        let tmp = prepare(name);
+        let model = Model::load(tmp.input()).unwrap();
+        let full = name == "population";
+        let model = if full {
+            model.with_serial_neighbors().unwrap()
+        } else {
+            model
+        };
+        let double = name == "double"
+            || ["join", "cycle", "near"]
+                .iter()
+                .any(|prefix| name.starts_with(prefix));
+        let (nf, ne, na, nc) = if full {
+            (13, 28, 59, 192)
+        } else {
+            (1, 1, 1, 1 + usize::from(double))
+        };
+        let seed = name
+            .strip_prefix("seed")
+            .map_or(123, |v| v.parse().unwrap());
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            name,
+            || {
+                if full {
+                    Simulation::new(&model, seed)
+                } else {
+                    Simulation::with_coordinates(&model, seed, tmp.0.join("coords"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let &[free, fl, ff, fk, fu, cc, eh, ef, ea, ee, m, arm, ae, a, b, c, x, y, z, center, fp, f_f, e_e, tt, e_f, ap, a_e, ax, ay, az, ab, ac, bc, aa, bb, dd, excluded] =
+                    counts
+                else {
+                    panic!("unexpected columns")
+                };
+                assert_eq!(sim.surface_bound(), fp + ap);
+                assert_eq!(sim.surface_free(), Some(free));
+                assert_eq!(free + fp + ap, 10000);
+                assert_eq!([fl + fp, ff + 2 * f_f, fk, fu + e_f], [nf; 4]);
+                assert_eq!(
+                    [cc + 2 * e_e, eh + tt, ef + e_f, ea + a_e, ee + tt],
+                    [ne; 5]
+                );
+                assert_eq!([m + ap, arm + ax + ay + az, ae + a_e], [na; 3]);
+                assert_eq!(
+                    [
+                        a + ab + ac + 2 * aa,
+                        b + ab + bc + 2 * bb,
+                        c + ac + bc + 2 * dd,
+                        x + ax,
+                        y + ay,
+                        z + az,
+                        center
+                    ],
+                    [nc; 7]
+                );
+                assert_eq!(excluded, 0);
+                assert_eq!(
+                    sim.links().count(),
+                    counts[20..].iter().sum::<usize>() - fp - ap
+                );
+            },
+        );
+        assert_eq!(
+            fs::read_to_string(tmp.0.join("out/observables_time.dat")).unwrap(),
+            fs::read_to_string(tmp.0.join("obs")).unwrap(),
+            "{name}"
+        );
+    }
+    #[test]
+    fn shared_surface_and_indirect_partners() {
+        for case in [
+            "far",
+            "wall",
+            "anchor",
+            "escape",
+            "shared",
+            "release",
+            "bridge_join",
+            "bridge_cycle",
+            "indirect_join",
+            "indirect_cycle",
+            "double",
+            "seed1",
+            "seed2",
+            "seed3",
+            "seed4",
+            "seed123",
+        ] {
+            check(case)
+        }
+    }
+    #[test]
+    fn partner_cycles_and_axial_contacts() {
+        for pair in [12, 13, 22, 33] {
+            for op in ["near", "join", "cycle"] {
+                check(&format!("{op}{pair}"));
+            }
+        }
+        for i in 1..=3 {
+            for op in ["held", "break"] {
+                check(&format!("leg{i}{op}"));
+            }
+        }
+    }
+    #[test]
+    #[ignore = "PBS only, 292 particles with 500 transition bins"]
+    fn five_type_population() {
+        check("population")
+    }
+    #[test]
+    fn diagnose_missing_site_and_inconsistent_rates() {
+        let err = Model::load("../sample_inputs/clathrin_pioneer/parmscross.inp")
+            .err()
+            .unwrap();
+        assert!(
+            err.contains("reaction line 110: unknown site ap2(ae)"),
+            "{err}"
+        );
+        for (from, to) in [
+            ("onRate3DMacro = 1.818", "onRate3DMacro = 20"),
+            ("offRateMacro = 0.03", "offRateMacro = 0.03001"),
+            ("ap2(b2clat,m2muh!*)", "ap2(ae,m2muh!*)"),
+        ] {
+            let tmp = prepare("far");
+            let text = fs::read_to_string(tmp.input()).unwrap();
+            assert!(text.contains(from));
+            fs::write(tmp.input(), text.replacen(from, to, 1)).unwrap();
             assert!(Model::load(tmp.input()).is_err(), "{from}");
         }
     }

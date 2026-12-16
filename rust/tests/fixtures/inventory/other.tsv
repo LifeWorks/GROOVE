@@ -31,10 +31,10 @@ sample_inputs/clathrin_pioneer/ffl/parmsffl.inp	fresh	2	2	ok
 sample_inputs/clathrin_pioneer/macro/parmsMacroRate.inp	fresh	3	41	clusterOverlapCheck requires the unsupported surface cluster sweep
 sample_inputs/clathrin_pioneer/parms.inp	fresh	3	41	missing template pip2.mol
 sample_inputs/clathrin_pioneer/parmsMacroRate.inp	fresh	3	41	missing template pip2.mol
-sample_inputs/clathrin_pioneer/parmscross.inp	fresh	5	48	p.mol: unsupported isimplicitlipid=true
+sample_inputs/clathrin_pioneer/parmscross.inp	fresh	5	48	reaction line 110: unknown site ap2(ae)
 sample_inputs/clathrin_pioneer/parmsfel.inp	fresh	3	6	ok
 sample_inputs/clathrin_pioneer/parmsffl.inp	fresh	2	2	ok
-sample_inputs/clathrin_pioneer/test/parmscross.inp	fresh	5	48	p.mol: unsupported isimplicitlipid=true
+sample_inputs/clathrin_pioneer/test/parmscross.inp	fresh	5	48	ok
 sample_inputs/compartment/clath_compartment.inp	fresh	2	8	unsupported hascompartment=true
 sample_inputs/enzyme/parms_clat_enzyme.inp	fresh	4	12	pip2.mol: expected a planar point with isotropic xy diffusion, no rotation or states
 sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp	fresh	3	14	IL.mol: unsupported isimplicitlipid=true

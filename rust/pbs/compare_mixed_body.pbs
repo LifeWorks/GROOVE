@@ -24,6 +24,10 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    cross)
+        cases=(population far wall anchor escape shared release {bridge,indirect}_{join,cycle}
+               double {near,join,cycle}{12,13,22,33} leg{1,2,3}{held,break} seed{1..4} seed123)
+        ;;
     adapter)
         cases=(population far wall capture later escape triple {join,cycle}{11,12,13,22,23,33}
                seed{1..8} seed123 arm1{held,break,gated}_2 arm2{held,break,gated}_3 arm3{held,break,gated}_1)
@@ -69,7 +73,7 @@ for case in "${cases[@]}"; do
     elif [[ "${SUITE:-mixed}" != groups ]]; then
         args+=(-c "$src/start.txt")
     fi
-    if [[ "${SUITE:-mixed}" == adapter ]]; then
+    if [[ "${SUITE:-mixed}" == adapter || "${SUITE:-mixed}" == cross ]]; then
         case "$case" in
             seed*) seed=${case#seed} ;;
             arm*) seed=${case##*_} ;;
@@ -87,6 +91,8 @@ for case in "${cases[@]}"; do
         check+=(--axial-surface)
     elif [[ "${SUITE:-mixed}" == slab ]]; then
         check+=(--slab)
+    elif [[ "${SUITE:-mixed}" == cross ]]; then
+        check+=(--cross)
     fi
     python3 -B rust/pbs/compare_short.py "$src" "$out" "${check[@]}" || bad=1
 done
