@@ -101,7 +101,7 @@ fn unsupported_inputs_fail_before_output() {
     assert!(Simulation::import_cpp(&model, "missing", 1)
         .err()
         .unwrap()
-        .contains("history"));
+        .contains("missing"));
     d.replace("contact.txt", "-1.000", "-0.500");
     assert!(Simulation::with_coordinates(&model, 123, d.0.join("contact.txt")).is_err());
 }

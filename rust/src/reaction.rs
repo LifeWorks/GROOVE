@@ -439,6 +439,8 @@ pub(crate) struct PairRule {
     pub reactants: [Pattern; 2],
     pub coupling: Option<Coupling>,
     pub kernel: crate::pair::Kernel,
+    // Intrinsic rates in the serial restart convention, before symmetry correction.
+    pub serial_rates: [f64; 2],
     pub off: f64,
     pub product: String,
 }
@@ -541,6 +543,7 @@ impl PairRule {
             reactants,
             coupling,
             kernel,
+            serial_rates: [rate / factor, release],
             off,
             product: product.to_string(),
         })

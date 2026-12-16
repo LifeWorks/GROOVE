@@ -288,3 +288,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Inspect stateless reversible point-pair checkpoints from the serial network controls. Identify the stored geometry, bond population order, previous encounter records and accumulated counters. Limit the first import to model combinations whose state can be checked completely.
 2. Decode unbound and bound records, check reciprocal endpoints, complex memberships and bond types, then rebuild encounter weights and run the native graph validator. Keep source/sink, coupled, planar and rigid models on their own paths.
 3. Compare imported snapshots and continuations against serial traces and uninterrupted Rust runs, with targeted corruptions that preserve the text layout. Re-run the prior independent checkpoint readers and the complete PBS suite.
+
+## Stage 7af verification order
+
+1. Run the original serial reader on its own reversible point-pair output. Identify differences against the continuous controls before adding a second writer.
+2. Encode the supported serial box reactions, ordered bond lists, live histories, components and counter histograms. Reject incomplete counters and unsupported model classes before creating output. Reimport numbered and final files, including splits with nontrivial sampling order.
+3. Under PBS, compare unmodified serial continuations from both writers against the original traces for every model. Document any independent restart differences and keep native checkpoints authoritative.

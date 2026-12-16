@@ -18,7 +18,7 @@ sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/src/pair/*.rs
 args=(-f "${INPUT:?pass INPUT with qsub -v}" --out "$run/DATA")
 if [[ -n ${IMPORT_CPP:-} || -n ${CPP_RNG:-} ]]; then
     if [[ -n ${RESTART:-} || -n ${SEED:-} || -n ${LINKS:-} || -n ${COORDINATES:-} || -n ${ADD:-} ]]; then
-        echo "IMPORT_CPP and CPP_RNG require an independent restart without other state inputs" >&2
+        echo "IMPORT_CPP and CPP_RNG require a serial point restart without other state inputs" >&2
         exit 1
     fi
     args+=(--import-cpp "${IMPORT_CPP:?pass the text restart}" --cpp-rng "${CPP_RNG:?pass the matching GSL state}")

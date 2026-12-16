@@ -68,6 +68,13 @@ fn verify_trace<'a>(
     let mut expected = reference.lines();
     let mut actual = counts.lines();
     assert_eq!(actual.next(), expected.next());
+    // Network fixtures store the full serial run including iteration zero.
+    let from_cpp = base == NETWORK && first != 0;
+    if from_cpp {
+        for _ in 0..first {
+            expected.next().unwrap();
+        }
+    }
     let mut split = start();
     let path = tmp.0.join("split.rsdat");
     let rows = xyz.split_inclusive('\n').collect::<Vec<_>>();
@@ -80,7 +87,7 @@ fn verify_trace<'a>(
             split.step().unwrap();
         }
         let snapshot = split.snapshot();
-        let cursor = if step == 0 {
+        let cursor = if step == 0 && !from_cpp {
             "-"
         } else {
             snapshot
@@ -2362,4 +2369,174 @@ mod sphere_assembly {
             }
         }
     }
+}
+
+const SERIAL_PAIRS: &str = "tests/fixtures/serial_pairs";
+
+#[test]
+fn serial_pair_checkpoints_continue_the_original_trace() {
+    for (name, step) in [
+        ("history", 3),
+        ("dual", 1),
+        ("partial", 3),
+        ("partial", 5),
+        ("self", 3),
+        ("compete", 1),
+        ("spectator", 3),
+        ("reverse", 2),
+    ] {
+        let tmp = Temp::new();
+        let case = Path::new(NETWORK).join(name);
+        let model = Model::load(case.with_extension("inp")).unwrap();
+        let checkpoint = Path::new(SERIAL_PAIRS).join(format!("{name}-{step}"));
+        let start = || {
+            Simulation::import_cpp_with_rng(
+                &model,
+                checkpoint.with_extension("txt"),
+                checkpoint.with_extension("bin"),
+            )
+            .unwrap()
+        };
+        let mut control =
+            Simulation::with_coordinates(&model, 123, case.with_extension("txt")).unwrap();
+        for _ in 0..step {
+            control.step().unwrap();
+        }
+        verify_trace(&tmp, &model, NETWORK, name, start, |sim, _| {
+            let current = sim.iteration();
+            assert_eq!(control.iteration(), current);
+            assert_eq!(
+                control.links().collect::<Vec<_>>(),
+                sim.links().collect::<Vec<_>>(),
+                "{name} at {current}"
+            );
+            assert_eq!(sim.association_origin(), 0);
+            assert_eq!(sim.association_count(), control.association_count());
+            let saved = sim.snapshot();
+            let reference = control.snapshot();
+            assert!(
+                saved
+                    .lines()
+                    .skip(1)
+                    .take(2)
+                    .eq(reference.lines().skip(1).take(2)),
+                "RNG or counters at {name} {current}"
+            );
+            if name == "history" && current == step {
+                let values = saved.lines().skip(3 + sim.population()).collect::<Vec<_>>();
+                assert_eq!(values.len(), 3);
+                assert!(values[1].ends_with(" 0.9889822267275115"));
+                assert!(values[2].ends_with(" 1.0580635151101176"));
+            }
+            if name == "partial" && current == 5 {
+                assert!(saved.contains("\n1 0 5 0\n0 0 4 0\n"));
+            }
+            if current < model.last_iteration() {
+                control.step().unwrap();
+            }
+        });
+    }
+}
+
+#[test]
+fn damaged_serial_pair_records_are_rejected() {
+    let dir = Temp::new();
+    let path = dir.0.join("invalid.dat");
+    for (name, from, to, reason) in [
+        (
+            "dual-1",
+            "2 1 2\n0\n1\n0 a",
+            "2 1 1\n0\n1\n0 a",
+            "partner mismatch",
+        ),
+        (
+            "dual-1",
+            "B(b!1).A(a!1)",
+            "A(a!1).B(b!1)",
+            "product mismatch",
+        ),
+        ("dual-1", "100000000.000", "100000001.000", "rate mismatch"),
+        (
+            "dual-1",
+            "2 0 0\n1 2\n1 0",
+            "3 0 0\n1 2\n1 0",
+            "bond partner",
+        ),
+        (
+            "dual-1",
+            "2 0 2\n3 1 1 0",
+            "2 0 3\n3 1 1 0",
+            "membership mismatch",
+        ),
+        ("dual-1", "0 0 0 2 20", "0 0 0 1 20", "association counters"),
+        (
+            "dual-1",
+            "2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+            "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+            "histogram",
+        ),
+        (
+            "partial-5",
+            "2\n 1 0\n2\n 2 3",
+            "2\n 1 1\n2\n 2 3",
+            "bond list",
+        ),
+        (
+            "partial-5",
+            "2\n 1 0\n2\n 2 3",
+            "1\n 1\n2\n 2 3",
+            "incomplete",
+        ),
+        (
+            "history-3",
+            "2 1 2\n2 0 0",
+            "2 2 2\n2 0 0",
+            "encounter partner",
+        ),
+        (
+            "history-3",
+            "2 1 2\n2 0 0",
+            "2 1 2\n1 0",
+            "encounter arrays",
+        ),
+        ("history-3", "0.99993266", "0.89993266", "survival"),
+        (
+            "history-3",
+            "0.9889822",
+            "-0.9889822",
+            "weighted probability",
+        ),
+    ] {
+        let (base, _) = name.split_once('-').unwrap();
+        let model = Model::load(Path::new(NETWORK).join(format!("{base}.inp"))).unwrap();
+        let original =
+            fs::read_to_string(Path::new(SERIAL_PAIRS).join(format!("{name}.txt"))).unwrap();
+        assert!(original.contains(from), "{name} {from}");
+        fs::write(&path, original.replacen(from, to, 1)).unwrap();
+        let error = Simulation::import_cpp(&model, &path, 7).err().unwrap();
+        assert!(
+            error.contains(reason),
+            "{name}, wanted {reason}, got {error}"
+        );
+    }
+}
+
+#[test]
+fn serial_pair_seed_replaces_only_the_stream_and_coupled_models_fail_early() {
+    let model = Model::load(Path::new(NETWORK).join("history.inp")).unwrap();
+    let path = Path::new(SERIAL_PAIRS).join("history-3.txt");
+    let a = Simulation::import_cpp(&model, &path, 17)
+        .unwrap()
+        .snapshot();
+    let b = Simulation::import_cpp_with_rng(&model, &path, path.with_extension("bin"))
+        .unwrap()
+        .snapshot();
+    assert_ne!(a.lines().nth(2), b.lines().nth(2));
+    assert!(a.lines().skip(3).eq(b.lines().skip(3)));
+    let tmp = case("convert");
+    let model = Model::load(tmp.input()).unwrap();
+    assert!(Simulation::import_cpp(&model, &path, 17)
+        .err()
+        .unwrap()
+        .contains("stateless bulk"));
 }

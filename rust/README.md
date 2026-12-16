@@ -33,7 +33,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
 | `-a`, `--add FILE` | Apply a restart schedule or a supported species addition with `-r`. Validate both inputs with `--check`. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported independent point models. |
-| `--import-cpp FILE --cpp-rng FILE` | Restore independent point particles and the matching GSL stream. |
+| `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible 3D point pairs with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -484,7 +484,22 @@ Version 4 adds the counter origin and cumulative association count after the lin
 
 The header includes a payload checksum. FNV-1a detects accidental changes. It does not authenticate files. Keep the input and template bytes identical, including comments. Both restartWrite and checkPoint replace the same latest snapshot. Output buffers flush before writing a temporary file and renaming it on the same filesystem. A crash can leave a temporary file. Only use the published snapshot. No guarantee is made for power loss or bitwise agreement across toolchains.
 
-Legacy import targets the serial format at commit 8159fc9. It reads the current iteration, type order, point coordinates and states, checks boundary type, dimensions, sphere radius, time step, diffusion, site identity, population counts and singleton membership. It requires one unbound site at each center, no empty slots, no observables and a matching reaction class count. The supplied input controls rates, rules, output and end iteration. Legacy rate values, counters and timings are not restored. Provide a matching input with a sufficiently large nItr. Select exactly one of `-s SEED` for a fresh random stream or `--cpp-rng FILE` for the corresponding serial GSL state. Native checkpoints always include the current random stream.
+Legacy import targets the serial format at commit 8159fc9. It reads the current iteration, type order, point coordinates and states, checks boundary type, dimensions, sphere radius, time step, diffusion, site identity, population counts and singleton membership. The independent reader requires one unbound site at each center, no empty slots, no observables and a matching reaction class count. The supplied input controls rates, rules, output and end iteration. Independent points do not restore legacy rates, counters or timings. Provide a matching input with a sufficiently large nItr. Select exactly one of `-s SEED` for a fresh random stream or `--cpp-rng FILE` for the corresponding serial GSL state. Native checkpoints always include the current random stream.
+
+### Importing reversible 3D point pairs
+
+Use a rectangular box, fixed population, stateless single-site points and uncoupled reversible reactions. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The box reader rejects holes, observables, planar points, state changes and rigid assemblies on this path.
+
+From the repository root, resume a case with four live bonds at step 5. The two bonds of the first product are in reverse particle order. The output starts at iteration 5 and ends at 10.
+
+```bash
+cargo build --offline --locked -j1
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_pairs
+target/debug/nerdss-rs -f rust/tests/fixtures/network/partial.inp --import-cpp "$d/partial-5.txt" --cpp-rng "$d/partial-5.bin" --out "$work/out"
+```
+
+Keep the matching GSL file with its text restart. The stream contains no step identifier. The C++ text contains null bytes in stateless labels and must be copied byte for byte. For subsequent Rust runs use the new restart.rsdat, which includes the complete stream and input fingerprint.
 
 ### Importing ordered removal pools
 

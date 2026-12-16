@@ -9,6 +9,9 @@ use crate::{
 };
 use std::{path::Path, str::Lines};
 
+#[path = "legacy_pairs.rs"]
+mod pairs;
+
 struct Rows<'a>(Lines<'a>);
 impl<'a> Rows<'a> {
     fn row(&mut self) -> Result<&'a str> {
@@ -28,6 +31,24 @@ impl<'a> Rows<'a> {
         let row = self.row()?;
         if row != s {
             return Err(format!("expected {s}, found {row}"));
+        }
+        Ok(())
+    }
+    fn list(&mut self) -> Result<Vec<&'a str>> {
+        let mut row = self.row()?.split_whitespace();
+        let n = index(row.next().ok_or("missing list length")?)?;
+        let values: Vec<_> = row.collect();
+        if n != values.len() {
+            return Err("invalid C++ list length".into());
+        }
+        Ok(values)
+    }
+    fn indices(&mut self) -> Result<Vec<usize>> {
+        self.list()?.into_iter().map(index).collect()
+    }
+    fn finish(self) -> Result<()> {
+        if self.0.into_iter().any(|s| !s.trim().is_empty()) {
+            return Err("extra C++ section data".into());
         }
         Ok(())
     }
@@ -76,13 +97,13 @@ fn removal_order(
 }
 
 impl<'a> Simulation<'a> {
-    /// Import independent single-site point particles and their iteration.
+    /// Import supported single-site point particles and their iteration.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
         Self::import_with_rng(model, path.as_ref(), Rng::new(seed))
     }
 
-    /// Restore independent points and a matching serial GSL MT19937 state.
+    /// Restore supported points and a matching serial GSL MT19937 state.
     /// The state file contains no iteration or model identifier. Both files
     /// must come from the same run and step.
     pub fn import_cpp_with_rng(
@@ -94,7 +115,7 @@ impl<'a> Simulation<'a> {
     }
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
         if model.uses_dynamic_pairs() {
-            return Err("C++ import lacks pair history".into());
+            pairs::check_model(model)?;
         }
         if model
             .templates
@@ -176,7 +197,11 @@ impl<'a> Simulation<'a> {
             {
                 return Err("template geometry or diffusion mismatch".into());
             }
-            templates.expect("0")?; // no reaction partners
+            if let Some(rules) = &model.rules.pair {
+                pairs::check_partners(&mut templates, rules, i)?;
+            } else {
+                templates.expect("0")?;
+            }
             let bonds = index(templates.row()?)?;
             for _ in 0..bonds {
                 templates.fields::<2>()?;
@@ -209,6 +234,24 @@ impl<'a> Simulation<'a> {
         }
         if templates.0.any(|s| !s.trim().is_empty()) {
             return Err("extra template data".into());
+        }
+        if let Some(rules) = &model.rules.pair {
+            if index(parameter("numTotalSpecies")?)? != model.templates.len() + rules.entries.len()
+            {
+                return Err("invalid C++ species count".into());
+            }
+            let rows = [
+                section("Reactions")?,
+                section("All Molecules and coordinates")?,
+                section("All Complexes and their components")?,
+                section("Observables")?,
+                section("counterArrays.NLoops .nCancels")?,
+                section("counterArrays.bindPairList")?,
+            ];
+            if sections.next().is_some() {
+                return Err("extra C++ restart sections".into());
+            }
+            return pairs::import(model, rules, iteration, rng, &counts[1..], rows);
         }
         let mut reactions = section("Reactions")?;
         let [_, forward, back, source, transmission, _] = reactions.fields()?;

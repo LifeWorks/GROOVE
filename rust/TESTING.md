@@ -536,3 +536,17 @@ cargo test --offline --locked -j1 --test gsl -- --test-threads=1
 Use successful reference and independent trace job IDs. This job tests zero, reuse and growth with splits at 2, 3 and 1 respectively. Set CONTROL_ONLY=1 to check the serial writer and reader alone. The full job requires identical live XYZ records, counts, event tables and random streams when the original serial reader loads either writer's checkpoint. Compare iteration labels and every coordinate after omitting only numeric XYZ length headers. The C++ writer can report retired rows. Rust writes the current population and two rows per point.
 
 The unmodified C++ reader at 8159fc9 restores the box width and leaves xLeft and xRight at zero. Creation uses these bounds. On both restart files the original reader produces x = 0 for all new particles. Job 311788.bcm11 exposed this at the first post-restart birth in reuse. A separate compute-node reader reinstates only the two bounds, with the exact diff in reader.diff. Job 311790.bcm11 verified this reader's live rows, counts and stream against uninterrupted execution. No repository C++ file is changed. Native tests compare the template and reaction sections token by token, preserve saturated rates and source radii, and reimport the generated checkpoints before comparing the final output.
+
+### Reversible point-pair import
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/point_reference.pbs
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_pair_restarts.py target/pbs/311559.bcm11 "$work/samples"
+diff -qr rust/tests/fixtures/serial_pairs "$work/samples"
+cargo test --locked --offline -j1 --test coupled serial_pair -- --test-threads=1
+```
+
+Substitute the successful serial build and point reference job IDs. The extractor checks the original trace, iteration and stream length before copying eight pairs. The history example contains two distinct nonunit weights. The dual example covers a reaction written in reverse type order. Partial at step 5 has bond anchors 1 then 0. Exercise a self pair, a spectator, competing rules and reversed declaration order too.
+
+At every step from import through 10 compare the serial XYZ digest, copy row and RNG cursor, the continuous Rust link set, cumulative association count, all 624 MT words and cursor, then restore the native snapshot again. Check the seeded path independently. Corrupt partners, list lengths, rate, reaction identity, group membership, bond lists, histograms, counts, weight and survival. Ensure each rejection is for the intended field.
