@@ -17,7 +17,7 @@ rustc -V
 sha256sum Cargo.* rust/Cargo.toml rust/src/*.rs rust/src/pair/*.rs
 args=(-f "${INPUT:?pass INPUT with qsub -v}" --out "$run/DATA")
 if [[ -n ${IMPORT_CPP:-} || -n ${CPP_RNG:-} ]]; then
-    if [[ -n ${RESTART:-} || -n ${SEED:-} || -n ${LINKS:-} || -n ${COORDINATES:-} || -n ${ADD:-} ]]; then
+    if [[ -n ${RESTART:-} || -n ${SEED:-} || -n ${LINKS:-} || -n ${COORDINATES:-} ]]; then
         echo "IMPORT_CPP and CPP_RNG require a serial point restart without other state inputs" >&2
         exit 1
     fi
@@ -34,8 +34,8 @@ else
     if [[ -n ${COORDINATES:-} ]]; then args+=(-c "$COORDINATES"); fi
 fi
 if [[ -n ${ADD:-} ]]; then
-    if [[ -z ${RESTART:-} ]]; then
-        echo "ADD requires RESTART" >&2
+    if [[ -z ${RESTART:-} && -z ${IMPORT_CPP:-} ]]; then
+        echo "ADD requires RESTART or IMPORT_CPP with CPP_RNG" >&2
         exit 1
     fi
     args+=(-a "$ADD")

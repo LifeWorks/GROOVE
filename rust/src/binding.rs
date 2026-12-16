@@ -405,8 +405,16 @@ impl Simulation<'_> {
                     .lookup(&trial.particles[i], &trial.particles[j])
                     .expect("candidate pair");
                 let kernel = &rule.kernel;
-                let Some(event) = kernel.encounter(c.distance, self.history.get(&key).copied())?
-                else {
+                let mut prior = self.history.get(&key).copied();
+                // On the first step after a rate update the serial solver
+                // uses the new density ratio with the old survival probability.
+                // The overlay cannot change diffusion, geometry or dt.
+                if self.model.before_rates.is_some() {
+                    if let (Some(e), crate::pair::Kernel::Bulk(k)) = (&mut prior, kernel) {
+                        e.kernel = Some(*k);
+                    }
+                }
+                let Some(event) = kernel.encounter(c.distance, prior)? else {
                     continue;
                 };
                 if draw < event.probability() || event.probability() == 1. {

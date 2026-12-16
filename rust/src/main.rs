@@ -2,7 +2,7 @@ use nerdss_rs::{Document, Model, Simulation};
 use std::{env, fs, path::PathBuf, process::ExitCode};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE)] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp]]]
+    "nerdss-rs -f FILE [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --serial-neighbors  C++ pair and assembly comparison only, may omit reachable contacts
@@ -10,7 +10,7 @@ const HELP: &str =
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native restart.rsdat from the same input
-  -a, --add       Set restart duration or output intervals, or add one rod type.
+  -a, --add       Set restart schedule, change point pair rates or add one rod type
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
@@ -79,8 +79,8 @@ fn run() -> Result<(), String> {
     if cpp_rng.is_some() && (cpp.is_none() || seed.is_some()) {
         return Err("--cpp-rng requires --import-cpp and excludes --seed".into());
     }
-    if addition.is_some() && (inspect || (!check && restart.is_none())) {
-        return Err("-a requires -r or --check".into());
+    if addition.is_some() && (inspect || (!check && restart.is_none() && cpp.is_none())) {
+        return Err("-a requires -r, --import-cpp or --check".into());
     }
     if serial_add && (addition.is_none() || restart.is_none()) {
         return Err("--serial-add requires -r and -a".into());

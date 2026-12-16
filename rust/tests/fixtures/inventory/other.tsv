@@ -38,7 +38,7 @@ sample_inputs/clathrin_pioneer/test/parmscross.inp	fresh	5	48	p.mol: unsupported
 sample_inputs/compartment/clath_compartment.inp	fresh	2	8	unsupported hascompartment=true
 sample_inputs/enzyme/parms_clat_enzyme.inp	fresh	4	12	pip2.mol: expected a planar point with isotropic xy diffusion, no rotation or states
 sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp	fresh	3	14	IL.mol: unsupported isimplicitlipid=true
-sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp	fresh	-	-	newRates.inp: missing molecules
+sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp	rates	0	9	needs a matching base model
 sample_inputs/gag_coat/gagpol/parms_gag_pol.inp	fresh	2	7	ok
 sample_inputs/gag_coat/solution/parms.inp	fresh	1	4	reaction line 52: expected reversible binding
 sample_inputs/gagsphere/gagOriginalModelSolution.inp	fresh	1	2	ok

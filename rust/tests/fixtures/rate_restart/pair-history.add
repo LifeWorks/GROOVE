@@ -1,0 +1,5 @@
+start reactions
+    A(a) + R(r) <-> A(a!1).R(r!1)
+    onRate3Dka = 100
+    offRatekb = 5
+end reactions

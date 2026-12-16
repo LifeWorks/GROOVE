@@ -334,7 +334,7 @@ pub(crate) struct PairRules {
 }
 
 impl PairRules {
-    fn compile(
+    pub(crate) fn compile(
         rows: Vec<Reaction>,
         others: Vec<Reaction>,
         templates: &[Template],

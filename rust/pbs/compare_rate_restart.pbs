@@ -1,0 +1,61 @@
+#!/bin/bash
+#PBS -N nerdss-ratecmp
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply successful serial build ID}"
+trace="$PWD/target/pbs/${TRACE_JOB:?supply successful rate_restart.pbs job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+grep -qx 'exit=0' "$trace/job.log"
+exe="$ref/bin/nerdss"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$exe"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/compare_rate_restart.pbs "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j1 --offline --locked
+for case in {pair,symmetric}-{release,history}; do
+    src="$trace/$case"
+    dest="$run/$case"
+    mkdir "$dest"
+    sha256sum "$src/before"/*.mol "$src/before/base.inp" "$src/after/"{rates.inp,restart.dat,rng_state}
+    "$run/cargo/debug/nerdss-rs" -f "$src/before/base.inp" -a "$src/after/rates.inp" \
+        --import-cpp "$src/after/restart.dat" --cpp-rng "$src/after/rng_state" --export-cpp --out "$dest/rust"
+    for step in {2..10}; do
+        cmp "$src/after/RESTARTS/rng_state$step" "$dest/rust/RESTARTS/rng_state$step"
+    done
+    for step in 2 5; do
+        (
+            d="$dest/serial$step"
+            mkdir "$d"
+            cd "$d"
+            cp "$dest/rust/RESTARTS/restart$step.dat" restart.dat
+            cp "$dest/rust/RESTARTS/rng_state$step" rng_state
+            "$exe" -r restart.dat -s 123 >cpp.log 2>&1
+            cmp DATA/rng_state "$src/after/DATA/rng_state"
+            for t in $(seq "$((step+1))" 10); do
+                cmp "RESTARTS/rng_state$t" "$src/after/RESTARTS/rng_state$t"
+            done
+            for file in copy_numbers_time.dat bound_pair_time.dat; do
+                { head -1 "$src/after/DATA/$file"; tail -n "+$((step+1))" "$src/after/DATA/$file"; } | cmp - "DATA/$file"
+            done
+            tail -n "+$(((step-1)*6+1))" "$src/after/DATA/trajectory.xyz" | cmp - DATA/trajectory.xyz
+            width=1
+            if [[ "$case" == *-release ]]; then width=2; fi
+            tail -n "+$(((step-1)*width+1))" "$src/after/DATA/event_counters_time.dat" | cmp - DATA/event_counters_time.dat
+            echo "verified $case step $step"
+        )
+    done
+done
+sha256sum --check --quiet "$run/manifest.sha256"

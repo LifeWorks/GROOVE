@@ -32,12 +32,27 @@ pub fn inventory() -> std::io::Result<String> {
     let mut report = String::from("input\tmode\tmolecules\treactions\tmodel validation\n");
     for path in files {
         let relative = path.strip_prefix(root).unwrap();
+        let text = fs::read_to_string(&path)?;
+        // A reaction-only add file without a companion base model cannot
+        // be counted as a validated simulation.
+        if let Ok(doc) = Document::parse_add(&text) {
+            if doc.molecule_count() == 0 && doc.reaction_count() > 0 {
+                writeln!(
+                    report,
+                    "{}\trates\t0\t{}\tneeds a matching base model",
+                    relative.display(),
+                    doc.reaction_count()
+                )
+                .unwrap();
+                continue;
+            }
+        }
         let mode = if relative.ends_with("add.inp") {
             "add"
         } else {
             "fresh"
         };
-        let counts = Document::parse(&fs::read_to_string(&path)?)
+        let counts = Document::parse(&text)
             .map(|d| format!("{}\t{}", d.molecule_count(), d.reaction_count()))
             .unwrap_or_else(|_| "-\t-".into());
         let model = if mode == "add" {

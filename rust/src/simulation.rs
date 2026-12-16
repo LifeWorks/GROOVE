@@ -163,7 +163,7 @@ pub struct Simulation<'a> {
 impl<'a> Simulation<'a> {
     /// Initialize a new simulation at iteration 0.
     pub fn new(model: &'a Model, seed: u32) -> Result<Self> {
-        if model.before_add.is_some() {
+        if model.before_add.is_some() || model.before_rates.is_some() {
             return Err("an add file requires a restart".into());
         }
         let mut rng = Rng::new(seed);

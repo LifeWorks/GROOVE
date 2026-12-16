@@ -51,6 +51,13 @@ pub struct Model {
     pub(crate) fingerprint: u64,
     pub(crate) serial_add: bool,
     pub(crate) before_add: Option<Box<Model>>,
+    pub(crate) before_rates: Option<Box<PreviousRates>>,
+}
+
+#[derive(Debug)]
+pub(crate) struct PreviousRates {
+    pub fingerprint: u64,
+    pub rules: crate::reaction::PairRules,
 }
 
 #[derive(Default, Debug, Clone)]
@@ -95,6 +102,16 @@ impl Document {
     /// Parse the four standard blocks and retain reaction options for later compilation.
     pub fn parse(text: &str) -> Result<Self> {
         Self::parse_blocks(text, true)
+    }
+    /// Parse the structure of an add file without requiring a population.
+    /// Use Model::load_with_add to check the declarations against a base.
+    pub fn parse_add(text: &str) -> Result<Self> {
+        let doc = Self::parse_blocks(text, false)?;
+        if doc.molecules.is_empty() && doc.parameters.is_empty() && doc.reactions.is_empty() {
+            return Err("empty restart schedule".into());
+        }
+        remaining(&doc.boundaries)?;
+        Ok(doc)
     }
     fn parse_blocks(text: &str, require_molecules: bool) -> Result<Self> {
         let mut doc = Self::default();
@@ -571,9 +588,64 @@ impl Model {
         Ok(self)
     }
 
-    /// Apply a parameter-only restart schedule or extend a two-site implicit
-    /// surface with a second rod type and two rules. A schedule keeps the
-    /// original model identity. A species addition uses a new fingerprint.
+    fn change_pair_rates(
+        mut self,
+        mut rows: Vec<Reaction>,
+        extra: Document,
+        raw: &str,
+    ) -> Result<Self> {
+        if !self.supports_serial_pairs()
+            || rows.len() != self.rules.pair.as_ref().unwrap().entries.len()
+        {
+            return Err("rate updates require fixed stateless bulk point pairs".into());
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        for change in extra.reactions {
+            let row = rows
+                .iter_mut()
+                .find(|r| r.expression == change.expression)
+                .ok_or_else(|| {
+                    format!(
+                        "line {}: expected the original reversible pair expression",
+                        change.line
+                    )
+                })?;
+            if !seen.insert(change.expression) {
+                return Err(format!("line {}: duplicate rate update", change.line));
+            }
+            if change.fields.len() != 2
+                || !change.fields.contains_key("onrate3dka")
+                || !change.fields.contains_key("offratekb")
+            {
+                return Err(format!(
+                    "line {}: supply only onRate3Dka and offRatekb",
+                    change.line
+                ));
+            }
+            row.fields.remove("onrate3dmacro");
+            row.fields.remove("offratemacro");
+            row.fields.extend(change.fields);
+            row.line = change.line;
+        }
+        let next = crate::reaction::PairRules::compile(rows, Vec::new(), &self.templates, self.dt)?;
+        let old = self.rules.pair.replace(next).unwrap();
+        self.before_rates = Some(Box::new(PreviousRates {
+            fingerprint: self.fingerprint,
+            rules: old,
+        }));
+        let mut bytes = b"nerdss-rates-v1".to_vec();
+        bytes.extend_from_slice(&self.fingerprint.to_le_bytes());
+        bytes.extend_from_slice(raw.as_bytes());
+        self.fingerprint = checksum(&bytes);
+        if !extra.parameters.is_empty() {
+            self = self.apply_schedule(extra.parameters)?;
+        }
+        Ok(self)
+    }
+
+    /// Apply a schedule, replace intrinsic rates of reversible bulk point pairs
+    /// or extend a two-site implicit surface with a second rod type and two rules.
+    /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
@@ -583,10 +655,12 @@ impl Model {
         let mut reactions = doc.reactions.clone();
         let base = Self::compile(path, text, doc)?;
         let raw = read(addition)?;
-        let mut extra = Document::parse_blocks(&raw, false)?;
-        remaining(&extra.boundaries)?;
-        if extra.molecules.is_empty() && extra.reactions.is_empty() {
-            return base.apply_schedule(extra.parameters);
+        let mut extra = Document::parse_add(&raw)?;
+        if extra.molecules.is_empty() {
+            if extra.reactions.is_empty() {
+                return base.apply_schedule(extra.parameters);
+            }
+            return base.change_pair_rates(reactions, extra, &raw);
         }
         if base.implicit.is_none() || base.templates[1].sites.len() != 2 {
             return Err("addition requires a two-site implicit surface restart".into());
@@ -645,6 +719,7 @@ impl Model {
             fingerprint: checksum(&bytes),
             serial_add: false,
             before_add: Some(Box::new(base)),
+            before_rates: None,
         })
     }
 
@@ -873,6 +948,7 @@ impl Model {
             fingerprint: checksum(&bytes),
             serial_add: false,
             before_add: None,
+            before_rates: None,
         })
     }
     /// Mixed-dimensional rod and membrane model with three products.
@@ -919,6 +995,9 @@ impl Model {
         if !self.serial_neighbors {
             self.serial_neighbors = true;
             self.fingerprint ^= checksum(b"serial-neighbors");
+            if let Some(previous) = &mut self.before_rates {
+                previous.fingerprint ^= checksum(b"serial-neighbors");
+            }
         }
         Ok(self)
     }

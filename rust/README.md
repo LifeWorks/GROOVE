@@ -48,7 +48,7 @@ Arrays accept matched square brackets or parentheses, including waterBox, D, Dr,
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. You can separate count groups with commas. For C++ compatibility write every state group explicitly, e.g. `A:3(ser~P),4(ser~U),2(ser~U)`. Rust accepts a trailing bare count, but the serial reader can crash on this form. An initial lowercase ASCII state letter can match an uppercase label when no exact match exists. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for container volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files beyond the parameter schedules and two-type extensions described below. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files beyond the parameter schedules, point pair rate changes and two-type extensions described below. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -439,6 +439,26 @@ A schedule accepts nItr, timeWrite, trajWrite, restartWrite, checkPoint, pdbWrit
 
 The species extension below uses the same `-a` slot. A v11 restart still requires its original species addition file. For PBS use `ADD=relative/path/to/schedule.inp` alongside INPUT, RESTART and optional UNTIL with `rust/pbs/run.pbs`.
 
+## Change reversible point pair rates on restart
+
+In a box or sphere with fixed populations of stateless, single-site points, use `-a` to replace the rates of one or more existing reversible reactions. Copy the original reaction expressions into a reactions block. Spacing may differ. Supply both nonnegative intrinsic rates `onRate3Dka` and `offRatekb` for each replacement. Keep geometry and all other properties in the base file. A parameters block can also set the output schedule.
+
+Run this short example from the repository root after a debug build.
+
+```bash
+work=$(mktemp -d)
+cp rust/tests/fixtures/pair/{A.mol,R.mol,contact.txt} "$work/"
+cp rust/tests/fixtures/rate_restart/pair-release.{inp,add} "$work/"
+exe=target/debug/nerdss-rs
+"$exe" -f "$work/pair-release.inp" -c "$work/contact.txt" -s 123 --until 1 --out "$work/before"
+"$exe" -f "$work/pair-release.inp" -r "$work/before/restart.rsdat" -a "$work/pair-release.add" --until 5 --out "$work/changed"
+"$exe" -f "$work/pair-release.inp" -r "$work/changed/restart.rsdat" -a "$work/pair-release.add" --out "$work/rest"
+```
+
+The first restart reads the original v4 checkpoint. Existing bonds retain their partners and use the new off rate. For surviving unbound encounters the first update uses the previous survival probability with the new rate. A v13 snapshot records the original fingerprint, the combined identity and whether the first update is pending. Supply the same two files and neighbor mode when continuing. Editing a rate file in place or stacking another change on v13 is unsupported.
+
+For serial imports use the same `-a` together with `--import-cpp` and the matching `--cpp-rng`. The serialized reactions must agree as a set with the original or updated model. On PBS supply INPUT, ADD, IMPORT_CPP and CPP_RNG. The inventory identifies reactions-only files even when their original model is outside the supported runtime.
+
 ## Add one type on restart
 
 Use a base model with an implicit membrane and one two-site rod type in a reflecting box or sphere. Both intrinsic rates and a paired onRate3DMacro and offRateMacro are supported for this two-site attachment. The add file supplies a new final nItr, one additional rod type and the soluble pair and new attachment rules in either order. Resolve each .mol beside the declaring input. The two rod types must have the same mobility, length and zero rotational diffusion. The existing product retains its output column before the new products. Arbitrary rule edits remain unsupported.
@@ -674,7 +694,7 @@ qstat "$job"
 tail "target/pbs/$job/job.log"
 ```
 
-Use `EXPORT_CPP=1` with run.pbs to export checkpoints from a supported independent point run. To resume a serial checkpoint supply `IMPORT_CPP` and `CPP_RNG` together with INPUT. Omit SEED, RESTART, ADD, LINKS and COORDINATES. Both checkpoint paths must refer to the same iteration. The following example uses a completed export regression job ID.
+Use `EXPORT_CPP=1` with run.pbs to export checkpoints from a supported independent point run. To resume a serial checkpoint supply `IMPORT_CPP` and `CPP_RNG` together with INPUT. Omit SEED, RESTART, LINKS and COORDINATES. ADD can supply a supported rate change. Both checkpoint paths must refer to the same iteration. The following example uses a completed export regression job ID.
 
 ```bash
 d=target/pbs/311722.bcm11/1

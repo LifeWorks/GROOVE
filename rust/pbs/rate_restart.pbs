@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N nerdss-rates
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply successful serial build ID}"
+grep -qx 'exit=0' "$ref/job.log"
+exe="$ref/bin/nerdss"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$exe" rust/pbs/rate_restart.pbs
+for kind in pair symmetric; do
+    src="$PWD/rust/tests/fixtures/$kind"
+    sha256sum "$src"/*.mol "$src"/{contact.txt,short.inp}
+    for mode in release history; do
+        d="$run/$kind-$mode"
+        mkdir -p "$d"/{before,after}
+        cp "$src"/*.mol "$src/contact.txt" "$d/before/"
+        sed '/^start parameters/a\    RNGwrite = true\n    checkPoint = 1' "$src/short.inp" >"$d/before/base.inp"
+        if [[ "$mode" == release ]]; then
+            sed -i -E 's/(988.19|494.095)/1e7/;s/99.15/0/' "$d/before/base.inp"
+            on=1e7
+            off=1e9
+        else
+            on=100
+            off=5
+        fi
+        {
+            sed -n '/^start reactions/,+1p' "$src/short.inp"
+            echo "    onRate3Dka = $on"
+            echo "    offRatekb = $off"
+            echo 'end reactions'
+        } >"$d/after/rates.inp"
+        (cd "$d/before" && "$exe" -f base.inp -s 123 -c contact.txt >cpp.log 2>&1)
+        cp "$d/before/RESTARTS/restart1.dat" "$d/after/restart.dat"
+        cp "$d/before/RESTARTS/rng_state1" "$d/after/rng_state"
+        (cd "$d/after" && "$exe" -r restart.dat -s 123 -a rates.inp >cpp.log 2>&1)
+        echo "$kind-$mode"
+        head -5 "$d/after/DATA/copy_numbers_time.dat"
+    done
+done

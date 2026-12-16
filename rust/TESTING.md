@@ -728,3 +728,20 @@ In the two-body control named `two`, only the x coordinate of the first outer sp
 The PBS-only rotational test uses 4,096 independent one-step proposals per occupancy for the same dimer with one or two carriers. For lateral diffusion coefficients 0.48 and 0.25 nm²/µs respectively, the expected squared displacement in the plane is 4 D Δt. The expected squared azimuthal change is 2 Dr Δt, with Dr obtained from the inverse cube of the sum of the reciprocal cube roots of the individual angular diffusion coefficients. Check both means against six standard errors and require an unchanged center height on every proposal.
 
 The optional command `qsub -v SOURCE_JOB=311340.bcm11,PLANAR=1 rust/pbs/surface_pair.pbs` also generates a direct C++ planar join. For this extra case the intrinsic pair rate is 1,500. The separate native replay test uses 30,000. Only use a completed reference with exit=0 in the comparison job. Keep the extracted optional case in a separate output directory. The checked-in ten-case baseline excludes this expensive table construction.
+
+### Changing reversible point pair rates
+
+Run `cargo test --offline --locked -j1 --test rate_restart -- --test-threads=1` to replay the four reference suffixes. Both distinct and identical partners have an occupied case and an unbound case with surviving encounter history. The tests check trajectory, count, event and bound-pair digests, all nine numbered GSL states per case and the first updated encounter values. They also exercise immediate resave, split continuation, inconsistent identity, invalid edits and a damaged history marker with a recomputed checksum.
+
+Recreate the fixtures with a completed serial reference build as SOURCE_JOB. Substitute the new trace ID below. Run the extraction from the repository root.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/rate_restart.pbs
+tmp=$(mktemp -d)
+python3 -B rust/pbs/extract_rate_restart.py target/pbs/312049.bcm11 "$tmp"
+diff -ru rust/tests/fixtures/rate_restart "$tmp"
+qsub -v SOURCE_JOB=311340.bcm11,TRACE_JOB=312049.bcm11 rust/pbs/compare_rate_restart.pbs
+qsub -v INPUT=target/pbs/312049.bcm11/pair-history/before/base.inp,ADD=target/pbs/312049.bcm11/pair-history/after/rates.inp,IMPORT_CPP=target/pbs/312049.bcm11/pair-history/after/restart.dat,CPP_RNG=target/pbs/312049.bcm11/pair-history/after/rng_state rust/pbs/run.pbs
+```
+
+The comparison resumes C++ from Rust exports at steps 2 and 5. Check for eight verified suffixes and exit=0. The final command tests the PBS import path. Compare its DATA/rng_state to pair-history/after/DATA/rng_state in the trace job. The serial continuation omits the initial frame and duplicates the endpoint. The extractor includes the original step 1 frame and keeps a single final frame.

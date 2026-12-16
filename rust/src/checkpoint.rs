@@ -33,6 +33,23 @@ impl Tokens<'_> {
     }
 }
 impl<'a> Simulation<'a> {
+    // All encounters are replaced together each step. Immediately after
+    // a rate switch a whole set can still require the previous kernel.
+    fn previous_rate_history(&self) -> bool {
+        let current = self
+            .model
+            .rules
+            .pair
+            .as_ref()
+            .expect("rate change on pair model");
+        self.history.iter().any(|(&(a, b), e)| {
+            let rule = current
+                .lookup(&self.particles[self.slot(a)], &self.particles[self.slot(b)])
+                .expect("validated pair");
+            matches!(rule.kernel, crate::pair::Kernel::Bulk(k) if e.kernel != Some(k))
+        })
+    }
+
     /// Encode all dynamic state including the index within the MT19937 block.
     pub fn snapshot(&self) -> String {
         let mut body = format!(
@@ -92,6 +109,10 @@ impl<'a> Simulation<'a> {
             body.push('\n');
             8
         } else if self.model.rules.pair.is_some() {
+            if let Some(prior) = &self.model.before_rates {
+                let old = self.previous_rate_history();
+                writeln!(body, "{} {}", prior.fingerprint, u8::from(old)).unwrap();
+            }
             writeln!(body, "{}", self.history.len()).unwrap();
             for ((a, b), event) in &self.history {
                 writeln!(
@@ -104,7 +125,11 @@ impl<'a> Simulation<'a> {
                 )
                 .unwrap();
             }
-            4
+            if self.model.before_rates.is_some() {
+                13
+            } else {
+                4
+            }
         } else if self.model.uses_assembly() {
             if self.model.before_add.is_some() {
                 writeln!(body, "{}", self.sites.added_at).unwrap();
@@ -214,6 +239,12 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
+        let updated = version == "NERDSS-RS 13";
+        let switching = model.before_rates.is_some() && !updated;
+        if (updated && model.before_rates.is_none()) || (switching && version != "NERDSS-RS 4") {
+            return Err("rate update requires its original v4 or updated v13 checkpoint".into());
+        }
+        let version = if updated { "NERDSS-RS 4" } else { version };
         // v11 extends the v10 payload with the iteration of the addition.
         if (version == "NERDSS-RS 11") != model.before_add.is_some() {
             return Err("checkpoint and add file disagree".into());
@@ -248,7 +279,12 @@ impl<'a> Simulation<'a> {
             return Err("checkpoint checksum mismatch".into());
         }
         let mut tokens = Tokens(body.split_whitespace());
-        if tokens.get::<u64>()? != model.fingerprint {
+        let fingerprint = if switching {
+            model.before_rates.as_ref().unwrap().fingerprint
+        } else {
+            model.fingerprint
+        };
+        if tokens.get::<u64>()? != fingerprint {
             return Err("checkpoint input mismatch".into());
         }
         let iteration = tokens.get::<u64>()?;
@@ -382,6 +418,26 @@ impl<'a> Simulation<'a> {
             sim.complexes = crate::complex::Complexes::build(model, &sim.particles, edges)?;
         }
         if let Some(rule) = &model.rules.pair {
+            let mut marked_old = false;
+            let rule = if let Some(previous) = &model.before_rates {
+                if switching {
+                    &previous.rules
+                } else {
+                    if tokens.get::<u64>()? != previous.fingerprint {
+                        return Err("rate update base mismatch".into());
+                    }
+                    match tokens.get::<u8>()? {
+                        0 => rule,
+                        1 => {
+                            marked_old = true;
+                            &previous.rules
+                        }
+                        _ => return Err("invalid rate history flag".into()),
+                    }
+                }
+            } else {
+                rule
+            };
             let n = tokens.get::<usize>()?;
             if n > body.len() / 8 {
                 return Err("invalid history count".into());
@@ -403,6 +459,9 @@ impl<'a> Simulation<'a> {
                 }
             }
             sim.validate_pairs()?;
+            if marked_old && !sim.previous_rate_history() {
+                return Err("no encounter requires the previous rates".into());
+            }
         }
         if let Some(rule) = &model.assembly {
             if let Some(base) = &model.before_add {
