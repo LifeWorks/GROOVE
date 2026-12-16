@@ -486,3 +486,116 @@ fn sphere_reflects_whole_rotating_components() {
         }
     }
 }
+
+#[test]
+fn import_and_export_rotating_bodies_preserves_all_printed_sites() {
+    let dir = Temp::new();
+    let base = Path::new("tests/fixtures/rigid");
+    let m = Model::load(base.join("short.inp")).unwrap();
+    check_rigid_restarts(&m, &base.join("serial"));
+    let mut s = Simulation::new(&m, 123).unwrap();
+    s.load_links(PAIRS).unwrap();
+    let bad = dir.0.join("bad");
+    assert!(s.run_to_with_cpp(2, &bad).is_err());
+    assert!(!bad.exists());
+}
+
+#[test]
+fn rigid_import_rejects_corrupt_indices_geometry_and_membership() {
+    let dir = Temp::new();
+    let m = Model::load("tests/fixtures/rigid/short.inp").unwrap();
+    let path = dir.0.join("changed.dat");
+    let text = fs::read_to_string("tests/fixtures/rigid/serial/frame.txt").unwrap();
+    for (before, after) in [
+        ("numTotalUnits = 14", "numTotalUnits = 15"),
+        ("3 0 1 0\n", "3 1 0 0\n"),
+        ("2 0 1\n0\n0\n2", "2 1 1\n0\n0\n2"),
+        ("0 0 0 0 \0 0\n37.76", "0 0 0 0 \0 0\n37.86"),
+        ("1 1 0 0 \0 0", "1 1 0 0 \0 1"),
+        ("1 0\n2 1 0\n2 0 0", "1 1\n2 1 0\n2 0 0"),
+        ("0.50000000000000033307", "0.55"),
+    ] {
+        let damaged = text.replacen(before, after, 1);
+        assert_ne!(damaged, text, "missing {before}");
+        fs::write(&path, damaged).unwrap();
+        assert!(Simulation::import_cpp(&m, &path, 1).is_err(), "{before}");
+    }
+}
+
+#[test]
+fn rigid_transitions_retain_site_state_and_species_numbers() {
+    let base = Path::new("tests/fixtures/rigid/labeled");
+    let m = Model::load(base.join("model.inp")).unwrap();
+    check_rigid_restarts(&m, base);
+}
+
+fn check_rigid_restarts(m: &Model, base: &Path) {
+    let dir = Temp::new();
+    let full = dir.0.join("full");
+    Simulation::new(m, 123)
+        .unwrap()
+        .run_to_with_cpp(10, &full)
+        .unwrap();
+    for step in 0..=10 {
+        let (record, stream) = if step == 0 {
+            (base.join("frame.txt"), base.join("frame.bin"))
+        } else {
+            (
+                full.join(format!("RESTARTS/restart{step}.dat")),
+                full.join(format!("RESTARTS/rng_state{step}")),
+            )
+        };
+        let mut restored = Simulation::import_cpp_with_rng(m, record, stream).unwrap();
+        assert_eq!(restored.iteration(), step.max(1));
+        let out = dir.0.join(format!("resume{step}"));
+        restored.run_to_with_cpp(10, &out).unwrap();
+        for file in [
+            "trajectory.xyz",
+            "copy_numbers_time.dat",
+            "final_coords.xyz",
+            "rng_state",
+        ] {
+            let bytes = fs::read(out.join(file)).unwrap();
+            assert!(!bytes.is_empty());
+            let expected = fs::read(full.join(file)).unwrap();
+            if file == "copy_numbers_time.dat" {
+                let (header, data) =
+                    bytes.split_at(bytes.iter().position(|b| *b == b'\n').unwrap() + 1);
+                assert!(
+                    !data.is_empty() && expected.starts_with(header) && expected.ends_with(data),
+                    "{step} {file}"
+                );
+            } else if file != "trajectory.xyz" {
+                assert_eq!(expected, bytes, "{step} {file}");
+            } else {
+                assert!(expected.ends_with(&bytes), "{step} {file}");
+            }
+        }
+    }
+}
+
+#[test]
+fn rigid_transitions_reject_inconsistent_reaction_and_site_records() {
+    let dir = Temp::new();
+    let base = Path::new("tests/fixtures/rigid/labeled");
+    let m = Model::load(base.join("model.inp")).unwrap();
+    let path = dir.0.join("bad.dat");
+    let text = fs::read_to_string(base.join("frame.txt")).unwrap();
+    Simulation::import_cpp(&m, base.join("frame.txt"), 1).unwrap();
+    for (before, after) in [
+        ("6 0 0 1 1 0 0", "6 0 1 0 1 0 0"),
+        ("1 2 -1", "1 0 -1"),
+        ("2 0 1\n4 0", "2 1 0\n4 0"),
+        ("4 4 0 0 0 6", "4 4 0 0 0 5"),
+        ("y 2 1", "y 2 0"),
+        ("900000.000", "900001.000"),
+        ("2 1 0 0 U 0", "2 1 0 1 V 0"),
+        ("3 1 0 1 V 0", "3 1 0 1 U 0"),
+        ("4 0 1 0 Q 0", "4 0 1 2 Q 0"),
+    ] {
+        let damaged = text.replacen(before, after, 1);
+        assert_ne!(damaged, text, "missing {before}");
+        fs::write(&path, damaged).unwrap();
+        assert!(Simulation::import_cpp(&m, &path, 1).is_err(), "{before}");
+    }
+}

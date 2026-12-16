@@ -1,0 +1,21 @@
+start parameters
+    RNGwrite = true
+    checkPoint = 1
+    nItr = 11
+    timeStep = 0.5
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    pdbWrite = 30
+end parameters
+
+start boundaries
+    waterBox = [200,200,200]
+end boundaries
+
+start molecules
+    A:4
+    B:1
+end molecules
+start reactions
+end reactions

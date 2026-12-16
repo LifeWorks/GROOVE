@@ -211,16 +211,38 @@ fn read_state_change(
     k: usize,
     c: &crate::reaction::Coupling,
 ) -> Result<()> {
-    let kind = c.source.kind;
-    let site = &model.templates[kind].sites[0];
-    let from = c.source.state.ok_or("missing coupled state")?;
     let crate::reaction::ReleaseAction::Change(to) = c.action else {
         return Err("unexpected coupled removal".into());
     };
-    rows.expect(&format!("{} {} {}", 2 * n + k, n + k, c.label))?;
+    read_transition(
+        rows,
+        model,
+        (2 * n + k, n + k, &c.label),
+        offsets[c.source.kind],
+        c.source,
+        to,
+        c.free_rate,
+    )
+}
+
+pub(super) fn read_transition(
+    rows: &mut Rows<'_>,
+    model: &Model,
+    (abs, rel, label): (usize, usize, &str),
+    base: usize,
+    source: crate::reaction::Pattern,
+    to: usize,
+    rate: f64,
+) -> Result<()> {
+    let kind = source.kind;
+    let t = &model.templates[kind];
+    let site = &t.sites[source.site];
+    let base = t.serial_site_base(base, source.site);
+    let from = source.state.ok_or("missing transition state")?;
+    rows.expect(&format!("{abs} {rel} {label}"))?;
     rows.expect("0 0 0 1")?;
     if rows.fields()? != ["0", "oneStates"] {
-        return Err("C++ coupled action mismatch".into());
+        return Err("C++ state action mismatch".into());
     }
     let [rev, reverse, bind, _, _] = rows.fields()?;
     if [rev, reverse, bind] != ["0", "-1", "0"] {
@@ -238,17 +260,17 @@ fn read_state_change(
     rows.expect("0")?;
     rows.expect("0")?;
     for state in [from, to] {
-        rows.expect(&format!("1 {}", offsets[kind] + state))?;
+        rows.expect(&format!("1 {}", base + state))?;
     }
     for state in [from, to] {
         rows.expect("1")?;
         rows.expect(&kind.to_string())?;
-        rows.expect(&format!("{} {} 0", site.name, offsets[kind] + state))?;
+        rows.expect(&format!("{} {} {}", site.name, base + state, source.site))?;
         rows.expect(&format!("{} 0", site.states[state]))?;
     }
     rows.expect("1")?;
-    if (nonnegative(rows.row()?)? - c.free_rate).abs() > 1e-12 * c.free_rate {
-        return Err("C++ coupled free rate mismatch".into());
+    if (nonnegative(rows.row()?)? - rate).abs() > 1e-12 * rate {
+        return Err("C++ state change rate mismatch".into());
     }
     rows.expect("1")?;
     rows.expect("0")?;

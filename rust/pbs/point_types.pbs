@@ -25,6 +25,7 @@ cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/point_types.pbs \
     rust/tests/fixtures/labeled_pair/* rust/tests/fixtures/state_pair/{*.inp,*.txt} \
     rust/tests/fixtures/coupled/{*.inp,*.txt} sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol \
     sample_inputs/auto_phos/{autophos_D10.inp,A.mol,Phos.mol} \
+    rust/tests/fixtures/rigid/{A.mol,B.mol,box.inp} \
     rust/tests/fixtures/point_types/* "$run/source"
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
@@ -41,6 +42,35 @@ trial() (
     labels="$fixture/../labeled_pair"
     cp "$fixture"/*.mol .
     case "$name" in
+        rigid-*)
+            cp "$fixture/../rigid/"{A,B}.mol .
+            sed -e 's/nItr = 61/nItr = 11/' -e 's/timeWrite = 5/timeWrite = 1/' \
+                -e '/^start parameters/a\    RNGwrite = true\n    checkPoint = 1' \
+                -e 's/waterBox = .*/waterBox = [200,200,200]/' "$fixture/../rigid/box.inp" >model.inp
+            echo 'start reactions' >>model.inp
+            if [[ "$name" == rigid-state-* ]];then
+                echo 'state = z~Q~P' >>B.mol
+                if [[ "$name" != rigid-state-y ]];then
+                    echo 'state = x~L~H' >>A.mol
+                    if [[ "$name" != rigid-state-inert ]];then
+                        printf '    A(x~L) -> A(x~H)\n    rate = 700000\n' >>model.inp
+                    fi
+                fi
+                if [[ "$name" != rigid-state-x ]];then
+                    echo 'state = y~U~V' >>A.mol
+                    if [[ "$name" != rigid-state-inert ]];then
+                        printf '    A(y~U) -> A(y~V)\n    rate = 900000\n    A(y~V) -> A(y~U)\n    rate = 600000\n' >>model.inp
+                    fi
+                fi
+                if [[ "$name" != rigid-state-inert ]];then
+                    printf '    B(z~Q) -> B(z~P)\n    rate = 400000\n' >>model.inp
+                fi
+            fi
+            echo 'end reactions' >>model.inp
+            if [[ "$name" == *-sphere ]];then
+                exe="$sphere/nerdss"
+                sed -i '/waterBox/c\    isSphere = true\n    sphereR = 100' model.inp
+            fi ;;
         change-*)
             input="$fixture/../state_pair/${name#change-}"
             cp "$labels/A.mol" .
@@ -117,8 +147,10 @@ trial() (
     echo "verified $name"
 )
 failed=0
-cases=(free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross
+rigid_cases=(rigid-state-{x,y,inert,both,sphere} rigid-box rigid-sphere)
+cases=("${rigid_cases[@]}" free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross
     change-{cycle,left,right,partial,chance,free} coupled-{convert,return,mixed,many,survive,original} two-products)
+if [[ "${RIGID_ONLY:-0}" == 1 ]];then cases=("${rigid_cases[@]}");fi
 for name in "${cases[@]}";do
     set +e
     (set -e; trial "$name")

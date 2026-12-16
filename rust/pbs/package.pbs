@@ -42,6 +42,7 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md} \
     rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY}.md \
     rust/tests/fixtures/point_types/{states.inp,A.mol,B.mol,C.mol} \
+    rust/tests/fixtures/rigid/labeled/{model.inp,A.mol,B.mol,frame.txt,frame.bin} \
     rust/tests/fixtures/independent/reuse.inp \
     sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol \
     rust/tests/fixtures/plane/cycle.inp rust/tests/fixtures/serial_plane_pairs/plane-1.{txt,bin} \
@@ -52,6 +53,7 @@ cd "$pkg/src"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cp LICENSE "$pkg/"
 cp -R rust/tests/fixtures/pair "$pkg/example"
+cp -R rust/tests/fixtures/rigid/labeled "$pkg/example/rigid"
 mkdir "$pkg/example/plane" "$pkg/example/population"
 cp -R rust/tests/fixtures/point_types "$pkg/example/"
 cp rust/tests/fixtures/independent/reuse.inp sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol "$pkg/example/population/"
@@ -87,6 +89,9 @@ Resume the planar example from a matching C++ checkpoint and random state.
 The text checkpoint contains zero bytes. Copy the file without conversion.
     p=example/plane
     bin/nerdss-rs -f "$p/cycle.inp" --import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin" --export-cpp --out planar
+Resume an independent rigid body example with labels on multiple sites.
+    r=example/rigid
+    bin/nerdss-rs -f "$r/model.inp" --import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin" --export-cpp --out rotating
 Inspect internal state changes or a growing and shrinking population with
     bin/nerdss-rs -f example/point_types/states.inp -s 123 --print-system-info --out states
     bin/nerdss-rs -f example/population/reuse.inp -s 123 --export-cpp --out population
@@ -118,6 +123,25 @@ bin/nerdss-data join counts "$run"/{first,last}/copy_numbers_time.dat |
     cmp - "$run/full/copy_numbers_time.dat"
 bin/nerdss-data join xyz "$run"/{first,last}/trajectory.xyz |
     cmp - "$run/full/trajectory.xyz"
+r=example/rigid
+rigid=(-f "$r/model.inp" --export-cpp --print-system-info)
+frame=(--import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin")
+bin/nerdss-rs "${rigid[@]}" "${frame[@]}" --out "$run/rotating"
+bin/nerdss-rs "${rigid[@]}" "${frame[@]}" --until 5 --out "$run/rotating-first"
+base="$run/rotating-first"
+bin/nerdss-rs "${rigid[@]}" --import-cpp "$base/restart.dat" --cpp-rng "$base/rng_state" --out "$run/rotating-last"
+for file in rng_state final_coords.xyz;do
+    cmp "$run/rotating/$file" "$run/rotating-last/$file"
+done
+bin/nerdss-data join counts "$run"/rotating-{first,last}/copy_numbers_time.dat |
+    cmp - "$run/rotating/copy_numbers_time.dat"
+bin/nerdss-data join xyz "$run"/rotating-{first,last}/trajectory.xyz |
+    cmp - "$run/rotating/trajectory.xyz"
+if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+        ./bin/nerdss-rs-mpi "${rigid[@]}" "${frame[@]}" --resident-motion --out "$run/rotating-mpi"
+    diff -qr "$run/rotating" "$run/rotating-mpi"
+fi
 p=example/plane
 plane=(-f "$p/cycle.inp" --template-dir "$p" --export-cpp)
 start=(--import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin")

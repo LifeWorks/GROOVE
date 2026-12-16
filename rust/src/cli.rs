@@ -16,9 +16,9 @@ const HELP: &str =
   -r, --restart   Native restart.rsdat from the same input
   -a, --add       Set restart schedule, change point pair rates or add one rod type
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
-  --import-cpp    Import C++ point-particle state with -f rules
+  --import-cpp    Import C++ points or independent rigid bodies with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
-  --export-cpp    Write scheduled and final C++ restart pairs for supported single-site points
+  --export-cpp    Write scheduled and final C++ restarts for supported points and rigid bodies
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability
   --debug-force-dissoc  Debug only. Force implicit surface release
   -v, -vv         Accept the legacy verbosity flags (no effect)

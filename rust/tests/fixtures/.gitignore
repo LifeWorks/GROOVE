@@ -1,0 +1,9 @@
+# Reference coordinates used by coupled.rs. Keep generated trajectories ignored.
+!axial_surface/carry4-7.xyz
+!axial_surface/probe1-6.xyz
+!axial_surface/probe2_1-1.xyz
+!axial_surface/probe2_2-1.xyz
+!axial_surface/probe2_4-1.xyz
+!slab/overlap.xyz
+!surface_network/carry-8.xyz
+!surface_network/closure-last.xyz

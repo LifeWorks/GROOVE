@@ -19,10 +19,20 @@ cargo -V
 # A subsequent edit in the checkout cannot change a running regression.
 snapshot="$run/source"
 mkdir "$snapshot"
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/validation.pbs "$snapshot"
-cp -R rust/src rust/tests rust/examples "$snapshot/rust/"
-find sample_inputs run_code_tests -type f \
-    \( -name '*.mol' -o -name '*.inp' \) -print0 | xargs -0 -r cp --parents -t "$snapshot"
+if [[ -n "${REVISION:-}" ]];then
+    [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "Use a full commit ID";exit 2; }
+    echo "Testing git archive $REVISION"
+    git archive "$REVISION" Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/validation.pbs \
+        rust/src rust/tests rust/examples \
+        ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+        ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |
+        tar -xf - -C "$snapshot"
+else
+    cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/validation.pbs "$snapshot"
+    cp -R rust/src rust/tests rust/examples "$snapshot/rust/"
+    find sample_inputs run_code_tests -type f \
+        \( -name '*.mol' -o -name '*.inp' \) -print0 | xargs -0 -r cp --parents -t "$snapshot"
+fi
 cd "$snapshot"
 find Cargo.toml Cargo.lock rust sample_inputs run_code_tests -type f -print0 | \
     LC_ALL=C sort -z | xargs -0 sha256sum | tee "$run/manifest.sha256"

@@ -1283,3 +1283,77 @@ reader checks the coupled transition on both forward and reverse records
 and the following state declaration. The Rust tests cover altered
 indices, labels, chances, free rates and native continuation. The MPI
 suite resumes an exported step 1 pair with local contact searches.
+
+### Independent rigid restarts
+
+Use the [multiple-type job](#several-independent-point-types). The
+rigid-box and rigid-sphere cases exercise four rotating two-site bodies
+and one axial body with a different mass. The small original geometries
+failed in C++ during initialization (313057). Use a 200 nm cube and a
+100 nm radius sphere (313058). The box uses unmodified serial C++ and
+the sphere uses the documented implicit table guard. The files in
+`tests/fixtures/rigid/serial` are the box iteration 1 text and GSL
+state from 313088 at seed 123. Preserve NUL labels and trailing spaces.
+
+The native tests check the trajectory suffix, final coordinates and
+random stream after importing that file or any numbered Rust export.
+Damaged free lists, group membership, template maps, nonfinite offsets,
+deformation and a reflected noncoplanar frame must fail. Template
+diffusion is checked exactly. Allow 16 machine epsilons scaled by
+max(1, absolute value) on redundant singleton center and diffusion
+values because C++ recomputes these through mass and drag arithmetic.
+Run `qsub rust/pbs/mpi.pbs` for four-rank replicated and resident
+continuation comparisons including exported files and system info.
+
+For just the seven independent rigid cases use
+`qsub -v RIGID_ONLY=1,SOURCE_JOB=311340.bcm11,SPHERE_JOB=311739.bcm11 rust/pbs/point_types.pbs`.
+Five controls add state labels. They cover labels on the first site,
+second site or both, inert labels and the two-site case in a sphere.
+B starts at index 4 when both A sites have two states. Each numbered
+import must reproduce final printed coordinates and random state.
+C++ reads both writers' files at steps 1, 2 and 5. Compare trajectories,
+counts and streams from the two continuations. Job 313135 supplied the
+raw files in `tests/fixtures/rigid/labeled` from rigid-state-both at step 1.
+Check local site, global species and label together, as well as reaction
+rates, endpoints, ordering and template references. The same controls
+exercise resident motion in the MPI suite. The negative MPI export test
+uses a linked group since the independent rigid case can now export.
+
+### Checking a committed candidate
+
+The default validation job snapshots working files, including untracked
+fixtures. Before distributing a build, also run the release suite from
+Git. The clean snapshot tests that the referenced inputs, expected
+coordinates and binary fixtures are all tracked. This catches files
+hidden by rules such as the top-level `*.xyz` exclusion. Eight reference
+frames in the axial, slab and surface network tests need explicit exceptions.
+
+```bash
+rev=$(git rev-parse HEAD)
+qsub -v REVISION="$rev" rust/pbs/validation.pbs
+qsub rust/pbs/mpi.pbs
+qsub -v SOURCE_JOB=311340.bcm11,SPHERE_JOB=311739.bcm11 rust/pbs/point_types.pbs
+qsub rust/pbs/suite.pbs
+qsub rust/pbs/secondary.pbs
+qsub rust/pbs/package.pbs
+qsub -v INCLUDE_MPI=1 rust/pbs/package.pbs
+```
+
+Keep HEAD at the selected revision until both package jobs start. Use the
+full IDs from those commands in the same order below. Wait for all seven
+jobs to finish before submitting the check. Use the complete point_types
+matrix, including both guarded sphere and original serial cases.
+
+```bash
+qsub -v REVISION="$rev",RELEASE_JOB="$release",MPI_JOB="$mpi",BRIDGE_JOB="$bridge",SUITE_JOB="$suite",OTHER_JOB="$other",SERIAL_PACKAGE="$serial_pkg",MPI_PACKAGE="$mpi_pkg" rust/pbs/evidence.pbs
+```
+
+The checker re-extracts both packages and verifies checksums. It compares
+the source trees, build files, test and example inputs, job scripts
+(except log retention) and inventory rows against the selected revision.
+Earlier jobs can supply the same sources even when their worktree revision
+label predates the commit. Check the resulting job.log for exit=0 and
+read validation.tsv and other.tsv. The two blocked entries must remain
+visible. The checker expects the current 32-case bridge and inventory
+totals. Review these gates when the tested model set changes. Passing this
+check does not establish long-run parity or authorize deployment.

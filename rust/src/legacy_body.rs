@@ -1,0 +1,219 @@
+//! Shared geometry checks for unlinked rigid bodies in serial snapshots.
+use super::{index, Rows};
+use crate::{
+    input::{Template, Vec3},
+    Model, Result,
+};
+
+impl Model {
+    pub(crate) fn serial_bodies(&self) -> bool {
+        self.templates
+            .iter()
+            .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3])
+    }
+
+    pub(crate) fn check_serial_bodies(&self) -> Result<()> {
+        if self.uses_dynamic_pairs()
+            || !self.rules.population_rows.is_empty()
+            || self.templates.iter().any(|t| {
+                t.planar
+                    || t.implicit
+                    || t.sites.is_empty()
+                    || t.sites
+                        .iter()
+                        .flat_map(|s| &s.states)
+                        .any(|v| v.len() != 1 || !v.is_ascii())
+            })
+        {
+            return Err(
+                "C++ rigid exchange requires independent bodies with fixed population and single-character labels"
+                    .into(),
+            );
+        }
+        Ok(())
+    }
+}
+
+impl Template {
+    pub(crate) fn serial_site_base(&self, base: usize, site: usize) -> usize {
+        base + self.sites[..site]
+            .iter()
+            .map(|s| s.states.len().max(1))
+            .sum::<usize>()
+    }
+
+    pub(crate) fn serial_radius(&self) -> f64 {
+        self.sites
+            .iter()
+            .map(|s| crate::sphere::length(s.offset))
+            .fold(0.0001, f64::max)
+    }
+
+    pub(crate) fn serial_shape(&self) -> (bool, bool) {
+        if self.sites.iter().all(|s| s.offset == [0.; 3]) {
+            return (false, true);
+        }
+        let local: Vec<_> = self.sites.iter().map(|s| s.offset).collect();
+        (crate::angles::validate_axis(self, &local).is_ok(), false)
+    }
+
+    pub(crate) fn check_serial_shape(&self, offsets: &[Vec3]) -> Result<()> {
+        if offsets.len() != self.sites.len() || offsets.iter().flatten().any(|x| !x.is_finite()) {
+            return Err("invalid C++ rigid offsets".into());
+        }
+        match self.serial_shape() {
+            (_, true) if offsets.iter().any(|&v| v != [0.; 3]) => {
+                Err("C++ point sites must coincide with the center".into())
+            }
+            (_, true) => Ok(()),
+            (true, _) => crate::angles::validate_axis(self, offsets),
+            _ => crate::angles::validate_pose(self, offsets),
+        }
+    }
+}
+
+pub(super) fn template(
+    rows: &mut Rows<'_>,
+    model: &Model,
+    kind: usize,
+    mut base: usize,
+) -> Result<()> {
+    let t = &model.templates[kind];
+    let mut labeled = Vec::new();
+    if index(rows.row()?)? != t.bonds.len() {
+        return Err("C++ template bond count mismatch".into());
+    }
+    for [a, b] in &t.bonds {
+        rows.expect(&format!("{a} {b}"))?;
+    }
+    if index(rows.row()?)? != t.sites.len() {
+        return Err("C++ template site count mismatch".into());
+    }
+    for (i, site) in t.sites.iter().enumerate() {
+        rows.expect(&format!("{i} {}", site.name))?;
+        if rows.vector()? != site.offset {
+            return Err("C++ template offset mismatch".into());
+        }
+        if !site.states.is_empty() {
+            labeled.push(i);
+        }
+        rows.expect(&site.states.len().max(1).to_string())?;
+        for j in 0..site.states.len().max(1) {
+            let label = site.states.get(j).map_or("\0", String::as_str);
+            rows.expect(&format!("{base} {label}"))?;
+            base += 1;
+            for _ in 0..3 {
+                rows.expect("0")?;
+            }
+            if let Some(change) = model.serial_site_change(kind, i, j) {
+                rows.expect(&format!("1 {change} -1"))?;
+            } else {
+                rows.expect("0")?;
+            }
+        }
+    }
+    if rows.indices()? != labeled {
+        return Err("invalid C++ stateful sites".into());
+    }
+    Ok(())
+}
+
+pub(super) fn sites(
+    rows: &mut Rows<'_>,
+    t: &Template,
+    kind: usize,
+    mut base: usize,
+    center: Vec3,
+) -> Result<(Vec<Vec3>, Vec<usize>)> {
+    if rows.indices()?.into_iter().ne(0..t.sites.len()) {
+        return Err("invalid C++ rigid free site list".into());
+    }
+    rows.expect("0")?;
+    rows.expect("0")?;
+    if index(rows.row()?)? != t.sites.len() {
+        return Err("invalid C++ rigid site count".into());
+    }
+    let mut offsets = Vec::with_capacity(t.sites.len());
+    let mut states = Vec::with_capacity(t.sites.len());
+    for (i, site) in t.sites.iter().enumerate() {
+        let [absolute, rel, ty, state, label, bound] = rows.fields()?;
+        let state = index(state)?;
+        if state >= site.states.len().max(1)
+            || index(absolute)? != base + state
+            || index(rel)? != i
+            || index(ty)? != kind
+            || bound != "0"
+            || label != site.states.get(state).map_or("\0", String::as_str)
+        {
+            return Err("invalid or bound C++ rigid site".into());
+        }
+        states.push(state);
+        base += site.states.len().max(1);
+        let site = rows.vector()?;
+        offsets.push(std::array::from_fn(|k| site[k] - center[k]));
+    }
+    t.check_serial_shape(&offsets)?;
+    Ok((offsets, states))
+}
+
+pub(super) fn group(
+    rows: &mut Rows<'_>,
+    model: &Model,
+    p: &super::Particle,
+    slot: usize,
+) -> Result<()> {
+    let [group, empty, radius, mass] = rows.fields()?;
+    let t = &model.templates[p.kind];
+    if index(group)? != slot
+        || empty != "0"
+        || super::finite(mass)? != t.mass
+        || (super::finite(radius)? - t.serial_radius()).abs() > 1e-10 * t.serial_radius().max(1.)
+    {
+        return Err("C++ rigid group mismatch".into());
+    }
+    rows.expect("0 0 0")?;
+    rows.expect("0")?;
+    // Serial recomputes center, reciprocal drag and a cube root/cube even
+    // for a singleton. The particle and template fields are authoritative.
+    let agrees = |a: Vec3, b: Vec3| {
+        a.into_iter()
+            .zip(b)
+            .all(|(x, y)| (x - y).abs() <= 16. * f64::EPSILON * y.abs().max(1.))
+    };
+    if !agrees(rows.vector()?, p.center)
+        || !agrees(rows.vector()?, t.d)
+        || !agrees(rows.vector()?, t.dr)
+    {
+        return Err("invalid C++ rigid group center or mobility".into());
+    }
+    rows.expect(&format!("1 {slot}"))?;
+    if rows
+        .indices()?
+        .into_iter()
+        .ne((0..model.templates.len()).map(|k| usize::from(k == p.kind)))
+        || rows.indices()?.len() != model.templates.len()
+    {
+        return Err("invalid C++ rigid group composition".into());
+    }
+    Ok(())
+}
+
+#[test]
+fn nonplanar_serial_poses_require_a_proper_rotation() {
+    let mut t = Model::load("tests/fixtures/rigid/box.inp")
+        .unwrap()
+        .templates
+        .remove(0);
+    t.sites.push(crate::input::Site {
+        name: "z".into(),
+        offset: [0., 0., 0.25],
+        states: vec![],
+    });
+    let mut offsets: Vec<_> = t.sites.iter().map(|s| s.offset).collect();
+    t.check_serial_shape(&offsets).unwrap();
+    assert!(t.check_serial_shape(&offsets[..2]).is_err());
+    offsets[2][2] *= -1.;
+    assert!(t.check_serial_shape(&offsets).is_err());
+    offsets[2][2] = f64::NAN;
+    assert!(t.check_serial_shape(&offsets).is_err());
+}

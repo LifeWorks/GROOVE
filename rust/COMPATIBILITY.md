@@ -14,7 +14,7 @@ and `rust/PLAN.md`.
 | Validate an executable model | `nerdss-rs -f FILE --check` | Loads templates and compiles supported rules. Check historical overrides in the [serial guide](README.md). |
 | Run a serial segment | `nerdss-rs -f FILE -s 123 --until 10 --out first` | Iteration 0 is the initial frame. Choose an endpoint no later than nItr minus one. Use a new output directory. |
 | Resume native state | `nerdss-rs -f FILE -r first/restart.rsdat --until 20 --out next` | Includes the random stream and model fingerprint. Repeat dynamics flags. Certain schedule, rate and species changes are supported with `-a`. |
-| Exchange state with serial C++ | `--import-cpp FILE --cpp-rng FILE` or `--export-cpp` | [Single-site point models](README.md#exporting-a-serial-restart) only. Keep the text and binary files from the same step together. The GSL file lacks an iteration ID. |
+| Exchange state with serial C++ | `--import-cpp FILE --cpp-rng FILE` or `--export-cpp` | [Supported point models](README.md#exporting-a-serial-restart) and [independent rigid bodies](README.md#independent-rigid-restarts). Keep the text and binary files from the same step together. The GSL file lacks an iteration ID. |
 | Run with MPI | `nerdss-rs-mpi` | [Open MPI 4 on Linux](mpi/README.md). Use PBS for all MPI runs. Restart through the shared Rust checkpoint. |
 | Combine outputs | `nerdss-data` | [Counts, histograms, XYZ and rank CIF](DOWNSTREAM.md). Join consecutive segments in time order. Sum rank contributions at a common time. |
 | Inspect individual sites | `--print-system-info` | Stable Rust IDs, reciprocal partners and explicit components. [Diagnostic event flags](README.md#forcing-events-for-diagnostics) change the dynamics. |
@@ -29,7 +29,7 @@ does not establish the others.
 | --- | --- | --- |
 | [Primary inventory](TESTING.md#all-validation-inputs-at-original-population-sizes) | All 23 validation inputs ran through 10 updates at original population sizes, with serial, MPI and split-run checks. | Long trajectories and distributions require separate evidence. |
 | [Secondary inventory](TESTING.md#secondary-inventory-execution) | Of 68 entries, 66 ran through a split at the first or second update. These include 55 direct loads, five additions and six explicit historical choices. | One parent input has missing templates and conflicting rates. A rate-only file lacks a matching base. Neither can be treated as a complete runnable model. |
-| [Serial checkpoint exchange](TESTING.md#several-independent-point-types) | Fixed independent points, selected [population changes](TESTING.md#spherical-population-checkpoints) and [reversible pairs](TESTING.md#explicit-plane-pair-restarts) including [labeled sites](TESTING.md#labeled-point-pair-checkpoints) and [coupled state changes](TESTING.md#coupled-point-restart-exchange) have bidirectional tests. | General C++ assemblies, implicit-surface networks and C++ rank checkpoints require other formats. Continue those Rust runs with native snapshots. |
+| [Serial checkpoint exchange](TESTING.md#several-independent-point-types) | Fixed independent points and [rigid bodies](TESTING.md#independent-rigid-restarts), selected [population changes](TESTING.md#spherical-population-checkpoints) and [reversible pairs](TESTING.md#explicit-plane-pair-restarts) including [labeled sites](TESTING.md#labeled-point-pair-checkpoints) and [coupled state changes](TESTING.md#coupled-point-restart-exchange) have bidirectional tests. | General C++ assemblies, implicit-surface networks and C++ rank checkpoints require other formats. Continue those Rust runs with native snapshots. |
 | [Parallel ownership](TESTING.md#resident-motion-with-variable-populations) | Serial and MPI files match on short controls, with rank changes and direct transfers of free particles and fixed groups. | Dynamic interacting models still need global state for ordered decisions. The default path replicates state. Timing varies with the model and output interval. |
 | [Local distributions](README.md#local-release-archives) | Offline builds, extracted executables, documentation and checksums. | Open MPI is an external dependency. Archive checksums test integrity. They do not establish publisher identity. |
 
@@ -55,7 +55,7 @@ does not establish the others.
 
 1. Resolve or document the input choices and agree on which legacy formats
    and downstream readers must be supported. Preserve the reference inputs.
-2. Repeat the [test procedures](TESTING.md) for the candidate revision.
+2. Repeat the [test procedures](TESTING.md) and [check the archived candidate](TESTING.md#checking-a-committed-candidate).
    Check longer seeded distributions for each intended model class, with
    particular attention to geometry, rejection, state changes and restart.
 3. Check conservation and resource use on the intended rank counts and

@@ -9,6 +9,9 @@ use crate::{
 };
 use std::{path::Path, str::Lines};
 
+#[path = "legacy_body.rs"]
+mod body;
+
 #[path = "legacy_pairs.rs"]
 mod pairs;
 
@@ -100,12 +103,20 @@ impl Model {
     pub(crate) fn serial_species_count(&self) -> usize {
         self.templates
             .iter()
-            .map(|t| t.sites[0].states.len().max(1))
+            .flat_map(|t| &t.sites)
+            .map(|site| site.states.len().max(1))
             .sum()
     }
 
-    pub(crate) fn serial_site_change(&self, kind: usize, state: usize) -> Option<usize> {
-        let matches = |p: crate::reaction::Pattern| p.kind == kind && p.state == Some(state);
+    pub(crate) fn serial_site_change(
+        &self,
+        kind: usize,
+        site: usize,
+        state: usize,
+    ) -> Option<usize> {
+        let matches = |p: crate::reaction::Pattern| {
+            p.kind == kind && p.site == site && p.state == Some(state)
+        };
         match &self.rules.pair {
             Some(rules) => rules
                 .serial_changes()
@@ -145,7 +156,7 @@ impl Model {
             .iter()
             .map(|t| {
                 let base = next;
-                next += t.sites[0].states.len().max(1);
+                next += t.sites.iter().map(|s| s.states.len().max(1)).sum::<usize>();
                 base
             })
             .collect()
@@ -153,13 +164,13 @@ impl Model {
 }
 
 impl<'a> Simulation<'a> {
-    /// Import supported single-site point particles and their iteration.
+    /// Import supported points or independent rigid bodies and their iteration.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
         Self::import_with_rng(model, path.as_ref(), Rng::new(seed))
     }
 
-    /// Restore supported points and a matching serial GSL MT19937 state.
+    /// Restore supported points or independent rigid bodies and a matching serial GSL MT19937 state.
     /// The state file contains no iteration or model identifier. Both files
     /// must come from the same run and step.
     pub fn import_cpp_with_rng(
@@ -177,12 +188,9 @@ impl<'a> Simulation<'a> {
                 "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
             );
         }
-        if model
-            .templates
-            .iter()
-            .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3])
-        {
-            return Err("C++ import requires single-site point particles".into());
+        let bodies = model.serial_bodies();
+        if bodies {
+            model.check_serial_bodies()?;
         }
         let text = read(path)?;
         let mut sections = text.split('#');
@@ -237,14 +245,51 @@ impl<'a> Simulation<'a> {
         }
         let offsets = model.serial_state_offsets();
         let mut pools = Vec::new();
-        templates.row()?; // relative site lookup
-        templates.row()?; // total states
+        if bodies {
+            if counts[1..]
+                .iter()
+                .zip(&model.templates)
+                .any(|(&n, t)| n != t.copies)
+                || index(parameter("numTotalSpecies")?)? != model.serial_species_count()
+                || index(parameter("numTotalUnits")?)?
+                    != model
+                        .templates
+                        .iter()
+                        .try_fold(0usize, |n, t| {
+                            n.checked_add(t.copies.checked_mul(1 + t.sites.len())?)
+                        })
+                        .ok_or("C++ rigid unit count overflow")?
+                || templates
+                    .indices()?
+                    .into_iter()
+                    .ne(model.templates.iter().flat_map(|t| {
+                        t.sites
+                            .iter()
+                            .enumerate()
+                            .flat_map(|(j, s)| std::iter::repeat_n(j, s.states.len().max(1)))
+                    }))
+                || index(templates.row()?)? != model.serial_species_count()
+            {
+                return Err("C++ rigid population or site numbering mismatch".into());
+            }
+        } else {
+            templates.row()?; // relative site lookup
+            templates.row()?; // total states
+        }
         for (i, t) in model.templates.iter().enumerate() {
             let [id, name] = templates.fields()?;
             if index(id)? != i || name != t.name {
                 return Err("template order mismatch".into());
             }
-            templates.row()?; // copies, mass and radius
+            let [copies, mass, radius] = templates.fields()?;
+            if bodies
+                && (index(copies)? != t.copies
+                    || finite(mass)? != t.mass
+                    || (finite(radius)? - t.serial_radius()).abs()
+                        > 1e-10 * t.serial_radius().max(1.))
+            {
+                return Err("C++ rigid mass or radius mismatch".into());
+            }
             let flags = templates.fields::<11>()?;
             if flags[..2] != [if t.planar { "1" } else { "0" }, "0"]
                 || flags[4..6] != ["0", "0"]
@@ -263,44 +308,54 @@ impl<'a> Simulation<'a> {
             } else {
                 templates.expect("0")?;
             }
-            let bonds = index(templates.row()?)?;
-            for _ in 0..bonds {
-                templates.fields::<2>()?;
-            }
-            templates.expect("1")?;
-            let site = &t.sites[0];
-            if templates.fields::<2>()?[1] != site.name
-                || templates.vector()? != site.offset
-                || index(templates.row()?)? != site.states.len().max(1)
-            {
-                return Err("site mismatch".into());
-            }
-            for j in 0..site.states.len().max(1) {
-                let label = site.states.get(j).map_or("\0", String::as_str);
-                let [absolute, name] = templates.fields()?;
-                if index(absolute)? != offsets[i] + j || name != label {
-                    return Err("state mismatch".into());
+            if bodies {
+                let (rod, point) = t.serial_shape();
+                if flags[2] != if rod { "1" } else { "0" }
+                    || flags[3] != if point { "1" } else { "0" }
+                {
+                    return Err("C++ rigid shape flags mismatch".into());
                 }
-                if model.rules.pair.is_some() {
-                    let (partners, indices) = model.serial_site_lists(&offsets, i, j);
-                    let mut stored = templates.indices()?;
-                    stored.sort_unstable();
-                    if stored != partners || templates.indices()? != indices {
-                        return Err("C++ site partner or rule index mismatch".into());
+                body::template(&mut templates, model, i, offsets[i])?;
+            } else {
+                let bonds = index(templates.row()?)?;
+                for _ in 0..bonds {
+                    templates.fields::<2>()?;
+                }
+                templates.expect("1")?;
+                let site = &t.sites[0];
+                if templates.fields::<2>()?[1] != site.name
+                    || templates.vector()? != site.offset
+                    || index(templates.row()?)? != site.states.len().max(1)
+                {
+                    return Err("site mismatch".into());
+                }
+                for j in 0..site.states.len().max(1) {
+                    let label = site.states.get(j).map_or("\0", String::as_str);
+                    let [absolute, name] = templates.fields()?;
+                    if index(absolute)? != offsets[i] + j || name != label {
+                        return Err("state mismatch".into());
                     }
-                    templates.expect("0")?;
-                    if let Some(index) = model.serial_site_change(i, j) {
-                        templates.expect(&format!("1 {index} -1"))?;
-                    } else {
+                    if model.rules.pair.is_some() {
+                        let (partners, indices) = model.serial_site_lists(&offsets, i, j);
+                        let mut stored = templates.indices()?;
+                        stored.sort_unstable();
+                        if stored != partners || templates.indices()? != indices {
+                            return Err("C++ site partner or rule index mismatch".into());
+                        }
                         templates.expect("0")?;
-                    }
-                } else {
-                    for _ in 0..4 {
-                        templates.row()?;
+                        if let Some(index) = model.serial_site_change(i, 0, j) {
+                            templates.expect(&format!("1 {index} -1"))?;
+                        } else {
+                            templates.expect("0")?;
+                        }
+                    } else {
+                        for _ in 0..4 {
+                            templates.row()?;
+                        }
                     }
                 }
+                templates.row()?; // sites with states
             }
-            templates.row()?; // sites with states
             let mut row = templates.row()?.split_whitespace();
             let n = index(row.next().ok_or("missing C++ monomer list")?)?;
             let slots = row.map(index).collect::<Result<Vec<_>>>()?;
@@ -339,13 +394,32 @@ impl<'a> Simulation<'a> {
             return pairs::import(model, rules, iteration, rng, &counts[1..], rows);
         }
         let mut reactions = section("Reactions")?;
-        let [_, forward, back, source, transmission, _] = reactions.fields()?;
+        let [total, forward, back, source, transmission, species] = reactions.fields()?;
         if index(forward)? != model.rules.changes.len()
             || index(source)? != model.rules.sources.len() + model.rules.removal.len()
             || back != "0"
             || transmission != "0"
         {
             return Err("reaction class mismatch".into());
+        }
+        if bodies {
+            if index(total)? != model.rules.changes.len()
+                || index(species)? != model.serial_species_count()
+            {
+                return Err("C++ rigid reaction counts mismatch".into());
+            }
+            for (i, change) in model.rules.changes.iter().enumerate() {
+                pairs::read_transition(
+                    &mut reactions,
+                    model,
+                    (i, i, "nonspecified"),
+                    offsets[change.from.kind],
+                    change.from,
+                    change.to,
+                    change.rate,
+                )?;
+            }
+            reactions.finish()?;
         }
         let mut rows = section("All Molecules and coordinates")?;
         let [slots, active] = rows.fields()?;
@@ -359,32 +433,39 @@ impl<'a> Simulation<'a> {
         let mut particles = Vec::new();
         let mut actual = vec![0; model.templates.len()];
         for i in 0..count {
-            let [id, empty, _, kind, _] = rows.fields()?;
+            let [id, empty, parent, kind, _] = rows.fields()?;
             let kind = index(kind)?;
             let t = model.templates.get(kind).ok_or("invalid template")?;
+            let [mass, flags @ ..] = rows.fields::<6>()?;
             if index(id)? != i
+                || (bodies && (index(parent)? != i || finite(mass)? != t.mass))
                 || empty != "0"
-                || rows.fields::<6>()?[1..] != [flag, "0", "0", "0", "0"]
+                || flags != [flag, "0", "0", "0", "0"]
             {
                 return Err("unsupported C++ particle".into());
             }
             let center = rows.vector()?;
-            for expected in ["1 0", "0", "0", "1"] {
-                rows.expect(expected)?
-            }
-            let [absolute, rel, ty, state, label, bound] = rows.fields()?;
-            let state = index(state)?;
-            let states = &t.sites[0].states;
-            if rel != "0"
-                || index(ty)? != kind
-                || bound != "0"
-                || state >= states.len().max(1)
-                || index(absolute)? != offsets[kind] + state
-                || label != states.get(state).map_or("\0", String::as_str)
-                || rows.vector()? != center
-            {
-                return Err("invalid or bound point site".into());
-            }
+            let (pose, states) = if bodies {
+                body::sites(&mut rows, t, kind, offsets[kind], center)?
+            } else {
+                for expected in ["1 0", "0", "0", "1"] {
+                    rows.expect(expected)?
+                }
+                let [absolute, rel, ty, state, label, bound] = rows.fields()?;
+                let state = index(state)?;
+                let states = &t.sites[0].states;
+                if rel != "0"
+                    || index(ty)? != kind
+                    || bound != "0"
+                    || state >= states.len().max(1)
+                    || index(absolute)? != offsets[kind] + state
+                    || label != states.get(state).map_or("\0", String::as_str)
+                    || rows.vector()? != center
+                {
+                    return Err("invalid or bound point site".into());
+                }
+                (vec![[0.; 3]], vec![state])
+            };
             for _ in 0..6 {
                 rows.expect("0")?
             }
@@ -392,8 +473,8 @@ impl<'a> Simulation<'a> {
                 id: crate::ParticleId(i as u64),
                 kind,
                 center,
-                offsets: vec![[0.; 3]],
-                states: vec![state],
+                offsets: pose,
+                states,
             };
             x.validate_independent_plane(model)?;
             if model
@@ -418,7 +499,11 @@ impl<'a> Simulation<'a> {
             return Err("expected one complex per particle".into());
         }
         let mut seen = vec![false; count];
-        for _ in 0..count {
+        for (slot, particle) in particles.iter().enumerate() {
+            if bodies {
+                body::group(&mut complexes, model, particle, slot)?;
+                continue;
+            }
             let [_, empty, _, _] = complexes.fields()?;
             if empty != "0" {
                 return Err("empty complex".into());

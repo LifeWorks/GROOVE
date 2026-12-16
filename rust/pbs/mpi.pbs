@@ -23,6 +23,7 @@ cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lo
 cp -R rust/src "$run/source/rust/"
 cp -R rust/mpi/src "$run/source/rust/mpi/"
 cp --parents rust/tests/fixtures/rng/schedule.inp sample_inputs/RefinedGagSphere/R50/{parm_R50.inp,A_R50.mol} sample_inputs/clathrin_coat/cooperative_flat_clat.dir/{parms_kd100_10x.inp,clat.mol} "$run/source/"
+cp --parents rust/tests/fixtures/rigid/labeled/* rust/tests/fixtures/rigid/short.inp rust/tests/fixtures/rigid/serial/{frame.txt,frame.bin} "$run/source/"
 cp --parents rust/tests/fixtures/state_pair/chance.{inp,txt} rust/tests/fixtures/labeled_pair/* "$run/source/"
 cp --parents rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
 cp --parents rust/tests/fixtures/implicit/{cycle.inp,cycle.txt,population.inp} rust/tests/fixtures/sphere_rod/large-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol sample_inputs/testAdd/sphere/{A,M}.mol "$run/source/"
@@ -176,6 +177,15 @@ compare_segment() {
     diff -qr "$run/results/$key-serial" "$run/results/$key-mpi"
     echo "compared $key"
 }
+rigid_reload=(-f "$base/rigid/short.inp" --import-cpp "$base/rigid/serial/frame.txt" --cpp-rng "$base/rigid/serial/frame.bin" --export-cpp --print-system-info)
+compare_segment rigid-reload "${rigid_reload[@]}"
+"${launch[@]}" -np 4 "$parallel" "${rigid_reload[@]}" --resident-motion --out "$run/results/rigid-reload-resident"
+diff -qr "$run/results/rigid-reload-serial" "$run/results/rigid-reload-resident"
+rigid_dir="$base/rigid/labeled"
+rigid_change=(-f "$rigid_dir/model.inp" --import-cpp "$rigid_dir/frame.txt" --cpp-rng "$rigid_dir/frame.bin" --export-cpp --print-system-info)
+compare_segment rigid-change "${rigid_change[@]}"
+"${launch[@]}" -np 4 "$parallel" "${rigid_change[@]}" --resident-motion --out "$run/results/rigid-change-resident"
+diff -qr "$run/results/rigid-change-serial" "$run/results/rigid-change-resident"
 cp "$base/state_pair/chance.inp" "$run/models/states/chance.inp"
 change=(-f "$run/models/states/chance.inp" --export-cpp)
 compare_segment coupled "${change[@]}" -s 123 -c "$base/state_pair/chance.txt"
@@ -224,7 +234,7 @@ for key in plane mixed;do
     "${launch[@]}" -np 2 "$parallel" "${args[@]}" --local-contacts --out "$run/results/$key-local"
     diff -qr "$run/results/$key-bridge-serial" "$run/results/$key-local"
 done
-if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/rigid/model.inp" --out "$run/invalid" --export-cpp >"$run/badexport.log" 2>&1; then
+if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/rigid/model.inp" -c "$base/rigid/crossing.txt" --links "$base/rigid/pairs.links" --out "$run/invalid" --export-cpp >"$run/badexport.log" 2>&1; then
     echo "unsupported C++ export accepted"
     exit 1
 else

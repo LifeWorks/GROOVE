@@ -663,3 +663,24 @@ orientation, boundaries and singleton ownership before accepting a
 snapshot. Compare an unmodified box and guarded sphere, resume in both
 directions and test malformed offsets, flipped frames, wrong counts
 and links. Keep native snapshots as the lossless representation.
+
+### Independent rigid bodies with state changes
+
+Compare serial files for a multi-site template with state labels on
+the first site, the second site and both. Distinguish template-local
+site IDs, per-site state IDs, and global species indices. Check another
+type after the first to exercise prefix sums. Include inert labels,
+one-way transitions, two directions, and malformed labels and indices.
+Check the two engines on both sides of a restart with PBS. Keep
+population changes, planar constraints and interactions out of this
+independent-body path until separately validated.
+
+### Release candidate evidence
+
+Package a raw labeled rigid checkpoint and matching stream with the
+portable examples. Compare extracted serial and MPI continuation,
+including the reader and a restart from an intermediate step. Re-run
+the primary and secondary inventories, the full release and MPI tests
+and the serial exchange checks. Tie the results to source manifests,
+check log completion and inventories, and provide a repeatable way to
+check the reports after an interruption. Keep unsupported cases visible.

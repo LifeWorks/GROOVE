@@ -17,9 +17,9 @@ qsub rust/pbs/package.pbs
 qsub -v INCLUDE_MPI=1 rust/pbs/package.pbs
 ```
 
-Both variants include release binaries for the serial solver and reader, their build sources, the license, four small examples and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
+Both variants include release binaries for the serial solver and reader, their build sources, the license, five small examples and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
 
-The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports a planar C++ checkpoint with its RNG and checks native and C++ restart continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
+The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
 
 ```bash
 run=target/pbs/312371.bcm11
@@ -72,8 +72,8 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported independent points and reversible 3D pairs. |
-| `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible point pairs with their GSL stream. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent rigid bodies and reversible pairs. |
+| `--import-cpp FILE --cpp-rng FILE` | Restore supported points, independent rigid bodies or reversible point pairs with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -832,11 +832,36 @@ cmp "$work/out/rng_state" "$d/1-rng39.bin"
 
 Only the little-endian LP64 MT19937 format used on the reference cluster is supported. Each file has 624 unsigned 64-bit words carrying 32 bits each, a 32-bit cursor and four bytes of padding. Set RNGwrite = true to write `rng_state` at segment endpoints and restartWrite intervals, and `RESTARTS/rng_stateN` at checkPoint intervals after the segment start. Both locations are inside the requested output directory. When checkPoint is absent, the numbered interval is max(1, floor(nItr / 10)). Padding is zeroed on export. GSL files are independent of the native checkpoint. For Rust continuation use restart.rsdat alone.
 
+### Independent rigid restarts
+
+The independent rigid path supports unlinked 3D bodies with offset sites,
+including axial and multi-site templates. Each site can have one-character
+ASCII labels and independent one-way changes. Express both directions as
+two rules. Each unlabeled site occupies one species index. Keep the input
+reaction order and rates unchanged for labeled restarts. Preserve template
+order, site order, geometry, diffusion, masses and initial copy counts.
+For example, resume the supplied iteration 1 serial file through step 10.
+
+```bash
+d=rust/tests/fixtures/rigid
+work=$(mktemp -d)
+target/debug/nerdss-rs -f "$d/short.inp" --import-cpp "$d/serial/frame.txt" --cpp-rng "$d/serial/frame.bin" --export-cpp --out "$work/continued"
+```
+
+For a labeled example, use `-f "$d/labeled/model.inp"` with the matching
+`$d/labeled/frame.txt` and `$d/labeled/frame.bin` and a new output directory.
+
+The reader reconstructs rotated offsets by subtracting the center from
+absolute site coordinates. That subtraction can lose low bits, especially
+for large coordinates. Prefer native restart.rsdat for exact continuation
+or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
+
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case supports one type.
+- [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.
 - [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
 

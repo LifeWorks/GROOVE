@@ -1,4 +1,4 @@
-//! Serial text checkpoint output for single-site points.
+//! Serial text checkpoints for points and independent rigid bodies.
 //! Use the field order in src/io/write_restart.cpp at the serial baseline.
 use crate::{input::Vec3, Result, Simulation};
 use std::{
@@ -19,7 +19,7 @@ impl Simulation<'_> {
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
     /// intervals. Supports reversible point pairs in a box, on a plane or in a sphere, independent fixed
-    /// point populations with optional state changes or stateless
+    /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
     /// native checkpoints to maintain uniform source placement.
@@ -47,6 +47,13 @@ impl Simulation<'_> {
             }
             return self.validate_pairs();
         }
+        if m.serial_bodies() {
+            m.check_serial_bodies()
+                .map_err(|msg| format!("C++ export: {msg}"))?;
+            for p in &self.particles {
+                m.templates[p.kind].check_serial_shape(&p.offsets)?;
+            }
+        }
         if !m.rules.population_rows.is_empty() {
             if !m.rules.changes.is_empty()
                 || self.complexes.len() != 0
@@ -67,8 +74,6 @@ impl Simulation<'_> {
             || self.population() == 0
             || m.templates.iter().any(|t| {
                 t.implicit
-                    || t.sites.len() != 1
-                    || t.sites[0].offset != [0.; 3]
                     || t.sites[0]
                         .states
                         .iter()
@@ -81,7 +86,7 @@ impl Simulation<'_> {
                 .any(|(i, p)| p.id.0 != i as u64)
         {
             return Err(
-                "C++ export requires unlinked single-site points with single-character labels"
+                "C++ export requires unlinked rigid bodies or points with single-character labels"
                     .into(),
             );
         }
@@ -152,7 +157,10 @@ impl Simulation<'_> {
         writeln!(
             out,
             "numTotalUnits = {}\nnumLipids = {}\ntimestep = {:.20}\nmax2DRxns = 10000",
-            2 * count,
+            self.particles
+                .iter()
+                .map(|p| 1 + p.offsets.len())
+                .sum::<usize>(),
             m.serial_lipids(),
             m.dt
         )?;
@@ -221,11 +229,32 @@ impl Simulation<'_> {
         for count in counts {
             write!(out, " {count}")?;
         }
-        writeln!(out, "\n{n}{}\n{n}", " 0".repeat(n))?;
+        write!(out, "\n{n}")?;
+        for t in &m.templates {
+            for (i, s) in t.sites.iter().enumerate() {
+                for _ in 0..s.states.len().max(1) {
+                    write!(out, " {i}")?;
+                }
+            }
+        }
+        writeln!(out, "\n{n}")?;
         for (kind, t) in m.templates.iter().enumerate() {
-            let site = &t.sites[0];
-            writeln!(out, "{kind} {}\n{} {:.20} 0.0001", t.name, t.copies, t.mass)?;
-            writeln!(out, "{} 0 0 1 0 0 500 0 0 0 -1\n0 0 0", u8::from(t.planar))?;
+            let (rod, point) = t.serial_shape();
+            writeln!(
+                out,
+                "{kind} {}\n{} {:.20} {}",
+                t.name,
+                t.copies,
+                t.mass,
+                t.serial_radius()
+            )?;
+            writeln!(
+                out,
+                "{} 0 {} {} 0 0 500 0 0 0 -1\n0 0 0",
+                u8::from(t.planar),
+                u8::from(rod),
+                u8::from(point)
+            )?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
             let partners = pairs::partners(m.rules.pair.as_ref(), kind);
@@ -234,26 +263,32 @@ impl Simulation<'_> {
             for [a, b] in &t.bonds {
                 writeln!(out, "{a} {b}")?;
             }
-            writeln!(
-                out,
-                "1\n0 {}\n0 0 0\n{}",
-                site.name,
-                site.states.len().max(1)
-            )?;
-            for i in 0..site.states.len().max(1) {
-                let state = site.states.get(i).map_or("\0", String::as_str);
-                writeln!(out, "{} {state}", offsets[kind] + i)?;
-                let (partners, indices) = m.serial_site_lists(&offsets, kind, i);
-                pairs::list(out, &partners)?;
-                pairs::list(out, &indices)?;
-                writeln!(out, "0")?;
-                if let Some(index) = m.serial_site_change(kind, i) {
-                    writeln!(out, "1 {index} -1")?;
-                } else {
+            writeln!(out, "{}", t.sites.len())?;
+            let mut labeled = Vec::new();
+            let mut absolute = offsets[kind];
+            for (j, site) in t.sites.iter().enumerate() {
+                writeln!(out, "{j} {}", site.name)?;
+                vector(out, site.offset)?;
+                writeln!(out, "{}", site.states.len().max(1))?;
+                if !site.states.is_empty() {
+                    labeled.push(j);
+                }
+                for i in 0..site.states.len().max(1) {
+                    let state = site.states.get(i).map_or("\0", String::as_str);
+                    writeln!(out, "{absolute} {state}")?;
+                    absolute += 1;
+                    let (partners, indices) = m.serial_site_lists(&offsets, kind, i);
+                    pairs::list(out, &partners)?;
+                    pairs::list(out, &indices)?;
                     writeln!(out, "0")?;
+                    if let Some(index) = m.serial_site_change(kind, j, i) {
+                        writeln!(out, "1 {index} -1")?;
+                    } else {
+                        writeln!(out, "0")?;
+                    }
                 }
             }
-            writeln!(out, "{}", if site.states.is_empty() { "0" } else { "1 0" })?;
+            pairs::list(out, &labeled)?;
             write!(out, "{}", pools[kind].len())?;
             for slot in &pools[kind] {
                 write!(out, " {slot}")?;
@@ -334,7 +369,9 @@ impl Simulation<'_> {
         rate: f64,
     ) -> io::Result<()> {
         let kind = source.kind;
-        let site = &self.model.templates[kind].sites[0];
+        let template = &self.model.templates[kind];
+        let site = &template.sites[source.site];
+        let base = template.serial_site_base(base, source.site);
         let from = source.state.expect("compiled state change");
         // One-way unimolecular change, no binding geometry or coupling.
         writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n0  oneStates")?;
@@ -346,9 +383,10 @@ impl Simulation<'_> {
         for state in [from, to] {
             writeln!(
                 out,
-                "1\n{kind}\n{} {} 0\n{} 0",
+                "1\n{kind}\n{} {} {}\n{} 0",
                 site.name,
                 base + state,
+                source.site,
                 site.states[state]
             )?;
         }
@@ -382,11 +420,22 @@ impl Simulation<'_> {
                 u8::from(t.planar)
             )?;
             vector(out, p.center)?;
-            let state = p.states[0];
-            let absolute = offsets[kind] + state;
-            let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
-            writeln!(out, "1 0\n0\n0\n1\n{absolute} 0 {kind} {state} {label} 0")?;
-            vector(out, p.center)?;
+            let width = t.sites.len();
+            write!(out, "{width}")?;
+            for j in 0..width {
+                write!(out, " {j}")?;
+            }
+            writeln!(out, "\n0\n0\n{width}")?;
+            let mut base = offsets[kind];
+            for (j, site) in t.sites.iter().enumerate() {
+                let state = p.states[j];
+                let absolute = base + state;
+                base += site.states.len().max(1);
+                let label = site.states.get(state).map_or("\0", String::as_str);
+                writeln!(out, "{absolute} {j} {kind} {state} {label} 0")?;
+                let pos = std::array::from_fn(|k| p.center[k] + p.offsets[j][k]);
+                vector(out, pos)?;
+            }
             write!(out, "{}", "0\n".repeat(6))?;
         }
         writeln!(out, "0\n#All Complexes and their components\n{n} {n}")?;
@@ -394,7 +443,8 @@ impl Simulation<'_> {
             let t = &self.model.templates[p.kind];
             writeln!(
                 out,
-                "{i} 0 0.0001 {:.20}\n0 0 {}\n0",
+                "{i} 0 {} {:.20}\n0 0 {}\n0",
+                t.serial_radius(),
                 t.mass,
                 u8::from(t.planar)
             )?;

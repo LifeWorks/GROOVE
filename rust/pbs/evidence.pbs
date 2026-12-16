@@ -1,0 +1,100 @@
+#!/bin/bash
+#PBS -N nerdss-evidence
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Reconcile completed validation jobs with the source shipped in both archives.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+cp rust/pbs/evidence.pbs "$run/"
+hostname
+git rev-parse HEAD
+die() { echo "$*" >&2; exit 1; }
+check_log() {
+    [[ "$1" =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]] || die "Bad job ID $1"
+    job="$root/$1"
+    echo "Checking $2 $1"
+    [[ $(tail -1 "$job/job.log") == exit=0 ]] || die "Incomplete or failed job $1"
+    test -s "$job/manifest.sha256"
+}
+verify_archive() {
+    check_log "$1" "package$2"
+    local name
+    (
+        cd "$job"
+        sha256sum --strict --check *.tar.gz.sha256
+    )
+    local files=("$job"/nerdss-rs-*.tar.gz)
+    [[ ${#files[@]} == 1 && -f ${files[0]} ]] || die "Expected one archive"
+    name=$(basename "${files[0]}" .tar.gz)
+    [[ "$name" == "nerdss-rs-${rev:0:12}-"*"$2" ]] || die "Archive revision or variant mismatch"
+    mkdir "$run/pkg$2"
+    tar -xzf "${files[0]}" -C "$run/pkg$2"
+    local pkg="$run/pkg$2/$name"
+    grep -Fxq "Source revision $rev" "$pkg/BUILD.txt"
+    test -x "$pkg/bin/nerdss-rs"
+    test -x "$pkg/bin/nerdss-data"
+    if [[ -n $2 ]]; then test -x "$pkg/bin/nerdss-rs-mpi"; else test ! -e "$pkg/bin/nerdss-rs-mpi"; fi
+    (cd "$pkg" && sha256sum --strict --check --quiet SHA256SUMS)
+    (cd "$pkg/src" && sha256sum --strict --check --quiet "$job/manifest.sha256")
+    diff -qr "$run/source/rust/src" "$pkg/src/rust/src"
+    diff -qr "$run/source/rust/mpi/src" "$pkg/src/rust/mpi/src"
+    (cd "$run/source" && sha256sum --strict --check --quiet "$job/manifest.sha256")
+}
+check_snapshot() {
+    check_log "$1" "$2"
+    (cd "$job/source" && sha256sum --strict --check --quiet "$job/manifest.sha256")
+    diff -qr "$run/source/rust/src" "$job/source/rust/src"
+    local files=(Cargo.toml Cargo.lock rust/Cargo.toml)
+    if [[ $2 == mpi || $2 == suite ]];then
+        diff -qr "$run/source/rust/mpi/src" "$job/source/rust/mpi/src"
+        files+=(rust/mpi/{Cargo.toml,Cargo.lock,build.rs})
+    fi
+    for f in "${files[@]}"; do cmp "$run/source/$f" "$job/source/$f"; done
+    # PBS log retention is a site choice that does not change a test.
+    diff -u <(sed '/^#PBS -R oe$/d' "$run/source/rust/pbs/$2.pbs") \
+        <(sed '/^#PBS -R oe$/d' "$job/source/rust/pbs/$2.pbs")
+    grep -E '  (\./)?(rust/(tests|examples)|sample_inputs|run_code_tests)/' "$job/manifest.sha256" |
+        (cd "$run/source" && sha256sum --strict --check --quiet)
+}
+check_inventory() {
+    local list="$run/source/rust/tests/fixtures/inventory/$1.tsv"
+    diff -u <(cut -f1 "$list") <(cut -f1 "$job/results.tsv")
+    awk -F '\t' 'NR>1 && $3!="0" { exit 1 }' "$job/results.tsv"
+    cp "$job/results.tsv" "$run/$1.tsv"
+}
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]] || die "Use the full archived commit"
+echo "Candidate $rev"
+mkdir "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src rust/mpi \
+    rust/tests rust/examples rust/pbs rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY}.md \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |
+    tar -xf - -C "$run/source"
+verify_archive "${SERIAL_PACKAGE:?}" ""
+verify_archive "${MPI_PACKAGE:?}" "-mpi"
+check_snapshot "${RELEASE_JOB:?}" validation
+grep -Fx "Testing git archive $rev" "$job/job.log"
+awk '/^test result:/ {if ($3!="ok." || $6!=0 || $8!=0 || $12!=0) exit 1; tests+=$4}
+     END {if (!tests) exit 1; print tests, "release tests"}' "$job/job.log"
+check_snapshot "${MPI_JOB:?}" mpi
+grep -Fx 'compared rigid-change' "$job/job.log"
+check_snapshot "${BRIDGE_JOB:?}" point_types
+grep -Fx '32 cases, failures=0' "$job/job.log"
+check_snapshot "${SUITE_JOB:?}" suite
+check_inventory validation
+grep -Fx 'cases=23 failures=0' "$job/job.log"
+check_snapshot "${OTHER_JOB:?}" secondary
+check_inventory other
+grep -Fx 'cases=68 passed=66 blocked=2' "$job/job.log"
+awk -F '\t' 'NR>1 && $4~/^blocked / {print; n++; if ($2!="rates" && $2!="conflicting-rates") exit 1}
+    END {if(n!=2) exit 1}' "$job/results.tsv"
+echo "Verified candidate $rev with two blocked inputs"
