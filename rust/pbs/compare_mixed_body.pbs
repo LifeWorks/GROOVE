@@ -24,6 +24,7 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    compartment) cases=(population inside outside {inside,outside}{0..3} double pair{1,2}_{held,cycle}) ;;
     explicit_plane)
         cases=({small,large}_{random,far,wall,survive,double} {small,large}_{plane,arm1,arm2,arm3,chain,pair11,pair12}_{held,cycle})
         ;;
@@ -77,7 +78,7 @@ for case in "${cases[@]}"; do
         else
             args+=(--legacy-copies clat=2 -c "$src/start.txt")
         fi
-    elif [[ "${SUITE:-mixed}" == explicit_plane ]]; then
+    elif [[ "${SUITE:-mixed}" == explicit_plane || "${SUITE:-mixed}" == compartment ]]; then
         if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
     elif [[ "${SUITE:-mixed}" == multi_anchor ]]; then
         if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
@@ -118,6 +119,8 @@ for case in "${cases[@]}"; do
         check+=(--axial-surface)
     elif [[ "${SUITE:-mixed}" == slab ]]; then
         check+=(--slab)
+    elif [[ "${SUITE:-mixed}" == compartment ]]; then
+        check+=(--compartment)
     elif [[ "${SUITE:-mixed}" == binders ]]; then
         check+=(--binders)
     elif [[ "${SUITE:-mixed}" == cross ]]; then

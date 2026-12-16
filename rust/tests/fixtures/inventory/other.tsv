@@ -35,7 +35,7 @@ sample_inputs/clathrin_pioneer/parmscross.inp	fresh	5	48	reaction line 110: unkn
 sample_inputs/clathrin_pioneer/parmsfel.inp	fresh	3	6	ok
 sample_inputs/clathrin_pioneer/parmsffl.inp	fresh	2	2	ok
 sample_inputs/clathrin_pioneer/test/parmscross.inp	fresh	5	48	ok
-sample_inputs/compartment/clath_compartment.inp	fresh	2	8	unsupported hascompartment=true
+sample_inputs/compartment/clath_compartment.inp	fresh	2	8	ok
 sample_inputs/enzyme/parms_clat_enzyme.inp	fresh	4	12	pip2.mol: expected a planar point with isotropic xy diffusion, no rotation or states
 sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp	fresh	3	14	IL.mol: unsupported isimplicitlipid=true
 sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp	rates	0	9	needs a matching base model

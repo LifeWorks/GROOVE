@@ -64,7 +64,9 @@ pub(crate) fn propagate(
     }
     let translation = rng.displacement(body.d, model.dt);
     let angles = rng.displacement(body.dr, model.dt);
-    if let Some(radius) = model.sphere_radius() {
+    let compartment = model.compartment.as_ref();
+    let interior = compartment.filter(|_| particles[indices[0]].kind == 1);
+    if let Some(radius) = model.sphere_radius().or_else(|| interior.map(|c| c.radius)) {
         let q = euler(angles);
         let mut group: Vec<_> = indices.iter().map(|&i| particles[i].clone()).collect();
         for p in &mut group {
@@ -88,6 +90,18 @@ pub(crate) fn propagate(
         translation,
         angles,
     )?;
+    if let Some(c) = compartment {
+        let p = &mut particles[indices[0]];
+        if !c.accepts(0, p.center) {
+            p.center = c
+                .mirror(p.center)
+                .filter(|&center| c.accepts(0, center))
+                .unwrap_or(body.center);
+            if !p.inside(model.size) {
+                p.center = body.center;
+            }
+        }
+    }
     Ok(())
 }
 

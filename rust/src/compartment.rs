@@ -1,0 +1,154 @@
+//! Reversible passage of a rigid monomer through a concentric spherical boundary.
+//! The two copies of the geometry are ordered exterior, interior.
+use crate::{
+    assembly::rotational_diffusion,
+    input::{nonnegative, remaining, take, Fields, Reaction, Template, Vec3},
+    sphere::length,
+    Result, Simulation, SurfaceKernel3D,
+};
+
+pub(crate) struct Boundary {
+    radius: f64,
+    diffusion: f64,
+    density: f64,
+}
+
+#[derive(Debug)]
+pub(crate) struct Compartment {
+    pub radius: f64,
+    density: f64,
+    site: usize,
+    cutoff: f64,
+    kernels: [Option<SurfaceKernel3D>; 2],
+    contact: f64,
+}
+
+impl Boundary {
+    pub fn parse(fields: &mut Fields, size: Vec3) -> Result<Self> {
+        let radius = nonnegative(&take(fields, "compartmentr")?)?;
+        if radius <= 0. || size.iter().any(|w| 2. * radius >= *w) {
+            return Err("compartment must fit strictly inside the box".into());
+        }
+        Ok(Self {
+            radius,
+            diffusion: nonnegative(&take(fields, "compartmentsited")?)?,
+            density: nonnegative(&take(fields, "compartmentsiterho")?)?,
+        })
+    }
+    pub fn compile(
+        self,
+        mut row: Reaction,
+        templates: &[Template],
+        dt: f64,
+    ) -> Result<Compartment> {
+        let [a, b] = templates else {
+            return Err("expected exterior and interior templates".into());
+        };
+        if a.sites.len() < 3
+            || a.sites.len() != b.sites.len()
+            || a.sites.iter().zip(&b.sites).any(|(x, y)| {
+                x.name != y.name || x.offset != y.offset || length(x.offset) >= self.radius
+            })
+            || a.planar
+            || b.planar
+            || a.mass != b.mass
+            || a.dr != b.dr
+            || a.d != b.d
+            || a.bonds != b.bonds
+            || a.transitions.is_some()
+            || b.transitions.is_some()
+        {
+            return Err("expected matching rigid compartment geometry and mobility".into());
+        }
+        let site = a.sites.iter().position(|s| {
+            let side = |t: &Template| format!("{}({})+compartment()", t.name, s.name);
+            row.expression == format!("{}<->{}", side(a), side(b))
+        }).ok_or_else(|| format!(
+            "reaction line {}: expected reversible compartment transfer through matching sites", row.line
+        ))?;
+        let contact = nonnegative(&take(&mut row.fields, "sigma")?)?;
+        if contact <= 0. || contact >= self.radius {
+            return Err("invalid compartment contact distance".into());
+        }
+        let d = a.d[0]
+            + rotational_diffusion(length(a.sites[site].offset), a.dr[0], dt, false)
+            + self.diffusion;
+        // The reverse rate in a transmission record is also an intrinsic rate.
+        let mut kernel = |key| -> Result<_> {
+            let k = nonnegative(&take(&mut row.fields, key)?)?;
+            if k == 0. {
+                Ok(None)
+            } else {
+                Ok(Some(SurfaceKernel3D::new(d, dt, contact, k)?))
+            }
+        };
+        let kernels = [kernel("onrate3dka")?, kernel("offratekb")?];
+        remaining(&row.fields)?;
+        Ok(Compartment {
+            radius: self.radius,
+            density: self.density,
+            site,
+            cutoff: contact + 3. * (6. * d * dt).sqrt(),
+            kernels,
+            contact,
+        })
+    }
+}
+
+impl Compartment {
+    pub fn accepts(&self, kind: usize, center: Vec3) -> bool {
+        let r = length(center);
+        match kind {
+            0 => r >= self.radius,
+            1 => r <= self.radius,
+            _ => false,
+        }
+    }
+    pub fn mirror(&self, center: Vec3) -> Option<Vec3> {
+        let r = length(center);
+        (r > 0. && r < 2. * self.radius).then(|| center.map(|x| x * ((2. * self.radius - r) / r)))
+    }
+}
+
+impl Simulation<'_> {
+    pub(crate) fn try_transmit(&mut self, i: usize) -> Result<bool> {
+        let Some(c) = &self.model.compartment else {
+            return Ok(false);
+        };
+        let p = &self.particles[i];
+        let Some(kernel) = c.kernels[p.kind] else {
+            return Ok(false);
+        };
+        if self.complexes.linked(p.id) {
+            return Ok(false);
+        }
+        // A site may extend through the interface while its center stays on
+        // the original side. Clamp the signed gap before choosing the kernel.
+        let r = length(std::array::from_fn(|j| p.center[j] + p.offsets[c.site][j]));
+        let sign = if p.kind == 0 { 1. } else { -1. };
+        let gap = sign * (r - c.radius);
+        if gap >= c.cutoff {
+            return Ok(false);
+        }
+        let prob = kernel.compartment(c.radius + sign * gap.max(c.contact), c.radius, c.density)?;
+        if prob <= 0. || self.rng.uniform() >= prob {
+            return Ok(false);
+        }
+        let Some(center) = c.mirror(p.center) else {
+            return Ok(false);
+        };
+        let mut next = p.clone();
+        next.kind = 1 - p.kind;
+        next.center = center;
+        next.offsets = self.model.templates[next.kind]
+            .sites
+            .iter()
+            .map(|s| s.offset)
+            .collect();
+        if !next.inside(self.model.size) || !c.accepts(next.kind, center) {
+            return Ok(false);
+        }
+        self.particles[i] = next;
+        Ok(true)
+    }
+}

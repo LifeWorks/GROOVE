@@ -333,7 +333,8 @@ impl Simulation<'_> {
                         .chain(x.offsets.iter().map(|v| v[0]))
                         .all(|v| (x.center[0] + v + dx).abs() <= self.model.size[0] / 2.)
                 });
-                if fits && self.model.sphere_radius().is_none() {
+                if fits && self.model.sphere_radius().is_none() && self.model.compartment.is_none()
+                {
                     for k in members {
                         self.particles[k].center[0] += dx;
                     }
@@ -697,6 +698,10 @@ impl Simulation<'_> {
             if cleared[i] {
                 continue;
             }
+            if !frozen[i] && trial.try_transmit(i)? {
+                frozen[i] = true;
+                continue;
+            }
             for position in 0..=contacts.pairs.len() {
                 if let Some(plane) = &rule.reservoir {
                     if position == contacts.surface_at {
@@ -879,6 +884,11 @@ impl Simulation<'_> {
 
 impl Simulation<'_> {
     pub(crate) fn validate_sites(&self, rule: &Assembly) -> Result<()> {
+        if let Some(c) = &self.model.compartment {
+            if self.particles.iter().any(|p| !c.accepts(p.kind, p.center)) {
+                return Err("wrong compartment side".into());
+            }
+        }
         if self.model.multi_anchor() && self.iteration > 0 {
             if self
                 .particles
@@ -897,7 +907,10 @@ impl Simulation<'_> {
                 }
                 for _ in 0..template.copies {
                     let (i, p) = particles.next().ok_or("missing assembly particle")?;
-                    if p.id != ParticleId(i as u64) || p.kind != kind {
+                    if p.id != ParticleId(i as u64)
+                        || (p.kind != kind
+                            && (self.iteration == 0 || self.model.compartment.is_none()))
+                    {
                         return Err("invalid assembly population".into());
                     }
                 }

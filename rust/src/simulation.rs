@@ -18,7 +18,7 @@ pub(crate) struct Particle {
 impl Particle {
     pub(crate) fn place(id: ParticleId, kind: usize, model: &Model, rng: &mut Rng) -> Result<Self> {
         for _ in 0..1024 {
-            let p = Self::create(id, kind, &model.templates[kind], model.size, rng)?;
+            let p = Self::create(id, kind, model, rng)?;
             if model
                 .sphere_radius()
                 .is_none_or(|r| crate::sphere::inside(&p, r))
@@ -32,10 +32,11 @@ impl Particle {
     pub(crate) fn create(
         id: ParticleId,
         kind: usize,
-        t: &Template,
-        size: Vec3,
+        model: &Model,
         rng: &mut Rng,
     ) -> Result<Self> {
+        let t = &model.templates[kind];
+        let size = model.size;
         if t.planar {
             let [x, y, z] = size;
             return Ok(Self {
@@ -52,6 +53,13 @@ impl Particle {
         }
         for _ in 0..1024 {
             let center = size.map(|w| w * rng.uniform() - w / 2.);
+            if model
+                .compartment
+                .as_ref()
+                .is_some_and(|c| !c.accepts(kind, center))
+            {
+                continue;
+            }
             let q = rng.orientation();
             let offsets = t.sites.iter().map(|s| rotate(q, s.offset)).collect();
             let p = Self {

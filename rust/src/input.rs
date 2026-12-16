@@ -41,6 +41,7 @@ pub struct Model {
     pub(crate) rng_write: bool,
     pub(crate) bond_log: bool,
     pub(crate) size: Vec3,
+    pub(crate) compartment: Option<crate::compartment::Compartment>,
     radius: Option<f64>,
     pub(crate) templates: Vec<Template>,
     pub(crate) rules: Rules,
@@ -355,6 +356,7 @@ impl Template {
         text: &str,
         assembly: bool,
         allow_implicit: bool,
+        inside: Option<bool>,
     ) -> Result<Self> {
         let mut fields = Fields::new();
         let mut sites: Vec<Site> = Vec::new();
@@ -443,6 +445,16 @@ impl Template {
         }
         if !com || sites.is_empty() || take(&mut fields, "name")? != name {
             return Err(format!("expected Name={name}, COM and sites"));
+        }
+        if let Some(inside) = inside {
+            let side = if inside {
+                "insidecompartment"
+            } else {
+                "outsidecompartment"
+            };
+            if !output_flag(side, &take(&mut fields, side)?)? {
+                return Err(format!("expected {side}=true"));
+            }
         }
         let d = array(&take(&mut fields, "d")?)?;
         let dr = array(&take(&mut fields, "dr")?)?;
@@ -750,7 +762,7 @@ impl Model {
         }
         let file = addition.with_file_name(format!("{name}.mol"));
         let template = read(&file)?;
-        let new = Template::parse(name, &count, &template, false, false)
+        let new = Template::parse(name, &count, &template, false, false, None)
             .map_err(|e| format!("{}: {e}", file.display()))?;
         if new.copies == 0 || !(n as f64 * base.dt).is_finite() {
             return Err("invalid add population or duration".into());
@@ -775,6 +787,7 @@ impl Model {
             dt: base.dt,
             size: base.size,
             radius: base.radius,
+            compartment: None,
             time_write: base.time_write,
             traj_write: base.traj_write,
             restart_write: base.restart_write,
@@ -865,7 +878,24 @@ impl Model {
         if volume <= 0. || !volume.is_finite() || size.iter().any(|x| !(2. * x).is_finite()) {
             return Err("invalid waterBox dimensions".into());
         }
-        require_disabled(&mut b, &["issphere", "implicitlipid", "hascompartment"])?;
+        let has_compartment = b
+            .remove("hascompartment")
+            .map(|v| output_flag("hascompartment", &v))
+            .transpose()?
+            .unwrap_or(false);
+        let boundary = if has_compartment {
+            if spherical
+                || geometry.is_none()
+                || doc.molecules.len() != 2
+                || doc.reactions.len() < 2
+            {
+                return Err("expected two rigid compartment types in a box".into());
+            }
+            Some(crate::compartment::Boundary::parse(&mut b, size)?)
+        } else {
+            None
+        };
+        require_disabled(&mut b, &["issphere", "implicitlipid"])?;
         for key in ["xbctype", "ybctype", "zbctype"] {
             if b.get(key)
                 .is_some_and(|v| v.eq_ignore_ascii_case("reflect"))
@@ -891,7 +921,8 @@ impl Model {
                 &num,
                 &raw,
                 geometry.is_some() || explicit,
-                allow_implicit,
+                allow_implicit && !has_compartment,
+                boundary.as_ref().map(|_| templates.len() == 1),
             )
             .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
@@ -899,6 +930,9 @@ impl Model {
             }
             templates.push(t);
         }
+        let compartment = boundary
+            .map(|b| b.compile(doc.reactions.remove(0), &templates, dt))
+            .transpose()?;
         // EXEs/nerdss.cpp dispatches to the cluster sweep only on the surface.
         if cluster_overlap
             && templates.iter().any(|t| t.planar || t.implicit)
@@ -1048,6 +1082,13 @@ impl Model {
                 }
             }
         }
+        if let Some(c) = &compartment {
+            if assembly.as_ref().is_none_or(|a| {
+                a.radius >= c.radius * 2. || a.products.iter().any(|p| p.kinds != [1, 1])
+            }) {
+                return Err("only interior compartment bodies may form bonds".into());
+            }
+        }
         if planar && !localization && rules.pair.is_none() {
             return Err("planar points require reversible pair rules".into());
         }
@@ -1065,6 +1106,7 @@ impl Model {
             bonded_write,
             size,
             radius,
+            compartment,
             templates,
             rules,
             assembly,

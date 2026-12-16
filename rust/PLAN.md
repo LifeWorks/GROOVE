@@ -411,3 +411,9 @@ Inspect both flat_clat-ap2-pip2.dir inputs with the original template files. The
 ### Spherical compartment in a reflecting box
 
 Trace the compartment input separately from confinement in a sphere. Check the initial center rejection before drawing an orientation, the site used for crossing, direction-specific rates, reflection of the outer box and the inner sphere, changes of template and preservation of accounting on restart. Include both sides, a free monomer close to the interface, a linked pair and the 100-body input. The supplied COM format has four name columns. Use a short unambiguous name in a reference copy when testing the longer inside type. Confirm the requested center appears in frame zero.
+
+### Missing template names and bulk population changes
+
+Keep the default name lookup strict. Four inventory entries lack a template at the expected path. Add an explicit file mapping for the missing name. Check the internal template name and include the file content in checkpoint identity. Reject unused names and ambiguous choices. Test a renamed file inside the input directory and a user-selected file outside it. Keep missing sources visible in the unmodified inventory. Check the actual model after resolving a missing path since further errors can remain.
+
+For single-type bulk assembly, check complete-body sources and sinks independently. Reuse stable IDs and ordered removal of free bodies. Test zero initial count, linked survivors, source rejection, snapshot restoration after holes in the ID sequence and repeated removal of the last monomer. Use PBS for serial controls and statistical checks. Preserve all previous checkpoint formats for fixed populations.

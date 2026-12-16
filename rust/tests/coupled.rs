@@ -5323,3 +5323,208 @@ mod explicit_plane {
         assert!(Simulation::restore(&model, &path).is_err());
     }
 }
+
+mod compartment {
+    use super::*;
+    const DIR: &str = "tests/fixtures/compartment";
+    const SOURCE: &str = "../sample_inputs/compartment/clath_compartment.inp";
+    fn prepare(case: &str) -> Temp {
+        let tmp = line_edit_case(DIR, case, SOURCE, &["clat.mol", "clatComp.mol"]);
+        let original = fs::read_to_string(tmp.0.join("clatComp.mol")).unwrap();
+        fs::write(tmp.0.join("inr.mol"), original.replace("clatComp", "inr")).unwrap();
+        tmp
+    }
+    fn check(case: &str) {
+        let tmp = prepare(case);
+        let model = Model::load(tmp.input()).unwrap();
+        let n = if case == "population" {
+            100
+        } else if case.starts_with("pair") || case == "double" {
+            2
+        } else {
+            1
+        };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            case,
+            || {
+                if n == 2 || case.ends_with(|c: char| c.is_ascii_digit()) {
+                    Simulation::with_coordinates(&model, 123, tmp.0.join("coords"))
+                } else {
+                    Simulation::new(&model, 123)
+                }
+                .unwrap()
+            },
+            |s, counts| {
+                assert_eq!(s.population(), n);
+                let links = usize::from(
+                    (case.ends_with("held") && s.iteration() > 0)
+                        || (case.ends_with("cycle") && s.iteration() % 2 == 1),
+                );
+                assert_eq!(s.links().count(), links);
+                assert_eq!(counts.len(), 21);
+                assert_eq!(counts[14..].iter().sum::<usize>(), links);
+                let mut free = [n; 7];
+                for (a, b) in s.links() {
+                    free[a.site] -= 1;
+                    free[b.site] -= 1;
+                }
+                for i in 0..7 {
+                    assert_eq!(counts[i] + counts[i + 7], free[i]);
+                }
+            },
+        );
+        assert_eq!(
+            fs::read(tmp.0.join("obs")).unwrap(),
+            fs::read(tmp.0.join("out/observables_time.dat")).unwrap()
+        );
+    }
+    #[test]
+    fn serial_singletons() {
+        for case in [
+            "inside", "outside", "inside0", "inside1", "inside2", "inside3", "outside0",
+            "outside1", "outside2",
+        ] {
+            check(case)
+        }
+    }
+    #[test]
+    fn serial_interior_pairs() {
+        for case in [
+            "double",
+            "pair1_held",
+            "pair1_cycle",
+            "pair2_held",
+            "pair2_cycle",
+        ] {
+            check(case)
+        }
+    }
+    #[test]
+    #[ignore = "full serial population and checkpoint comparison on PBS"]
+    fn serial_compartment_population() {
+        check("population")
+    }
+
+    #[test]
+    fn closed_exterior_and_wrong_side() {
+        let tmp = prepare("outside3");
+        let model = Model::load(tmp.input()).unwrap();
+        let coords = tmp.0.join("coords");
+        let mut sim = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+        sim.run_to(10, tmp.0.join("out")).unwrap();
+        let xyz = fs::read_to_string(tmp.0.join("out/trajectory.xyz")).unwrap();
+        let mut centers = xyz.lines().skip(2).step_by(10);
+        assert_eq!(centers.clone().count(), 11);
+        assert!(centers.all(|row| row
+            .split_whitespace()
+            .skip(1)
+            .map(|x| x.parse::<f64>().unwrap().powi(2))
+            .sum::<f64>()
+            >= 400. * 400.));
+        fs::write(
+            &coords,
+            fs::read_to_string(&coords)
+                .unwrap()
+                .replace("402.000", "399.000"),
+        )
+        .unwrap();
+        assert!(Simulation::with_coordinates(&model, 123, &coords).is_err());
+    }
+    #[test]
+    fn transfer_and_restore_both_directions() {
+        for (case, from) in [("outside3", 0), ("inside3", 1)] {
+            let tmp = prepare(case);
+            let input = fs::read_to_string(tmp.input())
+                .unwrap()
+                .replace("onRate3Dka = 0.0 #units", "onRate3Dka = 500 #units")
+                .replace("offRatekb = 50.0", "offRatekb = 500")
+                .replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.05");
+            fs::write(tmp.input(), input).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut transferred = false;
+            let path = tmp.0.join("restart");
+            for seed in 1..=128 {
+                let mut sim =
+                    Simulation::with_coordinates(&model, seed, tmp.0.join("coords")).unwrap();
+                sim.step().unwrap();
+                let snapshot = sim.snapshot();
+                assert!(snapshot.starts_with("NERDSS-RS 17 "));
+                let row = snapshot
+                    .lines()
+                    .nth(3)
+                    .unwrap()
+                    .split_whitespace()
+                    .collect::<Vec<_>>();
+                assert_eq!(row[0], "0");
+                if row[1] == from.to_string() {
+                    continue;
+                }
+                assert_eq!(row[1], (1 - from).to_string());
+                assert_eq!(
+                    row[2].parse::<f64>().unwrap(),
+                    if from == 0 { 398. } else { 402. }
+                );
+                let (_, body) = snapshot.split_once('\n').unwrap();
+                let original = row.join(" ");
+                let forged = body.replace(&original, &format!("0 {from} {}", row[2..].join(" ")));
+                let hash = digest_bytes(forged.as_bytes());
+                fs::write(&path, format!("NERDSS-RS 17 {hash:016x}\n{forged}")).unwrap();
+                assert!(Simulation::restore(&model, &path)
+                    .err()
+                    .unwrap()
+                    .contains("wrong compartment side"));
+                fs::write(&path, snapshot.replace("NERDSS-RS 17 ", "NERDSS-RS 7 ")).unwrap();
+                assert!(Simulation::restore(&model, &path).is_err());
+                fs::write(&path, &snapshot).unwrap();
+                let mut resumed = Simulation::restore(&model, &path).unwrap();
+                assert_eq!(resumed.snapshot(), snapshot);
+                for _ in 0..9 {
+                    sim.step().unwrap();
+                    resumed.step().unwrap();
+                    assert_eq!(sim.snapshot(), resumed.snapshot());
+                }
+                transferred = true;
+                break;
+            }
+            assert!(transferred, "no {case} transfer");
+        }
+    }
+    #[test]
+    fn reject_inconsistent_boundary_and_templates() {
+        let tmp = prepare("inside");
+        let original = fs::read_to_string(tmp.input()).unwrap();
+        for (from, to) in [
+            ("hasCompartment = true", "hasCompartment = false"),
+            ("compartmentR = 400", "compartmentR = 500"),
+            ("compartmentR = 400", "compartmentR = 1"),
+            ("compartmentSiteRho = 0.02", "compartmentSiteRho = -1"),
+            (
+                "<-> clatComp(cd1) + compartment()",
+                "<-> clatComp(cd2) + compartment()",
+            ),
+            ("offRatekb = 50.0", "unsupported = 1\n    offRatekb = 50.0"),
+            (
+                "clatComp(cd1) + clatComp(cd1) <-> clatComp(cd1!1).clatComp(cd1!1)",
+                "clat(cd1) + clat(cd1) <-> clat(cd1!1).clat(cd1!1)",
+            ),
+        ] {
+            assert!(original.contains(from), "{from}");
+            fs::write(tmp.input(), original.replace(from, to)).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{to}");
+        }
+        fs::write(tmp.input(), original).unwrap();
+        let path = tmp.0.join("clat.mol");
+        let mol = fs::read_to_string(&path).unwrap();
+        for (a, b) in [
+            ("outsideCompartment", "insideCompartment"),
+            ("13.0", "14.0"),
+            ("6.3965140", "6.4965140"),
+        ] {
+            fs::write(&path, mol.replace(a, b)).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{b}");
+        }
+    }
+}

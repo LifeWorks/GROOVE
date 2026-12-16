@@ -56,6 +56,13 @@ impl<'a> Simulation<'a> {
         for (slot, x) in sim.particles.iter_mut().enumerate() {
             if let Some(center) = positions[x.kind].next() {
                 supplied.push(slot);
+                if model
+                    .compartment
+                    .as_ref()
+                    .is_some_and(|c| !c.accepts(x.kind, center))
+                {
+                    return Err("supplied center on wrong compartment side".into());
+                }
                 x.center = center;
                 if model
                     .sphere_radius()

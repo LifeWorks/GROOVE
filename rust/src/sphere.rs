@@ -299,7 +299,7 @@ mod tests {
         let sphere = model.implicit.as_ref().unwrap().sphere.as_ref().unwrap();
         let rod = &model.templates[1];
         let mut rng = Rng::new(7);
-        let mut p = Particle::create(crate::ParticleId(0), 1, rod, model.size, &mut rng).unwrap();
+        let mut p = Particle::create(crate::ParticleId(0), 1, &model, &mut rng).unwrap();
         p.center = [0.; 3];
         assert!(sphere.attach(&mut p, &model.templates).is_err());
         for z in [-68.9, 68.9] {
@@ -355,7 +355,7 @@ mod tests {
         let rod = &model.templates[1];
         let sphere = sphere();
         let mut rng = Rng::new(7);
-        let mut p = Particle::create(crate::ParticleId(0), 1, rod, model.size, &mut rng).unwrap();
+        let mut p = Particle::create(crate::ParticleId(0), 1, &model, &mut rng).unwrap();
         for _ in 0..32 {
             sphere.diffuse(&mut p, rod, 1e4, &mut rng).unwrap();
             assert!(inside(&p, sphere.radius - sphere.shift));

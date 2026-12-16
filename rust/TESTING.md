@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 50 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 51 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -909,3 +909,20 @@ Use completed job IDs. Each of the two parameter sets has 19 controls with a red
 The instrumented C++ run 312161 matched the original trajectories. In small_chain_held from the earlier probe 312160, the relative diffusion changed from 41.7695 to 14.4592. At the new separation of 1.00448 nm, the corrected probability was 0.0257108 and the draw was 0.427863. Forgetting the earlier encounter led to a spurious second link.
 
 Job 312165 ran the scale example on one CPU. At 5,400 particles the first step took 0.100 s and had three links. At 500,400 particles it took 0.851 s and had zero links. Peak resident memory was 15,268 KiB and 471,100 KiB respectively. Each split run reproduced the entire second-step checkpoint. These single measurements exclude trajectory I/O and do not estimate the runtime of a complete production simulation.
+
+### Compartment comparisons
+
+Use a successful serial build for SOURCE_JOB. Wait for `exit=0` before each dependent step. Replace the IDs here when repeating the run.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/compartment.pbs
+python3 -B rust/pbs/extract_compartment.py target/pbs/312172.bcm11 target/compartment-fixtures
+diff -ru rust/tests/fixtures/compartment target/compartment-fixtures
+qsub -v TRACE_JOB=312172.bcm11,SUITE=compartment rust/pbs/compare_mixed_body.pbs
+cargo test --offline --locked -j1 --test coupled compartment:: -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+The population uses the original two templates. For supplied interior centers the generator shortens the long type name to `inr` in an isolated copy and checks frame zero. The 16 cases include the 100-body population, two random singletons, eight supplied singletons, one separated pair and four histories of equal-site and distinct-site binding. Held cases remain bound after step one. Cycling cases release on every even step. The release suite includes the population and checks restore at every frame.
+
+Jobs 312172 and 312173 matched all 160 complete random states and the four non-coordinate tables. Fifteen cases matched every coordinate. In `outside3` the original center moved to x = 399.909408 nm on step two with zero entry rate and radius 400 nm. Rust reflected it to x = 400.090542 nm. The comparator checks distinct SHA-256 digests of both complete trajectories only in that case. The native test checks radial distance. Probe 312167 crashed in C++ with seed 3 and elevated rates. The native tests exercise successful entry and exit, stable identity, version checks, continuation and invalid geometry without using a crashed run as a reference.

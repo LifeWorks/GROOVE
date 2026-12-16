@@ -884,6 +884,11 @@ impl Simulation<'_> {
                 !p.inside(self.model.size)
                     || self
                         .model
+                        .compartment
+                        .as_ref()
+                        .is_some_and(|c| !crate::sphere::inside(p, c.radius))
+                    || self
+                        .model
                         .sphere_radius()
                         .is_some_and(|r| !crate::sphere::inside(p, r))
             })

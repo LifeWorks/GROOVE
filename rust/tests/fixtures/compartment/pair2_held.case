@@ -1,0 +1,42 @@
+3     nItr = 11
+5     timeWrite = 1
+6     trajWrite = 1
+7     restartWrite = 10
+8     checkPoint = 1
+22     inr : 2
+28     clat(cd1) + compartment()  <-> inr(cd1) + compartment()
+35     inr(cd1) + inr(cd1) <-> inr(cd1!1).inr(cd1!1)
+36     onRate3Dka = 10000000 #units nm3/us. kon 1uM-1s-1.
+37     offRatekb = 0   #koff 1s-1
+46     inr(cd2) + inr(cd2) <-> inr(cd2!1).inr(cd2!1)
+47     onRate3Dka = 10000000 #kon 1uM-1s-1.
+48     offRatekb = 0
+57     inr(cd3) + inr(cd3) <-> inr(cd3!1).inr(cd3!1)
+58     onRate3Dka = 10000000 #kon 1uM-1s-1.
+59     offRatekb = 0
+69     inr(cd1) + inr(cd2) <-> inr(cd1!1).inr(cd2!1)
+70     onRate3Dka = 10000000   #units nm3/us. kon 1uM-1s-1, *2 for distinct cd1+cd2
+71     offRatekb = 0     #koff 1s-1
+80     inr(cd1) + inr(cd3) <-> inr(cd1!1).inr(cd3!1)
+81     onRate3Dka = 10000000   #kon 1uM-1s-1, *2 for distinct cd1+cd2
+82     offRatekb = 0	#koff 1s-1
+91     inr(cd2) + inr(cd3) <-> inr(cd2!1).inr(cd3!1)
+92     onRate3Dka = 10000000   #kon 1uM-1s-1, *2 for distinct cd1+cd2
+93     offRatekb = 0 #koff 1s-1
+104     inr(ref) + inr(ref) <-> inr(ref!1).inr(ref!1)
+---
+ATOM      1 COM  inr     1       0.000   0.000   0.000
+ATOM      2 COM  inr     2       7.916   3.286  -3.789
+---
+Time (s),leg
+0,0
+1e-07,1
+2e-07,1
+3e-07,1
+4e-07,1
+5e-07,1
+6e-07,1
+7e-07,1
+8e-07,1
+9e-07,1
+1e-06,1

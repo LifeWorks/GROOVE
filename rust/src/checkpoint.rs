@@ -205,6 +205,8 @@ impl<'a> Simulation<'a> {
             }
             if self.model.before_add.is_some() {
                 11
+            } else if self.model.compartment.is_some() {
+                17
             } else if self.model.multi_anchor() {
                 15
             } else if self.model.explicit_network() {
@@ -253,6 +255,14 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
+        if (version == "NERDSS-RS 17") != model.compartment.is_some() {
+            return Err("incompatible compartment checkpoint".into());
+        }
+        let version = if model.compartment.is_some() {
+            "NERDSS-RS 7"
+        } else {
+            version
+        };
         let updated = version == "NERDSS-RS 13";
         let switching = model.before_rates.is_some() && !updated;
         if (updated && model.before_rates.is_none()) || (switching && version != "NERDSS-RS 4") {
