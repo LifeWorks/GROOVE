@@ -68,7 +68,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
 | `-a`, `--add FILE` | Apply a schedule, supported point rate change or species addition with `-r`. Validate both inputs with `--check`. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported independent points and reversible 3D pairs. |
-| `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible 3D point pairs with their GSL stream. |
+| `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible point pairs with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -734,7 +734,7 @@ Legacy import targets the serial format at commit 8159fc9. It reads the current 
 
 ### Importing reversible 3D point pairs
 
-Use a rectangular box or sphere, fixed population, stateless single-site points and uncoupled reversible reactions. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The pair reader rejects holes, observables, planar points, state changes and rigid assemblies on this path.
+Use a rectangular box or sphere, fixed population, stateless single-site points and uncoupled reversible reactions. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The pair reader rejects holes, observables, state changes and rigid assemblies on this path. For explicit surfaces see the [planar and mixed bridge](#planar-and-mixed-pair-checkpoints).
 
 From the repository root, resume a case with four live bonds at step 5. The two bonds of the first product are in reverse particle order. The output starts at iteration 5 and ends at 10.
 
@@ -755,6 +755,25 @@ cp rust/tests/fixtures/pair/*.mol rust/tests/fixtures/sphere_pair/many.inp "$wor
 d=rust/tests/fixtures/serial_sphere_pairs
 target/debug/nerdss-rs -f "$work/many.inp" --serial-neighbors --import-cpp "$d/many-3.txt" --cpp-rng "$d/many-3.bin" --export-cpp --out "$work/out"
 ```
+
+### Planar and mixed pair checkpoints
+
+The same switches support fixed populations of explicit stateless point pairs on the lower face of a reflecting box, or one soluble and one planar partner. All rules must have the same dimensionality as the model. The native cumulative dimer count maps to one C++ histogram, so it cannot reconstruct a combination of bulk, mixed and planar reaction totals. The reader checks the number of planar particles, each template and particle flag, the bound group's surface membership, center and mobility, plane confinement, conversion length and the appropriate histogram. Both tests below use a previously captured C++ checkpoint at iteration one.
+
+```bash
+work=$(mktemp -d)
+for key in plane mixed; do
+    dir=rev_2D
+    if [ "$key" = mixed ]; then dir=rev_3Dto2D; fi
+    mkdir "$work/$key"
+    cp "sample_inputs/VALIDATE_SUITE/bimolecular_reversible/$dir/"*.mol "$work/$key/"
+    d=rust/tests/fixtures/serial_plane_pairs
+    target/debug/nerdss-rs -f "rust/tests/fixtures/$key/cycle.inp" --template-dir "$work/$key" \
+        --import-cpp "$d/$key-1.txt" --cpp-rng "$d/$key-1.bin" --export-cpp --out "$work/$key/suffix"
+done
+```
+
+Rust reconstructs the previous encounter probability from its own radial solver. For a planar pair it allows an absolute survival difference up to `1e-4` and a stored value between zero and `1 + 1e-6`. The C++ direct integral can become slightly negative near the outer edge of the table. Only the reconstructed probability in [0, 1] is used for subsequent draws. Bulk and mixed rates retain the `1e-10` check. A draw very close to the threshold can still change the subsequent trajectory.
 
 ### Importing ordered removal pools
 
@@ -793,7 +812,7 @@ Use `--export-cpp` for any of these models.
 
 - One template of independent single-site points with single-character internal states and state changes only.
 - Stateless independent point sources and sinks in a box.
-- [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
+- [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
 
 From the repository root, export the reversible pair example and continue from iteration 5.
 

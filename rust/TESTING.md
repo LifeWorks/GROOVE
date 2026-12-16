@@ -1103,3 +1103,18 @@ From the repository root run `qsub rust/pbs/suite.pbs`. The job takes one four-c
 Four models use local motion. The other nineteen use local contact searches. Each process launch has a 90-second limit. A failed comparison records a nonzero code and the job continues with the next model. Inspect `target/pbs/JOB_ID/results.tsv` and `results/INDEX/commands.log` inside the job directory. The job checks the manifest again before reporting totals.
 
 Job 312359 passed all 23 cases with the sources in `bfc422e`. This covers short serial, MPI and restart behavior. It does not establish long-time statistics, full-duration feasibility, or agreement with C++ for every input.
+
+### Explicit plane pair restarts
+
+Use the completed serial build and the planar and mixed reference directories described above. Substitute actual PBS IDs when regenerating the sources. The geometry and population cases are separate one-core jobs.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11,PLANAR_JOB=311578.bcm11,MIXED_JOB=311582.bcm11 rust/pbs/plane_bridge.pbs
+qsub -v SOURCE_JOB=311340.bcm11,PLANAR_JOB=311578.bcm11,MIXED_JOB=311582.bcm11,POPULATION=1 rust/pbs/plane_bridge.pbs
+```
+
+The first job reads the two-particle cycles. The planar seed is 1 and the mixed seed is 123. The population job reads 1,600 planar particles and 3,850 mixed particles, both with seed 123. For each model the ten numbered GSL states must match a fresh Rust run. Resume each original text and RNG pair in Rust and compare terminal XYZ and RNG bytes. For the two-particle cycles also resume C++ twice from bound step 9 and free step 8, once using its own files and once using Rust exports. Compare trajectories, counts, bound pairs, counters and final RNG. C++ may spend several minutes regenerating the radial table. Use PBS even for these two particles.
+
+The tracked `serial_plane_pairs/{plane,mixed}-{1,2}.{txt,bin}` fixtures are byte copies of the cycle files `RESTARTS/restartN.dat` and `RESTARTS/rng_stateN` from 311578 and 311582. Treat the text as binary because the blank state label is a zero byte. The small tests check both directions, all ten Rust exports, an active encounter with a custom length, and rejection of corrupted flags, mobility, conversion length, counters and probabilities. The MPI regression compares each original step-one import and subsequent export across serial, four replicated ranks and two local contact workers.
+
+The 120-row planar quadrature sample misses some larger discrepancies. Job 312365 failed the initial planar import while all mixed imports passed. The diagnostic in 312366 compared 559 of 583 encounter records at matching distances. Some records consumed by capture are absent from Rust. The maximum absolute difference in association probability after dividing out the respective weights was 7.133e-5, at step 8 for IDs 377 and 910. At step 2 the original survival for IDs 119 and 1370 was 1.000000112946531. Rust keeps its own reconstructed probability. See [the reader bounds](README.md#planar-and-mixed-pair-checkpoints). The population job repeats the diagnostic with `plane_history.py`. These observations concern the reference models and are not a general error guarantee.

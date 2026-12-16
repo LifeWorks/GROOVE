@@ -641,6 +641,118 @@ mod plane {
             assert!(Model::load(t.input()).is_err());
         }
     }
+    const BRIDGE: &str = "tests/fixtures/serial_plane_pairs";
+
+    #[test]
+    fn serial_surface_pairs_restore_bound_and_free_states() {
+        for (key, case, seed) in [
+            ("plane", CASE, 1),
+            ("mixed", "bimolecular_reversible/rev_3Dto2D", 123),
+        ] {
+            let tmp = Temp::case(case);
+            let dir = Path::new("tests/fixtures").join(key);
+            fs::copy(dir.join("cycle.inp"), tmp.input()).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut control =
+                Simulation::with_coordinates(&model, seed, dir.join("cycle.txt")).unwrap();
+            let out = tmp.0.join("out");
+            control.run_to_with_cpp(10, &out).unwrap();
+            for i in 1..=10 {
+                let path = out.join("RESTARTS");
+                let mut replay = Simulation::import_cpp_with_rng(
+                    &model,
+                    path.join(format!("restart{i}.dat")),
+                    path.join(format!("rng_state{i}")),
+                )
+                .unwrap();
+                for _ in i..10 {
+                    replay.step().unwrap();
+                }
+                assert_eq!(control.snapshot(), replay.snapshot());
+            }
+            for i in [1, 2] {
+                let path = Path::new(BRIDGE).join(format!("{key}-{i}"));
+                let mut sim = Simulation::import_cpp_with_rng(
+                    &model,
+                    path.with_extension("txt"),
+                    path.with_extension("bin"),
+                )
+                .unwrap();
+                assert_eq!(sim.links().count(), 2 - i);
+                let resumed = tmp.0.join(format!("resumed{i}"));
+                sim.run_to_with_cpp(10, &resumed).unwrap();
+                for file in ["rng_state", "final_coords.xyz"] {
+                    assert_eq!(
+                        fs::read(resumed.join(file)).unwrap(),
+                        fs::read(out.join(file)).unwrap()
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn planar_conversion_length_and_live_encounter_survive_export() {
+        let tmp = prepare("contact");
+        tmp.replace(
+            "short.inp",
+            "onRate3Dka = 400.0",
+            "length3Dto2D = 8\n    onRate3Dka = 40.0",
+        );
+        let model = Model::load(tmp.input()).unwrap();
+        let coords = Path::new(DIR).join("contact.txt");
+        let mut sim = Simulation::with_coordinates(&model, 123, coords).unwrap();
+        let out = tmp.0.join("out");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        assert_eq!(sim.links().count(), 0);
+        let file = out.join("restart.dat");
+        let text = fs::read_to_string(&file).unwrap();
+        assert!(text.contains("\n8\n"));
+        let mut imported =
+            Simulation::import_cpp_with_rng(&model, &file, out.join("rng_state")).unwrap();
+        assert_eq!(sim.snapshot(), imported.snapshot());
+        sim.step().unwrap();
+        imported.step().unwrap();
+        assert_eq!(sim.snapshot(), imported.snapshot());
+        fs::write(&file, text.replacen("\n8\n", "\n4\n", 1)).unwrap();
+        assert!(Simulation::import_cpp(&model, file, 123)
+            .err()
+            .unwrap()
+            .contains("conversion length"));
+    }
+
+    #[test]
+    fn malformed_surface_pair_restart_is_rejected() {
+        let tmp = prepare("cycle");
+        let model = Model::load(tmp.input()).unwrap();
+        let source = fs::read_to_string(Path::new(BRIDGE).join("plane-1.txt")).unwrap();
+        let file = tmp.0.join("restart.dat");
+        for (before, after) in [
+            ("numLipids = 2", "numLipids = 1"),
+            ("implicitLipidsParams = 0 1", "implicitLipidsParams = 0 0"),
+            ("\n1 0 0 1 0 0 500", "\n0 0 0 1 0 0 500"),
+            (
+                "0.00010000000000000000 1 0 0 0 0\n",
+                "0.00010000000000000000 0 0 0 0 0\n",
+            ),
+            ("\n0 0 1\n0\n", "\n0 0 0\n0\n"),
+            (
+                "1.00000000000000000000 1.00000000000000000000 0.00000000000000000000\n",
+                "1 1 1\n",
+            ),
+            ("0.40760312721463598518", "0.401"),
+            ("\n4.00000000000000000000\n", "\n4.1\n"),
+            ("0 1 20\n0 0", "0 1 20\n1 0"),
+        ] {
+            assert!(source.contains(before), "{before}");
+            fs::write(&file, source.replacen(before, after, 1)).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &file, 1).is_err(),
+                "{before}"
+            );
+        }
+    }
+
     #[test]
     fn planar_contact_and_bound_motion() {
         compare("contact", 1, 123);

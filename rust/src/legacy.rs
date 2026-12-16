@@ -114,11 +114,11 @@ impl<'a> Simulation<'a> {
         Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?)
     }
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
-        let planar = model.independent_plane();
+        let planar = model.is_planar();
         let flag = if planar { "1" } else { "0" };
         if model.uses_dynamic_pairs() && !model.supports_serial_pairs() {
             return Err(
-                "C++ pair import requires stateless bulk point pairs with fixed population".into(),
+                "C++ pair import requires stateless bulk, planar or mixed point pairs with fixed population".into(),
             );
         }
         if model
@@ -153,7 +153,7 @@ impl<'a> Simulation<'a> {
             .map_err(|_| "invalid currItr")?;
         if iteration > model.last_iteration()
             || index(parameter("numMolTypes")?)? != model.templates.len()
-            || index(parameter("numLipids")?)? != if planar { model.templates[0].copies } else { 0 }
+            || index(parameter("numLipids")?)? != model.serial_lipids()
             || finite(parameter("timestep")?)? != model.dt
             || Rows(parameter("simulDimensions")?.lines()).vector()? != model.size
         {
@@ -189,7 +189,7 @@ impl<'a> Simulation<'a> {
             }
             templates.row()?; // copies, mass and radius
             let flags = templates.fields::<11>()?;
-            if flags[..2] != [flag, "0"]
+            if flags[..2] != [if t.planar { "1" } else { "0" }, "0"]
                 || flags[4..6] != ["0", "0"]
                 || flags[7..10] != ["0", "0", "0"]
             {
@@ -243,6 +243,13 @@ impl<'a> Simulation<'a> {
             if index(parameter("numTotalSpecies")?)? != model.templates.len() + rules.entries.len()
             {
                 return Err("invalid C++ species count".into());
+            }
+            if counts[1..]
+                .iter()
+                .zip(&model.templates)
+                .any(|(&n, t)| t.planar && n != t.copies)
+            {
+                return Err("wrong C++ planar pair population".into());
             }
             let rows = [
                 section("Reactions")?,

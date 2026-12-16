@@ -27,6 +27,8 @@ cp --parents rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
 cp --parents rust/tests/fixtures/implicit/{cycle.inp,cycle.txt,population.inp} rust/tests/fixtures/sphere_rod/large-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol sample_inputs/testAdd/sphere/{A,M}.mol "$run/source/"
 cp --parents rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} rust/tests/fixtures/turnover/bound_parent.{inp,txt} rust/tests/fixtures/sites/{hexamer-cycle,homoTrimer-contact}.{inp,txt} sample_inputs/VALIDATE_SUITE/{homoTrimer,clock_model,hexamer}/*.mol "$run/source/"
 cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol,*.links,crossing.txt} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
+cp --parents rust/tests/fixtures/{plane,mixed}/cycle.inp rust/tests/fixtures/serial_plane_pairs/*-1.{txt,bin} \
+    sample_inputs/VALIDATE_SUITE/bimolecular_reversible/{rev_2D,rev_3Dto2D}/*.mol "$run/source/"
 cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j1 --locked --offline
@@ -169,6 +171,16 @@ compare_segment directory -f "$base/pair/short.inp" --template-dir "$run/models/
 compare_segment export "${point[@]}" -s 123 --coordinate "$base/pair/contact.txt" --until 3 --export-cpp
 dir="$run/results/export-mpi"
 compare_segment import "${point[@]}" --import-cpp "$dir/restart.dat" --cpp-rng "$dir/rng_state" --export-cpp
+for key in plane mixed;do
+    dir=rev_2D
+    if [[ "$key" == mixed ]];then dir=rev_3Dto2D;fi
+    checkpoint="$base/serial_plane_pairs/$key-1"
+    args=(-f "$base/$key/cycle.inp" --template-dir "$templates/bimolecular_reversible/$dir"
+          --import-cpp "$checkpoint.txt" --cpp-rng "$checkpoint.bin" --export-cpp)
+    compare_segment "$key-bridge" "${args[@]}"
+    "${launch[@]}" -np 2 "$parallel" "${args[@]}" --local-contacts --out "$run/results/$key-local"
+    diff -qr "$run/results/$key-bridge-serial" "$run/results/$key-local"
+done
 if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/rigid/model.inp" --out "$run/invalid" --export-cpp >"$run/badexport.log" 2>&1; then
     echo "unsupported C++ export accepted"
     exit 1

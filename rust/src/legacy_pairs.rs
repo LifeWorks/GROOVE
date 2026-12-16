@@ -1,4 +1,4 @@
-//! Serial 8159fc9 checkpoints for reversible point pairs in a box or sphere.
+//! Serial 8159fc9 checkpoints for reversible point pairs in a box, on a plane or in a sphere.
 use super::{finite, index, Model, Particle, Result, Rng, Rows, Simulation};
 use crate::{
     binding::History, complex::Complexes, events::Associations, input::nonnegative,
@@ -7,14 +7,37 @@ use crate::{
 use std::collections::{BTreeMap, BTreeSet};
 
 impl Model {
+    pub(crate) fn serial_lipids(&self) -> usize {
+        self.templates
+            .iter()
+            .filter(|t| t.planar)
+            .map(|t| t.copies)
+            .sum()
+    }
+    // The native point counter stores one dimer total. A model must
+    // therefore populate exactly one serial dimension histogram.
+    pub(crate) fn serial_pair_dimension(&self) -> usize {
+        if self.is_planar() {
+            2
+        } else {
+            usize::from(self.is_mixed())
+        }
+    }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
             !rules.population.active()
-                && rules.entries.iter().all(|r| r.coupling.is_none())
+                && rules.entries.iter().all(|r| {
+                    r.coupling.is_none()
+                        && r.reactants
+                            .iter()
+                            .filter(|p| self.templates[p.kind].planar)
+                            .count()
+                            == self.serial_pair_dimension()
+                })
                 && self
                     .templates
                     .iter()
-                    .all(|t| !t.planar && !t.implicit && t.sites[0].states.is_empty())
+                    .all(|t| !t.implicit && t.sites[0].states.is_empty())
         })
     }
 }
@@ -82,7 +105,12 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 {
                     return Err("C++ pair product mismatch".into());
                 }
-                nonnegative(rows.row()?)?; // derived surface length
+                let length = nonnegative(rows.row()?)?;
+                if model.is_planar()
+                    && (length - rule.surface_length).abs() > 1e-12 * rule.surface_length
+                {
+                    return Err("C++ surface conversion length mismatch".into());
+                }
                 nonnegative(rows.row()?)?; // derived area
                 let [radius, angles @ ..] = rows.fields::<6>()?;
                 if finite(radius)? != rule.kernel.radius()
@@ -195,7 +223,12 @@ impl Points {
             let kind = index(kind)?;
             let t = model.templates.get(kind).ok_or("invalid C++ point type")?;
             let [mass, flags @ ..] = rows.fields::<6>()?;
-            if index(id)? != i || empty != "0" || flags != ["0"; 5] || finite(mass)? != t.mass {
+            if index(id)? != i
+                || empty != "0"
+                || flags[0] != if t.planar { "1" } else { "0" }
+                || flags[1..] != ["0"; 4]
+                || finite(mass)? != t.mass
+            {
                 return Err("invalid C++ point record".into());
             }
             let center = rows.vector()?;
@@ -263,7 +296,8 @@ impl Points {
         Ok(points)
     }
 
-    fn groups(&self, mut rows: Rows<'_>, types: usize) -> Result<()> {
+    fn groups(&self, mut rows: Rows<'_>, model: &Model) -> Result<()> {
+        let types = model.templates.len();
         let [slots, active] = rows.fields()?;
         if slots != active {
             return Err("empty C++ complex slots".into());
@@ -278,11 +312,11 @@ impl Points {
             {
                 return Err("invalid C++ complex".into());
             }
-            rows.expect("0 0 0")?;
+            let [first, second, surface] = rows.fields()?;
             rows.expect("0")?;
-            for _ in 0..3 {
-                rows.vector()?;
-            }
+            let center = rows.vector()?;
+            let d = rows.vector()?;
+            let dr = rows.vector()?;
             let members = rows.indices()?;
             if !(1..=2).contains(&members.len()) {
                 return Err("invalid C++ complex size".into());
@@ -298,6 +332,23 @@ impl Points {
                 }
                 actual[self.particles[i].kind] += 1;
                 seen[i] = true;
+            }
+            let planar = members
+                .iter()
+                .any(|&i| model.templates[self.particles[i].kind].planar);
+            if [first, second] != ["0", "0"] || surface != if planar { "1" } else { "0" } {
+                return Err("C++ complex surface flag mismatch".into());
+            }
+            if planar {
+                let body = crate::rigid::component(model, &self.particles, &members)?;
+                let close = |a: [f64; 3], b: [f64; 3]| {
+                    a.iter()
+                        .zip(b)
+                        .all(|(&x, y)| (x - y).abs() <= 1e-10 * y.abs().max(1.))
+                };
+                if !close(center, body.center) || !close(d, body.d) || !close(dr, body.dr) {
+                    return Err("C++ planar pair center or mobility mismatch".into());
+                }
             }
             if rows.indices()? != actual || rows.indices()?.len() != types {
                 return Err("C++ complex composition mismatch".into());
@@ -368,9 +419,11 @@ impl Points {
             let (a, b) = (&self.particles[i], &self.particles[j]);
             let entry = rules.lookup(a, b).ok_or("unknown C++ encounter pair")?;
             let event = entry.kernel.weighted(distance, weight)?;
-            if !(0.0..=1.).contains(&survival)
-                || (1. - event.probability() - survival).abs() > 1e-10
-            {
+            // Recompute, never install the legacy probability. The
+            // planar direct integral can be slightly negative at the
+            // outer grid edge, even for an intact file (TESTING.md).
+            let planar = matches!(entry.kernel, crate::pair::Kernel::Surface(_));
+            if !compatible_survival(planar, event.probability(), survival) {
                 return Err("invalid C++ encounter survival".into());
             }
             // Serial output retains pre-capture encounters until the next step.
@@ -382,7 +435,22 @@ impl Points {
     }
 }
 
-fn counters(mut rows: Rows<'_>, iteration: u64, points: u64, bonds: u64) -> Result<Associations> {
+fn compatible_survival(planar: bool, probability: f64, stored: f64) -> bool {
+    let (maximum, tolerance) = if planar {
+        (1. + 1e-6, 1e-4)
+    } else {
+        (1., 1e-10)
+    };
+    (0. ..=maximum).contains(&stored) && (1. - probability - stored).abs() <= tolerance
+}
+
+fn counters(
+    mut rows: Rows<'_>,
+    iteration: u64,
+    points: u64,
+    bonds: u64,
+    dimension: usize,
+) -> Result<Associations> {
     let [a, b, c, d, e, f, g, count, width] = rows.fields()?;
     let total = count
         .parse::<u64>()
@@ -394,7 +462,8 @@ fn counters(mut rows: Rows<'_>, iteration: u64, points: u64, bonds: u64) -> Resu
     {
         return Err("invalid C++ association counters".into());
     }
-    for first in [count, "0", "0"] {
+    for row in 0..3 {
+        let first = if row == dimension { count } else { "0" };
         let mut expected = ["0"; 20];
         expected[0] = first;
         if rows.fields()? != expected {
@@ -427,7 +496,7 @@ pub(super) fn import<'a>(
         }
     };
     let points = Points::read(molecules, model, counts)?;
-    points.groups(groups, counts.len())?;
+    points.groups(groups, model)?;
     observables.expect("0")?;
     observables.finish()?;
     let complexes = points.bonds(lists, model, rules)?;
@@ -439,7 +508,13 @@ pub(super) fn import<'a>(
         None => points.history(rules)?,
     };
     let next_id = points.particles.len() as u64;
-    let associations = counters(events, iteration, next_id, complexes.len() as u64)?;
+    let associations = counters(
+        events,
+        iteration,
+        next_id,
+        complexes.len() as u64,
+        model.serial_pair_dimension(),
+    )?;
     let sim = Simulation {
         model,
         iteration,
@@ -455,4 +530,25 @@ pub(super) fn import<'a>(
     };
     sim.validate_pairs()?;
     Ok(sim)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::compatible_survival;
+
+    #[test]
+    fn planar_import_tolerates_only_small_serial_tail_errors() {
+        // Reference population steps 2 (IDs 119,1370) and 8 (377,910).
+        for (expected, stored) in [
+            (0.9999997240619692, 1.000000112946531),
+            (0.9999998944469958, 0.9999289270700652),
+        ] {
+            assert!(compatible_survival(true, 1. - expected, stored));
+            assert!(!compatible_survival(false, 1. - expected, stored));
+        }
+        for bad in [1.000002, 0.9998, -1e-10, f64::NAN, f64::INFINITY] {
+            assert!(!compatible_survival(true, 0., bad));
+        }
+        assert!(!compatible_survival(true, 1., -1e-10));
+    }
 }

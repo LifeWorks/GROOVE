@@ -202,7 +202,7 @@ fn explicit_export_includes_gsl_when_regular_rng_output_is_off() {
 
 #[test]
 fn unsupported_exports_fail_before_creating_output() {
-    for case in ["homoTrimer", "bimolecular_reversible/rev_2D"] {
+    for case in ["homoTrimer", "implicit_lipid"] {
         let tmp = Temp::case(case);
         let o = tmp
             .cmd()

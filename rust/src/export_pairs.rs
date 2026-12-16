@@ -1,6 +1,6 @@
-//! Serial checkpoint sections specific to stateless box point pairs.
+//! Serial checkpoint sections specific to stateless point pairs.
 use super::{vector, Simulation};
-use crate::{reaction::PairRules, rigid::Body, spatial::distance, Encounter, ParticleId};
+use crate::{reaction::PairRules, spatial::distance, Encounter, ParticleId};
 use std::io::{self, Write};
 
 pub(super) fn list(out: &mut impl Write, values: &[usize]) -> io::Result<()> {
@@ -52,7 +52,7 @@ impl Simulation<'_> {
                     writeln!(
                         out,
                         "{}\n{}\n{r} nan nan nan nan nan",
-                        2. * r,
+                        rule.surface_length,
                         4. * std::f64::consts::PI * r * r
                     )?;
                     writeln!(out, "0 0 1\n0 0 1\n0\n0")?;
@@ -162,8 +162,10 @@ impl Simulation<'_> {
             let bin = x + dims[0] * (y + z * dims[1]);
             writeln!(
                 out,
-                "{i} 0 {} {k} {bin}\n{} 0 0 0 0 0",
-                membership[i], t.mass
+                "{i} 0 {} {k} {bin}\n{} {} 0 0 0 0",
+                membership[i],
+                t.mass,
+                u8::from(t.planar)
             )?;
             vector(out, p.center)?;
             if let Some((j, rule)) = bonds[i] {
@@ -184,20 +186,22 @@ impl Simulation<'_> {
         for (i, members) in groups.iter().enumerate() {
             let mut mass = 0.;
             let mut counts = vec![0; types];
-            let body = Body::properties(members.iter().map(|&j| {
-                let p = &self.particles[j];
-                let t = &self.model.templates[p.kind];
-                counts[p.kind] += 1;
+            let mut planar = false;
+            for &j in members {
+                let kind = self.particles[j].kind;
+                let t = &self.model.templates[kind];
+                counts[kind] += 1;
                 mass += t.mass;
-                (p.center, t.mass, t.d, t.dr)
-            }))
-            .map_err(io::Error::other)?;
+                planar |= t.planar;
+            }
+            let body = crate::rigid::component(self.model, &self.particles, members)
+                .map_err(io::Error::other)?;
             let radius = members
                 .iter()
                 .map(|&j| distance(self.particles[j].center, body.center))
                 .fold(0., f64::max)
                 + 0.0001;
-            writeln!(out, "{i} 0 {radius} {mass}\n0 0 0\n0")?;
+            writeln!(out, "{i} 0 {radius} {mass}\n0 0 {}\n0", u8::from(planar))?;
             vector(out, body.center)?;
             vector(out, body.d)?;
             vector(out, body.dr)?;
@@ -208,7 +212,12 @@ impl Simulation<'_> {
         let total = self.associations.total;
         writeln!(out, "0\n#Observables\n0\n#counterArrays.NLoops .nCancels")?;
         writeln!(out, "0 0 0 0 0 0 0 {total} 20")?;
-        for first in [total, 0, 0] {
+        for row in 0..3 {
+            let first = if row == self.model.serial_pair_dimension() {
+                total
+            } else {
+                0
+            };
             writeln!(out, "{first}{}", " 0".repeat(19))?;
         }
         writeln!(out, "#counterArrays.bindPairList\n{}", pools.len())?;

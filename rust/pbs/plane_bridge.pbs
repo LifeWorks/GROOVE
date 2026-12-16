@@ -1,0 +1,81 @@
+#!/bin/bash
+#PBS -N nerdss-flatpair
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ulimit -c 0
+ref="$PWD/target/pbs/${SOURCE_JOB:?}"
+exe="$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$exe"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_bridge.pbs rust/pbs/plane_history.py "$run/source"
+cp -R rust/src "$run/source/rust/"
+case "${POPULATION:-0}" in
+    0) case_name=cycle ;;
+    1) case_name=population ;;
+    *) exit 2 ;;
+esac
+for key in mixed plane;do
+    if [[ "$key" == plane ]];then job=${PLANAR_JOB:?};else job=${MIXED_JOB:?};fi
+    base="$PWD/target/pbs/$job"
+    grep -qx 'exit=0' "$base/job.log"
+    echo "$key $job"
+    mkdir -p "$run/source/$key/RESTARTS"
+    cp "$base/$case_name/"{*.mol,cpp.inp} "$run/source/$key/"
+    if [[ "$case_name" == cycle ]];then cp "$base/cycle/start.txt" "$run/source/$key/";fi
+    cp "$base/$case_name/RESTARTS/"{restart*.dat,rng_state*} "$run/source/$key/RESTARTS/"
+done
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked -j1 --bin nerdss-rs
+rust="$run/cargo/debug/nerdss-rs"
+for key in mixed plane;do
+    model="$run/source/$key"
+    root="$run/$key"
+    mkdir "$root"
+    seed=123
+    args=()
+    if [[ "$case_name" == cycle ]];then
+        if [[ "$key" == plane ]];then seed=1;fi
+        args=(-c "$model/start.txt")
+    fi
+    "$rust" -f "$model/cpp.inp" -s "$seed" "${args[@]}" --export-cpp --out "$root/full"
+    for step in {1..10};do
+        src="$model/RESTARTS"
+        cmp "$src/rng_state$step" "$root/full/RESTARTS/rng_state$step"
+        "$rust" -f "$model/cpp.inp" --import-cpp "$src/restart$step.dat" \
+            --cpp-rng "$src/rng_state$step" --out "$root/continued$step"
+        cmp "$root/continued$step/rng_state" "$root/full/rng_state"
+        cmp "$root/continued$step/final_coords.xyz" "$root/full/final_coords.xyz"
+        echo "verified import $key $step"
+    done
+    if [[ "$case_name" == population ]];then continue;fi
+    for step in 9 8;do
+        for mode in serial native;do
+            dir="$root/$mode$step"
+            mkdir "$dir"
+            src="$model/RESTARTS"
+            if [[ "$mode" == native ]];then src="$root/full/RESTARTS";fi
+            cp "$src/restart$step.dat" "$dir/restart.dat"
+            cp "$src/rng_state$step" "$dir/rng_state"
+            (cd "$dir" && timeout --kill-after=5s 540s "$exe" -r restart.dat -s "$seed" >restart.log 2>&1)
+        done
+        for f in rng_state trajectory.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat;do
+            cmp "$root/serial$step/DATA/$f" "$root/native$step/DATA/$f"
+        done
+        cmp "$root/full/rng_state" "$root/native$step/DATA/rng_state"
+        echo "verified export $key $step"
+    done
+done
+if [[ "$case_name" == population ]];then python3 -B rust/pbs/plane_history.py "$run";fi
+sha256sum --check --quiet "$run/manifest.sha256"

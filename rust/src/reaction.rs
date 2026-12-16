@@ -459,6 +459,7 @@ pub(crate) struct PairRule {
     pub kernel: crate::pair::Kernel,
     // Intrinsic rates in the serial restart convention, before symmetry correction.
     pub serial_rates: [f64; 2],
+    pub surface_length: f64,
     pub same_complex_radius: f64,
     pub off: f64,
     pub product: String,
@@ -536,6 +537,7 @@ impl PairRule {
         };
         let off = probability(release, dt);
         let [first, second] = kinds.map(|k| &templates[k]);
+        let mut conversion_length = 2. * sigma;
         let kernel = if first.planar != second.planar {
             if macro_rates {
                 return Err("mixed dimensions require intrinsic rates".into());
@@ -548,10 +550,10 @@ impl PairRule {
             if macro_rates {
                 return Err("planar pairs require intrinsic rates".into());
             }
-            let length = surface_length(&mut fields, sigma)?;
+            conversion_length = surface_length(&mut fields, sigma)?;
             let d = crate::plane::quantize(diffusion);
             crate::pair::Kernel::Surface(
-                crate::plane::Plane::new(sigma, d, dt, rate / length)?.into(),
+                crate::plane::Plane::new(sigma, d, dt, rate / conversion_length)?.into(),
             )
         } else {
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
@@ -562,6 +564,7 @@ impl PairRule {
             coupling,
             kernel,
             serial_rates: [rate / factor, release],
+            surface_length: conversion_length,
             same_complex_radius,
             off,
             product: product.to_string(),

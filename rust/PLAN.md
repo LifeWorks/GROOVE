@@ -547,3 +547,7 @@ Add one reproducible PBS job to exercise all 23 unmodified validation inputs at 
 ### Explicit plane checkpoint bridge for point pairs
 
 Check the original serial restart records for all-planar and mixed-dimensional pairs against the existing bulk bridge. Cover membrane counts, per-type and per-particle flags, surface membership of complexes, mobility, surface length, history and observation counters. Test the original C++ checkpoint reader in both directions with free and bound states. Require geometry validation, reject conflicting records and keep existing unsupported combinations explicit.
+
+### Offline package integration
+
+Verify the serial and MPI distributions from a committed snapshot after the checkpoint and reader updates. Include one explicit plane example with a reference state and its matching RNG. Test imports and re-exports against native restarts, explicit template resolution, local MPI contact searches and rank-frame merging in the extracted directory. Keep the ordinary serial example and plain MPI continuation as controls. Recheck archive hashes and record the source revision and build IDs. Do not install or publish artifacts.
