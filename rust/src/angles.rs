@@ -101,6 +101,54 @@ fn world_normal(base: &[Vec3], offsets: &[Vec3], normal: Vec3) -> Result<Vec3> {
     Err("normal requires two non-collinear template sites".into())
 }
 
+/// Recover a template-to-world quaternion from the stored rigid pose.
+/// A point has no orientation. Collinear sites determine only one axis.
+pub(crate) fn pose_quaternion(t: &crate::input::Template, offsets: &[Vec3]) -> Result<[f64; 4]> {
+    let Some(i) = t.sites.iter().position(|s| unit(s.offset).is_ok()) else {
+        return Ok([1., 0., 0., 0.]);
+    };
+    let from = unit(t.sites[i].offset)?;
+    let to = unit(offsets[i])?;
+    let axis = cross(from, to);
+    let turn = |[x, y, z]: Vec3, angle: f64| {
+        let (s, c) = (angle * 0.5).sin_cos();
+        [c, x * s, y * s, z * s]
+    };
+    let mut q = if let Ok(direction) = unit(axis) {
+        turn(direction, distance(axis, [0.; 3]).atan2(dot(from, to)))
+    } else if dot(from, to) < 0. {
+        let other = if from[0].abs() < 0.8 {
+            [1., 0., 0.]
+        } else {
+            [0., 1., 0.]
+        };
+        turn(unit(cross(from, other))?, PI)
+    } else {
+        [1., 0., 0., 0.]
+    };
+    for (j, s) in t.sites.iter().enumerate() {
+        if let Ok(local) = frame(from, s.offset) {
+            let world = frame(to, offsets[j])?;
+            let u = rotate(q, local[1]);
+            let twist = dot(u, world[2]).atan2(dot(u, world[1]));
+            let [a, b, c, d] = turn(to, -twist);
+            let [w, x, y, z] = q;
+            q = [
+                a * w - b * x - c * y - d * z,
+                a * x + b * w + c * z - d * y,
+                a * y - b * z + c * w + d * x,
+                a * z + b * y - c * x + d * w,
+            ];
+            break;
+        }
+    }
+    // q and -q have the same action. Choose a deterministic hemisphere.
+    if q[0] < 0. {
+        q = q.map(|x| -x);
+    }
+    Ok(q)
+}
+
 // Sign matches calculate_omega and calculate_phi for an axis aligned
 // with +z. Projection via cross products also works along -z.
 fn signed(axis: Vec3, a: Vec3, b: Vec3) -> Result<f64> {
@@ -675,6 +723,40 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::{math::euler, Model, ParticleId};
+    #[test]
+    fn pose_reconstructs_every_site_including_degenerate_templates() {
+        let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut t = model.templates[1].clone();
+        let mut site = t.sites[0].clone();
+        t.sites.clear();
+        for offset in [
+            [0.; 3],
+            [0., 0., 0.5],
+            [0., 0., -2.],
+            [0.4, -0.3, 0.2],
+            [1., 2., -3.],
+        ] {
+            site.offset = offset;
+            t.sites.push(site.clone());
+            for q in [
+                [1., 0., 0., 0.],
+                [0., 1., 0., 0.],
+                euler([PI - 1e-7, 0., 0.]),
+                euler([0.8, -1.9, 2.6]),
+            ] {
+                let actual: Vec<_> = t.sites.iter().map(|s| rotate(q, s.offset)).collect();
+                let pose = pose_quaternion(&t, &actual).unwrap();
+                assert!(pose[0] >= 0.);
+                assert!((pose.iter().map(|x| x * x).sum::<f64>() - 1.).abs() < 1e-14);
+                if t.sites.len() == 1 {
+                    assert_eq!(pose, [1., 0., 0., 0.]);
+                }
+                for (s, v) in t.sites.iter().zip(actual) {
+                    assert!(distance(rotate(pose, s.offset), v) < 1e-10);
+                }
+            }
+        }
+    }
     fn setup(n: usize) -> ([Group; 2], AssociationAngles) {
         let groups = std::array::from_fn(|i| {
             let (center, offsets) = if i == 0 {

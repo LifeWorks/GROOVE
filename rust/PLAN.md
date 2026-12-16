@@ -252,3 +252,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Port the optional bondedComplexWrite interval, including schedule overrides, disabled output, absolute iterations on restart and final-segment JSON. Generate independent C++ fixtures for point pairs and oriented groups and inspect the downstream reader conventions before choosing tolerances.
 2. Write JSON without introducing a network or runtime dependency. Use deterministic member indexing, one row per physical bond, the original bond labels and parameters, translated coordinates and normalized quaternions. Validate coordinates by reconstructing every template site. Specify the ambiguous rotations for points and collinear templates and any limitations of the serial output.
 3. Verify output cadence, negative cases, exact native restart independence and JSON decoding. Run the full release suite on PBS.
+
+## Stage 7z verification order
+
+1. Exercise the cooperative three-site example on the unmodified serial reference. Record its 45 declarations, merged product count, shared observable and single-step output. Run short two-body traces with defined contacts as a separate check.
+2. Compile auxiliary-site conditions by site index for stateless bulk assemblies. Check symmetry when the endpoints are interchangeable, reversed products, overlapping rates, repeated sites, omitted sites and the highest supported index. Permit rate-only variants to reuse a previous matching product's geometry. Preserve the restrictions on membrane rules and on distinct off rates.
+3. Confirm the reference traces, exhaustive free/bound assignments, event counts and v7 restart. Regenerate the secondary inventory and review each change. Re-run the release suite on PBS.

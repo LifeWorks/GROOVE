@@ -34,6 +34,7 @@ pub struct Model {
     pub(crate) traj_write: u64,
     pub(crate) restart_write: u64,
     pub(crate) pdb_write: Option<u64>,
+    pub(crate) bonded_write: Option<u64>,
     pub(crate) transition_write: Option<u64>,
     pub(crate) checkpoint: Option<u64>,
     pub(crate) rng_write: bool,
@@ -209,6 +210,13 @@ fn interval(s: &str) -> Result<u64> {
         return Err("iteration count and intervals must be positive".into());
     }
     Ok(n)
+}
+fn optional_interval(s: &str) -> Result<Option<u64>> {
+    if s == "-1" {
+        Ok(None)
+    } else {
+        interval(s).map(Some)
+    }
 }
 fn array(s: &str) -> Result<Vec3> {
     let raw = s
@@ -491,13 +499,8 @@ impl Model {
                 "trajwrite" => self.traj_write = interval(&value)?,
                 "restartwrite" => self.restart_write = interval(&value)?,
                 "checkpoint" => self.checkpoint = Some(interval(&value)?),
-                "pdbwrite" => {
-                    self.pdb_write = if value == "-1" {
-                        None
-                    } else {
-                        Some(interval(&value)?)
-                    }
-                }
+                "pdbwrite" => self.pdb_write = optional_interval(&value)?,
+                "bondedcomplexwrite" => self.bonded_write = optional_interval(&value)?,
                 "rngwrite" => self.rng_write = parse_rng_write(&value)?,
                 "transitionwrite" if self.transition_write.is_some() => {
                     self.transition_write = Some(interval(&value)?)
@@ -574,6 +577,7 @@ impl Model {
             traj_write: base.traj_write,
             restart_write: base.restart_write,
             pdb_write: base.pdb_write,
+            bonded_write: base.bonded_write,
             checkpoint: base.checkpoint,
             rng_write: base.rng_write,
             transition_write: None,
@@ -600,11 +604,9 @@ impl Model {
         let time_write = interval(&take(&mut p, "timewrite")?)?;
         let traj_write = interval(&take(&mut p, "trajwrite")?)?;
         let restart_write = interval(&take(&mut p, "restartwrite")?)?;
-        let pdb_write = p
-            .remove("pdbwrite")
-            .filter(|v| v != "-1")
-            .map(|x| interval(&x))
-            .transpose()?;
+        let pdb_write = optional_interval(p.remove("pdbwrite").as_deref().unwrap_or("-1"))?;
+        let bonded_write =
+            optional_interval(p.remove("bondedcomplexwrite").as_deref().unwrap_or("-1"))?;
         let rng_write = p
             .remove("rngwrite")
             .map(|s| parse_rng_write(&s))
@@ -755,6 +757,7 @@ impl Model {
             rng_write,
             transition_write,
             pdb_write,
+            bonded_write,
             size,
             radius,
             templates,

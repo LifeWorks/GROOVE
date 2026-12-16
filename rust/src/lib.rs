@@ -9,6 +9,7 @@
 mod angles;
 mod assembly;
 mod binding;
+mod bonded;
 mod checkpoint;
 mod complex;
 mod coordinates;

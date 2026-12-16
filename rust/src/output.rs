@@ -271,6 +271,9 @@ impl Simulation<'_> {
         if self.model.rng_write {
             fs::create_dir(dir.join("RESTARTS")).map_err(io_err)?;
         }
+        if self.model.bonded_write.is_some() {
+            fs::create_dir(dir.join("COMPLEXES")).map_err(io_err)?;
+        }
         if self.model.pdb_write.is_some() {
             fs::create_dir(dir.join("PDB")).map_err(io_err)?;
         }
@@ -341,6 +344,13 @@ impl Simulation<'_> {
                     BufWriter::new(File::create(dir.join(format!("PDB/{i}.pdb"))).map_err(io_err)?);
                 self.pdb(&mut pdb).map_err(io_err)?;
                 pdb.flush().map_err(io_err)?;
+            }
+            if self
+                .model
+                .bonded_write
+                .is_some_and(|period| i == end || (i > start && i.is_multiple_of(period)))
+            {
+                self.write_bonded(&dir.join("COMPLEXES")).map_err(io_err)?;
             }
             let archive = i > start
                 && i.is_multiple_of(self.model.checkpoint.unwrap_or((self.model.n / 10).max(1)));

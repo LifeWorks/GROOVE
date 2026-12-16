@@ -464,3 +464,15 @@ Use matching completed job IDs. The serial job compares a scheduled restart at s
 ### Numbered C++ export
 
 The GSL tests resume both numbered checkpoint pairs at steps 17 and 34 for each population. They verify that the boundary is skipped on resumption and that the text, GSL and native terminal files match. The no-RNGwrite case checks the default interval at steps 4 and 8, including a zero-step continuation and an ordinary run without export. To exercise the scheduler wrapper, run the numbered import example in README.md with the successful export job ID. Compare restart.rsdat, restart.dat, rng_state and both files at step 34 against the original Rust output. The restarted directory should contain no numbered checkpoint at 17.
+
+### Bonded complex snapshots
+
+The quick suite checks absolute cadence, restart schedule changes, no output on invalid intervals, C++ export metadata, empty arrays, parallel bonds and local indexing across components. The pose test reconstructs points, collinear and nonplanar templates, including an exact half-turn. The full suite uses Python 3.8+ with its standard library to parse 12 snapshots and compare them with unmodified C++ output from job 311759.bcm11. To repeat the comparison locally after a debug build, use the first command below. To regenerate the fixtures, run the following two commands with a successful serial build ID and the resulting completed job ID respectively.
+
+```bash
+python3 -B rust/tests/check_bonded.py target/debug/nerdss-rs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/bonded.pbs
+python3 -B rust/tests/check_bonded.py --extract target/pbs/311759.bcm11
+```
+
+The three seed-123 cases cover a point pair, two different sites with asymmetric angles, and identical sites with repeated release. Require exactly 3, 6, 9 and 10.json. Compare parsed bond types, edge endpoints and names after indexing by centers within 1e-10 nm. For identical symmetric sites the endpoints may interchange. Accept either quaternion sign within Euclidean distance 1e-10 and require unit length within 1e-12. The serial comparison covers two-member groups. The fixed three-member component is a Rust-only test.

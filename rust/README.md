@@ -41,7 +41,7 @@ A successful comparison prints nothing. The default output is a new directory na
 ## Input and computation
 
 - Block and assignment keys are case insensitive. Names and state labels are case sensitive. Comments start with `#`. CRLF and scientific notation such as `3e4` are supported. Use `start` and `end` around parameters, boundaries, molecules and optional reactions.
-- Supply positive nItr, timeStep, timeWrite, trajWrite and restartWrite. Optional checkPoint and pdbWrite control additional snapshots and PDB output. Use positive intervals or omit the option. A pdbWrite of -1 disables PDB.
+- Supply positive nItr, timeStep, timeWrite, trajWrite and restartWrite. Optional checkPoint and pdbWrite control additional snapshots and PDB output. Use positive intervals or omit the option. A pdbWrite of -1 disables PDB. Set bondedComplexWrite to a positive interval to save [bonded groups](#bonded-complex-json).
 - For a box use a positive three-component waterBox in nm. For a sphere see [spherical confinement](#spherical-confinement). Explicit xBCtype, yBCtype and zBCtype accept reflect. The center is the origin. The solver constrains the center and all sites to the box. It rejects rotations that cannot fit. Only the dynamic point-pair model enforces a minimum distance between free sites that can react with each other.
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
@@ -336,7 +336,7 @@ target/debug/nerdss-rs -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$w
 cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng59.bin
 ```
 
-A schedule accepts nItr, timeWrite, trajWrite, restartWrite, checkPoint, pdbWrite, RNGwrite and transitionWrite for models already writing transitions. Omitted values use the base model settings. The default random-state cadence follows the active nItr when no checkPoint is set. Set pdbWrite to -1 to disable PDB output. The base fingerprint and snapshot version stay unchanged. On subsequent restarts supply a schedule whose deadline includes the checkpoint. You can change it again without replaying earlier schedules. A timeStep change, a new geometry or additional reactions cannot be applied this way.
+A schedule accepts nItr, timeWrite, trajWrite, restartWrite, checkPoint, pdbWrite, bondedComplexWrite, RNGwrite and transitionWrite for models already writing transitions. Omitted values use the base model settings. The default random-state cadence follows the active nItr when no checkPoint is set. Set pdbWrite to -1 to disable PDB output. The base fingerprint and snapshot version stay unchanged. On subsequent restarts supply a schedule whose deadline includes the checkpoint. You can change it again without replaying earlier schedules. A timeStep change, a new geometry or additional reactions cannot be applied this way.
 
 The species extension below uses the same `-a` slot. A v11 restart still requires its original species addition file. For PBS use `ADD=relative/path/to/schedule.inp` alongside INPUT, RESTART and optional UNTIL with `rust/pbs/run.pbs`.
 
@@ -377,6 +377,22 @@ target/debug/nerdss-rs -f "$work/base.inp" -a "$work/add.inp" -r "$work/start/re
 
 The sphere uses its physical surface area for the shared site density. Rejection sampling checks the center and both ends of every new rod. In the experimental pair geometry, two parallel rods on the surface have their outer sites at opposite ends of a chord of length sigma. A shared rotation about the sphere center moves the pair. The short serial addition traces test occupancy and single-rod transport. They do not establish C++ parity for joined pairs, which have separate geometric and conservation tests. The disk encounter kernel for two attached rods uses their 3D site separation as a local approximation.
 
+## Bonded complex JSON
+
+Set `bondedComplexWrite = 3` under parameters to write snapshots every third step and at the end of a segment. A restart uses absolute iteration numbers and skips its starting step unless it is also the final step. Omission on fresh input or an explicit -1 disables JSON. A parameter-only addition can enable or disable it for the continuation.
+
+```bash
+work=$(mktemp -d)
+cp rust/tests/fixtures/pair/*.mol "$work/"
+cp rust/tests/fixtures/bonded/pair/{short.inp,start.txt} "$work/"
+target/debug/nerdss-rs -f "$work/short.inp" -c "$work/start.txt" -s 123 --out "$work/out"
+cat "$work/out/COMPLEXES/3.json"
+```
+
+This writes 3, 6, 9 and 10.json. The array contains one object per connected group of explicitly bonded particles. With no such group it is empty. Single particles attached only to an implicit surface are omitted. Use the zero-based molindex1 and molindex2 in each bond to index names, coords and rotations within its group. Rust orders members by particle ID and aligns the first endpoint with the first reactant. C++ member order can differ. Each physical bond occurs once, even in a loop. Fixed links use a local type named `fixed_i_site_j_site` with the measured distance as sigma and unconstrained angles.
+
+Coordinates are centers in nm shifted by half the box size. Rotate each template offset by the unit quaternion [w,x,y,z] and add that center. A point gets identity. Collinear sites determine one axis, so the writer uses the shortest turn with a deterministic perpendicular axis for a half-turn. Angle entries of null are unconstrained. Use restart.rsdat for continuation, since JSON omits stable IDs and random state.
+
 ## Files and restart behavior
 
 | File | Contents |
@@ -386,6 +402,7 @@ The sphere uses its physical surface area for the shared site density. Rejection
 | `trajectory.xyz` | Live coordinate row count, iteration line, centers and sites in nm. Labels use up to four characters. |
 | `initial_crds.xyz`, `final_coords.xyz` | Segment endpoints with full type names. |
 | `system.psf` | Initial segment topology with visualization bonds and current links. It becomes stale if population or links change. |
+| `COMPLEXES/N.json` | Optional bonded groups, local edges, bond parameters, centers and orientations. |
 | `PDB/N.pdb` | Optional frames shifted by half the box, rounded to one decimal. The B-factor column groups component members. |
 | `bound_pair_time.dat` | Current bound counts by unordered pair of particle types, followed by cumulative association statistics. Single-site point models have no loops or rejected orientation changes. |
 | `event_counters_time.dat` | Time block for each count sample. Once positive, the cumulative number of 3D, 2D or 3Dto2D dimer formations appears below the time. Dissociation leaves the cumulative count unchanged. Fixed links contribute no association events. |

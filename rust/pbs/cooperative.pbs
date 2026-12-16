@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N nerdss-coop
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the serial reference job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+src=sample_inputs/clathrin_coat/cooperative_flat_clat.dir
+sha256sum "$ref/bin/nerdss" "$src"/{clat.mol,parms.inp} rust/pbs/{cooperative,point_reference,extract}.py
+mkdir "$run/original"
+cp "$src"/{clat.mol,parms.inp} "$run/original/"
+# Serial nItr / 10 is zero for this two-iteration example.
+sed -i '/start parameters/a\    checkPoint = 1\n    transitionWrite = 1' "$run/original/parms.inp"
+(cd "$run/original" && "$ref/bin/nerdss" -f parms.inp -s 123 >cpp.log 2>&1)
+python3 -B rust/pbs/cooperative.py "$run" "$ref/bin/nerdss"
