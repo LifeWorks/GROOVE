@@ -1,0 +1,54 @@
+#!/bin/bash
+#PBS -N nerdss-angles
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply serial reference job ID}"
+rod="$PWD/target/pbs/${ROD_JOB:?supply sphere rod job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+grep -qx 'exit=0' "$rod/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+# Instrument only private copies in the job directory. Require identical XYZ.
+python3 - "$run" <<'PY'
+from pathlib import Path
+import sys
+
+run = Path(sys.argv[1])
+path = Path("src/reactions/associate_ImplicitLipid_sphere.cpp")
+s = path.read_text()
+a = s.index("    // orientation corrections")
+s = s[:a] + """
+    auto report = [&](int stage) {
+        std::cerr << std::setprecision(17) << iter << " " << stage;
+        for (auto v : {reactMol1.tmpComCoord,reactIface1,reactMol2.tmpComCoord,reactIface2})
+            std::cerr << " " << v.x << " " << v.y << " " << v.z;
+        std::cerr << std::endl;
+    };
+""" + s[a:]
+for stage, marker in enumerate(["        theta_rotation(reactIface1", "        theta_rotation(reactIface2",
+                                "        // OMEGA", "        Quat memRot =", "        double lamda ="]):
+    assert s.count(marker) == 1
+    s = s.replace(marker, f"        report({stage});\n" + marker)
+(run / path.name).write_text(s)
+PY
+objects=()
+for obj in "$ref"/obj/*/*.o; do
+    if [[ "$obj" != */associate_ImplicitLipid_sphere.o ]]; then objects+=("$obj");fi
+done
+g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) EXEs/nerdss.cpp "$run/associate_ImplicitLipid_sphere.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/nerdss"
+for name in small-cycle large-cycle; do
+    mkdir "$run/$name"
+    cp "$rod/$name"/{cpp.inp,start.txt,*.mol} "$run/$name"
+    (cd "$run/$name" && ../nerdss -f cpp.inp -s 123 -c start.txt >output.log 2>angles.txt)
+    cmp "$run/$name/DATA/trajectory.xyz" "$rod/$name/DATA/trajectory.xyz"
+done
+python3 -B rust/pbs/sphere_angles.py "$run"

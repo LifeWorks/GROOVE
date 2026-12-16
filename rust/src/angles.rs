@@ -372,6 +372,19 @@ pub(crate) fn spherical_capture(
     }
     // Restore the inward normal of the temporary partner around its
     // center, then put the binding site on the physical wall.
+    restore_inward(&mut groups, pivot, outward)?;
+    let anchor = groups[0].anchor();
+    p.offsets = std::mem::take(&mut groups[0].members[0].1.offsets);
+    p.center = sub(
+        unit(anchor)?.map(|v| v * sphere.radius),
+        p.offsets[sphere.site],
+    );
+    Ok(())
+}
+
+// Use directions here. An absolute tolerance on a short partner leg can
+// accept both signs of a small rotation even when the rod visibly tilts.
+fn restore_inward(groups: &mut [Group; 2], pivot: Vec3, outward: Vec3) -> Result<()> {
     let inward = outward.map(|v| -v);
     let leg = unit(groups[1].leg())?;
     let rotation = cross(leg, inward);
@@ -384,12 +397,6 @@ pub(crate) fn spherical_capture(
         let axis = unit(cross(leg, sub(groups[0].anchor(), groups[1].anchor())))?;
         groups[0].turn(pivot, axis, PI);
     }
-    let anchor = groups[0].anchor();
-    p.offsets = std::mem::take(&mut groups[0].members[0].1.offsets);
-    p.center = sub(
-        unit(anchor)?.map(|v| v * sphere.radius),
-        p.offsets[sphere.site],
-    );
     Ok(())
 }
 
@@ -708,6 +715,24 @@ mod tests {
         };
         (groups, angles)
     }
+    #[test]
+    fn short_partner_leg_resolves_the_sign_of_a_small_turn() {
+        let pivot = [0., 0., 342.0001];
+        let outward = [0., 0., 1.];
+        for theta in [4.97e-5_f64, -4.97e-5, 0.] {
+            let (mut groups, _) = setup(2);
+            let (s, c) = theta.sin_cos();
+            let direction = [s, 0., c];
+            groups[1].members[0].1.center = pivot;
+            groups[1].members[0].1.offsets[0] = direction.map(|x| -0.0001 * x);
+            groups[0].members[0].1.center = sub(pivot, direction);
+            groups[0].members[0].1.offsets[0] = direction.map(|x| 0.1 * x);
+            restore_inward(&mut groups, pivot, outward).unwrap();
+            assert!(distance(groups[0].leg(), [0., 0., 0.1]) < 1e-14);
+            assert!(distance(groups[0].members[0].1.center, sub(pivot, outward)) < 1e-12);
+        }
+    }
+
     fn coordinates(groups: &[Group; 2]) -> Vec<Vec3> {
         groups
             .iter()

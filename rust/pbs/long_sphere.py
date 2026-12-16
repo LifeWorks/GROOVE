@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import traceback
 
 from sphere_rod import cases, prepare
 
@@ -82,8 +83,14 @@ if __name__ == "__main__":
                     try:
                         values = probe(run / name, cpp, rust, label, mode, seed)
                         print(*values, sep="\t", file=output, flush=True)
+                        assert values[3] == values[4] and values[5] == values[6]
+                        assert values[7] == 0 and values[8] == 1
+                        # Regression ceilings for these fixed seeds and printed coordinates.
+                        limit = 1.01e-6 if mode == "capture" else (0.00025 if label == "small" else 0.053)
+                        assert float(values[9]) <= limit, (values[9], limit)
                     except (AssertionError, ValueError, subprocess.SubprocessError, OSError) as error:
                         print(name, repr(error), flush=True)
+                        traceback.print_exc()
                         failed.append(name)
     if failed:
         raise SystemExit(f"failed probes: {failed}")

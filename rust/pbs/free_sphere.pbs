@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N nerdss-freesph
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the reference job ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss" rust/pbs/{free_sphere.py,point_reference.py,extract.py} sample_inputs/VALIDATE_SUITE/{unimolecular_reverse,create_destroy}/*.mol rust/tests/fixtures/{unimolecular_reverse,create_destroy}/short.inp
+ulimit -c 0
+# In the no-surface case the serial program stops after frame zero.
+# Skip its implicit-only lookup when the implicit surface is absent.
+sed '/^            for (int RS3Dindex = 0; RS3Dindex < 100; RS3Dindex++) {/s/for (/if (membraneObject.implicitLipid) for (/' EXEs/nerdss.cpp >"$run/nerdss.cpp"
+diff -u EXEs/nerdss.cpp "$run/nerdss.cpp" >"$run/guard.diff" || test "$?" -eq 1
+test "$(grep -c '^+ ' "$run/guard.diff")" = 1
+cat "$run/guard.diff"
+g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) "$run/nerdss.cpp" "$ref"/obj/*/*.o $(gsl-config --libs) -o "$run/nerdss"
+python3 -B rust/pbs/free_sphere.py "$run" "$run/nerdss"

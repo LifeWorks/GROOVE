@@ -345,7 +345,29 @@ qsub rust/pbs/validation.pbs
 
 Use completed job IDs for the serial executable and its two-radius traces. At each radius compare a freely initialized rod, a near-wall start, 100 rods, rapid attachment and repeated release. Verify the two ends, center, event tables, counts and random cursor. Check every printed step against the reference and restore from each native snapshot. The two 100-rod regressions and the unmodified inputs run on PBS.
 
-Keep the original XYZ and digest for three single-rod cases. For a differing hash confirm the hash against the saved C++ frame, require the same row order, labels and step, and compare every Cartesian component in nm. At 341 nm the persistent capture frame at step 7 differs by one printed unit (0.000001 nm). Following repeated releases the largest measured deviations at 70 and 341 nm were 0.000009 and 0.000280 nm. The tests allow 0.000010 nm from step 4 and 0.000300 nm from step 3 respectively. The sign test in the serial normal-alignment routine did not explain the difference. The cause remains open. Other frames require exact hashes. No tolerance applies to counts, event tables, cursors or native replay.
+Keep the original XYZ and digest for three single-rod cases. For a differing hash confirm the hash against the saved C++ frame, require the same row order, labels and step, and compare every Cartesian component in nm. At 341 nm the persistent capture frame at step 7 differs by one printed unit (0.000001 nm). Following repeated releases the largest measured deviations at 70 and 341 nm were 0.000009 and 0.000280 nm. The tests allow 0.000010 nm from step 4 and 0.000300 nm from step 3 respectively. Other frames require exact hashes. No tolerance applies to counts, event tables, cursors or native replay.
+
+### Long spherical trajectories and alignment
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/long_sphere.pbs
+python3 -B rust/pbs/extract_long_sphere.py target/pbs/311728.bcm11
+qsub -v SOURCE_JOB=311340.bcm11,ROD_JOB=311667.bcm11 rust/pbs/sphere_angles.pbs
+qsub rust/pbs/validation.pbs
+```
+
+Substitute the completed serial build, long run and two-site rod reference job IDs. The long run compares the C++ executable with a frozen Rust build over 1,000 steps for seeds 123 and 1 through 7. Every printed center and site must remain inside the sphere to 0.000002 nm. The same tolerance applies to lengths in the six-decimal XYZ output. Verify every occupancy flag, cumulative association count and the final 5,000 RNG bytes. Resume the native run at step 333 and compare final coordinates, RNG and snapshot byte for byte. The extractor uses only the serial outputs after checking the inputs. The release regression repeats the interrupted runs and compares FNV-1a hashes of 1,001 occupancy bytes and the final RNG file.
+
+| Radius in nm | Mode | Events per trajectory | Maximum component difference in nm | Regression ceiling in nm |
+| --- | --- | --- | --- | --- |
+| 70 | capture | 1 | 0.000001 | 0.00000101 |
+| 341 | capture | 1 | 0.000001 | 0.00000101 |
+| 70 | cycle | 225–387 | 0.000238 | 0.000250 |
+| 341 | cycle | 43–316 | 0.052505 | 0.053000 |
+
+All 32 histories and terminal streams matched. The ceilings track those specific seeds and printed coordinates. They do not establish an error bound for other simulations.
+
+The angle diagnostic instruments a job-local copy of a single C++ translation unit and checks the two trajectories against the uninstrumented executable. At radius 341 nm, seed 123, step 3, the normal residual for a 0.0001 nm leg increased from 4.97e-9 to 9.95e-9 nm during alignment. Both results pass the original 1e-8 nm component tolerance. Rust normalizes the leg first and turns toward the inward direction. A unit test checks both signs and zero tilt. This identifies one source of divergence. Reproducing the sign check alone did not reproduce all later rotations. The accumulated drift during repeated release remains unresolved.
 
 ### Spherical restart extensions
 

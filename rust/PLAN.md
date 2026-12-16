@@ -228,3 +228,9 @@ First compare the original 117-point rectangular example over a short interval a
 
 1. Stress the two-site spherical motion and repeated release path over 1,000 steps and multiple random seeds on PBS. Track both radii, containment of all sites, rigid lengths, occupancy, repeated transitions and native restart identity. Include a persistent capture control. Record coordinate deviations separately from state and stream differences.
 2. Keep the serial executable independent. Freeze source and inputs for both sides and record failures without deleting partial results. Investigate any replay failure or systematic bias before broadening the solver. Keep small deterministic regressions in Cargo and run population and multi-seed workloads only on PBS.
+
+## Stage 7v verification order
+
+1. Decouple reflecting spheres from implicit surface chemistry for independent particles. Keep radial rejection sampling for initial coordinates and births. Use the physical volume for source intensities. Test supplied coordinates and native restarts at the boundary, beyond it and in corners of the visualization cube.
+2. Establish serial PBS controls for seeded free motion, rapid state changes, near-wall reflection and changing populations. Check the sequence of counts, coordinates and RNG consumption. Keep unsupported pair and planar models out of this path. Check fixed groups and legacy formats explicitly before enabling them.
+3. Run the quick suite and strict checks. Run release and statistical tests on PBS. Document the validated input subset, remaining limitations and the commands to regenerate reference data.

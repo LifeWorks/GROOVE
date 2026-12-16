@@ -43,6 +43,12 @@ fn check(name: &str, ns: usize, ne: usize) {
     );
 }
 
+fn digest_bytes(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf29ce484222325u64, |h, &b| {
+        (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+    })
+}
+
 fn verify_trace<'a>(
     tmp: &Temp,
     model: &'a Model,
@@ -88,11 +94,7 @@ fn verify_trace<'a>(
         let digests = expected_row
             .strip_prefix(&prefix)
             .unwrap_or_else(|| panic!("{name} step {step}, expected {expected_row}, got {prefix}"));
-        let digest = |s: &str| {
-            s.bytes().fold(0xcbf29ce484222325u64, |h, b| {
-                (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
-            })
-        };
+        let digest = |s: &str| digest_bytes(s.as_bytes());
         let text = frame.concat();
         let (raw, normalized) = digests
             .split_once(' ')
@@ -1724,6 +1726,71 @@ mod sphere_rod {
             }
         }
     }
+    #[test]
+    #[ignore = "multi-seed 1000-step probes on PBS"]
+    fn long_spherical_replay() {
+        let reference = fs::read_to_string(Path::new(DIR).join("long.txt")).unwrap();
+        let mut rows = reference.lines();
+        assert_eq!(
+            rows.next(),
+            Some("case seed events bound_steps occupancy_hash rng_hash")
+        );
+        for (label, template, capacity) in [
+            ("small", "testAdd/sphere/1", 3300),
+            ("large", "testAdd/sphere", 79000),
+        ] {
+            for mode in ["capture", "cycle"] {
+                let name = format!("{label}-{mode}");
+                let file = Path::new(DIR).join(&name);
+                let tmp = Temp::case(template);
+                let input = fs::read_to_string(file.with_extension("inp"))
+                    .unwrap()
+                    .replace("nItr = 11", "nItr = 1001")
+                    .replace("checkPoint = 1", "RNGwrite = true\n    checkPoint = 500")
+                    .replace("restartWrite = 10", "restartWrite = 500");
+                fs::write(tmp.input(), input).unwrap();
+                let model = Model::load(tmp.input()).unwrap();
+                for seed in [123, 1, 2, 3, 4, 5, 6, 7] {
+                    let mut sim =
+                        Simulation::with_coordinates(&model, seed, file.with_extension("txt"))
+                            .unwrap();
+                    let mut states = Vec::new();
+                    let mut events = 0;
+                    for i in 0..=1000 {
+                        if i > 0 {
+                            sim.step().unwrap();
+                        }
+                        if i == 333 {
+                            let path = tmp.0.join("split.rsdat");
+                            fs::write(&path, sim.snapshot()).unwrap();
+                            sim = Simulation::restore(&model, path).unwrap();
+                        }
+                        let bound = sim.surface_bound();
+                        assert!(bound <= 1);
+                        assert_eq!(sim.surface_free(), Some(capacity - bound));
+                        if bound == 1 && states.last() == Some(&0) {
+                            events += 1;
+                        }
+                        assert_eq!(sim.association_count(), events, "{name} {seed} step {i}");
+                        states.push(bound as u8);
+                    }
+                    let out = tmp.0.join(seed.to_string());
+                    sim.run_to(1000, &out).unwrap();
+                    let rng = fs::read(out.join("rng_state")).unwrap();
+                    assert_eq!(rng.len(), 5000);
+                    let total = states.iter().filter(|&&b| b == 1).count();
+                    let row = format!(
+                        "{name} {seed} {events} {total} {:016x} {:016x}",
+                        digest_bytes(&states),
+                        digest_bytes(&rng)
+                    );
+                    assert_eq!(rows.next(), Some(row.as_str()));
+                }
+            }
+        }
+        assert!(rows.next().is_none());
+    }
+
     #[test]
     fn free_and_near() {
         check("free");
