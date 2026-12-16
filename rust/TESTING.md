@@ -1059,3 +1059,9 @@ The pilot 312326 built Rust `7def846` and C++ on n079. The 50,000-point C++ case
 | Independent state changes, 5,000 particles, 80 steps | 6 | 4.0056 | 0.1374 | 10560 | 4096 |
 
 All 24 paired count series agreed. For all six independent seeds the count tables, initial and final XYZ coordinate rows and full terminal RNG files matched. Rust was faster on the independent runs and slower on the short pair runs. The independent test includes placement, so this comparison cannot isolate per-step cost. These measurements apply to the stated node and workloads only.
+
+### Contact search with local worker data
+
+Run `cargo test -j1 --locked --offline --lib distributed -- --test-threads=1` to test simulated exchanges. Check inclusive cutoffs, reversed storage order, changes of ownership, stale requests, invalid site IDs, corrupt lengths and checksums, empty work and rollback after a damaged response. The local worker tests use the same packet decoder as the MPI executable.
+
+Run `qsub rust/pbs/mpi.pbs` for Open MPI. The point pair, bound-parent, hexamer and homotrimer controls each use `--local-contacts` at 1, 2 and 4 ranks and resume at 2 ranks after a replicated prefix. Each full directory must match native serial output. The point and hexamer cases also exercise partitioned tables and CIF. A negative launch must reject independent state updates before output without hanging. See the [MPI guide](mpi/README.md#contact-searches-with-local-worker-data) for the message formats and memory limits.

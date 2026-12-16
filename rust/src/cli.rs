@@ -64,6 +64,7 @@ pub fn run(
     let mut inspect = false;
     let mut check = false;
     let mut local_motion = false;
+    let mut local_contacts = false;
     let mut rank_output = false;
     let mut args = args.into_iter();
     while let Some(flag) = args.next() {
@@ -80,7 +81,7 @@ pub fn run(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-motion  Keep only assigned motion on workers for unlinked independent models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --local-motion  Keep only assigned motion on workers for unlinked independent models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -114,6 +115,7 @@ pub fn run(
             "--inspect" if !inspect => inspect = true,
             "--rank-output" if !rank_output && world.is_some() => rank_output = true,
             "--local-motion" if !local_motion && world.is_some() => local_motion = true,
+            "--local-contacts" if !local_contacts && world.is_some() => local_contacts = true,
             "--check" if !check => check = true,
             _ => return Err(format!("unknown or repeated argument {flag}")),
         }
@@ -122,8 +124,12 @@ pub fn run(
     if rank_output && (check || inspect || contacts.is_some()) {
         return Err("--rank-output requires simulation output".into());
     }
-    if local_motion && (check || inspect || contacts.is_some()) {
-        return Err("--local-motion requires simulation output".into());
+    if local_motion && local_contacts {
+        return Err("choose only one MPI worker mode".into());
+    }
+    let local_workers = local_motion || local_contacts;
+    if local_workers && (check || inspect || contacts.is_some()) {
+        return Err("local workers require simulation output".into());
     }
     if cpp_rng.is_some() && (cpp.is_none() || seed.is_some()) {
         return Err("--cpp-rng requires --import-cpp and excludes --seed".into());
@@ -198,6 +204,13 @@ pub fn run(
     } else {
         Model::load(&path)?
     };
+    let interacting = model.rules.pair.is_some() || model.assembly.is_some();
+    if local_motion && interacting {
+        return Err("--local-motion requires independent unlinked particles".into());
+    }
+    if local_contacts && !interacting {
+        return Err("--local-contacts requires pair or assembly rules".into());
+    }
     if serial_add {
         model = model.with_serial_add()?;
         if writer {
@@ -236,8 +249,8 @@ pub fn run(
         return Err("--links is only for new runs".into());
     }
     let dir = out.unwrap_or_else(|| "DATA".into());
-    if local_motion && !writer {
-        Simulation::run_local_motion(
+    if local_workers && !writer {
+        Simulation::run_local_workers(
             &model,
             None,
             end,
@@ -300,8 +313,8 @@ pub fn run(
     if writer && export && model.has_independent_sources() {
         eprintln!("The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.");
     }
-    if local_motion {
-        let population = Simulation::run_local_motion(
+    if local_workers {
+        let population = Simulation::run_local_workers(
             &model,
             Some(sim),
             end,

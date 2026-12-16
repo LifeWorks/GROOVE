@@ -1,6 +1,6 @@
 //! Deterministic distributed motion and contact searches.
 //!
-//! Every rank retains the same model, slot order, random stream and population.
+//! In the default mode each rank retains the model, slot order, random stream and population.
 //! Independent motion uses owned transforms. Interacting systems distribute
 //! the main contact search and replay events and motion on every rank. The transport
 //! owns error coordination and must stop other ranks if any rank fails.
@@ -20,7 +20,7 @@ pub trait Exchange {
     /// Return one byte buffer per rank, in increasing rank order.
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>>;
     /// Send one buffer per destination, returning one buffer per source.
-    /// Required only when the CLI requests local motion.
+    /// Required for local motion or routed contact work.
     fn route(&mut self, _outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
         Err("transport has no per-rank routing".into())
     }

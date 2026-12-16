@@ -1,4 +1,5 @@
-//! Independent transforms on workers without persistent particle replicas.
+//! Local motion or contact searches without persistent particle replicas.
+use super::contacts::routed;
 use super::{packet_header, put, read_particle, seal, take, write_particle, Exchange, Partition};
 use crate::{checksum, input::Vec3, simulation::Particle, Model, ParticleId, Result, Simulation};
 use std::path::Path;
@@ -68,7 +69,7 @@ fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) 
     Ok(result)
 }
 
-fn route_work(
+pub(super) fn route_work(
     m: &Model,
     step: u64,
     domain: Partition,
@@ -80,7 +81,11 @@ fn route_work(
         return Err("unexpected work sender".into());
     }
     let mut replies = vec![vec![]; domain.ranks];
-    replies[0] = transform(m, step, domain, team.rank(), &incoming[0])?;
+    replies[0] = if m.rules.pair.is_some() || m.assembly.is_some() {
+        routed::search(m, step, domain, team.rank(), &incoming[0])?
+    } else {
+        transform(m, step, domain, team.rank(), &incoming[0])?
+    };
     drop(incoming);
     let results = team.route(replies)?;
     if results.len() != domain.ranks || (team.rank() != 0 && results.iter().any(|v| !v.is_empty()))
@@ -138,9 +143,38 @@ impl Simulation<'_> {
         Ok(())
     }
 
+    fn dispatch_search(&mut self, team: &mut dyn Exchange, domain: Partition) -> Result<()> {
+        let mut searched = false;
+        let search = |s: &Self, cutoff: f64| {
+            searched = true;
+            s.routed_contacts(cutoff, domain, team)
+        };
+        let mut trial = self.clone();
+        if let Some(pair) = &self.model.rules.pair {
+            trial.step_pair(pair, search)?;
+        } else {
+            trial.step_sites(
+                self.model.assembly.as_ref().ok_or("missing assembly")?,
+                search,
+            )?;
+        }
+        if !searched {
+            let step = trial.iteration;
+            let idle = routed::idle(self.model, step, domain);
+            if route_work(self.model, step, domain, team, idle)?
+                .iter()
+                .any(|v| !v.is_empty())
+            {
+                return Err("unexpected idle contact reply".into());
+            }
+        }
+        *self = trial;
+        Ok(())
+    }
+
     /// Only the writer loads a population. Workers check the model and
     /// receive the validated starting iteration before accepting any tasks.
-    pub(crate) fn run_local_motion(
+    pub(crate) fn run_local_workers(
         m: &Model,
         initial: Option<Self>,
         end: u64,
@@ -149,10 +183,9 @@ impl Simulation<'_> {
         export: bool,
         rank_output: bool,
     ) -> Result<usize> {
-        if m.rules.pair.is_some()
-            || m.assembly.is_some()
-            || m.implicit.is_some()
-            || initial.as_ref().is_some_and(|s| s.complexes.len() != 0)
+        let contacts = m.rules.pair.is_some() || m.assembly.is_some();
+        if m.implicit.is_some()
+            || (!contacts && initial.as_ref().is_some_and(|s| s.complexes.len() != 0))
         {
             return Err("--local-motion requires independent unlinked particles".into());
         }
@@ -193,12 +226,22 @@ impl Simulation<'_> {
         }
         let population = if let Some(mut sim) = initial {
             sim.run_segment_by(end, dir, export, rank_output.then_some(domain.ranks), |s| {
-                s.dispatch_step(team, domain)
+                if contacts {
+                    s.dispatch_search(team, domain)
+                } else {
+                    s.dispatch_step(team, domain)
+                }
             })?;
             sim.population()
         } else {
             for step in start..end {
-                route_work(m, step, domain, team, vec![vec![]; domain.ranks])?;
+                route_work(
+                    m,
+                    step + u64::from(contacts),
+                    domain,
+                    team,
+                    vec![vec![]; domain.ranks],
+                )?;
             }
             0
         };
@@ -244,7 +287,13 @@ mod tests {
             self.replies = Some(
                 out.iter()
                     .enumerate()
-                    .map(|(rank, data)| transform(self.model, self.step, domain, rank, data))
+                    .map(|(rank, data)| {
+                        if self.model.rules.pair.is_some() || self.model.assembly.is_some() {
+                            routed::search(self.model, self.step + 1, domain, rank, data)
+                        } else {
+                            transform(self.model, self.step, domain, rank, data)
+                        }
+                    })
                     .collect::<Result<_>>()?,
             );
             out[1..].iter_mut().for_each(Vec::clear);
@@ -272,6 +321,41 @@ mod tests {
         team.damage = true;
         assert!(sim.dispatch_step(&mut team, d).is_err());
         assert_eq!(sim.snapshot(), serial.snapshot());
+    }
+
+    #[test]
+    fn contact_workers_match_serial_and_roll_back_on_bad_replies() {
+        for file in [
+            "tests/fixtures/pair/short.inp",
+            "../sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp",
+        ] {
+            let mut m = Model::load(file).unwrap();
+            if m.assembly.is_some() {
+                m.templates[0].copies = 6;
+                m.templates[0].groups[0].0 = 6;
+            }
+            let mut serial = if m.rules.pair.is_some() {
+                Simulation::with_coordinates(&m, 123, "tests/fixtures/pair/contact.txt").unwrap()
+            } else {
+                Simulation::new(&m, 123).unwrap()
+            };
+            let mut s = serial.clone();
+            let domain = Partition::new(8, 8).unwrap();
+            let mut team = Loopback {
+                model: &m,
+                step: 0,
+                replies: None,
+                damage: false,
+            };
+            for _ in 0..8 {
+                serial.step().unwrap();
+                s.dispatch_search(&mut team, domain).unwrap();
+                assert_eq!(s.snapshot(), serial.snapshot());
+            }
+            team.damage = true;
+            assert!(s.dispatch_search(&mut team, domain).is_err());
+            assert_eq!(s.snapshot(), serial.snapshot());
+        }
     }
 
     #[test]

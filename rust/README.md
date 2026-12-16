@@ -2,7 +2,7 @@
 
 The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
-See the [optional Open MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
+See the [optional Open MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches with optional worker-local site data for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
 
 The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables, joining consecutive restart segments and reading trajectories.
 

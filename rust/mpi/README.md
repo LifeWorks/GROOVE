@@ -4,7 +4,7 @@
 
 ## Run the regression on this cluster
 
-From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of four expected failures. Run MPI only inside the scheduler allocation.
+From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of five expected failures. Run MPI only inside the scheduler allocation.
 
 For a custom job, use the environment and launch options in [mpi.pbs](../pbs/mpi.pbs). The example below runs inside such an allocation with the checkout as the working directory and `run` pointing to the job directory. Both output directories must be new.
 
@@ -33,9 +33,27 @@ For isolated surface motion the owner is chosen before release. Ranks repeat rel
 
 ## Contact searches
 
-Use `--contacts 8` to print the initial or resumed contacts within 8 nm as CSV on rank zero and exit. This query consumes no random draws. The same partition is used during the main pair and assembly searches. Each rank indexes local sites and sites within the cutoff on both sides. At each search it rebuilds the index from the replicated population. A site can be on a different rank from the particle center. The rank owning the later site in the traversal emits the pair. The halo can span several slabs.
+Use `--contacts 8` to print the initial or resumed contacts within 8 nm as CSV on rank zero and exit. This query consumes no random draws. The same partition is used during the main pair and assembly searches. Each rank indexes local sites and sites within the cutoff on both sides. In the default mode each search rebuilds the index from the replicated population. A site can be on a different rank from the particle center. The rank owning the later site in the traversal emits the pair. The halo can span several slabs.
 
 Contact messages use `NRSC` in place of `NRSX` and population in place of record count. The next three words encode the cutoff bits, assembly flag and contact count. Each record contains two particle ID and site index pairs. The receiver checks ownership, identities, eligibility, distances, lengths and uniqueness, then sorts before selection. Ranks repeat the same event decisions, interaction transforms and overlap retries in serial order.
+
+## Contact searches with local worker data
+
+For point-pair or assembly simulations, add `--local-contacts`. Run this example from the checkout inside a PBS allocation with four MPI slots and the MPI environment loaded.
+
+```bash
+model=rust/tests/fixtures/pair
+mpiexec -np 4 "$exe" -f "$model/short.inp" -c "$model/contact.txt" -s 123 \
+    --local-contacts --until 3 --out "$run/start"
+mpiexec -np 2 "$exe" -f "$model/short.inp" -r "$run/start/restart.rsdat" \
+    --local-contacts --rank-output --out "$run/last"
+```
+
+Only rank zero loads the starting population. It retains the full graph, consumes random draws, applies events and handles overlap retries. At each main search it sends each rank only the site positions in its slab or within the cutoff. This includes the writer's own slab. Workers build a new index, return candidate endpoint pairs and discard their local points. The writer rechecks the pairs, filters assembly rules against current state and restores the same ordering as the serial run. A wide cutoff can send a site to every rank. The writer still needs memory for the full population and routed packets. No speed improvement is assumed.
+
+An `NRSH` request uses the motion header with the destination rank, new step number and global population. It carries the cutoff as f64 bits, then six words per site (particle ID, site, component ID and three coordinates), a site count and the checksum. Assembly uses the particle ID as the component key so the search can find loop closures. Inactive searches send a header with zero population followed directly by its checksum. Active searches respond with `NRSC` records, including an explicit zero count on empty ranks. Workers and the writer exchange data using two variable-length all-to-all operations per step.
+
+Use `--local-motion` for independent unlinked particles. The local worker options are mutually exclusive and require simulation output. A standalone `--contacts` query still uses the replicated search. Restart files remain portable between the modes and rank counts.
 
 ## Limits
 

@@ -1,6 +1,7 @@
 //! Site ownership is independent of motion ownership. Each rank reads
 //! the current sites in its slab and the cutoff-wide halo on either side.
-use super::{header, put, seal, take, Exchange};
+pub(super) mod routed;
+use super::{packet_header, put, seal, take, Exchange};
 use crate::{checksum, input::Vec3, spatial::distance, Contact, Endpoint, Result, Simulation};
 use std::collections::HashMap;
 
@@ -19,15 +20,36 @@ impl Slab {
         self.owner(x) == self.rank
     }
     pub(crate) fn visible(self, x: f64, cutoff: f64) -> bool {
+        let (first, last) = self.limits(x, cutoff);
+        (first..=last).contains(&self.rank)
+    }
+    fn limits(self, x: f64, cutoff: f64) -> (usize, usize) {
         // Keep the halo inclusive. Roundoff in the cell assignment must
         // never discard either end of a contact at the exact cutoff.
         let padding = cutoff + self.width * (8. * f64::EPSILON);
-        self.owner(x - padding) <= self.rank && self.owner(x + padding) >= self.rank
+        (self.owner(x - padding), self.owner(x + padding))
     }
 }
 
 fn prefix(sim: &Simulation<'_>, slab: Slab, cutoff: f64, assembly: bool) -> Vec<u8> {
-    let mut data = header(sim, slab.ranks, slab.rank, sim.population());
+    contact_header(
+        sim.model.fingerprint,
+        sim.iteration,
+        sim.population(),
+        slab,
+        cutoff,
+        assembly,
+    )
+}
+fn contact_header(
+    fingerprint: u64,
+    step: u64,
+    count: usize,
+    slab: Slab,
+    cutoff: f64,
+    assembly: bool,
+) -> Vec<u8> {
+    let mut data = packet_header(fingerprint, step, slab.ranks, slab.rank, count);
     data[..4].copy_from_slice(b"NRSC");
     put(&mut data, cutoff.to_bits());
     put(&mut data, u64::from(assembly));
@@ -40,7 +62,10 @@ fn packet(sim: &Simulation<'_>, slab: Slab, cutoff: f64, assembly: bool) -> Resu
     } else {
         sim.nearby_region(cutoff, Some(slab))?
     };
-    let mut out = prefix(sim, slab, cutoff, assembly);
+    Ok(encode(prefix(sim, slab, cutoff, assembly), hits))
+}
+
+fn encode(mut out: Vec<u8>, hits: Vec<Contact>) -> Vec<u8> {
     put(&mut out, hits.len() as u64);
     for hit in hits {
         for endpoint in [hit.a, hit.b] {
@@ -49,7 +74,7 @@ fn packet(sim: &Simulation<'_>, slab: Slab, cutoff: f64, assembly: bool) -> Resu
         }
     }
     seal(&mut out);
-    Ok(out)
+    out
 }
 
 impl Simulation<'_> {
@@ -81,6 +106,16 @@ impl Simulation<'_> {
         };
         let out = packet(self, slab, cutoff, assembly)?;
         let packets = world.gather(&out)?;
+        self.merge_contacts(slab, cutoff, assembly, packets)
+    }
+
+    fn merge_contacts(
+        &self,
+        slab: Slab,
+        cutoff: f64,
+        assembly: bool,
+        packets: Vec<Vec<u8>>,
+    ) -> Result<Vec<Contact>> {
         if packets.len() != slab.ranks {
             return Err("missing contact rank".into());
         }

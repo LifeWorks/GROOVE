@@ -25,10 +25,10 @@ pub fn write_contacts(mut output: impl std::io::Write, pairs: &[Contact]) -> std
 }
 
 #[derive(Clone, Copy)]
-struct Point {
-    key: Endpoint,
-    owner: ComplexId,
-    position: Vec3,
+pub(crate) struct Point {
+    pub key: Endpoint,
+    pub owner: ComplexId,
+    pub position: Vec3,
 }
 
 pub(crate) fn distance(a: Vec3, b: Vec3) -> f64 {
@@ -66,7 +66,7 @@ fn visit_after(
 
 // Rebuild the halo on every query. Only an owned site probes the
 // previously indexed sites, so exactly one rank emits a given pair.
-fn visit_region(
+pub(crate) fn visit_region(
     points: impl Iterator<Item = Point>,
     radius: f64,
     prefix: u64,
@@ -119,8 +119,22 @@ fn visit_region(
     Ok(())
 }
 
+impl crate::Model {
+    pub(crate) fn assembly_filter(&self) -> Result<(u64, bool)> {
+        let rules = self.assembly.as_ref().ok_or("missing site rules")?;
+        let include_bound = rules.products.iter().any(|p| p.exclude_bound);
+        let prefix =
+            if self.templates[0].planar && !rules.products.iter().any(|p| p.kinds == [0, 0]) {
+                self.templates[0].copies as u64
+            } else {
+                0
+            };
+        Ok((prefix, include_bound))
+    }
+}
+
 impl Simulation<'_> {
-    fn sites(&self) -> impl Iterator<Item = Point> + '_ {
+    pub(crate) fn sites(&self) -> impl Iterator<Item = Point> + '_ {
         self.particles.iter().flat_map(|p| {
             let owner = self.complexes.owner(p.id);
             p.offsets
@@ -148,37 +162,38 @@ impl Simulation<'_> {
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
         let mut pairs = Vec::new();
-        let rules = self.model.assembly.as_ref().ok_or("missing site rules")?;
-        let include_bound = rules.products.iter().any(|p| p.exclude_bound);
-        let prefix = if self.model.templates[0].planar
-            && !rules.products.iter().any(|p| p.kinds == [0, 0])
-        {
-            self.model.templates[0].copies as u64
-        } else {
-            0
-        };
+        let (prefix, include_bound) = self.model.assembly_filter()?;
         visit_region(
-            self.sites()
-                .filter(|p| include_bound || self.partner(p.key).is_none())
-                .map(|mut p| {
-                    p.owner = ComplexId(p.key.particle);
-                    p
-                }),
+            self.assembly_points(include_bound),
             radius,
             prefix,
             region,
             |pair| {
-                if rules.lookup(self, [pair.a, pair.b]).is_some_and(|p| {
-                    !include_bound
-                        || p.exclude_bound
-                        || (self.partner(pair.a).is_none() && self.partner(pair.b).is_none())
-                }) {
-                    pairs.push(pair);
+                if self.accept_assembly_pair(pair, include_bound) {
+                    pairs.push(pair)
                 }
                 true
             },
         )?;
         Ok(pairs)
+    }
+
+    pub(crate) fn assembly_points(&self, include_bound: bool) -> impl Iterator<Item = Point> + '_ {
+        self.sites()
+            .filter(move |p| include_bound || self.partner(p.key).is_none())
+            .map(|mut p| {
+                p.owner = ComplexId(p.key.particle);
+                p
+            })
+    }
+
+    pub(crate) fn accept_assembly_pair(&self, pair: Contact, include_bound: bool) -> bool {
+        let rules = self.model.assembly.as_ref().expect("assembly search");
+        rules.lookup(self, [pair.a, pair.b]).is_some_and(|p| {
+            !include_bound
+                || p.exclude_bound
+                || (self.partner(pair.a).is_none() && self.partner(pair.b).is_none())
+        })
     }
     /// All unordered inter-component site pairs within an inclusive cutoff in nm.
     /// Rebuilt on each call and sorted by stable IDs. No RNG draws.

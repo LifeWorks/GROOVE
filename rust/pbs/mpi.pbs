@@ -113,6 +113,15 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
         esac
     done
     case "$name" in
+        point|bound_parent|hexamer-cycle|homoTrimer-contact)
+            for ranks in 1 2 4;do
+                "${launch[@]}" -np "$ranks" "$parallel" "${common[@]}" "${start[@]}" --local-contacts --out "$out/halo$ranks"
+                diff -qr "$out/serial" "$out/halo$ranks"
+            done
+            "${launch[@]}" -np 2 "$parallel" "${common[@]}" --local-contacts -r "$out/prefix/restart.rsdat" --out "$out/halo_suffix"
+            diff -qr "$out/suffix" "$out/halo_suffix"
+            echo "local contacts $name"
+            ;;
         flat-*|rigid|growth|zero|reuse|free|wall|states|source|removal)
             "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --local-motion --out "$out/local"
             diff -qr "$out/serial" "$out/local"
@@ -123,6 +132,7 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
     esac
     extra=()
     if [[ "$name" == growth || "$name" == wall ]];then extra+=(--local-motion);fi
+    if [[ "$name" == point || "$name" == hexamer-cycle ]];then extra+=(--local-contacts);fi
     "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --rank-output "${extra[@]}" --out "$out/shards"
     python3 -B rust/pbs/mpi_output.py "$out/shards" "$out/serial" 4
     "$reader" counts "$out"/shards/DATA/copy_numbers_time_*.dat | cmp - "$out/serial/copy_numbers_time.dat"
@@ -174,6 +184,15 @@ else
     test "$status" -ne 124
     test ! -e "$run/rejected"
     grep -q 'requires independent' "$run/badlocal.log"
+fi
+if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/states/model.inp" -s 123 --out "$run/rejected" --local-contacts >"$run/badcontacts.log" 2>&1; then
+    echo "independent model used contact workers"
+    exit 1
+else
+    status=$?
+    test "$status" -ne 124
+    test ! -e "$run/rejected"
+    grep -q 'requires pair or assembly' "$run/badcontacts.log"
 fi
 # Mismatched ranks must fail together before the first output.
 input="$run/models/rigid/model.inp"

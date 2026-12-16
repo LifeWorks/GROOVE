@@ -519,3 +519,7 @@ Build C++ at baseline 8159fc9 with -O3 and Rust at a recorded commit in release 
 ### Routing contact searches to workers
 
 Keep the default replicated algorithm as an oracle. Add an opt-in MPI mode for interacting point pairs and assemblies. The writer maintains the graph, event order, checkpoints and random stream. Each worker receives only this step's site positions in its slab and inclusive halo. Search by storage order, return stable endpoints once and recheck them on the writer before evaluating rules. Account for empty tasks, population changes, reordered IDs, occupied sites, static assemblies, and restarts with a different worker count. Reject incompatible CLI modes, malformed payloads, stale steps, bad checksums and misrouted sites. Compare every output file with serial Rust, including rank tables. This step bounds worker state while leaving the full population on the writer.
+
+### Short point-pair performance
+
+Use the optimized comparison in TESTING.md as the baseline. Investigate the cost of allocating and hashing 27 neighboring cells per point for sparse, small populations. Compare a bounded direct search with the existing grid. Require exact inclusive contacts, component exclusion, deterministic sorting, identical seeded output, native restart, and the full MPI and release suites. Reuse the original optimized C++ binary under PBS and report both timings and memory. Retain the grid for larger searches.
