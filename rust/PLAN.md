@@ -756,3 +756,14 @@ type's declared copies on native and serial import. Resolve singleton
 mobility using the member ID, including unequal diffusivities and
 reordered types. Test the original C++ serial executable, both
 checkpoint directions, resident MPI continuation and damaged counts.
+
+### Independent points in solution and on the lower face
+
+Use a three-type model with two mobile planar types and one free bulk
+point type. Vary declaration order and state labels. Check whether the
+serial geometry flag describes the entire simulation or each group.
+Keep fixed template counts, centered sites and no links. Validate
+lower-face constraints only on planar members and check both kinds of
+singleton on import. Compare RNG order, checkpoint exchange, particle
+z coordinates and rank-local continuation. Keep existing mixed binding
+and implicit surface paths separate from independent motion.

@@ -1,0 +1,27 @@
+start parameters
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+    RNGwrite = true
+end parameters
+start boundaries
+    WaterBox = [200,200,200]
+end boundaries
+start molecules
+    A : 4
+    B : 3
+    C : 5
+end molecules
+start reactions
+    A(x~L) -> A(x~H)
+    rate = 3000000
+    A(x~H) -> A(x~L)
+    rate = 4000000
+    C(x~Q) -> C(x~P)
+    rate = 1000000
+    C(x~P) -> C(x~Q)
+    rate = 2000000
+end reactions

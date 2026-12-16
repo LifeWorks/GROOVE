@@ -100,6 +100,9 @@ impl Complexes {
             .collect();
         let mut adjacent = BTreeMap::<ParticleId, Vec<ParticleId>>::new();
         for (a, b) in edges {
+            if model.independent_plane() {
+                return Err("independent planar points cannot carry fixed links".into());
+            }
             if model.uses_dynamic_pairs() {
                 graph.dynamic_bonds.push((a.min(b), a.max(b)));
             }

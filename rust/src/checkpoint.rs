@@ -405,9 +405,7 @@ impl<'a> Simulation<'a> {
         } else {
             (tokens.get()?, tokens.get()?)
         };
-        if model.independent_plane()
-            && (count != model.templates[0].copies || next_id != count as u64 || links != 0)
-        {
+        if model.independent_plane() && (next_id != count as u64 || links != 0) {
             return Err("invalid independent planar population".into());
         }
         if next_id < count as u64 || links > body.len() / 8 {
@@ -496,6 +494,19 @@ impl<'a> Simulation<'a> {
                 return Err("particle outside box".into());
             }
             particles.push(p)
+        }
+        if model.independent_plane() {
+            let mut actual = vec![0usize; model.templates.len()];
+            for p in &particles {
+                actual[p.kind] += 1;
+            }
+            if actual
+                .iter()
+                .zip(&model.templates)
+                .any(|(&n, t)| n != t.copies)
+            {
+                return Err("invalid independent planar population".into());
+            }
         }
         let mut sim = Self {
             model,

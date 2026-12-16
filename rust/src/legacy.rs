@@ -243,6 +243,14 @@ impl<'a> Simulation<'a> {
         if counts.len() != model.templates.len() + 1 || counts[0] != model.templates.len() {
             return Err("invalid type counts".into());
         }
+        if model.independent_plane()
+            && counts[1..]
+                .iter()
+                .zip(&model.templates)
+                .any(|(&n, t)| n != t.copies)
+        {
+            return Err("wrong planar population".into());
+        }
         let offsets = model.serial_state_offsets();
         let mut pools = Vec::new();
         if bodies {
@@ -424,9 +432,6 @@ impl<'a> Simulation<'a> {
         let mut rows = section("All Molecules and coordinates")?;
         let [slots, active] = rows.fields()?;
         let count = index(slots)?;
-        if planar && count != model.templates[0].copies {
-            return Err("wrong planar population".into());
-        }
         if active != slots {
             return Err("empty particle slots unsupported".into());
         }
@@ -508,14 +513,14 @@ impl<'a> Simulation<'a> {
             if empty != "0" {
                 return Err("empty complex".into());
             }
-            let plane_center = if planar {
+            let plane_group = if planar {
                 complexes.expect("0 0 1")?;
                 complexes.expect("0")?;
-                let center = complexes.vector()?;
-                if complexes.vector()? != model.templates[0].d || complexes.vector()? != [0.; 3] {
-                    return Err("planar complex mobility mismatch".into());
-                }
-                Some(center)
+                Some((
+                    complexes.vector()?,
+                    complexes.vector()?,
+                    complexes.vector()?,
+                ))
             } else {
                 for _ in 0..5 {
                     complexes.row()?;
@@ -530,12 +535,19 @@ impl<'a> Simulation<'a> {
             // C++ recomputes the mass-weighted center even for a singleton.
             // Allow roundoff in that redundant record. The actual particle
             // and its site must still agree exactly on the plane.
-            if plane_center.is_some_and(|c| {
-                c.iter()
-                    .zip(particles[id].center)
+            if let Some((center, d, dr)) = plane_group {
+                let member = &particles[id];
+                let t = &model.templates[member.kind];
+                if d != t.d || dr != t.dr {
+                    return Err("planar complex mobility mismatch".into());
+                }
+                if center
+                    .iter()
+                    .zip(member.center)
                     .any(|(x, y)| (x - y).abs() > 8. * f64::EPSILON * y.abs().max(1.))
-            }) {
-                return Err("planar complex center mismatch".into());
+                {
+                    return Err("planar complex center mismatch".into());
+                }
             }
             seen[id] = true;
             complexes.row()?;

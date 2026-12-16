@@ -1354,7 +1354,7 @@ the source trees, build files, test and example inputs, job scripts
 Earlier jobs can supply the same sources even when their worktree revision
 label predates the commit. Check the resulting job.log for exit=0 and
 read validation.tsv and other.tsv. The two blocked entries must remain
-visible. The checker expects the current 32-case bridge and inventory
+visible. The checker expects the current 35-case bridge and inventory
 totals. Review these gates when the tested model set changes. Passing this
 check does not establish long-run parity or authorize deployment.
 
@@ -1488,3 +1488,17 @@ The remaining 59,499 updates were checked by Rust continuation alone.
 Job 313198 repeated the whole procedure from the package with
 `GUARD_EMPTY=1`, including both full Rust runs, the time column and
 the 500-update guarded C++ control. It exited successfully.
+
+### Multiple independent planar types
+
+The three additional point_types.pbs cases are flat-states, flat-free
+and flat-reverse. The 12 points in three types have lateral diffusion
+coefficients 5, 8 and 2. The first and last have two labels each. Test
+with and without transitions and exchange the two labeled types in the
+input. Job 313199 supplied the flat-states step 5 raw files under
+`tests/fixtures/flat_many`. Job 313201 matched 35 complete controls,
+350 imports and 105 pairs of C++ continuations. The Rust tests compare
+step 5 through 10 snapshots with native continuation. They reject
+changed populations even at constant total count, a group with the wrong
+type's mobility and fixed links on independent points. The MPI job
+compares rank output, motion modes and four-rank step 5 imports.

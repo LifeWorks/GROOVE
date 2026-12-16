@@ -26,7 +26,7 @@ cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/point_types.pbs \
     rust/tests/fixtures/coupled/{*.inp,*.txt} sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol \
     sample_inputs/auto_phos/{autophos_D10.inp,A.mol,Phos.mol} \
     rust/tests/fixtures/rigid/{A.mol,B.mol,box.inp} \
-    rust/tests/fixtures/point_types/* "$run/source"
+    rust/tests/fixtures/flat_many/* rust/tests/fixtures/point_types/* "$run/source"
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
@@ -42,6 +42,13 @@ trial() (
     labels="$fixture/../labeled_pair"
     cp "$fixture"/*.mol .
     case "$name" in
+        flat-*)
+            cp "$fixture"/../flat_many/*.mol .
+            cp "$fixture/../flat_many/states.inp" model.inp
+            case "$name" in
+                flat-reverse) sed -i 's/^    A : 4/    C : 5/;t;s/^    C : 5/    A : 4/' model.inp ;;
+                flat-free) sed -i '/^start reactions/,/^end reactions/{ /^    /d; }' model.inp ;;
+            esac ;;
         rigid-*)
             cp "$fixture/../rigid/"{A,B}.mol .
             sed -e 's/nItr = 61/nItr = 11/' -e 's/timeWrite = 5/timeWrite = 1/' \
@@ -148,7 +155,7 @@ trial() (
 )
 failed=0
 rigid_cases=(rigid-state-{x,y,inert,both,sphere} rigid-box rigid-sphere)
-cases=("${rigid_cases[@]}" free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross
+cases=(flat-{states,free,reverse} "${rigid_cases[@]}" free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross
     change-{cycle,left,right,partial,chance,free} coupled-{convert,return,mixed,many,survive,original} two-products)
 if [[ "${RIGID_ONLY:-0}" == 1 ]];then cases=("${rigid_cases[@]}");fi
 for name in "${cases[@]}";do

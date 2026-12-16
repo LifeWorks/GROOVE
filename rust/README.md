@@ -145,7 +145,7 @@ cmp "$work/full/bound_pair_time.dat" rust/tests/fixtures/sphere_pair/many-pairs.
 
 ### Independent points on the lower plane
 
-For a fixed population of one point type use `isLipid = true`, equal positive x and y diffusion, zero z diffusion and no rotation. The single site must be centered. Internal state changes are supported. Centers stay at z = −Lz/2. Off-plane input, incompatible checkpoints, sources and removal are rejected. Try `target/debug/nerdss-rs -f rust/tests/fixtures/flat_free/states.inp -s 123 --out planar-run`. The same input works in replicated MPI and local motion mode.
+For one or more independent point types with fixed copy counts, use `isLipid = true`, equal positive x and y diffusion, zero z diffusion and no rotation. The single site must be centered. Internal state changes are supported. Centers stay at z = −Lz/2. Off-plane input, incompatible checkpoints, sources and removal are rejected. Try `target/debug/nerdss-rs -f rust/tests/fixtures/flat_free/states.inp -s 123 --out planar-run`. The same input works in replicated MPI and local motion mode.
 
 ### Explicit planar point pairs
 
@@ -876,7 +876,7 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
 Use `--export-cpp` for any of these models.
 
-- A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case supports one type.
+- A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.
 - [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
@@ -1013,11 +1013,11 @@ For the original population the C++ initializer relocates one body because it te
 
 ### Serial checkpoint exchange for independent planar points
 
-For the single-type, fixed-size planar state-change model, the serial C++ import and export switches preserve the plane flags on the template, particles and singleton groups. Checkpoint inputs must have the same box, population, diffusion coefficients and lower face. As in the reference program, the initial coordinate file translates the sampled center by the difference to its requested position. That arithmetic can differ from direct assignment at the last binary digit.
+For fixed populations of independent planar points, the serial C++ import and export switches preserve the plane flags on the template, particles and singleton groups. Checkpoint inputs must have the same box, population, diffusion coefficients and lower face. As in the reference program, the initial coordinate file translates the sampled center by the difference to its requested position. That arithmetic can differ from direct assignment at the last binary digit.
 
 ```bash
 work=$(mktemp -d target/planar.XXXXXX)
-fixture=rust/tests/fixtures/flat_free
+fixture=rust/tests/fixtures/flat_many
 exe=target/debug/nerdss-rs
 "$exe" -f "$fixture/states.inp" -s 123 --export-cpp --out "$work/direct"
 "$exe" -f "$fixture/states.inp" --import-cpp "$fixture/states-5.txt" --cpp-rng "$fixture/states-5.bin" --out "$work/rest"

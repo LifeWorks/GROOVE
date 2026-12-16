@@ -94,7 +94,7 @@ awk '/^test result:/ {if ($3!="ok." || $6!=0 || $8!=0 || $12!=0) exit 1; tests+=
 check_snapshot "${MPI_JOB:?}" mpi
 grep -Fx 'compared rigid-change' "$job/job.log"
 check_snapshot "${BRIDGE_JOB:?}" point_types
-grep -Fx '32 cases, failures=0' "$job/job.log"
+grep -Fx '35 cases, failures=0' "$job/job.log"
 check_snapshot "${SUITE_JOB:?}" suite
 check_inventory validation
 grep -Fx 'cases=23 failures=0' "$job/job.log"

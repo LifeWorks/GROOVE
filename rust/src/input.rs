@@ -1029,8 +1029,7 @@ impl Model {
             || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 14 | 41)
             || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
             || doc.molecules.len() == 5 && matches!(doc.reactions.len(), 47 | 48 | 50);
-        let flat_free = doc.molecules.len() == 1
-            && geometry.is_none()
+        let flat_free = geometry.is_none()
             && !spherical
             && doc.reactions.iter().all(|r| !r.expression.contains('<'));
         for (name, num) in doc.molecules {
@@ -1163,6 +1162,7 @@ impl Model {
                 )?);
                 (Rules::default(), None)
             } else if state_plane
+                && !flat_free
                 && !localization
                 && templates
                     .iter()
@@ -1251,6 +1251,13 @@ impl Model {
             }
         }
         if flat_free && planar {
+            if templates.iter().any(|t| !t.planar) {
+                return Err("independent planar types must all use the lower face".into());
+            }
+            templates
+                .iter()
+                .try_fold(0usize, |n, t| n.checked_add(t.copies))
+                .ok_or("planar population overflow")?;
             if localization
                 || !rules.population_rows.is_empty()
                 || !rules.sources.is_empty()

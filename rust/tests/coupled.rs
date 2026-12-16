@@ -6568,6 +6568,105 @@ mod flat_free {
     }
 
     #[test]
+    fn independent_plane_rejects_fixed_links_and_mixed_free_particles() {
+        let tmp = Temp::new();
+        let base = Path::new("tests/fixtures/flat_many");
+        let m = Model::load(base.join("states.inp")).unwrap();
+        let mut sim = Simulation::new(&m, 123).unwrap();
+        let before = sim.snapshot();
+        let err = sim
+            .replace_links([(
+                nerdss_rs::Endpoint::new(4, 0),
+                nerdss_rs::Endpoint::new(5, 0),
+            )])
+            .unwrap_err();
+        assert!(err.contains("independent planar"));
+        assert_eq!(before, sim.snapshot());
+        for name in ["A.mol", "C.mol"] {
+            fs::copy(base.join(name), tmp.0.join(name)).unwrap();
+        }
+        fs::copy(base.join("states.inp"), tmp.input()).unwrap();
+        fs::copy("tests/fixtures/point_types/B.mol", tmp.0.join("B.mol")).unwrap();
+        assert!(Model::load(tmp.input()).unwrap_err().contains("lower face"));
+    }
+
+    #[test]
+    fn three_planar_types_keep_distinct_counts_mobilities_and_states() {
+        let dir = Temp::new();
+        let base = Path::new("tests/fixtures/flat_many");
+        let model = Model::load(base.join("states.inp")).unwrap();
+        assert!(model.is_planar() && !model.uses_dynamic_pairs());
+        let full = dir.0.join("full");
+        let mut original = Simulation::new(&model, 123).unwrap();
+        original.run_to_with_cpp(10, &full).unwrap();
+        let mut cpp = Simulation::import_cpp_with_rng(
+            &model,
+            base.join("states-5.txt"),
+            base.join("states-5.bin"),
+        )
+        .unwrap();
+        let archive = full.join("RESTARTS");
+        let first = dir.0.join("first");
+        Simulation::new(&model, 123)
+            .unwrap()
+            .run_to(5, &first)
+            .unwrap();
+        let mut native = Simulation::restore(&model, first.join("restart.rsdat")).unwrap();
+        for step in 5..=10 {
+            let exported = Simulation::import_cpp_with_rng(
+                &model,
+                archive.join(format!("restart{step}.dat")),
+                archive.join(format!("rng_state{step}")),
+            )
+            .unwrap();
+            assert_eq!(native.snapshot(), cpp.snapshot());
+            assert_eq!(native.snapshot(), exported.snapshot());
+            if step < 10 {
+                cpp.step().unwrap();
+                native.step().unwrap();
+            }
+        }
+        assert_eq!(cpp.snapshot(), original.snapshot());
+
+        // Change B to A while keeping the total population and a valid checksum.
+        let file = dir.0.join("bad");
+        let snap = native.snapshot();
+        let body = snap.split_once('\n').unwrap().1;
+        let altered = body.replacen("\n4 1 ", "\n4 0 ", 1);
+        assert_ne!(altered, body);
+        fs::write(
+            &file,
+            format!(
+                "NERDSS-RS 2 {:016x}\n{altered}",
+                digest_bytes(altered.as_bytes())
+            ),
+        )
+        .unwrap();
+        assert!(Simulation::restore(&model, &file)
+            .err()
+            .unwrap()
+            .contains("planar population"));
+        let raw = fs::read_to_string(base.join("states-5.txt")).unwrap();
+        let (prefix, groups) = raw.split_once("#All Complexes").unwrap();
+        let wrong = groups.replacen(
+            "8.00000000000000000000 8.00000000000000000000 0.00000000000000000000",
+            "5 5 0",
+            1,
+        );
+        assert_ne!(wrong, groups);
+        fs::write(&file, format!("{prefix}#All Complexes{wrong}")).unwrap();
+        assert!(Simulation::import_cpp(&model, &file, 1)
+            .err()
+            .unwrap()
+            .contains("mobility"));
+        fs::write(&file, raw.replacen("\n3 4 3 5\n", "\n3 5 2 5\n", 1)).unwrap();
+        assert!(Simulation::import_cpp(&model, &file, 1)
+            .err()
+            .unwrap()
+            .contains("planar population"));
+    }
+
+    #[test]
     fn import_original_and_replay_every_serial_checkpoint() {
         let tmp = Temp::new();
         let root = Path::new(DIR);
