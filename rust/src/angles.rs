@@ -58,6 +58,27 @@ fn frame(a: Vec3, b: Vec3) -> Result<[Vec3; 3]> {
     let z = unit(cross(x, unit(b)?))?;
     Ok([x, cross(z, x), z])
 }
+/// A collinear template determines one axis. Its signed distances from
+/// the center are invariant even when two sites point in opposite directions.
+pub(crate) fn validate_axis(t: &crate::input::Template, offsets: &[Vec3]) -> Result<()> {
+    let i = t
+        .sites
+        .iter()
+        .position(|s| unit(s.offset).is_ok())
+        .ok_or("missing axial sites")?;
+    let local = unit(t.sites[i].offset)?;
+    let axis = unit(offsets[i])?;
+    for (s, &v) in t.sites.iter().zip(offsets) {
+        let length = dot(s.offset, local);
+        if distance(s.offset, local.map(|n| n * length)) > 1e-12
+            || distance(v, axis.map(|n| n * length)) > 1e-8 * length.abs().max(1.)
+        {
+            return Err("distorted axial geometry".into());
+        }
+    }
+    Ok(())
+}
+
 /// Compare each local coordinate in right-handed frames to detect both
 /// stretched links and reflected spectator sites on nonplanar templates.
 pub(crate) fn validate_pose(t: &crate::input::Template, offsets: &[Vec3]) -> Result<()> {
@@ -116,7 +137,14 @@ fn world_normal(base: &[Vec3], offsets: &[Vec3], normal: Vec3) -> Result<Vec3> {
             }));
         }
     }
-    Err("normal requires two non-collinear template sites".into())
+    // A transverse normal would require the unobserved roll angle.
+    let axis = unit(base[i])?;
+    let n = unit(normal)?;
+    if distance(cross(axis, n), [0.; 3]) > 1e-12 {
+        return Err("transverse normal requires two non-collinear template sites".into());
+    }
+    let sign = dot(axis, n).signum();
+    Ok(unit(offsets[i])?.map(|x| x * sign))
 }
 
 /// Recover a template-to-world quaternion from the stored rigid pose.
@@ -206,6 +234,40 @@ impl Group {
             }
         }
     }
+}
+
+// reflect_traj_tmp_crds_box accumulates one translation, first for one
+// component and then for its partner. A common shift preserves the join.
+fn reflect_join(groups: &mut [Group; 2], size: Vec3) -> Result<()> {
+    let mut shift = [0.; 3];
+    for group in groups.iter() {
+        for k in 0..3 {
+            let wall = 0.5 * size[k];
+            let mut min = f64::INFINITY;
+            let mut max = f64::NEG_INFINITY;
+            for (_, p) in &group.members {
+                for offset in std::iter::once([0.; 3]).chain(p.offsets.iter().copied()) {
+                    let x = p.center[k] + offset[k] + shift[k];
+                    min = min.min(x);
+                    max = max.max(x);
+                }
+            }
+            if max - min > size[k] {
+                return Err("component spans the box".into());
+            }
+            if min < -wall {
+                shift[k] -= 2. * (min + wall);
+            } else if max > wall {
+                shift[k] -= 2. * (max - wall);
+            }
+        }
+    }
+    for g in groups {
+        for (_, p) in &mut g.members {
+            p.center = add(p.center, shift);
+        }
+    }
+    Ok(())
 }
 
 // Restore the anchored group's original axis after the relative rotations.
@@ -745,6 +807,9 @@ impl Simulation<'_> {
             // The allowed surface-bound rods are already parallel to z.
             [true, true] if !self.model.wide_sites() => {}
             _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
+        }
+        if self.model.surface_network() && !anchored.contains(&true) {
+            reflect_join(&mut groups, self.model.size)?;
         }
         let separation = distance(groups[0].anchor(), groups[1].anchor());
         if !separation.is_finite()

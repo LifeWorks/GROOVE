@@ -375,3 +375,7 @@ The two fel inputs differ at a spectator coordinate by 0.0001 nm. Both require a
 ### An axial third partner
 
 Extend the mixed plane only after testing the collinear three-site template separately. Validate its signed axial positions, including sites on opposite sides of the center. An axial normal can be reconstructed without a roll angle. Reject an unobservable transverse normal. Check direct capture of either template, transfer of planar mobility to an indirectly linked member, and depletion of the same free carrier count. Retain all earlier mixed controls. Cross-check the 100-body population and small fixed-coordinate controls in PBS. Test the limits of the pose reconstruction at the poles and after checkpoint edits.
+
+### Older cooperative input files
+
+Two cooperative examples declare a single name without a count and use historical onRate and offRate names. The example directory explicitly documents the missing counts and intrinsic rate units. Avoid inferring a population from a neighboring file. Provide an opt-in path for supplying a named count, require unambiguous fields and keep ordinary input validation strict. Bind the chosen count to the checkpoint. Build independent C++ fixtures by writing a temporary modern equivalent with an explicit population and intrinsic rate keys, then shorten its schedule for reference runs. Verify both variants, different copy counts, conflicting keys, malformed or unused options and restart identity. Report these models separately from directly runnable inputs.

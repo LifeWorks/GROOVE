@@ -138,8 +138,17 @@ fn verify_trace<'a>(
                     (a[2].parse::<f64>().unwrap() - b[2].parse::<f64>().unwrap()).abs() <= 1.01e-6
                 );
             }
-        } else if hash != raw && (base == surface_pair::DIR || base == surface_network::DIR) {
+        } else if hash != raw
+            && (base == surface_pair::DIR
+                || base == surface_network::DIR
+                || base == axial_surface::DIR)
+        {
             let (file, width, axes): (_, _, &[(usize, usize)]) = match (name, step) {
+                ("carry4", 7) => ("carry4-7.xyz", 17, &[(13, 1)]),
+                ("probe2_1", 1) => ("probe2_1-1.xyz", 17, &[(15, 3)]),
+                ("probe2_2", 1) => ("probe2_2-1.xyz", 17, &[(15, 3)]),
+                ("probe2_4", 1) => ("probe2_4-1.xyz", 17, &[(15, 3)]),
+                ("probe1_1", 6) => ("probe1-6.xyz", 17, &[(15, 3)]),
                 ("two", 10) => ("two-last.xyz", 12, &[(6, 1), (11, 2)]),
                 ("carry", 8) => ("carry-8.xyz", 19, &[(2, 2), (3, 2), (5, 2)]),
                 ("closure" | "chain", 10) => ("closure-last.xyz", 31, &[(30, 2)]),
@@ -3814,6 +3823,142 @@ mod surface_network {
             assert_ne!(invalid, model);
             fs::write(tmp.input(), invalid).unwrap();
             assert!(Model::load(tmp.input()).is_err(), "{from}");
+        }
+    }
+}
+
+mod axial_surface {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/axial_surface";
+
+    fn prepare(name: &str) -> Temp {
+        let tmp = Temp::new();
+        let templates = Path::new("../sample_inputs/clathrin_pioneer/fela");
+        for file in ["p.mol", "f.mol", "e.mol", "ap2.mol"] {
+            fs::copy(templates.join(file), tmp.0.join(file)).unwrap();
+        }
+        fs::copy(Path::new(DIR).join(format!("{name}.inp")), tmp.input()).unwrap();
+        tmp
+    }
+
+    fn check(name: &str) {
+        let tmp = prepare(name);
+        let model = Model::load(tmp.input()).unwrap();
+        let full = name == "population";
+        let model = if full {
+            model.with_serial_neighbors().unwrap()
+        } else {
+            model
+        };
+        let (first, second, third) = if full { (13, 28, 59) } else { (1, 1, 1) };
+        let capacity = match name.chars().last() {
+            Some('4') => 4000,
+            Some('2') => 6000,
+            _ => 10000,
+        };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            name,
+            || {
+                if full {
+                    Simulation::new(&model, 123)
+                } else {
+                    Simulation::with_coordinates(
+                        &model,
+                        123,
+                        Path::new(DIR).join(format!("{name}.txt")),
+                    )
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                assert!(sim.snapshot().starts_with("NERDSS-RS 14 "));
+                let &[free, a, b, c, d, e, f, g, h, j, u, v, w, fp, ff, ee, tt, ef, ap, ae] =
+                    counts
+                else {
+                    panic!("incorrect columns")
+                };
+                assert_eq!(sim.surface_free(), Some(free));
+                assert_eq!(sim.surface_bound(), fp + ap);
+                assert_eq!(free + fp + ap, capacity);
+                assert_eq!([a + fp, b + 2 * ff, c, d + ef], [first; 4]);
+                assert_eq!([e + 2 * ee, f + tt, g + ef, h + ae, j + tt], [second; 5]);
+                assert_eq!([u + ap, v, w + ae], [third; 3]);
+                assert_eq!(sim.links().count(), ff + ee + tt + ef + ae);
+            },
+        );
+        for (file, table) in [
+            ("bound_pair_time.dat", "pairs"),
+            ("event_counters_time.dat", "events"),
+            ("observables_time.dat", "observables"),
+        ] {
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out").join(file)).unwrap(),
+                fs::read_to_string(Path::new(DIR).join(format!("{name}-{table}.txt"))).unwrap(),
+                "{name} {table}"
+            );
+        }
+    }
+    #[test]
+    fn axial_capture_release_and_population() {
+        for name in [
+            "population",
+            "far",
+            "near",
+            "anchor_bound",
+            "anchor_cycle",
+            "bridge_bound",
+            "bridge_cycle",
+            "escape",
+            "shared",
+            "shared_escape",
+        ] {
+            check(name);
+        }
+    }
+    #[test]
+    fn transfer_from_solution_across_directions_and_time_steps() {
+        for dt in [1, 2, 4] {
+            check(&format!("carry{dt}"));
+            for axis in 0..5 {
+                check(&format!("probe{axis}_{dt}"));
+            }
+        }
+    }
+    #[test]
+    fn invalid_roll_anchor_and_axial_offsets() {
+        let tmp = prepare("far");
+        let source = fs::read_to_string(tmp.input()).unwrap();
+        let (prefix, link) = source.split_once("ap2(ae) +").unwrap();
+        for (old, new) in [("norm1 = [0,0,1]", "norm1 = [1,0,0]"), ("e(ea", "e(ef")] {
+            let invalid = link.replace(old, new);
+            assert_ne!(link, invalid);
+            fs::write(tmp.input(), format!("{prefix}ap2(ae) +{invalid}")).unwrap();
+            assert!(Model::load(tmp.input()).is_err());
+        }
+        fs::write(tmp.input(), source).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let sim =
+            Simulation::with_coordinates(&model, 123, Path::new(DIR).join("far.txt")).unwrap();
+        let original = sim.snapshot();
+        let (_, body) = original.split_once('\n').unwrap();
+        let particle = body.lines().nth(4).unwrap();
+        for site in [0, 1, 2] {
+            let mut row = particle
+                .split_whitespace()
+                .map(String::from)
+                .collect::<Vec<_>>();
+            assert_eq!(row[1], "3");
+            for value in &mut row[5 + 3 * site..8 + 3 * site] {
+                *value = (-value.parse::<f64>().unwrap()).to_string();
+            }
+            let changed = body.replacen(particle, &row.join(" "), 1);
+            let checksum = digest_bytes(changed.as_bytes());
+            let path = tmp.0.join("flipped");
+            fs::write(&path, format!("NERDSS-RS 14 {checksum:016x}\n{changed}")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err());
         }
     }
 }

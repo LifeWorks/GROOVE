@@ -24,6 +24,7 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    axial_surface) cases=(population far near anchor_bound anchor_cycle bridge_bound bridge_cycle escape shared shared_escape carry1 carry2 carry4 probe{0,1,2,3,4}_{1,2,4}) ;;
     surface_network) cases=(population alternate far near near_self self_bound self_cycle cross_bound cross_cycle capture loop indirect20 indirect30 indirect40 carry separate gated closure chain) ;;
     surface_pair)
         cases=(population far near contact cycle capture escape two crowded soluble)
@@ -50,6 +51,8 @@ for case in "${cases[@]}"; do
         check+=(--surface-pair)
     elif [[ "${SUITE:-mixed}" == surface_network ]]; then
         check+=(--surface-network)
+    elif [[ "${SUITE:-mixed}" == axial_surface ]]; then
+        check+=(--axial-surface)
     fi
     python3 -B rust/pbs/compare_short.py "$src" "$out" "${check[@]}" || bad=1
 done

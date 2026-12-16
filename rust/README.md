@@ -355,6 +355,12 @@ The indirect partner can form a symmetric pair, join the directly anchored body 
 
 Only direct captures consume a carrier. Checkpoints for this mixed network use v14, with the same pose and history fields as v10. The event row has 20 bins each for 3D, mixed and planar events, followed by four rejection counters and the history length. Other v10 models retain their original row width. Mobile members inherit planar motion from the component. A join that would tilt an existing anchor is rejected. The short controls do not establish parity for arbitrary multi-anchor projections or the full 50 million iteration schedule.
 
+### A second direct binder with collinear sites
+
+Use the mixed-network commands above with `input=sample_inputs/clathrin_pioneer/fela/parmsfela.inp` for 100 mobile particles. The additional mobile type can attach to the shared plane and link to the indirect partner. Check that the free carrier count plus both kinds of attachments equals the initial carrier count. The axial sites point in either direction along one line. The checkpoint validates each signed distance from the center. A normal along that line is recoverable from the pose. A transverse normal would require an additional roll angle and is rejected.
+
+When two freely moving components in a mixed network join close to a box wall, the solver reflects the combined pose by a common translation. A component that still crosses a wall after the reflection is rejected. This path leaves components with an existing anchor subject to their separate pose checks. These models also use v14 checkpoints.
+
 ## Single-site propagation
 
 Both examples under `run_code_tests/PropagationOnSphereTest` support one offset site on a freely rotating particle and an implicit carrier with equal lateral translation. Set both theta angles to π and leave phi and omega unspecified. For the flat geometry the site points downward on capture. Its normal position incorporates the lipid length, the contact distance and the reflecting offset. The distance entering the capture probability is measured to the surface site. The spherical geometry uses the local radial direction. Both support v8 checkpoints.

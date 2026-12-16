@@ -430,7 +430,8 @@ impl Assembly {
             return Err("expected a carrier and rigid bodies".into());
         };
         let network = !rest.is_empty();
-        if let [u] = rest {
+        let axial = rest.get(1);
+        if let Some(u) = rest.first() {
             if u.implicit
                 || u.planar
                 || !(4..=64).contains(&u.sites.len())
@@ -441,12 +442,23 @@ impl Assembly {
                 return Err("invalid indirect surface partner".into());
             }
             crate::angles::validate_pose(u, &u.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
-        } else if network {
-            return Err("expected at most one indirect surface partner".into());
+        }
+        if let Some(v) = axial {
+            if rest.len() != 2
+                || v.implicit
+                || v.planar
+                || !(3..=64).contains(&v.sites.len())
+                || v.d[0] <= m.d[0]
+                || v.d != [v.d[0]; 3]
+                || v.dr != [v.dr[0]; 3]
+            {
+                return Err("invalid axial surface partner".into());
+            }
+            crate::angles::validate_axis(v, &v.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
         }
         if !m.implicit
             || t.implicit
-            || rows.len() != if network { 6 } else { 2 }
+            || rows.len() != 2 + 4 * usize::from(network) + 2 * usize::from(axial.is_some())
             || max_move <= 0.
             || m.check_overlap
             || m.sites.len() != 1
@@ -514,7 +526,26 @@ impl Assembly {
             ]
             .into_iter()
             .fold(0u64, |mask, site| mask | 1 << site);
-            if products.len() != 5
+            if let Some(v) = axial {
+                let extra = products
+                    .iter()
+                    .find(|p| p.kinds == [3, 0])
+                    .ok_or("missing axial anchor")?;
+                let link = products
+                    .iter()
+                    .find(|p| p.kinds == [3, 2])
+                    .ok_or("missing axial bridge")?;
+                let a = v.sites[extra.sites[0]].offset;
+                if a[2] >= 0.
+                    || a != [0., 0., a[2]]
+                    || v.sites.iter().any(|s| s.offset[2] < a[2])
+                    || v.sites[link.sites[0]].offset[2] <= 0.
+                    || distinct & (1 << link.sites[1]) != 0
+                {
+                    return Err("expected distinct axial contact and bridge sites".into());
+                }
+            }
+            if products.len() != 5 + 2 * usize::from(axial.is_some())
                 || distinct.count_ones() != 4
                 || [anchor.sites[0], pair.sites[0]].contains(&bridge.sites[1])
                 || symmetric.rates[0].required != [Condition::default(); 2]

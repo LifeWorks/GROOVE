@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 32 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 33 fresh models and five additions validate. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -763,3 +763,21 @@ cargo test --offline --locked -j1 --test coupled surface_network -- --test-threa
 The 19 controls cover both 41-body model variants, isolated and near encounters, symmetric and cross-type joins, repeated release, capture with and without an indirect partner, disabled fallback rates and a four-member cycle. In the direct-pair control, widening the loop cutoff cannot create a second bond. The two positive four-member controls each form two dimers, one join and one loop. At the end they must have four links and three association events. The carrier count falls at step six in the mixed capture control. Require a fresh native restore at each iteration, identical counts and event tables, and exact agreement on all 190 numbered random states in the PBS comparison.
 
 The two near-pole controls use the serial threshold of 0.0001 radians for computing omega from normals. Check omega immediately after that turn. The later axial rotation can change its projection. The printed-coordinate comparison permits at most one last-place unit on the y axis of the first center and its first and third sites in carry at step 8, and the last site of the final body at step 10 in closure and chain. In those rows the unrounded differences were below 1e-8 nm. The original frames are hashed and every other field must match. This exception is enabled only in the surface_network comparison.
+
+### Axial surface partner
+
+The following generates and checks 28 ten-step traces. Substitute a completed job ID after the first command.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/axial_surface.pbs
+trace=312072.bcm11
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_axial_surface.py target/pbs/"$trace" "$work/fixtures"
+diff -ru rust/tests/fixtures/axial_surface "$work/fixtures"
+qsub -v TRACE_JOB="$trace",SUITE=axial_surface rust/pbs/compare_mixed_body.pbs
+cargo test --offline --locked -j1 --test coupled axial_surface -- --test-threads=1
+```
+
+The first ten cases cover the original population and short controls with isolated contacts, reversible joining and two types using the same carrier pool. The moderate release rate in anchor_cycle produces no release in the observed window. The separate escape case produces a release after each capture. The other 18 cases cover approach along six coordinate directions at time steps of 1, 2 and 4 µs, with 10,000, 6,000 and 4,000 carriers respectively. The positive x controls start at a center height of 20 nm. The other five start at 21 nm. All 18 form a link at the first step. Seven then attach as a pair. The negative x and negative z controls test a common wall reflection during the join.
+
+Check all 280 numbered RNG files, the five output tables and all 308 frames. The only allowed coordinate differences are one last printed unit on the axial center x in carry4 step 7, and the middle site's z in probe1_1 step 6 and probe2_1, probe2_2 and probe2_4 step 1. In these rows the full-precision differences were below 1e-8 nm. Tests verify the raw frames before comparing. Independently flip each axial offset in a checksummed restart. Each edit must fail, including the one that reverses the chosen reference direction.

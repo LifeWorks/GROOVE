@@ -49,7 +49,7 @@ def rounded_coordinates(a, b, rows, axes):
     return True
 
 
-def differences(source, out, surface_pair=False, surface_network=False):
+def differences(source, out, surface_pair=False, surface_network=False, axial_surface=False):
     exceptions = {}
     if surface_pair:
         exceptions["two"] = (132, {126: 1, 131: 2})
@@ -57,6 +57,11 @@ def differences(source, out, surface_pair=False, surface_network=False):
         exceptions["carry"] = (209, {154: 2, 155: 2, 157: 2})
         for case in ("closure", "chain"):
             exceptions[case] = (341, {340: 2})
+    if axial_surface:
+        exceptions["carry4"] = (187, {132: 1})
+        exceptions["probe1_1"] = (187, {117: 3})
+        for dt in (1, 2, 4):
+            exceptions[f"probe2_{dt}"] = (187, {32: 3})
     for name in TABLES:
         a = expected(name, (source / "DATA" / name).read_bytes())
         b = (out / name).read_bytes().splitlines(keepends=True)
@@ -80,6 +85,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--surface-pair", action="store_true")
     parser.add_argument("--surface-network", action="store_true")
+    parser.add_argument("--axial-surface", action="store_true")
     failures = list(differences(**vars(parser.parse_args())))
     if failures:
         raise SystemExit(f"{sys.argv[2]} mismatches {failures}")

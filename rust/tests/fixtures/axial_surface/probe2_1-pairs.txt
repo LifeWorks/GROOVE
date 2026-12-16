@@ -1,0 +1,12 @@
+TIME(s)	'p,f'	'p,ap2'	'f,f'	'f,e'	'e,e'	'e,ap2'	Nloops	nOverlapPartner	nOverlapSystem	nOverlapSpanBox	nDisplace2D	nDisplace3D	nDisplace3Dto2D	nAssocSuccess
+0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+1e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+2e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+3e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+4e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+5e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+6e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+7e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+8e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+9e-06	0	0	0	0	0	1	0	0	0	0	0	0	0	1
+1e-05	0	1	0	0	0	1	0	0	0	0	0	0	0	2

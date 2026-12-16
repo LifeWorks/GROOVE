@@ -803,7 +803,8 @@ impl Model {
         let mut templates = vec![];
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
             || doc.molecules.len() == 2 && doc.reactions.len() == 2
-            || doc.molecules.len() == 3 && doc.reactions.len() == 6;
+            || doc.molecules.len() == 3 && doc.reactions.len() == 6
+            || doc.molecules.len() == 4 && doc.reactions.len() == 8;
         for (name, num) in doc.molecules {
             let file = path.with_file_name(format!("{name}.mol"));
             let raw = read(&file)?;
@@ -961,7 +962,7 @@ impl Model {
         self.uses_assembly() && self.templates.iter().any(|t| t.sites.len() > 2)
     }
     pub(crate) fn surface_network(&self) -> bool {
-        self.wide_sites() && self.reservoir().is_some() && self.templates.len() == 3
+        self.wide_sites() && self.reservoir().is_some() && self.templates.len() >= 3
     }
     // v9 and v10 localized dimers use three size bins per dimension.
     pub(crate) fn event_stride(&self) -> usize {

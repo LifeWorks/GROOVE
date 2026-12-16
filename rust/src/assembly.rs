@@ -826,6 +826,10 @@ impl Simulation<'_> {
                 }
                 continue;
             }
+            if self.model.surface_network() && p.kind == 3 {
+                crate::angles::validate_axis(template, &p.offsets)?;
+                continue;
+            }
             if template.sites.len() > 2 {
                 crate::angles::validate_pose(template, &p.offsets)?;
                 continue;
