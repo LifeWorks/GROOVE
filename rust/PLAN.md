@@ -470,3 +470,9 @@ Add an opt-in MPI mode for unlinked independent particles. Keep population chang
 ### Loading independent state on the writer
 
 The first worker-memory measurement includes initialization of a full population on each process. Restrict initial coordinates, links, checkpoints and RNG initialization to the writer in local motion mode. Validate model identity across all ranks and distribute the verified iteration interval before motion. Reject a disagreement before opening the output. Re-run the previous workload with the same size, seed and step count. Check both ordinary and native restart inputs. Keep the replicated path available for differential testing.
+
+### Multiple seeds and MPI output consumers
+
+Repeat the fixed-size state-only case with seeds 201 through 216 and the short state regression rates. Compare each serial Rust tree to Rust MPI on one, two and four ranks. Compare both count and histogram conservation to original MPI, recording each seed separately. Summarize means and standard errors without assuming equivalence.
+
+Add optional rank files for consumers of per-rank copy counts, complex histograms and coordinates. Assign each component to its lowest-ID member's slab to prevent double counts. Charge the unoccupied shared surface pool to rank zero only. Preserve standard serial files, check the sum of every column and histogram against merged results, and check each coordinate frame for duplicate and missing IDs. Compare one-rank initial CIF output with the original executable and document any format or ownership differences.

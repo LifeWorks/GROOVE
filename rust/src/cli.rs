@@ -230,6 +230,18 @@ pub fn run(
     if links.is_some() && (cpp.is_some() || restart.is_some()) {
         return Err("--links is only for new runs".into());
     }
+    let dir = out.unwrap_or_else(|| "DATA".into());
+    if local_motion && !writer {
+        Simulation::run_local_motion(
+            &model,
+            None,
+            end,
+            &dir,
+            world.ok_or("missing MPI world")?,
+            export,
+        )?;
+        return Ok(());
+    }
     let mut sim = if let Some(file) = cpp {
         if restart.is_some() || coords.is_some() {
             return Err("conflicting state inputs".into());
@@ -279,13 +291,18 @@ pub fn run(
         crate::write_contacts(&mut output, &pairs).map_err(|e| e.to_string())?;
         return output.flush().map_err(|e| e.to_string());
     }
-    let dir = out.unwrap_or_else(|| "DATA".into());
     if writer && export && model.has_independent_sources() {
         eprintln!("The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.");
     }
     if local_motion {
-        let population =
-            sim.run_local_motion(end, &dir, world.ok_or("missing MPI world")?, export)?;
+        let population = Simulation::run_local_motion(
+            &model,
+            Some(sim),
+            end,
+            &dir,
+            world.ok_or("missing MPI world")?,
+            export,
+        )?;
         if writer {
             println!(
                 "iteration {end}, {population} particles, output {}",
@@ -315,6 +332,65 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+    struct Worker {
+        damage: usize,
+        completed: bool,
+    }
+    impl Exchange for Worker {
+        fn rank(&self) -> usize {
+            1
+        }
+        fn size(&self) -> usize {
+            2
+        }
+        fn gather(&mut self, data: &[u8]) -> Result<Vec<Vec<u8>>, String> {
+            let mut writer = data.to_vec();
+            if data.starts_with(b"NRSI") {
+                writer.extend_from_slice(&3u64.to_le_bytes());
+                match self.damage {
+                    1 => writer[5] ^= 1,
+                    2 => writer[13] ^= 1,
+                    3 => writer[21] = 4,
+                    4 => writer.push(1),
+                    _ => {}
+                }
+            } else if data == 3u64.to_le_bytes() {
+                self.completed = true;
+            }
+            Ok(vec![writer, data.to_vec()])
+        }
+    }
+    #[test]
+    fn workers_never_read_the_writers_checkpoint() {
+        for damage in 0..5 {
+            let mut worker = Worker {
+                damage,
+                completed: false,
+            };
+            let args = [
+                "-f",
+                "tests/fixtures/rigid/box.inp",
+                "-r",
+                "missing-on-worker.rsdat",
+                "--until",
+                "3",
+                "--local-motion",
+            ];
+            let result = run(args.into_iter().map(String::from), Some(&mut worker));
+            if damage == 0 {
+                result.unwrap();
+                assert!(worker.completed);
+            } else {
+                assert!(result.unwrap_err().contains(if damage <= 2 {
+                    "model or target"
+                } else {
+                    "worker start"
+                }));
+                assert!(!worker.completed);
+            }
+        }
+    }
+
     struct Peer(Vec<u8>);
     impl Exchange for Peer {
         fn rank(&self) -> usize {

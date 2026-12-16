@@ -138,37 +138,62 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    /// Consume the starting state so workers can release it after agreement.
-    /// Only the writer returns the final population.
+    /// Only the writer loads a population. Workers check the model and
+    /// receive the validated starting iteration before accepting any tasks.
     pub(crate) fn run_local_motion(
-        mut self,
+        m: &Model,
+        initial: Option<Self>,
         end: u64,
         dir: &Path,
         team: &mut dyn Exchange,
         export: bool,
     ) -> Result<usize> {
-        if self.model.rules.pair.is_some()
-            || self.model.assembly.is_some()
-            || self.model.implicit.is_some()
-            || self.complexes.len() != 0
+        if m.rules.pair.is_some()
+            || m.assembly.is_some()
+            || m.implicit.is_some()
+            || initial.as_ref().is_some_and(|s| s.complexes.len() != 0)
         {
             return Err("--local-motion requires independent unlinked particles".into());
         }
-        if export {
-            self.check_cpp_export()?;
-        }
-        if team.rank() >= team.size() || end < self.iteration || end > self.model.last_iteration() {
+        if team.rank() >= team.size()
+            || (team.rank() == 0) != initial.is_some()
+            || end > m.last_iteration()
+        {
             return Err("invalid rank or target iteration".into());
         }
         let domain = Partition::new(team.size(), team.size())?;
-        self.agree(team, end)?;
-        let population = if team.rank() == 0 {
-            self.run_segment_by(end, dir, export, |s| s.dispatch_step(team, domain))?;
-            self.population()
+        let mut request = b"NRSI\x01".to_vec();
+        put(&mut request, m.fingerprint);
+        put(&mut request, end);
+        let prefix = request.len();
+        if let Some(sim) = &initial {
+            if export {
+                sim.check_cpp_export()?;
+            }
+            if sim.iteration > end || sim.model.fingerprint != m.fingerprint {
+                return Err("invalid initial state or target iteration".into());
+            }
+            put(&mut request, sim.iteration);
+        }
+        let reports = team.gather(&request)?;
+        let header = &request[..prefix];
+        if reports.len() != domain.ranks || reports[1..].iter().any(|v| v != header) {
+            return Err("ranks disagree on worker model or target".into());
+        }
+        let mut payload = reports[0]
+            .strip_prefix(header)
+            .ok_or("writer model or target differs")?;
+        let start = take(&mut payload)?;
+        if !payload.is_empty()
+            || start > end
+            || initial.as_ref().is_some_and(|s| s.iteration != start)
+        {
+            return Err("invalid worker start".into());
+        }
+        let population = if let Some(mut sim) = initial {
+            sim.run_segment_by(end, dir, export, |s| s.dispatch_step(team, domain))?;
+            sim.population()
         } else {
-            let m = self.model;
-            let start = self.iteration;
-            drop(self);
             for step in start..end {
                 route_work(m, step, domain, team, vec![vec![]; domain.ranks])?;
             }

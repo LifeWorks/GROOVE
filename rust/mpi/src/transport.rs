@@ -130,10 +130,11 @@ impl Exchange for World {
             )
         })?;
         let (recv_counts, recv_offsets, received) = layout(&incoming)?;
-        let mut send = Vec::new();
-        send.try_reserve_exact(sent.max(1))
+        let mut pieces = outgoing.into_iter();
+        let mut send = pieces.next().ok_or("missing MPI rank")?;
+        send.try_reserve_exact(sent.max(1) - send.len())
             .map_err(|e| e.to_string())?;
-        for part in outgoing {
+        for part in pieces {
             send.extend_from_slice(&part);
         }
         if send.is_empty() {
@@ -159,6 +160,13 @@ impl Exchange for World {
                 world(),
             )
         })?;
+        // Workers receive a single packet from rank zero. Move the
+        // backing buffer directly when the other messages are empty.
+        if received != 0 && recv_counts[0] as usize == received {
+            let mut messages = vec![vec![]; self.size];
+            messages[0] = recv;
+            return Ok(messages);
+        }
         Ok(recv_counts
             .iter()
             .zip(recv_offsets)
