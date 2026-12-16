@@ -282,3 +282,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Extend scheduled C++ export to stateless independent points with creation and destruction in a box. Preserve input reaction order, original rates and creation radii, live counts, per-type monomer permutation, null state bytes and the matching GSL stream. Retain existing state-change exports and reject incompatible models before writing output.
 2. Use the serial reader on the compute node with the original and Rust-written checkpoint at each split. Compare live trajectory rows, counts and RNG with the uninterrupted serial run. Separate incorrect XYZ row counts in the serial program from physical coordinates.
 3. Round-trip the Rust exports via the native importer and verify further sampling with v12. Document any differences, run release tests and keep the reference job reproducible.
+
+## Stage 7ae verification order
+
+1. Inspect stateless reversible point-pair checkpoints from the serial network controls. Identify the stored geometry, bond population order, previous encounter records and accumulated counters. Limit the first import to model combinations whose state can be checked completely.
+2. Decode unbound and bound records, check reciprocal endpoints, complex memberships and bond types, then rebuild encounter weights and run the native graph validator. Keep source/sink, coupled, planar and rigid models on their own paths.
+3. Compare imported snapshots and continuations against serial traces and uninterrupted Rust runs, with targeted corruptions that preserve the text layout. Re-run the prior independent checkpoint readers and the complete PBS suite.

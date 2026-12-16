@@ -525,3 +525,14 @@ cargo test --locked --offline -j1 --test serial serial_removal -- --test-threads
 Use completed job IDs and retain the exact serial files including null state labels. The import tests start at step 3 for reuse, step 1 for growth and step 2 for zero intensity. Verify the live XYZ records, counts and following GSL stream hashes at every remaining step. Use the original serial XYZ header in the frame hash. Restore a second time through a native snapshot after each step. Compare the final coordinates and RNG bytes against continuous Rust execution. A storage-order import previously gave the same final RNG in reuse but a different coordinate at line 25 of final_coords.xyz.
 
 Reject wrong lengths, missing or duplicate members, assignments to another type, out-of-range slots and invalid integers. A nonremovable template can have an empty list. C++ supplies no original stable IDs after reuse.
+
+### Source and sink export
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11,TRACE_JOB=311750.bcm11 rust/pbs/population_export.pbs
+cargo test --offline --locked -j1 --test gsl -- --test-threads=1
+```
+
+Use successful reference and independent trace job IDs. This job tests zero, reuse and growth with splits at 2, 3 and 1 respectively. Set CONTROL_ONLY=1 to check the serial writer and reader alone. The full job requires identical live XYZ records, counts, event tables and random streams when the original serial reader loads either writer's checkpoint. Compare iteration labels and every coordinate after omitting only numeric XYZ length headers. The C++ writer can report retired rows. Rust writes the current population and two rows per point.
+
+The unmodified C++ reader at 8159fc9 restores the box width and leaves xLeft and xRight at zero. Creation uses these bounds. On both restart files the original reader produces x = 0 for all new particles. Job 311788.bcm11 exposed this at the first post-restart birth in reuse. A separate compute-node reader reinstates only the two bounds, with the exact diff in reader.diff. Job 311790.bcm11 verified this reader's live rows, counts and stream against uninterrupted execution. No repository C++ file is changed. Native tests compare the template and reaction sections token by token, preserve saturated rates and source radii, and reimport the generated checkpoints before comparing the final output.

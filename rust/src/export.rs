@@ -1,4 +1,4 @@
-//! Serial text checkpoint output for state changes on independent points.
+//! Serial text checkpoint output for independent points.
 //! Use the field order in src/io/write_restart.cpp at the serial baseline.
 use crate::{input::Vec3, Result, Simulation};
 use std::{
@@ -15,7 +15,10 @@ impl Simulation<'_> {
     /// Run a segment with the usual native checkpoint and a final serial
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
-    /// intervals. Supports a single type of unlinked stateful points.
+    /// intervals. Supports one type of state-changing points or stateless
+    /// point populations with sources and sinks in a box. The original
+    /// C++ reader leaves the x placement bounds at zero on restart. Use
+    /// native checkpoints to maintain uniform source placement.
     pub fn run_to_with_cpp(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
         self.check_cpp_export()?;
         self.run_segment(end, dir.as_ref(), true)
@@ -23,13 +26,27 @@ impl Simulation<'_> {
 
     fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
+        if !m.rules.population_rows.is_empty() {
+            if m.sphere_radius().is_some()
+                || !m.rules.changes.is_empty()
+                || self.complexes.len() != 0
+                || m.templates.iter().any(|t| {
+                    t.sites.len() != 1
+                        || t.sites[0].offset != [0.; 3]
+                        || !t.sites[0].states.is_empty()
+                })
+            {
+                return Err(
+                    "C++ source/sink export requires independent stateless points in a box".into(),
+                );
+            }
+            return Ok(());
+        }
         let [t] = m.templates.as_slice() else {
             return Err("C++ export requires one point type".into());
         };
         if m.uses_dynamic_pairs()
             || self.complexes.len() != 0
-            || !m.rules.sources.is_empty()
-            || !m.rules.removal.is_empty()
             || m.rules.changes.is_empty()
             || self.population() == 0
             || t.copies != self.population()
@@ -72,10 +89,19 @@ impl Simulation<'_> {
         fs::rename(tmp, dir.join(format!("restart{suffix}.dat")))
     }
 
+    fn species_count(&self) -> usize {
+        self.model
+            .templates
+            .iter()
+            .map(|t| t.sites[0].states.len().max(1))
+            .sum()
+    }
+
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
         let count = self.population();
-        let n = m.templates[0].sites[0].states.len();
+        let n = self.species_count();
+        let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let time = self.iteration as f64 * m.dt * 1e-6;
         writeln!(out, "#Parameters--update these for restart")?;
@@ -86,7 +112,7 @@ impl Simulation<'_> {
         )?;
         writeln!(
             out,
-            "numMolTypes = 1\nnumTotalSpecies = {n}\nnumComplexs = {count}"
+            "numMolTypes = {types}\nnumTotalSpecies = {n}\nnumComplexs = {count}"
         )?;
         writeln!(
             out,
@@ -105,7 +131,8 @@ impl Simulation<'_> {
             out,
             "implicitLipidStates =\nimplicitLipidsParams = 0 0 {geometry} 0 0"
         )?;
-        writeln!(out, "ifaceOverlapSepLimit = 0.1\nrMaxLimit = 0")?;
+        let limit = if m.rules.changes.is_empty() { 40 } else { 0 };
+        writeln!(out, "ifaceOverlapSepLimit = 0.1\nrMaxLimit = {limit}")?;
         writeln!(
             out,
             "timeWrite = {}\ntrajWrite = {}\nrestartWrite = {}",
@@ -124,50 +151,109 @@ impl Simulation<'_> {
         )?;
         writeln!(
             out,
-            "clusterOverlapCheck = 0\nRNGwrite = {}\nbondedComplexWrite = {}\n1 0",
+            "clusterOverlapCheck = 0\nRNGwrite = {}\nbondedComplexWrite = {}\n{types}{}",
             u8::from(m.rng_write),
-            m.bonded_write.map_or(-1, i128::from)
+            m.bonded_write.map_or(-1, i128::from),
+            " 0".repeat(types)
         )
     }
 
     fn cpp_template(&self, out: &mut impl Write) -> io::Result<()> {
-        let t = &self.model.templates[0];
-        let site = &t.sites[0];
-        let n = site.states.len();
-        let count = self.population();
-        writeln!(out, "#MolTemplates\n1 {count}\n{n}{}\n{n}", " 0".repeat(n))?;
-        writeln!(out, "0 {}\n{count} {:.20} 0.0001", t.name, t.mass)?;
-        writeln!(out, "0 0 0 1 0 0 500 0 0 0 -1\n0 0 0")?;
-        vector(out, t.d)?;
-        vector(out, t.dr)?;
-        writeln!(out, "0\n{}", t.bonds.len())?;
-        for [a, b] in &t.bonds {
-            writeln!(out, "{a} {b}")?;
+        let m = self.model;
+        let n = self.species_count();
+        let mut counts = vec![0; m.templates.len()];
+        let mut pools = vec![Vec::new(); m.templates.len()];
+        let mut keep = vec![m.rules.population_rows.is_empty(); m.templates.len()];
+        for (pattern, _) in &m.rules.removal {
+            keep[pattern.kind] = true;
         }
-        writeln!(out, "1\n0 {}\n0 0 0\n{n}", site.name)?;
-        for (i, state) in site.states.iter().enumerate() {
-            writeln!(out, "{i} {state}\n0\n0\n0")?;
-            // The compiler enforces at most one outgoing rule per state.
-            if let Some(index) = self
-                .model
-                .rules
-                .changes
-                .iter()
-                .position(|c| c.from.state == Some(i))
-            {
-                writeln!(out, "1 {index} -1")?;
-            } else {
-                writeln!(out, "0")?;
+        for i in 0..self.population() {
+            let slot = self.removal_order.get(i).copied().unwrap_or(i);
+            let kind = self.particles[slot].kind;
+            counts[kind] += 1;
+            if keep[kind] {
+                pools[kind].push(slot);
             }
         }
-        write!(out, "1 0\n{count}")?;
-        for i in 0..count {
-            write!(out, " {i}")?;
+        write!(out, "#MolTemplates\n{}", m.templates.len())?;
+        for count in counts {
+            write!(out, " {count}")?;
         }
-        writeln!(out)
+        writeln!(out, "\n{n}{}\n{n}", " 0".repeat(n))?;
+        for (kind, t) in m.templates.iter().enumerate() {
+            let site = &t.sites[0];
+            writeln!(out, "{kind} {}\n{} {:.20} 0.0001", t.name, t.copies, t.mass)?;
+            writeln!(out, "0 0 0 1 0 0 500 0 0 0 -1\n0 0 0")?;
+            vector(out, t.d)?;
+            vector(out, t.dr)?;
+            writeln!(out, "0\n{}", t.bonds.len())?;
+            for [a, b] in &t.bonds {
+                writeln!(out, "{a} {b}")?;
+            }
+            writeln!(
+                out,
+                "1\n0 {}\n0 0 0\n{}",
+                site.name,
+                site.states.len().max(1)
+            )?;
+            if site.states.is_empty() {
+                writeln!(out, "{kind} \0\n0\n0\n0\n0\n0")?;
+            } else {
+                for (i, state) in site.states.iter().enumerate() {
+                    writeln!(out, "{i} {state}\n0\n0\n0")?;
+                    if let Some(index) =
+                        m.rules.changes.iter().position(|c| c.from.state == Some(i))
+                    {
+                        writeln!(out, "1 {index} -1")?;
+                    } else {
+                        writeln!(out, "0")?;
+                    }
+                }
+                writeln!(out, "1 0")?;
+            }
+            write!(out, "{}", pools[kind].len())?;
+            for slot in &pools[kind] {
+                write!(out, " {slot}")?;
+            }
+            writeln!(out)?;
+        }
+        Ok(())
+    }
+
+    fn cpp_population_rules(&self, out: &mut impl Write) -> io::Result<()> {
+        let rows = &self.model.rules.population_rows;
+        let n = rows.len();
+        writeln!(out, "#Reactions\n{n} 0 0 {n} 0 {}", self.species_count())?;
+        for (index, row) in rows.iter().enumerate() {
+            let kind = row.kind;
+            let template = &self.model.templates[kind];
+            let source = row.source_radius.is_some();
+            let class = if source { 3 } else { 4 };
+            let radius = row.source_radius.unwrap_or(1.);
+            // Unobserved reactions with no integer interface lists.
+            writeln!(out, "{index} {index}\n{class} 0\n0 \n{radius:.20e}\n0\n0")?;
+            for product in [false, true] {
+                if product == source {
+                    writeln!(
+                        out,
+                        "1\n{kind} {} 1\n{kind}\n{} {kind} 0\n\0 0",
+                        template.name, template.sites[0].name
+                    )?;
+                } else {
+                    writeln!(out, "0")?;
+                }
+            }
+            writeln!(out, "1\n{:.20e}", row.rate)?;
+            // Each reactant has one empty auxiliary-interface list.
+            writeln!(out, "{}", if source { "0" } else { "1\n0" })?;
+        }
+        Ok(())
     }
 
     fn cpp_reactions(&self, out: &mut impl Write) -> io::Result<()> {
+        if !self.model.rules.population_rows.is_empty() {
+            return self.cpp_population_rules(out);
+        }
         let site = &self.model.templates[0].sites[0];
         let changes = &self.model.rules.changes;
         let n = changes.len();
@@ -195,10 +281,12 @@ impl Simulation<'_> {
     }
 
     fn cpp_particles(&self, out: &mut impl Write) -> io::Result<()> {
-        let t = &self.model.templates[0];
+        let types = self.model.templates.len();
         let n = self.population();
         writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;
         for (i, p) in self.particles.iter().enumerate() {
+            let kind = p.kind;
+            let t = &self.model.templates[kind];
             // Recompute the current cell on the serial 4x4x4 point grid.
             // The serial reader rebuilds the cell membership on restart.
             let cell = |k: usize| {
@@ -207,31 +295,38 @@ impl Simulation<'_> {
                 (fraction * 4.).floor().clamp(0., 3.) as usize
             };
             let bin = cell(0) + 4 * cell(1) + 16 * cell(2);
-            writeln!(out, "{i} 0 {i} 0 {bin}\n{:.20} 0 0 0 0 0", t.mass)?;
+            writeln!(out, "{i} 0 {i} {kind} {bin}\n{:.20} 0 0 0 0 0", t.mass)?;
             vector(out, p.center)?;
             let state = p.states[0];
-            writeln!(
-                out,
-                "1 0\n0\n0\n1\n{state} 0 0 {state} {} 0",
-                t.sites[0].states[state]
-            )?;
+            let absolute = if t.sites[0].states.is_empty() {
+                kind
+            } else {
+                state
+            };
+            let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
+            writeln!(out, "1 0\n0\n0\n1\n{absolute} 0 {kind} {state} {label} 0")?;
             vector(out, p.center)?;
             write!(out, "{}", "0\n".repeat(6))?;
         }
         writeln!(out, "0\n#All Complexes and their components\n{n} {n}")?;
         for (i, p) in self.particles.iter().enumerate() {
+            let t = &self.model.templates[p.kind];
             writeln!(out, "{i} 0 0.0001 {:.20}\n0 0 0\n0", t.mass)?;
             vector(out, p.center)?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
-            writeln!(out, "1 {i}\n1 1\n1 0")?;
+            write!(out, "1 {i}\n{types}")?;
+            for kind in 0..types {
+                write!(out, " {}", usize::from(kind == p.kind))?;
+            }
+            writeln!(out, "\n{types}{}", " 0".repeat(types))?;
         }
         writeln!(out, "0\n#Observables\n0\n#counterArrays.NLoops .nCancels")?;
         writeln!(out, "0 0 0 0 0 0 0 0 20")?;
         for _ in 0..3 {
             writeln!(out, "0{}", " 0".repeat(19))?;
         }
-        let states = t.sites[0].states.len();
+        let states = self.species_count();
         writeln!(out, "#counterArrays.bindPairList\n{states}")?;
         write!(out, "{}", "0\n\n".repeat(states))
     }

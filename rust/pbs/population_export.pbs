@@ -18,6 +18,20 @@ ulimit -c 0
 hostname
 git rev-parse HEAD
 sha256sum "$ref/bin/nerdss"
+# The serial reader restores box dimensions but leaves both x bounds at
+# zero. Keep an unmodified A/B control, then isolate only this discrepancy.
+if [[ "${CONTROL_ONLY:-0}" != 1 ]]; then
+    src=src/io/read_restart.cpp
+    sed '/membraneObject.waterBox.volume = membraneObject.waterBox.x /a\            membraneObject.waterBox.xLeft = -membraneObject.waterBox.x / 2.0;\n            membraneObject.waterBox.xRight = membraneObject.waterBox.x / 2.0;' "$src" >"$run/reader.cpp"
+    diff -u "$src" "$run/reader.cpp" >"$run/reader.diff" || test "$?" -eq 1
+    test "$(grep -c '^+ ' "$run/reader.diff")" = 2
+    cat "$run/reader.diff"
+    objects=()
+    for obj in "$ref"/obj/*/*.o; do
+        if [[ "$obj" != */io/read_restart.o ]]; then objects+=("$obj"); fi
+    done
+    g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) EXEs/nerdss.cpp "$run/reader.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/reader"
+fi
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/population_export.pbs "$run/source"
 cp -R rust/src "$run/source/rust"
 cd "$run/source"
@@ -52,11 +66,24 @@ for name in zero reuse growth; do
         for file in rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat; do
             cmp "serial/DATA/$file" "native/DATA/$file"
         done
+        # Compare every coordinate and iteration in the two unmodified
+        # serial restarts. The serial writer counts retired rows in headers.
         for variant in serial native; do
-            # The serial writer sometimes includes retired rows in the header.
-            tail -n "$(wc -l <"$variant/DATA/trajectory.xyz")" "$src/DATA/trajectory.xyz" | sed '/^ *[0-9][0-9]* *$/d' >expected.xyz
-            sed '/^ *[0-9][0-9]* *$/d' "$variant/DATA/trajectory.xyz" | cmp - expected.xyz
+            sed '/^ *[0-9][0-9]* *$/d' "$variant/DATA/trajectory.xyz" >"$variant/live.xyz"
         done
+        cmp serial/live.xyz native/live.xyz
+        mkdir restored
+        cp native/{restart.dat,rng_state} restored/
+        (cd restored && "$run/reader" -r restart.dat -s 123 >restart.log 2>&1)
+        cmp restored/DATA/rng_state "$src/DATA/rng_state"
+        cmp restored/DATA/copy_numbers_time.dat serial/DATA/copy_numbers_time.dat
+        tail -n "$(wc -l <restored/DATA/trajectory.xyz)" "$src/DATA/trajectory.xyz" | sed '/^ *[0-9][0-9]* *$/d' >expected.xyz
+        sed '/^ *[0-9][0-9]* *$/d' restored/DATA/trajectory.xyz | cmp - expected.xyz
+        if [[ "$name" != zero ]]; then
+            if cmp -s native/live.xyz expected.xyz; then echo "expected x-bound difference"; exit 1; fi
+        else
+            cmp native/live.xyz expected.xyz
+        fi
         echo "verified $name Rust export"
     )
 done

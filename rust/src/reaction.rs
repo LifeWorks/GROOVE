@@ -43,6 +43,9 @@ impl Pattern {
 }
 #[derive(Default, Debug)]
 pub(crate) struct Rules {
+    // Keep the original rates and declaration order for serial restart
+    // export. Per-step probabilities cannot be inverted after saturation.
+    pub population_rows: Vec<PopulationRow>,
     pub pair: Option<PairRules>,
     pub sources: Vec<(Pattern, f64)>,
     pub removal: Vec<(Pattern, f64)>,
@@ -55,6 +58,13 @@ pub(crate) struct StateChange {
     pub rate: f64,
     pub probability: f64,
 }
+#[derive(Debug)]
+pub(crate) struct PopulationRow {
+    pub kind: usize,
+    pub rate: f64,
+    pub source_radius: Option<f64>,
+}
+
 fn probability(rate: f64, dt: f64) -> f64 {
     -(-rate * dt * 1e-6).exp_m1()
 }
@@ -103,9 +113,16 @@ impl Rules {
         let p = probability(rate, dt);
         if left.eq_ignore_ascii_case("NULL") {
             let to = Pattern::parse(right, templates)?;
-            if let Some(s) = fields.remove("sigma") {
-                nonnegative(&s)?;
-            }
+            let radius = fields
+                .remove("sigma")
+                .map(|s| nonnegative(&s))
+                .transpose()?
+                .unwrap_or(1.);
+            self.population_rows.push(PopulationRow {
+                kind: to.kind,
+                rate,
+                source_radius: Some(radius),
+            });
             let mean = 0.6022 * volume * rate * dt * 1e-6;
             if !mean.is_finite() || mean > 1e7 {
                 return Err("excessive source intensity per step".into());
@@ -115,6 +132,11 @@ impl Rules {
             let from = Pattern::parse(left, templates)?;
             if right.eq_ignore_ascii_case("NULL") {
                 self.removal.push((from, p));
+                self.population_rows.push(PopulationRow {
+                    kind: from.kind,
+                    rate,
+                    source_radius: None,
+                });
             } else {
                 let to = Pattern::parse(right, templates)?;
                 if from.kind != to.kind

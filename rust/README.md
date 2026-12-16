@@ -32,7 +32,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
 | `-a`, `--add FILE` | Apply a restart schedule or a supported species addition with `-r`. Validate both inputs with `--check`. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported state-change models. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported independent point models. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore independent point particles and the matching GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -519,7 +519,7 @@ Only the little-endian LP64 MT19937 format used on the reference cluster is supp
 
 ### Exporting a serial restart
 
-Use `--export-cpp` for one template of independent single-site point particles with single-character internal states and state changes only. The final output directory gets `restart.dat` and its matching `rng_state` even if RNGwrite is disabled. Export also writes `RESTARTS/restartN.dat` and `RESTARTS/rng_stateN` on each checkPoint iteration after the starting step, using the same default interval as RNGwrite. Allow space for one text checkpoint and 5,000 bytes per interval. After an interruption use the latest complete numbered pair. Ignore temporary files and orphan streams. Rename the matched pair to restart.dat and rng_state when staging it for C++. For native continuation use `restart.rsdat`. For serial C++ continuation copy both legacy files into a new working directory and run `nerdss -r restart.dat -s 123` there on a compute node. Keep the pair together. The grid is rebuilt on load and some unused metadata may differ from serial output.
+Use `--export-cpp` for one template of independent single-site point particles with single-character internal states and state changes only, or for stateless independent point sources and sinks in a box. The final output directory gets `restart.dat` and its matching `rng_state` even if RNGwrite is disabled. Export also writes `RESTARTS/restartN.dat` and `RESTARTS/rng_stateN` on each checkPoint iteration after the starting step, using the same default interval as RNGwrite. Allow space for one text checkpoint and 5,000 bytes per interval. After an interruption use the latest complete numbered pair. Ignore temporary files and orphan streams. Rename the matched pair to restart.dat and rng_state when staging it for C++. For native continuation use `restart.rsdat`. For serial C++ continuation copy both legacy files into a new working directory and run `nerdss -r restart.dat -s 123` there on a compute node. Keep the pair together. The grid is rebuilt on load and some unused metadata may differ from serial output.
 
 ```bash
 work=$(mktemp -d target/roundtrip.XXXXXX)
@@ -528,6 +528,23 @@ cp rust/tests/fixtures/rng/1-short.inp "$work/short.inp"
 target/debug/nerdss-rs -f "$work/short.inp" -s 123 --until 17 --out "$work/first" --export-cpp
 target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$work/first/restart.dat" --cpp-rng "$work/first/rng_state" --out "$work/second"
 cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng39.bin
+```
+
+### Exporting sources and sinks
+
+For independent stateless points the text checkpoint contains current per-type counts, the original rule order and rates, source radii and the live monomer lists in sampling order. The C++ format uses a null byte for the empty state label. Keep the files byte intact. Rust writes the live particle and coordinate counts. After slot reuse, the original serial writer can retain old counts in its header.
+
+**The original serial C++ reader leaves both x placement bounds at zero when restarting a box.** It places new particles at x = 0 for both C++ and Rust checkpoints. For continuous uniform source placement, resume with Rust. The following command checks a Rust-written C++ checkpoint and matching GSL state against the uninterrupted run.
+
+```bash
+work=$(mktemp -d target/population.XXXXXX)
+cp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol "$work/"
+cp rust/tests/fixtures/independent/reuse.inp "$work/short.inp"
+target/debug/nerdss-rs -f "$work/short.inp" -s 123 --export-cpp --out "$work/full"
+d="$work/full/RESTARTS"
+target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$d/restart3.dat" --cpp-rng "$d/rng_state3" --export-cpp --out "$work/out"
+cmp "$work/full/final_coords.xyz" "$work/out/final_coords.xyz"
+cmp "$work/full/rng_state" "$work/out/rng_state"
 ```
 
 ## PBS on this cluster
@@ -543,7 +560,7 @@ qstat "$job"
 tail "target/pbs/$job/job.log"
 ```
 
-Use `EXPORT_CPP=1` with run.pbs to export checkpoints from a supported state-change run. To resume a serial checkpoint supply `IMPORT_CPP` and `CPP_RNG` together with INPUT. Omit SEED, RESTART, ADD, LINKS and COORDINATES. Both checkpoint paths must refer to the same iteration. The following example uses a completed export regression job ID.
+Use `EXPORT_CPP=1` with run.pbs to export checkpoints from a supported independent point run. To resume a serial checkpoint supply `IMPORT_CPP` and `CPP_RNG` together with INPUT. Omit SEED, RESTART, ADD, LINKS and COORDINATES. Both checkpoint paths must refer to the same iteration. The following example uses a completed export regression job ID.
 
 ```bash
 d=target/pbs/311722.bcm11/1

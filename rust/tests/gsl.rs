@@ -202,7 +202,7 @@ fn explicit_export_includes_gsl_when_regular_rng_output_is_off() {
 
 #[test]
 fn unsupported_exports_fail_before_creating_output() {
-    for case in ["create_destroy", "pair"] {
+    for case in ["homoTrimer", "pair"] {
         let tmp = Temp::case(case);
         let o = tmp
             .cmd()
@@ -331,4 +331,119 @@ fn explicit_export_uses_default_interval_and_skips_start() {
     direct.run_to(9, tmp.0.join("native")).unwrap();
     assert!(!tmp.0.join("native/RESTARTS").exists());
     assert_eq!(direct.snapshot(), split.snapshot());
+}
+
+#[test]
+fn population_export_preserves_live_slots_sampling_and_serial_rows() {
+    for (name, start) in [("zero", 2), ("reuse", 3), ("growth", 1)] {
+        let tmp = Temp::case("create_destroy");
+        let base = Path::new("tests/fixtures/independent");
+        fs::copy(base.join(format!("{name}.inp")), tmp.input()).unwrap();
+        let m = Model::load(tmp.input()).unwrap();
+        let full = tmp.0.join("full");
+        let out = tmp.0.join("split");
+        Simulation::new(&m, 123)
+            .unwrap()
+            .run_to_with_cpp(m.last_iteration(), &full)
+            .unwrap();
+        let data = full.join(format!("RESTARTS/restart{start}.dat"));
+        let state = full.join(format!("RESTARTS/rng_state{start}"));
+        let serial = fs::read_to_string(base.join(format!("{name}-restart{start}.txt"))).unwrap();
+        let native = fs::read_to_string(&data).unwrap();
+        let mut resumed = Simulation::import_cpp_with_rng(&m, &data, &state).unwrap();
+        assert_eq!(
+            fs::read(&state).unwrap(),
+            fs::read(base.join(format!("{name}-rng{start}.bin"))).unwrap()
+        );
+        let section = |text: &str| {
+            text.split('#')
+                .skip(2)
+                .take(2)
+                .map(|s| s.split_whitespace().map(str::to_owned).collect::<Vec<_>>())
+                .collect::<Vec<_>>()
+        };
+        let a = section(&serial);
+        let b = section(&native);
+        for (left, right) in a.iter().zip(&b) {
+            assert_eq!(left.len(), right.len());
+            for (x, y) in left.iter().zip(right) {
+                if x != y {
+                    assert_eq!(x.parse::<f64>().unwrap(), y.parse::<f64>().unwrap());
+                }
+            }
+        }
+        assert!(native.contains(&format!(
+            "numComplexs = {}\nnumTotalUnits = {}\n",
+            resumed.population(),
+            resumed.population() * 2
+        )));
+        resumed.run_to_with_cpp(m.last_iteration(), &out).unwrap();
+        for file in ["final_coords.xyz", "restart.dat", "rng_state"] {
+            assert_eq!(
+                fs::read(full.join(file)).unwrap(),
+                fs::read(out.join(file)).unwrap(),
+                "{name} {file}"
+            );
+        }
+    }
+}
+
+#[test]
+fn population_export_uses_input_rates_even_after_probability_saturates() {
+    let tmp = Temp::case("create_destroy");
+    let input = fs::read_to_string(tmp.input()).unwrap();
+    let head = input.split_once("start reactions").unwrap().0;
+    fs::write(tmp.input(),format!("{head}start reactions\nPhos(de) -> NULL\nrate = 1e12\nNULL -> Phos(de)\nrate = 0.002\nsigma = 3.25\nend reactions\n")).unwrap();
+    let r = tmp
+        .cmd()
+        .args([
+            "-f",
+            "short.inp",
+            "-s",
+            "123",
+            "--until",
+            "0",
+            "--export-cpp",
+        ])
+        .output()
+        .unwrap();
+    assert!(r.status.success());
+    assert!(String::from_utf8_lossy(&r.stderr).contains("x=0"));
+    let data = fs::read_to_string(tmp.0.join("DATA/restart.dat")).unwrap();
+    let rows = data
+        .split("#Reactions\n")
+        .nth(1)
+        .unwrap()
+        .split('#')
+        .next()
+        .unwrap();
+    assert!(rows.starts_with("2 0 0 2 0 2\n0 0\n4 0\n"));
+    assert!(rows.contains("1 Phos 1\n1\nde 1 0\n\0 0\n0\n1\n1.00000000000000000000e12\n1\n0\n"));
+    assert!(rows.contains("1 1\n3 0\n0 \n3.25000000000000000000e0\n"));
+    assert!(rows.contains("1 Phos 1\n1\nde 1 0\n\0 0\n1\n"));
+}
+
+#[test]
+fn reject_incompatible_source_exports_before_starting() {
+    let tmp = Temp::case("create_destroy");
+    fs::copy("tests/fixtures/free_sphere/source.inp", tmp.input()).unwrap();
+    let m = Model::load(tmp.input()).unwrap();
+    let out = tmp.0.join("bad");
+    assert!(Simulation::new(&m, 123)
+        .unwrap()
+        .run_to_with_cpp(1, &out)
+        .is_err());
+    assert!(!out.exists());
+    let tmp = Temp::case("unimolecular_reverse");
+    tmp.replace(
+        "short.inp",
+        "start reactions",
+        "start reactions\nNULL -> A(ser~U)\nrate = 0.01",
+    );
+    let m = Model::load(tmp.input()).unwrap();
+    assert!(Simulation::new(&m, 123)
+        .unwrap()
+        .run_to_with_cpp(1, &out)
+        .is_err());
+    assert!(!out.exists());
 }

@@ -840,6 +840,10 @@ impl Model {
         }
         Ok(self)
     }
+    /// Whether independent particles can appear through a nonzero source.
+    pub fn has_independent_sources(&self) -> bool {
+        self.rules.sources.iter().any(|(_, mean)| *mean > 0.)
+    }
     /// Radius in nm for a spherical simulation.
     pub fn sphere_radius(&self) -> Option<f64> {
         self.radius

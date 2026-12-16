@@ -14,7 +14,7 @@ const HELP: &str =
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
-  --export-cpp    Write scheduled and final C++ restart pairs for state-change points
+  --export-cpp    Write scheduled and final C++ restart pairs for supported independent points
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
   --out           New output directory (default DATA)
@@ -196,6 +196,9 @@ fn run() -> Result<(), String> {
     }
     let dir = out.unwrap_or_else(|| "DATA".into());
     if export {
+        if model.has_independent_sources() {
+            eprintln!("The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.");
+        }
         sim.run_to_with_cpp(end, &dir)?;
     } else {
         sim.run_to(end, &dir)?;
