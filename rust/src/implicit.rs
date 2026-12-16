@@ -1,5 +1,6 @@
 //! A shared surface with finite capacity and one binding leg per soluble rod.
 //! No dummy particles or fabricated particle IDs represent the reservoir.
+use crate::events::Action;
 use crate::{
     input::{finite, nonnegative, remaining, take, Reaction, Template, Vec3},
     math::reflect,
@@ -272,10 +273,11 @@ impl Simulation<'_> {
         let model = trial.model;
         let rod = &model.templates[1];
         let mut released = vec![false; trial.population()];
-        for (i, attached) in trial.sites.attached.iter_mut().enumerate() {
-            if *attached && trial.rng.uniform() < plane.release {
-                *attached = false;
-                released[i] = true;
+        for (i, released_now) in released.iter_mut().enumerate() {
+            if trial.sites.attached[i] && trial.rng.uniform() < plane.release {
+                trial.sites.attached[i] = false;
+                *released_now = true;
+                trial.log_surface(Action::Break, i, plane.site);
                 let p = &mut trial.particles[i];
                 if let Some(sphere) = &plane.sphere {
                     sphere.release(p)?;
@@ -320,6 +322,7 @@ impl Simulation<'_> {
                         plane.attach(p, model.size);
                     }
                     trial.sites.attached[i] = true;
+                    trial.log_surface(Action::Bond, i, plane.site);
                     available -= 1;
                     trial.associations.total = trial
                         .associations

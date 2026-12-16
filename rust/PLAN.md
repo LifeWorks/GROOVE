@@ -270,3 +270,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Port assocDissocWrite using C++ BOND and BREAK records from fixed-seed point pairs, two- and seven-site assemblies and explicit and implicit surfaces. Inspect serial molecule indices and local site order for both events, including coupled release and simultaneous changes.
 2. Record accepted changes in simulation order. Discard events when moves or releases roll back, leave checkpoints and draws untouched and emit no synthetic changes at segment boundaries. Test schedule toggles, invalid values and legacy parameter spelling.
 3. Compare the event logs and replay both sides of a native split, including empty segments and sparse output intervals. Reserve full builds and longer regressions for PBS.
+
+## Stage 7ac verification order
+
+1. Restore per-type monomer order from serial independent-particle checkpoints. At step 3 of the 7x reuse trace, the current importer skips this list. Compare the resumed step 7 coordinates to continuous execution even if the final RNG bytes match.
+2. Validate list lengths, kind membership, unique live slots, completeness for removable types and zero entries for inactive populations where appropriate. Merge orders into the existing native v12 permutation without changing versions for ordinary runs. Document re-numbered identities on C++ import.
+3. Verify the remaining trajectory and RNG states at multiple splits with independent C++ files and check a second native continuation. Keep malformed inputs out of output directories. Repeat the full release suite on PBS.

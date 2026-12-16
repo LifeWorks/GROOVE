@@ -501,3 +501,15 @@ cargo test --locked --offline -j1 --test coupled --test assembly assembly -- --t
 Supply the successful sphere_pair build ID and the resulting reference job ID. This binary bypasses two lookups for an absent implicit surface. The extractor checks the templates and all 110 XYZ frames from the ten two-body runs, including the radial extent of every center and site. It checks a duplicate terminal record before dropping it. Compare frame digests, counts, GSL cursors, pair and event tables, shared labels where present and a v5 or v7 restore at every frame.
 
 Compare the bound controls with their translations by 96 and 83 nm along z. Before reflection the translated paths agree within 2e-6 nm. Without reflection the first crossings are at steps 3 and 2 respectively. In the seven-site case the unreflected centers stay below 98 nm while a site exceeds 103 nm. The separate x shifts are near-wall contacts and can change the chosen binding orientation. Negative tests include a point inside the bounding cube but outside the sphere, an invalid checkpoint, spans larger than the diameter and a rejected join that succeeds in the corresponding cube. On PBS run both reflected dimers through 2,048 steps, check the graph on every step, restore every 128 steps, and compare each state after a split at 733.
+
+### Bond event log
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/bond_events.pbs
+python3 -B rust/pbs/extract_bond_events.py target/pbs/311772.bcm11
+cargo test --locked --offline -j1 --test bond_events -- --test-threads=1
+```
+
+Use successful job IDs. Compare all 80 serial event rows in ten examples, including simultaneous changes, a reversed pair, a coupled release and an empty log. For implicit/cycle, the C++ box writer only logs BOND in the branch where reactMol1 is the carrier. With the carrier second, the C++ log contains four BREAK rows. Check these directly and recover the four missing captures at 1, 3, 5 and 9 from the single-particle copy counts. The other nine files compare byte for byte. The separate shared-surface escape test checks the carrier and rod site numbers.
+
+Split every case at step three and compare concatenated logs and final snapshots. Also check a zero-length segment, a sparse timeWrite, disabled and invalid options, the original accocDissocWrite spelling in restart.dat, canceled point releases, loop closure and a rejected loop break. A step's temporary events are excluded from checkpoint data.

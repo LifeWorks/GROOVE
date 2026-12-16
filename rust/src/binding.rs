@@ -1,5 +1,6 @@
 //! Experimental serial dynamics for reversible pairs of single-site points.
 //! Point IDs are stable across removal and storage compaction.
+use crate::events::Action;
 use crate::{
     complex::Complexes,
     reaction::{PairRule, PairRules, ReleaseAction},
@@ -183,6 +184,7 @@ impl Simulation<'_> {
                     .filter(|(a, _)| !before.complexes.linked(a.particle));
                 self.complexes =
                     Complexes::build(self.model, &self.particles, old.chain(new).copied())?;
+                self.discard_canceled_breaks();
             }
         }
         Ok(())
@@ -221,6 +223,10 @@ impl Simulation<'_> {
             } else {
                 (j, i)
             };
+            trial.log_change(
+                Action::Break,
+                [a, b].map(|k| Endpoint::new(self.particles[k].id.0, 0)),
+            );
             let x = self.particles[a].center[0];
             let dx = if x > self.particles[b].center[0] {
                 1e-9
@@ -331,6 +337,7 @@ impl Simulation<'_> {
             complexes: Complexes::default(),
             sites: Default::default(),
             removal_order: Vec::new(),
+            bond_changes: Vec::new(),
             history: History::new(),
             associations: self.associations,
         };
@@ -391,10 +398,10 @@ impl Simulation<'_> {
                     continue;
                 }
                 let key = (c.a.particle, c.b.particle);
-                let kernel = &rules
+                let rule = rules
                     .lookup(&trial.particles[i], &trial.particles[j])
-                    .expect("candidate pair")
-                    .kernel;
+                    .expect("candidate pair");
+                let kernel = &rule.kernel;
                 let Some(event) = kernel.encounter(c.distance, self.history.get(&key).copied())?
                 else {
                     continue;
@@ -407,6 +414,12 @@ impl Simulation<'_> {
                         .checked_add(1)
                         .ok_or("association counter overflow")?;
                     retained.push((c.a, c.b));
+                    let ends = if trial.particles[i].matches(rule.reactants[0]) {
+                        [c.a, c.b]
+                    } else {
+                        [c.b, c.a]
+                    };
+                    trial.log_change(Action::Bond, ends);
                     occupied[i] = true;
                     occupied[j] = true;
                     frozen[i] = true;
@@ -491,6 +504,7 @@ mod tests {
             t.copies = 2;
             t.groups[0].0 = 2;
         }
+        model.bond_log = true;
         model.rules.pair.as_mut().unwrap().entries[0].off = 1.;
         let mut sim = Simulation::new(&model, 123).unwrap();
         for (p, x) in sim.particles.iter_mut().zip([-1., 1.5, 1., -0.5]) {
@@ -504,6 +518,7 @@ mod tests {
         sim.validate_pairs().unwrap();
         sim.step().unwrap();
         assert_eq!(sim.complexes.dynamic_bonds, edges);
+        assert!(sim.bond_changes.is_empty());
         assert_eq!(sim.iteration(), 1);
         sim.validate_pairs().unwrap();
     }

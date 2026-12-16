@@ -113,8 +113,9 @@ impl Simulation<'_> {
         )?;
         writeln!(
             out,
-            "pdbWrite = {}\naccocDissocWrite = 0",
-            m.pdb_write.map_or(-1, i128::from)
+            "pdbWrite = {}\naccocDissocWrite = {}",
+            m.pdb_write.map_or(-1, i128::from),
+            u8::from(m.bond_log)
         )?;
         writeln!(
             out,

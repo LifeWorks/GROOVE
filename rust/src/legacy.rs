@@ -267,6 +267,7 @@ impl<'a> Simulation<'a> {
             complexes: Default::default(),
             sites: Default::default(),
             removal_order: Vec::new(),
+            bond_changes: Vec::new(),
             history: Default::default(),
             associations: Default::default(),
             particles,

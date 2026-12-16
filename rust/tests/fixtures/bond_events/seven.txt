@@ -1,0 +1,10 @@
+ITR:1,BOND,clat,0,0,clat,1,0
+ITR:2,BREAK,clat,0,0,clat,1,0
+ITR:3,BOND,clat,0,0,clat,1,0
+ITR:4,BREAK,clat,0,0,clat,1,0
+ITR:5,BOND,clat,0,0,clat,1,0
+ITR:6,BREAK,clat,0,0,clat,1,0
+ITR:7,BOND,clat,0,0,clat,1,0
+ITR:8,BREAK,clat,0,0,clat,1,0
+ITR:9,BOND,clat,0,0,clat,1,0
+ITR:10,BREAK,clat,0,0,clat,1,0

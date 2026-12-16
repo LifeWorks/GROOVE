@@ -38,6 +38,7 @@ pub struct Model {
     pub(crate) transition_write: Option<u64>,
     pub(crate) checkpoint: Option<u64>,
     pub(crate) rng_write: bool,
+    pub(crate) bond_log: bool,
     pub(crate) size: Vec3,
     radius: Option<f64>,
     pub(crate) templates: Vec<Template>,
@@ -197,11 +198,11 @@ fn integer(s: &str) -> Result<u64> {
     }
     Ok(n as u64)
 }
-fn parse_rng_write(s: &str) -> Result<bool> {
+fn output_flag(name: &str, s: &str) -> Result<bool> {
     match s.to_ascii_lowercase().as_str() {
         "true" | "1" => Ok(true),
         "false" | "0" => Ok(false),
-        _ => Err("invalid RNGwrite boolean".into()),
+        _ => Err(format!("invalid {name} boolean")),
     }
 }
 fn interval(s: &str) -> Result<u64> {
@@ -501,7 +502,8 @@ impl Model {
                 "checkpoint" => self.checkpoint = Some(interval(&value)?),
                 "pdbwrite" => self.pdb_write = optional_interval(&value)?,
                 "bondedcomplexwrite" => self.bonded_write = optional_interval(&value)?,
-                "rngwrite" => self.rng_write = parse_rng_write(&value)?,
+                "rngwrite" => self.rng_write = output_flag("RNGwrite", &value)?,
+                "assocdissocwrite" => self.bond_log = output_flag("assocDissocWrite", &value)?,
                 "transitionwrite" if self.transition_write.is_some() => {
                     self.transition_write = Some(interval(&value)?)
                 }
@@ -580,6 +582,7 @@ impl Model {
             bonded_write: base.bonded_write,
             checkpoint: base.checkpoint,
             rng_write: base.rng_write,
+            bond_log: base.bond_log,
             transition_write: None,
             templates,
             rules: Rules::default(),
@@ -607,11 +610,14 @@ impl Model {
         let pdb_write = optional_interval(p.remove("pdbwrite").as_deref().unwrap_or("-1"))?;
         let bonded_write =
             optional_interval(p.remove("bondedcomplexwrite").as_deref().unwrap_or("-1"))?;
-        let rng_write = p
-            .remove("rngwrite")
-            .map(|s| parse_rng_write(&s))
-            .transpose()?
-            .unwrap_or(false);
+        let rng_write = output_flag(
+            "RNGwrite",
+            p.remove("rngwrite").as_deref().unwrap_or("false"),
+        )?;
+        let bond_log = output_flag(
+            "assocDissocWrite",
+            p.remove("assocdissocwrite").as_deref().unwrap_or("false"),
+        )?;
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
         require_disabled(&mut p, &["fromrestart", "clusteroverlapcheck"])?;
         let mut transition_write = None;
@@ -771,6 +777,7 @@ impl Model {
             restart_write,
             checkpoint,
             rng_write,
+            bond_log,
             transition_write,
             pdb_write,
             bonded_write,

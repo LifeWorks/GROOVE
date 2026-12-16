@@ -389,6 +389,7 @@ impl Simulation<'_> {
                 break;
             }
             self.step()?;
+            events.record_changes(self).map_err(io_err)?;
         }
         Ok(())
     }

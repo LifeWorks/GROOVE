@@ -1,4 +1,5 @@
 //! Experimental assembly in a reflecting box or sphere.
+use crate::events::Action;
 use crate::{
     complex::Complexes,
     input::Vec3,
@@ -233,6 +234,7 @@ impl Simulation<'_> {
             }
             let old = self.members(self.slot(a.particle));
             self.complexes = new;
+            self.log_change(Action::Break, rule.order([a, b]));
             for e in [a, b] {
                 let i = self.slot(e.particle);
                 let order = &mut self.sites.order[i];
@@ -388,6 +390,7 @@ impl Simulation<'_> {
                 &self.particles,
                 self.complexes.dynamic_bonds.iter().copied().chain([(a, b)]),
             )?;
+            self.log_change(Action::Bond, [a, b]);
             for i in left {
                 frozen[i] = true;
             }
@@ -435,6 +438,7 @@ impl Simulation<'_> {
             size = (9 + size / 10).min(19)
         }
         trial.record_change(&left, &right, true)?;
+        trial.log_change(Action::Bond, [a, b]);
         trial.sites.sizes[self.surface_count(key) * 3 + size] += 1;
         trial.associations.total = trial
             .associations
@@ -771,7 +775,8 @@ mod tests {
     }
     #[test]
     fn loop_geometry_and_release_correction() {
-        let model = small_model();
+        let mut model = small_model();
+        model.bond_log = true;
         let mut sim = parallel(&model, 1);
         let rules = model.assembly.as_ref().unwrap();
         let candidates = sim.site_candidates(rules).unwrap();
@@ -793,6 +798,7 @@ mod tests {
             .unwrap();
         assert_eq!(sim.complex_count(), 1);
         assert_eq!(sim.complexes.len(), 2);
+        assert_eq!(sim.bond_changes.len(), 1);
         assert_eq!(sim.association_count(), 1);
         assert_eq!(
             before,
@@ -811,6 +817,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(sim.complexes.len(), 2);
+        assert_eq!(sim.bond_changes.len(), 1);
         reverse.correction = 1.;
         sim.release_product(
             reverse,
@@ -820,6 +827,7 @@ mod tests {
         .unwrap();
         assert_eq!(sim.complex_count(), 2);
         assert_eq!(sim.complexes.len(), 0);
+        assert_eq!(sim.bond_changes.len(), 3);
     }
     #[test]
     #[ignore = "PBS only, 4096 seeds"]

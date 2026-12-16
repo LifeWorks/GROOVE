@@ -1,5 +1,6 @@
 //! Finite surface coupled to two explicit rod species. A virtual contact
 //! contributes drag and occupancy without allocating a particle or an ID.
+use crate::events::Action;
 use crate::{
     input::{Template, Vec3},
     plane::quantize,
@@ -251,6 +252,7 @@ impl Simulation<'_> {
             };
             if self.rng.uniform() < probability {
                 self.sites.attached[i] = false;
+                self.log_surface(Action::Break, i, 1);
                 if let Some(sphere) = &contact.sphere {
                     if n == 1 {
                         let before = self.particles[i].center;
@@ -352,6 +354,7 @@ impl Simulation<'_> {
             }
         }
         self.sites.attached[i] = true;
+        self.log_surface(Action::Bond, i, 1);
         *free -= 1;
         self.sites.sizes[3 + 3 * n + usize::from(group.len() > 1)] += 1;
         self.associations.total = self

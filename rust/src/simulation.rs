@@ -153,6 +153,8 @@ pub struct Simulation<'a> {
     pub(crate) complexes: Complexes,
     pub(crate) associations: crate::events::Associations,
     pub(crate) sites: crate::assembly::SiteState,
+    // Only the last committed step, excluded from checkpoints.
+    pub(crate) bond_changes: Vec<crate::events::BondChange>,
     // Slots in serial monomer-list order, filtered by type at selection.
     // Empty means the list is already in storage order.
     pub(crate) removal_order: Vec<usize>,
@@ -196,6 +198,7 @@ impl<'a> Simulation<'a> {
             iteration: 0,
             sites: Default::default(),
             removal_order: Vec::new(),
+            bond_changes: Vec::new(),
             history: Default::default(),
             associations: Default::default(),
         };
@@ -282,6 +285,7 @@ impl<'a> Simulation<'a> {
         if self.iteration >= model.last_iteration() {
             return Err("already at final iteration".into());
         }
+        self.bond_changes.clear();
         if let Some(rule) = &model.rules.pair {
             return self.step_pair(rule);
         }

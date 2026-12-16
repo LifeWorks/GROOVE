@@ -361,7 +361,7 @@ target/debug/nerdss-rs -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$w
 cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng59.bin
 ```
 
-A schedule accepts nItr, timeWrite, trajWrite, restartWrite, checkPoint, pdbWrite, bondedComplexWrite, RNGwrite and transitionWrite for models already writing transitions. Omitted values use the base model settings. The default random-state cadence follows the active nItr when no checkPoint is set. Set pdbWrite to -1 to disable PDB output. The base fingerprint and snapshot version stay unchanged. On subsequent restarts supply a schedule whose deadline includes the checkpoint. You can change it again without replaying earlier schedules. A timeStep change, a new geometry or additional reactions cannot be applied this way.
+A schedule accepts nItr, timeWrite, trajWrite, restartWrite, checkPoint, pdbWrite, bondedComplexWrite, assocDissocWrite, RNGwrite and transitionWrite for models already writing transitions. Omitted values use the base model settings. The default random-state cadence follows the active nItr when no checkPoint is set. Set pdbWrite to -1 to disable PDB output. The base fingerprint and snapshot version stay unchanged. On subsequent restarts supply a schedule whose deadline includes the checkpoint. You can change it again without replaying earlier schedules. A timeStep change, a new geometry or additional reactions cannot be applied this way.
 
 The species extension below uses the same `-a` slot. A v11 restart still requires its original species addition file. For PBS use `ADD=relative/path/to/schedule.inp` alongside INPUT, RESTART and optional UNTIL with `rust/pbs/run.pbs`.
 
@@ -402,6 +402,23 @@ target/debug/nerdss-rs -f "$work/base.inp" -a "$work/add.inp" -r "$work/start/re
 
 The sphere uses its physical surface area for the shared site density. Rejection sampling checks the center and both ends of every new rod. In the experimental pair geometry, two parallel rods on the surface have their outer sites at opposite ends of a chord of length sigma. A shared rotation about the sphere center moves the pair. The short serial addition traces test occupancy and single-rod transport. They do not establish C++ parity for joined pairs, which have separate geometric and conservation tests. The disk encounter kernel for two attached rods uses their 3D site separation as a local approximation.
 
+## Bond event log
+
+Use `assocDissocWrite = true` under parameters to create `assoc_dissoc_time.dat`. The option also works in a parameter-only restart schedule. It accepts true, false, 1 and 0 and defaults to false. Events are written for every completed step regardless of timeWrite. The log starts empty on restart. Concatenate consecutive segment logs in step order.
+
+```bash
+work=$(mktemp -d target/events.XXXXXX)
+cp rust/tests/fixtures/pair/*.mol "$work/"
+cp rust/tests/fixtures/bonded/pair/start.txt "$work/"
+sed '/start parameters/a\    assocDissocWrite = true' rust/tests/fixtures/bonded/pair/short.inp > "$work/short.inp"
+target/debug/nerdss-rs -f "$work/short.inp" -s 123 -c "$work/start.txt" --out "$work/out"
+head -2 "$work/out/assoc_dissoc_time.dat"
+```
+
+Each row starts with the absolute iteration and BOND or BREAK, followed by the two endpoints in reactant order. Each endpoint consists of the molecule name, stable numeric ID and zero-based local site index. For implicit surfaces, index zero is the carrier and explicit particle IDs are shifted up by one. Rust IDs can differ from reused C++ storage indices after removal. Fixed links and rejected events produce no rows.
+
+The serial implicit plane example omits BOND rows for one reactant order. Rust writes both directions. See [the comparison](TESTING.md#bond-event-log) for the counts used to check these rows.
+
 ## Bonded complex JSON
 
 Set `bondedComplexWrite = 3` under parameters to write snapshots every third step and at the end of a segment. A restart uses absolute iteration numbers and skips its starting step unless it is also the final step. Omission on fresh input or an explicit -1 disables JSON. A parameter-only addition can enable or disable it for the continuation.
@@ -427,6 +444,7 @@ Coordinates are centers in nm shifted by half the box size. Rotate each template
 | `trajectory.xyz` | Live coordinate row count, iteration line, centers and sites in nm. Labels use up to four characters. |
 | `initial_crds.xyz`, `final_coords.xyz` | Segment endpoints with full type names. |
 | `system.psf` | Initial segment topology with visualization bonds and current links. It becomes stale if population or links change. |
+| `assoc_dissoc_time.dat` | Optional event log of successful changes to explicit bonds and implicit attachments. |
 | `COMPLEXES/N.json` | Optional bonded groups, local edges, bond parameters, centers and orientations. |
 | `PDB/N.pdb` | Optional frames shifted by half the box, rounded to one decimal. The B-factor column groups component members. |
 | `bound_pair_time.dat` | Current bound counts by unordered pair of particle types, followed by cumulative association statistics. Single-site point models have no loops or rejected orientation changes. |

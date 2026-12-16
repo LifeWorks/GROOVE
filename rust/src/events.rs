@@ -1,4 +1,4 @@
-//! Time-sampled association counts for the serial point solver.
+//! Time-sampled association counts and per-step bond changes.
 use crate::{output::decimal, Simulation};
 use std::{
     collections::BTreeMap,
@@ -6,6 +6,76 @@ use std::{
     io::{self, BufWriter, Write},
     path::Path,
 };
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Action {
+    Bond,
+    Break,
+}
+
+#[derive(Clone, Copy)]
+struct End {
+    kind: usize,
+    index: u64,
+    site: usize,
+}
+
+#[derive(Clone)]
+pub(crate) struct BondChange {
+    action: Action,
+    ends: [End; 2],
+}
+
+impl Simulation<'_> {
+    fn event_end(&self, e: crate::Endpoint) -> End {
+        End {
+            kind: self.particles[self.slot(e.particle)].kind,
+            index: e.particle.0 + u64::from(self.model.uses_implicit_surface()),
+            site: e.site,
+        }
+    }
+
+    pub(crate) fn log_change(&mut self, action: Action, ends: [crate::Endpoint; 2]) {
+        if self.model.bond_log {
+            self.bond_changes.push(BondChange {
+                action,
+                ends: ends.map(|e| self.event_end(e)),
+            });
+        }
+    }
+
+    pub(crate) fn log_surface(&mut self, action: Action, i: usize, site: usize) {
+        if self.model.bond_log {
+            let p = &self.particles[i];
+            self.bond_changes.push(BondChange {
+                action,
+                ends: [
+                    End {
+                        kind: p.kind,
+                        index: p.id.0 + 1,
+                        site,
+                    },
+                    End {
+                        kind: 0,
+                        index: 0,
+                        site: 0,
+                    },
+                ],
+            });
+        }
+    }
+
+    // The point solver can restore individual releases after an overlap.
+    // Point models have no implicit carrier, so indices equal stable IDs.
+    pub(crate) fn discard_canceled_breaks(&mut self) {
+        self.bond_changes.retain(|change| {
+            change.action != Action::Break
+                || !self
+                    .complexes
+                    .linked(crate::ParticleId(change.ends[0].index))
+        });
+    }
+}
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct Associations {
@@ -30,6 +100,7 @@ impl Simulation<'_> {
 pub(crate) struct EventTables {
     pairs: BufWriter<File>,
     events: BufWriter<File>,
+    changes: Option<BufWriter<File>>,
     observables: Option<BufWriter<File>>,
     labels: BTreeMap<String, usize>,
     // One column per unordered pair of types, shared across site states.
@@ -85,13 +156,38 @@ impl EventTables {
             writeln!(out)?;
             Some(out)
         };
+        let changes = sim
+            .model
+            .bond_log
+            .then(|| File::create(dir.join("assoc_dissoc_time.dat")).map(BufWriter::new))
+            .transpose()?;
         Ok(Self {
+            changes,
             labels,
             observables,
             pairs,
             events,
             columns,
         })
+    }
+
+    pub fn record_changes(&mut self, sim: &Simulation<'_>) -> io::Result<()> {
+        if let Some(out) = &mut self.changes {
+            for change in &sim.bond_changes {
+                let action = match change.action {
+                    Action::Bond => "BOND",
+                    Action::Break => "BREAK",
+                };
+                let [a, b] = change.ends;
+                let t = &sim.model.templates;
+                writeln!(
+                    out,
+                    "ITR:{},{action},{},{},{},{},{},{}",
+                    sim.iteration, t[a.kind].name, a.index, a.site, t[b.kind].name, b.index, b.site
+                )?;
+            }
+        }
+        Ok(())
     }
 
     pub fn record(&mut self, sim: &Simulation<'_>) -> io::Result<()> {
@@ -187,6 +283,9 @@ impl EventTables {
 
     pub fn flush(&mut self) -> io::Result<()> {
         if let Some(out) = &mut self.observables {
+            out.flush()?;
+        }
+        if let Some(out) = &mut self.changes {
             out.flush()?;
         }
         self.pairs.flush()?;
