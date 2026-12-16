@@ -1,0 +1,60 @@
+#!/bin/bash
+#PBS -N nerdss-secondary
+#PBS -l select=1:ncpus=1:mem=6gb
+#PBS -l walltime=00:35:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/results" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+rustc -V
+inventory=rust/tests/fixtures/inventory/other.tsv
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/secondary.rs rust/pbs/secondary.pbs "$inventory" "$run/source/"
+cp -R rust/src "$run/source/rust/"
+find sample_inputs run_code_tests -type f \( -name '*.mol' -o -name '*.inp' \) -exec cp --parents -t "$run/source" {} +
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --release --locked --offline -j1 --example secondary
+echo -e "input\tmode\texit\tresult" >"$run/results.tsv"
+passed=0
+blocked=0
+count=0
+while IFS=$'\t' read -r file mode types reactions expected;do
+    if [[ "$file" == input ]];then continue;fi
+    count=$((count+1))
+    case "$file" in
+        */R50/parm_R50.inp) mode=A_R50 ;;
+        */R65/parm_R65.inp) mode=A_R65 ;;
+        */clathrin_pioneer/parms.inp) mode=macro-pip2 ;;
+        */clathrin_pioneer/parmscross.inp) mode=test-directory ;;
+        */clathrin_pioneer/parmsMacroRate.inp) mode=conflicting-rates ;;
+        *) if [[ "$mode" == legacy ]];then mode=legacy-clat-8;fi ;;
+    esac
+    dir="$run/results/$count"
+    mkdir "$dir"
+    status=0
+    timeout --kill-after=5s 150s "$run/cargo/release/examples/secondary" "$file" "$mode" "$dir" \
+        </dev/null >"$dir/run.log" 2>&1 || status=$?
+    message=$(tail -1 "$dir/run.log")
+    if [[ $status == 0 ]];then
+        case "$message" in
+            passed*) passed=$((passed+1)) ;;
+            blocked*) blocked=$((blocked+1)) ;;
+            *) status=1 ;;
+        esac
+    fi
+    printf '%s\t%s\t%s\t%s\n' "$file" "$mode" "$status" "$message" >> "$run/results.tsv"
+    echo "$count $file $status $message"
+done <"$inventory"
+sha256sum --check --quiet "$run/manifest.sha256"
+echo "cases=$count passed=$passed blocked=$blocked"
+test "$count" -eq 68
+test "$passed" -eq 66
+test "$blocked" -eq 2

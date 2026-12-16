@@ -1122,3 +1122,22 @@ The 120-row planar quadrature sample misses some larger discrepancies. Job 31236
 ### Extracted planar example
 
 Both package variants include `example/plane`, with the explicit pair input, both templates and the original step-one text and RNG. The job re-exports after step four and compares all remaining files after continuing from the native and serial formats. It compares final native state against the unsplit run. For the MPI variant, the same import runs on two local contact workers with partitioned output. Compare the global checksums and merge the first frame. Require both particles and compare the center table to the two original rank files. Repeat the archive's inner integrity check after running the examples.
+
+### Secondary inventory execution
+
+Use `qsub rust/pbs/secondary.pbs`. Each of the 68 rows of `other.tsv` has a private directory, a 150-second timeout and an entry in `results.tsv`. The Rust example uses seed 123 and the input's own population and schedule. It saves a native checkpoint and compares the exact next snapshot after restoration with uninterrupted execution. A model scheduled for one update is saved at iteration zero. Otherwise the split is after the first update. For an addition, execute one base step before applying the add file, then perform the split check on the expanded state. The example skips trajectory files to bound disk usage.
+
+Job 312373 exposed the one-step limit in the historical cooperative flat input. Job 312374 respected that limit and checked the full inventory. All 66 runnable entries passed, with 65 two-update checks and one single-update check. The largest population was 500,400. The other two rows passed their diagnostic tests and did not start simulations.
+
+| Entries | Resolution |
+| ---: | --- |
+| 55 | Fresh input and sibling templates |
+| 5 | Add file with the adjacent base model |
+| 2 | Historical single-type inputs with eight copies selected for this test |
+| 2 | Explicit local templates A_R50 and A_R65 |
+| 1 | Explicit pip2 file from the macro directory |
+| 1 | Complete test template directory for parmscross |
+| 1 | Blocked by conflicting product release rates after resolving the missing template |
+| 1 | Rate-only continuation with no matching fresh model |
+
+The explicit selections are test choices. The original input files and default diagnostics are unchanged. This bounded run checks initialization and native restart reproducibility. It makes no statement about equilibria or long-duration agreement with C++.
