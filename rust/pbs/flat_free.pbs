@@ -16,6 +16,9 @@ git rev-parse HEAD
 test -x "$ref/bin/nerdss"
 grep -qx 'exit=0' "$ref/job.log"
 cp "$ref/bin/nerdss" "$run/source/"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml "$run/source/"
+cp -R rust/src "$run/source/rust/"
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo"
 cp --parents rust/pbs/{flat_free.pbs,point_reference.py,extract.py} rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
 cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
@@ -33,4 +36,28 @@ for case in ("free", "states", "wall"):
     run_trace(root / case, Path("nerdss").resolve(), model, 1 if coords else 12,
               10, coords, templates=templates)
 PY
+cargo build -j1 --offline --locked --bin nerdss-rs
+native="$run/cargo/debug/nerdss-rs"
+for name in free states wall;do
+    (
+        ref="$run/$name"
+        mkdir "$run/$name-resume"
+        cd "$run/$name-resume"
+        args=()
+        if [[ "$name" == wall ]];then args=(-c "$ref/start.txt");fi
+        "$native" -f "$ref/cpp.inp" -s 123 "${args[@]}" --out out --export-cpp
+        for step in {1..10};do
+            cmp "$ref/RESTARTS/rng_state$step" "out/RESTARTS/rng_state$step"
+        done
+        "$native" -f "$ref/cpp.inp" --import-cpp "$ref/RESTARTS/restart5.dat" --cpp-rng "$ref/RESTARTS/rng_state5" --out imported
+        cmp out/restart.rsdat imported/restart.rsdat
+        cp out/RESTARTS/restart5.dat restart.dat
+        cp out/RESTARTS/rng_state5 rng_state
+        "$run/source/nerdss" -r restart.dat -s 123 >restart.log 2>&1
+        cmp "$ref/DATA/rng_state" DATA/rng_state
+        tail -n "$(wc -l <DATA/trajectory.xyz)" "$ref/DATA/trajectory.xyz" | cmp - DATA/trajectory.xyz
+        diff -u <(tail -n +8 "$ref/DATA/copy_numbers_time.dat") <(tail -n +3 DATA/copy_numbers_time.dat)
+        echo "verified $name"
+    )
+done
 sha256sum --check --quiet "$run/manifest.sha256"

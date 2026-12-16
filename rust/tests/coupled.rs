@@ -6250,7 +6250,7 @@ mod flat_free {
     }
 
     #[test]
-    fn rejects_invalid_heights_offsets_and_serial_export() {
+    fn rejects_invalid_heights_and_offsets() {
         let tmp = Temp::new();
         let root = Path::new(DIR);
         let model = Model::load(root.join("wall.inp")).unwrap();
@@ -6258,7 +6258,7 @@ mod flat_free {
         let invalid = tmp.0.join("bad.txt");
         fs::write(&invalid, coords.replace("-10.000", " -9.000")).unwrap();
         assert!(Simulation::with_coordinates(&model, 123, &invalid).is_err());
-        let mut sim = Simulation::with_coordinates(&model, 123, root.join("wall.txt")).unwrap();
+        let sim = Simulation::with_coordinates(&model, 123, root.join("wall.txt")).unwrap();
         let snap = sim.snapshot();
         let body = snap.split_once('\n').unwrap().1;
         for replacement in [" -9 0 0 0 ", " -10 1 0 0 "] {
@@ -6275,13 +6275,72 @@ mod flat_free {
             let error = Simulation::restore(&model, &invalid).err().unwrap();
             assert!(error.contains("lower membrane plane"), "{error}");
         }
-        let out = tmp.0.join("out");
-        assert!(sim.run_to_with_cpp(3, &out).is_err());
-        assert!(!out.exists());
-        assert!(Simulation::import_cpp(&model, &invalid, 123)
-            .err()
+    }
+
+    #[test]
+    fn import_original_and_replay_every_serial_checkpoint() {
+        let tmp = Temp::new();
+        let root = Path::new(DIR);
+        let model = Model::load(root.join("states.inp")).unwrap();
+        let original = root.join("states-5.txt");
+        let gsl = root.join("states-5.bin");
+        let mut imported = Simulation::import_cpp_with_rng(&model, &original, &gsl).unwrap();
+        let mut native = Simulation::new(&model, 123).unwrap();
+        for _ in 0..5 {
+            native.step().unwrap();
+        }
+        assert_eq!(imported.snapshot(), native.snapshot());
+        let output = tmp.0.join("out");
+        Simulation::new(&model, 123)
             .unwrap()
-            .contains("planar"));
+            .run_to_with_cpp(10, &output)
+            .unwrap();
+        for step in 5..=10 {
+            let archive = output.join("RESTARTS");
+            let decoded = Simulation::import_cpp_with_rng(
+                &model,
+                archive.join(format!("restart{step}.dat")),
+                archive.join(format!("rng_state{step}")),
+            )
+            .unwrap();
+            assert_eq!(decoded.snapshot(), native.snapshot());
+            assert_eq!(imported.snapshot(), native.snapshot());
+            if step < 10 {
+                imported.step().unwrap();
+                native.step().unwrap();
+            }
+        }
+        let text = fs::read_to_string(original).unwrap();
+        let (before, groups) = text.split_once("#All Complexes").unwrap();
+        let edited = tmp.0.join("edited");
+        for (new_x, ok) in [("7.893511001744398", true), ("7.8935111", false)] {
+            let changed = groups.replacen("7.89351100174439679336", new_x, 1);
+            assert_ne!(groups, changed);
+            fs::write(&edited, format!("{before}#All Complexes{changed}")).unwrap();
+            assert_eq!(
+                Simulation::import_cpp_with_rng(&model, &edited, &gsl).is_ok(),
+                ok
+            );
+        }
+        for (a, b) in [
+            ("numLipids = 12", "numLipids = 11"),
+            ("implicitLipidsParams = 0 1", "implicitLipidsParams = 0 0"),
+            ("1 0 0 1 0 0 500", "0 0 0 1 0 0 500"),
+            (
+                "0.00010000000000000000 1 0 0 0 0",
+                "0.00010000000000000000 0 0 0 0 0",
+            ),
+            ("\n0 0 1\n0\n", "\n0 0 0\n0\n"),
+            ("-10.00000000000000000000", "-9.00000000000000000000"),
+        ] {
+            assert!(text.contains(a), "{a}");
+            let file = tmp.0.join("tampered");
+            fs::write(&file, text.replace(a, b)).unwrap();
+            assert!(
+                Simulation::import_cpp_with_rng(&model, &file, &gsl).is_err(),
+                "{a}"
+            );
+        }
     }
 
     #[test]

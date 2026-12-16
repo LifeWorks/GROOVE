@@ -875,3 +875,16 @@ This path requires both sources in template order and excludes removal and activ
 Free components translate and rotate around their mass center before wall reflection. Capture aligns the contacting site with a temporary surface partner and carries its neighbors through the same rigid transform. An attached component moves along the sphere. On release of the last anchor the whole component follows the displaced site. A proposed join that violates the wall or an existing anchor is rejected. Spherical transport of an attached pair has native invariant tests. Serial comparison covers free dimers and isolated capture and release. The full million-step input remains unverified.
 
 For the original population the C++ initializer relocates one body because it tests the source site's radius against every destination site. Use `--serial-neighbors` for this comparison and for subsequent restarts of the same run. This mode can omit contacts during propagation. The default uses the full search and checks only compatible sites at placement.
+
+### Serial checkpoint exchange for independent planar points
+
+For the single-type, fixed-size planar state-change model, the serial C++ import and export switches preserve the plane flags on the template, particles and singleton groups. Checkpoint inputs must have the same box, population, diffusion coefficients and lower face. As in the reference program, the initial coordinate file translates the sampled center by the difference to its requested position. That arithmetic can differ from direct assignment at the last binary digit.
+
+```bash
+work=$(mktemp -d target/planar.XXXXXX)
+fixture=rust/tests/fixtures/flat_free
+exe=target/debug/nerdss-rs
+"$exe" -f "$fixture/states.inp" -s 123 --export-cpp --out "$work/direct"
+"$exe" -f "$fixture/states.inp" --import-cpp "$fixture/states-5.txt" --cpp-rng "$fixture/states-5.bin" --out "$work/rest"
+cmp "$work/direct/restart.rsdat" "$work/rest/restart.rsdat"
+```

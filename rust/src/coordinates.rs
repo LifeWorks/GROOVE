@@ -63,7 +63,13 @@ impl<'a> Simulation<'a> {
                 {
                     return Err("supplied center on wrong compartment side".into());
                 }
-                x.center = center;
+                // The serial initializer translates an already randomized
+                // center. Preserve its rounding for the validated plane path.
+                x.center = if model.independent_plane() {
+                    std::array::from_fn(|k| (center[k] - x.center[k]) + x.center[k])
+                } else {
+                    center
+                };
                 x.validate_independent_plane(model)?;
                 if model
                     .sphere_radius()

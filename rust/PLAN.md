@@ -493,3 +493,7 @@ Compare three independent flat-surface controls to an unmodified serial executab
 ### Independent planar checkpoint bridge
 
 Inspect the original explicit plane template flag, planar geometry, particle and complex fields. Validate the count, lower face, mobility and singleton membership when importing. Emit a serial pair of checkpoint and random state only for the stateful point model covered by the bridge. Compare the midpoint import to the native state. Resume the Rust export in the original C++ program under PBS and compare the remaining coordinates, counts and final RNG state.
+
+### Repeated spherical attachment
+
+The first substantial coordinate difference for seed 123 on the large sphere appears at the third attachment. Compare the positions of the carrier and its site, the pose just before attachment and the frame after restoring the normal. Determine which numerical decision amplifies the deviation. A change must improve the long tests on both seed groups and preserve prior controls, including state, random streams and native continuation.

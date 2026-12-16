@@ -114,9 +114,8 @@ impl<'a> Simulation<'a> {
         Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?)
     }
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
-        if model.independent_plane() {
-            return Err("C++ import of independent planar points is unsupported".into());
-        }
+        let planar = model.independent_plane();
+        let flag = if planar { "1" } else { "0" };
         if model.uses_dynamic_pairs() && !model.supports_serial_pairs() {
             return Err(
                 "C++ pair import requires stateless bulk point pairs with fixed population".into(),
@@ -154,7 +153,7 @@ impl<'a> Simulation<'a> {
             .map_err(|_| "invalid currItr")?;
         if iteration > model.last_iteration()
             || index(parameter("numMolTypes")?)? != model.templates.len()
-            || parameter("numLipids")? != "0"
+            || index(parameter("numLipids")?)? != if planar { model.templates[0].copies } else { 0 }
             || finite(parameter("timestep")?)? != model.dt
             || Rows(parameter("simulDimensions")?.lines()).vector()? != model.size
         {
@@ -165,7 +164,7 @@ impl<'a> Simulation<'a> {
             .collect::<Vec<_>>();
         let compatible = match (geometry.as_slice(), model.sphere_radius()) {
             (["0", "0", "0", "1", radius, "0", _], Some(r)) => finite(radius)? == r,
-            (["0", "0", "1", "0", _, "0", _], None) => true,
+            (["0", mode, "1", "0", _, "0", _], None) => *mode == flag,
             _ => false,
         };
         if !compatible {
@@ -190,7 +189,7 @@ impl<'a> Simulation<'a> {
             }
             templates.row()?; // copies, mass and radius
             let flags = templates.fields::<11>()?;
-            if flags[..2] != ["0", "0"]
+            if flags[..2] != [flag, "0"]
                 || flags[4..6] != ["0", "0"]
                 || flags[7..10] != ["0", "0", "0"]
             {
@@ -270,6 +269,9 @@ impl<'a> Simulation<'a> {
         let mut rows = section("All Molecules and coordinates")?;
         let [slots, active] = rows.fields()?;
         let count = index(slots)?;
+        if planar && count != model.templates[0].copies {
+            return Err("wrong planar population".into());
+        }
         if active != slots {
             return Err("empty particle slots unsupported".into());
         }
@@ -279,7 +281,10 @@ impl<'a> Simulation<'a> {
             let [id, empty, _, kind, _] = rows.fields()?;
             let kind = index(kind)?;
             let t = model.templates.get(kind).ok_or("invalid template")?;
-            if index(id)? != i || empty != "0" || rows.fields::<6>()?[1..] != ["0"; 5] {
+            if index(id)? != i
+                || empty != "0"
+                || rows.fields::<6>()?[1..] != [flag, "0", "0", "0", "0"]
+            {
                 return Err("unsupported C++ particle".into());
             }
             let center = rows.vector()?;
@@ -308,6 +313,7 @@ impl<'a> Simulation<'a> {
                 offsets: vec![[0.; 3]],
                 states: vec![state],
             };
+            x.validate_independent_plane(model)?;
             if model
                 .sphere_radius()
                 .is_some_and(|r| !crate::sphere::inside(&x, r))
@@ -335,13 +341,34 @@ impl<'a> Simulation<'a> {
             if empty != "0" {
                 return Err("empty complex".into());
             }
-            for _ in 0..5 {
-                complexes.row()?;
-            }
+            let plane_center = if planar {
+                complexes.expect("0 0 1")?;
+                complexes.expect("0")?;
+                let center = complexes.vector()?;
+                if complexes.vector()? != model.templates[0].d || complexes.vector()? != [0.; 3] {
+                    return Err("planar complex mobility mismatch".into());
+                }
+                Some(center)
+            } else {
+                for _ in 0..5 {
+                    complexes.row()?;
+                }
+                None
+            };
             let [n, id] = complexes.fields()?;
             let id = index(id)?;
             if n != "1" || id >= count || seen[id] {
                 return Err("expected unique singleton complex".into());
+            }
+            // C++ recomputes the mass-weighted center even for a singleton.
+            // Allow roundoff in that redundant record. The actual particle
+            // and its site must still agree exactly on the plane.
+            if plane_center.is_some_and(|c| {
+                c.iter()
+                    .zip(particles[id].center)
+                    .any(|(x, y)| (x - y).abs() > 8. * f64::EPSILON * y.abs().max(1.))
+            }) {
+                return Err("planar complex center mismatch".into());
             }
             seen[id] = true;
             complexes.row()?;

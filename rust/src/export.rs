@@ -30,9 +30,6 @@ impl Simulation<'_> {
 
     pub(crate) fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
-        if m.independent_plane() {
-            return Err("C++ export of independent planar points is unsupported".into());
-        }
         if m.rules.pair.is_some() {
             if !m.supports_serial_pairs() {
                 return Err(
@@ -147,8 +144,9 @@ impl Simulation<'_> {
         )?;
         writeln!(
             out,
-            "numTotalUnits = {}\nnumLipids = 0\ntimestep = {:.20}\nmax2DRxns = 10000",
+            "numTotalUnits = {}\nnumLipids = {}\ntimestep = {:.20}\nmax2DRxns = 10000",
             2 * count,
+            if m.independent_plane() { count } else { 0 },
             m.dt
         )?;
         write!(out, "simulDimensions = ")?;
@@ -160,7 +158,8 @@ impl Simulation<'_> {
         writeln!(out, "membrane = -1 0 0 0 0 {area:.20}")?;
         writeln!(
             out,
-            "implicitLipidStates =\nimplicitLipidsParams = 0 0 {geometry} 0 0"
+            "implicitLipidStates =\nimplicitLipidsParams = 0 {} {geometry} 0 0",
+            u8::from(m.independent_plane())
         )?;
         let limit = m.rules.pair.as_ref().map_or_else(
             || if m.rules.changes.is_empty() { 40. } else { 0. },
@@ -218,7 +217,7 @@ impl Simulation<'_> {
         for (kind, t) in m.templates.iter().enumerate() {
             let site = &t.sites[0];
             writeln!(out, "{kind} {}\n{} {:.20} 0.0001", t.name, t.copies, t.mass)?;
-            writeln!(out, "0 0 0 1 0 0 500 0 0 0 -1\n0 0 0")?;
+            writeln!(out, "{} 0 0 1 0 0 500 0 0 0 -1\n0 0 0", u8::from(t.planar))?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
             let (partners, indices) = pairs::partners(m.rules.pair.as_ref(), kind);
@@ -341,7 +340,12 @@ impl Simulation<'_> {
                 (fraction * 4.).floor().clamp(0., 3.) as usize
             };
             let bin = cell(0) + 4 * cell(1) + 16 * cell(2);
-            writeln!(out, "{i} 0 {i} {kind} {bin}\n{:.20} 0 0 0 0 0", t.mass)?;
+            writeln!(
+                out,
+                "{i} 0 {i} {kind} {bin}\n{:.20} {} 0 0 0 0",
+                t.mass,
+                u8::from(t.planar)
+            )?;
             vector(out, p.center)?;
             let state = p.states[0];
             let absolute = if t.sites[0].states.is_empty() {
@@ -357,7 +361,12 @@ impl Simulation<'_> {
         writeln!(out, "0\n#All Complexes and their components\n{n} {n}")?;
         for (i, p) in self.particles.iter().enumerate() {
             let t = &self.model.templates[p.kind];
-            writeln!(out, "{i} 0 0.0001 {:.20}\n0 0 0\n0", t.mass)?;
+            writeln!(
+                out,
+                "{i} 0 0.0001 {:.20}\n0 0 {}\n0",
+                t.mass,
+                u8::from(t.planar)
+            )?;
             vector(out, p.center)?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
