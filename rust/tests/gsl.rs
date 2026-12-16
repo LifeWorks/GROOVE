@@ -214,3 +214,60 @@ fn unsupported_exports_fail_before_creating_output() {
         assert!(!tmp.0.join("DATA").exists());
     }
 }
+
+#[test]
+fn schedule_extension_matches_serial_suffix_and_checkpoint_stream() {
+    for n in [1, 108] {
+        let tmp = setup(n);
+        let base = Model::load(tmp.input()).unwrap();
+        let adjusted =
+            Model::load_with_add(tmp.input(), "tests/fixtures/rng/schedule.inp").unwrap();
+        assert_eq!((base.last_iteration(), adjusted.last_iteration()), (39, 59));
+        let mut start = Simulation::new(&base, 123).unwrap();
+        start.run_to(39, tmp.0.join("before")).unwrap();
+        let mut resumed =
+            Simulation::restore(&adjusted, tmp.0.join("before/restart.rsdat")).unwrap();
+        assert_eq!(start.snapshot(), resumed.snapshot());
+        let after = tmp.0.join("after");
+        resumed.run_to(59, &after).unwrap();
+        let mut full = Simulation::new(&adjusted, 123).unwrap();
+        full.run_to(59, tmp.0.join("full")).unwrap();
+        assert_eq!(full.snapshot(), resumed.snapshot());
+        for i in [44, 55] {
+            let path = format!("RESTARTS/rng_state{i}");
+            assert!(
+                fs::read(after.join(&path)).unwrap()
+                    == fs::read(tmp.0.join("full").join(&path)).unwrap()
+            );
+        }
+        assert_eq!(fs::read_dir(after.join("RESTARTS")).unwrap().count(), 2);
+        assert!(
+            fs::read(after.join("rng_state")).unwrap()
+                == fs::read(fixture(n, "rng59.bin")).unwrap()
+        );
+        assert_eq!(
+            fs::read_to_string(after.join("copy_numbers_time.dat")).unwrap(),
+            fs::read_to_string(fixture(n, "extended.csv")).unwrap()
+        );
+        let width = 2 + 2 * n;
+        let xyz = fs::read_to_string(after.join("trajectory.xyz")).unwrap();
+        let rows = xyz.split_inclusive('\n').collect::<Vec<_>>();
+        assert_eq!(rows.len(), 5 * width);
+        assert_eq!(rows[1], "iteration: 39\n");
+        let frames = fs::read_to_string(fixture(n, "extended.txt")).unwrap();
+        assert_eq!(frames.lines().count(), 4);
+        for (expected, frame) in frames.lines().zip(rows[width..].chunks_exact(width)) {
+            let hash = frame.concat().bytes().fold(0xcbf29ce484222325u64, |h, b| {
+                (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+            });
+            assert_eq!(
+                expected,
+                format!(
+                    "{} {hash:016x}",
+                    frame[1].split_whitespace().last().unwrap()
+                )
+            );
+        }
+        assert!(Simulation::restore(&base, after.join("restart.rsdat")).is_err());
+    }
+}

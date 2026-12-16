@@ -10,7 +10,7 @@ const HELP: &str =
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native restart.rsdat from the same input
-  -a, --add       Extend a two-site implicit surface on restart. Repeat for continuation.
+  -a, --add       Set restart duration or output intervals, or add one rod type.
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp

@@ -30,6 +30,9 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
+| `-a`, `--add FILE` | Apply a restart schedule or a supported species addition with `-r`. Validate both inputs with `--check`. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported state-change models. |
+| `--import-cpp FILE --cpp-rng FILE` | Restore independent point particles and the matching GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -279,6 +282,25 @@ target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/LargeBox
 ```
 
 The planar capture rate for an already anchored pair uses the finite-density escape relation and the integrated disk flux. The approximation and tested tolerances are in [TESTING.md](TESTING.md). Both original populations remained unbound during the first ten steps at seed 123. Denser probes exercise binding and repeated release. Simultaneous competition, long runs and general reaction networks still require validation.
+
+## Change a native restart schedule
+
+Keep the original input and templates unchanged. Use a separate file with a parameters block to extend a run or change the output cadence. Here the original model stops at step 39. The additional file specifies nItr = 60, which ends at step 59. Intervals follow absolute step numbers.
+
+```bash
+work=$(mktemp -d)
+cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work"
+cp rust/tests/fixtures/rng/1-short.inp "$work/base.inp"
+cp rust/tests/fixtures/rng/schedule.inp "$work/schedule.inp"
+target/debug/nerdss-rs -f "$work/base.inp" -s 123 --out "$work/first"
+target/debug/nerdss-rs -f "$work/base.inp" -a "$work/schedule.inp" --check
+target/debug/nerdss-rs -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$work/schedule.inp" --out "$work/second"
+cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng59.bin
+```
+
+A schedule accepts nItr, timeWrite, trajWrite, restartWrite, checkPoint, pdbWrite, RNGwrite and transitionWrite for models already writing transitions. Omitted values use the base model settings. The default random-state cadence follows the active nItr when no checkPoint is set. Set pdbWrite to -1 to disable PDB output. The base fingerprint and snapshot version stay unchanged. On subsequent restarts supply a schedule whose deadline includes the checkpoint. You can change it again without replaying earlier schedules. A timeStep change, a new geometry or additional reactions cannot be applied this way.
+
+The species extension below uses the same `-a` slot. A v11 restart still requires its original species addition file. For PBS use `ADD=relative/path/to/schedule.inp` alongside INPUT, RESTART and optional UNTIL with `rust/pbs/run.pbs`.
 
 ## Add one type on restart
 

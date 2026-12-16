@@ -383,3 +383,13 @@ cargo test --locked --offline -j1 --lib --test coupled -- --test-threads=1
 ```
 
 Use successful reference job IDs. Compare six site rules at equal macroscopic rates of 50 and 1,000,000 in the input conventions, leaving the center exclusion at zero. Read both converted forward and reverse rates from the C++ restart for the symmetric and distinct pairs. The two short traces at these rates remain unbound. At 98 for symmetric pairs and 196 for distinct pairs, require both formation and release in the observable table. Check all four trajectories, shared labels, event tables, stream cursors and intermediate native restarts. Separately check that changing length3Dto2D leaves bulk motion unchanged and scales the planar pair kernel and finite-reservoir capture and release calculations. Reject zero, negative and nonfinite lengths, contradictory rate labels and rates above the diffusion limit.
+
+### Parameter-only restarts
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/schedule.pbs
+python3 -B rust/pbs/extract_schedule.py target/pbs/311719.bcm11
+cargo test --offline --locked -j1 --test schedule --test gsl -- --test-threads=1
+```
+
+Use matching completed job IDs. The serial job compares a scheduled restart at step 39 against an uninterrupted run to 59 for 1 and 108 points. Require identical final streams and scheduled states at steps 44 and 55. Compare common count rows and trajectory bytes at 42, 49, 56 and 59. Rust also writes an initial XYZ at 39. The native runs must have identical snapshots after the extension and after direct execution. The pair test extends twice with different sampling schedules. Check that the original model fingerprint is still required, a changed time step is rejected and no files are created on invalid input.

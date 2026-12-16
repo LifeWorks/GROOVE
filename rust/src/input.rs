@@ -89,6 +89,9 @@ fn name_ok(s: &str) -> bool {
 impl Document {
     /// Parse the four standard blocks and retain reaction options for later compilation.
     pub fn parse(text: &str) -> Result<Self> {
+        Self::parse_blocks(text, true)
+    }
+    fn parse_blocks(text: &str, require_molecules: bool) -> Result<Self> {
         let mut doc = Self::default();
         let mut block = String::new();
         let mut seen = Vec::new();
@@ -154,7 +157,7 @@ impl Document {
         if !block.is_empty() {
             return Err(format!("missing end {block}"));
         }
-        if doc.molecules.is_empty() {
+        if require_molecules && doc.molecules.is_empty() {
             return Err("missing molecules".into());
         }
         Ok(doc)
@@ -191,6 +194,13 @@ fn integer(s: &str) -> Result<u64> {
         return Err(format!("invalid integer {s}"));
     }
     Ok(n as u64)
+}
+fn parse_rng_write(s: &str) -> Result<bool> {
+    match s.to_ascii_lowercase().as_str() {
+        "true" | "1" => Ok(true),
+        "false" | "0" => Ok(false),
+        _ => Err("invalid RNGwrite boolean".into()),
+    }
 }
 fn interval(s: &str) -> Result<u64> {
     let n = integer(s)?;
@@ -467,8 +477,42 @@ impl Model {
         Self::compile(path, text, doc)
     }
 
-    /// Compile a native restart extension. The existing model has one implicit
-    /// surface and one rod type. The add file supplies a second rod and two rules.
+    // A restart schedule changes no dynamic state. Keep the original
+    // fingerprint so the same checkpoint can be used with a later deadline.
+    fn apply_schedule(mut self, fields: Fields) -> Result<Self> {
+        if fields.is_empty() {
+            return Err("empty restart schedule".into());
+        }
+        for (key, value) in fields {
+            match key.as_str() {
+                "nitr" => self.n = interval(&value)?,
+                "timewrite" => self.time_write = interval(&value)?,
+                "trajwrite" => self.traj_write = interval(&value)?,
+                "restartwrite" => self.restart_write = interval(&value)?,
+                "checkpoint" => self.checkpoint = Some(interval(&value)?),
+                "pdbwrite" => {
+                    self.pdb_write = if value == "-1" {
+                        None
+                    } else {
+                        Some(interval(&value)?)
+                    }
+                }
+                "rngwrite" => self.rng_write = parse_rng_write(&value)?,
+                "transitionwrite" if self.transition_write.is_some() => {
+                    self.transition_write = Some(interval(&value)?)
+                }
+                _ => return Err(format!("unsupported restart parameter {key}")),
+            }
+        }
+        if !(self.dt * self.n as f64).is_finite() {
+            return Err("invalid restart duration".into());
+        }
+        Ok(self)
+    }
+
+    /// Apply a parameter-only restart schedule or extend a two-site implicit
+    /// surface with a second rod type and two rules. A schedule keeps the
+    /// original model identity. A species addition uses a new fingerprint.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
@@ -477,14 +521,17 @@ impl Model {
         let doc = Document::parse(&text)?;
         let mut reactions = doc.reactions.clone();
         let base = Self::compile(path, text, doc)?;
+        let raw = read(addition)?;
+        let mut extra = Document::parse_blocks(&raw, false)?;
+        remaining(&extra.boundaries)?;
+        if extra.molecules.is_empty() && extra.reactions.is_empty() {
+            return base.apply_schedule(extra.parameters);
+        }
         if base.implicit.is_none() || base.templates[1].sites.len() != 2 {
             return Err("addition requires a two-site implicit surface restart".into());
         }
-        let raw = read(addition)?;
-        let mut extra = Document::parse(&raw)?;
         let n = interval(&take(&mut extra.parameters, "nitr")?)?;
         remaining(&extra.parameters)?;
-        remaining(&extra.boundaries)?;
         if extra.molecules.len() != 1 || extra.reactions.len() != 2 {
             return Err("expected one new rod type and two reactions".into());
         }
@@ -556,15 +603,11 @@ impl Model {
             .filter(|v| v != "-1")
             .map(|x| interval(&x))
             .transpose()?;
-        let rng_write = match p
+        let rng_write = p
             .remove("rngwrite")
-            .map(|s| s.to_ascii_lowercase())
-            .as_deref()
-        {
-            Some("true" | "1") => true,
-            None | Some("false" | "0") => false,
-            _ => return Err("invalid RNGwrite boolean".into()),
-        };
+            .map(|s| parse_rng_write(&s))
+            .transpose()?
+            .unwrap_or(false);
         let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
         require_disabled(&mut p, &["fromrestart", "clusteroverlapcheck"])?;
         let mut transition_write = None;
@@ -733,7 +776,7 @@ impl Model {
     /// comparison. Keep this disabled for ordinary simulations.
     pub fn with_serial_add(mut self) -> Result<Self> {
         if self.before_add.is_none() {
-            return Err("--serial-add requires -a".into());
+            return Err("--serial-add requires a species addition".into());
         }
         if !self.serial_add {
             self.serial_add = true;
