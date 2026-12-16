@@ -246,3 +246,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Check independent point sources and sinks with zero source intensity, several simultaneous removals, immediate reuse and compaction. Generate short box trajectories on PBS with a persistent tracer, including repeated selections of the same index. Compare actual live rows, counters and the entire random stream independently of any stale XYZ header.
 2. Reproduce the serial sampling order and vacant-slot updates. Preserve stable external IDs and fixed links. Record any extra state needed for exact native continuation and verify earlier snapshots still load. Check all-empty cases without invoking the reference on an empty final population.
 3. Run regression and statistical gates. Document source intensity limits and differences in unsupported legacy restarts.
+
+## Stage 7y verification order
+
+1. Port the optional bondedComplexWrite interval, including schedule overrides, disabled output, absolute iterations on restart and final-segment JSON. Generate independent C++ fixtures for point pairs and oriented groups and inspect the downstream reader conventions before choosing tolerances.
+2. Write JSON without introducing a network or runtime dependency. Use deterministic member indexing, one row per physical bond, the original bond labels and parameters, translated coordinates and normalized quaternions. Validate coordinates by reconstructing every template site. Specify the ambiguous rotations for points and collinear templates and any limitations of the serial output.
+3. Verify output cadence, negative cases, exact native restart independence and JSON decoding. Run the full release suite on PBS.

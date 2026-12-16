@@ -1870,7 +1870,12 @@ mod free_sphere {
                     if matches!(name, "source" | "removal") {
                         assert_eq!(counts[1], 1);
                     }
-                    assert!(sim.snapshot().starts_with("NERDSS-RS 2 "));
+                    let version = if name == "removal" && sim.iteration() >= 5 {
+                        12
+                    } else {
+                        2
+                    };
+                    assert!(sim.snapshot().starts_with(&format!("NERDSS-RS {version} ")));
                 },
             );
             if name == "removal" {

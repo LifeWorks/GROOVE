@@ -183,6 +183,15 @@ impl<'a> Simulation<'a> {
             } else {
                 5
             }
+        } else if !self.removal_order.is_empty() {
+            for (i, slot) in self.removal_order.iter().enumerate() {
+                if i > 0 {
+                    body.push(' ');
+                }
+                write!(body, "{slot}").unwrap();
+            }
+            body.push('\n');
+            12
         } else {
             2
         };
@@ -216,8 +225,10 @@ impl<'a> Simulation<'a> {
         };
         let legacy = match version {
             "NERDSS-RS 1" => true,
-            "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5" | "NERDSS-RS 6"
-            | "NERDSS-RS 7" | "NERDSS-RS 8" | "NERDSS-RS 9" | "NERDSS-RS 10" => false,
+            "NERDSS-RS 12" | "NERDSS-RS 2" | "NERDSS-RS 3" | "NERDSS-RS 4" | "NERDSS-RS 5"
+            | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 8" | "NERDSS-RS 9" | "NERDSS-RS 10" => {
+                false
+            }
             _ => return Err("unsupported checkpoint version".into()),
         };
         if matches!(version, "NERDSS-RS 3" | "NERDSS-RS 4") != model.rules.pair.is_some()
@@ -339,6 +350,7 @@ impl<'a> Simulation<'a> {
             particles,
             complexes: Default::default(),
             sites: Default::default(),
+            removal_order: Vec::new(),
             history: Default::default(),
             associations,
         };
@@ -492,6 +504,23 @@ impl<'a> Simulation<'a> {
                         times.push(duration);
                     }
                 }
+            }
+        }
+        if version == "NERDSS-RS 12" {
+            if model.rules.removal.is_empty() || iteration == 0 {
+                return Err("unexpected removal order".into());
+            }
+            let mut seen = vec![false; count];
+            for _ in 0..count {
+                let slot = tokens.get::<usize>()?;
+                if slot >= count || seen[slot] {
+                    return Err("invalid removal order".into());
+                }
+                seen[slot] = true;
+                sim.removal_order.push(slot);
+            }
+            if sim.removal_order.is_sorted() {
+                return Err("redundant removal order".into());
             }
         }
         if tokens.0.next().is_some() {

@@ -153,6 +153,9 @@ pub struct Simulation<'a> {
     pub(crate) complexes: Complexes,
     pub(crate) associations: crate::events::Associations,
     pub(crate) sites: crate::assembly::SiteState,
+    // Slots in serial monomer-list order, filtered by type at selection.
+    // Empty means the list is already in storage order.
+    pub(crate) removal_order: Vec<usize>,
     pub(crate) history: crate::binding::History,
 }
 impl<'a> Simulation<'a> {
@@ -192,6 +195,7 @@ impl<'a> Simulation<'a> {
             rng,
             iteration: 0,
             sites: Default::default(),
+            removal_order: Vec::new(),
             history: Default::default(),
             associations: Default::default(),
         };
@@ -214,22 +218,62 @@ impl<'a> Simulation<'a> {
     pub fn population(&self) -> usize {
         self.particles.len()
     }
-    fn select_removals(&mut self, pattern: Pattern, p: f64, vacant: &mut Vec<usize>) {
-        let mut pool: Vec<_> = self
-            .particles
-            .iter()
-            .enumerate()
-            .filter_map(|(i, x)| (x.matches(pattern) && !vacant.contains(&i)).then_some(i))
+    fn select_removals(
+        &self,
+        rng: &mut Rng,
+        pattern: Pattern,
+        p: f64,
+        vacant: &mut Vec<usize>,
+        skip: &mut [bool],
+    ) {
+        let pool: Vec<_> = (0..self.population())
+            .map(|i| self.removal_order.get(i).copied().unwrap_or(i))
+            .filter(|&slot| !skip[slot] && self.particles[slot].matches(pattern))
             .collect();
-        let n = self.rng.binomial(pool.len(), p);
-        if n == 0 {
-            return;
+        let mut n = rng.binomial(pool.len(), p);
+        // The serial sampler retries duplicate draws against the same pool.
+        while n != 0 {
+            let slot = pool[(pool.len() as f64 * rng.uniform()) as usize];
+            if !skip[slot] {
+                skip[slot] = true;
+                vacant.push(slot);
+                n -= 1;
+            }
         }
-        for i in 0..n {
-            let j = i + ((pool.len() - i) as f64 * self.rng.uniform()) as usize;
-            pool.swap(i, j);
+    }
+
+    fn compact_independent(&mut self, mut vacant: Vec<usize>, mut order: Vec<usize>) {
+        if !vacant.is_empty() {
+            // Remove empty tails before filling the most recently vacated
+            // slot. Inverse positions allow constant-time tail removal.
+            let mut position = vec![usize::MAX; self.population()];
+            for (n, &slot) in vacant.iter().enumerate() {
+                position[slot] = n;
+            }
+            while !vacant.is_empty() {
+                let tail = self.population() - 1;
+                let n = position[tail];
+                if n != usize::MAX {
+                    self.particles.pop();
+                    vacant.swap_remove(n);
+                    if let Some(&slot) = vacant.get(n) {
+                        position[slot] = n;
+                    }
+                } else {
+                    let slot = vacant.pop().unwrap();
+                    self.particles.swap_remove(slot);
+                    position[slot] = usize::MAX;
+                    self.complexes.moved(self.particles[slot].id, slot);
+                    // C++ re-appends a relocated monomer to its type list.
+                    order.push(slot);
+                }
+            }
+            order.retain(|&slot| slot < self.population());
         }
-        vacant.extend_from_slice(&pool[..n]);
+        if order.is_sorted() {
+            order.clear();
+        }
+        self.removal_order = order;
     }
     /// Perform a single step in the serial event order. Newly created or
     /// state-changed particles skip diffusion during their event step.
@@ -247,38 +291,36 @@ impl<'a> Simulation<'a> {
         if let Some(rule) = &model.implicit {
             return self.step_implicit(rule);
         }
+        let mut skip = vec![false; self.population()];
         let mut vacant = vec![];
-        for &(pattern, p) in &model.rules.removal {
-            self.select_removals(pattern, p, &mut vacant)
-        }
-        let previous = self.particles.len();
-        // Deletions are reused in LIFO order during creation. Both newborns
-        // and unfilled slots must be skipped until the next iteration.
-        let mut skip = vec![false; previous];
-        for &i in &vacant {
-            skip[i] = true;
-        }
-        for &(pattern, mean) in &model.rules.sources {
-            let n = self.rng.poisson(mean);
-            self.particles.try_reserve(n).map_err(|e| e.to_string())?;
-            for _ in 0..n {
-                let mut x =
-                    Particle::place(ParticleId(self.next_id), pattern.kind, model, &mut self.rng)?;
-                self.next_id = self
-                    .next_id
-                    .checked_add(1)
-                    .ok_or("particle ID exhaustion")?;
-                x.states[pattern.site] = pattern.state.unwrap_or(0);
-                if let Some(slot) = vacant.pop() {
-                    self.particles[slot] = x
-                } else {
-                    self.particles.push(x)
+        let mut births = vec![];
+        if !model.rules.sources.is_empty() || !model.rules.removal.is_empty() {
+            // Stage the random stream and births so an impossible placement
+            // cannot consume IDs, remove survivors or lose the sampling order.
+            let mut rng = self.rng.clone();
+            for &(pattern, p) in &model.rules.removal {
+                self.select_removals(&mut rng, pattern, p, &mut vacant, &mut skip);
+            }
+            let mut id = self.next_id;
+            for &(pattern, mean) in &model.rules.sources {
+                let n = rng.poisson(mean);
+                births.try_reserve(n).map_err(|e| e.to_string())?;
+                for _ in 0..n {
+                    let mut x = Particle::place(ParticleId(id), pattern.kind, model, &mut rng)?;
+                    id = id.checked_add(1).ok_or("particle ID exhaustion")?;
+                    x.states[pattern.site] = pattern.state.unwrap_or(0);
+                    births.push(x);
                 }
             }
+            self.particles
+                .try_reserve(births.len().saturating_sub(vacant.len()))
+                .map_err(|e| e.to_string())?;
+            self.rng = rng;
         }
-
+        // New particles do not change state or move in their creation step.
+        // Wait to install them until all surviving particles have moved.
         if !model.rules.changes.is_empty() {
-            for (i, x) in self.particles[..previous].iter_mut().enumerate() {
+            for (i, x) in self.particles.iter_mut().enumerate() {
                 if skip[i] {
                     continue;
                 }
@@ -292,7 +334,7 @@ impl<'a> Simulation<'a> {
             }
         }
 
-        for (i, x) in self.particles[..previous].iter_mut().enumerate() {
+        for (i, x) in self.particles.iter_mut().enumerate() {
             if skip[i] || self.complexes.linked(x.id) {
                 continue;
             }
@@ -301,11 +343,36 @@ impl<'a> Simulation<'a> {
         for members in &self.complexes.groups {
             crate::rigid::propagate(model, &mut self.particles, members, &mut self.rng)?;
         }
-        vacant.sort_unstable();
-        for i in vacant.into_iter().rev() {
-            self.particles.swap_remove(i);
-            if let Some(p) = self.particles.get(i) {
-                self.complexes.moved(p.id, i);
+        if !vacant.is_empty() || !births.is_empty() {
+            let mut order = std::mem::take(&mut self.removal_order);
+            let reordered = !vacant.is_empty() || !order.is_empty();
+            if !vacant.is_empty() {
+                if order.is_empty() {
+                    order.extend(0..self.population());
+                }
+                // The skip mask also includes state changes, which keep
+                // their slots and original rank in future removal pools.
+                skip.fill(false);
+                for &slot in &vacant {
+                    skip[slot] = true;
+                }
+                order.retain(|&slot| !skip[slot]);
+            }
+            self.next_id += births.len() as u64;
+            for x in births {
+                let slot = if let Some(slot) = vacant.pop() {
+                    self.particles[slot] = x;
+                    slot
+                } else {
+                    self.particles.push(x);
+                    self.particles.len() - 1
+                };
+                if reordered {
+                    order.push(slot);
+                }
+            }
+            if reordered {
+                self.compact_independent(vacant, order);
             }
         }
         self.iteration += 1;

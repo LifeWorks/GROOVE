@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -N nerdss-bond-json
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply the original serial reference ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss"
+for name in pair homoTrimer-contact 1-cycle; do
+    case "$name" in
+        pair)
+            src=rust/tests/fixtures/pair
+            inp="$src/short.inp"
+            coords="$src/contact.txt"
+            ;;
+        homoTrimer-contact)
+            src=sample_inputs/VALIDATE_SUITE/homoTrimer
+            inp=rust/tests/fixtures/sites/$name.inp
+            coords=rust/tests/fixtures/sites/$name.txt
+            ;;
+        1-cycle)
+            src=sample_inputs/VALIDATE_SUITE/clathrin
+            inp=rust/tests/fixtures/branches/$name.inp
+            coords=rust/tests/fixtures/branches/$name.txt
+            ;;
+    esac
+    dir="$run/$name"
+    mkdir "$dir"
+    cp "$src"/*.mol "$dir/"
+    cp "$coords" "$dir/start.txt"
+    sed '/start parameters/a\    bondedComplexWrite = 3' "$inp" >"$dir/short.inp"
+    if [[ "$name" == pair ]]; then
+        sed -i 's/988.19/1e7/;s/99.15/1e9/' "$dir/short.inp"
+    fi
+    (cd "$dir" && sha256sum *.mol short.inp start.txt && "$ref/bin/nerdss" -f short.inp -c start.txt -s 123 >output.log 2>&1)
+    wc -c "$dir"/DATA/COMPLEXES/*.json
+done

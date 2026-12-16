@@ -266,6 +266,7 @@ impl<'a> Simulation<'a> {
             next_id: count as u64,
             complexes: Default::default(),
             sites: Default::default(),
+            removal_order: Vec::new(),
             history: Default::default(),
             associations: Default::default(),
             particles,

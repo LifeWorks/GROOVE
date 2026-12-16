@@ -283,7 +283,7 @@ cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
 
 Particle centers and all sites must fit within the radius. Random placements, including births, use rejection sampling. The source volume is 4πR³/3. A displacement beyond the wall reflects along the radius of the furthest proposed point. Fixed groups rotate about their mass center and reflect together. Extreme point displacements fold across multiple diameters. An extended object that still fails to fit after 64 reflection attempts stops the run. Keep a recent native checkpoint when testing crowded or very large groups.
 
-Independent models use v2 native checkpoints. Serial import checks the sphere flag and radius even if a box has identical bounding dimensions. Point export writes the sphere radius and surface area. **The unmodified C++ baseline stopped after initialization for these no-surface spheres.** The [serial comparison](TESTING.md#independent-particles-in-a-sphere) uses a compute-node copy with a conditional lookup. Use native restart for ordinary continuation. Explicit planar templates and rigid association models are unsupported in this geometry.
+Independent models use v2 or v12 native checkpoints. Serial import checks the sphere flag and radius even if a box has identical bounding dimensions. Point export writes the sphere radius and surface area. **The unmodified C++ baseline stopped after initialization for these no-surface spheres.** The [serial comparison](TESTING.md#independent-particles-in-a-sphere) uses a compute-node copy with a conditional lookup. Use native restart for ordinary continuation. Explicit planar templates and rigid association models are unsupported in this geometry.
 
 ## Spherical container with implicit surface
 
@@ -396,7 +396,27 @@ The input PDB convention follows the C++ coordinate reader. Only ATOM records wi
 
 Each segment writes both endpoints once and uses absolute intervals between them. If merging segments, keep the shared boundary once and omit extra off-cadence segment endpoints to reproduce continuous sampling. After interruption use the iteration stored in the checkpoint. Output after that iteration may be incomplete. Retain the original segment and start a new directory.
 
-Independent particles and fixed groups write v2. Its first payload line stores the input fingerprint, iteration, particle count, MT19937 cursor, next particle ID and number of fixed links. The 624 RNG words precede particle rows with ID, type, center, site offsets and states. The final rows contain each fixed link once. Restore derives component membership from those links, so omit `--links` on restart. The v1 reader assigns IDs in the saved row order and starts with no links. IDs before v1 import cannot be reconstructed.
+Independent particles and fixed groups normally write v2. Its first payload line stores the input fingerprint, iteration, particle count, MT19937 cursor, next particle ID and number of fixed links. The 624 RNG words precede particle rows with ID, type, center, site offsets and states. The final rows contain each fixed link once. Restore derives component membership from those links, so omit `--links` on restart. The v1 reader assigns IDs in the saved row order and starts with no links. IDs before v1 import cannot be reconstructed.
+
+### Removal order in independent models
+
+An independent removal rule samples its count from a binomial distribution. It then draws from the original eligible list, retrying duplicates. Births take the last vacant slots first. When unfilled slots remain, particles from the tail move into them. The moved particles join the end of the sampling list. Neither reusing a slot nor relocating a particle reuses a retired ID. An impossible birth aborts before committing the proposed removals and random draws. A zero-intensity source consumes one uniform draw per step.
+
+A v12 checkpoint adds one row to v2 when the sampling order differs from the physical row order. The row is a permutation of all zero-based live slots. The reader checks the full permutation. Ordinary v1 and v2 snapshots load in storage order. These older formats cannot recover a different historical selection order. Exact continuation across sampler changes is not guaranteed. Use the same revision for comparisons. Serial state-change export remains limited to models without sources and sinks.
+
+```bash
+exe=target/debug/nerdss-rs
+work=$(mktemp -d target/source.XXXXXX)
+cp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol "$work/"
+cp rust/tests/fixtures/independent/reuse.inp "$work/"
+"$exe" -f "$work/reuse.inp" -s 123 --until 3 --out "$work/first"
+"$exe" -f "$work/reuse.inp" -r "$work/first/restart.rsdat" --out "$work/last"
+"$exe" -f "$work/reuse.inp" -s 123 --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
+cmp "$work/full/rng_state" "$work/last/rng_state"
+```
+
+### Pair model checkpoints
 
 Dynamic point models write v4 and accept v3 and v4. Link rows preserve bond creation order for the dissociation sampler. The public `links()` iterator remains sorted. Older v3 files load in their stored order, but their original creation order cannot be recovered. For exact replay use the same solver revision and toolchain. The v3 payload extends v2 with a row count after the links, then one row per surviving encounter in ascending ID order. Each row holds the two particle IDs, the separation used before diffusion and the accumulated weight. Restore checks population order, free and bound geometry, history keys, distances and weights, then reconstructs the survival probability from the original model. Never append these rows manually to a v2 file.
 

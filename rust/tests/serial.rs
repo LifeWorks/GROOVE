@@ -531,3 +531,150 @@ fn explicit_disabled_cluster_check_preserves_default_solver() {
         }
     }
 }
+
+mod independent {
+    use super::*;
+
+    fn setup(name: &str) -> Temp {
+        let tmp = Temp::case("create_destroy");
+        fs::copy(
+            format!("tests/fixtures/independent/{name}.inp"),
+            tmp.input(),
+        )
+        .unwrap();
+        tmp
+    }
+
+    fn hash(bytes: &[u8]) -> String {
+        let value = bytes.iter().fold(0xcbf29ce484222325u64, |h, &b| {
+            (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+        });
+        format!("{value:016x}")
+    }
+
+    #[test]
+    fn source_sink_trace_and_restart_at_every_step() {
+        for name in ["zero", "reuse", "growth"] {
+            let tmp = setup(name);
+            let model = Model::load(tmp.input()).unwrap();
+            let mut full = Simulation::new(&model, 123).unwrap();
+            let mut split = full.clone();
+            let out = tmp.0.join("out");
+            full.run_to(model.last_iteration(), &out).unwrap();
+            let text =
+                fs::read_to_string(format!("tests/fixtures/independent/{name}.trace")).unwrap();
+            let mut reference = text.lines();
+            let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+            let mut actual = counts.lines();
+            let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
+            let mut rows = xyz.split_inclusive('\n');
+            assert_eq!(reference.next(), actual.next());
+            let path = tmp.0.join("resume");
+            for step in 0..=model.last_iteration() {
+                let [i, count, original_header, frame, rng]: [&str; 5] = reference
+                    .next()
+                    .unwrap()
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .try_into()
+                    .unwrap();
+                assert_eq!(i, step.to_string());
+                assert_eq!(actual.next(), Some(count));
+                if step != 0 {
+                    split.step().unwrap();
+                    let state = fs::read(out.join(format!("RESTARTS/rng_state{step}"))).unwrap();
+                    assert_eq!(state.len(), 5000);
+                    assert_eq!(hash(&state), rng);
+                }
+                let length = split.population() * 2;
+                assert_eq!(rows.next().unwrap().trim(), length.to_string());
+                let body = rows.by_ref().take(length + 1).collect::<String>();
+                let serial = format!("{original_header}\n{body}");
+                assert_eq!(hash(serial.as_bytes()), frame, "{name} step {step}");
+                let snapshot = split.snapshot();
+                fs::write(&path, &snapshot).unwrap();
+                split = Simulation::restore(&model, &path).unwrap();
+                assert_eq!(split.snapshot(), snapshot);
+            }
+            assert!(reference.next().is_none() && actual.next().is_none() && rows.next().is_none());
+            assert_eq!(split.snapshot(), full.snapshot());
+            assert_eq!(full.snapshot().starts_with("NERDSS-RS 12 "), name != "zero");
+        }
+    }
+
+    #[test]
+    fn reject_corrupt_removal_orders_with_valid_checksums() {
+        let tmp = setup("growth");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        sim.step().unwrap();
+        let snapshot = sim.snapshot();
+        assert!(snapshot.starts_with("NERDSS-RS 12 "));
+        let (_, body) = snapshot.split_once('\n').unwrap();
+        let (prefix, order) = body.trim_end().rsplit_once('\n').unwrap();
+        let mut slots = order.split_whitespace().collect::<Vec<_>>();
+        assert_eq!(slots.len(), sim.population());
+        let path = tmp.0.join("bad");
+        let invalid = |order: &str| {
+            let payload = format!("{prefix}\n{order}\n");
+            let digest = hash(payload.as_bytes());
+            fs::write(&path, format!("NERDSS-RS 12 {digest}\n{payload}")).unwrap();
+            assert!(Simulation::restore(&model, &path).is_err());
+        };
+        invalid(&slots[1..].join(" "));
+        invalid(&format!("{order} 0"));
+        invalid(
+            &(0..sim.population())
+                .map(|i| i.to_string())
+                .collect::<Vec<_>>()
+                .join(" "),
+        );
+        slots[0] = slots[1];
+        invalid(&slots.join(" "));
+        slots[0] = "9999";
+        invalid(&slots.join(" "));
+    }
+
+    #[test]
+    fn failed_birth_keeps_the_stream_ids_and_population() {
+        let tmp = Temp::case("create_destroy");
+        tmp.replace("A.mol", "ser       0.0000", "ser       5000.0000");
+        tmp.replace("short.inp", "A(ser) -> NULL", "Phos(de) -> NULL");
+        tmp.replace("short.inp", "onRate3Dka = 1000", "onRate3Dka = 1e12");
+        tmp.replace("short.inp", "onRate3Dka = 0.01", "onRate3Dka = 0.05");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let before = sim.snapshot();
+        assert!(sim.step().unwrap_err().contains("failed to place A"));
+        assert_eq!(before, sim.snapshot());
+    }
+
+    #[test]
+    fn repeated_compaction_and_empty_tail() {
+        let tmp = setup("zero");
+        tmp.replace("short.inp", "onRate3Dka = 0   # s-1", "onRate3Dka = 350000");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut full = Simulation::new(&model, 123).unwrap();
+        let mut split = full.clone();
+        let file = tmp.0.join("restart");
+        let mut retired = std::collections::BTreeSet::new();
+        for _ in 0..10 {
+            let before = full
+                .particle_ids()
+                .collect::<std::collections::BTreeSet<_>>();
+            full.step().unwrap();
+            split.step().unwrap();
+            let after = full
+                .particle_ids()
+                .collect::<std::collections::BTreeSet<_>>();
+            assert_eq!(after.len(), full.population());
+            assert!(after.is_disjoint(&retired));
+            retired.extend(before.difference(&after).copied());
+            assert!(after.contains(&nerdss_rs::ParticleId(24)));
+            fs::write(&file, split.snapshot()).unwrap();
+            split = Simulation::restore(&model, &file).unwrap();
+            assert_eq!(split.snapshot(), full.snapshot());
+        }
+        assert!(retired.len() > 12);
+    }
+}

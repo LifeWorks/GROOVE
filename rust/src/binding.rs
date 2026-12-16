@@ -330,6 +330,7 @@ impl Simulation<'_> {
             rng: self.rng.clone(),
             complexes: Complexes::default(),
             sites: Default::default(),
+            removal_order: Vec::new(),
             history: History::new(),
             associations: self.associations,
         };

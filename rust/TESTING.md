@@ -334,6 +334,18 @@ The reference job uses the serial executable at seed 123 with 1 and 108 independ
 
 Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/export.pbs` with a successful reference build ID. Require verified messages for 1, 108 and rapid, followed by exit=0. The job runs Rust to step 39, compares the GSL streams at 17, 34 and 39 and runs C++ twice in fresh directories, once from each writer’s numbered checkpoint at step 17. Compare all five output files byte for byte. Compare the trajectory suffix, common count rows and final stream with the uninterrupted serial run. The rapid case increases both rates and requires mixed states. C++ may warn about the absence of an earlier trajectory in the fresh directories. Grid cell IDs can differ at the boundary as the serial writer records pre-move cells. Use the reconstructed trajectory for comparison.
 
+### Independent population edits
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/independent.pbs
+python3 -B rust/pbs/extract_independent.py target/pbs/311750.bcm11
+cargo test --locked --offline -j1 --test serial --test complexes -- --test-threads=1
+```
+
+Use the actual reference and output job IDs. Use 24 initial particles and one persistent tracer in a 1,000 nm cube. For the three source and sink controls compare 30 frames including the starting states, each live count, all positions and every saved GSL stream digest. The reference can count already retired sites in the XYZ header. Reconstruct that original header for its hash and separately require Rust to write the live row count. The reference stopped before completing a pure decay probe and after seven steps in a longer reuse run. Use the complete seven-step reference for reuse and check pure decay with Rust invariants. Large Poisson means remain outside this comparison.
+
+Restore from every native snapshot. Explicitly test missing, duplicate, out-of-range, redundant and trailing entries in a checksummed v12 order. Require failed placement to preserve the snapshot, keep retired IDs absent and check unrelated links after compaction. The original v1 fixture continues to test legacy loading. Run the ensemble checks using validation.pbs.
+
 ### Independent particles in a sphere
 
 ```bash

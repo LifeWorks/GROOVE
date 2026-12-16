@@ -1,0 +1,33 @@
+# Input file
+
+start parameters
+    RNGwrite = true
+    nItr = 11
+    timeStep = 0.5
+   #    pdbWrite = 1000
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 100000
+    checkPoint = 1
+end parameters
+
+start boundaries
+    waterBox = [1000,1000,1000] #in nm
+end boundaries
+
+start molecules
+    A:24
+    Phos:1
+end molecules
+
+start reactions
+    # Rxn Nums: 0,1. BIMOLECULAR #
+    NULL  -> A(ser)
+    onRate3Dka = 0   # M/s
+    sigma = 1
+
+    #Rxn Num: 2,3
+    A(ser) -> NULL
+    onRate3Dka = 0   # s-1
+
+end reactions
