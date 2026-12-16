@@ -56,6 +56,8 @@ A successful comparison prints nothing. The default output is a new directory na
 | --- | --- |
 | `-f FILE` | Required .inp file. Resolve .mol files relative to its directory. |
 | `--inspect` | Read block structure and count declarations. No template loading, rule validation or simulation. |
+| `--template NAME=FILE` | [Supply one missing template](#supplying-a-missing-template). |
+| `--template-dir DIR` | [Select a complete template directory](#selecting-a-complete-template-directory). |
 | `--legacy-copies NAME=N` | Supply the missing population of a historical single-type assembly input. |
 | `--check` | Compile the supported model and exit before initializing particles or creating output. |
 | `-s`, `--seed` | Unsigned 32-bit seed. Fresh runs default to 1. Zero selects the GSL MT19937 convention. |

@@ -206,6 +206,9 @@ fn center_ids_survive_migration_empty_ranks_and_numeric_step_sorting() {
     ] {
         fs::write(dir.0.join("1_2.cif"), invalid).unwrap();
         bad(&dir, &args);
+        let rejected = read(&dir, &["merge-cif", "--ranks", "2", "--step", "2", "."]);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
     }
 }
 
@@ -325,4 +328,40 @@ fn join_rejects_invalid_later_records() {
         fs::write(dir.0.join("b"), second).unwrap();
         bad(&dir, &["join", mode, "a", "b"]);
     }
+}
+
+#[test]
+fn merge_frame_preserves_sites_and_entity_ids_and_renumbers_atoms() {
+    let dir = Temp::new();
+    let first = "ATOM 1 CL COM B 70 ? 1.000 2.000 3.000 0.00 0.00\nATOM 2 CL yz B 70 ? 1.000 2.200 3.000 0.00 0.00\n";
+    let last = "ATOM 1 CL COM A 2 ? -0.000 3.001 0.124 0.00 0.00\n";
+    for (rank, rows) in [(0, first), (1, ""), (2, last)] {
+        fs::write(dir.0.join(format!("{rank}_12.cif")), cif(rank, 12, rows)).unwrap();
+    }
+    fs::write(dir.0.join("0_2.cif"), cif(0, 2, "")).unwrap();
+    let args = ["merge-cif", "--ranks", "3", "--step", "12", "."];
+    let output = ok(&dir, &args);
+    let expected = format!("{first}{}", last.replace("ATOM 1", "ATOM 3"));
+    assert_eq!(output, cif(0, 12, &expected));
+    let merged = Temp::new();
+    fs::write(merged.0.join("0_12.cif"), output).unwrap();
+    assert_eq!(
+        ok(&merged, &["centers", "--ranks", "1", "."]),
+        "iteration,id,type,x,y,z\n12,2,A,-0,3.001,0.124\n12,70,B,1,2,3\n"
+    );
+    for (n, step) in [
+        ("0", "12"),
+        ("2", "12"),
+        ("4", "12"),
+        ("3", "2"),
+        ("3", "8"),
+    ] {
+        bad(&dir, &["merge-cif", "--ranks", n, "--step", step, "."]);
+    }
+    assert_eq!(
+        ok(&dir, &["merge-cif", "--ranks", "1", "--step", "2", "."]),
+        cif(0, 2, "")
+    );
+    fs::write(dir.0.join("02_12.cif"), cif(2, 12, last)).unwrap();
+    bad(&dir, &args);
 }

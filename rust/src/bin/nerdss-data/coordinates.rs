@@ -12,7 +12,10 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<(
                 [flag, id, path] if flag == "--id" => (path, Some(id.parse::<u64>()?)),
                 _ => return Err(HELP.into()),
             };
-            centers(Path::new(path), n.parse()?, id, out)
+            frames(Path::new(path), n.parse()?, id, None, out)
+        }
+        ("merge-cif", [flag, n, select, step, path]) if flag == "--ranks" && select == "--step" => {
+            frames(Path::new(path), n.parse()?, None, Some(step.parse()?), out)
         }
         _ => Err(HELP.into()),
     }
@@ -75,7 +78,21 @@ fn xyz(mut input: Input, out: &mut impl Write) -> Result<()> {
 
 type Centers = BTreeMap<u64, (String, [f64; 3])>;
 
-fn read_rank(path: &Path, rank: usize, step: u64, all: &mut Centers) -> Result<[f64; 3]> {
+// Stage one complete frame before emitting the first byte. Coordinates
+// and all per-site fields keep the spelling used by the original writer.
+#[derive(Default)]
+struct Merged {
+    bytes: Vec<u8>,
+    atoms: usize,
+}
+
+fn read_rank(
+    path: &Path,
+    rank: usize,
+    step: u64,
+    all: &mut Centers,
+    mut merged: Option<&mut Merged>,
+) -> Result<[f64; 3]> {
     let text = fs::read_to_string(path)?;
     let mut lines = text.lines();
     let tag = format!("{rank}_{step}");
@@ -122,6 +139,16 @@ fn read_rank(path: &Path, rank: usize, step: u64, all: &mut Centers) -> Result<[
             return Err("unexpected CIF columns".into());
         }
     }
+    if rank == 0 {
+        if let Some(frame) = &mut merged {
+            for line in text.lines() {
+                writeln!(frame.bytes, "{line}")?;
+                if line == "_atom_site.B_iso_or_equiv" {
+                    break;
+                }
+            }
+        }
+    }
     let mut current = None;
     for (number, line) in lines.by_ref().enumerate() {
         if line == "#" {
@@ -148,11 +175,28 @@ fn read_rank(path: &Path, rank: usize, step: u64, all: &mut Centers) -> Result<[
         } else if current != Some((key, row[4])) {
             return Err("orphan CIF site".into());
         }
+        if let Some(frame) = &mut merged {
+            frame.atoms += 1;
+            write!(frame.bytes, "ATOM {}", frame.atoms)?;
+            for field in &row[2..] {
+                write!(frame.bytes, " {field}")?;
+            }
+            writeln!(frame.bytes)?;
+        }
     }
     Err("truncated CIF".into())
 }
 
-fn centers(dir: &Path, ranks: usize, id: Option<u64>, out: &mut impl Write) -> Result<()> {
+fn frames(
+    dir: &Path,
+    ranks: usize,
+    id: Option<u64>,
+    selected: Option<u64>,
+    out: &mut impl Write,
+) -> Result<()> {
+    if ranks == 0 {
+        return Err("expected a positive rank count".into());
+    }
     let mut frames = BTreeMap::<u64, BTreeMap<usize, _>>::new();
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
@@ -165,26 +209,37 @@ fn centers(dir: &Path, ranks: usize, id: Option<u64>, out: &mut impl Write) -> R
             .and_then(|s| s.split_once('_'))
             .ok_or("expected RANK_ITER.cif")?;
         let (rank, step) = (r.parse::<usize>()?, s.parse::<u64>()?);
+        if selected.is_some_and(|s| s != step) {
+            continue;
+        }
         if rank >= ranks || frames.entry(step).or_default().insert(rank, path).is_some() {
             return Err("unexpected or repeated CIF rank".into());
         }
     }
     if frames.is_empty() {
-        return Err("no CIF files".into());
+        return Err("no matching CIF files".into());
     }
-    writeln!(out, "iteration,id,type,x,y,z")?;
+    if selected.is_none() {
+        writeln!(out, "iteration,id,type,x,y,z")?;
+    }
     for (step, files) in frames {
         if files.len() != ranks {
             return Err(format!("missing CIF rank at step {step}").into());
         }
+        let mut merged = selected.map(|_| Merged::default());
         let mut all = Centers::new();
         let mut dimensions = None;
         for (rank, path) in files {
-            let size = read_rank(&path, rank, step, &mut all)
+            let size = read_rank(&path, rank, step, &mut all, merged.as_mut())
                 .map_err(|e| format!("{}: {e}", path.display()))?;
             if dimensions.replace(size).is_some_and(|old| old != size) {
                 return Err("different CIF cell lengths".into());
             }
+        }
+        if let Some(frame) = merged {
+            out.write_all(&frame.bytes)?;
+            writeln!(out, "#")?;
+            return Ok(());
         }
         for (key, (kind, [x, y, z])) in all {
             if id.is_none_or(|i| i == key) {

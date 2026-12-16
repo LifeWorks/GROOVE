@@ -7,7 +7,7 @@ Keep the original consumers available during migration. The serial Rust runner w
 | Component | File contract and current scope |
 | --- | --- |
 | `python_scripts/plot_copy_numbers_time.py` | Sums column 1 of four hard-coded rank CSV files by time. Rank mode places these files under `DATA`. For repeated rounded times, preserve row order when combining ranks. |
-| `python_scripts/mergePDB.py`, `plotPDB.py` | Assume four rank-prefixed PDBs and `PDB/mergePDB`. The current C++ MPI writer emits CIF. Standard Rust PDB files are already global. |
+| `python_scripts/mergePDB.py`, `plotPDB.py` | Assume four rank-prefixed PDBs and `PDB/mergePDB`. The current C++ MPI writer emits CIF. Standard Rust PDB files are already global. Use [merge-cif](#combining-a-rank-frame) for the current MPI format. |
 | `helper_scripts/pull_complex*.py`, `pull_1col.py`, `pull_2col.py`, `clat_*.py` | Use fixed species names, fixed column positions or historical iteration headers. The native histogram records time in seconds and a row for each nonempty composition. |
 | `helper_scripts/write_pdb_from_xyz.py` | Converts XYZ with fixed site multiplicity, a literal space separator and three placeholder atoms. Native XYZ uses padded fields and can contain mixed site counts. For new simulations use the simulator's PDB writer. |
 | `helper_scripts/concatenate_files.py`, `combine_MABMruns.bsh` | Join selected historical output tables. Consecutive native restart segments both include the shared endpoint. Appending segments and summing simultaneous rank counts require different operations. |
@@ -58,3 +58,17 @@ Pass two or more files of one kind. Each file must contain at least one observat
 The simulator emits both endpoints even when the split falls between scheduled writes. That extra observation stays in the joined file. A split at an ordinary output step gives the same output as a continuous run for the tested models. A join across a schema change, for example an addition of a new species, requires separate analysis. Join consecutive global files when changing rank counts. To process rank shards, first combine the ranks within each segment using the table commands above.
 
 The command buffers two adjacent observations for comparison, so memory depends on the largest frame. As with the other commands, discard partial output if the process fails.
+
+## Combining a rank frame
+
+For a run with `--rank-output`, use the exact number of ranks and an iteration written by the simulator. For example, with four ranks and the initial frame
+
+```bash
+mkdir "$run/combined"
+target/debug/nerdss-data merge-cif --ranks 4 --step 0 "$run/PDB" > "$run/combined/0_0.cif"
+target/debug/nerdss-data centers --ranks 1 "$run/combined"
+```
+
+Keep merged files outside the source directory. A combined frame uses the one-rank naming convention `0_ITER.cif`. It keeps the cell, positions, entity IDs, site labels and values in rank and row order. Only atom numbers are reassigned, beginning at one. Each site stays with its center. Empty ranks still need a header and terminator. The reader checks the complete selected frame before writing to stdout and uses memory proportional to that frame. Shell redirection can still leave an empty destination if a command fails.
+
+This command accepts the simulator's rank CIF layout. It rejects duplicate entities, orphan sites, different box dimensions and missing ranks. It does not infer missing particles, reconcile conflicting copies, or convert CIF to the historical PDB dialect.

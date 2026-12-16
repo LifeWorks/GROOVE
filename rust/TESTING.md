@@ -1087,3 +1087,7 @@ The last two rows use the grid in both versions. The cutoff bounds quadratic wor
 ### Complete template directories
 
 The two lightweight `template_directory` tests cover missing members with valid siblings, incorrect declarations, empty and invalid directories, conflicting flags, identical restart identity after relocation and rejection after a template edit. The ignored `cross::explicit_directory_reproduces_the_colocated_control` first checks both historical inputs byte for byte. It then compares snapshots at each step of the shortened 292-particle control and switches to a checkpoint from the colocated run after step four. Use `qsub rust/pbs/validation.pbs` for this population. The MPI job compares the full output of a separate three-step case using the same explicit directory on four ranks.
+
+### Merged CIF frames
+
+Run `cargo test --locked --offline -j1 --test data -- --test-threads=1` for the reader regression. The merge tests include nonsequential IDs, differently sized particles, an intervening empty rank, an empty frame and a partial unrelated iteration. Invalid frames must fail before writing any bytes. The MPI regression uses an independent Python reader to compare all merged coordinates, site order and stable IDs to the rank files at each reported iteration. It also requires the merged one-rank center table to match the table read directly from the original ranks.

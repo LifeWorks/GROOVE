@@ -134,11 +134,12 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
     if [[ "$name" == growth || "$name" == wall || "$name" == linked_sphere || "$name" == large-cycle ]];then extra+=(--local-motion);fi
     if [[ "$name" == point || "$name" == hexamer-cycle ]];then extra+=(--local-contacts);fi
     "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --rank-output "${extra[@]}" --out "$out/shards"
-    python3 -B rust/pbs/mpi_output.py "$out/shards" "$out/serial" 4
+    python3 -B rust/pbs/mpi_output.py "$out/shards" "$out/serial" 4 "$reader"
     "$reader" counts "$out"/shards/DATA/copy_numbers_time_*.dat | cmp - "$out/serial/copy_numbers_time.dat"
     "$reader" histogram "$out/serial/histogram_complexes_time.dat" >"$out/histogram.txt"
     "$reader" histogram "$out"/shards/DATA/histogram_complexes_time_*.dat | cmp - "$out/histogram.txt"
     "$reader" centers --ranks 4 "$out/shards/PDB" >"$out/centers.csv"
+    "$reader" centers --ranks 1 "$out/merged" | cmp - "$out/centers.csv"
     "$reader" xyz "$out/serial/trajectory.xyz" >"$out/xyz.csv"
     echo "verified $name"
 done

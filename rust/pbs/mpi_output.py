@@ -1,5 +1,6 @@
 """Read rank tables and coordinates independently of the Rust writers."""
 import csv
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -45,7 +46,7 @@ def coordinates(path):
     return lengths, centers, records
 
 
-def compare(root, serial, ranks):
+def compare(root, serial, ranks, reader=None):
     for file in serial.rglob("*"):
         if file.is_file():
             assert file.read_bytes() == (root / file.relative_to(serial)).read_bytes(), file
@@ -79,6 +80,14 @@ def compare(root, serial, ranks):
             assert ids.isdisjoint(current)
             ids.update(current)
             atoms.extend(records)
+        if reader is not None:
+            merged = root.parent / "merged"
+            merged.mkdir(exist_ok=True)
+            output = merged / f"0_{frame}.cif"
+            with output.open("xb") as stream:
+                subprocess.run([reader, "merge-cif", "--ranks", str(ranks), "--step",
+                                str(frame), root / "PDB"], stdout=stream, check=True)
+            assert coordinates(output) == (size, ids, atoms), (root, frame)
         if frame in (frames[0], frames[-1]):
             name = "initial_crds.xyz" if frame == frames[0] else "final_coords.xyz"
             xyz = (serial / name).read_text().splitlines()
@@ -91,4 +100,4 @@ def compare(root, serial, ranks):
 
 
 if __name__ == "__main__":
-    compare(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]))
+    compare(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), *sys.argv[4:])

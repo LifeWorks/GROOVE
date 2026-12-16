@@ -16,6 +16,7 @@ nerdss-data histogram [--composition TYPE=N[,TYPE=N...]] FILE...
 nerdss-data clusters --type TYPE FILE...
 nerdss-data xyz TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
+nerdss-data merge-cif --ranks N --step ITER PDB_DIR
 nerdss-data join counts|histogram|xyz FIRST NEXT [MORE...]
 Use join for consecutive segments with a shared endpoint.
 Other table commands combine simultaneous observations from different ranks.
@@ -70,7 +71,7 @@ fn run() -> Result<()> {
         "-h" | "--help" => writeln!(out, "{HELP}")?,
         "counts" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
         "join" => join::run(args, &mut out)?,
-        "xyz" | "centers" => coordinates::run(mode, args, &mut out)?,
+        "xyz" | "centers" | "merge-cif" => coordinates::run(mode, args, &mut out)?,
         _ => return Err(HELP.into()),
     }
     out.flush()?;

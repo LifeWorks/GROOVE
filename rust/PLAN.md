@@ -539,3 +539,7 @@ Share proposal generation and coordinate transforms across serial, replicated an
 ### Merged coordinate files for downstream analysis
 
 Port the rank-coordinate merge used by the Python tools to the current CIF dialect. Add a data-reader command for one iteration, preserve centers and all sites, regenerate atom serials and retain stable entity IDs. Share the validation path with the center reader. Require exactly one file per rank, consistent cells and one center per entity. Do not emit partial data on validation errors. Verify merged frames against the original shards and read them back as one rank.
+
+### End-to-end validation inventory
+
+Add one reproducible PBS job to exercise all 23 unmodified validation inputs at original population sizes. Bound the segment at ten steps. Check a fresh local-worker MPI run against every serial output file, then change rank count at a replicated prefix and compare the local-worker continuation to the serial suffix. Compare the final native checkpoint against the uninterrupted run. Record failures per input, preserve command logs, and include the exact inputs and source manifest. This measures executable and restart coverage independently of parse coverage and statistical parity.
