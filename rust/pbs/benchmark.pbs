@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N nerdss-bench
+#PBS -l select=1:ncpus=2:mem=6gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+ulimit -c 0
+hostname
+rustc -V
+g++ --version
+gsl-config --version
+base=8159fc90acb159941f596a2b47c04492925f24e6
+rev=$(git rev-parse HEAD)
+echo "C++ $base Rust $rev"
+git archive "$base" Makefile EXEs include src | tar -xf - -C "$run"
+git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/src \
+    rust/tests/fixtures/pair/{A.mol,R.mol,short.inp} \
+    rust/tests/fixtures/unimolecular_reverse/short.inp \
+    sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol | tar -xf - -C "$run/source"
+cp rust/pbs/{benchmark.pbs,benchmark.py,compare_pairs.py} "$run/source/rust/pbs/"
+cd "$run"
+find Makefile EXEs include src source -type f -print0 | sort -z | xargs -0 sha256sum >manifest.sha256
+make -j2 serial CFLAGS=-O3 >build.log 2>&1
+cargo build --manifest-path source/Cargo.toml --bin nerdss-rs --release -j1 --locked --offline
+sha256sum bin/nerdss cargo/release/nerdss-rs
+python3 -B source/rust/pbs/compare_pairs.py "$run"
+python3 -B source/rust/pbs/benchmark.py
+sha256sum --check --quiet manifest.sha256

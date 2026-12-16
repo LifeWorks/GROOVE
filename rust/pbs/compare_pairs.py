@@ -36,11 +36,13 @@ def execute(engine, seed):
     for path in root.glob("*.*"):
         if path.suffix in (".inp", ".mol"):
             shutil.copy(path, work)
-    command = ["/usr/bin/time", "-f", "%M", "-o", "peak-kib",
+    # A timeout on subprocess.run polls for exit, rounding short timings
+    # up to the next poll. Use a watchdog and wait for normal process exit.
+    command = ["timeout", "--kill-after=5s", "90s", "/usr/bin/time", "-f", "%M", "-o", "peak-kib",
                executables[engine], "-f", "paired.inp", "-s", str(seed)]
     with (work / "engine.log").open("w") as log:
         start = time.monotonic()
-        subprocess.run(command, cwd=work, check=True, timeout=90,
+        subprocess.run(command, cwd=work, check=True,
                        stdout=log, stderr=subprocess.STDOUT)
         elapsed = time.monotonic() - start
     data = work / "DATA"

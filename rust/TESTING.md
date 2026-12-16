@@ -1046,3 +1046,16 @@ The MPI regression joins all 21 output sets across a two-to-four rank restart at
 ### Local package verification
 
 Jobs 312324 and 312325 built the serial and Open MPI archives at revision `7def846` on Linux x86-64. Both jobs used a Git archive of the recorded sources. Each checked the source hashes after compilation, extracted the archive into a separate directory, verified all files before and after execution, and compared a 3+7 step continuation with 10 uninterrupted steps. The MPI job compared the two-rank continuation directory recursively with the serial suffix. The final archive hashes are next to each archive under the job directory. See the [local release archive guide](README.md#local-release-archives) for commands. The build leaves other binaries and system directories unchanged.
+
+### Optimized serial comparison
+
+Submit `qsub rust/pbs/benchmark.pbs`. This builds the serial C++ baseline `8159fc9` with GCC -O3, and Rust from HEAD at job start in Cargo release mode. It records the revisions, compiler versions, binary hashes, hostname and input sources. Runs alternate which engine goes first. They include startup, initial placement, simulation and each engine's normal output. File sets and sizes differ. Use `comparison/results.csv` and `points/results.csv` in the job directory for individual timings, memory measurements and equality flags. The median wall times include process launch. The peak figures are the maximum observed resident set per engine from GNU time.
+
+The pilot 312326 built Rust `7def846` and C++ on n079. The 50,000-point C++ case exceeded 120 seconds, so the paired independent benchmark now uses 5,000 points. That earlier timeout supplies no complete timing. Jobs 312327 and 312328 reused the two verified executables on n079. The second run removed the delay from Python's timed process polling for the short pair cases. Both use the same limits with an external timeout in the final scripts.
+
+| Job 312328 | Runs per engine | C++ median s | Rust median s | C++ peak KiB | Rust peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Reversible point pairs, 64 particles, 500 steps | 24 | 0.0614 | 0.1310 | 5120 | 3072 |
+| Independent state changes, 5,000 particles, 80 steps | 6 | 4.0056 | 0.1374 | 10560 | 4096 |
+
+All 24 paired count series agreed. For all six independent seeds the count tables, initial and final XYZ coordinate rows and full terminal RNG files matched. Rust was faster on the independent runs and slower on the short pair runs. The independent test includes placement, so this comparison cannot isolate per-step cost. These measurements apply to the stated node and workloads only.
