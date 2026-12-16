@@ -1,0 +1,24 @@
+start parameters
+    RNGwrite = true
+    nItr = 11
+    timeStep = 1.0
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+end parameters
+start boundaries
+    waterBox = [144.22,144.22,144.22]
+end boundaries
+start molecules
+    A : 1(ser~U),1(ser~P)
+end molecules
+start reactions
+    A(ser~P) + A(ser~U) <-> A(ser~P!1).A(ser~U!1)
+    onRate3Dka = 100000000.0
+    offRatekb = 1000000000
+    sigma = 1
+    norm1=[0,0,1]
+    norm2=[0,0,1]
+    assocAngles=[nan, nan, nan, nan, nan]
+end reactions

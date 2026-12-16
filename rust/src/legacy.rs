@@ -97,6 +97,35 @@ fn removal_order(
 }
 
 impl Model {
+    pub(crate) fn serial_species_count(&self) -> usize {
+        self.templates
+            .iter()
+            .map(|t| t.sites[0].states.len().max(1))
+            .sum()
+    }
+
+    pub(crate) fn serial_site_lists(
+        &self,
+        offsets: &[usize],
+        kind: usize,
+        state: usize,
+    ) -> (Vec<usize>, Vec<usize>) {
+        let mut partners = Vec::new();
+        let mut indices = Vec::new();
+        if let Some(rules) = &self.rules.pair {
+            for (i, rule) in rules.entries.iter().enumerate() {
+                let ids = rule
+                    .reactants
+                    .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
+                if let Some(pos) = ids.iter().position(|&j| j == offsets[kind] + state) {
+                    partners.push(ids[1 - pos]);
+                    indices.push(i);
+                }
+            }
+        }
+        partners.sort_unstable();
+        (partners, indices)
+    }
     // Serial point checkpoints number states consecutively over all types,
     // including a single unnamed state for a stateless site.
     pub(crate) fn serial_state_offsets(&self) -> Vec<usize> {
@@ -134,7 +163,7 @@ impl<'a> Simulation<'a> {
         let flag = if planar { "1" } else { "0" };
         if model.uses_dynamic_pairs() && !model.supports_serial_pairs() {
             return Err(
-                "C++ pair import requires stateless bulk, planar or mixed point pairs with fixed population".into(),
+                "C++ pair import requires uncoupled bulk, planar or mixed point pairs with fixed population and single-character state labels".into(),
             );
         }
         if model
@@ -241,8 +270,19 @@ impl<'a> Simulation<'a> {
                 if index(absolute)? != offsets[i] + j || name != label {
                     return Err("state mismatch".into());
                 }
-                for _ in 0..4 {
-                    templates.row()?;
+                if model.rules.pair.is_some() {
+                    let (partners, indices) = model.serial_site_lists(&offsets, i, j);
+                    let mut stored = templates.indices()?;
+                    stored.sort_unstable();
+                    if stored != partners || templates.indices()? != indices {
+                        return Err("C++ site partner or rule index mismatch".into());
+                    }
+                    templates.expect("0")?;
+                    templates.expect("0")?;
+                } else {
+                    for _ in 0..4 {
+                        templates.row()?;
+                    }
                 }
             }
             templates.row()?; // sites with states
@@ -258,7 +298,8 @@ impl<'a> Simulation<'a> {
             return Err("extra template data".into());
         }
         if let Some(rules) = &model.rules.pair {
-            if index(parameter("numTotalSpecies")?)? != model.templates.len() + rules.entries.len()
+            if index(parameter("numTotalSpecies")?)?
+                != model.serial_species_count() + rules.entries.len()
             {
                 return Err("invalid C++ species count".into());
             }

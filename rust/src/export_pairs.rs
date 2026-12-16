@@ -1,4 +1,4 @@
-//! Serial checkpoint sections specific to stateless point pairs.
+//! Serial checkpoint sections specific to reversible point pairs.
 use super::{vector, Simulation};
 use crate::{reaction::PairRules, spatial::distance, Encounter, ParticleId};
 use std::io::{self, Write};
@@ -12,33 +12,35 @@ pub(super) fn list(out: &mut impl Write, values: &[usize]) -> io::Result<()> {
 }
 
 // Template partner types are sorted. Reaction indices follow declaration order.
-pub(super) fn partners(rules: Option<&PairRules>, kind: usize) -> (Vec<usize>, Vec<usize>) {
+pub(super) fn partners(rules: Option<&PairRules>, kind: usize) -> Vec<usize> {
     let mut types = Vec::new();
-    let mut indices = Vec::new();
     if let Some(rules) = rules {
-        for (i, rule) in rules.entries.iter().enumerate() {
+        for rule in &rules.entries {
             let [a, b] = rule.reactants.map(|p| p.kind);
             if kind == a || kind == b {
                 types.push(if a == kind { b } else { a });
-                indices.push(i);
             }
         }
     }
     types.sort_unstable();
-    (types, indices)
+    types.dedup();
+    types
 }
 
 impl Simulation<'_> {
     pub(super) fn cpp_pair_rules(&self, out: &mut impl Write, rules: &PairRules) -> io::Result<()> {
         let n = rules.entries.len();
-        let types = self.model.templates.len();
-        writeln!(out, "#Reactions\n{} {n} {n} 0 0 {}", 2 * n, types + n)?;
+        let species = self.model.serial_species_count();
+        let offsets = self.model.serial_state_offsets();
+        writeln!(out, "#Reactions\n{} {n} {n} 0 0 {}", 2 * n, species + n)?;
         for back in [false, true] {
             for (i, rule) in rules.entries.iter().enumerate() {
                 let id = 2 * i + usize::from(back);
-                let [a, b] = rule.reactants.map(|p| p.kind);
+                let [a, b] = rule
+                    .reactants
+                    .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
                 let sym = usize::from(a == b);
-                let product = types + i;
+                let product = species + i;
                 if back {
                     writeln!(out, "{id} {i}\n1 {sym} 0 0\n0 \n{i}\n0")?;
                 } else {
@@ -66,10 +68,20 @@ impl Simulation<'_> {
                 }
                 for bound in [back, !back] {
                     writeln!(out, "2")?;
-                    for kind in [a, b] {
-                        let abs = if bound { product } else { kind };
-                        let name = &self.model.templates[kind].sites[0].name;
-                        writeln!(out, "{kind}\n{name} {abs} 0\n\0 {}", usize::from(bound))?;
+                    for (p, id) in rule.reactants.iter().zip([a, b]) {
+                        let kind = p.kind;
+                        let abs = if bound { product } else { id };
+                        let site = &self.model.templates[kind].sites[0];
+                        let label = site
+                            .states
+                            .get(p.state.unwrap_or(0))
+                            .map_or("\0", String::as_str);
+                        writeln!(
+                            out,
+                            "{kind}\n{} {abs} 0\n{label} {}",
+                            site.name,
+                            usize::from(bound)
+                        )?;
                     }
                 }
                 writeln!(
@@ -119,8 +131,10 @@ impl Simulation<'_> {
         rules: &PairRules,
     ) -> io::Result<()> {
         let types = self.model.templates.len();
+        let species = self.model.serial_species_count();
+        let offsets = self.model.serial_state_offsets();
         let n = self.population();
-        let mut pools = vec![Vec::new(); types + rules.entries.len()];
+        let mut pools = vec![Vec::new(); species + rules.entries.len()];
         let mut bonds = vec![None; n];
         // The C++ sampler stores the first reactant of each bond in a
         // product-specific list. Never rebuild this from sorted links().
@@ -128,12 +142,12 @@ impl Simulation<'_> {
             let (i, j) = (self.slot(a.particle), self.slot(b.particle));
             let (p, q) = (&self.particles[i], &self.particles[j]);
             let rule = rules.index(p, q).expect("validated bond");
-            let first = if p.kind == rules.entries[rule].reactants[0].kind {
+            let first = if p.matches(rules.entries[rule].reactants[0]) {
                 i
             } else {
                 j
             };
-            pools[types + rule].push(first);
+            pools[species + rule].push(first);
             bonds[i] = Some((j, rule));
             bonds[j] = Some((i, rule));
         }
@@ -145,7 +159,7 @@ impl Simulation<'_> {
                     continue;
                 }
                 membership[j] = groups.len();
-                let a_first = self.particles[i].kind == rules.entries[rule].reactants[0].kind;
+                let a_first = self.particles[i].matches(rules.entries[rule].reactants[0]);
                 groups.push(if a_first { vec![i, j] } else { vec![j, i] });
             } else {
                 groups.push(vec![i]);
@@ -168,12 +182,22 @@ impl Simulation<'_> {
                 u8::from(t.planar)
             )?;
             vector(out, p.center)?;
+            let state = p.states[0];
+            let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
             if let Some((j, rule)) = bonds[i] {
-                writeln!(out, "0\n1 0\n1 {j}\n1\n{} 0 {k} 0 \0 1", types + rule)?;
+                writeln!(
+                    out,
+                    "0\n1 0\n1 {j}\n1\n{} 0 {k} {state} {label} 1",
+                    species + rule
+                )?;
                 vector(out, p.center)?;
                 writeln!(out, "{j} 0 {rule}")?;
             } else {
-                writeln!(out, "1 0\n0\n0\n1\n{k} 0 {k} 0 \0 0")?;
+                writeln!(
+                    out,
+                    "1 0\n0\n0\n1\n{} 0 {k} {state} {label} 0",
+                    offsets[k] + state
+                )?;
                 vector(out, p.center)?;
             }
             self.cpp_encounters(out, i)?;

@@ -1241,3 +1241,21 @@ the independent state and slot reuse examples with diagnostics. It
 resumes from the exported step 3 pair and compares final coordinates,
 GSL and the final text checkpoint. The MPI archive repeats both full
 runs with two resident workers and compares all files recursively.
+
+### Labeled point pair checkpoints
+
+Repeat the point types job with the two reference IDs above. It also
+runs seven labeled controls. These cover different labels of one type,
+identical labels at state zero or one, two products sharing a template,
+a weak unbound encounter, opposite particle order and a labeled type
+binding a stateless type. In each case compare the fresh coordinates
+and counts, all ten numbered random states, native continuation from
+all ten C++ checkpoints and serial C++ continuation from both sources
+at steps 1, 2 and 5. All labeled cases use the unmodified serial binary.
+
+The two files `labeled_pair/bound.{txt,bin}` are the raw
+`cycle/RESTARTS/{restart1.dat,rng_state1}` from 313025. Keep the files
+together. The Rust tests compare continuation through release, reject
+altered partner, rule, label and state indices and reject the wrong
+endpoint in the dissociation list. MPI tests resume the same pair with
+four ranks in replicated and local contact modes.

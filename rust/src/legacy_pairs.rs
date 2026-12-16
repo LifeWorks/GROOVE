@@ -26,6 +26,7 @@ impl Model {
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
             !rules.population.active()
+                && rules.free_changes.is_empty()
                 && rules.entries.iter().all(|r| {
                     r.coupling.is_none()
                         && r.reactants
@@ -34,10 +35,13 @@ impl Model {
                             .count()
                             == self.serial_pair_dimension()
                 })
-                && self
-                    .templates
-                    .iter()
-                    .all(|t| !t.implicit && t.sites[0].states.is_empty())
+                && self.templates.iter().all(|t| {
+                    !t.implicit
+                        && t.sites[0]
+                            .states
+                            .iter()
+                            .all(|v| v.len() == 1 && v.is_ascii())
+                })
         })
     }
 }
@@ -65,7 +69,8 @@ pub(super) fn check_partners(rows: &mut Rows<'_>, rules: &PairRules, kind: usize
 // The product index also selects the dissociation sampling list.
 fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()> {
     let n = rules.entries.len();
-    let types = model.templates.len();
+    let types = model.serial_species_count();
+    let offsets = model.serial_state_offsets();
     if rows
         .fields::<6>()?
         .map(index)
@@ -78,7 +83,9 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
     for back in [false, true] {
         for (i, rule) in rules.entries.iter().enumerate() {
             let product = types + i;
-            let kinds = rule.reactants.map(|p| p.kind);
+            let kinds = rule
+                .reactants
+                .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
             let symmetric = if kinds[0] == kinds[1] { "1" } else { "0" };
             if back {
                 rows.expect(&format!("{} {i}", 2 * i + 1))?;
@@ -134,17 +141,22 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
             }
             for bound in [back, !back] {
                 rows.expect("2")?;
-                for k in kinds {
+                for (p, id) in rule.reactants.iter().zip(kinds) {
+                    let k = p.kind;
+                    let label = model.templates[k].sites[0]
+                        .states
+                        .get(p.state.unwrap_or(0))
+                        .map_or("\0", String::as_str);
                     let kind = index(rows.row()?)?;
                     let [name, abs, rel] = rows.fields()?;
                     if kind != k
                         || name != model.templates[k].sites[0].name
-                        || index(abs)? != if bound { product } else { k }
+                        || index(abs)? != if bound { product } else { id }
                         || rel != "0"
                     {
                         return Err("C++ reaction site mismatch".into());
                     }
-                    rows.expect(if bound { "\0 1" } else { "\0 0" })?;
+                    rows.expect(&format!("{label} {}", usize::from(bound)))?;
                 }
             }
             rows.expect("1")?;
@@ -216,6 +228,8 @@ impl Points {
             return Err("empty C++ pair slots".into());
         }
         let mut points = Self::default();
+        let offsets = model.serial_state_offsets();
+        let species = model.serial_species_count();
         let mut actual = vec![0; counts.len()];
         for i in 0..count {
             let [id, empty, group, kind, _] = rows.fields()?;
@@ -237,10 +251,12 @@ impl Points {
             let partners = rows.indices()?;
             rows.expect("1")?;
             let [abs, rel, ty, state, label, linked] = rows.fields()?;
+            let state = index(state)?;
+            let labels = &t.sites[0].states;
             if rel != "0"
                 || index(ty)? != kind
-                || state != "0"
-                || label != "\0"
+                || state >= labels.len().max(1)
+                || label != labels.get(state).map_or("\0", String::as_str)
                 || rows.vector()? != center
             {
                 return Err("invalid C++ point site".into());
@@ -251,7 +267,7 @@ impl Points {
                 bound.as_slice(),
                 partners.as_slice(),
             ) {
-                ("0", [0], [], []) if index(abs)? == kind => None,
+                ("0", [0], [], []) if index(abs)? == offsets[kind] + state => None,
                 ("1", [], [0], &[j]) => {
                     let [partner, site, rule] = rows.fields()?;
                     let rule = index(rule)?;
@@ -259,7 +275,7 @@ impl Points {
                         || j == i
                         || index(partner)? != j
                         || site != "0"
-                        || index(abs)?.checked_sub(counts.len()) != Some(rule)
+                        || index(abs)?.checked_sub(species) != Some(rule)
                     {
                         return Err("invalid C++ bond partner or rule".into());
                     }
@@ -272,7 +288,7 @@ impl Points {
                 kind,
                 center,
                 offsets: vec![[0.; 3]],
-                states: vec![0],
+                states: vec![state],
             };
             if model
                 .sphere_radius()
@@ -363,7 +379,7 @@ impl Points {
     }
 
     fn bonds(&self, mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<Complexes> {
-        let types = model.templates.len();
+        let types = model.serial_species_count();
         let n = types + rules.entries.len();
         if index(rows.row()?)? != n {
             return Err("C++ bond list count mismatch".into());
@@ -392,7 +408,7 @@ impl Points {
                     || seen[j]
                     || self.slots[j].bond != Some((i, rule))
                     || rules.index(a, b) != Some(rule)
-                    || rules.entries[rule].reactants[0].kind != a.kind
+                    || !a.matches(rules.entries[rule].reactants[0])
                 {
                     return Err("inconsistent C++ bond list".into());
                 }

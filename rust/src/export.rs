@@ -33,7 +33,7 @@ impl Simulation<'_> {
         if m.rules.pair.is_some() {
             if !m.supports_serial_pairs() {
                 return Err(
-                    "C++ export requires stateless bulk, planar or mixed point pairs with fixed population".into(),
+                    "C++ export requires uncoupled bulk, planar or mixed point pairs with fixed population and single-character state labels".into(),
                 );
             }
             if self.associations.since != 0
@@ -130,18 +130,11 @@ impl Simulation<'_> {
         fs::rename(tmp, dir.join(format!("restart{suffix}.dat")))
     }
 
-    fn species_count(&self) -> usize {
-        self.model
-            .templates
-            .iter()
-            .map(|t| t.sites[0].states.len().max(1))
-            .sum()
-    }
-
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
         let count = self.population();
-        let n = self.species_count() + m.rules.pair.as_ref().map_or(0, |r| r.entries.len());
+        let n = self.model.serial_species_count()
+            + m.rules.pair.as_ref().map_or(0, |r| r.entries.len());
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let transition = m.transition_write.unwrap_or(period);
@@ -208,7 +201,7 @@ impl Simulation<'_> {
 
     fn cpp_template(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
-        let n = self.species_count();
+        let n = self.model.serial_species_count();
         let mut counts = vec![0; m.templates.len()];
         let mut pools = vec![Vec::new(); m.templates.len()];
         let offsets = m.serial_state_offsets();
@@ -235,7 +228,7 @@ impl Simulation<'_> {
             writeln!(out, "{} 0 0 1 0 0 500 0 0 0 -1\n0 0 0", u8::from(t.planar))?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
-            let (partners, indices) = pairs::partners(m.rules.pair.as_ref(), kind);
+            let partners = pairs::partners(m.rules.pair.as_ref(), kind);
             pairs::list(out, &partners)?;
             writeln!(out, "{}", t.bonds.len())?;
             for [a, b] in &t.bonds {
@@ -247,27 +240,25 @@ impl Simulation<'_> {
                 site.name,
                 site.states.len().max(1)
             )?;
-            if site.states.is_empty() {
-                writeln!(out, "{} \0", offsets[kind])?;
+            for i in 0..site.states.len().max(1) {
+                let state = site.states.get(i).map_or("\0", String::as_str);
+                writeln!(out, "{} {state}", offsets[kind] + i)?;
+                let (partners, indices) = m.serial_site_lists(&offsets, kind, i);
                 pairs::list(out, &partners)?;
                 pairs::list(out, &indices)?;
-                writeln!(out, "0\n0\n0")?;
-            } else {
-                for (i, state) in site.states.iter().enumerate() {
-                    writeln!(out, "{} {state}\n0\n0\n0", offsets[kind] + i)?;
-                    if let Some(index) = m
-                        .rules
-                        .changes
-                        .iter()
-                        .position(|c| c.from.kind == kind && c.from.state == Some(i))
-                    {
-                        writeln!(out, "1 {index} -1")?;
-                    } else {
-                        writeln!(out, "0")?;
-                    }
+                writeln!(out, "0")?;
+                if let Some(index) = m
+                    .rules
+                    .changes
+                    .iter()
+                    .position(|c| c.from.kind == kind && c.from.state == Some(i))
+                {
+                    writeln!(out, "1 {index} -1")?;
+                } else {
+                    writeln!(out, "0")?;
                 }
-                writeln!(out, "1 0")?;
             }
+            writeln!(out, "{}", if site.states.is_empty() { "0" } else { "1 0" })?;
             write!(out, "{}", pools[kind].len())?;
             for slot in &pools[kind] {
                 write!(out, " {slot}")?;
@@ -280,7 +271,11 @@ impl Simulation<'_> {
     fn cpp_population_rules(&self, out: &mut impl Write) -> io::Result<()> {
         let rows = &self.model.rules.population_rows;
         let n = rows.len();
-        writeln!(out, "#Reactions\n{n} 0 0 {n} 0 {}", self.species_count())?;
+        writeln!(
+            out,
+            "#Reactions\n{n} 0 0 {n} 0 {}",
+            self.model.serial_species_count()
+        )?;
         for (index, row) in rows.iter().enumerate() {
             let kind = row.kind;
             let template = &self.model.templates[kind];
@@ -317,7 +312,11 @@ impl Simulation<'_> {
         let offsets = self.model.serial_state_offsets();
         let changes = &self.model.rules.changes;
         let n = changes.len();
-        writeln!(out, "#Reactions\n{n} {n} 0 0 0 {}", self.species_count())?;
+        writeln!(
+            out,
+            "#Reactions\n{n} {n} 0 0 0 {}",
+            self.model.serial_species_count()
+        )?;
         for (index, change) in changes.iter().enumerate() {
             let kind = change.from.kind;
             let site = &self.model.templates[kind].sites[0];
@@ -401,7 +400,7 @@ impl Simulation<'_> {
         for _ in 0..3 {
             writeln!(out, "0{}", " 0".repeat(19))?;
         }
-        let states = self.species_count();
+        let states = self.model.serial_species_count();
         writeln!(out, "#counterArrays.bindPairList\n{states}")?;
         write!(out, "{}", "0\n\n".repeat(states))
     }

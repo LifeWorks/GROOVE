@@ -23,6 +23,7 @@ cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lo
 cp -R rust/src "$run/source/rust/"
 cp -R rust/mpi/src "$run/source/rust/mpi/"
 cp --parents rust/tests/fixtures/rng/schedule.inp sample_inputs/RefinedGagSphere/R50/{parm_R50.inp,A_R50.mol} sample_inputs/clathrin_coat/cooperative_flat_clat.dir/{parms_kd100_10x.inp,clat.mol} "$run/source/"
+cp --parents rust/tests/fixtures/labeled_pair/* "$run/source/"
 cp --parents rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
 cp --parents rust/tests/fixtures/implicit/{cycle.inp,cycle.txt,population.inp} rust/tests/fixtures/sphere_rod/large-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol sample_inputs/testAdd/sphere/{A,M}.mol "$run/source/"
 cp --parents rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} rust/tests/fixtures/turnover/bound_parent.{inp,txt} rust/tests/fixtures/sites/{hexamer-cycle,homoTrimer-contact}.{inp,txt} sample_inputs/VALIDATE_SUITE/{homoTrimer,clock_model,hexamer}/*.mol "$run/source/"
@@ -175,6 +176,11 @@ compare_segment() {
     diff -qr "$run/results/$key-serial" "$run/results/$key-mpi"
     echo "compared $key"
 }
+label="$base/labeled_pair"
+labeled=(-f "$label/short.inp" --import-cpp "$label/bound.txt" --cpp-rng "$label/bound.bin" --export-cpp)
+compare_segment labeled "${labeled[@]}"
+"${launch[@]}" -np 4 "$parallel" "${labeled[@]}" --local-contacts --out "$run/results/labeled-local"
+diff -qr "$run/results/labeled-serial" "$run/results/labeled-local"
 for probe in point cycle hexamer-cycle;do
     case "$probe" in
         point) coords="$base/pair/contact.txt"; worker=--local-contacts ;;

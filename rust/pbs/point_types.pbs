@@ -22,6 +22,7 @@ hostname
 git rev-parse HEAD
 sha256sum "$original" "$sphere/nerdss"
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/point_types.pbs \
+    rust/tests/fixtures/labeled_pair/* rust/tests/fixtures/state_pair/cycle.txt \
     rust/tests/fixtures/point_types/* "$run/source"
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
@@ -34,8 +35,28 @@ trial() (
     exe="$original"
     mkdir -p "$run/$name"/{original,exported}
     cd "$run/$name"
+    coords=()
+    labels="$fixture/../labeled_pair"
     cp "$fixture"/*.mol .
     case "$name" in
+        cycle|symmetric|second|multiple|weak|opposite|cross)
+            cp "$labels/A.mol" .
+            cp "$labels/short.inp" model.inp
+            coords=(-c "$fixture/../state_pair/cycle.txt")
+            case "$name" in
+                cross)
+                    sed -i -e 's/A : 1(ser~U),1(ser~P)/A : 1(ser~P)\n    B : 1/' \
+                        -e 's/A(ser~U/B(x/g' model.inp
+                    sed '2s/COM    A/COM    B/' "$fixture/../state_pair/cycle.txt" >start.txt
+                    coords=(-c start.txt) ;;
+                second) sed -i 's/1(ser~U),1(ser~P)/2(ser~P)/;s/ser~U/ser~P/g' model.inp ;;
+                symmetric) sed -i 's/1(ser~U),1(ser~P)/2(ser~U)/;s/ser~P/ser~U/g' model.inp ;;
+                multiple)
+                    sed -i '/^end reactions/d' model.inp
+                    sed -n '/^    A(ser~P)/,$p' "$labels/short.inp" | sed 's/ser~U/ser~P/g' >>model.inp ;;
+                weak) sed -i 's/100000000.0$/0.01/' model.inp ;;
+                opposite) sed -i 's/1(ser~U),1(ser~P)/1(ser~P),1(ser~U)/' model.inp ;;
+            esac ;;
         free|states) cp "$fixture/$name.inp" model.inp ;;
         reverse) sed 's/^    A : 4/    C : 5/;t;s/^    C : 5/    A : 4/' "$fixture/states.inp" >model.inp ;;
         sphere25|sphere100)
@@ -43,8 +64,8 @@ trial() (
             exe="$sphere/nerdss"
             sed "s/WaterBox = .*/isSphere = true\n    sphereR = ${name#sphere}/" "$fixture/states.inp" >model.inp ;;
     esac
-    "$exe" -f model.inp -s 123 -v >cpp.log 2>&1
-    "$serial" -f model.inp -s 123 -vv --export-cpp --out rust >rust.log 2>&1
+    "$exe" -f model.inp -s 123 -v "${coords[@]}" >cpp.log 2>&1
+    "$serial" -f model.inp -s 123 -vv "${coords[@]}" --export-cpp --out rust >rust.log 2>&1
     # The C++ serial writer duplicates the final row and trajectory frame.
     for file in trajectory.xyz copy_numbers_time.dat;do
         rows=$(wc -l <"rust/$file")
@@ -60,26 +81,30 @@ trial() (
             --out "continue$i" >>rust.log 2>&1
         for file in final_coords.xyz rng_state;do cmp "continue$i/$file" "rust/$file";done
     done
-    for kind in original exported;do
-        src=RESTARTS
-        if [[ "$kind" == exported ]];then src=rust/RESTARTS;fi
-        cp "$src/restart5.dat" "$kind/restart.dat"
-        cp "$src/rng_state5" "$kind/rng_state"
-        (cd "$kind" && "$exe" -r restart.dat -s 123 >restart.log 2>&1)
+    for step in 1 2 5;do
+        for kind in original exported;do
+            src=RESTARTS
+            if [[ "$kind" == exported ]];then src=rust/RESTARTS;fi
+            dir="$kind/step$step"
+            mkdir "$dir"
+            cp "$src/restart$step.dat" "$dir/restart.dat"
+            cp "$src/rng_state$step" "$dir/rng_state"
+            (cd "$dir" && "$exe" -r restart.dat -s 123 >restart.log 2>&1)
+        done
+        for file in rng_state trajectory.xyz copy_numbers_time.dat;do
+            cmp "original/step$step/DATA/$file" "exported/step$step/DATA/$file"
+        done
+        cmp rust/rng_state "exported/step$step/DATA/rng_state"
     done
-    for file in rng_state trajectory.xyz copy_numbers_time.dat;do
-        cmp "original/DATA/$file" "exported/DATA/$file"
-    done
-    cmp rust/rng_state exported/DATA/rng_state
     echo "verified $name"
 )
 failed=0
-for name in free states reverse sphere25 sphere100;do
+for name in free states reverse sphere25 sphere100 cycle symmetric second multiple weak opposite cross;do
     set +e
     (set -e; trial "$name")
     status=$?
     set -e
     if (( status != 0 ));then echo "failed $name $status";failed=$((failed+1));fi
 done
-echo "5 cases, failures=$failed"
+echo "12 cases, failures=$failed"
 test "$failed" = 0

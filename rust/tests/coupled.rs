@@ -2815,7 +2815,7 @@ fn serial_pair_seed_replaces_only_the_stream_and_coupled_models_fail_early() {
     assert!(Simulation::import_cpp(&model, &path, 17)
         .err()
         .unwrap()
-        .contains("stateless bulk"));
+        .contains("uncoupled bulk"));
 }
 
 // Serial bond lists keep separate sampling orders for each product. Interleaving
@@ -2900,7 +2900,7 @@ fn serial_pair_export_needs_complete_history_and_supported_model() {
     assert!(start(&model, "convert")
         .run_to_with_cpp(3, &out)
         .unwrap_err()
-        .contains("stateless bulk"));
+        .contains("uncoupled bulk"));
     assert!(!out.exists());
 }
 

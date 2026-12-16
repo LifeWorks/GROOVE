@@ -1,0 +1,3 @@
+# Preserve the byte-exact C++ snapshot and matching GSL stream.
+bound.txt binary
+bound.bin binary

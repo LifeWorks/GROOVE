@@ -567,3 +567,54 @@ fn independent_transition_schedule_is_preserved_on_export() {
     dir.replace("short.inp", "transitionWrite = 4", "transitionWrite = 0");
     assert!(Model::load(dir.input()).is_err());
 }
+
+#[test]
+fn labeled_pair_keeps_the_first_reactant_and_its_state_on_release() {
+    let dir = Temp::new();
+    let base = Path::new("tests/fixtures/labeled_pair");
+    let m = Model::load(base.join("short.inp")).unwrap();
+    let mut s =
+        Simulation::with_coordinates(&m, 123, "tests/fixtures/state_pair/cycle.txt").unwrap();
+    let full = dir.0.join("full");
+    s.run_to_with_cpp(10, &full).unwrap();
+    let mut from_cpp =
+        Simulation::import_cpp_with_rng(&m, base.join("bound.txt"), base.join("bound.bin"))
+            .unwrap();
+    assert_eq!(from_cpp.links().count(), 1);
+    from_cpp.step().unwrap();
+    assert_eq!(from_cpp.links().count(), 0);
+    from_cpp.run_to(10, dir.0.join("resumed")).unwrap();
+    assert_eq!(from_cpp.snapshot(), s.snapshot());
+    for i in 1..=10 {
+        let file = full.join(format!("RESTARTS/restart{i}.dat"));
+        let rng = full.join(format!("RESTARTS/rng_state{i}"));
+        let mut split = Simulation::import_cpp_with_rng(&m, file, rng).unwrap();
+        while split.iteration() < 10 {
+            split.step().unwrap();
+        }
+        assert_eq!(split.snapshot(), s.snapshot());
+    }
+}
+
+#[test]
+fn reject_labeled_rule_corruption_and_wrong_dissociation_endpoint() {
+    let dir = Temp::new();
+    let base = Path::new("tests/fixtures/labeled_pair");
+    let m = Model::load(base.join("short.inp")).unwrap();
+    let source = fs::read_to_string(base.join("bound.txt")).unwrap();
+    let bad = dir.0.join("bad.dat");
+    for (from, to) in [
+        ("0 U\n1 1\n1 0", "0 U\n1 0\n1 0"),
+        ("0 U\n1 1\n1 0", "0 U\n1 1\n1 2"),
+        ("ser 1 0\nP 0", "ser 1 0\nU 0"),
+        ("ser 1 0\nP 0", "ser 0 0\nP 0"),
+        ("2 0 0 1 P 1", "2 0 0 0 P 1"),
+        ("2 0 0 1 P 1", "2 0 0 0 U 1"),
+        ("3\n0\n\n0\n\n1\n 1", "3\n0\n\n0\n\n1\n 0"),
+    ] {
+        let text = source.replacen(from, to, 1);
+        assert_ne!(source, text, "missing {from}");
+        fs::write(&bad, text).unwrap();
+        assert!(Simulation::import_cpp(&m, &bad, 1).is_err(), "{from}");
+    }
+}

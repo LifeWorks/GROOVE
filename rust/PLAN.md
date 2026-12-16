@@ -631,3 +631,12 @@ particle records and free encounter history before enabling exchange.
 Keep coupled rules and population changes separate until both import
 and export have reference coverage. Include malformed label, index
 and checkpoint tests and explicit unsupported-case diagnostics.
+
+### Rate changes with labeled point pairs
+
+Exercise the existing restart rate overlay on uncoupled labeled points.
+Verify the full expression including both labels and product order,
+reject changes to unsupported coupling or geometry, and keep the native
+fingerprint and old survival history checks. Compare the bound and
+unbound paths from native and C++ snapshots with a serial reference.
+Test changing just one rule in a multiple-product model.
