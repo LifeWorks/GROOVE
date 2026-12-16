@@ -24,6 +24,7 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    fallback) cases=(random {active,gated,matched}{1_2,2_3,3_1}) ;;
     bulk_population) cases=({both,birth}_{random,far,growth,held,cycle}) ;;
     mapped) cases=({radius,plane}_{random,wall}) ;;
     compartment) cases=(population inside outside {inside,outside}{0..3} double pair{1,2}_{held,cycle}) ;;
@@ -79,6 +80,11 @@ for case in "${cases[@]}"; do
             args+=(--legacy-copies clat=100)
         else
             args+=(--legacy-copies clat=2 -c "$src/start.txt")
+        fi
+    elif [[ "${SUITE:-mixed}" == fallback ]]; then
+        if [[ "$case" != random ]]; then
+            args+=(-c "$src/start.txt")
+            seed=${case##*_}
         fi
     elif [[ "${SUITE:-mixed}" == mapped ]]; then
         inputs="$run/$case-input"

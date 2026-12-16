@@ -5643,7 +5643,7 @@ mod mapped {
             Path::new(PLANE).join("macro/pip2.mol")
         )
         .unwrap_err()
-        .contains("inconsistent geometry"));
+        .contains("reaction line 184: inconsistent release rates"));
     }
     #[test]
     fn cli_uses_working_directory_and_rejects_ambiguous_mapping() {
@@ -5806,6 +5806,72 @@ mod bulk_population {
         for bad in ["0 -> gag(homo,mem,rna,het1)", "0 -> gag(homo,mem,rna,het1,het1)", "0 -> gag(homo,mem,rna,het1,het2)\n    onRate3Dka = 0\n    0 -> gag(homo,mem,rna,het1,het2)"]{
             fs::write(tmp.input(),text.replace(pattern,bad)).unwrap();
             assert!(Model::load(tmp.input()).is_err(),"{bad}");
+        }
+    }
+}
+
+mod fallback {
+    use super::*;
+    const DIR: &str = "tests/fixtures/fallback";
+    const MODEL: &str = "../sample_inputs/clathrin_pioneer/parmsMacroRate.inp";
+    const TEMPLATE: &str = "../sample_inputs/clathrin_pioneer/macro/pip2.mol";
+    fn prepare(name: &str) -> Temp {
+        line_edit_case(DIR, name, MODEL, &["ap2.mol", "clat.mol"])
+    }
+    fn check(case: &str, seed: u32) {
+        let tmp = prepare(case);
+        let model = Model::load_with_template(tmp.input(), "pip2", TEMPLATE).unwrap();
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            case,
+            || {
+                if case == "random" {
+                    Simulation::new(&model, seed).unwrap()
+                } else {
+                    Simulation::with_coordinates(&model, seed, tmp.0.join("coords")).unwrap()
+                }
+            },
+            |s, counts| {
+                assert_eq!(counts[0] + counts[12], 10000);
+                assert_eq!(counts[1] + counts[12], 1);
+                assert_eq!(counts[2] + counts[13..16].iter().sum::<usize>(), 1);
+                let joined = matches!(case, "active2_3" | "matched2_3") && s.iteration() >= 2;
+                assert_eq!(s.links().count(), usize::from(joined));
+                if joined {
+                    assert_eq!(counts[14], 1);
+                }
+            },
+        );
+        assert_eq!(
+            fs::read(tmp.0.join("obs")).unwrap(),
+            fs::read(tmp.0.join("out/observables_time.dat")).unwrap()
+        );
+    }
+    #[test]
+    fn geometry_of_first_active_rule_survives_inactive_default() {
+        check("random", 123);
+        for (arm, seed) in [(1, 2), (2, 3), (3, 1)] {
+            for mode in ["active", "matched", "gated"] {
+                check(&format!("{mode}{arm}_{seed}"), seed);
+            }
+        }
+    }
+    #[test]
+    fn reject_active_conflict_and_changed_capture_radius() {
+        let tmp = prepare("active2_3");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let (start, end) = text
+            .split_once("##only binds to clathrin if it is on the membrane, unbinds always!")
+            .unwrap();
+        for (from, to) in [
+            ("onRate3Dka = 0\n", "onRate3Dka = 1\n"),
+            ("sigma = 1.0", "sigma = 2.0"),
+        ] {
+            assert!(end.contains(from));
+            fs::write(tmp.input(), format!("{start}{}", end.replacen(from, to, 1))).unwrap();
+            assert!(Model::load_with_template(tmp.input(), "pip2", TEMPLATE).is_err());
         }
     }
 }

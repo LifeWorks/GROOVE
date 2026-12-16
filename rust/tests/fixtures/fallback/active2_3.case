@@ -1,0 +1,64 @@
+3     nItr = 11
+4     timeStep = 0.1
+6     timeWrite = 1
+7     trajWrite = 1
+10     restartWrite = 10
+11     checkPoint = 1
+26     ap2 : 1 #0.4uM
+27     clat : 1 #0.65uM
+33     onRate3Dka = 1000
+34     offRatekb = 1
+44     onRate3Dka = 0.2
+45     offRatekb = 0
+53     onRate3Dka = 10000000
+54     offRatekb = 0
+62     onRate3Dka = 0.2
+63     offRatekb = 0
+72     onRate3Dka = 0
+73     offRatekb = 0
+81     onRate3Dka = 0
+82     offRatekb = 0
+90     onRate3Dka = 0
+91     offRatekb = 0
+184     onRate3DMacro = 1.818
+188     onRate3DMacro = 1.818
+192     onRate3DMacro = 1.818
+197     onRate3DMacro = 1.818
+201     onRate3DMacro = 1.818
+205     onRate3DMacro = 1.818
+210     onRate3DMacro = 1.818
+214     onRate3DMacro = 1.818
+218     onRate3DMacro = 1.818
+223     onRate3DMacro = 1.818
+227     onRate3DMacro = 1.818
+231     onRate3DMacro = 1.818
+236     onRate3DMacro = 1.818
+240     onRate3DMacro = 1.818
+244     onRate3DMacro = 1.818
+249     onRate3DMacro = 1.818
+253     onRate3DMacro = 1.818
+257     onRate3DMacro = 1.818
+263     onRate3DMacro = 0.917
+267     onRate3DMacro = 0.917
+271     onRate3DMacro = 0.917
+276     onRate3DMacro = 0.917
+280     onRate3DMacro = 0.917
+284     onRate3DMacro = 0.917
+289     onRate3DMacro = 0.917
+293     onRate3DMacro = 0.917
+297     onRate3DMacro = 0.917
+---
+ATOM      1 COM  ap2     1       0.000   0.000-497.500
+ATOM      2 COM  clat    2       1.033  -2.364-494.026
+---
+Time (s),ap2Mem,leg
+1e-07,1,0
+2e-07,1,0
+3e-07,1,0
+4e-07,1,0
+5e-07,1,0
+6e-07,1,0
+7e-07,1,0
+8e-07,1,0
+9e-07,1,0
+1e-06,1,0

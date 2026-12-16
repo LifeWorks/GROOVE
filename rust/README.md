@@ -404,7 +404,7 @@ The two-site models under `sample_inputs/clathrin_invitro_invivo/invivo` and the
 
 The model at `sample_inputs/clathrin_pioneer/test/parmscross.inp` combines the two direct carrier binders from the axial network with the indirect seven-site partner. It has 292 explicit bodies and 10,000 carriers. Use the commands above with the new path. Keep the same directory for all five templates. Its parent directory has a different `ap2.mol` with no `ae` site, so loading the parent input returns an error at line 110.
 
-For surface products with one common macroscopic release rate, conversion to intrinsic units can give slightly different values for different association rates. The serial population routine uses the first value and requires the others to be within 1% of it. Rust checks this during input validation. Each association retains its own rate and conditions. The 500-bin transition matrix is included in the v14 restart. Use PBS for full populations.
+For surface products with one common macroscopic release rate, conversion to intrinsic units can give slightly different values for different association rates. The serial population routine uses the first value and requires the others to be within 1% of it. Rust checks this during input validation. Each association retains its own rate and conditions. A conditional adapter rule retains its geometry if followed by an unconditional zero-rate default with different angles. For a later row that supplies only rates, serial conversion uses the initial 1 nm radius before inheriting the product geometry. The encounter itself still uses the product radius. The 500-bin transition matrix is included in the v14 restart. Use PBS for full populations.
 
 ### Two rigid binders and a free linear partner
 
@@ -838,7 +838,7 @@ p=sample_inputs/clathrin_pioneer
 target/debug/nerdss-rs -f "$p/parms.inp" --template "pip2=$p/macro/pip2.mol" --check
 ```
 
-The second command explicitly chooses a template from a related example. The original directory does not identify which copy was intended. Both choices pass model validation. The separate parent `parmsMacroRate.inp` still has incompatible geometry for the same product after supplying that template. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
+The second command explicitly chooses a template from a related example. The original directory does not identify which copy was intended. Both choices pass model validation. The separate parent `parmsMacroRate.inp` fails at line 184 after mapping. Its converted release rates differ by more than 1% for one product. The serial executable checks this only when that product is present. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
 
 ### Variable populations in rigid bulk assemblies
 

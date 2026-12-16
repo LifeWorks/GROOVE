@@ -320,7 +320,10 @@ impl Product {
             } else {
                 factor * macro_on
             };
-            let (on, off) = intrinsic_rates(scaled, macro_off, radius, diffusion)?;
+            // Serial input converts each rate before merging geometry.
+            // A rate-only row still has its initial sigma of 1 nm here.
+            let conversion_radius = if inherited.is_some() { 1. } else { radius };
+            let (on, off) = intrinsic_rates(scaled, macro_off, conversion_radius, diffusion)?;
             let release = if paired {
                 off
             } else {
@@ -402,21 +405,32 @@ impl Product {
             || (self.macro_off.is_some()
                 && self.macro_off == next.macro_off
                 && (self.off - next.off).abs() <= self.off * 0.01);
+        // The serial product keeps the first geometry. A final zero-rate
+        // default can never select an orientation of its own.
+        let fallback =
+            allow_fallback && rate.on == 0. && rate.required == [Condition::default(); 2];
+        let inactive_adapter = fallback
+            && self.kinds == [1, 2]
+            && self.rates.len() == 1
+            && self.rates[0].on > 0.
+            && self.rates[0].required[0].checked != 0;
+        if !same_release {
+            return Err(format!(
+                "inconsistent release rates for one product ({} and {})",
+                self.off, next.off
+            ));
+        }
         if self.observable != next.observable
             || self.exclude_bound != next.exclude_bound
             || self.radius != next.radius
             || self.surface_length != next.surface_length
-            || self.angles != next.angles
+            || (!inactive_adapter && self.angles != next.angles)
             || self.loop_cutoff != next.loop_cutoff
-            || !same_release
         {
-            return Err("inconsistent geometry or release for one product".into());
+            return Err("inconsistent geometry for one product".into());
         }
         let [a, b] = rate.required;
         let symmetric = self.symmetric();
-        // A final, inactive default lets the conditional rate take precedence.
-        let fallback =
-            allow_fallback && rate.on == 0. && rate.required == [Condition::default(); 2];
         for prev in &self.rates {
             let overlaps = |[x, y]: [Condition; 2]| {
                 prev.required[0].overlaps(x) && prev.required[1].overlaps(y)
@@ -1024,6 +1038,32 @@ mod tests {
         model.templates[0].copies = 6;
         model.templates[0].groups[0].0 = 6;
         model
+    }
+
+    #[test]
+    fn rate_only_rows_use_serial_conversion_radius() {
+        let model =
+            Model::load("../sample_inputs/clathrin_pioneer/macro/parmsMacroRate.inp").unwrap();
+        let products = &model.assembly.as_ref().unwrap().products;
+        let mut counts = [0; 2];
+        for product in products
+            .iter()
+            .filter(|p| p.kinds == [2, 2] && p.can_bind())
+        {
+            assert_eq!(product.radius, 5.);
+            let index = usize::from(product.symmetric());
+            let expected = [3.0470136388201654, 2. * 1.537041174754042][index];
+            for rate in &product.rates[1..] {
+                assert!(
+                    (rate.on - expected).abs() < 1e-12,
+                    "{} {}",
+                    product.label,
+                    rate.on
+                );
+                counts[index] += 1;
+            }
+        }
+        assert_eq!(counts, [18, 9]);
     }
 
     #[test]
