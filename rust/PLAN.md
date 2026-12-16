@@ -407,3 +407,7 @@ The three single-body inputs under pucadyil, #pucadyil# and clathrin_invitro_inv
 ### Explicit surface with two soluble rigid types
 
 Inspect both flat_clat-ap2-pip2.dir inputs with the original template files. The larger system contains half a million explicit planar points. Use reduced controls in PBS first. Check the mixed association angles, rotation of the two-site adapter, planar versus bulk displacement, contact exclusion, release and a combined attachment. Check neighbor cost before any full population run. Keep input validation separate from full-scale performance acceptance.
+
+### Spherical compartment in a reflecting box
+
+Trace the compartment input separately from confinement in a sphere. Check the initial center rejection before drawing an orientation, the site used for crossing, direction-specific rates, reflection of the outer box and the inner sphere, changes of template and preservation of accounting on restart. Include both sides, a free monomer close to the interface, a linked pair and the 100-body input. The supplied COM format has four name columns. Use a short unambiguous name in a reference copy when testing the longer inside type. Confirm the requested center appears in frame zero.

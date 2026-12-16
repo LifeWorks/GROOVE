@@ -207,6 +207,8 @@ impl<'a> Simulation<'a> {
                 11
             } else if self.model.multi_anchor() {
                 15
+            } else if self.model.explicit_network() {
+                16
             } else if self.model.surface_network() {
                 14
             } else if self.model.reservoir().is_some() {
@@ -274,10 +276,16 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
-        if (version == "NERDSS-RS 14") != model.surface_network() {
+        let explicit = model.explicit_network();
+        if (version == "NERDSS-RS 16") != explicit {
+            return Err("incompatible explicit surface checkpoint".into());
+        }
+        if (version == "NERDSS-RS 14") != (model.surface_network() && !explicit) {
             return Err("incompatible surface event counters".into());
         }
-        let version = if version == "NERDSS-RS 14" {
+        let version = if explicit {
+            "NERDSS-RS 9"
+        } else if version == "NERDSS-RS 14" {
             "NERDSS-RS 10"
         } else {
             version
@@ -563,7 +571,16 @@ impl<'a> Simulation<'a> {
                     .rate(&sim, key)
                     .filter(|r| r.on > 0.)
                     .ok_or("invalid survivor condition")?;
-                let k = sim.site_kernel(product, key, d, rate.on)?;
+                let k = if sim.before_plane_capture(key, d) {
+                    crate::pair::Kernel::Bulk(crate::PairKernel3D::new(
+                        d,
+                        model.dt,
+                        product.radius,
+                        rate.on,
+                    )?)
+                } else {
+                    sim.site_kernel(product, key, d, rate.on)?
+                };
                 let event = k.weighted(tokens.get()?, tokens.get()?)?;
                 if sim.sites.history.insert(key, (d, event)).is_some() {
                     return Err("duplicate site history".into());

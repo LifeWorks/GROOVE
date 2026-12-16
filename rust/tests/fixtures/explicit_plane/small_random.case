@@ -1,0 +1,22 @@
+3     nItr = 11
+5     checkPoint = 1
+7     timeWrite = 1
+8     trajWrite = 1
+9     restartWrite = 10
+19     pip2 : 1
+20     ap2 : 1
+21     clat : 1
+---
+---
+Time (s),leg
+0,0
+1e-07,0
+2e-07,0
+3e-07,0
+4e-07,0
+5e-07,0
+6e-07,0
+7e-07,0
+8e-07,0
+9e-07,0
+1e-06,0

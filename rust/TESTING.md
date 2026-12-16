@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 48 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 50 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -891,3 +891,21 @@ Substitute the actual completed job IDs. The 46 controls use seed 123 for the or
 These comparisons use a forced intrinsic on rate of 1000. In a separate stress test at 10000000 (job 312139), seed 1, the cluster model captured a second site at step 3 in Rust and step 6 in C++. The instrumented serial copy (312140) preserved the trajectory bytes. It reported a planar probability of 0.16577 at rounded relative diffusion 1.08. Rust computed 0.19054 at that diffusion. The C++ integral has an absolute tolerance of 0.00001 before multiplying by four times the planar rate. The difference at extreme rates remains unresolved. No trajectory tolerance is used for the 46 controls.
 
 The initial probe at z = -493 placed a site below the box in the larger template at seed 123. Those supplied centers now use z = -491.5. The reference in job 312143 terminated with SIGSEGV on forced loss of the last body. The tests for removal through zero, repeated removal with growth, permanent retirement of IDs and restore of an empty population are Rust-only.
+
+### Explicit planar points with rotating adapters
+
+```sh
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/explicit_plane.pbs
+qsub -v TRACE_JOB=312162.bcm11,SUITE=explicit_plane rust/pbs/compare_mixed_body.pbs
+python3 -B rust/pbs/extract_explicit_plane.py target/pbs/312162.bcm11 target/explicit-controls
+diff -ru rust/tests/fixtures/explicit_plane target/explicit-controls
+cargo test --locked --offline -j1 --test coupled explicit_plane:: -- --test-threads=1
+qsub rust/pbs/explicit_scale.pbs
+qsub rust/pbs/validation.pbs
+```
+
+Use completed job IDs. Each of the two parameter sets has 19 controls with a reduced population. Check all 418 frames, five output tables and 380 complete RNG states. For the two-body surface attachment, the three adapter targets and the two types of soluble linkage, require sustained occupancy or five complete cycles. The chain control attaches at step 1 and gains a second link at step 2. The survival control differs in the initial center by 0.296 nm. Its second link must stay absent. Restart after each step. Corrupt the stored mobility and recompute the checksum to check that the reader rejects the record.
+
+The instrumented C++ run 312161 matched the original trajectories. In small_chain_held from the earlier probe 312160, the relative diffusion changed from 41.7695 to 14.4592. At the new separation of 1.00448 nm, the corrected probability was 0.0257108 and the draw was 0.427863. Forgetting the earlier encounter led to a spurious second link.
+
+Job 312165 ran the scale example on one CPU. At 5,400 particles the first step took 0.100 s and had three links. At 500,400 particles it took 0.851 s and had zero links. Peak resident memory was 15,268 KiB and 471,100 KiB respectively. Each split run reproduced the entire second-step checkpoint. These single measurements exclude trajectory I/O and do not estimate the runtime of a complete production simulation.

@@ -165,6 +165,38 @@ impl Simulation<'_> {
         }
     }
 
+    // A soluble encounter with a rod can survive attachment of the
+    // other end of that rod. The checkpoint stores the old mobility.
+    pub(crate) fn before_plane_capture(&self, [a, b]: Key, d: f64) -> bool {
+        if !self.model.explicit_network() {
+            return false;
+        }
+        let [i, j] = [a, b].map(|e| self.slot(e.particle));
+        if self.particles[i].kind != 1
+            || self.particles[j].kind != 2
+            || self.complexes.linked(b.particle)
+            || self
+                .partner(Endpoint {
+                    particle: a.particle,
+                    site: a.site ^ 1,
+                })
+                .is_none_or(|p| self.particles[self.slot(p.particle)].kind != 0)
+        {
+            return false;
+        }
+        let old = [a, b].map(|e| {
+            let t = &self.model.templates[self.particles[self.slot(e.particle)].kind];
+            t.d[0]
+                + rotational_diffusion(
+                    distance(t.sites[e.site].offset, [0.; 3]),
+                    t.dr[2],
+                    self.model.dt,
+                    false,
+                )
+        });
+        ((old[0] + old[1]) / d - 1.).abs() < 1e-10
+    }
+
     fn position(&self, e: Endpoint) -> Vec3 {
         let p = &self.particles[self.slot(e.particle)];
         std::array::from_fn(|k| p.center[k] + p.offsets[e.site][k])
@@ -179,7 +211,11 @@ impl Simulation<'_> {
         for &i in supplied {
             fixed[i] = true
         }
-        if self.model.serial_neighbors && self.model.surface_network() && supplied.is_empty() {
+        if self.model.serial_neighbors
+            && self.model.reservoir().is_some()
+            && self.model.surface_network()
+            && supplied.is_empty()
+        {
             self.place_serial_sites(rule)?;
         }
         if self.model.multi_anchor() {
@@ -511,6 +547,7 @@ impl Simulation<'_> {
             return Ok(());
         }
         if self.model.surface_network()
+            && self.model.reservoir().is_some()
             && left
                 .iter()
                 .chain(&right)
@@ -619,6 +656,22 @@ impl Simulation<'_> {
                     continue;
                 }
                 let k = trial.site_kernel(product, key, d, rate.on)?;
+                // The bulk survival probability belongs to the old kernel.
+                // Evaluate its density ratio at the new relative mobility.
+                if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, prev))) =
+                    (&k, self.sites.history.get(&key))
+                {
+                    if self.before_plane_capture(key, old)
+                        && (old / d - 1.).abs() >= 1e-10
+                        && r < kernel.cutoff()
+                    {
+                        let r = r.max(kernel.radius());
+                        let w = prev.weight()
+                            * kernel.density_ratio(prev.distance(), r, 1. - prev.probability())?;
+                        trial.sites.history.insert(key, (d, kernel.weighted(r, w)?));
+                        continue;
+                    }
+                }
                 let prior = self
                     .sites
                     .history
@@ -704,11 +757,13 @@ impl Simulation<'_> {
                 moves.push((indices, proposed));
             }
         }
-        trial.sites.history.retain(|[a, b], (_, event)| {
+        let mut history = std::mem::take(&mut trial.sites.history);
+        history.retain(|&key @ [a, b], (d, event)| {
             event.probability() < 1.
-                && !frozen[self.slot(a.particle)]
                 && !frozen[self.slot(b.particle)]
+                && (!frozen[self.slot(a.particle)] || trial.before_plane_capture(key, *d))
         });
+        trial.sites.history = history;
         for (members, next) in moves {
             if !frozen[members[0]] {
                 for (i, p) in members.into_iter().zip(next) {
@@ -961,7 +1016,7 @@ impl Simulation<'_> {
             let (left, x) = speed(a)?;
             let (right, y) = speed(b)?;
             let expected = left.relative(right, x, y);
-            if (expected / d - 1.).abs() > 1e-8 {
+            if (expected / d - 1.).abs() > 1e-8 && !self.before_plane_capture([a, b], d) {
                 return Err("invalid encounter mobility".into());
             }
         }

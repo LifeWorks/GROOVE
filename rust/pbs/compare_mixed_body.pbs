@@ -24,6 +24,9 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    explicit_plane)
+        cases=({small,large}_{random,far,wall,survive,double} {small,large}_{plane,arm1,arm2,arm3,chain,pair11,pair12}_{held,cycle})
+        ;;
     multi_anchor)
         cases=({legacy,small,cluster}_{random,far,wall} {legacy,small,cluster}_{held,escape}{123,1,2,3}
                cluster_held{4..11} cluster_partial{1..4} cluster_growth)
@@ -74,6 +77,8 @@ for case in "${cases[@]}"; do
         else
             args+=(--legacy-copies clat=2 -c "$src/start.txt")
         fi
+    elif [[ "${SUITE:-mixed}" == explicit_plane ]]; then
+        if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
     elif [[ "${SUITE:-mixed}" == multi_anchor ]]; then
         if [[ -f "$src/start.txt" ]]; then args+=(-c "$src/start.txt"); fi
         if [[ "$case" =~ (held|escape|partial)([0-9]+)$ ]]; then seed=${BASH_REMATCH[2]}; fi

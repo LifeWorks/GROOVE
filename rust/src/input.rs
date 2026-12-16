@@ -875,6 +875,7 @@ impl Model {
         }
         remaining(&b)?;
         let mut templates = vec![];
+        let explicit = doc.molecules.len() == 3 && doc.reactions.len() == 10 && geometry.is_none();
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
             || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6 | 39)
             || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 41)
@@ -885,8 +886,14 @@ impl Model {
             let raw = read(&file)?;
             bytes.push(0);
             bytes.extend_from_slice(raw.as_bytes());
-            let t = Template::parse(name, &num, &raw, geometry.is_some(), allow_implicit)
-                .map_err(|e| format!("{}: {e}", file.display()))?;
+            let t = Template::parse(
+                name,
+                &num,
+                &raw,
+                geometry.is_some() || explicit,
+                allow_implicit,
+            )
+            .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
                 return Err("diffusion variance overflow".into());
             }
@@ -994,6 +1001,12 @@ impl Model {
                         false,
                     )?),
                 )
+            } else if explicit
+                && templates
+                    .iter()
+                    .any(|t| t.check_overlap || t.transitions.is_some())
+            {
+                return Err("overlap and transition settings require rigid assembly".into());
             } else if let Some((limit, scale)) = geometry {
                 (
                     Rules::default(),
@@ -1077,9 +1090,12 @@ impl Model {
     pub(crate) fn multi_anchor(&self) -> bool {
         self.reservoir().is_some_and(|r| r.multi())
     }
+    pub(crate) fn explicit_network(&self) -> bool {
+        self.surface_network() && self.reservoir().is_none()
+    }
     pub(crate) fn surface_network(&self) -> bool {
         self.wide_sites()
-            && self.reservoir().is_some()
+            && self.uses_localization()
             && (self.templates.len() >= 3 || self.side_anchor() || self.multi_anchor())
     }
     // v9 and v10 localized dimers use three size bins per dimension.

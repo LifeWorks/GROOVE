@@ -1,0 +1,33 @@
+3     nItr = 11
+5     checkPoint = 1
+7     timeWrite = 1
+8     trajWrite = 1
+9     restartWrite = 10
+19     pip2 : 1
+20     ap2 : 1
+21     clat : 1
+27     onRate3Dka = 10000000
+28     offRatekb = 1000000000
+36     onRate3Dka = 0.0001
+37     offRatekb = 1000000000
+44     onRate3Dka = 0.0001
+45     offRatekb = 1000000000
+52     onRate3Dka = 0.0001
+53     offRatekb = 1000000000
+---
+ATOM      1 COM  pip2    1      -2.355  -1.699 -50.000
+ATOM      2 COM  ap2     2       0.000   0.000 -48.242
+ATOM      3 COM  clat    3      30.000   0.000   0.000
+---
+Time (s),leg
+0,0
+1e-07,0
+2e-07,0
+3e-07,0
+4e-07,0
+5e-07,0
+6e-07,0
+7e-07,0
+8e-07,0
+9e-07,0
+1e-06,0

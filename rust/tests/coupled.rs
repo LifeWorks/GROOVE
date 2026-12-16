@@ -5196,3 +5196,130 @@ mod multi_anchor {
         assert!(Model::load(tmp.input()).is_err());
     }
 }
+
+mod explicit_plane {
+    use super::*;
+    const DIR: &str = "tests/fixtures/explicit_plane";
+    fn prepare(name: &str) -> Temp {
+        let input = if name.starts_with("large_") {
+            "parms.inp"
+        } else {
+            "parms_clath_ap_pip.inp"
+        };
+        line_edit_case(
+            DIR,
+            name,
+            &format!("../sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/{input}"),
+            &["pip2.mol", "ap2.mol", "clat.mol"],
+        )
+    }
+    fn check(case: &str) {
+        for tag in ["large", "small"] {
+            let name = format!("{tag}_{case}");
+            let tmp = prepare(&name);
+            let model = Model::load(tmp.input()).unwrap();
+            let n = if case.starts_with("pair") || case == "double" {
+                2
+            } else {
+                1
+            };
+            verify_trace(
+                &tmp,
+                &model,
+                DIR,
+                &name,
+                || {
+                    if case == "random" {
+                        Simulation::new(&model, 123)
+                    } else {
+                        Simulation::with_coordinates(&model, 123, tmp.0.join("coords"))
+                    }
+                    .unwrap()
+                },
+                |sim, counts| {
+                    let &[head, bottom, top, a, b, c, x, y, z, anchor, ax, ay, az, ab, ac, bc, aa, bb, cc] =
+                        counts
+                    else {
+                        panic!("unexpected columns")
+                    };
+                    assert_eq!([head + anchor, bottom + anchor, top + ax + ay + az], [1; 3]);
+                    assert_eq!(
+                        [
+                            a + ab + ac + 2 * aa,
+                            b + ab + bc + 2 * bb,
+                            c + ac + bc + 2 * cc,
+                            x + ax,
+                            y + ay,
+                            z + az
+                        ],
+                        [n; 6]
+                    );
+                    assert_eq!(sim.links().count(), counts[9..].iter().sum::<usize>());
+                    assert_eq!(sim.population(), 2 + n);
+                    assert_eq!(sim.surface_free(), None);
+                    assert!(sim.snapshot().starts_with("NERDSS-RS 16 "));
+                },
+            );
+            assert_eq!(
+                fs::read_to_string(tmp.0.join("out/observables_time.dat")).unwrap(),
+                fs::read_to_string(tmp.0.join("obs")).unwrap(),
+                "{name}"
+            );
+        }
+    }
+    #[test]
+    fn placements_and_survival_at_changed_mobility() {
+        for case in [
+            "random",
+            "wall",
+            "far",
+            "double",
+            "survive",
+            "chain_held",
+            "chain_cycle",
+        ] {
+            check(case);
+        }
+    }
+    #[test]
+    fn planar_and_soluble_encounters() {
+        for op in ["plane", "arm1", "arm2", "arm3", "pair11", "pair12"] {
+            for mode in ["held", "cycle"] {
+                check(&format!("{op}_{mode}"));
+            }
+        }
+    }
+    #[test]
+    fn reject_bad_targets_and_checkpoint_mobility() {
+        let tmp = prepare("small_survive");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        for (a, b) in [
+            ("1.5708", "1.7"),
+            ("ap2(b2clat", "ap2(m2muh"),
+            ("clat(td1", "clat(cd1"),
+        ] {
+            let changed = text.replace(a, b);
+            assert_ne!(changed, text);
+            fs::write(tmp.input(), changed).unwrap();
+            assert!(Model::load(tmp.input()).is_err());
+        }
+        fs::write(tmp.input(), text).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        sim.step().unwrap();
+        let save = sim.snapshot();
+        let (_, payload) = save.split_once('\n').unwrap();
+        let mut lines = payload.lines().map(str::to_string).collect::<Vec<_>>();
+        let mut columns = lines.last().unwrap().split_whitespace().collect::<Vec<_>>();
+        assert_eq!(columns.len(), 7);
+        assert!(columns[4].parse::<f64>().unwrap() > 40.);
+        columns[4] = "40";
+        let last = columns.join(" ");
+        *lines.last_mut().unwrap() = last;
+        let bad = lines.join("\n") + "\n";
+        let hash = digest_bytes(bad.as_bytes());
+        let path = tmp.0.join("corrupt");
+        fs::write(&path, format!("NERDSS-RS 16 {hash:016x}\n{bad}")).unwrap();
+        assert!(Simulation::restore(&model, &path).is_err());
+    }
+}

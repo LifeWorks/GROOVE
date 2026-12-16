@@ -35,6 +35,17 @@ pub(crate) fn cell_index(position: Vec3, width: f64) -> [i64; 3] {
 fn visit(
     points: impl Iterator<Item = Point>,
     radius: f64,
+    emit: impl FnMut(Contact) -> bool,
+) -> Result<()> {
+    visit_after(points, radius, 0, emit)
+}
+
+// A prefix of particles without mutual rules needs to be indexed but
+// never queried against itself. The first soluble site sees all of it.
+fn visit_after(
+    points: impl Iterator<Item = Point>,
+    radius: f64,
+    prefix: u64,
     mut emit: impl FnMut(Contact) -> bool,
 ) -> Result<()> {
     if !radius.is_finite() || radius <= 0. {
@@ -44,6 +55,10 @@ fn visit(
     let mut cells: HashMap<[i64; 3], Vec<Point>> = HashMap::new();
     for point in points {
         let cell = cell_index(point.position, width);
+        if point.key.particle.0 < prefix {
+            cells.entry(cell).or_default().push(point);
+            continue;
+        }
         let [x, y, z] = cell;
         // Only earlier points are in the index, so no pair appears twice.
         for i in x - 1..=x + 1 {
@@ -98,7 +113,14 @@ impl Simulation<'_> {
         let mut pairs = Vec::new();
         let rules = self.model.assembly.as_ref().ok_or("missing site rules")?;
         let include_bound = rules.products.iter().any(|p| p.exclude_bound);
-        visit(
+        let prefix = if self.model.templates[0].planar
+            && !rules.products.iter().any(|p| p.kinds == [0, 0])
+        {
+            self.model.templates[0].copies as u64
+        } else {
+            0
+        };
+        visit_after(
             self.sites()
                 .filter(|p| include_bound || self.partner(p.key).is_none())
                 .map(|mut p| {
@@ -106,6 +128,7 @@ impl Simulation<'_> {
                     p
                 }),
             radius,
+            prefix,
             |pair| {
                 if rules.lookup(self, [pair.a, pair.b]).is_some_and(|p| {
                     !include_bound
@@ -175,6 +198,20 @@ mod tests {
         expected.sort();
         actual.sort();
         assert_eq!(actual, expected);
+    }
+    #[test]
+    fn nonreacting_prefix_keeps_every_mixed_pair() {
+        let data = points(vec![[0.; 3]; 10]);
+        for n in 0..=10 {
+            let mut contacts = vec![];
+            visit_after(data.iter().copied(), 1., n, |c| {
+                contacts.push((c.a.particle.0, c.b.particle.0));
+                true
+            })
+            .unwrap();
+            let expected: Vec<_> = (n..10).flat_map(|b| (0..b).map(move |a| (a, b))).collect();
+            assert_eq!(contacts, expected);
+        }
     }
     #[test]
     fn grid_agrees_with_all_pairs() {

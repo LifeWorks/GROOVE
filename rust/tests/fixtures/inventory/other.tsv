@@ -11,8 +11,8 @@ sample_inputs/auto_phos/autophos_D10.inp	fresh	2	4	ok
 sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp	fresh	1	45	ok
 sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_10x.inp	legacy	1	45	needs --legacy-copies clat=N
 sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_coop_none.inp	legacy	1	45	needs --legacy-copies clat=N
-sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms.inp	fresh	3	10	clat.mol: unsupported checkoverlap=true
-sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms_clath_ap_pip.inp	fresh	3	10	clat.mol: unsupported checkoverlap=true
+sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms.inp	fresh	3	10	ok
+sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms_clath_ap_pip.inp	fresh	3	10	ok
 sample_inputs/clathrin_coat/flat_clat.dir/clath_kon1uM.inp	fresh	1	7	ok
 sample_inputs/clathrin_coat/flat_clat.dir/parms_rev.inp	fresh	1	6	ok
 sample_inputs/clathrin_coat/puckered_clat.dir/parms.inp	fresh	1	6	ok

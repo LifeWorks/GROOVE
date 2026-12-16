@@ -425,6 +425,21 @@ target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/short"
 
 Native v15 stores the occupied sites in attachment order for each body, separately from free-site ranks. Each release uses the rate of that site. The original long runs, turnover in crowded assemblies and large-rate planar capture are experimental. See [the serial comparison notes](TESTING.md#multiple-carrier-sites-and-changing-populations) before using the model for quantitative work.
 
+### Explicit plane with rotating adapters
+
+The two inputs under `sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir` have 5,000 or 500,000 individual plane points. Each point can connect to a two-site adapter. The adapter's other end can bind a six-site body in solution. Free points stay at the lower face and move in x and y. The internal neighbor index can insert all the plane points before checking any mixed distances because these inputs have no point-to-point reactions.
+
+A new attachment can change the mobility of a surviving pair. For an adapter captured while approaching a free body, v16 stores the previous bulk mobility and weight. The next step uses the previous survival probability and the new mobility to correct the pair density. This can change whether a second bond forms.
+
+```sh
+d=sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir
+target/debug/nerdss-rs -f "$d/parms_clath_ap_pip.inp" --check
+target/debug/nerdss-rs -f "$d/parms.inp" --check
+qsub rust/pbs/explicit_scale.pbs
+```
+
+Use PBS for both full populations. The scale check runs two steps and repeats the second step after restoring the first. The million-step trajectories have not been validated. The scale check omits the large trajectory and topology files.
+
 ### Side arm in a thin box
 
 The four `membrane/kd*/parms.inp` inputs under `sample_inputs/secretion_catalyzed_assembly` use an implicit carrier first in the rule. The negative x arm rolls by π into a downward orientation during capture. The model has one irreversible anchor, four reversible symmetric pairs and a fifth, inactive pair that still excludes overlaps. Version 14 saves the anchor state, free site order and transition statistics. The full 500-bin matrix makes frequent checkpoint writes expensive.

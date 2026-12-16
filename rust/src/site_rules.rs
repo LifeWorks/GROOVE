@@ -1,6 +1,7 @@
 //! Compile the two binding endpoints and optional constraints on the
 //! other sites. Reverse rates are attached to the product population.
 mod binders;
+mod explicit;
 use crate::{
     assembly::Key,
     input::{
@@ -249,7 +250,20 @@ impl Product {
             parse_geometry(&mut fields)?
         };
         let surface = templates[kinds[1]].planar || templates[kinds[1]].implicit;
-        if reversed {
+        let planar_first = local && templates[0].planar && kinds == [0, 1];
+        if planar_first {
+            if conditional
+                || angles
+                    .theta
+                    .iter()
+                    .any(|v| v.is_none_or(|v| (v - PI / 2.).abs() > 1e-5))
+                || angles.phi != [None; 2]
+                || angles.omega != Some(PI)
+                || angles.normals != [[0., 1., 0.]; 2]
+            {
+                return Err("unsupported explicit surface angle".into());
+            }
+        } else if reversed {
             // The zero polar angles align the arm with the inward normal.
             let flat = multi
                 && angles.theta[0].is_some_and(|v| (v - PI / 2.).abs() < 1e-7)
@@ -277,8 +291,10 @@ impl Product {
         } else {
             angles.validate_template(kinds.map(|kind| &templates[kind]), sites, local)?;
         }
-        let mixed = local && surface;
-        let diffusion = if mixed {
+        let mixed = local && (surface || planar_first);
+        let diffusion = if planar_first {
+            templates[1].d[0] + 2. * templates[0].d[0] / 3.
+        } else if mixed {
             templates[kinds[0]].d[0] + 2. * templates[kinds[1]].d[0] / 3.
         } else {
             templates[kinds[0]].d[0] + templates[kinds[1]].d[0]
@@ -839,6 +855,9 @@ impl Assembly {
         let [first, second, third] = templates else {
             return Err("membrane localization requires two rods and one surface".into());
         };
+        if first.planar && !spherical && rows.len() == 10 {
+            return explicit::compile(rows, templates, dt);
+        }
         let (a, b, m, ia, ib, im) = if first.implicit {
             (second, third, first, 1, 2, 0)
         } else {

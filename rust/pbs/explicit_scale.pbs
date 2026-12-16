@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N nerdss-scale
+#PBS -l select=1:ncpus=1:mem=6gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH"
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1
+hostname
+git rev-parse HEAD
+rustc -V
+cargo -V
+src=sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir
+mkdir -p "$run/source/rust"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/explicit_scale.rs rust/pbs/explicit_scale.pbs "$src"/*.{mol,inp} "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$run/manifest.sha256"
+cargo build -j1 --locked --offline --release --example explicit_scale
+for file in parms_clath_ap_pip.inp parms.inp;do
+    echo "$file"
+    mkdir "$run/$file"
+    (cd "$run/$file"; /usr/bin/time -v "$run/cargo/release/examples/explicit_scale" "$run/source/$src/$file")
+done
+sha256sum --quiet --check "$run/manifest.sha256"
