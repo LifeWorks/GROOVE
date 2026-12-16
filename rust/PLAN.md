@@ -567,3 +567,14 @@ Extend the fixed population protocol to stable connected components. Share order
 ### Direct migration with population changes
 
 Extend resident motion to independent sources and sinks. Share the serial implementation of selection, staged placement, label changes, slot reuse, tail compaction and removal order. Replicate only the population information required to replay events. Keep coordinates on spatial owners and preserve monotonic IDs, state labels and the serial RNG. Reconstruct native slot order for output, check empty populations and simultaneous removal and birth, and resume after changing the rank count. Retain explicit restrictions on unsupported combinations. Verify full output including checkpoints against serial and repeat all release tests under PBS.
+
+### Serial diagnostic options
+
+Audit the three C++ diagnostic switches against the serial execution
+sites. Start with the optional system report. Share one writer across
+serial and MPI modes and limit it to synchronized frames. Include
+particle poses, labels, reciprocal links and component membership with
+physical properties. Document indexing and output cadence, handle
+empty populations and restarts, and verify enabling diagnostics leaves
+all other files unchanged. Evaluate the force-event switches separately
+since they can change the simulation itself.

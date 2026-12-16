@@ -133,7 +133,7 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
             ;;
     esac
     case "$name" in
-        flat-*|rigid|linked|linked_sphere|ring|free|wall|states)
+        flat-*|rigid|linked|linked_sphere|ring|free|wall|states|zero|growth|reuse|source|removal)
             for ranks in 1 2 4;do
                 "${launch[@]}" -np "$ranks" "$parallel" "${common[@]}" "${start[@]}" --resident-motion --out "$out/resident$ranks"
                 diff -qr "$out/serial" "$out/resident$ranks"
@@ -230,8 +230,14 @@ sparse_start=(-f "$sparse" -s 123 -c "$base/rigid/crossing.txt" --links "$base/r
 "$serial" "${sparse_start[@]}" --out "$run/sparse-linked"
 "${launch[@]}" -np 4 "$parallel" "${sparse_start[@]}" --resident-motion --out "$run/sparse-groups"
 diff -qr "$run/sparse-linked" "$run/sparse-groups"
+changing="$run/models/reuse/sparse.inp"
+sed -e 's/trajWrite = 1$/trajWrite = 5/' -e 's/timeWrite = 1$/timeWrite = 4/' \
+    -e 's/checkPoint = 1$/checkPoint = 3/' "$run/models/reuse/model.inp" > "$changing"
+"$serial" -f "$changing" -s 123 --export-cpp --out "$run/variable-serial"
+"${launch[@]}" -np 4 "$parallel" -f "$changing" -s 123 --export-cpp --resident-motion --out "$run/variable-resident"
+diff -qr "$run/variable-serial" "$run/variable-resident"
 echo "resident sparse output"
-for bad in growth removal point cycle;do
+for bad in bound_parent hexamer-cycle point cycle;do
     opts=(-s 123)
     if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/$bad/model.inp" "${opts[@]}" \
         --resident-motion --out "$run/rejected" >"$run/bad-resident-$bad.log" 2>&1;then
@@ -241,7 +247,7 @@ for bad in growth removal point cycle;do
         status=$?
         test "$status" -ne 124
         test ! -e "$run/rejected"
-        grep -q 'requires fixed numbers' "$run/bad-resident-$bad.log"
+        grep -q 'requires independent particles' "$run/bad-resident-$bad.log"
     fi
 done
 # Mismatched ranks must fail together before the first output.

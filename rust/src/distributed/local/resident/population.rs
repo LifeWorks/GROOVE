@@ -1,0 +1,264 @@
+//! Reproduce serial slot reuse without keeping remote coordinates.
+use super::{put, take, Model, Particle, Partition, Result, Rng, Simulation};
+use crate::{simulation::population::Update, ParticleId};
+use std::collections::{HashMap, HashSet};
+
+struct Slot {
+    id: ParticleId,
+    kind: usize,
+    states: Vec<usize>,
+}
+
+pub(super) struct Pool {
+    slots: Vec<Slot>,
+    pub next_id: u64,
+    pub order: Vec<usize>,
+}
+
+pub(super) fn variable(m: &Model) -> bool {
+    !m.rules.sources.is_empty() || !m.rules.removal.is_empty()
+}
+
+pub(super) fn encode(s: &Simulation<'_>, data: &mut Vec<u8>) -> Result<()> {
+    if s.complexes.len() != 0 {
+        return Err("resident population changes require unlinked particles".into());
+    }
+    put(data, s.next_id);
+    put(data, s.population() as u64);
+    for p in &s.particles {
+        put(data, p.id.0);
+        put(data, p.kind as u64);
+        for &x in &p.states {
+            put(data, x as u64);
+        }
+    }
+    put(data, s.removal_order.len() as u64);
+    for &slot in &s.removal_order {
+        put(data, slot as u64);
+    }
+    Ok(())
+}
+
+fn index(rows: &mut &[u8]) -> Result<usize> {
+    usize::try_from(take(rows)?).map_err(|_| "invalid resident pool index".into())
+}
+
+impl Pool {
+    pub(super) fn decode(m: &Model, rows: &mut &[u8]) -> Result<Self> {
+        let next_id = take(rows)?;
+        let n = index(rows)?;
+        let mut seen = HashSet::new();
+        let mut slots = Vec::new();
+        for _ in 0..n {
+            let id = ParticleId(take(rows)?);
+            if id.0 >= next_id || !seen.insert(id) {
+                return Err("invalid resident pool ID".into());
+            }
+            let kind = index(rows)?;
+            let template = m.templates.get(kind).ok_or("bad resident pool type")?;
+            let mut states = Vec::new();
+            for site in &template.sites {
+                let x = index(rows)?;
+                if x >= site.states.len().max(1) {
+                    return Err("bad resident pool label".into());
+                }
+                states.push(x);
+            }
+            slots.push(Slot { id, kind, states });
+        }
+        let len = index(rows)?;
+        if len != 0 && len != n {
+            return Err("wrong resident removal pool size".into());
+        }
+        let mut order = Vec::new();
+        let mut present = vec![false; len];
+        for _ in 0..len {
+            let slot = index(rows)?;
+            if slot >= len || present[slot] {
+                return Err("bad resident removal pool permutation".into());
+            }
+            present[slot] = true;
+            order.push(slot);
+        }
+        if !order.is_empty() && order.is_sorted() {
+            return Err("redundant resident removal pool permutation".into());
+        }
+        Ok(Self {
+            slots,
+            next_id,
+            order,
+        })
+    }
+
+    pub(super) fn advance(
+        &mut self,
+        m: &Model,
+        owned: &mut Vec<Particle>,
+        rng: &mut Rng,
+        domain: Partition,
+        rank: usize,
+    ) -> Result<()> {
+        let mut update = Update::sample(
+            m,
+            &mut self.slots,
+            self.next_id,
+            &self.order,
+            rng,
+            |slot, pat| {
+                slot.kind == pat.kind && pat.state.is_none_or(|s| s == slot.states[pat.site])
+            },
+        )?;
+        for (slot, skip) in self.slots.iter_mut().zip(&mut update.skip) {
+            if !*skip {
+                *skip = m.change_state(slot.kind, &mut slot.states, rng);
+            }
+        }
+        let mut found = 0;
+        for (slot, &skip) in self.slots.iter().zip(&update.skip) {
+            if let Ok(i) = owned.binary_search_by_key(&slot.id, |p| p.id) {
+                if owned[i].kind != slot.kind {
+                    return Err("resident pool type mismatch".into());
+                }
+                found += 1;
+                if !skip {
+                    owned[i].diffuse_bulk(m, rng)?;
+                }
+            } else if !skip {
+                let t = &m.templates[slot.kind];
+                rng.displacement(t.d, m.dt);
+                rng.displacement(t.dr, m.dt);
+            }
+        }
+        if found != owned.len() {
+            return Err("unknown resident pool member".into());
+        }
+        if !update.vacant.is_empty() {
+            let dead: HashSet<_> = update.vacant.iter().map(|&i| self.slots[i].id).collect();
+            owned.retain(|p| !dead.contains(&p.id));
+        }
+        // New IDs are monotonic, so owners remain in ID order even
+        // when the independent removal pool reuses old storage slots.
+        for p in &update.births {
+            if domain.at(p.center[0], m.size[0])? == rank {
+                let mut pose = p.clone();
+                pose.states.clear();
+                owned.push(pose);
+            }
+        }
+        update.commit(
+            &mut self.slots,
+            &mut self.next_id,
+            &mut self.order,
+            |p| Slot {
+                id: p.id,
+                kind: p.kind,
+                states: p.states,
+            },
+            |_, _| {},
+        );
+        Ok(())
+    }
+
+    pub(super) fn frame(&self, particles: Vec<Particle>) -> Result<Vec<Particle>> {
+        let mut by_id: HashMap<_, _> = particles.into_iter().map(|p| (p.id, p)).collect();
+        if by_id.len() != self.slots.len() {
+            return Err("wrong resident pool population".into());
+        }
+        self.slots
+            .iter()
+            .map(|slot| {
+                let mut p = by_id.remove(&slot.id).ok_or("missing resident particle")?;
+                if p.kind != slot.kind {
+                    return Err("resident frame type mismatch".into());
+                }
+                p.states.clone_from(&slot.states);
+                Ok(p)
+            })
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Simulation;
+
+    fn load(name: &str) -> Model {
+        Model::load_with_template_dir(
+            format!("tests/fixtures/{name}.inp"),
+            "../sample_inputs/VALIDATE_SUITE/create_destroy",
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn independent_owners_restore_exact_slot_and_removal_order() {
+        let d = Partition::new(8, 8).unwrap();
+        let mut reordered = false;
+        for name in [
+            "independent/growth",
+            "independent/reuse",
+            "independent/zero",
+            "free_sphere/source",
+            "free_sphere/removal",
+        ] {
+            let m = load(name);
+            let mut serial = Simulation::new(&m, 123).unwrap();
+            while serial.iteration < m.last_iteration() {
+                let mut bytes = Vec::new();
+                encode(&serial, &mut bytes).unwrap();
+                let before = serial.clone();
+                serial.step().unwrap();
+                let mut poses = Vec::new();
+                let mut updated = None;
+                for rank in 0..8 {
+                    let mut pool = Pool::decode(&m, &mut bytes.as_slice()).unwrap();
+                    let mut rng = before.rng.clone();
+                    let mut owned: Vec<_> = before
+                        .particles
+                        .iter()
+                        .filter(|p| d.at(p.center[0], m.size[0]).unwrap() == rank)
+                        .cloned()
+                        .collect();
+                    owned.sort_unstable_by_key(|p| p.id);
+                    pool.advance(&m, &mut owned, &mut rng, d, rank).unwrap();
+                    assert_eq!(rng.next, serial.rng.next);
+                    assert_eq!(rng.words, serial.rng.words);
+                    assert_eq!(pool.next_id, serial.next_id);
+                    assert_eq!(pool.order, serial.removal_order);
+                    reordered |= !pool.order.is_empty();
+                    poses.extend(owned);
+                    updated = Some(pool);
+                }
+                let mut check = serial.clone();
+                check.particles = updated.unwrap().frame(poses).unwrap();
+                assert_eq!(check.snapshot(), serial.snapshot());
+            }
+        }
+        assert!(reordered);
+    }
+
+    #[test]
+    fn pool_records_reject_out_of_range_ids_and_bad_permutations() {
+        let m = load("independent/reuse");
+        let mut s = Simulation::new(&m, 123).unwrap();
+        s.removal_order = (0..s.population()).rev().collect();
+        let mut bytes = Vec::new();
+        encode(&s, &mut bytes).unwrap();
+        assert!(Pool::decode(&m, &mut bytes.as_slice()).is_ok());
+        for (at, value) in [
+            (0, 0),
+            (16, s.next_id),
+            (24, u64::MAX),
+            (bytes.len() - 8, 1),
+        ] {
+            let mut damaged = bytes.clone();
+            damaged[at..at + 8].copy_from_slice(&value.to_le_bytes());
+            assert!(Pool::decode(&m, &mut damaged.as_slice()).is_err());
+        }
+        let pool = Pool::decode(&m, &mut bytes.as_slice()).unwrap();
+        let mut partial = s.particles.clone();
+        partial.pop();
+        assert!(pool.frame(partial).is_err());
+    }
+}

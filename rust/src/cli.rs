@@ -82,7 +82,7 @@ pub fn run(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate fixed populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -209,16 +209,8 @@ pub fn run(
         Model::load(&path)?
     };
     let interacting = model.rules.pair.is_some() || model.assembly.is_some();
-    if resident
-        && (interacting
-            || model.implicit.is_some()
-            || !model.rules.sources.is_empty()
-            || !model.rules.removal.is_empty())
-    {
-        return Err(
-            "--resident-motion requires fixed numbers of independent particles or fixed links"
-                .into(),
-        );
+    if resident && (interacting || model.implicit.is_some()) {
+        return Err("--resident-motion requires independent particles or fixed links".into());
     }
     if local_motion && interacting {
         return Err("--local-motion requires independent particles, fixed links or a single implicit surface".into());

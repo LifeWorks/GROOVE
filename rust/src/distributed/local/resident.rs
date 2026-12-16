@@ -1,4 +1,4 @@
-//! Fixed populations with spatial ownership between output frames.
+//! Independent populations with spatial ownership between output frames.
 //! State labels and MT19937 are replicated so every rank consumes the exact
 //! serial sequence. Only the owner keeps and transforms a particle's pose.
 use super::{
@@ -12,6 +12,7 @@ use crate::{
 use std::{ops::Range, path::Path};
 
 mod groups;
+mod population;
 use groups::{Groups, Routes};
 
 struct Resident<'a> {
@@ -24,6 +25,7 @@ struct Resident<'a> {
     labels: Vec<Vec<usize>>,
     owned: Vec<Particle>,
     groups: Groups,
+    pool: Option<population::Pool>,
 }
 
 fn checked(data: &[u8]) -> Result<&[u8]> {
@@ -37,39 +39,43 @@ fn checked(data: &[u8]) -> Result<&[u8]> {
 }
 
 fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
-    if s.next_id != s.population() as u64 {
+    if !population::variable(s.model) && s.next_id != s.population() as u64 {
         return Err(
             "--resident-motion requires fixed numbers of independent particles or fixed links"
                 .into(),
         );
     }
-    let mut data = b"NRST\x02".to_vec();
+    let mut data = b"NRST\x03".to_vec();
     for x in [s.model.fingerprint, s.iteration, s.rng.next as u64] {
         put(&mut data, x);
     }
     for x in s.rng.words {
         put(&mut data, u64::from(x));
     }
-    let mut i = 0;
-    for (kind, t) in s.model.templates.iter().enumerate() {
-        let stateful = t.sites.iter().any(|site| !site.states.is_empty());
-        for _ in 0..t.copies {
-            let p = s.particles.get(i).ok_or("missing resident particle")?;
-            if p.kind != kind || p.id.0 != i as u64 || p.states.len() != t.sites.len() {
-                return Err("resident motion requires original template and ID order".into());
-            }
-            if stateful {
-                for &state in &p.states {
-                    put(&mut data, state as u64);
+    if population::variable(s.model) {
+        population::encode(s, &mut data)?;
+    } else {
+        let mut i = 0;
+        for (kind, t) in s.model.templates.iter().enumerate() {
+            let stateful = t.sites.iter().any(|site| !site.states.is_empty());
+            for _ in 0..t.copies {
+                let p = s.particles.get(i).ok_or("missing resident particle")?;
+                if p.kind != kind || p.id.0 != i as u64 || p.states.len() != t.sites.len() {
+                    return Err("resident motion requires original template and ID order".into());
                 }
+                if stateful {
+                    for &state in &p.states {
+                        put(&mut data, state as u64);
+                    }
+                }
+                i += 1;
             }
-            i += 1;
         }
+        if i != s.population() {
+            return Err("resident population mismatch".into());
+        }
+        groups::encode(s, &mut data)?;
     }
-    if i != s.population() {
-        return Err("resident population mismatch".into());
-    }
-    groups::encode(s, &mut data)?;
     seal(&mut data);
     Ok(data)
 }
@@ -83,7 +89,7 @@ impl<'a> Resident<'a> {
         data: &[u8],
     ) -> Result<Self> {
         let mut rows = checked(data)?
-            .strip_prefix(b"NRST\x02")
+            .strip_prefix(b"NRST\x03")
             .ok_or("invalid resident start")?;
         if take(&mut rows)? != model.fingerprint || take(&mut rows)? != step {
             return Err("wrong resident model or step".into());
@@ -97,22 +103,29 @@ impl<'a> Resident<'a> {
             *x = u32::try_from(take(&mut rows)?).map_err(|_| "invalid RNG word")?;
         }
         let mut labels = Vec::new();
-        for t in &model.templates {
-            let mut states = Vec::new();
-            if t.sites.iter().any(|site| !site.states.is_empty()) {
-                for _ in 0..t.copies {
-                    for site in &t.sites {
-                        let state = take(&mut rows)?;
-                        if state >= site.states.len().max(1) as u64 {
-                            return Err("bad resident state".into());
+        let (groups, pool) = if population::variable(model) {
+            (
+                Groups::default(),
+                Some(population::Pool::decode(model, &mut rows)?),
+            )
+        } else {
+            for t in &model.templates {
+                let mut states = Vec::new();
+                if t.sites.iter().any(|site| !site.states.is_empty()) {
+                    for _ in 0..t.copies {
+                        for site in &t.sites {
+                            let state = take(&mut rows)?;
+                            if state >= site.states.len().max(1) as u64 {
+                                return Err("bad resident state".into());
+                            }
+                            states.push(state as usize);
                         }
-                        states.push(state as usize);
                     }
                 }
+                labels.push(states);
             }
-            labels.push(states);
-        }
-        let groups = Groups::decode(model, &mut rows)?;
+            (Groups::decode(model, &mut rows)?, None)
+        };
         if !rows.is_empty() {
             return Err("trailing resident state".into());
         }
@@ -125,6 +138,7 @@ impl<'a> Resident<'a> {
             labels,
             owned: Vec::new(),
             groups,
+            pool,
         })
     }
 
@@ -208,7 +222,7 @@ impl<'a> Resident<'a> {
         Ok(result)
     }
 
-    fn advance(&mut self, team: &mut dyn Exchange) -> Result<()> {
+    fn advance_fixed(&mut self) -> Result<()> {
         let m = self.model;
         let mut skip = Vec::new();
         if !m.rules.changes.is_empty() {
@@ -247,6 +261,20 @@ impl<'a> Resident<'a> {
             return Err("invalid resident ID".into());
         }
         self.groups.advance(m, &mut self.owned, &mut self.rng)?;
+        Ok(())
+    }
+    fn advance(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        if let Some(pool) = &mut self.pool {
+            pool.advance(
+                self.model,
+                &mut self.owned,
+                &mut self.rng,
+                self.domain,
+                self.rank,
+            )?;
+        } else {
+            self.advance_fixed()?;
+        }
         self.step += 1;
         let mut leaving = Vec::new();
         let mut staying = Vec::new();
@@ -272,6 +300,9 @@ impl<'a> Resident<'a> {
         let mut particles = self.exchange(team, FRAME, &self.owned)?;
         if self.rank == 0 {
             sort_unique(&mut particles)?;
+            if let Some(pool) = &self.pool {
+                return pool.frame(particles);
+            }
             let mut slot = 0;
             for (kind, t) in self.model.templates.iter().enumerate() {
                 let width = t.sites.len();
@@ -364,6 +395,9 @@ pub(super) fn run(
             |writer| {
                 let first = writer.iteration == steps.start;
                 if first {
+                    if state.pool.is_some() {
+                        sort_unique(&mut writer.particles)?;
+                    }
                     state.owned = state.exchange(team, INIT, &writer.particles)?;
                 }
                 // Drop the output frame before the next motion round.
@@ -374,6 +408,10 @@ pub(super) fn run(
                 if due(m, state.step, end, export) {
                     writer.particles = state.frame(team)?;
                     writer.rng = state.rng.clone();
+                    if let Some(pool) = &state.pool {
+                        writer.next_id = pool.next_id;
+                        writer.removal_order.clone_from(&pool.order);
+                    }
                 }
                 Ok(())
             },

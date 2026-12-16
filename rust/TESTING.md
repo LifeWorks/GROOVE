@@ -1158,3 +1158,17 @@ Submit `qsub rust/pbs/mpi_memory.pbs` for the benchmark. On n069, 312378 ran 50,
 Frequent output can remove the benefit of keeping poses local. The benchmark does not establish scaling beyond this single host.
 
 The fixed-link extension repeats the migration replay with two pairs and a ring, verifies complete membership, and rejects corrupted membership or diffusion records. Real MPI adds those box cases and a sphere, each with 1, 2 and 4 ranks and a continuation, plus a second staggered-output test with two linked pairs. The ring uses rank output. A repeat of the independent 50,000-particle benchmark after adding fixed links (312383) again produced identical files. Elapsed times in the same order as the table were 1.06, 3.14, 3.76 and 2.15 seconds. Resident motion used 35,604 KiB on the writer and 18,432 to 19,408 KiB on workers. These two observations show run-to-run variation.
+
+### Resident motion with variable populations
+
+Job 312384 exercised 14 resident cases at one, two and four ranks and
+four-rank continuation from a two-rank checkpoint. These include empty,
+growth, destruction, replacement and slot reuse. The sparse reuse test
+writes tables every four updates, coordinates every five and numbered
+checkpoints every three. It compares the whole directory including C++
+export with serial Rust. The same job rejects resident execution for
+unsupported interacting models. Eight-way in-process tests check replay
+of slot order, removal order, stable IDs, migration and the random stream.
+312385 repeated all 23 short original validation cases. 312386 repeated
+the secondary inventory with 66 split runs and two expected diagnostics.
+These comparisons test Rust execution modes and restart consistency.
