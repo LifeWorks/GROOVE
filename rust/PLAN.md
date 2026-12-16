@@ -621,3 +621,13 @@ as well as the existing pair and reader checks. Rebuild from a committed
 revision in PBS and verify extracted source and binary checksums. Keep the
 C++ defaults while the remaining compatibility and statistical checks are
 open.
+
+### State-resolved point pair checkpoints
+
+Audit state numbering and dissociation order in serial reference files.
+Begin with a fixed pair population, distinct endpoint labels and no
+coupling. Check the state-specific site and reaction indices, bound
+particle records and free encounter history before enabling exchange.
+Keep coupled rules and population changes separate until both import
+and export have reference coverage. Include malformed label, index
+and checkpoint tests and explicit unsupported-case diagnostics.

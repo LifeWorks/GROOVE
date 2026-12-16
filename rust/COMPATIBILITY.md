@@ -1,0 +1,67 @@
+# Rust compatibility and release evidence
+
+The Rust binaries are experimental. Keep the original NERDSS commands
+available for production runs. The reference revision is `8159fc9`.
+The two implementations can run side by side in separate output directories.
+To resume an interrupted migration, use the checkout's `rust/STATUS.md`
+and `rust/PLAN.md`.
+
+## Choosing a workflow
+
+| Task | Rust entry point | Scope |
+| --- | --- | --- |
+| Inspect an input | `nerdss-rs -f FILE --inspect` | Reads blocks without loading templates. |
+| Validate an executable model | `nerdss-rs -f FILE --check` | Loads templates and compiles supported rules. Check historical overrides in the [serial guide](README.md). |
+| Run a serial segment | `nerdss-rs -f FILE -s 123 --until 10 --out first` | Iteration 0 is the initial frame. Choose an endpoint no later than nItr minus one. Use a new output directory. |
+| Resume native state | `nerdss-rs -f FILE -r first/restart.rsdat --until 20 --out next` | Includes the random stream and model fingerprint. Repeat dynamics flags. Certain schedule, rate and species changes are supported with `-a`. |
+| Exchange state with serial C++ | `--import-cpp FILE --cpp-rng FILE` or `--export-cpp` | [Single-site point models](README.md#exporting-a-serial-restart) only. Keep the text and binary files from the same step together. The GSL file lacks an iteration ID. |
+| Run with MPI | `nerdss-rs-mpi` | [Open MPI 4 on Linux](mpi/README.md). Use PBS for all MPI runs. Restart through the shared Rust checkpoint. |
+| Combine outputs | `nerdss-data` | [Counts, histograms, XYZ and rank CIF](DOWNSTREAM.md). Join consecutive segments in time order. Sum rank contributions at a common time. |
+| Inspect individual sites | `--print-system-info` | Stable Rust IDs, reciprocal partners and explicit components. [Diagnostic event flags](README.md#forcing-events-for-diagnostics) change the dynamics. |
+
+## Verified scope
+
+The inventory distinguishes syntax checks, short runs, native continuation,
+C++ comparisons and agreement between Rust execution modes. Passing one
+does not establish the others.
+
+| Evidence | What passed | Remaining limit |
+| --- | --- | --- |
+| [Primary inventory](TESTING.md#all-validation-inputs-at-original-population-sizes) | All 23 validation inputs ran through 10 updates at original population sizes, with serial, MPI and split-run checks. | Long trajectories and distributions require separate evidence. |
+| [Secondary inventory](TESTING.md#secondary-inventory-execution) | Of 68 entries, 66 ran through a split at the first or second update. These include 55 direct loads, five additions and six explicit historical choices. | One parent input has missing templates and conflicting rates. A rate-only file lacks a matching base. Neither can be treated as a complete runnable model. |
+| [Serial checkpoint exchange](TESTING.md#several-independent-point-types) | Fixed independent points, selected [population changes](TESTING.md#spherical-population-checkpoints) and [reversible pairs](TESTING.md#explicit-plane-pair-restarts) have bidirectional tests. | General C++ assemblies, implicit-surface networks and C++ rank checkpoints require other formats. Continue those Rust runs with native snapshots. |
+| [Parallel ownership](TESTING.md#resident-motion-with-variable-populations) | Serial and MPI files match on short controls, with rank changes and direct transfers of free particles and fixed groups. | Dynamic interacting models still need global state for ordered decisions. The default path replicates state. Timing varies with the model and output interval. |
+| [Local distributions](README.md#local-release-archives) | Offline builds, extracted executables, documentation and checksums. | Open MPI is an external dependency. Archive checksums test integrity. They do not establish publisher identity. |
+
+## Differences that affect interpretation
+
+- For a [thin box](TESTING.md#six-site-thin-box), the C++ neighbor search missed
+  an overlap. The Rust default checks all reachable sites and resamples.
+  `--serial-neighbors` is a comparison option for supported models.
+- In a [closed compartment](TESTING.md#compartment-comparisons), one C++
+  trajectory crossed a boundary at zero entry rate. Rust reflected it.
+- The unmodified serial executable can access an absent surface table in a
+  [sphere without an implicit surface](TESTING.md#independent-particles-in-a-sphere).
+  The corresponding comparisons use a guarded executable built privately in PBS.
+- Rust writes live XYZ row counts after removals and a single final frame.
+  The original program can retain retired rows in its header and repeat the
+  endpoint. C++ also restarts some box sources at x = 0. Use native continuation
+  to preserve the Rust placement distribution.
+- In the [C++ MPI control](TESTING.md#c-mpi-reference), 15 of 16 four-rank
+  runs changed a fixed population. Rust retained all 108 IDs. Duplicating
+  those particles would violate the ownership invariant.
+
+## Before changing the default executable
+
+1. Resolve or document the input choices and agree on which legacy formats
+   and downstream readers must be supported. Preserve the reference inputs.
+2. Repeat the [test procedures](TESTING.md) for the candidate revision.
+   Check longer seeded distributions for each intended model class, with
+   particular attention to geometry, rejection, state changes and restart.
+3. Check conservation and resource use on the intended rank counts and
+   hardware. Record the actual output interval and population in comparisons.
+4. Verify the extracted archives and the intended downstream tools, keep
+   a working rollback path and obtain release approval.
+
+The original build and install targets remain unchanged. No archive is
+published by the PBS jobs.

@@ -1231,3 +1231,13 @@ The integration target `gsl` reloads each numbered Rust export for the
 two models and a zero-population case. It compares subsequent C++ exports,
 coordinates and GSL, including slot reuse. A separate test uses a transition
 period of four steps and checks the period in the exported text.
+
+### Extracted diagnostic and population examples
+
+Run both variants of `rust/pbs/package.pbs` on the intended commit.
+The package job reads HEAD when it starts. In addition to the point
+pair, planar example and reader checks, each extracted archive runs
+the independent state and slot reuse examples with diagnostics. It
+resumes from the exported step 3 pair and compares final coordinates,
+GSL and the final text checkpoint. The MPI archive repeats both full
+runs with two resident workers and compares all files recursively.

@@ -40,7 +40,10 @@ mkdir -p "$pkg/src" "$pkg/bin"
 # snapshots, other checkouts, generated files and untracked local edits.
 git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md} \
-    rust/{README,TESTING,DOWNSTREAM}.md \
+    rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY}.md \
+    rust/tests/fixtures/point_types/{states.inp,A.mol,B.mol,C.mol} \
+    rust/tests/fixtures/independent/reuse.inp \
+    sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol \
     rust/tests/fixtures/plane/cycle.inp rust/tests/fixtures/serial_plane_pairs/plane-1.{txt,bin} \
     sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol \
     rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
@@ -49,7 +52,9 @@ cd "$pkg/src"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cp LICENSE "$pkg/"
 cp -R rust/tests/fixtures/pair "$pkg/example"
-mkdir "$pkg/example/plane"
+mkdir "$pkg/example/plane" "$pkg/example/population"
+cp -R rust/tests/fixtures/point_types "$pkg/example/"
+cp rust/tests/fixtures/independent/reuse.inp sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol "$pkg/example/population/"
 cp rust/tests/fixtures/plane/cycle.inp rust/tests/fixtures/serial_plane_pairs/plane-1.{txt,bin} "$pkg/example/plane/"
 cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol "$pkg/example/plane/"
 {
@@ -82,7 +87,10 @@ Resume the planar example from a matching C++ checkpoint and random state.
 The text checkpoint contains zero bytes. Copy the file without conversion.
     p=example/plane
     bin/nerdss-rs -f "$p/cycle.inp" --import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin" --export-cpp --out planar
-See src/rust/README.md for scope and limitations, src/rust/DOWNSTREAM.md
+Inspect internal state changes or a growing and shrinking population with
+    bin/nerdss-rs -f example/point_types/states.inp -s 123 --print-system-info --out states
+    bin/nerdss-rs -f example/population/reuse.inp -s 123 --export-cpp --out population
+See src/rust/COMPATIBILITY.md for scope and limitations, src/rust/DOWNSTREAM.md
 for the reader and api/nerdss_rs/index.html for the Rust API.
 Rebuild the serial binaries from src with
     cargo build --release --locked --offline -j1 --bins
@@ -120,6 +128,22 @@ bin/nerdss-rs "${plane[@]}" --import-cpp "$run/planar-prefix/restart.dat" \
     --cpp-rng "$run/planar-prefix/rng_state" --out "$run/planar-legacy"
 diff -qr "$run/planar-native" "$run/planar-legacy"
 cmp "$run/planar/restart.rsdat" "$run/planar-native/restart.rsdat"
+for model in point_types/states population/reuse;do
+    key=${model##*/}
+    opts=(-f "example/$model.inp" --export-cpp --print-system-info)
+    bin/nerdss-rs "${opts[@]}" -s 123 --out "$run/$key"
+    test -s "$run/$key/system_information.dat"
+    base="$run/$key/RESTARTS"
+    bin/nerdss-rs "${opts[@]}" --import-cpp "$base/restart3.dat" --cpp-rng "$base/rng_state3" --out "$run/$key-suffix"
+    for file in restart.dat rng_state final_coords.xyz;do
+        cmp "$run/$key/$file" "$run/$key-suffix/$file"
+    done
+    if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
+        mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+            ./bin/nerdss-rs-mpi "${opts[@]}" -s 123 --resident-motion --out "$run/$key-mpi"
+        diff -qr "$run/$key" "$run/$key-mpi"
+    fi
+done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
         ./bin/nerdss-rs-mpi "${resume[@]}" --out "$run/resumed-mpi"
