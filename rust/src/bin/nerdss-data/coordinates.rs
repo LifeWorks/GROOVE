@@ -28,31 +28,45 @@ fn coordinates(row: &[&str]) -> Result<[f64; 3]> {
     Ok(v)
 }
 
+pub(super) fn header(
+    input: &mut Input,
+    header: &str,
+    last: &mut Option<u64>,
+) -> Result<(usize, u64, String)> {
+    let n = header
+        .trim()
+        .parse::<usize>()
+        .map_err(|_| input.error("invalid XYZ length"))?;
+    let iteration = input.next()?.ok_or("truncated XYZ frame")?;
+    let step = iteration
+        .strip_prefix("iteration: ")
+        .and_then(|v| v.parse::<u64>().ok())
+        .ok_or_else(|| input.error("missing XYZ iteration"))?;
+    if last.is_some_and(|i| step <= i) {
+        return Err(input.error("out of order XYZ iteration").into());
+    }
+    *last = Some(step);
+    Ok((n, step, iteration))
+}
+
+pub(super) fn point<'a>(input: &Input, line: &'a str) -> Result<(&'a str, [f64; 3])> {
+    let row: Vec<_> = line.split_whitespace().collect();
+    if row.len() != 4 || row[0].contains(',') {
+        return Err(input.error("invalid XYZ row").into());
+    }
+    let [x, y, z] = coordinates(&row[1..]).map_err(|e| input.error(&e.to_string()))?;
+    Ok((row[0], [x, y, z]))
+}
+
 fn xyz(mut input: Input, out: &mut impl Write) -> Result<()> {
     let mut last = None;
     writeln!(out, "iteration,row,type,x,y,z")?;
     while let Some(header) = input.next()? {
-        let n = header
-            .trim()
-            .parse::<usize>()
-            .map_err(|_| input.error("invalid XYZ length"))?;
-        let iteration = input.next()?.ok_or("truncated XYZ frame")?;
-        let step = iteration
-            .strip_prefix("iteration: ")
-            .and_then(|v| v.parse::<u64>().ok())
-            .ok_or_else(|| input.error("missing XYZ iteration"))?;
-        if last.is_some_and(|i| step <= i) {
-            return Err(input.error("out of order XYZ iteration").into());
-        }
-        last = Some(step);
+        let (n, step, _) = self::header(&mut input, &header, &mut last)?;
         for i in 0..n {
             let line = input.next()?.ok_or("truncated XYZ coordinates")?;
-            let row: Vec<_> = line.split_whitespace().collect();
-            if row.len() != 4 || row[0].contains(',') {
-                return Err(input.error("invalid XYZ row").into());
-            }
-            let [x, y, z] = coordinates(&row[1..]).map_err(|e| input.error(&e.to_string()))?;
-            writeln!(out, "{step},{i},{},{x},{y},{z}", row[0])?;
+            let (name, [x, y, z]) = point(&input, &line)?;
+            writeln!(out, "{step},{i},{name},{x},{y},{z}")?;
         }
     }
     last.ok_or("empty XYZ")?;

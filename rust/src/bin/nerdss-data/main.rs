@@ -1,5 +1,6 @@
 //! Streaming readers for the simulator's analysis tables.
 mod coordinates;
+mod join;
 mod tables;
 use std::{
     collections::HashSet,
@@ -15,7 +16,10 @@ nerdss-data histogram [--composition TYPE=N[,TYPE=N...]] FILE...
 nerdss-data clusters --type TYPE FILE...
 nerdss-data xyz TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
-Table inputs are simultaneous observations on different ranks. Results go to stdout.";
+nerdss-data join counts|histogram|xyz FIRST NEXT [MORE...]
+Use join for consecutive segments with a shared endpoint.
+Other table commands combine simultaneous observations from different ranks.
+Results go to stdout.";
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -65,6 +69,7 @@ fn run() -> Result<()> {
     match mode.as_str() {
         "-h" | "--help" => writeln!(out, "{HELP}")?,
         "counts" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
+        "join" => join::run(args, &mut out)?,
         "xyz" | "centers" => coordinates::run(mode, args, &mut out)?,
         _ => return Err(HELP.into()),
     }

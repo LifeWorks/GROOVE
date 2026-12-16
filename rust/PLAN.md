@@ -507,3 +507,7 @@ The first substantial coordinate difference for seed 123 on the large sphere app
 ### Joining restart output for downstream analysis
 
 Port the sequential table operation separately from rank summation. Accept ordered count files, histogram files or native XYZ files. Require a matching shared frame at each boundary and keep all other observations, including timestamps that round to the same decimal string. Reject changed schemas, truncated records and inconsistent overlaps. Check native split runs with an output at every step against the original unsplit files. Document the additional boundary observation when a split occurs between periodic output steps.
+
+### Offline distribution rehearsal
+
+Retain both reference builds. Produce a local, versioned archive with the Rust binaries, matching rebuild sources, license, example, toolchain metadata, checksums and generated API documentation. Take the build source from a recorded commit. Build with a locked offline toolchain in a private PBS directory and test the extracted copy from a different path. Check a segmented run, the data reader and an optional Open MPI continuation. Include neither simulation outputs nor local machine configuration in the archive. Do not install globally, publish or change the default engine.

@@ -41,3 +41,20 @@ run=DATA
 - `centers` reads the NERDSS MPI CIF layout, with one `RANK_ITER.cif` file per rank per frame. It verifies rank coverage, header identity, cell dimensions and unique particle IDs and emits coordinates in the original positive box convention. It orders iterations and IDs numerically. Omit `--id` for all centers. A particle contributes no row when absent. General CIF structures and other XYZ dialects are outside the supported input formats.
 
 Use stdout for data and stderr for errors. The reader streams results and may already have emitted earlier rows when a later one fails. Check the exit status before publishing redirected output. Use PBS for large data sets.
+
+## Joining consecutive restart segments
+
+Use `join` with files in chronological order. Redirect the result to a new path outside the input files. For example, after running a simulation in two stages with outputs in `first` and `last`, use these commands from the repository root.
+
+```bash
+reader=target/debug/nerdss-data
+"$reader" join counts first/copy_numbers_time.dat last/copy_numbers_time.dat >counts.dat
+"$reader" join histogram first/histogram_complexes_time.dat last/histogram_complexes_time.dat >histogram.dat
+"$reader" join xyz first/trajectory.xyz last/trajectory.xyz >trajectory.xyz
+```
+
+Pass two or more files of one kind. Each file must contain at least one observation. The final observation of each segment must match the complete first observation of the next, including printed times, values, spacing and row order. Count headers must also match. The program checks native row formats, writes a single header for counts and drops exactly one shared observation per boundary. It normalizes line endings to LF. It preserves empty frames and repeated rounded times inside each segment. These files cannot establish checkpoint identity. Only combine segments from the same history.
+
+The simulator emits both endpoints even when the split falls between scheduled writes. That extra observation stays in the joined file. A split at an ordinary output step gives the same output as a continuous run for the tested models. A join across a schema change, for example an addition of a new species, requires separate analysis. Join consecutive global files when changing rank counts. To process rank shards, first combine the ranks within each segment using the table commands above.
+
+The command buffers two adjacent observations for comparison, so memory depends on the largest frame. As with the other commands, discard partial output if the process fails.

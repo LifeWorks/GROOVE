@@ -4,7 +4,7 @@ The `nerdss-rs` package is experimental. It runs independent particles, fixed ri
 
 See the [optional Open MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
 
-The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables and reading trajectories.
+The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables, joining consecutive restart segments and reading trajectories.
 
 ## Quick start
 

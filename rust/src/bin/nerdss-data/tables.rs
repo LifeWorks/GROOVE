@@ -51,9 +51,9 @@ fn next_rows(files: &mut [Input], pending: &mut [Option<String>]) -> Result<Opti
 }
 
 #[derive(Default)]
-struct Clock(Option<f64>);
+pub(super) struct Clock(Option<f64>);
 impl Clock {
-    fn advance(&mut self, stamp: &str) -> Result<()> {
+    pub(super) fn advance(&mut self, stamp: &str) -> Result<()> {
         let t = stamp.parse::<f64>().map_err(|_| "invalid time")?;
         if !t.is_finite() || t < 0. || self.0.is_some_and(|p| p > t) {
             return Err("invalid or decreasing time".into());
@@ -67,17 +67,39 @@ impl Clock {
     }
 }
 
+pub(super) fn add_row(file: &Input, row: &str, stamp: &str, totals: &mut [u64]) -> Result<()> {
+    let mut columns = row.split(',');
+    if columns.next() != Some(stamp) {
+        return Err(file.error("timestamp mismatch").into());
+    }
+    for c in totals {
+        let n = columns
+            .next()
+            .and_then(|x| x.parse().ok())
+            .ok_or_else(|| file.error("missing or invalid count"))?;
+        add(c, n)?;
+    }
+    if columns.next().is_some() {
+        return Err(file.error("extra column").into());
+    }
+    Ok(())
+}
+
+pub(super) fn count_fields(header: &str) -> Result<Vec<&str>> {
+    let fields: Vec<_> = header.split(',').collect();
+    if fields[0] != "Time (s)" || fields.len() < 2 || fields.contains(&"") {
+        return Err("invalid count header".into());
+    }
+    Ok(fields)
+}
+
 fn counts(mut files: Vec<Input>, column: Option<&str>, out: &mut impl Write) -> Result<()> {
     let mut pending = vec![None; files.len()];
     let headers = next_rows(&mut files, &mut pending)?.ok_or("empty count table")?;
     let header = &headers[0];
-    let fields: Vec<_> = header.split(',').collect();
-    if fields[0] != "Time (s)"
-        || fields.len() < 2
-        || fields.contains(&"")
-        || headers.iter().any(|h| h != header)
-    {
-        return Err("invalid or inconsistent count headers".into());
+    let fields = count_fields(header)?;
+    if headers.iter().any(|h| h != header) {
+        return Err("inconsistent count headers".into());
     }
     let wanted = if let Some(name) = column {
         let mut indexes = fields[1..]
@@ -100,20 +122,7 @@ fn counts(mut files: Vec<Input>, column: Option<&str>, out: &mut impl Write) -> 
         clock.advance(stamp)?;
         let mut totals = vec![0; fields.len() - 1];
         for (file, row) in files.iter().zip(&rows) {
-            let mut columns = row.split(',');
-            if columns.next() != Some(stamp) {
-                return Err(file.error("timestamp mismatch").into());
-            }
-            for c in &mut totals {
-                let n = columns
-                    .next()
-                    .and_then(|x| x.parse().ok())
-                    .ok_or_else(|| file.error("missing or invalid count"))?;
-                add(c, n)?;
-            }
-            if columns.next().is_some() {
-                return Err(file.error("extra column").into());
-            }
+            add_row(file, row, stamp, &mut totals)?;
         }
         write!(out, "{stamp}")?;
         for i in wanted.clone() {
@@ -161,7 +170,18 @@ fn composition(text: &str, query: bool) -> Result<Composition> {
     Ok(map)
 }
 
-const TIME: &str = "Time (s): ";
+pub(super) fn entry(f: &Input, line: &str) -> Result<(Composition, u64)> {
+    let (qty, key) = line
+        .split_once(char::is_whitespace)
+        .ok_or_else(|| f.error("missing composition"))?;
+    let n = qty
+        .parse::<u64>()
+        .map_err(|_| f.error("invalid histogram count"))?;
+    let key = composition(key, false).map_err(|e| f.error(&e.to_string()))?;
+    Ok((key, n))
+}
+
+pub(super) const TIME: &str = "Time (s): ";
 fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Result<()> {
     match view {
         View::All => {}
@@ -183,13 +203,7 @@ fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Re
                     *saved = Some(line);
                     break;
                 }
-                let (qty, key) = line
-                    .split_once(char::is_whitespace)
-                    .ok_or_else(|| f.error("missing composition"))?;
-                let n = qty
-                    .parse::<u64>()
-                    .map_err(|_| f.error("invalid histogram count"))?;
-                let key = composition(key, false).map_err(|e| f.error(&e.to_string()))?;
+                let (key, n) = entry(f, &line)?;
                 add(frame.entry(key).or_default(), n)?;
             }
         }

@@ -208,3 +208,121 @@ fn center_ids_survive_migration_empty_ranks_and_numeric_step_sorting() {
         bad(&dir, &args);
     }
 }
+
+#[test]
+fn joins_native_restart_outputs_without_changing_bytes() {
+    let dir = Temp::case("pair");
+    dir.replace("short.inp", "nItr = 11", "nItr = 8");
+    for (name, args) in [
+        ("whole", vec!["-s", "123"]),
+        ("first", vec!["-s", "123", "--until", "3"]),
+        ("middle", vec!["-r", "first/restart.rsdat", "--until", "5"]),
+        ("last", vec!["-r", "middle/restart.rsdat"]),
+    ] {
+        let res = dir
+            .cmd()
+            .arg("-f")
+            .arg(dir.input())
+            .args(args)
+            .args(["--out", name])
+            .output()
+            .unwrap();
+        assert!(
+            res.status.success(),
+            "{}",
+            String::from_utf8_lossy(&res.stderr)
+        );
+    }
+    for (mode, path) in [
+        ("counts", "copy_numbers_time.dat"),
+        ("histogram", "histogram_complexes_time.dat"),
+        ("xyz", "trajectory.xyz"),
+    ] {
+        let text = ok(
+            &dir,
+            &[
+                "join",
+                mode,
+                &format!("first/{path}"),
+                &format!("middle/{path}"),
+                &format!("last/{path}"),
+            ],
+        );
+        assert_eq!(
+            text,
+            fs::read_to_string(dir.0.join("whole").join(path)).unwrap()
+        );
+        bad(
+            &dir,
+            &[
+                "join",
+                mode,
+                &format!("first/{path}"),
+                &format!("last/{path}"),
+            ],
+        );
+    }
+}
+
+#[test]
+fn join_preserves_rounded_times_and_checks_the_complete_overlap() {
+    let dir = Temp::new();
+    for (mode, head, past, seam, future, wrong) in [
+        ("counts", "Time (s),X\n", "1,2\n", "1,3\n", "1,3\n", "1,4\n"),
+        (
+            "histogram",
+            "",
+            "Time (s): 1\n",
+            "Time (s): 1\n4 X: 2. \n",
+            "Time (s): 1\n",
+            "Time (s): 1\n3 X: 2. \n",
+        ),
+        (
+            "xyz",
+            "",
+            "0\niteration: 1\n",
+            "1\niteration: 2\n A  1 2 3\n",
+            "0\niteration: 3\n",
+            "1\niteration: 2\n A  1 2 4\n",
+        ),
+    ] {
+        fs::write(dir.0.join("a"), format!("{head}{past}{seam}")).unwrap();
+        fs::write(dir.0.join("b"), format!("{head}{seam}{future}")).unwrap();
+        assert_eq!(
+            ok(&dir, &["join", mode, "a", "b"]),
+            format!("{head}{past}{seam}{future}")
+        );
+        fs::write(dir.0.join("b"), format!("{head}{wrong}{future}")).unwrap();
+        bad(&dir, &["join", mode, "a", "b"]);
+        fs::write(dir.0.join("b"), head).unwrap();
+        bad(&dir, &["join", mode, "a", "b"]);
+        bad(&dir, &["join", mode, "a", "a"]);
+        bad(&dir, &["join", mode, "a"]);
+    }
+}
+
+#[test]
+fn join_rejects_invalid_later_records() {
+    let dir = Temp::new();
+    for (mode, first, second) in [
+        ("counts", "Time (s),A\n1,1", "Time (s),B\n1,1"),
+        ("counts", "Time (s),A\n1,1", "Time (s),A\n1,1\n0,0"),
+        ("counts", "Time (s),A\n1,1", "Time (s),A\n1,1\n2,-1"),
+        (
+            "histogram",
+            "Time (s): 0",
+            "Time (s): 0\nTime (s): 1\n1 A: 2",
+        ),
+        ("xyz", "0\niteration: 0", "0\niteration: 0\n1\niteration: 1"),
+        ("xyz", "0\niteration: 0", "0\niteration: 0\n0\niteration: 0"),
+        (
+            "xyz",
+            "0\niteration: 0",
+            "0\niteration: 0\n1\niteration: 1\nA inf 2 3",
+        ),
+    ] {
+        fs::write(dir.0.join("a"), first).unwrap();
+        fs::write(dir.0.join("b"), second).unwrap();
+        bad(&dir, &["join", mode, "a", "b"]);
+    }
+}

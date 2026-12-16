@@ -95,6 +95,23 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
     "$serial" "${common[@]}" -r "$out/prefix/restart.rsdat" --out "$out/suffix"
     diff -qr "$out/resumed" "$out/suffix"
     cmp "$out/serial/restart.rsdat" "$out/resumed/restart.rsdat"
+    # Check the exact join after changing rank count at the restart.
+    "$reader" join xyz "$out"/{prefix,resumed}/trajectory.xyz | cmp - "$out/serial/trajectory.xyz"
+    for spec in counts=copy_numbers_time.dat histogram=histogram_complexes_time.dat; do
+        file=${spec#*=}
+        "$reader" join "${spec%=*}" "$out"/{prefix,resumed}/"$file" >"$out/joined-$file"
+        case "$name" in
+            rigid|linked|linked_sphere|ring)
+                # The split at 3 adds a sample between scheduled steps 0 and 5.
+                if [[ "$spec" == counts=* ]]; then
+                    sed '3d' "$out/joined-$file" | cmp - "$out/serial/$file"
+                else
+                    awk '/^Time \(s\): /{frame++} frame!=2' "$out/joined-$file" | cmp - "$out/serial/$file"
+                fi
+                ;;
+            *) cmp "$out/joined-$file" "$out/serial/$file" ;;
+        esac
+    done
     case "$name" in
         flat-*|rigid|growth|zero|reuse|free|wall|states|source|removal)
             "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --local-motion --out "$out/local"
