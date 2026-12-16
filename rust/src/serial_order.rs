@@ -90,6 +90,8 @@ pub(crate) fn order_sites(
     let dims = dimensions(size, cutoff, particles.len());
     // For the same pair of molecules the first visited molecule's free
     // interface list determines which contact gets the first draw.
+    // Within that site parse_input sorts rxnPartners by absolute site
+    // index. A release reorders only the outer free list here.
     contacts.sort_by_key(|c| {
         let key = |end: crate::Endpoint| {
             let i = end.particle.0 as usize;
@@ -98,7 +100,11 @@ pub(crate) fn order_sites(
         };
         let a = key(c.a);
         let b = key(c.b);
-        a.min(b).4
+        if a < b {
+            (a.4, c.b.site)
+        } else {
+            (b.4, c.a.site)
+        }
     });
     order(contacts, particles, size, cutoff, serial_neighbors)
 }

@@ -17,6 +17,7 @@ pub(crate) struct Reservoir {
     dt: f64,
     bodies: usize,
     pub side_anchor: bool,
+    pub symmetric_dimer: bool,
     contacts: Vec<Option<Contact>>,
 }
 #[derive(Debug)]
@@ -149,6 +150,10 @@ impl Reservoir {
         };
         Ok(Self {
             side_anchor,
+            symmetric_dimer: !side_anchor
+                && products
+                    .iter()
+                    .any(|p| p.kinds == [1, 1] && p.angles.theta == [Some(PI); 2]),
             area,
             floor: -size[2] / 2.,
             dt,

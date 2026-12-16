@@ -123,6 +123,23 @@ pub(crate) fn validate_surface_dimer(
     }
     Ok(())
 }
+pub(crate) fn principal_axis(t: &crate::input::Template) -> bool {
+    (0..3).any(|k| {
+        t.sites
+            .iter()
+            .all(|s| (0..3).all(|j| j == k || s.offset[j] == 0.))
+    })
+}
+
+// Only the free linear partner along x uses the minimal-rotation
+// convention for a transverse normal. Anchors retain the roll check.
+fn linear_x(t: &crate::input::Template) -> bool {
+    t.sites
+        .iter()
+        .all(|s| s.offset[1] == 0. && s.offset[2] == 0.)
+        && t.sites.iter().any(|s| s.offset[0] != 0.)
+}
+
 fn world_normal(base: &[Vec3], offsets: &[Vec3], normal: Vec3) -> Result<Vec3> {
     let i = base
         .iter()
@@ -359,11 +376,17 @@ impl AssociationAngles {
         &self,
         templates: [&crate::input::Template; 2],
         sites: [usize; 2],
+        local: bool,
     ) -> Result<()> {
         self.check()?;
         for i in 0..2 {
             let base: Vec<_> = templates[i].sites.iter().map(|s| s.offset).collect();
             if self.phi[i].is_some() || (self.omega.is_some() && self.uses_normals()) {
+                if local && self.phi[i].is_none() && linear_x(templates[i]) {
+                    // A line fixes a direction but has no observable roll.
+                    unit(self.normals[i])?;
+                    continue;
+                }
                 let normal = world_normal(&base, &base, self.normals[i])?;
                 if self.phi[i].is_some() && unit(cross(unit(base[sites[i]])?, normal)).is_err() {
                     return Err("phi requires a normal independent of the binding leg".into());
@@ -434,11 +457,25 @@ impl AssociationAngles {
             }
             observe(g);
         }
+        let mut pole = false;
         if let Some(target) = self.omega {
             let axis = sub(g[0].anchor(), g[1].anchor());
-            let current = self.omega_now(g)?;
-            turn_pair(g, 0, g[1].anchor(), axis, target - current)?;
-            if !matches(self.omega_now(g)?, target) {
+            let direction = unit(axis)?;
+            // A normal parallel to the axis has no projected direction.
+            // Serial omega_rotation restores its first attempt and applies
+            // the opposite split after the angle calculation returns zero.
+            pole = self.uses_normals()
+                && (0..2).any(|i| {
+                    self.theta[i] == Some(PI)
+                        && distance(cross(direction, g[i].normal), [0.; 3]) < 1e-8
+                });
+            let change = if pole {
+                -target
+            } else {
+                target - self.omega_now(g)?
+            };
+            turn_pair(g, 0, g[1].anchor(), axis, change)?;
+            if !pole && !matches(self.omega_now(g)?, target) {
                 return Err("inconsistent intermediate omega".into());
             }
         }
@@ -479,7 +516,7 @@ impl AssociationAngles {
             let staged = self.theta.iter().zip(self.phi).any(|(t, p)| {
                 p.is_some() && t.is_some_and(|v| (1e-10..1e-4).contains(&(v - PI).abs()))
             });
-            if !staged && !matches(self.omega_now(g)?, t) {
+            if !staged && !pole && !matches(self.omega_now(g)?, t) {
                 return Err("inconsistent omega constraint".into());
             }
         }
@@ -703,7 +740,13 @@ impl Simulation<'_> {
         let t = &self.model.templates[p.kind];
         let normal = if let Some(n) = normal {
             let base = t.sites.iter().map(|s| s.offset).collect::<Vec<_>>();
-            world_normal(&base, &p.offsets, n)?
+            if self.model.surface_network() && linear_x(t) {
+                // orient_crds_to_template returns its first rotation alone
+                // when all template sites are collinear.
+                unit(rotate(pose_quaternion(t, &p.offsets)?, n))?
+            } else {
+                world_normal(&base, &p.offsets, n)?
+            }
         } else {
             [0.; 3]
         };

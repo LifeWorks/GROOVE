@@ -177,6 +177,9 @@ impl Simulation<'_> {
         for &i in supplied {
             fixed[i] = true
         }
+        if self.model.serial_neighbors && self.model.surface_network() && supplied.is_empty() {
+            self.place_serial_sites(rule)?;
+        }
         self.sites.sizes.resize(self.model.event_bins(), 0);
         self.sites.order = self
             .particles
@@ -845,7 +848,7 @@ impl Simulation<'_> {
                 }
                 continue;
             }
-            if self.model.surface_network() && (p.kind == 3 || template.sites.len() == 2) {
+            if self.model.surface_network() && crate::angles::principal_axis(template) {
                 crate::angles::validate_axis(template, &p.offsets)?;
                 continue;
             }
@@ -884,7 +887,11 @@ impl Simulation<'_> {
                 !p.can_bind()
                     || (rule.local
                         && (!self.model.surface_network()
-                            || (p.kinds == [1, 1] && !self.model.side_anchor()))
+                            || (p.kinds == [1, 1]
+                                && self
+                                    .model
+                                    .reservoir()
+                                    .is_some_and(|plane| plane.symmetric_dimer)))
                         && (distance(self.position(a), self.position(b)) / p.radius - 1.).abs()
                             > 1e-7)
                     || distance(self.position(a), self.position(b)) > p.loop_cutoff * (1. + 1e-8)
@@ -893,7 +900,7 @@ impl Simulation<'_> {
             }
             if let Some(plane) = rule.reservoir.as_ref().filter(|_| self.model.wide_sites()) {
                 let [x, y] = [a, b].map(|e| &self.particles[self.slot(e.particle)]);
-                if x.kind == 1 && y.kind == 1 && !plane.side_anchor {
+                if x.kind == 1 && y.kind == 1 && plane.symmetric_dimer {
                     crate::angles::validate_surface_dimer(x, y, a.site, plane.site(x.kind))?;
                 }
             }

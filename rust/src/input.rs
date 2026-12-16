@@ -878,8 +878,8 @@ impl Model {
         let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
             || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6)
             || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 41)
-            || doc.molecules.len() == 4 && doc.reactions.len() == 8
-            || doc.molecules.len() == 5 && doc.reactions.len() == 48;
+            || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
+            || doc.molecules.len() == 5 && matches!(doc.reactions.len(), 47 | 48 | 50);
         for (name, num) in doc.molecules {
             let file = path.with_file_name(format!("{name}.mol"));
             let raw = read(&file)?;

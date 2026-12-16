@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N nerdss-binders
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply successful serial reference job ID}"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+src=sample_inputs/clathrin_pioneer
+sha256sum "$ref/bin/nerdss" "$src"/ap2claf*/{*.mol,parms.inp} rust/pbs/{binders,point_reference,extract}.py
+python3 -B rust/pbs/binders.py "$run" "$ref/bin/nerdss"

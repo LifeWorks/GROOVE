@@ -406,6 +406,12 @@ The model at `sample_inputs/clathrin_pioneer/test/parmscross.inp` combines the t
 
 For surface products with one common macroscopic release rate, conversion to intrinsic units can give slightly different values for different association rates. The serial population routine uses the first value and requires the others to be within 1% of it. Rust checks this during input validation. Each association retains its own rate and conditions. The 500-bin transition matrix is included in the v14 restart. Use PBS for full populations.
 
+### Two rigid binders and a free linear partner
+
+The three `sample_inputs/clathrin_pioneer/ap2clafcho*/parms.inp` models have two separately rotating binders sharing one finite carrier pool. The optional linear partner has one or four sites competing for the same site on the adapter. Its transverse normal uses the shortest rotation from the template x axis to the observed axis. A projection of zero length at a polar angle of π follows the serial reverse turn. The signed axial distances are checked on restart.
+
+Use the adapter commands above with the matching input. For the original populations use `--serial-neighbors` to reproduce the serial placement order. For a randomly initialized surface network this mode checks the first matching rule for each source site against every destination site in the reference center cutoff. The grid is updated after each redraw. Rust still checks reactive site separation independently. Supplied centers remain fixed. After a release the source free list can change order, while candidate partners for the same site are ordered by template index.
+
 ### Side arm in a thin box
 
 The four `membrane/kd*/parms.inp` inputs under `sample_inputs/secretion_catalyzed_assembly` use an implicit carrier first in the rule. The negative x arm rolls by π into a downward orientation during capture. The model has one irreversible anchor, four reversible symmetric pairs and a fifth, inactive pair that still excludes overlaps. Version 14 saves the anchor state, free site order and transition statistics. The full 500-bin matrix makes frequent checkpoint writes expensive.

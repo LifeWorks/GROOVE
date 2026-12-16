@@ -24,6 +24,11 @@ case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
     anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     surface_body) cases=({0,2}-{free,capture,escape,wall}) ;;
+    binders)
+        cases=({base,one,four}_{population,far,wall,capture,escape,bridge_held,bridge_cycle}
+               {base,one,four}_fcho_{far,held,cycle} {one,four}_eps_{far,held,cycle}
+               {one,four}_{pole,choice1}_{held,cycle} four_choice{2,3,4}_{held,cycle})
+        ;;
     cluster)
         cases=(macro intrinsic far wall miss capture escape retry{1,2,3}_{true,false}
                prefix_{true,false} held cycle)
@@ -78,7 +83,7 @@ for case in "${cases[@]}"; do
             prefix_*) args+=(--serial-neighbors -c "$src/start.txt"); seed=5 ;;
             *) args+=(-c "$src/start.txt") ;;
         esac
-    elif [[ "$case" == population || "$case" == alternate ]]; then
+    elif [[ "$case" == population || "$case" == alternate || "$case" == *_population ]]; then
         args+=(--serial-neighbors)
     elif [[ "${SUITE:-mixed}" != groups ]]; then
         args+=(-c "$src/start.txt")
@@ -101,6 +106,8 @@ for case in "${cases[@]}"; do
         check+=(--axial-surface)
     elif [[ "${SUITE:-mixed}" == slab ]]; then
         check+=(--slab)
+    elif [[ "${SUITE:-mixed}" == binders ]]; then
+        check+=(--binders)
     elif [[ "${SUITE:-mixed}" == cross ]]; then
         check+=(--cross)
     elif [[ "${SUITE:-mixed}" == cluster ]]; then

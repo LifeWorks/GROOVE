@@ -120,7 +120,7 @@ impl EventTables {
                 columns.insert(key, 0);
             }
         }
-        if sim.model.uses_implicit_surface() {
+        if sim.model.uses_implicit_surface() && sim.model.reservoir().is_none() {
             columns.insert([0, 1], 0);
         }
         if let Some(rule) = &sim.model.assembly {

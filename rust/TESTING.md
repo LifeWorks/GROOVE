@@ -306,7 +306,7 @@ diff -u rust/tests/fixtures/inventory/other.tsv target/other.tsv
 
 Use a successful reference job ID. Check free, near, dense capture, repeated release and ten-particle traces on the plane and sphere. All 110 frames have raw digests. A second digest on a row denotes canonicalized signed zeros printed at six decimal places. The extractor verifies the original frame first. The test accepts only the exact original or the same frame after replacing negative zero with positive zero on both sides. In the original run, one curved-capture frame and four curved-cycle frames required this rule. Counts, cursor positions, event records and association tables have no tolerance. Run both unmodified propagation inputs to step ten with a split at five.
 
-The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 42 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
+The inventory example loads each secondary input without instantiating a simulation. Review each difference before replacing the fixture. It covers sample_inputs outside VALIDATE_SUITE and all of run_code_tests. The add validation rows use parms.inp from the same directory as the base. Of 68 additional inputs, 45 fresh models and five additions validate directly. Two more historical inputs need an explicit count. Four paths lack template files. The inventory records missing files and malformed syntax separately from unsupported solver options. PBS copies the complete .mol and .inp trees as well as the example source.
 
 ### Box restart with an added species
 
@@ -859,3 +859,18 @@ qsub rust/pbs/validation.pbs
 Use completed job IDs. The reference checks both identical macro input trees before running one copy. In 17 cases verify 187 frames, 170 full RNG states, observables, copy numbers, bound pairs, events and 500-bin transitions. The quick tests reduce the bin count to four. The held and cycle controls have 22 coordinate components within 0.000001 nm of the reference. All other components must match exactly. The three paired retry controls require identical draws on mobile and frozen axes and apply the initiating body's reflecting offset to the other member.
 
 In the seed 5 three-body case, step two takes the reference stream to cursor 266 with the flag off and 540 with it on. In the reference code, cluster_one_complex assigns newPair.i2 but tests an uninitialized local i2. An instrumented copy counted 32 directed visits. Serial comparison reproduces these visits and the second partner draw on each substep. Native mode counts 16 physical contacts and ends the step at cursor 266. Check that native mode restarts without divergence and rejects a different cluster setting. Unit tests also cover projected distance, fixed groups and the threshold of 30 versus 31 pairs.
+
+### Two direct binders with competing axial sites
+
+```sh
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/binders.pbs
+qsub -v TRACE_JOB=312133.bcm11,SUITE=binders rust/pbs/compare_mixed_body.pbs
+python3 -B rust/pbs/extract_binders.py target/pbs/312133.bcm11 target/binder-controls
+diff -ru rust/tests/fixtures/binders target/binder-controls
+cargo test --locked --offline -j1 binders:: -- --test-threads=1
+qsub rust/pbs/validation.pbs
+```
+
+Substitute completed job IDs. The 50 cases include the original 41, 292 and 292 explicit bodies, near-wall and separated starts, both captures and releases, bridges, symmetric contacts and every axial target. The extractor requires the intended product to persist or alternate on every step of each forced control. The Rust tests check each site balance, carrier pool, link count, four observables, frame digests, random stream cursor and restart after each step. PBS also checks the full random states and output tables.
+
+In the four pole cases C++ warns about a vector of zero magnitude. All resulting positions are finite. Of 550 frames only the x field at zero-based trajectory rows 234 and 259 in base_fcho_cycle differs at printed precision, by 0.000001 nm. Both references are stored and the tests reconstruct the original digest after checking those fields.

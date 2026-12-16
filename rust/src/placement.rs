@@ -3,6 +3,7 @@
 use crate::{
     reaction::PairRules,
     simulation::Particle,
+    site_rules::Assembly,
     spatial::{cell_index, cell_width, distance},
     Result, Simulation,
 };
@@ -10,7 +11,56 @@ use std::collections::{BTreeSet, HashMap};
 
 impl Simulation<'_> {
     pub(crate) fn place_points(&mut self, rule: &PairRules, supplied: &[usize]) -> Result<()> {
-        let width = cell_width(rule.max_radius);
+        self.place_ordered(supplied, rule.max_radius, |a, b| {
+            rule.lookup(a, b)
+                .is_some_and(|p| distance(a.center, b.center) < p.kernel.radius())
+        })
+    }
+
+    // generate_coordinates.cpp checks the first rule for each source
+    // site and pair of kinds against *all* destination sites, in both
+    // directions. Keep the independent reactive-site check afterwards.
+    pub(crate) fn place_serial_sites(&mut self, rule: &Assembly) -> Result<()> {
+        let radii: Vec<_> = self
+            .model
+            .templates
+            .iter()
+            .map(|t| {
+                t.sites
+                    .iter()
+                    .map(|s| distance([0.; 3], s.offset))
+                    .fold(0., f64::max)
+            })
+            .collect();
+        let range = |a: f64, b: f64| (a + b + 2.) as f32 as f64;
+        let max = radii.iter().copied().fold(0., f64::max);
+        self.place_ordered(&[], range(max, max), |a, b| {
+            if distance(a.center, b.center) >= range(radii[a.kind], radii[b.kind]) {
+                return false;
+            }
+            a.offsets.iter().enumerate().any(|(i, offset)| {
+                let Some(p) = rule.products.iter().find(|p| {
+                    (p.kinds == [a.kind, b.kind] && p.sites[0] == i)
+                        || (p.kinds == [b.kind, a.kind] && p.sites[1] == i)
+                }) else {
+                    return false;
+                };
+                let x = std::array::from_fn(|k| a.center[k] + offset[k]);
+                b.offsets.iter().any(|v| {
+                    let y = std::array::from_fn(|k| b.center[k] + v[k]);
+                    distance(x, y) < p.radius
+                })
+            })
+        })
+    }
+
+    fn place_ordered(
+        &mut self,
+        supplied: &[usize],
+        radius: f64,
+        overlaps: impl Fn(&Particle, &Particle) -> bool,
+    ) -> Result<()> {
+        let width = cell_width(radius);
         let mut cells = HashMap::<[i64; 3], BTreeSet<usize>>::new();
         for (i, p) in self.particles.iter().enumerate() {
             cells
@@ -45,10 +95,7 @@ impl Simulation<'_> {
                 pending.sort_unstable();
                 for &j in &pending {
                     let p = &self.particles[j];
-                    let Some(pair) = rule.lookup(&self.particles[i], p) else {
-                        continue;
-                    };
-                    if i == j || distance(center, p.center) >= pair.kernel.radius() {
+                    if i == j || !overlaps(&self.particles[i], p) {
                         continue;
                     }
                     if fixed[j] {

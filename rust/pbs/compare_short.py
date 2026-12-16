@@ -28,6 +28,8 @@ def expected(name, data):
     return rows[:-width]
 
 
+BINDER_AXES = {"base_fcho_cycle": {234: 1, 259: 1}}
+
 CLUSTER_AXES = {
     "cycle": {row: (1, 2) for row in range(32, 137, 13)},
     "held": {32: (1, 2), 58: 2, 141: 1},
@@ -73,7 +75,7 @@ def slab_redraw(a, b):
 
 
 def differences(source, out, surface_pair=False, surface_network=False, axial_surface=False,
-                slab=False, cross=False, cluster=False):
+                slab=False, cross=False, cluster=False, binders=False):
     exceptions = {}
     if surface_pair:
         exceptions["two"] = (132, {126: 1, 131: 2})
@@ -89,6 +91,8 @@ def differences(source, out, surface_pair=False, surface_network=False, axial_su
     redraw = slab and source.name in ("kd1", "kd10", "kd100", "kd500")
     if cross:
         exceptions.update({case: (275, axes) for case, axes in CROSS_AXES.items()})
+    if binders:
+        exceptions.update({case: (275, axes) for case, axes in BINDER_AXES.items()})
     if cluster:
         exceptions.update({case: (143, axes) for case, axes in CLUSTER_AXES.items()})
     if slab or cross or cluster:
@@ -129,6 +133,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--slab", action="store_true")
     parser.add_argument("--cross", action="store_true")
+    parser.add_argument("--binders", action="store_true")
     parser.add_argument("--cluster", action="store_true")
     parser.add_argument("--surface-pair", action="store_true")
     parser.add_argument("--surface-network", action="store_true")

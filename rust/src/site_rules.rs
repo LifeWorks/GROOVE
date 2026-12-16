@@ -1,5 +1,6 @@
 //! Compile the two binding endpoints and optional constraints on the
 //! other sites. Reverse rates are attached to the product population.
+mod binders;
 use crate::{
     assembly::Key,
     input::{
@@ -168,7 +169,10 @@ impl Product {
         let kinds = [x.kind, y.kind];
         let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
         let conditional = req1.checked | req2.checked != 0;
-        if local && conditional && !matches!(kinds, [2, 2] | [1, 2] | [3, 4] | [4, 4]) {
+        if local
+            && conditional
+            && !matches!(kinds, [2, 2] | [1, 2] | [2, 3] | [3, 3] | [3, 4] | [4, 4])
+        {
             return Err("auxiliary occupancy requires bulk templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
@@ -267,7 +271,7 @@ impl Product {
                 return Err("unsupported membrane network angles".into());
             }
         } else {
-            angles.validate_template(kinds.map(|kind| &templates[kind]), sites)?;
+            angles.validate_template(kinds.map(|kind| &templates[kind]), sites, local)?;
         }
         let mixed = local && surface;
         let diffusion = if mixed {
@@ -322,7 +326,7 @@ impl Product {
             .unwrap_or(1.1);
         let coop = if let Some(product) = inherited {
             product.cooperation
-        } else if local && !matches!(kinds, [2, 2] | [4, 4]) {
+        } else if local && !matches!(kinds, [2, 2] | [3, 3] | [4, 4]) {
             1.
         } else {
             // ParsedRxn inherits ForwardRxn's unit cooperation default.
@@ -549,6 +553,9 @@ impl Assembly {
         let [m, t, rest @ ..] = templates else {
             return Err("expected a carrier and rigid bodies".into());
         };
+        if matches!((templates.len(), rows.len()), (4, 44) | (5, 47 | 50)) {
+            return binders::compile(rows, templates, dt, size, separation, max_move);
+        }
         let network = !rest.is_empty();
         let sideways = !network && rows.len() == 6;
         let adapter = rest.len() == 1 && rows.len() == 41;

@@ -399,3 +399,7 @@ Trace the actual dispatch in EXEs/nerdss.cpp and src/classes/class_Cluster.cpp. 
 ### Networks with two noncollinear binders
 
 Unify adapter validation across carrier slots and support the three ap2clafcho input families with one or four target choices on an optional axial body. Validate signed positions on both x and z axes and preserve rotations of noncollinear bodies. Include paired carrier occupancy, soluble joins and releases, free and attached orientations, adapter gates, a zero-rate center, the three original populations and restart at each output. Do not infer active sites from the order of template declarations.
+
+### Several carrier sites on one rigid body
+
+The three single-body inputs under pucadyil, #pucadyil# and clathrin_invitro_invivo/invitro allow the same body to occupy several carriers. Compare random, separated and near-wall starts before extending storage. A per-body boolean cannot distinguish which site was occupied. Check site selection order, additional captures on a plane, release with one anchor remaining, motion with several drag contributions, free-site accounting, output columns and restart identity against serial traces. Keep the one-body limit until interactions of multiple such bodies have independent controls.

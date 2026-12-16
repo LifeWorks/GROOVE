@@ -180,7 +180,9 @@ fn verify_trace<'a>(
                 a[axis] = b[axis];
                 assert_eq!(a, b);
             }
-        } else if hash != raw && (base == cross::DIR || base == cluster::DIR) {
+        } else if hash != raw
+            && (base == cross::DIR || base == cluster::DIR || base == binders::DIR)
+        {
             check_rounded_frame(base, name, step, frame, raw);
         } else if hash != raw && base == sphere_rod::DIR {
             sphere_rod::compare_coordinates(name, step, frame, raw, digest);
@@ -4824,5 +4826,174 @@ mod cluster {
         );
         let simple = Model::load(tmp.input()).unwrap();
         assert!(Simulation::restore(&simple, state).is_err());
+    }
+}
+
+mod binders {
+    use super::*;
+    pub(super) const DIR: &str = "tests/fixtures/binders";
+    const VARIANTS: [(&str, &str, usize); 3] = [
+        ("base", "ap2clafcho", 0),
+        ("one", "ap2clafchoeps", 3),
+        ("four", "ap2clafchoeps4site", 6),
+    ];
+    fn prepare(name: &str, dir: &str, linear: usize) -> Temp {
+        let files = ["pip2.mol", "fcho.mol", "ap2.mol", "clat.mol", "eps.mol"];
+        line_edit_case(
+            DIR,
+            name,
+            &format!("../sample_inputs/clathrin_pioneer/{dir}/parms.inp"),
+            &files[..4 + usize::from(linear != 0)],
+        )
+    }
+
+    fn check((tag, dir, n): (&str, &str, usize), case: &str) {
+        let name = format!("{tag}_{case}");
+        let tmp = prepare(&name, dir, n);
+        let full = case == "population";
+        let model = Model::load(tmp.input()).unwrap();
+        let model = if full {
+            model.with_serial_neighbors().unwrap()
+        } else {
+            model
+        };
+        let (ne, nf, na, nc) = match (full, n) {
+            (true, 0) => (0, 20, 20, 1),
+            (true, _) => (28, 13, 59, 192),
+            (false, _) => (
+                1 + usize::from(case.starts_with("eps_")),
+                1 + usize::from(case.starts_with("fcho_")),
+                1,
+                1,
+            ),
+        };
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            &name,
+            || {
+                if full {
+                    Simulation::new(&model, 123)
+                } else {
+                    Simulation::with_coordinates(&model, 123, tmp.0.join("coords"))
+                }
+                .unwrap()
+            },
+            |sim, counts| {
+                let (free, products) = counts.split_at(16 + n);
+                let &[fl, fu, fb, ff, m, arm, ae, af, a, b, c, x, y, z, center] = &free[1 + n..]
+                else {
+                    panic!("unexpected free sites")
+                };
+                let &[fp, ap, pair, bridge] = &products[..4] else {
+                    unreachable!()
+                };
+                let (eps, legs) = products[4..].split_at(n);
+                let &[ax, ay, az, ab, ac, bc, aa, bb, cc, excluded] = legs else {
+                    panic!("unexpected products")
+                };
+                let (attached, other) = if n > 0 {
+                    assert_eq!(free[1] + 2 * eps[0], ne);
+                    for i in 1..n {
+                        assert_eq!(free[i + 1] + eps[i], ne);
+                    }
+                    (eps[1..n - 1].iter().sum::<usize>(), eps[n - 1])
+                } else {
+                    (0, 0)
+                };
+                assert_eq!(sim.surface_bound(), fp + ap);
+                assert_eq!(sim.surface_free(), Some(free[0]));
+                assert_eq!(free[0] + fp + ap, 10000);
+                assert_eq!([fl + fp, fu + other, fb + bridge, ff + 2 * pair], [nf; 4]);
+                assert_eq!(
+                    [m + ap, arm + ax + ay + az, ae + attached, af + bridge],
+                    [na; 4]
+                );
+                assert_eq!(
+                    [
+                        a + ab + ac + 2 * aa,
+                        b + ab + bc + 2 * bb,
+                        c + ac + bc + 2 * cc,
+                        x + ax,
+                        y + ay,
+                        z + az,
+                        center
+                    ],
+                    [nc; 7]
+                );
+                assert_eq!(excluded, 0);
+                assert_eq!(sim.links().count(), products[2..].iter().sum::<usize>());
+            },
+        );
+        assert_eq!(
+            fs::read_to_string(tmp.0.join("out/observables_time.dat")).unwrap(),
+            fs::read_to_string(tmp.0.join("obs")).unwrap(),
+            "{name}"
+        );
+    }
+
+    #[test]
+    fn capture_escape_and_bridge() {
+        for v in VARIANTS {
+            for case in [
+                "far",
+                "wall",
+                "capture",
+                "escape",
+                "bridge_held",
+                "bridge_cycle",
+            ] {
+                check(v, case);
+            }
+        }
+    }
+    #[test]
+    fn symmetric_contacts() {
+        for v in VARIANTS {
+            for mode in ["far", "held", "cycle"] {
+                check(v, &format!("fcho_{mode}"));
+                if v.2 != 0 {
+                    check(v, &format!("eps_{mode}"));
+                }
+            }
+        }
+    }
+    #[test]
+    fn competing_sites_and_polar_roll() {
+        for v in &VARIANTS[1..] {
+            for mode in ["held", "cycle"] {
+                check(*v, &format!("pole_{mode}"));
+                for i in 1..=v.2 - 2 {
+                    check(*v, &format!("choice{i}_{mode}"));
+                }
+            }
+        }
+    }
+    #[test]
+    #[ignore = "PBS"]
+    fn serial_population_placement() {
+        for v in VARIANTS {
+            check(v, "population");
+        }
+    }
+    #[test]
+    fn reject_reused_sites_and_bent_partner() {
+        let (_, dir, n) = VARIANTS[2];
+        let tmp = prepare("four_far", dir, n);
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        for (from, to) in [
+            ("fcho(f2f", "fcho(l2apa"),
+            ("eps(d21apa", "eps(d22apa"),
+            ("ap2(a2eps", "ap2(a2fcho"),
+        ] {
+            let changed = text.replace(from, to);
+            assert_ne!(changed, text);
+            fs::write(tmp.input(), changed).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{from}");
+        }
+        fs::write(tmp.input(), text).unwrap();
+        tmp.replace("eps.mol", "-14.0000   0.0000", "-14.0000   0.1000");
+        assert!(Model::load(tmp.input()).is_err());
     }
 }
