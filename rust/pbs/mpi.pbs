@@ -22,6 +22,7 @@ rustc -V
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi.pbs "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cp -R rust/mpi/src "$run/source/rust/mpi/"
+cp --parents rust/tests/fixtures/rng/schedule.inp sample_inputs/RefinedGagSphere/R50/{parm_R50.inp,A_R50.mol} sample_inputs/clathrin_coat/cooperative_flat_clat.dir/{parms_kd100_10x.inp,clat.mol} "$run/source/"
 cp --parents rust/tests/fixtures/implicit/{cycle.inp,cycle.txt,population.inp} rust/tests/fixtures/sphere_rod/large-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol sample_inputs/testAdd/sphere/{A,M}.mol "$run/source/"
 cp --parents rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} rust/tests/fixtures/turnover/bound_parent.{inp,txt} rust/tests/fixtures/sites/{hexamer-cycle,homoTrimer-contact}.{inp,txt} sample_inputs/VALIDATE_SUITE/{homoTrimer,clock_model,hexamer}/*.mol "$run/source/"
 cp --parents rust/tests/fixtures/{independent,free_sphere}/*.inp rust/tests/fixtures/free_sphere/wall.txt rust/tests/fixtures/rigid/{box.inp,*.mol,*.links,crossing.txt} sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.mol "$run/source/"
@@ -92,6 +93,40 @@ for name in cycle population large-cycle point bound_parent hexamer-cycle homoTr
     cmp "$out/serial/restart.rsdat" "$out/resumed/restart.rsdat"
     echo "verified $name"
 done
+# Shared CLI. Queries produce a single copy of stdout.
+compare_query() {
+    "$serial" "$@" >"$run/one.txt"
+    "${launch[@]}" -np 4 "$parallel" "$@" >"$run/four.txt"
+    cmp "$run/one.txt" "$run/four.txt"
+}
+compare_segment() {
+    local key=$1
+    shift
+    "$serial" "$@" --out "$run/results/$key-serial"
+    "${launch[@]}" -np 4 "$parallel" "$@" --out "$run/results/$key-mpi"
+    diff -qr "$run/results/$key-serial" "$run/results/$key-mpi"
+    echo "compared $key"
+}
+old=sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_10x.inp
+compare_query -f "$old" --inspect
+compare_query -f "$old" --legacy-copies clat=8 --check
+external=sample_inputs/RefinedGagSphere/R50
+compare_query -f "$external/parm_R50.inp" --template "A=$external/A_R50.mol" --check
+compare_segment historical -f "$old" --legacy-copies clat=8 --seed 123 --until 5
+compare_segment schedule -f "$run/models/states/model.inp" --restart "$run/results/states/prefix/restart.rsdat" --add "$base/rng/schedule.inp" --until 8
+point=(-f "$run/models/point/model.inp" --serial-neighbors)
+compare_segment export "${point[@]}" -s 123 --coordinate "$base/pair/contact.txt" --until 3 --export-cpp
+dir="$run/results/export-mpi"
+compare_segment import "${point[@]}" --import-cpp "$dir/restart.dat" --cpp-rng "$dir/rng_state" --export-cpp
+if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/rigid/model.inp" --out "$run/invalid" --export-cpp >"$run/badexport.log" 2>&1; then
+    echo "unsupported C++ export accepted"
+    exit 1
+else
+    status=$?
+    test "$status" -ne 124
+    test ! -e "$run/invalid"
+    grep -q 'C++ export' "$run/badexport.log"
+fi
 # Mismatched ranks must fail together before the first output.
 input="$run/models/rigid/model.inp"
 if timeout 25s "${launch[@]}" -np 1 "$parallel" -f "$input" -s 123 --out "$run/unexpected" : -np 1 "$parallel" -f "$input" -s 321 --out "$run/unexpected" >"$run/disagree.log" 2>&1; then

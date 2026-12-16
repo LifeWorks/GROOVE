@@ -28,7 +28,7 @@ impl Simulation<'_> {
         self.run_segment(end, dir.as_ref(), true)
     }
 
-    fn check_cpp_export(&self) -> Result<()> {
+    pub(crate) fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
         if m.rules.pair.is_some() {
             if !m.supports_serial_pairs() {

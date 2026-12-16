@@ -59,7 +59,7 @@ impl Simulation<'_> {
     pub fn distributed_contacts(
         &self,
         cutoff: f64,
-        world: &mut impl Exchange,
+        world: &mut dyn Exchange,
     ) -> Result<Vec<Contact>> {
         if world.rank() >= world.size() {
             return Err("invalid search rank".into());
@@ -72,7 +72,7 @@ impl Simulation<'_> {
         &self,
         cutoff: f64,
         assembly: bool,
-        world: &mut impl Exchange,
+        world: &mut dyn Exchange,
     ) -> Result<Vec<Contact>> {
         let slab = Slab {
             rank: world.rank(),

@@ -1,0 +1,55 @@
+#!/bin/bash
+#PBS -N nerdss-mref
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+mpicxx --showme:version
+gsl-config --version
+git rev-parse 8159fc9
+git archive 8159fc9 src include EXEs Makefile sample_inputs/VALIDATE_SUITE/unimolecular_reverse | tar -x -C "$run/source"
+cp --parents rust/pbs/{mpi_reference.pbs,mpi_compare.py} Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp -R rust/mpi/src "$run/source/rust/mpi/"
+export CARGO_TARGET_DIR="$run/cargo"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+make -j4 mpi CFLAGS=-O0 >"$run/build.log" 2>&1
+exe="$run/source/bin/nerdss_mpi"
+test -x "$exe"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+for ranks in 1 2 4;do
+    mkdir "$run/rank$ranks"
+    (
+        cd "$run/rank$ranks"
+        base="$run/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
+        cp "$base/A.mol" .
+        sed -E 's/^[[:space:]]*nItr *=.*/    nItr = 40/;s/^[[:space:]]*timeWrite *=.*/    timeWrite = 5/;s/^[[:space:]]*trajWrite *=.*/    trajWrite = 10/' "$base/uni_reverse.inp" >short.inp
+        timeout 90s "${launch[@]}" -np "$ranks" "$exe" -f short.inp -s 123 >reference.log 2>&1
+    )
+    echo "completed $ranks"
+done
+cargo build -j1 --offline --locked
+cargo build -j1 --offline --locked --manifest-path rust/mpi/Cargo.toml
+# The C++ MPI loop includes nItr, while the Rust and C++ serial loops end one step earlier.
+sed 's/nItr = 40/nItr = 41/' "$run/rank1/short.inp" >"$run/forty.inp"
+cp "$run/rank1/A.mol" "$run/"
+args=(-f "$run/forty.inp" -s 123)
+"$run/cargo/debug/nerdss-rs" "${args[@]}" --out "$run/serial"
+for ranks in 1 2 4;do
+    "${launch[@]}" -np "$ranks" "$run/cargo/debug/nerdss-rs-mpi" "${args[@]}" --out "$run/rust$ranks"
+    diff -qr "$run/serial" "$run/rust$ranks"
+done
+python3 -B rust/pbs/mpi_compare.py "$run"
+sha256sum --check --quiet "$run/manifest.sha256"

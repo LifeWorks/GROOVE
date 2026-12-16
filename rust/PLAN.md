@@ -458,3 +458,11 @@ Assign isolated particles to the slab containing the center at step start. Repea
 ### Shared serial and MPI command line
 
 Use a common parser, model loader and restart checks. Compare argument lists before any mode-specific collective and require rank zero to be the only writer. Include structural inspection, external templates, historical counts, a schedule change, comparison-only flags and the restricted serial C++ checkpoint bridge. Verify that mismatched flags and unsupported exports fail promptly without creating output. Preserve serial help and diagnostics.
+
+### Original MPI comparison
+
+Build the unmodified 8159fc9 MPI target in a PBS job. Run the 108-particle state-only input with the same seed, model and 40 updates on one, two and four ranks. Check initial coordinates, rank totals, merged counts and histograms at each sampled time. Require invariant population and deterministic rank counts in Rust. Record disagreements with the original binary separately. Repeat with a controlled ensemble and additional models before claiming MPI parity.
+
+### Worker memory during independent motion
+
+Add an opt-in MPI mode for unlinked independent particles. Keep population changes, the RNG stream, checkpoints and serial output on rank zero. After verifying the starting snapshot, release the full population on workers. Use MPI_Alltoallv to distribute only owned transforms and return only the resulting geometry to the writer. Check packet sizes, receiver, model, iteration, particle identity, ownership and finite values. Preserve the safe library API and default replicated execution until the new path has tests for vacant slots, changes of rank count, boxes, spheres, empty ranks and errors. Measure worker and writer memory separately. The writer and initial setup still hold the full population.

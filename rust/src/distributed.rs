@@ -195,7 +195,7 @@ impl Simulation<'_> {
     fn distribute_motion(
         &mut self,
         skip: &[bool],
-        world: &mut impl Exchange,
+        world: &mut dyn Exchange,
         domain: Partition,
     ) -> Result<()> {
         let owners = self.motion_owners(domain, |i| skip[i])?;
@@ -226,7 +226,7 @@ impl Simulation<'_> {
         self.exchange_motion(world, &owners)
     }
 
-    fn exchange_motion(&mut self, world: &mut impl Exchange, owners: &[Vec<usize>]) -> Result<()> {
+    fn exchange_motion(&mut self, world: &mut dyn Exchange, owners: &[Vec<usize>]) -> Result<()> {
         let rank = world.rank();
         let mut out = header(self, owners.len(), rank, owners[rank].len());
         for &slot in &owners[rank] {
@@ -236,7 +236,7 @@ impl Simulation<'_> {
         self.merge_motion(owners, world.gather(&out)?)
     }
 
-    fn distributed_step(&mut self, world: &mut impl Exchange, domain: Partition) -> Result<()> {
+    fn distributed_step(&mut self, world: &mut dyn Exchange, domain: Partition) -> Result<()> {
         let mut trial = self.clone();
         trial.bond_changes.clear();
         if let Some(rule) = &self.model.rules.pair {
@@ -259,7 +259,7 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    fn agree(&self, world: &mut impl Exchange, end: u64) -> Result<()> {
+    fn agree(&self, world: &mut dyn Exchange, end: u64) -> Result<()> {
         let mut message = VERSION.to_vec();
         put(&mut message, end);
         put(&mut message, checksum(self.snapshot().as_bytes()));
@@ -277,8 +277,21 @@ impl Simulation<'_> {
         &mut self,
         end: u64,
         dir: impl AsRef<Path>,
-        world: &mut impl Exchange,
+        world: &mut dyn Exchange,
     ) -> Result<()> {
+        self.distributed_segment(end, dir.as_ref(), world, false)
+    }
+
+    pub(crate) fn distributed_segment(
+        &mut self,
+        end: u64,
+        dir: &Path,
+        world: &mut dyn Exchange,
+        export: bool,
+    ) -> Result<()> {
+        if export {
+            self.check_cpp_export()?;
+        }
         if world.rank() >= world.size() || end < self.iteration || end > self.model.last_iteration()
         {
             return Err("invalid rank or target iteration".into());
@@ -286,9 +299,7 @@ impl Simulation<'_> {
         let domain = Partition::new(world.size(), world.size())?;
         self.agree(world, end)?;
         if world.rank() == 0 {
-            self.run_segment_by(end, dir.as_ref(), false, |s| {
-                s.distributed_step(world, domain)
-            })?;
+            self.run_segment_by(end, dir, export, |s| s.distributed_step(world, domain))?;
         } else {
             while self.iteration < end {
                 self.distributed_step(world, domain)?;

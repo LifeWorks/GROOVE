@@ -11,6 +11,7 @@ mod assembly;
 mod binding;
 mod bonded;
 mod checkpoint;
+pub mod cli;
 mod compartment;
 mod complex;
 mod coordinates;

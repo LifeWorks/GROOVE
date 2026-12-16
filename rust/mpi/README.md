@@ -4,7 +4,7 @@
 
 ## Run the regression on this cluster
 
-From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of two expected failures. Run MPI only inside the scheduler allocation.
+From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of three expected failures. Run MPI only inside the scheduler allocation.
 
 For a custom job, use the environment and launch options in [mpi.pbs](../pbs/mpi.pbs). The example below runs inside such an allocation with the checkout as the working directory and `run` pointing to the job directory. Both output directories must be new.
 
@@ -17,7 +17,9 @@ mpiexec -np 2 "$exe" -f "$input" -s 123 --until 3 --out "$run/first"
 mpiexec -np 4 "$exe" -f "$input" -r "$run/first/restart.rsdat" --out "$run/rest"
 ```
 
-The example uses unlinked bodies. To constrain two pairs, pass `--links rust/tests/fixtures/rigid/pairs.links` on the first run. The native checkpoint preserves the links. A new link file on restart is an error. Cross-domain groups belong to the rank containing the center of their lowest-ID member. All members move together and the group is reassigned at the next step. An isolated particle's owner is determined by its own center. The MPI runner accepts `-f FILE`, `-s SEED`, `-c PDB`, `-r SNAPSHOT`, `--until ITER` and `--out DIR`. The default seed is 1. The default output directory is DATA. Restart includes the seed state, positions, states, allocation cursor and sampling order. Supplying replacement positions or a seed with a restart is an error. All processes must see identical model files and the same arguments. Rank zero writes the serial file formats. Either executable can continue the other's native snapshot.
+The example uses unlinked bodies. To constrain two pairs, pass `--links rust/tests/fixtures/rigid/pairs.links` on the first run. The native checkpoint preserves the links. A new link file on restart is an error. Cross-domain groups belong to the rank containing the center of their lowest-ID member. All members move together and the group is reassigned at the next step. An isolated particle's owner is determined by its own center. The MPI executable accepts the [serial command line](../README.md), including inspection, validation, seed and coordinate aliases, `--links`, `--template`, `--legacy-copies`, `--contacts`, `--until` and `--out`. For a continuation, use `-r SNAPSHOT` and optionally `-a FILE`. A new seed, coordinates or links would conflict with the saved state. The restrictions and warnings for `--serial-neighbors` and `--serial-add` also apply here. Reserve those switches for C++ comparisons.
+
+The bridge flags `--export-cpp`, `--import-cpp` and `--cpp-rng` apply only to supported **serial** C++ models. Use native snapshots to move between the Rust binaries. All processes must pass the same arguments in the same order and see the same files. The runner compares length-prefixed arguments before entering any mode, including help. Only rank zero writes query results and simulation files.
 
 ## Ownership and communication
 
@@ -37,6 +39,8 @@ Contact messages use `NRSC` in place of `NRSX` and population in place of record
 
 ## Limits
 
-This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. C++ MPI restart files and rank-local output formats are outside this path. The tests compare to native Rust serial trajectories. No C++ MPI equivalence is implied.
+This first path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. C++ MPI restart files and rank-local output formats are outside this path. The default regression compares to native Rust serial trajectories. The separate C++ MPI comparison has known discrepancies.
 
 The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.
+
+See the [C++ MPI comparison](../TESTING.md#c-mpi-reference) for the separate reference job. The original four-rank state-only example reports a growing population. The Rust runner preserves the original 108 particles through all 40 updates. The reference discrepancy is reproducible and its cause remains under investigation.
