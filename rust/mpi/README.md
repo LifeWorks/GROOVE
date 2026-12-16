@@ -39,7 +39,7 @@ Contact messages use `NRSC` in place of `NRSX` and population in place of record
 
 ## Limits
 
-The default path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. C++ MPI restart files and rank-local output formats are outside this path. The default regression compares to native Rust serial trajectories. The separate C++ MPI comparison has known discrepancies.
+The default path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. The C++ MPI restart and trajectory shards are unsupported. The default regression compares to native Rust serial trajectories. The separate C++ MPI comparison has known discrepancies.
 
 The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.
 
@@ -52,3 +52,16 @@ For an unlinked independent model, pass `--local-motion` to the MPI executable. 
 All ranks compare the model fingerprint and target iteration. Only the writer reads coordinates, links or a restart and initializes the simulation. Its validated start iteration is sent to the workers. Rank zero applies population events and draws the translation and rotation for each active body in serial order. It partitions this work by the current center. Two variable-length all-to-all exchanges send only each owner's work and return only that owner's results to rank zero. A worker needs no persistent particle state between steps. Rank zero retains the full population, output and checkpoint state. It also temporarily holds both old and new states for rollback. This mode still has a central memory limit, and each worker still loads the model and template files.
 
 An `NRSW` request uses the motion header with the destination rank and the number of active bodies. After each particle's site offsets are six f64 bit patterns for the translation and rotation. State labels stay with the writer. An idle rank gets a checked zero-record request. The reply is the usual `NRSX` record. Receivers validate packet checksums, header, record count, type, site count, owner and finite proposals. The writer verifies the expected ID sequence and container bounds before committing. MPI lengths and offsets have signed 32-bit limits in each direction.
+
+## Partitioned output
+
+Pass `--rank-output` for additional files beneath the output directory. This works with either motion mode. Ordinary files remain in place. The writer uses the committed frame to determine ownership. A whole component belongs to the slab of its lowest-ID particle. The unused implicit surface pool belongs to rank zero and occupied sites stay with their component. These conventions can differ from the original C++ MPI partition.
+
+| Output | Contents |
+| --- | --- |
+| `DATA/copy_numbers_time_R.dat` | Rank R's contribution to each column at every reported time |
+| `DATA/histogram_complexes_time_R.dat` | Counts of component compositions owned by rank R |
+| `mergeOUT/copy_numbers_time.dat`, `mergeOUT/histogram_complexes_time.dat` | Copies of the corresponding global tables after successful completion |
+| `PDB/R_I.cif` | Rank R's centers and sites at iteration I, including the initial frame and the PDB schedule when enabled |
+
+The CIF rows follow the C++ MPI convention. Atom numbers start at one within each file, entity IDs are stable zero-based particle IDs, labels use the first three characters and positions are shifted by half the container width on each axis. Row order is physical slot order. Empty ranks still have headers. This output deliberately excludes ghosts. It is written centrally and may be expensive for large rank counts.

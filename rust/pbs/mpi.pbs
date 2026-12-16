@@ -19,7 +19,7 @@ hostname
 git rev-parse HEAD
 mpicc --showme:version
 rustc -V
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi.pbs "$run/source/"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs} rust/pbs/mpi.pbs rust/pbs/mpi_output.py "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cp -R rust/mpi/src "$run/source/rust/mpi/"
 cp --parents rust/tests/fixtures/rng/schedule.inp sample_inputs/RefinedGagSphere/R50/{parm_R50.inp,A_R50.mol} sample_inputs/clathrin_coat/cooperative_flat_clat.dir/{parms_kd100_10x.inp,clat.mol} "$run/source/"
@@ -100,6 +100,10 @@ for name in cycle population large-cycle point bound_parent hexamer-cycle homoTr
             echo "local motion $name"
             ;;
     esac
+    extra=()
+    if [[ "$name" == growth || "$name" == wall ]];then extra+=(--local-motion);fi
+    "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --rank-output "${extra[@]}" --out "$out/shards"
+    python3 -B rust/pbs/mpi_output.py "$out/shards" "$out/serial" 4
     echo "verified $name"
 done
 # Shared CLI. Queries produce a single copy of stdout.

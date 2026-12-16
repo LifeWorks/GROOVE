@@ -1,3 +1,4 @@
+mod ranks;
 use crate::{Result, Simulation};
 use std::{
     collections::BTreeMap,
@@ -59,17 +60,32 @@ impl Simulation<'_> {
         out: &mut impl Write,
         histogram: &mut impl Write,
         dimers: &mut impl Write,
+        selection: Option<ranks::Selection<'_>>,
     ) -> io::Result<()> {
+        let include = |i: usize| selection.is_none_or(|s| s.includes(i));
+        let pool = |free| {
+            if selection.is_none_or(|s| s.rank == 0) {
+                free
+            } else {
+                0
+            }
+        };
         let time = decimal(self.iteration as f64 * self.model.dt * 1e-6);
         write!(out, "{time}")?;
         writeln!(histogram, "Time (s): {time}")?;
         write!(dimers, "{time}\t")?;
         let templates = &self.model.templates;
         if let Some(plane) = &self.model.implicit {
-            let n = self.population();
-            let bound = self.surface_bound();
+            let n = selection.map_or_else(|| self.population(), |s| s.len());
+            let bound = self
+                .sites
+                .attached
+                .iter()
+                .enumerate()
+                .filter(|(i, v)| include(*i) && **v)
+                .count();
             let free = n - bound;
-            let capacity = plane.capacity - bound;
+            let capacity = pool(plane.capacity - self.surface_bound());
             let [a, b] = [&templates[0].name, &templates[1].name];
             if capacity > 0 {
                 writeln!(histogram, "{capacity}\t{a}: 1.")?;
@@ -105,13 +121,16 @@ impl Simulation<'_> {
         let shared = plane.is_some();
         let mut histogram_counts = BTreeMap::new();
         if shared {
-            let free = self.surface_free().unwrap();
+            let free = pool(self.surface_free().unwrap());
             counts[0][0][0] = free;
             if free > 0 {
                 writeln!(histogram, "{free}\t{}: 1.", templates[0].name)?;
             }
         }
         for (i, x) in self.particles.iter().enumerate() {
+            if !include(i) {
+                continue;
+            }
             let attached = shared && self.sites.attached[i];
             if !self.complexes.linked(x.id) {
                 if attached {
@@ -140,6 +159,9 @@ impl Simulation<'_> {
             }
         }
         for group in &self.complexes.groups {
+            if !include(group[0]) {
+                continue;
+            }
             let mut composition = BTreeMap::new();
             for &slot in group {
                 *composition
@@ -171,7 +193,10 @@ impl Simulation<'_> {
                     .iter()
                     .enumerate()
                     .filter(|(idx, p)| {
-                        p.kind == i && self.sites.attached[*idx] && !self.complexes.linked(p.id)
+                        include(*idx)
+                            && p.kind == i
+                            && self.sites.attached[*idx]
+                            && !self.complexes.linked(p.id)
                     })
                     .count()
             } else {
@@ -195,6 +220,9 @@ impl Simulation<'_> {
         if let Some(rules) = &self.model.rules.pair {
             let mut products = vec![0usize; rules.entries.len()];
             for (a, b) in self.links() {
+                if !include(self.slot(a.particle)) {
+                    continue;
+                }
                 let index = rules
                     .index(
                         &self.particles[self.slot(a.particle)],
@@ -213,6 +241,9 @@ impl Simulation<'_> {
                 for (i, (p, &attached)) in
                     self.particles.iter().zip(&self.sites.attached).enumerate()
                 {
+                    if !include(i) {
+                        continue;
+                    }
                     if plane.multi() {
                         for &site in &self.sites.anchor_sites[i] {
                             counts[plane
@@ -225,6 +256,9 @@ impl Simulation<'_> {
                 }
             }
             for (a, b) in self.links() {
+                if !include(self.slot(a.particle)) {
+                    continue;
+                }
                 counts[rule.index(self, [a, b]).expect("validated product")] += 1;
             }
             for (product, n) in rule.products.iter().zip(counts) {
@@ -271,7 +305,7 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn run_segment(&mut self, end: u64, dir: &Path, export_cpp: bool) -> Result<()> {
-        self.run_segment_by(end, dir, export_cpp, Self::step)
+        self.run_segment_by(end, dir, export_cpp, None, Self::step)
     }
 
     pub(crate) fn run_segment_by(
@@ -279,6 +313,7 @@ impl Simulation<'_> {
         end: u64,
         dir: &Path,
         export_cpp: bool,
+        rank_count: Option<usize>,
         mut step: impl FnMut(&mut Self) -> Result<()>,
     ) -> Result<()> {
         if end < self.iteration || end > self.model.last_iteration() {
@@ -292,8 +327,11 @@ impl Simulation<'_> {
         if self.model.bonded_write.is_some() {
             fs::create_dir(dir.join("COMPLEXES")).map_err(io_err)?;
         }
-        if self.model.pdb_write.is_some() {
+        if self.model.pdb_write.is_some() || rank_count.is_some() {
             fs::create_dir(dir.join("PDB")).map_err(io_err)?;
+        }
+        if let Some(n) = rank_count {
+            self.start_rank_output(dir, n).map_err(io_err)?;
         }
         let mut events = crate::events::EventTables::new(dir, self).map_err(io_err)?;
         let mut counts =
@@ -335,8 +373,19 @@ impl Simulation<'_> {
             }
             if edge || i.is_multiple_of(self.model.time_write) {
                 events.record(self).map_err(io_err)?;
-                self.counts(&mut counts, &mut histogram, &mut dimers)
+                self.counts(&mut counts, &mut histogram, &mut dimers, None)
                     .map_err(io_err)?
+            }
+            if let Some(n) = rank_count {
+                let tables = edge || i.is_multiple_of(self.model.time_write);
+                let cif = i == start
+                    || self
+                        .model
+                        .pdb_write
+                        .is_some_and(|period| edge || i.is_multiple_of(period));
+                if tables || cif {
+                    self.rank_output(dir, n, tables, cif)?;
+                }
             }
             if edge || i.is_multiple_of(self.model.traj_write) {
                 self.frame(&mut traj, true).map_err(io_err)?
@@ -408,6 +457,11 @@ impl Simulation<'_> {
             }
             step(self)?;
             events.record_changes(self).map_err(io_err)?;
+        }
+        if rank_count.is_some() {
+            for name in ["copy_numbers_time.dat", "histogram_complexes_time.dat"] {
+                fs::copy(dir.join(name), dir.join("mergeOUT").join(name)).map_err(io_err)?;
+            }
         }
         Ok(())
     }

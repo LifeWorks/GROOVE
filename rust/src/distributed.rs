@@ -170,7 +170,7 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    fn motion_owners(
+    pub(crate) fn motion_owners(
         &self,
         domain: Partition,
         skip: impl Fn(usize) -> bool,
@@ -282,7 +282,7 @@ impl Simulation<'_> {
         dir: impl AsRef<Path>,
         world: &mut dyn Exchange,
     ) -> Result<()> {
-        self.distributed_segment(end, dir.as_ref(), world, false)
+        self.distributed_segment(end, dir.as_ref(), world, false, false)
     }
 
     pub(crate) fn distributed_segment(
@@ -291,6 +291,7 @@ impl Simulation<'_> {
         dir: &Path,
         world: &mut dyn Exchange,
         export: bool,
+        rank_output: bool,
     ) -> Result<()> {
         if export {
             self.check_cpp_export()?;
@@ -302,7 +303,9 @@ impl Simulation<'_> {
         let domain = Partition::new(world.size(), world.size())?;
         self.agree(world, end)?;
         if world.rank() == 0 {
-            self.run_segment_by(end, dir, export, |s| s.distributed_step(world, domain))?;
+            self.run_segment_by(end, dir, export, rank_output.then(|| world.size()), |s| {
+                s.distributed_step(world, domain)
+            })?;
         } else {
             while self.iteration < end {
                 self.distributed_step(world, domain)?;

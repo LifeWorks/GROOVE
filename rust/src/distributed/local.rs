@@ -147,6 +147,7 @@ impl Simulation<'_> {
         dir: &Path,
         team: &mut dyn Exchange,
         export: bool,
+        rank_output: bool,
     ) -> Result<usize> {
         if m.rules.pair.is_some()
             || m.assembly.is_some()
@@ -191,7 +192,9 @@ impl Simulation<'_> {
             return Err("invalid worker start".into());
         }
         let population = if let Some(mut sim) = initial {
-            sim.run_segment_by(end, dir, export, |s| s.dispatch_step(team, domain))?;
+            sim.run_segment_by(end, dir, export, rank_output.then_some(domain.ranks), |s| {
+                s.dispatch_step(team, domain)
+            })?;
             sim.population()
         } else {
             for step in start..end {

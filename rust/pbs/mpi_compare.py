@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 import sys
+from statistics import mean, stdev
 
 
 def counts(path):
@@ -26,6 +27,12 @@ def histogram(path):
 
 def compare(root):
     serial = root / "serial"
+    from mpi_output import coordinates
+    native = coordinates(root / "shards/PDB/0_0.cif")
+    original = coordinates(root / "rank1/PDB/0_0.cif")
+    assert native[:2] == original[:2] and len(native[2]) == len(original[2])
+    assert sorted(native[2]) == sorted(original[2]), "initial CIF site or particle mismatch"
+    print("one-rank CIF initial rows match by particle ID and site")
     expected = counts(serial / "copy_numbers_time.dat")
     assert [sum(row) for row in expected] == [108] * 9
     assert histogram(serial / "histogram_complexes_time.dat") == [108] * 9
@@ -54,5 +61,42 @@ def compare(root):
             print("first state difference", first * 5, states[first], expected[first])
 
 
+def ensemble(root):
+    """Paired, descriptive diagnostics. No equality assumption for C++ MPI."""
+    groups = {name: [] for name in ("serial", "rank1", "rank2", "rank4")}
+    with (root / "summary.csv").open("w", newline="") as output:
+        table = csv.writer(output)
+        table.writerow(["seed", "group", "final_total", "final_second_state", "first_population_error", "histogram_mismatches"])
+        for seed in range(201, 217):
+            path = root / str(seed)
+            for name, samples in groups.items():
+                folder = path / name
+                if name != "serial":
+                    assert (folder / "DATA/initial_crds.xyz").read_bytes() == (
+                        path / "serial/initial_crds.xyz"
+                    ).read_bytes()
+                    folder /= "mergeOUT"
+                rows = counts(folder / "copy_numbers_time.dat")
+                assert rows[0] == (108, 0)
+                totals = list(map(sum, rows))
+                first = next((5*i for i, n in enumerate(totals) if n != 108), None)
+                hist = histogram(folder / "histogram_complexes_time.dat")
+                mismatches = sum(a != b for a, b in zip(totals, hist))
+                if name == "serial":
+                    assert first is None and not mismatches
+                table.writerow([seed, name, totals[-1], rows[-1][1], first, mismatches])
+                samples.append((totals[-1], rows[-1][1], first is not None))
+    assert len({row[1] for row in groups["serial"]}) > 1
+    for name, samples in groups.items():
+        total, second, changed = zip(*samples)
+        print(name, "nonconserving", sum(changed), "of", len(total),
+              "total range", min(total), max(total),
+              "second state mean", mean(second), "SE", stdev(second)/len(total)**0.5)
+
+
 if __name__ == "__main__":
-    compare(Path(sys.argv[1]))
+    base = Path(sys.argv[1])
+    if sys.argv[2:] == ["--ensemble"]:
+        ensemble(base / "ensemble")
+    else:
+        compare(base)

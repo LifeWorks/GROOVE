@@ -64,6 +64,7 @@ pub fn run(
     let mut inspect = false;
     let mut check = false;
     let mut local_motion = false;
+    let mut rank_output = false;
     let mut args = args.into_iter();
     while let Some(flag) = args.next() {
         let mut value = || {
@@ -79,7 +80,7 @@ pub fn run(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --local-motion  Keep only assigned motion on workers for unlinked independent models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --rank-output  Add partitioned count, histogram and CIF files\n  --local-motion  Keep only assigned motion on workers for unlinked independent models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -111,12 +112,16 @@ pub fn run(
             "--out" if out.is_none() => out = Some(PathBuf::from(value()?)),
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
+            "--rank-output" if !rank_output && world.is_some() => rank_output = true,
             "--local-motion" if !local_motion && world.is_some() => local_motion = true,
             "--check" if !check => check = true,
             _ => return Err(format!("unknown or repeated argument {flag}")),
         }
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
+    if rank_output && (check || inspect || contacts.is_some()) {
+        return Err("--rank-output requires simulation output".into());
+    }
     if local_motion && (check || inspect || contacts.is_some()) {
         return Err("--local-motion requires simulation output".into());
     }
@@ -239,6 +244,7 @@ pub fn run(
             &dir,
             world.ok_or("missing MPI world")?,
             export,
+            rank_output,
         )?;
         return Ok(());
     }
@@ -302,6 +308,7 @@ pub fn run(
             &dir,
             world.ok_or("missing MPI world")?,
             export,
+            rank_output,
         )?;
         if writer {
             println!(
@@ -312,7 +319,7 @@ pub fn run(
         return Ok(());
     }
     if let Some(team) = world {
-        sim.distributed_segment(end, &dir, team, export)?;
+        sim.distributed_segment(end, &dir, team, export, rank_output)?;
     } else if export {
         sim.run_to_with_cpp(end, &dir)?;
     } else {

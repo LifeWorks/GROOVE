@@ -476,3 +476,12 @@ The first worker-memory measurement includes initialization of a full population
 Repeat the fixed-size state-only case with seeds 201 through 216 and the short state regression rates. Compare each serial Rust tree to Rust MPI on one, two and four ranks. Compare both count and histogram conservation to original MPI, recording each seed separately. Summarize means and standard errors without assuming equivalence.
 
 Add optional rank files for consumers of per-rank copy counts, complex histograms and coordinates. Assign each component to its lowest-ID member's slab to prevent double counts. Charge the unoccupied shared surface pool to rank zero only. Preserve standard serial files, check the sum of every column and histogram against merged results, and check each coordinate frame for duplicate and missing IDs. Compare one-rank initial CIF output with the original executable and document any format or ownership differences.
+
+### Downstream compatibility before cutover
+
+These checks can proceed while the outstanding numerical and MPI differences stay open. Keep the C++ executables and existing scripts available.
+
+1. Inventory file consumers and preserve the default simulator command. Add a separate offline Rust reader for the time-series operations used by the Python scripts. Take input paths explicitly, stream tables in lockstep, require consistent times and headers and reject overflow. Verify all columns against the merged output, including zeros from empty ranks. Allow a named column to be selected for plotting.
+2. Read histogram compositions by exact name and copy count, independent of type order. Support selecting a composition, summary of cluster counts and largest cluster by type, and combining rank files at identical time steps. Cover missing rows, duplicate records, truncated timestamps and multi-type groups. Use generated output and the independent Python checks as test oracles.
+3. Read centered XYZ trajectories and MPI CIF coordinates. Check molecule identifiers, frame counts and dimensions. Preserve atom ordering, variable populations and the shift between centered and positive box coordinates. Produce plot-ready series and document restrictions on older scripts.
+4. Check notebook assumptions without executing external installation or mutating examples. Inventory input generators and the C++ restart editing helpers separately. Preserve the original reference until approved cutover. Keep the unresolved solver and MPI cases listed in STATUS.md.
