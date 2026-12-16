@@ -3187,3 +3187,97 @@ mod state_pair {
         assert_eq!(native.snapshot(), resumed.snapshot());
     }
 }
+
+mod surface_order {
+    use super::*;
+    const DIR: &str = "tests/fixtures/surface_order";
+    const TEMPLATE: &str = "mem_localization/SmallBox/FastDsol/IL";
+
+    fn prepare(mode: &str, mask: &str) -> Temp {
+        let tmp = Temp::case(TEMPLATE);
+        fs::copy(Path::new(DIR).join(format!("{mode}.inp")), tmp.input()).unwrap();
+        tmp.replace(
+            "short.inp",
+            "start parameters",
+            "start parameters\n    assocDissocWrite = true",
+        );
+        for name in ["A", "B"] {
+            if mask.contains(name) {
+                let path = tmp.0.join(format!("{name}.mol"));
+                let text = fs::read_to_string(&path).unwrap();
+                let mut rows: Vec<_> = text.lines().collect();
+                let index = |site: &str| {
+                    rows.iter()
+                        .position(|s| s.split_whitespace().next() == Some(site))
+                        .unwrap()
+                };
+                let pair = index(&name.to_lowercase());
+                let anchor = index("m");
+                rows.swap(pair, anchor);
+                fs::write(path, rows.join("\n") + "\n").unwrap();
+            }
+        }
+        tmp
+    }
+
+    #[test]
+    fn reordered_roles_restore_and_log_the_declared_endpoint() {
+        for mode in ["capture", "escape", "paircycle"] {
+            let coords =
+                Path::new("tests/fixtures/localization").join(format!("implicit-{mode}.txt"));
+            for mask in ["none", "A", "B", "AB"] {
+                let tmp = prepare(mode, mask);
+                let model = Model::load(tmp.input()).unwrap();
+                let name = format!("{mask}-{mode}");
+                verify_trace(
+                    &tmp,
+                    &model,
+                    DIR,
+                    &name,
+                    || Simulation::with_coordinates(&model, 123, &coords).unwrap(),
+                    |sim, counts| {
+                        assert!(sim.snapshot().starts_with("NERDSS-RS 10 "));
+                        assert_eq!(sim.surface_bound(), counts[5] + counts[7]);
+                        assert_eq!(sim.surface_free(), Some(counts[0]));
+                        assert_eq!(sim.links().count(), counts[6]);
+                    },
+                );
+                let changes = fs::read_to_string(tmp.0.join("out/assoc_dissoc_time.dat")).unwrap();
+                let a = usize::from(mask.contains('A'));
+                let b = usize::from(mask.contains('B'));
+                let endpoints = if mode == "paircycle" {
+                    format!("A,1,{a},B,2,{b}")
+                } else {
+                    format!("A,1,{},M,0,0", 1 - a)
+                };
+                assert!(!changes.is_empty());
+                assert!(
+                    changes.lines().all(|line| line.ends_with(&endpoints)),
+                    "{name} {changes}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn reject_missing_duplicate_and_shared_anchor_roles() {
+        for (source, replacement) in [
+            (
+                "B(m) + M(m) <-> B(m!1).M(m!1)",
+                "A(m) + M(m) <-> A(m!1).M(m!1)",
+            ),
+            (
+                "A(m) + M(m) <-> A(m!1).M(m!1)",
+                "A(a) + M(m) <-> A(a!1).M(m!1)",
+            ),
+            (
+                "A(a) + B(b) <-> A(a!1).B(b!1)",
+                "A(a) + B(m) <-> A(a!1).B(m!1)",
+            ),
+        ] {
+            let tmp = prepare("escape", "A");
+            tmp.replace("short.inp", source, replacement);
+            assert!(Model::load(tmp.input()).is_err(), "{replacement}");
+        }
+    }
+}

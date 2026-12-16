@@ -20,6 +20,8 @@ pub(crate) struct Reservoir {
 }
 #[derive(Debug)]
 struct Contact {
+    product: usize,
+    site: usize,
     sphere: Option<crate::sphere::Sphere>,
     kernel: SurfaceKernel3D,
     shift: f64,
@@ -53,7 +55,13 @@ impl Reservoir {
             return Err("invalid reservoir area".into());
         }
         let contact = |kind: usize| -> Result<Contact> {
-            let p = &products[kind];
+            let (product, p) = products
+                .iter()
+                .enumerate()
+                .find(|(_, p)| p.kinds == [kind, 0])
+                .ok_or("missing surface product")?;
+            let site = p.sites[0];
+            let leg = -t[kind].sites[site].offset[2];
             if p.observable.is_some() {
                 return Err("surface observables unavailable".into());
             }
@@ -61,16 +69,14 @@ impl Reservoir {
             let kernel =
                 SurfaceKernel3D::new(t[kind].d[0] + 2. * t[0].d[0] / 3., dt, p.radius, rate)?;
             let shift = kernel.reflection_offset();
-            if shift < t[0].sites[0].offset[2]
-                || 2. * (shift + t[kind].sites[0].offset[2]) >= size[2]
-            {
+            if shift < t[0].sites[0].offset[2] || 2. * (shift + leg) >= size[2] {
                 return Err("insufficient clearance at implicit surface".into());
             }
             kernel.planar(p.radius, t[0].copies as f64 / area)?;
             let sphere = spherical.then_some(crate::sphere::Sphere {
-                site: 1,
+                site,
                 radius: size[0] * 0.5,
-                leg: t[kind].sites[0].offset[2],
+                leg,
                 lipid: t[0].sites[0].offset[2],
                 contact: p.radius,
                 shift,
@@ -83,6 +89,8 @@ impl Reservoir {
                 return Err("insufficient sphere radius for rod pair".into());
             }
             Ok(Contact {
+                product,
+                site,
                 sphere,
                 kernel,
                 shift,
@@ -104,6 +112,12 @@ impl Reservoir {
                 .ok_or("rod count overflow")?,
             contacts: [contact(1)?, contact(2)?],
         })
+    }
+    pub fn site(&self, kind: usize) -> usize {
+        self.contact(kind).site
+    }
+    pub fn product(&self, kind: usize) -> usize {
+        self.contact(kind).product
     }
     pub fn sphere(&self, kind: usize) -> Option<&crate::sphere::Sphere> {
         self.contact(kind).sphere.as_ref()
@@ -252,7 +266,7 @@ impl Simulation<'_> {
             };
             if self.rng.uniform() < probability {
                 self.sites.attached[i] = false;
-                self.log_surface(Action::Break, i, 1);
+                self.log_surface(Action::Break, i, contact.site);
                 if let Some(sphere) = &contact.sphere {
                     if n == 1 {
                         let before = self.particles[i].center;
@@ -273,7 +287,9 @@ impl Simulation<'_> {
                     continue;
                 }
                 let p = &self.particles[i];
-                let dz = plane.floor + plane.shift(self, &members) - p.offsets[1][2] - p.center[2];
+                let dz = plane.floor + plane.shift(self, &members)
+                    - p.offsets[contact.site][2]
+                    - p.center[2];
                 for j in members {
                     frozen[j] = true;
                     if n == 1 {
@@ -296,7 +312,7 @@ impl Simulation<'_> {
         }
         let p = &self.particles[i];
         let contact = plane.contact(p.kind);
-        let leg = p.offsets[1];
+        let leg = p.offsets[contact.site];
         let z = if let Some(sphere) = &contact.sphere {
             sphere.gap(p)
         } else {
@@ -347,14 +363,14 @@ impl Simulation<'_> {
                 if group.len() == 1 {
                     sphere.attach(&mut self.particles[i], &self.model.templates)?;
                 } else {
-                    sphere.align_pair(&mut self.particles, group[0], group[1])?;
+                    sphere.align_pair(&mut self.particles, group[0], group[1], plane)?;
                 }
             } else {
                 self.align_capture(i, contact.shift)?;
             }
         }
         self.sites.attached[i] = true;
-        self.log_surface(Action::Bond, i, 1);
+        self.log_surface(Action::Bond, i, plane.site(self.particles[i].kind));
         *free -= 1;
         self.sites.sizes[3 + 3 * n + usize::from(group.len() > 1)] += 1;
         self.associations.total = self
@@ -436,7 +452,8 @@ impl Simulation<'_> {
             if !attached {
                 continue;
             }
-            let height = p.center[2] + p.offsets[1][2] - plane.floor;
+            let site = plane.site(p.kind);
+            let height = p.center[2] + p.offsets[site][2] - plane.floor;
             // A second capture inherits the first site's height, even after
             // the soluble pair separates. Either contact can be the first.
             let offset = self.model.templates[0].sites[0].offset[2];
@@ -446,8 +463,8 @@ impl Simulation<'_> {
                 .any(|c| valid_height(height, c.shift, offset));
             if !valid
                 || crate::spatial::distance(
-                    p.offsets[1],
-                    self.model.templates[p.kind].sites[1].offset,
+                    p.offsets[site],
+                    self.model.templates[p.kind].sites[site].offset,
                 ) > 1e-7
             {
                 return Err("invalid attached pose".into());

@@ -48,12 +48,8 @@ impl Simulation<'_> {
             write!(out, ",{}", rule.product)?;
         }
         if let Some(rule) = &self.model.assembly {
-            let mut labels = rule.products.iter().map(|p| &p.label).collect::<Vec<_>>();
-            if self.model.before_add.is_some() {
-                labels.swap(0, 1);
-            }
-            for label in labels {
-                write!(out, ",{label}")?;
+            for product in &rule.products {
+                write!(out, ",{}", product.label)?;
             }
         }
         writeln!(out)
@@ -103,7 +99,8 @@ impl Simulation<'_> {
                     .collect()
             })
             .collect();
-        let shared = self.model.reservoir().is_some();
+        let plane = self.model.reservoir();
+        let shared = plane.is_some();
         let mut histogram_counts = BTreeMap::new();
         if shared {
             let free = self.surface_free().unwrap();
@@ -124,7 +121,7 @@ impl Simulation<'_> {
                 continue;
             }
             for (site, &state) in x.states.iter().enumerate() {
-                if attached && site == 1 {
+                if attached && plane.is_some_and(|s| site == s.site(x.kind)) {
                     continue;
                 }
                 if self.model.uses_assembly()
@@ -210,16 +207,13 @@ impl Simulation<'_> {
         }
         if let Some(rule) = &self.model.assembly {
             let mut counts = vec![0usize; rule.products.len()];
-            if shared {
+            if let Some(plane) = plane {
                 for (p, &attached) in self.particles.iter().zip(&self.sites.attached) {
-                    counts[p.kind] += usize::from(attached);
+                    counts[plane.product(p.kind)] += usize::from(attached);
                 }
             }
             for (a, b) in self.links() {
                 counts[rule.index(self, [a, b]).expect("validated product")] += 1;
-            }
-            if self.model.before_add.is_some() {
-                counts.swap(0, 1);
             }
             for n in counts {
                 write!(out, ",{n}")?;

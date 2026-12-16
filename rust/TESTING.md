@@ -672,3 +672,18 @@ cargo test --offline --locked -j1 --test coupled state_pair -- --test-threads=1
 - Adjacent groups, comma separation, lowercase state letters and a split count produce identical output and GSL states for nine points. A trailing bare count after a state group crashed the original executable during initialization in job 311842. Keep that syntax in Rust-only tests. Use explicit states for comparisons.
 - Two-point controls cover both endpoint orders, repeated release without a state change, partial association, immediate free conversion and delayed free conversion. The delayed change occurs on step four at seed 123. Reload the native snapshot before every step and compare the bond count, state totals, event files, coordinates and RNG cursor. Reject an identical-pattern target and duplicate independent changes. The additional 117-point comparison uses the original counts and rates with shorter output intervals. No bonds formed there in ten steps.
 - Probe 64 seeds each for partial association and independent changes. Compare every numbered random stream and all five output files. For seed 37 in the partial case the separation after step four is 46.769079 nm, within the 47.475800 nm search radius. The z cells differ by two with four cells across 144.22 nm. At step five the serial search skips the visit and reaches cursor 111. The complete search keeps the visit and reaches 117. The repeat job checks this difference explicitly, preserves both directories under grid-comparison, and still requires serial-neighbor agreement for every seed.
+
+### Surface rule and site order
+
+Use a completed serial reference build. Submit the comparison after the trace job finishes. The latter always uses the original C++ executable from that build.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_order.pbs
+qsub -v TRACE_JOB=312003.bcm11,SUITE=anchors rust/pbs/compare_mixed_body.pbs
+work=$(mktemp -d)
+python3 -B rust/pbs/extract_surface_order.py target/pbs/312003.bcm11 "$work/order"
+diff -qr rust/tests/fixtures/surface_order "$work/order"
+cargo test --locked --offline -j1 --test coupled surface_order -- --test-threads=1
+```
+
+The serial controls put the B attachment before the soluble pair and the A attachment last. In four versions the templates with a reversed site list are neither, A, B or both. Compare persistent attachment, repeated release and repeated soluble pair formation for each version. The extractor checks conservation after permuting the columns back, identical pair and event tables, and identical numbered RNG files. The Rust tests compare each frame with its own serial digest, restore v10 after every step, and check the endpoint numbers in the event log. Missing, duplicate and shared anchor roles must fail at load time. The v11 additions retain the old product as the first output column. Existing snapshots remain tied to the exact input files.

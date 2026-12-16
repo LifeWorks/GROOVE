@@ -610,9 +610,6 @@ impl Model {
         let mut templates = base.templates.clone();
         templates.push(new);
         reactions.extend(extra.reactions);
-        // Geometry and kinetics use soluble-pair-first indexing internally.
-        // The files keep declaration order, including the old product first.
-        reactions.swap(0, 1);
         let assembly = crate::site_rules::Assembly::localization(
             reactions,
             &templates,

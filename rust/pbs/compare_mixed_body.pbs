@@ -22,6 +22,7 @@ cargo build -j1 --offline --locked
 bad=0
 case "${SUITE:-mixed}" in
     groups) cases=(adjacent comma lower split) ;;
+    anchors) cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
     state) cases=(left right cycle partial free chance population) ;;
     mixed) cases=(population far near contact default cycle) ;;
     bound) cases=({contact,cycle,third}-{false,true}) ;;

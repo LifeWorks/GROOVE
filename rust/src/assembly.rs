@@ -1238,7 +1238,7 @@ mod localization_tests {
         let base = model.before_add.as_mut().unwrap();
         base.templates[1] = model.templates[1].clone();
         let rules = model.assembly.as_mut().unwrap();
-        for p in &mut rules.products[1..] {
+        for p in rules.products.iter_mut().filter(|p| p.kinds[1] == 0) {
             p.off = 1e15;
         }
         rules.reservoir = Some(

@@ -449,12 +449,8 @@ impl Assembly {
                     || t.dr != [0.; 3]
                     || t.planar
                     || t.mass <= 0.
-                    || t.sites[0].offset[2] <= 0.
-                    || t.sites[0].offset != [0., 0., t.sites[0].offset[2]]
-                    || t.sites[1].offset != t.sites[0].offset.map(|x| -x)
                     || t.sites.iter().any(|s| !s.states.is_empty())
             })
-            || a.sites[0].offset != b.sites[0].offset
             || m.mass <= 0.
         {
             return Err(
@@ -465,19 +461,27 @@ impl Assembly {
             .into_iter()
             .map(|row| Product::compile(row, templates, dt, true, &[]))
             .collect::<Result<Vec<_>>>()?;
-        for (product, (kinds, sites)) in
+        // The reaction list defines the output columns. Resolve the
+        // physical endpoints without changing the order of that list.
+        let radius = products[0].radius;
+        let product = |kinds| {
             products
                 .iter()
-                .zip([([ia, ib], [0, 0]), ([ia, im], [1, 0]), ([ib, im], [1, 0])])
-        {
-            if product.kinds != kinds
-                || product.sites != sites
-                || product.radius != products[0].radius
+                .find(|p| p.kinds == kinds)
+                .ok_or("expected one rod pair and one attachment per rod")
+        };
+        let pair = product([ia, ib])?;
+        let leg = a.sites[pair.sites[0]].offset[2];
+        if leg <= 0. || products.iter().any(|p| p.radius != radius) {
+            return Err("expected equal contact radii and upward soluble legs".into());
+        }
+        for (rod, kind, site) in [(a, ia, pair.sites[0]), (b, ib, pair.sites[1])] {
+            let anchor = product([kind, im])?.sites[0];
+            if rod.sites[site].offset != [0., 0., leg] || rod.sites[anchor].offset != [0., 0., -leg]
             {
-                return Err("expected soluble pair then two attachments with equal radii".into());
+                return Err("expected opposed soluble and surface sites on equal rods".into());
             }
         }
-        let radius = products[0].radius;
         Ok(Self {
             local: true,
             reservoir: if m.implicit {

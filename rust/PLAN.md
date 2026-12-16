@@ -351,3 +351,7 @@ Compare the serial behavior of two states on one type in both particle orders. V
 2. Verify that permuting the input product declarations preserves physical observables after remapping columns. For each accepted mapping, exercise release, capture and restart with the original v10 fixtures. Check event logging, counting and angle projection for any additional hard-coded endpoint indices.
 3. Add a single explicit rigid template with one anchor and spectator sites. Collect independent serial controls for both a free and an attached body. Compute surface drag from the actual members. Check the geometry of all spectator coordinates on restore and after rotation. Only widen the parser after the runtime checks pass.
 4. Extend the secondary inventory one supported combination at a time. The current 22 implicit-template failures cover several different model shapes. Multiple anchors, surface clusters, stateful templates and compartment geometry each need separate validation.
+
+### One rigid body type with a single planar anchor
+
+Start with the implicit plane, isotropic translation, no rotation during free motion and one downward-facing site. Keep the other points rigid while projecting the body, moving along the plane, reflecting at box walls and releasing. Use an asymmetric noncoplanar test shape to expose changes to any coordinate and to detect reflections in checkpoint validation. Measure changes to the rotation stream before enabling rotational diffusion. Check activation and release with the anchor at more than one site index.

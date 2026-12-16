@@ -465,8 +465,9 @@ impl Simulation<'_> {
                 plane.staged.ok_or("missing capture constraints")?,
             )
         } else {
-            let product = &self.model.assembly.as_ref().unwrap().products[p.kind];
-            (1, product.radius, product.angles)
+            let plane = self.model.reservoir().ok_or("missing implicit surface")?;
+            let product = &self.model.assembly.as_ref().unwrap().products[plane.product(p.kind)];
+            (plane.site(p.kind), product.radius, product.angles)
         };
         let origin = [p.center[0] + 0.1, p.center[1] - 0.1, floor];
         let virtual_partner = Particle {
@@ -653,10 +654,10 @@ impl Simulation<'_> {
         let anchored = groups
             .each_ref()
             .map(|g| self.model.uses_localization() && g.d[2] == 0.);
-        if let Some(sphere) = self.model.reservoir().and_then(|m| m.sphere(1)) {
-            if anchored.contains(&true) {
-                let [i, j] = ends.map(|e| self.slot(e.particle));
-                sphere.align_pair(&mut self.particles, i, j)?;
+        if let Some(plane) = self.model.reservoir().filter(|_| anchored.contains(&true)) {
+            let [i, j] = ends.map(|e| self.slot(e.particle));
+            if let Some(sphere) = plane.sphere(self.particles[i].kind) {
+                sphere.align_pair(&mut self.particles, i, j, plane)?;
                 self.complexes = graph;
                 return Ok(());
             }

@@ -151,7 +151,13 @@ impl Sphere {
 
     /// The supported pair has parallel, equal legs and a perpendicular
     /// soluble bond. Place the two outer sites at the ends of a chord.
-    pub fn align_pair(&self, particles: &mut [Particle], i: usize, j: usize) -> Result<()> {
+    pub fn align_pair(
+        &self,
+        particles: &mut [Particle],
+        i: usize,
+        j: usize,
+        plane: &crate::reservoir::Reservoir,
+    ) -> Result<()> {
         let [a, b] = [i, j].map(|k| particles[k].center);
         let normal = radial(plus(a, b), 1.)?;
         let delta: Vec3 = std::array::from_fn(|k| b[k] - a[k]);
@@ -163,8 +169,9 @@ impl Sphere {
         for (index, sign) in [(i, -1.), (j, 1.)] {
             let p = &mut particles[index];
             p.center = std::array::from_fn(|k| height * normal[k] + sign * axis[k]);
-            p.offsets[0] = normal.map(|x| -self.leg * x);
-            p.offsets[1] = normal.map(|x| self.leg * x);
+            let site = plane.site(p.kind);
+            p.offsets[site ^ 1] = normal.map(|x| -self.leg * x);
+            p.offsets[site] = normal.map(|x| self.leg * x);
         }
         Ok(())
     }
