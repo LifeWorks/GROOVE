@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N nerdss-longsph
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ref="$PWD/target/pbs/${SOURCE_JOB:?supply serial reference job ID}"
+test -x "$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+sha256sum "$ref/bin/nerdss"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{long_sphere,sphere_rod,point_reference,extract}.py sample_inputs/testAdd/sphere/{,1/}{*.mol,parms.inp} "$run/source"
+cp -R rust/src "$run/source/rust"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$run/manifest.sha256"
+cargo build -j1 --offline --locked
+python3 -B rust/pbs/long_sphere.py "$run" "$ref/bin/nerdss" "$run/cargo/debug/nerdss-rs"
+cat "$run/summary.tsv"
+sha256sum --check --quiet "$run/manifest.sha256"

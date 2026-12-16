@@ -34,11 +34,16 @@ for case in 1 108 rapid; do
     (
         cd "$job"
         "$ref/bin/nerdss" -f short.inp -s 123 >fresh.log 2>&1
-        "$run/cargo/debug/nerdss-rs" -f short.inp -s 123 --until 17 --export-cpp --out out
-        cmp RESTARTS/rng_state17 out/rng_state
+        "$run/cargo/debug/nerdss-rs" -f short.inp -s 123 --until 39 --export-cpp --out out
+        cmp DATA/rng_state out/rng_state
+        for step in 17 34; do
+            cmp "RESTARTS/rng_state$step" "out/RESTARTS/rng_state$step"
+            grep -qx "currItr = $step" "out/RESTARTS/restart$step.dat"
+        done
         cp RESTARTS/restart17.dat serial/restart.dat
         cp RESTARTS/rng_state17 serial/rng_state
-        cp out/{restart.dat,rng_state} native/
+        cp out/RESTARTS/restart17.dat native/restart.dat
+        cp out/RESTARTS/rng_state17 native/rng_state
         for variant in serial native; do
             (cd "$variant" && "$ref/bin/nerdss" -r restart.dat -s 123 >restart.log 2>&1)
         done

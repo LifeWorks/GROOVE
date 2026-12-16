@@ -1,6 +1,6 @@
 # 断点恢复记录
 
-第 7s 阶段已验证只调整运行时长与输出间隔的原生续跑。VALIDATE_SUITE 模型校验 23/23，结构校验 23/23。点模型检查点为 v4，双站点为 v5，记录转移时为 v6，更多站点为 v7，单类型隐式面为 v8，显式膜定位为 v9，隐式膜定位为 v10，盒内添加后为 v11。薄盒仍存在已记录的轨迹差异。完整仓库迁移仍在进行。基线是 `8159fc9`。原 C++ 源码、Makefile、CMake、MPI 入口和样例未改动。Rust 工作保存在本地 rust-rewrite 分支。退出后应回到同一工作区，先检查当前分支及未提交的改动。
+第 7t 阶段已验证运行中按步编号导出 C++ 检查点与 GSL 随机流。VALIDATE_SUITE 模型校验 23/23，结构校验 23/23。点模型检查点为 v4，双站点为 v5，记录转移时为 v6，更多站点为 v7，单类型隐式面为 v8，显式膜定位为 v9，隐式膜定位为 v10，盒内添加后为 v11。薄盒仍存在已记录的轨迹差异。完整仓库迁移仍在进行。基线是 `8159fc9`。原 C++ 源码、Makefile、CMake、MPI 入口和样例未改动。Rust 工作保存在本地 rust-rewrite 分支。退出后应回到同一工作区，先检查当前分支及未提交的改动。
 
 ## 重新进入
 
@@ -12,7 +12,7 @@ cat rust/PLAN.md rust/STATUS.md
 cargo test --locked --offline -j 1 -- --test-threads=1
 ```
 
-打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。文档里的七段续跑示例已经实测。若目录中仍有 PBS 日志，先查 `tail target/pbs/311720.bcm11/job.log` 和 `tail target/pbs/311719.bcm11/job.log`。本项目已记录的验证作业均已完成。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
+打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。文档里的七段续跑示例已经实测。若目录中仍有 PBS 日志，先查 `tail target/pbs/311725.bcm11/job.log` 和 `tail target/pbs/311723.bcm11/job.log`。第 7t 阶段及之前记录的验证作业均已结束。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
 
 ## 独立粒子串行版基线
 
@@ -209,6 +209,12 @@ cargo test --locked --offline -j 1 -- --test-threads=1
 - C++ PBS `311719.bcm11` 用 1 和 108 个点在第 39 步续跑至 59，与未中断运行的计数、轨迹和 GSL 文件一致。Rust 逐帧核对第 42、49、56、59 步和全部计数、末步 GSL 文件，并核对原生重启状态。点对模型另测两次延长、改变输出间隔及无效输入拒绝。
 - PBS `311720.bcm11` 通过 215 项，exit=0，清单与源码一致。轻量测试 180 项、严格 Clippy、格式、rustdoc 和文档示例通过。
 
+## 第 7t 阶段实现与验收
+
+- 第 7s 阶段保存在 `ad8f40f`。指定 `--export-cpp` 时按 checkPoint 先发布带步号的 GSL 文件，再发布同编号文本检查点。中途退出后优先用 restart.rsdat 续跑 Rust，跨程序恢复只使用完整的同一步文件对。保持原有独立单站点状态切换模型限制。
+- PBS `311722.bcm11` 中 C++ 回读 Rust 第 17 步的编号文件后，三组短轨迹和随机流对照通过。PBS `311723.bcm11` 实测 run.pbs 的 IMPORT_CPP、CPP_RNG、EXPORT_CPP，第 34 步和末步的五个文件与连续运行逐字节相同。
+- PBS `311725.bcm11` 通过 217 项，exit=0，两份源码清单均已核对。轻量测试 182 项、严格 Clippy、格式、rustdoc 通过。
+
 ## 下一阶段
 
-第 7t 阶段计划为 `--export-cpp` 增加按步编号的检查点和配对 GSL 状态，并在 PBS 上用 C++ 回读。后续仍有更一般的串行规则、几何、输入输出和旧格式、长程统计、MPI 和工具。大计算继续用 PBS。
+第 7u 阶段使用 `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/long_sphere.pbs`。作业 `311726.bcm11` 已提交，检查 job.log、summary.tsv 及出错目录内的 output.log，再处理可能的长程差异。后续仍有更一般的串行规则、几何、输入输出和旧格式、长程统计、MPI 和工具。大计算继续用 PBS。

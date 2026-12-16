@@ -271,3 +271,64 @@ fn schedule_extension_matches_serial_suffix_and_checkpoint_stream() {
         assert!(Simulation::restore(&base, after.join("restart.rsdat")).is_err());
     }
 }
+
+#[test]
+fn numbered_pairs_can_resume_at_every_checkpoint() {
+    for n in [1, 108] {
+        let tmp = setup(n);
+        let model = Model::load(tmp.input()).unwrap();
+        let mut full = Simulation::new(&model, 123).unwrap();
+        let dir = tmp.0.join("full");
+        full.run_to_with_cpp(39, &dir).unwrap();
+        let archive = dir.join("RESTARTS");
+        assert_eq!(fs::read_dir(&archive).unwrap().count(), 4);
+        for step in [17, 34] {
+            let data = archive.join(format!("restart{step}.dat"));
+            let state = archive.join(format!("rng_state{step}"));
+            assert!(
+                fs::read(&state).unwrap()
+                    == fs::read(fixture(n, &format!("rng{step}.bin"))).unwrap()
+            );
+            let mut split = Simulation::import_cpp_with_rng(&model, data, state).unwrap();
+            assert_eq!(split.iteration(), step);
+            let out = tmp.0.join(format!("continued-{step}"));
+            split.run_to_with_cpp(39, &out).unwrap();
+            assert_eq!(split.snapshot(), full.snapshot());
+            assert!(
+                fs::read(dir.join("restart.dat")).unwrap()
+                    == fs::read(out.join("restart.dat")).unwrap()
+            );
+            assert_eq!(
+                fs::read_dir(out.join("RESTARTS")).unwrap().count(),
+                if step == 17 { 2 } else { 0 }
+            );
+        }
+    }
+}
+
+#[test]
+fn explicit_export_uses_default_interval_and_skips_start() {
+    let tmp = setup(1);
+    tmp.replace("short.inp", "RNGwrite = true", "RNGwrite = false");
+    tmp.replace("short.inp", "checkPoint = 17", "");
+    let model = Model::load(tmp.input()).unwrap();
+    let mut s = Simulation::new(&model, 123).unwrap();
+    s.run_to_with_cpp(4, tmp.0.join("first")).unwrap();
+    let mut split = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+    split.run_to_with_cpp(4, tmp.0.join("zero")).unwrap();
+    assert!(!tmp.0.join("zero/RESTARTS").exists());
+    assert_eq!(split.snapshot(), s.snapshot());
+    split.run_to_with_cpp(9, tmp.0.join("second")).unwrap();
+    for (out, step) in [("first", 4), ("second", 8)] {
+        let archive = tmp.0.join(out).join("RESTARTS");
+        assert_eq!(fs::read_dir(&archive).unwrap().count(), 2);
+        let text = archive.join(format!("restart{step}.dat"));
+        let state = archive.join(format!("rng_state{step}"));
+        let imported = Simulation::import_cpp_with_rng(&model, text, state).unwrap();
+        assert_eq!(imported.iteration(), step);
+    }
+    let mut direct = Simulation::new(&model, 123).unwrap();
+    direct.run_to(9, tmp.0.join("native")).unwrap();
+    assert!(!tmp.0.join("native/RESTARTS").exists());
+    assert_eq!(direct.snapshot(), split.snapshot());
+}

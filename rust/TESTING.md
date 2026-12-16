@@ -148,7 +148,7 @@ The extractor stores the exact input and C++-only digests in tests/fixtures/swee
 
 Run `cargo test --locked --offline -j 1 --test serial validation_inventory` for a fast inventory check without initializing any populations. The test discovers non-backup .inp files under sample_inputs/VALIDATE_SUITE, sorts by relative path and compares both declaration counts and the first model validation result with [validation.tsv](tests/fixtures/inventory/validation.tsv). Missing and new paths fail the check. Review a changed diagnostic before updating its row. Use `ok` only after adding independent execution and restart tests. It indicates that the model compiles and makes no claim about running the requested duration.
 
-The five remaining rejected inputs are membrane localization networks. Three use offset sites on explicit surface particles. Two combine soluble reactions with a shared implicit surface. All require coupled control of 3D, mixed and planar encounters.
+All 23 validation inputs now pass model validation, including three explicit and two implicit membrane localization networks. See the separate secondary inventory for the rest of the repository.
 
 ### State-specific pairs
 
@@ -332,7 +332,7 @@ The reference job uses the serial executable at seed 123 with 1 and 108 independ
 
 ### Serial reader verification
 
-Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/export.pbs` with a successful reference build ID. Require verified messages for 1, 108 and rapid, followed by exit=0. The job exports Rust at step 17 and runs C++ twice in fresh directories, once from each writer. Compare all five output files byte for byte. Compare the trajectory suffix, common count rows and final stream with the uninterrupted serial run. The rapid case increases both rates and requires mixed states. C++ may warn about the absence of an earlier trajectory in the fresh directories. Grid cell IDs can differ at the boundary as the serial writer records pre-move cells. Use the reconstructed trajectory for comparison.
+Submit `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/export.pbs` with a successful reference build ID. Require verified messages for 1, 108 and rapid, followed by exit=0. The job runs Rust to step 39, compares the GSL streams at 17, 34 and 39 and runs C++ twice in fresh directories, once from each writer’s numbered checkpoint at step 17. Compare all five output files byte for byte. Compare the trajectory suffix, common count rows and final stream with the uninterrupted serial run. The rapid case increases both rates and requires mixed states. C++ may warn about the absence of an earlier trajectory in the fresh directories. Grid cell IDs can differ at the boundary as the serial writer records pre-move cells. Use the reconstructed trajectory for comparison.
 
 ### Two-site rods in a sphere
 
@@ -393,3 +393,7 @@ cargo test --offline --locked -j1 --test schedule --test gsl -- --test-threads=1
 ```
 
 Use matching completed job IDs. The serial job compares a scheduled restart at step 39 against an uninterrupted run to 59 for 1 and 108 points. Require identical final streams and scheduled states at steps 44 and 55. Compare common count rows and trajectory bytes at 42, 49, 56 and 59. Rust also writes an initial XYZ at 39. The native runs must have identical snapshots after the extension and after direct execution. The pair test extends twice with different sampling schedules. Check that the original model fingerprint is still required, a changed time step is rejected and no files are created on invalid input.
+
+### Numbered C++ export
+
+The GSL tests resume both numbered checkpoint pairs at steps 17 and 34 for each population. They verify that the boundary is skipped on resumption and that the text, GSL and native terminal files match. The no-RNGwrite case checks the default interval at steps 4 and 8, including a zero-step continuation and an ordinary run without export. To exercise the scheduler wrapper, run the numbered import example in README.md with the successful export job ID. Compare restart.rsdat, restart.dat, rng_state and both files at step 34 against the original Rust output. The restarted directory should contain no numbered checkpoint at 17.

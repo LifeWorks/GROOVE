@@ -45,7 +45,7 @@ A successful comparison prints nothing. The default output is a new directory na
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
 - Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for box volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
-- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files outside the supported box extension. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
+- The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces, MPI and add files beyond the parameter schedules and two-type extensions described below. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
 ## Experimental reversible point pairs
 
@@ -386,7 +386,7 @@ Only the little-endian LP64 MT19937 format used on the reference cluster is supp
 
 ### Exporting a serial restart
 
-Use `--export-cpp` for one template of independent single-site point particles with single-character internal states and state changes only. The final output directory gets `restart.dat` and its matching `rng_state` even if RNGwrite is disabled. For native continuation use `restart.rsdat`. For serial C++ continuation copy both legacy files into a new working directory and run `nerdss -r restart.dat -s 123` there on a compute node. Keep the pair together. The grid is rebuilt on load and some unused metadata may differ from serial output.
+Use `--export-cpp` for one template of independent single-site point particles with single-character internal states and state changes only. The final output directory gets `restart.dat` and its matching `rng_state` even if RNGwrite is disabled. Export also writes `RESTARTS/restartN.dat` and `RESTARTS/rng_stateN` on each checkPoint iteration after the starting step, using the same default interval as RNGwrite. Allow space for one text checkpoint and 5,000 bytes per interval. After an interruption use the latest complete numbered pair. Ignore temporary files and orphan streams. Rename the matched pair to restart.dat and rng_state when staging it for C++. For native continuation use `restart.rsdat`. For serial C++ continuation copy both legacy files into a new working directory and run `nerdss -r restart.dat -s 123` there on a compute node. Keep the pair together. The grid is rebuilt on load and some unused metadata may differ from serial output.
 
 ```bash
 work=$(mktemp -d target/roundtrip.XXXXXX)
@@ -408,6 +408,13 @@ input=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
 job=$(qsub -v INPUT="$input",SEED=123,UNTIL=1000 rust/pbs/run.pbs)
 qstat "$job"
 tail "target/pbs/$job/job.log"
+```
+
+Use `EXPORT_CPP=1` with run.pbs to export checkpoints from a supported state-change run. To resume a serial checkpoint supply `IMPORT_CPP` and `CPP_RNG` together with INPUT. Omit SEED, RESTART, ADD, LINKS and COORDINATES. Both checkpoint paths must refer to the same iteration. The following example uses a completed export regression job ID.
+
+```bash
+d=target/pbs/311722.bcm11/1
+qsub -v INPUT="$d/short.inp",IMPORT_CPP="$d/out/RESTARTS/restart17.dat",CPP_RNG="$d/out/RESTARTS/rng_state17",EXPORT_CPP=1,UNTIL=39 rust/pbs/run.pbs
 ```
 
 These are independent jobs. The reference script also builds Rust in release mode and runs the paired 24-seed comparison. It needs Python 3, GSL and /usr/bin/time. Use `validation.pbs` for the routine suite against the checked-in references. For fresh population traces, run [the population comparison](TESTING.md#population-and-symmetric-pair-references) after the reference job finishes. Submit only the ones needed. The run script uses a single CPU, 4 GB and a one-hour wall limit by default. Adjust resources with qsub for the actual workload. New jobs can also use `LINKS` and `COORDINATES` for initial geometry. Omit both on restart. For a continuation supply `RESTART=target/pbs/JOBID/DATA/restart.rsdat` instead of SEED and raise UNTIL. Set restartWrite in the original input to fit the expected interruption window. An omitted UNTIL runs to the input's last iteration. Inspect job.log for exit=0 and warnings. Preserve important results outside target before using cargo clean. Routine tests use only checked-in inputs and compact reference records.

@@ -223,3 +223,8 @@ First compare the original 117-point rectangular example over a short interval a
 1. During optional C++ export, preserve numbered restart and GSL pairs at absolute checkPoint iterations. Use the normal default period if omitted. Skip the starting checkpoint on continuation. Publish the uniquely numbered stream before making its text restart visible. Preserve the rolling native checkpoint and keep the default output footprint unchanged.
 2. Exercise interrupted and zero-step segments, import all numbered pairs, and verify the original serial reader on PBS against an uninterrupted run. Add explicit PBS run support for exporting these pairs and for importing a matched C++ checkpoint and state.
 3. Assess remaining parser, geometry, output and MPI gaps and identify independent regression cases for the next features.
+
+## Stage 7u verification order
+
+1. Stress the two-site spherical motion and repeated release path over 1,000 steps and multiple random seeds on PBS. Track both radii, containment of all sites, rigid lengths, occupancy, repeated transitions and native restart identity. Include a persistent capture control. Record coordinate deviations separately from state and stream differences.
+2. Keep the serial executable independent. Freeze source and inputs for both sides and record failures without deleting partial results. Investigate any replay failure or systematic bias before broadening the solver. Keep small deterministic regressions in Cargo and run population and multi-seed workloads only on PBS.

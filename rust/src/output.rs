@@ -259,7 +259,10 @@ impl Simulation<'_> {
     /// Write one self-contained segment to a new directory. Both endpoints
     /// are emitted exactly once, including when the segment has zero steps.
     pub fn run_to(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
-        let dir = dir.as_ref();
+        self.run_segment(end, dir.as_ref(), false)
+    }
+
+    pub(crate) fn run_segment(&mut self, end: u64, dir: &Path, export_cpp: bool) -> Result<()> {
         if end < self.iteration || end > self.model.last_iteration() {
             return Err("target iteration out of range".into());
         }
@@ -339,17 +342,16 @@ impl Simulation<'_> {
                 self.pdb(&mut pdb).map_err(io_err)?;
                 pdb.flush().map_err(io_err)?;
             }
-            if self.model.rng_write
-                && i > start
-                && i.is_multiple_of(self.model.checkpoint.unwrap_or((self.model.n / 10).max(1)))
-            {
+            let archive = i > start
+                && i.is_multiple_of(self.model.checkpoint.unwrap_or((self.model.n / 10).max(1)));
+            if archive && self.model.rng_write && !export_cpp {
                 self.rng
                     .save_gsl(&dir.join("RESTARTS"), &format!("rng_state{i}"))
                     .map_err(io_err)?;
             }
             if edge
                 || i.is_multiple_of(self.model.restart_write)
-                || self.model.checkpoint.is_some_and(|c| i.is_multiple_of(c))
+                || (archive && (export_cpp || self.model.checkpoint.is_some()))
             {
                 if let Some((_, writer)) = &mut transitions {
                     writer.flush().map_err(io_err)?;
@@ -359,12 +361,21 @@ impl Simulation<'_> {
                 histogram.flush().map_err(io_err)?;
                 counts.flush().map_err(io_err)?;
                 traj.flush().map_err(io_err)?;
-                if self.model.rng_write && (edge || i.is_multiple_of(self.model.restart_write)) {
+                if self.model.rng_write
+                    && !(export_cpp && i == end)
+                    && (edge || i.is_multiple_of(self.model.restart_write))
+                {
                     self.rng.save_gsl(dir, "rng_state").map_err(io_err)?;
                 }
                 self.save(dir).map_err(io_err)?;
             }
+            if export_cpp && archive {
+                self.publish_cpp(dir, true).map_err(io_err)?;
+            }
             if i == end {
+                if export_cpp {
+                    self.publish_cpp(dir, false).map_err(io_err)?;
+                }
                 break;
             }
             self.step()?;

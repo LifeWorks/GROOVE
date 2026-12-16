@@ -14,13 +14,11 @@ fn vector(out: &mut impl Write, [x, y, z]: Vec3) -> io::Result<()> {
 impl Simulation<'_> {
     /// Run a segment with the usual native checkpoint and a final serial
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
-    /// for C++ continuation. Supports a single type of unlinked stateful points.
+    /// for C++ continuation. Also publish numbered pairs at checkPoint
+    /// intervals. Supports a single type of unlinked stateful points.
     pub fn run_to_with_cpp(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
         self.check_cpp_export()?;
-        let dir = dir.as_ref();
-        self.run_to(end, dir)?;
-        self.publish_cpp(dir)
-            .map_err(|e| format!("{}: {e}", dir.display()))
+        self.run_segment(end, dir.as_ref(), true)
     }
 
     fn check_cpp_export(&self) -> Result<()> {
@@ -52,16 +50,26 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    fn publish_cpp(&self, dir: &Path) -> io::Result<()> {
-        let tmp = dir.join("restart.dat.tmp");
+    pub(crate) fn publish_cpp(&self, dir: &Path, numbered: bool) -> io::Result<()> {
+        let (dir, suffix) = if numbered {
+            let archive = dir.join("RESTARTS");
+            fs::create_dir_all(&archive)?;
+            (archive, self.iteration.to_string())
+        } else {
+            (dir.to_owned(), String::new())
+        };
+        let tmp = dir.join(format!("restart{suffix}.dat.tmp"));
         let mut out = BufWriter::new(fs::File::create(&tmp)?);
         self.cpp_parameters(&mut out)?;
         self.cpp_template(&mut out)?;
         self.cpp_reactions(&mut out)?;
         self.cpp_particles(&mut out)?;
         out.flush()?;
-        self.rng.save_gsl(dir, "rng_state")?;
-        fs::rename(tmp, dir.join("restart.dat"))
+        drop(out);
+        // A numbered restart is made visible only after its own stream.
+        // No earlier checkpoint uses either of these final names.
+        self.rng.save_gsl(&dir, &format!("rng_state{suffix}"))?;
+        fs::rename(tmp, dir.join(format!("restart{suffix}.dat")))
     }
 
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {

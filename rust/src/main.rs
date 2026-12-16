@@ -14,7 +14,7 @@ const HELP: &str =
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
-  --export-cpp    Write a final C++ restart and GSL stream for state-change points
+  --export-cpp    Write scheduled and final C++ restart pairs for state-change points
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
   --out           New output directory (default DATA)
