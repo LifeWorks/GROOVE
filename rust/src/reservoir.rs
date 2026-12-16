@@ -121,7 +121,7 @@ impl Reservoir {
                 site,
                 radius: size[0] * 0.5,
                 leg,
-                lipid: t[0].sites[0].offset[2],
+                lipid: crate::sphere::length(t[0].sites[0].offset),
                 contact: p.radius,
                 shift,
                 staged: Some(p.angles),
@@ -148,7 +148,8 @@ impl Reservoir {
         };
         Ok(Self {
             side_anchor,
-            symmetric_dimer: !side_anchor
+            symmetric_dimer: !spherical
+                && !side_anchor
                 && products
                     .iter()
                     .any(|p| p.kinds == [1, 1] && p.angles.theta == [Some(PI); 2]),
@@ -551,7 +552,48 @@ impl Simulation<'_> {
         }
         if n == 0 {
             if let Some(sphere) = &contact.sphere {
-                if group.len() == 1 {
+                if self.model.rotating_sphere() {
+                    let mut slots = group.clone();
+                    let pos = slots
+                        .iter()
+                        .position(|&j| j == i)
+                        .ok_or("missing capturing body")?;
+                    slots.swap(0, pos);
+                    let mut next = slots
+                        .iter()
+                        .map(|&j| self.particles[j].clone())
+                        .collect::<Vec<_>>();
+                    let separation = self.model.assembly.as_ref().unwrap().separation;
+                    if crate::angles::capture_spherical_group(
+                        &mut next,
+                        &self.model.templates,
+                        sphere,
+                    )
+                    .is_err()
+                        || next
+                            .iter()
+                            .enumerate()
+                            .any(|(k, p)| sphere.validate(p, k == 0).is_err())
+                    {
+                        self.sites.rejected[2] += 1;
+                        frozen[i] = true;
+                        return Ok(());
+                    }
+                    if self.model.templates[next[0].kind].check_overlap
+                        && next.iter().any(|p| {
+                            self.particles.iter().enumerate().any(|(k, q)| {
+                                !slots.contains(&k) && capture_overlap(p, q, separation)
+                            })
+                        })
+                    {
+                        self.sites.rejected[1] += 1;
+                        frozen[i] = true;
+                        return Ok(());
+                    }
+                    for (j, p) in slots.into_iter().zip(next) {
+                        self.particles[j] = p;
+                    }
+                } else if group.len() == 1 {
                     sphere.attach(&mut self.particles[i], &self.model.templates)?;
                 } else {
                     sphere.align_pair(&mut self.particles, group[0], group[1], plane)?;
@@ -632,11 +674,19 @@ impl Simulation<'_> {
             if let Some(sphere) = plane.sphere(proposed[0].kind) {
                 if n == 0 {
                     let step = self.rng.displacement([d; 3], plane.dt);
+                    if self.model.rotating_sphere() {
+                        let body = self.component_body(indices)?;
+                        let angles = self.rng.displacement(body.dr, plane.dt);
+                        crate::sphere::rotate_group(&mut proposed, body.center, angles);
+                    }
                     crate::sphere::reflect_group(
                         &mut proposed,
                         step,
                         sphere.radius - plane.shift(self, indices),
                     )?;
+                } else if self.model.rotating_sphere() && proposed.len() > 1 {
+                    let body = self.component_body(indices)?;
+                    sphere.move_group(&mut proposed, body.center, d, plane.dt, &mut self.rng)?;
                 } else if proposed.len() == 1 {
                     sphere.move_bound(&mut proposed[0], d, plane.dt, &mut self.rng)?;
                 } else {
@@ -683,6 +733,9 @@ impl Simulation<'_> {
         let Some(contact) = plane.optional(p.kind) else {
             return false;
         };
+        if let Some(sphere) = &contact.sphere {
+            return sphere.validate(p, true).is_ok();
+        }
         let site = contact.site;
         let height = p.center[2] + p.offsets[site][2] - plane.floor;
         // A second capture can inherit the first site's height.

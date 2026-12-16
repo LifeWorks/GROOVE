@@ -198,6 +198,11 @@ impl Product {
             && templates.len() == 3
             && templates[0].implicit
             && templates[0].sites[0].offset[2] == 0.;
+        let radial = local
+            && templates.len() == 2
+            && templates[0].implicit
+            && templates[0].sites[0].offset[0] > 0.
+            && templates[1].sites.len() == 5;
         let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
         let mut fields = row.fields;
         let exclude_bound = fields
@@ -300,6 +305,10 @@ impl Product {
             {
                 return Err("unsupported carrier-first geometry".into());
             }
+        } else if radial && surface {
+            if angles.theta != [Some(PI); 2] || angles.phi != [None; 2] || angles.omega.is_some() {
+                return Err("expected radial attachment".into());
+            }
         } else if inactive_plane
             && surface
             && fields
@@ -382,7 +391,12 @@ impl Product {
             .unwrap_or(1.1);
         let coop = if let Some(product) = inherited {
             product.cooperation
-        } else if local && !multi && !inactive_plane && !matches!(kinds, [2, 2] | [3, 3] | [4, 4]) {
+        } else if local
+            && !multi
+            && !inactive_plane
+            && !radial
+            && !matches!(kinds, [2, 2] | [3, 3] | [4, 4])
+        {
             1.
         } else {
             // ParsedRxn inherits ForwardRxn's unit cooperation default.
@@ -884,6 +898,87 @@ impl Assembly {
             local: true,
             reservoir: Some(crate::reservoir::Reservoir::new(
                 templates, dt, size, &products, false,
+            )?),
+            radius: products.iter().map(|p| p.radius).fold(0., f64::max),
+            loop_cutoff: products.iter().map(|p| p.loop_cutoff).fold(0., f64::max),
+            products,
+            separation,
+            max_move,
+        })
+    }
+
+    pub fn rotating_sphere(
+        rows: Vec<Reaction>,
+        t: &[Template],
+        dt: f64,
+        size: Vec3,
+        separation: f64,
+        max_move: f64,
+    ) -> Result<Self> {
+        let [m, b] = t else {
+            return Err("expected one spherical carrier and one body".into());
+        };
+        if !m.implicit
+            || m.sites.len() != 1
+            || m.d[0] <= 0.
+            || m.d != [m.d[0], m.d[0], 0.]
+            || m.dr != [0.; 3]
+            || m.sites[0].offset[0] <= 0.
+            || m.sites[0].offset[1..] != [0.; 2]
+            || b.implicit
+            || b.planar
+            || b.sites.len() != 5
+            || b.d[0] <= 0.
+            || b.d != [b.d[0]; 3]
+            || b.dr[0] <= 0.
+            || b.dr != [b.dr[0]; 3]
+            || max_move <= 0.
+            || t.iter().any(|x| {
+                x.transitions.is_some()
+                    || x.mass <= 0.
+                    || x.sites
+                        .iter()
+                        .any(|s| !s.states.is_empty() || s.offset == [0.; 3])
+            })
+        {
+            return Err("expected an isotropic rotating body and a radial carrier".into());
+        }
+        crate::angles::validate_pose(b, &b.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
+        let mut used = [false; 5];
+        let mut products = Vec::new();
+        for row in rows {
+            let line = row.line;
+            let p = Product::compile(row, t, dt, true, &products)
+                .map_err(|e| format!("reaction line {line}: {e}"))?;
+            if p.kinds != [1, usize::from(!products.is_empty())]
+                || p.rates[0].required != [Condition::default(); 2]
+                || p.radius >= size[0]
+                || used[p.sites[0]]
+                || (p.kinds[1] == 1 && used[p.sites[1]])
+            {
+                return Err("expected one capture and three separate bulk products".into());
+            }
+            used[p.sites[0]] = true;
+            if p.kinds[1] == 1 {
+                used[p.sites[1]] = true;
+            }
+            products.push(p);
+        }
+        if used.contains(&false) {
+            return Err("unassigned rigid site".into());
+        }
+        let a = b.sites[products[0].sites[0]].offset;
+        let leg = crate::sphere::length(a);
+        if b.sites.iter().any(|s| {
+            let v = std::array::from_fn(|k| a[k] * (size[0] * 0.5 / leg - 1.) + s.offset[k]);
+            crate::sphere::length(v) > size[0] * 0.5 + 1e-10
+        }) {
+            return Err("a site extends beyond the attachment sphere".into());
+        }
+        Ok(Self {
+            local: true,
+            reservoir: Some(crate::reservoir::Reservoir::new(
+                t, dt, size, &products, true,
             )?),
             radius: products.iter().map(|p| p.radius).fold(0., f64::max),
             loop_cutoff: products.iter().map(|p| p.loop_cutoff).fold(0., f64::max),

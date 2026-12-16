@@ -1,0 +1,10 @@
++3     checkPoint = 1
+4     nItr = 11
+6     timeWrite = 1
+7     trajWrite = 1
+9     restartWrite = 10
+22     gag : 2
+---
+ATOM      1 COM  gag     1       0.000   0.000   0.000
+ATOM      2 COM  gag     2      40.000   0.000   0.000
+---

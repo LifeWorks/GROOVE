@@ -458,6 +458,7 @@ impl AssociationAngles {
             observe(g);
         }
         let mut pole = false;
+        let mut effective_omega = self.omega;
         if let Some(target) = self.omega {
             let axis = sub(g[0].anchor(), g[1].anchor());
             let direction = unit(axis)?;
@@ -472,10 +473,20 @@ impl AssociationAngles {
             let change = if pole {
                 -target
             } else {
-                target - self.omega_now(g)?
+                let current = self.omega_now(g)?;
+                // omega_rotation uses areSameAngle at 0 and pi. Preserve
+                // the actual intermediate angle through both phi turns.
+                if (target.abs() < 1e-4 || (target - PI).abs() < 1e-4)
+                    && (target - current).abs() < 1e-4
+                {
+                    effective_omega = Some(current);
+                    0.
+                } else {
+                    target - current
+                }
             };
             turn_pair(g, 0, g[1].anchor(), axis, change)?;
-            if !pole && !matches(self.omega_now(g)?, target) {
+            if !pole && !matches(self.omega_now(g)?, effective_omega.unwrap()) {
                 return Err("inconsistent intermediate omega".into());
             }
         }
@@ -510,7 +521,7 @@ impl AssociationAngles {
                 }
             }
         }
-        if let Some(t) = self.omega {
+        if let Some(t) = effective_omega {
             // In the serial near-pole branch omega aligns the two normals
             // before the final axial phi turn changes their projection.
             let staged = self.theta.iter().zip(self.phi).any(|(t, p)| {
@@ -531,6 +542,17 @@ pub(crate) fn spherical_capture(
     templates: &[crate::input::Template],
     sphere: &crate::sphere::Sphere,
 ) -> Result<()> {
+    capture_spherical_group(std::slice::from_mut(p), templates, sphere)
+}
+
+// The contacting body is first. Stage its neighbors with the same
+// translation so every rotation acts on the complete rigid component.
+pub(crate) fn capture_spherical_group(
+    particles: &mut [Particle],
+    templates: &[crate::input::Template],
+    sphere: &crate::sphere::Sphere,
+) -> Result<()> {
+    let p = &mut particles[0];
     let radial = unit(p.center)?;
     let mut lipid = p.clone();
     lipid.kind = 0;
@@ -544,6 +566,7 @@ pub(crate) fn spherical_capture(
         add(target, axis.map(|v| v * sphere.contact)),
         p.offsets[sphere.site],
     );
+    let shift = sub(donor.center, p.center);
     let mut groups = [donor, lipid].map(|body| {
         let t = &templates[body.kind];
         Group {
@@ -554,6 +577,11 @@ pub(crate) fn spherical_capture(
             dr: t.dr[0],
         }
     });
+    for (i, body) in particles.iter().enumerate().skip(1) {
+        let mut next = body.clone();
+        next.center = add(body.center, shift);
+        groups[0].members.push((i, next));
+    }
     let angles = sphere.staged.unwrap_or(AssociationAngles {
         theta: [Some(PI); 2],
         ..Default::default()
@@ -562,6 +590,7 @@ pub(crate) fn spherical_capture(
     let pivot = groups[1].members[0].1.center;
     let outward = unit(pivot)?;
     if sphere.staged.is_none() {
+        let p = &mut particles[0];
         p.center = outward.map(|v| v * (sphere.radius - sphere.leg));
         p.offsets[0] = outward.map(|v| v * sphere.leg);
         return Ok(());
@@ -570,11 +599,16 @@ pub(crate) fn spherical_capture(
     // center, then put the binding site on the physical wall.
     restore_inward(&mut groups, pivot, outward)?;
     let anchor = groups[0].anchor();
-    p.offsets = std::mem::take(&mut groups[0].members[0].1.offsets);
-    p.center = sub(
-        unit(anchor)?.map(|v| v * sphere.radius),
-        p.offsets[sphere.site],
-    );
+    let destination = unit(anchor)?.map(|v| v * sphere.radius);
+    let delta = sub(destination, anchor);
+    for (i, mut body) in groups[0].members.drain(..) {
+        body.center = if i == 0 {
+            sub(destination, body.offsets[sphere.site])
+        } else {
+            add(body.center, delta)
+        };
+        particles[i] = body;
+    }
     Ok(())
 }
 
@@ -826,15 +860,24 @@ impl Simulation<'_> {
         };
         let mut groups = [stage(0)?, stage(1)?];
         let mut delta = sub(groups[1].anchor(), groups[0].anchor());
-        let anchored = groups
+        let mut anchored = groups
             .each_ref()
             .map(|g| self.model.uses_localization() && g.d[2] == 0.);
         if let Some(plane) = self.model.reservoir().filter(|_| anchored.contains(&true)) {
             let [i, j] = ends.map(|e| self.slot(e.particle));
             if let Some(sphere) = plane.sphere(self.particles[i].kind) {
-                sphere.align_pair(&mut self.particles, i, j, plane)?;
-                self.complexes = graph;
-                return Ok(());
+                if !self.model.rotating_sphere() {
+                    sphere.align_pair(&mut self.particles, i, j, plane)?;
+                    self.complexes = graph;
+                    return Ok(());
+                }
+                // A spherical wall has no fixed global z. Keep the captured
+                // component fixed and align its partner in three dimensions.
+                // A second anchor must still pass the radial pose check.
+                let fixed = usize::from(!anchored[0]);
+                groups[fixed].d = [0.; 3];
+                groups[1 - fixed].d = [groups[1 - fixed].d[0]; 3];
+                anchored = [false; 2];
             }
         }
         let mut projected = radius;
@@ -899,7 +942,27 @@ impl Simulation<'_> {
                 }
             }
         }
-        if state_change || self.model.surface_network() && !anchored.contains(&true) {
+        if self.model.rotating_sphere() {
+            if !groups
+                .iter()
+                .flat_map(|g| &g.members)
+                .any(|(i, _)| self.sites.attached[*i])
+            {
+                let mut moving = groups
+                    .iter()
+                    .flat_map(|g| &g.members)
+                    .map(|(_, p)| p.clone())
+                    .collect::<Vec<_>>();
+                crate::sphere::reflect_group(
+                    &mut moving,
+                    [0.; 3],
+                    self.model.sphere_radius().unwrap(),
+                )?;
+                for ((_, p), next) in groups.iter_mut().flat_map(|g| &mut g.members).zip(moving) {
+                    *p = next;
+                }
+            }
+        } else if state_change || self.model.surface_network() && !anchored.contains(&true) {
             reflect_join(&mut groups, self.model.size)?;
         }
         let separation = distance(groups[0].anchor(), groups[1].anchor());

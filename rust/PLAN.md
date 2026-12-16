@@ -431,3 +431,9 @@ The next box has an implicit plane with zero association rates, two soluble type
 ### Rotating bodies in spheres
 
 The two-source tests now cover growth, wall visits, two cross-type contacts and v20 continuation. For the remaining fresh geometry, establish the serial behavior of the historical boundary flag, free rotation and wall placement separately. Test center and site containment, surface capture, motion of attached bodies, release and joined components. Limit accepted geometries to those with tested propagation and restart. Record any reference defects separately from solver coverage.
+
+### Serial compatibility after the fresh-model inventory
+
+The secondary inventory now has 55 directly loadable fresh models, five additions, two historical inputs with explicit counts and three models with explicit file mappings. Remaining entries are an incompatible rate family after a missing template is supplied, a missing site and a continuation without a complete fresh model. Keep malformed references as negative tests. Track restart compatibility separately from fresh-model validation.
+
+Revisit repeated two-site spherical capture at both radii. Separate the initial contact, angular stages, temporary carrier alignment, placement and propagation. Require short controls and native restart checks to stay valid, compare the same 32 long histories under PBS and report the maximum drift per group. Keep the original C++ binary and reference fixtures unchanged. Continue with serial gaps, statistical validation, MPI and downstream checks before cutover.

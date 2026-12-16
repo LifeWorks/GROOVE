@@ -221,6 +221,8 @@ impl<'a> Simulation<'a> {
                 19
             } else if self.model.explicit_network() {
                 16
+            } else if self.model.rotating_sphere() {
+                21
             } else if self.model.two_sources() {
                 20
             } else if self.model.surface_network() {
@@ -295,6 +297,14 @@ impl<'a> Simulation<'a> {
         }
         let version = if version == "NERDSS-RS 11" {
             "NERDSS-RS 10"
+        } else {
+            version
+        };
+        if (version == "NERDSS-RS 21") != model.rotating_sphere() {
+            return Err("incompatible rotating sphere checkpoint".into());
+        }
+        let version = if model.rotating_sphere() {
+            "NERDSS-RS 14"
         } else {
             version
         };

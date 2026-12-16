@@ -6099,3 +6099,115 @@ mod two_sources {
         }
     }
 }
+
+mod rotate_sphere {
+    use super::*;
+    const DIR: &str = "tests/fixtures/rotate_sphere";
+    fn prepare(case: &str) -> Temp {
+        line_edit_case(
+            DIR,
+            case,
+            "../sample_inputs/gagsphere/parms.inp",
+            &["IL.mol", "gag.mol"],
+        )
+    }
+    fn check(case: &str) {
+        let tmp = prepare(case);
+        let mut model = Model::load(tmp.input()).unwrap();
+        let population = matches!(case, "population" | "release");
+        if population {
+            model = model.with_serial_neighbors().unwrap();
+        }
+        verify_trace(
+            &tmp,
+            &model,
+            DIR,
+            case,
+            || {
+                if case == "random" || population {
+                    Simulation::new(&model, 123).unwrap()
+                } else {
+                    Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap()
+                }
+            },
+            |sim, r| {
+                let n = sim.population();
+                let step = sim.iteration();
+                assert_eq!(r.len(), 10);
+                assert_eq!(
+                    r[6],
+                    usize::from(
+                        (case == "population" && step >= 6) || (case == "release" && step == 6)
+                    )
+                );
+                assert_eq!(sim.surface_bound(), r[6]);
+                assert_eq!(sim.surface_free(), Some(r[0]));
+                assert_eq!(r[0] + r[6], 500);
+                assert_eq!(
+                    [
+                        r[1] + 2 * r[7],
+                        r[2] + r[6],
+                        r[3] + 2 * r[9],
+                        r[4] + r[8],
+                        r[5] + r[8]
+                    ],
+                    [n; 5]
+                );
+                assert_eq!(r[7], usize::from(case == "equal" && step > 0));
+                assert_eq!(r[8], usize::from(case == "distinct" && step > 0));
+                assert_eq!(sim.links().count(), r[7] + r[8]);
+            },
+        );
+    }
+    #[test]
+    fn wall_rotation_and_two_body_contacts() {
+        for case in [
+            "random", "origin", "wall", "pole", "far", "equal", "distinct",
+        ] {
+            check(case);
+        }
+    }
+    #[test]
+    #[ignore = "200 rotating bodies with full restart checks on PBS"]
+    fn capture_release_and_transport() {
+        for case in ["population", "release"] {
+            check(case);
+        }
+    }
+    #[test]
+    fn require_spherical_carrier_and_complete_site_rules() {
+        let tmp = prepare("random");
+        let original = fs::read_to_string(tmp.input()).unwrap();
+        for (from, to) in [
+            ("isSphere = true", "isSphere = false"),
+            ("sphereR = 70", "sphereR = 3"),
+            ("implicitLipid = true", "implicitLipid = false"),
+            ("M_PI, M_PI, nan", "0, M_PI, nan"),
+            ("gag(rna", "gag(homo"),
+        ] {
+            assert!(original.contains(from));
+            fs::write(tmp.input(), original.replace(from, to)).unwrap();
+            assert!(Model::load(tmp.input()).is_err(), "{to}");
+        }
+    }
+    #[test]
+    fn reject_box_header_and_distorted_pose() {
+        let tmp = prepare("random");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        sim.step().unwrap();
+        let snapshot = sim.snapshot();
+        assert!(snapshot.starts_with("NERDSS-RS 21 "));
+        let path = tmp.0.join("invalid");
+        fs::write(&path, snapshot.replace("NERDSS-RS 21 ", "NERDSS-RS 14 ")).unwrap();
+        assert!(Simulation::restore(&model, &path).is_err());
+        let (_, body) = snapshot.split_once('\n').unwrap();
+        let row = body.lines().nth(2).unwrap();
+        let mut cols = row.split_whitespace().collect::<Vec<_>>();
+        cols[9] = "0.25";
+        let data = body.replacen(row, &cols.join(" "), 1);
+        let hash = digest_bytes(data.as_bytes());
+        fs::write(&path, format!("NERDSS-RS 21 {hash:016x}\n{data}")).unwrap();
+        assert!(Simulation::restore(&model, &path).is_err());
+    }
+}

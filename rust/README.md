@@ -859,3 +859,11 @@ The converted state is terminal in this model. Native v19 checkpoints keep the p
 `sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp` uses two whole-body creation rules followed by twelve pair rules. Each soluble type has one zero-rate interaction with the implicit plane. Near the wall the simulator still draws the encounter variates. The plane population remains constant and both plane products remain in the copy table.
 
 This path requires both sources in template order and excludes removal and active capture. Each source draws its count and places its new bodies before the next source draws. IDs increase without gaps. Native v20 checkpoints check the original type order and reject extra particles from a disabled source. The short comparisons exercise both separate and simultaneous growth. Large populations and full-length trajectories require PBS.
+
+### Rotating bodies with a spherical carrier
+
+`sample_inputs/gagsphere/parms.inp` combines a finite spherical surface with one isotropic, five-site rigid type. This path accepts the explicit historical `implicitLipid = true` boundary flag together with a spherical container, a radial carrier template, one radial capture rule and three separate bulk rules. It uses v21 native checkpoints. Run a validation check without allocating any particles using `target/debug/nerdss-rs --check -f sample_inputs/gagsphere/parms.inp`.
+
+Free components translate and rotate around their mass center before wall reflection. Capture aligns the contacting site with a temporary surface partner and carries its neighbors through the same rigid transform. An attached component moves along the sphere. On release of the last anchor the whole component follows the displaced site. A proposed join that violates the wall or an existing anchor is rejected. Spherical transport of an attached pair has native invariant tests. Serial comparison covers free dimers and isolated capture and release. The full million-step input remains unverified.
+
+For the original population the C++ initializer relocates one body because it tests the source site's radius against every destination site. Use `--serial-neighbors` for this comparison and for subsequent restarts of the same run. This mode can omit contacts during propagation. The default uses the full search and checks only compatible sites at placement.

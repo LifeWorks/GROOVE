@@ -104,6 +104,17 @@ pub(crate) fn reflect_group(group: &mut [Particle], mut step: Vec3, limit: f64) 
     Err("spherical reflection did not converge".into())
 }
 
+pub(crate) fn rotate_group(particles: &mut [Particle], center: Vec3, angles: Vec3) {
+    let q = euler(angles);
+    for p in particles {
+        let local = std::array::from_fn(|k| p.center[k] - center[k]);
+        p.center = plus(center, rotate(q, local));
+        for v in &mut p.offsets {
+            *v = rotate(q, *v);
+        }
+    }
+}
+
 pub(crate) fn diffuse_free(
     p: &mut Particle,
     t: &Template,
@@ -176,18 +187,29 @@ impl Sphere {
         Ok(())
     }
 
-    pub fn move_pair(&self, pair: &mut [Particle], d: f64, dt: f64, rng: &mut Rng) -> Result<()> {
+    pub fn move_group(
+        &self,
+        particles: &mut [Particle],
+        center: Vec3,
+        d: f64,
+        dt: f64,
+        rng: &mut Rng,
+    ) -> Result<()> {
         let [dx, dy, _] = rng.displacement([d, d, 0.], dt);
         rng.discard_retry_axes(false);
-        let mid = plus(pair[0].center, pair[1].center).map(|v| v * 0.5);
-        let q = transport(mid, self.translate(mid, dx, dy)?)?;
-        for p in pair {
+        let q = transport(center, self.translate(center, dx, dy)?)?;
+        for p in particles {
             p.center = rotate(q, p.center);
-            for leg in &mut p.offsets {
-                *leg = rotate(q, *leg);
+            for v in &mut p.offsets {
+                *v = rotate(q, *v);
             }
         }
         Ok(())
+    }
+
+    pub fn move_pair(&self, pair: &mut [Particle], d: f64, dt: f64, rng: &mut Rng) -> Result<()> {
+        let mid = plus(pair[0].center, pair[1].center).map(|v| v * 0.5);
+        self.move_group(pair, mid, d, dt, rng)
     }
 
     pub fn move_bound(&self, p: &mut Particle, d: f64, dt: f64, rng: &mut Rng) -> Result<()> {
@@ -246,10 +268,14 @@ impl Sphere {
     }
 
     pub fn validate(&self, p: &Particle, attached: bool) -> Result<()> {
-        if p.offsets.len() != 1 + usize::from(self.staged.is_some())
+        let rod = p.offsets.len() <= 2;
+        if self.site >= p.offsets.len()
+            || (rod && p.offsets.len() != 1 + usize::from(self.staged.is_some()))
             || !inside(p, self.radius + 1e-8)
-            || (length(p.offsets[0]) - self.leg).abs() > self.leg * 1e-8
-            || (self.staged.is_some() && length(plus(p.offsets[0], p.offsets[1])) > self.leg * 1e-8)
+            || (length(p.offsets[self.site]) - self.leg).abs() > self.leg * 1e-8
+            || (rod
+                && self.staged.is_some()
+                && length(plus(p.offsets[0], p.offsets[1])) > self.leg * 1e-8)
             || (attached
                 && (self.gap(p) > self.leg
                     || distance(p.offsets[self.site], radial(p.center, self.leg)?)

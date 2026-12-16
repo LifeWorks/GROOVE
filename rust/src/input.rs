@@ -971,6 +971,15 @@ impl Model {
         } else {
             None
         };
+        let rotating = spherical
+            && geometry.is_some()
+            && doc.molecules.len() == 2
+            && doc.reactions.len() == 4
+            && b.get("implicitlipid")
+                .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1");
+        if rotating {
+            b.remove("implicitlipid");
+        }
         require_disabled(&mut b, &["issphere", "implicitlipid"])?;
         for key in ["xbctype", "ybctype", "zbctype"] {
             if b.get(key)
@@ -986,7 +995,8 @@ impl Model {
         let explicit =
             (doc.molecules.len() == 3 && doc.reactions.len() == 10 && geometry.is_none())
                 || state_plane;
-        let allow_implicit = (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
+        let allow_implicit = rotating
+            || (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
             || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6 | 39)
             || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 14 | 41)
             || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
@@ -1070,6 +1080,18 @@ impl Model {
                 (
                     population,
                     Some(crate::site_rules::Assembly::two_sources(
+                        doc.reactions,
+                        &templates,
+                        dt,
+                        size,
+                        limit,
+                        scale,
+                    )?),
+                )
+            } else if let Some((limit, scale)) = geometry.filter(|_| rotating) {
+                (
+                    Rules::default(),
+                    Some(crate::site_rules::Assembly::rotating_sphere(
                         doc.reactions,
                         &templates,
                         dt,
@@ -1256,10 +1278,16 @@ impl Model {
     pub(crate) fn explicit_network(&self) -> bool {
         self.surface_network() && self.reservoir().is_none()
     }
+    pub(crate) fn rotating_sphere(&self) -> bool {
+        self.sphere_radius().is_some() && self.wide_sites() && self.reservoir().is_some()
+    }
     pub(crate) fn surface_network(&self) -> bool {
         self.wide_sites()
             && self.uses_localization()
-            && (self.templates.len() >= 3 || self.side_anchor() || self.multi_anchor())
+            && (self.templates.len() >= 3
+                || self.side_anchor()
+                || self.multi_anchor()
+                || self.rotating_sphere())
     }
     // v9 and v10 localized dimers use three size bins per dimension.
     pub(crate) fn event_stride(&self) -> usize {

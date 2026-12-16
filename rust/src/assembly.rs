@@ -1606,6 +1606,52 @@ mod localization_tests {
     }
 
     #[test]
+    fn rotating_sphere_preserves_bound_group() {
+        let mut m = Model::load("../sample_inputs/gagsphere/parms.inp").unwrap();
+        m.templates[1].copies = 2;
+        m.templates[1].groups[0].0 = 2;
+        let rule = m.assembly.as_ref().unwrap();
+        let surface = rule.reservoir.as_ref().unwrap();
+        for first in [0, 1] {
+            let mut sim = Simulation::new(&m, 123).unwrap();
+            sim.iteration = 1;
+            sim.particles[0].center = [0.; 3];
+            sim.particles[1].center = [1.110, -0.248, 1.344];
+            sim.bind_sites(
+                rule,
+                [Endpoint::new(0, 0), Endpoint::new(1, 0)],
+                &mut [false; 2],
+            )
+            .unwrap();
+            assert_eq!(sim.links().count(), 1);
+            let width = distance(sim.particles[0].center, sim.particles[1].center);
+            for p in &mut sim.particles {
+                p.center[2] += 62.;
+            }
+            let mut free = sim.surface_free().unwrap();
+            sim.attach(
+                surface,
+                first,
+                sim.members(first),
+                &mut [false; 2],
+                &mut free,
+            )
+            .unwrap();
+            assert_eq!(sim.surface_bound(), 1, "first {first}");
+            assert_eq!(free, 499);
+            for _ in 0..20 {
+                sim.validate_sites(rule).unwrap();
+                assert!(
+                    (distance(sim.particles[0].center, sim.particles[1].center) - width).abs()
+                        < 1e-9
+                );
+                sim.particles = sim.move_sites(&[0, 1]).unwrap();
+            }
+            sim.validate_sites(rule).unwrap();
+        }
+    }
+
+    #[test]
     fn sphere_pair_binding_transport_and_release() {
         let dir = std::path::Path::new("../sample_inputs/testAdd/sphere/1");
         let mut model = Model::load_with_add(dir.join("parms.inp"), dir.join("add.inp")).unwrap();

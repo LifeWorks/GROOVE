@@ -1,0 +1,8 @@
++3     checkPoint = 1
+4     nItr = 11
+6     timeWrite = 1
+7     trajWrite = 1
+9     restartWrite = 10
+29     offRatekb = 1e15 #kb in /s
+---
+---
