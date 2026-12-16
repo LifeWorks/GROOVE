@@ -366,7 +366,8 @@ impl Simulation<'_> {
         let rod = &model.templates[1];
         let mut released = vec![false; self.population()];
         for (i, released_now) in released.iter_mut().enumerate() {
-            if self.sites.attached[i] && self.rng.uniform() < plane.release {
+            if self.sites.attached[i] && (self.rng.uniform() < plane.release || model.force_dissoc)
+            {
                 self.sites.attached[i] = false;
                 *released_now = true;
                 self.log_surface(Action::Break, i, plane.site);
@@ -415,8 +416,12 @@ impl Simulation<'_> {
                 (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2. - lipid).abs()
             };
             if z < plane.limit {
-                let draw = self.rng.uniform() + self.rng.uniform() / 4294967296.;
-                if !was_released && available > 0 && draw < plane.kernel.planar(z, density)? {
+                let mut scan = crate::selection::Selection::new(model.force_assoc);
+                let draw = scan.draw(&mut self.rng);
+                if !was_released && available > 0 {
+                    scan.consider((), plane.kernel.planar(z, density)?, draw);
+                }
+                if scan.picked.is_some() {
                     if let (Some(sphere), Some(carrier)) = (&plane.sphere, &mut self.sites.carrier)
                     {
                         rod::attach(p, sphere, &model.templates, carrier, owns(i))?;

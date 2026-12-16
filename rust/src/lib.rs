@@ -30,6 +30,7 @@ mod plane;
 mod reaction;
 mod reservoir;
 mod rigid;
+mod selection;
 mod serial_order;
 mod simulation;
 mod site_rules;

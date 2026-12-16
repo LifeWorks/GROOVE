@@ -112,3 +112,88 @@ fn read_only_output_on_edges_and_count_schedule() {
     }
     assert!(!dir.0.join("DATA").exists());
 }
+
+#[test]
+fn diagnostic_modes_are_part_of_the_restart_identity() {
+    let dir = Temp::case("pair");
+    let start = fs::canonicalize("tests/fixtures/pair/contact.txt").unwrap();
+    let run = |args: &[&str], fresh: bool, success: bool| {
+        let mut cmd = dir.cmd();
+        cmd.args(["-f", "short.inp"]).args(args);
+        if fresh {
+            cmd.args(["-s", "123", "-c"]).arg(&start);
+        }
+        let result = cmd.output().unwrap();
+        assert_eq!(
+            result.status.success(),
+            success,
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    };
+    let a = "--debug-force-assoc";
+    let d = "--debug-force-dissoc";
+    run(&[a, d, "--out", "full"], true, true);
+    run(&[a, d, "--until", "4", "--out", "prefix"], true, true);
+    let snapshot = "prefix/restart.rsdat";
+    run(&[d, a, "-r", snapshot, "--out", "continued"], false, true);
+    assert_eq!(
+        fs::read(dir.0.join("full/restart.rsdat")).unwrap(),
+        fs::read(dir.0.join("continued/restart.rsdat")).unwrap()
+    );
+    for flags in [&[a][..], &[d], &[]] {
+        let mut args = vec!["-r", snapshot, "--out", "wrong"];
+        args.extend(flags);
+        run(&args, false, false);
+    }
+    assert!(!dir.0.join("wrong").exists());
+    for other in [a, "--inspect", "--check", "--export-cpp"] {
+        run(&[a, other], false, false);
+    }
+    run(&[d, "--contacts", "1"], false, false);
+    assert!(!dir.0.join("DATA").exists());
+}
+
+#[test]
+fn forced_events_follow_the_serial_reference() {
+    for (pair, expected) in [(true, "01111111111"), (false, "01010101010")] {
+        let dir = Temp::case(if pair { "pair" } else { "implicit_lipid" });
+        let start = if pair {
+            "pair/contact.txt"
+        } else {
+            "implicit/cycle.txt"
+        };
+        if !pair {
+            let model = fs::read_to_string("tests/fixtures/implicit/cycle.inp").unwrap();
+            fs::write(dir.input(), model.replace("1000000000.0", "0.1")).unwrap();
+        }
+        let result = dir
+            .cmd()
+            .args(["-f", "short.inp", "-s", "123", "-c"])
+            .arg(fs::canonicalize(Path::new("tests/fixtures").join(start)).unwrap())
+            .args([
+                "--debug-force-assoc",
+                "--debug-force-dissoc",
+                "--print-system-info",
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let counts = fs::read_to_string(dir.0.join("DATA/copy_numbers_time.dat")).unwrap();
+        let states = counts
+            .lines()
+            .skip(1)
+            .map(|line| line.rsplit(',').next().unwrap())
+            .collect::<String>();
+        assert_eq!(states, expected);
+        if !pair {
+            let text = fs::read_to_string(dir.0.join("DATA/system_information.dat")).unwrap();
+            assert_eq!(text.matches("Partner: implicit surface").count(), 5);
+            assert_eq!(text.matches("Implicit sites free: 3900").count(), 6);
+        }
+    }
+}

@@ -3,7 +3,7 @@ use crate::{distributed::Exchange, Document, Model, Simulation};
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
@@ -19,6 +19,8 @@ const HELP: &str =
   --import-cpp    Import C++ point-particle state with -f rules
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --export-cpp    Write scheduled and final C++ restart pairs for supported single-site points
+  --debug-force-assoc   Debug only. Select the first contact if it has positive probability
+  --debug-force-dissoc  Debug only. Force implicit surface release
   --print-system-info  Write particle and complex reports alongside count tables
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
@@ -56,6 +58,8 @@ pub fn run(
     let mut coords = None;
     let mut links = None;
     let mut cpp = None;
+    let mut force_assoc = false;
+    let mut force_dissoc = false;
     let mut system_info = false;
     let mut export = false;
     let mut cpp_rng = None;
@@ -102,6 +106,8 @@ pub fn run(
                 resolution = Some((flag.clone(), value()?))
             }
             "--links" if links.is_none() => links = Some(value()?),
+            "--debug-force-assoc" if !force_assoc => force_assoc = true,
+            "--debug-force-dissoc" if !force_dissoc => force_dissoc = true,
             "--print-system-info" if !system_info => system_info = true,
             "--export-cpp" if !export => export = true,
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
@@ -127,6 +133,9 @@ pub fn run(
         }
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
+    if (force_assoc || force_dissoc) && (inspect || check || contacts.is_some() || export) {
+        return Err("forced events require simulation output without C++ export".into());
+    }
     if system_info && (check || inspect || contacts.is_some()) {
         return Err("--print-system-info requires simulation output".into());
     }
@@ -225,6 +234,12 @@ pub fn run(
         return Err("--local-contacts requires pair or assembly rules".into());
     }
     model.system_info = system_info;
+    if force_assoc || force_dissoc {
+        model.force_events(force_assoc, force_dissoc);
+        if writer {
+            eprintln!("Diagnostic simulation with forced events. Repeat these flags on restart. Forced dissociation affects implicit surfaces only.");
+        }
+    }
     if serial_add {
         model = model.with_serial_add()?;
         if writer {

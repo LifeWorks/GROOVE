@@ -50,6 +50,8 @@ pub struct Model {
     pub(crate) serial_neighbors: bool,
     // Output only. Deliberately excluded from the restart fingerprint.
     pub(crate) system_info: bool,
+    pub(crate) force_assoc: bool,
+    pub(crate) force_dissoc: bool,
     pub(crate) cluster_overlap: bool,
     pub(crate) fingerprint: u64,
     pub(crate) serial_add: bool,
@@ -895,6 +897,8 @@ impl Model {
             implicit: None,
             assembly: Some(assembly),
             system_info: false,
+            force_assoc: false,
+            force_dissoc: false,
             serial_neighbors: false,
             cluster_overlap: base.cluster_overlap,
             fingerprint: checksum(&bytes),
@@ -1281,6 +1285,8 @@ impl Model {
             assembly,
             implicit,
             system_info: false,
+            force_assoc: false,
+            force_dissoc: false,
             serial_neighbors: false,
             cluster_overlap,
             fingerprint: checksum(&bytes),
@@ -1366,6 +1372,26 @@ impl Model {
     /// True for the experimental rigid assembly engine.
     pub fn uses_assembly(&self) -> bool {
         self.assembly.is_some()
+    }
+    // Native checkpoints must keep the same diagnostic dynamics, including
+    // when loading a pre-addition or pre-rate-change snapshot.
+    pub(crate) fn force_events(&mut self, assoc: bool, dissoc: bool) {
+        let mut mask = 0;
+        if self.force_assoc != assoc {
+            mask ^= checksum(b"debug-force-assoc");
+        }
+        if self.force_dissoc != dissoc {
+            mask ^= checksum(b"debug-force-dissoc");
+        }
+        self.force_assoc = assoc;
+        self.force_dissoc = dissoc;
+        self.fingerprint ^= mask;
+        if let Some(previous) = &mut self.before_rates {
+            previous.fingerprint ^= mask;
+        }
+        if let Some(previous) = &mut self.before_add {
+            previous.force_events(assoc, dissoc);
+        }
     }
     /// Reproduce serial restart placement (x=0 in boxes) and random draw reuse for
     /// comparison. Keep this disabled for ordinary simulations.

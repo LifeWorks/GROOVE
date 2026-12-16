@@ -67,6 +67,8 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
 | `-a`, `--add FILE` | Apply a schedule, supported point rate change or species addition with `-r`. Validate both inputs with `--check`. |
+| `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
+| `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported independent points and reversible 3D pairs. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible point pairs with their GSL stream. |
@@ -970,3 +972,20 @@ per frame. Coordinates use nm. The radius is the largest center distance
 plus that member's maximum site offset, maximized over members. Diffusion
 constants use the rigid body calculation before confinement corrections.
 This human-readable report is unsuitable as a checkpoint.
+
+### Forcing events for diagnostics
+
+Both switches deliberately change the simulation. Use them only to debug
+selection and geometry. Repeat the same flags on every native continuation.
+The CLI rejects queries and C++ export in this mode because the C++ file
+cannot record these settings.
+
+`--debug-force-assoc` first makes the ordinary selection draws, including
+visits to cleared contacts. It then picks the first contact only if its
+probability is positive. It cannot bypass geometric rejection, overlap
+tests, attachment capacity or a disabled site. This is the behavior of
+the serial executable at 8159fc9. Contact order can still differ between
+engines. `--debug-force-dissoc` forces implicit surface release and keeps
+the ordinary release draw. The active serial loop samples explicit bonds
+through its population path, which ignores this flag. A point pair
+therefore keeps its normal dissociation law even with both switches.

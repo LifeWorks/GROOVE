@@ -13,6 +13,13 @@ use crate::{
 use std::collections::BTreeMap;
 
 pub(crate) type Key = [Endpoint; 2];
+pub(crate) enum Association<'a> {
+    Pair(Key),
+    Surface(
+        &'a crate::reservoir::Reservoir,
+        &'a crate::reservoir::Contact,
+    ),
+}
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
     // Endpoints of newly separated dimers. Other sites of the two frozen
@@ -745,14 +752,13 @@ impl Simulation<'_> {
                 frozen[i] = true;
                 continue;
             }
+            let mut scan = crate::selection::Selection::new(self.model.force_assoc);
             for position in 0..=contacts.pairs.len() {
                 if let Some(plane) = &rule.reservoir {
-                    if position == contacts.surface_at {
-                        let was_frozen = frozen[i];
-                        trial.try_capture(plane, i, &mut frozen, &mut free)?;
-                        if frozen[i] && !was_frozen {
-                            break;
-                        }
+                    if position == contacts.surface_at
+                        && trial.scan_capture(plane, i, frozen[i], free, &mut scan)?
+                    {
+                        break;
                     }
                 }
                 let Some(&visit) = contacts.pairs.get(position) else {
@@ -760,7 +766,7 @@ impl Simulation<'_> {
                 };
                 // Clearing a candidate after its partner binds suppresses
                 // its reaction probability but leaves the random draw.
-                let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
+                let draw = scan.draw(&mut trial.rng);
                 let Visit::Reaction(key, _, d) = visit else {
                     continue;
                 };
@@ -784,7 +790,13 @@ impl Simulation<'_> {
                     };
                     event.probability()
                 };
-                if draw < prob {
+                if scan.consider(Association::Pair(key), prob, draw) {
+                    break;
+                }
+            }
+            match scan.picked {
+                Some(Association::Pair(key @ [a, b])) => {
+                    let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
                     selected[i] = true;
                     trial.bind_sites(rule, key, &mut frozen)?;
                     if trial.partner(a) == Some(b)
@@ -793,8 +805,18 @@ impl Simulation<'_> {
                         cleared[x] = true;
                         cleared[y] = true;
                     }
-                    break;
                 }
+                Some(Association::Surface(plane, contact)) => {
+                    trial.attach_site(
+                        plane,
+                        contact,
+                        i,
+                        trial.members(i),
+                        &mut frozen,
+                        &mut free,
+                    )?;
+                }
+                None => {}
             }
             if !selected[i] && !visited[i] && !frozen[i] {
                 let indices = trial.members(i);

@@ -589,3 +589,14 @@ population-based explicit release sampler unchanged. Separate diagnostic
 checkpoints from ordinary simulations and reject non-simulation uses.
 Test zero and positive probabilities, competing contacts, capture,
 release, native continuation, MPI consistency and selected C++ runs.
+
+### Independent point restart coverage
+
+Extend C++ checkpoint exchange to unlinked fixed populations with no
+reactions and to multiple types with independent state changes. Audit
+absolute species numbering across template boundaries and test labels
+and transition tables against the serial reader. Test fresh and imported
+execution, C++ reloading an exported file, every numbered random state,
+malformed inputs and mixed template order. Keep unsupported mobility and
+topology combinations explicit. Complete the serial argument audit for
+verbosity flags, which the baseline parser stores without further use.

@@ -21,7 +21,7 @@ pub(crate) struct Reservoir {
     contacts: Vec<Vec<Contact>>,
 }
 #[derive(Debug)]
-struct Contact {
+pub(crate) struct Contact {
     product: usize,
     site: usize,
     sphere: Option<crate::sphere::Sphere>,
@@ -378,7 +378,7 @@ impl Simulation<'_> {
                     )?
                     .dissociation(contact.off)?
                 };
-                if self.rng.uniform() < probability {
+                if self.rng.uniform() < probability || self.model.force_dissoc {
                     if plane.multi() {
                         self.sites.anchor_sites[i].remove(cursor - 1);
                         let order = &mut self.sites.order[i];
@@ -441,18 +441,19 @@ impl Simulation<'_> {
         }
         Ok(())
     }
-    pub(crate) fn try_capture(
+    pub(crate) fn scan_capture<'a>(
         &mut self,
-        plane: &Reservoir,
+        plane: &'a Reservoir,
         i: usize,
-        frozen: &mut [bool],
-        free: &mut usize,
-    ) -> Result<()> {
+        frozen: bool,
+        free: usize,
+        scan: &mut crate::selection::Selection<crate::assembly::Association<'a>>,
+    ) -> Result<bool> {
         if plane.multi() {
             // After partial release the planar path skips all reaction
             // draws. Releasing the last site switches to the bulk path.
-            if frozen[i] && self.sites.attached[i] {
-                return Ok(());
+            if frozen && self.sites.attached[i] {
+                return Ok(false);
             }
             let mut contacts: Vec<_> = plane.contacts[0]
                 .iter()
@@ -460,27 +461,26 @@ impl Simulation<'_> {
                 .collect();
             contacts.sort_by_key(|c| self.sites.order[i][c.site]);
             for c in contacts {
-                let previous = frozen[i];
-                self.try_site(plane, c, i, frozen, free)?;
-                if !previous && frozen[i] {
-                    break;
+                if self.scan_site(plane, c, i, frozen, free, scan)? {
+                    return Ok(true);
                 }
             }
         } else if !self.sites.attached[i] {
             if let Some(c) = plane.optional(self.particles[i].kind) {
-                self.try_site(plane, c, i, frozen, free)?;
+                return self.scan_site(plane, c, i, frozen, free, scan);
             }
         }
-        Ok(())
+        Ok(false)
     }
-    fn try_site(
+    fn scan_site<'a>(
         &mut self,
-        plane: &Reservoir,
-        contact: &Contact,
+        plane: &'a Reservoir,
+        contact: &'a Contact,
         i: usize,
-        frozen: &mut [bool],
-        free: &mut usize,
-    ) -> Result<()> {
+        frozen: bool,
+        free: usize,
+        scan: &mut crate::selection::Selection<crate::assembly::Association<'a>>,
+    ) -> Result<bool> {
         let p = &self.particles[i];
         let leg = p.offsets[contact.site];
         let z = if let Some(sphere) = &contact.sphere {
@@ -499,26 +499,39 @@ impl Simulation<'_> {
                 + rotational_diffusion(lipid.sites[0].offset[2], lipid.dr[2], plane.dt, true);
         let relative = d + 2. * lipid.d[0] / 3. + rotation;
         if n == 0 && z >= contact.radius + 3. * (6. * relative * plane.dt).sqrt() {
-            return Ok(());
+            return Ok(false);
         }
-        let draw = self.rng.uniform() + self.rng.uniform() / 4294967296.;
-        if frozen[i] || *free == 0 || contact.rate == 0. {
-            return Ok(());
+        let draw = scan.draw(&mut self.rng);
+        if frozen || free == 0 || contact.rate == 0. {
+            return Ok(false);
         }
         let probability = if n > 0 {
-            contact.planar(plane, d + lipid.d[0] + rotation, *free)?.0
+            contact.planar(plane, d + lipid.d[0] + rotation, free)?.0
         } else {
             let kernel = if group.len() == 1 {
                 contact.kernel
             } else {
                 SurfaceKernel3D::new(relative, plane.dt, contact.radius, contact.rate)?
             };
-            kernel.planar(z, *free as f64 / plane.area)?
+            kernel.planar(z, free as f64 / plane.area)?
         };
-        if draw >= probability {
-            return Ok(());
+        // An invalid additional anchor leaves the other contacts available
+        // in the ordinary scan. Forced selection validates the chosen site
+        // only after the scan has finished.
+        if !self.model.force_assoc
+            && draw < probability
+            && n > 0
+            && self.model.surface_network()
+            && !self.valid_anchor(i)
+        {
+            self.sites.rejected[2] += 1;
+            return Ok(false);
         }
-        self.attach_site(plane, contact, i, group, frozen, free)
+        Ok(scan.consider(
+            crate::assembly::Association::Surface(plane, contact),
+            probability,
+            draw,
+        ))
     }
     #[cfg(test)]
     pub(crate) fn attach(
@@ -538,7 +551,7 @@ impl Simulation<'_> {
             free,
         )
     }
-    fn attach_site(
+    pub(crate) fn attach_site(
         &mut self,
         plane: &Reservoir,
         contact: &Contact,

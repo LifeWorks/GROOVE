@@ -402,9 +402,10 @@ impl Simulation<'_> {
                 }
                 continue;
             }
+            let mut scan = crate::selection::Selection::new(self.model.force_assoc);
             for c in contacts {
                 let (i, j) = self.slots(c.a, c.b);
-                let draw = trial.rng.uniform() + trial.rng.uniform() / 4294967296.;
+                let draw = scan.draw(&mut trial.rng);
                 // A visited or freshly released site consumes a draw even
                 // though its probability has been cleared.
                 if slot != i || frozen[i] || frozen[j] {
@@ -427,27 +428,36 @@ impl Simulation<'_> {
                 let Some(event) = kernel.encounter(c.distance, prior)? else {
                     continue;
                 };
-                if draw < event.probability() || event.probability() == 1. {
-                    trial.join(i, j, c.distance, kernel.radius());
-                    trial.associations.total = trial
-                        .associations
-                        .total
-                        .checked_add(1)
-                        .ok_or("association counter overflow")?;
-                    retained.push((c.a, c.b));
-                    let ends = if trial.particles[i].matches(rule.reactants[0]) {
-                        [c.a, c.b]
-                    } else {
-                        [c.b, c.a]
-                    };
-                    trial.log_change(Action::Bond, ends);
-                    occupied[i] = true;
-                    occupied[j] = true;
-                    frozen[i] = true;
-                    frozen[j] = true;
+                let probability = event.probability();
+                let choice = (c, i, j, rule, kernel.radius());
+                let stop = scan.consider(
+                    choice,
+                    probability,
+                    if probability == 1. { 0. } else { draw },
+                );
+                if stop {
                     break;
                 }
                 trial.history.insert(key, event);
+            }
+            if let Some((c, i, j, rule, radius)) = scan.picked {
+                trial.join(i, j, c.distance, radius);
+                trial.associations.total = trial
+                    .associations
+                    .total
+                    .checked_add(1)
+                    .ok_or("association counter overflow")?;
+                retained.push((c.a, c.b));
+                let ends = if trial.particles[i].matches(rule.reactants[0]) {
+                    [c.a, c.b]
+                } else {
+                    [c.b, c.a]
+                };
+                trial.log_change(Action::Bond, ends);
+                occupied[i] = true;
+                occupied[j] = true;
+                frozen[i] = true;
+                frozen[j] = true;
             }
             if !frozen[slot] {
                 trial.propose(slot)?;

@@ -1,0 +1,84 @@
+#!/bin/bash
+#PBS -N nerdss-debug
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ulimit -c 0
+ref="$PWD/target/pbs/${SOURCE_JOB:?}"
+exe="$ref/bin/nerdss"
+grep -qx 'exit=0' "$ref/job.log"
+hostname
+git rev-parse HEAD
+sha256sum "$exe"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/diagnostics.pbs \
+    rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} \
+    rust/tests/fixtures/implicit/cycle.{inp,txt} \
+    rust/tests/fixtures/sites/hexamer-cycle.{inp,txt} \
+    rust/tests/fixtures/surface_pair/capture.{inp,txt} \
+    sample_inputs/VALIDATE_SUITE/hexamer/*.mol sample_inputs/clathrin_pioneer/ffl/{p,f}.mol \
+    sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol "$run/source"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked -j1 --bin nerdss-rs
+serial="$run/cargo/debug/nerdss-rs"
+fails=0
+for name in pair surface assembly anchors;do
+    for mode in plain associate dissociate both;do
+        dir="$run/$name-$mode"
+        mkdir "$dir"
+        if [[ "$name" == pair ]];then
+            cp rust/tests/fixtures/pair/*.mol "$dir/"
+            cp rust/tests/fixtures/pair/contact.txt "$dir/start.txt"
+            sed '/^start parameters/a\    checkPoint = 1\n    RNGwrite = true' \
+                rust/tests/fixtures/pair/short.inp > "$dir/model.inp"
+        elif [[ "$name" == assembly || "$name" == anchors ]];then
+            if [[ "$name" == assembly ]];then
+                cp sample_inputs/VALIDATE_SUITE/hexamer/*.mol "$dir/"
+                input=rust/tests/fixtures/sites/hexamer-cycle
+            else
+                cp sample_inputs/clathrin_pioneer/ffl/{p,f}.mol "$dir/"
+                input=rust/tests/fixtures/surface_pair/capture
+            fi
+            cp "$input.txt" "$dir/start.txt"
+            sed '/^start parameters/a\    RNGwrite = true' "$input.inp" > "$dir/model.inp"
+        else
+            cp sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol "$dir/"
+            cp rust/tests/fixtures/implicit/cycle.txt "$dir/start.txt"
+            sed -e '/^start parameters/a\    RNGwrite = true' -e 's/offRatekb = .*/offRatekb = 0.1/' \
+                rust/tests/fixtures/implicit/cycle.inp > "$dir/model.inp"
+        fi
+        flags=(-f model.inp -c start.txt -s 123)
+        case "$mode" in associate|both) flags+=(--debug-force-assoc);; esac
+        case "$mode" in dissociate|both) flags+=(--debug-force-dissoc);; esac
+        (
+            cd "$dir" || exit 1
+            "$exe" "${flags[@]}" >cpp.log 2>&1 || exit 1
+            "$serial" "${flags[@]}" --print-system-info --out rust >rust.log 2>&1 || exit 1
+            # C++ repeats the last frame and row. Verify and discard the duplicates.
+            python3 -B - <<'PY'
+from pathlib import Path
+for file in ("trajectory.xyz", "copy_numbers_time.dat"):
+    cpp = (Path("DATA") / file).read_bytes().splitlines()
+    rs = (Path("rust") / file).read_bytes().splitlines()
+    n = int(cpp[0])+2 if file.endswith(".xyz") else 1
+    assert len(cpp) == len(rs)+n and cpp[-n:] == cpp[-2*n:-n], file
+    for i,(a,b) in enumerate(zip(cpp[:-n],rs)):
+        assert a.split() == b.split(), (file, i, a, b)
+for step in range(1,11):
+    name = f"RESTARTS/rng_state{step}"
+    assert Path(name).read_bytes() == (Path("rust") / name).read_bytes(), name
+PY
+        ) && echo "verified $name $mode" || { echo "failed $name $mode"; fails=$((fails+1)); }
+    done
+done
+echo "16 cases, failures=$fails"
+test "$fails" = 0

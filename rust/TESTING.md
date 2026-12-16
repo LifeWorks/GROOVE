@@ -1181,3 +1181,15 @@ output. A seven-step segment with timeWrite=5 emits 0, 5 and 7. Continuing
 from a plain checkpoint at 7 through 10 emits 7 and 10. The MPI suite
 enables the same report on linked, stateful, population, implicit, point
 and assembly models. It compares complete directories across rank counts.
+
+### Diagnostic selection
+
+Run `qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/diagnostics.pbs` with a
+successful serial reference build. Job 313003 tested no flags, each flag
+and both together on a point pair, one implicit surface, two rigid bodies
+and a surface network. All 16 cases matched the C++ coordinate and count
+fields and 160 numbered GSL states. The comparison checks and removes the
+C++ duplicate final frame and count row. The release suite checks the
+ordinary scan stopping point, zero first probability, native restart flag
+identity and surface occupancy. The MPI suite compares forced runs for
+points, implicit sites and rigid assemblies in replicated and worker modes.
