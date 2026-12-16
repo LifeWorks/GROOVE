@@ -16,7 +16,7 @@ and `rust/PLAN.md`.
 | Resume native state | `nerdss-rs -f FILE -r first/restart.rsdat --until 20 --out next` | Includes the random stream and model fingerprint. Repeat dynamics flags. Certain schedule, rate and species changes are supported with `-a`. |
 | Exchange state with serial C++ | `--import-cpp FILE --cpp-rng FILE` or `--export-cpp` | [Supported point models](README.md#exporting-a-serial-restart) and [independent rigid bodies](README.md#independent-rigid-restarts). Keep the text and binary files from the same step together. The GSL file lacks an iteration ID. |
 | Run with MPI | `nerdss-rs-mpi` | [Open MPI 4 on Linux](mpi/README.md). Use PBS for all MPI runs. Restart through the shared Rust checkpoint. |
-| Combine outputs | `nerdss-data` | [Counts, histograms, XYZ and rank CIF](DOWNSTREAM.md). Join consecutive segments in time order. Sum rank contributions at a common time. |
+| Combine outputs | `nerdss-data` | [Counts, histograms, XYZ and rank CIF](DOWNSTREAM.md). Join consecutive segments in time order. Sum rank contributions at a common time. [Extract a PDB frame](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) using the model. |
 | Inspect individual sites | `--print-system-info` | Stable Rust IDs, reciprocal partners and explicit components. [Diagnostic event flags](README.md#forcing-events-for-diagnostics) change the dynamics. |
 
 ## Verified scope

@@ -9,7 +9,7 @@ Keep the original consumers available during migration. The serial Rust runner w
 | `python_scripts/plot_copy_numbers_time.py` | Sums column 1 of four hard-coded rank CSV files by time. Rank mode places these files under `DATA`. For repeated rounded times, preserve row order when combining ranks. |
 | `python_scripts/mergePDB.py`, `plotPDB.py` | Assume four rank-prefixed PDBs and `PDB/mergePDB`. The current C++ MPI writer emits CIF. Standard Rust PDB files are already global. Use [merge-cif](#combining-a-rank-frame) for the current MPI format. |
 | `helper_scripts/pull_complex*.py`, `pull_1col.py`, `pull_2col.py`, `clat_*.py` | Use fixed species names, fixed column positions or historical iteration headers. The native histogram records time in seconds and a row for each nonempty composition. |
-| `helper_scripts/write_pdb_from_xyz.py` | Converts XYZ with fixed site multiplicity, a literal space separator and three placeholder atoms. Native XYZ uses padded fields and can contain mixed site counts. For new simulations use the simulator's PDB writer. |
+| `helper_scripts/write_pdb_from_xyz.py` | Assumes fixed site multiplicity, a literal space separator and three placeholder atoms. [Convert a native frame](#converting-a-trajectory-frame-to-pdb) with the original model and `nerdss-data xyz-pdb`. |
 | `helper_scripts/concatenate_files.py`, `combine_MABMruns.bsh` | Join selected historical output tables. Consecutive native restart segments both include the shared endpoint. Appending segments and summing simultaneous rank counts require different operations. |
 | `helper_scripts/get_crds_complex.py`, `remove_*.py`, `gen_delete_*.bsh` | Edit fragments of C++ restart data, renumber records and change inputs. Do not apply them to `restart.rsdat`. The serial C++ bridge is limited to the models documented in the [runner guide](README.md). |
 | `helper_scripts/clean_push.bsh`, `text_search.bsh` | Repository housekeeping and text search. Outside the simulation file formats. |
@@ -41,6 +41,36 @@ run=DATA
 - `centers` reads the NERDSS MPI CIF layout, with one `RANK_ITER.cif` file per rank per frame. It verifies rank coverage, header identity, cell dimensions and unique particle IDs and emits coordinates in the original positive box convention. It orders iterations and IDs numerically. Omit `--id` for all centers. A particle contributes no row when absent. General CIF structures and other XYZ dialects are outside the supported input formats.
 
 Use stdout for data and stderr for errors. The reader streams results and may already have emitted earlier rows when a later one fails. Check the exit status before publishing redirected output. Use PBS for large data sets.
+
+## Converting a trajectory frame to PDB
+
+Use `xyz-pdb` for native trajectories. Supply the original executable
+model, with the same template names and site order, and an iteration
+that appears in the trajectory. This example runs from the repository
+root and writes a frame to a new temporary directory.
+
+```bash
+work=$(mktemp -d)
+input=rust/tests/fixtures/rigid/short.inp
+target/debug/nerdss-rs -f "$input" -s 123 --out "$work/run"
+target/debug/nerdss-data xyz-pdb --model "$input" --step 7 "$work/run/trajectory.xyz" >"$work/7.pdb"
+```
+
+The reader scans one file up to the requested frame. It keeps only that
+frame in memory. Rows begin with a center followed by all sites in template
+order. The reader uses each type's own site count and accepts frames with
+zero particles or a changing population. The four-character XYZ label
+must identify exactly one explicit type. The model must load with its
+normal template paths. A different template with the same truncated name
+and a different site order can lead to incorrect atom names.
+
+The PDB uses the simulator's coordinate units and half-box shift, atom
+labels, serial numbering and residue columns. It includes no placeholder
+atoms. Columns 61–66 are blank because XYZ lacks component membership.
+The original six-decimal rounding can affect a final PDB rounding tie.
+For exact topology or stable particle identities use the original
+simulation outputs. Check the exit status before using the file, since
+a malformed later particle can leave incomplete output.
 
 ## Joining consecutive restart segments
 

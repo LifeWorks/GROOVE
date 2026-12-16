@@ -365,3 +365,102 @@ fn merge_frame_preserves_sites_and_entity_ids_and_renumbers_atoms() {
     fs::write(dir.0.join("02_12.cif"), cif(2, 12, last)).unwrap();
     bad(&dir, &args);
 }
+
+fn rigid_dir() -> Temp {
+    let dir = Temp::new();
+    for file in ["A.mol", "B.mol", "short.inp"] {
+        fs::copy(
+            std::path::Path::new("tests/fixtures/rigid").join(file),
+            dir.0.join(file),
+        )
+        .unwrap();
+    }
+    dir
+}
+
+#[test]
+fn selected_pdb_frame_matches_mixed_site_output_except_component_ids() {
+    let dir = rigid_dir();
+    let model = nerdss_rs::Model::load(dir.input()).unwrap();
+    let mut sim = nerdss_rs::Simulation::new(&model, 123).unwrap();
+    sim.load_links("tests/fixtures/rigid/pairs.links").unwrap();
+    sim.run_to(10, dir.0.join("out")).unwrap();
+    for step in ["0", "10"] {
+        let args = [
+            "xyz-pdb",
+            "--model",
+            "short.inp",
+            "--step",
+            step,
+            "out/trajectory.xyz",
+        ];
+        let actual = ok(&dir, &args);
+        let reference = fs::read_to_string(dir.0.join(format!("out/PDB/{step}.pdb"))).unwrap();
+        let mut expected = String::new();
+        for row in reference.lines() {
+            let mut line = row.to_string();
+            if line.starts_with("ATOM") {
+                line.replace_range(60..66, "      ");
+            }
+            expected.push_str(&line);
+            expected.push('\n');
+        }
+        assert_eq!(actual, expected);
+    }
+}
+
+#[test]
+fn converted_trajectory_can_change_population_or_be_empty() {
+    let dir = rigid_dir();
+    fs::write(
+        dir.0.join("frames"),
+        "0\niteration: 2\n2\niteration: 4\n B 0 0 -100\n B 0 0 -99.5\n",
+    )
+    .unwrap();
+    let extract = |step| {
+        ok(
+            &dir,
+            &["xyz-pdb", "--model", "short.inp", "--step", step, "frames"],
+        )
+    };
+    let empty = extract("2");
+    assert_eq!(empty.lines().count(), 3);
+    assert!(empty.ends_with("END\n"));
+    let body = extract("4");
+    let lines: Vec<_> = body.lines().collect();
+    assert_eq!(&lines[2][12..16], "COM ");
+    assert_eq!(&lines[3][12..16], "z   ");
+    assert_eq!(&lines[3][30..54], "   100.0   100.0     0.5");
+}
+
+#[test]
+fn pdb_conversion_rejects_unreadable_frames_and_ambiguous_names() {
+    let dir = rigid_dir();
+    let reject = |text: &str| {
+        fs::write(dir.0.join("frames"), text).unwrap();
+        bad(
+            &dir,
+            &["xyz-pdb", "--model", "short.inp", "--step", "4", "frames"],
+        );
+    };
+    for text in [
+        "0\niteration: 5\n",
+        "2\niteration: 4\nB 0 0 0\n",
+        "1\niteration: 4\nB 0 0 0\n",
+        "2\niteration: 4\nB 0 0 0\nA 0 0 0\n",
+        "2\niteration: 4\nB 0 0 0\nB nan 0 0\n",
+        "2\niteration: 4\nB 0 0 0\nB -100500 0 0\n",
+        "2\niteration: 4\nC 0 0 0\nC 0 0 0\n",
+    ] {
+        reject(text);
+    }
+    for name in ["A", "B"] {
+        let full = format!("same{name}");
+        dir.replace("short.inp", &format!("{name}:"), &format!("{full}:"));
+        let file = format!("{name}.mol");
+        dir.replace(&file, &format!("Name = {name}"), &format!("Name = {full}"));
+        fs::rename(dir.0.join(file), dir.0.join(format!("{full}.mol"))).unwrap();
+    }
+    nerdss_rs::Model::load(dir.input()).unwrap();
+    reject("2\niteration: 4\nsame 0 0 0\nsame 0 0 0\n");
+}

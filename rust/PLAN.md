@@ -731,3 +731,18 @@ Reject unknown types, ambiguous four-character labels, partial particles
 and invalid coordinates. Test a mixed-size body frame, a population
 change and matching scheduled solver output. Document where the historical
 script assumes a fixed number of sites or adds placeholder records.
+
+### Complete original source and sink schedule
+
+Run the extracted release on the complete create_destroy input with
+seed 123 through iteration 59,999. Compare a second run split at 30,000
+on a second PBS core. Check the full native snapshot and terminal
+coordinates, all count rows joined across the shared endpoint and the
+constant tracer count. Sample eight prespecified times at steps 2, 50,
+500, 5,000, 10,000, 20,000, 30,000 and 59,999. For the population started
+at zero compare to the Poisson mean 3.011 times the geometric sum
+with survival exp(-0.0005), within six standard deviations plus six.
+These correlated samples are a trajectory sanity check. Retain the
+separate ensemble distribution test. Compare the first 500 updates
+with unmodified serial C++ using a short private output schedule.
+Record resources and failures under the job ID.

@@ -92,6 +92,7 @@ The text checkpoint contains zero bytes. Copy the file without conversion.
 Resume an independent rigid body example with labels on multiple sites.
     r=example/rigid
     bin/nerdss-rs -f "$r/model.inp" --import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin" --export-cpp --out rotating
+    bin/nerdss-data xyz-pdb --model "$r/model.inp" --step 10 rotating/trajectory.xyz >rotating.pdb
 Inspect internal state changes or a growing and shrinking population with
     bin/nerdss-rs -f example/point_types/states.inp -s 123 --print-system-info --out states
     bin/nerdss-rs -f example/population/reuse.inp -s 123 --export-cpp --out population
@@ -128,6 +129,8 @@ rigid=(-f "$r/model.inp" --export-cpp --print-system-info)
 frame=(--import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin")
 bin/nerdss-rs "${rigid[@]}" "${frame[@]}" --out "$run/rotating"
 bin/nerdss-rs "${rigid[@]}" "${frame[@]}" --until 5 --out "$run/rotating-first"
+bin/nerdss-data xyz-pdb --model "$r/model.inp" --step 10 "$run/rotating/trajectory.xyz" >"$run/rotating.pdb"
+sed -E '/^ATOM /s/^(.{60}).{6}/\1      /' "$run/rotating/PDB/10.pdb" | cmp - "$run/rotating.pdb"
 base="$run/rotating-first"
 bin/nerdss-rs "${rigid[@]}" --import-cpp "$base/restart.dat" --cpp-rng "$base/rng_state" --out "$run/rotating-last"
 for file in rng_state final_coords.xyz;do

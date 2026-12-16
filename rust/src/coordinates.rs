@@ -1,6 +1,6 @@
 //! Fixed-column ATOM records as consumed by updateMoleculeCoordinates.
 use crate::{
-    input::{finite, Vec3},
+    input::{finite, Template, Vec3},
     read, Model, Result, Simulation,
 };
 use std::{
@@ -94,37 +94,122 @@ impl<'a> Simulation<'a> {
     }
 
     pub(crate) fn pdb(&self, out: &mut impl Write) -> io::Result<()> {
-        let [a, b, c] = self.model.size;
-        writeln!(out, "TITLE  PDB TIMESTEP {}", self.iteration)?;
-        writeln!(
-            out,
-            "CRYST1{a:<9}{b:<9}{c:<9}{:<7}{:<7}{:<7} P 1",
-            90, 90, 90
-        )?;
-        let mut serial = 0;
+        let mut frame = PdbFrame::new(out, self.model.size, self.iteration)?;
         let mut numbers = std::collections::BTreeMap::new();
         for (i, p) in self.particles.iter().enumerate() {
             let t = &self.model.templates[p.kind];
             let next = numbers.len();
             let component = *numbers.entry(self.complexes.owner(p.id)).or_insert(next);
-            let name = &t.name[..t.name.len().min(3)];
-            let segment = &t.name[..t.name.len().min(4)];
-            let sites = t
-                .sites
-                .iter()
-                .zip(&p.offsets)
-                .map(|(s, v)| (&s.name[..s.name.len().min(4)], *v));
-            for (atom, v) in std::iter::once(("COM", [0.; 3])).chain(sites) {
-                serial += 1;
-                let xyz: Vec3 =
-                    std::array::from_fn(|k| p.center[k] + v[k] + self.model.size[k] / 2.);
-                if xyz.iter().any(|&x| x >= 999999.95) {
-                    return Err(io::Error::other("coordinate too wide for PDB"));
-                }
-                let [x, y, z] = xyz;
-                writeln!(out,"ATOM  {:5} {atom:<4} {name:>3}  {:4}    {x:8.1}{y:8.1}{z:8.1}{:6.1}{component:6}{segment:>12}",serial%100000,(i+1)%10000,1.0)?;
-            }
+            let positions = std::iter::once(p.center).chain(
+                p.offsets
+                    .iter()
+                    .map(|v| std::array::from_fn(|k| p.center[k] + v[k])),
+            );
+            frame.particle(i, t, positions, Some(component))?;
         }
         writeln!(out, "END")
+    }
+}
+
+impl Model {
+    /// Convert a native trajectory frame to PDB using template site order.
+    /// Rows contain the four-character XYZ type and absolute centered position
+    /// in nm. The component field stays blank because XYZ contains no bonds.
+    /// A failure may leave partial output. Discard the result in that case.
+    pub fn write_xyz_pdb(
+        &self,
+        iteration: u64,
+        rows: &[(String, [f64; 3])],
+        out: &mut impl Write,
+    ) -> io::Result<()> {
+        let mut types = std::collections::BTreeMap::new();
+        for t in self.templates.iter().filter(|t| !t.implicit) {
+            let key = &t.name[..t.name.len().min(4)];
+            types
+                .entry(key)
+                .and_modify(|entry| *entry = None)
+                .or_insert(Some(t));
+        }
+        let invalid = |msg: String| io::Error::new(io::ErrorKind::InvalidData, msg);
+        let mut frame = PdbFrame::new(out, self.size, iteration)?;
+        let mut rest = rows;
+        let mut i = 0;
+        while let Some((label, _)) = rest.first() {
+            let t = types
+                .get(label.as_str())
+                .ok_or_else(|| invalid(format!("unknown XYZ type {label}")))?
+                .ok_or_else(|| invalid(format!("ambiguous XYZ type {label}")))?;
+            let (body, tail) = rest
+                .split_at_checked(1 + t.sites.len())
+                .ok_or_else(|| invalid(format!("truncated XYZ particle {i} ({label})")))?;
+            if body.iter().any(|(name, _)| name != label) {
+                return Err(invalid(format!(
+                    "inconsistent XYZ labels for particle {i} ({label})"
+                )));
+            }
+            frame.particle(i, t, body.iter().map(|(_, v)| *v), None)?;
+            i += 1;
+            rest = tail;
+        }
+        writeln!(out, "END")
+    }
+}
+
+struct PdbFrame<'a, W> {
+    out: &'a mut W,
+    size: Vec3,
+    serial: usize,
+}
+
+impl<'a, W: Write> PdbFrame<'a, W> {
+    fn new(out: &'a mut W, size: Vec3, iteration: u64) -> io::Result<Self> {
+        let [a, b, c] = size;
+        writeln!(out, "TITLE  PDB TIMESTEP {iteration}")?;
+        writeln!(
+            out,
+            "CRYST1{a:<9}{b:<9}{c:<9}{:<7}{:<7}{:<7} P 1",
+            90, 90, 90
+        )?;
+        Ok(Self {
+            out,
+            size,
+            serial: 0,
+        })
+    }
+
+    fn particle(
+        &mut self,
+        i: usize,
+        t: &Template,
+        positions: impl Iterator<Item = Vec3>,
+        component: Option<usize>,
+    ) -> io::Result<()> {
+        let name = &t.name[..t.name.len().min(3)];
+        let segment = &t.name[..t.name.len().min(4)];
+        let sites = t.sites.iter().map(|s| &s.name[..s.name.len().min(4)]);
+        for (atom, v) in std::iter::once("COM").chain(sites).zip(positions) {
+            self.serial += 1;
+            let xyz: Vec3 = std::array::from_fn(|k| v[k] + self.size[k] / 2.);
+            if xyz
+                .iter()
+                .any(|&x| !x.is_finite() || x <= -99999.95 || x >= 999999.95)
+            {
+                return Err(io::Error::other("coordinate too wide for PDB"));
+            }
+            let [x, y, z] = xyz;
+            write!(
+                self.out,
+                "ATOM  {:5} {atom:<4} {name:>3}  {:4}    {x:8.1}{y:8.1}{z:8.1}{:6.1}",
+                self.serial % 100000,
+                (i + 1) % 10000,
+                1.0
+            )?;
+            match component {
+                Some(id) => write!(self.out, "{id:6}")?,
+                None => write!(self.out, "      ")?,
+            }
+            writeln!(self.out, "{segment:>12}")?;
+        }
+        Ok(())
     }
 }

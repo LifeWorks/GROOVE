@@ -6,6 +6,13 @@ use std::{collections::BTreeMap, fs, path::Path};
 pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<()> {
     match (mode, args) {
         ("xyz", [_]) => xyz(inputs(args)?.pop().unwrap(), out),
+        ("xyz-pdb", [model, path, select, iteration, _])
+            if model == "--model" && select == "--step" =>
+        {
+            let input = inputs(&args[4..])?.pop().unwrap();
+            let model = nerdss_rs::Model::load(path)?;
+            xyz_pdb(input, &model, iteration.parse()?, out)
+        }
         ("centers", [flag, n, rest @ ..]) if flag == "--ranks" => {
             let (path, id) = match rest {
                 [path] => (path, None),
@@ -59,6 +66,36 @@ pub(super) fn point<'a>(input: &Input, line: &'a str) -> Result<(&'a str, [f64; 
     }
     let [x, y, z] = coordinates(&row[1..]).map_err(|e| input.error(&e.to_string()))?;
     Ok((row[0], [x, y, z]))
+}
+
+fn xyz_pdb(
+    mut input: Input,
+    model: &nerdss_rs::Model,
+    iteration: u64,
+    out: &mut impl Write,
+) -> Result<()> {
+    let mut last = None;
+    while let Some(row) = input.next()? {
+        let (count, step, _) = header(&mut input, &row, &mut last)?;
+        if step > iteration {
+            break;
+        }
+        let mut frame = Vec::new();
+        for _ in 0..count {
+            let line = input
+                .next()?
+                .ok_or_else(|| input.error("truncated XYZ coordinates"))?;
+            let (name, v) = point(&input, &line)?;
+            if step == iteration {
+                frame.push((name.to_owned(), v));
+            }
+        }
+        if step == iteration {
+            model.write_xyz_pdb(step, &frame, out)?;
+            return Ok(());
+        }
+    }
+    Err(format!("missing XYZ iteration {iteration}").into())
 }
 
 fn xyz(mut input: Input, out: &mut impl Write) -> Result<()> {

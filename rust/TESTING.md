@@ -1427,3 +1427,16 @@ Use the continuation job from the candidate's serial package and the
 planar comparison with `CAPTURE=1`. Supplying just one ID fails. The job
 compares the seed and input lists and gathers all 92 terminal digests
 in continuation.tsv alongside the two inventory reports.
+
+### Native XYZ to PDB conversion
+
+Run `cargo test -j1 --offline --locked --test data -- --test-threads=1`
+for the small reader controls. A mixed body case has two templates,
+different site counts and linked particles. Compare steps 0 and 10
+byte-for-byte against the native PDB after blanking the component
+column. Also test an empty frame, a subsequent populated frame, a
+truncated body, an incorrect label, two types with the same prefix,
+nonfinite numbers and field overflow. In `suite.pbs` extract step 10 for
+each primary input and match the terminal XYZ atom count. Compare the
+scheduled PDB when one was produced. The packaging job repeats the
+comparison with its own extracted reader and rotating example.

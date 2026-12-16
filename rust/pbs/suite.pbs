@@ -27,7 +27,7 @@ find sample_inputs/VALIDATE_SUITE -type f \( -name '*.mol' -o -name '*.inp' \) \
     -exec cp --parents -t "$run/source" {} +
 cd "$run/source"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
-cargo build --release --locked --offline -j1 --bin nerdss-rs
+cargo build --release --locked --offline -j1 --bins
 cargo build --release --locked --offline -j1 --manifest-path rust/mpi/Cargo.toml
 serial="$run/cargo/release/nerdss-rs"
 parallel="$run/cargo/release/nerdss-rs-mpi"
@@ -52,6 +52,14 @@ while IFS=$'\t' read -r file types rules expected;do
     (
         set -ex
         "${limit[@]}" "$serial" "${args[@]}" -s 123 --until 10 --out "$out/serial"
+        "$run/cargo/release/nerdss-data" xyz-pdb --model "${args[1]}" --step 10 \
+            "$out/serial/trajectory.xyz" >"$out/frame.pdb"
+        test "$(grep -c '^ATOM ' "$out/frame.pdb")" -eq "$(head -1 "$out/serial/final_coords.xyz")"
+        if [[ -f "$out/serial/PDB/10.pdb" ]];then
+            # XYZ does not encode component IDs. Compare all other columns.
+            sed -E '/^ATOM /s/^(.{60}).{6}/\1      /' "$out/serial/PDB/10.pdb" |
+                cmp - "$out/frame.pdb"
+        fi
         "${limit[@]}" "${launch[@]}" -np 4 "$parallel" "${args[@]}" -s 123 --until 10 "$mode" --out "$out/mpi"
         diff -qr "$out/serial" "$out/mpi"
         "${limit[@]}" "${launch[@]}" -np 2 "$parallel" "${args[@]}" -s 123 --until 3 --out "$out/prefix"
