@@ -32,7 +32,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
 | `-a`, `--add FILE` | Apply a restart schedule or a supported species addition with `-r`. Validate both inputs with `--check`. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported independent point models. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported independent points and reversible 3D pairs. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore independent points or supported reversible 3D point pairs with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -534,7 +534,23 @@ Only the little-endian LP64 MT19937 format used on the reference cluster is supp
 
 ### Exporting a serial restart
 
-Use `--export-cpp` for one template of independent single-site point particles with single-character internal states and state changes only, or for stateless independent point sources and sinks in a box. The final output directory gets `restart.dat` and its matching `rng_state` even if RNGwrite is disabled. Export also writes `RESTARTS/restartN.dat` and `RESTARTS/rng_stateN` on each checkPoint iteration after the starting step, using the same default interval as RNGwrite. Allow space for one text checkpoint and 5,000 bytes per interval. After an interruption use the latest complete numbered pair. Ignore temporary files and orphan streams. Rename the matched pair to restart.dat and rng_state when staging it for C++. For native continuation use `restart.rsdat`. For serial C++ continuation copy both legacy files into a new working directory and run `nerdss -r restart.dat -s 123` there on a compute node. Keep the pair together. The grid is rebuilt on load and some unused metadata may differ from serial output.
+Use `--export-cpp` for any of these models.
+
+- One template of independent single-site points with single-character internal states and state changes only.
+- Stateless independent point sources and sinks in a box.
+- [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
+
+From the repository root, export the reversible pair example and continue from iteration 5.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/network
+target/debug/nerdss-rs -f "$d/partial.inp" -s 123 -c "$d/partial.txt" --export-cpp --out "$work/out"
+target/debug/nerdss-rs -f "$d/partial.inp" --import-cpp "$work/out/RESTARTS/restart5.dat" --cpp-rng "$work/out/RESTARTS/rng_state5" --out "$work/back"
+cmp "$work/out/restart.rsdat" "$work/back/restart.rsdat"
+```
+
+The final output directory gets `restart.dat` and its matching `rng_state` even if RNGwrite is disabled. Export also writes `RESTARTS/restartN.dat` and `RESTARTS/rng_stateN` on each checkPoint iteration after the starting step, using the same default interval as RNGwrite. Allow space for one text checkpoint and 5,000 bytes per interval. After an interruption use the latest complete numbered pair. Ignore temporary files and orphan streams. Rename the matched pair to restart.dat and rng_state when staging it for C++. For native continuation use `restart.rsdat`. For serial C++ continuation copy both legacy files into a new working directory and run `nerdss -r restart.dat -s 123` there on a compute node. Keep the pair together. The grid is rebuilt on load and some unused metadata may differ from serial output.
 
 ```bash
 work=$(mktemp -d target/roundtrip.XXXXXX)

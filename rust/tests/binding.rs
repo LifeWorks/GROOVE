@@ -386,3 +386,22 @@ fn paired_cpp_ensemble() {
         assert_eq!(observed.join(" "), record, "seed {seed}");
     }
 }
+
+#[test]
+fn serial_single_rule_export_at_zero_and_after_binding() {
+    let dir = case("bound");
+    dir.replace("short.inp", "bindRadSameCom = 1.1", "bindRadSameCom = 1.25");
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, dir.0.join("contact.txt")).unwrap();
+    for step in [0, 1, 8] {
+        let out = dir.0.join(format!("at-{step}"));
+        sim.run_to_with_cpp(step, &out).unwrap();
+        let path = out.join("restart.dat");
+        assert!(fs::read_to_string(&path)
+            .unwrap()
+            .contains("\n1 0 0 1.25 1\n"));
+        let other = Simulation::import_cpp_with_rng(&model, &path, out.join("rng_state")).unwrap();
+        assert_eq!(other.snapshot(), sim.snapshot());
+        assert_eq!(other.links().count(), usize::from(step != 0));
+    }
+}

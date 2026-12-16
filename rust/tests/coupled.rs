@@ -2540,3 +2540,89 @@ fn serial_pair_seed_replaces_only_the_stream_and_coupled_models_fail_early() {
         .unwrap()
         .contains("stateless bulk"));
 }
+
+// Serial bond lists keep separate sampling orders for each product. Interleaving
+// different products is not part of the format. Compare every other field and
+// the public link set. Later steps test that sampling within a product is stable.
+fn check_serial_point_state(control: &Simulation<'_>, other: &Simulation<'_>, name: &str) {
+    let payload = |s: &Simulation<'_>| {
+        let snapshot = s.snapshot();
+        let mut rows = snapshot
+            .lines()
+            .skip(1)
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        let first = 2 + s.population();
+        rows[first..first + s.links().count()].sort();
+        rows
+    };
+    let a = payload(control);
+    let b = payload(other);
+    assert_eq!(a.len(), b.len());
+    for (k, (expected, got)) in a.iter().zip(&b).enumerate() {
+        assert_eq!(expected, got, "{name} step {} row {k}", control.iteration());
+    }
+}
+
+#[test]
+fn serial_pair_export_resumes_every_numbered_and_final_file() {
+    for name in [
+        "history",
+        "dual",
+        "partial",
+        "compete",
+        "reverse",
+        "self",
+        "spectator",
+    ] {
+        let tmp = Temp::new();
+        let case = Path::new(NETWORK).join(name);
+        let model = Model::load(case.with_extension("inp")).unwrap();
+        let start =
+            || Simulation::with_coordinates(&model, 123, case.with_extension("txt")).unwrap();
+        let mut full = start();
+        let out = tmp.0.join("export");
+        full.run_to_with_cpp(10, &out).unwrap();
+        let mut control = start();
+        for step in 1..=10 {
+            control.step().unwrap();
+            let mut sim = Simulation::import_cpp_with_rng(
+                &model,
+                out.join(format!("RESTARTS/restart{step}.dat")),
+                out.join(format!("RESTARTS/rng_state{step}")),
+            )
+            .unwrap();
+            check_serial_point_state(&control, &sim, name);
+            for _ in step..10 {
+                sim.step().unwrap();
+            }
+            check_serial_point_state(&full, &sim, name);
+        }
+        let final_state =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        check_serial_point_state(&full, &final_state, name);
+        let saved = fs::read_to_string(out.join("restart.rsdat")).unwrap();
+        assert_eq!(saved, full.snapshot());
+    }
+}
+
+#[test]
+fn serial_pair_export_needs_complete_history_and_supported_model() {
+    let tmp = Temp::new();
+    let out = tmp.0.join("out");
+    let model = Model::load(Path::new(NETWORK).join("partial.inp")).unwrap();
+    let mut old = Simulation::restore(&model, "tests/fixtures/events/partial-v3.txt").unwrap();
+    assert!(old
+        .run_to_with_cpp(4, &out)
+        .unwrap_err()
+        .contains("complete serial"));
+    assert!(!out.exists());
+    let tmp = case("convert");
+    let model = Model::load(tmp.input()).unwrap();
+    assert!(start(&model, "convert")
+        .run_to_with_cpp(3, &out)
+        .unwrap_err()
+        .contains("stateless bulk"));
+    assert!(!out.exists());
+}

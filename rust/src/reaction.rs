@@ -441,6 +441,7 @@ pub(crate) struct PairRule {
     pub kernel: crate::pair::Kernel,
     // Intrinsic rates in the serial restart convention, before symmetry correction.
     pub serial_rates: [f64; 2],
+    pub same_complex_radius: f64,
     pub off: f64,
     pub product: String,
 }
@@ -486,9 +487,12 @@ impl PairRule {
             }
         }
         // One site per particle precludes any intra-component association.
-        if let Some(v) = fields.remove("bindradsamecom") {
-            nonnegative(&v)?;
-        }
+        let same_complex_radius = fields
+            .remove("bindradsamecom")
+            .as_deref()
+            .map(nonnegative)
+            .transpose()?
+            .unwrap_or(1.1);
         let macro_rates = fields.contains_key("onrate3dmacro");
         let mut number =
             |key: &str| nonnegative(&fields.remove(key).ok_or_else(|| format!("missing {key}"))?);
@@ -544,6 +548,7 @@ impl PairRule {
             coupling,
             kernel,
             serial_rates: [rate / factor, release],
+            same_complex_radius,
             off,
             product: product.to_string(),
         })

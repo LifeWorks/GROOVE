@@ -23,7 +23,7 @@ const NEIGHBORS: [Cell; 14] = [
     [1, -1, 1],
 ];
 
-fn dimensions(size: Vec3, cutoff: f64, n: usize) -> Cell {
+pub(crate) fn dimensions(size: Vec3, cutoff: f64, n: usize) -> Cell {
     let raw = size.map(|w| (w / cutoff) as i32);
     let mut dims = raw.map(|v| v.clamp(1, 30));
     dims[2] = dims[2].max(4);
@@ -54,7 +54,7 @@ fn dimensions(size: Vec3, cutoff: f64, n: usize) -> Cell {
     scaled(lo)
 }
 
-fn cell(point: Vec3, size: Vec3, dims: Cell) -> Cell {
+pub(crate) fn cell(point: Vec3, size: Vec3, dims: Cell) -> Cell {
     let [x, y, z] = point;
     let shifted = [
         x + size[0] / 2.,

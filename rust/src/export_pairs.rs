@@ -1,0 +1,224 @@
+//! Serial checkpoint sections specific to stateless box point pairs.
+use super::{vector, Simulation};
+use crate::{reaction::PairRules, rigid::Body, spatial::distance, Encounter, ParticleId};
+use std::io::{self, Write};
+
+pub(super) fn list(out: &mut impl Write, values: &[usize]) -> io::Result<()> {
+    write!(out, "{}", values.len())?;
+    for value in values {
+        write!(out, " {value}")?;
+    }
+    writeln!(out)
+}
+
+// Template partner types are sorted. Reaction indices follow declaration order.
+pub(super) fn partners(rules: Option<&PairRules>, kind: usize) -> (Vec<usize>, Vec<usize>) {
+    let mut types = Vec::new();
+    let mut indices = Vec::new();
+    if let Some(rules) = rules {
+        for (i, rule) in rules.entries.iter().enumerate() {
+            let [a, b] = rule.reactants.map(|p| p.kind);
+            if kind == a || kind == b {
+                types.push(if a == kind { b } else { a });
+                indices.push(i);
+            }
+        }
+    }
+    types.sort_unstable();
+    (types, indices)
+}
+
+impl Simulation<'_> {
+    pub(super) fn cpp_pair_rules(&self, out: &mut impl Write, rules: &PairRules) -> io::Result<()> {
+        let n = rules.entries.len();
+        let types = self.model.templates.len();
+        writeln!(out, "#Reactions\n{} {n} {n} 0 0 {}", 2 * n, types + n)?;
+        for back in [false, true] {
+            for (i, rule) in rules.entries.iter().enumerate() {
+                let id = 2 * i + usize::from(back);
+                let [a, b] = rule.reactants.map(|p| p.kind);
+                let sym = usize::from(a == b);
+                let product = types + i;
+                if back {
+                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n0 \n{i}\n0")?;
+                } else {
+                    let r = rule.kernel.radius();
+                    writeln!(
+                        out,
+                        "{id} {i} nonspecified\n1 {sym} 0 0\n0  {}",
+                        rule.product
+                    )?;
+                    writeln!(out, "1 {i} 0 {} 1", rule.same_complex_radius)?;
+                    writeln!(
+                        out,
+                        "{}\n{}\n{r} nan nan nan nan nan",
+                        2. * r,
+                        4. * std::f64::consts::PI * r * r
+                    )?;
+                    writeln!(out, "0 0 1\n0 0 1\n0\n0")?;
+                }
+                for bound in [back, !back] {
+                    if bound {
+                        writeln!(out, "1 {product}")?;
+                    } else {
+                        writeln!(out, "2 {a} {b}")?;
+                    }
+                }
+                for bound in [back, !back] {
+                    writeln!(out, "2")?;
+                    for kind in [a, b] {
+                        let abs = if bound { product } else { kind };
+                        let name = &self.model.templates[kind].sites[0].name;
+                        writeln!(out, "{kind}\n{name} {abs} 0\n\0 {}", usize::from(bound))?;
+                    }
+                }
+                writeln!(
+                    out,
+                    "1\n{:.20e}\n2\n0\n0",
+                    rule.serial_rates[usize::from(back)]
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    fn cpp_encounters(&self, out: &mut impl Write, i: usize) -> io::Result<()> {
+        // Both engines store the record on the lower particle ID.
+        let id = ParticleId(i as u64);
+        let records = self.history.range((id, id)..=(id, ParticleId(u64::MAX)));
+        let mut ids = Vec::new();
+        let mut events = Vec::new();
+        for (&(_, j), &event) in records {
+            ids.push(j.0 as usize);
+            events.push(event);
+        }
+        list(out, &ids)?;
+        let n = ids.len();
+        for _ in 0..2 {
+            writeln!(out, "{n}{}", " 0".repeat(n))?;
+        }
+        for value in [
+            Encounter::weight,
+            |e: Encounter| 1. - e.probability(),
+            Encounter::distance,
+        ] {
+            write!(out, "{n}")?;
+            for &event in &events {
+                write!(out, " {:.20e}", value(event))?;
+            }
+            writeln!(out)?;
+        }
+        Ok(())
+    }
+}
+
+impl Simulation<'_> {
+    pub(super) fn cpp_pair_points(
+        &self,
+        out: &mut impl Write,
+        rules: &PairRules,
+    ) -> io::Result<()> {
+        let types = self.model.templates.len();
+        let n = self.population();
+        let mut pools = vec![Vec::new(); types + rules.entries.len()];
+        let mut bonds = vec![None; n];
+        // The C++ sampler stores the first reactant of each bond in a
+        // product-specific list. Never rebuild this from sorted links().
+        for (a, b) in &self.complexes.dynamic_bonds {
+            let (i, j) = (self.slot(a.particle), self.slot(b.particle));
+            let (p, q) = (&self.particles[i], &self.particles[j]);
+            let rule = rules.index(p, q).expect("validated bond");
+            let first = if p.kind == rules.entries[rule].reactants[0].kind {
+                i
+            } else {
+                j
+            };
+            pools[types + rule].push(first);
+            bonds[i] = Some((j, rule));
+            bonds[j] = Some((i, rule));
+        }
+        let mut membership = vec![0; n];
+        let mut groups = Vec::new();
+        for (i, bond) in bonds.iter().enumerate() {
+            if let Some((j, rule)) = *bond {
+                if i > j {
+                    continue;
+                }
+                membership[j] = groups.len();
+                let a_first = self.particles[i].kind == rules.entries[rule].reactants[0].kind;
+                groups.push(if a_first { vec![i, j] } else { vec![j, i] });
+            } else {
+                groups.push(vec![i]);
+            }
+            membership[i] = groups.len() - 1;
+        }
+        let size = self.model.size;
+        let dims = crate::serial_order::dimensions(size, rules.cutoff, n);
+        writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;
+        for (i, p) in self.particles.iter().enumerate() {
+            let k = p.kind;
+            let t = &self.model.templates[k];
+            let [x, y, z] = crate::serial_order::cell(p.center, size, dims);
+            let bin = x + dims[0] * (y + z * dims[1]);
+            writeln!(
+                out,
+                "{i} 0 {} {k} {bin}\n{} 0 0 0 0 0",
+                membership[i], t.mass
+            )?;
+            vector(out, p.center)?;
+            if let Some((j, rule)) = bonds[i] {
+                writeln!(out, "0\n1 0\n1 {j}\n1\n{} 0 {k} 0 \0 1", types + rule)?;
+                vector(out, p.center)?;
+                writeln!(out, "{j} 0 {rule}")?;
+            } else {
+                writeln!(out, "1 0\n0\n0\n1\n{k} 0 {k} 0 \0 0")?;
+                vector(out, p.center)?;
+            }
+            self.cpp_encounters(out, i)?;
+        }
+        let count = groups.len();
+        writeln!(
+            out,
+            "0\n#All Complexes and their components\n{count} {count}"
+        )?;
+        for (i, members) in groups.iter().enumerate() {
+            let mut mass = 0.;
+            let mut counts = vec![0; types];
+            let body = Body::properties(members.iter().map(|&j| {
+                let p = &self.particles[j];
+                let t = &self.model.templates[p.kind];
+                counts[p.kind] += 1;
+                mass += t.mass;
+                (p.center, t.mass, t.d, t.dr)
+            }))
+            .map_err(io::Error::other)?;
+            let radius = members
+                .iter()
+                .map(|&j| distance(self.particles[j].center, body.center))
+                .fold(0., f64::max)
+                + 0.0001;
+            writeln!(out, "{i} 0 {radius} {mass}\n0 0 0\n0")?;
+            vector(out, body.center)?;
+            vector(out, body.d)?;
+            vector(out, body.dr)?;
+            list(out, members)?;
+            list(out, &counts)?;
+            writeln!(out, "{types}{}", " 0".repeat(types))?;
+        }
+        let total = self.associations.total;
+        writeln!(out, "0\n#Observables\n0\n#counterArrays.NLoops .nCancels")?;
+        writeln!(out, "0 0 0 0 0 0 0 {total} 20")?;
+        for first in [total, 0, 0] {
+            writeln!(out, "{first}{}", " 0".repeat(19))?;
+        }
+        writeln!(out, "#counterArrays.bindPairList\n{}", pools.len())?;
+        for pool in pools {
+            writeln!(out, "{}", pool.len())?;
+            for i in pool {
+                write!(out, " {i}")?;
+            }
+            writeln!(out)?;
+        }
+        Ok(())
+    }
+}

@@ -294,3 +294,9 @@ First compare the original 117-point rectangular example over a short interval a
 1. Run the original serial reader on its own reversible point-pair output. Identify differences against the continuous controls before adding a second writer.
 2. Encode the supported serial box reactions, ordered bond lists, live histories, components and counter histograms. Reject incomplete counters and unsupported model classes before creating output. Reimport numbered and final files, including splits with nontrivial sampling order.
 3. Under PBS, compare unmodified serial continuations from both writers against the original traces for every model. Document any independent restart differences and keep native checkpoints authoritative.
+
+## Stage 7ag verification order
+
+1. Apply the serial box point-pair checks to the six existing soluble sphere controls. Verify the reader against its own files under PBS, using the same two private C++ guards required for the original sphere run.
+2. Require the exact sphere flag and radius during import, and test a point outside the sphere but inside its enclosing cube. Cover both native search and the explicit serial neighbor mode.
+3. Compare history, RNG, event tables and trajectories after export and after reading serial files. Preserve the distinction between a guarded reference result and an unmodified serial result.

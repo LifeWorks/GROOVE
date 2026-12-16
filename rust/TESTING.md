@@ -550,3 +550,15 @@ cargo test --locked --offline -j1 --test coupled serial_pair -- --test-threads=1
 Substitute the successful serial build and point reference job IDs. The extractor checks the original trace, iteration and stream length before copying eight pairs. The history example contains two distinct nonunit weights. The dual example covers a reaction written in reverse type order. Partial at step 5 has bond anchors 1 then 0. Exercise a self pair, a spectator, competing rules and reversed declaration order too.
 
 At every step from import through 10 compare the serial XYZ digest, copy row and RNG cursor, the continuous Rust link set, cumulative association count, all 624 MT words and cursor, then restore the native snapshot again. Check the seeded path independently. Corrupt partners, list lengths, rate, reaction identity, group membership, bond lists, histograms, counts, weight and survival. Ensure each rejection is for the intended field.
+
+### Reversible point-pair export
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11,TRACE_JOB=311559.bcm11 rust/pbs/pair_export.pbs
+cargo test --offline --locked -j1 --test coupled serial_pair -- --test-threads=1
+cargo test --offline --locked -j1 --test binding serial_single_rule -- --test-threads=1
+```
+
+Use successful reference and point reference jobs. Add CONTROL_ONLY=1 to the variable list for the original writer alone. Serial XYZ resumes at the next iteration. Copy numbers include the restart iteration. Compare each stream against the appropriate uninterrupted suffix. The same original reader must then produce byte-identical XYZ, copy counts, event and bond tables and final GSL state for both writers.
+
+Rust tests reimport all 70 numbered files and all seven final files for the network examples. Compare native payloads on import and after continuation, allowing only a permutation of bond rows. A wrong permutation within one product changes future sampling and is covered by partial-5. Test a single rule at iteration zero and after binding, a nondefault same-complex radius, rejection of v3 counter origins and rejection of coupled and planar models before output.

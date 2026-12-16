@@ -6,21 +6,18 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) fn check_model(model: &Model) -> Result<()> {
-    let unsupported =
-        "C++ pair import requires stateless bulk point pairs in a box with fixed population";
-    let rules = model.rules.pair.as_ref().ok_or(unsupported)?;
-    if model.sphere_radius().is_some()
-        || rules.population.active()
-        || rules.entries.iter().any(|r| r.coupling.is_some())
-        || model
-            .templates
-            .iter()
-            .any(|t| t.planar || t.implicit || !t.sites[0].states.is_empty())
-    {
-        return Err(unsupported.into());
+impl Model {
+    pub(crate) fn supports_serial_pairs(&self) -> bool {
+        self.rules.pair.as_ref().is_some_and(|rules| {
+            self.sphere_radius().is_none()
+                && !rules.population.active()
+                && rules.entries.iter().all(|r| r.coupling.is_none())
+                && self
+                    .templates
+                    .iter()
+                    .all(|t| !t.planar && !t.implicit && t.sites[0].states.is_empty())
+        })
     }
-    Ok(())
 }
 
 pub(super) fn check_partners(rows: &mut Rows<'_>, rules: &PairRules, kind: usize) -> Result<()> {

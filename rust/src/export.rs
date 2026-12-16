@@ -1,4 +1,4 @@
-//! Serial text checkpoint output for independent points.
+//! Serial text checkpoint output for single-site points.
 //! Use the field order in src/io/write_restart.cpp at the serial baseline.
 use crate::{input::Vec3, Result, Simulation};
 use std::{
@@ -6,6 +6,9 @@ use std::{
     io::{self, BufWriter, Write},
     path::Path,
 };
+
+#[path = "export_pairs.rs"]
+mod pairs;
 
 fn vector(out: &mut impl Write, [x, y, z]: Vec3) -> io::Result<()> {
     writeln!(out, "{x:.20} {y:.20} {z:.20}")
@@ -15,7 +18,8 @@ impl Simulation<'_> {
     /// Run a segment with the usual native checkpoint and a final serial
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
-    /// intervals. Supports one type of state-changing points or stateless
+    /// intervals. Supports reversible bulk pairs in a box, one type of
+    /// state-changing points or stateless
     /// point populations with sources and sinks in a box. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
     /// native checkpoints to maintain uniform source placement.
@@ -26,6 +30,24 @@ impl Simulation<'_> {
 
     fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
+        if m.rules.pair.is_some() {
+            if !m.supports_serial_pairs() {
+                return Err(
+                    "C++ export requires stateless bulk point pairs in a box with fixed population"
+                        .into(),
+                );
+            }
+            if self.associations.since != 0
+                || self.population() == 0
+                || self.associations.total > i32::MAX as u64
+            {
+                return Err(
+                    "C++ export requires live particles and complete serial association counters"
+                        .into(),
+                );
+            }
+            return self.validate_pairs();
+        }
         if !m.rules.population_rows.is_empty() {
             if m.sphere_radius().is_some()
                 || !m.rules.changes.is_empty()
@@ -68,6 +90,13 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn publish_cpp(&self, dir: &Path, numbered: bool) -> io::Result<()> {
+        // A segment can cross the signed counter limit after preflight.
+        if self.associations.total > i32::MAX as u64 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "association count exceeds the C++ integer range",
+            ));
+        }
         let (dir, suffix) = if numbered {
             let archive = dir.join("RESTARTS");
             fs::create_dir_all(&archive)?;
@@ -100,7 +129,7 @@ impl Simulation<'_> {
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
         let count = self.population();
-        let n = self.species_count();
+        let n = self.species_count() + m.rules.pair.as_ref().map_or(0, |r| r.entries.len());
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let time = self.iteration as f64 * m.dt * 1e-6;
@@ -131,7 +160,10 @@ impl Simulation<'_> {
             out,
             "implicitLipidStates =\nimplicitLipidsParams = 0 0 {geometry} 0 0"
         )?;
-        let limit = if m.rules.changes.is_empty() { 40 } else { 0 };
+        let limit = m.rules.pair.as_ref().map_or_else(
+            || if m.rules.changes.is_empty() { 40. } else { 0. },
+            |r| r.cutoff,
+        );
         writeln!(out, "ifaceOverlapSepLimit = 0.1\nrMaxLimit = {limit}")?;
         writeln!(
             out,
@@ -186,7 +218,9 @@ impl Simulation<'_> {
             writeln!(out, "0 0 0 1 0 0 500 0 0 0 -1\n0 0 0")?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
-            writeln!(out, "0\n{}", t.bonds.len())?;
+            let (partners, indices) = pairs::partners(m.rules.pair.as_ref(), kind);
+            pairs::list(out, &partners)?;
+            writeln!(out, "{}", t.bonds.len())?;
             for [a, b] in &t.bonds {
                 writeln!(out, "{a} {b}")?;
             }
@@ -197,7 +231,10 @@ impl Simulation<'_> {
                 site.states.len().max(1)
             )?;
             if site.states.is_empty() {
-                writeln!(out, "{kind} \0\n0\n0\n0\n0\n0")?;
+                writeln!(out, "{kind} \0")?;
+                pairs::list(out, &partners)?;
+                pairs::list(out, &indices)?;
+                writeln!(out, "0\n0\n0")?;
             } else {
                 for (i, state) in site.states.iter().enumerate() {
                     writeln!(out, "{i} {state}\n0\n0\n0")?;
@@ -251,6 +288,9 @@ impl Simulation<'_> {
     }
 
     fn cpp_reactions(&self, out: &mut impl Write) -> io::Result<()> {
+        if let Some(rules) = &self.model.rules.pair {
+            return self.cpp_pair_rules(out, rules);
+        }
         if !self.model.rules.population_rows.is_empty() {
             return self.cpp_population_rules(out);
         }
@@ -281,6 +321,9 @@ impl Simulation<'_> {
     }
 
     fn cpp_particles(&self, out: &mut impl Write) -> io::Result<()> {
+        if let Some(rules) = &self.model.rules.pair {
+            return self.cpp_pair_points(out, rules);
+        }
         let types = self.model.templates.len();
         let n = self.population();
         writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;

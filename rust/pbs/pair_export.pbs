@@ -10,43 +10,58 @@ mkdir -p "$run/tmp" "$run/source/rust"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
-ref="$PWD/target/pbs/${SOURCE_JOB:?supply serial build ID}"
-trace="$PWD/target/pbs/${TRACE_JOB:?supply point_reference.pbs job ID}"
+if [[ -n "${SPHERE_JOB:-}" ]]; then
+    # Use the same two job-local guards as sphere_pair.pbs.
+    ref="$PWD/target/pbs/$SPHERE_JOB"
+    trace=$ref
+    exe="$ref/nerdss"
+    cases=(random-3 ordinary-3 bound-3 cycle-3 edge-3 many-3)
+else
+    ref="$PWD/target/pbs/${SOURCE_JOB:?supply serial build ID}"
+    trace="$PWD/target/pbs/${TRACE_JOB:?supply point_reference.pbs job ID}"
+    exe="$ref/bin/nerdss"
+    cases=(history-3 dual-1 self-3 partial-5 partial-3 compete-1 reverse-2 spectator-3)
+fi
 grep -qx 'exit=0' "$ref/job.log"
 grep -qx 'exit=0' "$trace/job.log"
 ulimit -c 0
 hostname
 git rev-parse HEAD
-sha256sum "$ref/bin/nerdss"
+sha256sum "$exe"
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/pair_export.pbs "$run/source"
 cp -R rust/src "$run/source/rust"
 cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 if [[ "${CONTROL_ONLY:-0}" != 1 ]]; then cargo build -j1 --offline --locked; fi
-for spec in history-3 dual-1 self-3 partial-5 partial-3 compete-1 reverse-2 spectator-3; do
+for spec in "${cases[@]}"; do
     (
         name=${spec%-*}
         step=${spec#*-}
         src="$trace/$name"
         mkdir -p "$run/$spec"/{serial,native}
         cd "$run/$spec"
-        sha256sum "$src"/*.mol "$src/cpp.inp" "$src/start.txt" "$src/RESTARTS/restart$step.dat" "$src/RESTARTS/rng_state$step"
+        args=()
+        if [[ -f "$src/start.txt" ]]; then
+            sha256sum "$src/start.txt"
+            args+=(-c "$src/start.txt")
+        fi
+        if [[ "$name" == many ]]; then args+=(--serial-neighbors); fi
+        sha256sum "$src"/*.mol "$src/cpp.inp" "$src/RESTARTS/restart$step.dat" "$src/RESTARTS/rng_state$step"
         cp "$src/RESTARTS/restart$step.dat" serial/restart.dat
         cp "$src/RESTARTS/rng_state$step" serial/rng_state
-        (cd serial && "$ref/bin/nerdss" -r restart.dat -s 123 >restart.log 2>&1)
+        (cd serial && "$exe" -r restart.dat -s 123 >restart.log 2>&1)
         cmp serial/DATA/rng_state "$src/DATA/rng_state"
         tail -n "+$((step + 2))" "$src/DATA/copy_numbers_time.dat" | cmp - <(tail -n +2 serial/DATA/copy_numbers_time.dat)
         width=$(head -1 "$src/DATA/trajectory.xyz")
         tail -n "+$(((step+1)*(width+2)+1))" "$src/DATA/trajectory.xyz" | cmp - serial/DATA/trajectory.xyz
         echo "verified $spec control"
         if [[ "${CONTROL_ONLY:-0}" == 1 ]]; then exit 0; fi
-        cp "$src"/*.mol "$src/cpp.inp" "$src/start.txt" .
-        "$run/cargo/debug/nerdss-rs" -f cpp.inp -s 123 -c start.txt --export-cpp --out out
+        "$run/cargo/debug/nerdss-rs" -f "$src/cpp.inp" -s 123 "${args[@]}" --export-cpp --out out
         cmp out/rng_state "$src/DATA/rng_state"
         cmp serial/rng_state "out/RESTARTS/rng_state$step"
         cp "out/RESTARTS/restart$step.dat" native/restart.dat
         cp "out/RESTARTS/rng_state$step" native/rng_state
-        (cd native && "$ref/bin/nerdss" -r restart.dat -s 123 >restart.log 2>&1)
+        (cd native && "$exe" -r restart.dat -s 123 >restart.log 2>&1)
         for file in rng_state trajectory.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat; do
             cmp "serial/DATA/$file" "native/DATA/$file"
         done
