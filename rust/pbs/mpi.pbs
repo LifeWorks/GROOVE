@@ -133,7 +133,7 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
             ;;
     esac
     case "$name" in
-        flat-*|rigid|free|wall|states)
+        flat-*|rigid|linked|linked_sphere|ring|free|wall|states)
             for ranks in 1 2 4;do
                 "${launch[@]}" -np "$ranks" "$parallel" "${common[@]}" "${start[@]}" --resident-motion --out "$out/resident$ranks"
                 diff -qr "$out/serial" "$out/resident$ranks"
@@ -144,7 +144,7 @@ for name in flat-states flat-wall cycle population large-cycle point bound_paren
             ;;
     esac
     extra=()
-    if [[ "$name" == states || "$name" == rigid ]];then extra+=(--resident-motion);fi
+    if [[ "$name" == states || "$name" == rigid || "$name" == ring ]];then extra+=(--resident-motion);fi
     if [[ "$name" == growth || "$name" == wall || "$name" == linked_sphere || "$name" == large-cycle ]];then extra+=(--local-motion);fi
     if [[ "$name" == point || "$name" == hexamer-cycle ]];then extra+=(--local-contacts);fi
     "${launch[@]}" -np 4 "$parallel" "${common[@]}" "${start[@]}" --rank-output "${extra[@]}" --out "$out/shards"
@@ -226,10 +226,13 @@ sed 's/trajWrite = 1$/trajWrite = 7/' "$run/models/rigid/model.inp" >"$sparse"
 "$serial" -f "$sparse" -s 123 --out "$run/sparse-serial"
 "${launch[@]}" -np 4 "$parallel" -f "$sparse" -s 123 --resident-motion --out "$run/sparse-workers"
 diff -qr "$run/sparse-serial" "$run/sparse-workers"
+sparse_start=(-f "$sparse" -s 123 -c "$base/rigid/crossing.txt" --links "$base/rigid/pairs.links")
+"$serial" "${sparse_start[@]}" --out "$run/sparse-linked"
+"${launch[@]}" -np 4 "$parallel" "${sparse_start[@]}" --resident-motion --out "$run/sparse-groups"
+diff -qr "$run/sparse-linked" "$run/sparse-groups"
 echo "resident sparse output"
-for bad in growth linked point cycle;do
+for bad in growth removal point cycle;do
     opts=(-s 123)
-    if [[ "$bad" == linked ]];then opts=(-r "$run/results/linked/prefix/restart.rsdat");fi
     if timeout 25s "${launch[@]}" -np 2 "$parallel" -f "$run/models/$bad/model.inp" "${opts[@]}" \
         --resident-motion --out "$run/rejected" >"$run/bad-resident-$bad.log" 2>&1;then
         echo "unsupported resident input $bad accepted"

@@ -563,3 +563,7 @@ Add a separate optional MPI mode for fixed populations of independent unlinked p
 ### Resident motion for fixed links
 
 Extend the fixed population protocol to stable connected components. Share ordered membership and constant diffusion coefficients. Preserve free draws followed by component draws across all ranks. Move only on the lowest ID's owner and transfer all members together. Reject partial transfers and wrong destinations. Test mixed populations of linked and free particles, rings, spherical reflection, cross-slab migrations, sparse output and rank changes at restart.
+
+### Direct migration with population changes
+
+Extend resident motion to independent sources and sinks. Share the serial implementation of selection, staged placement, label changes, slot reuse, tail compaction and removal order. Replicate only the population information required to replay events. Keep coordinates on spatial owners and preserve monotonic IDs, state labels and the serial RNG. Reconstruct native slot order for output, check empty populations and simultaneous removal and birth, and resume after changing the rank count. Retain explicit restrictions on unsupported combinations. Verify full output including checkpoints against serial and repeat all release tests under PBS.

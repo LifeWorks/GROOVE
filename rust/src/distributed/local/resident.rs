@@ -1,4 +1,4 @@
-//! Fixed, unlinked populations with spatial ownership between output frames.
+//! Fixed populations with spatial ownership between output frames.
 //! State labels and MT19937 are replicated so every rank consumes the exact
 //! serial sequence. Only the owner keeps and transforms a particle's pose.
 use super::{
@@ -11,6 +11,9 @@ use crate::{
 };
 use std::{ops::Range, path::Path};
 
+mod groups;
+use groups::{Groups, Routes};
+
 struct Resident<'a> {
     model: &'a Model,
     domain: Partition,
@@ -20,6 +23,7 @@ struct Resident<'a> {
     // Per type, flattened in particle and site order. Stateless types need no entries.
     labels: Vec<Vec<usize>>,
     owned: Vec<Particle>,
+    groups: Groups,
 }
 
 fn checked(data: &[u8]) -> Result<&[u8]> {
@@ -33,12 +37,13 @@ fn checked(data: &[u8]) -> Result<&[u8]> {
 }
 
 fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
-    if s.complexes.len() != 0 || s.next_id != s.population() as u64 {
+    if s.next_id != s.population() as u64 {
         return Err(
-            "--resident-motion requires fixed numbers of unlinked independent particles".into(),
+            "--resident-motion requires fixed numbers of independent particles or fixed links"
+                .into(),
         );
     }
-    let mut data = b"NRST\x01".to_vec();
+    let mut data = b"NRST\x02".to_vec();
     for x in [s.model.fingerprint, s.iteration, s.rng.next as u64] {
         put(&mut data, x);
     }
@@ -64,6 +69,7 @@ fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
     if i != s.population() {
         return Err("resident population mismatch".into());
     }
+    groups::encode(s, &mut data)?;
     seal(&mut data);
     Ok(data)
 }
@@ -77,7 +83,7 @@ impl<'a> Resident<'a> {
         data: &[u8],
     ) -> Result<Self> {
         let mut rows = checked(data)?
-            .strip_prefix(b"NRST\x01")
+            .strip_prefix(b"NRST\x02")
             .ok_or("invalid resident start")?;
         if take(&mut rows)? != model.fingerprint || take(&mut rows)? != step {
             return Err("wrong resident model or step".into());
@@ -106,6 +112,7 @@ impl<'a> Resident<'a> {
             }
             labels.push(states);
         }
+        let groups = Groups::decode(model, &mut rows)?;
         if !rows.is_empty() {
             return Err("trailing resident state".into());
         }
@@ -117,6 +124,7 @@ impl<'a> Resident<'a> {
             rng,
             labels,
             owned: Vec::new(),
+            groups,
         })
     }
 
@@ -150,10 +158,13 @@ impl<'a> Resident<'a> {
         let mut outgoing: Vec<_> = (0..self.domain.ranks)
             .map(|r| self.header(phase, self.rank, r))
             .collect();
+        let mut routes = Routes::default();
         for p in input {
-            let to = if phase == FRAME { 0 } else { self.owner(p)? };
+            let owner = routes.owner(self, p)?;
+            let to = if phase == FRAME { 0 } else { owner };
             write_particle(&mut outgoing[to], p);
         }
+        routes.finish()?;
         for task in &mut outgoing {
             seal(task);
         }
@@ -167,10 +178,11 @@ impl<'a> Resident<'a> {
             let mut rows = checked(packet)?
                 .strip_prefix(head.as_slice())
                 .ok_or("wrong resident route or step")?;
+            let mut routes = Routes::default();
             let mut previous = None;
             while !rows.is_empty() {
                 let p = read_member(self.model, &mut rows)?;
-                let owner = self.owner(&p)?;
+                let owner = routes.owner(self, &p)?;
                 if previous.is_some_and(|id| id >= p.id)
                     || (phase == INIT && from != 0)
                     || (phase == MOVE && from == self.rank)
@@ -191,6 +203,7 @@ impl<'a> Resident<'a> {
                 previous = Some(p.id);
                 result.push(p);
             }
+            routes.finish()?;
         }
         Ok(result)
     }
@@ -219,7 +232,7 @@ impl<'a> Resident<'a> {
                 if p.as_ref().is_some_and(|p| p.kind != kind) {
                     return Err("wrong resident template".into());
                 }
-                if !skip.is_empty() && skip[id] {
+                if self.groups.linked(id) || !skip.is_empty() && skip[id] {
                     continue;
                 }
                 if let Some(p) = p {
@@ -233,16 +246,19 @@ impl<'a> Resident<'a> {
         if local.next().is_some() {
             return Err("invalid resident ID".into());
         }
+        self.groups.advance(m, &mut self.owned, &mut self.rng)?;
         self.step += 1;
         let mut leaving = Vec::new();
         let mut staying = Vec::new();
+        let mut routes = Routes::default();
         for p in std::mem::take(&mut self.owned) {
-            if self.owner(&p)? == self.rank {
+            if routes.owner(self, &p)? == self.rank {
                 staying.push(p);
             } else {
                 leaving.push(p);
             }
         }
+        routes.finish()?;
         let arriving = self.exchange(team, MOVE, &leaving)?;
         if !arriving.is_empty() {
             staying.extend(arriving);
@@ -401,6 +417,14 @@ mod tests {
         }
     }
 
+    fn serial_owner(r: &Resident<'_>, s: &Simulation<'_>, p: &Particle) -> usize {
+        let leader = s
+            .complexes
+            .members(p.id)
+            .map_or(p, |members| &s.particles[members[0]]);
+        r.owner(leader).unwrap()
+    }
+
     // Construct the entire routing matrix independently, using the serial
     // reference immediately before and after each move.
     fn replay(r: &Resident<'_>, phase: u8, old: &Simulation<'_>, next: &Simulation<'_>) -> Replay {
@@ -414,12 +438,12 @@ mod tests {
             let from = if phase == INIT {
                 0
             } else {
-                r.owner(a).unwrap()
+                serial_owner(r, old, a)
             };
             let to = if phase == FRAME {
                 0
             } else {
-                r.owner(b).unwrap()
+                serial_owner(r, next, b)
             };
             if phase == MOVE && from == to {
                 continue;
@@ -444,13 +468,25 @@ mod tests {
     #[test]
     fn residents_send_only_migrants_and_reassemble_serial_frames() {
         let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
-        let original = Simulation::new(&model, 123).unwrap();
+        verify_routes(&model, None);
+        verify_routes(&model, Some("pairs"));
+        verify_routes(&model, Some("ring"));
+    }
+
+    fn verify_routes(model: &Model, links: Option<&str>) {
+        let mut original =
+            Simulation::with_coordinates(model, 123, "tests/fixtures/rigid/crossing.txt").unwrap();
+        if let Some(name) = links {
+            original
+                .load_links(format!("tests/fixtures/rigid/{name}.links"))
+                .unwrap();
+        }
         let domain = Partition::new(8, 8).unwrap();
         let boot = initial_data(&original).unwrap();
         let mut crossed = false;
         for rank in 0..domain.ranks {
             let mut serial = original.clone();
-            let mut r = Resident::start(&model, 0, domain, rank, &boot).unwrap();
+            let mut r = Resident::start(model, 0, domain, rank, &boot).unwrap();
             let mut init = replay(&r, INIT, &serial, &serial);
             r.owned = r
                 .exchange(
@@ -465,11 +501,9 @@ mod tests {
                 r.step += 1;
                 let mut route = replay(&r, MOVE, &old, &serial);
                 r.step -= 1;
-                crossed |= old
-                    .particles
-                    .iter()
-                    .zip(&serial.particles)
-                    .any(|(a, b)| r.owner(a).unwrap().abs_diff(r.owner(b).unwrap()) > 1);
+                crossed |= old.particles.iter().zip(&serial.particles).any(|(a, b)| {
+                    serial_owner(&r, &old, a).abs_diff(serial_owner(&r, &serial, b)) > 1
+                });
                 r.advance(&mut route).unwrap();
                 assert_eq!(r.rng.next, serial.rng.next);
                 assert_eq!(r.rng.words, serial.rng.words);
@@ -478,7 +512,7 @@ mod tests {
                     serial
                         .particles
                         .iter()
-                        .filter(|p| r.owner(p).unwrap() == rank)
+                        .filter(|p| serial_owner(&r, &serial, p) == rank)
                         .count()
                 );
                 let mut collect = replay(&r, FRAME, &serial, &serial);
@@ -493,6 +527,29 @@ mod tests {
             }
         }
         assert!(crossed);
+    }
+
+    #[test]
+    fn linked_packets_must_contain_whole_groups_in_order() {
+        let m = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut s = Simulation::new(&m, 123).unwrap();
+        s.load_links("tests/fixtures/rigid/pairs.links").unwrap();
+        let boot = initial_data(&s).unwrap();
+        let domain = Partition::new(4, 4).unwrap();
+        let r = Resident::start(&m, 0, domain, 0, &boot).unwrap();
+        let mut partial = Routes::default();
+        partial.owner(&r, &s.particles[2]).unwrap();
+        assert!(partial.finish().is_err());
+        assert!(Routes::default().owner(&r, &s.particles[4]).is_err());
+        let mut invalid = boot[..boot.len() - 8].to_vec();
+        let n = invalid.len();
+        invalid[n - 8..].copy_from_slice(&f64::NAN.to_le_bytes());
+        seal(&mut invalid);
+        assert!(Resident::start(&m, 0, domain, 0, &invalid).is_err());
+        let mut invalid = boot[..boot.len() - 8].to_vec();
+        invalid[n - 56..n - 48].copy_from_slice(&2u64.to_le_bytes());
+        seal(&mut invalid);
+        assert!(Resident::start(&m, 0, domain, 0, &invalid).is_err());
     }
 
     #[test]
