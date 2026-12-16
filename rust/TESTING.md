@@ -412,7 +412,17 @@ Substitute the completed serial build, long run and two-site rod reference job I
 
 The table records job 311728. After matching the serial wall correction arithmetic, job 311742 measured cycle maxima of 0.000172 and 0.052410 nm. All 32 histories and terminal streams matched in both runs. The ceilings track those specific seeds and printed coordinates. They do not establish an error bound for other simulations.
 
-The angle diagnostic instruments a job-local copy of a single C++ translation unit and checks the two trajectories against the uninstrumented executable. At radius 341 nm, seed 123, step 3, the normal residual for a 0.0001 nm leg increased from 4.97e-9 to 9.95e-9 nm during alignment. Both results pass the original 1e-8 nm component tolerance. Rust normalizes the leg first and turns toward the inward direction. A unit test checks both signs and zero tilt. This identifies one source of divergence. Reproducing the sign check alone did not reproduce all later rotations. The accumulated drift during repeated release remains unresolved.
+The angle diagnostic instruments a job-local copy of a single C++ translation unit and checks the two trajectories against the uninstrumented executable. At radius 341 nm, seed 123, step 3, the normal residual for a 0.0001 nm leg increased from 4.97e-9 to 9.95e-9 nm during alignment. Both results pass the original 1e-8 nm component tolerance. Through stage 7bg Rust normalized the leg first and turned toward the inward direction. The next change reproduces the reference's component-wise sign choice for two-site rods. Unit tests cover both signs above and below the threshold, zero tilt and the separate normalized rotation still used by wider bodies.
+
+For the current regression run the long job twice, once as above and once with `qsub -v SOURCE_JOB=311340.bcm11,SPHERE_HOLDOUT=1 rust/pbs/long_sphere.pbs`. The latter uses seeds 8 through 15. Run `python3 -B rust/pbs/extract_long_sphere.py target/pbs/312230.bcm11 --holdout` to regenerate `holdout.txt` from C++ only. Use the new job ID. Both sets are exercised by the release job. The table below gives component differences in nm. The ceilings apply only to the stated seed sets.
+
+| Radius | Mode | Original seeds, job 312231 | Seeds 8–15, job 312230 | Current ceilings |
+| --- | --- | ---: | ---: | --- |
+| 70 and 341 | capture | 0.000001 | 0.000001 | 0.00000101 |
+| 70 | cycle | 0.000062 | 0.000034 | 0.000070 |
+| 341 | cycle | 0.010433 | 0.019709 | 0.012 and 0.020 |
+
+All 64 histories, event totals, full terminal RNG files and native continuations matched. On the original seeds the preceding Rust code in job 312221 reached 0.052433 nm for the larger sphere. Reconstructing every short offset from absolute world coordinates increased that error compared with the selected correction. Job 312224 also exceeded the earlier small-sphere limit. Keep relative offsets and use absolute components only for the temporary partner orientation. Repeated release still has measurable coordinate drift. No tolerance applies to the random state, counts or native continuation.
 
 ### Spherical restart extensions
 

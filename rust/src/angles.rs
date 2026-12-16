@@ -597,7 +597,11 @@ pub(crate) fn capture_spherical_group(
     }
     // Restore the inward normal of the temporary partner around its
     // center, then put the binding site on the physical wall.
-    restore_inward(&mut groups, pivot, outward)?;
+    if groups[0].members[0].1.offsets.len() == 2 {
+        restore_rod_normal(&mut groups, pivot, outward)?;
+    } else {
+        restore_inward(&mut groups, pivot, outward)?;
+    }
     let anchor = groups[0].anchor();
     let destination = unit(anchor)?.map(|v| v * sphere.radius);
     let delta = sub(destination, anchor);
@@ -612,8 +616,35 @@ pub(crate) fn capture_spherical_group(
     Ok(())
 }
 
-// Use directions here. An absolute tolerance on a short partner leg can
-// accept both signs of a small rotation even when the rod visibly tilts.
+// Match set_memProtein_sphere and orient_crds_to_template for two-site
+// rods. The reference tests the first rotation on a leg in nm, before
+// normalizing it. For short legs both directions can pass that test.
+fn restore_rod_normal(groups: &mut [Group; 2], pivot: Vec3, outward: Vec3) -> Result<()> {
+    let leg = sub(groups[1].anchor(), pivot);
+    let size = dot(leg, leg).sqrt();
+    let r = dot(pivot, pivot).sqrt();
+    if !r.is_finite() || size < 1e-12 || r <= size {
+        return restore_inward(groups, pivot, outward);
+    }
+    let expected = sub(pivot.map(|v| ((r - size) / r) * v), pivot);
+    if dot(expected, expected) < 1e-24 {
+        return restore_inward(groups, pivot, outward);
+    }
+    let cos = dot(leg, expected) / (size * dot(expected, expected).sqrt());
+    if (cos - 1.).abs() < 1e-12 {
+        return Ok(());
+    }
+    let Ok(axis) = unit(cross(unit(expected)?, unit(leg)?)) else {
+        return restore_inward(groups, pivot, outward);
+    };
+    let angle = cos.clamp(-1., 1.).acos();
+    let (s, c) = (angle * 0.5).sin_cos();
+    let first = rotate([c, s * axis[0], s * axis[1], s * axis[2]], leg);
+    let reverse = sub(first, expected).into_iter().any(|x| x.abs() > 1e-8);
+    groups[0].turn(pivot, axis, if reverse { -angle } else { angle });
+    Ok(())
+}
+
 fn restore_inward(groups: &mut [Group; 2], pivot: Vec3, outward: Vec3) -> Result<()> {
     let inward = outward.map(|v| -v);
     let leg = unit(groups[1].leg())?;
@@ -1086,6 +1117,31 @@ mod tests {
             restore_inward(&mut groups, pivot, outward).unwrap();
             assert!(distance(groups[0].leg(), [0., 0., 0.1]) < 1e-14);
             assert!(distance(groups[0].members[0].1.center, sub(pivot, outward)) < 1e-12);
+        }
+    }
+
+    #[test]
+    fn rod_normal_keeps_the_first_turn_only_inside_the_component_tolerance() {
+        let pivot = [0., 0., 342.0001];
+        let outward = [0., 0., 1.];
+        for (tilt, expected) in [
+            (4.97e-5_f64, 9.94e-5_f64),
+            (-4.97e-5, -9.94e-5),
+            (5.1e-5, 0.),
+            (-5.1e-5, 0.),
+            (0., 0.),
+        ] {
+            let (mut groups, _) = setup(2);
+            let (s, c) = tilt.sin_cos();
+            let direction = [s, 0., c];
+            groups[1].members[0].1.center = pivot;
+            groups[1].members[0].1.offsets[0] = direction.map(|x| -0.0001 * x);
+            groups[0].members[0].1.center = sub(pivot, direction);
+            groups[0].members[0].1.offsets[0] = direction.map(|x| 0.1 * x);
+            restore_rod_normal(&mut groups, pivot, outward).unwrap();
+            let leg = groups[0].leg();
+            assert!((leg[0].atan2(leg[2]) - expected).abs() < 1e-10);
+            assert!((distance(leg, [0.; 3]) - 0.1).abs() < 1e-13);
         }
     }
 

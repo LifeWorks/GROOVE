@@ -1,6 +1,7 @@
 """Compare serial radial motion, occupancy and RNG over 1000-step segments."""
 from math import dist, hypot, isfinite
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from sphere_rod import cases, prepare
 
 steps = 1000
 seeds = (123, 1, 2, 3, 4, 5, 6, 7)
+additional_seeds = range(8, 16)
 
 
 def measurements(data, radius, serial):
@@ -73,12 +75,16 @@ def probe(work, cpp, rust, label, mode, seed):
 
 if __name__ == "__main__":
     run, cpp, rust = (Path(x).resolve() for x in sys.argv[1:])
+    holdout = os.environ.get("SPHERE_HOLDOUT", "0")
+    if holdout not in ("0", "1"):
+        raise ValueError("expected SPHERE_HOLDOUT=0 or 1")
+    group = additional_seeds if holdout == "1" else seeds
     failed = []
     with (run / "summary.tsv").open("w") as output:
         print("radius mode seed cpp_events rs_events cpp_bound rs_bound mismatches rng_equal max_delta cpp_shape rs_shape".replace(" ", "\t"), file=output)
         for label in cases:
             for mode in ("capture", "cycle"):
-                for seed in seeds:
+                for seed in group:
                     name = f"{label}-{mode}-{seed}"
                     try:
                         values = probe(run / name, cpp, rust, label, mode, seed)
@@ -86,7 +92,9 @@ if __name__ == "__main__":
                         assert values[3] == values[4] and values[5] == values[6]
                         assert values[7] == 0 and values[8] == 1
                         # Regression ceilings for these fixed seeds and printed coordinates.
-                        limit = 1.01e-6 if mode == "capture" else (0.00025 if label == "small" else 0.053)
+                        limit = 1.01e-6
+                        if mode == "cycle":
+                            limit = 0.000070 if label == "small" else (0.020 if holdout == "1" else 0.012)
                         assert float(values[9]) <= limit, (values[9], limit)
                     except (AssertionError, ValueError, subprocess.SubprocessError, OSError) as error:
                         print(name, repr(error), flush=True)

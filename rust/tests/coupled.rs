@@ -1825,7 +1825,17 @@ mod sphere_rod {
     #[test]
     #[ignore = "multi-seed 1000-step probes on PBS"]
     fn long_spherical_replay() {
-        let reference = fs::read_to_string(Path::new(DIR).join("long.txt")).unwrap();
+        replay_rods("long.txt", [123, 1, 2, 3, 4, 5, 6, 7]);
+    }
+
+    #[test]
+    #[ignore = "additional spherical seeds on PBS"]
+    fn additional_spherical_replay() {
+        replay_rods("holdout.txt", [8, 9, 10, 11, 12, 13, 14, 15]);
+    }
+
+    fn replay_rods(reference: &str, seeds: [u32; 8]) {
+        let reference = fs::read_to_string(Path::new(DIR).join(reference)).unwrap();
         let mut rows = reference.lines();
         assert_eq!(
             rows.next(),
@@ -1846,7 +1856,7 @@ mod sphere_rod {
                     .replace("restartWrite = 10", "restartWrite = 500");
                 fs::write(tmp.input(), input).unwrap();
                 let model = Model::load(tmp.input()).unwrap();
-                for seed in [123, 1, 2, 3, 4, 5, 6, 7] {
+                for seed in seeds {
                     let mut sim =
                         Simulation::with_coordinates(&model, seed, file.with_extension("txt"))
                             .unwrap();

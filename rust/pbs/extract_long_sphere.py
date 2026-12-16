@@ -3,8 +3,12 @@ from pathlib import Path
 import sys
 
 from extract import digest
-from long_sphere import cases, measurements, seeds, steps
+from long_sphere import additional_seeds, cases, measurements, seeds, steps
 
+if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != "--holdout"):
+    raise SystemExit("usage: extract_long_sphere.py JOB_DIR [--holdout]")
+holdout = len(sys.argv) == 3
+group = additional_seeds if holdout else seeds
 run = Path(sys.argv[1]).resolve()
 assert (run / "job.log").read_text().splitlines()[-1] == "exit=0"
 out = Path(__file__).resolve().parents[1] / "tests/fixtures/sphere_rod"
@@ -12,7 +16,7 @@ rows = ["case seed events bound_steps occupancy_hash rng_hash"]
 for label, (template, r) in cases.items():
     for mode in ("capture", "cycle"):
         name = label+"-"+mode
-        for seed in seeds:
+        for seed in group:
             work = run / f"{name}-{seed}"
             for f in template.glob("*.mol"):
                 assert f.read_bytes() == (work / f.name).read_bytes()
@@ -27,4 +31,4 @@ for label, (template, r) in cases.items():
             rng = (data / "rng_state").read_bytes()
             assert len(rng) == 5000 and len(states) == steps+1
             rows.append(f"{name} {seed} {events} {sum(states)} {digest(bytes(states))} {digest(rng)}")
-(out / "long.txt").write_text("\n".join(rows)+"\n")
+(out / ("holdout.txt" if holdout else "long.txt")).write_text("\n".join(rows)+"\n")
