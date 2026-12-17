@@ -114,24 +114,24 @@ impl Pool {
             }
         }
         let mut found = 0;
+        let mut motions = crate::simulation::Motions::new(m, owned.len());
         for (slot, &skip) in self.slots.iter().zip(&update.skip) {
+            let motion = (!skip)
+                .then(|| crate::simulation::sample_motion(&m.templates[slot.kind], m.dt, rng));
             if let Ok(i) = owned.binary_search_by_key(&slot.id, |p| p.id) {
                 if owned[i].kind != slot.kind {
                     return Err("resident pool type mismatch".into());
                 }
                 found += 1;
-                if !skip {
-                    owned[i].diffuse_bulk(m, rng)?;
+                if let Some(motion) = motion {
+                    motions.push(i, &mut owned[i], motion)?;
                 }
-            } else if !skip {
-                let t = &m.templates[slot.kind];
-                rng.displacement(t.d, m.dt);
-                rng.displacement(t.dr, m.dt);
             }
         }
         if found != owned.len() {
             return Err("unknown resident pool member".into());
         }
+        motions.finish(owned)?;
         if !update.vacant.is_empty() {
             let dead: HashSet<_> = update.vacant.iter().map(|&i| self.slots[i].id).collect();
             owned.retain(|p| !dead.contains(&p.id));

@@ -16,6 +16,57 @@ pub(crate) struct Particle {
     pub states: Vec<usize>,
 }
 
+// Sample in global slot order. Store work only for particles owned by
+// this rank. The serial path needs no proposal buffer.
+pub(crate) struct Motions<'a> {
+    model: &'a Model,
+    pending: Option<Vec<Option<(Vec3, Vec3)>>>,
+}
+
+impl<'a> Motions<'a> {
+    pub(crate) fn new(model: &'a Model, count: usize) -> Self {
+        Self {
+            model,
+            pending: model.workers.as_ref().map(|_| vec![None; count]),
+        }
+    }
+
+    pub(crate) fn push(
+        &mut self,
+        slot: usize,
+        p: &mut Particle,
+        motion: (Vec3, Vec3),
+    ) -> Result<()> {
+        if let Some(proposals) = &mut self.pending {
+            proposals[slot] = Some(motion);
+            Ok(())
+        } else {
+            p.apply_bulk(self.model, motion)
+        }
+    }
+
+    pub(crate) fn finish(self, particles: &mut [Particle]) -> Result<()> {
+        if let (Some(pool), Some(proposals)) = (self.model.workers.as_deref(), self.pending) {
+            if proposals.len() != particles.len() {
+                return Err("wrong motion batch length".into());
+            }
+            crate::workers::chunks(pool, particles, |start, chunk| {
+                for (p, proposal) in chunk.iter_mut().zip(&proposals[start..]) {
+                    if let Some(motion) = *proposal {
+                        p.apply_bulk(self.model, motion)?;
+                    }
+                }
+                Ok(())
+            })?;
+        }
+        Ok(())
+    }
+}
+
+pub(crate) fn sample_motion(t: &Template, dt: f64, rng: &mut Rng) -> (Vec3, Vec3) {
+    (rng.displacement(t.d, dt), rng.displacement(t.dr, dt))
+}
+
 impl Model {
     pub(crate) fn change_state(&self, kind: usize, states: &mut [usize], rng: &mut Rng) -> bool {
         for change in &self.rules.changes {
@@ -118,25 +169,23 @@ impl Particle {
         self.kind == pattern.kind && pattern.state.is_none_or(|s| s == self.states[pattern.site])
     }
     pub(crate) fn diffuse_bulk(&mut self, model: &Model, rng: &mut Rng) -> Result<()> {
-        let t = &model.templates[self.kind];
-        if let Some(r) = model.sphere_radius() {
-            crate::sphere::diffuse_free(self, t, model.dt, rng, r)
-        } else {
-            self.propagate(t, model.size, model.dt, rng)
-        }
-    }
-    pub(crate) fn propagate(
-        &mut self,
-        t: &Template,
-        size: Vec3,
-        dt: f64,
-        rng: &mut Rng,
-    ) -> Result<()> {
-        let delta = rng.displacement(t.d, dt);
-        let angles = rng.displacement(t.dr, dt);
-        self.move_box(size, delta, angles)
+        self.apply_bulk(
+            model,
+            sample_motion(&model.templates[self.kind], model.dt, rng),
+        )
     }
 
+    pub(crate) fn apply_bulk(
+        &mut self,
+        model: &Model,
+        (delta, angles): (Vec3, Vec3),
+    ) -> Result<()> {
+        if let Some(radius) = model.sphere_radius() {
+            crate::sphere::move_free(self, delta, angles, radius)
+        } else {
+            self.move_box(model.size, delta, angles)
+        }
+    }
     pub(crate) fn move_box(&mut self, size: Vec3, delta: Vec3, angles: Vec3) -> Result<()> {
         let rotated = if angles != [0.; 3] {
             let q = euler(angles);
@@ -303,44 +352,17 @@ impl<'a> Simulation<'a> {
     pub(crate) fn move_owned(&mut self, skip: &[bool], local: Option<&[bool]>) -> Result<()> {
         let model = self.model;
         let owned = |i: usize| local.is_none_or(|mask| mask[i]);
-        let mut sample = |i: usize, p: &Particle| {
+        let mut motions = Motions::new(model, self.particles.len());
+        for (i, p) in self.particles.iter_mut().enumerate() {
             if skip[i] || self.complexes.linked(p.id) {
-                return None;
+                continue;
             }
-            let t = &model.templates[p.kind];
-            let delta = self.rng.displacement(t.d, model.dt);
-            let angles = self.rng.displacement(t.dr, model.dt);
-            owned(i).then_some((delta, angles))
-        };
-        let apply = |p: &mut Particle, (delta, angles)| {
-            if let Some(radius) = model.sphere_radius() {
-                crate::sphere::move_free(p, delta, angles, radius)
-            } else {
-                p.move_box(model.size, delta, angles)
-            }
-        };
-        if let Some(pool) = model.workers.as_deref() {
-            let proposals: Vec<_> = self
-                .particles
-                .iter()
-                .enumerate()
-                .map(|(i, p)| sample(i, p))
-                .collect();
-            crate::workers::chunks(pool, &mut self.particles, |start, particles| {
-                for (p, proposal) in particles.iter_mut().zip(&proposals[start..]) {
-                    if let Some(motion) = *proposal {
-                        apply(p, motion)?;
-                    }
-                }
-                Ok(())
-            })?;
-        } else {
-            for (i, p) in self.particles.iter_mut().enumerate() {
-                if let Some(motion) = sample(i, p) {
-                    apply(p, motion)?;
-                }
+            let motion = sample_motion(&model.templates[p.kind], model.dt, &mut self.rng);
+            if owned(i) {
+                motions.push(i, p, motion)?;
             }
         }
+        motions.finish(&mut self.particles)?;
         for group in &self.complexes.groups {
             crate::rigid::propagate_owned(
                 model,

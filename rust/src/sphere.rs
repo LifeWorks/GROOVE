@@ -115,17 +115,6 @@ pub(crate) fn rotate_group(particles: &mut [Particle], center: Vec3, angles: Vec
     }
 }
 
-pub(crate) fn diffuse_free(
-    p: &mut Particle,
-    t: &Template,
-    dt: f64,
-    rng: &mut Rng,
-    limit: f64,
-) -> Result<()> {
-    let delta = rng.displacement(t.d, dt);
-    move_free(p, delta, rng.displacement(t.dr, dt), limit)
-}
-
 pub(crate) fn move_free(p: &mut Particle, delta: Vec3, angles: Vec3, limit: f64) -> Result<()> {
     let rotation = euler(angles);
     for leg in &mut p.offsets {
@@ -162,7 +151,8 @@ impl Sphere {
 
     #[cfg(test)]
     pub fn diffuse(&self, p: &mut Particle, rod: &Template, dt: f64, rng: &mut Rng) -> Result<()> {
-        diffuse_free(p, rod, dt, rng, self.radius - self.shift)
+        let (delta, angles) = crate::simulation::sample_motion(rod, dt, rng);
+        move_free(p, delta, angles, self.radius - self.shift)
     }
 
     /// The supported pair has parallel, equal legs and a perpendicular

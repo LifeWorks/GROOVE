@@ -237,29 +237,29 @@ impl<'a> Resident<'a> {
             }
         }
         let mut slot = 0;
-        let mut local = self.owned.iter_mut().peekable();
+        let mut motions = crate::simulation::Motions::new(m, self.owned.len());
+        let mut local = self.owned.iter_mut().enumerate().peekable();
         for (kind, t) in m.templates.iter().enumerate() {
             for _ in 0..t.copies {
                 let id = slot;
                 slot += 1;
-                let p = local.next_if(|p| p.id.0 == id as u64);
-                if p.as_ref().is_some_and(|p| p.kind != kind) {
+                let p = local.next_if(|(_, p)| p.id.0 == id as u64);
+                if p.as_ref().is_some_and(|(_, p)| p.kind != kind) {
                     return Err("wrong resident template".into());
                 }
                 if self.groups.linked(id) || !skip.is_empty() && skip[id] {
                     continue;
                 }
-                if let Some(p) = p {
-                    p.diffuse_bulk(m, &mut self.rng)?;
-                } else {
-                    self.rng.displacement(t.d, m.dt);
-                    self.rng.displacement(t.dr, m.dt);
+                let motion = crate::simulation::sample_motion(t, m.dt, &mut self.rng);
+                if let Some((i, p)) = p {
+                    motions.push(i, p, motion)?;
                 }
             }
         }
         if local.next().is_some() {
             return Err("invalid resident ID".into());
         }
+        motions.finish(&mut self.owned)?;
         self.groups.advance(m, &mut self.owned, &mut self.rng)?;
         Ok(())
     }
@@ -509,6 +509,9 @@ mod tests {
         verify_routes(&model, None);
         verify_routes(&model, Some("pairs"));
         verify_routes(&model, Some("ring"));
+        let parallel = model.with_workers(std::sync::Arc::new(crate::workers::Reverse(4)));
+        verify_routes(&parallel, None);
+        verify_routes(&parallel, Some("pairs"));
     }
 
     fn verify_routes(model: &Model, links: Option<&str>) {

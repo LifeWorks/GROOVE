@@ -39,6 +39,15 @@ Use `--contacts 8` to print the initial or resumed contacts within 8 nm as CSV o
 
 Contact messages use `NRSC` in place of `NRSX` and population in place of record count. The next three words encode the cutoff bits, assembly flag and contact count. Each record contains two particle ID and site index pairs. The receiver checks ownership, identities, eligibility, distances, lengths and uniqueness, then sorts before selection. Ranks repeat the same event decisions, interaction transforms and overlap retries in serial order.
 
+## Shared motion
+
+Replicated, local and resident runs use the serial independent-particle
+transforms. Replicated and resident ranks draw in global order, skipping
+state changes and linked bodies before drawing. Only owners apply motion.
+Resident ranks index the work by local position before migration, even
+after a removal has reused a global slot. MPI calls stay on the main
+thread. The MPI-only executable requires no Rayon dependencies.
+
 ## Contact searches with local worker data
 
 For point-pair or assembly simulations, add `--local-contacts`. Run this example from the checkout inside a PBS allocation with four MPI slots and the MPI environment loaded.

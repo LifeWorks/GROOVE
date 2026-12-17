@@ -125,6 +125,30 @@ fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) 
         seal(&mut result);
         return Ok(result);
     }
+    // Ungrouped packets carry independent motions in owner order.
+    // Decode first, then transform disjoint slices and encode in that
+    // same order. Grouped packets still carry variable-length records.
+    if !grouped && m.workers.is_some() {
+        let mut motions = crate::simulation::Motions::new(m, count);
+        let mut poses = Vec::with_capacity(count);
+        for slot in 0..count {
+            let mut p = read_member(m, &mut rows)?;
+            if domain.at(p.center[0], m.size[0])? != rank {
+                return Err("misrouted work".into());
+            }
+            motions.push(slot, &mut p, read_motion(&mut rows)?)?;
+            poses.push(p);
+        }
+        if !rows.is_empty() {
+            return Err("trailing work records".into());
+        }
+        motions.finish(&mut poses)?;
+        for p in poses {
+            write_particle(&mut result, &p);
+        }
+        seal(&mut result);
+        return Ok(result);
+    }
     let mut remaining = count;
     let mut seen = std::collections::HashSet::new();
     while remaining > 0 {
@@ -145,12 +169,7 @@ fn transform(m: &Model, step: u64, domain: Partition, rank: usize, data: &[u8]) 
             return Err("duplicate work member".into());
         }
         if len == 1 {
-            let (delta, angles) = read_motion(&mut rows)?;
-            if let Some(radius) = m.sphere_radius() {
-                crate::sphere::move_free(&mut p, delta, angles, radius)?;
-            } else {
-                p.move_box(m.size, delta, angles)?;
-            }
+            p.apply_bulk(m, read_motion(&mut rows)?)?;
             write_particle(&mut result, &p);
         } else {
             let mut group = vec![p];
