@@ -16,7 +16,7 @@ const HELP: &str =
   -r, --restart   Native restart.rsdat from the same input
   -a, --add       Set restart schedule, change point pair rates or add one rod type
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
-  --import-cpp    Import supported serial C++ points, bodies or single-rule implicit surfaces
+  --import-cpp    Import supported C++ points, bodies, two-site dimers or implicit surfaces
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --export-cpp    Write scheduled and final restarts for those serial C++ models
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability

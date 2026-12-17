@@ -1,10 +1,10 @@
 //! Serial checkpoints for one soluble type sharing a finite implicit surface.
 //! Slot zero is the C++ carrier. It is never a native particle.
+use super::binary::close;
 use super::{body, finite, index, pairs, Model, Particle, Result, Rng, Rows, Simulation, Vec3};
 use crate::{
     angles::rod::Carrier, implicit::Surface, input::Template, spatial::distance, ParticleId,
 };
-use std::fmt::Write;
 
 impl Surface {
     pub(crate) fn serial_partner(&self, kind: usize, site: usize) -> Option<usize> {
@@ -18,56 +18,18 @@ impl Surface {
     // Use the original intrinsic rates, including the angles before
     // reducing them to the special cases used by the motion kernel.
     pub(crate) fn serial_rules(&self, model: &Model) -> String {
-        let product = model.serial_species_count();
-        let site = self.site;
-        let leg = site + 1;
-        let mut out = format!(
-            "2 1 1 0 0 {}\n0 0 nonspecified\n1 0 0 0\n0  {}\n1 0 0 1.1 1.0\n",
-            product + 1,
-            self.product
-        );
-        writeln!(
-            out,
-            "{:.20e}\n{:.20e}",
-            self.surface_length,
-            4. * std::f64::consts::PI * self.radius * self.radius
-        )
-        .unwrap();
-        write!(out, "{:.20e}", self.radius).unwrap();
-        for theta in self.serial_angles {
-            match theta {
-                Some(v) => write!(out, " {v:.20e}").unwrap(),
-                None => out.push_str(" nan"),
-            }
+        super::binary::Rule {
+            endpoints: [(1, self.site, self.site + 1), (0, 0, 0)],
+            label: &self.product,
+            radius: self.radius,
+            length: self.surface_length,
+            rates: self.serial_rates,
+            angles: self.serial_angles,
+            normals: [[0., 0., 1.]; 2],
+            range: 1.1,
+            cooperation: 1.,
         }
-        out.push_str("\n0.0 0.0 1.0\n0.0 0.0 1.0\n0\n0\n");
-        for back in [false, true] {
-            if back {
-                out.push_str("1 0\n1 0 0 0\n0 \n0\n0\n");
-            }
-            for bound in [back, !back] {
-                if bound {
-                    writeln!(out, "1 {product}").unwrap();
-                } else {
-                    writeln!(out, "2 {leg} 0").unwrap();
-                }
-            }
-            for bound in [back, !back] {
-                out.push_str("2\n");
-                for (kind, rel, absolute) in [(1, site, leg), (0, 0, 0)] {
-                    let name = &model.templates[kind].sites[rel].name;
-                    let abs = if bound { product } else { absolute };
-                    writeln!(out, "{kind}\n{name} {abs} {rel}\n\0 {}", u8::from(bound)).unwrap();
-                }
-            }
-            writeln!(
-                out,
-                "1\n{:.20e}\n2\n0\n0",
-                self.serial_rates[usize::from(back)]
-            )
-            .unwrap();
-        }
-        out
+        .text(model)
     }
 
     pub(crate) fn mobility(&self, templates: &[Template]) -> (Vec3, Vec3) {
@@ -82,33 +44,6 @@ impl Surface {
         });
         ([self.diffusion, self.diffusion, 0.], rotation)
     }
-}
-
-fn close(a: f64, b: f64) -> bool {
-    a == b || (a - b).abs() <= 1e-10 * b.abs().max(1e-10)
-}
-
-fn check_rules(mut rows: Rows<'_>, plane: &Surface, model: &Model) -> Result<()> {
-    for (i, expected) in plane.serial_rules(model).lines().enumerate() {
-        let actual = rows.row()?;
-        let mut fields = actual.split_whitespace();
-        for token in expected.split_whitespace() {
-            let value = fields.next().ok_or("short implicit rule record")?;
-            // IDs, flags, names, and the nan sentinels are structural.
-            if value == token
-                || (token.contains('.')
-                    && !token.contains('(')
-                    && close(finite(value)?, finite(token)?))
-            {
-                continue;
-            }
-            return Err(format!("implicit reaction mismatch at record {}", i + 1));
-        }
-        if fields.next().is_some() {
-            return Err("extra implicit reaction fields".into());
-        }
-    }
-    rows.finish()
 }
 
 fn templates(mut rows: Rows<'_>, model: &Model) -> Result<()> {
@@ -340,7 +275,7 @@ pub(super) fn import<'a, 'b>(
     }
     let remaining = index(parameter("implicitLipidStates")?)?;
     templates(template, model)?;
-    check_rules(rules, plane, model)?;
+    super::binary::check(rules, &plane.serial_rules(model))?;
     for rows in [&mut molecules, &mut groups] {
         rows.expect(&format!("{count} {count}"))?;
     }
@@ -399,6 +334,7 @@ pub(super) fn import<'a, 'b>(
         n.min(plane.capacity) as u64,
         occupied as u64,
         1,
+        None,
     )?;
     let sim = Simulation {
         model,

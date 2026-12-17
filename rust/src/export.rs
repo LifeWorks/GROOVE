@@ -1,4 +1,4 @@
-//! Serial text checkpoints for points, independent bodies and single-rule implicit surfaces.
+//! Serial text checkpoints for points, bodies, two-site dimers and single-rule implicit surfaces.
 //! Use the field order in src/io/write_restart.cpp at the serial baseline.
 use crate::{input::Vec3, Result, Simulation};
 use std::{
@@ -7,6 +7,8 @@ use std::{
     path::Path,
 };
 
+#[path = "export_assembly.rs"]
+mod assembly;
 #[path = "export_pairs.rs"]
 mod pairs;
 #[path = "export_surface.rs"]
@@ -21,6 +23,7 @@ impl Simulation<'_> {
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
     /// intervals. Supports a single reversible implicit surface rule,
+    /// two-site monomers and dimers with a single product in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original
@@ -66,6 +69,12 @@ impl Simulation<'_> {
                 );
             }
             return self.validate_implicit(plane);
+        }
+        if let Some(a) = &m.assembly {
+            m.serial_assembly_rule()
+                .map_err(|e| format!("C++ export: {e}"))?;
+            self.check_serial_assembly()?;
+            return self.validate_sites(a);
         }
         if m.serial_bodies() {
             m.check_serial_bodies()
@@ -134,6 +143,9 @@ impl Simulation<'_> {
                 "association count exceeds the C++ integer range",
             ));
         }
+        if self.model.assembly.is_some() {
+            self.check_serial_assembly().map_err(io::Error::other)?;
+        }
         let (dir, suffix) = if numbered {
             let archive = dir.join("RESTARTS");
             fs::create_dir_all(&archive)?;
@@ -160,7 +172,7 @@ impl Simulation<'_> {
         let count = self.population();
         let n = self.model.serial_species_count()
             + m.rules.pair.as_ref().map_or(0, |r| r.entries.len())
-            + usize::from(m.implicit.is_some());
+            + usize::from(m.implicit.is_some() || m.assembly.is_some());
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let transition = m.transition_write.unwrap_or(period);
@@ -211,7 +223,10 @@ impl Simulation<'_> {
                 |r| r.cutoff,
             )
         };
-        writeln!(out, "ifaceOverlapSepLimit = 0.1\nrMaxLimit = {limit}")?;
+        let (sep, scale, limit) = m.assembly.as_ref().map_or((0.1, 100., limit), |a| {
+            (a.separation, a.max_move, self.assembly_cell_width(a))
+        });
+        writeln!(out, "ifaceOverlapSepLimit = {sep}\nrMaxLimit = {limit}")?;
         writeln!(
             out,
             "timeWrite = {}\ntrajWrite = {}\nrestartWrite = {}",
@@ -225,7 +240,7 @@ impl Simulation<'_> {
         )?;
         writeln!(
             out,
-            "checkPoint = {}\nscaleMaxDisplace = 100\ntransitionWrite = {transition}",
+            "checkPoint = {}\nscaleMaxDisplace = {scale}\ntransitionWrite = {transition}",
             m.checkpoint.unwrap_or(period)
         )?;
         writeln!(
@@ -283,16 +298,19 @@ impl Simulation<'_> {
             )?;
             writeln!(
                 out,
-                "{} {} {} {} 0 0 500 0 0 0 -1\n0 0 0",
+                "{} {} {} {} {} 0 500 0 0 0 -1\n0 0 0",
                 u8::from(t.planar || t.implicit),
                 u8::from(t.implicit),
                 u8::from(rod),
-                u8::from(point)
+                u8::from(point),
+                u8::from(m.assembly.is_some() && t.check_overlap)
             )?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
             let partners = if m.implicit.is_some() {
                 vec![1 - kind]
+            } else if m.assembly.is_some() {
+                vec![0]
             } else {
                 pairs::partners(m.rules.pair.as_ref(), kind)
             };
@@ -319,6 +337,8 @@ impl Simulation<'_> {
                         m.implicit.as_ref().and_then(|s| s.serial_partner(kind, j))
                     {
                         (vec![other], vec![0])
+                    } else if m.assembly.is_some() {
+                        (vec![1 - j], vec![0])
                     } else {
                         m.serial_site_lists(&offsets, kind, i)
                     };
@@ -382,6 +402,15 @@ impl Simulation<'_> {
         }
         if let Some(plane) = &self.model.implicit {
             return write!(out, "#Reactions\n{}", plane.serial_rules(self.model));
+        }
+        if self.model.assembly.is_some() {
+            return write!(
+                out,
+                "#Reactions\n{}",
+                self.model
+                    .serial_assembly_rule()
+                    .map_err(io::Error::other)?
+            );
         }
         if !self.model.rules.population_rows.is_empty() {
             return self.cpp_population_rules(out);
@@ -447,6 +476,9 @@ impl Simulation<'_> {
         }
         if let Some(plane) = &self.model.implicit {
             return self.cpp_surface(out, plane);
+        }
+        if let Some(a) = &self.model.assembly {
+            return self.cpp_assembly(out, a);
         }
         let offsets = self.model.serial_state_offsets();
         let types = self.model.templates.len();

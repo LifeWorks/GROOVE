@@ -363,6 +363,38 @@ impl Simulation<'_> {
         Ok(())
     }
 
+    pub(crate) fn assembly_cell_width(&self, rule: &Assembly) -> f64 {
+        let dt = self.model.dt;
+        rule.products
+            .iter()
+            .map(|p| {
+                let mut relative = 0.;
+                let mut reach = 0.;
+                for i in 0..2 {
+                    // Localized networks use the soluble rod as their grid
+                    // reference. Bulk reactions use each endpoint's own body.
+                    let kind = if rule.local && !self.model.surface_network() {
+                        usize::from(rule.reservoir.is_some())
+                    } else {
+                        p.kinds[i]
+                    };
+                    let t = &self.model.templates[kind];
+                    let single = Mobility {
+                        planar: false,
+                        center: [0.; 3],
+                        d: t.d[0],
+                        dr: t.dr[0],
+                        radius: 0.,
+                    };
+                    let length = distance(t.sites[p.sites[i]].offset, [0.; 3]);
+                    relative += single.diffuse(length, dt);
+                    reach += length;
+                }
+                p.radius + 3. * (6. * relative * dt).sqrt() + reach
+            })
+            .fold(0., f64::max)
+    }
+
     #[cfg(test)]
     fn site_candidates(&self, rule: &Assembly) -> Result<Vec<Candidates>> {
         self.find_candidates(rule, Self::assembly_contacts)
@@ -407,35 +439,7 @@ impl Simulation<'_> {
             cutoff = cutoff.max(rule.radius + 7. * (2. * maximum * dt).sqrt());
         }
         let mut contacts = search(self, cutoff.max(rule.loop_cutoff))?;
-        let cell = rule
-            .products
-            .iter()
-            .map(|p| {
-                let mut relative = 0.;
-                let mut reach = 0.;
-                for i in 0..2 {
-                    // Localized networks use the soluble rod as their grid
-                    // reference. Bulk reactions use each endpoint's own body.
-                    let kind = if rule.local && !self.model.surface_network() {
-                        usize::from(rule.reservoir.is_some())
-                    } else {
-                        p.kinds[i]
-                    };
-                    let t = &self.model.templates[kind];
-                    let single = Mobility {
-                        planar: false,
-                        center: [0.; 3],
-                        d: t.d[0],
-                        dr: t.dr[0],
-                        radius: 0.,
-                    };
-                    let length = distance(t.sites[p.sites[i]].offset, [0.; 3]);
-                    relative += single.diffuse(length, dt);
-                    reach += length;
-                }
-                p.radius + 3. * (6. * relative * dt).sqrt() + reach
-            })
-            .fold(0., f64::max);
+        let cell = self.assembly_cell_width(rule);
         let visits = rule
             .reservoir
             .as_ref()
@@ -961,6 +965,18 @@ impl Simulation<'_> {
 }
 
 impl Simulation<'_> {
+    pub(crate) fn encounter_mobility(&self, [a, b]: Key) -> Result<f64> {
+        let speed = |e: Endpoint| -> Result<(Mobility, f64)> {
+            let m = self.mobility(&self.members(self.slot(e.particle)))?;
+            Ok((
+                m,
+                m.diffuse(distance(m.center, self.position(e)), self.model.dt),
+            ))
+        };
+        let (left, x) = speed(a)?;
+        let (right, y) = speed(b)?;
+        Ok(left.relative(right, x, y))
+    }
     pub(crate) fn validate_sites(&self, rule: &Assembly) -> Result<()> {
         if let Some(c) = &self.model.compartment {
             if self.particles.iter().any(|p| !c.accepts(p.kind, p.center)) {
@@ -1124,16 +1140,7 @@ impl Simulation<'_> {
             {
                 return Err("invalid survivor endpoints".into());
             }
-            let speed = |e: Endpoint| -> Result<(Mobility, f64)> {
-                let m = self.mobility(&self.members(self.slot(e.particle)))?;
-                Ok((
-                    m,
-                    m.diffuse(distance(m.center, self.position(e)), self.model.dt),
-                ))
-            };
-            let (left, x) = speed(a)?;
-            let (right, y) = speed(b)?;
-            let expected = left.relative(right, x, y);
+            let expected = self.encounter_mobility([a, b])?;
             if (expected / d - 1.).abs() > 1e-8 && !self.before_plane_capture([a, b], d) {
                 return Err("invalid encounter mobility".into());
             }

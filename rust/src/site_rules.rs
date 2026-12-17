@@ -500,6 +500,15 @@ impl Product {
     pub(crate) fn rates_for_test(&mut self, on: f64) {
         self.rates[0].on = on;
     }
+    pub(crate) fn serial_cooperation(&self) -> Option<f64> {
+        let [rate] = self.rates.as_slice() else {
+            return None;
+        };
+        rate.required
+            .iter()
+            .all(|c| c.checked == 0)
+            .then_some(self.cooperation)
+    }
     pub fn base_rate(&self) -> f64 {
         self.rates[0].on
     }

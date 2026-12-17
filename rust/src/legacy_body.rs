@@ -106,6 +106,7 @@ pub(super) fn template(
                 .implicit
                 .as_ref()
                 .and_then(|s| s.serial_partner(kind, i))
+                .or_else(|| model.assembly.as_ref().and_then(|_| 1usize.checked_sub(i)))
             {
                 rows.expect(&format!("1 {partner}"))?;
                 rows.expect("1 0")?;

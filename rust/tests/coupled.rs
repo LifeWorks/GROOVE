@@ -931,6 +931,130 @@ mod plane {
 mod assembly {
     use super::*;
     const BASE: &str = "tests/fixtures/sites";
+    const SERIAL: &str = "tests/fixtures/serial_assembly";
+
+    #[test]
+    fn serial_two_site_capture_release_and_sampling_order() {
+        for template in ["homoTrimer", "hexamer"] {
+            let tmp = Temp::case(template);
+            let path = Path::new(BASE).join(format!("{template}-cycle"));
+            fs::copy(path.with_extension("inp"), tmp.input()).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut control =
+                Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap();
+            let out = tmp.0.join("direct");
+            control.run_to_with_cpp(10, &out).unwrap();
+            for i in 1..=10 {
+                let dir = out.join("RESTARTS");
+                let mut resumed = Simulation::import_cpp_with_rng(
+                    &model,
+                    dir.join(format!("restart{i}.dat")),
+                    dir.join(format!("rng_state{i}")),
+                )
+                .unwrap();
+                assert_eq!(resumed.links().count(), i % 2);
+                assert_eq!(resumed.complex_count(), 2 - i % 2);
+                let dest = tmp.0.join(format!("scheduled{i}"));
+                resumed.run_to_with_cpp(10, &dest).unwrap();
+                for name in ["rng_state", "final_coords.xyz"] {
+                    assert_eq!(
+                        fs::read(dest.join(name)).unwrap(),
+                        fs::read(out.join(name)).unwrap(),
+                        "{template} {i} {name}"
+                    );
+                }
+            }
+            for i in [1, 2] {
+                let pair = Path::new(SERIAL).join(format!("{template}-{i}"));
+                let mut imported = Simulation::import_cpp_with_rng(
+                    &model,
+                    pair.with_extension("txt"),
+                    pair.with_extension("bin"),
+                )
+                .unwrap();
+                assert_eq!(imported.association_count(), 1);
+                assert_eq!(imported.links().count(), 2 - i);
+                for (a, b) in imported.links() {
+                    assert_ne!(a.site, b.site);
+                    assert_eq!(imported.partner(b), Some(a));
+                    assert_eq!(a.site, usize::from(template == "homoTrimer"));
+                }
+                let native = tmp.0.join("native.rsdat");
+                fs::write(&native, imported.snapshot()).unwrap();
+                let restored = Simulation::restore(&model, &native).unwrap();
+                assert_eq!(restored.snapshot(), imported.snapshot());
+                let dest = tmp.0.join(format!("cpp{i}"));
+                imported.run_to_with_cpp(10, &dest).unwrap();
+                for name in ["rng_state", "final_coords.xyz"] {
+                    assert_eq!(
+                        fs::read(dest.join(name)).unwrap(),
+                        fs::read(out.join(name)).unwrap(),
+                        "{template} {i} {name}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reject_damaged_serial_assembly() {
+        let tmp = Temp::case("homoTrimer");
+        fs::copy(Path::new(BASE).join("homoTrimer-cycle.inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let original = fs::read_to_string(Path::new(SERIAL).join("homoTrimer-1.txt")).unwrap();
+        let file = tmp.0.join("damaged.dat");
+        for (from, to) in [
+            ("\n1 0\n1 1\n1 1\n2\n", "\n1 1\n1 1\n1 1\n2\n"),
+            ("2 1 0 0 \0 1", "2 1 0 0 \0 0"),
+            ("\n1 0 0\n2 1 1\n", "\n1 1 0\n2 1 1\n"),
+            ("\n2 1 0\n1 2\n1 0\n", "\n2 0 0\n1 2\n1 0\n"),
+            ("0.234033919", "1.234033919"),
+            ("0.234033919", "0.334033919"),
+            ("-0.10813085", "-0.11813085"),
+            ("3.4622342", "4.4622342"),
+            ("-1.199948526", "-2.199948526"),
+            ("0 0 0 0 0 0 0 1 20", "0 0 0 0 0 0 0 0 20"),
+            ("10000000.00000000", "90000000.00000000"),
+            ("\n0\n\n0\n\n1\n 1\n", "\n0\n\n0\n\n1\n 0\n"),
+        ] {
+            let changed = original.replacen(from, to, 1);
+            assert_ne!(original, changed, "missing token {from}");
+            fs::write(&file, changed).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &file, 123).is_err(),
+                "{from}"
+            );
+        }
+    }
+
+    #[test]
+    fn assembly_cancellation_order_is_preserved() {
+        let tmp = Temp::case("hexamer");
+        fs::copy(Path::new(BASE).join("hexamer-cycle.inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let original = fs::read_to_string(Path::new(SERIAL).join("hexamer-2.txt")).unwrap();
+        let path = tmp.0.join("counters.dat");
+        let expected = "0 1 2 0 4 0 3 1 20";
+        fs::write(&path, original.replace("0 0 0 0 0 0 0 1 20", expected)).unwrap();
+        let mut sim = Simulation::import_cpp(&model, &path, 123).unwrap();
+        let out = tmp.0.join("serial");
+        sim.run_to_with_cpp(2, &out).unwrap();
+        assert!(fs::read_to_string(out.join("restart.dat"))
+            .unwrap()
+            .lines()
+            .any(|line| line == expected));
+        let table = fs::read_to_string(out.join("bound_pair_time.dat")).unwrap();
+        assert_eq!(
+            table
+                .lines()
+                .nth(1)
+                .unwrap()
+                .split_whitespace()
+                .skip(2)
+                .collect::<Vec<_>>(),
+            ["0", "1", "2", "3", "0", "4", "0", "1"]
+        );
+    }
     fn compare(template: &str, mode: &str) {
         let name = format!("{template}-{mode}");
         let tmp = Temp::case(template);

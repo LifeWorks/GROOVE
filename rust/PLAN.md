@@ -856,3 +856,19 @@ the physical model and record counts every 10 steps and coordinates
 and RNG every 500. Check the C++ duplicate final count before dropping
 it. Report the first disagreement in counts, positions or RNG for each
 seed. Keep any failed comparison separate from Rust replay results.
+
+### Serial two-site assembly restart
+
+Start with one fixed species carrying two different sites, one
+unconditional reversible product in a reflecting box, and only
+monomers and dimers in the checkpoint. Reject wider interaction
+networks, historical larger complex events, transition matrices,
+variable populations and unsupported reaction overlays. Rebuild a
+reciprocal graph using the serial product list to recover sampling
+order. Independently verify group membership and physical properties,
+free-list permutations and the survivor probability for each live
+pair. Discard pre-capture contacts for partners frozen by a bond.
+Compare every saved update of the eight 311598 controls on PBS,
+including the 1,000-body populations. Add local capture, release,
+pose corruption, bond order and history tests. Keep serial export
+disabled until a paired restart is verified with the C++ executable.

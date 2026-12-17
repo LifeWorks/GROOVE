@@ -9,6 +9,10 @@ use crate::{
 };
 use std::{path::Path, str::Lines};
 
+#[path = "legacy_assembly.rs"]
+mod assembly;
+#[path = "legacy_binary.rs"]
+mod binary;
 #[path = "legacy_body.rs"]
 mod body;
 
@@ -166,7 +170,7 @@ impl Model {
 }
 
 impl<'a> Simulation<'a> {
-    /// Import supported serial points, independent bodies or a single implicit surface rule.
+    /// Import supported serial points, independent bodies, two-site dimers or a single implicit surface rule.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
         Self::import_with_rng(model, path.as_ref(), Rng::new(seed))
@@ -185,13 +189,12 @@ impl<'a> Simulation<'a> {
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
         let planar = model.is_planar();
         let flag = if planar { "1" } else { "0" };
-        if model.implicit.is_none() && model.uses_dynamic_pairs() && !model.supports_serial_pairs()
-        {
+        if model.rules.pair.is_some() && !model.supports_serial_pairs() {
             return Err(
                 "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
             );
         }
-        let bodies = model.implicit.is_none() && model.serial_bodies();
+        let bodies = !model.uses_dynamic_pairs() && model.serial_bodies();
         let fixed_groups = bodies || model.independent_plane();
         if bodies {
             model.check_serial_bodies()?;
@@ -227,7 +230,7 @@ impl<'a> Simulation<'a> {
         {
             return Err("incompatible C++ iteration, geometry or timestep".into());
         }
-        if let Some(plane) = &model.implicit {
+        if model.implicit.is_some() || model.assembly.is_some() {
             let data = [
                 section("MolTemplates")?,
                 section("Reactions")?,
@@ -240,7 +243,10 @@ impl<'a> Simulation<'a> {
             if sections.next().is_some() {
                 return Err("extra C++ restart sections".into());
             }
-            return surface::import(model, plane, iteration, rng, parameter, data);
+            if let Some(plane) = &model.implicit {
+                return surface::import(model, plane, iteration, rng, parameter, data);
+            }
+            return assembly::import(model, iteration, rng, parameter, data);
         }
         let geometry = parameter("implicitLipidsParams")?
             .split_whitespace()

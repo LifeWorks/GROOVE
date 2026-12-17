@@ -572,7 +572,7 @@ impl Points {
 
 const PLANAR_TOLERANCE: f64 = 1e-4;
 
-fn compatible_survival(planar: bool, probability: f64, stored: f64) -> bool {
+pub(super) fn compatible_survival(planar: bool, probability: f64, stored: f64) -> bool {
     let (maximum, tolerance) = if planar {
         (1. + 1e-6, PLANAR_TOLERANCE)
     } else {
@@ -587,12 +587,25 @@ pub(super) fn counters(
     max_per_step: u64,
     bonds: u64,
     dimension: usize,
+    rejected: Option<&mut [u64; 4]>,
 ) -> Result<Associations> {
     let [a, b, c, d, e, f, g, count, width] = rows.fields()?;
     let total = count
         .parse::<u64>()
         .map_err(|_| "invalid C++ association count")?;
-    if [a, b, c, d, e, f, g] != ["0"; 7]
+    // The serial text places the span counter after all displacement
+    // counters. The native event table lists span before displacement.
+    if let Some(values) = rejected {
+        for (v, token) in values.iter_mut().zip([b, c, g, e]) {
+            *v = token.parse().map_err(|_| "invalid C++ rejection count")?;
+            if *v > i32::MAX as u64 {
+                return Err("C++ rejection counter overflow".into());
+            }
+        }
+    } else if [b, c, e, g] != ["0"; 4] {
+        return Err("unexpected C++ rejection count".into());
+    }
+    if [a, d, f] != ["0"; 3]
         || width != "20"
         || total < bonds
         || total > iteration.saturating_mul(max_per_step)
@@ -651,6 +664,7 @@ pub(super) fn import<'a>(
         next_id / 2,
         complexes.len() as u64,
         model.serial_pair_dimension(),
+        None,
     )?;
     let sim = Simulation {
         model,
