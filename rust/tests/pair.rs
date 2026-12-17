@@ -39,6 +39,28 @@ fn cpp_kernels() {
 }
 
 #[test]
+fn near_contact_survival_preserves_the_next_weight() {
+    // Independent decimal evaluation in serial_growth_precision.py.
+    // Seed 123, step 80 followed by exact contact and two offsets.
+    for (d, r0, r, expected) in [
+        (
+            28.89214479840963,
+            1.0000000004693719,
+            10.804551121813454,
+            1.120_264_702_131_077,
+        ),
+        (25., 1., 8., 1.0195297160063366),
+        (25., 1.0005, 8., 1.0195328651761368),
+        (25., 1.0008, 8., 1.0195347540157205),
+    ] {
+        let k = PairKernel3D::new(d, 0.5, 1., 1e7).unwrap();
+        let previous = k.encounter(r0, None).unwrap().unwrap();
+        let next = k.encounter(r, Some(previous)).unwrap().unwrap();
+        assert!((next.weight() - expected).abs() < 3e-15);
+    }
+}
+
+#[test]
 fn independent_quadrature() {
     // Integrate the difference in a single pass without erfc or erfcx.
     // D=1, k=4π, sigma=1 imply b=length=2 sqrt(dt).

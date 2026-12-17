@@ -855,7 +855,7 @@ impl Simulation<'_> {
                     {
                         let r = r.max(kernel.radius());
                         let w = prev.weight()
-                            * kernel.density_ratio(prev.distance(), r, 1. - prev.probability())?;
+                            * kernel.density_ratio(prev.distance(), r, prev.survival())?;
                         trial.sites.history.insert(key, (d, kernel.weighted(r, w)?));
                         continue;
                     }

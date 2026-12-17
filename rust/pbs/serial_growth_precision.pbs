@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N nerdss-precision
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+ulimit -c 0
+[[ ${BUILD_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+data="$root/$BUILD_JOB"
+test "$(tail -1 "$data/job.log")" = exit=0
+hostname
+git rev-parse HEAD
+cp rust/pbs/{serial_growth_precision.pbs,serial_growth_precision.py,encounter_reference.py} "$run/"
+for seed in 1 17 123;do
+    cmp rust/tests/fixtures/serial_assembly/growth.inp "$data/$seed/model.inp"
+done
+cd "$run"
+sha256sum *.py "$data/cargo/release/nerdss-rs"
+python3 -B serial_growth_precision.py "$data" >results.tsv

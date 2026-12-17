@@ -78,6 +78,28 @@ impl Encounter {
     pub fn probability(self) -> f64 {
         self.probability
     }
+    // At very high rates the subtraction 1 - probability loses digits.
+    // For an unweighted 3D encounter, complement the three factors in
+    // passocF separately. Keep the selection probability unchanged.
+    pub(crate) fn survival(self) -> f64 {
+        let ordinary = 1. - self.probability;
+        let Some(k) = self.kernel else {
+            return ordinary;
+        };
+        if self.weight != 1. || self.probability < 0.999 || self.probability == 1. {
+            return ordinary;
+        }
+        let gap = self.distance - k.radius;
+        let x = gap / k.length;
+        // erfc(x) >= 0.999 implies x < 0.001. The next term in erf
+        // is bounded by 2*x^7/(42*sqrt(pi)).
+        let xx = x * x;
+        let erf = FRAC_2_SQRT_PI * x * (1. - xx / 3. + xx * xx / 10.);
+        let tail = erf + (-xx).exp() * scaled(x + k.b).0;
+        let complement = (0.5 * k.length / k.radius) / k.b;
+        gap / self.distance + (k.radius / self.distance) * (complement + k.fraction * tail)
+    }
+
     /// Accumulated density ratio since entering the reaction zone.
     pub fn weight(self) -> f64 {
         self.weight
@@ -208,7 +230,7 @@ impl PairKernel3D {
         let weight = match previous {
             None => 1.,
             Some(old) if old.kernel == Some(self) => {
-                old.weight * self.density_ratio(old.distance, distance, 1. - old.probability)?
+                old.weight * self.density_ratio(old.distance, distance, old.survival())?
             }
             _ => return Err("incompatible encounter history".into()),
         };

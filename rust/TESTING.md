@@ -16,6 +16,7 @@ qsub -v REVISION="$rev",INCLUDE_MPI=0 rust/pbs/package.pbs
 qsub -v SOURCE_JOB="$source",SERIAL_PACKAGE="$package" rust/pbs/serial_growth.pbs
 qsub -v GROWTH_JOB="$growth" rust/pbs/serial_growth_replay.pbs
 qsub -v GROWTH_JOB="$growth",BUILD_JOB="$replay" rust/pbs/serial_growth_exchange.pbs
+qsub -v BUILD_JOB="$replay" rust/pbs/serial_growth_precision.pbs
 ```
 
 Use `source`, `package`, `growth` and `replay` for the corresponding full job IDs.
@@ -39,6 +40,16 @@ and BUILD_JOB and emits `cpp.txt` and `rust.txt` from private instrumented
 copies. The small regression test `serial_growth_survives_native_and_serial_reload`
 uses stock checkpoint pairs at 1/87, 17/12 and 123/164 and the following
 steps. The checkpoint pairs are stored under `tests/fixtures/serial_assembly/growth*`.
+
+For each C++ weight difference above 1e-12, the precision job independently
+evaluates the radial density equations with 70-digit Decimal arithmetic.
+It uses the previous Rust checkpoint weight, distances and diffusivities
+rounded to the actual binary64 inputs. The model parameters and asymptotic
+series bounds are specific to the growth fixture. Each local update must
+agree with this reference to 1e-12 absolute. The job also splits the native
+trajectory at every step and compares the last snapshot to the full run.
+This checks numerical evaluation at common inputs. The trajectory comparison
+still measures differences between the original C++ and Rust positions.
 
 ## Quick checks
 
