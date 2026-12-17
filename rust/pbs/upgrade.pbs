@@ -39,10 +39,24 @@ for job in "$old" "$new"; do
     grep -Fx 'cases=92 failures=0' "$job/job.log"
     (cd "$job/source" && sha256sum --strict --check --quiet "$job/manifest.sha256")
 done
-# The two jobs must have identical inputs and terminal digests. Ignore timings.
+# Require identical inputs. The default also requires identical terminal digests.
 diff -u <(grep -v '  ./continuation.pbs$' "$old/manifest.sha256") \
     <(grep -v '  ./continuation.pbs$' "$new/manifest.sha256")
-diff -u <(cut -f1-3,5 "$old/results.tsv") <(cut -f1-3,5 "$new/results.tsv")
+review=${ENCOUNTER_REVIEW:-0}
+if [[ $review == 1 ]];then
+    # One identified solver correction. Require all changed v5 fields to
+    # be on the reviewed list. Still compare resumed states byte for byte
+    # against the new full runs, including the encounter weights.
+    test "$prior" = cb130a4ac782d45883b57b4f71999605e9969356
+    test "$rev" = b42a5d7a2e1cebd6f0cbe0d06701f336aa5292b6
+    diff -u <(cut -f1-3 "$old/results.tsv") <(cut -f1-3 "$new/results.tsv")
+    cp rust/pbs/encounter_upgrade.py "$run/"
+    python3 "$run/encounter_upgrade.py" "$old" "$new" >"$run/changes.tsv"
+    test "$(wc -l <"$run/changes.tsv")" -eq 19
+else
+    test "$review" = 0
+    diff -u <(cut -f1-3,5 "$old/results.tsv") <(cut -f1-3,5 "$new/results.tsv")
+fi
 inventory=rust/tests/fixtures/inventory/validation.tsv
 cd "$new/source"
 seeds=(1 17 123 4096)
@@ -62,11 +76,13 @@ while IFS=$'\t' read -r file seed status seconds digest; do
     checkpoint="$old/$dir/first/restart.rsdat"
     dest="$run/$count"
     echo "$count $file $seed"
-    cmp "$checkpoint" "$new/$dir/first/restart.rsdat"
+    if [[ $review == 0 ]];then cmp "$checkpoint" "$new/$dir/first/restart.rsdat";fi
     timeout --kill-after=5s 180s "$dist/bin/nerdss-rs" -f "sample_inputs/VALIDATE_SUITE/$file" \
         -r "$checkpoint" --until 200 --out "$dest" </dev/null
     for result in restart.rsdat final_coords.xyz copy_numbers_time.dat; do
-        cmp "$dest/$result" "$old/$dir/last/$result"
+        if [[ $review == 0 || $result != restart.rsdat ]];then
+            cmp "$dest/$result" "$old/$dir/last/$result"
+        fi
         cmp "$dest/$result" "$new/$dir/last/$result"
     done
     terminal=$(sha256sum "$dest/restart.rsdat" | cut -d' ' -f1)

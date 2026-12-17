@@ -6,7 +6,7 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
-See the [verification report for 01f1bfa170a1](reports/01f1bfa170a1/README.md)
+See the [verification report for b42a5d7a2e1c](reports/b42a5d7a2e1c/README.md)
 for package checksums, inventory rows and a checkpoint upgrade test.
 
 ## Choosing a workflow
@@ -54,6 +54,10 @@ does not establish the others.
   The original program can retain retired rows in its header and repeat the
   endpoint. C++ also restarts some box sources at x = 0. Use native continuation
   to preserve the Rust placement distribution.
+- After a join, a free end of a dimer can retain an encounter with a
+  monomer or another dimer. The [reweighting correction](TESTING.md#auditing-the-encounter-weight-correction)
+  changes some v5 history fields. Older files lack the discarded weights.
+  Keep the original binary for exact replay of an earlier path.
 - On all 60 [implicit surface reloads](TESTING.md#single-rule-implicit-surface-restarts),
   C++ produced the same result with both writers. Its final RNG state
   differed from uninterrupted C++ in all 60 cases. Rust imports matched

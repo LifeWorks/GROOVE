@@ -1807,3 +1807,33 @@ through step 10 on four replicated ranks and two local-contact ranks.
 After package extraction, run `example/chain`, read the ring exported at
 step 5 and compare final coordinates and RNG. The MPI package repeats
 the chain with two ranks and compares the full output directory.
+
+#### Auditing the encounter-weight correction
+
+The v5 format is unchanged. The previous Rust solver reset some weights
+after another site on the same particle bound. The new solver carries
+them across the mobility change. Run the strict upgrade test by default.
+For the specific transition from `cb130a4ac782` to `b42a5d7a2e1c` use
+the following archived job IDs or equivalent reruns of those revisions.
+
+```bash
+qsub -v OLD_LONG=313528.bcm11,NEW_LONG=313566.bcm11,SERIAL_PACKAGE=313560.bcm11,ENCOUNTER_REVIEW=1 rust/pbs/upgrade.pbs
+qsub -v SOURCE_JOB=311340.bcm11,OLD_LONG=313528.bcm11,NEW_LONG=313566.bcm11 rust/pbs/encounter_reference.pbs
+qsub -v LONG_JOB=313566.bcm11 rust/pbs/downstream.pbs
+```
+
+The review mode checks both full revision IDs. It compares all step
+97 and step 200 states before attempting an upgrade. For the two trimer
+models, `pbs/encounter_upgrade.py` enumerates the exact changed particle
+and site pairs by seed and iteration. Only weights at those positions
+and the corresponding file checksums can change. Reject changes elsewhere
+and reject missing differences. Every upgraded file must match the fresh
+new run byte for byte. Compare coordinates and copy tables with both
+versions. The default upgrade test continues to require byte equality
+with the older version too.
+
+The original C++ executable provides an independent check of the new
+weights using its per-molecule arrays, read by `pbs/encounter_reference.py`.
+Use the supplied 1,000-particle populations and original rates, stop at
+step 200 and save intermediate files every 97 updates. The downstream
+check is described in [the data reader guide](DOWNSTREAM.md#verifying-the-data-reader-on-the-primary-inventory).

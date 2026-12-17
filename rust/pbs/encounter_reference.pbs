@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -N nerdss-weights
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Inspect original serial encounter weights at the changed v5 contacts.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${OLD_LONG:?}" "${NEW_LONG:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+new="$root/$NEW_LONG"
+hostname
+git rev-parse HEAD
+sha256sum "$exe"
+cp rust/pbs/encounter_{upgrade.py,reference.pbs,reference.py} "$run/source/"
+cp -r "$new/source/sample_inputs/VALIDATE_SUITE/"{closed_homoTrimer,homoTrimer} "$run/source/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+python3 encounter_upgrade.py "$root/$OLD_LONG" "$new" >../changes.tsv
+for kind in closed_homoTrimer homoTrimer;do
+    for seed in 1 17 123;do
+        dir="$run/$kind-$seed"
+        mkdir "$dir"
+        cp "$kind/A.mol" "$dir/"
+        sed -E '/^\s*checkPoint\s*=/Id; s/^(\s*nItr\s*=).*/\1 201/I; /start parameters/a\    checkPoint = 97\n    RNGwrite = true' "$kind/parmTri6.inp" >"$dir/model.inp"
+        grep -Fq 'nItr = 201' "$dir/model.inp"
+        (cd "$dir" && timeout 60s "$exe" -f model.inp -s "$seed" >cpp.log 2>&1)
+        grep -Fxq 'End simulation' "$dir/cpp.log"
+        echo "$kind $seed"
+    done
+done
+sha256sum --strict --check --quiet "$run/manifest.sha256"
+python3 encounter_reference.py "$run" "$new" >../reference.tsv
+test "$(wc -l <../reference.tsv)" -eq 19
+(cd "$new/package/"*/ && sha256sum --strict --quiet --check SHA256SUMS)
+solver=("$new"/package/*/bin/nerdss-rs)
+test "${#solver[@]}" -eq 1
+for kind in closed_homoTrimer homoTrimer;do
+    for seed in 1 17 123;do
+        dir="$run/$kind-$seed"
+        cd "$dir"
+        for step in 97 194 200;do
+            file=RESTARTS/restart$step.dat
+            rng=RESTARTS/rng_state$step
+            if [[ $step == 200 ]];then file=DATA/restart.dat; rng=DATA/rng_state;fi
+            "${solver[0]}" -f model.inp --import-cpp "$file" --cpp-rng "$rng" --export-cpp --out "resume-$step"
+            cmp DATA/final_coords.xyz "resume-$step/final_coords.xyz"
+            cmp DATA/rng_state "resume-$step/rng_state"
+        done
+    done
+done
+echo 'verified 18 serial imports through step 200'
