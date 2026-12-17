@@ -1,0 +1,82 @@
+#!/bin/bash
+#PBS -N nerdss-rayon
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+export CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true
+ulimit -c 0
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+hostname
+echo "Testing $rev"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon} rust/pbs/rayon.pbs \
+    rust/tests/fixtures/{inventory/validation.tsv,rigid,serial_assembly/growth.inp} \
+    ':(glob)sample_inputs/VALIDATE_SUITE/**/*.inp' ':(glob)sample_inputs/VALIDATE_SUITE/**/*.mol' |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+opts=(--locked --offline --release -j1)
+rayon=(--manifest-path rust/rayon/Cargo.toml --features rayon)
+cargo build "${opts[@]}" --bin nerdss-rs
+cargo check "${opts[@]}" --manifest-path rust/rayon/Cargo.toml --no-default-features
+cargo test "${opts[@]}" "${rayon[@]}" -- --test-threads=1
+cargo build "${opts[@]}" "${rayon[@]}"
+serial="$run/cargo/release/nerdss-rs"
+parallel="$run/cargo/release/nerdss-rs-rayon"
+if RAYON_NUM_THREADS=0 "$parallel" --help;then exit 1;fi
+printf 'input\tthreads\tstep\tsha256\n' >"$run/results.tsv"
+i=0
+compare() (
+    set -e
+    local label=$1 end=$2
+    shift 2
+    local dir="$run/$i"
+    mkdir "$dir"
+    local base=("$@")
+    local opts=()
+    if [[ $label == growth ]];then opts=(--serial-neighbors);fi
+    "$serial" -f "$model" "${opts[@]}" "${base[@]}" -s 123 --until "$end" --out "$dir/full"
+    "$serial" -f "$model" "${opts[@]}" "${base[@]}" -s 123 --until 4 --out "$dir/first"
+    "$serial" -f "$model" "${opts[@]}" -r "$dir/first/restart.rsdat" --until "$end" --out "$dir/last"
+    cmp "$dir/full/restart.rsdat" "$dir/last/restart.rsdat"
+    local prev="$dir/first/restart.rsdat"
+    for t in 1 2 4;do
+        export RAYON_NUM_THREADS=$t
+        "$parallel" -f "$model" "${opts[@]}" "${base[@]}" -s 123 --until "$end" --out "$dir/full$t"
+        diff -qr "$dir/full" "$dir/full$t"
+        "$parallel" -f "$model" "${opts[@]}" -r "$prev" --until "$end" --out "$dir/last$t"
+        diff -qr "$dir/last" "$dir/last$t"
+        "$parallel" -f "$model" "${opts[@]}" "${base[@]}" -s 123 --until 4 --out "$dir/first$t"
+        diff -qr "$dir/first" "$dir/first$t"
+        prev="$dir/first$t/restart.rsdat"
+        printf '%s\t%s\t%s\t%s\n' "$label" "$t" "$end" "$(sha256sum "$dir/full$t/restart.rsdat"|cut -d' ' -f1)" >>"$run/results.tsv"
+    done
+    "$serial" -f "$model" "${opts[@]}" -r "$prev" --until "$end" --out "$dir/serial"
+    diff -qr "$dir/last" "$dir/serial"
+)
+while IFS=$'\t' read -r file types rules expected;do
+    if [[ $file == input ]];then continue;fi
+    test "$expected" = ok
+    i=$((i+1))
+    model=sample_inputs/VALIDATE_SUITE/$file
+    compare "$file" 10
+done <rust/tests/fixtures/inventory/validation.tsv
+test "$i" -eq 23
+i=24
+model=rust/tests/fixtures/rigid/box.inp
+compare rigid 60 --links rust/tests/fixtures/rigid/pairs.links
+i=25
+cp rust/tests/fixtures/serial_assembly/growth.inp sample_inputs/VALIDATE_SUITE/hexamer/hex.mol "$run/"
+model="$run/growth.inp"
+compare growth 200
+sha256sum --check --strict --quiet "$run/manifest.sha256"
+test "$(wc -l <"$run/results.tsv")" -eq 76
+echo 'Verified 25 models with 1, 2 and 4 workers and cross-mode restarts'

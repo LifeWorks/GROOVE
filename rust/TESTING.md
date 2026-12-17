@@ -51,6 +51,16 @@ trajectory at every step and compares the last snapshot to the full run.
 This checks numerical evaluation at common inputs. The trajectory comparison
 still measures differences between the original C++ and Rust positions.
 
+## Optional Rayon runner
+
+Prepare the [optional cache](rayon/README.md) before submitting
+`qsub rust/pbs/rayon.pbs`. The job archives HEAD or the specified full
+REVISION. It builds both modes offline and compares complete output
+directories for 23 primary models, fixed links and chain growth. It
+checks 1, 2 and 4 workers and passes step-4 checkpoints from serial to
+one worker, then two, then four and back to serial. The separate
+`serial_offline.pbs` check must pass with an empty registry.
+
 ## Quick checks
 
 ```bash

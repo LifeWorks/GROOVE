@@ -47,6 +47,7 @@ pub struct Model {
     pub(crate) rules: Rules,
     pub(crate) implicit: Option<crate::implicit::Surface>,
     pub(crate) assembly: Option<crate::site_rules::Assembly>,
+    pub(crate) workers: Option<std::sync::Arc<dyn crate::workers::Workers>>,
     pub(crate) serial_neighbors: bool,
     // Output only. Deliberately excluded from the restart fingerprint.
     pub(crate) system_info: bool,
@@ -906,6 +907,7 @@ impl Model {
             system_info: false,
             force_assoc: false,
             force_dissoc: false,
+            workers: None,
             serial_neighbors: false,
             cluster_overlap: base.cluster_overlap,
             fingerprint: checksum(&bytes),
@@ -1285,6 +1287,7 @@ impl Model {
             system_info: false,
             force_assoc: false,
             force_dissoc: false,
+            workers: None,
             serial_neighbors: false,
             cluster_overlap,
             fingerprint: checksum(&bytes),

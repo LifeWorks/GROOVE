@@ -3,7 +3,7 @@
 The [execution plan](PLAN.md#current-execution-order-after-9at) follows
 **Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
 The default build remains dependency-free and the existing MPI runner is
-available separately. No threaded execution mode is enabled yet.
+available separately. The [optional Rayon adapter](rayon/README.md) uses a private pool and its own Cargo lockfile.
 
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
 

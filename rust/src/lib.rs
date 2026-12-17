@@ -39,6 +39,7 @@ mod sphere;
 mod topology;
 mod transitions;
 mod turnover;
+pub mod workers;
 pub use angles::AssociationAngles;
 pub use complex::{ComplexId, Endpoint, ParticleId};
 pub use input::{Document, Model};

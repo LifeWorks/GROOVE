@@ -1,0 +1,25 @@
+[package]
+name = "nerdss-rs-rayon"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+description = "Optional worker pool for the native NERDSS solver"
+
+[workspace]
+
+[features]
+default = []
+rayon = ["dep:rayon"]
+
+[dependencies]
+nerdss-rs = { path = ".." }
+rayon = { version = "1.12", optional = true }
+
+[[bin]]
+name = "nerdss-rs-rayon"
+path = "src/main.rs"
+required-features = ["rayon"]
+
+[lints.rust]
+unsafe_code = "forbid"

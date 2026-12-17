@@ -33,7 +33,16 @@ Experimental serial engine. Use PBS for large runs.";
 /// Parallel callers must terminate the group on any error.
 pub fn run(
     args: impl Iterator<Item = String>,
+    world: Option<&mut dyn Exchange>,
+) -> Result<(), String> {
+    run_with_workers(args, world, None)
+}
+
+/// Use the same argument handling and solver with an optional local worker pool.
+pub fn run_with_workers(
+    args: impl Iterator<Item = String>,
     mut world: Option<&mut dyn Exchange>,
+    workers: Option<std::sync::Arc<dyn crate::workers::Workers>>,
 ) -> Result<(), String> {
     let args: Vec<_> = args.collect();
     let writer = world.as_ref().is_none_or(|w| w.rank() == 0);
@@ -236,6 +245,9 @@ pub fn run(
         return Err("--local-contacts requires pair or assembly rules".into());
     }
     model.system_info = system_info;
+    if let Some(pool) = workers {
+        model = model.with_workers(pool);
+    }
     if force_assoc || force_dissoc {
         model.force_events(force_assoc, force_dissoc);
         if writer {
