@@ -77,7 +77,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs and single-rule implicit surfaces. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site dimers and single-rule implicit surfaces. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -909,6 +909,36 @@ absolute site coordinates. That subtraction can lose low bits, especially
 for large coordinates. Prefer native restart.rsdat for exact continuation
 or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
+### Two-site assembly restarts
+
+Use one stateless soluble species with two distinct sites, one
+unconditional reversible product and a reflecting box. The exchange
+files can represent monomers and singly linked dimers in this mode.
+Use the same original input, including the geometry, intrinsic rates,
+displacement limit and template order. The example resumes at capture,
+writes at release and reopens the release file.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_assembly
+model=rust/tests/fixtures/sites/hexamer-cycle.inp
+templates=sample_inputs/VALIDATE_SUITE/hexamer
+target/debug/nerdss-rs -f "$model" --template-dir "$templates" \
+    --import-cpp "$d/hexamer-1.txt" --cpp-rng "$d/hexamer-1.bin" --until 2 --export-cpp --out "$work/capture"
+target/debug/nerdss-rs -f "$model" --template-dir "$templates" \
+    --import-cpp "$work/capture/restart.dat" --cpp-rng "$work/capture/rng_state" --out "$work/release"
+```
+
+The importer restores the sampling order of bonds and free sites and
+checks the mobility, pose, reciprocal links, counts and contact records.
+This mode requires the complete association history to consist of dimer
+formations. The exporter checks the limit at every save. If a larger
+component forms, serial export can stop a run even after that component
+dissociates. Resume from the most recent `restart.rsdat` without
+`--export-cpp`. Use native checkpoints throughout for larger assemblies,
+multiple reaction products, conditional rates, transition tracking and
+cluster overlap checks. See [the comparisons](TESTING.md#two-site-assembly-restarts).
+
 ### Single-rule implicit surface restarts
 
 Use the original model, the serial text file and the GSL state from the
@@ -951,6 +981,7 @@ change later events. See the [paired comparisons](TESTING.md#single-rule-implici
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) with complete association counters.
+- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and a history of only dimer formations.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.

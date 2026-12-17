@@ -50,6 +50,8 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     rust/tests/fixtures/rigid/labeled/{model.inp,A.mol,B.mol,frame.txt,frame.bin} \
     rust/tests/fixtures/independent/reuse.inp \
     sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol \
+    rust/tests/fixtures/sites/hexamer-cycle.inp rust/tests/fixtures/serial_assembly/hexamer-1.{txt,bin} \
+    sample_inputs/VALIDATE_SUITE/hexamer/hex.mol \
     rust/tests/fixtures/implicit/cycle.inp rust/tests/fixtures/serial_implicit/box-1.{txt,bin} \
     sample_inputs/VALIDATE_SUITE/implicit_lipid/{B,IL}.mol \
     rust/tests/fixtures/plane/cycle.inp rust/tests/fixtures/serial_plane_pairs/plane-1.{txt,bin} \
@@ -61,6 +63,9 @@ find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cp LICENSE "$pkg/"
 cp -R rust/tests/fixtures/pair "$pkg/example"
 cp -R rust/tests/fixtures/rigid/labeled "$pkg/example/rigid"
+mkdir "$pkg/example/assembly"
+cp rust/tests/fixtures/sites/hexamer-cycle.inp rust/tests/fixtures/serial_assembly/hexamer-1.{txt,bin} \
+    sample_inputs/VALIDATE_SUITE/hexamer/hex.mol "$pkg/example/assembly/"
 mkdir "$pkg/example/implicit"
 cp rust/tests/fixtures/implicit/cycle.inp rust/tests/fixtures/serial_implicit/box-1.{txt,bin} \
     sample_inputs/VALIDATE_SUITE/implicit_lipid/{B,IL}.mol "$pkg/example/implicit/"
@@ -119,6 +124,9 @@ Resume the planar example from a matching C++ checkpoint and random state.
 The text checkpoint contains zero bytes. Copy the file without conversion.
     p=example/plane
     bin/nerdss-rs -f "$p/cycle.inp" --import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin" --export-cpp --out planar
+Resume a bound pair of two-site bodies from a serial file.
+    a=example/assembly
+    bin/nerdss-rs -f "$a/hexamer-cycle.inp" --import-cpp "$a/hexamer-1.txt" --cpp-rng "$a/hexamer-1.bin" --export-cpp --out assembly
 Resume the single-rule implicit surface at its first capture.
     d=example/implicit
     bin/nerdss-rs -f "$d/cycle.inp" --import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin" --export-cpp --out surface
@@ -207,6 +215,19 @@ if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
         ./bin/nerdss-rs-mpi "${surface[@]}" "${bound[@]}" --local-motion --out "$run/surface-mpi"
     diff -qr "$run/surface" "$run/surface-mpi"
+fi
+a=example/assembly
+assembly=(-f "$a/hexamer-cycle.inp" --export-cpp)
+bound=(--import-cpp "$a/hexamer-1.txt" --cpp-rng "$a/hexamer-1.bin")
+bin/nerdss-rs "${assembly[@]}" "${bound[@]}" --out "$run/assembly"
+checkpoint="$run/assembly/RESTARTS"
+bin/nerdss-rs "${assembly[@]}" --import-cpp "$checkpoint/restart2.dat" \
+    --cpp-rng "$checkpoint/rng_state2" --out "$run/assembly-release"
+for file in final_coords.xyz rng_state;do cmp "$run/assembly/$file" "$run/assembly-release/$file";done
+if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+        ./bin/nerdss-rs-mpi "${assembly[@]}" "${bound[@]}" --local-contacts --out "$run/assembly-mpi"
+    diff -qr "$run/assembly" "$run/assembly-mpi"
 fi
 for model in point_types/states population/reuse;do
     key=${model##*/}

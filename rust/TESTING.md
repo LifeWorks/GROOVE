@@ -1720,3 +1720,44 @@ The local distribution includes `example/implicit`. The package job
 restarts at capture, reads back the exported release and compares the
 terminal GSL stream and coordinates. MPI builds also compare the full
 directory with a two-rank local motion replay.
+
+### Two-site assembly restarts
+
+```bash
+cargo test -j1 --locked --offline --test coupled -- --test-threads=1 assembly::serial_two_site assembly::reject_damaged assembly::assembly_cancellation
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/sites.pbs
+qsub -v SOURCE_JOB=311340.bcm11,SITES_JOB=311598.bcm11 rust/pbs/assembly_restart.pbs
+qsub rust/pbs/mpi.pbs
+```
+
+Supply the completed serial build and matching sites job IDs. The
+files under `tests/fixtures/serial_assembly` preserve the original C++
+`RESTARTS/restart1.dat`, `rng_state1`, `restart2.dat` and `rng_state2`
+from the two cycle directories of 311598. The first reactant is in
+opposite slots in the two models. Preserve NUL state names and GSL
+bytes. Test damaged pose and template data, survival, reciprocal bond
+and group membership, free site lists and ordered product references.
+Exercise distinct cancellation counts. The baseline stores the span
+counter after displacement counters. Rust lists it before displacement.
+
+Job 313516 verified 80 imports. Jobs 313517 and 313519 also checked
+export. In each of the eight controls, import all ten steps. Compare
+copy and pair rows through the endpoint, final XYZ, the final GSL
+file and native checkpoint readback. Both 1,000-body populations are
+included. Detect new captures by an old encounter on the current bond.
+Validate pre-capture survival using free-body mobility. Keep other
+surviving encounters using the current component mobility. A released
+site comes last in its free list.
+
+For steps 1, 2 and 5, load the original serial pair, an immediate Rust
+re-export and the scheduled pair from a fresh Rust run into C++. All
+24 three-way comparisons require identical resumed trajectories, copy
+tables, final coordinates and GSL streams. Check Rust readback of the
+conversion independently. Also repeat the single-rule surface tests
+after any changes to the shared binary reaction layout.
+
+The MPI test loads the bound hexamer example on four replicated ranks
+and with two ranks using local contacts. Compare all generated files
+against serial Rust. Packages include the same `example/assembly` pair
+and test reloading the exported release at step 2. The MPI package
+also runs the two-rank contact check after extraction.
