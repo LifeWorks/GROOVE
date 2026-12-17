@@ -85,6 +85,7 @@ Check the target and toolchain in BUILD.txt.
 Run a short example from this directory using a new output directory.
     bin/nerdss-rs -f example/short.inp -c example/contact.txt -s 123 --out demo
     bin/nerdss-data counts demo/copy_numbers_time.dat
+    bin/nerdss-data histogram --composition free:A=1 --composition pair:A=1,R=1 demo/histogram_complexes_time.dat
 Resume the planar example from a matching C++ checkpoint and random state.
 The text checkpoint contains zero bytes. Copy the file without conversion.
     p=example/plane
@@ -122,6 +123,12 @@ bin/nerdss-rs "${resume[@]}" --out "$run/last"
 cmp "$run/full/restart.rsdat" "$run/last/restart.rsdat"
 bin/nerdss-data join counts "$run"/{first,last}/copy_numbers_time.dat |
     cmp - "$run/full/copy_numbers_time.dat"
+bin/nerdss-data counts --column 'A(a!1).R(r!1)' --column 'A(a)' "$run/full/copy_numbers_time.dat" |
+    awk -F, 'NR>1 {print $1,$2,$3}' > "$run/selected.counts"
+bin/nerdss-data histogram --composition pair:R=1,A=1 --composition free:A=1 "$run/full/histogram_complexes_time.dat" |
+    awk -F, 'NR>1 {print $1,$2,$3}' > "$run/selected.hist"
+test -s "$run/selected.counts"
+cmp "$run/selected.counts" "$run/selected.hist"
 bin/nerdss-data join xyz "$run"/{first,last}/trajectory.xyz |
     cmp - "$run/full/trajectory.xyz"
 r=example/rigid

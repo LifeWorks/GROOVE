@@ -464,3 +464,144 @@ fn pdb_conversion_rejects_unreadable_frames_and_ambiguous_names() {
     nerdss_rs::Model::load(dir.input()).unwrap();
     reject("2\niteration: 4\nsame 0 0 0\nsame 0 0 0\n");
 }
+
+#[test]
+fn selected_columns_keep_order_across_ranks_and_repeated_times() {
+    let dir = Temp::new();
+    fs::write(dir.0.join("x"), "Time (s),A,B,C\n0,2,4,6\n0,1,1,1\n").unwrap();
+    fs::write(dir.0.join("y"), "Time (s),A,B,C\n0,3,5,7\n0,1,2,3\n").unwrap();
+    assert_eq!(
+        ok(
+            &dir,
+            &["counts", "--column", "C", "--column", "A", "x", "y"]
+        ),
+        "Time (s),C,A\n0,13,5\n0,4,2\n"
+    );
+    for name in ["A", "absent", ""] {
+        bad(&dir, &["counts", "--column", "A", "--column", name, "x"]);
+    }
+    fs::write(dir.0.join("x"), "Time (s),A,B,B\n0,1,2,3\n").unwrap();
+    bad(&dir, &["counts", "--column", "A", "--column", "B", "x"]);
+}
+
+#[test]
+fn labeled_compositions_match_whole_complexes_in_one_pass() {
+    let dir = Temp::new();
+    fs::write(dir.0.join("x"), "Time (s): 0\n3 B: 1. A: 1.\n4 A: 1. B: 1. M: 2.\n1 AA: 1.\nTime (s): 1\nTime (s): 1\n2 A: 1.\n").unwrap();
+    fs::write(
+        dir.0.join("y"),
+        "Time (s): 0\n1 A: 1. B: 1.\n2 A: 1. B: 1. M: 1.\nTime (s): 1\nTime (s): 1\n",
+    )
+    .unwrap();
+    assert_eq!(
+        ok(
+            &dir,
+            &[
+                "histogram",
+                "--composition",
+                "MABM:A=1,B=1,M=2",
+                "--composition",
+                "AB:B=1,A=1",
+                "--composition",
+                "A:A=1",
+                "--composition",
+                "ABM:A=1,B=1,M=1",
+                "x",
+                "y"
+            ]
+        ),
+        "Time (s),MABM,AB,A,ABM\n0,4,4,0,2\n1,0,0,0,0\n1,0,0,2,0\n"
+    );
+    assert_eq!(
+        ok(&dir, &["histogram", "--composition", "free_A:A=1", "x"]),
+        "Time (s),free_A\n0,0\n1,0\n1,2\n"
+    );
+}
+
+#[test]
+fn reject_ambiguous_histogram_fields_before_writing() {
+    let dir = Temp::new();
+    fs::write(dir.0.join("x"), "Time (s): 0\n1 A: 1.\n").unwrap();
+    for bad_query in [
+        "A=1",
+        ":A=1",
+        "a,b:A=1",
+        "a\nb:A=1",
+        "AB:M=1",
+        "repeat:B=1,A=1",
+        "missing:",
+        "invalid:A=0",
+    ] {
+        let result = read(
+            &dir,
+            &[
+                "histogram",
+                "--composition",
+                "AB:A=1,B=1",
+                "--composition",
+                bad_query,
+                "x",
+            ],
+        );
+        assert!(
+            !result.status.success() && result.stdout.is_empty(),
+            "{bad_query}"
+        );
+    }
+    bad(
+        &dir,
+        &["histogram", "--composition", "A=1", "--column", "x"],
+    );
+    bad(&dir, &["clusters", "--type", "A", "--type", "B", "x"]);
+}
+
+#[test]
+fn eight_series_from_legacy_time_table() {
+    let dir = Temp::new();
+    let mut input = String::from("Time (s): 0\n");
+    for (i, key) in [
+        "A: 1. B: 1. M: 2.",
+        "A: 1. B: 1.",
+        "A: 1. M: 1.",
+        "B: 1. M: 1.",
+        "A: 1.",
+        "B: 1.",
+        "A: 1. B: 1. M: 1.",
+        "M: 1.",
+    ]
+    .iter()
+    .enumerate()
+    {
+        input.push_str(&format!("{}\t{key} \n", i + 11));
+    }
+    input.push_str("Time (s): 1\n");
+    fs::write(dir.0.join("all"), input).unwrap();
+    // Captured from helper_scripts/pull_complex_allMABM_time.py at 8159fc9.
+    // Only the field separator and time header differ.
+    assert_eq!(
+        ok(
+            &dir,
+            &[
+                "histogram",
+                "--composition",
+                "MABM:A=1,B=1,M=2",
+                "--composition",
+                "AB:A=1,B=1",
+                "--composition",
+                "AM:A=1,M=1",
+                "--composition",
+                "BM:B=1,M=1",
+                "--composition",
+                "A:A=1",
+                "--composition",
+                "B:B=1",
+                "--composition",
+                "ABM:A=1,B=1,M=1",
+                "--composition",
+                "M:M=1",
+                "all"
+            ]
+        ),
+        "Time (s),MABM,AB,AM,BM,A,B,ABM,M\n0,11,12,13,14,15,16,17,18\n1,0,0,0,0,0,0,0,0\n"
+    );
+}

@@ -1,0 +1,100 @@
+#!/bin/bash
+#PBS -N nerdss-fullstate
+#PBS -l select=1:ncpus=3:mem=4gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -R oe
+# Full repository schedule with independent uninterrupted and split runs.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+pkg="$root/${SERIAL_PACKAGE:?}"
+ref="$root/${SOURCE_JOB:?}"
+test "$(tail -1 "$pkg/job.log")" = exit=0
+test "$(tail -1 "$ref/job.log")" = exit=0
+(cd "$pkg" && sha256sum --strict --check *.tar.gz.sha256)
+archives=("$pkg"/*.tar.gz)
+test "${#archives[@]}" -eq 1
+mkdir "$run/tmp" "$run/package" "$run/source" "$run/cpp"
+tar -xzf "${archives[0]}" -C "$run/package"
+dist="$run/package/$(basename "${archives[0]}" .tar.gz)"
+(cd "$dist" && sha256sum --strict --check --quiet SHA256SUMS)
+rev=$(awk '/^Source revision /{print $3}' "$dist/BUILD.txt")
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev from $SERIAL_PACKAGE"
+model=sample_inputs/VALIDATE_SUITE/unimolecular_reverse
+git archive "$rev" "$model"/{A.mol,uni_reverse.inp} | tar -xf - -C "$run/source"
+cp rust/pbs/state_long.pbs "$run/source/"
+export TMPDIR="$run/tmp"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+sha256sum "$dist/bin/nerdss-rs" "$ref/bin/nerdss"
+args=("$dist/bin/nerdss-rs" -f "$model/uni_reverse.inp")
+timed() {
+    local label=$1
+    shift
+    /usr/bin/time -o "$run/$label.time" -f 'wall=%e cpu=%P peak_kib=%M' "$@"
+}
+# C++ gets the same physical parameters and a shorter output schedule.
+cp "$model/A.mol" "$run/cpp/"
+sed 's/nItr = 20000000/nItr = 100001/' "$model/uni_reverse.inp" >"$run/cpp/model.inp"
+grep -q 'nItr = 100001' "$run/cpp/model.inp"
+timed full "${args[@]}" -s 123 --out "$run/full" &
+full=$!
+(
+    timed first "${args[@]}" -s 123 --until 10000000 --out "$run/first"
+    timed last "${args[@]}" -r "$run/first/restart.rsdat" --out "$run/last"
+) &
+split=$!
+(cd "$run/cpp" && timed cpp "$ref/bin/nerdss" -f model.inp -s 123 >log 2>&1) &
+cpp=$!
+failed=0
+for pid in "$cpp" "$full" "$split"; do wait "$pid" || failed=1; done
+cat "$run"/*.time
+test "$failed" -eq 0
+grep -Fxq 'End simulation' "$run/cpp/log"
+for file in restart.rsdat final_coords.xyz; do
+    cmp "$run/full/$file" "$run/last/$file"
+done
+counts=copy_numbers_time.dat
+table="$run/full/$counts"
+"$dist/bin/nerdss-data" join counts "$run"/{first,last}/"$counts" | cmp - "$table"
+awk -F, '
+    BEGIN {
+        split("500 5000 50000 100000 500000 1000000 5000000 10000000 19999999",steps," ")
+        for (i in steps) selected[steps[i]]=1
+        a=1-exp(-20.12e-7)
+        b=1-exp(-10e-7)
+        print "step\tobserved\tmean\tallowed_absolute_error"
+    }
+    NR==1 {if ($0!="Time (s),A(ser~U),A(ser~P)") exit 1; next}
+    {
+        step=500*(NR-2)
+        if (step==20000000) step=19999999
+        # The count writer uses six significant figures, including at 2 s.
+        if (NF!=3 || $1!~/^[0-9.e+-]+$/ || sprintf("%.6g",step*1e-7)!=$1) exit 1
+        if ($2!~/^[0-9]+$/ || $3!~/^[0-9]+$/ || $2+$3!=108 || (step==0 && $3!=0)) exit 1
+        if (step in selected) {
+            p=a/(a+b)*(1-(1-a-b)^step)
+            mu=108*p
+            limit=6*sqrt(mu*(1-p))+1
+            printf "%d\t%d\t%.9g\t%.9g\n",step,$3,mu,limit
+            if ($3<mu-limit || $3>mu+limit) exit 1
+            n++
+        }
+    }
+    END {if (n!=9 || NR!=40002) exit 1}
+' "$table" | tee "$run/samples.tsv"
+test "$(wc -l <"$run/cpp/DATA/$counts")" -ge 202
+head -n 202 "$table" | diff -b - <(head -n 202 "$run/cpp/DATA/$counts")
+(cd "$run/full" && sha256sum "$counts" restart.rsdat final_coords.xyz) | tee "$run/full.sha256"
+sha256sum --strict --check --quiet "$run/manifest.sha256"
+echo "verified 19999999 updates, 40001 samples and 100000 updates with serial C++"

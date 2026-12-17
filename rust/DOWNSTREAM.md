@@ -8,7 +8,7 @@ Keep the original consumers available during migration. The serial Rust runner w
 | --- | --- |
 | `python_scripts/plot_copy_numbers_time.py` | Sums column 1 of four hard-coded rank CSV files by time. Rank mode places these files under `DATA`. For repeated rounded times, preserve row order when combining ranks. |
 | `python_scripts/mergePDB.py`, `plotPDB.py` | Assume four rank-prefixed PDBs and `PDB/mergePDB`. The current C++ MPI writer emits CIF. Standard Rust PDB files are already global. Use [merge-cif](#combining-a-rank-frame) for the current MPI format. |
-| `helper_scripts/pull_complex*.py`, `pull_1col.py`, `pull_2col.py`, `clat_*.py` | Use fixed species names, fixed column positions or historical iteration headers. The native histogram records time in seconds and a row for each nonempty composition. |
+| `helper_scripts/pull_complex*.py`, `pull_1col.py`, `pull_2col.py`, `clat_*.py` | Use fixed species names, fixed column positions or historical iteration headers. The native histogram records time in seconds and a row for each nonempty composition. Use [multiple series](#extracting-multiple-series) to reproduce the eight time columns from the historical reader. |
 | `helper_scripts/write_pdb_from_xyz.py` | Assumes fixed site multiplicity, a literal space separator and three placeholder atoms. [Convert a native frame](#converting-a-trajectory-frame-to-pdb) with the original model and `nerdss-data xyz-pdb`. |
 | `helper_scripts/concatenate_files.py`, `combine_MABMruns.bsh` | Join selected historical output tables. Consecutive native restart segments both include the shared endpoint. Appending segments and summing simultaneous rank counts require different operations. |
 | `helper_scripts/get_crds_complex.py`, `remove_*.py`, `gen_delete_*.bsh` | Edit fragments of C++ restart data, renumber records and change inputs. Do not apply them to `restart.rsdat`. The serial C++ bridge is limited to the models documented in the [runner guide](README.md). |
@@ -41,6 +41,34 @@ run=DATA
 - `centers` reads the NERDSS MPI CIF layout, with one `RANK_ITER.cif` file per rank per frame. It verifies rank coverage, header identity, cell dimensions and unique particle IDs and emits coordinates in the original positive box convention. It orders iterations and IDs numerically. Omit `--id` for all centers. A particle contributes no row when absent. General CIF structures and other XYZ dialects are outside the supported input formats.
 
 Use stdout for data and stderr for errors. The reader streams results and may already have emitted earlier rows when a later one fails. Check the exit status before publishing redirected output. Use PBS for large data sets.
+
+## Extracting multiple series
+
+Repeat `--column` to select count fields in a particular order. Repeat
+`--composition` to extract exact compositions in a single pass through
+the histogram. The commands below show a two-state count table and the
+eight columns from `helper_scripts/pull_complex_allMABM_time.py` on their
+respective model outputs.
+
+```bash
+reader=target/debug/nerdss-data
+"$reader" counts --column 'A(ser~P)' --column 'A(ser~U)' states/copy_numbers_time.dat
+"$reader" histogram \
+  --composition MABM:A=1,B=1,M=2 --composition AB:A=1,B=1 \
+  --composition AM:A=1,M=1 --composition BM:B=1,M=1 \
+  --composition A:A=1 --composition B:B=1 \
+  --composition ABM:A=1,B=1,M=1 --composition M:M=1 \
+  run/histogram_complexes_time.dat
+```
+
+The output is CSV with a `Time (s)` field. The original helper writes
+whitespace-separated fields with a `time` heading. An unlabeled single
+query keeps the `count` heading. For several queries, give each one a
+distinct label of ASCII letters, digits or underscores followed by a
+colon. Repeating a field or the same composition in a different order
+is an error. Missing compositions contribute zero. A larger complex
+containing the selected types contributes only to its exact composition.
+All queries use the same input frame, including across rank files.
 
 ## Converting a trajectory frame to PDB
 

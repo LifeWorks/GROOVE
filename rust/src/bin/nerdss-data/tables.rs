@@ -4,23 +4,57 @@ type Composition = BTreeMap<String, u64>;
 type Frame = BTreeMap<Composition, u64>;
 
 pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<()> {
-    let (option, paths) = match args {
-        [flag, value, files @ ..] if flag.starts_with("--") => {
-            (Some((flag.as_str(), value.as_str())), files)
-        }
-        [flag, ..] if flag.starts_with("--") => return Err(HELP.into()),
-        _ => (None, args),
+    let flag = match mode {
+        "counts" => "--column",
+        "histogram" => "--composition",
+        "clusters" => "--type",
+        _ => return Err(HELP.into()),
     };
-    match (mode, option) {
-        ("counts", None) => counts(inputs(paths)?, None, out),
-        ("counts", Some(("--column", name))) => counts(inputs(paths)?, Some(name), out),
-        ("histogram", None) => histograms(inputs(paths)?, View::All, out),
-        ("histogram", Some(("--composition", spec))) => {
-            histograms(inputs(paths)?, View::Select(composition(spec, true)?), out)
+    let mut selections = Vec::new();
+    let mut paths = args;
+    while let [option, rest @ ..] = paths {
+        if !option.starts_with("--") {
+            break;
         }
-        ("clusters", Some(("--type", name))) if !name.is_empty() => {
-            histograms(inputs(paths)?, View::Clusters(name), out)
+        let (value, tail) = rest.split_first().ok_or(HELP)?;
+        if option != flag || value.is_empty() || value.starts_with("--") {
+            return Err(HELP.into());
         }
+        selections.push(value.as_str());
+        paths = tail;
+    }
+    match (mode, selections.as_slice()) {
+        ("counts", columns) => counts(inputs(paths)?, columns, out),
+        ("histogram", []) => histograms(inputs(paths)?, View::All, out),
+        ("histogram", specs) => {
+            let mut queries = Vec::new();
+            for &spec in specs {
+                let (label, key) = match spec.split_once(':') {
+                    Some(pair) => pair,
+                    None if specs.len() == 1 => ("count", spec),
+                    None => return Err("multiple compositions require LABEL:TYPE=N".into()),
+                };
+                let key = composition(key, true)?;
+                if label.is_empty()
+                    || !label
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                {
+                    return Err(
+                        "use letters, digits and underscores for a composition label".into(),
+                    );
+                }
+                if queries
+                    .iter()
+                    .any(|(name, query)| *name == label || *query == key)
+                {
+                    return Err("repeated label or composition".into());
+                }
+                queries.push((label, key));
+            }
+            histograms(inputs(paths)?, View::Select(queries), out)
+        }
+        ("clusters", [name]) => histograms(inputs(paths)?, View::Clusters(name), out),
         _ => Err(HELP.into()),
     }
 }
@@ -93,7 +127,7 @@ pub(super) fn count_fields(header: &str) -> Result<Vec<&str>> {
     Ok(fields)
 }
 
-fn counts(mut files: Vec<Input>, column: Option<&str>, out: &mut impl Write) -> Result<()> {
+fn counts(mut files: Vec<Input>, columns: &[&str], out: &mut impl Write) -> Result<()> {
     let mut pending = vec![None; files.len()];
     let headers = next_rows(&mut files, &mut pending)?.ok_or("empty count table")?;
     let header = &headers[0];
@@ -101,21 +135,27 @@ fn counts(mut files: Vec<Input>, column: Option<&str>, out: &mut impl Write) -> 
     if headers.iter().any(|h| h != header) {
         return Err("inconsistent count headers".into());
     }
-    let wanted = if let Some(name) = column {
-        let mut indexes = fields[1..]
-            .iter()
-            .enumerate()
-            .filter_map(|(i, &n)| (n == name).then_some(i));
-        let i = indexes.next().ok_or("unknown column")?;
-        if indexes.next().is_some() {
-            return Err("ambiguous column".into());
-        }
-        writeln!(out, "Time (s),{name}")?;
-        i..i + 1
+    let mut wanted = Vec::new();
+    if columns.is_empty() {
+        wanted.extend(0..fields.len() - 1);
     } else {
-        writeln!(out, "{header}")?;
-        0..fields.len() - 1
-    };
+        for &name in columns {
+            let mut indexes = fields[1..]
+                .iter()
+                .enumerate()
+                .filter_map(|(i, &n)| (n == name).then_some(i));
+            let i = indexes.next().ok_or("unknown column")?;
+            if indexes.next().is_some() || wanted.contains(&i) {
+                return Err("ambiguous or repeated column".into());
+            }
+            wanted.push(i);
+        }
+    }
+    write!(out, "Time (s)")?;
+    for &i in &wanted {
+        write!(out, ",{}", fields[i + 1])?;
+    }
+    writeln!(out)?;
     let mut clock = Clock::default();
     while let Some(rows) = next_rows(&mut files, &mut pending)? {
         let stamp = rows[0].split(',').next().unwrap();
@@ -125,7 +165,7 @@ fn counts(mut files: Vec<Input>, column: Option<&str>, out: &mut impl Write) -> 
             add_row(file, row, stamp, &mut totals)?;
         }
         write!(out, "{stamp}")?;
-        for i in wanted.clone() {
+        for &i in &wanted {
             write!(out, ",{}", totals[i])?;
         }
         writeln!(out)?;
@@ -135,7 +175,7 @@ fn counts(mut files: Vec<Input>, column: Option<&str>, out: &mut impl Write) -> 
 
 enum View<'a> {
     All,
-    Select(Composition),
+    Select(Vec<(&'a str, Composition)>),
     Clusters(&'a str),
 }
 
@@ -183,9 +223,15 @@ pub(super) fn entry(f: &Input, line: &str) -> Result<(Composition, u64)> {
 
 pub(super) const TIME: &str = "Time (s): ";
 fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Result<()> {
-    match view {
+    match &view {
         View::All => {}
-        View::Select(_) => writeln!(out, "Time (s),count")?,
+        View::Select(queries) => {
+            write!(out, "Time (s)")?;
+            for (name, _) in queries {
+                write!(out, ",{name}")?;
+            }
+            writeln!(out)?;
+        }
         View::Clusters(_) => writeln!(out, "Time (s),complexes,max_copies")?,
     }
     let mut pending = vec![None; files.len()];
@@ -218,7 +264,13 @@ fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Re
                     writeln!(out)?;
                 }
             }
-            View::Select(key) => writeln!(out, "{stamp},{}", frame.get(key).unwrap_or(&0))?,
+            View::Select(queries) => {
+                write!(out, "{stamp}")?;
+                for (_, key) in queries {
+                    write!(out, ",{}", frame.get(key).unwrap_or(&0))?;
+                }
+                writeln!(out)?;
+            }
             View::Clusters(name) => {
                 let (mut count, mut largest) = (0, 0);
                 for (types, n) in frame {

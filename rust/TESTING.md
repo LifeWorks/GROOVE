@@ -1562,3 +1562,37 @@ remaining tests delete and duplicate declarations. Incomplete population
 or contact sets must fail in the relevant validator. Run the full
 release, inventory, MPI and four-seed upgrade checks for changes to this
 dispatch. The previous build for the upgrade is 2c5403a (313216).
+
+### Multi-column reader regression
+
+Run `cargo test --locked --offline -j1 --test data -- --test-threads=1`.
+The eight-column test uses output captured from the original
+`helper_scripts/pull_complex_allMABM_time.py` on a frame containing all
+eight compositions with counts 11 through 18, followed by an empty
+frame. The expected CSV uses the Rust time heading. See the
+[example](DOWNSTREAM.md#extracting-multiple-series). The same commands
+matched the historical script on the step 200 histograms from job
+313480 (seed 123, primary cases 15, 17 and 18). Run the Python helper
+in a private temporary directory because it writes a fixed file name.
+Other tests cover multiple ranks, repeated timestamps, empty frames,
+different type order, duplicate selections and invalid CSV labels.
+The local package tests compare the selected count columns and
+histogram entries of the extracted serial example.
+
+### Full two-state schedule
+
+```bash
+qsub -v SERIAL_PACKAGE=313478.bcm11,SOURCE_JOB=312328.bcm11 rust/pbs/state_long.pbs
+```
+
+This job runs two serial Rust paths with seed 123 and an independent
+optimized C++ prefix on three PBS cores. It uses the original
+`unimolecular_reverse` input from the package's Git revision. The split
+is at 10,000,000. Compare all count rows, the native terminal snapshot
+and the final XYZ. Validate the sample times to six significant figures
+and conserve 108 particles. The last update 19,999,999 is displayed as
+2 seconds. The nine fixed observations use the [discrete two-state
+law](#ensemble-calculations) and a tolerance of six standard deviations
+plus one particle. Only the first 100,000 updates are compared to
+unmodified C++, with a shorter nItr. The timing files are per process.
+These checks do not estimate a distribution across independent seeds.

@@ -11,14 +11,15 @@ use std::{
     process::ExitCode,
 };
 
-const HELP: &str = "nerdss-data counts [--column NAME] FILE...
-nerdss-data histogram [--composition TYPE=N[,TYPE=N...]] FILE...
+const HELP: &str = "nerdss-data counts [--column NAME]... FILE...
+nerdss-data histogram [--composition [LABEL:]TYPE=N[,TYPE=N...]]... FILE...
 nerdss-data clusters --type TYPE FILE...
 nerdss-data xyz TRAJECTORY
 nerdss-data xyz-pdb --model INPUT --step ITER TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
 nerdss-data merge-cif --ranks N --step ITER PDB_DIR
 nerdss-data join counts|histogram|xyz FIRST NEXT [MORE...]
+Label each composition when selecting several in the same table.
 Use join for consecutive segments with a shared endpoint.
 Other table commands combine simultaneous observations from different ranks.
 Results go to stdout.";
