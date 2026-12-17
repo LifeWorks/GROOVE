@@ -1287,6 +1287,111 @@ mod branches {
 
 mod implicit {
     use super::*;
+    const SERIAL: &str = "tests/fixtures/serial_implicit";
+
+    #[test]
+    fn serial_capture_and_release_resume_on_both_surfaces() {
+        for (name, case, fixtures, capacity) in [
+            ("box", "implicit_lipid", "implicit", 3900),
+            ("sphere", "sphere", "sphere", 15000),
+            ("rod", "testAdd/sphere", "sphere_rod", 79000),
+        ] {
+            let tmp = Temp::case(case);
+            let path = Path::new("tests/fixtures")
+                .join(fixtures)
+                .join(if name == "rod" {
+                    "large-cycle"
+                } else {
+                    "cycle"
+                });
+            fs::copy(path.with_extension("inp"), tmp.input()).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim =
+                Simulation::with_coordinates(&model, 123, path.with_extension("txt")).unwrap();
+            let out = tmp.0.join("direct");
+            sim.run_to_with_cpp(10, &out).unwrap();
+            let terminal = tmp.0.join("terminal");
+            sim.run_to_with_cpp(10, &terminal).unwrap();
+            for i in 1..=10 {
+                let checkpoints = out.join("RESTARTS");
+                let mut resumed = Simulation::import_cpp_with_rng(
+                    &model,
+                    checkpoints.join(format!("restart{i}.dat")),
+                    checkpoints.join(format!("rng_state{i}")),
+                )
+                .unwrap();
+                for _ in i..10 {
+                    resumed.step().unwrap();
+                }
+                let dest = tmp.0.join(format!("scheduled{i}"));
+                resumed.run_to_with_cpp(10, &dest).unwrap();
+                for file in ["rng_state", "final_coords.xyz", "copy_numbers_time.dat"] {
+                    assert_eq!(
+                        fs::read(dest.join(file)).unwrap(),
+                        fs::read(terminal.join(file)).unwrap(),
+                        "{name} {i} {file}"
+                    );
+                }
+            }
+            for i in [1, 2] {
+                let pair = Path::new(SERIAL).join(format!("{name}-{i}"));
+                let mut imported = Simulation::import_cpp_with_rng(
+                    &model,
+                    pair.with_extension("txt"),
+                    pair.with_extension("bin"),
+                )
+                .unwrap();
+                assert_eq!(imported.population(), 1);
+                assert_eq!(imported.surface_bound(), 2 - i);
+                assert_eq!(imported.surface_free(), Some(capacity - (2 - i)));
+                let version = if name == "rod" { 22 } else { 8 };
+                assert!(imported
+                    .snapshot()
+                    .starts_with(&format!("NERDSS-RS {version} ")));
+                let dest = tmp.0.join(format!("imported{i}"));
+                imported.run_to_with_cpp(10, &dest).unwrap();
+                for file in ["rng_state", "final_coords.xyz"] {
+                    assert_eq!(
+                        fs::read(dest.join(file)).unwrap(),
+                        fs::read(out.join(file)).unwrap(),
+                        "{name} {i} {file}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reject_inconsistent_serial_surface_records() {
+        let tmp = Temp::case("implicit_lipid");
+        fs::copy("tests/fixtures/implicit/cycle.inp", tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let original = fs::read_to_string(Path::new(SERIAL).join("box-1.txt")).unwrap();
+        let file = tmp.0.join("changed.dat");
+        let reject = |s: &str| {
+            fs::write(&file, s).unwrap();
+            assert!(Simulation::import_cpp(&model, &file, 123).is_err());
+        };
+        for (old, new) in [
+            ("implicitLipidStates = 3899", "implicitLipidStates = 3900"),
+            ("membrane = 0 3900", "membrane = 0 4000"),
+            ("1 0 1 1 3262", "0 0 1 1 3262"),
+            ("\n1 0\n1 1\n1 0\n2\n", "\n1 1\n1 1\n1 0\n2\n"),
+            ("3 1 1 0 \0 1", "3 1 1 0 \0 0"),
+            ("173.590000", "174.590000"),
+            ("-98.428806", "-98.438806"),
+            ("-98.528806429151885", "-97.528806429151885"),
+            ("1 0.363222", "1 1.363222"),
+            ("0 0 0 0 0 0 0 1 20", "0 0 0 0 0 0 0 0 20"),
+        ] {
+            let bad = original.replacen(old, new, 1);
+            assert_ne!(bad, original);
+            reject(&bad);
+        }
+        reject(original.trim_end());
+        reject(&format!("{original}garbage\n"));
+    }
+
     fn compare(name: &str, sphere: bool) {
         let (base, template) = if sphere {
             ("tests/fixtures/sphere", "sphere")
@@ -2005,6 +2110,9 @@ mod sphere_rod {
         write(8, &old);
         let mut legacy = Simulation::restore(&model, &path).unwrap();
         assert_eq!(legacy.snapshot(), fs::read_to_string(&path).unwrap());
+        let out = tmp.0.join("missing-carrier");
+        assert!(legacy.run_to_with_cpp(1, &out).unwrap_err().contains("v22"));
+        assert!(!out.exists());
         for _ in 0..10 {
             let state = sim.snapshot();
             fs::write(&path, &state).unwrap();

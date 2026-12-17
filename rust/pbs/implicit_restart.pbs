@@ -1,0 +1,124 @@
+#!/bin/bash
+#PBS -N nerdss-ilrest
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+# Compare independent implicit-surface imports against original C++ outputs.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C
+ulimit -c 0
+[[ ${SOURCE_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+exe="$root/$SOURCE_JOB/bin/nerdss"
+test "$(tail -1 "$root/$SOURCE_JOB/job.log")" = exit=0
+hostname
+sha256sum "$exe"
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/implicit_restart.pbs "$run/source/"
+cp -R rust/src "$run/source/rust/"
+names=()
+for geom in box sphere rod;do
+    cases=(free near contact cycle population)
+    case "$geom" in
+        box) id=${BOX_JOB:?} ;;
+        sphere) id=${SPHERE_JOB:?} ;;
+        rod) id=${ROD_JOB:?}; cases=({small,large}-{free,near,capture,cycle,population}) ;;
+    esac
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    ref="$root/$id"
+    test "$(tail -1 "$ref/job.log")" = exit=0
+    grep -Fq "$(sha256sum "$exe" | cut -d' ' -f1)" "$ref/job.log"
+    for case in "${cases[@]}";do
+        names+=("$geom/$case")
+        folder="$run/source/$geom/$case"
+        mkdir -p "$folder"
+        cp -r "$ref/$case"/{*.mol,cpp.inp,RESTARTS} "$folder/"
+        if [[ -f "$ref/$case/start.txt" ]];then cp "$ref/$case/start.txt" "$folder/";fi
+        cp "$ref/$case/DATA"/{final_coords.xyz,copy_numbers_time.dat} "$folder/"
+    done
+done
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --bin nerdss-rs --release --offline --locked -j1
+serial="$run/cargo/release/nerdss-rs"
+trial() (
+    set -ex
+    local name=$1 step=$2 dest="$run/$1/$2"
+    cd "$run/source/$name"
+    local fresh="$run/$name/fresh"
+    if [[ $step == 1 ]];then
+        local args=(-f cpp.inp -s 123 --export-cpp --out "$fresh")
+        if [[ -f start.txt ]];then args+=(-c start.txt);fi
+        "$serial" "${args[@]}"
+        cmp final_coords.xyz "$fresh/final_coords.xyz"
+    fi
+    cmp "RESTARTS/rng_state$step" "$fresh/RESTARTS/rng_state$step"
+    "$serial" -f cpp.inp --import-cpp "RESTARTS/restart$step.dat" --cpp-rng "RESTARTS/rng_state$step" --out "$dest"
+    cmp "RESTARTS/rng_state10" "$dest/rng_state"
+    cmp final_coords.xyz "$dest/final_coords.xyz"
+    awk -v n="$step" 'NR==1 || (NR>=n+2 && NR<=12)' copy_numbers_time.dat | cmp - "$dest/copy_numbers_time.dat"
+    "$serial" -f cpp.inp -r "$dest/restart.rsdat" --out "$dest-readback"
+    cmp "$dest/restart.rsdat" "$dest-readback/restart.rsdat"
+    if [[ $step == 1 || $step == 2 || $step == 5 ]];then
+        "$serial" -f cpp.inp --import-cpp "RESTARTS/restart$step.dat" --cpp-rng "RESTARTS/rng_state$step" \
+            --until "$step" --export-cpp --out "$dest-export"
+        "$serial" -f cpp.inp --import-cpp "$dest-export/restart.dat" --cpp-rng "$dest-export/rng_state" --out "$dest-return"
+        for file in final_coords.xyz rng_state copy_numbers_time.dat;do cmp "$dest/$file" "$dest-return/$file";done
+        for kind in original exported native;do
+            dir="$dest-$kind"
+            mkdir "$dir"
+            if [[ $kind == original ]];then
+                cp "RESTARTS/restart$step.dat" "$dir/restart.dat"
+                cp "RESTARTS/rng_state$step" "$dir/rng_state"
+            elif [[ $kind == native ]];then
+                cp "$fresh/RESTARTS/restart$step.dat" "$dir/restart.dat"
+                cp "$fresh/RESTARTS/rng_state$step" "$dir/rng_state"
+            else
+                cp "$dest-export"/{restart.dat,rng_state} "$dir/"
+            fi
+            (cd "$dir" && timeout 30s "$exe" -r restart.dat -s 123 >restart.log 2>&1)
+            grep -q 'End simulation' "$dir/restart.log"
+        done
+        for file in rng_state trajectory.xyz copy_numbers_time.dat final_coords.xyz;do
+            cmp "$dest-original/DATA/$file" "$dest-exported/DATA/$file"
+            cmp "$dest-original/DATA/$file" "$dest-native/DATA/$file"
+        done
+        # Stock C++ can move the dummy again on the first resumed step.
+        # Record this separately from agreement between the two writers.
+        if ! cmp -s "$dest/rng_state" "$dest-original/DATA/rng_state";then
+            echo "$name $step" >>"$run/stock-rng-differences"
+        fi
+        echo "$name $step" >>"$run/paired"
+    fi
+)
+failed=0
+count=0
+touch "$run/stock-rng-differences" "$run/paired"
+for name in "${names[@]}";do
+    mkdir -p "$run/$name"
+    for step in {1..10};do
+        count=$((count+1))
+        set +e
+        trial "$name" "$step" >"$run/$name/$step.log" 2>&1
+        status=$?
+        set -e
+        if ((status));then
+            failed=$((failed+1))
+            echo "failed $name $step"
+            tail -2 "$run/$name/$step.log"
+        fi
+    done
+    echo "checked $name"
+done
+sha256sum --strict --check --quiet "$run/manifest.sha256"
+echo "imports=$count failures=$failed"
+echo "paired reloads=$(wc -l <"$run/paired") stock C++ rng differences=$(wc -l <"$run/stock-rng-differences")"
+test "$count" -eq 200
+test "$failed" -eq 0
+test "$(wc -l <"$run/paired")" -eq 60

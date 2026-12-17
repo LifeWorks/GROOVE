@@ -14,6 +14,8 @@ mod body;
 
 #[path = "legacy_pairs.rs"]
 mod pairs;
+#[path = "legacy_surface.rs"]
+mod surface;
 
 struct Rows<'a>(Lines<'a>);
 impl<'a> Rows<'a> {
@@ -164,13 +166,13 @@ impl Model {
 }
 
 impl<'a> Simulation<'a> {
-    /// Import supported points or independent rigid bodies and their iteration.
+    /// Import supported serial points, independent bodies or a single implicit surface rule.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
         Self::import_with_rng(model, path.as_ref(), Rng::new(seed))
     }
 
-    /// Restore supported points or independent rigid bodies and a matching serial GSL MT19937 state.
+    /// Restore a supported serial restart and its matching GSL MT19937 state.
     /// The state file contains no iteration or model identifier. Both files
     /// must come from the same run and step.
     pub fn import_cpp_with_rng(
@@ -183,12 +185,13 @@ impl<'a> Simulation<'a> {
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
         let planar = model.is_planar();
         let flag = if planar { "1" } else { "0" };
-        if model.uses_dynamic_pairs() && !model.supports_serial_pairs() {
+        if model.implicit.is_none() && model.uses_dynamic_pairs() && !model.supports_serial_pairs()
+        {
             return Err(
                 "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
             );
         }
-        let bodies = model.serial_bodies();
+        let bodies = model.implicit.is_none() && model.serial_bodies();
         let fixed_groups = bodies || model.independent_plane();
         if bodies {
             model.check_serial_bodies()?;
@@ -223,6 +226,21 @@ impl<'a> Simulation<'a> {
             || Rows(parameter("simulDimensions")?.lines()).vector()? != model.size
         {
             return Err("incompatible C++ iteration, geometry or timestep".into());
+        }
+        if let Some(plane) = &model.implicit {
+            let data = [
+                section("MolTemplates")?,
+                section("Reactions")?,
+                section("All Molecules and coordinates")?,
+                section("All Complexes and their components")?,
+                section("Observables")?,
+                section("counterArrays.NLoops .nCancels")?,
+                section("counterArrays.bindPairList")?,
+            ];
+            if sections.next().is_some() {
+                return Err("extra C++ restart sections".into());
+            }
+            return surface::import(model, plane, iteration, rng, parameter, data);
         }
         let geometry = parameter("implicitLipidsParams")?
             .split_whitespace()

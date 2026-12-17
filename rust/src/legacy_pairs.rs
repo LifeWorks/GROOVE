@@ -581,10 +581,10 @@ fn compatible_survival(planar: bool, probability: f64, stored: f64) -> bool {
     (0. ..=maximum).contains(&stored) && (1. - probability - stored).abs() <= tolerance
 }
 
-fn counters(
+pub(super) fn counters(
     mut rows: Rows<'_>,
     iteration: u64,
-    points: u64,
+    max_per_step: u64,
     bonds: u64,
     dimension: usize,
 ) -> Result<Associations> {
@@ -595,7 +595,7 @@ fn counters(
     if [a, b, c, d, e, f, g] != ["0"; 7]
         || width != "20"
         || total < bonds
-        || total > iteration.saturating_mul(points / 2)
+        || total > iteration.saturating_mul(max_per_step)
     {
         return Err("invalid C++ association counters".into());
     }
@@ -648,7 +648,7 @@ pub(super) fn import<'a>(
     let associations = counters(
         events,
         iteration,
-        next_id,
+        next_id / 2,
         complexes.len() as u64,
         model.serial_pair_dimension(),
     )?;

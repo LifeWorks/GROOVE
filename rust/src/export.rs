@@ -1,4 +1,4 @@
-//! Serial text checkpoints for points and independent rigid bodies.
+//! Serial text checkpoints for points, independent bodies and single-rule implicit surfaces.
 //! Use the field order in src/io/write_restart.cpp at the serial baseline.
 use crate::{input::Vec3, Result, Simulation};
 use std::{
@@ -9,6 +9,8 @@ use std::{
 
 #[path = "export_pairs.rs"]
 mod pairs;
+#[path = "export_surface.rs"]
+mod surface;
 
 fn vector(out: &mut impl Write, [x, y, z]: Vec3) -> io::Result<()> {
     writeln!(out, "{x:.20} {y:.20} {z:.20}")
@@ -18,7 +20,8 @@ impl Simulation<'_> {
     /// Run a segment with the usual native checkpoint and a final serial
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
-    /// intervals. Supports reversible point pairs in a box, on a plane or in a sphere, independent fixed
+    /// intervals. Supports a single reversible implicit surface rule,
+    /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
@@ -46,6 +49,23 @@ impl Simulation<'_> {
                 );
             }
             return self.validate_pairs();
+        }
+        if let Some(plane) = &m.implicit {
+            if m.spherical_rod().is_some() && self.sites.carrier.is_none() {
+                return Err("C++ export requires the v22 spherical rod carrier pose".into());
+            }
+            if self.associations.since != 0
+                || self.associations.total > i32::MAX as u64
+                || self.population() != m.templates[1].copies
+                || self.sites.attached.len() != self.population()
+                || self.population() == 0
+                || self.complexes.len() != 0
+            {
+                return Err(
+                    "C++ surface export requires a fixed population and complete counters".into(),
+                );
+            }
+            return self.validate_implicit(plane);
         }
         if m.serial_bodies() {
             m.check_serial_bodies()
@@ -139,7 +159,8 @@ impl Simulation<'_> {
         let m = self.model;
         let count = self.population();
         let n = self.model.serial_species_count()
-            + m.rules.pair.as_ref().map_or(0, |r| r.entries.len());
+            + m.rules.pair.as_ref().map_or(0, |r| r.entries.len())
+            + usize::from(m.implicit.is_some());
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let transition = m.transition_write.unwrap_or(period);
@@ -170,16 +191,26 @@ impl Simulation<'_> {
             Some(r) => (4. * std::f64::consts::PI * r * r, format!("0 1 {r:.20}")),
             None => (m.size[0] * m.size[1], "1 0 0".to_string()),
         };
-        writeln!(out, "membrane = -1 0 0 0 0 {area:.20}")?;
-        writeln!(
-            out,
-            "implicitLipidStates =\nimplicitLipidsParams = 0 {} {geometry} 0 0",
-            u8::from(m.is_planar())
-        )?;
-        let limit = m.rules.pair.as_ref().map_or_else(
-            || if m.rules.changes.is_empty() { 40. } else { 0. },
-            |r| r.cutoff,
-        );
+        let limit = if let Some(surface) = &m.implicit {
+            writeln!(out, "membrane = 0 {} 1 0 0 {area:.20}", surface.capacity)?;
+            writeln!(
+                out,
+                "implicitLipidStates = {}\nimplicitLipidsParams = 1 0 {geometry} 0 0",
+                surface.capacity - self.surface_bound()
+            )?;
+            surface.limit + crate::sphere::length(m.templates[1].sites[surface.site].offset)
+        } else {
+            writeln!(out, "membrane = -1 0 0 0 0 {area:.20}")?;
+            writeln!(
+                out,
+                "implicitLipidStates =\nimplicitLipidsParams = 0 {} {geometry} 0 0",
+                u8::from(m.is_planar())
+            )?;
+            m.rules.pair.as_ref().map_or_else(
+                || if m.rules.changes.is_empty() { 40. } else { 0. },
+                |r| r.cutoff,
+            )
+        };
         writeln!(out, "ifaceOverlapSepLimit = 0.1\nrMaxLimit = {limit}")?;
         writeln!(
             out,
@@ -217,12 +248,14 @@ impl Simulation<'_> {
         for (pattern, _) in &m.rules.removal {
             keep[pattern.kind] = true;
         }
+        let carrier_slots = usize::from(m.implicit.is_some());
+        counts[0] = carrier_slots;
         for i in 0..self.population() {
             let slot = self.removal_order.get(i).copied().unwrap_or(i);
             let kind = self.particles[slot].kind;
             counts[kind] += 1;
             if keep[kind] {
-                pools[kind].push(slot);
+                pools[kind].push(slot + carrier_slots);
             }
         }
         write!(out, "#MolTemplates\n{}", m.templates.len())?;
@@ -250,14 +283,19 @@ impl Simulation<'_> {
             )?;
             writeln!(
                 out,
-                "{} 0 {} {} 0 0 500 0 0 0 -1\n0 0 0",
-                u8::from(t.planar),
+                "{} {} {} {} 0 0 500 0 0 0 -1\n0 0 0",
+                u8::from(t.planar || t.implicit),
+                u8::from(t.implicit),
                 u8::from(rod),
                 u8::from(point)
             )?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
-            let partners = pairs::partners(m.rules.pair.as_ref(), kind);
+            let partners = if m.implicit.is_some() {
+                vec![1 - kind]
+            } else {
+                pairs::partners(m.rules.pair.as_ref(), kind)
+            };
             pairs::list(out, &partners)?;
             writeln!(out, "{}", t.bonds.len())?;
             for [a, b] in &t.bonds {
@@ -277,7 +315,13 @@ impl Simulation<'_> {
                     let state = site.states.get(i).map_or("\0", String::as_str);
                     writeln!(out, "{absolute} {state}")?;
                     absolute += 1;
-                    let (partners, indices) = m.serial_site_lists(&offsets, kind, i);
+                    let (partners, indices) = if let Some(other) =
+                        m.implicit.as_ref().and_then(|s| s.serial_partner(kind, j))
+                    {
+                        (vec![other], vec![0])
+                    } else {
+                        m.serial_site_lists(&offsets, kind, i)
+                    };
                     pairs::list(out, &partners)?;
                     pairs::list(out, &indices)?;
                     writeln!(out, "0")?;
@@ -335,6 +379,9 @@ impl Simulation<'_> {
     fn cpp_reactions(&self, out: &mut impl Write) -> io::Result<()> {
         if let Some(rules) = &self.model.rules.pair {
             return self.cpp_pair_rules(out, rules);
+        }
+        if let Some(plane) = &self.model.implicit {
+            return write!(out, "#Reactions\n{}", plane.serial_rules(self.model));
         }
         if !self.model.rules.population_rows.is_empty() {
             return self.cpp_population_rules(out);
@@ -397,6 +444,9 @@ impl Simulation<'_> {
     fn cpp_particles(&self, out: &mut impl Write) -> io::Result<()> {
         if let Some(rules) = &self.model.rules.pair {
             return self.cpp_pair_points(out, rules);
+        }
+        if let Some(plane) = &self.model.implicit {
+            return self.cpp_surface(out, plane);
         }
         let offsets = self.model.serial_state_offsets();
         let types = self.model.templates.len();

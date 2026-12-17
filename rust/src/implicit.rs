@@ -18,14 +18,17 @@ pub(crate) struct Surface {
     pub product: String,
     pub site: usize,
     pub capacity: usize,
-    area: f64,
+    pub(crate) area: f64,
+    pub(crate) serial_rates: [f64; 2],
+    pub(crate) serial_angles: [Option<f64>; 5],
+    pub(crate) surface_length: f64,
     pub radius: f64,
     pub staged: Option<crate::AssociationAngles>,
-    limit: f64,
+    pub(crate) limit: f64,
     floor: f64,
-    height: f64,
+    pub(crate) height: f64,
     mass_share: f64,
-    diffusion: f64,
+    pub(crate) diffusion: f64,
     kernel: SurfaceKernel3D,
     release: f64,
 }
@@ -110,7 +113,8 @@ impl Surface {
                 return Err("expected positive z normals".into());
             }
         }
-        let [a, b, c, d, e] = association_angles(&take(&mut f, "assocangles")?)?;
+        let serial_angles = association_angles(&take(&mut f, "assocangles")?)?;
+        let [a, b, c, d, e] = serial_angles;
         if single {
             if [a, b, c, d, e] != [Some(PI), Some(PI), None, None, None] {
                 return Err("expected collinear single-site association".into());
@@ -124,8 +128,8 @@ impl Surface {
         }
         let radius = nonnegative(&take(&mut f, "sigma")?)?;
         // A single attachment is always a bulk-to-surface encounter.
-        // Validate the length here for reuse in a later two-type extension.
-        crate::reaction::surface_length(&mut f, radius)?;
+        // Keep the supplied conversion length for serial checkpoint exchange.
+        let surface_length = crate::reaction::surface_length(&mut f, radius)?;
         let d = rod.d[0] + 2. * surface.d[0] / 3.;
         let (on, off) = if !single && f.contains_key("onrate3dmacro") {
             let (on, off) = crate::reaction::intrinsic_rates(
@@ -215,6 +219,9 @@ impl Surface {
             site: x.site,
             staged,
             capacity: surface.copies,
+            serial_rates: [on, off],
+            serial_angles,
+            surface_length,
             area,
             radius,
             limit: radius + 3. * (6. * (d + rot) * dt).sqrt(),

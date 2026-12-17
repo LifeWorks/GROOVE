@@ -102,9 +102,18 @@ pub(super) fn template(
             let label = site.states.get(j).map_or("\0", String::as_str);
             rows.expect(&format!("{base} {label}"))?;
             base += 1;
-            for _ in 0..3 {
+            if let Some(partner) = model
+                .implicit
+                .as_ref()
+                .and_then(|s| s.serial_partner(kind, i))
+            {
+                rows.expect(&format!("1 {partner}"))?;
+                rows.expect("1 0")?;
+            } else {
+                rows.expect("0")?;
                 rows.expect("0")?;
             }
+            rows.expect("0")?;
             if let Some(change) = model.serial_site_change(kind, i, j) {
                 rows.expect(&format!("1 {change} -1"))?;
             } else {

@@ -815,3 +815,22 @@ standard deviations plus one particle. Independently compare the first
 100,000 updates to the optimized unmodified C++ executable. Record
 checksums, runtime and peak memory. Keep this separate from tests with
 artificially accelerated transitions.
+
+### Single-rule implicit surface interchange
+
+The baseline MPI writer disables periodic rank restarts in
+`src/io_mpi/write_output.cpp`. Fresh 1, 2 and 4 rank controls in 312261
+have no rank restart files. Do not infer a global checkpoint from CIF
+frames, which omit state and RNG records.
+
+For serial files start with the single reversible rule and a shared
+carrier. Retain C++ slot zero only as a surface, map the other slots
+to zero-based native IDs, validate the exact template and reaction
+records, and require free capacity plus occupied sites to equal the
+original capacity. Validate compound membership, contact history
+shape, counters, geometry and the native restart invariants. Compare
+every step of the ten box and sphere controls in 311620 and 311622
+to matching GSL checkpoints and uninterrupted trajectories. Test
+truncation, incorrect counters, swapped IDs, occupancy, changed rules,
+inconsistent site lists, active capture and release. Before enabling
+export, compare paired C++ reloads with both serial writers on PBS.
