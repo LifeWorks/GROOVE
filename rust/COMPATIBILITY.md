@@ -6,6 +6,8 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+See the [serial chain report for 862475ae9e0a](reports/862475ae9e0a/README.md)
+for growth comparisons, the high-rate numerical limitation and archived package checks.
 See the [verification report for 96f29ffdd333](reports/96f29ffdd333/README.md)
 for package checksums, inventory rows and a checkpoint upgrade test.
 
@@ -36,6 +38,12 @@ does not establish the others.
 | [Two-site runs](TESTING.md#original-two-site-populations-through-1000-steps) | Six 1,000-update trajectories agreed with C++ at all 60 sampled checkpoints. Separate traces covered 1,203 frames with one 0.000001 nm difference. | The hexamer comparison uses `--serial-neighbors`. The controls reached three particles per complex at most. Longer trajectories and larger clusters require separate tests. |
 | [Parallel ownership](TESTING.md#resident-motion-with-variable-populations) | Serial and MPI files match on short controls, with rank changes and direct transfers of free particles and fixed groups. | Dynamic interacting models still need global state for ordered decisions. The default path replicates state. Timing varies with the model and output interval. |
 | [Local distributions](README.md#local-release-archives) | Offline builds, extracted executables, documentation and checksums. | Open MPI is an external dependency. Archive checksums test integrity. They do not establish publisher identity. |
+
+The [48-particle growth control](TESTING.md#p0-serial-chain-controls) reached
+six members. Its 600 sampled frames, event counters and random states matched.
+79 of 42,856 retained weights exceeded 1e-12 absolute difference from C++.
+At the same Rust inputs each of those updates matched the independent
+decimal reference within 5.26e-16.
 
 ## Differences that affect interpretation
 

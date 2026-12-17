@@ -45,16 +45,14 @@ Keep lightweight checks single-job on the login node. For each stage
 update tests, user documentation, TESTING.md and STATUS.md with the
 tested revision, PBS IDs, remaining exceptions and exact resume commands.
 
-### P0 next serial control
+### P0 serial reference
 
-The largest component sampled in 9at had three members. Use the stock
-two-site hexamer template in a controlled smaller box, with a fixed
-population and reversible rates chosen to see growth and breakup.
-First measure actual component sizes and event bins under PBS. Retain
-the stock solver as an independent reference. Track the first disagreement
-in coordinates, RNG, event counts and survivor weights separately.
-Compare native continuation and import before and after a join between
-two previously bound groups.
+The [serial control](reports/862475ae9e0a/README.md) adds two-site
+growth up to six members. The 79 high-rate weight differences remain
+visible in the report. Use this revision to check execution-mode changes
+on the covered models. Further model coverage and long-run validation
+remain P0 work before any production change. Keep comparing new
+execution modes against serial at the same source revision.
 
 ## Original ordered work and acceptance criteria
 
