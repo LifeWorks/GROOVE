@@ -23,3 +23,7 @@ required-features = ["rayon"]
 
 [lints.rust]
 unsafe_code = "forbid"
+
+[[example]]
+name = "scaling"
+required-features = ["rayon"]

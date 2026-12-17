@@ -1,0 +1,96 @@
+#!/bin/bash
+#PBS -N nerdss-threads
+#PBS -l select=1:ncpus=64:mem=10gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for id in "${RAYON_JOB:?}" "${BUILD_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+base="$root/$RAYON_JOB"
+bench="$root/$BUILD_JOB"
+diff -qr "$base/source/rust/src" "$bench/source/rust/src"
+diff -qr "$base/source/rust/rayon/src" "$bench/source/rust/rayon/src"
+cmp "$base/source/rust/rayon/Cargo.lock" "$bench/source/rust/rayon/Cargo.lock"
+sha256sum --strict --check "$bench/solver.sha256"
+hostname
+git rev-parse HEAD
+echo "$RAYON_JOB $BUILD_JOB"
+cp rust/pbs/threads.pbs "$run/"
+cd "$run"
+lscpu >cpu.txt
+grep Cpus_allowed_list /proc/self/status >>cpu.txt
+python3 -c 'import os; n=len(os.sched_getaffinity(0)); print("available CPUs", n); assert n>=64'
+serial="$base/cargo/release/nerdss-rs"
+rayon="$base/cargo/release/nerdss-rs-rayon"
+scale="$bench/cargo/release/examples/scaling"
+widths=(1 2 4 8 16 32 64)
+cp "$base"/{growth.inp,hex.mol} .
+cp "$base/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol" .
+sed -e 's/A:108/A:65536/' -e 's/144.22/1800.0/g' \
+    "$base/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp" >large.inp
+grep -q 'A:65536' large.inp
+# Reproducibility before timing. Switch worker count at the same checkpoint.
+printf 'model\tthreads\tsha256\n' >restarts.tsv
+for model in growth large;do
+    args=(-f "$model.inp")
+    end=12
+    mid=4
+    if [[ "$model" == growth ]];then args+=(--serial-neighbors);end=200;mid=164;fi
+    "$serial" "${args[@]}" -s 123 --until "$end" --out "$model-full"
+    "$serial" "${args[@]}" -s 123 --until "$mid" --out "$model-split"
+    previous="$model-split/restart.rsdat"
+    "$serial" "${args[@]}" -r "$previous" --until "$end" --out "$model-last"
+    cmp "$model-last/restart.rsdat" "$model-full/restart.rsdat"
+    for t in "${widths[@]}";do
+        export RAYON_NUM_THREADS=$t
+        "$rayon" "${args[@]}" -r "$previous" --until "$end" --out "$model-last-$t"
+        diff -qr "$model-last" "$model-last-$t"
+        "$rayon" "${args[@]}" -s 123 --until "$mid" --out "$model-split-$t"
+        diff -qr "$model-split" "$model-split-$t"
+        previous="$model-split-$t/restart.rsdat"
+        printf '%s\t%s\t%s\n' "$model" "$t" "$(sha256sum "$model-last-$t/restart.rsdat"|cut -d' ' -f1)" >>restarts.tsv
+    done
+    "$serial" "${args[@]}" -r "$previous" --until "$end" --out "$model-back"
+    diff -qr "$model-last" "$model-back"
+done
+echo 'Restart comparisons passed'
+printf 'mode\tblock\tparticles\tpairs\tmotion_s\tsearch_s\n' >timings.tsv
+for t in serial "${widths[@]}";do
+    /usr/bin/time -f '%M' -o "$t.rss" "$scale" "$t" >>timings.tsv
+    if [[ $t != serial ]];then
+        cmp serial.rsdat "$t.rsdat"
+        cmp serial.pairs "$t.pairs"
+    fi
+    sha256sum "$t.rsdat" "$t.pairs" >>digests.sha256
+done
+python3 - >results.tsv <<'PY'
+import csv
+from statistics import median
+from pathlib import Path
+with open('timings.tsv') as f:
+    data = list(csv.DictReader(f, delimiter='\t'))
+print('mode', 'peak_kib', 'motion_s', 'motion_speedup', 'motion_efficiency',
+      'search_s', 'search_speedup', 'search_efficiency', sep='\t')
+ref = {}
+for mode in ('serial','1','2','4','8','16','32','64'):
+    rows = [r for r in data if r['mode'] == mode]
+    assert len(rows) == 5 and all(r['particles']=='65536' and int(r['pairs'])>0 for r in rows)
+    values = [mode, Path(mode+'.rss').read_text().strip()]
+    for name in ('motion_s','search_s'):
+        elapsed = median(float(r[name]) for r in rows)
+        speedup = ref.setdefault(name,elapsed)/elapsed
+        values.extend(round(x,6) for x in (elapsed,speedup,speedup/(1 if mode=='serial' else int(mode))))
+    print(*values,sep='\t')
+PY
+cat results.tsv

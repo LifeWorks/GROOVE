@@ -68,6 +68,27 @@ failure by input order, empty slices and the native snapshots after
 independent motion. The PBS test is required for real worker concurrency.
 Compare the complete results.tsv against the P1 baseline after P2.
 
+## PBS reproducibility and scaling
+
+Submit `qsub rust/pbs/thread_build.pbs` with the same solver sources as
+the successful `rayon.pbs` job. Then use the full job IDs in
+`qsub -v RAYON_JOB=$rayon,BUILD_JOB=$build rust/pbs/threads.pbs`.
+This requests 64 CPUs on one node and checks the process affinity.
+A different rank or worker budget requires a matching PBS allocation.
+
+The first phase checks 1, 2, 4, 8, 16, 32 and 64 threads on the growth
+case and a 65,536-particle box. Each mode reads the preceding mode's
+snapshot. The final snapshot is read back in serial. The second phase
+uses the same library with no runtime and with private pools. It times
+eight independent steps and a 40 nm contact query separately. One warm-up
+block and five timed blocks run in each process. The report includes
+median seconds, serial-relative speedup, efficiency and process peak RSS
+in KiB. Pair ordering, binary64 distances and final snapshots must match.
+Inspect `timings.tsv`, `results.tsv`, `restarts.tsv`, `cpu.txt` and
+`digests.sha256`. RSS includes setup and output. Timings exclude both.
+The example is a single workload on a single node. Its scaling does
+not predict end-to-end speedups for interacting models.
+
 ## Quick checks
 
 ```bash

@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N nerdss-tbuild
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source/rust,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+export CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/thread_build.pbs "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp --parents rust/rayon/{Cargo.lock,Cargo.toml,src/*.rs,examples/scaling.rs} "$run/source/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked --release -j1 --manifest-path rust/rayon/Cargo.toml --features rayon --example scaling
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+sha256sum "$run/cargo/release/examples/scaling" >"$run/solver.sha256"
