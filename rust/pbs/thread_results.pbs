@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N nerdss-treport
+#PBS -l select=1:ncpus=1:mem=1gb
+#PBS -l walltime=00:03:00
+#PBS -j oe
+#PBS -R oe
+# Recheck the full byte streams and assemble a small portable evidence directory.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+[[ ${THREAD_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+[[ ${MAX_THREADS:?} =~ ^(4|8|16|32|64)$ ]]
+src="$root/$THREAD_JOB"
+test "$(tail -1 "$src/job.log")" = exit=0
+cp rust/pbs/thread_results.pbs rust/reports/8c938223ce1d/check_threads.py "$run/"
+echo "Input $THREAD_JOB"
+(cd "$src" && sha256sum --strict --check digests.sha256)
+dest="$run/threads$MAX_THREADS"
+mkdir "$dest"
+cp "$src"/{results.tsv,timings.tsv,restarts.tsv,cpu.txt,digests.sha256} "$dest/"
+cd "$run"
+python3 -B check_threads.py "$dest" "$MAX_THREADS"
+sha256sum check_threads.py "threads$MAX_THREADS"/* >SHA256SUMS
+sha256sum --strict --quiet --check SHA256SUMS
+cat "$dest/results.tsv"

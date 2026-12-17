@@ -6,6 +6,8 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+See the [parallel validation report](reports/8c938223ce1d/README.md)
+for optional build modes, restart compatibility and performance measurements.
 See the [serial chain report for 862475ae9e0a](reports/862475ae9e0a/README.md)
 for growth comparisons, the high-rate numerical limitation and archived package checks.
 See the [verification report for 96f29ffdd333](reports/96f29ffdd333/README.md)

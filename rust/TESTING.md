@@ -92,6 +92,17 @@ not predict end-to-end speedups for interacting models.
 For a smaller pilot pass both a matching allocation and a cap, for example
 `qsub -l select=1:ncpus=16:mem=10gb -v RAYON_JOB=$rayon,BUILD_JOB=$build,MAX_THREADS=16 rust/pbs/threads.pbs`.
 Only compare speedups against the serial measurement from that same job.
+A dependent check can rehash the raw pair streams and collect a portable
+directory even when logged out. For a 64-CPU run with full job ID in
+`threads`, submit
+`qsub -W depend=afterok:$threads -v THREAD_JOB=$threads,MAX_THREADS=64 rust/pbs/thread_results.pbs`.
+Use the matching MAX_THREADS on a pilot run.
+
+To verify a parallel source archive from a clean Cargo home, submit
+`qsub rust/pbs/thread_package.pbs`. It first uses the prepared cache to
+vendor the locked crates, then unpacks the archive and builds every
+runner with registry access disabled. It compares the four output
+directories before finalizing the archive and its SHA-256 checksum.
 
 ## MPI and Rayon together
 

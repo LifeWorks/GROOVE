@@ -19,7 +19,7 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 
 ## Local release archives
 
-The [verified build report](reports/96f29ffdd333/README.md) identifies
+The [parallel validation report](reports/8c938223ce1d/README.md) identifies
 the tested revision, serial and MPI archives and the supported upgrade test.
 
 Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
@@ -28,10 +28,18 @@ Submit from the repository root. Set `REVISION` to a full commit hash to pin the
 qsub rust/pbs/package.pbs
 qsub -v INCLUDE_MPI=1 rust/pbs/package.pbs
 # Rebuild the verified MPI package from the same sources.
-qsub -v REVISION=96f29ffdd333513918333e0e52114acbbc19c0e7,INCLUDE_MPI=1 rust/pbs/package.pbs
+qsub -v REVISION=8c938223ce1d293f6b347636a798a68bd2993825,INCLUDE_MPI=1 rust/pbs/package.pbs
 ```
 
-Both variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
+To rebuild the optional runners from source without registry access,
+submit `qsub rust/pbs/thread_package.pbs` after preparing the optional
+cache. The separate source archive contains all four workspaces, the
+locked dependency sources and their licenses, a test input and
+`REBUILD.md`. It requires a local Rust toolchain and Open MPI 4 for
+the MPI binaries. Keep the extracted directory as the working directory
+so Cargo can find the vendored source configuration.
+
+Both binary variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
 
 The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
 

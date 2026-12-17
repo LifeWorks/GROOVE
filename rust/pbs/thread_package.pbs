@@ -1,0 +1,80 @@
+#!/bin/bash
+#PBS -N nerdss-offpack
+#PBS -l select=1:ncpus=2:mpiprocs=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+# Offline source distribution for the optional runners. No install or upload.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,unpack,empty}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true LC_ALL=C
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+stamp=$(git show -s --format=%ct "$rev")
+name="nerdss-parallel-${rev:0:12}"
+hostname
+echo "Testing $rev"
+mkdir -p "$run/$name/.cargo"
+git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,mpi,rayon,hybrid,README.md,TESTING.md} \
+    rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} | tar -xf - -C "$run/$name"
+cp rust/pbs/thread_package.pbs "$run/"
+cd "$run/$name"
+printf '%s\n' "$rev" >REVISION
+cargo vendor --locked --offline --manifest-path rust/hybrid/Cargo.toml --sync rust/rayon/Cargo.toml \
+    --versioned-dirs vendor >.cargo/config.toml
+test -s .cargo/config.toml
+cat >REBUILD.md <<'DOC'
+# Offline build
+
+Use the extracted root as the working directory so Cargo reads
+.cargo/config.toml. Supply Rust and, for MPI executables, Open MPI 4
+with mpicc on PATH. The vendored crates retain their own licenses.
+Build on a compute node.
+
+    sha256sum --check --strict --quiet SHA256SUMS
+    cargo build --locked --offline --release -j1 --bins
+    cargo build --locked --offline --release -j1 --manifest-path rust/rayon/Cargo.toml --features rayon
+    cargo build --locked --offline --release -j1 --manifest-path rust/mpi/Cargo.toml
+    cargo build --locked --offline --release -j1 --manifest-path rust/hybrid/Cargo.toml
+
+Use rust/tests/fixtures/rigid/box.inp for a short test. Additional
+sample files, reports and PBS scripts referenced by the development
+documentation are in the full repository.
+DOC
+find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
+cd "$run"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$stamp" -cf - "$name" |
+    gzip -n >"$name.tar.gz.pending"
+tar -xzf "$name.tar.gz.pending" -C unpack
+cd "unpack/$name"
+sha256sum --check --quiet --strict SHA256SUMS
+export CARGO_HOME="$run/empty"
+test -z "$(ls -A "$CARGO_HOME")"
+args=(--locked --offline --release -j1)
+cargo build "${args[@]}" --bins
+cargo build "${args[@]}" --manifest-path rust/rayon/Cargo.toml --features rayon
+cargo build "${args[@]}" --manifest-path rust/mpi/Cargo.toml
+cargo build "${args[@]}" --manifest-path rust/hybrid/Cargo.toml
+bin="$CARGO_TARGET_DIR/release"
+args=(-f rust/tests/fixtures/rigid/box.inp -s 17 --until 10)
+export RAYON_NUM_THREADS=2
+"$bin/nerdss-rs" "${args[@]}" --out "$run/serial"
+"$bin/nerdss-rs-rayon" "${args[@]}" --out "$run/threaded"
+export RAYON_NUM_THREADS=1
+for mode in mpi hybrid;do
+    mpiexec --host "$(hostname):2" -np 2 --bind-to none --mca pml ob1 --mca btl self,vader \
+        "$bin/nerdss-rs-$mode" "${args[@]}" --out "$run/$mode"
+done
+for mode in threaded mpi hybrid;do diff -qr "$run/serial" "$run/$mode";done
+sha256sum --check --quiet --strict SHA256SUMS
+cd "$run"
+mv "$name.tar.gz.pending" "$name.tar.gz"
+sha256sum "$name.tar.gz" | tee "$name.tar.gz.sha256"
