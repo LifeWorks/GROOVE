@@ -295,15 +295,60 @@ impl<'a> Simulation<'a> {
     }
 
     fn move_independent(&mut self, skip: &[bool]) -> Result<()> {
+        self.move_owned(skip, None)
+    }
+
+    // Ranks consume proposals in the same order even for remote particles.
+    // Only owners apply transforms. No worker draws random numbers.
+    pub(crate) fn move_owned(&mut self, skip: &[bool], local: Option<&[bool]>) -> Result<()> {
         let model = self.model;
-        for (i, x) in self.particles.iter_mut().enumerate() {
-            if skip[i] || self.complexes.linked(x.id) {
-                continue;
+        let owned = |i: usize| local.is_none_or(|mask| mask[i]);
+        let mut sample = |i: usize, p: &Particle| {
+            if skip[i] || self.complexes.linked(p.id) {
+                return None;
             }
-            x.diffuse_bulk(model, &mut self.rng)?;
+            let t = &model.templates[p.kind];
+            let delta = self.rng.displacement(t.d, model.dt);
+            let angles = self.rng.displacement(t.dr, model.dt);
+            owned(i).then_some((delta, angles))
+        };
+        let apply = |p: &mut Particle, (delta, angles)| {
+            if let Some(radius) = model.sphere_radius() {
+                crate::sphere::move_free(p, delta, angles, radius)
+            } else {
+                p.move_box(model.size, delta, angles)
+            }
+        };
+        if let Some(pool) = model.workers.as_deref() {
+            let proposals: Vec<_> = self
+                .particles
+                .iter()
+                .enumerate()
+                .map(|(i, p)| sample(i, p))
+                .collect();
+            crate::workers::chunks(pool, &mut self.particles, |start, particles| {
+                for (p, proposal) in particles.iter_mut().zip(&proposals[start..]) {
+                    if let Some(motion) = *proposal {
+                        apply(p, motion)?;
+                    }
+                }
+                Ok(())
+            })?;
+        } else {
+            for (i, p) in self.particles.iter_mut().enumerate() {
+                if let Some(motion) = sample(i, p) {
+                    apply(p, motion)?;
+                }
+            }
         }
-        for members in &self.complexes.groups {
-            crate::rigid::propagate(model, &mut self.particles, members, &mut self.rng)?;
+        for group in &self.complexes.groups {
+            crate::rigid::propagate_owned(
+                model,
+                &mut self.particles,
+                group,
+                &mut self.rng,
+                owned(group[0]),
+            )?;
         }
         Ok(())
     }

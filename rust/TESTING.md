@@ -61,6 +61,13 @@ checks 1, 2 and 4 workers and passes step-4 checkpoints from serial to
 one worker, then two, then four and back to serial. The separate
 `serial_offline.pbs` check must pass with an empty registry.
 
+The serial library tests use a reverse-order executor to compare
+unsorted grid emissions against the streaming grid, including duplicates,
+exact boundaries and extreme cell coordinates. They check the first
+failure by input order, empty slices and the native snapshots after
+independent motion. The PBS test is required for real worker concurrency.
+Compare the complete results.tsv against the P1 baseline after P2.
+
 ## Quick checks
 
 ```bash

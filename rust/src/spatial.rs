@@ -88,35 +88,122 @@ pub(crate) fn visit_region(
             cells.entry(cell).or_default().push(point);
             continue;
         }
-        let [x, y, z] = cell;
-        // Only earlier points are in the index, so no pair appears twice.
-        for i in x - 1..=x + 1 {
-            for j in y - 1..=y + 1 {
-                for k in z - 1..=z + 1 {
-                    let Some(previous) = cells.get(&[i, j, k]) else {
-                        continue;
-                    };
-                    for other in previous {
-                        if point.owner == other.owner {
-                            continue;
-                        }
-                        let r = distance(point.position, other.position);
-                        if r <= radius
-                            && !emit(Contact {
-                                a: point.key.min(other.key),
-                                b: point.key.max(other.key),
-                                distance: r,
-                            })
-                        {
-                            return Ok(());
-                        }
-                    }
-                }
-            }
+        if !probe(
+            point,
+            cell,
+            radius,
+            |key| cells.get(&key).into_iter().flatten().copied(),
+            &mut emit,
+        ) {
+            return Ok(());
         }
         cells.entry(cell).or_default().push(point)
     }
     Ok(())
+}
+
+// Both the streaming index and the read-only parallel index enumerate
+// prior points in exactly the same cell and insertion order.
+fn probe<I: Iterator<Item = Point>>(
+    point: Point,
+    [x, y, z]: [i64; 3],
+    radius: f64,
+    earlier: impl Fn([i64; 3]) -> I,
+    emit: &mut impl FnMut(Contact) -> bool,
+) -> bool {
+    for i in x - 1..=x + 1 {
+        for j in y - 1..=y + 1 {
+            for k in z - 1..=z + 1 {
+                for other in earlier([i, j, k]) {
+                    if point.owner == other.owner {
+                        continue;
+                    }
+                    let r = distance(point.position, other.position);
+                    if r <= radius
+                        && !emit(Contact {
+                            a: point.key.min(other.key),
+                            b: point.key.max(other.key),
+                            distance: r,
+                        })
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+    true
+}
+
+pub(crate) fn collect_region(
+    points: impl Iterator<Item = Point>,
+    radius: f64,
+    prefix: u64,
+    region: Option<crate::distributed::Slab>,
+    workers: Option<&dyn crate::workers::Workers>,
+    accept: impl Fn(Contact) -> bool + Sync,
+) -> Result<Vec<Contact>> {
+    let Some(pool) = workers else {
+        let mut hits = Vec::new();
+        visit_region(points, radius, prefix, region, |hit| {
+            if accept(hit) {
+                hits.push(hit);
+            }
+            true
+        })?;
+        return Ok(hits);
+    };
+    if !radius.is_finite() || radius <= 0. {
+        return Err("site cutoff must be positive and finite".into());
+    }
+    let width = cell_width(radius);
+    let points: Vec<_> = points
+        .filter(|p| region.is_none_or(|r| r.visible(p.position[0], radius)))
+        .collect();
+    if points.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut cells: HashMap<_, Vec<usize>> = HashMap::new();
+    for (i, p) in points.iter().enumerate() {
+        cells
+            .entry(cell_index(p.position, width))
+            .or_default()
+            .push(i);
+    }
+    let size = points.len().div_ceil(pool.width().max(1));
+    let mut buffers = vec![Vec::new(); points.len().div_ceil(size)];
+    crate::workers::chunks(pool, &mut buffers, |start, buffers| {
+        for (chunk, hits) in buffers.iter_mut().enumerate() {
+            let begin = (start + chunk) * size;
+            for i in begin..(begin + size).min(points.len()) {
+                let p = points[i];
+                if p.key.particle.0 < prefix || region.is_some_and(|r| !r.owns(p.position[0])) {
+                    continue;
+                }
+                probe(
+                    p,
+                    cell_index(p.position, width),
+                    radius,
+                    |key| {
+                        cells
+                            .get(&key)
+                            .into_iter()
+                            .flatten()
+                            .take_while(move |&&j| j < i)
+                            .map(|&j| points[j])
+                    },
+                    &mut |hit| {
+                        if accept(hit) {
+                            hits.push(hit);
+                        }
+                        true
+                    },
+                );
+            }
+        }
+        Ok(())
+    })?;
+    Ok(buffers.into_iter().flatten().collect())
 }
 
 // A linear scan of contiguous earlier points is cheaper than probing 27
@@ -196,21 +283,15 @@ impl Simulation<'_> {
         radius: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
-        let mut pairs = Vec::new();
         let (prefix, include_bound) = self.model.assembly_filter()?;
-        visit_region(
+        collect_region(
             self.assembly_points(include_bound),
             radius,
             prefix,
             region,
-            |pair| {
-                if self.accept_assembly_pair(pair, include_bound) {
-                    pairs.push(pair)
-                }
-                true
-            },
-        )?;
-        Ok(pairs)
+            self.model.workers.as_deref(),
+            |pair| self.accept_assembly_pair(pair, include_bound),
+        )
     }
 
     pub(crate) fn assembly_points(&self, include_bound: bool) -> impl Iterator<Item = Point> + '_ {
@@ -244,12 +325,14 @@ impl Simulation<'_> {
         let mut pairs = if self.model.rules.pair.is_some() && self.population() <= 128 {
             direct_contacts(&self.sites().collect::<Vec<_>>(), cutoff, region)?
         } else {
-            let mut pairs = Vec::new();
-            visit_region(self.sites(), cutoff, 0, region, |pair| {
-                pairs.push(pair);
-                true
-            })?;
-            pairs
+            collect_region(
+                self.sites(),
+                cutoff,
+                0,
+                region,
+                self.model.workers.as_deref(),
+                |_| true,
+            )?
         };
         pairs.sort_unstable_by_key(|pair| (pair.a, pair.b));
         Ok(pairs)
@@ -282,6 +365,13 @@ mod tests {
             .collect()
     }
     fn compare(input: &[Point], radius: f64) {
+        let ordered = |pool: Option<&dyn crate::workers::Workers>| {
+            collect_region(input.iter().copied(), radius, 0, None, pool, |_| true).unwrap()
+        };
+        let serial = ordered(None);
+        for width in [1, 3, 64] {
+            assert_eq!(serial, ordered(Some(&crate::workers::Reverse(width))));
+        }
         let mut expected = vec![];
         for (i, p) in input.iter().enumerate() {
             for q in &input[..i] {

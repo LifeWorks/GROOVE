@@ -205,29 +205,7 @@ impl Simulation<'_> {
     ) -> Result<()> {
         let owners = self.motion_owners(domain, |i| skip[i])?;
         let local = self.local_motion(&owners[world.rank()]);
-        for (slot, p) in self.particles.iter_mut().enumerate() {
-            if skip[slot] || self.complexes.linked(p.id) {
-                continue;
-            }
-            if local[slot] {
-                p.diffuse_bulk(self.model, &mut self.rng)?;
-            } else {
-                // The Gaussian sampler has a variable draw count. Preserve
-                // the serial stream on ranks that do not own this transform.
-                let t = &self.model.templates[p.kind];
-                self.rng.displacement(t.d, self.model.dt);
-                self.rng.displacement(t.dr, self.model.dt);
-            }
-        }
-        for group in &self.complexes.groups {
-            crate::rigid::propagate_owned(
-                self.model,
-                &mut self.particles,
-                group,
-                &mut self.rng,
-                local[group[0]],
-            )?;
-        }
+        self.move_owned(skip, Some(&local))?;
         self.exchange_motion(world, &owners)
     }
 

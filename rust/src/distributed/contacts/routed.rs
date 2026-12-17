@@ -5,7 +5,7 @@ use super::{contact_header, encode, Slab};
 use crate::{
     checksum,
     distributed::{packet_header, put, seal, take, Exchange, Partition},
-    spatial::{visit_region, Point},
+    spatial::{collect_region, Point},
     ComplexId, Contact, Endpoint, Model, ParticleId, Result, Simulation,
 };
 
@@ -149,11 +149,14 @@ pub(in crate::distributed) fn search(
         });
     }
     drop(keys);
-    let mut hits = Vec::new();
-    visit_region(points.into_iter(), cutoff, prefix, Some(slab), |hit| {
-        hits.push(hit);
-        true
-    })?;
+    let hits = collect_region(
+        points.into_iter(),
+        cutoff,
+        prefix,
+        Some(slab),
+        m.workers.as_deref(),
+        |_| true,
+    )?;
     Ok(encode(
         contact_header(m.fingerprint, step, population, slab, cutoff, assembly),
         hits,

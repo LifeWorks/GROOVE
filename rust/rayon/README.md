@@ -21,5 +21,11 @@ RAYON_NUM_THREADS=4 rust/rayon/target/release/nerdss-rs-rayon -f sample_inputs/V
 
 Set `RAYON_NUM_THREADS` to a positive number within your PBS allocation.
 The default is one worker. The runtime has no checkpoint fields. The
-first integration stage only wires the pool into the validated model.
+worker pool computes grid probes and distances against a per-query
+read-only cell index. It merges results in the original site and cell
+order. Independent bulk particles use the serial stream for proposals
+and disjoint ranges for transforms. Reaction decisions, retries,
+rigid groups, early-exit overlap queries and the direct point-pair
+search for at most 128 particles stay serial. The threaded grid and
+motion paths allocate additional buffers. No speedup is assumed.
 Use the PBS comparisons before changing execution modes for a workload.
