@@ -1,0 +1,80 @@
+rust XYZ component differences 0
+continue500 XYZ component differences 0
+continue1000 XYZ component differences 0
+continue1500 XYZ component differences 0
+continue2000 XYZ component differences 0
+continue2500 XYZ component differences 0
+continue3000 XYZ component differences 0
+continue3500 XYZ component differences 0
+continue4000 XYZ component differences 0
+continue4500 XYZ component differences 0
+continue5000 XYZ component differences 0
+compared implicit_lipid 1 errors=0
+rust XYZ component differences 0
+continue500 XYZ component differences 0
+continue1000 XYZ component differences 0
+continue1500 XYZ component differences 0
+continue2000 XYZ component differences 0
+continue2500 XYZ component differences 0
+continue3000 XYZ component differences 0
+continue3500 XYZ component differences 0
+continue4000 XYZ component differences 0
+continue4500 XYZ component differences 0
+continue5000 XYZ component differences 0
+compared implicit_lipid 123 errors=0
+rust XYZ component differences 0
+continue500 XYZ component differences 0
+continue1000 XYZ component differences 0
+continue1500 XYZ component differences 0
+continue2000 XYZ component differences 0
+continue2500 XYZ component differences 0
+continue3000 XYZ component differences 0
+continue3500 XYZ component differences 0
+continue4000 XYZ component differences 0
+continue4500 XYZ component differences 0
+continue5000 XYZ component differences 0
+compared implicit_lipid 2 errors=0
+rust XYZ component differences 0
+continue500 XYZ component differences 0
+continue1000 XYZ component differences 0
+continue1500 XYZ component differences 0
+continue2000 XYZ component differences 0
+continue2500 XYZ component differences 0
+continue3000 XYZ component differences 0
+continue3500 XYZ component differences 0
+continue4000 XYZ component differences 0
+continue4500 XYZ component differences 0
+continue5000 XYZ component differences 0
+compared sphere 1 errors=0
+rust XYZ component differences 0
+continue500 XYZ component differences 0
+continue1000 XYZ component differences 0
+continue1500 XYZ component differences 0
+continue2000 XYZ component differences 0
+continue2500 XYZ component differences 0
+continue3000 XYZ component differences 0
+continue3500 XYZ component differences 0
+continue4000 XYZ component differences 0
+continue4500 XYZ component differences 0
+continue5000 XYZ component differences 0
+compared sphere 123 errors=0
+rust first XYZ difference at 4000 -6.527559 -6.527558
+rust XYZ component differences 2
+continue500 first XYZ difference at 4000 -6.527559 -6.527558
+continue500 XYZ component differences 2
+continue1000 first XYZ difference at 4000 -6.527559 -6.527558
+continue1000 XYZ component differences 2
+continue1500 first XYZ difference at 4000 -6.527559 -6.527558
+continue1500 XYZ component differences 2
+continue2000 first XYZ difference at 4000 -6.527559 -6.527558
+continue2000 XYZ component differences 2
+continue2500 first XYZ difference at 4000 -6.527559 -6.527558
+continue2500 XYZ component differences 2
+continue3000 first XYZ difference at 4000 -6.527559 -6.527558
+continue3000 XYZ component differences 2
+continue3500 first XYZ difference at 4000 -6.527559 -6.527558
+continue3500 XYZ component differences 1
+continue4000 XYZ component differences 0
+continue4500 XYZ component differences 0
+continue5000 XYZ component differences 0
+compared sphere 2 errors=0
