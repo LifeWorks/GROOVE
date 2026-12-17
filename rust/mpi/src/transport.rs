@@ -1,4 +1,4 @@
-//! Single-threaded Open MPI 4 binding. All MPI calls are blocking, and
+//! Main-thread Open MPI 4 binding. All MPI calls are blocking, and
 //! MPI_BYTE carries only explicit little-endian messages from the solver.
 use nerdss_rs::distributed::Exchange;
 use std::{
@@ -15,6 +15,12 @@ unsafe extern "C" {
     static ompi_mpi_comm_world: u8;
     static ompi_mpi_byte: u8;
     fn MPI_Init(argc: *mut c_int, argv: *mut *mut *mut c_char) -> c_int;
+    fn MPI_Init_thread(
+        argc: *mut c_int,
+        argv: *mut *mut *mut c_char,
+        required: c_int,
+        provided: *mut c_int,
+    ) -> c_int;
     fn MPI_Finalize() -> c_int;
     fn MPI_Comm_size(comm: Handle, size: *mut c_int) -> c_int;
     fn MPI_Comm_rank(comm: Handle, rank: *mut c_int) -> c_int;
@@ -230,10 +236,25 @@ fn abort(message: &str) -> ! {
 }
 
 /// Called once from main. The handle cannot escape or move to another thread.
-pub fn run(f: impl FnOnce(&mut World) -> Result<()>) -> Result<()> {
-    // SAFETY: Open MPI accepts null argc/argv. This binary owns the
-    // process-wide MPI lifetime and enters this function once.
-    check(unsafe { MPI_Init(ptr::null_mut(), ptr::null_mut()) })?;
+pub fn run(threaded: bool, f: impl FnOnce(&mut World) -> Result<()>) -> Result<()> {
+    if threaded {
+        // Open MPI 4 mpi.h defines MPI_THREAD_FUNNELED as 1. Only
+        // the initializing thread may call MPI at this support level.
+        const FUNNELED: c_int = 1;
+        let mut provided = 0;
+        // SAFETY: Initialization is called once before creating any pool.
+        // Open MPI accepts null argc/argv and provided is writable.
+        check(unsafe {
+            MPI_Init_thread(ptr::null_mut(), ptr::null_mut(), FUNNELED, &mut provided)
+        })?;
+        if provided < FUNNELED {
+            abort("hybrid execution requires MPI_THREAD_FUNNELED");
+        }
+    } else {
+        // SAFETY: Open MPI accepts null argc/argv. This binary owns the
+        // process-wide MPI lifetime and enters this function once.
+        check(unsafe { MPI_Init(ptr::null_mut(), ptr::null_mut()) })?;
+    }
     let mut size = 0;
     let mut rank = 0;
     // SAFETY: Both outputs point at initialized writable C integers.

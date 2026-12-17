@@ -1,9 +1,13 @@
-# Native serial NERDSS in Rust
+# Native NERDSS in Rust
 
 The [execution plan](PLAN.md#current-execution-order-after-9at) follows
 **Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
 The default build remains dependency-free and the existing MPI runner is
-available separately. The [optional Rayon adapter](rayon/README.md) uses a private pool and its own Cargo lockfile.
+available separately. The [optional Rayon adapter](rayon/README.md) uses a private
+pool and its own Cargo lockfile. The [hybrid runner](hybrid/README.md)
+combines that same pool with Open MPI 4. All four modes share the same
+solver and native checkpoint code. Use PBS for all parallel runs and
+performance measurements.
 
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
 

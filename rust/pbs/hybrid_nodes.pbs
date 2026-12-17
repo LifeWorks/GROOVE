@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N nerdss-nodes
+#PBS -l select=2:ncpus=2:mpiprocs=2:mem=3gb
+#PBS -l place=scatter
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+# Run only on the hosts allocated to this PBS job.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C RAYON_NUM_THREADS=2
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+[[ ${HYBRID_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+ref="$root/$HYBRID_JOB"
+test "$(tail -1 "$ref/job.log")" = exit=0
+(cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
+cp rust/pbs/hybrid_nodes.pbs "$run/"
+cd "$run"
+sort "${PBS_NODEFILE:?}" | uniq -c >allocation
+cat allocation
+awk '$1!=2{exit 1} END{if(NR!=2)exit 1}' allocation
+launch=(timeout --kill-after=5s 90s mpiexec --hostfile "$PBS_NODEFILE" -np 2
+    --map-by ppr:1:node:PE=2 --bind-to core --report-bindings
+    --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS)
+"${launch[@]}" hostname >placement
+test "$(sort -u placement|wc -l)" -eq 2
+bin="$ref/cargo/release/nerdss-rs-hybrid"
+sha256sum "$bin"
+printf 'case\tranks\tthreads\tsha256\n' >results.tsv
+for name in resident births halo;do
+    opts=(--resident-motion)
+    end=10
+    case "$name" in
+        resident) file="$ref/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp" ;;
+        births) file="$ref/source/sample_inputs/VALIDATE_SUITE/create_destroy/create.inp";end=39 ;;
+        halo) file="$ref/growth.inp";opts=(--serial-neighbors --local-contacts);end=200 ;;
+    esac
+    "${launch[@]}" "$bin" -f "$file" "${opts[@]}" -r "$ref/$name/first4/restart.rsdat" --until "$end" --out "$run/$name"
+    diff -qr "$ref/$name/last" "$name"
+    printf '%s\t2\t2\t%s\n' "$name" "$(sha256sum "$name/restart.rsdat"|cut -d' ' -f1)" >>results.tsv
+done
+echo 'Verified two hosts with two workers per rank'

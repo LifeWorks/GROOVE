@@ -54,6 +54,17 @@ on the covered models. Further model coverage and long-run validation
 remain P0 work before any production change. Keep comparing new
 execution modes against serial at the same source revision.
 
+### Parallel validation checkpoints
+
+Keep the isolated [Rayon](rayon/README.md), [MPI](mpi/README.md) and
+[hybrid](hybrid/README.md) workspaces independently buildable.
+The [PBS checks](TESTING.md#optional-rayon-runner) cover cross-mode
+restarts and compare output directories. The distributed motion paths
+share the same transform and the distributed grid uses the same probe.
+Further P5 work includes reducing replicated RNG sampling and central
+reaction decisions while retaining exact event order. Treat hybrid
+placement and performance as separate checks from numerical agreement.
+
 ## Original ordered work and acceptance criteria
 
 1. **Reference and build.** Record the baseline, commands and scheduler contract. Build the serial reference in an isolated PBS directory. Keep example directories read-only. Add an offline Rust build, format, lint, unit, integration and documentation checks. Preserve logs by job ID. Compare a small seeded case to the reference.

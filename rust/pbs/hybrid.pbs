@@ -1,0 +1,93 @@
+#!/bin/bash
+#PBS -N nerdss-hybrid
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1 LC_ALL=C
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+mpicc --showme:version
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src/*.rs} \
+    rust/{hybrid,rayon}/{Cargo.toml,Cargo.lock,src/*.rs} rust/rayon/examples/scaling.rs \
+    rust/pbs/hybrid.pbs rust/tests/fixtures/rigid/{box.inp,*.mol,pairs.links,crossing.txt} \
+    rust/tests/fixtures/serial_assembly/growth.inp sample_inputs/VALIDATE_SUITE/hexamer/hex.mol \
+    sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.{inp,mol} "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+args=(--locked --offline -j1 --release --manifest-path rust/hybrid/Cargo.toml)
+cargo clippy "${args[@]}" --all-targets -- -D warnings
+cargo test "${args[@]}"
+cargo build "${args[@]}"
+cargo build --release --offline --locked -j1 --bin nerdss-rs
+cargo build --release --offline --locked -j1 --manifest-path rust/mpi/Cargo.toml
+bin="$CARGO_TARGET_DIR/release"
+serial="$bin/nerdss-rs"
+mpi="$bin/nerdss-rs-mpi"
+hybrid="$bin/nerdss-rs-hybrid"
+cp rust/tests/fixtures/serial_assembly/growth.inp sample_inputs/VALIDATE_SUITE/hexamer/hex.mol "$run/"
+launch() {
+    local ranks=$1 threads=$2
+    shift 2
+    test "$((ranks * threads))" -le 4
+    export RAYON_NUM_THREADS=$threads
+    timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads" \
+        --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader -np "$ranks" "$@"
+}
+printf 'case\tranks\tthreads\tsha256\n' >"$run/results.tsv"
+base=sample_inputs/VALIDATE_SUITE
+for name in states resident births routed rigid chain halo;do
+    opts=()
+    fresh=(-s 123)
+    mid=4
+    end=10
+    case "$name" in
+        states|resident|routed)
+            opts=(-f "$base/unimolecular_reverse/uni_reverse.inp")
+            ;;
+        births) opts=(-f "$base/create_destroy/create.inp");end=39 ;;
+        rigid)
+            path=rust/tests/fixtures/rigid
+            opts=(-f "$path/box.inp")
+            fresh+=(-c "$path/crossing.txt" --links "$path/pairs.links")
+            end=60 ;;
+        chain|halo) opts=(-f "$run/growth.inp" --serial-neighbors);mid=164;end=200 ;;
+    esac
+    flags=()
+    case "$name" in
+        births|resident|rigid) flags=(--resident-motion) ;;
+        routed) flags=(--local-motion) ;;
+        halo) flags=(--local-contacts) ;;
+    esac
+    dir="$run/$name"
+    mkdir "$dir"
+    "$serial" "${opts[@]}" "${fresh[@]}" --until "$end" --out "$dir/full"
+    "$serial" "${opts[@]}" "${fresh[@]}" --until "$mid" --out "$dir/first"
+    prev="$dir/first/restart.rsdat"
+    "$serial" "${opts[@]}" -r "$prev" --until "$end" --out "$dir/last"
+    cmp "$dir/full/restart.rsdat" "$dir/last/restart.rsdat"
+    for r in 1 2 4;do
+        t=$((4/r))
+        launch "$r" "$t" "$hybrid" "${opts[@]}" "${flags[@]}" -r "$prev" --until "$end" --out "$dir/last$r"
+        diff -qr "$dir/last" "$dir/last$r"
+        launch "$r" "$t" "$hybrid" "${opts[@]}" "${flags[@]}" "${fresh[@]}" --until "$mid" --out "$dir/first$r"
+        diff -qr "$dir/first" "$dir/first$r"
+        prev="$dir/first$r/restart.rsdat"
+        printf '%s\t%s\t%s\t%s\n' "$name" "$r" "$t" "$(sha256sum "$dir/last$r/restart.rsdat"|cut -d' ' -f1)" >>"$run/results.tsv"
+    done
+    launch 2 1 "$mpi" "${opts[@]}" "${flags[@]}" -r "$prev" --until "$end" --out "$dir/mpi"
+    diff -qr "$dir/last" "$dir/mpi"
+done
+sha256sum --strict --check --quiet "$run/manifest.sha256"
+echo 'Verified 21 hybrid restart comparisons and 7 returns to pure MPI'

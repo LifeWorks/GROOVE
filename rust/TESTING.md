@@ -89,6 +89,29 @@ Inspect `timings.tsv`, `results.tsv`, `restarts.tsv`, `cpu.txt` and
 The example is a single workload on a single node. Its scaling does
 not predict end-to-end speedups for interacting models.
 
+For a smaller pilot pass both a matching allocation and a cap, for example
+`qsub -l select=1:ncpus=16:mem=10gb -v RAYON_JOB=$rayon,BUILD_JOB=$build,MAX_THREADS=16 rust/pbs/threads.pbs`.
+Only compare speedups against the serial measurement from that same job.
+
+## MPI and Rayon together
+
+Submit `qsub rust/pbs/hybrid.pbs` from the repository root. This uses
+Open MPI 4 and the same cached crates as the Rayon runner. The script
+runs Clippy and transport tests, then compares the serial directories
+against replicated, routed and resident runs. It switches rank and thread
+counts on restart and ends each case in pure MPI. The 48-particle case
+splits just before the rejected proposal at step 165.
+
+Once that job has ended successfully, set `hybrid` to its full job ID.
+Use `qsub -v HYBRID_JOB=$hybrid rust/pbs/hybrid_nodes.pbs` for a
+two-node comparison. The job checks that PBS allocated distinct hosts
+and that MPI placed one rank on each. The separate command
+`qsub -v HYBRID_JOB=$hybrid rust/pbs/hybrid_scale.pbs` times 48 steps
+of 65,536 independent particles with four CPUs. It rotates the order
+of 1×4, 2×2 and 4×1 runs across three repeats, includes launch and output
+and checks every result against the serial directory. Inspect MPI
+binding logs before interpreting wall time.
+
 ## Quick checks
 
 ```bash

@@ -1,0 +1,20 @@
+[package]
+name = "nerdss-rs-hybrid"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+build = "../mpi/build.rs"
+description = "Open MPI with one private Rayon pool per rank"
+
+[workspace]
+
+[dependencies]
+nerdss-rs = { path = ".." }
+nerdss-rs-rayon = { path = "../rayon", features = ["rayon"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

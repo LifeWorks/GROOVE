@@ -30,11 +30,14 @@ cp rust/pbs/threads.pbs "$run/"
 cd "$run"
 lscpu >cpu.txt
 grep Cpus_allowed_list /proc/self/status >>cpu.txt
-python3 -c 'import os; n=len(os.sched_getaffinity(0)); print("available CPUs", n); assert n>=64'
+export MAX_THREADS=${MAX_THREADS:-64}
+[[ $MAX_THREADS =~ ^(4|8|16|32|64)$ ]]
+python3 -c 'import os; n=len(os.sched_getaffinity(0)); print("available CPUs", n); assert n>=int(os.environ["MAX_THREADS"])'
 serial="$base/cargo/release/nerdss-rs"
 rayon="$base/cargo/release/nerdss-rs-rayon"
 scale="$bench/cargo/release/examples/scaling"
-widths=(1 2 4 8 16 32 64)
+widths=()
+for ((t=1;t<=MAX_THREADS;t*=2));do widths+=("$t");done
 cp "$base"/{growth.inp,hex.mol} .
 cp "$base/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol" .
 sed -e 's/A:108/A:65536/' -e 's/144.22/1800.0/g' \
@@ -76,6 +79,7 @@ for t in serial "${widths[@]}";do
 done
 python3 - >results.tsv <<'PY'
 import csv
+import os
 from statistics import median
 from pathlib import Path
 with open('timings.tsv') as f:
@@ -84,6 +88,8 @@ print('mode', 'peak_kib', 'motion_s', 'motion_speedup', 'motion_efficiency',
       'search_s', 'search_speedup', 'search_efficiency', sep='\t')
 ref = {}
 for mode in ('serial','1','2','4','8','16','32','64'):
+    if mode != "serial" and int(mode) > int(os.environ["MAX_THREADS"]):
+        break
     rows = [r for r in data if r['mode'] == mode]
     assert len(rows) == 5 and all(r['particles']=='65536' and int(r['pairs'])>0 for r in rows)
     values = [mode, Path(mode+'.rss').read_text().strip()]
