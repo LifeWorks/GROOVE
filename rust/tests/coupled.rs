@@ -934,6 +934,57 @@ mod assembly {
     const SERIAL: &str = "tests/fixtures/serial_assembly";
 
     #[test]
+    fn serial_growth_survives_native_and_serial_reload() {
+        // A split immediately after a join, simultaneous growth on
+        // both ends and rejection by a third molecule's site.
+        for (seed, step) in [(1, 87), (17, 12), (123, 164)] {
+            let tmp = Temp::case("hexamer");
+            let base = Path::new(SERIAL);
+            fs::copy(base.join("growth.inp"), tmp.input()).unwrap();
+            let model = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let name = format!("growth-{seed}-{step}");
+            let mut original = Simulation::import_cpp_with_rng(
+                &model,
+                base.join(format!("{name}.txt")),
+                base.join(format!("{name}.bin")),
+            )
+            .unwrap();
+            let checkpoint = tmp.0.join("start");
+            original.run_to_with_cpp(step, &checkpoint).unwrap();
+            let native = Simulation::restore(&model, checkpoint.join("restart.rsdat")).unwrap();
+            assert_eq!(native.snapshot(), original.snapshot());
+            let converted = Simulation::import_cpp_with_rng(
+                &model,
+                checkpoint.join("restart.dat"),
+                checkpoint.join("rng_state"),
+            )
+            .unwrap();
+            for (mode, mut sim) in [
+                ("original", original),
+                ("native", native),
+                ("converted", converted),
+            ] {
+                let out = tmp.0.join(mode);
+                sim.run_to_with_cpp(step + 1, &out).unwrap();
+                let frame = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+                assert_eq!(
+                    frame.splitn(3, '\n').nth(2).unwrap(),
+                    fs::read_to_string(base.join(format!("{name}-next.txt"))).unwrap(),
+                    "{name} {mode}"
+                );
+                assert!(
+                    fs::read(out.join("rng_state")).unwrap()
+                        == fs::read(base.join(format!("{name}-next.bin"))).unwrap(),
+                    "{name} {mode}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn serial_two_site_capture_release_and_sampling_order() {
         for template in ["homoTrimer", "hexamer"] {
             let tmp = Temp::case(template);

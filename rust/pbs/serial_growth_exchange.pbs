@@ -1,0 +1,87 @@
+#!/bin/bash
+#PBS -N nerdss-grow-io
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+ulimit -c 0
+for job in "${GROWTH_JOB:?}" "${BUILD_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+ref="$root/$GROWTH_JOB"
+solver="$root/$BUILD_JOB/cargo/release/nerdss-rs"
+hostname
+git rev-parse HEAD
+sha256sum "$solver"
+cp rust/pbs/serial_growth_exchange.pbs "$run/"
+cd "$run"
+python3 - "$ref" "$solver" <<'PY'
+from collections import Counter
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ref, solver = map(Path,sys.argv[1:])
+summary = Counter()
+
+
+def advance(source, dest, end):
+    cmd = [solver,'-f',data/'model.inp','--serial-neighbors','--export-cpp',
+           *source,
+           '--until',str(end),'--out',dest]
+    result = subprocess.run(cmd, capture_output=True, timeout=30)
+    if result.returncode:
+        return 'error ' + result.stderr.decode(errors='replace').strip()[-150:].replace('\n', ' ')
+    elif (dest/'rng_state').read_bytes() != (files/f'rng_state{end}').read_bytes():
+        return 'rng'
+    elif (dest/'bound_pair_time.dat').read_bytes().splitlines()[-1] != events[end+1]:
+        return 'counters'
+    elif (dest/'final_coords.xyz').read_bytes().splitlines(keepends=True)[2:] != frames[end]:
+        return 'xyz'
+    else:
+        return 'ok'
+
+
+with open('results.tsv','w') as out:
+    print('seed','step','direct','initial','native','exchange','identical',sep='\t',file=out)
+    for seed in ('1','17','123'):
+        data = ref/seed
+        files = data/'RESTARTS'
+        events = (data/'DATA/bound_pair_time.dat').read_bytes().splitlines()
+        frames = {}
+        with (data/'DATA/trajectory.xyz').open('rb') as xyz:
+            for n in xyz:
+                i = int(next(xyz).split()[-1])
+                frames[i] = [next(xyz) for _ in range(int(n))]
+        for step in range(1,201):
+            end = min(200,step+1)
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                save = tmp/'save'
+                source = ['--import-cpp', files/f'restart{step}.dat', '--cpp-rng', files/f'rng_state{step}']
+                direct = advance(source, tmp/'direct', end)
+                initial = advance(source, save, step)
+                native = advance(['-r', save/'restart.rsdat'], tmp/'native', end)
+                exchange = advance(['--import-cpp', save/'restart.dat', '--cpp-rng', save/'rng_state'],
+                                   tmp/'exchange', end)
+                results = [direct, initial, native, exchange]
+                identical = all(r == 'ok' for r in results) and len({
+                    (tmp/mode/'restart.rsdat').read_bytes()
+                    for mode in ('direct', 'native', 'exchange')}) == 1
+                print(seed, step, *results, int(identical), sep='\t', file=out)
+                summary.update(results)
+                summary['identical'] += identical
+print(summary)
+if summary != Counter(ok=2400, identical=600):
+    raise ValueError('serial growth replay mismatch')
+PY

@@ -5,14 +5,14 @@ from pathlib import Path
 import sys
 
 
-def weights(path):
+def weights(path, population=1000):
     rows = iter(path.read_bytes().splitlines())
     while not next(rows).startswith(b'#All Molecules'):
         pass
-    if next(rows).split() != [b'1000', b'1000']:
+    if next(rows).split() != [str(population).encode()] * 2:
         raise ValueError('wrong population')
     out = {}
-    for i in range(1000):
+    for i in range(population):
         if int(next(rows).split()[0]) != i:
             raise ValueError('wrong slot')
         for _ in range(6):

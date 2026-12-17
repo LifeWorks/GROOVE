@@ -343,17 +343,18 @@ fn restore_history(sim: &mut Simulation<'_>, p: &Product, old: History) -> Resul
         {
             return Err("invalid assembly contact values".into());
         }
-        if prior.complexes.owner(a.particle) == prior.complexes.owner(b.particle) {
-            // A loop trial uses the local closing rate. It never
-            // becomes a diffusive encounter on the next update.
+        let same = prior.complexes.owner(a.particle) == prior.complexes.owner(b.particle);
+        if same {
+            // A serial re-export can omit the consumed contact. A
+            // surviving diffusive record may now belong to two ends
+            // of the same chain. Distinguish it from a loop trial.
             let rate = p.rate(&prior, key).ok_or("missing loop rate")?;
-            if r > p.loop_cutoff * (1. + 1e-8)
-                || w != 1.
-                || !pairs::compatible_survival(false, rate.close, survival)
+            if r <= p.loop_cutoff * (1. + 1e-8)
+                && w == 1.
+                && pairs::compatible_survival(false, rate.close, survival)
             {
-                return Err("invalid serial loop encounter".into());
+                continue;
             }
-            continue;
         }
         let d = prior.encounter_mobility(key)?;
         let recover = |mobility| {
@@ -367,7 +368,9 @@ fn restore_history(sim: &mut Simulation<'_>, p: &Product, old: History) -> Resul
         };
         // A native re-export omits the consumed contact. Validate an
         // older free-body kernel against the serial survival scalar.
-        let (d, event) = recover(d)
+        let (d, event) = (!same)
+            .then(|| recover(d))
+            .flatten()
             .or_else(|| prior.prior_join_mobilities(key).find_map(recover))
             .ok_or("invalid assembly encounter survival")?;
         if !key.iter().any(|e| frozen[sim.slot(e.particle)]) || sim.before_join(key, d) {

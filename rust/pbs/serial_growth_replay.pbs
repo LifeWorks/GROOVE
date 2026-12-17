@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -N nerdss-replay
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source/rust" "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp"
+ulimit -c 0
+[[ ${GROWTH_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+ref="$root/$GROWTH_JOB"
+test "$(tail -1 "$ref/job.log")" = exit=0
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{serial_growth_replay.pbs,serial_growth.py,assembly_prefix.py,encounter_reference.py} "$run/source/"
+cp -r rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j1 --locked --offline --release --bin nerdss-rs
+solver="$run/cargo/release/nerdss-rs"
+for seed in 1 17 123;do
+    mkdir "$run/$seed"
+    (
+        cd "$run/$seed"
+        cp "$ref/$seed"/{*.mol,model.inp} .
+        ln -s "$ref/$seed/DATA" "$ref/$seed/RESTARTS" .
+        opts=(-f model.inp --serial-neighbors)
+        "$solver" "${opts[@]}" -s "$seed" --export-cpp --out rust
+        "$solver" "${opts[@]}" -s "$seed" --until 97 --out first
+        "$solver" "${opts[@]}" -r first/restart.rsdat --out last
+        cmp rust/restart.rsdat last/restart.rsdat
+        cmp rust/final_coords.xyz last/final_coords.xyz
+        python3 -B "$run/source/rust/pbs/serial_growth.py" "$seed" >results.tsv
+    )
+done
+head -1 "$ref/results.tsv" >"$run/results.tsv"
+cat "$run"/{1,17,123}/results.tsv >>"$run/results.tsv"
+awk 'NR>1{n++; r+=$10; c+=$11; x+=$12; w+=(!$7 && !$8); missing+=$7}
+    END{print "frames",n,"rng",r,"counters",c,"xyz",x,"weights",w; if(n!=600 || r!=n || c!=n || x!=n || missing)exit 1}' "$run/results.tsv"
+sha256sum --strict --quiet --check "$run/manifest.sha256"

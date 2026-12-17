@@ -1,5 +1,10 @@
 # Native serial NERDSS in Rust
 
+The [execution plan](PLAN.md#current-execution-order-after-9at) follows
+**Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
+The default build remains dependency-free and the existing MPI runner is
+available separately. No threaded execution mode is enabled yet.
+
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
 
 The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.

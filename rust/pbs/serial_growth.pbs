@@ -1,0 +1,59 @@
+#!/bin/bash
+#PBS -N nerdss-growth
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# P0 control for assemblies larger than a trimer.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${SERIAL_PACKAGE:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+dist=("$root/$SERIAL_PACKAGE"/unpack/*)
+test "${#dist[@]}" -eq 1
+(cd "$dist" && sha256sum --strict --quiet --check SHA256SUMS)
+solver="$dist/bin/nerdss-rs"
+hostname
+git rev-parse HEAD
+sha256sum "$exe" "$solver"
+cp rust/pbs/{serial_growth.pbs,serial_growth.py,assembly_prefix.py,encounter_reference.py} \
+    sample_inputs/VALIDATE_SUITE/hexamer/hex.mol "$run/source/"
+sed -E 's/hex : 2$/hex : 48/; s/1184.3/62.0/g; s/1000000000.0$/50000.0/;
+    s/nItr = 11$/nItr = 201/; /start parameters/a\    RNGwrite = true' \
+    rust/tests/fixtures/sites/hexamer-cycle.inp >"$run/source/model.inp"
+cmp "$run/source/model.inp" rust/tests/fixtures/serial_assembly/growth.inp
+cd "$run/source"
+grep -Fq 'hex : 48' model.inp
+grep -Fq 'offRatekb = 50000.0' model.inp
+sha256sum * >"$run/manifest.sha256"
+for seed in 1 17 123;do
+    mkdir "$run/$seed"
+    cp model.inp hex.mol "$run/$seed/"
+    (
+        cd "$run/$seed"
+        timeout 90s "$exe" -f model.inp -s "$seed" >cpp.log 2>&1
+        grep -Fxq 'End simulation' cpp.log
+        "$solver" -f model.inp -s "$seed" --serial-neighbors --export-cpp --out rust
+        "$solver" -f model.inp -s "$seed" --serial-neighbors --until 97 --out first
+        "$solver" -f model.inp -r first/restart.rsdat --serial-neighbors --out last
+        cmp rust/restart.rsdat last/restart.rsdat
+        cmp rust/final_coords.xyz last/final_coords.xyz
+        python3 -B "$run/source/serial_growth.py" "$seed" >results.tsv
+    )
+done
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+printf 'seed\tstep\tlargest\tjoins\tbreaks\tcontacts\tmissing\tweight_errors\tmax_error\trng_equal\tcounters_equal\txyz_equal\n' >"$run/results.tsv"
+cat "$run"/{1,17,123}/results.tsv >>"$run/results.tsv"
+awk 'NR>1{n++; if($3>m)m=$3; j[$1]=$4; b[$1]=$5; r+=$10; c+=$11; x+=$12; w+=(!$7 && !$8)}
+    END{for(i in j){a+=j[i];d+=b[i]}print "frames",n,"largest",m,"group joins",a,"breaks",d,"rng",r,"counters",c,"xyz",x,"weights",w;
+    if(n!=600 || m<4 || a<1 || d<1)exit 1}' "$run/results.tsv"

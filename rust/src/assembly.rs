@@ -211,55 +211,63 @@ impl Simulation<'_> {
         ((old[0] + old[1]) / d - 1.).abs() < 1e-10
     }
 
-    // Either or both particles can have joined a dimer on the last
-    // update. A surviving free end then carries the monomer contribution
-    // to the old kernel. An unchanged partner keeps its own mobility.
+    // Enumerate the rigid groups that could have carried a free end
+    // before this update. A chain can join at both ends in one step.
+    // Walk from the free end and undo bonds in reverse sampling order.
+    // Each cut shortens at least one path, so two ends of a newly joined
+    // chain can retain a diffusive encounter until the next update.
     pub(crate) fn prior_join_mobilities(&self, key: Key) -> impl Iterator<Item = f64> {
-        self.join_candidates(key).into_iter().flatten().flatten()
+        self.join_candidates(key).into_iter().flatten()
     }
 
-    fn join_candidates(&self, key: Key) -> Option<[Option<f64>; 3]> {
-        let [t] = self.model.templates.as_slice() else {
-            return None;
-        };
-        let assembly = self.model.assembly.as_ref()?;
-        if t.sites.len() != 2
-            || assembly.local
-            || assembly.products.len() != 1
-            || self.model.changing_assembly()
-            || self.model.sphere_radius().is_some()
-            || key.iter().any(|&e| self.partner(e).is_some())
-            || self.complexes.owner(key[0].particle) == self.complexes.owner(key[1].particle)
-        {
+    fn join_candidates(&self, key: Key) -> Option<Vec<f64>> {
+        if !self.model.two_site_box() || key.iter().any(|&e| self.partner(e).is_some()) {
             return None;
         }
-        let dimer = key.map(|e| {
-            self.complexes
-                .members(e.particle)
-                .is_some_and(|m| m.len() == 2)
-        });
-        if !dimer[0] && !dimer[1] {
+        let graph = &self.complexes;
+        if !key.iter().any(|e| graph.linked(e.particle)) {
             return None;
         }
-        let free = key.map(|e| {
-            t.d[0]
-                + rotational_diffusion(
-                    distance(t.sites[e.site].offset, [0.; 3]),
-                    t.dr[2],
-                    self.model.dt,
-                    false,
-                )
-        });
-        let current = |i: usize| {
-            let e = key[i];
-            let m = self.mobility(&self.members(self.slot(e.particle))).ok()?;
-            Some(m.diffuse(distance(m.center, self.position(e)), self.model.dt))
+        let owners = key.map(|e| graph.owner(e.particle));
+        let path = |mut tip: Endpoint| {
+            let mut members = vec![self.slot(tip.particle)];
+            while let Some(next) = self.partner(Endpoint {
+                particle: tip.particle,
+                site: tip.site ^ 1,
+            }) {
+                members.push(self.slot(next.particle));
+                tip = next;
+            }
+            members
         };
-        Some([
-            dimer[0].then(|| current(1).map(|y| free[0] + y)).flatten(),
-            dimer[1].then(|| current(0).map(|x| x + free[1])).flatten(),
-            (dimer[0] && dimer[1]).then_some(free[0] + free[1]),
-        ])
+        let mut paths = key.map(path);
+        let mut candidates = vec![];
+        for &(a, b) in graph.dynamic_bonds.iter().rev() {
+            if !owners.contains(&graph.owner(a.particle)) {
+                continue;
+            }
+            let mut changed = false;
+            for members in &mut paths {
+                if let Some(i) = members.windows(2).position(|w| {
+                    let ids = (self.particles[w[0]].id, self.particles[w[1]].id);
+                    ids == (a.particle, b.particle) || ids == (b.particle, a.particle)
+                }) {
+                    members.truncate(i + 1);
+                    changed = true;
+                }
+            }
+            if changed {
+                let mut d = 0.;
+                for (members, end) in paths.iter().zip(key) {
+                    let mut slots = members.clone();
+                    slots.sort_unstable();
+                    let m = self.mobility(&slots).ok()?;
+                    d += m.diffuse(distance(m.center, self.position(end)), self.model.dt);
+                }
+                candidates.push(d);
+            }
+        }
+        Some(candidates)
     }
 
     pub(crate) fn before_join(&self, key: Key, d: f64) -> bool {
@@ -361,14 +369,19 @@ impl Simulation<'_> {
         }
         let mut n = self.rng.binomial(edges.len(), rule.release);
         let mut selected = vec![false; edges.len()];
+        let chains = self.model.two_site_box();
         while n > 0 {
             let idx = (self.rng.uniform() * edges.len() as f64) as usize;
             if selected[idx] {
                 continue;
             }
-            selected[idx] = true;
             n -= 1;
             let (a, b) = edges[idx];
+            // A distinct bond sharing a released molecule consumes
+            // the event. Sampling an already removed bond retries.
+            if chains && (dissociated.contains(&a.particle) || dissociated.contains(&b.particle)) {
+                continue;
+            }
             let new = Complexes::build(
                 self.model,
                 &self.particles,
@@ -380,8 +393,11 @@ impl Simulation<'_> {
             )?;
             let cycle = new.owner(a.particle) == new.owner(b.particle);
             if cycle && self.rng.uniform() > rule.correction {
+                // The serial release pool removes only accepted bonds.
+                selected[idx] = !chains;
                 continue;
             }
+            selected[idx] = true;
             let old = self.members(self.slot(a.particle));
             if self.model.bulk_population() && old.len() == 2 && !cycle {
                 self.sites
@@ -661,7 +677,19 @@ impl Simulation<'_> {
         }
         let body = self.complexes.owner(a.particle);
         let other = self.complexes.owner(b.particle);
-        for group in [&left, &right] {
+        // The reference checks external sites only inside the sum
+        // of the two template radii. It tests the first group's sites
+        // against a fixed 1 nm threshold and the second group's free
+        // reactive sites against the binding radius. Use pre-join
+        // occupancy and the proposed coordinates for both tests.
+        let external = self.model.two_site_box().then(|| {
+            2. * self.model.templates[0]
+                .sites
+                .iter()
+                .map(|site| distance(site.offset, [0.; 3]))
+                .fold(0., f64::max)
+        });
+        for (side, group) in [&left, &right].into_iter().enumerate() {
             let m = self.mobility(group)?;
             let limit =
                 rule.max_move * (6. * self.model.dt * m.diffuse(m.radius, self.model.dt)).sqrt();
@@ -682,8 +710,33 @@ impl Simulation<'_> {
                     if owner == self.complexes.owner(p.id) {
                         continue;
                     }
-                    if distance(p.center, q.center) < rule.separation {
-                        let partner = owner == body || owner == other;
+                    let partner = owner == body || owner == other;
+                    let separation = distance(p.center, q.center);
+                    let overlap = !partner
+                        && external.is_some_and(|range| separation < range)
+                        && (0..2).any(|s| {
+                            (0..2).any(|t| {
+                                let x = Endpoint {
+                                    particle: p.id,
+                                    site: s,
+                                };
+                                let y = Endpoint {
+                                    particle: q.id,
+                                    site: t,
+                                };
+                                if side == 0 {
+                                    distance(trial.position(x), trial.position(y)) < 1.
+                                } else {
+                                    s != t
+                                        && self.partner(x).is_none()
+                                        && self.partner(y).is_none()
+                                        && product.rate(self, [x, y]).is_some()
+                                        && distance(trial.position(x), trial.position(y))
+                                            < product.radius
+                                }
+                            })
+                        });
+                    if separation < rule.separation || overlap {
                         self.sites.rejected[usize::from(!partner)] += 1;
                         return Ok(());
                     }
@@ -759,6 +812,17 @@ impl Simulation<'_> {
         }
         let mut free = trial.surface_free().unwrap_or(0);
         let lists = trial.find_candidates(rule, search)?;
+        // A reaction prevents motion of the entire rigid group, but
+        // only its two participants lose the ability to react. On a
+        // longer chain the other end can join in the same update.
+        let chains = self.model.two_site_box();
+        let blocked = |i: usize, frozen: &[bool]| {
+            if chains {
+                dissociated.contains(&self.particles[i].id)
+            } else {
+                frozen[i]
+            }
+        };
         trial.sites.history.clear();
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts
@@ -769,7 +833,7 @@ impl Simulation<'_> {
                     continue;
                 };
                 let [x, y] = key.map(|e| trial.slot(e.particle));
-                if i != x || d == 0. || frozen[x] || frozen[y] {
+                if i != x || d == 0. || blocked(x, &frozen) || blocked(y, &frozen) {
                     continue;
                 }
                 let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
@@ -787,7 +851,7 @@ impl Simulation<'_> {
                 {
                     if (old / d - 1.).abs() >= 1e-10
                         && r < kernel.cutoff()
-                        && self.before_capture(key, old)
+                        && (chains || self.before_capture(key, old))
                     {
                         let r = r.max(kernel.radius());
                         let w = prev.weight()
@@ -853,7 +917,11 @@ impl Simulation<'_> {
                 };
                 let [a, b] = key;
                 let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
-                if (i != x && !selected[x]) || frozen[x] || frozen[y] {
+                if (i != x && !selected[x])
+                    || (chains && (cleared[x] || cleared[y]))
+                    || blocked(x, &frozen)
+                    || blocked(y, &frozen)
+                {
                     continue;
                 }
                 let prob = if d == 0. {
@@ -912,12 +980,24 @@ impl Simulation<'_> {
         }
         let mut history = std::mem::take(&mut trial.sites.history);
         history.retain(|&key @ [a, b], (d, event)| {
-            event.probability() < 1.
-                && if frozen[self.slot(b.particle)] {
-                    trial.before_join(key, *d)
-                } else {
-                    !frozen[self.slot(a.particle)] || trial.before_capture(key, *d)
-                }
+            if event.probability() >= 1. {
+                return false;
+            }
+            let [x, y] = key.map(|e| self.slot(e.particle));
+            if !frozen[x] && !frozen[y] {
+                return true;
+            }
+            if chains {
+                return trial.partner(a).is_none()
+                    && trial.partner(b).is_none()
+                    && (trial.before_join(key, *d)
+                        || (trial.complexes.owner(a.particle)
+                            != trial.complexes.owner(b.particle)
+                            && trial
+                                .encounter_mobility(key)
+                                .is_ok_and(|now| (now / *d - 1.).abs() < 1e-10)));
+            }
+            !frozen[y] && trial.before_plane_capture(key, *d)
         });
         trial.sites.history = history;
         for (members, next) in moves {
@@ -1215,13 +1295,15 @@ impl Simulation<'_> {
                 || rule.lookup(self, [a, b]).is_none()
                 || self.partner(a).is_some()
                 || self.partner(b).is_some()
-                || self.complexes.owner(a.particle) == self.complexes.owner(b.particle)
                 || event.probability() >= 1.
             {
                 return Err("invalid survivor endpoints".into());
             }
             let expected = self.encounter_mobility([a, b])?;
-            if (expected / d - 1.).abs() > 1e-8 && !self.before_capture([a, b], d) {
+            if ((expected / d - 1.).abs() > 1e-8
+                || self.complexes.owner(a.particle) == self.complexes.owner(b.particle))
+                && !self.before_capture([a, b], d)
+            {
                 return Err("invalid encounter mobility".into());
             }
         }
@@ -1308,6 +1390,36 @@ mod tests {
     }
 
     #[test]
+    fn chain_end_recovers_the_rigid_group_before_two_dimers_joined() {
+        let mut model = small_model();
+        model.templates[0].copies = 5;
+        model.templates[0].groups[0].0 = 5;
+        let mut sim = parallel(&model, 17);
+        let edges = [
+            (Endpoint::new(0, 1), Endpoint::new(1, 0)),
+            (Endpoint::new(2, 1), Endpoint::new(3, 0)),
+            (Endpoint::new(1, 1), Endpoint::new(2, 0)),
+        ];
+        let keys = [
+            [Endpoint::new(0, 0), Endpoint::new(4, 1)],
+            [Endpoint::new(3, 1), Endpoint::new(4, 0)],
+        ];
+        sim.complexes =
+            Complexes::build(&model, &sim.particles, edges[..2].iter().copied()).unwrap();
+        let prior = keys.map(|key| sim.encounter_mobility(key).unwrap());
+        let ends = [keys[0][0], keys[1][0]];
+        let old_ends = sim.encounter_mobility(ends).unwrap();
+        sim.complexes = Complexes::build(&model, &sim.particles, edges).unwrap();
+        for (key, d) in keys.into_iter().zip(prior) {
+            assert!(sim.before_join(key, d));
+            assert!(!sim.before_join(key, sim.encounter_mobility(key).unwrap()));
+            assert!(!sim.before_join(key, d + 1.));
+        }
+        assert!(sim.before_join(ends, old_ends));
+        assert!(!sim.before_join(ends, old_ends + 1.));
+    }
+
+    #[test]
     fn dimer_encounter_recovers_the_mobility_before_either_join() {
         let mut model = small_model();
         model.templates[0].copies = 4;
@@ -1324,8 +1436,11 @@ mod tests {
                 Complexes::build(&model, &sim.particles, prior.iter().copied()).unwrap();
             earlier.push(sim.encounter_mobility(key).unwrap());
         }
-        sim.complexes = Complexes::build(&model, &sim.particles, bonds).unwrap();
-        for d in earlier {
+        // Either bond can have been added last. The sampling list
+        // places the earlier bond first in the checkpoint.
+        for (bonds, d) in [(bonds, earlier[1]), ([bonds[1], bonds[0]], earlier[2])] {
+            sim.complexes = Complexes::build(&model, &sim.particles, bonds).unwrap();
+            assert!(sim.before_join(key, earlier[0]));
             assert!(sim.before_join(key, d));
         }
         assert!(!sim.before_join(key, sim.encounter_mobility(key).unwrap()));
@@ -1424,6 +1539,18 @@ mod tests {
         assert_eq!(sim.complexes.len(), 2);
         assert_eq!(sim.bond_changes.len(), 1);
         reverse.correction = 1.;
+        sim.release_product(
+            reverse,
+            &sim.complexes.dynamic_bonds.clone(),
+            &mut [false; 2],
+            &mut BTreeSet::new(),
+        )
+        .unwrap();
+        // Both links share endpoints. On this step only the ring
+        // opens, and the remaining bond can break on the next step.
+        assert_eq!(sim.complex_count(), 1);
+        assert_eq!(sim.complexes.len(), 1);
+        assert_eq!(sim.bond_changes.len(), 2);
         sim.release_product(
             reverse,
             &sim.complexes.dynamic_bonds.clone(),

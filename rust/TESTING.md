@@ -2,6 +2,44 @@
 
 Run commands from the repository root. The default suite needs Rust, the repository's sample inputs and the small reference text files under rust/tests/fixtures. It runs without GSL, Python, network access, a C++ build or retained PBS output.
 
+## P0 serial chain controls
+
+Run the release builds, comparisons and performance work through PBS.
+From the root, submit the following jobs in order. Wait for a final
+`exit=0` in each prerequisite's `target/pbs/JOB/job.log`. Use the original
+serial reference build as SOURCE_JOB and the extracted package as SERIAL_PACKAGE.
+
+```bash
+rev=$(git rev-parse HEAD)
+qsub -v REVISION="$rev" rust/pbs/serial_offline.pbs
+qsub -v REVISION="$rev",INCLUDE_MPI=0 rust/pbs/package.pbs
+qsub -v SOURCE_JOB="$source",SERIAL_PACKAGE="$package" rust/pbs/serial_growth.pbs
+qsub -v GROWTH_JOB="$growth" rust/pbs/serial_growth_replay.pbs
+qsub -v GROWTH_JOB="$growth",BUILD_JOB="$replay" rust/pbs/serial_growth_exchange.pbs
+```
+
+Use `source`, `package`, `growth` and `replay` for the corresponding full job IDs.
+The offline check uses an empty Cargo home, a clean archive and a fresh
+target directory. It compares the resumed snapshot and joined counts.
+The growth fixture has 48 particles, 200 updates and seeds 1, 17 and 123.
+The package job supplies the baseline executable. Replay freezes the
+working sources, reuses the independent C++ files and compares step-97
+continuation to uninterrupted Rust. Both growth jobs report retained
+contact weights separately at absolute tolerance 1e-12. Inspect
+`weight_errors` and `max_error` even if the trajectory comparison passed.
+Consumed contacts can be absent from a Rust export.
+
+Exchange compares the first import and three continuations from every
+C++ checkpoint. The three paths use direct import, native reload and
+serial re-export followed by import. Step 200 is an identity check.
+Each path checks XYZ rows, the final bound-pair row and RNG bytes. The
+three resulting native snapshots must be identical. For a failed
+proposal at step 165, `serial_growth_draws.pbs` takes SOURCE_JOB, GROWTH_JOB
+and BUILD_JOB and emits `cpp.txt` and `rust.txt` from private instrumented
+copies. The small regression test `serial_growth_survives_native_and_serial_reload`
+uses stock checkpoint pairs at 1/87, 17/12 and 123/164 and the following
+steps. The checkpoint pairs are stored under `tests/fixtures/serial_assembly/growth*`.
+
 ## Quick checks
 
 ```bash

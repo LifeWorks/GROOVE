@@ -6,7 +6,57 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Ordered work and acceptance criteria
+## Current execution order after 9at
+
+The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
+migration history below describes work already performed. Use the
+priorities here for new work, including any further MPI changes.
+Keep the existing MPI runner operational and regression-tested throughout.
+
+| Priority | Deliverable | Verification before advancing |
+| --- | --- | --- |
+| P0 | Serial correctness and compatibility | Compare fresh runs, native splits and serial exchange against independent C++ controls. Record model-specific scope, exceptions and error bounds. Exercise chains beyond three members, multiple products, surface networks, older formats, original input populations and downstream readers. Resolve or explicitly account for remaining differences before treating a kernel as the reference. |
+| P1 | Optional Rayon build | Keep default features serial. Isolate the thread pool from model state. Verify a clean-cache serial build with Cargo offline and locked, optional feature builds, MPI-only builds and archived source rebuilds. |
+| P2 | Shared spatial search, distances and independent motion | Call the same numerical routines from serial, threaded and rank-local paths. Match exhaustive contacts, original pair order, coordinates and RNG consumption. |
+| P3 | Reproducibility across thread counts | Compare outputs and native states for 1, 2, 4, 8, 16, 32 and 64 workers against pure serial. Change worker count on resume, including both directions between serial and threaded runs. Exercise sparse cells, ties, empty chunks, rejected moves and repeated restarts. |
+| P4 | PBS scaling measurements | Test 1–64 threads on appropriately allocated compute nodes. Report serial and single-thread baselines, wall time, speedup, efficiency, memory, work size and output checksums. |
+| P5 | Distributed MPI coverage | Extend ownership, migration, ghost exchange and distributed decisions. Test conservation, rank-count changes, legacy MPI modes, empty owners and output reconstruction. |
+| P6 | MPI with Rayon per rank | Reuse the P2 computations within ranks. Check process and thread placement, rank × thread budgets per node, output identity, recovery and scaling at fixed total cores. |
+
+Use the same decision order and MT19937 draw sequence as serial. Initially
+prepare random proposals in serial order, compute independent transforms
+or distances into indexed slots, then commit in the original order.
+Keep variable-length retries and conflict decisions ordered. Avoid
+unordered floating-point reductions. Keep thread settings, pool handles
+and rank placement out of fingerprints and checkpoints. MPI communication
+stays on the initializing thread unless the runtime is verified to support
+the required thread level.
+
+An optional dependency can still affect Cargo resolution. Before P1
+lands, test a clean offline checkout with an empty Cargo home, including
+lockfiles, source archives and their source manifests. Keep the serial
+workspace dependency-free if optional dependencies would require
+registry access. Never assume the login node's package cache is available
+on a compute node.
+
+Use PBS for every benchmark, full build, ensemble, MPI job and other
+heavy computation. Request sufficient CPU slots for the actual workers.
+Keep lightweight checks single-job on the login node. For each stage
+update tests, user documentation, TESTING.md and STATUS.md with the
+tested revision, PBS IDs, remaining exceptions and exact resume commands.
+
+### P0 next serial control
+
+The largest component sampled in 9at had three members. Use the stock
+two-site hexamer template in a controlled smaller box, with a fixed
+population and reversible rates chosen to see growth and breakup.
+First measure actual component sizes and event bins under PBS. Retain
+the stock solver as an independent reference. Track the first disagreement
+in coordinates, RNG, event counts and survivor weights separately.
+Compare native continuation and import before and after a join between
+two previously bound groups.
+
+## Original ordered work and acceptance criteria
 
 1. **Reference and build.** Record the baseline, commands and scheduler contract. Build the serial reference in an isolated PBS directory. Keep example directories read-only. Add an offline Rust build, format, lint, unit, integration and documentation checks. Preserve logs by job ID. Compare a small seeded case to the reference.
 2. **Input.** Port EXEs flag handling, src/parser and the Parameters, MolTemplate and BNGL classes in layers. First check blocks, numbers, vectors, coordinates, bonds, states and reaction declarations. Separate syntax inspection from executable model validation. Test CRLF, comments, case, invalid ranges, missing files and bad references. Record per-fixture coverage and expand it with each new feature. Later resolve observables, conditional rates, add files and explicit coordinates.

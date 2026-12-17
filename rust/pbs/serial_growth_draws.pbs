@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N nerdss-draws
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Record draws in private sources and check instrumented runs against stock files.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source/rust" "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp"
+ulimit -c 0
+for job in "${GROWTH_JOB:?}" "${SOURCE_JOB:?}" "${BUILD_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+ref="$root/$SOURCE_JOB"
+data="$root/$GROWTH_JOB/123"
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/serial_growth_draws.pbs "$run/source/"
+cp -r rust/src "$run/source/rust/"
+cd "$run/source"
+sed -i '/let draw = scan.draw(.*trial.rng);/a\                if trial.iteration==165 { if let Visit::Reaction([a,b], _, _) = visit {eprintln!("DRAW {} {} {:.17}", i, if a.particle.0 == i as u64 {b.particle.0} else {a.particle.0}, draw);} }' rust/src/assembly.rs
+cargo build -j1 --locked --offline --bin nerdss-rs
+cd "$ref"
+sed '/bool willReact{determine_if_reaction_occurs/i\        std::cerr << "STEP " << simItr << std::endl;' EXEs/nerdss.cpp >"$run/source/main.cpp"
+sed '/double rand1 { rand_gsl64() };/a\        std::cerr.precision(17); std::cerr << "DRAW " << mol.index << " " << mol.crossbase[crossMolItr] << " " << rand1 << std::endl;' \
+    src/reactions/determine_if_reaction_occurs.cpp >"$run/source/draws.cpp"
+objects=()
+for file in obj/*/*.o;do
+    if [[ ${file##*/} != determine_if_reaction_occurs.o ]];then objects+=("$file");fi
+done
+g++ -std=c++11 -O0 -Iinclude $(gsl-config --cflags) "$run/source/"{main,draws}.cpp "${objects[@]}" $(gsl-config --libs) -o "$run/cpp"
+cd "$run"
+cp "$data"/{*.mol,model.inp} .
+./cpp -f model.inp -s 123 >cpp.log 2>cpp.trace
+cmp "$data/DATA/final_coords.xyz" DATA/final_coords.xyz
+cmp "$data/RESTARTS/rng_state165" RESTARTS/rng_state165
+"$run/cargo/debug/nerdss-rs" -f model.inp --serial-neighbors --import-cpp RESTARTS/restart164.dat \
+    --cpp-rng RESTARTS/rng_state164 --until 165 --export-cpp --out rust 2>rust.trace
+cmp "$root/$BUILD_JOB/123/rust/RESTARTS/rng_state165" rust/rng_state
+awk '$1=="STEP"{step=$2} $1=="DRAW" && step==165' cpp.trace >cpp.txt
+grep '^DRAW' rust.trace >rust.txt
+test -s cpp.txt
+test -s rust.txt
