@@ -16,7 +16,12 @@ export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
 export PATH="$HOME/.cargo/bin:$PATH"
 export RUSTDOCFLAGS="-D warnings"
 ulimit -c 0
-rev=$(git rev-parse --verify HEAD)
+cp rust/pbs/package.pbs "$run/"
+if [[ -n "${REVISION:-}" && ! $REVISION =~ ^[0-9a-f]{40}$ ]]; then
+    echo "Use a full commit ID for REVISION" >&2
+    exit 2
+fi
+rev=$(git rev-parse --verify "${REVISION:-HEAD}^{commit}")
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
 host=$(rustc -vV | awk '$1 == "host:" {print $2}')
@@ -70,11 +75,30 @@ cargo doc --locked --offline --no-deps -j1 --lib
 cp -R "$run/cargo/doc" "$pkg/api"
 test -s "$pkg/api/nerdss_rs/index.html"
 install -m 755 "$run/cargo/release/"{nerdss-rs,nerdss-data} "$pkg/bin/"
+# Keep both crates under the same temporary workspace root. Cargo
+# hashes the absolute path of dependencies outside the workspace.
+cat >"$pkg/build-mpi.sh" <<'BUILD'
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+dest=${1:?Supply a new directory for a private build workspace}
+mkdir -- "$dest"
+cp -R src/rust "$dest/"
+sed 's/^members = \["rust"\]$/members = ["rust", "rust\/mpi"]/' src/Cargo.toml > "$dest/Cargo.toml"
+sed '/^\[workspace\]$/d' src/rust/mpi/Cargo.toml > "$dest/rust/mpi/Cargo.toml"
+cp src/rust/mpi/Cargo.lock "$dest/Cargo.lock"
+cd "$dest"
+cargo build --locked --offline --release -j1 -p nerdss-rs-mpi
+BUILD
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-    cargo build --manifest-path rust/mpi/Cargo.toml --locked --offline --release -j1
+    bash "$pkg/build-mpi.sh" "$run/mpi-workspace"
     install -m 755 "$run/cargo/release/nerdss-rs-mpi" "$pkg/bin/"
 fi
 sha256sum --check --quiet "$run/manifest.sha256"
+if grep -aFq "$run/" "$pkg/bin/"*; then
+    echo "Embedded PBS build path in a packaged executable" >&2
+    exit 1
+fi
 cd "$pkg"
 cat >README.txt <<'TXT'
 Experimental Rust NERDSS build
@@ -101,8 +125,9 @@ See src/rust/COMPATIBILITY.md for scope and limitations, src/rust/DOWNSTREAM.md
 for the reader and api/nerdss_rs/index.html for the Rust API.
 Rebuild the serial binaries from src with
     cargo build --release --locked --offline -j1 --bins
-For the optional MPI binary use Open MPI 4 and run from src
-    cargo build --manifest-path rust/mpi/Cargo.toml --release --locked --offline -j1
+For the optional MPI binary use Open MPI 4 and run from the package root
+    bash build-mpi.sh /path/to/new-workspace
+The MPI builder groups both crates in a private copy and keeps src unchanged.
 The MPI runtime is external. Use the scheduler on a cluster. The full test
 suite and reference models are in the repository at the recorded revision.
 TXT
@@ -187,6 +212,13 @@ if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     for file in restart.rsdat restart.dat rng_state trajectory.xyz copy_numbers_time.dat;do
         cmp "$run/planar/$file" "$run/plane-mpi/$file"
     done
+    bin/nerdss-data histogram --composition pair:R=1,A=1 --composition free:A=1 \
+        "$run/plane-mpi"/DATA/histogram_complexes_time_{0,1}.dat >"$run/rank-series.csv"
+    bin/nerdss-data histogram --composition pair:R=1,A=1 --composition free:A=1 \
+        "$run/planar/histogram_complexes_time.dat" | cmp - "$run/rank-series.csv"
+    bin/nerdss-data counts --column 'A(a!1).R(r!1)' --column 'A(a)' \
+        "$run/plane-mpi"/DATA/copy_numbers_time_{0,1}.dat |
+        sed '1cTime (s),pair,free' | cmp - "$run/rank-series.csv"
     mkdir "$run/merged"
     bin/nerdss-data merge-cif --ranks 2 --step 1 "$run/plane-mpi/PDB" > "$run/merged/0_1.cif"
     bin/nerdss-data centers --ranks 1 "$run/merged" > "$run/frame.csv"

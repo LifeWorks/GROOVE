@@ -1596,3 +1596,23 @@ law](#ensemble-calculations) and a tolerance of six standard deviations
 plus one particle. Only the first 100,000 updates are compared to
 unmodified C++, with a shorter nItr. The timing files are per process.
 These checks do not estimate a distribution across independent seeds.
+
+### Rebuilding MPI packages in independent directories
+
+Pin both jobs to the same full commit with the command in the
+[archive guide](README.md#local-release-archives). Each job makes
+a new build workspace, uses the MPI lockfile and builds the serial
+library and MPI wrapper under one Cargo workspace root. The packaged
+`build-mpi.sh` contains the same steps for use in an allocation. It
+copies the source tree and changes only the workspace membership
+declarations in the copy. The normal checkout keeps its optional MPI
+workspace separate. A package fails if any executable contains its
+absolute PBS run directory.
+
+The separate MPI workspace originally embedded absolute dependency
+paths in diagnostic strings (313479, 313490). The first remapped builds
+313493 and 313494 removed those paths, but their library hashes and Rust
+symbol names still differed. The package comparison checks both archive
+bytes and the results of resuming a two-rank planar simulation. It also
+matches the named series selected from the rank histograms with the
+global serial histogram and the summed rank count columns.

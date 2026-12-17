@@ -787,9 +787,8 @@ See the [first report](reports/2c5403a6df37/README.md).
 
 ### Outstanding production work
 
-1. Replace model selection by exact reaction counts in input.rs with
-   validated rule and geometry constraints. Check reordered, extra and
-   missing declarations against both accepted and rejected fixtures.
+1. Completed in 581e1d1. Structural surface dispatch and validation of
+   interleaved, missing and duplicate declarations are covered by tests.
 2. Extend legacy restart validation to currently unsupported assemblies,
    implicit surfaces and rank files. Preserve failure on ambiguous input.
    Keep the two documented inventory exceptions visible.

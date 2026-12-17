@@ -10,14 +10,16 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 
 ## Local release archives
 
-The [verified build report](reports/2c5403a6df37/README.md) identifies
+The [verified build report](reports/01f1bfa170a1/README.md) identifies
 the tested revision, serial and MPI archives and the supported upgrade test.
 
-Submit from the repository root. The build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
+Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
 
 ```bash
 qsub rust/pbs/package.pbs
 qsub -v INCLUDE_MPI=1 rust/pbs/package.pbs
+# Rebuild the verified MPI package from the same sources.
+qsub -v REVISION=01f1bfa170a1298fce0f91fd999b197da98ab822,INCLUDE_MPI=1 rust/pbs/package.pbs
 ```
 
 Both variants include release binaries for the serial solver and reader, their build sources, the license, five small examples and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
@@ -25,7 +27,7 @@ Both variants include release binaries for the serial solver and reader, their b
 The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
 
 ```bash
-run=target/pbs/313214.bcm11
+run=target/pbs/313497.bcm11
 (cd "$run" && sha256sum --check *.tar.gz.sha256)
 dest=$(mktemp -d target/try-archive.XXXXXX)
 tar -xzf "$run"/*.tar.gz -C "$dest"
