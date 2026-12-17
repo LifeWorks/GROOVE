@@ -201,9 +201,52 @@ fn explicit_export_includes_gsl_when_regular_rng_output_is_off() {
 }
 
 #[test]
+fn typed_assembly_export_includes_transition_state() {
+    let tmp = Temp::case("hetTrimer");
+    fs::copy("tests/fixtures/trimers/intrinsic-cycle.inp", tmp.input()).unwrap();
+    fs::copy(
+        "tests/fixtures/serial_assembly/cb-start.txt",
+        tmp.0.join("input.txt"),
+    )
+    .unwrap();
+    let o = tmp
+        .cmd()
+        .args([
+            "-f",
+            "short.inp",
+            "-c",
+            "input.txt",
+            "-s",
+            "123",
+            "--until",
+            "1",
+            "--export-cpp",
+        ])
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let model = Model::load(tmp.input()).unwrap();
+    let out = tmp.0.join("DATA");
+    let imported =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    assert_eq!(imported.links().count(), 1);
+    let mut resumed = imported;
+    resumed.run_to_with_cpp(2, tmp.0.join("next")).unwrap();
+    assert_eq!(resumed.links().count(), 0);
+    assert!(
+        fs::read(tmp.0.join("next/rng_state")).unwrap()
+            == fs::read("tests/fixtures/serial_assembly/cb-next.bin").unwrap()
+    );
+}
+
+#[test]
 fn unsupported_exports_fail_before_creating_output() {
-    for case in ["hetTrimer", "mem_localization/SmallBox/FastDsol/IL"] {
+    for case in ["trimer", "mem_localization/SmallBox/FastDsol/IL"] {
         let tmp = Temp::case(case);
+        if case == "trimer" {
+            fs::copy("tests/fixtures/trimers/conditional-free.inp", tmp.input()).unwrap();
+        }
         let o = tmp
             .cmd()
             .args(["-f", "short.inp", "--until", "1", "--export-cpp"])
