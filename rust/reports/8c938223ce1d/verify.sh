@@ -57,7 +57,7 @@ cmp 313669.bcm11/results.tsv "$report/../862475ae9e0a/growth.tsv"
 cmp 313670.bcm11/results.tsv "$report/upgrades.tsv"
 cmp 313671.bcm11/results.tsv "$report/../862475ae9e0a/downstream.tsv"
 for job in 313670 313671;do test "$(tail -1 "$job.bcm11/job.log")" = exit=0;done
-for spec in 16:313661:313673 32:313663:313675;do
+for spec in 16:313661:313673 32:313663:313675 64:313654:313674;do
     IFS=: read -r width run check <<<"$spec"
     for job in "$run" "$check";do test "$(tail -1 "$job.bcm11/job.log")" = exit=0;done
     (cd "$check.bcm11" && sha256sum --strict --quiet --check SHA256SUMS)

@@ -21,7 +21,7 @@ for the remaining high-rate numerical differences from C++.
 | --- | --- | --- |
 | P1, 502460f | 313645, 313646 | Adapter with a private pool, clean-cache serial build |
 | P2, 4a7425c | 313647–313652 | Parallel grid and independent motion, 491 release tests, MPI, 23 primary models, 60 C++ reference frames |
-| P3 and P4, 4a7425c | 313653, 313661, 313663, 313673, 313675 | Timing build and two single-node sweeps through 16 and 32 workers |
+| P3 and P4, 4a7425c | 313653, 313654, 313661, 313663, 313673–313675 | Timing build and single-node sweeps through 16, 32 and 64 workers |
 | P5, e5c1c20 | 313655–313659 | Shared owner-local motion, 491 release tests, MPI and Rayon comparisons, empty-cache serial build |
 | P6, 8c93822 | 313660, 313662, 313664 | Hybrid restart, two-host comparison and timing at four CPUs |
 | Packaging and serial checks | 313665–313671 | Release packages, clean offline source rebuild, 92 continuations and upgrades, growth, joined data |
@@ -73,7 +73,28 @@ use the serial measurements from that same node. Median search time fell
 from 208.73 ms to 47.76 ms at 32 workers (4.37×, 13.7% efficiency).
 Eight motion updates took 124.51 ms at 32 workers and 87.42 ms in serial
 (0.70×). All six worker counts passed the restart and binary distance
-checks. Job 313675 rehashed the raw outputs. The 64-CPU sweep is pending.
+checks. Job 313675 rehashed the raw outputs.
+Job 313654 ran on gpu014 in the kevlishvili queue with 64 CPUs allocated
+(Intel Xeon 6740P, CPU affinity 0–63). All calculations used CPUs. Job
+313674 verified all output hashes and the [derived metrics](threads64/results.tsv)
+against the [raw timings](threads64/timings.tsv). The [restart checks](threads64/restarts.tsv)
+passed through 64 workers. Use the serial row on this node as the baseline.
+
+| Workers | Motion (ms) | Search (ms) | Search speedup | Search efficiency |
+| --- | ---: | ---: | ---: | ---: |
+| Serial | 57.48 | 227.76 | 1.00× | — |
+| 1 | 59.26 | 309.15 | 0.74× | 73.7% |
+| 2 | 83.10 | 238.32 | 0.96× | 47.8% |
+| 4 | 70.34 | 139.58 | 1.63× | 40.8% |
+| 8 | 61.17 | 84.96 | 2.68× | 33.5% |
+| 16 | 62.28 | 52.40 | 4.35× | 27.2% |
+| 32 | 61.26 | 36.91 | 6.17× | 19.3% |
+| 64 | 67.24 | 34.32 | 6.64× | 10.4% |
+
+Doubling the worker count from 32 to 64 reduced median search time by
+about 7%. Motion remained slower than serial. The results support keeping
+the serial default for this workload. Compare different worker counts
+within one allocation because the three sweeps used different CPUs.
 
 ## Hybrid comparison
 
