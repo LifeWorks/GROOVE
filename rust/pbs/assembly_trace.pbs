@@ -1,0 +1,75 @@
+#!/bin/bash
+#PBS -N nerdss-sitetrace
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${SERIAL_PACKAGE:?}" "${PREFIX_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+dist=("$root/$SERIAL_PACKAGE"/unpack/*)
+test "${#dist[@]}" -eq 1
+(cd "$dist" && sha256sum --strict --quiet --check SHA256SUMS)
+solver="$dist/bin/nerdss-rs"
+hostname
+git rev-parse HEAD
+sha256sum "$exe" "$solver"
+cp rust/pbs/assembly_trace.pbs "$run/"
+cd "$run"
+kind=${MODEL:-homoTrimer}
+seed=${SEED:-1}
+end=${END_STEP:-300}
+[[ $kind =~ ^(homoTrimer|hexamer)$ && $seed =~ ^(1|17|123)$ && $end =~ ^[1-9][0-9]{1,3}$ ]]
+((end<=1000 && end%100==0))
+ref="$root/$PREFIX_JOB/$kind-$seed"
+cp "$ref"/*.mol .
+stride=${STRIDE:-1}
+[[ $stride == 1 || $stride == 10 ]]
+sed -E "s/= 1001$/= $((end+1))/; s/= 100$/= 1/; s/(checkPoint|restartWrite) = 1$/\\1 = $stride/" "$ref/model.inp" >model.inp
+timeout 300s "$exe" -f model.inp -s "$seed" >cpp.log 2>&1
+grep -Fxq 'End simulation' cpp.log
+cmp "$ref/RESTARTS/rng_state$end" "RESTARTS/rng_state$end"
+"$solver" -f model.inp -s "$seed" --export-cpp --out rust
+cmp "$ref/rust/RESTARTS/rng_state$end" "rust/RESTARTS/rng_state$end"
+python3 - "$end" "$stride" <<'PY'
+from pathlib import Path
+import sys
+
+def trajectory(path):
+    with path.open('rb') as file:
+        for num in file:
+            step = int(next(file).split()[-1])
+            yield step, [next(file) for _ in range(int(num))]
+
+a, b = Path('DATA'), Path('rust')
+events = [(base/'bound_pair_time.dat').read_text().splitlines()[1:] for base in (a,b)]
+seen = set()
+for (i, x), (j, y) in zip(trajectory(a/'trajectory.xyz'),trajectory(b/'trajectory.xyz')):
+    if i != j or len(x) != len(y):
+        raise ValueError('unpaired frames')
+    if x != y and 'xyz' not in seen:
+        seen.add('xyz')
+        ids = sorted({k//3 for k, (l,r) in enumerate(zip(x,y)) if l!=r})
+        print('first xyz', i, len(ids), ids[:12])
+    if events[0][i]!=events[1][i] and 'events' not in seen:
+        seen.add('events')
+        print('first events', i, events[0][i], events[1][i])
+    if i and i % int(sys.argv[2]) == 0 and 'rng' not in seen:
+        path = Path(f'RESTARTS/rng_state{i}')
+        if path.read_bytes() != (b/path).read_bytes():
+            seen.add('rng')
+            print('first rng', i)
+if i != int(sys.argv[1]):
+    raise ValueError('short trajectory')
+PY

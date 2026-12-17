@@ -1,0 +1,68 @@
+#!/bin/bash
+#PBS -N nerdss-chains
+#PBS -l select=1:ncpus=3:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${SERIAL_PACKAGE:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+dist=("$root/$SERIAL_PACKAGE"/unpack/*)
+test "${#dist[@]}" -eq 1
+(cd "$dist" && sha256sum --strict --quiet --check SHA256SUMS)
+solver="$dist/bin/nerdss-rs"
+hostname
+git rev-parse HEAD
+sha256sum "$exe" "$solver"
+cp rust/pbs/{assembly_prefix.pbs,assembly_prefix.py,encounter_reference.py} "$run/source/"
+for kind in homoTrimer hexamer;do
+    model="$run/source/$kind"
+    mkdir "$model"
+    cp sample_inputs/VALIDATE_SUITE/"$kind"/{*.inp,*.mol} "$model/"
+    sed -E '/^\s*checkPoint\s*=/Id; s/^(\s*nItr\s*=).*/\1 1001/I; s/^(\s*(timeWrite|trajWrite|restartWrite|transitionWrite)\s*=).*/\1 100/I; /start parameters/a\    checkPoint = 100\n    RNGwrite = true' "$model"/*.inp >"$model/model.inp"
+    grep -Fq 'nItr = 1001' "$model/model.inp"
+done
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+trial() (
+    set -ex
+    local seed=$1 dir
+    for kind in homoTrimer hexamer;do
+        dir="$run/$kind-$seed"
+        mkdir "$dir"
+        cp "$run/source/$kind"/{*.mol,model.inp} "$dir/"
+        cd "$dir"
+        timeout 240s "$exe" -f model.inp -s "$seed" >cpp.log 2>&1
+        grep -Fxq 'End simulation' cpp.log
+        "$solver" -f model.inp -s "$seed" --export-cpp --out rust
+        "$solver" -f model.inp -s "$seed" --until 500 --out first
+        "$solver" -f model.inp -r first/restart.rsdat --out last
+        cmp rust/restart.rsdat last/restart.rsdat
+        cmp rust/final_coords.xyz last/final_coords.xyz
+        python3 -B "$run/source/assembly_prefix.py" "$kind" "$seed" >results.tsv
+    done
+)
+workers=()
+for seed in 1 17 123;do
+    trial "$seed" >"$run/$seed.log" 2>&1 &
+    workers+=("$!")
+done
+failed=0
+for worker in "${workers[@]}";do wait "$worker" || failed=1;done
+test "$failed" -eq 0
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+printf 'model\tseed\tstep\tlargest\tcontacts\tmissing\tweight_errors\tmax_error\trng_equal\tcounters_equal\txyz_equal\n' >"$run/results.tsv"
+cat "$run"/{homoTrimer,hexamer}-{1,17,123}/results.tsv >>"$run/results.tsv"
+awk 'NR>1{n++; r+=$9; c+=$10; x+=$11; w+=(!$6 && !$7)}
+    END{print "frames",n,"rng",r,"counters",c,"xyz",x,"weights",w;if(n!=60)exit 1}' "$run/results.tsv"

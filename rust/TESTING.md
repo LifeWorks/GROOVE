@@ -1837,3 +1837,63 @@ weights using its per-molecule arrays, read by `pbs/encounter_reference.py`.
 Use the supplied 1,000-particle populations and original rates, stop at
 step 200 and save intermediate files every 97 updates. The downstream
 check is described in [the data reader guide](DOWNSTREAM.md#verifying-the-data-reader-on-the-primary-inventory).
+
+#### Original two-site populations through 1,000 steps
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11,SERIAL_PACKAGE=313560.bcm11 rust/pbs/assembly_prefix.pbs
+```
+
+Use a successful reference build and a serial package with the
+two-site exporter. The job runs one worker per seed on PBS. It keeps
+the original populations, rates, geometry and timestep, and modifies
+the stop and output schedule in private copies. Each worker runs
+`homoTrimer` and `hexamer` for seed 1, 17 or 123. It checks a native
+split at step 500 against the full Rust run at 1,000. It also reads
+ten numbered serial checkpoints from each writer.
+
+The comparison records the largest component, the number of retained
+Rust encounters, how many lack a corresponding C++ record, and how
+many common records differ in weight by more than 1e-12. It compares
+the GSL files, serial counters including all event bins and the XYZ
+rows at the same steps. A successful job means the trajectories and
+native replays completed. Inspect `results.tsv` for cross-language
+differences. A gap in RNG or XYZ can invalidate a direct comparison
+of later encounters even when the populations agree.
+
+To find the first changed update and check the corrected implementation,
+use successful jobs in place of the archived identifiers below. The
+trace job samples every step unless STRIDE requests less frequent
+restart files. Its original serial model and physics are unchanged.
+
+```bash
+qsub -v SOURCE_JOB=311340.bcm11,SERIAL_PACKAGE=313560.bcm11,PREFIX_JOB=313572.bcm11 rust/pbs/assembly_trace.pbs
+qsub -v SOURCE_JOB=311340.bcm11,SERIAL_PACKAGE=313560.bcm11,PREFIX_JOB=313572.bcm11,MODEL=hexamer,SEED=17,END_STEP=100 rust/pbs/assembly_trace.pbs
+qsub -v SOURCE_JOB=311340.bcm11,SERIAL_PACKAGE=313560.bcm11,PREFIX_JOB=313572.bcm11,SEED=123,END_STEP=800,STRIDE=10 rust/pbs/assembly_trace.pbs
+qsub -v TRACE_JOB=313574.bcm11,PREFIX_JOB=313572.bcm11 rust/pbs/assembly_compare.pbs
+qsub -v BUILD_JOB=313580.bcm11,SECOND_JOB=313577.bcm11 rust/pbs/assembly_window.pbs
+```
+
+The first trace locates a ring opening at step 295. The contact
+between 279 and 429 is absent from the loop trials on the release
+step. Test imports before, during and after release. At step 294 the
+two bound partner lists on a molecule may differ in order from the
+site records. Use the individual records to map the partners and
+validate the complete partner list independently.
+
+The second trace locates a difference in the initial hexamer placement.
+Seed 17 puts the first site of particle 776 too close to the first
+site of 374. The C++ generator tests same-named sites too. For the
+corrected comparison use `--serial-neighbors` for all three hexamer
+seeds. Use the default search for the trimers. Keep the same mode
+across each native split.
+
+The third trace provides a step 700 checkpoint. The window job reloads
+it in both modes. A join at step 767 between particles 206 and 686
+needs a common translation at the lower wall. Require the 101 frames,
+100 subsequent event rows and ten scheduled RNG files to match per
+mode. A separate unit test checks the six printed coordinates of the
+two rods with a 1e-5 nm tolerance after rounding the input to six
+decimals. For the 60 sampled frames require byte equality of the
+XYZ rows and RNG and numeric agreement of the recorded weights within
+1e-12. These short histories include complexes of at most three bodies.

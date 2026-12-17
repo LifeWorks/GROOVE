@@ -994,7 +994,10 @@ impl Simulation<'_> {
                     *p = next;
                 }
             }
-        } else if state_change || self.model.surface_network() && !anchored.contains(&true) {
+        } else if state_change
+            || (self.model.surface_network() || self.model.two_site_box())
+                && !anchored.contains(&true)
+        {
             reflect_join(&mut groups, self.model.size)?;
         }
         let separation = distance(groups[0].anchor(), groups[1].anchor());
@@ -1029,6 +1032,62 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::{math::euler, Model, ParticleId};
+    #[test]
+    fn joining_two_rods_at_the_lower_wall_reflects_both_together() {
+        // Stock homoTrimer seed 123, particles 206 and 686. The XYZ
+        // frames at updates 766 and 767 are printed to six decimals.
+        let mut model =
+            Model::load("../sample_inputs/VALIDATE_SUITE/homoTrimer/parmTri6.inp").unwrap();
+        model.templates[0].copies = 2;
+        model.templates[0].groups[0].0 = 2;
+        let mut sim = Simulation::new(&model, 17).unwrap();
+        let before = [
+            [
+                [-148.288197, -158.292525, -64.722646],
+                [-149.264308, -159.676275, -64.544488],
+                [-149.639382, -158.810245, -64.051366],
+            ],
+            [
+                [-142.606719, -159.213074, -64.335982],
+                [-143.694026, -160.246714, -65.141370],
+                [-143.982630, -159.221744, -65.142917],
+            ],
+        ];
+        let after = [
+            [
+                [-146.869322, -156.890814, -66.555040],
+                [-146.019745, -156.736195, -65.087523],
+                [-146.989361, -157.164973, -64.988267],
+            ],
+            [
+                [-147.016240, -159.336756, -64.029338],
+                [-147.001410, -157.697791, -64.490715],
+                [-146.226937, -157.967829, -63.811649],
+            ],
+        ];
+        for (p, [c, a, b]) in sim.particles.iter_mut().zip(before) {
+            p.center = c;
+            p.offsets = vec![sub(a, c), sub(b, c)];
+        }
+        let product = &model.assembly.as_ref().unwrap().products[0];
+        sim.project_link(
+            product.order(&sim, [Endpoint::new(0, 1), Endpoint::new(1, 0)]),
+            product.radius,
+            product.angles,
+        )
+        .unwrap();
+        for (p, [c, a, b]) in sim.particles.iter().zip(after) {
+            assert!(p.inside(model.size));
+            for (pos, expected) in [
+                (p.center, c),
+                (add(p.center, p.offsets[0]), a),
+                (add(p.center, p.offsets[1]), b),
+            ] {
+                assert!(distance(pos, expected) < 1e-5, "{pos:?} {expected:?}");
+            }
+        }
+    }
+
     #[test]
     fn pose_reconstructs_every_site_including_degenerate_templates() {
         let model = Model::load("tests/fixtures/rigid/box.inp").unwrap();

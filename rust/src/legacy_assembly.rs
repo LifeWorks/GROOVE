@@ -162,31 +162,44 @@ fn particle(
     let center = rows.vector()?;
     let free = rows.indices()?;
     let sites = rows.indices()?;
-    let peers = rows.indices()?;
+    let mut peers = rows.indices()?;
     if sites.len() != peers.len() || sites.len() + free.len() != 2 {
         return Err("inconsistent assembly occupancy".into());
     }
-    let mut occupied = [None; 2];
-    for (site, j) in sites.into_iter().zip(peers) {
-        if site >= 2 || j >= t.copies || j == i || occupied[site].replace(j).is_some() {
-            return Err("invalid assembly partner list".into());
+    // Loop closure can put the bound sites and bound partners in
+    // different orders. The individual site records specify the mapping.
+    let mut bound = [false; 2];
+    for site in sites {
+        if site >= 2 || std::mem::replace(&mut bound[site], true) {
+            return Err("invalid assembly bound sites".into());
         }
     }
     let order = match free.as_slice() {
         [0, 1] | [1, 0] => free,
-        [x] if *x < 2 && occupied[*x].is_none() => vec![0, 1],
+        [x] if *x < 2 && !bound[*x] => vec![0, 1],
         [] => vec![0, 1],
         _ => return Err("invalid assembly free list".into()),
     };
     rows.expect("2")?;
     let mut offsets = Vec::new();
-    for (s, partner) in occupied.into_iter().enumerate() {
-        let abs = if partner.is_some() { 2 } else { s };
-        rows.expect(&format!("{abs} {s} 0 0 \0 {}", u8::from(partner.is_some())))?;
+    let mut occupied = [None; 2];
+    for (s, is_bound) in bound.into_iter().enumerate() {
+        let abs = if is_bound { 2 } else { s };
+        rows.expect(&format!("{abs} {s} 0 0 \0 {}", u8::from(is_bound)))?;
         let site = rows.vector()?;
         offsets.push(std::array::from_fn(|k| site[k] - center[k]));
-        if let Some(j) = partner {
-            rows.expect(&format!("{j} {} 0", 1 - s))?;
+        if is_bound {
+            let [peer, other, product] = rows.fields()?;
+            let j = index(peer)?;
+            if j == i || j >= t.copies || index(other)? != 1 - s || product != "0" {
+                return Err("invalid assembly site partner".into());
+            }
+            let pos = peers
+                .iter()
+                .position(|&v| v == j)
+                .ok_or("inconsistent assembly partner list")?;
+            peers.swap_remove(pos);
+            occupied[s] = Some(j);
         }
     }
     contacts(rows, i, t.copies, old)?;

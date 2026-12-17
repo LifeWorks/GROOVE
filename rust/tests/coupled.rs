@@ -1144,6 +1144,21 @@ mod assembly {
     }
 
     #[test]
+    fn serial_ring_accepts_independently_ordered_partner_lists() {
+        let tmp = Temp::case("homoTrimer");
+        let model = three_body(&tmp, false);
+        let path = Path::new(SERIAL).join("false-22-5.txt");
+        let source = fs::read_to_string(&path).unwrap();
+        let shuffled = source.replacen("\n2 0 1\n2 2 1\n", "\n2 0 1\n2 1 2\n", 1);
+        assert_ne!(shuffled, source);
+        let alternative = tmp.0.join("shuffled.dat");
+        fs::write(&alternative, shuffled).unwrap();
+        let original = Simulation::import_cpp(&model, &path, 123).unwrap();
+        let reordered = Simulation::import_cpp(&model, &alternative, 123).unwrap();
+        assert_eq!(original.snapshot(), reordered.snapshot());
+    }
+
+    #[test]
     fn serial_ring_rejects_topology_and_event_corruption() {
         let tmp = Temp::case("homoTrimer");
         let path = Path::new(SERIAL).join("false-22-5.txt");

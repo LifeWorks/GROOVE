@@ -902,3 +902,13 @@ monomer before the latest join. Test each ordering and compare every
 retained contact against the unmodified reference with an absolute
 weight tolerance of 1e-12. Keep the earlier results as a diagnostic.
 Repeat package, upgrade, release and MPI validation on the corrected code.
+
+### Original-population two-site trajectories
+
+Increase the observation window for the two 1,000-body examples to
+1,000 updates at three seeds. Run stock C++ and the packaged Rust solver
+under PBS with the original physics. Every 100 steps check the full
+serial random state, the association counters, component sizes and
+weights of the retained encounters. Identify the first divergent
+checkpoint for each run. Check a native split at step 500 separately.
+Keep the 1e-12 weight threshold and preserve failing observations.

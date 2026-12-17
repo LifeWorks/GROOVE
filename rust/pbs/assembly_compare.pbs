@@ -1,0 +1,71 @@
+#!/bin/bash
+#PBS -N nerdss-sitecmp
+#PBS -l select=1:ncpus=3:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source/rust" "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp"
+ulimit -c 0
+for job in "${TRACE_JOB:?}" "${PREFIX_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{assembly_compare.pbs,assembly_prefix.py,encounter_reference.py} "$run/source/"
+cp -r rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j1 --locked --offline --release --bin nerdss-rs
+solver="$run/cargo/release/nerdss-rs"
+trial() (
+    set -ex
+    local seed=$1 kind dir args
+    for kind in homoTrimer hexamer;do
+        dir="$run/$kind-$seed"
+        mkdir "$dir"
+        cd "$dir"
+        ref="$root/$PREFIX_JOB/$kind-$seed"
+        cp "$ref"/{*.mol,model.inp} .
+        ln -s "$ref/DATA" "$ref/RESTARTS" .
+        args=(-f model.inp)
+        if [[ $kind == hexamer ]];then args+=(--serial-neighbors);fi
+        "$solver" "${args[@]}" -s "$seed" --export-cpp --out rust
+        "$solver" "${args[@]}" -s "$seed" --until 500 --out first
+        "$solver" "${args[@]}" -r first/restart.rsdat --out last
+        cmp rust/restart.rsdat last/restart.rsdat
+        cmp rust/final_coords.xyz last/final_coords.xyz
+        python3 -B "$run/source/rust/pbs/assembly_prefix.py" "$kind" "$seed" >results.tsv
+    done
+)
+workers=()
+for seed in 1 17 123;do
+    trial "$seed" >"$run/$seed.log" 2>&1 &
+    workers+=("$!")
+done
+failed=0
+for worker in "${workers[@]}";do wait "$worker" || failed=1;done
+test "$failed" -eq 0
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+head -1 "$root/$PREFIX_JOB/results.tsv" >"$run/results.tsv"
+cat "$run"/{homoTrimer,hexamer}-{1,17,123}/results.tsv >>"$run/results.tsv"
+awk 'NR>1{n++; r+=$9; c+=$10; x+=$11; w+=(!$6 && !$7)}
+    END{print "frames",n,"rng",r,"counters",c,"xyz",x,"weights",w;if(n!=60 || r!=60 || c!=60 || x!=60 || w!=60)exit 1}' "$run/results.tsv"
+trace="$root/$TRACE_JOB"
+cd "$run"
+cp "$trace"/{*.mol,model.inp} .
+for step in 294 295 296;do
+    "$solver" -f model.inp --import-cpp "$trace/RESTARTS/restart$step.dat" \
+        --cpp-rng "$trace/RESTARTS/rng_state$step" --export-cpp --out "resume-$step"
+    cmp "$trace/DATA/final_coords.xyz" "resume-$step/final_coords.xyz"
+    for ((i=step+1;i<=300;i++));do
+        cmp "$trace/RESTARTS/rng_state$i" "resume-$step/RESTARTS/rng_state$i"
+    done
+done

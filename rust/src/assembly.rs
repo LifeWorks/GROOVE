@@ -10,7 +10,7 @@ use crate::{
     spatial::distance,
     Encounter, Endpoint, PairKernel3D, ParticleId, Result, Simulation,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) type Key = [Endpoint; 2];
 pub(crate) enum Association<'a> {
@@ -285,10 +285,12 @@ impl Simulation<'_> {
         for &i in supplied {
             fixed[i] = true
         }
+        // The serial generator tests every destination site of a
+        // reactive type, even when the two site names cannot bind.
         if self.model.serial_neighbors
-            && self.model.reservoir().is_some()
-            && self.model.surface_network()
             && supplied.is_empty()
+            && (self.model.two_site_box()
+                || (self.model.reservoir().is_some() && self.model.surface_network()))
         {
             self.place_serial_sites(rule)?;
         }
@@ -332,21 +334,27 @@ impl Simulation<'_> {
         Err("failed to place non-overlapping sites".into())
     }
 
-    fn release_sites(&mut self, rule: &Assembly, frozen: &mut [bool]) -> Result<()> {
+    fn release_sites(
+        &mut self,
+        rule: &Assembly,
+        frozen: &mut [bool],
+    ) -> Result<BTreeSet<ParticleId>> {
+        let mut dissociated = BTreeSet::new();
         let mut groups = vec![vec![]; rule.products.len()];
         for &(a, b) in &self.complexes.dynamic_bonds {
             groups[rule.index(self, [a, b]).ok_or("unknown bound product")?].push((a, b));
         }
         for (product, edges) in rule.products.iter().zip(groups) {
-            self.release_product(product, &edges, frozen)?;
+            self.release_product(product, &edges, frozen, &mut dissociated)?;
         }
-        Ok(())
+        Ok(dissociated)
     }
     fn release_product(
         &mut self,
         rule: &Product,
         edges: &[(Endpoint, Endpoint)],
         frozen: &mut [bool],
+        dissociated: &mut BTreeSet<ParticleId>,
     ) -> Result<()> {
         if edges.is_empty() {
             return Ok(());
@@ -381,6 +389,7 @@ impl Simulation<'_> {
                     .insert([a.particle, b.particle], [a.site, b.site]);
             }
             self.complexes = new;
+            dissociated.extend([a.particle, b.particle]);
             self.log_change(Action::Break, rule.order(self, [a, b]));
             for e in [a, b] {
                 let i = self.slot(e.particle);
@@ -744,7 +753,7 @@ impl Simulation<'_> {
             trial.rng.uniform();
         }
         trial.sites.released.clear();
-        trial.release_sites(rule, &mut frozen)?;
+        let dissociated = trial.release_sites(rule, &mut frozen)?;
         if let Some(plane) = &rule.reservoir {
             trial.release_anchors(plane, &mut frozen)?;
         }
@@ -828,6 +837,14 @@ impl Simulation<'_> {
                 let Some(&visit) = contacts.pairs.get(position) else {
                     break;
                 };
+                // evaluate_binding_within_complex skips the distance
+                // check entirely for just-released particles. Bulk
+                // encounters still register a zero-probability visit.
+                if let Visit::Reaction(key, _, 0.) = visit {
+                    if key.iter().any(|e| dissociated.contains(&e.particle)) {
+                        continue;
+                    }
+                }
                 // Clearing a candidate after its partner binds suppresses
                 // its reaction probability but leaves the random draw.
                 let draw = scan.draw(&mut trial.rng);
@@ -1241,6 +1258,56 @@ mod tests {
         sim
     }
     #[test]
+    fn serial_initial_placement_checks_matching_site_names_only_for_random_starts() {
+        let model = small_model().with_serial_neighbors().unwrap();
+        let rule = model.assembly.as_ref().unwrap();
+        let mut sim = Simulation::new(&model, 17).unwrap();
+        // Like-named sites coincide. Opposite sites are farther apart
+        // than the contact radius, so these cannot bind each other.
+        sim.particles[1].center = sim.particles[0].center;
+        sim.particles[1].offsets = sim.particles[0].offsets.clone();
+        let center = sim.particles[0].center;
+        sim.place_sites(rule, &[0, 1]).unwrap();
+        assert_eq!(sim.particles[1].center, center);
+        sim.place_sites(rule, &[]).unwrap();
+        assert_eq!(sim.particles[0].center, center);
+        assert_ne!(sim.particles[1].center, center);
+    }
+
+    #[test]
+    fn opening_a_ring_skips_the_immediate_closure_draw() {
+        let load = || {
+            Model::load_with_template_dir(
+                "tests/fixtures/bound_volume/third-false.inp",
+                "../sample_inputs/VALIDATE_SUITE/homoTrimer",
+            )
+            .unwrap()
+        };
+        let original = load();
+        let mut model = load();
+        let product = &mut model.assembly.as_mut().unwrap().products[0];
+        product.release = 1. / 3.;
+        product.correction = 1.;
+        let mut sim = Simulation::import_cpp(
+            &original,
+            "tests/fixtures/serial_assembly/false-22-5.txt",
+            1,
+        )
+        .unwrap();
+        sim.model = &model;
+        let mut expected = sim.rng.clone();
+        // One bond is selected, then the loop correction is accepted.
+        assert_eq!(expected.binomial(3, 1. / 3.), 1);
+        expected.uniform();
+        expected.uniform();
+        sim.step().unwrap();
+        assert_eq!(sim.complexes.len(), 2);
+        assert_eq!(sim.complex_count(), 1);
+        assert_eq!(sim.rng.next, expected.next);
+        assert_eq!(sim.rng.words, expected.words);
+    }
+
+    #[test]
     fn dimer_encounter_recovers_the_mobility_before_either_join() {
         let mut model = small_model();
         model.templates[0].copies = 4;
@@ -1351,6 +1418,7 @@ mod tests {
             reverse,
             &sim.complexes.dynamic_bonds.clone(),
             &mut [false; 2],
+            &mut BTreeSet::new(),
         )
         .unwrap();
         assert_eq!(sim.complexes.len(), 2);
@@ -1360,6 +1428,7 @@ mod tests {
             reverse,
             &sim.complexes.dynamic_bonds.clone(),
             &mut [false; 2],
+            &mut BTreeSet::new(),
         )
         .unwrap();
         assert_eq!(sim.complex_count(), 2);

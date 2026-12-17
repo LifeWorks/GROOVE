@@ -1,0 +1,70 @@
+#!/bin/bash
+#PBS -N nerdss-window
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+for job in "${BUILD_JOB:?}" "${SECOND_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+done
+trace="$root/$SECOND_JOB"
+test "$(tail -1 "$trace/job.log")" = exit=0
+solver="$root/$BUILD_JOB/cargo/release/nerdss-rs"
+hostname
+git rev-parse HEAD
+cp rust/pbs/assembly_window.pbs "$run/"
+cd "$run"
+sha256sum "$solver"
+cp "$trace"/{*.mol,model.inp} .
+for mode in default serial;do
+    opts=()
+    if [[ $mode == serial ]];then opts+=(--serial-neighbors);fi
+    "$solver" -f model.inp "${opts[@]}" --import-cpp "$trace/RESTARTS/restart700.dat" \
+        --cpp-rng "$trace/RESTARTS/rng_state700" --export-cpp --out "$mode"
+    python3 - "$trace" "$mode" <<'PY'
+import sys
+from pathlib import Path
+trace, mode = map(Path,sys.argv[1:])
+def frames(file):
+    with file.open('rb') as f:
+        for n in f:
+            i = int(next(f).split()[-1])
+            yield i, [next(f) for _ in range(int(n))]
+ref = frames(trace/'DATA/trajectory.xyz')
+events = (trace/'DATA/bound_pair_time.dat').read_bytes().splitlines()
+local = (mode/'bound_pair_time.dat').read_bytes().splitlines()
+seen = []
+for j, y in frames(mode/'trajectory.xyz'):
+    seen.append(j)
+    i, x = next(ref)
+    while i < j:
+        i, x = next(ref)
+    if i != j:
+        raise ValueError('frame order')
+    if x != y:
+        ids = sorted({k//3 for k,(u,v) in enumerate(zip(x,y)) if u!=v})
+        print(mode,'different frame',j,len(ids),ids[:8])
+        raise ValueError('trajectory mismatch')
+if seen != list(range(700,801)):
+    raise ValueError('missing frame')
+for j in range(701,801):
+    if events[j+1]!=local[j-699]:
+        print(mode,'first counters',j,events[j+1],local[j-699])
+        raise ValueError('counter mismatch')
+for j in range(710,801,10):
+    path = f'RESTARTS/rng_state{j}'
+    if (trace/path).read_bytes() != (mode/path).read_bytes():
+        print(mode,'different RNG',j)
+        raise ValueError('RNG mismatch')
+else:
+    print(mode,'all 10 RNG files matched')
+PY
+done
