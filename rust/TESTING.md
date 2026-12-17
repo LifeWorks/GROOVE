@@ -1897,3 +1897,18 @@ two rods with a 1e-5 nm tolerance after rounding the input to six
 decimals. For the 60 sampled frames require byte equality of the
 XYZ rows and RNG and numeric agreement of the recorded weights within
 1e-12. These short histories include complexes of at most three bodies.
+
+To verify every available frame of the three shorter traces against
+the packaged solver, run the following command with the completed IDs.
+
+```bash
+qsub -v SERIAL_PACKAGE=313584.bcm11,TRACE_JOB=313574.bcm11,HEX_JOB=313575.bcm11,SECOND_JOB=313577.bcm11 rust/pbs/assembly_frames.pbs
+```
+
+The job checks count and bound-pair tables, including one optional
+duplicate final C++ observation, and all 480 scheduled RNG files. It
+uses decimal arithmetic for any different printed coordinates and fails
+if the absolute difference exceeds one unit of the last printed place.
+The [saved report](reports/96f29ffdd333/README.md) records the one
+observed difference. The 60 sampled full-run frames are checked
+separately without this rounding allowance.

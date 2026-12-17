@@ -6,7 +6,7 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
-See the [verification report for b42a5d7a2e1c](reports/b42a5d7a2e1c/README.md)
+See the [verification report for 96f29ffdd333](reports/96f29ffdd333/README.md)
 for package checksums, inventory rows and a checkpoint upgrade test.
 
 ## Choosing a workflow
@@ -33,6 +33,7 @@ does not establish the others.
 | [Primary inventory](TESTING.md#all-validation-inputs-at-original-population-sizes) | All 23 validation inputs ran through 10 updates at original population sizes, with serial, MPI and split-run checks. | A [four-seed restart comparison](TESTING.md#planar-point-selection-and-longer-continuation) covers 200 updates per case. Full Rust runs also cover [two-state switching](TESTING.md#full-two-state-schedule) and [source and removal](TESTING.md#full-source-and-removal-schedule). Other long-run distributions require separate evidence. |
 | [Secondary inventory](TESTING.md#secondary-inventory-execution) | Of 68 entries, 66 ran through a split at the first or second update. These include 55 direct loads, five additions and six explicit historical choices. | One parent input has missing templates and conflicting rates. A rate-only file lacks a matching base. Neither can be treated as a complete runnable model. |
 | [Serial checkpoint exchange](TESTING.md#several-independent-point-types) | Fixed independent points including [mixed planar and bulk populations](TESTING.md#independent-bulk-and-planar-points) and [rigid bodies](TESTING.md#independent-rigid-restarts), [planar capture-step imports](TESTING.md#importing-at-the-instant-of-capture), selected [population changes](TESTING.md#spherical-population-checkpoints) and [reversible pairs](TESTING.md#explicit-plane-pair-restarts) including [labeled sites](TESTING.md#labeled-point-pair-checkpoints) and [coupled state changes](TESTING.md#coupled-point-restart-exchange) have bidirectional tests. These also cover [single-rule implicit surfaces](TESTING.md#single-rule-implicit-surface-restarts) and [two-site chains and rings](TESTING.md#two-site-assembly-restarts). | General C++ assemblies, implicit-surface networks and C++ rank checkpoints require other formats. Continue those Rust runs with native snapshots. |
+| [Two-site runs](TESTING.md#original-two-site-populations-through-1000-steps) | Six 1,000-update trajectories agreed with C++ at all 60 sampled checkpoints. Separate traces covered 1,203 frames with one 0.000001 nm difference. | The hexamer comparison uses `--serial-neighbors`. The controls reached three particles per complex at most. Longer trajectories and larger clusters require separate tests. |
 | [Parallel ownership](TESTING.md#resident-motion-with-variable-populations) | Serial and MPI files match on short controls, with rank changes and direct transfers of free particles and fixed groups. | Dynamic interacting models still need global state for ordered decisions. The default path replicates state. Timing varies with the model and output interval. |
 | [Local distributions](README.md#local-release-archives) | Offline builds, extracted executables, documentation and checksums. | Open MPI is an external dependency. Archive checksums test integrity. They do not establish publisher identity. |
 

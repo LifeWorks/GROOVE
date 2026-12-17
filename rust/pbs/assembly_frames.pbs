@@ -1,0 +1,77 @@
+#!/bin/bash
+#PBS -N nerdss-sitexyz
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Compare every observed frame on the three traces from assembly_trace.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+for job in "${SERIAL_PACKAGE:?}" "${TRACE_JOB:?}" "${HEX_JOB:?}" "${SECOND_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+dist=("$root/$SERIAL_PACKAGE"/unpack/*)
+test "${#dist[@]}" -eq 1
+(cd "$dist" && sha256sum --strict --quiet --check SHA256SUMS)
+solver="$dist/bin/nerdss-rs"
+hostname
+git rev-parse HEAD
+sha256sum "$solver"
+cp rust/pbs/assembly_frames.pbs "$run/"
+printf 'case\titeration\tparticle\trow\taxis\tcpp\trust\tabs_nm\n' >"$run/rounding.tsv"
+trial() (
+    local ref="$root/$1" seed=$2 end=$3 kind=$4 stride=$5 dest="$run/$4-$2"
+    shift 5
+    mkdir "$dest"
+    cd "$dest"
+    cp "$ref"/{*.mol,model.inp} .
+    "$solver" -f model.inp -s "$seed" "$@" --export-cpp --out rust
+    for ((step=stride;step<=end;step+=stride));do
+        cmp "$ref/RESTARTS/rng_state$step" "rust/RESTARTS/rng_state$step"
+    done
+    python3 - "$ref" "$end" >>"$run/rounding.tsv" <<'PY'
+from decimal import Decimal
+from pathlib import Path
+import sys
+ref, end = Path(sys.argv[1]), int(sys.argv[2])
+for name in ['copy_numbers_time.dat','bound_pair_time.dat']:
+    src = (ref/'DATA'/name).read_bytes().splitlines()
+    dst = (Path('rust')/name).read_bytes().splitlines()
+    # The stock serial writer can repeat the final observation.
+    if src != dst and src != dst + dst[-1:]:
+        raise ValueError(name)
+diffs = 0
+with (ref/'DATA/trajectory.xyz').open('rb') as cpp, open('rust/trajectory.xyz','rb') as rust:
+    for step in range(end+1):
+        for f in (cpp,rust):
+            if int(next(f)) != 3000 or next(f).strip() != f'iteration: {step}'.encode():
+                raise ValueError('frame header')
+        for row in range(3000):
+            a,b = next(cpp), next(rust)
+            if a == b:
+                continue
+            x,y = a.decode().split(), b.decode().split()
+            if len(x)!=4 or len(y)!=4 or x[0]!=y[0]:
+                raise ValueError('row schema')
+            for axis,u,v in zip('xyz',x[1:],y[1:]):
+                if u != v:
+                    error = abs(Decimal(u)-Decimal(v))
+                    print(Path.cwd().name, step, row//3, row%3, axis, u, v, error, sep='\t')
+                    diffs += 1
+                    if error > Decimal('0.000001'):
+                        raise ValueError('coordinate difference exceeds one printed unit')
+    if rust.read().strip():
+        raise ValueError('unexpected Rust frames')
+print(Path.cwd().name, end+1, 'frames', diffs, 'coordinate differences', file=sys.stderr)
+PY
+)
+trial "$TRACE_JOB" 1 300 homoTrimer 1
+trial "$HEX_JOB" 17 100 hexamer 1 --serial-neighbors
+trial "$SECOND_JOB" 123 800 homoTrimer 10
