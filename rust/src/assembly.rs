@@ -211,10 +211,14 @@ impl Simulation<'_> {
         ((old[0] + old[1]) / d - 1.).abs() < 1e-10
     }
 
-    // Binding one leg does not consume the other leg's encounter
-    // with a third free particle. Its old probability used the two
-    // monomer mobilities, even though the next step sees a dimer.
-    pub(crate) fn prior_monomer_mobility(&self, key: Key) -> Option<f64> {
+    // Either or both particles can have joined a dimer on the last
+    // update. A surviving free end then carries the monomer contribution
+    // to the old kernel. An unchanged partner keeps its own mobility.
+    pub(crate) fn prior_join_mobilities(&self, key: Key) -> impl Iterator<Item = f64> {
+        self.join_candidates(key).into_iter().flatten().flatten()
+    }
+
+    fn join_candidates(&self, key: Key) -> Option<[Option<f64>; 3]> {
         let [t] = self.model.templates.as_slice() else {
             return None;
         };
@@ -229,30 +233,42 @@ impl Simulation<'_> {
         {
             return None;
         }
-        let sizes = key.map(|e| self.complexes.members(e.particle).map_or(1, <[usize]>::len));
-        if sizes != [1, 2] && sizes != [2, 1] {
+        let dimer = key.map(|e| {
+            self.complexes
+                .members(e.particle)
+                .is_some_and(|m| m.len() == 2)
+        });
+        if !dimer[0] && !dimer[1] {
             return None;
         }
-        Some(
-            key.iter()
-                .map(|e| {
-                    t.d[0]
-                        + rotational_diffusion(
-                            distance(t.sites[e.site].offset, [0.; 3]),
-                            t.dr[2],
-                            self.model.dt,
-                            false,
-                        )
-                })
-                .sum(),
-        )
+        let free = key.map(|e| {
+            t.d[0]
+                + rotational_diffusion(
+                    distance(t.sites[e.site].offset, [0.; 3]),
+                    t.dr[2],
+                    self.model.dt,
+                    false,
+                )
+        });
+        let current = |i: usize| {
+            let e = key[i];
+            let m = self.mobility(&self.members(self.slot(e.particle))).ok()?;
+            Some(m.diffuse(distance(m.center, self.position(e)), self.model.dt))
+        };
+        Some([
+            dimer[0].then(|| current(1).map(|y| free[0] + y)).flatten(),
+            dimer[1].then(|| current(0).map(|x| x + free[1])).flatten(),
+            (dimer[0] && dimer[1]).then_some(free[0] + free[1]),
+        ])
+    }
+
+    pub(crate) fn before_join(&self, key: Key, d: f64) -> bool {
+        self.prior_join_mobilities(key)
+            .any(|old| (old / d - 1.).abs() < 1e-10)
     }
 
     fn before_capture(&self, key: Key, d: f64) -> bool {
-        self.before_plane_capture(key, d)
-            || self
-                .prior_monomer_mobility(key)
-                .is_some_and(|old| (old / d - 1.).abs() < 1e-10)
+        self.before_plane_capture(key, d) || self.before_join(key, d)
     }
 
     fn position(&self, e: Endpoint) -> Vec3 {
@@ -881,9 +897,7 @@ impl Simulation<'_> {
         history.retain(|&key @ [a, b], (d, event)| {
             event.probability() < 1.
                 && if frozen[self.slot(b.particle)] {
-                    trial
-                        .prior_monomer_mobility(key)
-                        .is_some_and(|old| (old / *d - 1.).abs() < 1e-10)
+                    trial.before_join(key, *d)
                 } else {
                     !frozen[self.slot(a.particle)] || trial.before_capture(key, *d)
                 }
@@ -1226,6 +1240,32 @@ mod tests {
         .unwrap();
         sim
     }
+    #[test]
+    fn dimer_encounter_recovers_the_mobility_before_either_join() {
+        let mut model = small_model();
+        model.templates[0].copies = 4;
+        model.templates[0].groups[0].0 = 4;
+        let mut sim = parallel(&model, 17);
+        let key = [Endpoint::new(0, 1), Endpoint::new(3, 0)];
+        let bonds = [
+            (Endpoint::new(0, 0), Endpoint::new(1, 1)),
+            (Endpoint::new(2, 0), Endpoint::new(3, 1)),
+        ];
+        let mut earlier = vec![];
+        for prior in [&bonds[..0], &bonds[..1], &bonds[1..]] {
+            sim.complexes =
+                Complexes::build(&model, &sim.particles, prior.iter().copied()).unwrap();
+            earlier.push(sim.encounter_mobility(key).unwrap());
+        }
+        sim.complexes = Complexes::build(&model, &sim.particles, bonds).unwrap();
+        for d in earlier {
+            assert!(sim.before_join(key, d));
+        }
+        assert!(!sim.before_join(key, sim.encounter_mobility(key).unwrap()));
+        assert!(!sim.before_join(key, 1e6));
+        assert!(!sim.before_join([key[0], Endpoint::new(2, 0)], 1.));
+    }
+
     #[test]
     fn serial_neighbors_exclude_a_second_direct_bond() {
         let model = small_model().with_serial_neighbors().unwrap();

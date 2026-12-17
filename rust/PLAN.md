@@ -882,3 +882,23 @@ separate PBS control to find any real non-dimer assemblies. Keep
 association parameters and geometry unchanged. Distinguish growth
 from closure by comparing event bins, loops and graph structure before
 broadening serial support.
+
+### Downstream replay across the primary inventory
+
+Verify the packaged reader on the archived two-segment runs for all
+23 inputs and four seeds. Reconstruct each table and trajectory with
+the Rust join command. Independently segment the raw outputs and check
+the extra observation at step 97 and all continuous observations.
+Convert each final XYZ frame to PDB and check every row against the
+raw frame with the half-cell shift and the PDB rounding precision.
+Retain job provenance and a summary that can be checked offline.
+
+### Encounters shared by two dimers
+
+The 1,000-particle C++ controls exposed four additional weight differences
+at step 200 for seed 123. They occur between two dimers. Reconstruct the
+candidate relative mobility when either or both ends belonged to a
+monomer before the latest join. Test each ordering and compare every
+retained contact against the unmodified reference with an absolute
+weight tolerance of 1e-12. Keep the earlier results as a diagnostic.
+Repeat package, upgrade, release and MPI validation on the corrected code.

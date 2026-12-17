@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N nerdss-data
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+[[ ${LONG_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+job="$root/$LONG_JOB"
+test "$(tail -1 "$job/job.log")" = exit=0
+hostname
+git rev-parse HEAD
+grep '^Testing ' "$job/job.log"
+cp rust/pbs/downstream.{pbs,py} "$run/"
+(cd "$job/package/"*/ && sha256sum --strict --check --quiet SHA256SUMS)
+(cd "$job/source" && sha256sum --strict --check --quiet ../manifest.sha256)
+python3 "$run/downstream.py" "$job" >"$run/results.tsv"
+test "$(wc -l <"$run/results.tsv")" -eq 93
+awk -F '\t' 'NR>1{a+=$6}END{print "cases="NR-1,"atoms="a}' "$run/results.tsv"

@@ -130,3 +130,28 @@ target/debug/nerdss-data centers --ranks 1 "$run/combined"
 Keep merged files outside the source directory. A combined frame uses the one-rank naming convention `0_ITER.cif`. It keeps the cell, positions, entity IDs, site labels and values in rank and row order. Only atom numbers are reassigned, beginning at one. Each site stays with its center. Empty ranks still need a header and terminator. The reader checks the complete selected frame before writing to stdout and uses memory proportional to that frame. Shell redirection can still leave an empty destination if a command fails.
 
 This command accepts the simulator's rank CIF layout. It rejects duplicate entities, orphan sites, different box dimensions and missing ranks. It does not infer missing particles, reconcile conflicting copies, or convert CIF to the historical PDB dialect.
+
+## Verifying the data reader on the primary inventory
+
+Use the ID of a successful [continuation job](TESTING.md#checking-a-committed-candidate).
+The PBS check uses the packaged reader extracted by that job and verifies
+the input and package checksums before processing the data.
+
+```bash
+qsub -v LONG_JOB=313552.bcm11 rust/pbs/downstream.pbs
+```
+
+Job 313553 exercised four seeds for each of the 23 primary models.
+The Rust reader joined counts, complex histograms and XYZ trajectories
+across iteration 97. The independent check in `pbs/downstream.py`
+compared both copies of the split observation, verified one copy in the
+join, and compared all remaining observations with the uninterrupted run.
+This covered 704 joined count observations, 704 histogram observations
+and 280 XYZ frames, including the extra observations at the split.
+
+For each final XYZ frame the reader also produced a PDB at iteration 200.
+The check verified 253,028 ATOM records, including the type in the
+segment field and all three shifted coordinates. It allows half a unit
+of the last printed decimal place plus 1e-9 for rounding. This validates
+the packaged commands with simulator outputs. The original notebooks,
+GUI and MATLAB routines have separate dependencies.

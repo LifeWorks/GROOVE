@@ -355,13 +355,9 @@ fn restore_history(sim: &mut Simulation<'_>, p: &Product, old: History) -> Resul
         // A native re-export omits the consumed contact. Validate an
         // older free-body kernel against the serial survival scalar.
         let (d, event) = recover(d)
-            .or_else(|| prior.prior_monomer_mobility(key).and_then(recover))
+            .or_else(|| prior.prior_join_mobilities(key).find_map(recover))
             .ok_or("invalid assembly encounter survival")?;
-        if !key.iter().any(|e| frozen[sim.slot(e.particle)])
-            || sim
-                .prior_monomer_mobility(key)
-                .is_some_and(|old| (old / d - 1.).abs() < 1e-10)
-        {
+        if !key.iter().any(|e| frozen[sim.slot(e.particle)]) || sim.before_join(key, d) {
             sim.sites.history.insert(key, (d, event));
         }
     }
