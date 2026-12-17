@@ -1,4 +1,4 @@
-//! One bulk product, two distinct sites and no complexes larger than a dimer.
+//! One bulk product and two distinct sites per particle.
 use super::{pairs::list, vector, Simulation};
 use crate::{site_rules::Assembly, Encounter, Endpoint, Result};
 use std::io::{self, Write};
@@ -25,13 +25,11 @@ impl Simulation<'_> {
     pub(super) fn check_serial_assembly(&self) -> Result<()> {
         if self.associations.since != 0
             || self.associations.total > i32::MAX as u64
-            || self.sites.sizes.first() != Some(&self.associations.total)
+            || self.sites.sizes.len() != 20
             || self.sites.rejected.iter().any(|&n| n > i32::MAX as u64)
             || self.population() != self.model.templates[0].copies
-            || self.complexes.groups.iter().any(|g| g.len() != 2)
-            || self.complexes.len() != self.complexes.groups.len()
         {
-            return Err("C++ export requires only monomers and singly bound dimers with complete dimer-only counts and representable cancellation counts".into());
+            return Err("C++ export requires a fixed assembly population and complete, representable event counts".into());
         }
         Ok(())
     }
@@ -49,13 +47,19 @@ impl Simulation<'_> {
                 event,
             ));
         }
+        let mut bonds = vec![vec![]; n];
+        for &(x, y) in &self.complexes.dynamic_bonds {
+            for (src, dst) in [(x, y), (y, x)] {
+                bonds[self.slot(src.particle)].push((src.site, self.slot(dst.particle)));
+            }
+        }
         let mut groups = vec![];
-        let mut ids = vec![0; n];
+        let mut ids = vec![usize::MAX; n];
         for i in 0..n {
-            let mut members = self.members(i);
-            if members[0] != i {
+            if ids[i] != usize::MAX {
                 continue;
             }
+            let mut members = self.members(i);
             if members.len() == 2
                 && self
                     .partner(Endpoint::new(i as u64, rule.sites[0]))
@@ -84,15 +88,9 @@ impl Simulation<'_> {
             let mut free: Vec<_> = (0..2).filter(|&j| partners[j].is_none()).collect();
             free.sort_by_key(|&j| self.sites.order[i][j]);
             list(out, &free)?;
-            if let Some((site, peer)) = partners
-                .iter()
-                .enumerate()
-                .find_map(|(j, b)| b.map(|e| (j, e)))
-            {
-                writeln!(out, "1 {site}\n1 {}", self.slot(peer.particle))?;
-            } else {
-                writeln!(out, "0\n0")?;
-            }
+            let (bound, peers): (Vec<_>, Vec<_>) = bonds[i].iter().copied().unzip();
+            list(out, &bound)?;
+            list(out, &peers)?;
             writeln!(out, "2")?;
             for (j, partner) in partners.into_iter().enumerate() {
                 let abs = if partner.is_some() { 2 } else { j };
@@ -125,13 +123,21 @@ impl Simulation<'_> {
             writeln!(out, "1 {k}\n1 0")?;
         }
         let total = self.associations.total;
+        let loops = self.complexes.len() + count - n;
         let [partner, system, span, displace] = self.sites.rejected;
         writeln!(
             out,
-            "0\n#Observables\n0\n#counterArrays.NLoops .nCancels\n0 {partner} {system} 0 {displace} 0 {span} {total} 20"
+            "0\n#Observables\n0\n#counterArrays.NLoops .nCancels\n{loops} {partner} {system} 0 {displace} 0 {span} {total} 20"
         )?;
-        for first in [total, 0, 0] {
-            writeln!(out, "{first}{}", " 0".repeat(19))?;
+        for (i, v) in self.sites.sizes.iter().enumerate() {
+            if i > 0 {
+                write!(out, " ")?;
+            }
+            write!(out, "{v}")?;
+        }
+        writeln!(out)?;
+        for _ in 0..2 {
+            writeln!(out, "0{}", " 0".repeat(19))?;
         }
         writeln!(
             out,

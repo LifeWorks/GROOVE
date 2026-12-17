@@ -1,0 +1,53 @@
+#!/bin/bash
+#PBS -N nerdss-ashist
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Inspect the stock writer after the same three-body control at other seeds.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${VOLUME_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+ref="$root/$VOLUME_JOB"
+hostname
+git rev-parse HEAD
+sha256sum "$exe"
+grep -Fq "$(sha256sum "$exe")" "$ref/job.log"
+cp rust/pbs/assembly_history.pbs "$run/source/"
+for flag in false true;do
+    folder="$run/source/$flag"
+    mkdir "$folder"
+    cp "$ref/third-$flag"/{*.mol,start.txt,cpp.inp} "$folder/"
+    sed 's/nItr = 11/nItr = 51/' "$folder/cpp.inp" > "$folder/model.inp"
+    grep -Fq 'nItr = 51' "$folder/model.inp"
+done
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+echo -e 'flag\tseed\tfirst_chain\tfirst_loop\tlast_bonds' >"$run/history.tsv"
+for flag in false true;do
+    for seed in 123 {1..24};do
+        dir="$run/$flag-$seed"
+        mkdir "$dir"
+        cp "$flag"/{*.mol,start.txt,model.inp} "$dir/"
+        (cd "$dir" && timeout 10s "$exe" -f model.inp -c start.txt -s "$seed" >cpp.log 2>&1)
+        grep -Fxq 'End simulation' "$dir/cpp.log"
+        awk -v f="$flag" -v s="$seed" -v OFS='\t' '
+            NR>1 && $2>=2 && !growth {growth=NR-2}
+            NR>1 && $3>0 && !loop {loop=NR-2}
+            END{if(NR!=53)exit 1; print f,s,growth+0,loop+0,$2}
+        ' "$dir/DATA/bound_pair_time.dat" >>"$run/history.tsv"
+    done
+done
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+awk 'NR>1 {chains+=($3>0); loops+=($4>0)} END{print "cases",NR-1,"chains",chains,"loops",loops}' "$run/history.tsv"

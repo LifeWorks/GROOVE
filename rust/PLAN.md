@@ -872,3 +872,13 @@ Compare every saved update of the eight 311598 controls on PBS,
 including the 1,000-body populations. Add local capture, release,
 pose corruption, bond order and history tests. Keep serial export
 disabled until a paired restart is verified with the C++ executable.
+
+### Extended two-site histories
+
+Use the original three-particle bound volume test (311830) with the
+serial exclusion flag both enabled and disabled. Check each saved
+update, including surviving encounters on an earlier dimer. Use a
+separate PBS control to find any real non-dimer assemblies. Keep
+association parameters and geometry unchanged. Distinguish growth
+from closure by comparing event bins, loops and graph structure before
+broadening serial support.

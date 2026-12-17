@@ -1027,6 +1027,151 @@ mod assembly {
         }
     }
 
+    fn three_body(tmp: &Temp, flag: bool) -> Model {
+        let source =
+            fs::read_to_string(format!("tests/fixtures/bound_volume/third-{flag}.inp")).unwrap();
+        fs::write(tmp.input(), source.replace("nItr = 11", "nItr = 51")).unwrap();
+        Model::load(tmp.input()).unwrap()
+    }
+
+    #[test]
+    fn serial_chain_and_ring_keep_bond_order_and_loop_counts() {
+        for (flag, seed, joined) in [(false, 22, 4), (true, 7, 7)] {
+            let tmp = Temp::case("homoTrimer");
+            let model = three_body(&tmp, flag);
+            for step in [joined, joined + 1] {
+                let pair = Path::new(SERIAL).join(format!("{flag}-{seed}-{step}"));
+                let path = pair.with_extension("txt");
+                let mut sim =
+                    Simulation::import_cpp_with_rng(&model, &path, pair.with_extension("bin"))
+                        .unwrap();
+                assert_eq!(sim.complex_count(), 1);
+                assert_eq!(sim.links().count(), 2 + usize::from(step > joined));
+                assert_eq!(sim.association_count(), 2);
+                let out = tmp.0.join(format!("step{step}"));
+                sim.run_to_with_cpp(step, &out).unwrap();
+                let original = fs::read_to_string(&path).unwrap();
+                let exported = fs::read_to_string(out.join("restart.dat")).unwrap();
+                let ordered = |s: &str| {
+                    s.split_once("#counterArrays.bindPairList")
+                        .unwrap()
+                        .1
+                        .split_whitespace()
+                        .map(str::to_string)
+                        .collect::<Vec<_>>()
+                };
+                assert_eq!(ordered(&original), ordered(&exported));
+                let mut other = Simulation::import_cpp_with_rng(
+                    &model,
+                    out.join("restart.dat"),
+                    out.join("rng_state"),
+                )
+                .unwrap();
+                for _ in step..50 {
+                    sim.step().unwrap();
+                    other.step().unwrap();
+                }
+                assert_eq!(other.association_count(), 2);
+                assert_eq!(other.links().count(), 3);
+                let last = tmp.0.join(format!("last{step}"));
+                other.run_to_with_cpp(50, &last).unwrap();
+                let native = Simulation::restore(&model, last.join("restart.rsdat")).unwrap();
+                assert_eq!(native.snapshot(), other.snapshot());
+                let control = tmp.0.join(format!("control{step}"));
+                sim.run_to_with_cpp(50, &control).unwrap();
+                for file in ["rng_state", "final_coords.xyz", "bound_pair_time.dat"] {
+                    assert_eq!(
+                        fs::read(last.join(file)).unwrap(),
+                        fs::read(control.join(file)).unwrap()
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn serial_dimer_retains_another_sites_survival_probability() {
+        let tmp = Temp::case("homoTrimer");
+        let model = three_body(&tmp, true);
+        let fixtures = Path::new(SERIAL);
+        let mut direct =
+            Simulation::with_coordinates(&model, 11, "tests/fixtures/bound_volume/third-true.txt")
+                .unwrap();
+        let start = tmp.0.join("start");
+        direct.run_to_with_cpp(3, &start).unwrap();
+        assert_eq!(direct.links().count(), 1);
+        let native = Simulation::restore(&model, start.join("restart.rsdat")).unwrap();
+        assert_eq!(native.snapshot(), direct.snapshot());
+        let imported = Simulation::import_cpp_with_rng(
+            &model,
+            fixtures.join("true-11-3.txt"),
+            fixtures.join("true-11-3.bin"),
+        )
+        .unwrap();
+        let converted = Simulation::import_cpp_with_rng(
+            &model,
+            start.join("restart.dat"),
+            start.join("rng_state"),
+        )
+        .unwrap();
+        for (i, mut resumed) in [direct, native, imported, converted]
+            .into_iter()
+            .enumerate()
+        {
+            for step in 4..=8 {
+                resumed.step().unwrap();
+                assert_eq!(
+                    resumed.links().count(),
+                    match step {
+                        4..=6 => 1,
+                        7 => 2,
+                        _ => 3,
+                    },
+                    "{i} step {step}"
+                );
+            }
+            let dest = tmp.0.join(format!("continued{i}"));
+            resumed.run_to_with_cpp(50, &dest).unwrap();
+            assert_eq!(
+                fs::read(dest.join("rng_state")).unwrap(),
+                fs::read(fixtures.join("true-11-50.bin")).unwrap()
+            );
+            assert_eq!(
+                fs::read(dest.join("final_coords.xyz")).unwrap(),
+                fs::read(fixtures.join("true-11-final.txt")).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn serial_ring_rejects_topology_and_event_corruption() {
+        let tmp = Temp::case("homoTrimer");
+        let path = Path::new(SERIAL).join("false-22-5.txt");
+        assert!(Simulation::import_cpp(&three_body(&tmp, true), &path, 123).is_err());
+        let model = three_body(&tmp, false);
+        let source = fs::read_to_string(path).unwrap();
+        let bad = tmp.0.join("altered.dat");
+        for (from, to) in [
+            ("1 0 0 0 0 0 0 2 20", "0 0 0 0 0 0 0 2 20"),
+            (
+                "1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+                "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+            ),
+            (
+                "1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+                "1 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+            ),
+            ("\n3 0 2 1\n", "\n3 0 2 2\n"),
+            ("\n 0 2 1\n", "\n 0 2 2\n"),
+            ("\n2 0 1\n2 2 1\n", "\n2 0 0\n2 2 1\n"),
+        ] {
+            let changed = source.replacen(from, to, 1);
+            assert_ne!(changed, source);
+            fs::write(&bad, changed).unwrap();
+            assert!(Simulation::import_cpp(&model, &bad, 123).is_err(), "{from}");
+        }
+    }
+
     #[test]
     fn assembly_cancellation_order_is_preserved() {
         let tmp = Temp::case("hexamer");

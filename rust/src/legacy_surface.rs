@@ -27,6 +27,7 @@ impl Surface {
             angles: self.serial_angles,
             normals: [[0., 0., 1.]; 2],
             range: 1.1,
+            exclude_bound: false,
             cooperation: 1.,
         }
         .text(model)

@@ -77,7 +77,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site dimers and single-rule implicit surfaces. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site assemblies and single-rule implicit surfaces. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -913,7 +913,7 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
 Use one stateless soluble species with two distinct sites, one
 unconditional reversible product and a reflecting box. The exchange
-files can represent monomers and singly linked dimers in this mode.
+files can represent monomers, dimers, chains and rings in this mode.
 Use the same original input, including the geometry, intrinsic rates,
 displacement limit and template order. The example resumes at capture,
 writes at release and reopens the release file.
@@ -931,13 +931,28 @@ target/debug/nerdss-rs -f "$model" --template-dir "$templates" \
 
 The importer restores the sampling order of bonds and free sites and
 checks the mobility, pose, reciprocal links, counts and contact records.
-This mode requires the complete association history to consist of dimer
-formations. The exporter checks the limit at every save. If a larger
-component forms, serial export can stop a run even after that component
-dissociates. Resume from the most recent `restart.rsdat` without
-`--export-cpp`. Use native checkpoints throughout for larger assemblies,
-multiple reaction products, conditional rates, transition tracking and
-cluster overlap checks. See [the comparisons](TESTING.md#two-site-assembly-restarts).
+For example, resume an open chain at step 4 and close a ring on step 5.
+
+```bash
+target/debug/nerdss-rs -f rust/tests/fixtures/bound_volume/third-false.inp \
+    --template-dir sample_inputs/VALIDATE_SUITE/homoTrimer \
+    --import-cpp "$d/false-22-4.txt" --cpp-rng "$d/false-22-4.bin" \
+    --export-cpp --out "$work/chain"
+```
+
+The second join increments the growth bin. Closing a ring within the
+same component increases the loop count and leaves the join count at
+two. Keep the same `excludeVolumeBound` setting on reload. A free site
+on a newly formed dimer may still have a surviving encounter. Rust
+retains the previous probability when the relative mobility changes.
+This can change seeded paths compared with earlier Rust versions.
+The original three-particle tests include two starts with overlapping
+free sites. Rust rejects such supplied coordinates. Use the first
+completed C++ checkpoint and its matching GSL file for those cases.
+
+Tests cover growth and closure in three-particle systems. Continue
+using native checkpoints for multiple products, conditional rates,
+transition tracking and cluster overlap checks. See [the comparisons](TESTING.md#two-site-assembly-restarts).
 
 ### Single-rule implicit surface restarts
 
@@ -981,7 +996,7 @@ change later events. See the [paired comparisons](TESTING.md#single-rule-implici
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) with complete association counters.
-- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and a history of only dimer formations.
+- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and one reversible product in a box.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.

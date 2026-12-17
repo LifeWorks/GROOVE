@@ -1761,3 +1761,49 @@ and with two ranks using local contacts. Compare all generated files
 against serial Rust. Packages include the same `example/assembly` pair
 and test reloading the exported release at step 2. The MPI package
 also runs the two-rank contact check after extraction.
+
+#### Chain growth and ring closure
+
+Run from the repository root. Replace the build, sites, bound-volume
+and history IDs with the corresponding completed PBS jobs.
+
+```bash
+cargo test -j1 --locked --offline --test coupled assembly::serial_ -- --test-threads=1
+qsub -v SOURCE_JOB=311340.bcm11,VOLUME_JOB=311830.bcm11 rust/pbs/assembly_history.pbs
+qsub -v SOURCE_JOB=311340.bcm11,HISTORY_JOB=313531.bcm11,SITES_JOB=311598.bcm11 rust/pbs/assembly_restart.pbs
+qsub rust/pbs/mpi.pbs
+```
+
+Job 313531 runs 50 original serial controls for 50 updates each.
+It uses seeds 1 through 24 and 123 for each bound-volume setting.
+Six controls gained a second join. Each closed the ring one step later.
+
+| excludeVolumeBound | Seed and second join step |
+| --- | --- |
+| false | 7 at 9, 22 at 4 |
+| true | 7 at 7, 11 at 7, 17 at 32, 24 at 43 |
+
+Supplying HISTORY_JOB adds the six growing chains and both seed 123
+controls to the eight earlier cases. Import each of their 50 checkpoints
+for 480 imports in total. Require 48 three-way C++ reload comparisons,
+including the steps immediately before, during and after each second
+join. The two seed 7 inputs have overlapping free sites. Check the
+fresh-run rejection, then generate scheduled exports from C++ step 1.
+For every other case check a fresh Rust run against the original final
+XYZ and each scheduled RNG file.
+
+The serial_assembly fixtures store unmodified text and GSL files from
+the named runs in 313531. For seed 11, preserve a free site's encounter
+when its other site binds. Check the initial survival probability using
+monomer mobility and evaluate the next density ratio using dimer
+mobility. The test resumes at step 3, checks the joins through step 8
+and compares the final coordinates and RNG with the original step 50.
+Also reject an invalid loop count, an inconsistent histogram, a join
+requiring four bodies in a three-body system, duplicated members,
+damaged bond references and a changed exclusion flag.
+
+MPI compares the step 4 chain and step 3 encounter with serial Rust
+through step 10 on four replicated ranks and two local-contact ranks.
+After package extraction, run `example/chain`, read the ring exported at
+step 5 and compare final coordinates and RNG. The MPI package repeats
+the chain with two ranks and compares the full output directory.

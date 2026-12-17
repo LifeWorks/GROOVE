@@ -34,6 +34,30 @@ for name in "${names[@]}";do
     if [[ -f "$ref/$name/start.txt" ]];then cp "$ref/$name/start.txt" "$folder/";fi
     cp "$ref/$name/DATA"/{final_coords.xyz,copy_numbers_time.dat,bound_pair_time.dat} "$folder/"
 done
+declare -A growth
+if [[ -n ${HISTORY_JOB:-} ]];then
+    [[ $HISTORY_JOB =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    ref="$root/$HISTORY_JOB"
+    test "$(tail -1 "$ref/job.log")" = exit=0
+    grep -Fq "$(sha256sum "$exe" | cut -d' ' -f1)" "$ref/job.log"
+    cp "$ref/history.tsv" "$run/source/"
+    while read -r flag seed chain loop last;do
+        if [[ $flag == flag ]];then continue;fi
+        [[ $flag == true || $flag == false ]]
+        [[ $seed =~ ^[0-9]+$ && $chain =~ ^[0-9]+$ && $loop =~ ^[0-9]+$ ]]
+        if ((chain==0 && seed!=123));then continue;fi
+        if ((chain>0));then test "$loop" -eq "$((chain+1))";fi
+        name="$flag-$seed"
+        names+=("$name")
+        growth[$name]=$chain
+        folder="$run/source/$name"
+        mkdir "$folder"
+        cp -r "$ref/$name"/{*.mol,start.txt,RESTARTS} "$folder/"
+        cp "$ref/$name/model.inp" "$folder/cpp.inp"
+        cp "$ref/$name/DATA"/{final_coords.xyz,copy_numbers_time.dat,bound_pair_time.dat} "$folder/"
+    done <"$run/source/history.tsv"
+    test "${#names[@]}" -eq 16
+fi
 cd "$run/source"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --bin nerdss-rs --release --offline --locked -j1
@@ -43,22 +67,33 @@ trial() (
     local name=$1 step=$2 dest="$run/$1/$2"
     cd "$run/source/$name"
     local fresh="$run/$name/fresh"
-    if [[ $step == 1 ]];then
-        local args=(-f cpp.inp -s 123 --export-cpp --out "$fresh")
-        if [[ -f start.txt ]];then args+=(-c start.txt);fi
-        "$serial" "${args[@]}"
-        cmp final_coords.xyz "$fresh/final_coords.xyz"
-    fi
-    cmp "RESTARTS/rng_state$step" "$fresh/RESTARTS/rng_state$step"
     "$serial" -f cpp.inp --import-cpp "RESTARTS/restart$step.dat" --cpp-rng "RESTARTS/rng_state$step" --out "$dest"
-    cmp "RESTARTS/rng_state10" "$dest/rng_state"
+    cmp "RESTARTS/rng_state$end" "$dest/rng_state"
     cmp final_coords.xyz "$dest/final_coords.xyz"
     for table in copy_numbers_time.dat bound_pair_time.dat;do
-        awk -v n="$step" 'NR==1 || (NR>=n+2 && NR<=12)' "$table" | cmp - "$dest/$table"
+        awk -v n="$step" -v end="$end" 'NR==1 || (NR>=n+2 && NR<=end+2)' "$table" | cmp - "$dest/$table"
     done
     "$serial" -f cpp.inp -r "$dest/restart.rsdat" --out "$dest-readback"
     cmp "$dest/restart.rsdat" "$dest-readback/restart.rsdat"
-    if [[ $step == 1 || $step == 2 || $step == 5 ]];then
+    if [[ $step == 1 ]];then
+        local args=(-f cpp.inp -s "$seed" --export-cpp --out "$fresh")
+        if [[ -f start.txt ]];then args+=(-c start.txt);fi
+        if [[ $seed == 7 ]];then
+            # C++ allows overlapping starting sites in this control.
+            # Confirm the Rust diagnostic and continue from C++ step 1.
+            if "$serial" "${args[@]}" >"$run/$name/initial.log" 2>&1;then exit 1;fi
+            grep -Fq 'overlapping free sites in supplied coordinates' "$run/$name/initial.log"
+            test ! -e "$fresh"
+            "$serial" -f cpp.inp --import-cpp RESTARTS/restart1.dat --cpp-rng RESTARTS/rng_state1 --export-cpp --out "$fresh"
+        else
+            "$serial" "${args[@]}"
+        fi
+        cmp final_coords.xyz "$fresh/final_coords.xyz"
+    fi
+    if [[ $seed != 7 || $step != 1 ]];then
+        cmp "RESTARTS/rng_state$step" "$fresh/RESTARTS/rng_state$step"
+    fi
+    if [[ $step == "$early" || $step == "$middle" || $step == "$late" ]];then
         "$serial" -f cpp.inp --import-cpp "RESTARTS/restart$step.dat" --cpp-rng "RESTARTS/rng_state$step" \
             --until "$step" --export-cpp --out "$dest-export"
         "$serial" -f cpp.inp --import-cpp "$dest-export/restart.dat" --cpp-rng "$dest-export/rng_state" --out "$dest-return"
@@ -90,7 +125,17 @@ failed=0
 count=0
 for name in "${names[@]}";do
     mkdir -p "$run/$name"
-    for step in {1..10};do
+    seed=123 end=10 early=1 middle=2 late=5
+    if [[ -v growth[$name] ]];then
+        seed=${name##*-}
+        end=50
+        if ((growth[$name]>0));then
+            middle=${growth[$name]}
+            early=$((middle-1))
+            late=$((middle+1))
+        fi
+    fi
+    for ((step=1;step<=end;step++));do
         count=$((count+1))
         set +e
         trial "$name" "$step" >"$run/$name/$step.log" 2>&1
@@ -106,7 +151,7 @@ for name in "${names[@]}";do
 done
 sha256sum --strict --check --quiet "$run/manifest.sha256"
 echo "imports=$count failures=$failed"
-test "$count" -eq 80
+test "$count" -eq "$((80+50*(${#names[@]}-8)))"
 test "$failed" -eq 0
 echo "paired reloads=$(wc -l <"$run/paired")"
-test "$(wc -l <"$run/paired")" -eq 24
+test "$(wc -l <"$run/paired")" -eq "$((3*${#names[@]}))"

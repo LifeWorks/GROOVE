@@ -26,7 +26,8 @@ cp --parents rust/tests/fixtures/rng/schedule.inp sample_inputs/RefinedGagSphere
 cp --parents rust/tests/fixtures/rigid/labeled/* rust/tests/fixtures/rigid/short.inp rust/tests/fixtures/rigid/serial/{frame.txt,frame.bin} "$run/source/"
 cp --parents rust/tests/fixtures/state_pair/chance.{inp,txt} rust/tests/fixtures/labeled_pair/* "$run/source/"
 cp --parents rust/tests/fixtures/point_types/B.mol rust/tests/fixtures/flat_many/* rust/tests/fixtures/flat_free/{A.mol,*.inp,wall.txt} "$run/source/"
-cp --parents rust/tests/fixtures/serial_assembly/hexamer-1.{txt,bin} "$run/source/"
+cp --parents rust/tests/fixtures/bound_volume/third-{false,true}.inp "$run/source/"
+cp --parents rust/tests/fixtures/serial_assembly/{hexamer-1,false-22-4,true-11-3}.{txt,bin} "$run/source/"
 cp --parents rust/tests/fixtures/serial_implicit/{box,rod}-1.{txt,bin} "$run/source/"
 cp --parents rust/tests/fixtures/implicit/{cycle.inp,cycle.txt,population.inp} rust/tests/fixtures/sphere_rod/large-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/*.mol sample_inputs/testAdd/sphere/{A,M}.mol "$run/source/"
 cp --parents rust/tests/fixtures/pair/{*.mol,short.inp,contact.txt} rust/tests/fixtures/turnover/bound_parent.{inp,txt} rust/tests/fixtures/sites/{hexamer-cycle,homoTrimer-contact}.{inp,txt} sample_inputs/VALIDATE_SUITE/{homoTrimer,clock_model,hexamer}/*.mol "$run/source/"
@@ -243,6 +244,14 @@ args=(-f "$run/models/hexamer-cycle/model.inp" --import-cpp "$checkpoint.txt"
 compare_segment assembly-exchange "${args[@]}"
 "${launch[@]}" -np 2 "$parallel" "${args[@]}" --local-contacts --out "$run/results/assembly-exchange-local"
 diff -qr "$run/results/assembly-exchange-serial" "$run/results/assembly-exchange-local"
+for case_id in false-22-4 true-11-3;do
+    checkpoint="$base/serial_assembly/$case_id"
+    args=(-f "$base/bound_volume/third-${case_id%%-*}.inp" --template-dir "$templates/homoTrimer"
+          --import-cpp "$checkpoint.txt" --cpp-rng "$checkpoint.bin" --export-cpp)
+    compare_segment "$case_id" "${args[@]}"
+    "${launch[@]}" -np 2 "$parallel" "${args[@]}" --local-contacts --out "$run/results/$case_id-local"
+    diff -qr "$run/results/$case_id-serial" "$run/results/$case_id-local"
+done
 for key in box rod;do
     name=cycle
     if [[ "$key" == rod ]];then name=large-cycle;fi

@@ -170,7 +170,7 @@ impl Model {
 }
 
 impl<'a> Simulation<'a> {
-    /// Import supported serial points, independent bodies, two-site dimers or a single implicit surface rule.
+    /// Import supported serial points, independent bodies, two-site assemblies or a single implicit surface rule.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
         Self::import_with_rng(model, path.as_ref(), Rng::new(seed))

@@ -1,4 +1,4 @@
-//! Serial text checkpoints for points, bodies, two-site dimers and single-rule implicit surfaces.
+//! Serial text checkpoints for points, bodies, two-site assemblies and single-rule implicit surfaces.
 //! Use the field order in src/io/write_restart.cpp at the serial baseline.
 use crate::{input::Vec3, Result, Simulation};
 use std::{
@@ -23,7 +23,7 @@ impl Simulation<'_> {
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
     /// intervals. Supports a single reversible implicit surface rule,
-    /// two-site monomers and dimers with a single product in a box,
+    /// two-site chains and rings with a single product in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original

@@ -211,6 +211,50 @@ impl Simulation<'_> {
         ((old[0] + old[1]) / d - 1.).abs() < 1e-10
     }
 
+    // Binding one leg does not consume the other leg's encounter
+    // with a third free particle. Its old probability used the two
+    // monomer mobilities, even though the next step sees a dimer.
+    pub(crate) fn prior_monomer_mobility(&self, key: Key) -> Option<f64> {
+        let [t] = self.model.templates.as_slice() else {
+            return None;
+        };
+        let assembly = self.model.assembly.as_ref()?;
+        if t.sites.len() != 2
+            || assembly.local
+            || assembly.products.len() != 1
+            || self.model.changing_assembly()
+            || self.model.sphere_radius().is_some()
+            || key.iter().any(|&e| self.partner(e).is_some())
+            || self.complexes.owner(key[0].particle) == self.complexes.owner(key[1].particle)
+        {
+            return None;
+        }
+        let sizes = key.map(|e| self.complexes.members(e.particle).map_or(1, <[usize]>::len));
+        if sizes != [1, 2] && sizes != [2, 1] {
+            return None;
+        }
+        Some(
+            key.iter()
+                .map(|e| {
+                    t.d[0]
+                        + rotational_diffusion(
+                            distance(t.sites[e.site].offset, [0.; 3]),
+                            t.dr[2],
+                            self.model.dt,
+                            false,
+                        )
+                })
+                .sum(),
+        )
+    }
+
+    fn before_capture(&self, key: Key, d: f64) -> bool {
+        self.before_plane_capture(key, d)
+            || self
+                .prior_monomer_mobility(key)
+                .is_some_and(|old| (old / d - 1.).abs() < 1e-10)
+    }
+
     fn position(&self, e: Endpoint) -> Vec3 {
         let p = &self.particles[self.slot(e.particle)];
         std::array::from_fn(|k| p.center[k] + p.offsets[e.site][k])
@@ -716,9 +760,9 @@ impl Simulation<'_> {
                 if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, prev))) =
                     (&k, self.sites.history.get(&key))
                 {
-                    if self.before_plane_capture(key, old)
-                        && (old / d - 1.).abs() >= 1e-10
+                    if (old / d - 1.).abs() >= 1e-10
                         && r < kernel.cutoff()
+                        && self.before_capture(key, old)
                     {
                         let r = r.max(kernel.radius());
                         let w = prev.weight()
@@ -836,8 +880,13 @@ impl Simulation<'_> {
         let mut history = std::mem::take(&mut trial.sites.history);
         history.retain(|&key @ [a, b], (d, event)| {
             event.probability() < 1.
-                && !frozen[self.slot(b.particle)]
-                && (!frozen[self.slot(a.particle)] || trial.before_plane_capture(key, *d))
+                && if frozen[self.slot(b.particle)] {
+                    trial
+                        .prior_monomer_mobility(key)
+                        .is_some_and(|old| (old / *d - 1.).abs() < 1e-10)
+                } else {
+                    !frozen[self.slot(a.particle)] || trial.before_capture(key, *d)
+                }
         });
         trial.sites.history = history;
         for (members, next) in moves {
@@ -1141,7 +1190,7 @@ impl Simulation<'_> {
                 return Err("invalid survivor endpoints".into());
             }
             let expected = self.encounter_mobility([a, b])?;
-            if (expected / d - 1.).abs() > 1e-8 && !self.before_plane_capture([a, b], d) {
+            if (expected / d - 1.).abs() > 1e-8 && !self.before_capture([a, b], d) {
                 return Err("invalid encounter mobility".into());
             }
         }

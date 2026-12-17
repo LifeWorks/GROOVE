@@ -11,6 +11,7 @@ pub(super) struct Rule<'a> {
     pub angles: [Option<f64>; 5],
     pub normals: [Vec3; 2],
     pub range: f64,
+    pub exclude_bound: bool,
     pub cooperation: f64,
 }
 
@@ -41,7 +42,7 @@ impl Rule<'_> {
         for [x, y, z] in self.normals {
             write!(out, "\n{x:.20e} {y:.20e} {z:.20e}").unwrap();
         }
-        out.push_str("\n0\n0\n");
+        writeln!(out, "\n{}\n0", u8::from(self.exclude_bound)).unwrap();
         for back in [false, true] {
             if back {
                 out.push_str("1 0\n1 0 0 0\n0 \n0\n0\n");

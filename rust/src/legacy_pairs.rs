@@ -587,7 +587,7 @@ pub(super) fn counters(
     max_per_step: u64,
     bonds: u64,
     dimension: usize,
-    rejected: Option<&mut [u64; 4]>,
+    assembly: Option<(&mut crate::assembly::SiteState, usize)>,
 ) -> Result<Associations> {
     let [a, b, c, d, e, f, g, count, width] = rows.fields()?;
     let total = count
@@ -595,29 +595,50 @@ pub(super) fn counters(
         .map_err(|_| "invalid C++ association count")?;
     // The serial text places the span counter after all displacement
     // counters. The native event table lists span before displacement.
-    if let Some(values) = rejected {
+    let is_assembly = assembly.is_some();
+    if let Some((state, loops)) = assembly {
+        if index(a)? != loops {
+            return Err("assembly loop count mismatch".into());
+        }
+        let values = &mut state.rejected;
         for (v, token) in values.iter_mut().zip([b, c, g, e]) {
             *v = token.parse().map_err(|_| "invalid C++ rejection count")?;
             if *v > i32::MAX as u64 {
                 return Err("C++ rejection counter overflow".into());
             }
         }
-    } else if [b, c, e, g] != ["0"; 4] {
+        let bins = rows.fields::<20>()?;
+        let mut sum = 0u64;
+        for (v, token) in state.sizes.iter_mut().zip(bins) {
+            *v = token.parse().map_err(|_| "invalid assembly event count")?;
+            sum = sum.checked_add(*v).ok_or("assembly count overflow")?;
+        }
+        if sum != total || (total > 0 && state.sizes[0] == 0) {
+            return Err("inconsistent assembly event bins".into());
+        }
+        for _ in 0..2 {
+            if rows.fields::<20>()? != ["0"; 20] {
+                return Err("unexpected surface event counts".into());
+            }
+        }
+    } else if [a, b, c, e, g] != ["0"; 5] {
         return Err("unexpected C++ rejection count".into());
     }
-    if [a, d, f] != ["0"; 3]
+    if [d, f] != ["0"; 2]
         || width != "20"
         || total < bonds
         || total > iteration.saturating_mul(max_per_step)
     {
         return Err("invalid C++ association counters".into());
     }
-    for row in 0..3 {
-        let first = if row == dimension { count } else { "0" };
-        let mut expected = ["0"; 20];
-        expected[0] = first;
-        if rows.fields()? != expected {
-            return Err("inconsistent C++ association histogram".into());
+    if !is_assembly {
+        for row in 0..3 {
+            let first = if row == dimension { count } else { "0" };
+            let mut expected = ["0"; 20];
+            expected[0] = first;
+            if rows.fields()? != expected {
+                return Err("inconsistent C++ association histogram".into());
+            }
         }
     }
     rows.finish()?;

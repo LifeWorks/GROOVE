@@ -1,4 +1,4 @@
-//! Fixed two-site monomers and dimers from the serial writer.
+//! Fixed two-site chains and rings from the serial writer.
 //! The binding list determines the draw order, independent of slot order.
 use super::{
     binary::{self, close},
@@ -36,7 +36,6 @@ fn rule(model: &Model) -> Result<(&Product, binary::Rule<'_>)> {
         || p.sites[0] == p.sites[1]
         || p.observable.is_some()
         || p.converts
-        || p.exclude_bound
     {
         return Err(unsupported.into());
     }
@@ -58,6 +57,7 @@ fn rule(model: &Model) -> Result<(&Product, binary::Rule<'_>)> {
             ],
             normals: angles.normals,
             range: p.loop_cutoff / p.radius,
+            exclude_bound: p.exclude_bound,
             cooperation: p.serial_cooperation().ok_or(unsupported)?,
         },
     ))
@@ -96,8 +96,8 @@ fn template(mut rows: Rows<'_>, model: &Model) -> Result<()> {
 
 struct Slot {
     group: usize,
-    // Local site and partner slot. The partner site is the other one.
-    bond: Option<(usize, usize)>,
+    // Indexed by local site. The partner site is always the other one.
+    peers: [Option<usize>; 2],
     order: Vec<usize>,
 }
 
@@ -163,22 +163,29 @@ fn particle(
     let free = rows.indices()?;
     let sites = rows.indices()?;
     let peers = rows.indices()?;
-    let (bond, order) = match (free.as_slice(), sites.as_slice(), peers.as_slice()) {
-        ([0, 1] | [1, 0], [], []) => (None, free),
-        ([x], [y], [j]) if *y < 2 && *x == 1 - y && *j < t.copies && *j != i => {
-            (Some((*y, *j)), vec![0, 1])
+    if sites.len() != peers.len() || sites.len() + free.len() != 2 {
+        return Err("inconsistent assembly occupancy".into());
+    }
+    let mut occupied = [None; 2];
+    for (site, j) in sites.into_iter().zip(peers) {
+        if site >= 2 || j >= t.copies || j == i || occupied[site].replace(j).is_some() {
+            return Err("invalid assembly partner list".into());
         }
-        _ => return Err("expected free assembly slot or single bond".into()),
+    }
+    let order = match free.as_slice() {
+        [0, 1] | [1, 0] => free,
+        [x] if *x < 2 && occupied[*x].is_none() => vec![0, 1],
+        [] => vec![0, 1],
+        _ => return Err("invalid assembly free list".into()),
     };
     rows.expect("2")?;
     let mut offsets = Vec::new();
-    for s in 0..2 {
-        let partner = bond.filter(|(site, _)| s == *site);
+    for (s, partner) in occupied.into_iter().enumerate() {
         let abs = if partner.is_some() { 2 } else { s };
         rows.expect(&format!("{abs} {s} 0 0 \0 {}", u8::from(partner.is_some())))?;
         let site = rows.vector()?;
         offsets.push(std::array::from_fn(|k| site[k] - center[k]));
-        if let Some((_, j)) = partner {
+        if let Some(j) = partner {
             rows.expect(&format!("{j} {} 0", 1 - s))?;
         }
     }
@@ -197,7 +204,7 @@ fn particle(
         p,
         Slot {
             group: index(group)?,
-            bond,
+            peers: occupied,
             order,
         },
     ))
@@ -210,34 +217,34 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], first: usize) -> Result<Vec<(Endpoi
         rows.expect("")?;
     }
     let n = index(rows.row()?)?;
-    let mut seen = vec![false; slots.len()];
-    let mut edges = vec![];
+    let mut seen = vec![[false; 2]; slots.len()];
+    let mut edges = Vec::new();
+    let second = 1 - first;
     for id in rows.row()?.split_whitespace() {
         let i = index(id)?;
-        let (site, j) = slots
+        let j = slots
             .get(i)
-            .and_then(|s| s.bond)
+            .and_then(|s| s.peers[first])
             .ok_or("missing assembly bond")?;
-        if seen[i]
-            || seen[j]
-            || site != first
-            || slots[j].bond != Some((1 - site, i))
+        if seen[i][first]
+            || seen[j][second]
+            || slots[j].peers[second] != Some(i)
             || slots[i].group != slots[j].group
         {
             return Err("inconsistent reciprocal assembly bond".into());
         }
-        seen[i] = true;
-        seen[j] = true;
+        seen[i][first] = true;
+        seen[j][second] = true;
         edges.push((
-            Endpoint::new(i as u64, site),
-            Endpoint::new(j as u64, 1 - site),
+            Endpoint::new(i as u64, first),
+            Endpoint::new(j as u64, second),
         ));
     }
     if edges.len() != n
         || slots
             .iter()
             .zip(seen)
-            .any(|(s, used)| used != s.bond.is_some())
+            .any(|(s, used)| used != s.peers.map(|x| x.is_some()))
     {
         return Err("incomplete assembly binding list".into());
     }
@@ -259,7 +266,7 @@ fn groups(mut rows: Rows<'_>, sim: &Simulation<'_>, slots: &[Slot]) -> Result<()
         let dr = rows.vector()?;
         let mut members = rows.indices()?;
         let len = members.len();
-        if index(id)? != group || deleted != "0" || !(1..=2).contains(&len) {
+        if index(id)? != group || deleted != "0" || len == 0 || len > slots.len() {
             return Err("invalid assembly component header".into());
         }
         for &i in &members {
@@ -295,54 +302,66 @@ fn groups(mut rows: Rows<'_>, sim: &Simulation<'_>, slots: &[Slot]) -> Result<()
 }
 
 fn restore_history(sim: &mut Simulation<'_>, p: &Product, old: History) -> Result<()> {
-    // A recorded encounter on the very bond that now exists marks a
-    // capture in this frame. Such particles cannot retain any contacts.
-    // An older dimer can still have a live encounter on its free site.
+    // Contacts are measured before association. Remove newly formed
+    // edges to recover the motion of the two original components.
+    if old.is_empty() {
+        return Ok(());
+    }
+    let mut prior = sim.clone();
     let mut frozen = vec![false; sim.population()];
-    for &[a, b] in old.keys() {
-        if sim.partner(a) == Some(b) {
-            frozen[sim.slot(a.particle)] = true;
-            frozen[sim.slot(b.particle)] = true;
+    let mut keep = vec![];
+    for &(a, b) in &sim.complexes.dynamic_bonds {
+        if old.contains_key(&[a, b]) {
+            for i in sim.members(sim.slot(a.particle)) {
+                frozen[i] = true;
+            }
+        } else {
+            keep.push((a, b));
         }
     }
-    for (key, [r, w, survival]) in old {
-        if sim.iteration == 0 || r < 0. || w < 0. || !(0. ..=1.).contains(&survival) {
+    prior.complexes = Complexes::build(sim.model, &sim.particles, keep)?;
+    for (key @ [a, b], [r, w, survival]) in old {
+        if sim.iteration == 0
+            || r < 0.
+            || w <= 0.
+            || !(0. ..=1.).contains(&survival)
+            || prior.partner(a).is_some()
+            || prior.partner(b).is_some()
+        {
             return Err("invalid assembly contact values".into());
         }
-        let consumed = key.iter().any(|e| frozen[sim.slot(e.particle)]);
-        let d = if consumed {
-            let t = &sim.model.templates[0];
-            let mut relative = 0.;
-            for e in key {
-                let i = sim.slot(e.particle);
-                // A newly attached particle was free at the start of
-                // this step. Reconstruct its mobility before capture.
-                let members = if frozen[i] { vec![i] } else { sim.members(i) };
-                let body = sim.component_body(&members)?;
-                let particle = &sim.particles[i];
-                let pos = std::array::from_fn(|k| particle.center[k] + particle.offsets[e.site][k]);
-                let length = if frozen[i] {
-                    distance(t.sites[e.site].offset, [0.; 3])
-                } else {
-                    distance(body.center, pos)
-                };
-                relative += body.d[0]
-                    + crate::assembly::rotational_diffusion(
-                        length,
-                        body.dr[0],
-                        sim.model.dt,
-                        false,
-                    );
+        if prior.complexes.owner(a.particle) == prior.complexes.owner(b.particle) {
+            // A loop trial uses the local closing rate. It never
+            // becomes a diffusive encounter on the next update.
+            let rate = p.rate(&prior, key).ok_or("missing loop rate")?;
+            if r > p.loop_cutoff * (1. + 1e-8)
+                || w != 1.
+                || !pairs::compatible_survival(false, rate.close, survival)
+            {
+                return Err("invalid serial loop encounter".into());
             }
-            relative
-        } else {
-            sim.encounter_mobility(key)?
-        };
-        let event = sim.site_kernel(p, key, d, p.base_rate())?.weighted(r, w)?;
-        if !pairs::compatible_survival(false, event.probability(), survival) {
-            return Err("invalid assembly encounter survival".into());
+            continue;
         }
-        if !consumed {
+        let d = prior.encounter_mobility(key)?;
+        let recover = |mobility| {
+            let event = prior
+                .site_kernel(p, key, mobility, p.base_rate())
+                .ok()?
+                .weighted(r, w)
+                .ok()?;
+            pairs::compatible_survival(false, event.probability(), survival)
+                .then_some((mobility, event))
+        };
+        // A native re-export omits the consumed contact. Validate an
+        // older free-body kernel against the serial survival scalar.
+        let (d, event) = recover(d)
+            .or_else(|| prior.prior_monomer_mobility(key).and_then(recover))
+            .ok_or("invalid assembly encounter survival")?;
+        if !key.iter().any(|e| frozen[sim.slot(e.particle)])
+            || sim
+                .prior_monomer_mobility(key)
+                .is_some_and(|old| (old / d - 1.).abs() < 1e-10)
+        {
             sim.sites.history.insert(key, (d, event));
         }
     }
@@ -390,29 +409,42 @@ pub(super) fn import<'a, 'b>(
     observations.expect("0")?;
     observations.finish()?;
     let complexes = Complexes::build(model, &particles, links(lists, &slots, product.sites[0])?)?;
-    let mut rejected = [0; 4];
-    let associations = pairs::counters(
-        counters,
-        iteration,
-        (n / 2) as u64,
-        complexes.len() as u64,
-        0,
-        Some(&mut rejected),
-    )?;
-    if associations.total > i32::MAX as u64
-        || (product.off == 0. && associations.total != complexes.len() as u64)
-        || (!product.can_bind() && associations.total > 0)
-    {
-        return Err("impossible cumulative assembly count".into());
-    }
     let mut sites = SiteState {
-        rejected,
         order: slots.iter().map(|s| s.order.clone()).collect(),
         sizes: vec![0; model.event_bins()],
         transitions: crate::transitions::Transitions::new(model, n),
         ..Default::default()
     };
-    sites.sizes[0] = associations.total;
+    // Each non-closing edge reduced the component count by one.
+    let joins: usize = complexes.groups.iter().map(|g| g.len() - 1).sum();
+    let loops = complexes.len() - joins;
+    let associations = pairs::counters(
+        counters,
+        iteration,
+        (n / 2) as u64,
+        joins as u64,
+        0,
+        Some((&mut sites, loops)),
+    )?;
+    // Bin one joins a monomer to a larger component. Subsequent
+    // bins classify the smaller of the two components, by tens from 10.
+    for (bin, &count) in sites.sizes.iter().enumerate() {
+        let minimum = match bin {
+            0 => 2,
+            1 => 3,
+            2..=9 => bin * 2,
+            _ => (bin - 9) * 20,
+        };
+        if count > 0 && n < minimum {
+            return Err("assembly event exceeds fixed population".into());
+        }
+    }
+    if associations.total > i32::MAX as u64
+        || (product.off == 0. && associations.total != joins as u64)
+        || (!product.can_bind() && associations.total > 0)
+    {
+        return Err("impossible cumulative assembly count".into());
+    }
     let mut sim = Simulation {
         model,
         iteration,
