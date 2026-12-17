@@ -77,8 +77,8 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent rigid bodies and reversible pairs. |
-| `--import-cpp FILE --cpp-rng FILE` | Restore supported points, independent rigid bodies or reversible point pairs with their GSL stream. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs and single-rule implicit surfaces. |
+| `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -909,10 +909,48 @@ absolute site coordinates. That subtraction can lose low bits, especially
 for large coordinates. Prefer native restart.rsdat for exact continuation
 or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
+### Single-rule implicit surface restarts
+
+Use the original model, the serial text file and the GSL state from the
+same update. For example, the following starts with one attached body
+at update 1 in a box. It writes both the native and serial formats and
+resumes from the serial pair at update 5.
+
+```bash
+d=rust/tests/fixtures/serial_implicit
+work=$(mktemp -d)
+input=rust/tests/fixtures/implicit/cycle.inp
+templates=sample_inputs/VALIDATE_SUITE/implicit_lipid
+target/debug/nerdss-rs -f "$input" --template-dir "$templates" \
+    --import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin" --export-cpp --until 5 --out "$work/first"
+target/debug/nerdss-rs -f "$input" --template-dir "$templates" \
+    --import-cpp "$work/first/restart.dat" --cpp-rng "$work/first/rng_state" --out "$work/last"
+```
+
+The supported model has one implicit template first, one fixed soluble
+population, a single reversible capture rule and no state changes.
+The carrier in C++ slot zero represents the shared surface. It does
+not add a particle to Rust copy counts. An attachment consumes one free
+surface site. The importer checks the separate free-site count against
+the occupied sites, group records and cumulative capture count.
+
+The v8 box and single-site sphere models rebuild the temporary carrier
+on capture. Their serial writer supplies a valid wall pose. A two-site
+spherical rod uses its stored v22 pose. Older rod snapshots in v8 can
+still resume natively but lack the carrier coordinates for export.
+Use native snapshots for networks with multiple rules or anchors.
+
+**For exact Rust continuation use `restart.rsdat`.** Serial text stores
+absolute site coordinates and can lose precision when restoring offsets.
+The original C++ program can also move the carrier again on its first
+resumed step. Even with its own matched RNG file, resuming in C++ can
+change later events. See the [paired comparisons](TESTING.md#single-rule-implicit-surface-restarts).
+
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
+- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) with complete association counters.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.

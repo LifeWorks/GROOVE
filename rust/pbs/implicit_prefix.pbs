@@ -1,0 +1,107 @@
+#!/bin/bash
+#PBS -N nerdss-ilprefix
+#PBS -l select=1:ncpus=3:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source" "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${RUST_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+cpp="$root/$SOURCE_JOB/bin/nerdss"
+serial="$root/$RUST_JOB/cargo/release/nerdss-rs"
+rev=$(awk '/^testing /{print $2}' "$root/$RUST_JOB/job.log")
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+hostname
+echo "testing $rev"
+sha256sum "$cpp" "$serial"
+grep -Fq "$(sha256sum "$serial")" "$root/$RUST_JOB/job.log"
+base=sample_inputs/VALIDATE_SUITE
+git archive "$rev" "$base/implicit_lipid" "$base/sphere" | tar -x -C "$run/source"
+cp rust/pbs/implicit_prefix.pbs "$run/source/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+probe() (
+    set -e
+    dir="$run/$1-$2"
+    mkdir "$dir"
+    cp "$base/$1"/*.mol "$dir/"
+    sed -E 's/^ *nItr *=.*/    nItr = 5001\n    RNGwrite = true\n    checkPoint = 500/;s/^ *timeWrite *=.*/    timeWrite = 10/;s/^ *trajWrite *=.*/    trajWrite = 500/;s/^ *restartWrite *=.*/    restartWrite = 500/' "$base/$1/$3" >"$dir/input.inp"
+    cd "$dir"
+    grep -q 'nItr = 5001' input.inp
+    timeout 300 "$cpp" -f input.inp -s "$2" >cpp.log 2>&1
+    grep -Fxq 'End simulation' cpp.log
+    "$serial" -f input.inp -s "$2" --export-cpp --out rust >rust.log 2>&1
+    table=copy_numbers_time.dat
+    test "$(wc -l <"DATA/$table")" -eq 503
+    test "$(tail -2 "DATA/$table" | uniq | wc -l)" -eq 1
+    head -n -1 "DATA/$table" >expected
+    # Serial XYZ uses six decimal places. Report exact disagreements
+    # even if an entry differs by just one printed unit.
+    errors=0
+    frames() {
+        python3 -B - "$@" <<'PYTHON'
+from decimal import Decimal
+from pathlib import Path
+import sys
+
+expected = Path("DATA/trajectory.xyz").read_text().splitlines()
+observed = Path(sys.argv[1], "trajectory.xyz").read_text().splitlines()
+width = int(expected[0]) + 2
+assert len(expected) == width * 12 and expected[-width:] == expected[-2*width:-width]
+expected = expected[int(sys.argv[2])//500*width:-width]
+assert len(expected) == len(observed)
+count = 0
+for i, (a,b) in enumerate(zip(expected,observed)):
+    if a == b:
+        continue
+    assert i % width >= 2, (a,b)
+    lhs, rhs = a.split(), b.split()
+    assert len(lhs) == len(rhs) == 4 and lhs[0] == rhs[0], (a,b)
+    for left, right in zip(lhs[1:],rhs[1:]):
+        if left != right:
+            if not count:
+                print(sys.argv[1], "first XYZ difference at", int(sys.argv[2])+500*(i//width),left,right)
+            count += 1
+            assert abs(Decimal(left)-Decimal(right)) <= Decimal("0.000001"), (a,b)
+print(sys.argv[1], "XYZ component differences", count)
+PYTHON
+    }
+    frames rust 0 || errors=1
+    cmp expected "rust/$table" || errors=1
+    cmp DATA/final_coords.xyz rust/final_coords.xyz || errors=1
+    for i in {500..5000..500};do
+        cmp "RESTARTS/rng_state$i" "rust/RESTARTS/rng_state$i" || errors=1
+        dest="continue$i"
+        "$serial" -f input.inp --import-cpp "RESTARTS/restart$i.dat" --cpp-rng "RESTARTS/rng_state$i" \
+            --out "$dest" >"$dest.log" 2>&1
+        cmp RESTARTS/rng_state5000 "$dest/rng_state" || errors=1
+        awk -v row="$((i/10+2))" 'NR==1 || NR>=row' expected | cmp - "$dest/$table" || errors=1
+        frames "$dest" "$i" || errors=1
+    done
+    echo "compared $1 $2 errors=$errors"
+    exit "$errors"
+)
+failed=0
+for geom in implicit_lipid sphere;do
+    file=parms.inp
+    if [[ $geom == sphere ]];then file=parms_sphere.inp;fi
+    pids=()
+    for seed in 123 1 2;do
+        probe "$geom" "$seed" "$file" >"$run/$geom-$seed.log" 2>&1 &
+        pids+=("$!")
+    done
+    for pid in "${pids[@]}";do wait "$pid" || failed=1;done
+    cat "$run/$geom"-*.log
+done
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+test "$failed" -eq 0

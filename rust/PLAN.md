@@ -834,3 +834,25 @@ to matching GSL checkpoints and uninterrupted trajectories. Test
 truncation, incorrect counters, swapped IDs, occupancy, changed rules,
 inconsistent site lists, active capture and release. Before enabling
 export, compare paired C++ reloads with both serial writers on PBS.
+
+### Full-duration implicit surface checks
+
+Run the unmodified box and sphere validation schedules in PBS with
+seeds 123, 1 and 2. Compare a native split at half duration to the full
+seed 123 run byte for byte. Test continuation from the final scheduled
+serial exchange file at 90% of the run for all three seeds. Compare
+recorded counts and the final RNG stream and coordinates. Absolute
+site coordinates in the serial format can lose precision.
+For all samples check that free plus occupied equals both the template
+capacity and the soluble population in their respective columns. Require
+nondecreasing cumulative captures, nondecreasing cumulative releases,
+nonnegative free counts and agreement between pair and copy tables.
+Report each seed separately. These are restart and conservation checks,
+with no distribution estimate from just three samples.
+
+For a differential control at the original surface population sizes,
+use the same three seeds in both languages for 5,000 updates. Preserve
+the physical model and record counts every 10 steps and coordinates
+and RNG every 500. Check the C++ duplicate final count before dropping
+it. Report the first disagreement in counts, positions or RNG for each
+seed. Keep any failed comparison separate from Rust replay results.

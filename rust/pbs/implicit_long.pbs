@@ -1,0 +1,91 @@
+#!/bin/bash
+#PBS -N nerdss-ilfull
+#PBS -l select=1:ncpus=4:mem=4gb
+#PBS -l walltime=00:40:00
+#PBS -j oe
+#PBS -R oe
+# Three full runs and a separate two-part continuation in the same allocation.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source" "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C
+ulimit -c 0
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+case "${GEOMETRY:?}" in
+    box) case_dir=implicit_lipid; file=parms.inp; n=500000; copies=200; capacity=500 ;;
+    sphere) case_dir=sphere; file=parms_sphere.inp; n=1000000; copies=500; capacity=600 ;;
+    *) exit 2 ;;
+esac
+model="sample_inputs/VALIDATE_SUITE/$case_dir"
+hostname
+echo "testing $rev $GEOMETRY"
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/src "$model/$file" \
+    ":(glob)$model/*.mol" | tar -x -C "$run/source"
+cp rust/pbs/implicit_long.pbs "$run/source/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --release --locked --offline -j1 --bins
+sha256sum "$run/cargo/release/nerdss-rs"
+start=$((9*n/10))
+simulate() {
+    local label=$1
+    shift
+    /usr/bin/time -o "$run/$label.time" -f 'wall=%e cpu=%P peak_kib=%M' \
+        "$run/cargo/release/nerdss-rs" -f "$model/$file" --export-cpp --out "$run/$label" "$@"
+}
+pids=()
+for seed in 123 1 2;do
+    (
+        simulate "full$seed" -s "$seed"
+        arch="$run/full$seed/RESTARTS"
+        simulate "resume$seed" --import-cpp "$arch/restart$start.dat" --cpp-rng "$arch/rng_state$start"
+    ) >"$run/$seed.log" 2>&1 &
+    pids+=("$!")
+done
+(
+    simulate first -s 123 --until "$((n/2))"
+    simulate last -r "$run/first/restart.rsdat"
+) >"$run/split.log" 2>&1 &
+pids+=("$!")
+failed=0
+for pid in "${pids[@]}";do wait "$pid" || failed=1;done
+for file in "$run"/*.time;do echo "$(basename "$file") $(cat "$file")";done
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+test "$failed" -eq 0
+for file in restart.rsdat restart.dat rng_state final_coords.xyz;do
+    cmp "$run/full123/$file" "$run/last/$file"
+done
+counts=copy_numbers_time.dat
+pairs=bound_pair_time.dat
+"$run/cargo/release/nerdss-data" join counts "$run"/{first,last}/"$counts" | cmp - "$run/full123/$counts"
+for seed in 123 1 2;do
+    full="$run/full$seed"
+    resume="$run/resume$seed"
+    paste "$full/$counts" "$full/$pairs" | awk -F'[,\t]' -v n="$n" -v p="$copies" -v c="$capacity" -v seed="$seed" '
+      NR==1 {next}
+      {
+        m=(p==200 ? 5 : 4)
+        if (NF!=m+10 || $1!=$(m+1) || (m==5 && $3!=p)) exit 1
+        for(i=2;i<=m;i++) if($i!~/^[0-9]+$/) exit 1
+        if($(m+2)!~/^[0-9]+$/ || $NF!~/^[0-9]+$/) exit 1
+        b=$m+0
+        if(b!=$(m+2) || $2+b!=c || $(m-1)+b!=p) exit 1
+        if($NF<a || $NF-b<r || (NR==2 && (b!=0 || $NF!=0))) exit 1
+        a=$NF+0
+        r=a-b
+        if(b>peak) peak=b
+      }
+      END {
+        if(NR!=n/100+2 || !a || !r) exit 1
+        print "seed",seed,"samples",NR-1,"captures",a,"releases",r,"peak",peak,"last",b
+      }'
+    for file in "$counts" "$pairs";do
+        awk -v row="$((start/100+2))" 'NR==1 || NR>=row' "$full/$file" | cmp - "$resume/$file"
+    done
+    for file in rng_state final_coords.xyz;do cmp "$full/$file" "$resume/$file";done
+done

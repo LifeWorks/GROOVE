@@ -50,6 +50,8 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     rust/tests/fixtures/rigid/labeled/{model.inp,A.mol,B.mol,frame.txt,frame.bin} \
     rust/tests/fixtures/independent/reuse.inp \
     sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol \
+    rust/tests/fixtures/implicit/cycle.inp rust/tests/fixtures/serial_implicit/box-1.{txt,bin} \
+    sample_inputs/VALIDATE_SUITE/implicit_lipid/{B,IL}.mol \
     rust/tests/fixtures/plane/cycle.inp rust/tests/fixtures/serial_plane_pairs/plane-1.{txt,bin} \
     sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol \
     rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
@@ -59,6 +61,9 @@ find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cp LICENSE "$pkg/"
 cp -R rust/tests/fixtures/pair "$pkg/example"
 cp -R rust/tests/fixtures/rigid/labeled "$pkg/example/rigid"
+mkdir "$pkg/example/implicit"
+cp rust/tests/fixtures/implicit/cycle.inp rust/tests/fixtures/serial_implicit/box-1.{txt,bin} \
+    sample_inputs/VALIDATE_SUITE/implicit_lipid/{B,IL}.mol "$pkg/example/implicit/"
 mkdir "$pkg/example/plane" "$pkg/example/population"
 cp -R rust/tests/fixtures/point_types "$pkg/example/"
 cp rust/tests/fixtures/independent/reuse.inp sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol "$pkg/example/population/"
@@ -114,6 +119,9 @@ Resume the planar example from a matching C++ checkpoint and random state.
 The text checkpoint contains zero bytes. Copy the file without conversion.
     p=example/plane
     bin/nerdss-rs -f "$p/cycle.inp" --import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin" --export-cpp --out planar
+Resume the single-rule implicit surface at its first capture.
+    d=example/implicit
+    bin/nerdss-rs -f "$d/cycle.inp" --import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin" --export-cpp --out surface
 Resume an independent rigid body example with labels on multiple sites.
     r=example/rigid
     bin/nerdss-rs -f "$r/model.inp" --import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin" --export-cpp --out rotating
@@ -187,6 +195,19 @@ bin/nerdss-rs "${plane[@]}" --import-cpp "$run/planar-prefix/restart.dat" \
     --cpp-rng "$run/planar-prefix/rng_state" --out "$run/planar-legacy"
 diff -qr "$run/planar-native" "$run/planar-legacy"
 cmp "$run/planar/restart.rsdat" "$run/planar-native/restart.rsdat"
+d=example/implicit
+surface=(-f "$d/cycle.inp" --export-cpp)
+bound=(--import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin")
+bin/nerdss-rs "${surface[@]}" "${bound[@]}" --out "$run/surface"
+checkpoint="$run/surface/RESTARTS"
+bin/nerdss-rs "${surface[@]}" --import-cpp "$checkpoint/restart2.dat" \
+    --cpp-rng "$checkpoint/rng_state2" --out "$run/released"
+for file in final_coords.xyz rng_state;do cmp "$run/surface/$file" "$run/released/$file";done
+if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+        ./bin/nerdss-rs-mpi "${surface[@]}" "${bound[@]}" --local-motion --out "$run/surface-mpi"
+    diff -qr "$run/surface" "$run/surface-mpi"
+fi
 for model in point_types/states population/reuse;do
     key=${model##*/}
     opts=(-f "example/$model.inp" --export-cpp --print-system-info)

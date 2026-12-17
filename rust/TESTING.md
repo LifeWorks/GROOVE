@@ -1616,3 +1616,107 @@ symbol names still differed. The package comparison checks both archive
 bytes and the results of resuming a two-rank planar simulation. It also
 matches the named series selected from the rank histograms with the
 global serial histogram and the summed rank count columns.
+
+### Single-rule implicit surface restarts
+
+The fixtures in `rust/tests/fixtures/serial_implicit` are unmodified
+`RESTARTS/restart{1,2}.dat` and `RESTARTS/rng_state{1,2}` files from
+the C++ reference jobs below. The text records contain NUL state names.
+Keep both files binary-safe. The controls use seed 123, a capture at
+update 1 and release at update 2.
+
+| Prefix | Reference job | Directory | Model |
+| --- | --- | --- | --- |
+| box | 311620.bcm11 | cycle | Box with a two-site rod |
+| sphere | 311622.bcm11 | cycle | Single offset site in a sphere |
+| rod | 311667.bcm11 | large-cycle | Two-site rod in a sphere |
+
+```bash
+cargo test -j1 --offline --locked --test coupled -- --test-threads=1 implicit:: sphere_rod::spherical_carrier_checkpoint
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/implicit.pbs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/sphere.pbs
+qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/sphere_rod.pbs
+qsub -v SOURCE_JOB=311340.bcm11,ROD_JOB=311667.bcm11,BOX_JOB=311620.bcm11,SPHERE_JOB=311622.bcm11 rust/pbs/implicit_restart.pbs
+qsub rust/pbs/mpi.pbs
+```
+
+Use successful replacement job IDs in the fourth submission. All
+three generators must use the same reference executable. The script
+checks its digest, snapshots the inputs and Rust source and validates
+their hashes again after the run. From the 20 cases, resume each of
+steps 1 through 10 in Rust. Require exact count suffixes, final XYZ
+and GSL bytes from the uninterrupted C++ run. A C++ count table has
+a duplicate final record. Reopen each resulting native checkpoint.
+At steps 1, 2 and 5, compare three independent C++ continuations.
+
+1. Use the original C++ file and its stream.
+2. Import that pair into Rust and immediately export at the same step.
+3. Export from a fresh Rust simulation at the same seed and step.
+
+Require all three C++ continuations to produce the same trajectory,
+final coordinates, count table and final GSL state. Also read the
+second pair back into Rust and check the resumed Rust output.
+Job 313505 passed 200 imports and 60 three-way comparisons. Job 313504
+verified the box and rod imports with re-export under four replicated
+MPI ranks and two ranks using `--local-motion`.
+
+Check the separate `stock-rng-differences` file for divergence **within
+the C++ executable**. In all 60 controls, the uninterrupted and resumed
+C++ streams differ. For example, compare the carrier coordinates in
+`source/box/free/RESTARTS/restart2.dat` and
+`box/free/1-original/RESTARTS/restart2.dat` under job 313505. The
+carrier moves again after restart. In box/cycle the two C++ runs even
+differ in occupancy at step 7 after resuming step 1. Rust continues
+the original stream without repeating that initial proposal.
+For planar bound centers the importer checks the group pose first,
+then corrects up to 1e-7 nm of vertical residual from serial bending.
+The spherical carrier molecule is authoritative because the duplicate
+complex record can still have the previous center.
+
+### Full-duration surface validation
+
+Use the unchanged `implicit_lipid` and `sphere` inputs from the selected
+revision. Each job starts four single-threaded runs on four allocated
+cores. Run the prefix comparison once the box job has finished.
+Replace RUST_JOB with that job's ID and SOURCE_JOB with the C++ build.
+
+```bash
+rev=$(git rev-parse HEAD)
+qsub -v REVISION="$rev",GEOMETRY=box rust/pbs/implicit_long.pbs
+qsub -v REVISION="$rev",GEOMETRY=sphere rust/pbs/implicit_long.pbs
+qsub -v SOURCE_JOB=311340.bcm11,RUST_JOB=313508.bcm11 rust/pbs/implicit_prefix.pbs
+```
+
+For seeds 123, 1 and 2 the uninterrupted runs end at 499,999 and
+999,999 updates, respectively. Require 5,001 box and 10,001 sphere
+samples per seed. Match free and bound counts against capacities 500
+and 600 and populations 200 and 500. Check the independent site on
+each box rod. Check the pair table against copy counts and require
+nondecreasing cumulative capture and release totals. At every seed
+recover from the 90% serial checkpoint, then compare all remaining
+copy and pair rows and terminal coordinates and GSL bytes. Independently
+split seed 123 at 50%, resume natively, join the two count files and
+compare both terminal checkpoint formats, XYZ and GSL bytes.
+
+The prefix comparison changes only the duration and output intervals.
+For each geometry and seed, check 501 count rows, 11 trajectory frames,
+the final coordinates and ten GSL files against 5,000 uninterrupted
+C++ updates. Also import each of the 60 C++ checkpoints into Rust and
+check every remaining frame, count and final GSL stream. The program
+prints each nonzero XYZ discrepancy count and the first affected update.
+Allow one unit of the printed XYZ precision (0.000001 nm) in a component.
+Final coordinates for the six fresh runs must match byte for byte.
+
+Job 313510 checked terminal outputs, counts and RNG. Inspection of
+the intermediate XYZ files showed two one-unit discrepancies. Job
+313511 added the frame comparisons and imports above. Only sphere
+seed 2 showed differences in the fresh trajectories, at steps 4,000
+and 4,500. At step 4,000, the serial records store -6.52755850158043
+and -6.52755849928691 nm. They fall on opposite sides of a rounding
+boundary. Counts, terminal files and GSL streams passed. No claim
+of long-run distributional agreement follows from these three seeds.
+
+The local distribution includes `example/implicit`. The package job
+restarts at capture, reads back the exported release and compares the
+terminal GSL stream and coordinates. MPI builds also compare the full
+directory with a two-rank local motion replay.
