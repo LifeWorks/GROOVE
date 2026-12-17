@@ -21,7 +21,7 @@ for the remaining high-rate numerical differences from C++.
 | --- | --- | --- |
 | P1, 502460f | 313645, 313646 | Adapter with a private pool, clean-cache serial build |
 | P2, 4a7425c | 313647–313652 | Parallel grid and independent motion, 491 release tests, MPI, 23 primary models, 60 C++ reference frames |
-| P3 and P4, 4a7425c | 313653, 313661 | Separate timing build and single-node sweep through 16 workers |
+| P3 and P4, 4a7425c | 313653, 313661, 313663, 313673, 313675 | Timing build and two single-node sweeps through 16 and 32 workers |
 | P5, e5c1c20 | 313655–313659 | Shared owner-local motion, 491 release tests, MPI and Rayon comparisons, empty-cache serial build |
 | P6, 8c93822 | 313660, 313662, 313664 | Hybrid restart, two-host comparison and timing at four CPUs |
 | Packaging and serial checks | 313665–313671 | Release packages, clean offline source rebuild, 92 continuations and upgrades, growth, joined data |
@@ -65,7 +65,15 @@ search benefited from additional workers. The same ordered pair IDs,
 distance bits and final snapshot were obtained for every mode. Both
 the 48-particle growth case and the large box also passed the worker
 count changes on restart. The timings apply to the recorded machine and
-workload. No 32- or 64-worker speedup is inferred from these results.
+workload.
+
+Job 313663 repeated the sweep on an AMD EPYC 7F72 node with 32 CPUs
+allocated. Its [timings](threads32/timings.tsv) and [metrics](threads32/results.tsv)
+use the serial measurements from that same node. Median search time fell
+from 208.73 ms to 47.76 ms at 32 workers (4.37×, 13.7% efficiency).
+Eight motion updates took 124.51 ms at 32 workers and 87.42 ms in serial
+(0.70×). All six worker counts passed the restart and binary distance
+checks. Job 313675 rehashed the raw outputs. The 64-CPU sweep is pending.
 
 ## Hybrid comparison
 
