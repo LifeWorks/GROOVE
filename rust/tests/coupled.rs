@@ -933,6 +933,103 @@ mod assembly {
     const BASE: &str = "tests/fixtures/sites";
     const SERIAL: &str = "tests/fixtures/serial_assembly";
 
+    fn typed_model(tmp: &Temp) -> Model {
+        fs::copy("tests/fixtures/trimers/intrinsic-cycle.inp", tmp.input()).unwrap();
+        Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap()
+    }
+
+    #[test]
+    fn serial_distinct_products_keep_clocks_and_release_order() {
+        use nerdss_rs::Endpoint;
+        let base = Path::new(SERIAL);
+        for (name, first, second) in [
+            ("ac", Endpoint::new(0, 1), Endpoint::new(2, 0)),
+            // The C+B product lists the higher slot first in the C++ sampling list.
+            ("cb", Endpoint::new(1, 0), Endpoint::new(2, 1)),
+        ] {
+            let tmp = Temp::case("hetTrimer");
+            let model = typed_model(&tmp);
+            let mut original = Simulation::import_cpp_with_rng(
+                &model,
+                base.join(format!("{name}-1.txt")),
+                base.join(format!("{name}-1.bin")),
+            )
+            .unwrap();
+            assert_eq!(original.links().collect::<Vec<_>>(), [(first, second)]);
+            let save = tmp.0.join("save");
+            original.run_to_with_cpp(1, &save).unwrap();
+            let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+            let converted = Simulation::import_cpp_with_rng(
+                &model,
+                save.join("restart.dat"),
+                save.join("rng_state"),
+            )
+            .unwrap();
+            let mut control =
+                Simulation::with_coordinates(&model, 123, base.join(format!("{name}-start.txt")))
+                    .unwrap();
+            let fresh = tmp.0.join("fresh");
+            control.run_to_with_cpp(2, &fresh).unwrap();
+            let transitions = fs::read_to_string(fresh.join("transition_matrix_time.dat")).unwrap();
+            let expected = transitions
+                .split_inclusive('\n')
+                .skip(189)
+                .collect::<String>();
+            for (mode, mut sim) in [
+                ("original", original),
+                ("native", native),
+                ("converted", converted),
+            ] {
+                let out = tmp.0.join(mode);
+                sim.run_to_with_cpp(2, &out).unwrap();
+                assert_eq!(sim.links().count(), 0);
+                let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+                assert_eq!(
+                    xyz.splitn(3, '\n').nth(2).unwrap(),
+                    fs::read_to_string(base.join(format!("{name}-next.txt"))).unwrap()
+                );
+                assert!(
+                    fs::read(out.join("rng_state")).unwrap()
+                        == fs::read(base.join(format!("{name}-next.bin"))).unwrap()
+                );
+                assert!(
+                    fs::read_to_string(out.join("transition_matrix_time.dat")).unwrap() == expected,
+                    "{name} {mode}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn reject_damaged_serial_products_and_transitions() {
+        let tmp = Temp::case("hetTrimer");
+        let model = typed_model(&tmp);
+        let original = fs::read_to_string(Path::new(SERIAL).join("cb-1.txt")).unwrap();
+        let file = tmp.0.join("bad.dat");
+        for (from, to) in [
+            ("8 0 1 0 \0 1", "7 0 1 0 \0 1"),
+            ("8 1 2 0 \0 1", "8 1 1 0 \0 1"),
+            ("\n1 0 1 1 283", "\n1 0 1 2 283"),
+            ("\n3 0 1 1\n3 0 0 0", "\n3 1 0 1\n3 0 0 0"),
+            ("\n3 0 1 1\n3 0 0 0", "\n3 0 1 1\n3 0 0 2"),
+            ("\n3 0 1 0\n#Mol", "\n3 0 2 0\n#Mol"),
+            ("1 0.00000030000000000000", "1 0.00000031000000000000"),
+            ("\n 2 0 0 0 0 0 0", "\n 100 0 0 0 0 0 0"),
+            ("\n0\n\n1\n 2\n", "\n0\n\n1\n 1\n"),
+        ] {
+            let damaged = original.replacen(from, to, 1);
+            assert!(damaged != original, "missing {from}");
+            fs::write(&file, damaged).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &file, 123).is_err(),
+                "{from}"
+            );
+        }
+    }
+
     #[test]
     fn serial_growth_survives_native_and_serial_reload() {
         // A split immediately after a join, simultaneous growth on

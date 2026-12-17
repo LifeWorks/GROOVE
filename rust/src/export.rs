@@ -23,7 +23,7 @@ impl Simulation<'_> {
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
     /// intervals. Supports a single reversible implicit surface rule,
-    /// two-site chains and rings with a single product in a box,
+    /// two-site chains and rings with unique reaction partners in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original
@@ -172,7 +172,8 @@ impl Simulation<'_> {
         let count = self.population();
         let n = self.model.serial_species_count()
             + m.rules.pair.as_ref().map_or(0, |r| r.entries.len())
-            + usize::from(m.implicit.is_some() || m.assembly.is_some());
+            + usize::from(m.implicit.is_some())
+            + m.assembly.as_ref().map_or(0, |a| a.products.len());
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let transition = m.transition_write.unwrap_or(period);
@@ -243,14 +244,24 @@ impl Simulation<'_> {
             "checkPoint = {}\nscaleMaxDisplace = {scale}\ntransitionWrite = {transition}",
             m.checkpoint.unwrap_or(period)
         )?;
-        writeln!(
+        write!(
             out,
-            "clusterOverlapCheck = {}\nRNGwrite = {}\nbondedComplexWrite = {}\n{types}{}",
+            "clusterOverlapCheck = {}\nRNGwrite = {}\nbondedComplexWrite = {}\n{types}",
             u8::from(m.cluster_overlap),
             u8::from(m.rng_write),
-            m.bonded_write.map_or(-1, i128::from),
-            " 0".repeat(types)
-        )
+            m.bonded_write.map_or(-1, i128::from)
+        )?;
+        for kind in 0..types {
+            let last = self
+                .sites
+                .transitions
+                .0
+                .get(kind)
+                .and_then(Option::as_ref)
+                .map_or(0, |t| t.last);
+            write!(out, " {last}")?;
+        }
+        writeln!(out)
     }
 
     fn cpp_template(&self, out: &mut impl Write) -> io::Result<()> {
@@ -298,19 +309,21 @@ impl Simulation<'_> {
             )?;
             writeln!(
                 out,
-                "{} {} {} {} {} 0 500 0 0 0 -1\n0 0 0",
+                "{} {} {} {} {} {} {} 0 0 0 -1\n0 0 0",
                 u8::from(t.planar || t.implicit),
                 u8::from(t.implicit),
                 u8::from(rod),
                 u8::from(point),
-                u8::from(m.assembly.is_some() && t.check_overlap)
+                u8::from(m.assembly.is_some() && t.check_overlap),
+                u8::from(t.transitions.is_some()),
+                t.transitions.unwrap_or(500)
             )?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
             let partners = if m.implicit.is_some() {
                 vec![1 - kind]
             } else if m.assembly.is_some() {
-                vec![0]
+                m.serial_assembly_neighbors(kind)
             } else {
                 pairs::partners(m.rules.pair.as_ref(), kind)
             };
@@ -338,7 +351,10 @@ impl Simulation<'_> {
                     {
                         (vec![other], vec![0])
                     } else if m.assembly.is_some() {
-                        (vec![1 - j], vec![0])
+                        m.serial_assembly_partner(kind, j)
+                            .map_or_else(Default::default, |(id, ty, site)| {
+                                (vec![2 * ty + site], vec![id])
+                            })
                     } else {
                         m.serial_site_lists(&offsets, kind, i)
                     };
@@ -358,6 +374,9 @@ impl Simulation<'_> {
                 write!(out, " {slot}")?;
             }
             writeln!(out)?;
+            if let Some(Some(table)) = self.sites.transitions.0.get(kind) {
+                assembly::write_table(out, table, m.dt)?;
+            }
         }
         Ok(())
     }

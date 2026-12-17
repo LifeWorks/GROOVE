@@ -1,4 +1,4 @@
-//! Shared serial record for one reversible reaction with two distinct endpoints.
+//! Shared serial records for reversible reactions with two distinct endpoints.
 use super::{finite, Model, Result, Rows, Vec3};
 use std::fmt::Write;
 pub(super) struct Rule<'a> {
@@ -17,54 +17,71 @@ pub(super) struct Rule<'a> {
 
 impl Rule<'_> {
     pub(super) fn text(&self, model: &Model) -> String {
-        let product = model.serial_species_count();
-        let mut out = format!(
-            "2 1 1 0 0 {}\n0 0 nonspecified\n1 0 0 0\n0  {}\n1 0 0 {:.20e} {:.20e}\n",
-            product + 1,
-            self.label,
-            self.range,
-            self.cooperation
-        );
-        writeln!(
-            out,
-            "{:.20e}\n{:.20e}",
-            self.length,
-            4. * std::f64::consts::PI * self.radius * self.radius
-        )
-        .unwrap();
-        write!(out, "{:.20e}", self.radius).unwrap();
-        for theta in self.angles {
-            match theta {
-                Some(v) => write!(out, " {v:.20e}").unwrap(),
-                None => out.push_str(" nan"),
-            }
-        }
-        for [x, y, z] in self.normals {
-            write!(out, "\n{x:.20e} {y:.20e} {z:.20e}").unwrap();
-        }
-        writeln!(out, "\n{}\n0", u8::from(self.exclude_bound)).unwrap();
+        Self::records(model, std::slice::from_ref(self))
+    }
+
+    pub(super) fn records(model: &Model, rules: &[Self]) -> String {
+        let n = rules.len();
+        let first = model.serial_species_count();
+        let mut out = format!("{} {n} {n} 0 0 {}\n", 2 * n, first + n);
+        // Absolute IDs alternate, although all forward records precede
+        // the reverse records in the file.
         for back in [false, true] {
-            if back {
-                out.push_str("1 0\n1 0 0 0\n0 \n0\n0\n");
+            for (i, rule) in rules.iter().enumerate() {
+                rule.write_record(model, &mut out, first + i, i, back);
             }
-            for bound in [back, !back] {
-                if bound {
-                    writeln!(out, "1 {product}").unwrap();
-                } else {
-                    writeln!(out, "2 {} {}", self.endpoints[0].2, self.endpoints[1].2).unwrap();
-                }
-            }
-            for bound in [back, !back] {
-                out.push_str("2\n");
-                for (kind, rel, absolute) in self.endpoints {
-                    let name = &model.templates[kind].sites[rel].name;
-                    let abs = if bound { product } else { absolute };
-                    writeln!(out, "{kind}\n{name} {abs} {rel}\n\0 {}", u8::from(bound)).unwrap();
-                }
-            }
-            writeln!(out, "1\n{:.20e}\n2\n0\n0", self.rates[usize::from(back)]).unwrap();
         }
         out
+    }
+
+    fn write_record(&self, model: &Model, out: &mut String, product: usize, i: usize, back: bool) {
+        if back {
+            writeln!(out, "{} {i}\n1 0 0 0\n0 \n{i}\n0", 2 * i + 1).unwrap();
+        } else {
+            writeln!(
+                out,
+                "{} {i} nonspecified\n1 0 0 0\n0  {}\n1 {i} 0 {:.20e} {:.20e}",
+                2 * i,
+                self.label,
+                self.range,
+                self.cooperation
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "{:.20e}\n{:.20e}",
+                self.length,
+                4. * std::f64::consts::PI * self.radius * self.radius
+            )
+            .unwrap();
+            write!(out, "{:.20e}", self.radius).unwrap();
+            for theta in self.angles {
+                match theta {
+                    Some(v) => write!(out, " {v:.20e}").unwrap(),
+                    None => out.push_str(" nan"),
+                }
+            }
+            for [x, y, z] in self.normals {
+                write!(out, "\n{x:.20e} {y:.20e} {z:.20e}").unwrap();
+            }
+            writeln!(out, "\n{}\n0", u8::from(self.exclude_bound)).unwrap();
+        }
+        for bound in [back, !back] {
+            if bound {
+                writeln!(out, "1 {product}").unwrap();
+            } else {
+                writeln!(out, "2 {} {}", self.endpoints[0].2, self.endpoints[1].2).unwrap();
+            }
+        }
+        for bound in [back, !back] {
+            out.push_str("2\n");
+            for (kind, rel, absolute) in self.endpoints {
+                let name = &model.templates[kind].sites[rel].name;
+                let abs = if bound { product } else { absolute };
+                writeln!(out, "{kind}\n{name} {abs} {rel}\n\0 {}", u8::from(bound)).unwrap();
+            }
+        }
+        writeln!(out, "1\n{:.20e}\n2\n0\n0", self.rates[usize::from(back)]).unwrap();
     }
 }
 

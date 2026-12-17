@@ -34,6 +34,23 @@ impl Transitions {
 }
 
 impl Table {
+    // The serial writer uses fixed-point seconds with 20 fractional digits.
+    // Reject ambiguous durations instead of silently rounding to a different tick.
+    pub(crate) fn serial_steps(seconds: f64, dt: f64, last: u64) -> Result<u64> {
+        let tick = dt / 1e6;
+        let tolerance = 5e-21 + 4. * f64::EPSILON * seconds.abs();
+        let steps = (seconds / tick).round();
+        if seconds < 0.
+            || !steps.is_finite()
+            || tolerance >= tick * 0.5
+            || steps as u64 > last
+            || (steps * tick - seconds).abs() > tolerance
+        {
+            return Err("invalid or ambiguous assembly lifetime".into());
+        }
+        Ok(steps as u64)
+    }
+
     // The current step counts as a transition, not a stay. When several
     // events occur in one step, the first scan already counted a stay
     // for every untouched component. Remove it for each later departure.

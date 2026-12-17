@@ -102,14 +102,19 @@ pub(super) fn template(
             let label = site.states.get(j).map_or("\0", String::as_str);
             rows.expect(&format!("{base} {label}"))?;
             base += 1;
-            if let Some(partner) = model
+            if let Some((partner, id)) = model
                 .implicit
                 .as_ref()
                 .and_then(|s| s.serial_partner(kind, i))
-                .or_else(|| model.assembly.as_ref().and_then(|_| 1usize.checked_sub(i)))
+                .map(|other| (other, 0))
+                .or_else(|| {
+                    model
+                        .serial_assembly_partner(kind, i)
+                        .map(|(id, ty, site)| (2 * ty + site, id))
+                })
             {
                 rows.expect(&format!("1 {partner}"))?;
-                rows.expect("1 0")?;
+                rows.expect(&format!("1 {id}"))?;
             } else {
                 rows.expect("0")?;
                 rows.expect("0")?;

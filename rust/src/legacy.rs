@@ -246,7 +246,19 @@ impl<'a> Simulation<'a> {
             if let Some(plane) = &model.implicit {
                 return surface::import(model, plane, iteration, rng, parameter, data);
             }
-            return assembly::import(model, iteration, rng, parameter, data);
+            let last = params
+                .0
+                .clone()
+                .last()
+                .ok_or("missing assembly transition times")?;
+            return assembly::import(
+                model,
+                iteration,
+                rng,
+                parameter,
+                Rows(last.lines()).indices()?,
+                data,
+            );
         }
         let geometry = parameter("implicitLipidsParams")?
             .split_whitespace()

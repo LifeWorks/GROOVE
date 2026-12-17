@@ -1,0 +1,58 @@
+#!/bin/bash
+#PBS -N nerdss-types
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+ulimit -c 0
+[[ ${SOURCE_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+exe="$root/$SOURCE_JOB/bin/nerdss"
+test "$(tail -1 "$root/$SOURCE_JOB/job.log")" = exit=0
+hostname
+git rev-parse HEAD
+cp rust/pbs/assembly_types_reference.pbs "$run/"
+sha256sum "$exe"
+for label in intrinsic macro; do
+    template=trimer
+    cases=(free contact cycle population)
+    if [[ $label == intrinsic ]]; then
+        template=hetTrimer
+        cases+=(ac cb)
+    fi
+    for name in "${cases[@]}"; do
+        model="$label-$name"
+        dir="$run/$model"
+        mkdir "$dir"
+        src="rust/tests/fixtures/trimers/$model"
+        coords="$src.txt"
+        if [[ $name == ac || $name == cb ]]; then
+            src="rust/tests/fixtures/trimers/intrinsic-cycle"
+            coords="rust/tests/fixtures/serial_assembly/$name-start.txt"
+        fi
+        sed '/^start parameters/a\    RNGwrite = true' "$src.inp" >"$dir/model.inp"
+        for type in A B C;do
+            sed -E '/^(countTransition|transitionMatrixSize)/d' "sample_inputs/VALIDATE_SUITE/$template/$type.mol" >"$dir/$type.mol"
+        done
+        if [[ $name == ac || $name == cb || $name == population ]]; then
+            cp "sample_inputs/VALIDATE_SUITE/$template/"{A,B,C}.mol "$dir/"
+        fi
+        args=()
+        if [[ -f $coords ]];then cp "$coords" "$dir/input.txt";args+=(-c input.txt);fi
+        (
+            cd "$dir"
+            sha256sum model.inp *.mol "${args[@]:1}" >inputs.sha256
+            timeout 120s "$exe" -f model.inp -s 123 "${args[@]}" >cpp.log 2>&1
+            grep -Fxq 'End simulation' cpp.log
+            for i in {1..10};do test -s "RESTARTS/restart$i.dat";test -s "RESTARTS/rng_state$i";done
+            echo "checked $model"
+        )
+    done
+done

@@ -1,0 +1,112 @@
+#!/bin/bash
+#PBS -N nerdss-typeio
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source/rust,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+ulimit -c 0
+for id in "${SOURCE_JOB:?}" "${TYPES_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+ref="$root/$TYPES_JOB"
+grep -Fq "$(sha256sum "$exe")" "$ref/job.log"
+hostname
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/assembly_types.pbs "$run/source/"
+cp -r rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline --release -j1 --bin nerdss-rs
+serial="$run/cargo/release/nerdss-rs"
+trial() (
+    set -ex
+    local step=$1 dir="$run/$name/$1"
+    local text="RESTARTS/restart$step.dat" rng="RESTARTS/rng_state$step"
+    cd "$ref/$name"
+    mkdir "$dir"
+    "$serial" --serial-neighbors -f model.inp --import-cpp "$text" --cpp-rng "$rng" --out "$dir/direct"
+    cmp RESTARTS/rng_state10 "$dir/direct/rng_state"
+    cmp DATA/final_coords.xyz "$dir/direct/final_coords.xyz"
+    for table in copy_numbers_time.dat bound_pair_time.dat;do
+        awk -v step="$step" 'NR==1 || (NR>=step+2 && NR<=12)' "DATA/$table" | cmp - "$dir/direct/$table"
+    done
+    local extra=()
+    if grep -q '^countTransition.*true' A.mol; then
+        extra=(transition_matrix_time.dat)
+        awk -v step="$step" '/^time: / {frame++} frame>step && frame<=11' "DATA/$extra" | cmp - "$dir/direct/$extra"
+    fi
+    cmp "$rng" "$run/$name/fresh/$rng"
+    "$serial" --serial-neighbors -f model.inp --import-cpp "$text" --cpp-rng "$rng" --until "$step" --export-cpp --out "$dir/save"
+    "$serial" --serial-neighbors -f model.inp -r "$dir/save/restart.rsdat" --out "$dir/native"
+    cmp "$dir/direct/restart.rsdat" "$dir/native/restart.rsdat"
+    "$serial" --serial-neighbors -f model.inp --import-cpp "$dir/save/restart.dat" --cpp-rng "$dir/save/rng_state" --out "$dir/round"
+    for file in final_coords.xyz rng_state copy_numbers_time.dat bound_pair_time.dat "${extra[@]}";do
+        cmp "$dir/direct/$file" "$dir/round/$file"
+    done
+    if [[ $step == 1 || $step == 2 || $step == 5 ]];then
+        for mode in original exported generated;do
+            dest="$dir/$mode"
+            mkdir "$dest"
+            case "$mode" in
+                original) cp "$text" "$dest/restart.dat";cp "$rng" "$dest/rng_state" ;;
+                exported) cp "$dir/save/"{restart.dat,rng_state} "$dest/" ;;
+                generated) cp "$run/$name/fresh/$text" "$dest/restart.dat";cp "$run/$name/fresh/$rng" "$dest/rng_state" ;;
+            esac
+            (cd "$dest" && timeout 60s "$exe" -r restart.dat -s 123 >restart.log 2>&1)
+            grep -Fxq 'End simulation' "$dest/restart.log"
+            for file in trajectory.xyz final_coords.xyz rng_state copy_numbers_time.dat bound_pair_time.dat "${extra[@]}";do
+                cmp "$dir/original/DATA/$file" "$dest/DATA/$file"
+            done
+        done
+        echo "$name $step" >>"$run/paired"
+    fi
+)
+printf 'model\tstep\texit\n' >"$run/results.tsv"
+touch "$run/paired"
+failed=0
+for name in {intrinsic,macro}-{free,contact,cycle,population} intrinsic-{ac,cb};do
+    mkdir "$run/$name"
+    (
+        cd "$ref/$name"
+        sha256sum --strict --quiet --check inputs.sha256
+        args=()
+        if [[ -f input.txt ]];then args+=(-c input.txt);fi
+        "$serial" --serial-neighbors -f model.inp -s 123 "${args[@]}" --export-cpp --out "$run/$name/fresh"
+        cmp DATA/final_coords.xyz "$run/$name/fresh/final_coords.xyz"
+        if grep -q '^countTransition.*true' A.mol; then
+            awk '/^time: / {frame++} frame<=11' DATA/transition_matrix_time.dat | cmp - "$run/$name/fresh/transition_matrix_time.dat"
+        fi
+        case "$name" in
+            intrinsic-ac) column=3 ;;
+            intrinsic-cb) column=4 ;;
+            *) exit 0 ;;
+        esac
+        awk -v column="$column" 'NR==3 && $column==1 {joined=1} NR==4 && $column==0 {split_ok=1} END {exit !(joined && split_ok)}' DATA/bound_pair_time.dat
+    )
+    for step in {1..10};do
+        set +e
+        trial "$step" >"$run/$name/$step.log" 2>&1
+        status=$?
+        set -e
+        printf '%s\t%s\t%s\n' "$name" "$step" "$status" >>"$run/results.tsv"
+        if ((status));then
+            failed=$((failed+1))
+            echo "failed $name $step"
+            tail -2 "$run/$name/$step.log"
+        fi
+    done
+done
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+echo "imports=100 failures=$failed paired=$(wc -l <"$run/paired")"
+test "$failed" -eq 0
+test "$(wc -l <"$run/paired")" -eq 30

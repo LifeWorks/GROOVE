@@ -7,96 +7,177 @@ use super::{
 use crate::{
     assembly::{Key, SiteState},
     complex::Complexes,
-    site_rules::Product,
     spatial::distance,
+    transitions::{Table, Transitions},
     Endpoint, ParticleId,
 };
 use std::collections::BTreeMap;
 
-fn rule(model: &Model) -> Result<(&Product, binary::Rule<'_>)> {
-    let a = model.assembly.as_ref().ok_or("missing assembly rules")?;
-    let unsupported = "serial assembly exchange requires one fixed two-site species and one unconditional reversible product in a box";
-    let ([t], [p]) = (model.templates.as_slice(), a.products.as_slice()) else {
-        return Err(unsupported.into());
-    };
-    if a.local
-        || a.reservoir.is_some()
-        || model.sphere_radius().is_some()
-        || model.compartment.is_some()
-        || model.before_add.is_some()
-        || model.changing_assembly()
-        || model.records_transitions()
-        || model.cluster_overlap
-        || t.sites.len() != 2
-        || t.copies == 0
-        || t.implicit
-        || t.planar
-        || t.sites.iter().any(|s| !s.states.is_empty())
-        || p.kinds != [0, 0]
-        || p.sites[0] == p.sites[1]
-        || p.observable.is_some()
-        || p.converts
-    {
-        return Err(unsupported.into());
+impl Model {
+    // A site has a single unambiguous reaction in this exchange format.
+    // Return the product index and the partner's template and local site.
+    pub(crate) fn serial_assembly_partner(
+        &self,
+        kind: usize,
+        site: usize,
+    ) -> Option<(usize, usize, usize)> {
+        self.assembly
+            .as_ref()?
+            .products
+            .iter()
+            .enumerate()
+            .find_map(|(id, product)| {
+                let side =
+                    (0..2).find(|&k| (product.kinds[k], product.sites[k]) == (kind, site))?;
+                Some((id, product.kinds[side ^ 1], product.sites[side ^ 1]))
+            })
     }
-    let angles = p.angles;
-    Ok((
-        p,
-        binary::Rule {
-            endpoints: p.sites.map(|i| (0, i, i)),
-            label: &p.label,
-            radius: p.radius,
-            length: p.surface_length,
-            rates: [p.base_rate(), p.off],
-            angles: [
-                angles.theta[0],
-                angles.theta[1],
-                angles.phi[0],
-                angles.phi[1],
-                angles.omega,
-            ],
-            normals: angles.normals,
-            range: p.loop_cutoff / p.radius,
-            exclude_bound: p.exclude_bound,
-            cooperation: p.serial_cooperation().ok_or(unsupported)?,
-        },
-    ))
+
+    pub(crate) fn serial_assembly_neighbors(&self, kind: usize) -> Vec<usize> {
+        let mut partners: Vec<_> = (0..2)
+            .filter_map(|i| self.serial_assembly_partner(kind, i).map(|(_, k, _)| k))
+            .collect();
+        partners.sort_unstable();
+        partners.dedup();
+        partners
+    }
+
+    pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
+        let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
+        let unsupported = "serial assembly exchange requires fixed two-site types with unique unconditional reversible partners in a box";
+        if a.local
+            || a.reservoir.is_some()
+            || self.sphere_radius().is_some()
+            || self.compartment.is_some()
+            || self.before_add.is_some()
+            || self.changing_assembly()
+            || self.cluster_overlap
+            || self.templates.iter().any(|t| {
+                t.sites.len() != 2
+                    || t.copies == 0
+                    || t.implicit
+                    || t.planar
+                    || t.sites.iter().any(|s| !s.states.is_empty())
+            })
+        {
+            return Err(unsupported.into());
+        }
+        let mut rules = Vec::new();
+        let mut used = vec![[false; 2]; self.templates.len()];
+        for p in &a.products {
+            if p.observable.is_some()
+                || p.converts
+                || (0..2).any(|i| std::mem::replace(&mut used[p.kinds[i]][p.sites[i]], true))
+            {
+                return Err(unsupported.into());
+            }
+            let angles = p.angles;
+            rules.push(binary::Rule {
+                endpoints: [0, 1].map(|i| (p.kinds[i], p.sites[i], 2 * p.kinds[i] + p.sites[i])),
+                label: &p.label,
+                radius: p.radius,
+                length: p.surface_length,
+                rates: [p.base_rate(), p.off],
+                angles: [
+                    angles.theta[0],
+                    angles.theta[1],
+                    angles.phi[0],
+                    angles.phi[1],
+                    angles.omega,
+                ],
+                normals: angles.normals,
+                range: p.loop_cutoff / p.radius,
+                exclude_bound: p.exclude_bound,
+                cooperation: p.serial_cooperation().ok_or(unsupported)?,
+            });
+        }
+        Ok(binary::Rule::records(self, &rules))
+    }
 }
 
-fn template(mut rows: Rows<'_>, model: &Model) -> Result<()> {
-    let t = &model.templates[0];
-    rows.expect(&format!("1 {}", t.copies))?;
-    rows.expect("2 0 1")?;
-    rows.expect("2")?;
-    rows.expect(&format!("0 {}", t.name))?;
-    let [n, mass, r] = rows.fields()?;
-    let (rod, point) = t.serial_shape();
-    if index(n)? != t.copies
-        || !close(finite(mass)?, t.mass)
-        || !close(finite(r)?, t.serial_radius())
+fn read_table(rows: &mut Rows<'_>, table: &mut Table, dt: f64) -> Result<()> {
+    let limit = table.last.saturating_mul(table.clocks.len() as u64);
+    for times in &mut table.lifetimes {
+        let values = rows.list()?;
+        if values.len() as u64 > limit {
+            return Err("unreachable assembly lifetime count".into());
+        }
+        for value in values {
+            times.push(Table::serial_steps(finite(value)?, dt, table.last)?);
+        }
+    }
+    rows.expect("")?;
+    for row in &mut table.matrix {
+        let mut values = rows.row()?.split_whitespace();
+        for cell in row {
+            *cell = index(values.next().ok_or("short assembly transition row")?)? as u64;
+            if *cell > limit.saturating_mul(3).min(i64::MAX as u64) {
+                return Err("unreachable assembly transition count".into());
+            }
+        }
+        if values.next().is_some() {
+            return Err("long assembly transition row".into());
+        }
+    }
+    rows.expect("")
+}
+
+fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) -> Result<()> {
+    let count = model.serial_species_count();
+    if rows
+        .indices()?
+        .into_iter()
+        .ne(model.templates.iter().map(|t| t.copies))
+        || rows.indices()?.into_iter().ne((0..count).map(|i| i % 2))
+        || index(rows.row()?)? != count
     {
-        return Err("C++ assembly template dimensions".into());
+        return Err("C++ assembly template counts".into());
     }
-    rows.expect(&format!(
-        "0 0 {} {} {} 0 500 0 0 0 -1",
-        u8::from(rod),
-        u8::from(point),
-        u8::from(t.check_overlap)
-    ))?;
-    if rows.vector()? != [0.; 3] || rows.vector()? != t.d || rows.vector()? != t.dr {
-        return Err("C++ assembly template mobility".into());
-    }
-    rows.expect("1 0")?;
-    body::template(&mut rows, model, 0, 0)?;
-    if rows.indices()?.into_iter().ne(0..t.copies) {
-        return Err("C++ assembly sampling list".into());
+    let mut start = 0usize;
+    for (kind, t) in model.templates.iter().enumerate() {
+        rows.expect(&format!("{kind} {}", t.name))?;
+        let [n, mass, r] = rows.fields()?;
+        let (rod, point) = t.serial_shape();
+        if index(n)? != t.copies
+            || !close(finite(mass)?, t.mass)
+            || !close(finite(r)?, t.serial_radius())
+        {
+            return Err("C++ assembly template dimensions".into());
+        }
+        rows.expect(&format!(
+            "0 0 {} {} {} {} {} 0 0 0 -1",
+            u8::from(rod),
+            u8::from(point),
+            u8::from(t.check_overlap),
+            u8::from(t.transitions.is_some()),
+            t.transitions.unwrap_or(500)
+        ))?;
+        if rows.vector()? != [0.; 3] || rows.vector()? != t.d || rows.vector()? != t.dr {
+            return Err("C++ assembly template mobility".into());
+        }
+        let mut partners = rows.indices()?;
+        partners.sort_unstable();
+        if partners != model.serial_assembly_neighbors(kind) {
+            return Err("C++ assembly partner types".into());
+        }
+        body::template(&mut rows, model, kind, 2 * kind)?;
+        let end = start
+            .checked_add(t.copies)
+            .ok_or("assembly population overflow")?;
+        if rows.indices()?.into_iter().ne(start..end) {
+            return Err("C++ assembly sampling list".into());
+        }
+        if let Some(table) = &mut transitions.0[kind] {
+            read_table(&mut rows, table, model.dt)?;
+        }
+        start = end;
     }
     rows.finish()
 }
 
 struct Slot {
     group: usize,
-    // Indexed by local site. The partner site is always the other one.
+    kind: usize,
     peers: [Option<usize>; 2],
     order: Vec<usize>,
 }
@@ -121,7 +202,7 @@ fn contacts(rows: &mut Rows<'_>, i: usize, n: usize, old: &mut History) -> Resul
         return Err("unequal assembly contact arrays".into());
     }
     for (k, j) in peers.into_iter().enumerate() {
-        if j == i || j >= n || own[k] > 1 || other[k] != 1 - own[k] {
+        if j == i || j >= n || own[k] > 1 || other[k] > 1 {
             return Err("invalid assembly encounter sites".into());
         }
         let mut key = [
@@ -145,14 +226,16 @@ fn particle(
     rows: &mut Rows<'_>,
     model: &Model,
     i: usize,
+    ty: usize,
+    n: usize,
     old: &mut History,
 ) -> Result<(Particle, Slot)> {
-    let t = &model.templates[0];
+    let t = &model.templates[ty];
     let [slot, empty, group, kind, cell] = rows.fields()?;
     let [mass, a, b, c, d, e] = rows.fields()?;
     if index(slot)? != i
         || empty != "0"
-        || kind != "0"
+        || index(kind)? != ty
         || cell.parse::<i32>().is_err()
         || !close(finite(mass)?, t.mass)
         || [a, b, c, d, e] != ["0"; 5]
@@ -184,14 +267,20 @@ fn particle(
     let mut offsets = Vec::new();
     let mut occupied = [None; 2];
     for (s, is_bound) in bound.into_iter().enumerate() {
-        let abs = if is_bound { 2 } else { s };
-        rows.expect(&format!("{abs} {s} 0 0 \0 {}", u8::from(is_bound)))?;
+        let partner = model.serial_assembly_partner(ty, s);
+        let abs = if is_bound {
+            model.serial_species_count() + partner.ok_or("unreactive site is bound")?.0
+        } else {
+            2 * ty + s
+        };
+        rows.expect(&format!("{abs} {s} {ty} 0 \0 {}", u8::from(is_bound)))?;
         let site = rows.vector()?;
         offsets.push(std::array::from_fn(|k| site[k] - center[k]));
         if is_bound {
             let [peer, other, product] = rows.fields()?;
             let j = index(peer)?;
-            if j == i || j >= t.copies || index(other)? != 1 - s || product != "0" {
+            let (expected, _, site) = partner.ok_or("unreactive site is bound")?;
+            if j == i || j >= n || index(other)? != site || index(product)? != expected {
                 return Err("invalid assembly site partner".into());
             }
             let pos = peers
@@ -202,10 +291,10 @@ fn particle(
             occupied[s] = Some(j);
         }
     }
-    contacts(rows, i, t.copies, old)?;
+    contacts(rows, i, n, old)?;
     let p = Particle {
         id: ParticleId(i as u64),
-        kind: 0,
+        kind: ty,
         center,
         offsets,
         states: vec![0, 0],
@@ -217,47 +306,57 @@ fn particle(
         p,
         Slot {
             group: index(group)?,
+            kind: ty,
             peers: occupied,
             order,
         },
     ))
 }
 
-fn links(mut rows: Rows<'_>, slots: &[Slot], first: usize) -> Result<Vec<(Endpoint, Endpoint)>> {
-    rows.expect("3")?;
-    for _ in 0..2 {
+fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpoint, Endpoint)>> {
+    let products = &model.assembly.as_ref().unwrap().products;
+    let base = model.serial_species_count();
+    rows.expect(&(base + products.len()).to_string())?;
+    for _ in 0..base {
         rows.expect("0")?;
         rows.expect("")?;
     }
-    let n = index(rows.row()?)?;
     let mut seen = vec![[false; 2]; slots.len()];
     let mut edges = Vec::new();
-    let second = 1 - first;
-    for id in rows.row()?.split_whitespace() {
-        let i = index(id)?;
-        let j = slots
-            .get(i)
-            .and_then(|s| s.peers[first])
-            .ok_or("missing assembly bond")?;
-        if seen[i][first]
-            || seen[j][second]
-            || slots[j].peers[second] != Some(i)
-            || slots[i].group != slots[j].group
-        {
-            return Err("inconsistent reciprocal assembly bond".into());
+    // The file carries a separate ordered dissociation list per product.
+    for product in products {
+        let [first, second] = product.sites;
+        let n = index(rows.row()?)?;
+        let start = edges.len();
+        for id in rows.row()?.split_whitespace() {
+            let i = index(id)?;
+            let j = slots
+                .get(i)
+                .and_then(|s| s.peers[first])
+                .ok_or("missing assembly bond")?;
+            if [slots[i].kind, slots[j].kind] != product.kinds
+                || seen[i][first]
+                || seen[j][second]
+                || slots[j].peers[second] != Some(i)
+                || slots[i].group != slots[j].group
+            {
+                return Err("inconsistent reciprocal assembly bond".into());
+            }
+            seen[i][first] = true;
+            seen[j][second] = true;
+            edges.push((
+                Endpoint::new(i as u64, first),
+                Endpoint::new(j as u64, second),
+            ));
         }
-        seen[i][first] = true;
-        seen[j][second] = true;
-        edges.push((
-            Endpoint::new(i as u64, first),
-            Endpoint::new(j as u64, second),
-        ));
+        if edges.len() - start != n {
+            return Err("assembly binding list count mismatch".into());
+        }
     }
-    if edges.len() != n
-        || slots
-            .iter()
-            .zip(seen)
-            .any(|(s, used)| used != s.peers.map(|x| x.is_some()))
+    if slots
+        .iter()
+        .zip(seen)
+        .any(|(s, used)| used != s.peers.map(|x| x.is_some()))
     {
         return Err("incomplete assembly binding list".into());
     }
@@ -265,11 +364,11 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], first: usize) -> Result<Vec<(Endpoi
     Ok(edges)
 }
 
-fn groups(mut rows: Rows<'_>, sim: &Simulation<'_>, slots: &[Slot]) -> Result<()> {
+fn groups(mut rows: Rows<'_>, sim: &mut Simulation<'_>, slots: &[Slot]) -> Result<()> {
     let n = sim.complex_count();
     rows.expect(&format!("{n} {n}"))?;
     let mut seen = vec![false; slots.len()];
-    let t = &sim.model.templates[0];
+    let types = sim.model.templates.len();
     for group in 0..n {
         let [id, deleted, radius, mass] = rows.fields()?;
         rows.expect("0 0 0")?;
@@ -282,16 +381,20 @@ fn groups(mut rows: Rows<'_>, sim: &Simulation<'_>, slots: &[Slot]) -> Result<()
         if index(id)? != group || deleted != "0" || len == 0 || len > slots.len() {
             return Err("invalid assembly component header".into());
         }
+        let mut counts = vec![0; types];
+        let mut total = 0.;
         for &i in &members {
             if slots.get(i).is_none_or(|s| s.group != group) || seen[i] {
                 return Err("invalid assembly component member".into());
             }
             seen[i] = true;
+            counts[slots[i].kind] += 1;
+            total += sim.model.templates[slots[i].kind].mass;
         }
         members.sort_unstable();
         let body = sim.component_body(&members)?;
         if members != sim.members(members[0])
-            || !close(finite(mass)?, len as f64 * t.mass)
+            || !close(finite(mass)?, total)
             || distance(center, body.center) > 1e-8
             || (finite(radius)? - sim.component_radius(&members, body.center)).abs() > 1e-7
             || d.into_iter()
@@ -301,10 +404,22 @@ fn groups(mut rows: Rows<'_>, sim: &Simulation<'_>, slots: &[Slot]) -> Result<()
         {
             return Err("inconsistent assembly component properties".into());
         }
-        rows.expect(&format!("1 {len}"))?;
-        let [count, last] = rows.fields()?;
-        if count != "1" || index(last)? as u64 > sim.iteration {
+        if rows.indices()? != counts {
+            return Err("assembly component composition mismatch".into());
+        }
+        let clocks = rows.indices()?;
+        if clocks.len() != types || clocks.iter().any(|&v| v as u64 > sim.iteration) {
             return Err("invalid component clock".into());
+        }
+        for (kind, clock) in clocks.into_iter().enumerate() {
+            if let Some(table) = &mut sim.sites.transitions.0[kind] {
+                if counts[kind] > table.matrix.len() {
+                    return Err("assembly component exceeds transition matrix".into());
+                }
+                for &i in &members {
+                    table.clocks[i] = clock as u64;
+                }
+            }
         }
     }
     rows.expect("0")?;
@@ -314,7 +429,7 @@ fn groups(mut rows: Rows<'_>, sim: &Simulation<'_>, slots: &[Slot]) -> Result<()
     rows.finish()
 }
 
-fn restore_history(sim: &mut Simulation<'_>, p: &Product, old: History) -> Result<()> {
+fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
     // Contacts are measured before association. Remove newly formed
     // edges to recover the motion of the two original components.
     if old.is_empty() {
@@ -343,6 +458,13 @@ fn restore_history(sim: &mut Simulation<'_>, p: &Product, old: History) -> Resul
         {
             return Err("invalid assembly contact values".into());
         }
+        let p = sim
+            .model
+            .assembly
+            .as_ref()
+            .unwrap()
+            .lookup(&prior, key)
+            .ok_or("invalid assembly encounter sites")?;
         let same = prior.complexes.owner(a.particle) == prior.complexes.owner(b.particle);
         if same {
             // A serial re-export can omit the consumed contact. A
@@ -385,17 +507,22 @@ pub(super) fn import<'a, 'b>(
     iteration: u64,
     rng: Rng,
     parameter: impl Fn(&str) -> Result<&'b str>,
+    last: Vec<usize>,
     [templates, rules, mut molecules, components, mut observations, counters, lists]: [Rows<'_>; 7],
 ) -> Result<Simulation<'a>> {
-    let (product, record) = rule(model)?;
+    let record = model.serial_assembly_rule()?;
     let a = model.assembly.as_ref().unwrap();
-    let n = model.templates[0].copies;
+    let n = model
+        .templates
+        .iter()
+        .try_fold(0usize, |sum, t| sum.checked_add(t.copies))
+        .ok_or("assembly population overflow")?;
     let [enabled, flat, boxed, sphere, r, compartment, cr] =
         Rows(parameter("implicitLipidsParams")?.lines()).fields()?;
     if [enabled, flat, boxed, sphere, compartment] != ["0", "0", "1", "0", "0"]
         || finite(r)? != 0.
         || finite(cr)? != 0.
-        || index(parameter("numTotalSpecies")?)? != 3
+        || index(parameter("numTotalSpecies")?)? != model.serial_species_count() + a.products.len()
         || index(parameter("numComplexs")?)? != n
         || index(parameter("numTotalUnits")?)?
             != n.checked_mul(3).ok_or("too many assembly sites")?
@@ -405,26 +532,39 @@ pub(super) fn import<'a, 'b>(
     {
         return Err("inconsistent C++ assembly parameters".into());
     }
-    template(templates, model)?;
-    binary::check(rules, &record.text(model))?;
+    if last.len() != model.templates.len() || last.iter().any(|&v| v as u64 > iteration) {
+        return Err("invalid assembly transition times".into());
+    }
+    binary::check(rules, &record)?;
     molecules.expect(&format!("{n} {n}"))?;
     let mut particles = vec![];
     let mut slots = vec![];
     let mut old = History::new();
-    for i in 0..n {
-        let (p, slot) = particle(&mut molecules, model, i, &mut old)?;
-        particles.push(p);
-        slots.push(slot);
+    for (ty, t) in model.templates.iter().enumerate() {
+        for _ in 0..t.copies {
+            let (p, slot) = particle(&mut molecules, model, particles.len(), ty, n, &mut old)?;
+            particles.push(p);
+            slots.push(slot);
+        }
     }
     molecules.expect("0")?;
     molecules.finish()?;
     observations.expect("0")?;
     observations.finish()?;
-    let complexes = Complexes::build(model, &particles, links(lists, &slots, product.sites[0])?)?;
+    let complexes = Complexes::build(model, &particles, links(lists, &slots, model)?)?;
+    let mut transitions = Transitions::new(model, n);
+    for (entry, time) in transitions.0.iter_mut().zip(last) {
+        if let Some(table) = entry {
+            table.last = time as u64;
+        } else if time != 0 {
+            return Err("unexpected assembly transition time".into());
+        }
+    }
+    template(templates, model, &mut transitions)?;
     let mut sites = SiteState {
         order: slots.iter().map(|s| s.order.clone()).collect(),
         sizes: vec![0; model.event_bins()],
-        transitions: crate::transitions::Transitions::new(model, n),
+        transitions,
         ..Default::default()
     };
     // Each non-closing edge reduced the component count by one.
@@ -452,8 +592,8 @@ pub(super) fn import<'a, 'b>(
         }
     }
     if associations.total > i32::MAX as u64
-        || (product.off == 0. && associations.total != joins as u64)
-        || (!product.can_bind() && associations.total > 0)
+        || (a.products.iter().all(|p| p.off == 0.) && associations.total != joins as u64)
+        || (!a.products.iter().any(|p| p.can_bind()) && associations.total > 0)
     {
         return Err("impossible cumulative assembly count".into());
     }
@@ -470,14 +610,8 @@ pub(super) fn import<'a, 'b>(
         history: Default::default(),
         bond_changes: vec![],
     };
-    groups(components, &sim, &slots)?;
-    restore_history(&mut sim, product, old)?;
+    groups(components, &mut sim, &slots)?;
+    restore_history(&mut sim, old)?;
     sim.validate_sites(a)?;
     Ok(sim)
-}
-
-impl Model {
-    pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
-        rule(self).map(|(_, r)| r.text(self))
-    }
 }
