@@ -1545,3 +1545,20 @@ on the primary inventory. When a format or algorithm intentionally
 changes, test its migration separately. New models have no prior output
 in this comparison. The script fails if the two builds are identical,
 a job is incomplete or any compared field changes.
+
+### Structural surface dispatch
+
+Run the five focused input tests offline from the checkout root.
+
+```bash
+cargo test --offline --locked -j1 --test coupled -- --test-threads=1 interleaved_sources population_rows_ extra_or_missing_products incomplete_plane
+```
+
+The two interleaving tests keep the order within each group and compare
+the complete ten-step count table and terminal coordinates with the
+original input. A native checkpoint loads with its own input and fails
+with the other ordering because the file fingerprint changes. The
+remaining tests delete and duplicate declarations. Incomplete population
+or contact sets must fail in the relevant validator. Run the full
+release, inventory, MPI and four-seed upgrade checks for changes to this
+dispatch. The previous build for the upgrade is 2c5403a (313216).

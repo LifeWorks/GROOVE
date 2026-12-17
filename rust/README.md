@@ -487,6 +487,18 @@ The three `sample_inputs/clathrin_pioneer/ap2clafcho*/parms.inp` models have two
 
 Use the adapter commands above with the matching input. For the original populations use `--serial-neighbors` to reproduce the serial placement order. For a randomly initialized surface network this mode checks the first matching rule for each source site against every destination site in the reference center cutoff. The grid is updated after each redraw. Rust still checks reactive site separation independently. Supplied centers remain fixed. After a release the source free list can change order, while candidate partners for the same site are ordered by template index.
 
+### How the reader chooses a surface model
+
+The reader checks the template flags, geometry and contact partners.
+It validates the complete set of products and conditional rates for the
+chosen model. Changing the number of declarations alone cannot select
+another solver. For supported rigid populations, source and removal
+declarations can be interleaved with the binding declarations. Keep the
+sources in template order and give the geometry before a rate-only
+variant of the same product. Changing the text changes the checkpoint
+fingerprint even when the resulting simulated motion is identical.
+See the [ordering tests](TESTING.md#structural-surface-dispatch).
+
 ### Multiple carrier sites on each body
 
 The example files under `sample_inputs/pucadyil`, `sample_inputs/#pucadyil#` and `sample_inputs/clathrin_invitro_invivo/invitro` start with one rigid body. Each can hold up to three carriers. The first attachment orients the body, subsequent contacts add drag, and losing the last attachment returns it to bulk motion. The source creates free bodies and the removal rule acts on free bodies only. Each new body gets a fresh ID. Creation and removal must list all seven sites in template order.

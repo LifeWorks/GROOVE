@@ -43,6 +43,57 @@ fn check(name: &str, ns: usize, ne: usize) {
     );
 }
 
+// Move an entire declaration, including its fields, without changing the
+// templates, geometry or values in the reference input.
+fn edit_rules(tmp: &Temp, edit: impl FnOnce(&mut Vec<String>)) {
+    let text = fs::read_to_string(tmp.input()).unwrap();
+    let mut starts = Vec::new();
+    let mut offset = 0;
+    for row in text.split_inclusive('\n') {
+        let code = row.split('#').next().unwrap().trim();
+        if code.contains("->") {
+            starts.push(offset);
+        } else if code.eq_ignore_ascii_case("end reactions") {
+            starts.push(offset);
+            break;
+        }
+        offset += row.len();
+    }
+    assert!(starts.len() >= 2);
+    let mut rows = starts
+        .windows(2)
+        .map(|pair| text[pair[0]..pair[1]].to_owned())
+        .collect();
+    edit(&mut rows);
+    let mut output = text[..starts[0]].to_owned();
+    output.push_str(&rows.concat());
+    output.push_str(&text[*starts.last().unwrap()..]);
+    fs::write(tmp.input(), output).unwrap();
+}
+
+fn compare_reordered_population(tmp: &Temp, edit: impl FnOnce(&mut Vec<String>)) {
+    let model = Model::load(tmp.input()).unwrap();
+    edit_rules(tmp, edit);
+    let changed = Model::load(tmp.input()).unwrap();
+    let mut original = Simulation::new(&model, 123).unwrap();
+    let mut reordered = Simulation::new(&changed, 123).unwrap();
+    for (sim, dir) in [(&mut original, "before"), (&mut reordered, "after")] {
+        sim.run_to(10, tmp.0.join(dir)).unwrap();
+    }
+    for file in ["copy_numbers_time.dat", "final_coords.xyz"] {
+        assert_eq!(
+            fs::read(tmp.0.join("before").join(file)).unwrap(),
+            fs::read(tmp.0.join("after").join(file)).unwrap()
+        );
+    }
+    let save = tmp.0.join("after/restart.rsdat");
+    assert!(Simulation::restore(&model, &save).is_err());
+    assert_eq!(
+        Simulation::restore(&changed, &save).unwrap().snapshot(),
+        reordered.snapshot()
+    );
+}
+
 fn digest_bytes(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf29ce484222325u64, |h, &b| {
         (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
@@ -3757,6 +3808,26 @@ mod surface_pair {
         }
     }
     #[test]
+    fn extra_or_missing_products_still_use_the_surface_validator() {
+        for duplicate in [false, true] {
+            let tmp = prepare("far");
+            edit_rules(&tmp, |rows| {
+                if duplicate {
+                    rows.push(rows[0].clone());
+                } else {
+                    rows.pop();
+                }
+            });
+            let error = Model::load(tmp.input()).unwrap_err();
+            assert!(
+                error.contains("duplicate surface product")
+                    || error.contains("anchor and a symmetric pair"),
+                "{error}"
+            );
+        }
+    }
+
+    #[test]
     fn reversed_products_and_shared_observable_survive_a_split() {
         for name in ["cycle", "escape"] {
             let tmp = prepare(name);
@@ -5415,6 +5486,35 @@ mod multi_anchor {
     }
 
     #[test]
+    fn population_rows_can_precede_or_interrupt_binding_rules() {
+        compare_reordered_population(&prepare("cluster_growth"), |rows| {
+            let removal = rows.pop().unwrap();
+            let creation = rows.pop().unwrap();
+            rows.insert(0, creation);
+            rows.insert(3, removal);
+        });
+    }
+
+    #[test]
+    fn missing_or_duplicate_population_rows_fail_after_geometry_validation() {
+        for duplicate in [false, true] {
+            let tmp = prepare("cluster_random");
+            edit_rules(&tmp, |rows| {
+                if duplicate {
+                    rows.push(rows.last().unwrap().clone());
+                } else {
+                    rows.pop();
+                }
+            });
+            let error = Model::load(tmp.input()).unwrap_err();
+            assert!(
+                error.contains("free rigid body") || error.contains("free body source"),
+                "{error}"
+            );
+        }
+    }
+
+    #[test]
     fn reject_incomplete_source_and_nonplanar_targets() {
         let tmp = prepare("cluster_wall");
         let text = fs::read_to_string(tmp.input()).unwrap();
@@ -6284,6 +6384,21 @@ mod state_plane {
         }
     }
     #[test]
+    fn incomplete_plane_still_checks_explicit_product_roles() {
+        let tmp = prepare("random");
+        edit_rules(&tmp, |rows| {
+            rows.pop();
+        });
+        let err = Model::load(tmp.input()).unwrap_err();
+        assert!(
+            err.contains("missing fourth-type bond")
+                || err.contains("switch and bond")
+                || err.contains("incomplete explicit"),
+            "{err}"
+        );
+    }
+
+    #[test]
     fn reject_ambiguous_conversion() {
         let tmp = prepare("random");
         let original = fs::read_to_string(tmp.input()).unwrap();
@@ -6359,6 +6474,14 @@ mod two_sources {
             );
         }
     }
+    #[test]
+    fn interleaved_sources_preserve_draw_order() {
+        compare_reordered_population(&prepare("both"), |rows| {
+            let second = rows.remove(1);
+            rows.insert(4, second);
+        });
+    }
+
     #[test]
     fn reject_incompatible_source_or_surface() {
         let tmp = prepare("random");

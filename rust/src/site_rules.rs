@@ -644,14 +644,66 @@ impl Assembly {
         let [m, t, rest @ ..] = templates else {
             return Err("expected a carrier and rigid bodies".into());
         };
-        if matches!((templates.len(), rows.len()), (4, 44) | (5, 47 | 50)) {
-            return binders::compile(rows, templates, dt, size, separation, max_move);
+        if rest.len() > 3 || templates.iter().any(|t| t.sites.len() > 64) {
+            return Err("unsupported surface template layout".into());
+        }
+        // Classify by physical contacts, before merging their conditional
+        // rates. Rate-only rows inherit the first geometry in file order.
+        let mut raw = Vec::new();
+        let mut lines = Vec::new();
+        for row in rows {
+            let line = row.line;
+            let product = Product::compile(row, templates, dt, true, &raw)
+                .map_err(|e| format!("reaction line {line}: {e}"))?;
+            raw.push(product);
+            lines.push(line);
         }
         let network = !rest.is_empty();
-        let multi = !network && rows.len() == 37;
-        let sideways = !network && rows.len() == 6;
-        let adapter = rest.len() == 1 && rows.len() == 41;
-        let extended = rest.len() == 3 && rows.len() == 48;
+        let dual = rest.len() >= 2 && raw.iter().any(|p| p.kinds == [2, 0]);
+        let multi = !network && raw.iter().filter(|p| p.kinds == [1, 0]).count() > 1;
+        let sideways = !network
+            && !multi
+            && raw
+                .iter()
+                .any(|p| p.kinds == [1, 0] && p.angles.theta == [Some(0.); 2]);
+        let adapter = rest.len() == 1 && raw.iter().any(|p| p.kinds == [1, 2]);
+        let extended = rest.len() == 3 && !dual;
+        let mut products: Vec<Product> = Vec::new();
+        for (line, p) in lines.into_iter().zip(raw) {
+            if let Some(prior) = products.iter_mut().find(|q| q.matches(p.kinds, p.sites)) {
+                let (supported, fallback) = if dual {
+                    let target = templates.len() - 1;
+                    let arm = p.kinds == [target - 1, target];
+                    (arm || p.kinds == [target; 2], arm)
+                } else {
+                    let supported = match p.kinds {
+                        [1, 1] => multi,
+                        [1, 2] => adapter,
+                        [2, 2] => adapter || network && !p.symmetric(),
+                        [3, 4] | [4, 4] => extended,
+                        _ => false,
+                    };
+                    (
+                        supported,
+                        matches!(p.kinds, [1, 2] | [3, 4]) || !adapter && p.kinds == [2, 2],
+                    )
+                };
+                if !supported {
+                    return Err(format!(
+                        "reaction line {line}: unexpected duplicate surface product"
+                    ));
+                }
+                let reverse = prior.sites != p.sites;
+                prior
+                    .merge(p, reverse, fallback)
+                    .map_err(|e| format!("reaction line {line}: {e}"))?;
+            } else {
+                products.push(p);
+            }
+        }
+        if dual {
+            return binders::compile(products, templates, dt, size, separation, max_move);
+        }
         let axial = rest.get(1);
         for u in rest.first().into_iter().chain(rest.get(2)) {
             if u.implicit
@@ -679,11 +731,6 @@ impl Assembly {
         }
         if !m.implicit
             || t.implicit
-            || (!adapter
-                && !multi
-                && !extended
-                && rows.len()
-                    != 2 + 4 * usize::from(network || sideways) + 2 * usize::from(axial.is_some()))
             || max_move <= 0.
             || m.check_overlap
             || m.sites.len() != 1
@@ -712,31 +759,6 @@ impl Assembly {
             crate::angles::validate_axis(t, &offsets)?;
         } else {
             crate::angles::validate_pose(t, &offsets)?;
-        }
-        let mut products = Vec::new();
-        for row in rows {
-            let line = row.line;
-            let p = Product::compile(row, templates, dt, true, &products)
-                .map_err(|e| format!("reaction line {line}: {e}"))?;
-            if let Some(prior) = products.iter_mut().find(|q| q.matches(p.kinds, p.sites)) {
-                let supported = match p.kinds {
-                    [1, 1] => multi,
-                    [1, 2] => adapter,
-                    [2, 2] => adapter || network && !p.symmetric(),
-                    [3, 4] | [4, 4] => extended,
-                    _ => false,
-                };
-                if !supported {
-                    return Err("unexpected duplicate surface product".into());
-                }
-                let reverse = prior.sites != p.sites;
-                let fallback = matches!(p.kinds, [1, 2] | [3, 4]) || !adapter && p.kinds == [2, 2];
-                prior
-                    .merge(p, reverse, fallback)
-                    .map_err(|e| format!("reaction line {line}: {e}"))?;
-            } else {
-                products.push(p);
-            }
         }
         let anchor = products
             .iter()
@@ -777,6 +799,9 @@ impl Assembly {
             }
             validate_legs(&products, 1, t, mask)?;
         } else if adapter {
+            if products.len() != 11 {
+                return Err("expected a single anchor and ten adapter products".into());
+            }
             validate_adapter(anchor, &offsets, &products, &rest[0])?;
         } else if sideways {
             let arm = offsets[anchor.sites[0]];
@@ -802,6 +827,9 @@ impl Assembly {
                 return Err("expected one anchor and five symmetric sites".into());
             }
         } else {
+            if !network && products.len() != 2 {
+                return Err("expected just an anchor and a symmetric pair".into());
+            }
             let pair = products
                 .iter()
                 .find(|p| p.kinds == [1, 1] && p.sites[0] == p.sites[1])
@@ -964,8 +992,8 @@ impl Assembly {
             }
             products.push(p);
         }
-        if used.contains(&false) {
-            return Err("unassigned rigid site".into());
+        if used.contains(&false) || products.len() != 4 {
+            return Err("expected one capture and three separate bulk products".into());
         }
         let a = b.sites[products[0].sites[0]].offset;
         let leg = crate::sphere::length(a);
@@ -1050,6 +1078,9 @@ impl Assembly {
         if !inactive.iter().all(|&v| v) {
             return Err("missing inactive plane rules".into());
         }
+        if products.len() != 12 {
+            return Err("expected ten bulk products and two inactive plane rules".into());
+        }
         Ok(Self {
             local: true,
             reservoir: Some(crate::reservoir::Reservoir::new(
@@ -1070,15 +1101,12 @@ impl Assembly {
         size: Vec3,
         spherical: bool,
     ) -> Result<Self> {
-        if templates.len() == 4 && templates[0].planar && !spherical && rows.len() == 12 {
+        if matches!(templates.len(), 3 | 4) && templates[0].planar && !spherical {
             return explicit::compile(rows, templates, dt);
         }
         let [first, second, third] = templates else {
             return Err("membrane localization requires two rods and one surface".into());
         };
-        if first.planar && !spherical && rows.len() == 10 {
-            return explicit::compile(rows, templates, dt);
-        }
         let (a, b, m, ia, ib, im) = if first.implicit {
             (second, third, first, 1, 2, 0)
         } else {

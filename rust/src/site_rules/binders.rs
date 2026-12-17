@@ -1,10 +1,10 @@
 //! Two rigid binders share a carrier. An optional linear body contacts
 //! each binder through one or more sites, without consuming a carrier.
-use super::{validate_adapter, Assembly, Product, Reaction, Result, Template, Vec3};
+use super::{validate_adapter, Assembly, Product, Result, Template, Vec3};
 use crate::angles::{validate_axis, validate_pose};
 
 pub(super) fn compile(
-    rows: Vec<Reaction>,
+    products: Vec<Product>,
     templates: &[Template],
     dt: f64,
     size: Vec3,
@@ -52,24 +52,6 @@ pub(super) fn compile(
             validate_axis(t, &offsets(k))?;
         } else {
             validate_pose(t, &offsets(k))?;
-        }
-    }
-    let mut products = Vec::new();
-    for row in rows {
-        let line = row.line;
-        let p = Product::compile(row, templates, dt, true, &products)
-            .map_err(|e| format!("reaction line {line}: {e}"))?;
-        if let Some(prior) = products.iter_mut().find(|q| q.matches(p.kinds, p.sites)) {
-            if p.kinds != [adapter, target] && p.kinds != [target; 2] {
-                return Err("unexpected duplicate surface product".into());
-            }
-            let reverse = prior.sites != p.sites;
-            let fallback = p.kinds[0] == adapter;
-            prior
-                .merge(p, reverse, fallback)
-                .map_err(|e| format!("reaction line {line}: {e}"))?;
-        } else {
-            products.push(p);
         }
     }
     let one = |kinds: [usize; 2]| -> Result<&Product> {

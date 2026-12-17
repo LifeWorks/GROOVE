@@ -797,3 +797,22 @@ See the [first report](reports/2c5403a6df37/README.md).
    conservation and restart across ranks on the target machines.
 4. Validate longer distributions and downstream consumers for each new
    class. Keep the C++ default and reference available during review.
+
+### Structural dispatch and full-duration verification
+
+The surface parser now classifies declarations by the carrier position,
+template flags, participating types and contact geometry. Keep counts
+as completeness checks inside the model validators. The separate
+population list preserves its own order. Check the committed revision
+against 2c5403a for all 92 native continuations.
+
+For the original 108-particle two-state validation model, run 19,999,999
+updates in PBS with seed 123. Compare uninterrupted and split runs at
+10,000,000. Require all 40,001 time samples to conserve 108 particles.
+Check the second-state count at 500, 5,000, 50,000, 100,000, 500,000,
+1,000,000, 5,000,000, 10,000,000 and 19,999,999 against the discrete
+two-state law in TESTING.md. Use an absolute tolerance of six binomial
+standard deviations plus one particle. Independently compare the first
+100,000 updates to the optimized unmodified C++ executable. Record
+checksums, runtime and peak memory. Keep this separate from tests with
+artificially accelerated transitions.

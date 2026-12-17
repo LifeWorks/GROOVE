@@ -107,6 +107,11 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
             return Err("switch and bond sites must be separate".into());
         }
     }
+    // One anchor, three tip contacts, six unordered pairs among
+    // the three legs, plus the optional switch and its separate bond.
+    if products.len() != 10 + 2 * usize::from(stateful) {
+        return Err("incomplete explicit surface network".into());
+    }
     let base = rod.sites[anchor.ok_or("missing planar anchor")?].offset;
     if base[2] >= 0.
         || base != [0., 0., base[2]]

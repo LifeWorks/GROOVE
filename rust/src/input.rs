@@ -614,6 +614,13 @@ impl Template {
 }
 // Reuse the independent source and sink rate conversions after verifying
 // that the pattern enumerates every free site of this rigid type exactly once.
+// Keep the order inside both lists. It controls product columns and
+// the order of draws when the simulation has two independent sources.
+fn split_population(rows: Vec<Reaction>) -> (Vec<Reaction>, Vec<Reaction>) {
+    rows.into_iter()
+        .partition(|r| r.expression.starts_with("0->") || r.expression.ends_with("->0"))
+}
+
 fn body_population(
     mut changes: Vec<Reaction>,
     templates: &[Template],
@@ -1002,7 +1009,6 @@ impl Model {
         let rotating = spherical
             && geometry.is_some()
             && doc.molecules.len() == 2
-            && doc.reactions.len() == 4
             && b.get("implicitlipid")
                 .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1");
         if rotating {
@@ -1018,17 +1024,11 @@ impl Model {
         }
         remaining(&b)?;
         let mut templates = vec![];
-        let state_plane =
-            doc.molecules.len() == 4 && doc.reactions.len() == 12 && geometry.is_none();
-        let explicit =
-            (doc.molecules.len() == 3 && doc.reactions.len() == 10 && geometry.is_none())
-                || state_plane;
-        let allow_implicit = rotating
-            || (2..=3).contains(&doc.molecules.len()) && geometry.is_none()
-            || doc.molecules.len() == 2 && matches!(doc.reactions.len(), 2 | 6 | 39)
-            || doc.molecules.len() == 3 && matches!(doc.reactions.len(), 6 | 14 | 41)
-            || doc.molecules.len() == 4 && matches!(doc.reactions.len(), 8 | 44)
-            || doc.molecules.len() == 5 && matches!(doc.reactions.len(), 47 | 48 | 50);
+        // Parse template capabilities before selecting a solver. A malformed
+        // rule list must not switch the interpretation of template fields.
+        let possible_plane =
+            geometry.is_none() && !spherical && matches!(doc.molecules.len(), 3 | 4);
+        let allow_implicit = !has_compartment && (!spherical || geometry.is_none() || rotating);
         let flat_free = geometry.is_none()
             && !spherical
             && doc.reactions.iter().all(|r| !r.expression.contains('<'));
@@ -1044,18 +1044,33 @@ impl Model {
                 name,
                 &num,
                 &raw,
-                geometry.is_some() || explicit,
-                allow_implicit && !has_compartment,
+                geometry.is_some() || possible_plane,
+                allow_implicit && templates.is_empty(),
                 boundary.as_ref().map(|_| templates.len() == 1),
             )
             .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
                 return Err("diffusion variance overflow".into());
             }
-            if t.planar && !t.sites[0].states.is_empty() && !state_plane && !flat_free {
-                return Err("unsupported stateful planar particle".into());
-            }
             templates.push(t);
+        }
+        let explicit =
+            possible_plane && templates[0].planar && templates[0].sites[0].offset[2] > 0.;
+        if geometry.is_none()
+            && !explicit
+            && templates
+                .iter()
+                .any(|t| t.check_overlap || t.transitions.is_some())
+        {
+            return Err("overlap and transition settings require rigid assembly".into());
+        }
+        if !flat_free
+            && !(explicit && templates.len() == 4)
+            && templates
+                .iter()
+                .any(|t| t.planar && !t.sites[0].states.is_empty())
+        {
+            return Err("unsupported stateful planar particle".into());
         }
         let compartment = boundary
             .map(|b| b.compile(doc.reactions.remove(0), &templates, dt))
@@ -1077,145 +1092,124 @@ impl Model {
             .iter()
             .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let mut implicit = None;
-        let (rules, assembly) =
-            if templates.len() == 3 && templates[0].implicit && geometry.is_none() {
-                if spherical || planar {
-                    return Err("expected a single implicit plane in a box".into());
-                }
-                (
-                    Rules::default(),
-                    Some(crate::site_rules::Assembly::localization(
-                        doc.reactions,
-                        &templates,
-                        dt,
-                        size,
-                        false,
-                    )?),
-                )
-            } else if let Some((limit, scale)) = geometry.filter(|_| {
-                templates.len() == 3 && templates[0].implicit && doc.reactions.len() == 14
-            }) {
-                if spherical || planar {
-                    return Err("expected two soluble sources in a box".into());
-                }
-                let mut population = Rules::default();
-                for kind in 1..=2 {
-                    let change = doc.reactions.remove(0);
-                    let rules = body_population(vec![change], &templates, kind, dt, volume, false)?;
-                    if rules.sources.len() != 1 {
-                        return Err("expected one source per soluble type".into());
-                    }
-                    population.sources.extend(rules.sources);
-                    population.population_rows.extend(rules.population_rows);
-                }
-                (
-                    population,
-                    Some(crate::site_rules::Assembly::two_sources(
-                        doc.reactions,
-                        &templates,
-                        dt,
-                        size,
-                        limit,
-                        scale,
-                    )?),
-                )
-            } else if let Some((limit, scale)) = geometry.filter(|_| rotating) {
-                (
-                    Rules::default(),
-                    Some(crate::site_rules::Assembly::rotating_sphere(
-                        doc.reactions,
-                        &templates,
-                        dt,
-                        size,
-                        limit,
-                        scale,
-                    )?),
-                )
-            } else if let Some((limit, scale)) = geometry.filter(|_| templates[0].implicit) {
-                if spherical || planar {
-                    return Err("expected a rigid body and an implicit plane in a box".into());
-                }
-                let population = if templates.len() == 2 && doc.reactions.len() == 39 {
-                    let changes = doc.reactions.split_off(37);
-                    body_population(changes, &templates, 1, dt, volume, true)?
-                } else {
-                    Rules::default()
-                };
-                (
-                    population,
-                    Some(crate::site_rules::Assembly::surface_pair(
-                        doc.reactions,
-                        &templates,
-                        dt,
-                        size,
-                        limit,
-                        scale,
-                    )?),
-                )
-            } else if templates.iter().any(|t| t.implicit) {
-                implicit = Some(crate::implicit::Surface::compile(
-                    &templates,
+        let (rules, assembly) = if templates.len() == 3
+            && templates[0].implicit
+            && geometry.is_none()
+        {
+            if spherical || planar {
+                return Err("expected a single implicit plane in a box".into());
+            }
+            (
+                Rules::default(),
+                Some(crate::site_rules::Assembly::localization(
                     doc.reactions,
+                    &templates,
                     dt,
                     size,
-                    spherical,
-                )?);
-                (Rules::default(), None)
-            } else if state_plane
-                && !flat_free
-                && !localization
-                && templates
-                    .iter()
-                    .any(|t| t.planar && !t.sites[0].states.is_empty())
-            {
-                return Err("expected explicit surface state model".into());
-            } else if localization {
-                if geometry.is_some() {
-                    return Err("unexpected assembly parameters for a membrane network".into());
+                    false,
+                )?),
+            )
+        } else if let Some((limit, scale)) = geometry.filter(|_| {
+            templates.len() == 3 && templates[0].implicit && templates[0].sites[0].offset[2] == 0.
+        }) {
+            if spherical || planar {
+                return Err("expected two soluble sources in a box".into());
+            }
+            let (changes, products) = split_population(doc.reactions);
+            if changes.len() != 2 {
+                return Err("expected one source per soluble type".into());
+            }
+            let mut population = Rules::default();
+            for (kind, change) in (1..=2).zip(changes) {
+                let rules = body_population(vec![change], &templates, kind, dt, volume, false)?;
+                if rules.sources.len() != 1 {
+                    return Err("expected one source per soluble type".into());
                 }
-                (
-                    Rules::default(),
-                    Some(crate::site_rules::Assembly::localization(
-                        doc.reactions,
-                        &templates,
-                        dt,
-                        size,
-                        false,
-                    )?),
-                )
-            } else if explicit
-                && templates
-                    .iter()
-                    .any(|t| t.check_overlap || t.transitions.is_some())
-            {
-                return Err("overlap and transition settings require rigid assembly".into());
-            } else if let Some((limit, scale)) = geometry {
-                let population = if templates.len() == 1
-                    && templates[0].sites.len() > 2
-                    && templates[0].transitions.is_none()
-                    && !spherical
-                {
-                    let (changes, products) = doc.reactions.into_iter().partition(|r| {
-                        r.expression.starts_with("0->") || r.expression.ends_with("->0")
-                    });
-                    doc.reactions = products;
-                    body_population(changes, &templates, 0, dt, volume, false)?
-                } else {
-                    Rules::default()
-                };
-                (
-                    population,
-                    Some(crate::site_rules::Assembly::compile(
-                        doc.reactions,
-                        &templates,
-                        dt,
-                        limit,
-                        scale,
-                    )?),
-                )
+                population.sources.extend(rules.sources);
+                population.population_rows.extend(rules.population_rows);
+            }
+            (
+                population,
+                Some(crate::site_rules::Assembly::two_sources(
+                    products, &templates, dt, size, limit, scale,
+                )?),
+            )
+        } else if let Some((limit, scale)) = geometry.filter(|_| rotating) {
+            (
+                Rules::default(),
+                Some(crate::site_rules::Assembly::rotating_sphere(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                    size,
+                    limit,
+                    scale,
+                )?),
+            )
+        } else if let Some((limit, scale)) = geometry.filter(|_| templates[0].implicit) {
+            if spherical || planar {
+                return Err("expected a rigid body and an implicit plane in a box".into());
+            }
+            let (changes, products) = split_population(doc.reactions);
+            let assembly = crate::site_rules::Assembly::surface_pair(
+                products, &templates, dt, size, limit, scale,
+            )?;
+            let population = if assembly.reservoir.as_ref().is_some_and(|r| r.multi()) {
+                body_population(changes, &templates, 1, dt, volume, true)?
+            } else if changes.is_empty() {
+                Rules::default()
             } else {
-                (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
+                return Err("population changes require a multi-anchor surface body".into());
             };
+            (population, Some(assembly))
+        } else if templates.iter().any(|t| t.implicit) {
+            implicit = Some(crate::implicit::Surface::compile(
+                &templates,
+                doc.reactions,
+                dt,
+                size,
+                spherical,
+            )?);
+            (Rules::default(), None)
+        } else if localization {
+            if geometry.is_some() {
+                return Err("unexpected assembly parameters for a membrane network".into());
+            }
+            (
+                Rules::default(),
+                Some(crate::site_rules::Assembly::localization(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                    size,
+                    false,
+                )?),
+            )
+        } else if let Some((limit, scale)) = geometry {
+            let population = if templates.len() == 1
+                && templates[0].sites.len() > 2
+                && templates[0].transitions.is_none()
+                && !spherical
+            {
+                let (changes, products) = split_population(doc.reactions);
+                doc.reactions = products;
+                body_population(changes, &templates, 0, dt, volume, false)?
+            } else {
+                Rules::default()
+            };
+            (
+                population,
+                Some(crate::site_rules::Assembly::compile(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                    limit,
+                    scale,
+                )?),
+            )
+        } else {
+            (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
+        };
         if spherical
             && rules
                 .pair
