@@ -19,7 +19,15 @@ git rev-parse HEAD
 cp rust/pbs/implicit_planar_restart.pbs "$run/"
 for id in "${SOURCE_JOB:?}" "${DIMERS_JOB:?}";do
     [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
-    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+test "$(tail -1 "$root/$SOURCE_JOB/job.log")" = exit=0
+# A later unrelated trajectory check can fail after these three
+# complete sets were written. Require each input row exactly once.
+for pair in soluble-1 soluble-2 planar-1;do
+    awk -v name="${pair%-*}" -v step="${pair##*-}" '
+        $1==name && $2==step {n++; failed+=($3!=0)}
+        END {exit !(n==1 && failed==0)}
+    ' "$root/$DIMERS_JOB/results.tsv"
 done
 exe="$root/$SOURCE_JOB/bin/nerdss"
 base="$root/$DIMERS_JOB"

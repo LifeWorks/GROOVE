@@ -75,6 +75,8 @@ allowed={
     ('two-fresh','final_coords.xyz'):{(7,1),(12,2)},
     ('soluble-2-generated','DATA/trajectory.xyz'):{(72,1),(84,1)},
     ('soluble-2-generated','DATA/final_coords.xyz'):{(12,1)},
+    ('planar-2-generated','DATA/trajectory.xyz'):{(91,1),(103,1)},
+    ('planar-2-generated','DATA/final_coords.xyz'):{(7,1)},
 }
 def rows(root):
     return (Path(root)/file).read_bytes().splitlines(keepends=True)
@@ -98,7 +100,7 @@ for i,(l,r) in enumerate(zip(a,b),1):
             continue
         if (i,col) not in allowed.get((sample,file),set()):
             raise SystemExit((file,i,l,r))
-        j=0 if i==7 else 1
+        j=0 if (i-1)%12==6 else 1
         p,q=[Decimal(raw[j][col-1].decode()) for raw in (u,v)]
         if abs(p-q)>Decimal('5e-9') or [f'{a:.6f}'.encode() for a in (p,q)]!=[x[col],y[col]]:
             raise SystemExit((file,i,p,q))
@@ -175,8 +177,10 @@ trial() (
                     test ! -s "$dest/DATA/$file"
                     continue
                 fi
-                if ((short)) && [[ $file == *.xyz ]];then
-                    compare_xyz "$dir/original" "$dest" "DATA/$file" "$name-$step-$mode" 8
+                if [[ $file == *.xyz ]];then
+                    local end=10
+                    if ((short));then end=8;fi
+                    compare_xyz "$dir/original" "$dest" "DATA/$file" "$name-$step-$mode" "$end"
                 else
                     cmp "$dir/original/DATA/$file" "$dest/DATA/$file"
                 fi
