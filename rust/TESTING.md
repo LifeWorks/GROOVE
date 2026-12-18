@@ -1978,6 +1978,56 @@ qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,TYPES_JOB=314273.bcm11 rust/pbs/a
 See the [recorded results](reports/9b2425ae5ec2/README.md) for
 the model-specific limits and comparison tables.
 
+#### Conditional two-site restarts
+
+The current typed generator adds six `conditional-*` inputs with
+transition logging. The comparison scripts still accept the earlier
+ten-case reference directory. Use a new reference job for all sixteen.
+Run these small regressions locally.
+
+```bash
+cargo test --locked --offline -j1 --test coupled assembly::conditional_restart -- --test-threads=1
+bash rust/reports/43bc84b50f71/verify.sh
+```
+
+For the step 1 fixture, keep the stock text file byte-for-byte,
+including NULs. Copy `conditional-join/RESTARTS/restart1.dat` and
+`rng_state1` to `rust/tests/fixtures/serial_assembly/conditional-1.{txt,bin}`
+in that order. Use lines 25–33 of `conditional-join/DATA/trajectory.xyz`
+and `RESTARTS/rng_state2` from the same case for `conditional-next.{txt,bin}`.
+The regression compares the next frame and stream from fresh coordinates,
+stock import, native reload and export followed by import. It also
+corrupts both directions of rate and site records to test rejection.
+
+Submit the following from the repository root. Substitute successful
+job IDs as each dependency finishes. Build the reference with the
+original executable. Use identical solver sources for all Rust modes.
+
+```bash
+source_job=311340.bcm11
+qsub -q kevlishvili -v SOURCE_JOB="$source_job" rust/pbs/assembly_types_reference.pbs
+qsub -q kevlishvili rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+
+types_job=314431.bcm11
+inputs=SOURCE_JOB="$source_job",TYPES_JOB="$types_job"
+qsub -q kevlishvili -v "$inputs" rust/pbs/assembly_types.pbs
+qsub -q kevlishvili -v "$inputs" rust/pbs/assembly_types_long.pbs
+qsub -q kevlishvili -v TYPES_JOB="$types_job",RAYON_JOB=314436.bcm11,HYBRID_JOB=314437.bcm11 rust/pbs/assembly_types_parallel.pbs
+
+build_job=314432.bcm11
+for seed in 1 17 123; do
+    qsub -q kevlishvili -v "$inputs",BUILD_JOB="$build_job",LABEL=conditional,SEED="$seed",END_STEP=1000 rust/pbs/assembly_types_wall.pbs
+done
+```
+
+Check all columns of `results.tsv` in the long run. Its exit status
+requires successful imports but allows trajectory differences to be
+recorded. The per-step jobs compare both count files and check each
+XYZ row within 2e-6 nm, then compare the final random streams.
+Use [the report](reports/43bc84b50f71/README.md) to compare totals
+and to verify the retained jobs with `--local`.
+
 #### Chain growth and ring closure
 
 Run from the repository root. Replace the build, sites, bound-volume

@@ -57,9 +57,13 @@ execution modes against serial at the same source revision.
 The [typed checkpoint tests](TESTING.md#typed-two-site-restarts)
 extend P0 to three products and per-type transition tables. Preserve
 the original ordering within each product, including cases where the
-first reactant has the larger slot number. Keep conditional products,
-shared-site competitors, multi-rule implicit surfaces and longer
-population comparisons separate from this acceptance test. Track
+first reactant has the larger slot number. The
+[conditional extension](reports/43bc84b50f71/README.md) checks
+ordered association rates, the previous encounter after a join,
+and restoration in five execution modes. Keep a single partner per
+reactive site and one release rate and loop factor per product for
+this test. Next, exercise shared-site competitors, multi-rule implicit
+surfaces and longer population comparisons separately. Track
 [the sampled trajectory results](reports/9b2425ae5ec2/README.md)
 independently of same-step checkpoint readability. Verify every new
 change against both continuous and resumed Rust runs.

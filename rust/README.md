@@ -930,7 +930,9 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
 Use a fixed population of soluble types in a reflecting box. Each
 type needs two stateless sites. Each reactive site can have one
-unconditional reversible partner. Monomers, dimers, chains and rings
+reversible partner. A product can have several association rates
+selected by the other sites. Keep a common release rate and
+`loopCoopFactor` within each product. Monomers, dimers, chains and rings
 use the same format. Keep the original geometry, rates, displacement
 limit, template order, product order and transition settings. The
 example resumes at capture, writes at release and reopens the release
@@ -998,11 +1000,29 @@ the two components must also be frozen and the two sites must have
 belonged to a common component before the split. All other overlaps
 keep their usual threshold.
 
+Conditional products distinguish a missing auxiliary site from a
+site required to be free or occupied. Preserve rule order on both
+sides of the reaction. This example resumes just after A binds B.
+The previous A+C encounter used the free rate. Step 2 still needs
+that history even though the occupied rate now applies.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_assembly
+target/debug/nerdss-rs -f rust/tests/fixtures/trimers/conditional-join.inp \
+    --template-dir sample_inputs/VALIDATE_SUITE/trimer --serial-neighbors \
+    --import-cpp "$d/conditional-1.txt" --cpp-rng "$d/conditional-1.bin" \
+    --until 2 --export-cpp --out "$work/next"
+cmp "$d/conditional-next.bin" "$work/next/rng_state"
+```
+
 Use `--serial-neighbors` only for comparisons with the original cell
 search. It can miss reachable contacts. Keep the same mode across a
-native restart. Use native snapshots for conditional rates, competing
-partners, observable labels, conversion reactions, cluster overlap
-checks and changing populations. See the [typed restart tests](TESTING.md#typed-two-site-restarts).
+native restart. Use native snapshots for competing partners, distinct
+loop factors within a product, observable labels, conversion reactions,
+cluster overlap checks and changing populations. A snapshot written
+before the encounter fix cannot restore a contact it already discarded.
+See the [conditional restart tests](TESTING.md#conditional-two-site-restarts).
 
 ### Single-rule implicit surface restarts
 
@@ -1046,7 +1066,7 @@ change later events. See the [paired comparisons](TESTING.md#single-rule-implici
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) with complete association counters.
-- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and unique unconditional partners in a box.
+- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and one partner per reactive site in a box, including conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.
