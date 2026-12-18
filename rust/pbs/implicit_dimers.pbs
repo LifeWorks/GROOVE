@@ -28,7 +28,10 @@ cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{implicit_dimers.pbs
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
 names=()
-if [[ -n ${NETWORK_JOB:-} ]];then
+if [[ -n ${ADAPTER_JOB:-} ]];then
+    families=(adapter)
+    prefixes=0
+elif [[ -n ${NETWORK_JOB:-} ]];then
     families=(network)
     prefixes=0
 elif [[ -n ${AXIAL_JOB:-} ]];then
@@ -48,6 +51,7 @@ for family in "${families[@]}";do
         capture) id=$CAPTURE_JOB; cases=(implicit-capture implicit-escape) ;;
         body) id=$BODY_JOB; cases=(population far near contact cycle capture escape two crowded soluble) ;;
         order) id=$ORDER_JOB; cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
+        adapter) id=$ADAPTER_JOB; cases=(population far wall capture later escape triple {join,cycle}{11,12,13,22,23,33} seed{1..8} seed123 arm1{held,break,gated}_2 arm2{held,break,gated}_3 arm3{held,break,gated}_1) ;;
         network) id=$NETWORK_JOB; cases=(carry chain closure separate gated near near_self far self_bound self_cycle cross_bound cross_cycle capture loop indirect20 indirect30 indirect40 population alternate) ;;
         axial) id=$AXIAL_JOB; cases=(shared shared_escape anchor_bound anchor_cycle bridge_bound bridge_cycle carry1 carry2 carry4 escape far near population probe{0,1,2,3,4}_{1,2,4}) ;;
         planar) id=$PLANAR_JOB; cases=(planar) ;;
@@ -59,7 +63,8 @@ for family in "${families[@]}";do
         src="$root/$id/$name"
         mkdir "$name"
         cp -R "$src"/{*.mol,cpp.inp,RESTARTS} "$name/"
-        if [[ $family == network || $family == axial ]];then cp "$src/DATA/trajectory.xyz" "$name/";fi
+        if [[ $family == network || $family == axial || $family == adapter ]];then cp "$src/DATA/trajectory.xyz" "$name/";fi
+        if [[ $family == adapter ]];then cp "$src/DATA/transition_matrix_time.dat" "$name/";fi
         if [[ -f $src/start.txt ]];then cp "$src/start.txt" "$name/";fi
         cp "$src/DATA"/{final_coords.xyz,copy_numbers_time.dat,bound_pair_time.dat,event_counters_time.dat,observables_time.dat} "$name/"
     done
@@ -74,7 +79,7 @@ touch "$run/paired" "$run/differences" "$run/prefix"
 compare_xyz() {
     local ref=$1 got=$2 file=$3 sample=$4 end=$5
     if cmp -s "$ref/$file" "$got/$file";then return;fi
-    if [[ -n ${NETWORK_JOB:-}${AXIAL_JOB:-} ]];then
+    if [[ -n ${NETWORK_JOB:-}${AXIAL_JOB:-}${ADAPTER_JOB:-} ]];then
         python3 "$run/source/rust/pbs/compare_network_xyz.py" "$ref" "$got" "$file" "$sample" >>"$run/differences"
         return
     fi
@@ -129,13 +134,21 @@ trial() (
     local text="RESTARTS/restart$step.dat" rng="RESTARTS/rng_state$step"
     cd "$run/source/$name"
     mkdir "$dir"
+    local seed=123
+    if [[ -n ${ADAPTER_JOB:-} ]];then
+        case "$name" in
+            seed*) seed=${name#seed} ;;
+            arm*) seed=${name##*_} ;;
+        esac
+    fi
     local opts=(-f cpp.inp --serial-neighbors --export-cpp)
     if [[ $step == 1 ]];then
         args=()
         if [[ -f start.txt ]];then args+=(-c start.txt);fi
-        "$serial" "${opts[@]}" -s 123 "${args[@]}" --out "$path/fresh"
+        "$serial" "${opts[@]}" -s "$seed" "${args[@]}" --out "$path/fresh"
         if [[ -f trajectory.xyz ]];then compare_xyz . "$path/fresh" trajectory.xyz "$name-fresh" 10;fi
         compare_xyz . "$path/fresh" final_coords.xyz "$name-fresh" 10
+        if [[ -n ${ADAPTER_JOB:-} ]];then cmp transition_matrix_time.dat "$path/fresh/transition_matrix_time.dat";fi
         for file in copy_numbers_time.dat bound_pair_time.dat;do
             head -12 "$file" | cmp - "$path/fresh/$file"
         done
@@ -161,6 +174,22 @@ trial() (
     for file in final_coords.xyz rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat;do
         cmp "$dir/direct/$file" "$dir/round/$file"
     done
+    if [[ -n ${ADAPTER_JOB:-} ]];then
+        # Include the imported frame and exclude the duplicate shutdown frame.
+        local width
+        width=$(head -1 trajectory.xyz)
+        width=$((width+2))
+        sed -n "$((step*width+1)),$((11*width))p" trajectory.xyz | cmp - "$dir/direct/trajectory.xyz"
+        for mode in native round;do
+            cmp "$dir/direct/trajectory.xyz" "$dir/$mode/trajectory.xyz"
+            cmp "$dir/direct/transition_matrix_time.dat" "$dir/$mode/transition_matrix_time.dat"
+        done
+        for ((n=step+1; n<=10; ++n));do
+            for mode in direct native round;do
+                cmp "RESTARTS/rng_state$n" "$dir/$mode/RESTARTS/rng_state$n"
+            done
+        done
+    fi
     # Stock itself times out restarting soluble at 1 and 2 (314862).
     local steps=" 1 2 5 "
     if [[ $name == carry ]];then steps=" 1 5 6 ";fi
@@ -186,8 +215,11 @@ trial() (
                 grep -axq 'numItr = 11' "$dest/restart.dat"
                 sed -i 's/^numItr = 11$/numItr = 9/' "$dest/restart.dat"
             fi
-            (cd "$dest" && timeout 45s "$exe" -r restart.dat -s 123 >restart.log 2>&1)
+            (cd "$dest" && timeout 45s "$exe" -r restart.dat -s "$seed" >restart.log 2>&1)
             grep -Fxq 'End simulation' "$dest/restart.log"
+            if [[ -n ${ADAPTER_JOB:-} ]];then
+                cmp "$dir/original/DATA/transition_matrix_time.dat" "$dest/DATA/transition_matrix_time.dat"
+            fi
             for file in trajectory.xyz final_coords.xyz rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat;do
                 if [[ $file == observables_time.dat && ! -s $file ]];then
                     test ! -s "$dest/DATA/$file"
@@ -208,6 +240,13 @@ trial() (
             grep -q '^8e-06,9998,0,2,2,2,2,0$' "$dir/original/DATA/copy_numbers_time.dat"
             printf '%s\t%s\t8\n' "$name" "$step" >>"$run/prefix"
             exit 0
+        fi
+        if [[ -n ${ADAPTER_JOB:-} ]];then
+            for ((n=step+1; n<=10; ++n));do
+                for mode in exported generated;do
+                    cmp "$dir/original/RESTARTS/rng_state$n" "$dir/$mode/RESTARTS/rng_state$n"
+                done
+            done
         fi
         match=0
         if cmp -s "RESTARTS/rng_state10" "$dir/original/DATA/rng_state";then match=1;fi

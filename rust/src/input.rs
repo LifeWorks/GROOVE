@@ -23,6 +23,8 @@ pub(crate) struct Template {
     pub planar: bool,
     pub implicit: bool,
     pub transitions: Option<usize>,
+    // The serial template records the width even when it has no table.
+    disabled_transition_size: u64,
     pub sites: Vec<Site>,
 }
 
@@ -355,6 +357,11 @@ fn require_disabled(map: &mut Fields, keys: &[&str]) -> Result<()> {
     Ok(())
 }
 impl Template {
+    pub(crate) fn serial_transition_size(&self) -> u64 {
+        self.transitions
+            .map_or(self.disabled_transition_size, |n| n as u64)
+    }
+
     fn parse(
         name: String,
         counts: &str,
@@ -478,6 +485,7 @@ impl Template {
         if implicit {
             fields.remove("isimplicitlipid");
         }
+        let mut disabled_transition_size = 500;
         let transitions = if assembly
             && fields
                 .get("counttransition")
@@ -497,7 +505,7 @@ impl Template {
                     .is_some_and(|v| v.eq_ignore_ascii_case("false") || v == "0")
             {
                 if let Some(size) = fields.remove("transitionmatrixsize") {
-                    interval(&size)?;
+                    disabled_transition_size = interval(&size)?;
                 }
             }
             None
@@ -609,6 +617,7 @@ impl Template {
             planar,
             implicit,
             transitions,
+            disabled_transition_size,
             sites,
         })
     }

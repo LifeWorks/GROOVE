@@ -69,11 +69,14 @@ impl Model {
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
         let unsupported = "serial assembly exchange requires fixed two-site types or a supported implicit assembly in a box, with one loop multiplier per product";
-        // These networks have one or two direct types and an indirect partner
-        // with a conditional soluble product. Larger networks and side
-        // or multiple anchors need additional serial records.
+        // The model compiler already checks each network topology. The
+        // 11-product adapter has one capture, three gated targets, six
+        // leg products sharing a label and one inactive center exclusion.
         let indirect = self.surface_network()
-            && matches!((self.templates.len(), a.products.len()), (3, 5) | (4, 7))
+            && matches!(
+                (self.templates.len(), a.products.len()),
+                (3, 5 | 11) | (4, 7)
+            )
             && !self.side_anchor()
             && !self.multi_anchor();
         let surface = a.reservoir.is_some()
@@ -98,6 +101,13 @@ impl Model {
             })
         {
             return Err(unsupported.into());
+        }
+        if self
+            .templates
+            .iter()
+            .any(|t| t.serial_transition_size() > i32::MAX as u64)
+        {
+            return Err("transition matrix width exceeds the C++ int range".into());
         }
         let mut rules = Vec::new();
         for p in &a.products {
@@ -208,7 +218,7 @@ fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) ->
             u8::from(point),
             u8::from(t.check_overlap),
             u8::from(t.transitions.is_some()),
-            t.transitions.unwrap_or(500)
+            t.serial_transition_size()
         ))?;
         if rows.vector()? != [0.; 3] || rows.vector()? != t.d || rows.vector()? != t.dr {
             return Err("C++ assembly template mobility".into());

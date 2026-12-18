@@ -4823,6 +4823,13 @@ mod serial_network {
         Path::new(DIR).join(format!("{name}-{step}.{ext}"))
     }
     fn model(name: &str) -> Model {
+        if name.starts_with("arm") || matches!(name, "join12" | "cycle11") {
+            let tmp = adapter::prepare(name);
+            return Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+        }
         let (base, templates) = if name == "shared" {
             (axial_surface::DIR, "fela")
         } else {
@@ -4847,61 +4854,191 @@ mod serial_network {
             ("near", 1, 10000, 0, 0),
             ("shared", 1, 9998, 0, 2),
         ] {
-            let tmp = Temp::new();
-            let model = model(name);
-            let mut stock = Simulation::import_cpp_with_rng(
-                &model,
-                fixture(name, step, "txt"),
-                fixture(name, step, "bin"),
-            )
-            .unwrap();
-            assert!(stock.snapshot().starts_with("NERDSS-RS 14 "));
-            assert_eq!(stock.surface_free(), Some(free));
-            assert_eq!(stock.links().count(), bonds);
-            assert_eq!(stock.association_count(), joins);
-            let save = tmp.0.join("save");
-            stock.run_to_with_cpp(step, &save).unwrap();
-            let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
-            assert_eq!(stock.snapshot(), native.snapshot());
-            let converted = Simulation::import_cpp_with_rng(
-                &model,
-                save.join("restart.dat"),
-                save.join("rng_state"),
-            )
-            .unwrap();
-            // Compare the per-product order, including the two distinct
-            // sampling lists of the four-link ring.
-            let text = fs::read_to_string(save.join("restart.dat")).unwrap();
-            let reference = fs::read_to_string(fixture(name, step, "txt")).unwrap();
-            let tail = |s: &str| {
-                s.split_once("#Observables")
-                    .unwrap()
-                    .1
-                    .split_whitespace()
-                    .map(str::to_owned)
-                    .collect::<Vec<_>>()
-            };
-            assert_eq!(tail(&text), tail(&reference));
-            for (label, mut run) in [("stock", stock), ("native", native), ("serial", converted)] {
-                let out = tmp.0.join(label);
-                run.run_to_with_cpp(step + 1, &out).unwrap();
-                let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
-                assert_eq!(
-                    xyz.splitn(3, '\n').nth(2).unwrap(),
-                    fs::read_to_string(fixture(name, step + 1, "xyz.txt")).unwrap(),
-                    "{name} {step} {label}"
-                );
-                assert!(
-                    fs::read(out.join("rng_state")).unwrap()
-                        == fs::read(fixture(name, step + 1, "bin")).unwrap(),
-                    "{name} {step} {label}"
-                );
+            check_restart(name, step, free, bonds, joins, |run| {
                 if name == "carry" {
                     assert_eq!(run.surface_bound(), 1);
                     assert_eq!(run.surface_free(), Some(5999));
                     assert_eq!(run.links().count(), 1);
                 }
+            });
+        }
+    }
+
+    #[test]
+    fn serial_adapter_capture_gating_release_and_shared_labels() {
+        // Original C++ 8159fc9, PBS 312097. Each row checks the links
+        // just before and after the next update, including the gated case.
+        for (name, step, anchors, before, after) in [
+            ("arm1held_2", 1, 1, 0, 1),
+            ("arm1held_2", 2, 1, 1, 1),
+            ("arm1gated_2", 1, 0, 0, 0),
+            ("arm1break_2", 2, 1, 1, 0),
+            ("arm2held_3", 1, 1, 0, 1),
+            ("arm3held_1", 1, 1, 0, 1),
+            ("join12", 1, 0, 1, 1),
+            ("cycle11", 1, 0, 1, 0),
+        ] {
+            check_restart(
+                name,
+                step,
+                10000 - anchors,
+                before,
+                (anchors + before) as u64,
+                |run| {
+                    assert_eq!(run.surface_bound(), anchors, "{name}");
+                    assert_eq!(run.links().count(), after, "{name}");
+                },
+            );
+        }
+    }
+
+    fn check_restart(
+        name: &str,
+        step: u64,
+        free: usize,
+        bonds: usize,
+        joins: u64,
+        check_next: impl Fn(&Simulation<'_>),
+    ) {
+        let tmp = Temp::new();
+        let model = model(name);
+        let mut stock = Simulation::import_cpp_with_rng(
+            &model,
+            fixture(name, step, "txt"),
+            fixture(name, step, "bin"),
+        )
+        .unwrap();
+        assert!(stock.snapshot().starts_with("NERDSS-RS 14 "));
+        assert_eq!(stock.surface_free(), Some(free));
+        assert_eq!(stock.links().count(), bonds);
+        assert_eq!(stock.association_count(), joins);
+        let save = tmp.0.join("save");
+        stock.run_to_with_cpp(step, &save).unwrap();
+        let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+        assert_eq!(stock.snapshot(), native.snapshot());
+        let converted = Simulation::import_cpp_with_rng(
+            &model,
+            save.join("restart.dat"),
+            save.join("rng_state"),
+        )
+        .unwrap();
+        // Compare the per-product order, including the two distinct
+        // sampling lists of the four-link ring.
+        let text = fs::read_to_string(save.join("restart.dat")).unwrap();
+        let reference = fs::read_to_string(fixture(name, step, "txt")).unwrap();
+        let tail = |s: &str| {
+            s.split_once("#Observables")
+                .unwrap()
+                .1
+                .split_whitespace()
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(tail(&text), tail(&reference));
+        for (label, mut run) in [("stock", stock), ("native", native), ("serial", converted)] {
+            let out = tmp.0.join(label);
+            run.run_to_with_cpp(step + 1, &out).unwrap();
+            let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+            assert_eq!(
+                xyz.splitn(3, '\n').nth(2).unwrap(),
+                fs::read_to_string(fixture(name, step + 1, "xyz.txt")).unwrap(),
+                "{name} {step} {label}"
+            );
+            assert!(
+                fs::read(out.join("rng_state")).unwrap()
+                    == fs::read(fixture(name, step + 1, "bin")).unwrap(),
+                "{name} {step} {label}"
+            );
+            check_next(&run);
+        }
+    }
+
+    #[test]
+    fn serial_adapter_keeps_disabled_width_without_allocating_a_table() {
+        for width in [73, 2147483648u64] {
+            let tmp = adapter::prepare("far");
+            tmp.replace(
+                "clat.mol",
+                "transitionMatrixSize = 50",
+                &format!("transitionMatrixSize = {width}"),
+            );
+            let model = Model::load(tmp.input()).unwrap();
+            let mut run = Simulation::new(&model, 123).unwrap();
+            let dir = tmp.0.join("save");
+            let result = run.run_to_with_cpp(1, &dir);
+            if width > i32::MAX as u64 {
+                assert!(result.unwrap_err().contains("C++ int range"));
+                assert!(!dir.exists());
+                continue;
             }
+            result.unwrap();
+            let text = fs::read_to_string(dir.join("restart.dat")).unwrap();
+            assert!(text.contains("0 0 0 0 1 0 73 0 0 0 -1"));
+            // Disabled tables still have time and section headers.
+            let headers = fs::read_to_string(dir.join("transition_matrix_time.dat")).unwrap();
+            assert!(headers.starts_with("time: 0\n"));
+            let rows: Vec<_> = headers.lines().collect();
+            for block in rows.chunks(3) {
+                assert!(block[0].starts_with("time: "));
+                assert_eq!(
+                    &block[1..],
+                    [
+                        "transition matrix for each mol type: ",
+                        "lifetime for each mol type: "
+                    ]
+                );
+            }
+            Simulation::import_cpp_with_rng(&model, dir.join("restart.dat"), dir.join("rng_state"))
+                .unwrap();
+        }
+    }
+
+    #[test]
+    fn serial_adapter_rejects_wrong_width_gate_order_and_occupancy() {
+        let tmp = Temp::new();
+        let file = tmp.0.join("bad.dat");
+        let model = model("arm1held_2");
+        let source = fs::read_to_string(fixture("arm1held_2", 2, "txt")).unwrap();
+        for (from, to) in [
+            ("0 0 0 0 1 0 50 0 0 0 -1", "0 0 0 0 1 0 500 0 0 0 -1"),
+            ("1 m2muh 1 0   1", "1 m2muh 1 0   0"),
+            (
+                "2 td1 8 3   0
+2 td2 9 4   0",
+                "2 td2 9 4   0
+2 td1 8 3   0",
+            ),
+            ("2 td3 10 5   1", "2 td3 10 5   0"),
+            (
+                "ap2Mem 1
+leg 0",
+                "ap2Mem 0
+leg 1",
+            ),
+            (
+                "
+1
+ 1
+0
+
+0
+",
+                "
+0
+
+1
+ 1
+0
+",
+            ),
+        ] {
+            let bad = source.replacen(from, to, 1);
+            assert!(bad != source, "missing {from}");
+            fs::write(&file, bad).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &file, 2).is_err(),
+                "accepted {to}"
+            );
         }
     }
 
@@ -5641,7 +5778,7 @@ mod adapter {
     use super::*;
     const DIR: &str = "tests/fixtures/adapter";
 
-    fn prepare(name: &str) -> Temp {
+    pub(super) fn prepare(name: &str) -> Temp {
         line_edit_case(
             DIR,
             name,

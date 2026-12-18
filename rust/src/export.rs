@@ -23,7 +23,8 @@ impl Simulation<'_> {
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
     /// intervals. Supports single-rule implicit surfaces, fixed implicit
-    /// dimers in a box, two-site chains and rings in a box,
+    /// dimers and selected indirect and adapter networks in a box,
+    /// two-site chains and rings in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original
@@ -326,7 +327,11 @@ impl Simulation<'_> {
                 u8::from(point),
                 u8::from(m.assembly.is_some() && t.check_overlap),
                 u8::from(t.transitions.is_some()),
-                t.transitions.unwrap_or(500)
+                if m.assembly.is_some() {
+                    t.serial_transition_size()
+                } else {
+                    500
+                }
             )?;
             vector(out, t.d)?;
             vector(out, t.dr)?;
