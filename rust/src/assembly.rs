@@ -693,12 +693,12 @@ impl Simulation<'_> {
         // against a fixed 1 nm threshold and the second group's free
         // reactive sites against the binding radius. Use pre-join
         // occupancy and the proposed coordinates for both tests.
-        let external = self.model.two_site_box().then(|| {
-            2. * self.model.templates[0]
-                .sites
+        let radii = self.model.fixed_two_site_box().then(|| {
+            self.model
+                .templates
                 .iter()
-                .map(|site| distance(site.offset, [0.; 3]))
-                .fold(0., f64::max)
+                .map(|t| t.serial_radius())
+                .collect::<Vec<_>>()
         });
         for (side, group) in [&left, &right].into_iter().enumerate() {
             let m = self.mobility(group)?;
@@ -724,7 +724,9 @@ impl Simulation<'_> {
                     let partner = owner == body || owner == other;
                     let separation = distance(p.center, q.center);
                     let overlap = !partner
-                        && external.is_some_and(|range| separation < range)
+                        && radii
+                            .as_ref()
+                            .is_some_and(|r| separation < r[p.kind] + r[q.kind])
                         && (0..2).any(|s| {
                             (0..2).any(|t| {
                                 let x = Endpoint {
@@ -738,12 +740,13 @@ impl Simulation<'_> {
                                 if side == 0 {
                                     distance(trial.position(x), trial.position(y)) < 1.
                                 } else {
-                                    s != t
-                                        && self.partner(x).is_none()
+                                    self.partner(x).is_none()
                                         && self.partner(y).is_none()
-                                        && product.rate(self, [x, y]).is_some()
-                                        && distance(trial.position(x), trial.position(y))
-                                            < product.radius
+                                        && rule.lookup(self, [x, y]).is_some_and(|other| {
+                                            other.rate(self, [x, y]).is_some()
+                                                && distance(trial.position(x), trial.position(y))
+                                                    < other.radius
+                                        })
                                 }
                             })
                         });
@@ -1035,7 +1038,7 @@ impl Simulation<'_> {
         if (self.model.cluster_overlap
             && rule.reservoir.is_some()
             && !trial.sweep_clusters(self, rule, &lists, &frozen)?)
-            || !trial.resolve_overlaps(self, rule, &frozen)?
+            || !trial.resolve_overlaps(self, rule, &frozen, &lists)?
         {
             // If retries failed or a long jump generated a new conflict,
             // reject the physical step and advance only time and RNG.
@@ -1052,7 +1055,37 @@ impl Simulation<'_> {
         before: &Self,
         rule: &Assembly,
         frozen: &[bool],
+        lists: &[Candidates],
     ) -> Result<bool> {
+        // A losing competitor still checks motion against a site that
+        // bound during this step. The new free-site search omits that
+        // pair, so keep just those pre-reaction candidates for retries.
+        let mut consumed = Vec::new();
+        if self.model.fixed_two_site_box() {
+            for (i, list) in lists.iter().enumerate() {
+                if !frozen[i] {
+                    continue;
+                }
+                for &visit in &list.pairs {
+                    let Visit::Reaction(key, _, _) = visit else {
+                        continue;
+                    };
+                    let [a, b] = key.map(|e| self.slot(e.particle));
+                    if frozen[a] == frozen[b] || !key.iter().any(|&e| self.partner(e).is_some()) {
+                        continue;
+                    }
+                    let product = rule.lookup(self, key).ok_or("unknown motion candidate")?;
+                    // Exclusion rules already include bound sites in the search.
+                    if !product.exclude_bound {
+                        let [a, b] = key.map(|e| self.slot(self.complexes.owner(e.particle).0));
+                        let (moving, fixed) = if frozen[a] { (b, a) } else { (a, b) };
+                        consumed.push((moving, fixed, key[0], key[1], product.radius));
+                    }
+                }
+            }
+        }
+        let clashes =
+            |sim: &Self, (_, _, x, y, radius)| distance(sim.position(x), sim.position(y)) < radius;
         // The two free ends of a three-particle chain can already be
         // touching when a different edge breaks. They had one owner
         // before the split but were never directly bonded to each other.
@@ -1090,6 +1123,7 @@ impl Simulation<'_> {
                 let (first, second) = if frozen[a] { (b, a) } else { (a, b) };
                 conflicts.push((first, second, c.a, c.b, rule.radius));
             }
+            conflicts.extend(consumed.iter().copied().filter(|&pair| clashes(self, pair)));
             if conflicts.is_empty() {
                 return Ok(true);
             }
@@ -1131,9 +1165,10 @@ impl Simulation<'_> {
                 }
             }
         }
-        Ok(!self.overlap_except(rule, |key, p, r| {
-            split(key) && self.touches_after_split(key, p, r)
-        })?)
+        Ok(!consumed.iter().any(|&pair| clashes(self, pair))
+            && !self.overlap_except(rule, |key, p, r| {
+                split(key) && self.touches_after_split(key, p, r)
+            })?)
     }
     fn has_assembly_overlap(&self, rule: &Assembly) -> Result<bool> {
         self.overlap_except(rule, |_, _, _| false)
@@ -1505,6 +1540,76 @@ mod tests {
         assert!(!sim.before_join([key[0], Endpoint::new(2, 0)], 1.));
     }
 
+    fn competing_model() -> Model {
+        Model::load_with_template_dir(
+            "tests/fixtures/trimers/shared-cycle.inp",
+            "../sample_inputs/VALIDATE_SUITE/hetTrimer",
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn competing_join_rejects_external_overlap_at_an_inactive_site() {
+        let model = competing_model();
+        let rules = model.assembly.as_ref().unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/trimers/intrinsic-cycle.txt")
+                .unwrap();
+        let key = [Endpoint::new(0, 0), Endpoint::new(1, 1)];
+        let mut pose = sim.clone();
+        pose.bind_sites(rules, key, &mut [false; 3]).unwrap();
+        assert_eq!(pose.links().count(), 1);
+        // Translate C so its unused second site would coincide with A's
+        // unused second site after the A+B join. The centers stay apart.
+        let target = pose.position(Endpoint::new(0, 1));
+        let offset = sim.particles[2].offsets[1];
+        sim.particles[2].center = std::array::from_fn(|i| target[i] - offset[i]);
+        for p in &pose.particles[..2] {
+            assert!(distance(p.center, sim.particles[2].center) > rules.separation);
+        }
+        let centers = sim.particles.iter().map(|p| p.center).collect::<Vec<_>>();
+        sim.bind_sites(rules, key, &mut [false; 3]).unwrap();
+        assert_eq!(sim.links().count(), 0);
+        assert_eq!(sim.sites.rejected[1], 1);
+        assert!(sim.particles.iter().map(|p| p.center).eq(centers));
+    }
+
+    #[test]
+    fn competing_motion_retries_against_a_site_consumed_this_step_only() {
+        let model = competing_model();
+        let rules = model.assembly.as_ref().unwrap();
+        let before =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let candidates = before
+            .find_candidates(rules, Simulation::assembly_contacts)
+            .unwrap();
+        let mut joined = before.clone();
+        joined.step().unwrap();
+        let a = Endpoint::new(0, 0);
+        let b = Endpoint::new(1, 1);
+        assert_eq!(joined.partner(a), Some(Endpoint::new(2, 0)));
+        // B loses to C. Its proposed position overlaps the now bound A.
+        let target = joined.position(a);
+        let offset = joined.particles[1].offsets[1];
+        joined.particles[1].center = std::array::from_fn(|i| target[i] - offset[i]);
+        let frozen = [true, false, true];
+        let mut later = joined.clone();
+        let after = joined
+            .find_candidates(rules, Simulation::assembly_contacts)
+            .unwrap();
+        assert!(later
+            .resolve_overlaps(&joined, rules, &frozen, &after)
+            .unwrap());
+        assert_eq!(later.position(b), joined.position(b));
+        assert!(joined
+            .resolve_overlaps(&before, rules, &frozen, &candidates)
+            .unwrap());
+        assert!(distance(joined.position(a), joined.position(b)) >= 1.);
+        assert_eq!(joined.position(a), target);
+        assert_eq!(joined.particles[2].center, later.particles[2].center);
+    }
+
     #[test]
     fn only_a_current_split_can_explain_small_contact_drift() {
         let model = Model::load_with_template_dir(
@@ -1532,10 +1637,10 @@ mod tests {
         s.validate_sites(rule).unwrap();
         let released = s.clone();
         assert!(s
-            .resolve_overlaps(&bound, rule, &[false, true, true])
+            .resolve_overlaps(&bound, rule, &[false, true, true], &[])
             .unwrap());
         assert!(!s
-            .resolve_overlaps(&released, rule, &[false, true, true])
+            .resolve_overlaps(&released, rule, &[false, true, true], &[])
             .unwrap());
         // A-B and A-C held B and C in one group without a B-C bond.
         let ab = (Endpoint::new(0, 0), Endpoint::new(1, 1));
@@ -1544,7 +1649,9 @@ mod tests {
         chain.complexes = Complexes::build(&model, &chain.particles, [ab, ac]).unwrap();
         let mut split = released.clone();
         split.complexes = Complexes::build(&model, &split.particles, [ab]).unwrap();
-        assert!(split.resolve_overlaps(&chain, rule, &[true; 3]).unwrap());
+        assert!(split
+            .resolve_overlaps(&chain, rule, &[true; 3], &[])
+            .unwrap());
         let mut stale = s.clone();
         for table in stale.sites.transitions.0.iter_mut().flatten() {
             table.clocks[1] = 1;
@@ -1553,7 +1660,7 @@ mod tests {
         s.particles[2].center = shift(0.999999);
         assert!(s.validate_sites(rule).is_err());
         assert!(!s
-            .resolve_overlaps(&bound, rule, &[false, true, true])
+            .resolve_overlaps(&bound, rule, &[false, true, true], &[])
             .unwrap());
     }
 
@@ -1595,11 +1702,13 @@ mod tests {
             assert_eq!(sim.validate_sites(rules).is_err(), enabled);
             let mut frozen = sim.clone();
             assert_eq!(
-                frozen.resolve_overlaps(&before, rules, &[true; 3]).unwrap(),
+                frozen
+                    .resolve_overlaps(&before, rules, &[true; 3], &[])
+                    .unwrap(),
                 !enabled
             );
             assert!(sim
-                .resolve_overlaps(&before, rules, &[true, true, false])
+                .resolve_overlaps(&before, rules, &[true, true, false], &[])
                 .unwrap());
             sim.validate_sites(rules).unwrap();
             assert_eq!(sim.particles[2].center[0] > 20., enabled);
