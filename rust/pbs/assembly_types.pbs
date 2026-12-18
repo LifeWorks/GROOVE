@@ -78,6 +78,9 @@ cases=({intrinsic,macro}-{free,contact,cycle,population} intrinsic-{ac,cb})
 if [[ -d $ref/conditional-free ]]; then
     cases+=(conditional-{free,contact,cycle,population,gated,join})
 fi
+if [[ -d $ref/shared-both ]]; then
+    cases+=(shared-{ab,ac,both,population})
+fi
 for name in "${cases[@]}";do
     mkdir "$run/$name"
     (
@@ -94,7 +97,8 @@ for name in "${cases[@]}";do
             conditional-gated|conditional-join)
                 awk 'NR==3 && $2==1 {joined=1} END {exit !joined}' DATA/bound_pair_time.dat
                 exit 0 ;;
-            intrinsic-ac) column=3 ;;
+            shared-ab) column=2 ;;
+            shared-ac|shared-both|intrinsic-ac) column=3 ;;
             intrinsic-cb) column=4 ;;
             *) exit 0 ;;
         esac

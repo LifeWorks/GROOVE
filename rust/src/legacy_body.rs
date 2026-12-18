@@ -102,22 +102,17 @@ pub(super) fn template(
             let label = site.states.get(j).map_or("\0", String::as_str);
             rows.expect(&format!("{base} {label}"))?;
             base += 1;
-            if let Some((partner, id)) = model
+            let (partners, indices) = if let Some(other) = model
                 .implicit
                 .as_ref()
                 .and_then(|s| s.serial_partner(kind, i))
-                .map(|other| (other, 0))
-                .or_else(|| {
-                    model
-                        .serial_assembly_partner(kind, i)
-                        .map(|(id, ty, site)| (2 * ty + site, id))
-                })
             {
-                rows.expect(&format!("1 {partner}"))?;
-                rows.expect(&format!("1 {id}"))?;
+                (vec![other], vec![0])
             } else {
-                rows.expect("0")?;
-                rows.expect("0")?;
+                model.serial_assembly_site_lists(kind, i)
+            };
+            if rows.indices()? != partners || rows.indices()? != indices {
+                return Err("C++ template site partners or reaction indices".into());
             }
             rows.expect("0")?;
             if let Some(change) = model.serial_site_change(kind, i, j) {

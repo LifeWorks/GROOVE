@@ -1,0 +1,61 @@
+# Input file
+
+start parameters
+    checkPoint = 1
+    transitionWrite = 1
+
+    nItr = 11
+    timestep = 0.3
+
+    timeWrite = 1
+
+    trajWrite = 1
+
+    restartWrite = 10
+    fromRestart = false
+    overlapSepLimit = 2.3
+    scaleMaxDisplace = 30.0
+    pdbWrite = 1000000
+
+end parameters
+start boundaries
+    WaterBox = [321.47, 321.47, 321.47] #nm
+end boundaries
+
+start molecules
+
+    A : 1
+
+    B : 1
+
+    C : 1
+end molecules
+
+start reactions
+
+    # A(a1) competes for C(c1) and B(b2). Keep C first in product order.
+    C(c1) + A(a1) <-> C(c1!1).A(a1!1)
+
+    onRate3Dka = 1e7
+
+    offRatekb = 1e9
+    norm1 = [0, 4.17774579, -6.75973469]
+    norm2 = [0, 4.17774579, -6.75973469]
+    sigma = 1.0
+    assocAngles = [2.58801829,2.58801829,0,0,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 0.0
+
+    A(a1) + B(b2) <-> A(a1!1).B(b2!1)
+
+    onRate3Dka = 1e7
+
+    offRatekb = 1e9
+    norm1 = [0, 4.17774579, -6.75973469]
+    norm2 = [0, 4.17774579, -6.75973469]
+    sigma = 1.0
+    assocAngles = [2.58801829,2.58801829,0,0,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 0.0
+
+end reactions

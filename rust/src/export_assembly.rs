@@ -1,4 +1,4 @@
-//! Fixed two-site particles with one partner per reactive site.
+//! Fixed two-site particles with ordered per-product bond lists.
 use super::{pairs::list, vector, Simulation};
 use crate::{site_rules::Assembly, transitions::Table, Encounter, Endpoint, Result};
 use std::io::{self, Write};

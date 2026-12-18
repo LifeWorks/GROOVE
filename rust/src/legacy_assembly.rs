@@ -14,28 +14,31 @@ use crate::{
 use std::collections::BTreeMap;
 
 impl Model {
-    // A site has a single unambiguous reaction in this exchange format.
-    // Return the product index and the partner's template and local site.
-    pub(crate) fn serial_assembly_partner(
+    // C++ sorts the partner species IDs but keeps the product indices
+    // in declaration order. The two arrays are not parallel mappings.
+    pub(crate) fn serial_assembly_site_lists(
         &self,
         kind: usize,
         site: usize,
-    ) -> Option<(usize, usize, usize)> {
-        self.assembly
-            .as_ref()?
-            .products
-            .iter()
-            .enumerate()
-            .find_map(|(id, product)| {
-                let side =
-                    (0..2).find(|&k| (product.kinds[k], product.sites[k]) == (kind, site))?;
-                Some((id, product.kinds[side ^ 1], product.sites[side ^ 1]))
-            })
+    ) -> (Vec<usize>, Vec<usize>) {
+        let mut partners = Vec::new();
+        let mut indices = Vec::new();
+        if let Some(a) = &self.assembly {
+            for (id, p) in a.products.iter().enumerate() {
+                if let Some(side) = (0..2).find(|&k| (p.kinds[k], p.sites[k]) == (kind, site)) {
+                    partners.push(2 * p.kinds[side ^ 1] + p.sites[side ^ 1]);
+                    indices.push(id);
+                }
+            }
+        }
+        partners.sort_unstable();
+        (partners, indices)
     }
 
     pub(crate) fn serial_assembly_neighbors(&self, kind: usize) -> Vec<usize> {
         let mut partners: Vec<_> = (0..2)
-            .filter_map(|i| self.serial_assembly_partner(kind, i).map(|(_, k, _)| k))
+            .flat_map(|i| self.serial_assembly_site_lists(kind, i).0)
+            .map(|species| species / 2)
             .collect();
         partners.sort_unstable();
         partners.dedup();
@@ -44,7 +47,7 @@ impl Model {
 
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
-        let unsupported = "serial assembly exchange requires fixed two-site types with unique reversible partners and one loop multiplier per product in a box";
+        let unsupported = "serial assembly exchange requires fixed two-site types with distinct reversible endpoints and one loop multiplier per product in a box";
         if a.local
             || a.reservoir.is_some()
             || self.sphere_radius().is_some()
@@ -63,11 +66,10 @@ impl Model {
             return Err(unsupported.into());
         }
         let mut rules = Vec::new();
-        let mut used = vec![[false; 2]; self.templates.len()];
         for p in &a.products {
             if p.observable.is_some()
                 || p.converts
-                || (0..2).any(|i| std::mem::replace(&mut used[p.kinds[i]][p.sites[i]], true))
+                || (p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
                 return Err(unsupported.into());
             }
@@ -181,10 +183,17 @@ fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) ->
     rows.finish()
 }
 
+#[derive(Clone, Copy, PartialEq)]
+struct Binding {
+    peer: usize,
+    site: usize,
+    product: usize,
+}
+
 struct Slot {
     group: usize,
     kind: usize,
-    peers: [Option<usize>; 2],
+    peers: [Option<Binding>; 2],
     order: Vec<usize>,
 }
 
@@ -273,20 +282,31 @@ fn particle(
     let mut offsets = Vec::new();
     let mut occupied = [None; 2];
     for (s, is_bound) in bound.into_iter().enumerate() {
-        let partner = model.serial_assembly_partner(ty, s);
-        let abs = if is_bound {
-            model.serial_species_count() + partner.ok_or("unreactive site is bound")?.0
-        } else {
-            2 * ty + s
-        };
-        rows.expect(&format!("{abs} {s} {ty} 0 \0 {}", u8::from(is_bound)))?;
+        // At a shared site the occupied species selects the product.
+        // Verify its ID again in the local link and the ordered bond list.
+        let [species, local, kind, state, name, flag] = rows.fields()?;
+        let abs = index(species)?;
+        if index(local)? != s
+            || index(kind)? != ty
+            || state != "0"
+            || name != "\0"
+            || flag != if is_bound { "1" } else { "0" }
+            || (!is_bound && abs != 2 * ty + s)
+        {
+            return Err("invalid assembly site record".into());
+        }
         let site = rows.vector()?;
         offsets.push(std::array::from_fn(|k| site[k] - center[k]));
         if is_bound {
             let [peer, other, product] = rows.fields()?;
             let j = index(peer)?;
-            let (expected, _, site) = partner.ok_or("unreactive site is bound")?;
-            if j == i || j >= n || index(other)? != site || index(product)? != expected {
+            let product = index(product)?;
+            let site = index(other)?;
+            if j == i
+                || j >= n
+                || site >= 2
+                || abs.checked_sub(model.serial_species_count()) != Some(product)
+            {
                 return Err("invalid assembly site partner".into());
             }
             let pos = peers
@@ -294,7 +314,11 @@ fn particle(
                 .position(|&v| v == j)
                 .ok_or("inconsistent assembly partner list")?;
             peers.swap_remove(pos);
-            occupied[s] = Some(j);
+            occupied[s] = Some(Binding {
+                peer: j,
+                site,
+                product,
+            });
         }
     }
     contacts(rows, i, n, old)?;
@@ -330,20 +354,28 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
     let mut seen = vec![[false; 2]; slots.len()];
     let mut edges = Vec::new();
     // The file carries a separate ordered dissociation list per product.
-    for product in products {
+    for (id, product) in products.iter().enumerate() {
         let [first, second] = product.sites;
         let n = index(rows.row()?)?;
         let start = edges.len();
-        for id in rows.row()?.split_whitespace() {
-            let i = index(id)?;
-            let j = slots
+        for slot in rows.row()?.split_whitespace() {
+            let i = index(slot)?;
+            let binding = slots
                 .get(i)
                 .and_then(|s| s.peers[first])
                 .ok_or("missing assembly bond")?;
-            if [slots[i].kind, slots[j].kind] != product.kinds
+            let j = binding.peer;
+            if binding.product != id
+                || binding.site != second
+                || [slots[i].kind, slots[j].kind] != product.kinds
                 || seen[i][first]
                 || seen[j][second]
-                || slots[j].peers[second] != Some(i)
+                || slots[j].peers[second]
+                    != Some(Binding {
+                        peer: i,
+                        site: first,
+                        product: id,
+                    })
                 || slots[i].group != slots[j].group
             {
                 return Err("inconsistent reciprocal assembly bond".into());

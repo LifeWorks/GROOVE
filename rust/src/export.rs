@@ -351,10 +351,7 @@ impl Simulation<'_> {
                     {
                         (vec![other], vec![0])
                     } else if m.assembly.is_some() {
-                        m.serial_assembly_partner(kind, j)
-                            .map_or_else(Default::default, |(id, ty, site)| {
-                                (vec![2 * ty + site], vec![id])
-                            })
+                        m.serial_assembly_site_lists(kind, j)
                     } else {
                         m.serial_site_lists(&offsets, kind, i)
                     };

@@ -40,6 +40,9 @@ cases=(intrinsic-ac intrinsic-cb macro-population)
 if [[ -d $root/$TYPES_JOB/conditional-free ]]; then
     cases+=(conditional-gated conditional-join conditional-population)
 fi
+if [[ -d $root/$TYPES_JOB/shared-both ]]; then
+    cases+=(shared-ab shared-ac shared-both shared-population)
+fi
 for name in "${cases[@]}";do
     dir="$run/$name"
     mkdir "$dir"

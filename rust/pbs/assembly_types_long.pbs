@@ -37,6 +37,7 @@ sha256sum "$exe" "$serial"
 printf 'model\tseed\tstep\trng\txyz\tcounts\tpairs\ttransitions\timport\n' >"$run/results.tsv"
 cases=(intrinsic macro)
 if [[ -d $ref/conditional-population ]]; then cases+=(conditional);fi
+if [[ -d $ref/shared-population ]]; then cases+=(shared);fi
 for name in "${cases[@]}";do
     src="$ref/$name-population"
     (cd "$src" && sha256sum --strict --quiet --check inputs.sha256)

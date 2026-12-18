@@ -20,7 +20,7 @@ hostname
 git rev-parse HEAD
 cp rust/pbs/assembly_types_reference.pbs "$run/"
 sha256sum "$exe"
-for label in intrinsic macro conditional; do
+for label in intrinsic macro conditional shared; do
     template=trimer
     cases=(free contact cycle population)
     if [[ $label == intrinsic ]]; then
@@ -28,6 +28,9 @@ for label in intrinsic macro conditional; do
         cases+=(ac cb)
     elif [[ $label == conditional ]]; then
         cases+=(gated join)
+    elif [[ $label == shared ]]; then
+        template=hetTrimer
+        cases=(ab ac both population)
     fi
     for name in "${cases[@]}"; do
         model="$label-$name"
@@ -35,7 +38,10 @@ for label in intrinsic macro conditional; do
         mkdir "$dir"
         src="rust/tests/fixtures/trimers/$model"
         coords="$src.txt"
-        if [[ $name == ac || $name == cb ]]; then
+        if [[ $label == shared && $name != population ]]; then
+            src="rust/tests/fixtures/trimers/shared-cycle"
+            if [[ $name == ab ]];then coords="rust/tests/fixtures/trimers/intrinsic-cycle.txt";fi
+        elif [[ $name == ac || $name == cb ]]; then
             src="rust/tests/fixtures/trimers/intrinsic-cycle"
             coords="rust/tests/fixtures/serial_assembly/$name-start.txt"
         fi
@@ -43,7 +49,7 @@ for label in intrinsic macro conditional; do
         for type in A B C;do
             sed -E '/^(countTransition|transitionMatrixSize)/d' "sample_inputs/VALIDATE_SUITE/$template/$type.mol" >"$dir/$type.mol"
         done
-        if [[ $label == conditional || $name == ac || $name == cb || $name == population ]]; then
+        if [[ $label == conditional || $label == shared || $name == ac || $name == cb || $name == population ]]; then
             cp "sample_inputs/VALIDATE_SUITE/$template/"{A,B,C}.mol "$dir/"
         fi
         args=()

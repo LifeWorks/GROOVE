@@ -1040,17 +1040,78 @@ mod assembly {
         }
     }
 
+    fn shared_model(tmp: &Temp) -> Model {
+        fs::copy("tests/fixtures/trimers/shared-cycle.inp", tmp.input()).unwrap();
+        Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap()
+    }
+
+    #[test]
+    fn shared_site_rejects_swapped_partners_and_inconsistent_product_ids() {
+        let tmp = Temp::case("hetTrimer");
+        let model = shared_model(&tmp);
+        let original = fs::read_to_string(Path::new(SERIAL).join("shared-both-1.txt")).unwrap();
+        let bad = tmp.0.join("bad.dat");
+        let (head, molecules) = original.split_once("#All Molecules").unwrap();
+        let reject = |data: String, reason: &str| {
+            assert!(data != original);
+            fs::write(&bad, data).unwrap();
+            let error = Simulation::import_cpp(&model, &bad, 123).err().unwrap();
+            assert!(error.contains(reason), "{error}");
+        };
+        // The C+A product was declared first. C's species number follows B's.
+        for changed in ["2 4 3\n2 0 1", "2 3 4\n2 1 0", "1 4\n1 0"] {
+            reject(
+                original.replacen("2 3 4\n2 0 1", changed, 1),
+                "template site partners",
+            );
+        }
+        for (from, to, reason) in [
+            ("6 0 0 0 \0 1", "7 0 0 0 \0 1", "site partner"),
+            ("\n2 0 0\n1 1 0", "\n2 0 1\n1 1 0", "site partner"),
+            ("\n2 0 0\n1 1 0", "\n2 1 0\n1 1 0", "reciprocal"),
+            ("\n0 0 0\n5 1 2", "\n0 1 0\n5 1 2", "reciprocal"),
+            ("\n1\n 2\n0\n\n", "\n0\n\n1\n 2\n", "reciprocal"),
+        ] {
+            reject(
+                format!("{head}#All Molecules{}", molecules.replacen(from, to, 1)),
+                reason,
+            );
+        }
+        // Even a locally consistent substitution of the competing product
+        // must agree with the reciprocal site and per-product sampling list.
+        let swapped = molecules
+            .replacen("6 0 0 0 \0 1", "7 0 0 0 \0 1", 1)
+            .replacen("\n2 0 0\n1 1 0", "\n2 0 1\n1 1 0", 1);
+        reject(format!("{head}#All Molecules{swapped}"), "reciprocal");
+    }
+
     #[test]
     fn serial_distinct_products_keep_clocks_and_release_order() {
         use nerdss_rs::Endpoint;
+        use std::path::PathBuf;
         let base = Path::new(SERIAL);
         for (name, first, second) in [
             ("ac", Endpoint::new(0, 1), Endpoint::new(2, 0)),
             // The C+B product lists the higher slot first in the C++ sampling list.
             ("cb", Endpoint::new(1, 0), Endpoint::new(2, 1)),
+            ("shared-ab", Endpoint::new(0, 0), Endpoint::new(1, 1)),
+            ("shared-both", Endpoint::new(0, 0), Endpoint::new(2, 0)),
         ] {
             let tmp = Temp::case("hetTrimer");
-            let model = typed_model(&tmp);
+            let (model, coords) = match name {
+                "shared-ab" => (
+                    shared_model(&tmp),
+                    PathBuf::from("tests/fixtures/trimers/intrinsic-cycle.txt"),
+                ),
+                "shared-both" => (
+                    shared_model(&tmp),
+                    PathBuf::from("tests/fixtures/trimers/shared-both.txt"),
+                ),
+                _ => (typed_model(&tmp), base.join(format!("{name}-start.txt"))),
+            };
             let mut original = Simulation::import_cpp_with_rng(
                 &model,
                 base.join(format!("{name}-1.txt")),
@@ -1067,16 +1128,12 @@ mod assembly {
                 save.join("rng_state"),
             )
             .unwrap();
-            let mut control =
-                Simulation::with_coordinates(&model, 123, base.join(format!("{name}-start.txt")))
-                    .unwrap();
+            let mut control = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+            control.step().unwrap();
+            assert_eq!(control.links().collect::<Vec<_>>(), [(first, second)]);
             let fresh = tmp.0.join("fresh");
             control.run_to_with_cpp(2, &fresh).unwrap();
-            let transitions = fs::read_to_string(fresh.join("transition_matrix_time.dat")).unwrap();
-            let expected = transitions
-                .split_inclusive('\n')
-                .skip(189)
-                .collect::<String>();
+            let expected = fs::read_to_string(fresh.join("transition_matrix_time.dat")).unwrap();
             for (mode, mut sim) in [
                 ("original", original),
                 ("native", native),
