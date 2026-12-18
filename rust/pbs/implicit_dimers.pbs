@@ -16,29 +16,35 @@ export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$P
 ulimit -c 0
 hostname
 git rev-parse HEAD
-for id in "${SOURCE_JOB:?}" "${RODS_JOB:?}" "${CAPTURE_JOB:?}" "${BODY_JOB:?}";do
+check_job() {
+    local id=${1:?}
     [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
     test "$(tail -1 "$root/$id/job.log")" = exit=0
-done
+}
+check_job "${SOURCE_JOB:?}"
 exe="$root/$SOURCE_JOB/bin/nerdss"
 sha256sum "$exe"
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/implicit_dimers.pbs "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
 names=()
-families=(rods capture body)
-if [[ -n ${PLANAR_JOB:-} ]];then
-    [[ $PLANAR_JOB =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
-    test "$(tail -1 "$root/$PLANAR_JOB/job.log")" = exit=0
-    families+=(planar)
+if [[ -n ${ORDER_JOB:-} ]];then
+    families=(order)
+    prefixes=0
+else
+    families=(rods capture body)
+    prefixes=2
+    if [[ -n ${PLANAR_JOB:-} ]];then families+=(planar);fi
 fi
 for family in "${families[@]}";do
     case "$family" in
         rods) id=$RODS_JOB; cases=(implicit-{free,population,pair,paircycle,mem,memcycle} large-{free,population}) ;;
         capture) id=$CAPTURE_JOB; cases=(implicit-capture implicit-escape) ;;
         body) id=$BODY_JOB; cases=(population far near contact cycle capture escape two crowded soluble) ;;
+        order) id=$ORDER_JOB; cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
         planar) id=$PLANAR_JOB; cases=(planar) ;;
     esac
+    check_job "$id"
     grep -Fq "$(sha256sum "$exe")" "$root/$id/job.log"
     for name in "${cases[@]}";do
         names+=("$name")
@@ -208,4 +214,4 @@ sha256sum --strict --quiet --check "$run/manifest.sha256"
 echo "imports=$((10*${#names[@]})) failures=$failed paired=$(wc -l <"$run/paired")"
 test "$failed" -eq 0
 test "$(wc -l <"$run/paired")" -eq "$((3*${#names[@]}))"
-test "$(wc -l <"$run/prefix")" -eq 2
+test "$(wc -l <"$run/prefix")" -eq "$prefixes"

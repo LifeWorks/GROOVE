@@ -1,6 +1,6 @@
 # 断点恢复记录
 
-当前求解器提交 724e084，见 [同位点竞争与跨模式恢复](reports/724e084b52be/README.md)。此前 43bc84b 的 [条件反应和断点验证](reports/43bc84b50f71/README.md) 可独立复核。此前的 [多类型组装验证](reports/9b2425ae5ec2/README.md) 对应 9b2425a。1–64 核实测对应 8c93822，见 [并行验证报告](reports/8c938223ce1d/README.md)。路线为 Serial → Rayon → MPI + Rayon。根工作区和原 MPI 工作区不依赖 Rayon。按文末 P1–P6 和 TESTING.md 恢复，1–64 线程复现与性能实测均已完成。P0 是已测模型的串行基线，仓库整体仍有未验证范围。
+当前求解器提交 a25ef3f，见 [固定隐式膜二聚体存档交换](reports/a25ef3f7b344/README.md)。此前 724e084 对应 [同位点竞争与跨模式恢复](reports/724e084b52be/README.md)。此前 43bc84b 的 [条件反应和断点验证](reports/43bc84b50f71/README.md) 可独立复核。此前的 [多类型组装验证](reports/9b2425ae5ec2/README.md) 对应 9b2425a。1–64 核实测对应 8c93822，见 [并行验证报告](reports/8c938223ce1d/README.md)。路线为 Serial → Rayon → MPI + Rayon。根工作区和原 MPI 工作区不依赖 Rayon。按文末 P1–P6 和 TESTING.md 恢复，1–64 线程复现与性能实测均已完成。P0 是已测模型的串行基线，仓库整体仍有未验证范围。
 
 第 9au 阶段完成 P0 双位点链增长和断点恢复对照，盒内及球内固定数量的可逆点对（含部分耦合状态切换）已支持 C++ 检查点导入和写回。额外清单 68 份输入有 55 份独立模型和 5 份追加输入通过校验，另 3 份可用 --template，2 份需用 --legacy-copies 指定数量，1 份可用 --template-dir 明确选择测试目录。另有 1 份速率冲突和 1 份需要基础模型的续跑文件。VALIDATE_SUITE 模型校验 23/23，结构校验 23/23。点模型检查点为 v4，双站点为 v5，记录转移时为 v6，更多站点为 v7，单类型隐式面为 v8，显式膜定位为 v9，隐式膜定位为 v10，盒内添加后为 v11，独立移除池需存储抽样次序时为 v12，点对变更速率后为 v13，多类型隐式面网络为 v14，多锚点为 v15，显式面网络为 v16，隔室为 v17，变数量体相组装为 v18，显式平面状态为 v19，双来源为 v20，球内旋转网络为 v21，双位点球面杆为 v22。薄盒仍存在已记录的轨迹差异。完整仓库迁移仍在进行。基线是 `8159fc9`。原 C++ 源码、Makefile、CMake、MPI 入口和样例未改动。Rust 工作保存在本地 rust-rewrite 分支。退出后应回到同一工作区，先检查当前分支及未提交的改动。
 
@@ -11,10 +11,11 @@ git status --short --branch -uall
 git log -3 --oneline
 qstat -u fengs
 cat rust/PLAN.md rust/STATUS.md
-cargo test --locked --offline -j 1 -- --test-threads=1
+bash rust/reports/a25ef3f7b344/verify.sh
+cargo test --locked --offline -j1 --test coupled serial_implicit_dimers -- --test-threads=1
 ```
 
-打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近验证记录见 `tail target/pbs/314844.bcm11/job.log` 和 `tail target/pbs/314856.bcm11/job.log`。第 9au 阶段及之前记录的验证作业均已结束。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
+打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近的发布和跨模式记录见 `tail target/pbs/314865.bcm11/job.log` 和 `tail target/pbs/314878.bcm11/job.log`。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
 
 ## 独立粒子串行版基线
 
@@ -823,6 +824,19 @@ cargo test --locked --offline -j1 --lib competing_ -- --test-threads=1
 cargo test --locked --offline -j1 --test coupled -- assembly::shared_site_rejects assembly::serial_distinct_products --test-threads=1
 ```
 
+## P0 固定隐式膜二聚体的 C++ 存档交换
+
+- 求解器 a25ef3f，扩展对照脚本 0d2fddd。沿用原生 v10。支持反射盒、固定粒子数、每粒子一个直接吸附位点和一种可溶二聚体产物。覆盖两种杆以及带旁观位点的旋转刚体。校验共享载体、游离容量、双向键、吸附前接触、对称速率、分维度计数和 ff、fp 观测量。C++、原生格式和默认邻居模式均保留。
+- 314862 暴露大盒子载体半径舍入、空观测文件和早期续跑超时，314864 首次通过常规矩阵。314872 和 314874 在提交后复查 20 组输入。314875 加入平面结合和缩短的续跑，找到一处坐标末位差，依赖作业 314876 未运行。314877 和 314878 复测 21 组输入，包含前面的 20 组。
+- 210/210 次 Rust 导入的最终 XYZ 和 GSL 与连续原版相同。63/63 组三种来源的完整 C++ 续跑彼此相同。将原版读取自己的存档与原版连续运行比较，仅 near 第 2 步续跑的末态 GSL 一致。Rust 独立初始化的 two 两个坐标和 soluble 第 2 步独立生成存档续至第 8 步的一个坐标有打印末位差，原始差均低于 5e-9 nm。详见 [差异表](reports/a25ef3f7b344/rounding.tsv)。
+- 105 项串行、Rayon 1/4 线程、MPI 4 进程、混合 2×2 检查通过。第 1 步导入，第 8 步交接，第 10 步比较，包含混合回串行。314865 从归档运行 503 项发布测试通过，314866 空 Cargo home 离线构建通过，314867、314868、314871 的 Rayon、混合及 MPI 均通过。314869、314870、314873 在旧矩阵共验证 880 次导入和 168 组三路续跑。
+- 本轮 [报告](reports/a25ef3f7b344/README.md) 与 [作业复现步骤](TESTING.md#implicit-dimer-restarts)。恢复时查看 314879 的慢速平面续跑、314880 的位点顺序和 314881 的对应并行结果，归档前核对 exit 及输出表。保留既有 CI、PBS 日志改动和两个未跟踪文件。
+
+```bash
+bash rust/reports/a25ef3f7b344/verify.sh --local
+cargo test --locked --offline -j1 --test coupled serial_implicit_dimers -- --test-threads=1
+```
+
 ## 下一阶段
 
-P0 接下来验证多规则隐式面存档交换。先核对原版的载体、各产物对应的位点索引、速率表和占用计数，分别比较连续轨迹和三路 C++ 续跑。还需长期分布验证与高反应速率误差分析。默认邻居搜索不变。P5 继续降低各进程重复抽样和中心化决策的开销。保留原 C++ 实现及既有未提交的 CI、PBS 日志改动和两个未跟踪文件。
+P0 接下来扩展到 v14 多类型隐式膜网络。先从固定数量、无状态、无转移表的间接结合用例入手，核对原版的产物索引、各组分锚定数、间接结合的扩散和 60 个事件分箱。v15 多锚点、可变粒子数单独处理。还需长期分布验证与高反应速率误差分析。默认邻居搜索不变。P5 继续降低各进程重复抽样和中心化决策的开销。保留原 C++ 实现及既有未提交的 CI、PBS 日志改动和两个未跟踪文件。

@@ -1,0 +1,98 @@
+#!/bin/bash
+#PBS -N nerdss-ilslow
+#PBS -l select=1:ncpus=9:mem=9gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -R oe
+# Nine independent stock readers can each need a full radial table.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C OMP_NUM_THREADS=1
+ulimit -c 0
+hostname
+git rev-parse HEAD
+cp rust/pbs/implicit_planar_restart.pbs "$run/"
+for id in "${SOURCE_JOB:?}" "${DIMERS_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+base="$root/$DIMERS_JOB"
+sha256sum "$exe"
+grep -Fq "$(sha256sum "$exe")" "$base/job.log"
+(cd "$base/source" && sha256sum --quiet --check --strict ../manifest.sha256)
+cd "$run"
+pids=()
+cases=(soluble-1 soluble-2 planar-1)
+for key in "${cases[@]}";do
+    name=${key%-*}
+    step=${key##*-}
+    for mode in original exported generated;do
+        dest="$key/$mode"
+        mkdir -p "$dest"
+        case "$mode" in
+            original) src="$base/source/$name" ;;
+            generated) src="$base/$name/fresh" ;;
+            exported) src="$base/$name/$step/save" ;;
+        esac
+        if [[ $mode == exported ]];then
+            cp "$src/"{restart.dat,rng_state} "$dest/"
+        else
+            cp "$src/RESTARTS/restart$step.dat" "$dest/restart.dat"
+            cp "$src/RESTARTS/rng_state$step" "$dest/rng_state"
+        fi
+        grep -axq 'numItr = 11' "$dest/restart.dat"
+        cmp "$base/source/$name/RESTARTS/rng_state$step" "$dest/rng_state"
+        sha256sum "$dest"/{restart.dat,rng_state} >>inputs.sha256
+        (
+            cd "$dest"
+            timeout --kill-after=5s 1680s "$exe" -r restart.dat -s 123 >restart.log 2>&1
+            grep -Fxq 'End simulation' restart.log
+            echo "completed $dest"
+        ) &
+        pids+=("$!")
+    done
+done
+failed=0
+for pid in "${pids[@]}";do
+    if ! wait "$pid";then failed=$((failed+1));fi
+done
+sha256sum --quiet --strict --check inputs.sha256
+echo "failed=$failed"
+test "$failed" -eq 0
+printf 'case\tstep\tmode\tuninterrupted_rng\ttrajectory_xyz\tfinal_xyz\n' >results.tsv
+for key in "${cases[@]}";do
+    name=${key%-*}
+    step=${key##*-}
+    ref="$key/original/DATA"
+    cmp "$key/original/RESTARTS/rng_state10" "$ref/rng_state"
+    match=0
+    if cmp -s "$base/source/$name/RESTARTS/rng_state10" "$ref/rng_state";then match=1;fi
+    for mode in exported generated;do
+        other="$key/$mode/DATA"
+        for file in rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat;do
+            cmp "$ref/$file" "$other/$file"
+        done
+        traj=1
+        final=1
+        if ! cmp -s "$ref/trajectory.xyz" "$other/trajectory.xyz";then traj=0;fi
+        if ! cmp -s "$ref/final_coords.xyz" "$other/final_coords.xyz";then final=0;fi
+        printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$step" "$mode" "$match" "$traj" "$final" >>results.tsv
+        if [[ $key == soluble-2 && $mode == generated ]];then
+            # The known difference at update 8 must match the prefix
+            # experiment. Every other printed frame must be identical.
+            for m in original generated;do
+                head -72 "$key/$m/DATA/trajectory.xyz" | cmp - <(head -72 "$base/$name/$step/$m/DATA/trajectory.xyz")
+            done
+            cmp <(tail -n +73 "$ref/trajectory.xyz") <(tail -n +73 "$other/trajectory.xyz")
+            test "$final" -eq 1
+        else
+            test "$traj$final" = 11
+        fi
+    done
+done

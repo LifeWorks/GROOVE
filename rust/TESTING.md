@@ -1738,6 +1738,85 @@ bytes and the results of resuming a two-rank planar simulation. It also
 matches the named series selected from the rank histograms with the
 global serial histogram and the summed rank count columns.
 
+### Implicit dimer restarts
+
+Run the two offline checks from the repository root. They use unedited
+stock C++ text (including NUL state names), LP64 GSL state and the next
+printed frame for a rod and three rotating-body cases. The second check
+mutates individual fields and requires import to fail.
+
+```bash
+cargo test --offline --locked -j1 --test coupled serial_implicit_dimers -- --test-threads=1
+bash rust/reports/a25ef3f7b344/verify.sh
+```
+
+For the full comparison, first generate the serial reference inputs
+under PBS. Use a validated 8159fc9 binary with GSL. Substitute actual
+job IDs throughout. Wait for `exit=0` in each prerequisite's `job.log`.
+The planar reference can take many minutes to construct a radial table.
+The same `PLANAR=1` run can supply both body job IDs on a fresh checkout.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/localization.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,TRACE_JOB=311633.bcm11 rust/pbs/local_capture.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,PLANAR=1 rust/pbs/surface_pair.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,RODS_JOB=311633.bcm11,CAPTURE_JOB=311635.bcm11,PLANAR_JOB=312048.bcm11,BODY_JOB=312044.bcm11 rust/pbs/implicit_dimers.pbs
+qsub -q kevlishvili -v REVISION=$(git rev-parse HEAD) rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+qsub -q kevlishvili -W depend=afterok:314867.bcm11:314868.bcm11:314877.bcm11 -v DIMERS_JOB=314877.bcm11,RAYON_JOB=314867.bcm11,HYBRID_JOB=314868.bcm11 rust/pbs/assembly_types_parallel.pbs
+```
+
+Use the same core sources throughout. The mode comparison checks the
+manifests and compares the source directories before launching.
+Omitting `PLANAR_JOB` runs the 20 regular cases. Include it to test
+a pair that reaches the plane on step 1 and joins on step 2.
+
+1. Start each case with seed 123 and the original coordinates if supplied.
+   Verify all ten GSL streams and the output tables against C++.
+   Remove only the repeated terminal sample from the stock tables.
+   For `two` only, fresh printed coordinates may differ by one unit
+   in the sixth decimal place. Imported continuations require exact XYZ.
+2. Import each step with its matching GSL file. Compare the final
+   coordinates, GSL state, counts, pairs, observables and event blocks
+   with uninterrupted C++. Check exact native restoration and compare
+   the outputs after exporting and reimporting the same step.
+3. Run the same C++ binary on original, converted and independently
+   generated files. Compare trajectory, final frame, stream and four
+   tables between all three runs. A model without labels can have a
+   missing or empty observable file. Compare the stock restart stream
+   with the uninterrupted stream separately. Use updates 1, 2 and 5
+   normally, 5, 8 and 9 for `soluble` and 2, 5 and 8 for `planar`.
+   The additional `soluble` replays from updates 1 and 2 shorten
+   `numItr` identically in all three copies to end at update 8. Keep
+   these separate from full-length comparisons. Only the independent
+   Rust start from step 2 has a known rounding difference there.
+   For both named rounding cases the script checks the exact row,
+   component, six-place output and a maximum distance of 5e-9 nm per
+   changed coordinate in the full-precision text file.
+4. Import at step 1, write native and serial files at step 8 and resume
+   to step 10 across serial, Rayon with one and four threads, four MPI
+   ranks and two ranks with two threads each. Compare both output trees,
+   the final snapshot against an unsplit run and the return from hybrid
+   to serial. MPI and hybrid use `--local-contacts`.
+
+For additional controls, run the slow C++ continuations separately
+from the fast matrix. They start at `soluble` 1 and 2 and `planar` 1
+with the original update limit, and allow up to 28 minutes per process
+for the radial table. This job uses all nine allocated cores, each
+running an independent reader. The order experiment takes its own set
+of reference files. It exercises all four permutations of the two
+rod site lists with three reaction scenarios apiece.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,DIMERS_JOB=314877.bcm11 rust/pbs/implicit_planar_restart.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_order.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,ORDER_JOB=312003.bcm11 rust/pbs/implicit_dimers.pbs
+qsub -q kevlishvili -W depend=afterok:314867.bcm11:314868.bcm11:314880.bcm11 -v DIMERS_JOB=314880.bcm11,RAYON_JOB=314867.bcm11,HYBRID_JOB=314868.bcm11 rust/pbs/assembly_types_parallel.pbs
+```
+
+The [archived results](reports/a25ef3f7b344/README.md) also include the
+source hashes. Add `--local` to the verifier to check retained PBS jobs.
+
 ### Single-rule implicit surface restarts
 
 The fixtures in `rust/tests/fixtures/serial_implicit` are unmodified

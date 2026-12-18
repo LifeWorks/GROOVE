@@ -94,7 +94,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site assemblies and single-rule implicit surfaces. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site assemblies, single-rule implicit surfaces and fixed implicit dimers. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -1074,7 +1074,7 @@ The v8 box and single-site sphere models rebuild the temporary carrier
 on capture. Their serial writer supplies a valid wall pose. A two-site
 spherical rod uses its stored v22 pose. Older rod snapshots in v8 can
 still resume natively but lack the carrier coordinates for export.
-Use native snapshots for networks with multiple rules or anchors.
+For the fixed two-body reaction subset see [implicit dimer restarts](#implicit-dimer-restarts).
 
 **For exact Rust continuation use `restart.rsdat`.** Serial text stores
 absolute site coordinates and can lose precision when restoring offsets.
@@ -1082,11 +1082,50 @@ The original C++ program can also move the carrier again on its first
 resumed step. Even with its own matched RNG file, resuming in C++ can
 change later events. See the [paired comparisons](TESTING.md#single-rule-implicit-surface-restarts).
 
+### Implicit dimer restarts
+
+In a reflecting box, the v10 model combines one reversible soluble
+dimer product with direct attachment to a shared implicit plane.
+The serial reader and writer support fixed populations, stateless
+sites and at most one anchor per soluble particle. This includes the
+two rod types in `mem_localization/SmallBox/FastDsol/IL` and the
+rotating four-site body in `clathrin_pioneer/ffl`. The latter uses a
+symmetric dimer rule and separate `ff` and `fp` observables.
+
+This example starts at a bound dimer, runs through dissociation and
+checks the next printed coordinates and binary GSL state. Run it
+from the repository root after `cargo build --locked --offline -j1`.
+
+```bash
+d=rust/tests/fixtures/serial_implicit
+model=rust/tests/fixtures/surface_pair/cycle.inp
+templates=sample_inputs/clathrin_pioneer/ffl
+work=$(mktemp -d)/resume
+target/debug/nerdss-rs -f "$model" --template-dir "$templates" --serial-neighbors \
+    --import-cpp "$d/cycle-1.txt" --cpp-rng "$d/cycle-1.bin" \
+    --until 2 --export-cpp --out "$work"
+cmp "$d/cycle-2.bin" "$work/rng_state"
+tail -n +3 "$work/final_coords.xyz" | cmp - "$d/cycle-2.xyz.txt"
+```
+
+Keep `restart.rsdat` for exact continuation across Rust execution
+modes. C++ text stores absolute positions and a temporary carrier
+at slot zero. Rust stores offsets, the attachment of each body and
+the shared capacity. The writer places the temporary carrier at the
+wall before the next projection. C++ can consume different draws on
+restart even with its original files. The [comparison report](reports/a25ef3f7b344/README.md)
+separates that effect from differences between writers.
+
+Use native snapshots for indirect or gated surface networks, multiple
+anchors per body, population changes, cluster overlap checks and
+spherical multi-rule surfaces. This exchange path also excludes
+transition tables for implicit dimers.
+
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
-- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) with complete association counters.
+- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) and [fixed implicit dimers](#implicit-dimer-restarts) with complete association counters.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
