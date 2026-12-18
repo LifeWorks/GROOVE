@@ -1060,6 +1060,8 @@ impl Simulation<'_> {
                         .sites
                         .released
                         .contains_key(&[c.a.particle, c.b.particle])
+                        || (before.partner(c.a) == Some(c.b)
+                            && self.touches_after_split([c.a, c.b], rule, c.distance))
                     {
                         continue;
                     }
@@ -1109,7 +1111,9 @@ impl Simulation<'_> {
                 }
             }
         }
-        Ok(!self.has_assembly_overlap(rule)?)
+        Ok(!self.overlap_except(rule, |key, p, r| {
+            before.partner(key[0]) == Some(key[1]) && self.touches_after_split(key, p, r)
+        })?)
     }
     fn has_assembly_overlap(&self, rule: &Assembly) -> Result<bool> {
         self.overlap_except(rule, |_, _, _| false)
@@ -1146,7 +1150,7 @@ impl Simulation<'_> {
         Ok(left.relative(right, x, y))
     }
     // Serial bond geometry can drift a few parts in 1e8 before a split.
-    // At a checkpoint only, allow the release tolerance when the two
+    // For a released pair, allow the release tolerance when the two
     // separate components both acquired a clock for the same type this
     // step, and the detached group acquired all of its clocks then.
     fn touches_after_split(&self, key: Key, product: &Product, r: f64) -> bool {
@@ -1495,6 +1499,7 @@ mod tests {
             "tests/fixtures/serial_assembly/cb-1.bin",
         )
         .unwrap();
+        let bound = s.clone();
         s.step().unwrap();
         assert_eq!(s.links().count(), 0);
         let [a, b] = [Endpoint::new(1, 0), Endpoint::new(2, 1)].map(|e| s.position(e));
@@ -1505,6 +1510,13 @@ mod tests {
         s.particles[2].center = shift(0.99999997568116);
         assert!(s.has_assembly_overlap(rule).unwrap());
         s.validate_sites(rule).unwrap();
+        let released = s.clone();
+        assert!(s
+            .resolve_overlaps(&bound, rule, &[false, true, true])
+            .unwrap());
+        assert!(!s
+            .resolve_overlaps(&released, rule, &[false, true, true])
+            .unwrap());
         let mut stale = s.clone();
         for table in stale.sites.transitions.0.iter_mut().flatten() {
             table.clocks[1] = 1;
@@ -1512,6 +1524,9 @@ mod tests {
         assert!(stale.validate_sites(rule).is_err());
         s.particles[2].center = shift(0.999999);
         assert!(s.validate_sites(rule).is_err());
+        assert!(!s
+            .resolve_overlaps(&bound, rule, &[false, true, true])
+            .unwrap());
     }
 
     #[test]

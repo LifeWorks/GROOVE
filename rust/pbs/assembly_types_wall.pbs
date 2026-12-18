@@ -30,31 +30,48 @@ src="$ref/intrinsic-population"
 (cd "$src" && sha256sum --strict --quiet --check inputs.sha256)
 cd "$run"
 cp "$src"/*.mol .
-sed -E 's/nItr = 11/nItr = 101/;s/checkPoint = 1/checkPoint = 100/;s/transitionWrite = 1/transitionWrite = 100/;s/restartWrite = 10/restartWrite = 100/' "$src/model.inp" >model.inp
-timeout 120s "$exe" -f model.inp -s 17 >cpp.log 2>&1
+seed=${SEED:-17}
+end=${END_STEP:-100}
+[[ $seed =~ ^(1|17|123)$ && $end =~ ^[1-9]00$ ]]
+sed -E "s/nItr = 11/nItr = $((end+1))/;s/checkPoint = 1/checkPoint = $end/;s/transitionWrite = 1/transitionWrite = $end/;s/restartWrite = 10/restartWrite = $end/" "$src/model.inp" >model.inp
+timeout 180s "$exe" -f model.inp -s "$seed" >cpp.log 2>&1
 grep -Fxq 'End simulation' cpp.log
-"$serial" -f model.inp --serial-neighbors -s 17 --out rust
-python3 - <<'PY'
+"$serial" -f model.inp --serial-neighbors -s "$seed" --out rust
+python3 - "$seed" "$end" <<'PY'
 from pathlib import Path
 from math import dist
+import sys
+seed,end=map(int,sys.argv[1:])
 def read(folder):
     return (Path(folder)/'bound_pair_time.dat').read_text().splitlines()[1:]
 cpp,rust=read('DATA'),read('rust')
-i=next((i for i in range(101) if cpp[i]!=rust[i]),None)
-if i is None:
-    print('all 101 counter frames agree')
-else:
-    print(i,cpp[i],rust[i])
-    with open('DATA/trajectory.xyz') as src, open('rust/trajectory.xyz') as dst:
-        for step in range(i+1):
-            frames=[]
-            for f in (src,dst):
-                assert int(next(f))==2997 and next(f).strip()==f'iteration: {step}'
-                frames.append([list(map(float,next(f).split()[1:])) for _ in range(2997)])
-            if step==i-1:
-                before=frames[0]
-                print('previous XYZ equal', before==frames[1])
-    after=frames[0]
+i=next((i for i in range(end+1) if cpp[i]!=rust[i]),None)
+print('seed',seed,'first counter difference',i)
+if i is not None:
+    print('cpp',cpp[i],'rust',rust[i])
+with open('DATA/trajectory.xyz','rb') as src, open('rust/trajectory.xyz','rb') as dst:
+    for step in range(end+1):
+        frames=[]
+        for f in (src,dst):
+            assert int(next(f))==2997 and next(f).strip()==f'iteration: {step}'.encode()
+            frames.append([next(f) for _ in range(2997)])
+        rows=[j for j,(a,b) in enumerate(zip(*frames)) if a!=b]
+        def point(row):
+            return list(map(float,row.split()[1:]))
+        conflicts=sorted({j//3 for j in rows if dist(point(frames[0][j]),point(frames[1][j]))>2e-6})
+        if conflicts or step==i:
+            print('first geometric difference or counter change',step,'slots',len(conflicts),conflicts[:8])
+            if step==0:break
+            for j in conflicts[:2]:
+                print('slot',j,'COM before / cpp / rust',*[point(x[3*j]) for x in [previous,*frames]])
+            before=list(map(point,previous))
+            after=list(map(point,frames[0]))
+            break
+        previous=frames[0]
+    else:
+        print('all sampled positions within 2e-6 nm')
+        sys.exit(0)
+if step:
     for a in range(999):
         for b in range(999):
             if a//333>=b//333:
