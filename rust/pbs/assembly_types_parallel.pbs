@@ -21,7 +21,8 @@ ulimit -c 0
 hostname
 git rev-parse HEAD
 cp rust/pbs/assembly_types_parallel.pbs "$run/"
-for id in "${RAYON_JOB:?}" "${HYBRID_JOB:?}" "${TYPES_JOB:?}";do
+inputs=${DIMERS_JOB:-${TYPES_JOB:?}}
+for id in "${RAYON_JOB:?}" "${HYBRID_JOB:?}" "$inputs";do
     [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
     test "$(tail -1 "$root/$id/job.log")" = exit=0
 done
@@ -36,23 +37,38 @@ mpi="$bin/nerdss-rs-mpi"
 hybrid="$bin/nerdss-rs-hybrid"
 sha256sum "$serial" "$rayon" "$mpi" "$hybrid"
 printf 'case\tmode\tstep\tsha256\n' >"$run/results.tsv"
-cases=(intrinsic-ac intrinsic-cb macro-population)
-if [[ -d $root/$TYPES_JOB/conditional-free ]]; then
-    cases+=(conditional-gated conditional-join conditional-population)
-fi
-if [[ -d $root/$TYPES_JOB/shared-both ]]; then
-    cases+=(shared-ab shared-ac shared-both shared-population)
-fi
-if [[ -n ${LONG_JOB:-} ]]; then
-    [[ $LONG_JOB =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
-    test "$(tail -1 "$root/$LONG_JOB/job.log")" = exit=0
-    # Replay the two 100-step windows containing the original mismatches.
-    cases=(shared-17 shared-123)
+if [[ -n ${DIMERS_JOB:-} ]];then
+    test -z "${LONG_JOB:-}"
+    (cd "$root/$inputs/source" && sha256sum --strict --quiet --check ../manifest.sha256)
+    diff -qr "$root/$inputs/source/rust/src" "$root/$HYBRID_JOB/source/rust/src"
+    mapfile -t cases < <(awk '$2==1 && $3==0 {print $1}' "$root/$inputs/results.tsv")
+    test "${#cases[@]}" -eq 20
+else
+    cases=(intrinsic-ac intrinsic-cb macro-population)
+    if [[ -d $root/$TYPES_JOB/conditional-free ]]; then
+        cases+=(conditional-gated conditional-join conditional-population)
+    fi
+    if [[ -d $root/$TYPES_JOB/shared-both ]]; then
+        cases+=(shared-ab shared-ac shared-both shared-population)
+    fi
+    if [[ -n ${LONG_JOB:-} ]]; then
+        [[ $LONG_JOB =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+        test "$(tail -1 "$root/$LONG_JOB/job.log")" = exit=0
+        # Replay the two 100-step windows containing the original mismatches.
+        cases=(shared-17 shared-123)
+    fi
 fi
 for name in "${cases[@]}";do
     dir="$run/$name"
     mkdir "$dir"
-    if [[ -n ${LONG_JOB:-} ]]; then
+    model=model.inp
+    if [[ -n ${DIMERS_JOB:-} ]];then
+        cd "$root/$inputs/source/$name"
+        model=cpp.inp
+        step=1
+        split=8
+        end=10
+    elif [[ -n ${LONG_JOB:-} ]]; then
         ref="$root/$TYPES_JOB/shared-population"
         (cd "$ref" && sha256sum --quiet --strict --check inputs.sha256)
         cd "$root/$LONG_JOB/$name"
@@ -70,8 +86,8 @@ for name in "${cases[@]}";do
         split=8
         end=10
     fi
-    grep -q '^countTransition.*true' A.mol
-    options=(-f model.inp --serial-neighbors --export-cpp)
+    if [[ $model == model.inp ]];then grep -q '^countTransition.*true' A.mol;fi
+    options=(-f "$model" --serial-neighbors --export-cpp)
     checkpoint=(--import-cpp "RESTARTS/restart$step.dat" --cpp-rng "RESTARTS/rng_state$step")
     "$serial" "${options[@]}" "${checkpoint[@]}" --until "$end" --out "$dir/full"
     if [[ -n ${LONG_JOB:-} ]]; then
@@ -79,6 +95,8 @@ for name in "${cases[@]}";do
         for file in bound_pair_time.dat copy_numbers_time.dat;do
             sed -n "$((end/100+2))p" "DATA/$file" | cmp - <(tail -1 "$dir/full/$file")
         done
+    elif [[ -n ${DIMERS_JOB:-} ]];then
+        cmp final_coords.xyz "$dir/full/final_coords.xyz"
     else
         cmp DATA/final_coords.xyz "$dir/full/final_coords.xyz"
     fi

@@ -1,4 +1,4 @@
-//! Fixed two-site particles with ordered per-product bond lists.
+//! Fixed rigid assemblies, optionally sharing a single planar carrier.
 use super::{pairs::list, vector, Simulation};
 use crate::{site_rules::Assembly, transitions::Table, Encounter, Endpoint, Result};
 use std::io::{self, Write};
@@ -45,7 +45,14 @@ impl Simulation<'_> {
             || self.associations.total > i32::MAX as u64
             || self.sites.sizes.len() != 20
             || self.sites.rejected.iter().any(|&n| n > i32::MAX as u64)
-            || self.population() != self.model.templates.iter().map(|t| t.copies).sum::<usize>()
+            || self.population()
+                != self
+                    .model
+                    .templates
+                    .iter()
+                    .filter(|t| !t.implicit)
+                    .map(|t| t.copies)
+                    .sum::<usize>()
         {
             return Err("C++ export requires a fixed assembly population and complete, representable event counts".into());
         }
@@ -72,27 +79,34 @@ impl Simulation<'_> {
         let n = self.population();
         let base = self.model.serial_species_count();
         let types = self.model.templates.len();
+        let offset = usize::from(a.reservoir.is_some());
+        let offsets = self.model.serial_state_offsets();
+        let slots = n + offset;
         let mut lists = vec![Vec::new(); a.products.len()];
         let mut history_by_slot = vec![vec![]; n];
         for (&[x, y], &(_, event)) in &self.sites.history {
             history_by_slot[self.slot(x.particle)].push((
-                self.slot(y.particle),
+                self.slot(y.particle) + offset,
                 x.site,
                 y.site,
                 event,
             ));
         }
         let mut bonds = vec![vec![]; n];
-        let mut products = vec![[None; 2]; n];
+        let mut products: Vec<_> = self
+            .particles
+            .iter()
+            .map(|p| vec![None; p.offsets.len()])
+            .collect();
         for &(x, y) in &self.complexes.dynamic_bonds {
             let id = a
                 .index(self, [x, y])
                 .ok_or_else(|| io::Error::other("unknown assembly product"))?;
             let first = a.products[id].order(self, [x, y])[0];
-            lists[id].push(self.slot(first.particle));
+            lists[id].push(self.slot(first.particle) + offset);
             for (src, dst) in [(x, y), (y, x)] {
                 let slot = self.slot(src.particle);
-                bonds[slot].push((src.site, self.slot(dst.particle)));
+                bonds[slot].push((src.site, self.slot(dst.particle) + offset));
                 products[slot][src.site] = Some(id);
             }
         }
@@ -115,51 +129,97 @@ impl Simulation<'_> {
                 }
             }
             for &j in &members {
-                ids[j] = groups.len();
+                ids[j] = groups.len() + offset;
             }
             groups.push(members);
         }
         let dims = crate::serial_order::dimensions(self.model.size, self.assembly_cell_width(a), n);
-        writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;
+        writeln!(out, "#All Molecules and coordinates\n{slots} {slots}")?;
+        let carrier = &self.model.templates[0];
+        let center = [0., 0., -self.model.size[2] / 2.];
+        if offset == 1 {
+            writeln!(out, "0 0 0 0 -1\n{:.20} 1 1 0 0 0", carrier.mass)?;
+            vector(out, center)?;
+            writeln!(out, "1 0\n0\n0\n1\n0 0 0 0 \0 0")?;
+            vector(out, [0., 0., center[2] + carrier.sites[0].offset[2]])?;
+            history(out, &[])?;
+        }
         for (i, p) in self.particles.iter().enumerate() {
             let [x, y, z] = crate::serial_order::cell(p.center, self.model.size, dims);
             let bin = x + dims[0] * (y + z * dims[1]);
             let kind = p.kind;
             let t = &self.model.templates[kind];
+            let attached = self.sites.attached.get(i) == Some(&true);
+            if let Some(plane) = a.reservoir.as_ref().filter(|_| attached) {
+                let site = plane.site(kind);
+                products[i][site] = Some(plane.product(kind));
+                bonds[i].push((site, 0));
+            }
             writeln!(
                 out,
-                "{i} 0 {} {kind} {bin}\n{:.20} 0 0 0 0 0",
-                ids[i], t.mass
+                "{} 0 {} {kind} {bin}\n{:.20} 0 0 {} 0 0",
+                i + offset,
+                ids[i],
+                t.mass,
+                u8::from(attached)
             )?;
             vector(out, p.center)?;
-            let partners = [0, 1].map(|site| {
-                self.partner(Endpoint {
-                    particle: p.id,
-                    site,
-                })
-            });
-            let mut free: Vec<_> = (0..2).filter(|&j| partners[j].is_none()).collect();
+            let mut free: Vec<_> = (0..p.offsets.len())
+                .filter(|&j| products[i][j].is_none())
+                .collect();
             free.sort_by_key(|&j| self.sites.order[i][j]);
             list(out, &free)?;
             let (bound, peers): (Vec<_>, Vec<_>) = bonds[i].iter().copied().unzip();
             list(out, &bound)?;
             list(out, &peers)?;
-            writeln!(out, "2")?;
-            for (j, partner) in partners.into_iter().enumerate() {
-                let abs = products[i][j].map_or(2 * kind + j, |id| base + id);
+            writeln!(out, "{}", p.offsets.len())?;
+            for (j, &partner) in products[i].iter().enumerate() {
+                let abs = partner.map_or(offsets[kind] + j, |id| base + id);
                 writeln!(out, "{abs} {j} {kind} 0 \0 {}", u8::from(partner.is_some()))?;
                 vector(out, std::array::from_fn(|k| p.center[k] + p.offsets[j][k]))?;
-                if let (Some(peer), Some(id)) = (partner, products[i][j]) {
-                    writeln!(out, "{} {} {id}", self.slot(peer.particle), peer.site)?;
+                if let Some(id) = partner {
+                    if a.products[id].kinds[1] == 0 && offset == 1 {
+                        writeln!(out, "0 0 {id}")?;
+                    } else {
+                        let peer = self
+                            .partner(Endpoint {
+                                particle: p.id,
+                                site: j,
+                            })
+                            .ok_or_else(|| io::Error::other("missing bond"))?;
+                        writeln!(
+                            out,
+                            "{} {} {id}",
+                            self.slot(peer.particle) + offset,
+                            peer.site
+                        )?;
+                    }
                 }
             }
             history(out, &history_by_slot[i])?;
         }
-        let count = groups.len();
+        let count = groups.len() + offset;
         writeln!(
             out,
             "0\n#All Complexes and their components\n{count} {count}"
         )?;
+        if offset == 1 {
+            writeln!(
+                out,
+                "0 0 {:.20} {:.20}\n0 0 1\n0",
+                carrier.serial_radius(),
+                carrier.mass
+            )?;
+            vector(out, center)?;
+            vector(out, carrier.d)?;
+            vector(out, carrier.dr)?;
+            writeln!(
+                out,
+                "1 0\n{types} 1{}\n{types}{}",
+                " 0".repeat(types - 1),
+                " 0".repeat(types)
+            )?;
+        }
         for (i, members) in groups.iter().enumerate() {
             let body = self.component_body(members).map_err(io::Error::other)?;
             let radius = self.component_radius(members, body.center);
@@ -170,11 +230,20 @@ impl Simulation<'_> {
                 counts[kind] += 1;
                 mass += self.model.templates[kind].mass;
             }
-            writeln!(out, "{i} 0 {radius:.20} {mass:.20}\n0 0 0\n0")?;
+            let anchors = self.anchors(members);
+            writeln!(
+                out,
+                "{} 0 {radius:.20} {mass:.20}\n{anchors} 0 {}\n0",
+                i + offset,
+                u8::from(anchors > 0)
+            )?;
             vector(out, body.center)?;
-            vector(out, body.d)?;
+            vector(out, self.serial_assembly_diffusion(members, body.d))?;
             vector(out, body.dr)?;
-            list(out, members)?;
+            list(
+                out,
+                &members.iter().map(|&v| v + offset).collect::<Vec<_>>(),
+            )?;
             list(out, &counts)?;
             write!(out, "{types}")?;
             for table in &self.sites.transitions.0 {
@@ -184,21 +253,28 @@ impl Simulation<'_> {
             writeln!(out)?;
         }
         let total = self.associations.total;
-        let loops = self.complexes.len() + count - n;
+        let loops = self.complexes.len() + count - slots;
         let [partner, system, span, displace] = self.sites.rejected;
-        writeln!(
-            out,
-            "0\n#Observables\n0\n#counterArrays.NLoops .nCancels\n{loops} {partner} {system} 0 {displace} 0 {span} {total} 20"
-        )?;
-        for (i, v) in self.sites.sizes.iter().enumerate() {
-            if i > 0 {
-                write!(out, " ")?;
-            }
-            write!(out, "{v}")?;
+        let observed = self.serial_assembly_observables();
+        writeln!(out, "0\n#Observables\n{}", observed.len())?;
+        for (name, value) in observed {
+            writeln!(out, "{name} {value}")?;
         }
-        writeln!(out)?;
-        for _ in 0..2 {
-            writeln!(out, "0{}", " 0".repeat(19))?;
+        writeln!(out, "#counterArrays.NLoops .nCancels\n{loops} {partner} {system} 0 {displace} 0 {span} {total} 20")?;
+        let width = self.model.event_stride();
+        for row in 0..3 {
+            let bins = self
+                .sites
+                .sizes
+                .get(row * width..(row + 1) * width)
+                .unwrap_or(&[]);
+            for j in 0..20 {
+                if j != 0 {
+                    write!(out, " ")?;
+                }
+                write!(out, "{}", bins.get(j).copied().unwrap_or(0))?;
+            }
+            writeln!(out)?;
         }
         writeln!(out, "#counterArrays.bindPairList\n{}", base + lists.len())?;
         for _ in 0..base {

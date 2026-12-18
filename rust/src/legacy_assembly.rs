@@ -1,4 +1,4 @@
-//! Fixed two-site chains and rings from the serial writer.
+//! Fixed two-site chains, rings and implicit surface dimers from the serial writer.
 //! The binding list determines the draw order, independent of slot order.
 use super::{
     binary::{self, close},
@@ -14,6 +14,16 @@ use crate::{
 use std::collections::BTreeMap;
 
 impl Model {
+    // Rod localization disables center checks internally. The serial
+    // parameter still records the original default separation.
+    pub(crate) fn serial_assembly_separation(&self) -> f64 {
+        if self.reservoir().is_some() && !self.wide_sites() {
+            0.1
+        } else {
+            self.assembly.as_ref().unwrap().separation
+        }
+    }
+
     // C++ sorts the partner species IDs but keeps the product indices
     // in declaration order. The two arrays are not parallel mappings.
     pub(crate) fn serial_assembly_site_lists(
@@ -26,7 +36,7 @@ impl Model {
         if let Some(a) = &self.assembly {
             for (id, p) in a.products.iter().enumerate() {
                 if let Some(side) = (0..2).find(|&k| (p.kinds[k], p.sites[k]) == (kind, site)) {
-                    partners.push(2 * p.kinds[side ^ 1] + p.sites[side ^ 1]);
+                    partners.push(self.assembly_offset(p.kinds[side ^ 1]) + p.sites[side ^ 1]);
                     indices.push(id);
                 }
             }
@@ -35,10 +45,21 @@ impl Model {
         (partners, indices)
     }
 
+    pub(crate) fn assembly_offset(&self, kind: usize) -> usize {
+        self.templates[..kind].iter().map(|t| t.sites.len()).sum()
+    }
+
     pub(crate) fn serial_assembly_neighbors(&self, kind: usize) -> Vec<usize> {
-        let mut partners: Vec<_> = (0..2)
-            .flat_map(|i| self.serial_assembly_site_lists(kind, i).0)
-            .map(|species| species / 2)
+        let mut partners: Vec<_> = self
+            .assembly
+            .iter()
+            .flat_map(|a| &a.products)
+            .filter_map(|p| {
+                p.kinds
+                    .iter()
+                    .position(|&k| k == kind)
+                    .map(|side| p.kinds[side ^ 1])
+            })
             .collect();
         partners.sort_unstable();
         partners.dedup();
@@ -47,19 +68,26 @@ impl Model {
 
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
-        let unsupported = "serial assembly exchange requires fixed two-site types with distinct reversible endpoints and one loop multiplier per product in a box";
-        if a.local
-            || a.reservoir.is_some()
+        let unsupported = "serial assembly exchange requires fixed two-site types or a supported implicit dimer in a box, with one loop multiplier per product";
+        // v10 has one direct carrier site per soluble type and one
+        // dimer product. Other surface networks have a different layout.
+        let surface = a.reservoir.is_some()
+            && a.local
+            && !self.surface_network()
+            && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1
+            && self.templates[0].implicit;
+        if (!surface && (a.local || a.reservoir.is_some()))
             || self.sphere_radius().is_some()
             || self.compartment.is_some()
             || self.before_add.is_some()
             || self.changing_assembly()
             || self.cluster_overlap
-            || self.templates.iter().any(|t| {
-                t.sites.len() != 2
-                    || t.copies == 0
-                    || t.implicit
+            || self.templates.iter().enumerate().any(|(k, t)| {
+                t.copies == 0
                     || t.planar
+                    || t.implicit != (surface && k == 0)
+                    || (!surface && t.sites.len() != 2)
+                    || (surface && t.transitions.is_some())
                     || t.sites.iter().any(|s| !s.states.is_empty())
             })
         {
@@ -67,25 +95,49 @@ impl Model {
         }
         let mut rules = Vec::new();
         for p in &a.products {
-            if p.observable.is_some()
+            if (!surface && p.observable.is_some())
+                || (surface && p.conditional())
                 || p.converts
-                || (p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
+                || (!surface && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
                 return Err(unsupported.into());
             }
             let angles = p.angles;
             rules.push(binary::Rule {
-                endpoints: [0, 1].map(|i| (p.kinds[i], p.sites[i], 2 * p.kinds[i] + p.sites[i])),
+                endpoints: [0, 1].map(|i| {
+                    (
+                        p.kinds[i],
+                        p.sites[i],
+                        self.assembly_offset(p.kinds[i]) + p.sites[i],
+                    )
+                }),
                 label: &p.label,
+                observable: p.observable.as_deref(),
                 radius: p.radius,
                 length: p.surface_length,
-                rates: p
-                    .two_site_rates()
-                    .map(|(on, auxiliary)| binary::Rate {
-                        values: [on, p.off],
-                        auxiliary,
-                    })
-                    .collect(),
+                rates: if surface {
+                    // The encounter kernel counts both orientations of
+                    // an identical pair. The file stores the rate per orientation.
+                    let symmetric = p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1];
+                    vec![binary::Rate {
+                        values: [
+                            if symmetric {
+                                p.base_rate() / 2.
+                            } else {
+                                p.base_rate()
+                            },
+                            p.off,
+                        ],
+                        auxiliary: [None; 2],
+                    }]
+                } else {
+                    p.two_site_rates()
+                        .map(|(on, auxiliary)| binary::Rate {
+                            values: [on, p.off],
+                            auxiliary,
+                        })
+                        .collect()
+                },
                 angles: [
                     angles.theta[0],
                     angles.theta[1],
@@ -135,8 +187,14 @@ fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) ->
     if rows
         .indices()?
         .into_iter()
-        .ne(model.templates.iter().map(|t| t.copies))
-        || rows.indices()?.into_iter().ne((0..count).map(|i| i % 2))
+        .ne(model
+            .templates
+            .iter()
+            .map(|t| if t.implicit { 1 } else { t.copies }))
+        || rows
+            .indices()?
+            .into_iter()
+            .ne(model.templates.iter().flat_map(|t| 0..t.sites.len()))
         || index(rows.row()?)? != count
     {
         return Err("C++ assembly template counts".into());
@@ -153,7 +211,9 @@ fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) ->
             return Err("C++ assembly template dimensions".into());
         }
         rows.expect(&format!(
-            "0 0 {} {} {} {} {} 0 0 0 -1",
+            "{} {} {} {} {} {} {} 0 0 0 -1",
+            u8::from(t.implicit),
+            u8::from(t.implicit),
             u8::from(rod),
             u8::from(point),
             u8::from(t.check_overlap),
@@ -168,7 +228,12 @@ fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) ->
         if partners != model.serial_assembly_neighbors(kind) {
             return Err("C++ assembly partner types".into());
         }
-        body::template(&mut rows, model, kind, 2 * kind)?;
+        body::template(&mut rows, model, kind, model.assembly_offset(kind))?;
+        if t.implicit {
+            rows.expect("0")?;
+            start = 1;
+            continue;
+        }
         let end = start
             .checked_add(t.copies)
             .ok_or("assembly population overflow")?;
@@ -193,13 +258,21 @@ struct Binding {
 struct Slot {
     group: usize,
     kind: usize,
-    peers: [Option<Binding>; 2],
+    peers: Vec<Option<Binding>>,
+    attached: bool,
+    capture: bool,
     order: Vec<usize>,
 }
 
 type History = BTreeMap<Key, [f64; 3]>;
 
-fn contacts(rows: &mut Rows<'_>, i: usize, n: usize, old: &mut History) -> Result<()> {
+fn contacts(
+    rows: &mut Rows<'_>,
+    i: usize,
+    n: usize,
+    anchor: Option<usize>,
+    old: &mut History,
+) -> Result<bool> {
     let peers = rows.indices()?;
     let own = rows.indices()?;
     let other = rows.indices()?;
@@ -216,8 +289,25 @@ fn contacts(rows: &mut Rows<'_>, i: usize, n: usize, old: &mut History) -> Resul
     {
         return Err("unequal assembly contact arrays".into());
     }
+    let mut carrier = false;
     for (k, j) in peers.into_iter().enumerate() {
-        if j == i || j >= n || own[k] > 1 || other[k] > 1 {
+        if j == 0 && anchor.is_some() {
+            // Surface trials are sampled anew. A contact on an occupied
+            // site dates the attachment to this update.
+            if carrier
+                || Some(own[k]) != anchor
+                || other[k] != 0
+                || finite(weights[k])? != 1.
+                || !(0. ..=1.).contains(&finite(survival[k])?)
+                || finite(distances[k])? < 0.
+            {
+                return Err("invalid implicit assembly contact".into());
+            }
+            carrier = true;
+            continue;
+        }
+        let j = j - usize::from(anchor.is_some());
+        if j == i || j >= n {
             return Err("invalid assembly encounter sites".into());
         }
         let mut key = [
@@ -234,7 +324,7 @@ fn contacts(rows: &mut Rows<'_>, i: usize, n: usize, old: &mut History) -> Resul
             return Err("duplicate assembly encounter".into());
         }
     }
-    Ok(())
+    Ok(carrier)
 }
 
 fn particle(
@@ -248,12 +338,15 @@ fn particle(
     let t = &model.templates[ty];
     let [slot, empty, group, kind, cell] = rows.fields()?;
     let [mass, a, b, c, d, e] = rows.fields()?;
-    if index(slot)? != i
+    let shift = usize::from(model.reservoir().is_some());
+    let width = t.sites.len();
+    let anchor = model.reservoir().map(|plane| plane.site(ty));
+    if index(slot)? != i + shift
         || empty != "0"
         || index(kind)? != ty
         || cell.parse::<i32>().is_err()
         || !close(finite(mass)?, t.mass)
-        || [a, b, c, d, e] != ["0"; 5]
+        || [a, b, d, e] != ["0"; 4]
     {
         return Err("invalid assembly slot".into());
     }
@@ -261,26 +354,30 @@ fn particle(
     let free = rows.indices()?;
     let sites = rows.indices()?;
     let mut peers = rows.indices()?;
-    if sites.len() != peers.len() || sites.len() + free.len() != 2 {
+    if sites.len() != peers.len() || sites.len() + free.len() != width {
         return Err("inconsistent assembly occupancy".into());
     }
     // Loop closure can put the bound sites and bound partners in
     // different orders. The individual site records specify the mapping.
-    let mut bound = [false; 2];
-    for site in sites {
-        if site >= 2 || std::mem::replace(&mut bound[site], true) {
-            return Err("invalid assembly bound sites".into());
+    let mut bound = vec![false; width];
+    let mut order = vec![usize::MAX; width];
+    for (rank, &site) in free.iter().chain(&sites).enumerate() {
+        if site >= width || order[site] != usize::MAX {
+            return Err("invalid assembly site list".into());
         }
+        order[site] = rank;
+        bound[site] = rank >= free.len();
     }
-    let order = match free.as_slice() {
-        [0, 1] | [1, 0] => free,
-        [x] if *x < 2 && !bound[*x] => vec![0, 1],
-        [] => vec![0, 1],
-        _ => return Err("invalid assembly free list".into()),
-    };
-    rows.expect("2")?;
+    if width == 2 && free.len() < 2 {
+        order = vec![0, 1];
+    }
+    let attached = anchor.is_some_and(|s| bound[s]);
+    if index(c)? != usize::from(attached) {
+        return Err("invalid implicit link count".into());
+    }
+    rows.expect(&width.to_string())?;
     let mut offsets = Vec::new();
-    let mut occupied = [None; 2];
+    let mut occupied = vec![None; width];
     for (s, is_bound) in bound.into_iter().enumerate() {
         // At a shared site the occupied species selects the product.
         // Verify its ID again in the local link and the ordered bond list.
@@ -291,7 +388,7 @@ fn particle(
             || state != "0"
             || name != "\0"
             || flag != if is_bound { "1" } else { "0" }
-            || (!is_bound && abs != 2 * ty + s)
+            || (!is_bound && abs != model.assembly_offset(ty) + s)
         {
             return Err("invalid assembly site record".into());
         }
@@ -302,9 +399,8 @@ fn particle(
             let j = index(peer)?;
             let product = index(product)?;
             let site = index(other)?;
-            if j == i
-                || j >= n
-                || site >= 2
+            if j == i + shift
+                || j >= n + shift
                 || abs.checked_sub(model.serial_species_count()) != Some(product)
             {
                 return Err("invalid assembly site partner".into());
@@ -314,20 +410,29 @@ fn particle(
                 .position(|&v| v == j)
                 .ok_or("inconsistent assembly partner list")?;
             peers.swap_remove(pos);
+            if anchor == Some(s) {
+                if j != 0
+                    || site != 0
+                    || model.reservoir().and_then(|p| p.for_site(ty, s)) != Some(product)
+                {
+                    return Err("invalid assembly carrier bond".into());
+                }
+                continue;
+            }
             occupied[s] = Some(Binding {
-                peer: j,
+                peer: j.checked_sub(shift).ok_or("unexpected carrier bond")?,
                 site,
                 product,
             });
         }
     }
-    contacts(rows, i, n, old)?;
+    let capture = contacts(rows, i, n, anchor, old)? && attached;
     let p = Particle {
         id: ParticleId(i as u64),
         kind: ty,
         center,
         offsets,
-        states: vec![0, 0],
+        states: vec![0; width],
     };
     if !p.inside(model.size) {
         return Err("assembly pose outside box".into());
@@ -338,6 +443,8 @@ fn particle(
             group: index(group)?,
             kind: ty,
             peers: occupied,
+            attached,
+            capture,
             order,
         },
     ))
@@ -351,18 +458,23 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
         rows.expect("0")?;
         rows.expect("")?;
     }
-    let mut seen = vec![[false; 2]; slots.len()];
+    let mut seen: Vec<_> = slots.iter().map(|s| vec![false; s.peers.len()]).collect();
     let mut edges = Vec::new();
     // The file carries a separate ordered dissociation list per product.
     for (id, product) in products.iter().enumerate() {
         let [first, second] = product.sites;
         let n = index(rows.row()?)?;
+        if model.reservoir().is_some() && product.kinds[1] == 0 && n != 0 {
+            return Err("unexpected carrier sampling list".into());
+        }
         let start = edges.len();
         for slot in rows.row()?.split_whitespace() {
-            let i = index(slot)?;
+            let i = index(slot)?
+                .checked_sub(usize::from(model.reservoir().is_some()))
+                .ok_or("invalid assembly slot")?;
             let binding = slots
                 .get(i)
-                .and_then(|s| s.peers[first])
+                .and_then(|s| s.peers.get(first).copied().flatten())
                 .ok_or("missing assembly bond")?;
             let j = binding.peer;
             if binding.product != id
@@ -394,7 +506,7 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
     if slots
         .iter()
         .zip(seen)
-        .any(|(s, used)| used != s.peers.map(|x| x.is_some()))
+        .any(|(s, used)| used.into_iter().ne(s.peers.iter().map(Option::is_some)))
     {
         return Err("incomplete assembly binding list".into());
     }
@@ -402,19 +514,124 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
     Ok(edges)
 }
 
-fn groups(mut rows: Rows<'_>, sim: &mut Simulation<'_>, slots: &[Slot]) -> Result<()> {
-    let n = sim.complex_count();
+impl Simulation<'_> {
+    pub(crate) fn serial_assembly_diffusion(&self, members: &[usize], bulk: [f64; 3]) -> [f64; 3] {
+        let n = self.anchors(members);
+        if n == 0 {
+            bulk
+        } else {
+            let d = self.reservoir_diffusion(members, n);
+            [d, d, 0.]
+        }
+    }
+    pub(crate) fn serial_assembly_observables(&self) -> BTreeMap<&str, usize> {
+        let mut out = BTreeMap::new();
+        let Some(a) = &self.model.assembly else {
+            return out;
+        };
+        for p in &a.products {
+            if let Some(name) = p.observable.as_deref() {
+                let count = if p.kinds[1] == 0 && a.reservoir.is_some() {
+                    self.particles
+                        .iter()
+                        .zip(&self.sites.attached)
+                        .filter(|(x, b)| x.kind == p.kinds[0] && **b)
+                        .count()
+                } else {
+                    self.complexes.len()
+                };
+                *out.entry(name).or_default() += count;
+            }
+        }
+        out
+    }
+}
+
+// Slot zero belongs to the reusable surface carrier, not to the
+// explicit bond graph. Check both records before shifting any IDs.
+fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
+    let t = &model.templates[0];
+    let [a, b, c, d, cell] = rows.fields()?;
+    let [mass, l, implicit, x, y, z] = rows.fields()?;
+    let center = rows.vector()?;
+    if [a, b, c, d] != ["0"; 4]
+        || cell.parse::<i32>().is_err()
+        || !close(finite(mass)?, t.mass)
+        || [l, implicit, x, y, z] != ["1", "1", "0", "0", "0"]
+        || !close(center[2], -model.size[2] / 2.)
+    {
+        return Err("invalid surface carrier".into());
+    }
+    for line in ["1 0", "0", "0", "1", "0 0 0 0 \0 0"] {
+        rows.expect(line)?;
+    }
+    let pos = rows.vector()?;
+    if distance(
+        pos,
+        std::array::from_fn(|i| center[i] + t.sites[0].offset[i]),
+    ) > 1e-8
+    {
+        return Err("invalid surface carrier pose".into());
+    }
+    for _ in 0..6 {
+        rows.expect("0")?;
+    }
+    Ok(center)
+}
+
+fn groups(
+    mut rows: Rows<'_>,
+    sim: &mut Simulation<'_>,
+    slots: &[Slot],
+    carrier: Option<[f64; 3]>,
+) -> Result<()> {
+    let shift = usize::from(carrier.is_some());
+    let n = sim.complex_count() + shift;
     rows.expect(&format!("{n} {n}"))?;
+    if let Some(center) = carrier {
+        let t = &sim.model.templates[0];
+        let [id, empty, r, m] = rows.fields()?;
+        rows.expect("0 0 1")?;
+        rows.expect("0")?;
+        if [id, empty] != ["0", "0"]
+            // C++ measures the radius after subtracting the computed center.
+            // Even a single particle can lose a few ulps of the box coordinate.
+            || (finite(r)? - t.serial_radius()).abs() > 1e-10
+            || !close(finite(m)?, t.mass)
+            || distance(rows.vector()?, center) > 1e-8
+            || rows
+                .vector()?
+                .into_iter()
+                .zip(t.d)
+                .chain(rows.vector()?.into_iter().zip(t.dr))
+                .any(|(x, y)| !close(x, y))
+        {
+            return Err("invalid carrier component".into());
+        }
+        rows.expect("1 0")?;
+        let len = sim.model.templates.len();
+        if rows
+            .indices()?
+            .into_iter()
+            .ne((0..len).map(|k| usize::from(k == 0)))
+            || rows.indices()? != vec![0; len]
+        {
+            return Err("invalid carrier component counts".into());
+        }
+    }
     let mut seen = vec![false; slots.len()];
     let types = sim.model.templates.len();
-    for group in 0..n {
+    for group in shift..n {
         let [id, deleted, radius, mass] = rows.fields()?;
-        rows.expect("0 0 0")?;
+        let [bound, unused, flat] = rows.fields()?;
         rows.expect("0")?;
         let center = rows.vector()?;
         let d = rows.vector()?;
         let dr = rows.vector()?;
         let mut members = rows.indices()?;
+        for slot in &mut members {
+            *slot = slot.checked_sub(shift).ok_or("unexpected carrier member")?;
+        }
         let len = members.len();
         if index(id)? != group || deleted != "0" || len == 0 || len > slots.len() {
             return Err("invalid assembly component header".into());
@@ -431,12 +648,16 @@ fn groups(mut rows: Rows<'_>, sim: &mut Simulation<'_>, slots: &[Slot]) -> Resul
         }
         members.sort_unstable();
         let body = sim.component_body(&members)?;
-        if members != sim.members(members[0])
+        let anchors = sim.anchors(&members);
+        if index(bound)? != anchors
+            || unused != "0"
+            || index(flat)? != usize::from(anchors > 0)
+            || members != sim.members(members[0])
             || !close(finite(mass)?, total)
             || distance(center, body.center) > 1e-8
             || (finite(radius)? - sim.component_radius(&members, body.center)).abs() > 1e-7
             || d.into_iter()
-                .zip(body.d)
+                .zip(sim.serial_assembly_diffusion(&members, body.d))
                 .chain(dr.into_iter().zip(body.dr))
                 .any(|(a, b)| !close(a, b))
         {
@@ -467,7 +688,7 @@ fn groups(mut rows: Rows<'_>, sim: &mut Simulation<'_>, slots: &[Slot]) -> Resul
     rows.finish()
 }
 
-fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
+fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Result<()> {
     // Contacts are measured before association. Remove newly formed
     // edges to recover the motion of the two original components.
     if old.is_empty() {
@@ -475,6 +696,14 @@ fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
     }
     let mut prior = sim.clone();
     let mut frozen = vec![false; sim.population()];
+    for (i, slot) in slots.iter().enumerate() {
+        if slot.capture {
+            prior.sites.attached[i] = false;
+            for j in sim.members(i) {
+                frozen[j] = true;
+            }
+        }
+    }
     let mut keep = vec![];
     for &(a, b) in &sim.complexes.dynamic_bonds {
         if old.contains_key(&[a, b]) {
@@ -491,6 +720,9 @@ fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
             || r < 0.
             || w <= 0.
             || !(0. ..=1.).contains(&survival)
+            || key
+                .iter()
+                .any(|e| e.site >= slots[sim.slot(e.particle)].peers.len())
             || prior.partner(a).is_some()
             || prior.partner(b).is_some()
         {
@@ -518,6 +750,9 @@ fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
                 continue;
             }
         }
+        let planar = key
+            .iter()
+            .all(|e| prior.anchors(&prior.members(prior.slot(e.particle))) > 0);
         let d = prior.encounter_mobility(key)?;
         let recover = |(mobility, on)| {
             let event = prior
@@ -525,7 +760,7 @@ fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
                 .ok()?
                 .weighted(r, w)
                 .ok()?;
-            pairs::compatible_survival(false, event.probability(), survival)
+            pairs::compatible_survival(planar, event.probability(), survival)
                 .then_some((mobility, event))
         };
         // A native re-export omits the consumed contact. Validate an
@@ -552,22 +787,33 @@ pub(super) fn import<'a, 'b>(
 ) -> Result<Simulation<'a>> {
     let record = model.serial_assembly_rule()?;
     let a = model.assembly.as_ref().unwrap();
-    let n = model
+    let surface = a.reservoir.is_some();
+    let (n, units) = model
         .templates
         .iter()
-        .try_fold(0usize, |sum, t| sum.checked_add(t.copies))
+        .filter(|t| !t.implicit)
+        .try_fold((0usize, 0usize), |(n, u), t| {
+            Some((
+                n.checked_add(t.copies)?,
+                u.checked_add(t.copies.checked_mul(1 + t.sites.len())?)?,
+            ))
+        })
         .ok_or("assembly population overflow")?;
+    let count = n + usize::from(surface);
     let [enabled, flat, boxed, sphere, r, compartment, cr] =
         Rows(parameter("implicitLipidsParams")?.lines()).fields()?;
-    if [enabled, flat, boxed, sphere, compartment] != ["0", "0", "1", "0", "0"]
+    if index(enabled)? != usize::from(surface)
+        || [flat, boxed, sphere, compartment] != ["0", "1", "0", "0"]
         || finite(r)? != 0.
         || finite(cr)? != 0.
         || index(parameter("numTotalSpecies")?)? != model.serial_species_count() + a.products.len()
         || index(parameter("numComplexs")?)? != n
-        || index(parameter("numTotalUnits")?)?
-            != n.checked_mul(3).ok_or("too many assembly sites")?
+        || index(parameter("numTotalUnits")?)? != units
         || parameter("clusterOverlapCheck")? != "0"
-        || !close(finite(parameter("ifaceOverlapSepLimit")?)?, a.separation)
+        || !close(
+            finite(parameter("ifaceOverlapSepLimit")?)?,
+            model.serial_assembly_separation(),
+        )
         || !close(finite(parameter("scaleMaxDisplace")?)?, a.max_move)
     {
         return Err("inconsistent C++ assembly parameters".into());
@@ -576,11 +822,19 @@ pub(super) fn import<'a, 'b>(
         return Err("invalid assembly transition times".into());
     }
     binary::check(rules, &record)?;
-    molecules.expect(&format!("{n} {n}"))?;
+    molecules.expect(&format!("{count} {count}"))?;
+    let dummy = surface
+        .then(|| carrier(&mut molecules, model))
+        .transpose()?;
     let mut particles = vec![];
     let mut slots = vec![];
     let mut old = History::new();
-    for (ty, t) in model.templates.iter().enumerate() {
+    for (ty, t) in model
+        .templates
+        .iter()
+        .enumerate()
+        .skip(usize::from(surface))
+    {
         for _ in 0..t.copies {
             let (p, slot) = particle(&mut molecules, model, particles.len(), ty, n, &mut old)?;
             particles.push(p);
@@ -589,8 +843,6 @@ pub(super) fn import<'a, 'b>(
     }
     molecules.expect("0")?;
     molecules.finish()?;
-    observations.expect("0")?;
-    observations.finish()?;
     let complexes = Complexes::build(model, &particles, links(lists, &slots, model)?)?;
     let mut transitions = Transitions::new(model, n);
     for (entry, time) in transitions.0.iter_mut().zip(last) {
@@ -610,29 +862,47 @@ pub(super) fn import<'a, 'b>(
     // Each non-closing edge reduced the component count by one.
     let joins: usize = complexes.groups.iter().map(|g| g.len() - 1).sum();
     let loops = complexes.len() - joins;
+    if surface {
+        sites.attached = slots.iter().map(|s| s.attached).collect();
+        let [id, capacity, states, free, proteins, area] =
+            Rows(parameter("membrane")?.lines()).fields()?;
+        let occupied = sites.attached.iter().filter(|&&v| v).count();
+        if [id, states, free, proteins] != ["0", "1", "0", "0"]
+            || index(capacity)? != model.templates[0].copies
+            || !close(finite(area)?, model.size[0] * model.size[1])
+            || index(parameter("implicitLipidStates")?)?.checked_add(occupied)
+                != Some(model.templates[0].copies)
+        {
+            return Err("inconsistent assembly surface capacity".into());
+        }
+    }
     let associations = pairs::counters(
         counters,
         iteration,
-        (n / 2) as u64,
+        if surface { n } else { n / 2 } as u64,
         joins as u64,
         0,
         Some((&mut sites, loops)),
     )?;
-    // Bin one joins a monomer to a larger component. Subsequent
-    // bins classify the smaller of the two components, by tens from 10.
-    for (bin, &count) in sites.sizes.iter().enumerate() {
-        let minimum = match bin {
-            0 => 2,
-            1 => 3,
-            2..=9 => bin * 2,
-            _ => (bin - 9) * 20,
-        };
-        if count > 0 && n < minimum {
-            return Err("assembly event exceeds fixed population".into());
+    if !surface {
+        // Bin one joins a monomer to a larger component. Subsequent
+        // bins classify the smaller of the two components, by tens from 10.
+        for (bin, &count) in sites.sizes.iter().enumerate() {
+            let minimum = match bin {
+                0 => 2,
+                1 => 3,
+                2..=9 => bin * 2,
+                _ => (bin - 9) * 20,
+            };
+            if count > 0 && n < minimum {
+                return Err("assembly event exceeds fixed population".into());
+            }
         }
     }
+    let anchors = sites.attached.iter().filter(|&&v| v).count();
     if associations.total > i32::MAX as u64
-        || (a.products.iter().all(|p| p.off == 0.) && associations.total != joins as u64)
+        || (a.products.iter().all(|p| p.off == 0.)
+            && associations.total != (joins + anchors) as u64)
         || (!a.products.iter().any(|p| p.can_bind()) && associations.total > 0)
     {
         return Err("impossible cumulative assembly count".into());
@@ -650,8 +920,14 @@ pub(super) fn import<'a, 'b>(
         history: Default::default(),
         bond_changes: vec![],
     };
-    groups(components, &mut sim, &slots)?;
-    restore_history(&mut sim, old)?;
+    let observed = sim.serial_assembly_observables();
+    observations.expect(&observed.len().to_string())?;
+    for (label, count) in observed {
+        observations.expect(&format!("{label} {count}"))?;
+    }
+    observations.finish()?;
+    groups(components, &mut sim, &slots, dummy)?;
+    restore_history(&mut sim, old, &slots)?;
     sim.validate_sites(a)?;
     Ok(sim)
 }

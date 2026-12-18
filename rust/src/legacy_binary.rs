@@ -1,4 +1,4 @@
-//! Shared serial records for reversible reactions with two distinct endpoints.
+//! Shared serial records for reversible binary reactions.
 use super::{finite, Model, Result, Rows, Vec3};
 use std::fmt::Write;
 pub(super) struct Rate {
@@ -11,6 +11,7 @@ pub(super) struct Rule<'a> {
     // Template, relative site, absolute species.
     pub endpoints: [(usize, usize, usize); 2],
     pub label: &'a str,
+    pub observable: Option<&'a str>,
     pub radius: f64,
     pub length: f64,
     pub rates: Vec<Rate>,
@@ -41,12 +42,20 @@ impl Rule<'_> {
     }
 
     fn write_record(&self, model: &Model, out: &mut String, product: usize, i: usize, back: bool) {
+        let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
+        let observed = u8::from(self.observable.is_some());
+        let name = self.observable.unwrap_or("");
         if back {
-            writeln!(out, "{} {i}\n1 0 0 0\n0 \n{i}\n0", 2 * i + 1).unwrap();
+            writeln!(
+                out,
+                "{} {i}\n1 {symmetric} 0 0\n{observed} {name}\n{i}\n0",
+                2 * i + 1
+            )
+            .unwrap();
         } else {
             writeln!(
                 out,
-                "{} {i} nonspecified\n1 0 0 0\n0  {}\n1 {i} 0 {:.20e} {:.20e}",
+                "{} {i} nonspecified\n1 {symmetric} 0 0\n{observed} {name} {}\n1 {i} 0 {:.20e} {:.20e}",
                 2 * i,
                 self.label,
                 self.range,

@@ -1,4 +1,4 @@
-//! Serial text checkpoints for points, bodies, two-site assemblies and single-rule implicit surfaces.
+//! Serial text checkpoints for points, bodies, rigid assemblies and implicit surfaces.
 //! Use the field order in src/io/write_restart.cpp at the serial baseline.
 use crate::{input::Vec3, Result, Simulation};
 use std::{
@@ -22,8 +22,8 @@ impl Simulation<'_> {
     /// Run a segment with the usual native checkpoint and a final serial
     /// restart.dat plus matching LP64 GSL rng_state. Both files are needed
     /// for C++ continuation. Also publish numbered pairs at checkPoint
-    /// intervals. Supports a single reversible implicit surface rule,
-    /// two-site chains and rings with unique reaction partners in a box,
+    /// intervals. Supports single-rule implicit surfaces, fixed implicit
+    /// dimers in a box, two-site chains and rings in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original
@@ -204,14 +204,20 @@ impl Simulation<'_> {
             Some(r) => (4. * std::f64::consts::PI * r * r, format!("0 1 {r:.20}")),
             None => (m.size[0] * m.size[1], "1 0 0".to_string()),
         };
-        let limit = if let Some(surface) = &m.implicit {
-            writeln!(out, "membrane = 0 {} 1 0 0 {area:.20}", surface.capacity)?;
+        let limit = if let Some(free) = self.surface_free() {
             writeln!(
                 out,
-                "implicitLipidStates = {}\nimplicitLipidsParams = 1 0 {geometry} 0 0",
-                surface.capacity - self.surface_bound()
+                "membrane = 0 {} 1 0 0 {area:.20}",
+                m.templates[0].copies
             )?;
-            surface.limit + crate::sphere::length(m.templates[1].sites[surface.site].offset)
+            writeln!(
+                out,
+                "implicitLipidStates = {free}\nimplicitLipidsParams = 1 0 {geometry} 0 0"
+            )?;
+            // Assembly execution supplies the cell width below.
+            m.implicit.as_ref().map_or(0., |surface| {
+                surface.limit + crate::sphere::length(m.templates[1].sites[surface.site].offset)
+            })
         } else {
             writeln!(out, "membrane = -1 0 0 0 0 {area:.20}")?;
             writeln!(
@@ -225,7 +231,11 @@ impl Simulation<'_> {
             )
         };
         let (sep, scale, limit) = m.assembly.as_ref().map_or((0.1, 100., limit), |a| {
-            (a.separation, a.max_move, self.assembly_cell_width(a))
+            (
+                m.serial_assembly_separation(),
+                a.max_move,
+                self.assembly_cell_width(a),
+            )
         });
         writeln!(out, "ifaceOverlapSepLimit = {sep}\nrMaxLimit = {limit}")?;
         writeln!(
@@ -274,7 +284,7 @@ impl Simulation<'_> {
         for (pattern, _) in &m.rules.removal {
             keep[pattern.kind] = true;
         }
-        let carrier_slots = usize::from(m.implicit.is_some());
+        let carrier_slots = usize::from(m.uses_implicit_surface());
         counts[0] = carrier_slots;
         for i in 0..self.population() {
             let slot = self.removal_order.get(i).copied().unwrap_or(i);

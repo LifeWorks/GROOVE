@@ -242,7 +242,7 @@ fn typed_assembly_export_includes_transition_state() {
 
 #[test]
 fn unsupported_exports_fail_before_creating_output() {
-    for case in ["trimer", "mem_localization/SmallBox/FastDsol/IL"] {
+    for case in ["trimer", "mem_localization/SmallBox/FastDsol/EL"] {
         let tmp = Temp::case(case);
         if case == "trimer" {
             // A serial product has only one loop multiplier for all its rates.

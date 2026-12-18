@@ -21,6 +21,7 @@ impl Surface {
         super::binary::Rule {
             endpoints: [(1, self.site, self.site + 1), (0, 0, 0)],
             label: &self.product,
+            observable: None,
             radius: self.radius,
             length: self.surface_length,
             rates: vec![super::binary::Rate {

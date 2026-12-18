@@ -4415,6 +4415,130 @@ mod surface_pair {
         tmp
     }
 
+    const SERIAL: &str = "tests/fixtures/serial_implicit";
+
+    fn dimer(name: &str) -> (Temp, Model, std::path::PathBuf) {
+        let (tmp, dir) = if name == "implicit-capture" {
+            let tmp = Temp::case("mem_localization/SmallBox/FastDsol/IL");
+            fs::copy(
+                Path::new(localization::BASE).join("implicit-capture.inp"),
+                tmp.input(),
+            )
+            .unwrap();
+            (tmp, localization::BASE)
+        } else {
+            (prepare(name), DIR)
+        };
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        (tmp, model, Path::new(dir).join(format!("{name}.txt")))
+    }
+
+    #[test]
+    fn serial_implicit_dimers_resume_at_capture_encounter_and_dissociation() {
+        // C++ 8159fc9, seed 123. Preserve both the next frame and every
+        // byte of the generator after one further update.
+        for (name, bound, links) in [
+            ("implicit-capture", 1, 0),
+            ("capture", 1, 0),
+            ("near", 0, 0),
+            ("cycle", 0, 1),
+        ] {
+            let (tmp, model, coords) = dimer(name);
+            let reference = |ext: &str| Path::new(SERIAL).join(format!("{name}-{ext}"));
+            let mut stock =
+                Simulation::import_cpp_with_rng(&model, reference("1.txt"), reference("1.bin"))
+                    .unwrap();
+            assert_eq!(
+                (stock.surface_bound(), stock.links().count()),
+                (bound, links)
+            );
+            assert!(stock.snapshot().starts_with("NERDSS-RS 10 "));
+            let saved = tmp.0.join("save");
+            stock.run_to_with_cpp(1, &saved).unwrap();
+            let native = Simulation::restore(&model, saved.join("restart.rsdat")).unwrap();
+            assert_eq!(stock.snapshot(), native.snapshot());
+            let exported = Simulation::import_cpp_with_rng(
+                &model,
+                saved.join("restart.dat"),
+                saved.join("rng_state"),
+            )
+            .unwrap();
+            let fresh = Simulation::with_coordinates(&model, 123, coords).unwrap();
+            for (mode, mut sim) in [
+                ("stock", stock),
+                ("native", native),
+                ("export", exported),
+                ("fresh", fresh),
+            ] {
+                let out = tmp.0.join(mode);
+                sim.run_to_with_cpp(2, &out).unwrap();
+                let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+                assert_eq!(
+                    xyz.splitn(3, '\n').nth(2).unwrap(),
+                    fs::read_to_string(reference("2.xyz.txt")).unwrap(),
+                    "{name} {mode}"
+                );
+                assert!(
+                    fs::read(out.join("rng_state")).unwrap()
+                        == fs::read(reference("2.bin")).unwrap(),
+                    "{name} {mode}"
+                );
+                assert_eq!(sim.links().count(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn serial_implicit_dimers_reject_inconsistent_carrier_bonds_and_history() {
+        let reject = |name: &str, changes: &[(&str, &str)]| {
+            let (tmp, model, _) = dimer(name);
+            let original =
+                fs::read_to_string(Path::new(SERIAL).join(format!("{name}-1.txt"))).unwrap();
+            let file = tmp.0.join("bad.dat");
+            for &(old, new) in changes {
+                let bad = original.replacen(old, new, 1);
+                assert_ne!(bad, original, "{old}");
+                fs::write(&file, bad).unwrap();
+                assert!(
+                    Simulation::import_cpp(&model, &file, 123).is_err(),
+                    "{name} accepted {new}"
+                );
+            }
+        };
+        reject(
+            "implicit-capture",
+            &[
+                ("implicitLipidStates = 11899", "implicitLipidStates = 11900"),
+                ("0 0 0 0 -1", "1 0 0 0 -1"),
+                ("\n0 0 1\n1 0\n1 1\n", "\n0 0 2\n1 0\n1 1\n"),
+                ("1 0.14411888", "1 1.14411888"),
+                ("6 1 1 0 \0 1", "6 1 1 0 \0 0"),
+                ("0 0 0 0 0 0 0 1 20", "0 0 0 0 0 0 0 0 20"),
+            ],
+        );
+        reject(
+            "cycle",
+            &[
+                ("1 ff f(ff!1)", "1 fp f(ff!1)"),
+                ("\nff 1\nfp 0", "\nff 0\nfp 1"),
+                ("\n2 1 1\n3 2 1 0", "\n2 2 1\n3 2 1 0"),
+                ("\n1 2\n1 1\n1 1\n1 1.", "\n1 2\n1 999\n1 1\n1 1."),
+                ("1 0.01111518", "1 0.91111518"),
+                (
+                    "12.50000000000000000000 12.5",
+                    "11.50000000000000000000 12.5",
+                ),
+                (
+                    "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+                    "0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+                ),
+            ],
+        );
+    }
+
     #[test]
     fn rigid_surface_pair_replays_serial_frames_and_tables() {
         for name in [

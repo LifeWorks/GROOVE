@@ -607,19 +607,26 @@ pub(super) fn counters(
                 return Err("C++ rejection counter overflow".into());
             }
         }
-        let bins = rows.fields::<20>()?;
+        let surface = !state.attached.is_empty();
+        let stride = if surface { 3 } else { 20 };
         let mut sum = 0u64;
-        for (v, token) in state.sizes.iter_mut().zip(bins) {
-            *v = token.parse().map_err(|_| "invalid assembly event count")?;
-            sum = sum.checked_add(*v).ok_or("assembly count overflow")?;
-        }
-        if sum != total || (total > 0 && state.sizes[0] == 0) {
-            return Err("inconsistent assembly event bins".into());
-        }
-        for _ in 0..2 {
-            if rows.fields::<20>()? != ["0"; 20] {
-                return Err("unexpected surface event counts".into());
+        for row in 0..3 {
+            for (col, token) in rows.fields::<20>()?.into_iter().enumerate() {
+                let value = token
+                    .parse::<u64>()
+                    .map_err(|_| "invalid assembly event count")?;
+                if col >= stride || row * stride + col >= state.sizes.len() {
+                    if value != 0 {
+                        return Err("unexpected assembly event class".into());
+                    }
+                    continue;
+                }
+                state.sizes[row * stride + col] = value;
+                sum = sum.checked_add(value).ok_or("assembly count overflow")?;
             }
+        }
+        if sum != total || (!surface && total > 0 && state.sizes[0] == 0) {
+            return Err("inconsistent assembly event bins".into());
         }
     } else if [a, b, c, e, g] != ["0"; 5] {
         return Err("unexpected C++ rejection count".into());

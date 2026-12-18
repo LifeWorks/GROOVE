@@ -1,0 +1,151 @@
+#!/bin/bash
+#PBS -N nerdss-ildimer
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+# Keep compatibility of the two writers separate from the stock restart RNG.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+for id in "${SOURCE_JOB:?}" "${RODS_JOB:?}" "${CAPTURE_JOB:?}" "${BODY_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+sha256sum "$exe"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/implicit_dimers.pbs "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+names=()
+for family in rods capture body;do
+    case "$family" in
+        rods) id=$RODS_JOB; cases=(implicit-{free,population,pair,paircycle,mem,memcycle} large-{free,population}) ;;
+        capture) id=$CAPTURE_JOB; cases=(implicit-capture implicit-escape) ;;
+        body) id=$BODY_JOB; cases=(population far near contact cycle capture escape two crowded soluble) ;;
+    esac
+    grep -Fq "$(sha256sum "$exe")" "$root/$id/job.log"
+    for name in "${cases[@]}";do
+        names+=("$name")
+        src="$root/$id/$name"
+        mkdir "$name"
+        cp -R "$src"/{*.mol,cpp.inp,RESTARTS} "$name/"
+        if [[ -f $src/start.txt ]];then cp "$src/start.txt" "$name/";fi
+        cp "$src/DATA"/{final_coords.xyz,copy_numbers_time.dat,bound_pair_time.dat,event_counters_time.dat,observables_time.dat} "$name/"
+    done
+done
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --bin nerdss-rs --release --offline --locked -j1
+serial="$run/cargo/release/nerdss-rs"
+printf 'case\tstep\texit\n' >"$run/results.tsv"
+touch "$run/paired" "$run/differences"
+check_frame() {
+    if ! cmp -s final_coords.xyz "$1/final_coords.xyz";then
+        [[ $2 == fresh && $name == two ]]
+        python3 - "$name" "$1/final_coords.xyz" <<'PY'
+import sys
+from pathlib import Path
+ref=Path('final_coords.xyz').read_text().splitlines()
+got=Path(sys.argv[2]).read_text().splitlines()
+if sys.argv[1]!='two' or len(ref)!=len(got) or ref[:2]!=got[:2]:
+    raise SystemExit('unexpected final frame difference')
+for x,y in zip(ref[2:],got[2:]):
+    a,b=x.split(),y.split()
+    if len(a)!=4 or len(b)!=4 or a[0]!=b[0] or not all(abs(float(u)-float(v))<=1.00001e-6 for u,v in zip(a[1:],b[1:])):
+        raise SystemExit((x,y))
+PY
+        echo "$name $2" >>"$run/differences"
+    fi
+}
+trial() (
+    set -ex
+    local step=$1 path="$run/$name" dir="$run/$name/$1"
+    local text="RESTARTS/restart$step.dat" rng="RESTARTS/rng_state$step"
+    cd "$run/source/$name"
+    mkdir "$dir"
+    local opts=(-f cpp.inp --serial-neighbors --export-cpp)
+    if [[ $step == 1 ]];then
+        args=()
+        if [[ -f start.txt ]];then args+=(-c start.txt);fi
+        "$serial" "${opts[@]}" -s 123 "${args[@]}" --out "$path/fresh"
+        check_frame "$path/fresh" fresh
+        for file in copy_numbers_time.dat bound_pair_time.dat;do
+            head -12 "$file" | cmp - "$path/fresh/$file"
+        done
+        head -11 observables_time.dat | cmp - "$path/fresh/observables_time.dat"
+        awk '/^time /{i++} i<=11' event_counters_time.dat | cmp - "$path/fresh/event_counters_time.dat"
+    fi
+    cmp "$rng" "$path/fresh/$rng"
+    "$serial" "${opts[@]}" --import-cpp "$text" --cpp-rng "$rng" --out "$dir/direct"
+    cmp RESTARTS/rng_state10 "$dir/direct/rng_state"
+    check_frame "$dir/direct" "$step"
+    # Stock repeats the final event block at shutdown.
+    awk -v n="$step" '/^time /{i++} i>=n+1 && i<=11' event_counters_time.dat | cmp - "$dir/direct/event_counters_time.dat"
+    for file in copy_numbers_time.dat bound_pair_time.dat;do
+        awk -v n="$step" 'NR==1 || (NR>=n+2 && NR<=12)' "$file" | cmp - "$dir/direct/$file"
+    done
+    if [[ -s observables_time.dat ]];then
+        awk -v n="$step" 'NR==1 || (NR>=n+1 && NR<=11)' observables_time.dat | cmp - "$dir/direct/observables_time.dat"
+    fi
+    "$serial" "${opts[@]}" --import-cpp "$text" --cpp-rng "$rng" --until "$step" --out "$dir/save"
+    "$serial" "${opts[@]}" -r "$dir/save/restart.rsdat" --out "$dir/native"
+    cmp "$dir/direct/restart.rsdat" "$dir/native/restart.rsdat"
+    "$serial" "${opts[@]}" --import-cpp "$dir/save/restart.dat" --cpp-rng "$dir/save/rng_state" --out "$dir/round"
+    for file in final_coords.xyz rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat;do
+        cmp "$dir/direct/$file" "$dir/round/$file"
+    done
+    # Stock itself times out restarting soluble at 1 and 2 (314862).
+    local steps=" 1 2 5 "
+    if [[ $name == soluble ]];then steps=" 5 8 9 ";fi
+    if [[ $steps == *" $step "* ]];then
+        for mode in original exported generated;do
+            dest="$dir/$mode"
+            mkdir "$dest"
+            case "$mode" in
+                original) cp "$text" "$dest/restart.dat";cp "$rng" "$dest/rng_state" ;;
+                exported) cp "$dir/save/"{restart.dat,rng_state} "$dest/" ;;
+                generated) cp "$path/fresh/$text" "$dest/restart.dat";cp "$path/fresh/$rng" "$dest/rng_state" ;;
+            esac
+            (cd "$dest" && timeout 45s "$exe" -r restart.dat -s 123 >restart.log 2>&1)
+            grep -Fxq 'End simulation' "$dest/restart.log"
+            for file in trajectory.xyz final_coords.xyz rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat;do
+                if [[ $file == observables_time.dat && ! -s $file ]];then
+                    test ! -s "$dest/DATA/$file"
+                    continue
+                fi
+                cmp "$dir/original/DATA/$file" "$dest/DATA/$file"
+            done
+        done
+        match=0
+        if cmp -s "RESTARTS/rng_state10" "$dir/original/DATA/rng_state";then match=1;fi
+        printf '%s\t%s\t%s\n' "$name" "$step" "$match" >>"$run/paired"
+    fi
+)
+failed=0
+for name in "${names[@]}";do
+    mkdir "$run/$name"
+    for step in {1..10};do
+        set +e
+        trial "$step" >"$run/$name/$step.log" 2>&1
+        status=$?
+        set -e
+        printf '%s\t%s\t%s\n' "$name" "$step" "$status" >>"$run/results.tsv"
+        if ((status));then
+            failed=$((failed+1))
+            echo "failed $name $step"
+            tail -2 "$run/$name/$step.log"
+        fi
+    done
+done
+sha256sum --strict --quiet --check "$run/manifest.sha256"
+echo "imports=200 failures=$failed paired=$(wc -l <"$run/paired")"
+test "$failed" -eq 0
+test "$(wc -l <"$run/paired")" -eq 60
