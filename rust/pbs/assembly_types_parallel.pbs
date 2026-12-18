@@ -42,7 +42,9 @@ if [[ -n ${DIMERS_JOB:-} ]];then
     (cd "$root/$inputs/source" && sha256sum --strict --quiet --check ../manifest.sha256)
     diff -qr "$root/$inputs/source/rust/src" "$root/$HYBRID_JOB/source/rust/src"
     mapfile -t cases < <(awk '$2==1 && $3==0 {print $1}' "$root/$inputs/results.tsv")
-    test "${#cases[@]}" -eq 20
+    expected=20
+    if [[ -d $root/$inputs/source/planar ]];then expected=21;fi
+    test "${#cases[@]}" -eq "$expected"
 else
     cases=(intrinsic-ac intrinsic-cb macro-population)
     if [[ -d $root/$TYPES_JOB/conditional-free ]]; then

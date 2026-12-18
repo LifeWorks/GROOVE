@@ -26,11 +26,18 @@ cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/implicit_dimers.pbs 
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
 names=()
-for family in rods capture body;do
+families=(rods capture body)
+if [[ -n ${PLANAR_JOB:-} ]];then
+    [[ $PLANAR_JOB =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$PLANAR_JOB/job.log")" = exit=0
+    families+=(planar)
+fi
+for family in "${families[@]}";do
     case "$family" in
         rods) id=$RODS_JOB; cases=(implicit-{free,population,pair,paircycle,mem,memcycle} large-{free,population}) ;;
         capture) id=$CAPTURE_JOB; cases=(implicit-capture implicit-escape) ;;
         body) id=$BODY_JOB; cases=(population far near contact cycle capture escape two crowded soluble) ;;
+        planar) id=$PLANAR_JOB; cases=(planar) ;;
     esac
     grep -Fq "$(sha256sum "$exe")" "$root/$id/job.log"
     for name in "${cases[@]}";do
@@ -46,24 +53,54 @@ find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --bin nerdss-rs --release --offline --locked -j1
 serial="$run/cargo/release/nerdss-rs"
 printf 'case\tstep\texit\n' >"$run/results.tsv"
-touch "$run/paired" "$run/differences"
-check_frame() {
-    if ! cmp -s final_coords.xyz "$1/final_coords.xyz";then
-        [[ $2 == fresh && $name == two ]]
-        python3 - "$name" "$1/final_coords.xyz" <<'PY'
-import sys
+touch "$run/paired" "$run/differences" "$run/prefix"
+# Only the spectator fu site of the rotating body has known rounding
+# differences. Check its full precision coordinates in both text restarts.
+compare_xyz() {
+    local ref=$1 got=$2 file=$3 sample=$4 end=$5
+    if cmp -s "$ref/$file" "$got/$file";then return;fi
+    python3 - "$ref" "$got" "$file" "$sample" "$end" >>"$run/differences" <<'PY'
+from decimal import Decimal
 from pathlib import Path
-ref=Path('final_coords.xyz').read_text().splitlines()
-got=Path(sys.argv[2]).read_text().splitlines()
-if sys.argv[1]!='two' or len(ref)!=len(got) or ref[:2]!=got[:2]:
-    raise SystemExit('unexpected final frame difference')
-for x,y in zip(ref[2:],got[2:]):
-    a,b=x.split(),y.split()
-    if len(a)!=4 or len(b)!=4 or a[0]!=b[0] or not all(abs(float(u)-float(v))<=1.00001e-6 for u,v in zip(a[1:],b[1:])):
-        raise SystemExit((x,y))
+import sys
+
+ref,got,file,sample,end=sys.argv[1:]
+allowed={
+    ('two-fresh','final_coords.xyz'):{(7,1),(12,2)},
+    ('soluble-2-generated','DATA/trajectory.xyz'):{(72,1),(84,1)},
+    ('soluble-2-generated','DATA/final_coords.xyz'):{(12,1)},
+}
+def rows(root):
+    return (Path(root)/file).read_bytes().splitlines(keepends=True)
+def sites(root):
+    data=(Path(root)/'RESTARTS'/('restart'+end+'.dat')).read_bytes().splitlines()
+    return [data[i+1].split() for i,row in enumerate(data) if row.split()==b'4 3 1 0 \0 0'.split()]
+
+a,b=rows(ref),rows(got)
+u,v=sites(ref),sites(got)
+if len(a)!=len(b) or len(u)!=2 or len(v)!=2:
+    raise SystemExit('frame or site count changed')
+seen=set()
+for i,(l,r) in enumerate(zip(a,b),1):
+    if l==r:
+        continue
+    x,y=l.split(),r.split()
+    if len(x)!=4 or len(y)!=4 or x[0]!=y[0]:
+        raise SystemExit((file,i,l,r))
+    for col in range(1,4):
+        if x[col]==y[col]:
+            continue
+        if (i,col) not in allowed.get((sample,file),set()):
+            raise SystemExit((file,i,l,r))
+        j=0 if i==7 else 1
+        p,q=[Decimal(raw[j][col-1].decode()) for raw in (u,v)]
+        if abs(p-q)>Decimal('5e-9') or [f'{a:.6f}'.encode() for a in (p,q)]!=[x[col],y[col]]:
+            raise SystemExit((file,i,p,q))
+        seen.add((i,col))
+        print(sample,file,i,col,p,q,sep='\t')
+if not seen:
+    raise SystemExit('unexpected XYZ formatting change')
 PY
-        echo "$name $2" >>"$run/differences"
-    fi
 }
 trial() (
     set -ex
@@ -76,7 +113,7 @@ trial() (
         args=()
         if [[ -f start.txt ]];then args+=(-c start.txt);fi
         "$serial" "${opts[@]}" -s 123 "${args[@]}" --out "$path/fresh"
-        check_frame "$path/fresh" fresh
+        compare_xyz . "$path/fresh" final_coords.xyz "$name-fresh" 10
         for file in copy_numbers_time.dat bound_pair_time.dat;do
             head -12 "$file" | cmp - "$path/fresh/$file"
         done
@@ -86,7 +123,7 @@ trial() (
     cmp "$rng" "$path/fresh/$rng"
     "$serial" "${opts[@]}" --import-cpp "$text" --cpp-rng "$rng" --out "$dir/direct"
     cmp RESTARTS/rng_state10 "$dir/direct/rng_state"
-    check_frame "$dir/direct" "$step"
+    cmp final_coords.xyz "$dir/direct/final_coords.xyz"
     # Stock repeats the final event block at shutdown.
     awk -v n="$step" '/^time /{i++} i>=n+1 && i<=11' event_counters_time.dat | cmp - "$dir/direct/event_counters_time.dat"
     for file in copy_numbers_time.dat bound_pair_time.dat;do
@@ -105,7 +142,12 @@ trial() (
     # Stock itself times out restarting soluble at 1 and 2 (314862).
     local steps=" 1 2 5 "
     if [[ $name == soluble ]];then steps=" 5 8 9 ";fi
-    if [[ $steps == *" $step "* ]];then
+    # Start the planar controls with the pair already joined. Building
+    # the C++ radial table from scratch can take many minutes.
+    if [[ $name == planar ]];then steps=" 2 5 8 ";fi
+    local short=0
+    if [[ $name == soluble && $step -le 2 ]];then short=1;fi
+    if [[ $steps == *" $step "* || $short == 1 ]];then
         for mode in original exported generated;do
             dest="$dir/$mode"
             mkdir "$dest"
@@ -114,6 +156,12 @@ trial() (
                 exported) cp "$dir/save/"{restart.dat,rng_state} "$dest/" ;;
                 generated) cp "$path/fresh/$text" "$dest/restart.dat";cp "$path/fresh/$rng" "$dest/rng_state" ;;
             esac
+            if ((short));then
+                # All three original streams reach the second attachment
+                # at update 8. Stop before the new planar encounter.
+                grep -axq 'numItr = 11' "$dest/restart.dat"
+                sed -i 's/^numItr = 11$/numItr = 9/' "$dest/restart.dat"
+            fi
             (cd "$dest" && timeout 45s "$exe" -r restart.dat -s 123 >restart.log 2>&1)
             grep -Fxq 'End simulation' "$dest/restart.log"
             for file in trajectory.xyz final_coords.xyz rng_state copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat;do
@@ -121,9 +169,20 @@ trial() (
                     test ! -s "$dest/DATA/$file"
                     continue
                 fi
-                cmp "$dir/original/DATA/$file" "$dest/DATA/$file"
+                if ((short)) && [[ $file == *.xyz ]];then
+                    compare_xyz "$dir/original" "$dest" "DATA/$file" "$name-$step-$mode" 8
+                else
+                    cmp "$dir/original/DATA/$file" "$dest/DATA/$file"
+                fi
             done
         done
+        if ((short));then
+            test -s "$dir/original/RESTARTS/rng_state8"
+            cmp "$dir/original/RESTARTS/rng_state8" "$dir/original/DATA/rng_state"
+            grep -q '^8e-06,9998,0,2,2,2,2,0$' "$dir/original/DATA/copy_numbers_time.dat"
+            printf '%s\t%s\t8\n' "$name" "$step" >>"$run/prefix"
+            exit 0
+        fi
         match=0
         if cmp -s "RESTARTS/rng_state10" "$dir/original/DATA/rng_state";then match=1;fi
         printf '%s\t%s\t%s\n' "$name" "$step" "$match" >>"$run/paired"
@@ -146,6 +205,7 @@ for name in "${names[@]}";do
     done
 done
 sha256sum --strict --quiet --check "$run/manifest.sha256"
-echo "imports=200 failures=$failed paired=$(wc -l <"$run/paired")"
+echo "imports=$((10*${#names[@]})) failures=$failed paired=$(wc -l <"$run/paired")"
 test "$failed" -eq 0
-test "$(wc -l <"$run/paired")" -eq 60
+test "$(wc -l <"$run/paired")" -eq "$((3*${#names[@]}))"
+test "$(wc -l <"$run/prefix")" -eq 2
