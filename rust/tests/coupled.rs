@@ -4492,6 +4492,38 @@ mod surface_pair {
     }
 
     #[test]
+    fn serial_implicit_dimers_preserve_short_arm_precision_before_a_planar_join() {
+        let (tmp, model, coords) = dimer("planar");
+        let mut sim = Simulation::with_coordinates(&model, 123, coords).unwrap();
+        let save = tmp.0.join("attached");
+        sim.run_to_with_cpp(1, &save).unwrap();
+        assert_eq!((sim.surface_bound(), sim.links().count()), (2, 0));
+        // Six-place XYZ hides the separation. The original reader can
+        // reverse its rotation when both ff sites round to the same plane.
+        let text = fs::read_to_string(save.join("restart.dat")).unwrap();
+        let heights: Vec<f64> = text
+            .split("\n2 1 1 0 \0 0\n")
+            .skip(1)
+            .map(|s| s.split_whitespace().nth(2).unwrap().parse().unwrap())
+            .collect();
+        assert_eq!(heights.len(), 2);
+        let gap = (heights[0] - heights[1]).abs();
+        assert!((1e-12..1e-8).contains(&gap), "planar separation {gap}");
+        let mut restored = Simulation::import_cpp_with_rng(
+            &model,
+            save.join("restart.dat"),
+            save.join("rng_state"),
+        )
+        .unwrap();
+        let joined = tmp.0.join("joined");
+        restored.run_to_with_cpp(2, &joined).unwrap();
+        assert_eq!((restored.surface_bound(), restored.links().count()), (2, 1));
+        let frame = fs::read_to_string(joined.join("final_coords.xyz")).unwrap();
+        let first: Vec<_> = frame.lines().nth(2).unwrap().split_whitespace().collect();
+        assert_eq!(first, ["f", "2.617167", "3.626011", "-498.000032"]);
+    }
+
+    #[test]
     fn serial_implicit_dimers_reject_inconsistent_carrier_bonds_and_history() {
         let reject = |name: &str, changes: &[(&str, &str)]| {
             let (tmp, model, _) = dimer(name);

@@ -228,6 +228,7 @@ fn signed(axis: Vec3, a: Vec3, b: Vec3) -> Result<f64> {
 }
 
 struct Group {
+    absolute_turn: bool,
     members: Vec<(usize, Particle)>,
     site: usize,
     normal: Vec3,
@@ -246,9 +247,15 @@ impl Group {
         let q = [c, axis[0] * s, axis[1] * s, axis[2] * s];
         self.normal = rotate(q, self.normal);
         for (_, p) in &mut self.members {
-            p.center = add(origin, rotate(q, sub(p.center, origin)));
+            let from = p.center;
+            let turn = |point| add(origin, rotate(q, sub(point, origin)));
+            p.center = turn(from);
             for v in &mut p.offsets {
-                *v = rotate(q, *v);
+                *v = if self.absolute_turn {
+                    sub(turn(add(from, *v)), p.center)
+                } else {
+                    rotate(q, *v)
+                };
             }
         }
     }
@@ -571,6 +578,7 @@ pub(crate) fn capture_spherical_group(
     let mut groups = [donor, lipid].map(|body| {
         let t = &templates[body.kind];
         Group {
+            absolute_turn: false,
             site: if body.kind == 0 { 0 } else { sphere.site },
             members: vec![(0, body)],
             normal: [0., 0., 1.],
@@ -701,6 +709,7 @@ impl Simulation<'_> {
                 self.model.multi_anchor().then_some(angles.normals[1]),
             )?,
             Group {
+                absolute_turn: false,
                 members: vec![(0, virtual_partner)],
                 site: 0,
                 normal: [0.; 3],
@@ -717,11 +726,36 @@ impl Simulation<'_> {
                 .center,
             )
         };
+        // C++ rotates absolute interface coordinates. For a short
+        // attachment arm the subtraction at the wall affects the next
+        // turn, including the sign of a subsequent planar rotation.
+        if self.model.reservoir().is_some()
+            && self.model.wide_sites()
+            && !self.model.surface_network()
+        {
+            for body in &mut bodies {
+                body.absolute_turn = true;
+            }
+        }
         let initial = center(&bodies)?;
         let delta = sub(bodies[0].anchor(), bodies[1].anchor());
-        let change = sub(unit(delta)?.map(|v| v * (radius + shift)), delta);
+        let absolute = bodies[0].absolute_turn;
+        let direction = unit(delta)?;
+        let change = if absolute {
+            let length = distance(delta, [0.; 3]);
+            let scale = -(length - radius - shift) / length;
+            delta.map(|v| v * scale)
+        } else {
+            sub(direction.map(|v| v * (radius + shift)), delta)
+        };
         for (_, p) in &mut bodies[0].members {
-            p.center = add(p.center, change);
+            let center = add(p.center, change);
+            if absolute {
+                for offset in &mut p.offsets {
+                    *offset = sub(add(add(p.center, *offset), change), center);
+                }
+            }
+            p.center = center;
         }
         if self.model.multi_anchor() {
             bodies.swap(0, 1);
@@ -841,6 +875,7 @@ impl Simulation<'_> {
             }
         }
         Ok(Group {
+            absolute_turn: false,
             members,
             site: endpoint.site,
             normal,
@@ -1196,6 +1231,7 @@ mod tests {
                 states: vec![0; 2],
             };
             Group {
+                absolute_turn: false,
                 members: vec![(i, p)],
                 site: 0,
                 normal: [0., 0., 1.],
