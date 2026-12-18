@@ -26,7 +26,7 @@ impl Surface {
             length: self.surface_length,
             rates: vec![super::binary::Rate {
                 values: self.serial_rates,
-                auxiliary: [None; 2],
+                auxiliary: Default::default(),
             }],
             angles: self.serial_angles,
             normals: [[0., 0., 1.]; 2],

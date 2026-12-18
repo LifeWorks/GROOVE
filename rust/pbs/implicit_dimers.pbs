@@ -24,11 +24,17 @@ check_job() {
 check_job "${SOURCE_JOB:?}"
 exe="$root/$SOURCE_JOB/bin/nerdss"
 sha256sum "$exe"
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/implicit_dimers.pbs "$run/source/"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{implicit_dimers.pbs,compare_network_xyz.py} "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
 names=()
-if [[ -n ${ORDER_JOB:-} ]];then
+if [[ -n ${NETWORK_JOB:-} ]];then
+    families=(network)
+    prefixes=0
+elif [[ -n ${AXIAL_JOB:-} ]];then
+    families=(axial)
+    prefixes=0
+elif [[ -n ${ORDER_JOB:-} ]];then
     families=(order)
     prefixes=0
 else
@@ -42,6 +48,8 @@ for family in "${families[@]}";do
         capture) id=$CAPTURE_JOB; cases=(implicit-capture implicit-escape) ;;
         body) id=$BODY_JOB; cases=(population far near contact cycle capture escape two crowded soluble) ;;
         order) id=$ORDER_JOB; cases=({none,A,B,AB}-{capture,escape,paircycle}) ;;
+        network) id=$NETWORK_JOB; cases=(carry chain closure separate gated near near_self far self_bound self_cycle cross_bound cross_cycle capture loop indirect20 indirect30 indirect40 population alternate) ;;
+        axial) id=$AXIAL_JOB; cases=(shared shared_escape anchor_bound anchor_cycle bridge_bound bridge_cycle carry1 carry2 carry4 escape far near population probe{0,1,2,3,4}_{1,2,4}) ;;
         planar) id=$PLANAR_JOB; cases=(planar) ;;
     esac
     check_job "$id"
@@ -51,6 +59,7 @@ for family in "${families[@]}";do
         src="$root/$id/$name"
         mkdir "$name"
         cp -R "$src"/{*.mol,cpp.inp,RESTARTS} "$name/"
+        if [[ $family == network || $family == axial ]];then cp "$src/DATA/trajectory.xyz" "$name/";fi
         if [[ -f $src/start.txt ]];then cp "$src/start.txt" "$name/";fi
         cp "$src/DATA"/{final_coords.xyz,copy_numbers_time.dat,bound_pair_time.dat,event_counters_time.dat,observables_time.dat} "$name/"
     done
@@ -65,6 +74,10 @@ touch "$run/paired" "$run/differences" "$run/prefix"
 compare_xyz() {
     local ref=$1 got=$2 file=$3 sample=$4 end=$5
     if cmp -s "$ref/$file" "$got/$file";then return;fi
+    if [[ -n ${NETWORK_JOB:-}${AXIAL_JOB:-} ]];then
+        python3 "$run/source/rust/pbs/compare_network_xyz.py" "$ref" "$got" "$file" "$sample" >>"$run/differences"
+        return
+    fi
     python3 - "$ref" "$got" "$file" "$sample" "$end" >>"$run/differences" <<'PY'
 from decimal import Decimal
 from pathlib import Path
@@ -121,6 +134,7 @@ trial() (
         args=()
         if [[ -f start.txt ]];then args+=(-c start.txt);fi
         "$serial" "${opts[@]}" -s 123 "${args[@]}" --out "$path/fresh"
+        if [[ -f trajectory.xyz ]];then compare_xyz . "$path/fresh" trajectory.xyz "$name-fresh" 10;fi
         compare_xyz . "$path/fresh" final_coords.xyz "$name-fresh" 10
         for file in copy_numbers_time.dat bound_pair_time.dat;do
             head -12 "$file" | cmp - "$path/fresh/$file"
@@ -149,6 +163,8 @@ trial() (
     done
     # Stock itself times out restarting soluble at 1 and 2 (314862).
     local steps=" 1 2 5 "
+    if [[ $name == carry ]];then steps=" 1 5 6 ";fi
+    if [[ $name == chain || $name == closure ]];then steps=" 1 2 3 ";fi
     if [[ $name == soluble ]];then steps=" 5 8 9 ";fi
     # Start the planar controls with the pair already joined. Building
     # the C++ radial table from scratch can take many minutes.

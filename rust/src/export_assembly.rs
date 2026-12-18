@@ -43,7 +43,7 @@ impl Simulation<'_> {
     pub(super) fn check_serial_assembly(&self) -> Result<()> {
         if self.associations.since != 0
             || self.associations.total > i32::MAX as u64
-            || self.sites.sizes.len() != 20
+            || self.sites.sizes.len() != self.model.event_bins()
             || self.sites.rejected.iter().any(|&n| n > i32::MAX as u64)
             || self.population()
                 != self

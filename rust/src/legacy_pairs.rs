@@ -587,7 +587,7 @@ pub(super) fn counters(
     max_per_step: u64,
     bonds: u64,
     dimension: usize,
-    assembly: Option<(&mut crate::assembly::SiteState, usize)>,
+    assembly: Option<(&mut crate::assembly::SiteState, usize, usize)>,
 ) -> Result<Associations> {
     let [a, b, c, d, e, f, g, count, width] = rows.fields()?;
     let total = count
@@ -596,7 +596,7 @@ pub(super) fn counters(
     // The serial text places the span counter after all displacement
     // counters. The native event table lists span before displacement.
     let is_assembly = assembly.is_some();
-    if let Some((state, loops)) = assembly {
+    if let Some((state, loops, stride)) = assembly {
         if index(a)? != loops {
             return Err("assembly loop count mismatch".into());
         }
@@ -608,7 +608,6 @@ pub(super) fn counters(
             }
         }
         let surface = !state.attached.is_empty();
-        let stride = if surface { 3 } else { 20 };
         let mut sum = 0u64;
         for row in 0..3 {
             for (col, token) in rows.fields::<20>()?.into_iter().enumerate() {

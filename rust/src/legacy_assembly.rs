@@ -1,4 +1,4 @@
-//! Fixed two-site chains, rings and implicit surface dimers from the serial writer.
+//! Fixed two-site chains, rings and implicit surface assemblies from the serial writer.
 //! The binding list determines the draw order, independent of slot order.
 use super::{
     binary::{self, close},
@@ -68,14 +68,20 @@ impl Model {
 
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
-        let unsupported = "serial assembly exchange requires fixed two-site types or a supported implicit dimer in a box, with one loop multiplier per product";
-        // v10 has one direct carrier site per soluble type and one
-        // dimer product. Other surface networks have a different layout.
+        let unsupported = "serial assembly exchange requires fixed two-site types or a supported implicit assembly in a box, with one loop multiplier per product";
+        // These networks have one or two direct types and an indirect partner
+        // with a conditional soluble product. Larger networks and side
+        // or multiple anchors need additional serial records.
+        let indirect = self.surface_network()
+            && matches!((self.templates.len(), a.products.len()), (3, 5) | (4, 7))
+            && !self.side_anchor()
+            && !self.multi_anchor();
         let surface = a.reservoir.is_some()
             && a.local
-            && !self.surface_network()
-            && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1
-            && self.templates[0].implicit;
+            && self.templates[0].implicit
+            && (indirect
+                || !self.surface_network()
+                    && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         if (!surface && (a.local || a.reservoir.is_some()))
             || self.sphere_radius().is_some()
             || self.compartment.is_some()
@@ -96,7 +102,7 @@ impl Model {
         let mut rules = Vec::new();
         for p in &a.products {
             if (!surface && p.observable.is_some())
-                || (surface && p.conditional())
+                || (surface && !indirect && p.conditional())
                 || p.converts
                 || (!surface && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
@@ -115,29 +121,13 @@ impl Model {
                 observable: p.observable.as_deref(),
                 radius: p.radius,
                 length: p.surface_length,
-                rates: if surface {
-                    // The encounter kernel counts both orientations of
-                    // an identical pair. The file stores the rate per orientation.
-                    let symmetric = p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1];
-                    vec![binary::Rate {
-                        values: [
-                            if symmetric {
-                                p.base_rate() / 2.
-                            } else {
-                                p.base_rate()
-                            },
-                            p.off,
-                        ],
-                        auxiliary: [None; 2],
-                    }]
-                } else {
-                    p.two_site_rates()
-                        .map(|(on, auxiliary)| binary::Rate {
-                            values: [on, p.off],
-                            auxiliary,
-                        })
-                        .collect()
-                },
+                rates: p
+                    .serial_rates()
+                    .map(|(on, auxiliary)| binary::Rate {
+                        values: [on, p.off],
+                        auxiliary,
+                    })
+                    .collect(),
                 angles: [
                     angles.theta[0],
                     angles.theta[1],
@@ -270,6 +260,7 @@ fn contacts(
     rows: &mut Rows<'_>,
     i: usize,
     n: usize,
+    shift: usize,
     anchor: Option<usize>,
     old: &mut History,
 ) -> Result<bool> {
@@ -306,7 +297,7 @@ fn contacts(
             carrier = true;
             continue;
         }
-        let j = j - usize::from(anchor.is_some());
+        let j = j.checked_sub(shift).ok_or("unexpected carrier encounter")?;
         if j == i || j >= n {
             return Err("invalid assembly encounter sites".into());
         }
@@ -340,7 +331,7 @@ fn particle(
     let [mass, a, b, c, d, e] = rows.fields()?;
     let shift = usize::from(model.reservoir().is_some());
     let width = t.sites.len();
-    let anchor = model.reservoir().map(|plane| plane.site(ty));
+    let anchor = model.reservoir().and_then(|plane| plane.direct_site(ty));
     if index(slot)? != i + shift
         || empty != "0"
         || index(kind)? != ty
@@ -426,7 +417,7 @@ fn particle(
             });
         }
     }
-    let capture = contacts(rows, i, n, anchor, old)? && attached;
+    let capture = contacts(rows, i, n, shift, anchor, old)? && attached;
     let p = Particle {
         id: ParticleId(i as u64),
         kind: ty,
@@ -531,16 +522,21 @@ impl Simulation<'_> {
         };
         for p in &a.products {
             if let Some(name) = p.observable.as_deref() {
-                let count = if p.kinds[1] == 0 && a.reservoir.is_some() {
-                    self.particles
-                        .iter()
-                        .zip(&self.sites.attached)
-                        .filter(|(x, b)| x.kind == p.kinds[0] && **b)
-                        .count()
-                } else {
-                    self.complexes.len()
-                };
-                *out.entry(name).or_default() += count;
+                out.insert(name, 0);
+            }
+        }
+        for &(x, y) in &self.complexes.dynamic_bonds {
+            if let Some(name) = a.lookup(self, [x, y]).and_then(|p| p.observable.as_deref()) {
+                *out.entry(name).or_default() += 1;
+            }
+        }
+        if let Some(plane) = &a.reservoir {
+            for (p, &bound) in self.particles.iter().zip(&self.sites.attached) {
+                if bound {
+                    if let Some(name) = a.products[plane.product(p.kind)].observable.as_deref() {
+                        *out.entry(name).or_default() += 1;
+                    }
+                }
             }
         }
         out
@@ -882,16 +878,21 @@ pub(super) fn import<'a, 'b>(
         if surface { n } else { n / 2 } as u64,
         joins as u64,
         0,
-        Some((&mut sites, loops)),
+        Some((&mut sites, loops, model.event_stride())),
     )?;
-    if !surface {
+    if !surface || model.surface_network() {
         // Bin one joins a monomer to a larger component. Subsequent
         // bins classify the smaller of the two components, by tens from 10.
-        for (bin, &count) in sites.sizes.iter().enumerate() {
-            let minimum = match bin {
-                0 => 2,
-                1 => 3,
-                2..=9 => bin * 2,
+        // Carrier captures can supply one monomer in the mixed
+        // row or attach to a component already on the plane.
+        let stride = model.event_stride();
+        for (index, &count) in sites.sizes.iter().enumerate() {
+            let bin = index % stride;
+            let minimum = match (index / stride, bin) {
+                (1, 0) => 1,
+                (1 | 2, 1) | (_, 0) => 2,
+                (_, 1) => 3,
+                (_, 2..=9) => bin * 2,
                 _ => (bin - 9) * 20,
             };
             if count > 0 && n < minimum {

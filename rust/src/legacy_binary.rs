@@ -3,8 +3,8 @@ use super::{finite, Model, Result, Rows, Vec3};
 use std::fmt::Write;
 pub(super) struct Rate {
     pub values: [f64; 2],
-    // None means unspecified. Some(false) requires a free auxiliary site.
-    pub auxiliary: [Option<bool>; 2],
+    // Relative site index and required occupancy, in declaration order.
+    pub auxiliary: [Vec<(usize, bool)>; 2],
 }
 
 pub(super) struct Rule<'a> {
@@ -99,21 +99,18 @@ impl Rule<'_> {
         writeln!(out, "{}", self.rates.len()).unwrap();
         for rate in &self.rates {
             writeln!(out, "{:.20e}\n2", rate.values[usize::from(back)]).unwrap();
-            for ((kind, rel, _), condition) in self.endpoints.into_iter().zip(rate.auxiliary) {
-                if let Some(occupied) = condition {
-                    // The auxiliary site keeps its free species ID even in the
-                    // reverse record and even when it must be occupied.
-                    let other = rel ^ 1;
+            for ((kind, _, _), conditions) in self.endpoints.into_iter().zip(&rate.auxiliary) {
+                writeln!(out, "{}", conditions.len()).unwrap();
+                for &(other, occupied) in conditions {
+                    // Auxiliary sites always use their free species ID.
                     let name = &model.templates[kind].sites[other].name;
                     writeln!(
                         out,
-                        "1\n{kind} {name} {} {other} \0 {}",
-                        2 * kind + other,
+                        "{kind} {name} {} {other} \0 {}",
+                        model.assembly_offset(kind) + other,
                         u8::from(occupied)
                     )
                     .unwrap();
-                } else {
-                    out.push_str("0\n");
                 }
             }
         }

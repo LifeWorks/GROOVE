@@ -45,6 +45,9 @@ pub(crate) struct Product {
 #[derive(Debug)]
 pub(crate) struct Rate {
     required: [Condition; 2],
+    // Occupancy masks drive the kernel. The serial writer also needs
+    // the order in which each endpoint declared the auxiliary sites.
+    site_order: [Vec<usize>; 2],
     cooperation: f64,
     pub on: f64,
     pub close: f64,
@@ -86,7 +89,7 @@ fn parse_end(
     before: &str,
     after: &str,
     templates: &[Template],
-) -> Result<(Pattern, Condition, String)> {
+) -> Result<(Pattern, Condition, String, Vec<usize>)> {
     let (name, fields) = after
         .strip_suffix(')')
         .and_then(|s| s.split_once('('))
@@ -96,6 +99,7 @@ fn parse_end(
     }
     let mut target = None;
     let mut other = Condition::default();
+    let mut order = Vec::new();
     for site in fields.split(',') {
         if let Some(site) = site.strip_suffix("!1") {
             let label = format!("{name}({site})");
@@ -114,6 +118,7 @@ fn parse_end(
                 return Err("duplicate site condition".into());
             }
             other.checked |= bit;
+            order.push(aux.site);
             if id != site {
                 other.occupied |= bit;
             }
@@ -126,7 +131,7 @@ fn parse_end(
     {
         return Err("invalid auxiliary site".into());
     }
-    Ok((p, other, label))
+    Ok((p, other, label, order))
 }
 
 fn reverse_angles(angles: &mut AssociationAngles) {
@@ -166,8 +171,8 @@ impl Product {
             .ok_or("expected reversible binding")?;
         let (a, b) = left.split_once('+').ok_or("expected two reactants")?;
         let (c, d) = product.split_once('.').ok_or("expected a bound pair")?;
-        let (x, req1, label1) = parse_end(a, c, templates)?;
-        let (y, req2, label2) = parse_end(b, d, templates)?;
+        let (x, req1, label1, order1) = parse_end(a, c, templates)?;
+        let (y, req2, label2, order2) = parse_end(b, d, templates)?;
         for pat in [x, y] {
             if templates[pat.kind].planar
                 && !templates[pat.kind].sites[pat.site].states.is_empty()
@@ -417,6 +422,7 @@ impl Product {
         let close = -(-mean).exp_m1();
         let rates = vec![Rate {
             required: [req1, req2],
+            site_order: [order1, order2],
             cooperation: coop,
             on: encounter_rate,
             close,
@@ -447,6 +453,7 @@ impl Product {
         let mut rate = next.rates.pop().unwrap();
         if reverse {
             rate.required.reverse();
+            rate.site_order.reverse();
             reverse_angles(&mut next.angles);
         }
         // C++ population release samples the first converted rate when
@@ -508,6 +515,24 @@ impl Product {
             .iter()
             .all(|r| r.cooperation == self.cooperation)
             .then_some(self.cooperation)
+    }
+
+    pub(crate) fn serial_rates(&self) -> impl Iterator<Item = (f64, [Vec<(usize, bool)>; 2])> + '_ {
+        self.rates.iter().map(|rate| {
+            // Identical ends are counted twice by the encounter kernel.
+            let on = if self.symmetric() {
+                rate.on / 2.
+            } else {
+                rate.on
+            };
+            let sites = std::array::from_fn(|i| {
+                rate.site_order[i]
+                    .iter()
+                    .map(|&site| (site, rate.required[i].occupied & (1 << site) != 0))
+                    .collect()
+            });
+            (on, sites)
+        })
     }
 
     // For two-site templates only, each endpoint has at most one
@@ -1500,7 +1525,9 @@ mod tests {
             let after = format!("clat(cd1!1,{fields})");
             parse_end(&before, &after, &model.templates)
         };
-        let (_, c, _) = parse("cd2,s63!*").unwrap();
+        let (_, c, _, order) = parse("cd2,s63!*").unwrap();
+        assert_eq!(order, [1, 63]);
+        assert_eq!(parse("s63!*,cd2").unwrap().3, [63, 1]);
         assert_eq!(c.occupied, 1 << 63);
         assert_eq!(c.checked, (1 << 63) | 2);
         let mut sim = Simulation::new(&model, 123).unwrap();

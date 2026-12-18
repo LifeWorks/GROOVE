@@ -4815,6 +4815,148 @@ mod surface_pair {
     }
 }
 
+mod serial_network {
+    use super::*;
+    const DIR: &str = "tests/fixtures/serial_network";
+
+    fn fixture(name: &str, step: u64, ext: &str) -> std::path::PathBuf {
+        Path::new(DIR).join(format!("{name}-{step}.{ext}"))
+    }
+    fn model(name: &str) -> Model {
+        let (base, templates) = if name == "shared" {
+            (axial_surface::DIR, "fela")
+        } else {
+            (surface_network::DIR, "fel")
+        };
+        Model::load_with_template_dir(
+            Path::new(base).join(format!("{name}.inp")),
+            Path::new("../sample_inputs/clathrin_pioneer").join(templates),
+        )
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap()
+    }
+
+    #[test]
+    fn stock_frames_survive_capture_loop_and_indirect_contacts() {
+        // Unmodified serial C++ 8159fc9, PBS 312062 and 312072.
+        for (name, step, free, bonds, joins) in [
+            ("carry", 5, 6000, 1, 1),
+            ("carry", 6, 5999, 1, 2),
+            ("chain", 3, 10000, 4, 3),
+            ("near", 1, 10000, 0, 0),
+            ("shared", 1, 9998, 0, 2),
+        ] {
+            let tmp = Temp::new();
+            let model = model(name);
+            let mut stock = Simulation::import_cpp_with_rng(
+                &model,
+                fixture(name, step, "txt"),
+                fixture(name, step, "bin"),
+            )
+            .unwrap();
+            assert!(stock.snapshot().starts_with("NERDSS-RS 14 "));
+            assert_eq!(stock.surface_free(), Some(free));
+            assert_eq!(stock.links().count(), bonds);
+            assert_eq!(stock.association_count(), joins);
+            let save = tmp.0.join("save");
+            stock.run_to_with_cpp(step, &save).unwrap();
+            let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+            assert_eq!(stock.snapshot(), native.snapshot());
+            let converted = Simulation::import_cpp_with_rng(
+                &model,
+                save.join("restart.dat"),
+                save.join("rng_state"),
+            )
+            .unwrap();
+            // Compare the per-product order, including the two distinct
+            // sampling lists of the four-link ring.
+            let text = fs::read_to_string(save.join("restart.dat")).unwrap();
+            let reference = fs::read_to_string(fixture(name, step, "txt")).unwrap();
+            let tail = |s: &str| {
+                s.split_once("#Observables")
+                    .unwrap()
+                    .1
+                    .split_whitespace()
+                    .map(str::to_owned)
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(tail(&text), tail(&reference));
+            for (label, mut run) in [("stock", stock), ("native", native), ("serial", converted)] {
+                let out = tmp.0.join(label);
+                run.run_to_with_cpp(step + 1, &out).unwrap();
+                let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+                assert_eq!(
+                    xyz.splitn(3, '\n').nth(2).unwrap(),
+                    fs::read_to_string(fixture(name, step + 1, "xyz.txt")).unwrap(),
+                    "{name} {step} {label}"
+                );
+                assert!(
+                    fs::read(out.join("rng_state")).unwrap()
+                        == fs::read(fixture(name, step + 1, "bin")).unwrap(),
+                    "{name} {step} {label}"
+                );
+                if name == "carry" {
+                    assert_eq!(run.surface_bound(), 1);
+                    assert_eq!(run.surface_free(), Some(5999));
+                    assert_eq!(run.links().count(), 1);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reject_bad_conditions_carrier_bins_and_sampling_lists() {
+        let reject = |name: &str, step: u64, mutations: &[(&str, &str)]| {
+            let tmp = Temp::new();
+            let file = tmp.0.join("bad.dat");
+            let model = model(name);
+            let source = fs::read_to_string(fixture(name, step, "txt")).unwrap();
+            for &(from, to) in mutations {
+                let bad = source.replacen(from, to, 1);
+                assert_ne!(bad, source, "missing {from}");
+                fs::write(&file, bad).unwrap();
+                assert!(
+                    Simulation::import_cpp(&model, &file, 123).is_err(),
+                    "accepted {to}"
+                );
+            }
+        };
+        reject(
+            "carry",
+            6,
+            &[
+                ("2 cc 5 0 \0 1", "2 cc 4 0 \0 1"),
+                ("2 ee 9 4 \0 0", "2 ee 9 4 \0 1"),
+                ("2 eh 6 1 \0 0", "2 eh 6 4 \0 0"),
+                ("implicitLipidStates = 5999", "implicitLipidStates = 5998"),
+                ("0.47999999999999998224 0.47", "0.50000000000000000000 0.47"),
+                ("ef 1\nff 0", "ef 0\nff 1"),
+                ("\n1 0 1\n0\n62.", "\n2 0 1\n0\n62."),
+                ("\n1 3 4\n", "\n1 3 3\n"),
+                (
+                    "0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+                    "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+                ),
+                (
+                    "0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ",
+                    "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 ",
+                ),
+            ],
+        );
+        reject(
+            "chain",
+            3,
+            &[
+                ("1 0 0 0 0 0 0 3 20", "0 0 0 0 0 0 0 3 20"),
+                ("\n 2 4\n2\n 2 5", "\n 2 5\n2\n 2 4"),
+                ("\n 2 4\n2\n 2 5", "\n 2 2\n2\n 2 5"),
+                ("ee 2\nef 0", "ee 1\nef 1"),
+            ],
+        );
+    }
+}
+
 mod surface_network {
     use super::*;
     pub(super) const DIR: &str = "tests/fixtures/surface_network";
