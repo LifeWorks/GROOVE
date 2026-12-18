@@ -484,6 +484,7 @@ target/debug/nerdss-rs -f "$input" --check
 target/debug/nerdss-rs -f "$input" -s 123 --serial-neighbors --until 10 --out "$work/adapter"
 ```
 
+For C++ checkpoint exchange see [conditional adapter restarts](#conditional-adapter-restarts).
 Restore with the same input and neighbor mode. Use the supplied ten-step controls for per-step output. The original file requests sparse output. The two-site variant can use a surface cluster sweep in a reflecting box.
 
 ### Surface cluster retries
@@ -1159,11 +1160,46 @@ Use native snapshots for side anchors, multiple anchors per body,
 population changes, cluster overlap checks, spherical multi-rule
 surfaces, five-type networks and surface transition tables.
 
+### Conditional adapter restarts
+
+The fixed `ap2cla` model has one membrane capture rule, three
+possible targets on `clat`, six leg products with a shared `leg`
+observable, and an inactive center exclusion. The adapter needs
+its membrane site occupied before it can bind any target. The
+`ap2Mem` and `leg` columns count distinct kinds of bonds. Read the
+`'ap2,clat'` column of `bound_pair_time.dat` for the adapter link.
+
+The example resumes just after membrane capture. At update 2 the
+adapter binds the first target. The number of `ap2,clat` links goes
+from 0 to 1 while `ap2Mem` stays at 1 and `leg` stays at 0.
+Run from the repository root after `cargo build --locked --offline -j1`.
+
+```bash
+d=rust/tests/fixtures/serial_network
+work=$(mktemp -d)/resume
+target/debug/nerdss-rs -f rust/reports/09c49ae179c4/arm1held_2.inp \
+    --template-dir sample_inputs/clathrin_pioneer/ap2cla --serial-neighbors \
+    --import-cpp "$d/arm1held_2-1.txt" --cpp-rng "$d/arm1held_2-1.bin" \
+    --until 2 --export-cpp --out "$work"
+cmp "$d/arm1held_2-2.bin" "$work/rng_state"
+tail -n +3 "$work/final_coords.xyz" | cmp - "$d/arm1held_2-2.xyz.txt"
+```
+
+The serial template retains `transitionMatrixSize = 50` even
+with `countTransition = false`. Only the time and section headers
+appear in the transition output. Keep the input file and all three
+templates together with the matching text and binary checkpoint
+pair. Prefer `restart.rsdat` for exact Rust continuation.
+The [adapter checks](reports/09c49ae179c4/README.md) use the serial
+neighbor order, a reflecting box, fixed counts and stateless sites.
+Models with active surface transition tables or cluster checks still
+require a native snapshot.
+
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
-- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and [selected v14 networks](#indirect-and-axial-restarts) with complete association counters.
+- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts) and [conditional adapters](#conditional-adapter-restarts).
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.

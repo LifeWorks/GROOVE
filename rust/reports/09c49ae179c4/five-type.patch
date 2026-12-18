@@ -1,0 +1,46 @@
+--- a/rust/src/site_rules.rs
++++ b/rust/src/site_rules.rs
+@@ -50,2 +50,3 @@
+     site_order: [Vec<usize>; 2],
++    serial_off: f64,
+     cooperation: f64,
+@@ -425,2 +426,3 @@
+             site_order: [order1, order2],
++            serial_off: off,
+             cooperation: coop,
+@@ -519,3 +521,3 @@
+
+-    pub(crate) fn serial_rates(&self) -> impl Iterator<Item = (f64, [Vec<(usize, bool)>; 2])> + '_ {
++    pub(crate) fn serial_rates(&self) -> impl Iterator<Item = ([f64; 2], [Vec<(usize, bool)>; 2])> + '_ {
+         self.rates.iter().map(|rate| {
+@@ -533,3 +535,3 @@
+             });
+-            (on, sites)
++            ([on, rate.serial_off], sites)
+         })
+--- a/rust/src/legacy_binary.rs
++++ b/rust/src/legacy_binary.rs
+@@ -137,3 +137,3 @@
+             }
+-            return Err(format!("binary reaction mismatch at record {}", i + 1));
++            return Err(format!("binary reaction mismatch {value} expected {token} at record {}", i + 1));
+         }
+--- a/rust/src/legacy_assembly.rs
++++ b/rust/src/legacy_assembly.rs
+@@ -77,3 +77,3 @@
+                 (self.templates.len(), a.products.len()),
+-                (3, 5 | 11) | (4, 7)
++                (3, 5 | 11) | (4, 7) | (5, 17)
+             )
+@@ -98,3 +98,3 @@
+                     || (!surface && t.sites.len() != 2)
+-                    || (surface && t.transitions.is_some())
++                    || (surface && t.transitions.is_some() && k != 4)
+                     || t.sites.iter().any(|s| !s.states.is_empty())
+@@ -135,4 +135,4 @@
+                     .serial_rates()
+-                    .map(|(on, auxiliary)| binary::Rate {
+-                        values: [on, p.off],
++                    .map(|(values, auxiliary)| binary::Rate {
++                        values,
+                         auxiliary,

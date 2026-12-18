@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N nerdss-5build
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -R oe
+# Reproduce the diagnostic build from 314954 in an isolated archive.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+report="$PWD/rust/reports/09c49ae179c4"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source" "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo"
+git archive 09c49ae179c4c105c5ad4927e97cd22e59c95a72 Cargo.lock Cargo.toml rust/Cargo.toml rust/src | tar -xf - -C "$run/source"
+cd "$run/source"
+patch --batch --fuzz=0 -p1 <"$report/five-type.patch"
+sha256sum --strict --quiet --check "$report/five-type.sha256"
+cargo build --offline --locked --release -j1
+sha256sum "$run/cargo/release/nerdss-rs"

@@ -1,0 +1,92 @@
+#!/bin/bash
+#PBS -N nerdss-5tables
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+# Use an existing single-thread release and the matching C++ control.
+for job in "${SOURCE_JOB:?}" "${CROSS_JOB:?}" "${RUST_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+cpp="$root/$SOURCE_JOB/bin/nerdss"
+serial="$root/$RUST_JOB/cargo/release/nerdss-rs"
+grep -Fq "$(sha256sum "$cpp")" "$root/$CROSS_JOB/job.log"
+sha256sum "$cpp" "$serial"
+cp rust/pbs/cross_restart.pbs "$run/"
+(cd "$root/$RUST_JOB/source" && find ./rust/src -type f -print0 |sort -z|xargs -0 sha256sum) >"$run/core.sha256"
+echo "input=$CROSS_JOB build=$RUST_JOB"
+printf 'case\tstart\texit\n' >"$run/results.tsv"
+trial() (
+    set -e
+    local name=$1 n=$2 step=$(($2+1)) seed=123
+    if [[ $name == seed* ]];then seed=${name#seed};fi
+    local src="$root/$CROSS_JOB/$name" d="$run/$name-$n"
+    mkdir "$d"
+    cd "$src"
+    "$serial" -f cpp.inp --serial-neighbors --import-cpp "RESTARTS/restart$n.dat" --cpp-rng "RESTARTS/rng_state$n" --until "$step" --export-cpp --out "$d/rust"
+    cmp "$d/rust/rng_state" "RESTARTS/rng_state$step"
+    # The sole transition table is last, followed by a blank line.
+    python3 - "$d/rust/restart.dat" "RESTARTS/restart$step.dat" <<'PY'
+from pathlib import Path
+import sys
+def table(path):
+    data = Path(path).read_bytes().split(b'#Reactions', 1)[0].splitlines()
+    table = data[-1002:]
+    if len(table) != 1002 or table[-1].strip() or table[500].strip():
+        raise ValueError(path)
+    if any(len(row.split()) != 500 for row in table[501:-1]):
+        raise ValueError('invalid matrix')
+    return [row.strip() for row in table]
+if table(sys.argv[1]) != table(sys.argv[2]):
+    raise ValueError('different lifetime or matrix')
+PY
+    echo "table and GSL match"
+    awk -v n="$step" '$1=="iteration:"{take=($2==n);next}take&&NF==4{print}' DATA/trajectory.xyz >"$d/expected.xyz"
+    mkdir "$d/stock" "$d/converted"
+    cp "RESTARTS/restart$step.dat" "$d/stock/restart.dat"
+    cp "RESTARTS/rng_state$step" "$d/stock/rng_state"
+    cp "$d/rust/"{restart.dat,rng_state} "$d/converted/"
+    for mode in stock converted;do
+        (cd "$d/$mode" && timeout 30s "$cpp" -r restart.dat -s "$seed" >cpp.log 2>&1)
+        grep -xq 'End simulation' "$d/$mode/cpp.log"
+    done
+    for file in transition_matrix_time.dat rng_state observables_time.dat event_counters_time.dat copy_numbers_time.dat bound_pair_time.dat;do
+        cmp "$d/stock/DATA/$file" "$d/converted/DATA/$file"
+    done
+    echo "stock tables and GSL match"
+    for file in trajectory.xyz final_coords.xyz;do
+        cmp "$d/stock/DATA/$file" "$d/converted/DATA/$file"
+    done
+    echo "stock XYZ matches"
+    tail -n +3 "$d/rust/final_coords.xyz" | cmp - "$d/expected.xyz"
+)
+failed=0
+cases=(population far wall anchor escape shared release {bridge,indirect}_{join,cycle}
+    double {near,join,cycle}{12,13,22,33} leg{1,2,3}{held,break} seed{1..4} seed123)
+test "${#cases[@]}" -eq 35
+for name in "${cases[@]}";do
+    for n in 1 2;do
+        set +e
+        trial "$name" "$n" >"$run/$name-$n.log" 2>&1
+        code=$?
+        set -e
+        printf '%s\t%s\t%s\n' "$name" "$n" "$code" >>"$run/results.tsv"
+        if ((code));then
+            tail -2 "$run/$name-$n.log"
+            failed=$((failed+1))
+        fi
+    done
+done
+(cd "$root/$RUST_JOB/source" && sha256sum --quiet --strict --check -) <"$run/core.sha256"
+echo "imports=70 failures=$failed"
+test "$failed" = 0

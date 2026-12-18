@@ -106,20 +106,34 @@ stock data are under `target/pbs/312062.bcm11`. The axial controls use `axial_su
    then repeat after native and serial export. Run full stock reloads
    and cross-mode tests through PBS as for the v10 cases above.
 
+### Conditional adapter checkpoint tests
+
+The [adapter archive](reports/09c49ae179c4/README.md) covers the
+37 three-type `ap2cla` inputs from 312097. Keep the three targets,
+six leg products, inactive center exclusion and shared `leg` label
+separate. In `arm1held_2` the adapter captures at step 1 and binds
+at step 2. The `ap2Mem` and `leg` values stay at 1 and 0. The gated
+case keeps all 10,000 carriers free at both steps. The break case
+loses the explicit link at step 3. Check the disabled table width
+and the output headers even when no data rows are present.
+
 ### Next serial checkpoint tests
 
-1. Start with the [conditional adapter tests](TESTING.md#three-type-surface-adapter) from PBS
-   312097. In `arm1held_2`, compare steps 1 and 2 with `arm1gated_2`
-   and `arm1break_2`. The held arm captures at step 1 and binds at
-   step 2. Its `ap2Mem` and `leg` values remain 1 and 0 after the
-   second bond. The gated case keeps all 10,000 carriers free.
-   Check auxiliary bits on both partners and the shared `leg` label. Handle all three
-   targets before running the 37 controls.
-2. For [five types](TESTING.md#five-type-network) use PBS 312107.
-   Inspect `leg1held`, `bridge_join` and `population` first. Preserve
-   the `clat` template's 500-bin transition table, per-component
-   clocks, multiple products with a shared label and the ordering of
-   conditional rates. Check the original population through PBS.
+1. For [five types](TESTING.md#five-type-network) use PBS 312107 and
+   the [isolated reader experiment](reports/09c49ae179c4/README.md#five-type-experiment).
+   Preserve each conditional row's intrinsic release rate separately
+   from the first rate used in population sampling. Test the `tt`
+   fallback specifically. At reaction record 848 the first row is
+   1.0002653992808688 and the fallback is 1.0. Check all 17 products,
+   allow a table only on the supported partner and keep the native
+   v14 format. Retain the rejection of unsupported combinations.
+2. Move the validated changes into the shared solver with corruption
+   tests for row-specific rates, table dimensions, lifetime lists,
+   component clocks and product indices. Extend the one-update probe
+   to all 350 checkpoints, both Rust resume paths, independent fresh
+   exports and five execution modes. Compare full precision at any
+   last-digit crossings. Use PBS for the 500-bin tables, the original
+   population and all reader matrices.
 3. Keep side anchors, v15 multiple anchors per body, surface clusters
    and changing populations separate until each has matching stock
    restart controls. Retain native snapshots for those cases.

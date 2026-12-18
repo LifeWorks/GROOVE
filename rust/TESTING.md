@@ -965,6 +965,10 @@ The 37 controls include the original population, six independent joins and six c
 
 ### Five-type network
 
+For the separate serial import and re-export experiment see the
+[reader probe](reports/09c49ae179c4/README.md#five-type-experiment).
+The following commands test the existing solver and native restarts.
+
 ```sh
 qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/cross.pbs
 qsub -v TRACE_JOB=312107.bcm11,SUITE=cross rust/pbs/compare_mixed_body.pbs
@@ -1737,6 +1741,47 @@ symbol names still differed. The package comparison checks both archive
 bytes and the results of resuming a two-rank planar simulation. It also
 matches the named series selected from the rank histograms with the
 global serial histogram and the summed rank count columns.
+
+### Conditional adapter restarts
+
+Use the [CLI example](README.md#conditional-adapter-restarts) for
+a single update. The quick tests use the original C++ files from
+312097 with NUL state markers and the full LP64 random state. They
+rebuild the model from the existing adapter cases, restore each
+checkpoint directly, via native resume and via serial re-export, then
+compare the next XYZ rows and RNG bytes.
+
+```bash
+cargo test --locked --offline -j1 --test coupled serial_network -- --test-threads=1
+bash rust/reports/09c49ae179c4/verify.sh
+```
+
+The eight adapter inputs to the restart test cover each arm, release,
+a missing capture, a symmetric leg cycle and a distinct-site leg join.
+Corrupt the occupancy, condition order, shared counts, product sampling
+list or disabled width to check rejection. A separate model sets
+the disabled width to 73 and checks for header-only transition output.
+An oversized width must fail serial export before creating files.
+
+For complete coverage, submit the original adapter control and the
+matrix under PBS. Replace the job IDs below with completed jobs from
+the same binary or source revision. The mode comparison takes the
+import job in `DIMERS_JOB`. Keep both serial files from the same step.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/adapter.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,ADAPTER_JOB=312097.bcm11 rust/pbs/implicit_dimers.pbs
+qsub -q kevlishvili -v REVISION=$(git rev-parse HEAD) rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+qsub -q kevlishvili -W depend=afterok:314942.bcm11:314943.bcm11:314939.bcm11 -v DIMERS_JOB=314939.bcm11,RAYON_JOB=314942.bcm11,HYBRID_JOB=314943.bcm11 rust/pbs/assembly_types_parallel.pbs
+```
+
+For the arm cases the suffix gives the seed. The `seedN` cases use
+seed N. All remaining cases use 123. Compare all intermediate
+frames and GSL states on the three Rust paths. Run the stock C++
+reader at steps 1, 2 and 5 with each of the three input pairs.
+See [the archive](reports/09c49ae179c4/README.md) for comparison
+details. Use `verify.sh --local` to include retained PBS files.
 
 ### Indirect and axial restarts
 
