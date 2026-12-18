@@ -48,6 +48,9 @@ pub(crate) struct Rate {
     // Occupancy masks drive the kernel. The serial writer also needs
     // the order in which each endpoint declared the auxiliary sites.
     site_order: [Vec<usize>; 2],
+    // The reverse record stores the converted rate of this exact row.
+    // Product::off remains the first rate used by population sampling.
+    serial_off: f64,
     cooperation: f64,
     pub on: f64,
     pub close: f64,
@@ -423,6 +426,7 @@ impl Product {
         let rates = vec![Rate {
             required: [req1, req2],
             site_order: [order1, order2],
+            serial_off: off,
             cooperation: coop,
             on: encounter_rate,
             close,
@@ -517,7 +521,9 @@ impl Product {
             .then_some(self.cooperation)
     }
 
-    pub(crate) fn serial_rates(&self) -> impl Iterator<Item = (f64, [Vec<(usize, bool)>; 2])> + '_ {
+    pub(crate) fn serial_rates(
+        &self,
+    ) -> impl Iterator<Item = ([f64; 2], [Vec<(usize, bool)>; 2])> + '_ {
         self.rates.iter().map(|rate| {
             // Identical ends are counted twice by the encounter kernel.
             let on = if self.symmetric() {
@@ -531,7 +537,7 @@ impl Product {
                     .map(|&site| (site, rate.required[i].occupied & (1 << site) != 0))
                     .collect()
             });
-            (on, sites)
+            ([on, rate.serial_off], sites)
         })
     }
 

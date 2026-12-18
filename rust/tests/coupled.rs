@@ -5950,6 +5950,112 @@ mod cross {
         }
         tmp
     }
+    fn serial_fixture(name: &str, step: u64, ext: &str) -> std::path::PathBuf {
+        Path::new("tests/fixtures/serial_cross").join(format!("{name}-{step}.{ext}"))
+    }
+
+    fn table(path: impl AsRef<Path>) -> Vec<String> {
+        // Four lifetime rows, a separator, four matrix rows, then a separator.
+        let text = fs::read_to_string(path).unwrap();
+        let rows: Vec<_> = text.split_once("#Reactions").unwrap().0.lines().collect();
+        rows[rows.len() - 10..]
+            .iter()
+            .map(|s| s.trim().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn serial_cross_import_preserves_conditional_rates_and_transition_state() {
+        for (name, step) in [
+            ("leg1held", 1),
+            ("join12", 1),
+            ("cycle13", 2),
+            ("bridge_join", 1),
+        ] {
+            let tmp = prepare(name);
+            let model = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let input = serial_fixture(name, step, "txt");
+            let mut stock =
+                Simulation::import_cpp_with_rng(&model, &input, serial_fixture(name, step, "bin"))
+                    .unwrap();
+            assert!(stock.snapshot().starts_with("NERDSS-RS 14 "));
+            let save = tmp.0.join("save");
+            stock.run_to_with_cpp(step, &save).unwrap();
+            let text = save.join("restart.dat");
+            assert_eq!(table(&text), table(&input));
+            let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+            assert_eq!(native.snapshot(), stock.snapshot());
+            let converted =
+                Simulation::import_cpp_with_rng(&model, text, save.join("rng_state")).unwrap();
+            for (mode, mut run) in [("direct", stock), ("native", native), ("round", converted)] {
+                let out = tmp.0.join(mode);
+                run.run_to_with_cpp(step + 1, &out).unwrap();
+                assert_eq!(
+                    table(out.join("restart.dat")),
+                    table(serial_fixture(name, step + 1, "txt"))
+                );
+                let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+                assert_eq!(
+                    xyz.splitn(3, '\n').nth(2).unwrap(),
+                    fs::read_to_string(serial_fixture(name, step + 1, "xyz.txt")).unwrap(),
+                    "{name} {mode}"
+                );
+                assert!(
+                    fs::read(out.join("rng_state")).unwrap()
+                        == fs::read(serial_fixture(name, step + 1, "bin")).unwrap(),
+                    "{name} {mode}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn serial_cross_rejects_collapsed_rates_bad_tables_clocks_and_products() {
+        let tmp = prepare("join12");
+        let model = Model::load(tmp.input()).unwrap();
+        // At step 2 the last transition is still step 1. A clock of
+        // 2 fits the simulation horizon but contradicts the table.
+        let original = serial_fixture("join12", 2, "txt");
+        Simulation::import_cpp(&model, &original, 123).unwrap();
+        let source = fs::read_to_string(original).unwrap();
+        let file = tmp.0.join("bad.dat");
+        for (from, to) in [
+            (
+                "0\n0\n0\n\n 1 0 0 0\n",
+                "0\n0\n1 0.00000300000000000000\n\n 1 0 0 0\n",
+            ),
+            // The tt reverse fallback must keep its own converted rate.
+            (
+                "1.00000000000000000000\n2\n0\n0\n9 4\n",
+                "1.00026539928086877218\n2\n0\n0\n9 4\n",
+            ),
+            ("0 0 0 0 1 1 4 0 0 0 -1", "0 0 0 0 1 1 5 0 0 0 -1"),
+            (
+                "2 0.00000300000000000000 0.00000300000000000000",
+                "2 0.00000300000000000000 0.00000350000000000000",
+            ),
+            (" 1 0 0 0\n 2 0 0 0\n", " 1 0 0 0\n 2 0 0\n"),
+            (" 1 0 0 0\n 2 0 0 0\n", " 1 0 0 1\n 2 0 0 0\n"),
+            (
+                "5 0 0 0 0 1\n0\n#Observables",
+                "5 0 0 0 0 2\n0\n#Observables",
+            ),
+            ("30 0 4 0 \0 1", "31 0 4 0 \0 1"),
+            ("leg 1\ntt 0", "leg 0\ntt 1"),
+        ] {
+            let bad = source.replacen(from, to, 1);
+            assert!(bad != source, "missing {from}");
+            fs::write(&file, bad).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &file, 123).is_err(),
+                "accepted {to}"
+            );
+        }
+    }
+
     fn check(name: &str) {
         let tmp = prepare(name);
         let model = Model::load(tmp.input()).unwrap();
@@ -6292,6 +6398,19 @@ mod binders {
             &format!("../sample_inputs/clathrin_pioneer/{dir}/parms.inp"),
             &files[..4 + usize::from(linear != 0)],
         )
+    }
+
+    #[test]
+    fn serial_cross_excludes_other_seventeen_product_topologies() {
+        let tmp = prepare("one_far", "ap2clafchoeps", 3);
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        let out = tmp.0.join("unsupported");
+        assert!(sim
+            .run_to_with_cpp(1, &out)
+            .unwrap_err()
+            .contains("serial assembly exchange"));
+        assert!(!out.exists());
     }
 
     fn check((tag, dir, n): (&str, &str, usize), case: &str) {

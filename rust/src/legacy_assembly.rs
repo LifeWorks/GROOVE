@@ -72,11 +72,15 @@ impl Model {
         // The model compiler already checks each network topology. The
         // 11-product adapter has one capture, three gated targets, six
         // leg products sharing a label and one inactive center exclusion.
+        // The five-type network has anchors on types 1 and 3. The
+        // dual-binder family can also have 17 products but anchors type 2.
+        let layout = (self.templates.len(), a.products.len());
+        let extended = layout == (5, 17)
+            && a.products.iter().any(|p| p.kinds == [1, 0])
+            && a.products.iter().any(|p| p.kinds == [3, 0])
+            && !a.products.iter().any(|p| p.kinds == [2, 0]);
         let indirect = self.surface_network()
-            && matches!(
-                (self.templates.len(), a.products.len()),
-                (3, 5 | 11) | (4, 7)
-            )
+            && (extended || matches!(layout, (3, 5 | 11) | (4, 7)))
             && !self.side_anchor()
             && !self.multi_anchor();
         let surface = a.reservoir.is_some()
@@ -96,7 +100,7 @@ impl Model {
                     || t.planar
                     || t.implicit != (surface && k == 0)
                     || (!surface && t.sites.len() != 2)
-                    || (surface && t.transitions.is_some())
+                    || (surface && t.transitions.is_some() && !(extended && k == 4))
                     || t.sites.iter().any(|s| !s.states.is_empty())
             })
         {
@@ -133,10 +137,7 @@ impl Model {
                 length: p.surface_length,
                 rates: p
                     .serial_rates()
-                    .map(|(on, auxiliary)| binary::Rate {
-                        values: [on, p.off],
-                        auxiliary,
-                    })
+                    .map(|(values, auxiliary)| binary::Rate { values, auxiliary })
                     .collect(),
                 angles: [
                     angles.theta[0],
@@ -155,11 +156,11 @@ impl Model {
     }
 }
 
-fn read_table(rows: &mut Rows<'_>, table: &mut Table, dt: f64) -> Result<()> {
+fn read_table(rows: &mut Rows<'_>, table: &mut Table, dt: f64, copies: usize) -> Result<()> {
     let limit = table.last.saturating_mul(table.clocks.len() as u64);
-    for times in &mut table.lifetimes {
+    for (size, times) in table.lifetimes.iter_mut().enumerate() {
         let values = rows.list()?;
-        if values.len() as u64 > limit {
+        if values.len() as u64 > limit || (size >= copies && !values.is_empty()) {
             return Err("unreachable assembly lifetime count".into());
         }
         for value in values {
@@ -167,11 +168,13 @@ fn read_table(rows: &mut Rows<'_>, table: &mut Table, dt: f64) -> Result<()> {
         }
     }
     rows.expect("")?;
-    for row in &mut table.matrix {
+    for (to, row) in table.matrix.iter_mut().enumerate() {
         let mut values = rows.row()?.split_whitespace();
-        for cell in row {
+        for (from, cell) in row.iter_mut().enumerate() {
             *cell = index(values.next().ok_or("short assembly transition row")?)? as u64;
-            if *cell > limit.saturating_mul(3).min(i64::MAX as u64) {
+            if *cell > limit.saturating_mul(3).min(i64::MAX as u64)
+                || (*cell != 0 && to.max(from) >= copies)
+            {
                 return Err("unreachable assembly transition count".into());
             }
         }
@@ -241,7 +244,7 @@ fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) ->
             return Err("C++ assembly sampling list".into());
         }
         if let Some(table) = &mut transitions.0[kind] {
-            read_table(&mut rows, table, model.dt)?;
+            read_table(&mut rows, table, model.dt, t.copies)?;
         }
         start = end;
     }
@@ -678,6 +681,9 @@ fn groups(
         }
         for (kind, clock) in clocks.into_iter().enumerate() {
             if let Some(table) = &mut sim.sites.transitions.0[kind] {
+                if counts[kind] != 0 && clock as u64 > table.last {
+                    return Err("component clock exceeds last transition".into());
+                }
                 if counts[kind] > table.matrix.len() {
                     return Err("assembly component exceeds transition matrix".into());
                 }

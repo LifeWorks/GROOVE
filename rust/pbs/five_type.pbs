@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N nerdss-five
+#PBS -l select=1:ncpus=7:mem=8gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+# Seven independent single-thread controls. Never run the full matrix on login.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+for job in "${SOURCE_JOB:?}" "${CROSS_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+cpp="$root/$SOURCE_JOB/bin/nerdss"
+grep -Fq "$(sha256sum "$cpp")" "$root/$CROSS_JOB/job.log"
+sha256sum "$cpp"
+cp --parents Cargo.lock Cargo.toml rust/Cargo.toml rust/pbs/{five_type.pbs,five_type.py,compare_network_xyz.py} "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+for name in population far wall anchor escape shared release {bridge,indirect}_{join,cycle} \
+    double {near,join,cycle}{12,13,22,33} leg{1,2,3}{held,break} seed{1..4} seed123;do
+    src="$root/$CROSS_JOB/$name"
+    mkdir "$name"
+    cp -R "$src"/{*.mol,cpp.inp,RESTARTS} "$name/"
+    if [[ -f $src/start.txt ]];then cp "$src/start.txt" "$name/";fi
+    cp "$src/DATA"/{trajectory.xyz,final_coords.xyz,copy_numbers_time.dat,bound_pair_time.dat,event_counters_time.dat,observables_time.dat,transition_matrix_time.dat} "$name/"
+done
+find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked --release -j1
+python3 -B -u rust/pbs/five_type.py "$run" "$cpp"
+sha256sum --quiet --strict --check "$run/manifest.sha256"

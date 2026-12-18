@@ -46,6 +46,7 @@ if [[ -n ${DIMERS_JOB:-} ]];then
     if [[ -d $root/$inputs/source/arm1held_2 ]];then expected=37;fi
     if [[ -d $root/$inputs/source/chain ]];then expected=19;fi
     if [[ -d $root/$inputs/source/bridge_cycle ]];then expected=28;fi
+    if [[ -d $root/$inputs/source/leg1held ]];then expected=35;fi
     if [[ -d $root/$inputs/source/AB-paircycle ]];then expected=12;fi
     if [[ -d $root/$inputs/source/planar ]];then expected=21;fi
     test "${#cases[@]}" -eq "$expected"
