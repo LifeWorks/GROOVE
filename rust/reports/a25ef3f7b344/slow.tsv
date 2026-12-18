@@ -1,0 +1,7 @@
+case	step	mode	uninterrupted_rng	trajectory_xyz	final_xyz
+soluble	1	exported	0	1	1
+soluble	1	generated	0	1	1
+soluble	2	exported	0	1	1
+soluble	2	generated	0	0	1
+planar	1	exported	0	1	1
+planar	1	generated	0	0	0
