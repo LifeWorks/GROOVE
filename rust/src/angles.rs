@@ -995,7 +995,7 @@ impl Simulation<'_> {
                 }
             }
         } else if state_change
-            || (self.model.surface_network() || self.model.two_site_box())
+            || (self.model.surface_network() || self.model.fixed_two_site_box())
                 && !anchored.contains(&true)
         {
             reflect_join(&mut groups, self.model.size)?;
@@ -1032,6 +1032,65 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::{math::euler, Model, ParticleId};
+    #[test]
+    fn typed_join_at_the_upper_wall_moves_both_partners() {
+        // C++ hetTrimer seed 17, step 59 -> 60. Slots 332 (A) and 964 (C)
+        // are isolated here. The serial XYZ writer gives six decimals.
+        let model = Model::load_with_template_dir(
+            "tests/fixtures/trimers/intrinsic-cycle.inp",
+            "../sample_inputs/VALIDATE_SUITE/hetTrimer",
+        )
+        .unwrap();
+        let mut sim = Simulation::new(&model, 17).unwrap();
+        let before = [
+            [
+                [155.542267, 44.486422, 153.569050],
+                [155.567679, 40.893307, 155.973440],
+                [159.660139, 43.462963, 154.398433],
+            ],
+            [
+                [155.933558, 44.365546, 154.838798],
+                [159.210711, 41.705348, 153.902942],
+                [158.286299, 43.830490, 158.426352],
+            ],
+        ];
+        let after = [
+            [
+                [156.816667, 44.629362, 154.898304],
+                [153.697140, 47.378922, 156.081811],
+                [153.009775, 42.671198, 154.293831],
+            ],
+            [
+                [150.720230, 39.830967, 158.000417],
+                [152.280143, 42.096918, 154.665097],
+                [149.259137, 43.885850, 158.340046],
+            ],
+        ];
+        for (i, [center, a, b]) in [0, 2].into_iter().zip(before) {
+            sim.particles[i].center = center;
+            sim.particles[i].offsets = vec![sub(a, center), sub(b, center)];
+        }
+        let product = &model.assembly.as_ref().unwrap().products[1];
+        sim.project_link(
+            [Endpoint::new(0, 1), Endpoint::new(2, 0)],
+            product.radius,
+            product.angles,
+        )
+        .unwrap();
+        for (i, expected) in [0, 2].into_iter().zip(after) {
+            let p = &sim.particles[i];
+            assert!(p.inside(model.size));
+            let actual = [
+                p.center,
+                add(p.center, p.offsets[0]),
+                add(p.center, p.offsets[1]),
+            ];
+            for (a, b) in actual.into_iter().zip(expected) {
+                assert!(distance(a, b) < 1e-5, "{a:?} {b:?}");
+            }
+        }
+    }
+
     #[test]
     fn joining_two_rods_at_the_lower_wall_reflects_both_together() {
         // Stock homoTrimer seed 123, particles 206 and 686. The XYZ

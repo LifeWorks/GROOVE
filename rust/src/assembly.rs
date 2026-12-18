@@ -297,7 +297,7 @@ impl Simulation<'_> {
         // reactive type, even when the two site names cannot bind.
         if self.model.serial_neighbors
             && supplied.is_empty()
-            && (self.model.two_site_box()
+            && (self.model.fixed_two_site_box()
                 || (self.model.reservoir().is_some() && self.model.surface_network()))
         {
             self.place_serial_sites(rule)?;
@@ -1112,10 +1112,18 @@ impl Simulation<'_> {
         Ok(!self.has_assembly_overlap(rule)?)
     }
     fn has_assembly_overlap(&self, rule: &Assembly) -> Result<bool> {
+        self.overlap_except(rule, |_, _, _| false)
+    }
+
+    fn overlap_except(
+        &self,
+        rule: &Assembly,
+        allowed: impl Fn(Key, &Product, f64) -> bool,
+    ) -> Result<bool> {
         Ok(self.assembly_contacts(rule.radius)?.iter().any(|c| {
-            rule.lookup(self, [c.a, c.b])
-                .is_some_and(|p| c.distance < p.radius * (1. - 1e-8))
-                && self.complexes.owner(c.a.particle) != self.complexes.owner(c.b.particle)
+            rule.lookup(self, [c.a, c.b]).is_some_and(|p| {
+                c.distance < p.radius * (1. - 1e-8) && !allowed([c.a, c.b], p, c.distance)
+            }) && self.complexes.owner(c.a.particle) != self.complexes.owner(c.b.particle)
                 && !self
                     .sites
                     .released
@@ -1137,6 +1145,31 @@ impl Simulation<'_> {
         let (right, y) = speed(b)?;
         Ok(left.relative(right, x, y))
     }
+    // Serial bond geometry can drift a few parts in 1e8 before a split.
+    // At a checkpoint only, allow the release tolerance when the two
+    // separate components both acquired a clock for the same type this
+    // step, and the detached group acquired all of its clocks then.
+    fn touches_after_split(&self, key: Key, product: &Product, r: f64) -> bool {
+        if self.iteration == 0
+            || product.off == 0.
+            || !self.model.fixed_two_site_box()
+            || r < product.radius * (1. - 1e-7)
+            || key.iter().any(|&e| self.partner(e).is_some())
+        {
+            return false;
+        }
+        let slots = key.map(|e| self.slot(e.particle));
+        let tables = || self.sites.transitions.0.iter().flatten();
+        slots
+            .iter()
+            .any(|&i| tables().all(|t| t.clocks[i] == self.iteration))
+            && tables().any(|t| {
+                t.last == self.iteration
+                    && t.lifetimes.iter().any(|row| !row.is_empty())
+                    && slots.iter().all(|&i| t.clocks[i] == self.iteration)
+            })
+    }
+
     pub(crate) fn validate_sites(&self, rule: &Assembly) -> Result<()> {
         if let Some(c) = &self.model.compartment {
             if self.particles.iter().any(|p| !c.accepts(p.kind, p.center)) {
@@ -1285,7 +1318,7 @@ impl Simulation<'_> {
         if !self.sites.released.is_empty() {
             self.validate_releases(rule)?;
         }
-        if self.has_assembly_overlap(rule)? {
+        if self.overlap_except(rule, |key, p, r| self.touches_after_split(key, p, r))? {
             return Err("overlapping assembly sites in checkpoint".into());
         }
         for (&[a, b], &(d, event)) in &self.sites.history {
@@ -1446,6 +1479,39 @@ mod tests {
         assert!(!sim.before_join(key, sim.encounter_mobility(key).unwrap()));
         assert!(!sim.before_join(key, 1e6));
         assert!(!sim.before_join([key[0], Endpoint::new(2, 0)], 1.));
+    }
+
+    #[test]
+    fn only_a_current_split_can_explain_small_contact_drift() {
+        let model = Model::load_with_template_dir(
+            "tests/fixtures/trimers/intrinsic-cycle.inp",
+            "../sample_inputs/VALIDATE_SUITE/hetTrimer",
+        )
+        .unwrap();
+        let rule = model.assembly.as_ref().unwrap();
+        let mut s = Simulation::import_cpp_with_rng(
+            &model,
+            "tests/fixtures/serial_assembly/cb-1.txt",
+            "tests/fixtures/serial_assembly/cb-1.bin",
+        )
+        .unwrap();
+        s.step().unwrap();
+        assert_eq!(s.links().count(), 0);
+        let [a, b] = [Endpoint::new(1, 0), Endpoint::new(2, 1)].map(|e| s.position(e));
+        let center = s.particles[2].center;
+        let shift = |target: f64| {
+            std::array::from_fn(|i| center[i] + (b[i] - a[i]) * (target / distance(a, b) - 1.))
+        };
+        s.particles[2].center = shift(0.99999997568116);
+        assert!(s.has_assembly_overlap(rule).unwrap());
+        s.validate_sites(rule).unwrap();
+        let mut stale = s.clone();
+        for table in stale.sites.transitions.0.iter_mut().flatten() {
+            table.clocks[1] = 1;
+        }
+        assert!(stale.validate_sites(rule).is_err());
+        s.particles[2].center = shift(0.999999);
+        assert!(s.validate_sites(rule).is_err());
     }
 
     #[test]

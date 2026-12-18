@@ -1,0 +1,67 @@
+#!/bin/bash
+#PBS -N nerdss-typewall
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+# Keep per-step C++ coordinates around the first differing wall decision.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+cp rust/pbs/assembly_types_wall.pbs "$run/"
+for id in "${SOURCE_JOB:?}" "${TYPES_JOB:?}" "${BUILD_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+ref="$root/$TYPES_JOB"
+grep -Fq "$(sha256sum "$exe")" "$ref/job.log"
+serial="$root/$BUILD_JOB/cargo/release/nerdss-rs"
+sha256sum "$exe" "$serial"
+src="$ref/intrinsic-population"
+(cd "$src" && sha256sum --strict --quiet --check inputs.sha256)
+cd "$run"
+cp "$src"/*.mol .
+sed -E 's/nItr = 11/nItr = 101/;s/checkPoint = 1/checkPoint = 100/;s/transitionWrite = 1/transitionWrite = 100/;s/restartWrite = 10/restartWrite = 100/' "$src/model.inp" >model.inp
+timeout 120s "$exe" -f model.inp -s 17 >cpp.log 2>&1
+grep -Fxq 'End simulation' cpp.log
+"$serial" -f model.inp --serial-neighbors -s 17 --out rust
+python3 - <<'PY'
+from pathlib import Path
+from math import dist
+def read(folder):
+    return (Path(folder)/'bound_pair_time.dat').read_text().splitlines()[1:]
+cpp,rust=read('DATA'),read('rust')
+i=next((i for i in range(101) if cpp[i]!=rust[i]),None)
+if i is None:
+    print('all 101 counter frames agree')
+else:
+    print(i,cpp[i],rust[i])
+    with open('DATA/trajectory.xyz') as src, open('rust/trajectory.xyz') as dst:
+        for step in range(i+1):
+            frames=[]
+            for f in (src,dst):
+                assert int(next(f))==2997 and next(f).strip()==f'iteration: {step}'
+                frames.append([list(map(float,next(f).split()[1:])) for _ in range(2997)])
+            if step==i-1:
+                before=frames[0]
+                print('previous XYZ equal', before==frames[1])
+    after=frames[0]
+    for a in range(999):
+        for b in range(999):
+            if a//333>=b//333:
+                continue
+            x,y={(0,1):(1,2),(0,2):(2,1),(1,2):(1,2)}[a//333,b//333]
+            if abs(dist(after[3*a+x],after[3*b+y])-1)<2e-6 and dist(before[3*a+x],before[3*b+y])>1.00001:
+                print('new link',a,b,x,y)
+                for coords in (before,after):
+                    for p in (a,b):print(coords[p*3:p*3+3])
+PY

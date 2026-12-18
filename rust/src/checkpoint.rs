@@ -703,7 +703,6 @@ impl<'a> Simulation<'a> {
                     return Err("duplicate site history".into());
                 }
             }
-            sim.validate_sites(rule)?;
             sim.sites.transitions = crate::transitions::Transitions::new(model, count);
             for table in sim.sites.transitions.0.iter_mut().flatten() {
                 table.last = tokens.get()?;
@@ -744,6 +743,8 @@ impl<'a> Simulation<'a> {
                     }
                 }
             }
+            // Validate contact geometry once the component clocks are available.
+            sim.validate_sites(rule)?;
         }
         if version == "NERDSS-RS 12" {
             if model.rules.removal.is_empty() || iteration == 0 {

@@ -1,0 +1,77 @@
+#!/bin/bash
+#PBS -N nerdss-typepar
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Reuse the checked release builds. Compare complete output trees,
+# including serial text, native checkpoints and transition tables.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+cp rust/pbs/assembly_types_parallel.pbs "$run/"
+for id in "${RAYON_JOB:?}" "${HYBRID_JOB:?}" "${TYPES_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+for id in "$RAYON_JOB" "$HYBRID_JOB";do
+    (cd "$root/$id/source" && grep -F '  ./rust/src/' "../manifest.sha256" | sha256sum --strict --quiet --check -)
+done
+diff -qr "$root/$RAYON_JOB/source/rust/src" "$root/$HYBRID_JOB/source/rust/src"
+bin="$root/$HYBRID_JOB/cargo/release"
+serial="$bin/nerdss-rs"
+rayon="$root/$RAYON_JOB/cargo/release/nerdss-rs-rayon"
+mpi="$bin/nerdss-rs-mpi"
+hybrid="$bin/nerdss-rs-hybrid"
+sha256sum "$serial" "$rayon" "$mpi" "$hybrid"
+printf 'case\tmode\tstep\tsha256\n' >"$run/results.tsv"
+for name in intrinsic-ac intrinsic-cb macro-population;do
+    dir="$run/$name"
+    mkdir "$dir"
+    cd "$root/$TYPES_JOB/$name"
+    sha256sum --quiet --strict --check inputs.sha256
+    grep -q '^countTransition.*true' A.mol
+    step=1
+    if [[ $name == macro-population ]];then step=6;fi
+    options=(-f model.inp --serial-neighbors --export-cpp)
+    checkpoint=(--import-cpp "RESTARTS/restart$step.dat" --cpp-rng "RESTARTS/rng_state$step")
+    "$serial" "${options[@]}" "${checkpoint[@]}" --out "$dir/full"
+    cmp DATA/final_coords.xyz "$dir/full/final_coords.xyz"
+    cmp RESTARTS/rng_state10 "$dir/full/rng_state"
+    prev=
+    for mode in serial rayon1 rayon4 mpi hybrid;do
+        case "$mode" in
+            serial) command=("$serial") ;;
+            rayon*) export RAYON_NUM_THREADS=${mode#rayon};command=("$rayon") ;;
+            mpi|hybrid)
+                if [[ $mode == mpi ]];then ranks=4;threads=1;exe=$mpi
+                else ranks=2;threads=2;exe=$hybrid;fi
+                export RAYON_NUM_THREADS=$threads
+                command=(timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads"
+                    --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader -np "$ranks" "$exe" --local-contacts) ;;
+        esac
+        dst="$dir/$mode"
+        mkdir "$dst"
+        "${command[@]}" "${options[@]}" "${checkpoint[@]}" --until 8 --out "$dst/first"
+        if [[ -n $prev ]];then diff -qr "$dir/serial/first" "$dst/first";fi
+        "${command[@]}" "${options[@]}" -r "${prev:-$dst}/first/restart.rsdat" --out "$dst/last"
+        if [[ -n $prev ]];then diff -qr "$dir/serial/last" "$dst/last";fi
+        cmp "$dir/full/restart.rsdat" "$dst/last/restart.rsdat"
+        printf '%s\t%s\t%s\t%s\n' "$name" "$mode" "$step" "$(sha256sum "$dst/last/restart.rsdat"|cut -d' ' -f1)" >>"$run/results.tsv"
+        prev="$dst"
+    done
+    "$serial" "${options[@]}" -r "$prev/first/restart.rsdat" --out "$dir/back"
+    diff -qr "$dir/serial/last" "$dir/back"
+    echo "checked $name"
+done

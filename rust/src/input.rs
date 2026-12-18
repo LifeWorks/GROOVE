@@ -1316,11 +1316,20 @@ impl Model {
     }
     pub(crate) fn two_site_box(&self) -> bool {
         self.templates.len() == 1
-            && self.templates[0].sites.len() == 2
             && self
                 .assembly
                 .as_ref()
-                .is_some_and(|a| !a.local && a.products.len() == 1 && a.reservoir.is_none())
+                .is_some_and(|a| a.products.len() == 1)
+            && self.fixed_two_site_box()
+    }
+    pub(crate) fn fixed_two_site_box(&self) -> bool {
+        self.templates
+            .iter()
+            .all(|t| t.sites.len() == 2 && !t.planar && !t.implicit)
+            && self
+                .assembly
+                .as_ref()
+                .is_some_and(|a| !a.local && a.reservoir.is_none())
             && self.sphere_radius().is_none()
             && self.compartment.is_none()
             && !self.changing_assembly()
