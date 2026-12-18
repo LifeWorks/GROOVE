@@ -23,7 +23,10 @@ impl Surface {
             label: &self.product,
             radius: self.radius,
             length: self.surface_length,
-            rates: self.serial_rates,
+            rates: vec![super::binary::Rate {
+                values: self.serial_rates,
+                auxiliary: [None; 2],
+            }],
             angles: self.serial_angles,
             normals: [[0., 0., 1.]; 2],
             range: 1.1,

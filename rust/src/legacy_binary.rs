@@ -1,13 +1,19 @@
 //! Shared serial records for reversible reactions with two distinct endpoints.
 use super::{finite, Model, Result, Rows, Vec3};
 use std::fmt::Write;
+pub(super) struct Rate {
+    pub values: [f64; 2],
+    // None means unspecified. Some(false) requires a free auxiliary site.
+    pub auxiliary: [Option<bool>; 2],
+}
+
 pub(super) struct Rule<'a> {
     // Template, relative site, absolute species.
     pub endpoints: [(usize, usize, usize); 2],
     pub label: &'a str,
     pub radius: f64,
     pub length: f64,
-    pub rates: [f64; 2],
+    pub rates: Vec<Rate>,
     pub angles: [Option<f64>; 5],
     pub normals: [Vec3; 2],
     pub range: f64,
@@ -81,7 +87,27 @@ impl Rule<'_> {
                 writeln!(out, "{kind}\n{name} {abs} {rel}\n\0 {}", u8::from(bound)).unwrap();
             }
         }
-        writeln!(out, "1\n{:.20e}\n2\n0\n0", self.rates[usize::from(back)]).unwrap();
+        writeln!(out, "{}", self.rates.len()).unwrap();
+        for rate in &self.rates {
+            writeln!(out, "{:.20e}\n2", rate.values[usize::from(back)]).unwrap();
+            for ((kind, rel, _), condition) in self.endpoints.into_iter().zip(rate.auxiliary) {
+                if let Some(occupied) = condition {
+                    // The auxiliary site keeps its free species ID even in the
+                    // reverse record and even when it must be occupied.
+                    let other = rel ^ 1;
+                    let name = &model.templates[kind].sites[other].name;
+                    writeln!(
+                        out,
+                        "1\n{kind} {name} {} {other} \0 {}",
+                        2 * kind + other,
+                        u8::from(occupied)
+                    )
+                    .unwrap();
+                } else {
+                    out.push_str("0\n");
+                }
+            }
+        }
     }
 }
 

@@ -245,7 +245,13 @@ fn unsupported_exports_fail_before_creating_output() {
     for case in ["trimer", "mem_localization/SmallBox/FastDsol/IL"] {
         let tmp = Temp::case(case);
         if case == "trimer" {
-            fs::copy("tests/fixtures/trimers/conditional-free.inp", tmp.input()).unwrap();
+            // A serial product has only one loop multiplier for all its rates.
+            let input = fs::read_to_string("tests/fixtures/trimers/conditional-free.inp").unwrap();
+            fs::write(
+                tmp.input(),
+                input.replacen("loopCoopFactor = 1.0", "loopCoopFactor = 2.0", 1),
+            )
+            .unwrap();
         }
         let o = tmp
             .cmd()

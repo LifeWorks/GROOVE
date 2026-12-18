@@ -36,7 +36,11 @@ mpi="$bin/nerdss-rs-mpi"
 hybrid="$bin/nerdss-rs-hybrid"
 sha256sum "$serial" "$rayon" "$mpi" "$hybrid"
 printf 'case\tmode\tstep\tsha256\n' >"$run/results.tsv"
-for name in intrinsic-ac intrinsic-cb macro-population;do
+cases=(intrinsic-ac intrinsic-cb macro-population)
+if [[ -d $root/$TYPES_JOB/conditional-free ]]; then
+    cases+=(conditional-gated conditional-join conditional-population)
+fi
+for name in "${cases[@]}";do
     dir="$run/$name"
     mkdir "$dir"
     cd "$root/$TYPES_JOB/$name"

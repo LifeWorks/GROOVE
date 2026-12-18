@@ -35,7 +35,9 @@ cargo build --locked --offline --release -j1 --bin nerdss-rs
 serial="$run/cargo/release/nerdss-rs"
 sha256sum "$exe" "$serial"
 printf 'model\tseed\tstep\trng\txyz\tcounts\tpairs\ttransitions\timport\n' >"$run/results.tsv"
-for name in intrinsic macro;do
+cases=(intrinsic macro)
+if [[ -d $ref/conditional-population ]]; then cases+=(conditional);fi
+for name in "${cases[@]}";do
     src="$ref/$name-population"
     (cd "$src" && sha256sum --strict --quiet --check inputs.sha256)
     for seed in 1 17 123;do
@@ -95,4 +97,4 @@ PY
     done
 done
 (cd "$run/source" && sha256sum --check --quiet --strict "$run/manifest.sha256")
-awk 'NR>1{for(i=4;i<=9;i++)c[i]+=$i} END{print "frames",NR-1,"rng",c[4],"xyz",c[5],"counts",c[6],"pairs",c[7],"transitions",c[8],"imports",c[9];if(NR!=61 || c[9]!=60)exit 1}' "$run/results.tsv"
+awk -v expected="$((30*${#cases[@]}))" 'NR>1{for(i=4;i<=9;i++)c[i]+=$i} END{print "frames",NR-1,"rng",c[4],"xyz",c[5],"counts",c[6],"pairs",c[7],"transitions",c[8],"imports",c[9];if(NR!=expected+1 || c[9]!=expected)exit 1}' "$run/results.tsv"

@@ -941,6 +941,105 @@ mod assembly {
             .unwrap()
     }
 
+    fn conditional_model(tmp: &Temp) -> Model {
+        fs::copy("tests/fixtures/trimers/conditional-join.inp", tmp.input()).unwrap();
+        Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap()
+    }
+
+    #[test]
+    fn conditional_restart_recovers_pre_join_rate_and_mobility() {
+        let tmp = Temp::case("trimer");
+        let model = conditional_model(&tmp);
+        let base = Path::new(SERIAL);
+        // A+B join before A+C visit their next encounter. Replacing the
+        // pre-join rate of 1 with the occupied rate of 1e7 changes step 2.
+        let mut original = Simulation::import_cpp_with_rng(
+            &model,
+            base.join("conditional-1.txt"),
+            base.join("conditional-1.bin"),
+        )
+        .unwrap();
+        let mut fresh = Simulation::with_coordinates(
+            &model,
+            123,
+            "tests/fixtures/trimers/conditional-join.txt",
+        )
+        .unwrap();
+        let save = tmp.0.join("save");
+        original.run_to_with_cpp(1, &save).unwrap();
+        fresh.step().unwrap();
+        let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+        assert!(native.snapshot() == original.snapshot());
+        let converted = Simulation::import_cpp_with_rng(
+            &model,
+            save.join("restart.dat"),
+            save.join("rng_state"),
+        )
+        .unwrap();
+        for (mode, mut sim) in [
+            ("fresh", fresh),
+            ("stock", original),
+            ("native", native),
+            ("converted", converted),
+        ] {
+            let out = tmp.0.join(mode);
+            assert_eq!(sim.links().count(), 1);
+            sim.run_to_with_cpp(2, &out).unwrap();
+            assert_eq!(sim.links().count(), 1, "{mode}");
+            assert!(
+                fs::read(out.join("rng_state")).unwrap()
+                    == fs::read(base.join("conditional-next.bin")).unwrap(),
+                "{mode}"
+            );
+            let frame = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+            assert_eq!(
+                frame.splitn(3, '\n').nth(2).unwrap(),
+                fs::read_to_string(base.join("conditional-next.txt")).unwrap(),
+                "{mode}"
+            );
+        }
+    }
+
+    #[test]
+    fn conditional_restart_rejects_corrupt_rates_and_auxiliary_sites() {
+        let tmp = Temp::case("trimer");
+        let model = conditional_model(&tmp);
+        let text = fs::read_to_string(Path::new(SERIAL).join("conditional-1.txt")).unwrap();
+        let bad = tmp.0.join("bad.dat");
+        let (prefix, records) = text.split_once("#Reactions").unwrap();
+        for (from, to, reverse) in [
+            ("0 a2 1 1 \0 0", "0 a2 1 1 \0 1", false),
+            ("1 b1 2 0 \0 1", "1 b1 3 0 \0 1", false),
+            ("2 c1 4 0 \0 1", "2 c1 4 0 \0 0", true),
+            ("0 a1 0 0 \0 1", "0 a1 0 1 \0 1", true),
+            (
+                "10000000.00000000000000000000\n2\n1\n0 a1",
+                "20000000.00000000000000000000\n2\n1\n0 a1",
+                false,
+            ),
+            (
+                "0.00000000000000000000\n2\n1\n2 c1",
+                "1.00000000000000000000\n2\n1\n2 c1",
+                true,
+            ),
+        ] {
+            let mut changed = records.to_owned();
+            let i = if reverse {
+                records.rfind(from)
+            } else {
+                records.find(from)
+            }
+            .unwrap();
+            changed.replace_range(i..i + from.len(), to);
+            fs::write(&bad, format!("{prefix}#Reactions{changed}")).unwrap();
+            let error = Simulation::import_cpp(&model, &bad, 123).err().unwrap();
+            assert!(error.contains("binary reaction mismatch"), "{error}");
+        }
+    }
+
     #[test]
     fn serial_distinct_products_keep_clocks_and_release_order() {
         use nerdss_rs::Endpoint;

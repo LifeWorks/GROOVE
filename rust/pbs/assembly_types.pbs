@@ -74,7 +74,11 @@ trial() (
 printf 'model\tstep\texit\n' >"$run/results.tsv"
 touch "$run/paired"
 failed=0
-for name in {intrinsic,macro}-{free,contact,cycle,population} intrinsic-{ac,cb};do
+cases=({intrinsic,macro}-{free,contact,cycle,population} intrinsic-{ac,cb})
+if [[ -d $ref/conditional-free ]]; then
+    cases+=(conditional-{free,contact,cycle,population,gated,join})
+fi
+for name in "${cases[@]}";do
     mkdir "$run/$name"
     (
         cd "$ref/$name"
@@ -87,6 +91,9 @@ for name in {intrinsic,macro}-{free,contact,cycle,population} intrinsic-{ac,cb};
             awk '/^time: / {frame++} frame<=11' DATA/transition_matrix_time.dat | cmp - "$run/$name/fresh/transition_matrix_time.dat"
         fi
         case "$name" in
+            conditional-gated|conditional-join)
+                awk 'NR==3 && $2==1 {joined=1} END {exit !joined}' DATA/bound_pair_time.dat
+                exit 0 ;;
             intrinsic-ac) column=3 ;;
             intrinsic-cb) column=4 ;;
             *) exit 0 ;;
@@ -107,6 +114,6 @@ for name in {intrinsic,macro}-{free,contact,cycle,population} intrinsic-{ac,cb};
     done
 done
 sha256sum --strict --quiet --check "$run/manifest.sha256"
-echo "imports=100 failures=$failed paired=$(wc -l <"$run/paired")"
+echo "imports=$((10*${#cases[@]})) failures=$failed paired=$(wc -l <"$run/paired")"
 test "$failed" -eq 0
-test "$(wc -l <"$run/paired")" -eq 30
+test "$(wc -l <"$run/paired")" -eq "$((3*${#cases[@]}))"

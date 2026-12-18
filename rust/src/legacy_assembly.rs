@@ -44,7 +44,7 @@ impl Model {
 
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
-        let unsupported = "serial assembly exchange requires fixed two-site types with unique unconditional reversible partners in a box";
+        let unsupported = "serial assembly exchange requires fixed two-site types with unique reversible partners and one loop multiplier per product in a box";
         if a.local
             || a.reservoir.is_some()
             || self.sphere_radius().is_some()
@@ -77,7 +77,13 @@ impl Model {
                 label: &p.label,
                 radius: p.radius,
                 length: p.surface_length,
-                rates: [p.base_rate(), p.off],
+                rates: p
+                    .two_site_rates()
+                    .map(|(on, auxiliary)| binary::Rate {
+                        values: [on, p.off],
+                        auxiliary,
+                    })
+                    .collect(),
                 angles: [
                     angles.theta[0],
                     angles.theta[1],
@@ -465,23 +471,25 @@ fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
             .unwrap()
             .lookup(&prior, key)
             .ok_or("invalid assembly encounter sites")?;
+        // Contacts predate any joins in the saved step. Evaluate both
+        // occupancy masks before selecting the original encounter kernel.
+        let rate = p.rate(&prior, key);
         let same = prior.complexes.owner(a.particle) == prior.complexes.owner(b.particle);
         if same {
             // A serial re-export can omit the consumed contact. A
             // surviving diffusive record may now belong to two ends
             // of the same chain. Distinguish it from a loop trial.
-            let rate = p.rate(&prior, key).ok_or("missing loop rate")?;
             if r <= p.loop_cutoff * (1. + 1e-8)
                 && w == 1.
-                && pairs::compatible_survival(false, rate.close, survival)
+                && rate.is_some_and(|r| pairs::compatible_survival(false, r.close, survival))
             {
                 continue;
             }
         }
         let d = prior.encounter_mobility(key)?;
-        let recover = |mobility| {
+        let recover = |(mobility, on)| {
             let event = prior
-                .site_kernel(p, key, mobility, p.base_rate())
+                .site_kernel(p, key, mobility, on)
                 .ok()?
                 .weighted(r, w)
                 .ok()?;
@@ -490,10 +498,10 @@ fn restore_history(sim: &mut Simulation<'_>, old: History) -> Result<()> {
         };
         // A native re-export omits the consumed contact. Validate an
         // older free-body kernel against the serial survival scalar.
-        let (d, event) = (!same)
-            .then(|| recover(d))
-            .flatten()
-            .or_else(|| prior.prior_join_mobilities(key).find_map(recover))
+        let (d, event) = rate
+            .filter(|r| !same && r.on > 0.)
+            .and_then(|r| recover((d, r.on)))
+            .or_else(|| prior.prior_join_kernels(key).find_map(recover))
             .ok_or("invalid assembly encounter survival")?;
         if !key.iter().any(|e| frozen[sim.slot(e.particle)]) || sim.before_join(key, d) {
             sim.sites.history.insert(key, (d, event));

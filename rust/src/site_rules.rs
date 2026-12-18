@@ -45,6 +45,7 @@ pub(crate) struct Product {
 #[derive(Debug)]
 pub(crate) struct Rate {
     required: [Condition; 2],
+    cooperation: f64,
     pub on: f64,
     pub close: f64,
 }
@@ -416,6 +417,7 @@ impl Product {
         let close = -(-mean).exp_m1();
         let rates = vec![Rate {
             required: [req1, req2],
+            cooperation: coop,
             on: encounter_rate,
             close,
         }];
@@ -501,14 +503,47 @@ impl Product {
         self.rates[0].on = on;
     }
     pub(crate) fn serial_cooperation(&self) -> Option<f64> {
-        let [rate] = self.rates.as_slice() else {
-            return None;
-        };
-        rate.required
+        // C++ stores one loop multiplier for the entire product.
+        self.rates
             .iter()
-            .all(|c| c.checked == 0)
+            .all(|r| r.cooperation == self.cooperation)
             .then_some(self.cooperation)
     }
+
+    // For two-site templates only, each endpoint has at most one
+    // auxiliary site. Merge already put the conditions in product order.
+    pub(crate) fn two_site_rates(&self) -> impl Iterator<Item = (f64, [Option<bool>; 2])> + '_ {
+        self.rates.iter().map(|r| {
+            let other = r
+                .required
+                .map(|c| (c.checked != 0).then_some(c.occupied != 0));
+            (r.on, other)
+        })
+    }
+    pub(crate) fn conditional(&self) -> bool {
+        self.rates
+            .iter()
+            .any(|rate| rate.required.iter().any(|c| c.checked != 0))
+    }
+
+    pub(crate) fn prior_two_site_on(
+        &self,
+        sim: &Simulation<'_>,
+        key: Key,
+        mut occupied: [bool; 2],
+    ) -> Option<f64> {
+        if self.order(sim, key) != key {
+            occupied.reverse();
+        }
+        self.two_site_rates().find_map(|(on, conditions)| {
+            conditions
+                .into_iter()
+                .zip(occupied)
+                .all(|(condition, bound)| condition.is_none_or(|v| v == bound))
+                .then_some(on)
+        })
+    }
+
     pub fn base_rate(&self) -> f64 {
         self.rates[0].on
     }

@@ -682,21 +682,33 @@ impl<'a> Simulation<'a> {
                     Endpoint::new(tokens.get()?, tokens.get()?),
                     Endpoint::new(tokens.get()?, tokens.get()?),
                 ];
-                let d = tokens.get()?;
+                let d = tokens.get::<f64>()?;
                 let product = rule.lookup(&sim, key).ok_or("invalid survivor product")?;
-                let rate = product
-                    .rate(&sim, key)
-                    .filter(|r| r.on > 0.)
+                // The recorded mobility can precede a join which also
+                // changed the occupancy-dependent rate at a free end.
+                let prior = if product.conditional()
+                    && model.fixed_two_site_box()
+                    && (sim.encounter_mobility(key)? / d - 1.).abs() >= 1e-10
+                {
+                    sim.prior_join_kernels(key)
+                        .find(|(old, _)| (old / d - 1.).abs() < 1e-10)
+                        .map(|(_, on)| on)
+                } else {
+                    None
+                };
+                let on = prior
+                    .or_else(|| product.rate(&sim, key).map(|r| r.on))
+                    .filter(|&on| on > 0.)
                     .ok_or("invalid survivor condition")?;
                 let k = if sim.before_plane_capture(key, d) {
                     crate::pair::Kernel::Bulk(crate::PairKernel3D::new(
                         d,
                         model.dt,
                         product.radius,
-                        rate.on,
+                        on,
                     )?)
                 } else {
-                    sim.site_kernel(product, key, d, rate.on)?
+                    sim.site_kernel(product, key, d, on)?
                 };
                 let event = k.weighted(tokens.get()?, tokens.get()?)?;
                 if sim.sites.history.insert(key, (d, event)).is_some() {

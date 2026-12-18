@@ -216,12 +216,15 @@ impl Simulation<'_> {
     // Walk from the free end and undo bonds in reverse sampling order.
     // Each cut shortens at least one path, so two ends of a newly joined
     // chain can retain a diffusive encounter until the next update.
-    pub(crate) fn prior_join_mobilities(&self, key: Key) -> impl Iterator<Item = f64> {
+    pub(crate) fn prior_join_kernels(&self, key: Key) -> impl Iterator<Item = (f64, f64)> {
         self.join_candidates(key).into_iter().flatten()
     }
 
-    fn join_candidates(&self, key: Key) -> Option<Vec<f64>> {
-        if !self.model.two_site_box() || key.iter().any(|&e| self.partner(e).is_some()) {
+    fn join_candidates(&self, key: Key) -> Option<Vec<(f64, f64)>> {
+        let product = self.model.assembly.as_ref()?.lookup(self, key)?;
+        if !(self.model.two_site_box() || self.model.fixed_two_site_box() && product.conditional())
+            || key.iter().any(|&e| self.partner(e).is_some())
+        {
             return None;
         }
         let graph = &self.complexes;
@@ -264,15 +267,23 @@ impl Simulation<'_> {
                     let m = self.mobility(&slots).ok()?;
                     d += m.diffuse(distance(m.center, self.position(end)), self.model.dt);
                 }
-                candidates.push(d);
+                // A two-site tip had its auxiliary site bound exactly
+                // when the old path contained another particle.
+                let occupied = paths.each_ref().map(|path| path.len() > 1);
+                if let Some(on) = product
+                    .prior_two_site_on(self, key, occupied)
+                    .filter(|&on| on > 0.)
+                {
+                    candidates.push((d, on));
+                }
             }
         }
         Some(candidates)
     }
 
     pub(crate) fn before_join(&self, key: Key, d: f64) -> bool {
-        self.prior_join_mobilities(key)
-            .any(|old| (old / d - 1.).abs() < 1e-10)
+        self.prior_join_kernels(key)
+            .any(|(old, _)| (old / d - 1.).abs() < 1e-10)
     }
 
     fn before_capture(&self, key: Key, d: f64) -> bool {
@@ -997,7 +1008,7 @@ impl Simulation<'_> {
                                 .encounter_mobility(key)
                                 .is_ok_and(|now| (now / *d - 1.).abs() < 1e-10)));
             }
-            !frozen[y] && trial.before_plane_capture(key, *d)
+            trial.before_join(key, *d) || (!frozen[y] && trial.before_plane_capture(key, *d))
         });
         trial.sites.history = history;
         for (members, next) in moves {
