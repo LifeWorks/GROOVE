@@ -1,0 +1,89 @@
+#!/bin/bash
+#PBS -N nerdss-5resume
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+for job in "${LONG_JOB:?}" "${FIVE_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+long="$root/$LONG_JOB"
+serial="$root/$FIVE_JOB/cargo/release/nerdss-rs"
+grep -Fq "$(sha256sum "$serial")" "$long/job.log"
+sha256sum "$serial"
+cp rust/pbs/five_type_resume.pbs "$run/"
+printf 'case\tseed\tstart\tframes\trng\tchanged_rows\tmax_nm\n' >"$run/results.tsv"
+for key in join12-123 cycle13-123 cycle22-123 leg1break-123 population-17 population-123;do
+    cd "$long/$key"
+    for n in 0 10 50 90;do
+        path="$run/$key-$n"
+        if ((n==0));then
+            path="$PWD/full"
+        else
+            opts=(-f model.inp --serial-neighbors --until 100)
+            "$serial" "${opts[@]}" --import-cpp "RESTARTS/restart$n.dat" --cpp-rng "RESTARTS/rng_state$n" --export-cpp --out "$path"
+            "$serial" "${opts[@]}" -r "$n/restart.rsdat" --out "$path-native"
+            cmp "$path/restart.rsdat" "$path-native/restart.rsdat"
+            "$serial" "${opts[@]}" --import-cpp "$n/restart.dat" --cpp-rng "$n/rng_state" --out "$path-round"
+            for file in trajectory.xyz final_coords.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat transition_matrix_time.dat;do
+                cmp "$path/$file" "$path-native/$file"
+                cmp "$path/$file" "$path-round/$file"
+            done
+        fi
+        python3 - "$path" "$n" "${key%-*}" "${key##*-}" >>"$run/results.tsv" <<'PY'
+from pathlib import Path
+import math
+import sys
+
+got, n, case, seed = sys.argv[1:]
+got, n = Path(got), int(n)
+
+def check(ok, label):
+    if not ok:
+        raise ValueError((case, seed, n, label))
+
+def rows(file, stride, start, header=0):
+    a, b = [(p/file).read_bytes().splitlines() for p in (Path("DATA"), got)]
+    check(a[:header] == b[:header] and a[-stride:] == a[-stride*2:-stride], file)
+    return a[header+stride*start:-stride], b[header:]
+
+for file in ["bound_pair_time.dat", "copy_numbers_time.dat", "observables_time.dat"]:
+    a, b = rows(file, 1, max(0, n-int(file.startswith("observables"))), 1)
+    check(a == b, file)
+a, b = rows("transition_matrix_time.dat", 1505, n//10)
+check(a == b, "transitions")
+a, b = [(p/"event_counters_time.dat").read_bytes().split(b"time ")[1:] for p in (Path("DATA"), got)]
+check(len(a) == 102 and a[-1] == a[-2] and a[n:-1] == b, "events")
+for step in range(n+10, 101, 10):
+    rng = Path("RESTARTS")/f"rng_state{step}"
+    check(rng.read_bytes() == (got/rng).read_bytes(), rng)
+with (got/"trajectory.xyz").open("rb") as f:
+    stride = int(f.readline())+2
+a, b = rows("trajectory.xyz", stride, n)
+check(len(a) == len(b) == (101-n)*stride, "trajectory")
+delta = []
+for i, (x, y) in enumerate(zip(a, b)):
+    if x == y:
+        continue
+    check(i%stride >= 2 and x.split()[0] == y.split()[0], i)
+    delta.append(math.dist(list(map(float, x.split()[1:])), list(map(float, y.split()[1:]))))
+print(case, seed, n, 101-n, (100-n)//10, len(delta), max(delta, default=0), sep="\t")
+PY
+    done
+    echo "checked $key"
+done
+awk 'NR>1 {
+    if (NF!=7 || $4!=101-$3 || $5!=(100-$3)/10 || $6!=0 || $7!=0) {
+        print "failed continuation", $0 >"/dev/stderr"
+        exit 1
+    }
+} END {if (NR!=25) exit 1}' "$run/results.tsv"

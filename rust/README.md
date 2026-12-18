@@ -499,7 +499,7 @@ The two-site models under `sample_inputs/clathrin_invitro_invivo/invivo` and the
 
 The model at `sample_inputs/clathrin_pioneer/test/parmscross.inp` combines the two direct carrier binders from the axial network with the indirect seven-site partner. It has 292 explicit bodies and 10,000 carriers. Use the commands above with the new path. Keep the same directory for all five templates. Its parent directory has a different `ap2.mol` with no `ae` site, so default lookup for the parent input returns an error at line 110. See [selecting a complete template directory](#selecting-a-complete-template-directory) to select the test set explicitly.
 
-For surface products with one common macroscopic release rate, conversion to intrinsic units can give slightly different values for different association rates. The serial population routine uses the first value and requires the others to be within 1% of it. Rust checks this during input validation. Each association retains its own rate and conditions. A conditional adapter rule retains its geometry if followed by an unconditional zero-rate default with different angles. For a later row that supplies only rates, serial conversion uses the initial 1 nm radius before inheriting the product geometry. The encounter itself still uses the product radius. The 500-bin transition matrix is included in the v14 restart. Use PBS for full populations.
+For surface products with one common macroscopic release rate, conversion to intrinsic units can give slightly different values for different association rates. The serial population routine uses the first value and requires the others to be within 1% of it. Rust checks this during input validation. Each association retains its own rate and conditions. A conditional adapter rule retains its geometry if followed by an unconditional zero-rate default with different angles. For a later row that supplies only rates, serial conversion uses the initial 1 nm radius before inheriting the product geometry. The encounter itself still uses the product radius. The 500-bin transition matrix is included in the v14 restart. See [five-type serial restarts](#five-type-serial-restarts) for C++ exchange. Use PBS for full populations.
 
 ### Two rigid binders and a free linear partner
 
@@ -1158,7 +1158,7 @@ effects of reloading C++ from those of changing writers.
 
 Use native snapshots for side anchors, multiple anchors per body,
 population changes, cluster overlap checks, spherical multi-rule
-surfaces, five-type networks and surface transition tables.
+surfaces and unsupported transition tables.
 
 ### Conditional adapter restarts
 
@@ -1192,14 +1192,58 @@ templates together with the matching text and binary checkpoint
 pair. Prefer `restart.rsdat` for exact Rust continuation.
 The [adapter checks](reports/09c49ae179c4/README.md) use the serial
 neighbor order, a reflecting box, fixed counts and stateless sites.
-Models with active surface transition tables or cluster checks still
-require a native snapshot.
+For this three-type adapter, active transition tables and cluster
+checks still require a native snapshot.
+
+### Five-type serial restarts
+
+Serial exchange supports the fixed, stateless box model in
+`sample_inputs/clathrin_pioneer/test/parmscross.inp`. The two direct
+anchors are on `f` and `ap2`. The fifth type, `clat`, can record
+component transitions. Both the native v14 checkpoint and the serial
+text retain the transition matrix, lifetimes and component clocks.
+Use the same five templates on import. A different model with 17
+products and a direct anchor on the second soluble type is outside
+this exchange path.
+
+One product can have several conditional rates. A common macroscopic
+release rate can produce different intrinsic rates after conversion.
+The serial writer preserves each reverse row separately. The population
+sampler still uses the first rate as in the original program.
+
+For a quick check from the repository root after
+`cargo build --locked --offline -j1`, resume just after a `clat`
+join. Only two `clat` bodies are present. The small fixture and matching
+template use four bins to keep the test lightweight. Keep the original
+500 bins for the full model and run it under PBS.
+
+```bash
+work=$(mktemp -d)
+templates=sample_inputs/clathrin_pioneer/test
+cp "$templates"/{p,f,e,ap2}.mol "$work/"
+sed 's/transitionMatrixSize = 500/transitionMatrixSize = 4/' "$templates/clat.mol" >"$work/clat.mol"
+d=rust/tests/fixtures/serial_cross
+target/debug/nerdss-rs -f rust/reports/ccdd768ba5fc/join12.inp \
+    --template-dir "$work" --serial-neighbors \
+    --import-cpp "$d/join12-1.txt" --cpp-rng "$d/join12-1.bin" \
+    --until 2 --export-cpp --out "$work/resume"
+cmp "$d/join12-2.bin" "$work/resume/rng_state"
+tail -n +3 "$work/resume/final_coords.xyz" | cmp - "$d/join12-2.xyz.txt"
+```
+
+Use the corresponding `restart.dat` and `rng_state` from the same
+update for C++ exchange. For exact Rust continuation across modes
+use `restart.rsdat` with the same input and neighbor setting. The
+[comparison report](reports/ccdd768ba5fc/README.md) documents the
+stock reader's RNG behavior and known six-decimal crossings.
+`--serial-neighbors` is for comparison with the original program.
+It may omit contacts found by the default search.
 
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
-- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts) and [conditional adapters](#conditional-adapter-restarts).
+- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts) and [five-type assemblies](#five-type-serial-restarts).
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.

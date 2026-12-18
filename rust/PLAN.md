@@ -119,24 +119,29 @@ and the output headers even when no data rows are present.
 
 ### Next serial checkpoint tests
 
-1. For [five types](TESTING.md#five-type-network) use PBS 312107 and
-   the [isolated reader experiment](reports/09c49ae179c4/README.md#five-type-experiment).
-   Preserve each conditional row's intrinsic release rate separately
-   from the first rate used in population sampling. Test the `tt`
-   fallback specifically. At reaction record 848 the first row is
-   1.0002653992808688 and the fallback is 1.0. Check all 17 products,
-   allow a table only on the supported partner and keep the native
-   v14 format. Retain the rejection of unsupported combinations.
-2. Move the validated changes into the shared solver with corruption
-   tests for row-specific rates, table dimensions, lifetime lists,
-   component clocks and product indices. Extend the one-update probe
-   to all 350 checkpoints, both Rust resume paths, independent fresh
-   exports and five execution modes. Compare full precision at any
-   last-digit crossings. Use PBS for the 500-bin tables, the original
-   population and all reader matrices.
-3. Keep side anchors, v15 multiple anchors per body, surface clusters
-   and changing populations separate until each has matching stock
-   restart controls. Retain native snapshots for those cases.
+The [five-type exchange](reports/ccdd768ba5fc/README.md) is now in
+the shared solver at `ccdd768`. Preserve the native v14 format and
+the distinction between the first sampled rate and the intrinsic
+release rate serialized for each conditional row. Use the 350 imports,
+105 three-way C++ reloads, 175 mode comparisons and six 100-step
+controls as regression tests. The stock restart RNG and last-digit
+coordinate exceptions are documented in the report.
+
+1. Start with the [six-site thin box](TESTING.md#six-site-thin-box).
+   Inspect the serial side-anchor layout in PBS 312084 and retain
+   the native `side_anchor` dynamics. Add small reader and corruption
+   fixtures before enabling serial exchange. Cover all 19 two-body
+   controls through update 10 and compare stock restarts at 1, 2 and 5.
+2. Compare the four 200-body controls through update 9 separately.
+   At update 10 the original leaves sites 8d and 14d only 0.857508 nm
+   apart. Rust resamples to 2.390756 nm and advances the GSL cursor
+   from 253 to 281. Trace the C++ rejection decision before changing
+   dynamics. Keep the pinned hashes and the 1 nm exclusion check.
+   Run full tables, populations and replay matrices on PBS.
+3. Validate v15 multiple anchors per body, surface clusters and
+   changing populations separately using original restart controls.
+   Independent work remains on high rates, long-time statistics and
+   reducing duplicate work across MPI ranks.
 
 ### Parallel validation checkpoints
 

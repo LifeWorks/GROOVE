@@ -1,0 +1,107 @@
+#!/bin/bash
+#PBS -N nerdss-5long
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+# Check the same fixed templates over ten 10-step intervals.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+for job in "${SOURCE_JOB:?}" "${FIVE_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+cpp="$root/$SOURCE_JOB/bin/nerdss"
+serial="$root/$FIVE_JOB/cargo/release/nerdss-rs"
+grep -Fq "$(sha256sum "$cpp")" "$root/$FIVE_JOB/job.log"
+sha256sum "$cpp" "$serial"
+source_dir="$root/$FIVE_JOB/source"
+(cd "$source_dir" && sha256sum --quiet --strict --check ../manifest.sha256)
+diff -qr "$source_dir/rust/src" rust/src
+cp rust/pbs/five_type_long.pbs "$run/"
+printf 'case\tseed\tstep\trng\tcounts\tpairs\ttransitions\txyz_rows\tchanged_rows\tmax_nm\timport\n' >"$run/results.tsv"
+for key in join12-123 cycle13-123 cycle22-123 leg1break-123 population-17 population-123;do
+    name=${key%-*}
+    seed=${key##*-}
+    src="$source_dir/$name"
+    mkdir "$run/$key"
+    cd "$run/$key"
+    cp "$src"/*.mol .
+    sed -E 's/nItr = 11$/nItr = 101/;s/transitionWrite = 3000000$/transitionWrite = 10/;s/checkPoint = 1$/checkPoint = 10/;s/restartWrite = 10$/restartWrite = 100/' "$src/cpp.inp" >model.inp
+    grep -q 'nItr = 101$' model.inp
+    grep -q 'transitionWrite = 10$' model.inp
+    init=(-s "$seed")
+    if [[ -f $src/start.txt ]];then cp "$src/start.txt" .;init+=(-c start.txt);fi
+    timeout 240s "$cpp" -f model.inp "${init[@]}" >cpp.log 2>&1
+    grep -Fxq 'End simulation' cpp.log
+    opts=(-f model.inp --serial-neighbors)
+    "$serial" "${opts[@]}" "${init[@]}" --export-cpp --out full
+    "$serial" "${opts[@]}" "${init[@]}" --until 50 --out first
+    "$serial" "${opts[@]}" -r first/restart.rsdat --out last
+    cmp full/restart.rsdat last/restart.rsdat
+    for n in {10..100..10};do
+        if ! "$serial" "${opts[@]}" --import-cpp "RESTARTS/restart$n.dat" --cpp-rng "RESTARTS/rng_state$n" --until "$n" --export-cpp --out "$n" >"$n.log" 2>&1;then
+            echo "failed import $key $n"
+            tail -1 "$n.log"
+        fi
+    done
+    python3 - "$name" "$seed" >>"$run/results.tsv" <<'PY'
+import math
+from pathlib import Path
+import sys
+
+def rows(folder, name, skip=0):
+    return (Path(folder)/name).read_bytes().splitlines()[skip:]
+
+def tables(folder):
+    lines = rows(folder, "transition_matrix_time.dat")
+    return [lines[i:i+1505] for i in range(0, len(lines), 1505)]
+
+name, seed = sys.argv[1:]
+ref, rust = tables("DATA"), tables("full")
+if len(ref) == 12 and ref[-1] == ref[-2]:
+    ref.pop()
+if len(ref) != 11 or len(rust) != 11:
+    raise ValueError((len(ref), len(rust)))
+xyz = [rows(d, "trajectory.xyz") for d in ("DATA", "full")]
+width = int(xyz[0][0]) + 2
+for step in range(10, 101, 10):
+    path = Path(str(step))
+    rng = Path("RESTARTS") / f"rng_state{step}"
+    original = rng.read_bytes()
+    i = step//10
+    a, b = [lines[step*width+2:(step+1)*width] for lines in xyz]
+    if len(a) != width-2 or len(b) != len(a):
+        raise ValueError(step)
+    delta = []
+    for x, y in zip(a, b):
+        if x == y:
+            continue
+        if x.split()[0] != y.split()[0]:
+            raise ValueError(step)
+        delta.append(math.dist(list(map(float, x.split()[1:])), list(map(float, y.split()[1:]))))
+    ok = ((path/"restart.dat").exists() and (path/"rng_state").read_bytes() == original and
+          rows(path, "final_coords.xyz", 2) == a and tables(path) == [ref[i]])
+    flags = [original == (Path("full")/rng).read_bytes(),
+             *(rows("DATA", f, 1)[step] == rows("full", f, 1)[step]
+               for f in ("copy_numbers_time.dat", "bound_pair_time.dat")), ref[i] == rust[i]]
+    print(name, seed, step, *map(int, flags), len(a), len(delta), max(delta, default=0), int(ok), sep="\t")
+PY
+    echo "checked $key"
+done
+awk 'NR>1 {
+    if (NF!=11 || $4!=1 || $5!=1 || $6!=1 || $7!=1 || $8<=0 || $9!=0 || $10!=0 || $11!=1) {
+        print "failed sample", $0 >"/dev/stderr"
+        exit 1
+    }
+    n++
+} END {print "imports",n; if (NR!=61 || n!=60) exit 1}' "$run/results.tsv"

@@ -965,9 +965,10 @@ The 37 controls include the original population, six independent joins and six c
 
 ### Five-type network
 
-For the separate serial import and re-export experiment see the
-[reader probe](reports/09c49ae179c4/README.md#five-type-experiment).
-The following commands test the existing solver and native restarts.
+See [five-type serial restarts](#five-type-serial-restarts) for the
+full exchange tests and the [earlier probe](reports/09c49ae179c4/README.md#five-type-experiment)
+for the original release-rate mismatch. The following commands test
+the forward solver and native restarts.
 
 ```sh
 qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/cross.pbs
@@ -1741,6 +1742,57 @@ symbol names still differed. The package comparison checks both archive
 bytes and the results of resuming a two-rank planar simulation. It also
 matches the named series selected from the rank histograms with the
 global serial histogram and the summed rank count columns.
+
+### Five-type serial restarts
+
+The [CLI example](README.md#five-type-serial-restarts) and these quick
+checks run from the repository root. The two `clat` copies in the
+largest offline case need only the first two bins. The extractor
+keeps four and checks that every omitted entry is empty or zero.
+It keeps the remaining C++ text, GSL bytes and next XYZ rows.
+
+```bash
+cargo test --offline --locked -j1 --test coupled serial_cross -- --test-threads=1
+python3 -B rust/pbs/test_five_type.py
+bash rust/reports/ccdd768ba5fc/verify.sh
+```
+
+The tests cover `leg1held`, `join12`, `cycle13` and `bridge_join`.
+Compare the next lifetime and matrix rows after direct import,
+native resume and serial re-import. Mutate the `tt` fallback, width,
+matrix shape, impossible sizes, fractional durations, component clock,
+product ID and shared counts. A separate 17-product dual-binder
+model must fail export before creating an output directory.
+
+For full coverage use PBS, a completed serial reference job and its
+`cross.pbs` traces. Keep the original 500 bins. Replace job IDs below
+with the corresponding successful jobs from the same core sources.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/cross.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,CROSS_JOB=312107.bcm11 rust/pbs/five_type.pbs
+qsub -q kevlishvili -v REVISION=$(git rev-parse HEAD) rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+qsub -q kevlishvili -W depend=afterok:315283.bcm11:315284.bcm11:315279.bcm11 -v DIMERS_JOB=315279.bcm11,RAYON_JOB=315283.bcm11,HYBRID_JOB=315284.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,FIVE_JOB=315279.bcm11 rust/pbs/five_type_long.pbs
+qsub -q kevlishvili -v FIVE_JOB=315279.bcm11,LONG_JOB=315294.bcm11 rust/pbs/five_type_resume.pbs
+```
+
+`five_type.pbs` runs seven single-thread cases concurrently. The
+comparison checks each imported update through step 10, the three-way
+stock reader at steps 1, 2 and 5, and every saved table. The parallel
+job uses the matrix as `DIMERS_JOB`. The longer job runs six controls
+to step 100, samples tables and RNG every ten steps, and checks native
+recovery at step 50. After it succeeds, set `LONG_JOB` to its ID and
+use the same `FIVE_JOB` for both long scripts. The archived pair used
+315277 with the same solver sources as 315279. Check every frame of
+each fresh run, then continue from steps 10, 50 and 90 by direct
+import, native resume and serial re-import. The Python tests reject
+unlisted rounding changes and corrupt duplicate frames.
+See [the archive](reports/ccdd768ba5fc/README.md)
+for measured differences. To check the local PBS results and regenerate
+the small fixtures in a temporary directory run the archive verifier
+with `--local`.
 
 ### Conditional adapter restarts
 
