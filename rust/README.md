@@ -1113,8 +1113,12 @@ modes. C++ text stores absolute positions and a temporary carrier
 at slot zero. Rust stores offsets, the attachment of each body and
 the shared capacity. The writer places the temporary carrier at the
 wall before the next projection. C++ can consume different draws on
-restart even with its original files. The [comparison report](reports/a25ef3f7b344/README.md)
-separates that effect from differences between writers.
+restart even with its original files. The [comparison report](reports/4e1605fdfe04/README.md)
+separates that effect from differences between writers. When a pair
+has just attached and has yet to bind, regenerate independently
+produced serial files from before `4e1605f` if possible. Older files
+can place both binding sites exactly in the same plane and change the
+original reader's rotation direction.
 
 Use native snapshots for indirect or gated surface networks, multiple
 anchors per body, population changes, cluster overlap checks and

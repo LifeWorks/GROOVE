@@ -1740,14 +1740,15 @@ global serial histogram and the summed rank count columns.
 
 ### Implicit dimer restarts
 
-Run the two offline checks from the repository root. They use unedited
+Run the three offline checks from the repository root. They use unedited
 stock C++ text (including NUL state names), LP64 GSL state and the next
-printed frame for a rod and three rotating-body cases. The second check
+printed frame for a rod and three rotating-body cases. The planar check also verifies a join just after two captures.
+The corruption check
 mutates individual fields and requires import to fail.
 
 ```bash
 cargo test --offline --locked -j1 --test coupled serial_implicit_dimers -- --test-threads=1
-bash rust/reports/a25ef3f7b344/verify.sh
+bash rust/reports/4e1605fdfe04/verify.sh
 ```
 
 For the full comparison, first generate the serial reference inputs
@@ -1763,7 +1764,7 @@ qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,PLANAR=1 rust/pbs/surface_pair.pb
 qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,RODS_JOB=311633.bcm11,CAPTURE_JOB=311635.bcm11,PLANAR_JOB=312048.bcm11,BODY_JOB=312044.bcm11 rust/pbs/implicit_dimers.pbs
 qsub -q kevlishvili -v REVISION=$(git rev-parse HEAD) rust/pbs/rayon.pbs
 qsub -q kevlishvili rust/pbs/hybrid.pbs
-qsub -q kevlishvili -W depend=afterok:314867.bcm11:314868.bcm11:314877.bcm11 -v DIMERS_JOB=314877.bcm11,RAYON_JOB=314867.bcm11,HYBRID_JOB=314868.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -W depend=afterok:314888.bcm11:314889.bcm11:314901.bcm11 -v DIMERS_JOB=314901.bcm11,RAYON_JOB=314888.bcm11,HYBRID_JOB=314889.bcm11 rust/pbs/assembly_types_parallel.pbs
 ```
 
 Use the same core sources throughout. The mode comparison checks the
@@ -1788,9 +1789,11 @@ a pair that reaches the plane on step 1 and joins on step 2.
    normally, 5, 8 and 9 for `soluble` and 2, 5 and 8 for `planar`.
    The additional `soluble` replays from updates 1 and 2 shorten
    `numItr` identically in all three copies to end at update 8. Keep
-   these separate from full-length comparisons. Only the independent
-   Rust start from step 2 has a known rounding difference there.
-   For both named rounding cases the script checks the exact row,
+   these separate from full-length comparisons. For `soluble`, the
+   independent Rust start at update 2 has a known rounding difference
+   at update 8. For `planar`, the independently generated checkpoint
+   from update 2 changes the printed terminal x coordinate of a
+   spectator site. In all three cases the script checks the exact row,
    component, six-place output and a maximum distance of 5e-9 nm per
    changed coordinate in the full-precision text file.
 4. Import at step 1, write native and serial files at step 8 and resume
@@ -1808,13 +1811,13 @@ of reference files. It exercises all four permutations of the two
 rod site lists with three reaction scenarios apiece.
 
 ```bash
-qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,DIMERS_JOB=314877.bcm11 rust/pbs/implicit_planar_restart.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,DIMERS_JOB=314901.bcm11 rust/pbs/implicit_planar_restart.pbs
 qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_order.pbs
 qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,ORDER_JOB=312003.bcm11 rust/pbs/implicit_dimers.pbs
-qsub -q kevlishvili -W depend=afterok:314867.bcm11:314868.bcm11:314880.bcm11 -v DIMERS_JOB=314880.bcm11,RAYON_JOB=314867.bcm11,HYBRID_JOB=314868.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -W depend=afterok:314888.bcm11:314889.bcm11:314895.bcm11 -v DIMERS_JOB=314895.bcm11,RAYON_JOB=314888.bcm11,HYBRID_JOB=314889.bcm11 rust/pbs/assembly_types_parallel.pbs
 ```
 
-The [archived results](reports/a25ef3f7b344/README.md) also include the
+The [archived results](reports/4e1605fdfe04/README.md) also include the
 source hashes. Add `--local` to the verifier to check retained PBS jobs.
 
 ### Single-rule implicit surface restarts

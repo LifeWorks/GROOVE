@@ -66,8 +66,9 @@ this test. The [shared-site controls](reports/724e084b52be/README.md)
 allow competing partners and check the chosen product against both ends
 of each link and its sampling list. Repeat the seed 17 and 123
 collision checks when changing association or motion. Repeat the
-[fixed implicit dimer checks](reports/a25ef3f7b344/README.md) for
-v10, including both empty and labeled observable tables. For v14
+[fixed implicit dimer checks](reports/4e1605fdfe04/README.md) for
+v10, including both empty and labeled observable tables. Repeat the
+slow step-1 planar restart when changing short-arm capture geometry. For v14
 next check indirect attachment, product-specific sampling order and
 all 60 event bins. Handle multiple anchors in v15 separately. For
 each extension distinguish uninterrupted trajectories from paired
@@ -75,6 +76,35 @@ C++ continuations and keep longer population controls. Track
 [the sampled trajectory results](reports/9b2425ae5ec2/README.md)
 independently of same-step checkpoint readability. Verify every new
 change against both continuous and resumed Rust runs.
+
+### Next serial checkpoint tests for v14
+
+Use `surface_network.pbs` with reference `311340.bcm11`. The retained
+stock data are under `target/pbs/312062.bcm11`. These are acceptance
+targets for the next extension. The v10 reader still rejects this
+network.
+
+1. In `carry` compare updates 5 and 6. Both have one `ef` bond and
+   slot 2 in that product's sampling list. The second adds one `fp`
+   capture. Free capacity goes from 6000 to 5999. The indirect `e`
+   member shares the component motion but consumes no carrier.
+   Check one anchor, component members 2 and 1, in-plane diffusion
+   0.48, and a new entry in the second mixed bin. Keep all 20 columns
+   of each dimension in v14.
+2. Preserve each auxiliary condition in declaration order. Product
+   `tt` on `e(eh)` and `e(ee)` has rate 100 with `cc` occupied and
+   the reciprocal site free on both ends, then an unconditional zero
+   fallback. Absolute species IDs for `cc`, `eh` and `ee` are 5, 6 and
+   9. Derive them from template widths. The two-site shortcut in
+   `legacy_binary.rs` cannot encode this record.
+3. Check `chain` update 3. Its four links produce three joins and
+   one loop. `ee` and `tt` each count two links. Their ordered sampling
+   lists contain `2 4` and `2 5` respectively. Reject a wrong product
+   even when the total number of links is correct. Check that the
+   loop leaves the join count unchanged.
+4. Confirm the next GSL file, event rows, observable counts and XYZ,
+   then repeat after native and serial export. Run full stock reloads
+   and cross-mode tests through PBS as for the v10 cases above.
 
 ### Parallel validation checkpoints
 

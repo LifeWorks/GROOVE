@@ -37,7 +37,7 @@ does not establish the others.
 | [Primary inventory](TESTING.md#all-validation-inputs-at-original-population-sizes) | All 23 validation inputs ran through 10 updates at original population sizes, with serial, MPI and split-run checks. | A [four-seed restart comparison](TESTING.md#planar-point-selection-and-longer-continuation) covers 200 updates per case. Full Rust runs also cover [two-state switching](TESTING.md#full-two-state-schedule) and [source and removal](TESTING.md#full-source-and-removal-schedule). Other long-run distributions require separate evidence. |
 | [Secondary inventory](TESTING.md#secondary-inventory-execution) | Of 68 entries, 66 ran through a split at the first or second update. These include 55 direct loads, five additions and six explicit historical choices. | One parent input has missing templates and conflicting rates. A rate-only file lacks a matching base. Neither can be treated as a complete runnable model. |
 | [Serial checkpoint exchange](TESTING.md#several-independent-point-types) | Fixed independent points including [mixed planar and bulk populations](TESTING.md#independent-bulk-and-planar-points) and [rigid bodies](TESTING.md#independent-rigid-restarts), [planar capture-step imports](TESTING.md#importing-at-the-instant-of-capture), selected [population changes](TESTING.md#spherical-population-checkpoints) and [reversible pairs](TESTING.md#explicit-plane-pair-restarts) including [labeled sites](TESTING.md#labeled-point-pair-checkpoints) and [coupled state changes](TESTING.md#coupled-point-restart-exchange) have bidirectional tests. These also cover [single-rule implicit surfaces](TESTING.md#single-rule-implicit-surface-restarts) and [two-site chains and rings](TESTING.md#two-site-assembly-restarts) including [three types, three products and transition histories](TESTING.md#typed-two-site-restarts). | Two-site exchange requires fixed populations and distinct endpoints within each product. Conditional rules for one product must share a release rate and loop factor. General C++ assemblies, larger implicit-surface networks and C++ rank checkpoints require other formats. Continue those Rust runs with native snapshots. |
-| [Fixed implicit dimers](reports/a25ef3f7b344/README.md) | Rods or rotating bodies in a box with one shared carrier type, one soluble dimer product and one direct anchor per particle. The writer preserves separate capture and pair counts, symmetric rates and labels. | Fixed populations and stateless sites only. Use native checkpoints for indirect networks, multiple anchors, spherical multi-rule models, transition tables and cluster overlap checks. |
+| [Fixed implicit dimers](reports/4e1605fdfe04/README.md) | Rods or rotating bodies in a box with one shared carrier type, one soluble dimer product and one direct anchor per particle. The writer preserves separate capture and pair counts, symmetric rates and labels. | Fixed populations and stateless sites only. Use native checkpoints for indirect networks, multiple anchors, spherical multi-rule models, transition tables and cluster overlap checks. |
 | [Competing two-site partners](reports/724e084b52be/README.md) | Two products compete for the same site. Both products are exercised as the winner. Four cases passed 40 imports and 12 three-way C++ continuations. | Fixed populations in a box. All 3,003 frames of three 300-particle runs had identical printed XYZ rows and counts with `--serial-neighbors`. Identical endpoints and arbitrary networks remain unverified. |
 | [Conditional two-site rates](reports/43bc84b50f71/README.md) | Six conditional cases cover ordered rate rows, auxiliary sites and a change of mobility and rate after binding. 60 imports and 18 three-way C++ restarts passed. | Three 300-particle runs with the serial neighbor option. Shared-site competition and general reaction networks remain outside this test. |
 | [Three-type two-site runs](reports/9b2425ae5ec2/README.md) | All 60 sampled GSL states and transition tables matched. Counts agreed across 6,006 frames. All 60 sampled C++ imports and all six native midpoint restarts passed. | Six 1,000-step trajectories with the C++ neighbor option. 371 of 11,702,691 XYZ rows differed by up to 1.415e-6 nm in Euclidean distance. No all-seed or long-time guarantee. |
@@ -77,10 +77,14 @@ decimal reference within 5.26e-16.
   C++ produced the same result with both writers. Its final RNG state
   differed from uninterrupted C++ in all 60 cases. Rust imports matched
   the uninterrupted reference on all 200 short continuations.
-- For [fixed implicit dimers](reports/a25ef3f7b344/README.md), the
-  63 full three-way C++ continuations agreed across writers. Only
-  one preserved the uninterrupted C++ RNG. For exact continuation
-  within Rust keep `restart.rsdat` and the same neighbor setting.
+- For [fixed implicit dimers](reports/4e1605fdfe04/README.md), the
+  compare uninterrupted C++ with stock reloads separately from writer
+  compatibility. All 102 converted pairs reproduced the original
+  reader's trajectory. Only 1 of the 102 stock restarts preserved
+  the RNG state of uninterrupted C++.
+  The [rounding table](reports/4e1605fdfe04/rounding.tsv) identifies
+  every allowed printed difference. For exact continuation within
+  Rust keep `restart.rsdat` and the same neighbor setting.
 - In the [C++ MPI control](TESTING.md#c-mpi-reference), 15 of 16 four-rank
   runs changed a fixed population. Rust retained all 108 IDs. Duplicating
   those particles would violate the ownership invariant.
