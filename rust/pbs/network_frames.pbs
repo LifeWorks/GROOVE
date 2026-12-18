@@ -1,0 +1,105 @@
+#!/bin/bash
+#PBS -N nerdss-v14audit
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+# Independently audit every saved step in the completed v14 matrices.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+hostname
+git rev-parse HEAD
+cp rust/pbs/network_frames.pbs "$run/"
+cd "$run"
+for job in "${NETWORK_JOB:?}" "${AXIAL_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "../$job/job.log")" = exit=0
+    (cd "../$job/source" && sha256sum --check --quiet --strict ../manifest.sha256)
+done
+diff -qr "../$NETWORK_JOB/source/rust/src" "../$AXIAL_JOB/source/rust/src"
+cp "../$NETWORK_JOB/source/rust/pbs/compare_network_xyz.py" .
+python3 -B - "$NETWORK_JOB" "$AXIAL_JOB" <<'PY'
+from decimal import Decimal
+from pathlib import Path
+import sys
+from compare_network_xyz import positions
+
+def frames(path):
+    lines = path.read_bytes().splitlines(keepends=True)
+    width = int(lines[0]) + 2
+    if len(lines) % width:
+        raise ValueError(path)
+    return [lines[i:i+width] for i in range(0, len(lines), width)]
+
+def check_carry(source, path, ref, got):
+    # Step 8, third site of the first f, y only. Check the full
+    # coordinate in both text snapshots and every other byte.
+    expected = ref.copy()
+    expected[5] = ref[5].replace(b" -9.052687 ", b" -9.052688 ")
+    if expected != got or ref == expected:
+        raise ValueError(path)
+    a, b = (Decimal(positions(p, 8)[3][1].decode()) for p in (source, path))
+    if (abs(a-b) > Decimal("4e-10") or f"{a:.6f}" != "-9.052687"
+            or f"{b:.6f}" != "-9.052688"):
+        raise ValueError((path, a, b))
+    return a, b
+
+differences = []
+failed = 0
+with open('frames.tsv', 'w') as out:
+    print('family', 'case', 'step', 'frames', 'rng', 'stock_rng', sep='\t', file=out)
+    for family, job, count in [('network', sys.argv[1], 19), ('axial', sys.argv[2], 28)]:
+        root = Path('..') / job
+        rows = (root / 'results.tsv').read_text().splitlines()[1:]
+        models = [row.split()[0] for row in rows if row.split()[1:] == ['1', '0']]
+        if len(set(models)) != count or len(models) != count:
+            raise ValueError(job)
+        for case in models:
+            source = root / 'source' / case
+            ref = frames(source / 'trajectory.xyz')
+            if len(ref) != 12 or ref[-2] != ref[-1]:
+                raise ValueError(case)
+            ref.pop()
+            rng = {n: (source / 'RESTARTS' / f'rng_state{n}').read_bytes() for n in range(1, 11)}
+            for start in range(1, 11):
+                d = root / case / str(start)
+                direct = None
+                for mode in ('direct', 'native', 'round'):
+                    path = d / mode
+                    xyz = frames(path / 'trajectory.xyz')
+                    if direct is None:
+                        direct = xyz
+                    if len(xyz) != 11-start or xyz != direct:
+                        raise ValueError(path)
+                    for n, frame in enumerate(xyz, start):
+                        if frame != ref[n]:
+                            if family == 'network' and case == 'carry' and 2 <= start <= 5 and n == 8:
+                                a, b = check_carry(source, path, ref[n], frame)
+                                differences.append((case, start, mode, n, a, b))
+                            else:
+                                failed += 1
+                                print('XYZ mismatch', path, n)
+                        if n > start and (path / 'RESTARTS' / f'rng_state{n}').read_bytes() != rng[n]:
+                            failed += 1
+                            print('GSL mismatch', path, n)
+                stock = 0
+                if (d / 'original').is_dir():
+                    for n in range(start+1, 11):
+                        file = Path('RESTARTS') / f'rng_state{n}'
+                        a = (d / 'original' / file).read_bytes()
+                        if any((d / mode / file).read_bytes() != a for mode in ('exported', 'generated')):
+                            failed += 1
+                            print('stock GSL mismatch', d, n)
+                        stock += 1
+                print(family, case, start, 11-start, 10-start, stock, sep='\t', file=out)
+with open('carry.tsv', 'w') as out:
+    print('case', 'start', 'mode', 'step', 'original_y', 'resumed_y', sep='\t', file=out)
+    for row in differences:
+        print(*row, sep='\t', file=out)
+print('rounded rows', len(differences), 'mismatches', failed)
+sys.exit(int(failed != 0))
+PY

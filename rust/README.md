@@ -94,7 +94,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site assemblies, single-rule implicit surfaces and fixed implicit dimers. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site assemblies, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -466,7 +466,7 @@ cmp "$work/rest/restart.rsdat" "$work/full/restart.rsdat"
 
 The indirect partner can form a symmetric pair, join the directly anchored body or connect two existing pairs. The connector needs both symmetric sites occupied and the complementary tips free. Its final zero-rate rule inherits the earlier geometry and label. Both variants must have the same release rate. A second direct link between the same particles is excluded in these models and in serial neighbor mode. Longer cycles can close without moving the component or counting another component merger. Native bulk assembly retains support for parallel bonds.
 
-Only direct captures consume a carrier. Checkpoints for this mixed network use v14, with the same pose and history fields as v10. The event row has 20 bins each for 3D, mixed and planar events, followed by four rejection counters and the history length. Other v10 models retain their original row width. Mobile members inherit planar motion from the component. A join that would tilt an existing anchor is rejected. The short controls do not establish parity for arbitrary multi-anchor projections or the full 50 million iteration schedule.
+For serial exchange see [indirect and axial restarts](#indirect-and-axial-restarts). Only direct captures consume a carrier. Checkpoints for this mixed network use v14, with the same pose and history fields as v10. The event row has 20 bins each for 3D, mixed and planar events, followed by four rejection counters and the history length. Other v10 models retain their original row width. Mobile members inherit planar motion from the component. A join that would tilt an existing anchor is rejected. The short controls do not establish parity for arbitrary multi-anchor projections or the full 50 million iteration schedule.
 
 ### A second direct binder with collinear sites
 
@@ -1120,16 +1120,50 @@ produced serial files from before `4e1605f` if possible. Older files
 can place both binding sites exactly in the same plane and change the
 original reader's rotation direction.
 
-Use native snapshots for indirect or gated surface networks, multiple
-anchors per body, population changes, cluster overlap checks and
-spherical multi-rule surfaces. This exchange path also excludes
-transition tables for implicit dimers.
+### Indirect and axial restarts
+
+Serial exchange also covers the fixed, stateless box networks in
+`clathrin_pioneer/fel` and `fela`. The latter adds a second direct
+binder with collinear sites. An indirectly attached particle moves
+with the component. Only direct attachments use the shared carrier
+supply. Each body can have at most one direct anchor. The checkpoint
+keeps each product's sampling order, conditional rates, labels, loop
+count and all 60 event bins.
+
+This example resumes `carry` at update 5. Update 6 keeps the `ef`
+bond and captures the component with one `fp` bond. Free capacity
+falls from 6,000 to 5,999. Run from the repository root after
+`cargo build --locked --offline -j1`.
+
+```bash
+d=rust/tests/fixtures/serial_network
+model=rust/tests/fixtures/surface_network/carry.inp
+templates=sample_inputs/clathrin_pioneer/fel
+work=$(mktemp -d)/resume
+target/debug/nerdss-rs -f "$model" --template-dir "$templates" --serial-neighbors \
+    --import-cpp "$d/carry-5.txt" --cpp-rng "$d/carry-5.bin" \
+    --until 6 --export-cpp --out "$work"
+cmp "$d/carry-6.bin" "$work/rng_state"
+tail -n +3 "$work/final_coords.xyz" | cmp - "$d/carry-6.xyz.txt"
+```
+
+Use the same input, templates and neighbor setting when resuming
+`restart.rsdat`. The example uses `--serial-neighbors` to compare with
+the original executable. That setting can omit reachable contacts.
+The GSL file carries no step number. Keep each pair together and use
+native checkpoints for exact Rust continuation. The
+[comparison report](reports/823eb50c694f/README.md) separates the
+effects of reloading C++ from those of changing writers.
+
+Use native snapshots for side anchors, multiple anchors per body,
+population changes, cluster overlap checks, spherical multi-rule
+surfaces, five-type networks and surface transition tables.
 
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
-- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) and [fixed implicit dimers](#implicit-dimer-restarts) with complete association counters.
+- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and [selected v14 networks](#indirect-and-axial-restarts) with complete association counters.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.

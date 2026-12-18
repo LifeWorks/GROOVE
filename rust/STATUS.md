@@ -1,6 +1,6 @@
 # 断点恢复记录
 
-当前求解器提交 4e1605f，见 [膜吸附后平面结合的方向修复](reports/4e1605fdfe04/README.md)。此前 a25ef3f 对应 [固定隐式膜二聚体存档交换](reports/a25ef3f7b344/README.md)。此前 724e084 对应 [同位点竞争与跨模式恢复](reports/724e084b52be/README.md)。此前 43bc84b 的 [条件反应和断点验证](reports/43bc84b50f71/README.md) 可独立复核。此前的 [多类型组装验证](reports/9b2425ae5ec2/README.md) 对应 9b2425a。1–64 核实测对应 8c93822，见 [并行验证报告](reports/8c938223ce1d/README.md)。路线为 Serial → Rayon → MPI + Rayon。根工作区和原 MPI 工作区不依赖 Rayon。按文末 P1–P6 和 TESTING.md 恢复，1–64 线程复现与性能实测均已完成。P0 是已测模型的串行基线，仓库整体仍有未验证范围。
+当前求解器提交 823eb50，见 [v14 间接结合与轴向伙伴的存档交换](reports/823eb50c694f/README.md)。此前 4e1605f 对应 [膜吸附后平面结合的方向修复](reports/4e1605fdfe04/README.md)。此前 a25ef3f 对应 [固定隐式膜二聚体存档交换](reports/a25ef3f7b344/README.md)。此前 724e084 对应 [同位点竞争与跨模式恢复](reports/724e084b52be/README.md)。此前 43bc84b 的 [条件反应和断点验证](reports/43bc84b50f71/README.md) 可独立复核。此前的 [多类型组装验证](reports/9b2425ae5ec2/README.md) 对应 9b2425a。1–64 核实测对应 8c93822，见 [并行验证报告](reports/8c938223ce1d/README.md)。路线为 Serial → Rayon → MPI + Rayon。根工作区和原 MPI 工作区不依赖 Rayon。按文末 P1–P6 和 TESTING.md 恢复，1–64 线程复现与性能实测均已完成。P0 是已测模型的串行基线，仓库整体仍有未验证范围。
 
 第 9au 阶段完成 P0 双位点链增长和断点恢复对照，盒内及球内固定数量的可逆点对（含部分耦合状态切换）已支持 C++ 检查点导入和写回。额外清单 68 份输入有 55 份独立模型和 5 份追加输入通过校验，另 3 份可用 --template，2 份需用 --legacy-copies 指定数量，1 份可用 --template-dir 明确选择测试目录。另有 1 份速率冲突和 1 份需要基础模型的续跑文件。VALIDATE_SUITE 模型校验 23/23，结构校验 23/23。点模型检查点为 v4，双站点为 v5，记录转移时为 v6，更多站点为 v7，单类型隐式面为 v8，显式膜定位为 v9，隐式膜定位为 v10，盒内添加后为 v11，独立移除池需存储抽样次序时为 v12，点对变更速率后为 v13，多类型隐式面网络为 v14，多锚点为 v15，显式面网络为 v16，隔室为 v17，变数量体相组装为 v18，显式平面状态为 v19，双来源为 v20，球内旋转网络为 v21，双位点球面杆为 v22。薄盒仍存在已记录的轨迹差异。完整仓库迁移仍在进行。基线是 `8159fc9`。原 C++ 源码、Makefile、CMake、MPI 入口和样例未改动。Rust 工作保存在本地 rust-rewrite 分支。退出后应回到同一工作区，先检查当前分支及未提交的改动。
 
@@ -11,11 +11,12 @@ git status --short --branch -uall
 git log -3 --oneline
 qstat -u fengs
 cat rust/PLAN.md rust/STATUS.md
-bash rust/reports/4e1605fdfe04/verify.sh
-cargo test --locked --offline -j1 --test coupled serial_implicit_dimers -- --test-threads=1
+bash rust/reports/823eb50c694f/verify.sh
+python3 -B rust/pbs/test_compare_network_xyz.py
+cargo test --locked --offline -j1 --test coupled serial_network -- --test-threads=1
 ```
 
-打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近的发布和跨模式记录见 `tail target/pbs/314886.bcm11/job.log` 和 `tail target/pbs/314902.bcm11/job.log`。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
+打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近的发布和跨模式记录见 `tail target/pbs/314919.bcm11/job.log` 和 `tail target/pbs/314930.bcm11/job.log`。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
 
 ## 独立粒子串行版基线
 
@@ -851,6 +852,20 @@ bash rust/reports/4e1605fdfe04/verify.sh --local
 cargo test --locked --offline -j1 --test coupled serial_implicit_dimers -- --test-threads=1
 ```
 
+## P0 v14 间接结合与轴向伙伴
+
+- 求解器 `823eb50` 支持固定数量、无状态、无转移表的 `fel` 和 `fela` 盒内模型与串行 C++ 双向交换。按模板宽度计算物种编号，保留辅助条件声明顺序、每种产物独立的抽样列表、观测量、环和三个维度的 60 个事件分箱。间接伙伴不额外消耗膜位点。原生格式与默认邻居搜索未改动。
+- `kevlishvili` 的 314917、314918 覆盖 47 个模型、470 次导入。所有末帧和 GSL 数据与原版连续运行一致。314929、314930 覆盖串行、Rayon 1/4、MPI 4 和混合 2×2，共 235 项通过，含跨模式恢复和混合模式回到串行。
+- 141 组三路原版续跑中，Rust 转存的轨迹与原版存档续跑全部一致，Rust 独立生成的有 125 组逐字节一致，另 16 组有六位小数打印差异。三个来源的随机数和四张表一致。原版读取自己的存档，仅 8 组的最终随机状态与连续原版相同。314915、314916 初查发现的差异已按样例、步、行和坐标逐项限制，详见[原始值](reports/823eb50c694f/rounding.tsv)。
+- 314931 逐帧检查发现 `carry` 从第 2–5 步恢复时，第 8 步首个 `f` 的第 3 个位点 y 值差异小于 3.45e-10 nm。314932 检查三种 Rust 路径各 2,585 帧和 2,115 个后续随机状态，并核对三种原版续跑各 1,034 个中间或末步 GSL 文件。仅允许该位点 4e-10 nm 内的已知舍入差异，Rust 各路径之间逐字节一致。
+- 314919 发布测试 506 项通过。314920 离线构建、314921 Rayon、314922 混合、314925 独立 MPI 以及 314923、314924、314926–314928 的旧版存档回归通过。本轮 PBS 作业均结束，原有 CI、PBS 日志改动及两个未跟踪文件保留。[报告](reports/823eb50c694f/README.md) 和 [复现步骤](TESTING.md#indirect-and-axial-restarts) 已归档。
+
+```bash
+bash rust/reports/823eb50c694f/verify.sh --local
+cargo test --locked --offline -j1 --test coupled serial_network -- --test-threads=1
+python3 -B rust/pbs/test_compare_network_xyz.py
+```
+
 ## 下一阶段
 
-P0 接下来扩展到 v14 多类型隐式膜网络。先用 312062 的 carry 第 5、6 步和 chain 第 3 步，见 [原版验收值](PLAN.md#next-serial-checkpoint-tests-for-v14)。从固定数量、无状态、无转移表的间接结合用例入手，核对原版的产物索引、各组分锚定数、间接结合的扩散和 60 个事件分箱。v15 多锚点、可变粒子数单独处理。还需长期分布验证与高反应速率误差分析。默认邻居搜索不变。P5 继续降低各进程重复抽样和中心化决策的开销。保留原 C++ 实现及既有未提交的 CI、PBS 日志改动和两个未跟踪文件。
+P0 继续[条件适配器和五类型网络](PLAN.md#next-serial-checkpoint-tests)。先对照 312097 的 arm1held_2、arm1gated_2 和 arm1break_2，再处理 312107 中 clat 的 500 级转移表。侧向锚点、v15 单体多锚点、簇重叠检查与可变粒子数分开验证。仍需长期分布与高反应速率误差分析。P5 继续减少各进程重复抽样和中心化决策。保留 C++ 实现，重计算仍走 PBS。

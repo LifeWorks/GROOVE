@@ -69,20 +69,20 @@ collision checks when changing association or motion. Repeat the
 [fixed implicit dimer checks](reports/4e1605fdfe04/README.md) for
 v10, including both empty and labeled observable tables. Repeat the
 slow step-1 planar restart when changing short-arm capture geometry. For v14
-next check indirect attachment, product-specific sampling order and
-all 60 event bins. Handle multiple anchors in v15 separately. For
+repeat the [indirect and axial checks](TESTING.md#indirect-and-axial-restarts)
+including product-specific sampling order and all 60 event bins. Handle multiple anchors in v15 separately. For
 each extension distinguish uninterrupted trajectories from paired
 C++ continuations and keep longer population controls. Track
 [the sampled trajectory results](reports/9b2425ae5ec2/README.md)
 independently of same-step checkpoint readability. Verify every new
 change against both continuous and resumed Rust runs.
 
-### Next serial checkpoint tests for v14
+### Serial checkpoint tests for v14
 
 Use `surface_network.pbs` with reference `311340.bcm11`. The retained
-stock data are under `target/pbs/312062.bcm11`. These are acceptance
-targets for the next extension. The v10 reader still rejects this
-network.
+stock data are under `target/pbs/312062.bcm11`. The axial controls use `axial_surface.pbs` and
+`target/pbs/312072.bcm11`. Keep both sets as regression targets for
+[the v14 exchange code](reports/823eb50c694f/README.md).
 
 1. In `carry` compare updates 5 and 6. Both have one `ef` bond and
    slot 2 in that product's sampling list. The second adds one `fp`
@@ -95,8 +95,8 @@ network.
    `tt` on `e(eh)` and `e(ee)` has rate 100 with `cc` occupied and
    the reciprocal site free on both ends, then an unconditional zero
    fallback. Absolute species IDs for `cc`, `eh` and `ee` are 5, 6 and
-   9. Derive them from template widths. The two-site shortcut in
-   `legacy_binary.rs` cannot encode this record.
+   9. Derive them from template widths. Check the order against the serial records
+   even when the occupancy masks agree.
 3. Check `chain` update 3. Its four links produce three joins and
    one loop. `ee` and `tt` each count two links. Their ordered sampling
    lists contain `2 4` and `2 5` respectively. Reject a wrong product
@@ -105,6 +105,24 @@ network.
 4. Confirm the next GSL file, event rows, observable counts and XYZ,
    then repeat after native and serial export. Run full stock reloads
    and cross-mode tests through PBS as for the v10 cases above.
+
+### Next serial checkpoint tests
+
+1. Start with the [conditional adapter tests](TESTING.md#three-type-surface-adapter) from PBS
+   312097. In `arm1held_2`, compare steps 1 and 2 with `arm1gated_2`
+   and `arm1break_2`. The held arm captures at step 1 and binds at
+   step 2. Its `ap2Mem` and `leg` values remain 1 and 0 after the
+   second bond. The gated case keeps all 10,000 carriers free.
+   Check auxiliary bits on both partners and the shared `leg` label. Handle all three
+   targets before running the 37 controls.
+2. For [five types](TESTING.md#five-type-network) use PBS 312107.
+   Inspect `leg1held`, `bridge_join` and `population` first. Preserve
+   the `clat` template's 500-bin transition table, per-component
+   clocks, multiple products with a shared label and the ordering of
+   conditional rates. Check the original population through PBS.
+3. Keep side anchors, v15 multiple anchors per body, surface clusters
+   and changing populations separate until each has matching stock
+   restart controls. Retain native snapshots for those cases.
 
 ### Parallel validation checkpoints
 

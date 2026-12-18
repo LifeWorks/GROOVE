@@ -1738,6 +1738,53 @@ bytes and the results of resuming a two-rank planar simulation. It also
 matches the named series selected from the rank histograms with the
 global serial histogram and the summed rank count columns.
 
+### Indirect and axial restarts
+
+Run these short checks from the repository root. The fixtures are
+unedited serial text with NUL state names and matching LP64 GSL
+files from PBS 312062 and 312072. The expected next frame contains
+the coordinate rows from the original trajectory.
+
+```bash
+cargo test --offline --locked -j1 --test coupled serial_network -- --test-threads=1
+python3 -B rust/pbs/test_compare_network_xyz.py
+bash rust/reports/823eb50c694f/verify.sh
+```
+
+Test `carry` on both sides of capture, `chain` after loop closure,
+`near` with encounter history and `shared` after both direct types
+attach. Compare the next XYZ rows and 5,000 RNG bytes after import,
+native resume and a serial round trip. Check invalid species and
+occupancy, product counts, lists, carrier balance, diffusion, loop
+counts and an impossible event size with the correct total.
+
+For the full run use PBS. Substitute the actual job IDs and keep the
+same core sources for every job. Reuse the serial reference binary
+from 8159fc9. Wait for each input job to finish successfully before
+submitting its consumers or use `afterok` as below.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/surface_network.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/axial_surface.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,NETWORK_JOB=312062.bcm11 rust/pbs/implicit_dimers.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,AXIAL_JOB=312072.bcm11 rust/pbs/implicit_dimers.pbs
+qsub -q kevlishvili -v REVISION=$(git rev-parse HEAD) rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+qsub -q kevlishvili -W depend=afterok:314921.bcm11:314922.bcm11:314917.bcm11 -v DIMERS_JOB=314917.bcm11,RAYON_JOB=314921.bcm11,HYBRID_JOB=314922.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -W depend=afterok:314921.bcm11:314922.bcm11:314918.bcm11 -v DIMERS_JOB=314918.bcm11,RAYON_JOB=314921.bcm11,HYBRID_JOB=314922.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -v NETWORK_JOB=314917.bcm11,AXIAL_JOB=314918.bcm11 rust/pbs/network_frames.pbs
+```
+
+`DIMERS_JOB` points to the completed import matrix for either family.
+The frame audit takes both import jobs as inputs and checks intermediate
+XYZ frames and GSL files, including all three Rust resume paths. Its
+`NETWORK_JOB` and `AXIAL_JOB` refer to the import matrices. For
+`implicit_dimers.pbs` they refer to the original C++ traces.
+Keep the family name in report keys since several case names repeat.
+The [report](reports/823eb50c694f/README.md) gives the comparison
+rules and raw rounding data. Use `verify.sh --local` when the original
+PBS outputs are available.
+
 ### Implicit dimer restarts
 
 Run the three offline checks from the repository root. They use unedited
