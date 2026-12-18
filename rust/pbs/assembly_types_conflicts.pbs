@@ -1,0 +1,57 @@
+#!/bin/bash
+#PBS -N nerdss-typeconf
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+# Instrument a private build to locate cancelled release steps.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+hostname
+git rev-parse HEAD
+cp rust/pbs/assembly_types_conflicts.pbs "$run/"
+for id in "${SOURCE_JOB:?}" "${TYPES_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+exe="$root/$SOURCE_JOB/bin/nerdss"
+ref="$root/$TYPES_JOB"
+grep -Fq "$(sha256sum "$exe")" "$ref/job.log"
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo"
+mkdir -p "$run/source/rust"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml "$run/source/"
+cp -r rust/src "$run/source/rust/"
+cd "$run/source"
+python3 - <<'PY'
+from pathlib import Path
+p=Path('rust/src/assembly.rs')
+s=p.read_text()
+marker='if frozen[a] && frozen[b] {'
+assert s.count(marker)==1
+s=s.replace(marker,marker+'''
+                    eprintln!("frozen {} {:?} {:?} distance {:.15} bond {} clocks {:?} allowed {}", self.iteration,c.a,c.b,c.distance,before.partner(c.a)==Some(c.b), self.sites.transitions.0.iter().flatten().map(|t|(t.last,t.clocks[a],t.clocks[b])).collect::<Vec<_>>(),self.touches_after_split([c.a,c.b],rule,c.distance));
+''')
+marker='self.rng = trial.rng;'
+assert s.count(marker)==1
+s=s.replace(marker,'eprintln!("cancel {}",trial.iteration);'+marker)
+p.write_text(s)
+PY
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline --release -j1 --bin nerdss-rs
+serial="$run/cargo/release/nerdss-rs"
+src="$ref/intrinsic-population"
+(cd "$src" && sha256sum --strict --quiet --check inputs.sha256)
+cd "$run"
+cp "$src"/*.mol .
+sed -E 's/nItr = 11/nItr = 601/;s/(checkPoint|transitionWrite|timeWrite|trajWrite) = 1/\1 = 100/;s/restartWrite = 10/restartWrite = 600/' "$src/model.inp" >model.inp
+for seed in 1 17 123;do
+    echo "seed $seed"
+    "$serial" -f model.inp --serial-neighbors -s "$seed" --out "$seed"
+done

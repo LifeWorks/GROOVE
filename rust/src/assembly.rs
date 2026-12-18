@@ -1042,6 +1042,15 @@ impl Simulation<'_> {
         rule: &Assembly,
         frozen: &[bool],
     ) -> Result<bool> {
+        // The two free ends of a three-particle chain can already be
+        // touching when a different edge breaks. They had one owner
+        // before the split but were never directly bonded to each other.
+        let split = |[a, b]: Key| {
+            before.model.fixed_two_site_box()
+                && before.complexes.owner(a.particle) == before.complexes.owner(b.particle)
+                && frozen[before.slot(a.particle)]
+                && frozen[before.slot(b.particle)]
+        };
         // Redraw the earliest movable component and later partners, from
         // their pre-step coordinates. A rigid group gets one draw per pass.
         for _ in 0..10 {
@@ -1060,7 +1069,7 @@ impl Simulation<'_> {
                         .sites
                         .released
                         .contains_key(&[c.a.particle, c.b.particle])
-                        || (before.partner(c.a) == Some(c.b)
+                        || (split([c.a, c.b])
                             && self.touches_after_split([c.a, c.b], rule, c.distance))
                     {
                         continue;
@@ -1112,7 +1121,7 @@ impl Simulation<'_> {
             }
         }
         Ok(!self.overlap_except(rule, |key, p, r| {
-            before.partner(key[0]) == Some(key[1]) && self.touches_after_split(key, p, r)
+            split(key) && self.touches_after_split(key, p, r)
         })?)
     }
     fn has_assembly_overlap(&self, rule: &Assembly) -> Result<bool> {
@@ -1517,6 +1526,14 @@ mod tests {
         assert!(!s
             .resolve_overlaps(&released, rule, &[false, true, true])
             .unwrap());
+        // A-B and A-C held B and C in one group without a B-C bond.
+        let ab = (Endpoint::new(0, 0), Endpoint::new(1, 1));
+        let ac = (Endpoint::new(0, 1), Endpoint::new(2, 0));
+        let mut chain = released.clone();
+        chain.complexes = Complexes::build(&model, &chain.particles, [ab, ac]).unwrap();
+        let mut split = released.clone();
+        split.complexes = Complexes::build(&model, &split.particles, [ab]).unwrap();
+        assert!(split.resolve_overlaps(&chain, rule, &[true; 3]).unwrap());
         let mut stale = s.clone();
         for table in stale.sites.transitions.0.iter_mut().flatten() {
             table.clocks[1] = 1;
