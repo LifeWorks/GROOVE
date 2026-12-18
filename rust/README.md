@@ -350,7 +350,7 @@ These examples request up to a billion iterations. Submit simulations through PB
 - An endpoint can have one partner. Binding rotates all members of two components, then checks walls, center exclusion and maximum displacement. A loop within a component can close without moving it. A failed pose leaves the components separate. Nearby free sites are checked after motion. An overlapping proposal can trigger ten rounds of rigid redraws. If an overlap remains, the step restores particle geometry, links and counters, keeps the advanced random stream and clears encounter weights.
 - Distinct-site encounters use the translational mobility of the components plus the rotational contribution at each site's distance from the component center. A loop within bindRadSameCom times sigma uses mean `0.602 * onRate3Dka * loopCoopFactor * timeStep`. Its probability is one minus the exponential of the negative mean. A release that leaves a loop connected is thinned by this probability divided by the mean, with limiting value one at zero.
 - Copy numbers report each free site and the bound product separately. The event tables distinguish loop count, failed placements, dimer formation and assembly by size of the smaller component. The native v5 snapshot includes both endpoint IDs and sites, diffusion coefficients, survivor weights, free-site order, bond order and cumulative counters. With transition tracking enabled the solver writes v6. It appends the last event step, per-particle clocks, matrix and lifetime lists in steps for each tracked type. Both formats require matching input and templates.
-- The comparison does not cover all orderings or long runs. For a fixed population with one two-site species and one product in a box, both joining groups reflect together before the wall check. Poses that still extend outside the container are rejected. Degenerate poses and wall failures share the span counter. The overlap fallback and group retry order can diverge from C++. Large assemblies currently copy and rebuild component data on binding and release.
+- The comparison does not cover all orderings or long runs. In a reflecting box with a fixed population of soluble two-site types, both joining groups reflect together before the wall check. Poses that still extend outside the container are rejected. Degenerate poses and wall failures share the span counter. The overlap fallback and group retry order can diverge from C++. Large assemblies currently copy and rebuild component data on binding and release.
 
 ## Assemblies with different site counts
 
@@ -928,12 +928,13 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
 ### Two-site assembly restarts
 
-Use one stateless soluble species with two distinct sites, one
-unconditional reversible product and a reflecting box. The exchange
-files can represent monomers, dimers, chains and rings in this mode.
-Use the same original input, including the geometry, intrinsic rates,
-displacement limit and template order. The example resumes at capture,
-writes at release and reopens the release file.
+Use a fixed population of soluble types in a reflecting box. Each
+type needs two stateless sites. Each reactive site can have one
+unconditional reversible partner. Monomers, dimers, chains and rings
+use the same format. Keep the original geometry, rates, displacement
+limit, template order, product order and transition settings. The
+example resumes at capture, writes at release and reopens the release
+file.
 
 ```bash
 work=$(mktemp -d)
@@ -969,9 +970,39 @@ The original three-particle tests include two starts with overlapping
 free sites. Rust rejects such supplied coordinates. Use the first
 completed C++ checkpoint and its matching GSL file for those cases.
 
-Tests cover growth and closure in three-particle systems. Continue
-using native checkpoints for multiple products, conditional rates,
-transition tracking and cluster overlap checks. See [the comparisons](TESTING.md#two-site-assembly-restarts).
+For a three-type example, start from the C+B capture at step 1.
+C is the first reactant even though B has a lower particle number.
+The C++ pair list is separate for each product. Its order affects
+which bond gets the next random draw.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_assembly
+target/debug/nerdss-rs -f rust/tests/fixtures/trimers/intrinsic-cycle.inp \
+    --template-dir sample_inputs/VALIDATE_SUITE/hetTrimer --serial-neighbors \
+    --import-cpp "$d/cb-1.txt" --cpp-rng "$d/cb-1.bin" \
+    --until 2 --export-cpp --out "$work/release"
+cmp "$d/cb-next.bin" "$work/release/rng_state"
+```
+
+With `countTransition` enabled, the importer restores each type's
+matrix, lifetime samples, last update and component clocks. It rejects
+seconds that cannot be converted unambiguously to whole steps. Native
+checkpoints retain their existing version and store durations in steps.
+A small gap error at release can occur in serial coordinates. For free
+sites in separate components the reader accepts up to 1e-7 relative
+inward drift only with current matching component clocks, a transition
+update and recorded lifetime history for that type. The detached group
+must have all its tracked clocks set at this step. During a live update
+the two components must also be frozen and the two sites must have
+belonged to a common component before the split. All other overlaps
+keep their usual threshold.
+
+Use `--serial-neighbors` only for comparisons with the original cell
+search. It can miss reachable contacts. Keep the same mode across a
+native restart. Use native snapshots for conditional rates, competing
+partners, observable labels, conversion reactions, cluster overlap
+checks and changing populations. See the [typed restart tests](TESTING.md#typed-two-site-restarts).
 
 ### Single-rule implicit surface restarts
 
@@ -1015,7 +1046,7 @@ change later events. See the [paired comparisons](TESTING.md#single-rule-implici
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) with complete association counters.
-- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and one reversible product in a box.
+- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and unique unconditional partners in a box.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.

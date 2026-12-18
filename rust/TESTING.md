@@ -1883,6 +1883,101 @@ against serial Rust. Packages include the same `example/assembly` pair
 and test reloading the exported release at step 2. The MPI package
 also runs the two-rank contact check after extraction.
 
+#### Typed two-site restarts
+
+Run the small tests first. Use PBS for the population runs. All scripts
+below run from the repository root and keep output under
+`target/pbs/<full job ID>/`. Replace retained IDs with completed jobs
+from this checkout. Use `kevlishvili` for CPU slots where available.
+
+```bash
+cargo test --offline --locked -j1 --lib typed_join -- --test-threads=1
+cargo test --offline --locked -j1 --lib only_a_current_split -- --test-threads=1
+cargo test --offline --locked -j1 --test coupled assembly:: -- --test-threads=1
+cargo test --offline --locked -j1 --test gsl -- --test-threads=1
+
+source_job=311340.bcm11
+qsub -q kevlishvili -v SOURCE_JOB="$source_job" rust/pbs/assembly_types_reference.pbs
+types_job=314273.bcm11
+qsub -q kevlishvili -v SOURCE_JOB="$source_job",TYPES_JOB="$types_job" rust/pbs/assembly_types.pbs
+qsub -q kevlishvili -v SOURCE_JOB="$source_job",TYPES_JOB="$types_job" rust/pbs/assembly_types_long.pbs
+qsub -q kevlishvili rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+qsub -q kevlishvili -v TYPES_JOB="$types_job",RAYON_JOB=314332.bcm11,HYBRID_JOB=314333.bcm11 rust/pbs/assembly_types_parallel.pbs
+```
+
+The generator runs the stock C++ executable with seed 123. Six
+three-particle controls omit transition logging in private template
+copies. The 999- and 300-particle controls and the two additional A+C
+and C+B release cases retain the original 20-bin tables. The latter
+two use `intrinsic-cycle.inp` with the tracked `ac-start.txt` and
+`cb-start.txt` coordinates. Copy the step 1 text and GSL file unchanged
+to `{ac,cb}-1.{txt,bin}`. Take the nine XYZ rows after the iteration 2
+header and `rng_state2` for the `-next` expectations. Preserve NUL
+characters in the serial records.
+
+For each step from 1 through 10, compare a direct Rust continuation to
+the original final XYZ and GSL stream and the suffix of both count
+tables. Compare all 189 lines per transition frame where enabled.
+Require an identical native snapshot after a native stop and reload.
+Read the converted text back into Rust. At steps 1, 2 and 5, resume
+the stock executable from the original pair, a direct re-export and
+a scheduled pair produced from a fresh Rust simulation. Compare the
+three resulting trajectories, final XYZ, streams, count tables and
+enabled transition outputs. The script excludes the extra terminal
+frame of the original writer. The 300-particle control requires
+`--serial-neighbors` for the C++ comparison.
+
+For the parallel test, use two successful builds with matching core
+sources. Import A+C and C+B at capture and the 300-particle case at
+step 6. Compare all files through step 8, then resume each preceding
+mode's native file through step 10. The sequence is serial, Rayon with
+one worker, Rayon with four, four MPI ranks, two ranks with two workers
+each and back to serial. MPI uses `--local-contacts`. Check the full
+run against the original C++ endpoint as well as each native split.
+
+The longer diagnostic runs each population at seeds 1, 17 and 123
+for 1,000 steps. It requires byte-identical Rust continuations from
+step 500. In `results.tsv` the first five flags compare fresh runs at
+100-step intervals. The final flag checks the imported step independently
+against its own C++ XYZ, GSL file and transition table. A successful
+exit requires all 60 imports. Inspect the separate match flags for
+trajectory agreement. For intrinsic seed 1 also check the step 500
+release by comparing native and converted restarts through step 501.
+
+To inspect individual differences, use a successful `assembly_types.pbs`
+build. Job 314275 predates the joint wall reflection. It reproduces
+the original step 60 failure. For the later solver set `BUILD_JOB` to
+314299 to isolate the pre-release behavior. Set it to 314330 to
+check the final fix. The diagnostic prints the first differing counter
+or position above 2e-6 nm and keeps the two original XYZ files. The
+1,000-step mode also requires identical final GSL bytes. Its `frames.tsv`
+records the number of XYZ rows that differ in their printed digits and
+the largest Euclidean difference in nm.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,TYPES_JOB=314273.bcm11,BUILD_JOB=314275.bcm11 rust/pbs/assembly_types_wall.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,TYPES_JOB=314273.bcm11,BUILD_JOB=314299.bcm11,SEED=17,END_STEP=400 rust/pbs/assembly_types_wall.pbs
+```
+
+To check all six trajectories at every step, submit these jobs.
+The conflict diagnostic adds tracing to a private copy of the source.
+It leaves the working tree unchanged.
+
+```bash
+for label in intrinsic macro
+do
+    for seed in 1 17 123
+    do
+        qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,TYPES_JOB=314273.bcm11,BUILD_JOB=314330.bcm11,LABEL="$label",SEED="$seed",END_STEP=1000 rust/pbs/assembly_types_wall.pbs
+    done
+done
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,TYPES_JOB=314273.bcm11 rust/pbs/assembly_types_conflicts.pbs
+```
+
+See the [recorded results](reports/9b2425ae5ec2/README.md) for
+the model-specific limits and comparison tables.
+
 #### Chain growth and ring closure
 
 Run from the repository root. Replace the build, sites, bound-volume
