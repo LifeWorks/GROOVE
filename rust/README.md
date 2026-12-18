@@ -929,9 +929,11 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 ### Two-site assembly restarts
 
 Use a fixed population of soluble types in a reflecting box. Each
-type needs two stateless sites. Each reactive site can have one
-reversible partner. A product can have several association rates
-selected by the other sites. Keep a common release rate and
+type needs two stateless sites. A reactive site can have several
+possible partners and bind one at a time. Each reversible product
+must connect two distinct (type, site) pairs. A product can have
+several association rates selected by the other sites. Keep a common
+release rate and
 `loopCoopFactor` within each product. Monomers, dimers, chains and rings
 use the same format. Keep the original geometry, rates, displacement
 limit, template order, product order and transition settings. The
@@ -1016,13 +1018,32 @@ target/debug/nerdss-rs -f rust/tests/fixtures/trimers/conditional-join.inp \
 cmp "$d/conditional-next.bin" "$work/next/rng_state"
 ```
 
+For competing partners, keep the original order of the products.
+Here C and B both approach A's first site at step 1. A binds C and
+releases it at step 2. The example checks the release coordinates
+and the complete GSL stream against the stock run. A particle that
+loses a competition still checks its proposed motion against the site
+that just bound. This check expires after the step.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_assembly
+target/debug/nerdss-rs -f rust/tests/fixtures/trimers/shared-cycle.inp \
+    --template-dir sample_inputs/VALIDATE_SUITE/hetTrimer --serial-neighbors \
+    --import-cpp "$d/shared-both-1.txt" --cpp-rng "$d/shared-both-1.bin" \
+    --until 2 --export-cpp --out "$work/next"
+cmp "$d/shared-both-next.bin" "$work/next/rng_state"
+tail -n +3 "$work/next/final_coords.xyz" | cmp "$d/shared-both-next.txt" -
+```
+
 Use `--serial-neighbors` only for comparisons with the original cell
 search. It can miss reachable contacts. Keep the same mode across a
-native restart. Use native snapshots for competing partners, distinct
+native restart. Use native snapshots for identical endpoints, distinct
 loop factors within a product, observable labels, conversion reactions,
 cluster overlap checks and changing populations. A snapshot written
 before the encounter fix cannot restore a contact it already discarded.
-See the [conditional restart tests](TESTING.md#conditional-two-site-restarts).
+See the [conditional restart tests](TESTING.md#conditional-two-site-restarts)
+and [competing partner tests](TESTING.md#competing-two-site-partners).
 
 ### Single-rule implicit surface restarts
 
@@ -1066,7 +1087,7 @@ change later events. See the [paired comparisons](TESTING.md#single-rule-implici
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts) with complete association counters.
-- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and one partner per reactive site in a box, including conditional association rates.
+- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.

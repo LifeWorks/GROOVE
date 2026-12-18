@@ -62,8 +62,11 @@ first reactant has the larger slot number. The
 ordered association rates, the previous encounter after a join,
 and restoration in five execution modes. Keep a single partner per
 reactive site and one release rate and loop factor per product for
-this test. Next, exercise shared-site competitors, multi-rule implicit
-surfaces and longer population comparisons separately. Track
+this test. The [shared-site controls](reports/724e084b52be/README.md)
+allow competing partners and check the chosen product against both ends
+of each link and its sampling list. Repeat the seed 17 and 123
+collision checks when changing association or motion. Verify multi-rule
+implicit surfaces and longer population comparisons separately. Track
 [the sampled trajectory results](reports/9b2425ae5ec2/README.md)
 independently of same-step checkpoint readability. Verify every new
 change against both continuous and resumed Rust runs.

@@ -43,19 +43,46 @@ fi
 if [[ -d $root/$TYPES_JOB/shared-both ]]; then
     cases+=(shared-ab shared-ac shared-both shared-population)
 fi
+if [[ -n ${LONG_JOB:-} ]]; then
+    [[ $LONG_JOB =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$LONG_JOB/job.log")" = exit=0
+    # Replay the two 100-step windows containing the original mismatches.
+    cases=(shared-17 shared-123)
+fi
 for name in "${cases[@]}";do
     dir="$run/$name"
     mkdir "$dir"
-    cd "$root/$TYPES_JOB/$name"
-    sha256sum --quiet --strict --check inputs.sha256
+    if [[ -n ${LONG_JOB:-} ]]; then
+        ref="$root/$TYPES_JOB/shared-population"
+        (cd "$ref" && sha256sum --quiet --strict --check inputs.sha256)
+        cd "$root/$LONG_JOB/$name"
+        for file in A.mol B.mol C.mol;do cmp "$ref/$file" "$file";done
+        if [[ $name == shared-17 ]];then step=200;else step=400;fi
+        split=$((step+20))
+        end=$((step+100))
+        awk -v end="$end" '$1=="iteration:"{take=($2==end);next}take && NF==4{print}' DATA/trajectory.xyz >"$dir/expected.xyz"
+        test "$(wc -l <"$dir/expected.xyz")" = 900
+    else
+        cd "$root/$TYPES_JOB/$name"
+        sha256sum --quiet --strict --check inputs.sha256
+        step=1
+        if [[ $name == macro-population ]];then step=6;fi
+        split=8
+        end=10
+    fi
     grep -q '^countTransition.*true' A.mol
-    step=1
-    if [[ $name == macro-population ]];then step=6;fi
     options=(-f model.inp --serial-neighbors --export-cpp)
     checkpoint=(--import-cpp "RESTARTS/restart$step.dat" --cpp-rng "RESTARTS/rng_state$step")
-    "$serial" "${options[@]}" "${checkpoint[@]}" --out "$dir/full"
-    cmp DATA/final_coords.xyz "$dir/full/final_coords.xyz"
-    cmp RESTARTS/rng_state10 "$dir/full/rng_state"
+    "$serial" "${options[@]}" "${checkpoint[@]}" --until "$end" --out "$dir/full"
+    if [[ -n ${LONG_JOB:-} ]]; then
+        tail -n +3 "$dir/full/final_coords.xyz" | cmp - "$dir/expected.xyz"
+        for file in bound_pair_time.dat copy_numbers_time.dat;do
+            sed -n "$((end/100+2))p" "DATA/$file" | cmp - <(tail -1 "$dir/full/$file")
+        done
+    else
+        cmp DATA/final_coords.xyz "$dir/full/final_coords.xyz"
+    fi
+    cmp "RESTARTS/rng_state$end" "$dir/full/rng_state"
     prev=
     for mode in serial rayon1 rayon4 mpi hybrid;do
         case "$mode" in
@@ -70,15 +97,15 @@ for name in "${cases[@]}";do
         esac
         dst="$dir/$mode"
         mkdir "$dst"
-        "${command[@]}" "${options[@]}" "${checkpoint[@]}" --until 8 --out "$dst/first"
+        "${command[@]}" "${options[@]}" "${checkpoint[@]}" --until "$split" --out "$dst/first"
         if [[ -n $prev ]];then diff -qr "$dir/serial/first" "$dst/first";fi
-        "${command[@]}" "${options[@]}" -r "${prev:-$dst}/first/restart.rsdat" --out "$dst/last"
+        "${command[@]}" "${options[@]}" -r "${prev:-$dst}/first/restart.rsdat" --until "$end" --out "$dst/last"
         if [[ -n $prev ]];then diff -qr "$dir/serial/last" "$dst/last";fi
         cmp "$dir/full/restart.rsdat" "$dst/last/restart.rsdat"
         printf '%s\t%s\t%s\t%s\n' "$name" "$mode" "$step" "$(sha256sum "$dst/last/restart.rsdat"|cut -d' ' -f1)" >>"$run/results.tsv"
         prev="$dst"
     done
-    "$serial" "${options[@]}" -r "$prev/first/restart.rsdat" --out "$dir/back"
+    "$serial" "${options[@]}" -r "$prev/first/restart.rsdat" --until "$end" --out "$dir/back"
     diff -qr "$dir/serial/last" "$dir/back"
     echo "checked $name"
 done

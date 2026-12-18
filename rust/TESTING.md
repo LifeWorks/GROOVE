@@ -1980,9 +1980,10 @@ the model-specific limits and comparison tables.
 
 #### Conditional two-site restarts
 
-The current typed generator adds six `conditional-*` inputs with
-transition logging. The comparison scripts still accept the earlier
-ten-case reference directory. Use a new reference job for all sixteen.
+The conditional extension adds six `conditional-*` inputs with
+transition logging. Use reference directory 314431 for this sixteen-case
+baseline. The current generator also includes the four competing partner
+cases below. The comparison scripts accept all three reference sets.
 Run these small regressions locally.
 
 ```bash
@@ -2027,6 +2028,71 @@ recorded. The per-step jobs compare both count files and check each
 XYZ row within 2e-6 nm, then compare the final random streams.
 Use [the report](reports/43bc84b50f71/README.md) to compare totals
 and to verify the retained jobs with `--local`.
+
+#### Competing two-site partners
+
+`shared-cycle.inp` declares C(c1)+A(a1) first and A(a1)+B(b2)
+second. The A(a1) template stores partner species 3 and 4 in numeric
+order and reaction IDs 0 and 1 in declaration order. Product 0 binds
+species 4. Swapping either array or changing the product on just one
+end must fail validation. The occupied species, reciprocal site
+records and per-product binding list must agree.
+
+Run the following checks from the repository root.
+
+```bash
+cargo test --locked --offline -j1 --lib competing_ -- --test-threads=1
+cargo test --locked --offline -j1 --test coupled -- assembly::shared_site_rejects assembly::serial_distinct_products --test-threads=1
+bash rust/reports/724e084b52be/verify.sh
+```
+
+Use `hetTrimer` templates with transition logging and seed 123.
+For `shared-ab`, `shared-ac` and `shared-both` the starting files
+in `rust/tests/fixtures/trimers` are `intrinsic-cycle.txt`,
+`shared-ac.txt` and `shared-both.txt` respectively. The last case
+places both potential partners within encounter range of A. Rebuild
+the `shared-ab` and `shared-both` fixtures in `serial_assembly`
+using the same step 1 text and GSL files, step 2 GSL file and nine
+XYZ rows as in the conditional procedure, from their own case folders.
+The population case uses its own input and random initial coordinates.
+
+Use PBS for the reference, comparison and mode builds. In the
+following commands use the new full job IDs once each dependency
+has finished successfully. The recorded IDs are for the
+[archived comparison](reports/724e084b52be/README.md).
+
+```bash
+source_job=311340.bcm11
+qsub -q kevlishvili -v SOURCE_JOB="$source_job" rust/pbs/assembly_types_reference.pbs
+qsub -q kevlishvili rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+
+types_job=314811.bcm11
+inputs=SOURCE_JOB="$source_job",TYPES_JOB="$types_job"
+qsub -q kevlishvili -v "$inputs" rust/pbs/assembly_types.pbs
+qsub -q kevlishvili -v "$inputs" rust/pbs/assembly_types_long.pbs
+qsub -q kevlishvili -v TYPES_JOB="$types_job",RAYON_JOB=314846.bcm11,HYBRID_JOB=314847.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -v TYPES_JOB="$types_job",RAYON_JOB=314846.bcm11,HYBRID_JOB=314847.bcm11,LONG_JOB=314813.bcm11 rust/pbs/assembly_types_parallel.pbs
+
+build_job=314842.bcm11
+for seed in 1 17 123; do
+    qsub -q kevlishvili -v "$inputs",BUILD_JOB="$build_job",LABEL=shared,SEED="$seed",END_STEP=1000 rust/pbs/assembly_types_wall.pbs
+done
+```
+
+Check for 200 imports, 60 three-way C++ comparisons, 120 long-run
+samples, 50 short mode comparisons and three dense frame tables.
+Check the individual long-run flags even when the PBS log reports
+success. For the additional ten mode comparisons, set `LONG_JOB` to
+a successful `assembly_types_long.pbs` job with stock checkpoints.
+The recorded replay uses the original C++ files from 314813, including
+the cases where the earlier Rust solver diverged. For seed 17, import
+at step 200, switch modes at 220 and stop at 300. For seed 123, use
+400, 420 and 500. Compare coordinates, counts and the GSL state to
+C++ at the end of each window. Compare all mode outputs to the serial
+Rust directories and the final native state to uninterrupted Rust.
+Use `bash rust/reports/724e084b52be/verify.sh --local` with the retained
+jobs to check the archived builds and original fixtures too.
 
 #### Chain growth and ring closure
 
