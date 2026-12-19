@@ -4,7 +4,39 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from five_type import TABLES, anchor_state, check_tables, compare_xyz, growth_frames, growth_state
+from five_type import (TABLES, anchor_state, check_tables, compare_xyz,
+                       explicit_state, growth_frames, growth_state)
+from check_cluster_retry import decode
+
+
+class ExplicitChecks(unittest.TestCase):
+    def test_real_slot_and_partner(self):
+        root = Path(__file__).resolve().parents[1] / "tests/fixtures/serial_explicit"
+        path = root / "small_chain_held.txt"
+        data = path.read_bytes()
+        endpoints = explicit_state(path)
+        self.assertEqual(len(endpoints), 2)
+        self.assertEqual(endpoints[0], (0, 0, 9, (1, 0, 0)))
+        with TemporaryDirectory() as tmp:
+            edited = Path(tmp) / "restart.dat"
+            edited.write_bytes(data.replace(b"\n1 0 0\n1 1\n", b"\n2 0 0\n1 1\n", 1))
+            self.assertNotEqual(explicit_state(edited), endpoints)
+            for old, new in [(b"numLipids = 1", b"numLipids = 0"),
+                             (b"0.00010000000000000000 1 0", b"0.00010000000000000000 0 0")]:
+                edited.write_bytes(data.replace(old, new, 1))
+                with self.assertRaises(ValueError):
+                    explicit_state(edited)
+
+    def test_retry_uses_last_sweep_and_allows_cursor_wrap(self):
+        with TemporaryDirectory() as tmp:
+            log = Path(tmp) / "cpp"
+            start = "sweep 2 400 1:1-2:1\nsweep 3 620 1:4-0:0,1:0-2:0\n"
+            log.write_text(start + "retry 3 0 1 620 44\n")
+            self.assertEqual(decode(log)[1], [(3, 0, "1:0-2:0", 620, 44, 1)])
+            for bad in ("3 0 2", "2 0 0", "3 1 0", "3 0 -1"):
+                log.write_text(start + f"retry {bad} 620 44\n")
+                with self.assertRaises(ValueError):
+                    decode(log)
 
 
 class AnchorChecks(unittest.TestCase):

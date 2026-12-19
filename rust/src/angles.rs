@@ -106,21 +106,39 @@ pub(crate) fn validate_pose(t: &crate::input::Template, offsets: &[Vec3]) -> Res
     }
     Ok(())
 }
-// A symmetric surface dimer has theta = pi at each end and equal
-// template normals. A correct link length alone cannot establish either.
+// Serial omega_rotation keeps an already close angle at 0 or pi.
+// Checkpoint validation must admit exactly the same near-pole branch.
+fn keep_omega(target: f64, current: f64) -> bool {
+    (target.abs() < 1e-4 || (target - PI).abs() < 1e-4) && (target - current).abs() < 1e-4
+}
+
+// A multi-anchor body can bind through different legs at either end.
+// Its slanted capture sites do not measure the roll around this bond.
 pub(crate) fn validate_surface_dimer(
-    a: &Particle,
-    b: &Particle,
-    site: usize,
-    anchor: usize,
+    [a, b]: [&Particle; 2],
+    [i, j]: [usize; 2],
+    template: &crate::input::Template,
+    angles: AssociationAngles,
 ) -> Result<()> {
-    let endpoint = |p: &Particle| add(p.center, p.offsets[site]);
-    let axis = unit(sub(endpoint(b), endpoint(a)))?;
-    if distance(axis, unit(a.offsets[site])?) > 1e-7
-        || distance(axis, unit(b.offsets[site])?.map(|x| -x)) > 1e-7
-        || distance(unit(a.offsets[anchor])?, unit(b.offsets[anchor])?) > 1e-7
+    let axis = unit(sub(
+        add(b.center, b.offsets[j]),
+        add(a.center, a.offsets[i]),
+    ))?;
+    let invalid = "invalid surface dimer orientation";
+    if distance(axis, unit(a.offsets[i])?) > 1e-7
+        || distance(axis, unit(b.offsets[j])?.map(|x| -x)) > 1e-7
     {
-        return Err("invalid surface dimer orientation".into());
+        return Err(invalid.into());
+    }
+    if let Some(omega) = angles.omega {
+        let base: Vec<_> = template.sites.iter().map(|s| s.offset).collect();
+        let x = world_normal(&base, &a.offsets, angles.normals[0])?;
+        let y = world_normal(&base, &b.offsets, angles.normals[1])?;
+        let current = signed(axis.map(|v| -v), x, y)?;
+        let delta = current - omega;
+        if !keep_omega(omega, current) && delta.sin().atan2(delta.cos()).abs() > 1e-7 {
+            return Err(invalid.into());
+        }
     }
     Ok(())
 }
@@ -484,9 +502,7 @@ impl AssociationAngles {
                 let current = self.omega_now(g)?;
                 // omega_rotation uses areSameAngle at 0 and pi. Preserve
                 // the actual intermediate angle through both phi turns.
-                if (target.abs() < 1e-4 || (target - PI).abs() < 1e-4)
-                    && (target - current).abs() < 1e-4
-                {
+                if keep_omega(target, current) {
                     effective_omega = Some(current);
                     0.
                 } else {
@@ -1067,6 +1083,47 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::{math::euler, Model, ParticleId};
+    #[test]
+    fn multi_anchor_roll_uses_the_binding_legs_and_template_normals() {
+        let root = std::path::Path::new("tests/fixtures/anchor_turnover");
+        let model = Model::load_with_template_dir(
+            root.join("model.inp"),
+            "../sample_inputs/clathrin_invitro_invivo/invitro",
+        )
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+        let sim = Simulation::restore(&model, root.join("4-3587-before.rsdat")).unwrap();
+        let (a, b) = sim.links().next().unwrap();
+        let x = &sim.particles[sim.slot(a.particle)];
+        let mut y = sim.particles[sim.slot(b.particle)].clone();
+        let check = |y: &Particle, sites| {
+            validate_surface_dimer(
+                [x, y],
+                sites,
+                &model.templates[1],
+                AssociationAngles {
+                    theta: [Some(PI); 2],
+                    omega: Some(0.),
+                    ..Default::default()
+                },
+            )
+        };
+        check(&y, [0, 0]).unwrap();
+        // Relabel the threefold symmetric legs by rotating the template.
+        // The actual endpoint on the second particle must be used.
+        y.offsets[..3].rotate_right(1);
+        check(&y, [0, 1]).unwrap();
+        assert!(check(&y, [0, 0]).is_err());
+        // Roll around that leg, preserving both contact sites and distance.
+        let [i, j, k] = unit(y.offsets[1]).unwrap();
+        let (s, c) = 0.001_f64.sin_cos();
+        for v in &mut y.offsets {
+            *v = rotate([c, s * i, s * j, s * k], *v);
+        }
+        assert!(check(&y, [0, 1]).is_err());
+    }
+
     #[test]
     fn typed_join_at_the_upper_wall_moves_both_partners() {
         // C++ hetTrimer seed 17, step 59 -> 60. Slots 332 (A) and 964 (C)

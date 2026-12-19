@@ -38,6 +38,40 @@ hybrid="$bin/nerdss-rs-hybrid"
 sha256sum "$serial" "$rayon" "$mpi" "$hybrid"
 (cd "$root/$inputs/source" && sha256sum --strict --quiet --check ../manifest.sha256)
 diff -qr "$root/$inputs/source/rust/src" "$root/$HYBRID_JOB/source/rust/src"
+select_mode() {
+    case $mode in
+        rayon*) export RAYON_NUM_THREADS=${mode#rayon};command=("$rayon") ;;
+        mpi|hybrid)
+            if [[ $mode == mpi ]];then ranks=4;threads=1;exe=$mpi
+            else ranks=2;threads=2;exe=$hybrid;fi
+            export RAYON_NUM_THREADS=$threads
+            command=(timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads"
+                --bind-to core --mca pml ob1 --mca btl self,vader -np "$ranks" "$exe" --local-contacts) ;;
+    esac
+}
+
+if [[ -f $root/$inputs/concurrent.tsv ]];then
+    src="$root/$inputs/source"
+    cd "$run"
+    printf 'seed\tstep\tmode\tsha256\n' >events.tsv
+    while read -r seed step captured added removed;do
+        [[ $seed != seed ]] || continue
+        [[ $seed =~ ^[0-9]+$ && $step =~ ^[0-9]+$ ]]
+        dir="$seed-$step"
+        mkdir "$dir"
+        args=(-f "$src/model.inp" --serial-neighbors -r "$src/$dir-before.rsdat" --until "$step")
+        for mode in serial rayon1 rayon4 mpi hybrid;do
+            if [[ $mode == serial ]];then command=("$serial");else select_mode;fi
+            "${command[@]}" "${args[@]}" --out "$dir/$mode" </dev/null
+            cmp "$src/$dir-after.rsdat" "$dir/$mode/restart.rsdat"
+            if [[ $mode != serial ]];then diff -qr "$dir/serial" "$dir/$mode";fi
+            printf '%s\t%s\t%s\t%s\n' "$seed" "$step" "$mode" "$(sha256sum "$dir/$mode/restart.rsdat"|cut -d' ' -f1)" >>events.tsv
+        done
+    done <"$root/$inputs/concurrent.tsv"
+    test "$(wc -l <events.tsv)" -gt 1
+    exit 0
+fi
+
 src="$root/$inputs/source/cluster_growth"
 cd "$run"
 printf 'case\tstep\tnext_id\tlive\tsha256\n' >turnover.tsv
@@ -61,17 +95,9 @@ for name in replace turnover;do
         # Read a midpoint from the preceding mode at every step.
         prev=serial
         for mode in rayon1 rayon4 mpi hybrid;do
-            case $mode in
-                rayon*) export RAYON_NUM_THREADS=${mode#rayon};command=("$rayon") ;;
-                mpi|hybrid)
-                    if [[ $mode == mpi ]];then ranks=4;threads=1;exe=$mpi
-                    else ranks=2;threads=2;exe=$hybrid;fi
-                    export RAYON_NUM_THREADS=$threads
-                    command=(timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads"
-                        --bind-to core --mca pml ob1 --mca btl self,vader -np "$ranks" "$exe" --local-contacts) ;;
-            esac
+            select_mode
             if ((step>1));then args=(-r "$name/$((step-1))/$prev/restart.rsdat");fi
-            "${command[@]}" "${opts[@]}" "${args[@]}" --until "$step" --out "$dir/$mode"
+            "${command[@]}" "${opts[@]}" "${args[@]}" --until "$step" --out "$dir/$mode" </dev/null
             diff -qr "$dir/serial" "$dir/$mode"
             prev=$mode
         done

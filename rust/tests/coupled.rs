@@ -6921,6 +6921,43 @@ mod multi_anchor {
     }
 
     #[test]
+    fn serial_anchor_simultaneous_capture_creation_and_deletion() {
+        let root = Path::new("tests/fixtures/anchor_turnover");
+        let model = Model::load_with_template_dir(
+            root.join("model.inp"),
+            "../sample_inputs/clathrin_invitro_invivo/invitro",
+        )
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+        for (seed, step, capture, born, removed) in [
+            (4, 3587, 647, 649, 648),
+            (12, 3238, 609, 611, 608),
+            (16, 3948, 704, 707, 705),
+            (23, 948, 168, 170, 169),
+        ] {
+            let file = |when: &str| root.join(format!("{seed}-{step}-{when}.rsdat"));
+            let mut sim = Simulation::restore(&model, file("before")).unwrap();
+            assert_eq!(sim.iteration(), step - 1);
+            if seed == 4 {
+                let (a, b) = sim.links().next().unwrap();
+                assert_eq!((a.particle.0, b.particle.0), (67, 269));
+            }
+            let mut ids: Vec<_> = sim.particle_ids().map(|id| id.0).collect();
+            assert!(ids.contains(&capture) && ids.contains(&removed));
+            let occupied = sim.surface_bound();
+            sim.step().unwrap();
+            ids.retain(|&id| id != removed);
+            ids.push(born);
+            assert!(sim.particle_ids().map(|id| id.0).eq(ids));
+            assert!(sim.surface_bound() > occupied);
+            assert_eq!(sim.snapshot(), fs::read_to_string(file("after")).unwrap());
+            let reread = Simulation::restore(&model, file("after")).unwrap();
+            assert_eq!(sim.snapshot(), reread.snapshot());
+        }
+    }
+
+    #[test]
     fn serial_anchor_same_count_after_retirement_requires_native_ids() {
         let tmp = prepare("cluster_growth");
         tmp.replace("short.inp", "13.0   #/s", "1e10   #/s");

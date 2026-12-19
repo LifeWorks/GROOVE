@@ -26,5 +26,5 @@ grep -Fq 'onRate3Dka = 0.0001 #' model.inp
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --locked --offline --release -j1 --example anchor_ensemble
 "$run/cargo/release/examples/anchor_ensemble" | tee "$run/ensemble.tsv"
-mv concurrent.tsv "$run/"
+mv concurrent.tsv distribution.tsv "$run/"
 sha256sum --quiet --strict --check "$run/manifest.sha256"

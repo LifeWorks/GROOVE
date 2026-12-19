@@ -1,0 +1,57 @@
+#!/bin/bash
+#PBS -N nerdss-scan
+#PBS -l select=1:ncpus=4:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+[[ ${PROBE_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+ref="$root/$PROBE_JOB"
+cp rust/pbs/cluster_scan.pbs "$run/"
+cd "$run"
+test "$(tail -1 "$ref/job.log")" = exit=0
+case ${SCAN:-dual} in
+    dual) folder=dual1 ;;
+    three) folder=prefix_true ;;
+    *) exit 2 ;;
+esac
+cp "$ref/$folder"/{cpp.inp,*.mol} .
+sha256sum "$ref/cargo/release/nerdss-rs"
+python3 -B - "$ref" "$folder" <<'PY'
+from pathlib import Path
+import sys
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+ref = Path(sys.argv[1])
+folder = sys.argv[2]
+exe = ref / "cargo/release/nerdss-rs"
+def check(job):
+    seed, gap = job
+    dest = Path(f"gap{gap}-{seed}")
+    dest.mkdir()
+    coords = (ref/folder/"start.txt").read_text()
+    if folder == "dual1":
+        coords = coords.replace("  17.000",f"{gap:8.3f}")
+    else:
+        coords = coords.replace(" -15.000",f"{-gap:8.3f}")
+    (dest/"start.txt").write_text(coords)
+    with (dest/"run.log").open("w") as log:
+        status = subprocess.run([exe,"-f","cpp.inp","-c",dest/"start.txt","-s",str(seed),
+                                 "--serial-neighbors","--out",dest/"out"],stdout=log,stderr=log,timeout=90)
+    lines = (dest/"run.log").read_text().splitlines()
+    events = [s for s in lines if s.startswith("retry ")]
+    status.check_returncode()
+    return (dest,status.returncode, len(events), *events[:1])
+gaps = (17,14) if folder == "dual1" else (15,12,9)
+seeds = range(1,25) if folder == "dual1" else range(1,65)
+with ThreadPoolExecutor(max_workers=4) as pool:
+    for row in pool.map(check, [(i,g) for g in gaps for i in seeds]):
+        print(*row,flush=True)
+PY

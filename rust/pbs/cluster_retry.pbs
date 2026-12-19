@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N nerdss-retry
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${CLUSTER_JOB:?}" "${MULTI_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+if [[ ${THREE:-0} == 1 ]];then test "$(wc -l <"${PBS_NODEFILE:?}")" -ge 4;fi
+ref="$root/$SOURCE_JOB"
+for id in "$CLUSTER_JOB" "$MULTI_JOB";do grep -Fq "$(sha256sum "$ref/bin/nerdss")" "$root/$id/job.log";done
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/cluster_retry.{py,pbs} "$run/source"
+cp -R rust/src "$run/source/rust/"
+base=sweep_separation_complex_rot_memtest_cluster_box
+cp "src/trajectory_functions/$base.cpp" "$run/source/original.cpp"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/original.sha256"
+python3 -B rust/pbs/cluster_retry.py instrument
+cd "$PBS_O_WORKDIR"
+objs=()
+for obj in "$ref"/obj/*/*.o;do
+    if [[ $obj != */"$base.o" ]];then objs+=("$obj");fi
+done
+g++ -std=c++0x -O0 -Iinclude EXEs/nerdss.cpp "$run/source/trace.cpp" "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+cd "$run/source"
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+python3 -B -u rust/pbs/cluster_retry.py "$run" "$ref/bin/nerdss" "$root/$CLUSTER_JOB" "$root/$MULTI_JOB"
