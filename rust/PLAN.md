@@ -134,22 +134,34 @@ original restart inputs. The original grid skips cells 164 and 365 as
 a pair. Preserve the final Rust exclusion check, the rejection of the
 original overlapping state and the two pinned trajectory hashes.
 
+### Single-body multi-anchor checkpoints
+
+The [v15 exchange tests](reports/14afba39b3c8/README.md) cover 22
+existing and 90 additional controls with cluster checks off. The writer
+preserves every occupied site in order and the unbound removal pool.
+The release calculation now removes one carrier's drag from the stored
+rounded complex mobility. Keep the native format and the three seeded
+last-link decision tests when extending the supported scope.
+
 ### Next serial checkpoint tests
 
-1. Start with the [v15 multiple-anchor cases](TESTING.md#multiple-carrier-sites-and-changing-populations)
-   from PBS 312144. Separate the 22 fixed `legacy_*` and `small_*`
-   models without cluster checks from the `cluster_*` models. Confirm
-   carrier-first order, the direct site for every link, bound site
-   order, component anchor count, free capacity and sampling lists.
-   Include a release followed by free motion and corrupt link tests.
-2. Test original, re-exported and independently generated checkpoints
-   with the C++ reader. Compare all ten updates, full GSL states and
-   native cross-mode recovery on PBS. Preserve the v15 format.
-3. Keep cluster retries and changing populations separate. Check
-   `cluster_held10` at step 5, `cluster_partial4` at steps 8 and 9,
-   then growth and deletion with stable particle IDs. Keep the high
-   rate discrepancy and long-time statistics under investigation.
-   P5 continues to reduce duplicate sampling and centralized decisions.
+1. Isolate the 23 `cluster_*` cases in PBS 312144 with one original
+   body. Exclude `cluster_growth`. All 230 numbered text records set
+   `clusterOverlapCheck = 1`. The writer in `export.rs` already emits
+   the flag. The model gate in `legacy_assembly.rs` rejects clusters
+   and the header check expects zero. Require the model and file to
+   agree in both directions. Inspect `check_overlap.cpp` and the Rust
+   `sweep_clusters` path before narrowing the rejection. Compare
+   `cluster_held10` at step 5 and `cluster_partial4` at steps 8 and 9.
+2. Use [the same comparison protocol](TESTING.md#multi-anchor-serial-restarts)
+   for all ten steps, including the GSL stream, native v15 recovery,
+   the three C++ writers and cross-mode checks. Keep unsupported
+   population changes and other cluster topologies rejected.
+3. Then test growth and deletion separately. Track retired IDs, source
+   and removal sampling pools, empty populations and variable frame sizes.
+   The high-rate planar difference in 312139 and 312140 and long-time
+   statistics remain open. P5 continues to reduce duplicate sampling
+   and centralized decisions.
 
 ### Parallel validation checkpoints
 

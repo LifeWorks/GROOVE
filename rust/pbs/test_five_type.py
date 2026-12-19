@@ -1,10 +1,30 @@
-"""Regression controls for five-type and thin-box archive comparisons."""
+"""Regression controls for five-type, multi-anchor and thin-box archive comparisons."""
 import io
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from five_type import TABLES, check_tables, compare_xyz
+from five_type import TABLES, anchor_state, check_tables, compare_xyz
+
+
+class AnchorChecks(unittest.TestCase):
+    def test_triple_attachment_order_and_carrier(self):
+        source = Path(__file__).resolve().parents[1] / "tests/fixtures/serial_anchor"
+        path = source / "legacy_held10-5.txt"
+        data = path.read_bytes()
+        original = anchor_state(path)
+        self.assertEqual(original[1], b"3 3 5 4".split())
+        with TemporaryDirectory() as tmp:
+            altered = Path(tmp) / "restart.dat"
+            altered.write_bytes(data.replace(b"\n3 3 5 4\n", b"\n3 3 4 5\n"))
+            self.assertNotEqual(anchor_state(altered), original)
+            for before, after in [(b"\n3 0 0 0\n7\n", b"\n3 0 1 0\n7\n"),
+                                  (b"\n0\n#Reactions", b"\n1 1\n#Reactions")]:
+                with self.subTest(before=before):
+                    self.assertIn(before, data)
+                    altered.write_bytes(data.replace(before, after))
+                    with self.assertRaises(ValueError):
+                        anchor_state(altered)
 
 
 class SlabTableChecks(unittest.TestCase):

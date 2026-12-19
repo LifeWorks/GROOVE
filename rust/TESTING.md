@@ -1073,6 +1073,68 @@ These comparisons use a forced intrinsic on rate of 1000. In a separate stress t
 
 The initial probe at z = -493 placed a site below the box in the larger template at seed 123. Those supplied centers now use z = -491.5. The reference in job 312143 terminated with SIGSEGV on forced loss of the last body. The tests for removal through zero, repeated removal with growth, permanent retirement of IDs and restore of an empty population are Rust-only.
 
+### Multi-anchor serial restarts
+
+The [v15 evidence](reports/14afba39b3c8/README.md) can be verified from
+the checkout. Add `--local` to the last command for the retained jobs.
+See the [CLI example](README.md#multi-anchor-serial-restarts) for a
+one-step restart with exact coordinate and RNG checks.
+
+```bash
+cargo test --locked --offline -j1 --lib single_body_release_uses -- --test-threads=1
+cargo test --locked --offline -j1 --test coupled serial_anchor -- --test-threads=1
+python3 -B rust/pbs/test_five_type.py
+bash rust/reports/14afba39b3c8/verify.sh
+```
+
+The short tests exercise attachment, escape, one draw between the old
+and new probabilities, twelve corrupted records and rejected exports.
+The PBS release suite includes the ignored triple attachment and both
+partial detachments. Regenerate the six fixture pairs from completed
+C++ runs in a fresh directory.
+
+```bash
+dest=$(mktemp -d)
+python3 -B rust/pbs/extract_anchor_restart.py target/pbs/312144.bcm11 target/pbs/315393.bcm11 "$dest"
+diff -qr rust/tests/fixtures/serial_anchor "$dest"
+```
+
+Run from the repository root. Use a matching checkout for every build.
+The original controls come from [multi_anchor.pbs](#multiple-carrier-sites-and-changing-populations).
+Replace the example job IDs with your own completed jobs. The extended
+reference and the first 22 cases are independent. Wait for the extended
+reference before submitting the two `ANCHOR_JOB` runs.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,MULTI_JOB=312144.bcm11 rust/pbs/anchor_reference.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,MULTI_JOB=312144.bcm11 rust/pbs/five_type.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,ANCHOR_JOB=315393.bcm11 rust/pbs/five_type.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,ANCHOR_JOB=315393.bcm11 rust/pbs/anchor_release.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v REVISION=$(git rev-parse HEAD) rust/pbs/validation.pbs
+qsub -q kevlishvili rust/pbs/mpi.pbs
+qsub -q kevlishvili rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+qsub -q kevlishvili rust/pbs/serial_offline.pbs
+```
+
+Use each successful `five_type.pbs` job as `DIMERS_JOB`. Use the
+Rayon and hybrid builds from the same source as the serial runs.
+The script checks the input manifest and compares the source trees.
+Allow twenty minutes per job. The example IDs below refer to completed
+jobs, so submit without dependencies after checking their exit codes.
+
+```bash
+qsub -q kevlishvili -l walltime=00:20:00 -v DIMERS_JOB=315407.bcm11,RAYON_JOB=315410.bcm11,HYBRID_JOB=315411.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v DIMERS_JOB=315406.bcm11,RAYON_JOB=315410.bcm11,HYBRID_JOB=315411.bcm11 rust/pbs/assembly_types_parallel.pbs
+```
+
+Expect `imports=220 failures=0 paired=66` and
+`imports=900 failures=0 paired=810` with empty `differences` files.
+Check `exit=0` on every job, including both parallel jobs with 110
+and 450 data rows. A zero in the last column of `paired` records a
+difference between a C++ restart and uninterrupted C++. The driver
+separately rejects differences between the three C++ restart paths.
+
 ### Explicit planar points with rotating adapters
 
 ```sh

@@ -530,7 +530,7 @@ work=$(mktemp -d)
 target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/short"
 ```
 
-Native v15 stores the occupied sites in attachment order for each body, separately from free-site ranks. Each release uses the rate of that site. The original long runs, turnover in crowded assemblies and large-rate planar capture are experimental. See [the serial comparison notes](TESTING.md#multiple-carrier-sites-and-changing-populations) before using the model for quantitative work.
+For one original body, see [multi-anchor serial exchange](#multi-anchor-serial-restarts). Native v15 stores the occupied sites in attachment order for each body, separately from free-site ranks. Each release uses the rate of that site. The original long runs, turnover in crowded assemblies and large-rate planar capture are experimental. See [the serial comparison notes](TESTING.md#multiple-carrier-sites-and-changing-populations) before using the model for quantitative work.
 
 ### Explicit plane with rotating adapters
 
@@ -1160,8 +1160,8 @@ native checkpoints for exact Rust continuation. The
 [comparison report](reports/823eb50c694f/README.md) separates the
 effects of reloading C++ from those of changing writers.
 
-Use native snapshots for multiple anchors per body,
-population changes, cluster overlap checks, spherical multi-rule
+For multiple anchors on a single body, see the [v15 restrictions](#multi-anchor-serial-restarts).
+Use native snapshots for population changes, cluster overlap checks, spherical multi-rule
 surfaces and unsupported transition tables.
 
 ### Conditional adapter restarts
@@ -1278,11 +1278,49 @@ its own files. Prefer `restart.rsdat` for exact continuation. The
 update 10 exclusion and the separate tests for original and modified
 C++ runs. The short controls do not establish long-run agreement.
 
+### Multi-anchor serial restarts
+
+The tested `#pucadyil#` and `pucadyil` families have one seven-site body and one
+implicit carrier type in a reflecting box. Up to three different sites
+can use the same carrier slot. Preserve attachment order when preparing
+a restart. The release loop draws in that order, including for sites
+whose release rate is zero. The body is eligible for removal only
+when its last carrier has detached.
+
+To reproduce one attachment from a paired C++ checkpoint, build the
+debug CLI and run from the repository root.
+
+```bash
+cargo build --locked --offline -j1 --bin nerdss-rs
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_anchor
+target/debug/nerdss-rs -f rust/reports/14afba39b3c8/legacy_held1.inp \
+    --template-dir 'sample_inputs/#pucadyil#' --serial-neighbors \
+    --import-cpp "$d/legacy_held1-1.txt" --cpp-rng "$d/legacy_held1-1.bin" \
+    --until 2 --export-cpp --out "$work/resume"
+cmp "$d/legacy_held1-2.bin" "$work/resume/rng_state"
+tail -n +3 "$work/resume/final_coords.xyz" | cmp - "$d/legacy_held1-2.xyz.txt"
+```
+
+Use the original model, templates and rates. Keep the text and GSL files
+from the same update together. These models declare creation and removal.
+Exchange is limited to one original body with cluster checking off. Use
+`restart.rsdat` for changing populations or cluster checks. Rust refuses
+to export a replacement body even when the count has returned to one.
+External serial files cannot establish the full history of retired IDs.
+
+For exact replay, use the same solver revision, flags and native checkpoint.
+The [v15 release correction](reports/14afba39b3c8/README.md) preserves the
+file layout and can change subsequent release decisions. All three writers
+agreed when reloaded by C++ in 876 trials. Only 43 C++ reloads reached the
+same final random state as uninterrupted C++.
+
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
+- [Multi-anchor v15 models](#multi-anchor-serial-restarts) with one original body and cluster checking off.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
