@@ -6,6 +6,14 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+The [9ay compatibility results](reports/482cb62c75ac/README.md) cover
+the 11 paired collision trajectories, the v16 restarts at steps 10, 50
+and 90, and eight forced v17 crossings. The paired comparison still has
+three unsafe C++ poses. Six v16 frame comparisons differ in printed ap2
+coordinates. Forced transmission requires the corrected C++ serial driver
+and replacement counters. Native v23 records surviving unprojected links
+after ring opening and requires an updated reader.
+
 See the [parallel validation report](reports/8c938223ce1d/README.md)
 for optional build modes, restart compatibility and performance measurements.
 See the [serial chain report for 862475ae9e0a](reports/862475ae9e0a/README.md)

@@ -1,0 +1,79 @@
+#!/bin/bash
+#PBS -N groove-boundary
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+src="$PWD/target/pbs/${LIFE_JOB:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+test "$(tail -1 "$src/job.log")" = exit=0
+cp rust/reports/482cb62c75ac/extract.pbs "$run/"
+cd "$run"
+gzip -nc "$src/observations.tsv" >observations.tsv.gz
+python3 -B - "$src" <<'PY'
+import sys
+from pathlib import Path
+from collections import Counter
+stats=Counter()
+odd=[]
+with open("boundary.tsv","w") as out:
+    print("seed\tstep\tcursor\treal\tcarrier\tsteps\tlargest\tretries\tlargest_hit",file=out)
+    for seed in range(17,33):
+        replay=False
+        data=[]
+        current=None
+        with (Path(sys.argv[1])/str(seed)/"trace").open() as src:
+            for line in src:
+                tag,*args=line.split()
+                if tag in ("primary","replay"):
+                    replay=tag=="replay"
+                elif not replay and tag=="sweep":
+                    t,c,n,v,s,m=map(int,args)
+                    assert s==(10 if n+v>30 else 1)
+                    stats[seed,"sweep",m,s]+=1
+                    current=None
+                    if 29<=n+v<=31:
+                        current=[seed,t,c,n,v,s,m,0,0]
+                        data.append(current)
+                elif not replay and tag=="odd":
+                    assert current is not None
+                    odd.append([seed,*map(int,args)])
+                elif not replay and tag=="retry":
+                    hit,redrawn=map(int,args)
+                    stats[seed,"retry",hit,redrawn]+=1
+                    if current:
+                        current[7]+=1
+                        current[8]=max(current[8],hit)
+        for row in data:
+            print(*row,sep="\t",file=out)
+with (Path(sys.argv[1])/"turnover.tsv").open() as src:
+    next(src)
+    for line in src:
+        seed,event,m,s,k=line.split()
+        assert stats.pop((int(seed),event,int(m),int(s)))==int(k)
+assert not stats
+with open("odd.tsv","w") as out:
+    print("seed\tstep\treal\tcarrier\tsubstep\tpair",file=out)
+    for row in odd:
+        print(*row,sep="\t",file=out)
+with open("coverage.tsv","w") as out:
+    print("seed\tend\tcheckpoints\tfinal_id\tfinal_attached",file=out)
+    for seed in range(17,33):
+        directory=Path(sys.argv[1])/str(seed)
+        for t in range(5000,80001,5000):
+            data=(directory/f"{t}.ages").read_text().splitlines()
+            a,b,c=map(int,data[0].split())
+            assert (a,b)==(seed,t)
+            ids={int(s.split()[1]) for s in data[1:] if s.startswith("body ")}
+            assert ids=={int(s.split()[1]) for s in data[1:] if s.startswith("site ")}
+            lines=(directory/f"{t}.rsdat").read_text().splitlines()
+            head=lines[1].split()
+            assert int(head[1])==t and int(head[4])==c
+            assert ids<={int(line.split()[0]) for line in lines[3:3+int(head[2])]}
+        print(seed,t,16,c,len(ids),sep="\t",file=out)
+PY

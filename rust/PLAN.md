@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9ax
+## Current execution order after 9ay
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -173,20 +173,23 @@ adds real trimer retry fixtures, extends follow-up to 240 ms per seed
 and checks long v16, the closed exterior wall and two-host MPI.
 Use the [PBS recipes](TESTING.md#long-follow-up-and-two-host-validation).
 
-1. Reproduce the step-15 deviation from the step-10 v16 pair (#39).
-   Trace the first 35 changed rows and the retry stream. Keep the other
-   two splits as controls and check reader-to-reader parity separately.
-2. Implement ordered bulk and surface commitment (#37). Reconcile
-   per-pose vetoes (#38) without permitting the invalid #32 geometries.
-   Replay the complete paired matrix and the 29/30/31 witnesses.
-3. Seek unbranched odd trimer retries. Extend the independent slow-release
-   cohort, retaining open exposure across continuations. Check reopening
-   a ring after closure. Keep invalid historical v17 archives rejected
-   and retest forced transmission and larger exterior populations.
-4. Separate collective and motion costs. Reduce duplicated prefix work
-   and distribute conflict-free contact decisions while preserving
-   deterministic global arbitration. Retest larger two-host workloads
-   and rank-count changes before recommending a production mode.
+[Stage 9ay](reports/482cb62c75ac/README.md) fixes #37–39, covers
+six ring openings and forced crossings, and tests distributed switches
+on two hosts. Preserve the exact regression cases and use the
+[9ay PBS recipes](TESTING.md#serial-and-distributed-follow-up).
+
+1. Test a diagnostic C++ overlap fix for #32 on seeds 22, 29 and 52
+   before changing rollback. Compare full precision ap2 coordinates
+   upstream of the six remaining v16 printed frame differences.
+2. Extend independent exposure beyond seeds 17–32. Seek more last-anchor
+   losses and unbranched width-29 trimer retries. Preserve IDs and
+   interval start times across splits. Keep the rejected #42 cohort separate.
+3. Reclose and reopen intersecting rings. Check multiple simultaneous
+   v17 replacements and rejected placements on both sides of the wall.
+4. Profile motion, communication and frame writing separately before
+   changing the MPI cutoffs. Distribute independent contact decisions
+   with deterministic ordering for conflicts. Repeat two-host and
+   changing-rank comparisons against serial.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed

@@ -2875,3 +2875,45 @@ for `exit=0` and `results.tsv` for 27 measured runs. The comparison
 includes startup, simulation, output and shutdown. The stock trajectory
 comparison in `plane_long.pbs` and `plane_audit.pbs` records mismatches
 even when both jobs succeed. Inspect the tables before claiming parity.
+
+## Serial and distributed follow-up
+
+Run `bash rust/reports/482cb62c75ac/verify.sh` from the root. Add
+`--local` on the original filesystem to cross-check retained PBS files.
+The release suite includes `paired_serial_cluster_prefixes`,
+`long_anchor_replays` and `restore_after_opening_each_ring_edge`.
+The report checker uses Python 3 and the standard library.
+
+For fresh measurements, keep the working tree stable until all PBS jobs
+have copied their inputs. These commands use the original controls in
+`target/pbs`. Substitute jobs from the earlier reproduction sections if
+the local scratch tree has expired. `PAIR_JOB` needs the eleven paired
+cases, `LONG_JOB` the stock trajectory, restart pairs and C++ continuations,
+and `SOURCE_JOB` the baseline C++ objects. The probe needs Git history.
+`BASE_JOB` for the two-node run is a previous hybrid build. Use distinct
+build IDs for the old and new executables.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,LONG_JOB=315647.bcm11 rust/pbs/plane_probe.pbs
+pairs=$(qsub -q kevlishvili -v PAIR_JOB=315633.bcm11,LONG_JOB=315647.bcm11 rust/pbs/serial_followup.pbs)
+qsub -q kevlishvili -W depend=afterok:"$pairs" -v PLANE_LONG_JOB=315647.bcm11,REPLAY_JOB="$pairs" rust/pbs/plane_audit.pbs
+qsub -q kevlishvili -v BASE_JOB=315512.bcm11 rust/pbs/natural.pbs
+life=$(qsub -q kevlishvili -v FIRST_SEED=17,END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+qsub -q kevlishvili -W depend=afterok:"$life" -v LIFE_JOB="$life" rust/reports/482cb62c75ac/extract.pbs
+qsub -q kevlishvili -W depend=afterok:"$life" -v LIFE_JOB="$life",FOLLOWUP=1 rust/pbs/anchor_window.pbs
+tx=$(qsub -q kevlishvili -v TRACE_JOB=312172.bcm11,PLANE_JOB=315620.bcm11 rust/pbs/tx1.pbs)
+qsub -q kevlishvili -W depend=afterok:"$tx" -v CPP_JOB="$tx",BUILD_JOB="$tx",TRACE_JOB=312172.bcm11 rust/pbs/transmit.pbs
+hybrid=$(qsub -q kevlishvili rust/pbs/hybrid.pbs)
+qsub -q kevlishvili -W depend=afterok:"$hybrid" -v HYBRID_JOB="$hybrid",BASE_JOB=315667.bcm11,COPIES=262144,STEPS=96 rust/pbs/resident_nodes.pbs
+```
+
+For the historical trimer witnesses only, use
+`-v BASELINE=1,COHORT=17,LIFE_JOB=315675.bcm11` with `anchor_window.pbs`.
+That partial cohort used `5440703`. Retain its blocks for diagnosis only.
+The updated kernel changes the trajectories before those blocks end.
+Use `FOLLOWUP=1` on the corrected cohort to replay observed losses,
+including both immediate snapshots and the complete 5,000-step block.
+The current window tool expects a preceding checkpoint for every loss.
+For an earlier loss, replay from the original initial state.
+Read [9ay results](reports/482cb62c75ac/README.md) before interpreting
+the output. A successful job alone does not establish C++ equivalence.

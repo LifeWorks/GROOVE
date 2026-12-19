@@ -1321,6 +1321,15 @@ cmp "$d/cluster_growth-3.bin" "$work/resume/rng_state"
 tail -n +3 "$work/resume/final_coords.xyz" | cmp - "$d/cluster_growth-3.xyz.txt"
 ```
 
+A multi-anchor ring can close without projecting the new bond. If another
+edge opens and an unprojected bond survives, Rust writes **native v23**.
+It adds a nonempty list of surviving endpoint pairs to the v15 state.
+Only real, nonprojected bonds within the loop cutoff qualify. The mark
+expires on release. Ordinary multi-anchor snapshots continue to use v15.
+Older readers cannot load v23. Keep these paths native, as C++ exchange
+of the extra history has not been validated. See the
+[six ring-opening tests](reports/482cb62c75ac/README.md).
+
 Use `restart.rsdat` from the beginning if removals can occur. Native v15
 keeps the next unused ID through deletion, compaction, an empty system
 and subsequent growth. Rust rejects C++ export once an ID is retired,

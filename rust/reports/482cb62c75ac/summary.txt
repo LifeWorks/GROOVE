@@ -1,0 +1,37 @@
+Trials with at least one sweep 1023
+Natural width None sweeps, retries, max mover three and associated retries 75305 25407 0 0
+Natural width 29 sweeps, retries, max mover three and associated retries 138 30 0 0
+Natural width 30 sweeps, retries, max mover three and associated retries 135 257 0 0
+Natural width 31 sweeps, retries, max mover three and associated retries 139 64 0 0
+median new 1 2 2 5.87
+median new 1 4 1 4.99
+median new 2 2 2 7.86
+median new 2 4 1 6.55
+median new 2 4 2 6.57
+median new 2 8 1 7.14
+median old 2 2 2 7.36
+median old 2 4 1 6.54
+median serial 1 1 1 4.05
+Complete lifetimes in steps [((17, 33997, 33992, 5), 1), ((20, 73783, 73778, 5), 1), ((28, 73549, 73547, 2), 1)]
+Eligible, births, deaths 882218 231242 229093
+Group steps [(1, 47809553), (2, 10461145), (3, 3627209), (4, 1345042), (5, 410923), (6, 259371), (7, 50538), (8, 21256), (9, 3322), (10, 17228)]
+0 mean live and attached 9.855 9.168 live p05 p50 p95 max 2 9 20 30
+1 mean live and attached 27.21 26.52 live p05 p50 p95 max 16 26 43 52
+2 mean live and attached 44.588 43.895 live p05 p50 p95 max 30 44 59 70
+3 mean live and attached 62.908 62.212 live p05 p50 p95 max 49 62 80 90
+4 mean live and attached 79.619 78.931 live p05 p50 p95 max 64 80 94 103
+5 mean live and attached 95.417 94.735 live p05 p50 p95 max 82 95 112 125
+6 mean live and attached 111.57 110.874 live p05 p50 p95 max 95 111 130 137
+7 mean live and attached 127.15 126.466 live p05 p50 p95 max 109 127 145 155
+age events censored 3 2156
+Pooled Kaplan-Meier median (steps) None
+site events censored 52091 6451
+Pooled Kaplan-Meier median (steps) 3491
+split 10 different frames and random states 4 0
+split 50 different frames and random states 2 0
+split 90 different frames and random states 0 0
+width 29 sweeps, retries, trimer as largest mover, largest hit of three 301 5 44 0
+width 30 sweeps, retries, trimer as largest mover, largest hit of three 14 0 7 0
+width 31 sweeps, retries, trimer as largest mover, largest hit of three 593 34 42 0
+Odd trimer retries 0
+Retries involving a largest moving partner of three 18508

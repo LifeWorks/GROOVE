@@ -1,0 +1,9 @@
+case	seed	product	cpp_rc	reload_rc	cpp_xyz	cpp_rng	reload_xyz	reload_rng
+outside3	16	interior	-11	0	NA	NA	-	-
+outside3	40	interior	-11	0	NA	NA	-	-
+outside3	43	interior	-11	0	NA	NA	-	-
+outside3	44	interior	-11	0	NA	NA	-	-
+inside3	3	exterior	-11	-11	NA	NA	NA	NA
+inside3	4	exterior	-11	-11	NA	NA	NA	NA
+inside3	13	exterior	-11	0	NA	NA	-	-
+inside3	15	exterior	-11	-11	NA	NA	NA	NA

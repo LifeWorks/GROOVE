@@ -1,0 +1,7 @@
+split	step	changed_rows	first_row	label	max_axis_nm	counts_match
+10	65	1	42423	ap2	1e-06	1
+10	72	1	40764	ap2	9.99999997e-07	1
+10	90	1	40602	ap2	1e-06	1
+10	97	2	40201	ap2	9.99999997e-07	1
+50	72	1	40764	ap2	9.99999997e-07	1
+50	90	1	40602	ap2	1e-06	1

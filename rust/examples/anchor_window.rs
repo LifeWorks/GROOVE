@@ -57,6 +57,13 @@ fn main() {
         sim.step().unwrap();
         if step == witness {
             fs::write("after.rsdat", sim.snapshot()).unwrap();
+            if env::var_os("FOLLOWUP").as_deref() == Some(std::ffi::OsStr::new("1")) {
+                let mut from_file = Simulation::restore(&model, "before.rsdat").unwrap();
+                from_file.step().unwrap();
+                assert!(from_file.snapshot() == sim.snapshot());
+                let after = Simulation::restore(&model, "after.rsdat").unwrap();
+                assert!(after.snapshot() == sim.snapshot());
+            }
             if env::var_os("STOP_AT_WITNESS").is_some() {
                 return;
             }
