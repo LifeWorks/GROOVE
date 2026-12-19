@@ -1,11 +1,11 @@
-"""Extract the small offline reader cases from a completed cross.pbs job."""
+"""Extract the small offline reader cases from a completed cross.pbs or slab.pbs job."""
 from pathlib import Path
 import sys
 
 
 def compact(path):
     # Match the 4-bin templates in tests/coupled.rs. These cases have
-    # at most two clat copies. Never discard nonzero entries.
+    # at most two copies of the tracked type. Never discard nonzero entries.
     before, rest = path.read_bytes().split(b"#Reactions", 1)
     rows = before.splitlines(keepends=True)
     header = b"0 0 0 0 1 1 500 0 0 0 -1"
@@ -21,10 +21,12 @@ def compact(path):
             b"".join(rows[-1002:-998]) + b"\n" + small + b"\n#Reactions" + rest)
 
 
-def extract(root, target):
+def extract(root, target, slab=False):
     target.mkdir(parents=True, exist_ok=True)
     (target / ".gitattributes").write_text("*.txt binary\n*.bin binary\n")
-    for case, n in [("leg1held", 1), ("join12", 1), ("cycle13", 2), ("bridge_join", 1)]:
+    cases = ([("a_bound", 1), ("d_cycle", 1), ("surface3", 1), ("surface4", 1)] if slab else
+             [("leg1held", 1), ("join12", 1), ("cycle13", 2), ("bridge_join", 1)])
+    for case, n in cases:
         src = root / case
         restarts = src / "RESTARTS"
         for step in (n, n+1):
@@ -42,4 +44,10 @@ def extract(root, target):
 
 
 if __name__ == "__main__":
-    extract(*map(Path, sys.argv[1:]))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("target", type=Path)
+    parser.add_argument("--slab", action="store_true")
+    args = parser.parse_args()
+    extract(args.source, args.target, args.slab)

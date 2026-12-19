@@ -79,6 +79,9 @@ impl Model {
             && a.products.iter().any(|p| p.kinds == [1, 0])
             && a.products.iter().any(|p| p.kinds == [3, 0])
             && !a.products.iter().any(|p| p.kinds == [2, 0]);
+        // The compiler guarantees one irreversible side anchor and five
+        // distinct symmetric products, including the inactive tip.
+        let slab = layout == (2, 6) && self.side_anchor() && self.templates[1].sites.len() == 6;
         let indirect = self.surface_network()
             && (extended || matches!(layout, (3, 5 | 11) | (4, 7)))
             && !self.side_anchor()
@@ -87,6 +90,7 @@ impl Model {
             && a.local
             && self.templates[0].implicit
             && (indirect
+                || slab
                 || !self.surface_network()
                     && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         if (!surface && (a.local || a.reservoir.is_some()))
@@ -100,7 +104,9 @@ impl Model {
                     || t.planar
                     || t.implicit != (surface && k == 0)
                     || (!surface && t.sites.len() != 2)
-                    || (surface && t.transitions.is_some() && !(extended && k == 4))
+                    || (surface
+                        && t.transitions.is_some()
+                        && !(extended && k == 4 || slab && k == 1))
                     || t.sites.iter().any(|s| !s.states.is_empty())
             })
         {
@@ -124,7 +130,15 @@ impl Model {
             }
             let angles = p.angles;
             rules.push(binary::Rule {
-                endpoints: [0, 1].map(|i| {
+                // Internally the soluble arm comes first. The side anchor
+                // is declared carrier-first with symmetric geometry and
+                // no auxiliary conditions in the serial file.
+                endpoints: [0, 1].map(|slot| {
+                    let i = if slab && p.kinds == [1, 0] {
+                        1 - slot
+                    } else {
+                        slot
+                    };
                     (
                         p.kinds[i],
                         p.sites[i],

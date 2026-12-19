@@ -16,19 +16,27 @@ export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/
 ulimit -c 0
 hostname
 git rev-parse HEAD
-for job in "${SOURCE_JOB:?}" "${CROSS_JOB:?}";do
+if [[ -n ${SLAB_JOB:-} ]];then
+    test -z "${CROSS_JOB:-}"
+    trace=$SLAB_JOB
+    cases=(far wall capture {a,b,c,d}_{bound,cycle} surface{1..8})
+else
+    trace=${CROSS_JOB:?}
+    cases=(population far wall anchor escape shared release {bridge,indirect}_{join,cycle}
+           double {near,join,cycle}{12,13,22,33} leg{1,2,3}{held,break} seed{1..4} seed123)
+fi
+for job in "${SOURCE_JOB:?}" "$trace";do
     [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
     test "$(tail -1 "$root/$job/job.log")" = exit=0
 done
 cpp="$root/$SOURCE_JOB/bin/nerdss"
-grep -Fq "$(sha256sum "$cpp")" "$root/$CROSS_JOB/job.log"
+grep -Fq "$(sha256sum "$cpp")" "$root/$trace/job.log"
 sha256sum "$cpp"
 cp --parents Cargo.lock Cargo.toml rust/Cargo.toml rust/pbs/{five_type.pbs,five_type.py,compare_network_xyz.py} "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cd "$run/source"
-for name in population far wall anchor escape shared release {bridge,indirect}_{join,cycle} \
-    double {near,join,cycle}{12,13,22,33} leg{1,2,3}{held,break} seed{1..4} seed123;do
-    src="$root/$CROSS_JOB/$name"
+for name in "${cases[@]}";do
+    src="$root/$trace/$name"
     mkdir "$name"
     cp -R "$src"/{*.mol,cpp.inp,RESTARTS} "$name/"
     if [[ -f $src/start.txt ]];then cp "$src/start.txt" "$name/";fi
@@ -36,5 +44,5 @@ for name in population far wall anchor escape shared release {bridge,indirect}_{
 done
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --offline --locked --release -j1
-python3 -B -u rust/pbs/five_type.py "$run" "$cpp"
+python3 -B -u rust/pbs/five_type.py "$run" "$cpp" "${#cases[@]}"
 sha256sum --quiet --strict --check "$run/manifest.sha256"

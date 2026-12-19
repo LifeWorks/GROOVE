@@ -1,4 +1,4 @@
-"""PBS driver for the 35 fixed five-type controls, with one worker per case."""
+"""PBS driver for the fixed five-type and six-site controls, with one worker per case."""
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
@@ -91,6 +91,9 @@ def check_tables(src, got, start):
             # segment also prints its initial state.
             if start:
                 data, actual = [v[v.rindex(b"time: "):] for v in (data, actual)]
+        elif file == "observables_time.dat" and not data:
+            require(not actual, (got, file))
+            continue
         elif file == "event_counters_time.dat":
             data = b"".join(b"time " + r for r in data.split(b"time ")[start+1:12])
         else:
@@ -104,7 +107,7 @@ def check_case(run, cpp, name):
     src = run / "source" / name
     dest = run / name
     dest.mkdir()
-    seed = name[4:] if name.startswith("seed") else "123"
+    seed = next((name[len(p):] for p in ("seed", "surface") if name.startswith(p)), "123")
     serial = run / "cargo/release/nerdss-rs"
     fresh = dest / "fresh"
     result, paired = [], []
@@ -136,9 +139,16 @@ def check_case(run, cpp, name):
                     subprocess.run([cpp, "-r", "restart.dat", "-s", seed], cwd=path,
                                    stdout=output, stderr=output, check=True, timeout=90)
                 require(b"End simulation" in (path / "cpp.log").read_bytes().splitlines(), path)
+                # The C++ fresh branch creates a zero-byte observables
+                # file without labels. The restart branch omits it.
+                no_labels = (src / "observables_time.dat").stat().st_size == 0
+                if no_labels:
+                    require(not (path / "DATA/observables_time.dat").exists(), path)
                 if mode == "original":
                     continue
                 for file in (*TABLES, "rng_state"):
+                    if file == "observables_time.dat" and no_labels:
+                        continue
                     same(original / "DATA" / file, path / "DATA" / file)
                 for n in range(step+1, 11):
                     file = f"RESTARTS/rng_state{n}"
@@ -192,9 +202,9 @@ def check_case(run, cpp, name):
     return result, paired, (dest / "differences").read_text()
 
 
-def main(run, cpp):
+def main(run, cpp, expected=35):
     names = sorted(p.name for p in (run / "source").iterdir() if (p / "cpp.inp").is_file())
-    require(len(names) == 35, names)
+    require(expected in (19, 35) and len(names) == expected, names)
     with ThreadPoolExecutor(max_workers=7) as pool:
         rows = list(pool.map(lambda m: check_case(run, cpp, m), names))
     with (run / "results.tsv").open("w") as out, (run / "paired").open("w") as pairs:
@@ -207,9 +217,9 @@ def main(run, cpp):
     (run / "differences").write_text("".join(d for _, _, d in rows))
     failures = sum(code for group, _, _ in rows for _, _, code in group)
     count = sum(len(pairs) for _, pairs, _ in rows)
-    print(f"imports=350 failures={failures} paired={count}")
-    require(failures == 0 and count == 105, "incomplete five-type validation")
+    print(f"imports={expected*10} failures={failures} paired={count}")
+    require(failures == 0 and count == 3 * expected, "incomplete serial validation")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), *map(int, sys.argv[3:]))

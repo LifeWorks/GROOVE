@@ -5593,6 +5593,59 @@ mod legacy_counts {
     }
 }
 
+// Both v14 models have one active four-bin table on the last template.
+fn check_serial_table(tmp: &Temp, dir: &str, name: &str, step: u64) {
+    fn serial_fixture(dir: &str, name: &str, step: u64, ext: &str) -> std::path::PathBuf {
+        Path::new(dir).join(format!("{name}-{step}.{ext}"))
+    }
+
+    fn table(path: impl AsRef<Path>) -> Vec<String> {
+        // Four lifetime rows, a separator, four matrix rows, then a separator.
+        let text = fs::read_to_string(path).unwrap();
+        let rows: Vec<_> = text.split_once("#Reactions").unwrap().0.lines().collect();
+        rows[rows.len() - 10..]
+            .iter()
+            .map(|s| s.trim().to_owned())
+            .collect()
+    }
+
+    let model = Model::load(tmp.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let input = serial_fixture(dir, name, step, "txt");
+    let mut stock =
+        Simulation::import_cpp_with_rng(&model, &input, serial_fixture(dir, name, step, "bin"))
+            .unwrap();
+    assert!(stock.snapshot().starts_with("NERDSS-RS 14 "));
+    let save = tmp.0.join("save");
+    stock.run_to_with_cpp(step, &save).unwrap();
+    let text = save.join("restart.dat");
+    assert_eq!(table(&text), table(&input));
+    let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+    assert_eq!(native.snapshot(), stock.snapshot());
+    let converted = Simulation::import_cpp_with_rng(&model, text, save.join("rng_state")).unwrap();
+    for (mode, mut run) in [("direct", stock), ("native", native), ("round", converted)] {
+        let out = tmp.0.join(mode);
+        run.run_to_with_cpp(step + 1, &out).unwrap();
+        assert_eq!(
+            table(out.join("restart.dat")),
+            table(serial_fixture(dir, name, step + 1, "txt"))
+        );
+        let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+        assert_eq!(
+            xyz.splitn(3, '\n').nth(2).unwrap(),
+            fs::read_to_string(serial_fixture(dir, name, step + 1, "xyz.txt")).unwrap(),
+            "{name} {mode}"
+        );
+        assert!(
+            fs::read(out.join("rng_state")).unwrap()
+                == fs::read(serial_fixture(dir, name, step + 1, "bin")).unwrap(),
+            "{name} {mode}"
+        );
+    }
+}
+
 mod slab {
     use super::*;
     pub(super) const DIR: &str = "tests/fixtures/slab";
@@ -5699,6 +5752,44 @@ mod slab {
                 fs::read(tmp.0.join("out").join(file)).unwrap(),
                 fs::read(Path::new(DIR).join(format!("{name}-{table}.txt"))).unwrap(),
                 "{name} {table}"
+            );
+        }
+    }
+
+    #[test]
+    fn serial_slab_links_release_capture_and_attached_motion() {
+        for name in ["a_bound", "d_cycle", "surface3", "surface4"] {
+            super::check_serial_table(&prepare(name), "tests/fixtures/serial_slab", name, 1);
+        }
+    }
+
+    #[test]
+    fn serial_slab_rejects_misplaced_anchor_and_counts() {
+        let tmp = prepare("surface4");
+        let model = Model::load(tmp.input()).unwrap();
+        let source = include_str!("fixtures/serial_slab/surface4-1.txt");
+        let file = tmp.0.join("bad.dat");
+        fs::write(&file, source).unwrap();
+        let stock = Simulation::import_cpp(&model, &file, 123).unwrap();
+        assert_eq!(
+            (stock.surface_free(), stock.surface_bound()),
+            (Some(4999), 1)
+        );
+        for (from, to) in [
+            ("2 0 5\n1 7", "2 5 0\n1 7"),
+            ("implicitLipidStates = 4999", "implicitLipidStates = 5000"),
+            ("7 4 1 0 \0 1", "7 5 1 0 \0 1"),
+            ("7 4 1 0 \0 1", "8 4 1 0 \0 1"),
+            ("1 0 1\n0\n50.028", "0 0 1\n0\n50.028"),
+            ("0 0 0 0 1 1 4 0 0 0 -1", "0 0 0 0 1 1 5 0 0 0 -1"),
+            ("0 0 0 0 0 0 0 1 20", "0 0 0 0 0 0 0 0 20"),
+        ] {
+            let bad = source.replacen(from, to, 1);
+            assert!(bad != source, "missing {from}");
+            fs::write(&file, bad).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &file, 123).is_err(),
+                "accepted {to}"
             );
         }
     }
@@ -5950,20 +6041,6 @@ mod cross {
         }
         tmp
     }
-    fn serial_fixture(name: &str, step: u64, ext: &str) -> std::path::PathBuf {
-        Path::new("tests/fixtures/serial_cross").join(format!("{name}-{step}.{ext}"))
-    }
-
-    fn table(path: impl AsRef<Path>) -> Vec<String> {
-        // Four lifetime rows, a separator, four matrix rows, then a separator.
-        let text = fs::read_to_string(path).unwrap();
-        let rows: Vec<_> = text.split_once("#Reactions").unwrap().0.lines().collect();
-        rows[rows.len() - 10..]
-            .iter()
-            .map(|s| s.trim().to_owned())
-            .collect()
-    }
-
     #[test]
     fn serial_cross_import_preserves_conditional_rates_and_transition_state() {
         for (name, step) in [
@@ -5973,42 +6050,7 @@ mod cross {
             ("bridge_join", 1),
         ] {
             let tmp = prepare(name);
-            let model = Model::load(tmp.input())
-                .unwrap()
-                .with_serial_neighbors()
-                .unwrap();
-            let input = serial_fixture(name, step, "txt");
-            let mut stock =
-                Simulation::import_cpp_with_rng(&model, &input, serial_fixture(name, step, "bin"))
-                    .unwrap();
-            assert!(stock.snapshot().starts_with("NERDSS-RS 14 "));
-            let save = tmp.0.join("save");
-            stock.run_to_with_cpp(step, &save).unwrap();
-            let text = save.join("restart.dat");
-            assert_eq!(table(&text), table(&input));
-            let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
-            assert_eq!(native.snapshot(), stock.snapshot());
-            let converted =
-                Simulation::import_cpp_with_rng(&model, text, save.join("rng_state")).unwrap();
-            for (mode, mut run) in [("direct", stock), ("native", native), ("round", converted)] {
-                let out = tmp.0.join(mode);
-                run.run_to_with_cpp(step + 1, &out).unwrap();
-                assert_eq!(
-                    table(out.join("restart.dat")),
-                    table(serial_fixture(name, step + 1, "txt"))
-                );
-                let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
-                assert_eq!(
-                    xyz.splitn(3, '\n').nth(2).unwrap(),
-                    fs::read_to_string(serial_fixture(name, step + 1, "xyz.txt")).unwrap(),
-                    "{name} {mode}"
-                );
-                assert!(
-                    fs::read(out.join("rng_state")).unwrap()
-                        == fs::read(serial_fixture(name, step + 1, "bin")).unwrap(),
-                    "{name} {mode}"
-                );
-            }
+            super::check_serial_table(&tmp, "tests/fixtures/serial_cross", name, step);
         }
     }
 
@@ -6018,8 +6060,8 @@ mod cross {
         let model = Model::load(tmp.input()).unwrap();
         // At step 2 the last transition is still step 1. A clock of
         // 2 fits the simulation horizon but contradicts the table.
-        let original = serial_fixture("join12", 2, "txt");
-        Simulation::import_cpp(&model, &original, 123).unwrap();
+        let original = "tests/fixtures/serial_cross/join12-2.txt";
+        Simulation::import_cpp(&model, original, 123).unwrap();
         let source = fs::read_to_string(original).unwrap();
         let file = tmp.0.join("bad.dat");
         for (from, to) in [
