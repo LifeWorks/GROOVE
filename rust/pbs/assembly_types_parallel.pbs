@@ -44,6 +44,7 @@ if [[ -n ${DIMERS_JOB:-} ]];then
     mapfile -t cases < <(awk '$2==1 && $3==0 {print $1}' "$root/$inputs/results.tsv")
     expected=20
     if [[ -d $root/$inputs/source/legacy_held1 ]];then expected=22;fi
+    if [[ -d $root/$inputs/source/legacy_partial9 ]];then expected=90;fi
     if [[ -d $root/$inputs/source/arm1held_2 ]];then expected=37;fi
     if [[ -d $root/$inputs/source/chain || -d $root/$inputs/source/a_bound ]];then expected=19;fi
     if [[ -d $root/$inputs/source/bridge_cycle ]];then expected=28;fi

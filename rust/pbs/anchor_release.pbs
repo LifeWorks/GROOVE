@@ -1,0 +1,48 @@
+#!/bin/bash
+#PBS -N nerdss-release
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+# Observe the stock dissociation decision in a temporary object file.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${ANCHOR_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+ref="$root/$SOURCE_JOB"
+cases="$root/$ANCHOR_JOB"
+grep -Fq "$(sha256sum "$ref/bin/nerdss")" "$cases/job.log"
+cp rust/pbs/anchor_release.pbs "$run/"
+src=src/reactions/check_dissociation_implicitlipid.cpp
+test "$(grep -c 'double rnum { rand_gsl() };' "$src")" = 1
+sed '/double rnum { rand_gsl() };/a\            fprintf(stderr,"trace %lld %d %d %.17g %.17g %.17g %.17g %.17g\\n",simItr,relIface1,complexList[moleculeList[molItr].myComIndex].linksToSurface,complexList[moleculeList[molItr].myComIndex].D.x,Dtot,kb,prob,rnum);' "$src" >"$run/trace.cpp"
+objects=()
+for obj in "$ref"/obj/*/*.o;do
+    if [[ $obj != */reactions/check_dissociation_implicitlipid.o ]];then objects+=("$obj");fi
+done
+g++ -std=c++0x -O0 -Iinclude EXEs/nerdss.cpp "$run/trace.cpp" "${objects[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+cd "$run"
+printf 'case\tstep\tsite\tlinks\tmobility\tdiffusion\toff\tprobability\tdraw\n' >trace.tsv
+for name in {legacy,small}_partial{1..24};do
+    src="$cases/$name"
+    mkdir "$name"
+    (
+        cd "$name"
+        cp "$src"/{*.mol,cpp.inp,start.txt} .
+        timeout 60s ../probe -f cpp.inp -c start.txt -s "${name##*partial}" >cpp.log 2>draws
+        grep -Fxq 'End simulation' cpp.log
+        cmp "$src/DATA/trajectory.xyz" DATA/trajectory.xyz
+        for i in {1..10};do cmp "$src/RESTARTS/rng_state$i" "RESTARTS/rng_state$i";done
+        awk -v name="$name" 'BEGIN{OFS="\t"} /^trace / {$1=name;print}' draws >>../trace.tsv
+    )
+done
+wc -l trace.tsv

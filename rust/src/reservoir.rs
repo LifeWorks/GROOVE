@@ -222,9 +222,30 @@ fn planar_rates(k: f64, off: f64, d: f64, sigma: f64, dt: f64, area_per_site: f6
     (capture, release)
 }
 
+// The serial dissociation routine removes one carrier's drag from the
+// stored (rounded) complex mobility. Rounding the result again, or
+// reconstructing it from the template alone, changes release draws.
+fn anchor_release_diffusion(body: f64, lipid: f64, bound: f64, links: usize) -> f64 {
+    let remaining = if (bound - lipid).abs() < 1e-10 || bound > lipid {
+        if links == 1 {
+            body
+        } else {
+            lipid
+        }
+    } else {
+        (bound.recip() - lipid.recip()).recip()
+    };
+    let lateral = remaining + lipid;
+    if links == 1 {
+        // Normal diffusion reverts to the soluble template on final release.
+        (2. * lateral + body) / 3.
+    } else {
+        lateral
+    }
+}
+
 impl Contact {
     fn rates(&self, plane: &Reservoir, d: f64, free: usize) -> Result<(f64, f64)> {
-        let d = quantize(d);
         if d <= 0. || !d.is_finite() {
             return Err("invalid planar mobility".into());
         }
@@ -242,9 +263,9 @@ impl Contact {
         Ok((capture, release))
     }
     fn planar(&self, plane: &Reservoir, d: f64, free: usize) -> Result<(f64, f64)> {
+        let d = quantize(d);
         let (capture, release) = self.rates(plane, d, free)?;
         let k = self.rate / self.surface_length;
-        let d = quantize(d);
         // Only capture uses this table. The reverse transition may have
         // different mobility when the dimer can rotate in the plane.
         let maximum = self.disk.resolve(d, k, || {
@@ -357,14 +378,24 @@ impl Simulation<'_> {
                 cursor += 1;
                 let members = self.members(i);
                 let n = self.anchors(&members);
-                let probability = if n > 1 {
+                let probability = if plane.multi() && members.len() == 1 {
+                    let d = anchor_release_diffusion(
+                        self.model.templates[self.particles[i].kind].d[0],
+                        self.model.templates[0].d[0],
+                        self.reservoir_diffusion(&members, n),
+                        n,
+                    );
+                    if n == 1 {
+                        SurfaceKernel3D::new(d, plane.dt, contact.radius, contact.rate)?
+                            .dissociation(contact.off)?
+                    } else {
+                        contact.rates(plane, d, self.surface_free().unwrap())?.1
+                    }
+                } else if n > 1 {
+                    let d =
+                        self.reservoir_diffusion(&members, n - 1) + self.model.templates[0].d[0];
                     contact
-                        .rates(
-                            plane,
-                            self.reservoir_diffusion(&members, n - 1)
-                                + self.model.templates[0].d[0],
-                            self.surface_free().unwrap(),
-                        )?
+                        .rates(plane, quantize(d), self.surface_free().unwrap())?
                         .1
                 } else if members.len() == 1 {
                     contact.release
@@ -828,6 +859,37 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::plane::Plane;
+
+    #[test]
+    fn single_body_release_uses_rounded_complex_drag() {
+        // Direct observations from the serial single-body controls.
+        for (body, links, bound, free, expected) in [
+            (10., 1, 0.48, 6999., 0.09737315920481282),
+            (13., 1, 0.48, 8999., 0.10468512273447561),
+            (10., 2, 0.24, 6998., 0.12310082351647267),
+            (13., 2, 0.25, 8998., 0.13435270270206945),
+            (13., 3, 0.16, 8997., 0.10313977281492392),
+        ] {
+            let d = anchor_release_diffusion(body, 0.5, bound, links);
+            let prob = if links == 1 {
+                SurfaceKernel3D::new(d, 3., 1., 1000.)
+                    .unwrap()
+                    .dissociation(500000.)
+                    .unwrap()
+            } else {
+                planar_rates(1000. / 30., 500000., d, 1., 3., 1e6 / free).1
+            };
+            assert!((prob - expected).abs() < 1e-14, "{links} links, p={prob}");
+        }
+        let draw = 0.09617225895635784;
+        let old = SurfaceKernel3D::new(10. + 1. / 3., 3., 1., 1000.)
+            .unwrap()
+            .dissociation(500000.)
+            .unwrap();
+        assert!(old < draw && draw < 0.09737315920481282);
+        assert_eq!(anchor_release_diffusion(10., 0.5, 0.5, 1), 10. + 1. / 3.);
+        assert_eq!(anchor_release_diffusion(10., 0.5, 0.5, 2), 1.);
+    }
 
     #[test]
     fn custom_surface_length_scales_disk_capture_and_release() {

@@ -6674,6 +6674,7 @@ mod multi_anchor {
     }
     fn serial_model(name: &str) -> Temp {
         let tmp = match name {
+            "small_partial1" => prepare("small_held1"),
             "legacy_partial4" | "legacy_partial9" | "legacy_held10" => prepare("legacy_held1"),
             _ => prepare(name),
         };
@@ -6753,6 +6754,8 @@ mod multi_anchor {
     fn serial_anchor_capture_and_last_release() {
         serial_step("legacy_held1", 1, "0", "1 5");
         serial_step("small_escape2", 1, "1 3", "0");
+        // The unrounded template mobility would miss this release.
+        serial_step("small_partial1", 4, "1 5", "0");
     }
 
     #[test]

@@ -8,7 +8,7 @@ def extract(original, extra, dest):
     (dest / ".gitattributes").write_text("*.txt binary\n*.bin binary\n")
     for source, name, step in [(original, "legacy_held1", 1), (original, "small_escape2", 1),
                                (extra, "legacy_held10", 4), (extra, "legacy_partial9", 8),
-                               (extra, "legacy_partial4", 8)]:
+                               (extra, "legacy_partial4", 8), (extra, "small_partial1", 4)]:
         src = source / name
         pairs = src / "RESTARTS"
         for n in (step, step+1):
