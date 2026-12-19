@@ -101,6 +101,22 @@ impl Sweep<'_> {
                     return Ok(false);
                 }
                 self.redraw(sim, i + 1, dt)?;
+                #[cfg(test)]
+                if self.pairs[i]
+                    .owners
+                    .iter()
+                    .any(|&g| !self.fixed[g] && self.groups[g].len() == 3)
+                {
+                    tests::TRIMER.with(|log| {
+                        log.borrow_mut().push([
+                            self.pairs.len(),
+                            self.carrier_visits,
+                            steps,
+                            step,
+                            i,
+                        ])
+                    });
+                }
                 attempts += 1;
             }
         }
@@ -291,6 +307,91 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::{Endpoint, Model};
+
+    thread_local! {
+        pub(super) static TRIMER: std::cell::RefCell<Vec<[usize;5]>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+
+    #[test]
+    fn long_anchor_replays() {
+        // Recreate the exact input bytes used by anchor_survival.pbs.
+        let input = include_str!("../../tests/fixtures/anchor_turnover/model.inp")
+            .replace("nItr = 4097", "nItr = 80001")
+            .replace("offRatekb = 0", "offRatekb = 1000");
+        let dir = std::env::temp_dir().join(format!("nerdss-long-anchor-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        std::fs::write(dir.join("model.inp"), input).unwrap();
+        let model = Model::load_with_template_dir(
+            dir.join("model.inp"),
+            "../sample_inputs/clathrin_invitro_invivo/invitro",
+        )
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+        for (step, digest) in [
+            (37792, "fb9c29d03e0dfd3b"),
+            (49258, "2f5bb31e16162f04"),
+            (39269, "80ec650cffcd0c17"),
+            (70465, "fe81ebf57d0c99c4"),
+            (51289, "a6c11582f63fff63"),
+            (65640, "05a6f476c78ce0f0"),
+            (75000, "4d713d488319d248"),
+        ] {
+            let path = format!("tests/fixtures/long_anchor/{step}.rsdat");
+            let mut sim = Simulation::restore(&model, &path).unwrap();
+            assert_eq!(sim.iteration() + 1, step);
+            let released = match step {
+                39269 => Some(7022),
+                70465 => Some(12610),
+                _ => None,
+            };
+            let anchors = |state: &Simulation<'_>, id| {
+                state
+                    .particle_surface_counts()
+                    .find(|(p, _)| p.0 == id)
+                    .unwrap()
+                    .1
+            };
+            if let Some(id) = released {
+                assert_eq!(anchors(&sim, id), 1);
+            }
+            TRIMER.with(|log| log.borrow_mut().clear());
+            sim.step().unwrap();
+            if let Some(id) = released {
+                assert_eq!(anchors(&sim, id), 0);
+            }
+            if step == 37792 || step == 49258 {
+                let event = if step == 37792 {
+                    [26, 3, 1, 0, 11]
+                } else {
+                    [28, 3, 10, 9, 5]
+                };
+                TRIMER.with(|log| assert!(log.borrow().contains(&event)));
+            }
+            let snapshot = sim.snapshot();
+            assert_eq!(
+                snapshot.lines().next().unwrap(),
+                format!("NERDSS-RS 15 {digest}"),
+                "step {step}"
+            );
+            let tmp = dir.join("step.rsdat");
+            std::fs::write(&tmp, &snapshot).unwrap();
+            let restored = Simulation::restore(&model, &tmp).unwrap();
+            std::fs::remove_file(tmp).unwrap();
+            assert!(snapshot == restored.snapshot());
+            if step == 75000 {
+                let a = Endpoint::new(270, 2);
+                let b = Endpoint::new(414, 0);
+                assert!(restored
+                    .links()
+                    .any(|edge| edge == (a, b) || edge == (b, a)));
+                assert!(restored.in_cycle(a, b));
+                assert!(restored.links().any(|(x, y)| !restored.in_cycle(x, y)));
+            }
+        }
+        std::fs::remove_file(dir.join("model.inp")).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
 
     fn encounter(i: usize, j: usize) -> Pair {
         Pair {

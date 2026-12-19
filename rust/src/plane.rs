@@ -362,11 +362,11 @@ impl Plane {
             .transpose()
     }
 
-    // The serial point scan compares U in [0,1) directly with the
+    // The serial scan compares U in [0,1) directly with the
     // reweighted threshold. A finite value above one always ends the
-    // scan. A point cannot reject the pose, so this event cannot survive
-    // into history. Keep assembly proposals and stored histories strict.
-    pub(crate) fn point_encounter(
+    // scan if reached. Callers must discard this event before retaining
+    // history, including when the pose fails or another candidate wins.
+    pub(crate) fn selection_encounter(
         &self,
         r: f64,
         previous: Option<Encounter>,
@@ -486,16 +486,19 @@ mod tests {
         let k = Plane::new(2., 4., 0.1, 100.).unwrap();
         let old = k.weighted(2.8104150470317837, 1.9200736523889472).unwrap();
         let r = 2.036363417588901;
-        let e = k.point_encounter(r, Some(old)).unwrap().unwrap();
+        let e = k.selection_encounter(r, Some(old)).unwrap().unwrap();
         assert!((e.weight() - 1.8098821417473345).abs() < 1e-10);
         assert_eq!(e.probability(), 1.);
         assert!(k.weighted(r, e.weight()).is_err());
         assert!(k.encounter(r, Some(old)).is_err());
-        assert!(k.point_encounter(r, Some(e)).is_err());
+        assert!(k.selection_encounter(r, Some(e)).is_err());
         assert!(k
-            .point_encounter(r, Some(Encounter::planar(r, f64::INFINITY, 0.)))
+            .selection_encounter(r, Some(Encounter::planar(r, f64::INFINITY, 0.)))
             .is_err());
-        assert!(k.point_encounter(k.cutoff(), Some(old)).unwrap().is_none());
+        assert!(k
+            .selection_encounter(k.cutoff(), Some(old))
+            .unwrap()
+            .is_none());
     }
 
     #[test]

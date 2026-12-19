@@ -909,7 +909,16 @@ impl Simulation<'_> {
                     .filter(|(old, _)| (old / d - 1.).abs() < 1e-10)
                     .map(|(_, v)| k.weighted(v.distance(), v.weight()))
                     .transpose()?;
-                if let Some(event) = k.encounter(r, prior)? {
+                // A threshold above one guarantees selection if visited.
+                // The retention pass below drops certain encounters even
+                // if a competing join wins or the pose is rejected.
+                let next = match &k {
+                    crate::pair::Kernel::Surface(plane) if self.model.multi_anchor() => {
+                        plane.selection_encounter(r, prior)
+                    }
+                    _ => k.encounter(r, prior),
+                };
+                if let Some(event) = next? {
                     trial.sites.history.insert(key, (d, event));
                 }
             }
@@ -1232,6 +1241,32 @@ impl Simulation<'_> {
 }
 
 impl Simulation<'_> {
+    fn in_cycle(&self, a: Endpoint, b: Endpoint) -> bool {
+        let mut seen = std::collections::BTreeSet::from([a.particle]);
+        let mut pending = vec![a.particle];
+        while let Some(id) = pending.pop() {
+            for (x, y) in self.links() {
+                if (x, y) == (a, b) || (x, y) == (b, a) {
+                    continue;
+                }
+                let other = if x.particle == id {
+                    y.particle
+                } else if y.particle == id {
+                    x.particle
+                } else {
+                    continue;
+                };
+                if other == b.particle {
+                    return true;
+                }
+                if seen.insert(other) {
+                    pending.push(other);
+                }
+            }
+        }
+        false
+    }
+
     pub(crate) fn encounter_mobility(&self, [a, b]: Key) -> Result<f64> {
         let speed = |e: Endpoint| -> Result<(Mobility, f64)> {
             let m = self.mobility(&self.members(self.slot(e.particle)))?;
@@ -1392,13 +1427,19 @@ impl Simulation<'_> {
                 return Err("duplicate network partners".into());
             }
             let p = rule.lookup(self, [a, b]).ok_or("invalid assembly bond")?;
-            let dimer = p.kinds == [1, 1]
+            // Closing a ring adds an edge without projecting the two
+            // endpoints. Only an edge with an alternate path can use
+            // this exception to the projected dimer geometry.
+            let closing = self.model.multi_anchor() && self.in_cycle(a, b);
+            let dimer = !closing
+                && p.kinds == [1, 1]
                 && rule
                     .reservoir
                     .as_ref()
                     .is_some_and(|plane| plane.symmetric_dimer);
             let span = distance(self.position(a), self.position(b));
             if p.converts
+                || (closing && span <= 0.)
                 || !p.can_bind()
                 || (rule.local
                     && (!self.model.surface_network() || dimer)

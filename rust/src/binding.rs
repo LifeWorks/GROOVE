@@ -426,7 +426,7 @@ impl Simulation<'_> {
                     }
                 }
                 let event = match kernel {
-                    crate::pair::Kernel::Surface(k) => k.point_encounter(c.distance, prior),
+                    crate::pair::Kernel::Surface(k) => k.selection_encounter(c.distance, prior),
                     crate::pair::Kernel::Bulk(k) => k.encounter(c.distance, prior),
                 };
                 let Some(event) =

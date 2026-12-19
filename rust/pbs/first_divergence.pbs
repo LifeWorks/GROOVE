@@ -1,0 +1,42 @@
+#!/bin/bash
+#PBS -N groove-first
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+git rev-parse HEAD
+ref="$root/${SOURCE_JOB:-311340.bcm11}"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{first_divergence.py,first_divergence.pbs,cluster_retry.py} "$run/source"
+cp -R rust/src "$run/source/rust/"
+git show 8159fc9:EXEs/nerdss.cpp >"$run/source/main.cpp"
+git show 8159fc9:src/reactions/determine_if_reaction_occurs.cpp >"$run/source/draw.cpp"
+base=sweep_separation_complex_rot_memtest_cluster_box
+git show "8159fc9:src/trajectory_functions/$base.cpp" >"$run/source/original.cpp"
+for f in reactions/associate_box reactions/associate_ImplicitLipid_box classes/class_Cluster;do
+    git show "8159fc9:src/$f.cpp" >"$run/source/${f##*/}.cpp"
+done
+cd "$run/source"
+python3 -B rust/pbs/cluster_retry.py instrument
+python3 -B rust/pbs/first_divergence.py instrument
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+objs=()
+for obj in "$ref"/obj/*/*.o;do
+    if [[ $obj != */"$base.o" && $obj != */determine_if_reaction_occurs.o &&
+          $obj != */associate_box.o && $obj != */associate_ImplicitLipid_box.o &&
+          $obj != */class_Cluster.o ]];then objs+=("$obj");fi
+done
+g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" main.cpp draw.cpp trace.cpp associate*box.cpp class_Cluster.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe" &
+pid=$!
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+wait "$pid"
+python3 -B -u rust/pbs/first_divergence.py "$run" "$root/${PAIR_JOB:-315633.bcm11}"
+sha256sum --quiet -c "$run/manifest.sha256"

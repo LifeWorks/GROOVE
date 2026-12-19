@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N groove-windows
+#PBS -l select=1:ncpus=5:mem=4gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+trace="$root/${LIFE_JOB:-315646.bcm11}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/anchor_window.pbs rust/examples/anchor_window.rs "$run/source"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked --release -j1 --example anchor_window
+for spec in 7:35000:39269 7:70000:70465 6:65000:65640 14:50000:51289 16:70000:75000; do
+    IFS=: read -r seed block step <<<"$spec"
+    d="$run/$spec"
+    mkdir "$d"
+    cp "$trace/$seed/"{model.inp,*.mol} "$d/"
+    for ext in ages rsdat;do cp "$trace/$seed/$block.$ext" "$d/block.$ext";done
+    (cd "$d"; "$run/cargo/release/examples/anchor_window" "$seed" "$block" "$step" >rows
+     if [[ -f $trace/$seed/$((block+5000)).rsdat ]];then cmp end.rsdat "$trace/$seed/$((block+5000)).rsdat";fi) &
+    pids+=($!)
+done
+rc=0
+for p in "${pids[@]}";do wait "$p" || rc=1;done
+test "$rc" = 0
+cat "$run"/*/rows >"$run/loss.tsv"
+sha256sum --quiet -c "$run/manifest.sha256"
