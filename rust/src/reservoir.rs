@@ -182,9 +182,6 @@ impl Reservoir {
             .find(|c| c.site == site)
             .map(|c| c.product)
     }
-    pub(crate) fn direct_site(&self, kind: usize) -> Option<usize> {
-        self.optional(kind).map(|c| c.site)
-    }
     pub fn site(&self, kind: usize) -> usize {
         self.contact(kind).site
     }

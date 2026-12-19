@@ -1,4 +1,4 @@
-"""PBS driver for the fixed five-type and six-site controls, with one worker per case."""
+"""PBS driver for the five-type, six-site and multi-anchor controls, with one worker per case."""
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import traceback
+from tempfile import TemporaryDirectory
 
 from compare_network_xyz import positions
 
@@ -82,11 +83,41 @@ def compare_xyz(ref, got, filename, start, sample, differences):
                     (sample, step, row, col, p, q))
 
 
-def check_tables(src, got, start):
+def anchor_state(path):
+    # One soluble body. Preserve both lists in file order, with a
+    # separate product ID for each use of the reusable carrier slot.
+    data = path.read_bytes()
+    template, rest = data.split(b"#Reactions", 1)
+    pool = template.splitlines()[-1].split()
+    body = rest.split(b"#All Molecules and coordinates", 1)[1].splitlines()
+    start = next(i for i, row in enumerate(body) if row.startswith(b"1 0 1 1 "))
+    free, sites, peers = [row.split() for row in body[start+3:start+6]]
+    count = int(sites[0])
+    require(peers == [sites[0]] + [b"0"]*count and pool == ([b"0"] if count else [b"1", b"1"]), path)
+    require(int(body[start+1].split()[3]) == count and body[start+6].strip() == b"7", path)
+    species = []
+    i = start+7
+    for site in range(7):
+        row = body[i].split()
+        require(int(row[1]) == site, path)
+        i += 2
+        if row[-1] == b"1":
+            require(str(site).encode() in sites[1:], path)
+            species.append((row, body[i].split()))
+            i += 1
+    require(len(species) == count, path)
+    return free, sites, peers, species, pool
+
+
+def check_tables(src, got, start, multi=False):
     for file in TABLES:
         data = (src / file).read_bytes()
         actual = (got / file).read_bytes()
-        if file == "transition_matrix_time.dat":
+        if multi and file == "transition_matrix_time.dat":
+            rows = data.splitlines(keepends=True)
+            require(len(rows) == 36 and rows[-3:] == rows[-6:-3], src)
+            data = b"".join(rows[start*3:-3])
+        elif file == "transition_matrix_time.dat":
             # The full schedule writes at zero and shutdown. A resumed
             # segment also prints its initial state.
             if start:
@@ -98,27 +129,34 @@ def check_tables(src, got, start):
             data = b"".join(b"time " + r for r in data.split(b"time ")[start+1:12])
         else:
             rows = data.splitlines(keepends=True)
-            skip = int(file == "observables_time.dat")
+            skip = int(file == "observables_time.dat" and rows[0].count(b",") > 1)
             data = rows[0] + b"".join(rows[max(1, start+1-skip):12-skip])
         require(data == actual, (got, file))
 
 
-def check_case(run, cpp, name):
+def check_case(run, cpp, name, starts, scratch):
     src = run / "source" / name
-    dest = run / name
+    dest = scratch / name
     dest.mkdir()
     seed = next((name[len(p):] for p in ("seed", "surface") if name.startswith(p)), "123")
+    multi = name.startswith(("legacy_", "small_"))
+    if multi:
+        seed = name.split("_")[1].removeprefix("held").removeprefix("escape").removeprefix("partial")
+        if not seed.isdigit():
+            seed = "123"
+    state = anchor_state if multi else transition_state
     serial = run / "cargo/release/nerdss-rs"
     fresh = dest / "fresh"
     result, paired = [], []
-    with (dest / "case.log").open("w") as log, (dest / "differences").open("w") as diffs:
+    log_path = dest / "case.log" if run == scratch else run / f"{name}.log"
+    with log_path.open("w") as log, (dest / "differences").open("w") as diffs:
         def rust(path, *args):
             subprocess.run([serial, "-f", "cpp.inp", "--serial-neighbors", "--export-cpp",
                             "--out", path, *args], cwd=src, stdout=log, stderr=log,
                            check=True, timeout=120)
 
         def check_rust(path, step, label):
-            check_tables(src, path, step)
+            check_tables(src, path, step, multi)
             for n in range(step+1, 11):
                 file = f"RESTARTS/rng_state{n}"
                 same(src / file, path / file)
@@ -167,13 +205,13 @@ def check_case(run, cpp, name):
                 coords = ["-c", "start.txt"] if (src / "start.txt").exists() else []
                 rust(fresh, "-s", seed, *coords)
                 check_rust(fresh, 0, f"{name}-fresh")
-            expected = transition_state(src / text)
-            require(transition_state(fresh / text) == expected, (name, step, "fresh matrix"))
+            expected = state(src / text)
+            require(state(fresh / text) == expected, (name, step, "fresh state"))
             save = path / "save"
             args = ["--import-cpp", text, "--cpp-rng", rng]
             rust(save, *args, "--until", str(step))
             same(src / rng, save / "rng_state")
-            require(transition_state(save / "restart.dat") == expected, (name, step, "saved matrix"))
+            require(state(save / "restart.dat") == expected, (name, step, "saved state"))
             direct = path / "direct"
             rust(direct, *args)
             check_rust(direct, step, f"{name}-{step}-direct")
@@ -186,7 +224,7 @@ def check_case(run, cpp, name):
                 for n in range(step+1, 11):
                     file = f"RESTARTS/rng_state{n}"
                     same(direct / file, path / mode / file)
-            if step in (1, 2, 5):
+            if step in starts:
                 stock(path, step, text, rng)
 
         for step in range(1, 11):
@@ -204,9 +242,19 @@ def check_case(run, cpp, name):
 
 def main(run, cpp, expected=35):
     names = sorted(p.name for p in (run / "source").iterdir() if (p / "cpp.inp").is_file())
-    require(expected in (19, 35) and len(names) == expected, names)
+    require(expected in (19, 22, 35, 90) and len(names) == expected, names)
+    starts = range(1, 10) if expected == 90 else (1, 2, 5)
+
+    def trial(name):
+        if expected == 90:
+            # Retain logs and summaries. Bound scratch space to one case
+            # per worker instead of keeping thousands of duplicate files.
+            with TemporaryDirectory(dir="/tmp", prefix="nerdss-anchors-") as tmp:
+                return check_case(run, cpp, name, starts, Path(tmp))
+        return check_case(run, cpp, name, starts, run)
+
     with ThreadPoolExecutor(max_workers=7) as pool:
-        rows = list(pool.map(lambda m: check_case(run, cpp, m), names))
+        rows = list(pool.map(trial, names))
     with (run / "results.tsv").open("w") as out, (run / "paired").open("w") as pairs:
         print("case\tstep\texit", file=out)
         for trials, stock, _ in rows:
@@ -218,7 +266,7 @@ def main(run, cpp, expected=35):
     failures = sum(code for group, _, _ in rows for _, _, code in group)
     count = sum(len(pairs) for _, pairs, _ in rows)
     print(f"imports={expected*10} failures={failures} paired={count}")
-    require(failures == 0 and count == 3 * expected, "incomplete serial validation")
+    require(failures == 0 and count == len(starts) * expected, "incomplete serial validation")
 
 
 if __name__ == "__main__":

@@ -291,7 +291,7 @@ impl Simulation<'_> {
             let slot = self.removal_order.get(i).copied().unwrap_or(i);
             let kind = self.particles[slot].kind;
             counts[kind] += 1;
-            if keep[kind] {
+            if keep[kind] && !(m.multi_anchor() && self.sites.attached[slot]) {
                 pools[kind].push(slot + carrier_slots);
             }
         }
@@ -401,30 +401,9 @@ impl Simulation<'_> {
             "#Reactions\n{n} 0 0 {n} 0 {}",
             self.model.serial_species_count()
         )?;
-        for (index, row) in rows.iter().enumerate() {
-            let kind = row.kind;
-            let template = &self.model.templates[kind];
-            let source = row.source_radius.is_some();
-            let class = if source { 3 } else { 4 };
-            let radius = row.source_radius.unwrap_or(1.);
-            // Unobserved reactions with no integer interface lists.
-            writeln!(out, "{index} {index}\n{class} 0\n0 \n{radius:.20e}\n0\n0")?;
-            for product in [false, true] {
-                if product == source {
-                    writeln!(
-                        out,
-                        "1\n{kind} {} 1\n{kind}\n{} {kind} 0\n\0 0",
-                        template.name, template.sites[0].name
-                    )?;
-                } else {
-                    writeln!(out, "0")?;
-                }
-            }
-            writeln!(out, "1\n{:.20e}", row.rate)?;
-            // Each reactant has one empty auxiliary-interface list.
-            writeln!(out, "{}", if source { "0" } else { "1\n0" })?;
-        }
-        Ok(())
+        let mut records = String::new();
+        self.model.append_population_records(&mut records, 0);
+        out.write_all(records.as_bytes())
     }
 
     fn cpp_reactions(&self, out: &mut impl Write) -> io::Result<()> {

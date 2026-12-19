@@ -82,6 +82,9 @@ impl Model {
         // The compiler guarantees one irreversible side anchor and five
         // distinct symmetric products, including the inactive tip.
         let slab = layout == (2, 6) && self.side_anchor() && self.templates[1].sites.len() == 6;
+        // v15 records the three competing contacts in attachment order.
+        // A single original soluble body needs no identity or pool remapping.
+        let multi = layout == (2, 10) && self.multi_anchor() && self.templates[1].copies == 1;
         let indirect = self.surface_network()
             && (extended || matches!(layout, (3, 5 | 11) | (4, 7)))
             && !self.side_anchor()
@@ -91,13 +94,14 @@ impl Model {
             && self.templates[0].implicit
             && (indirect
                 || slab
+                || multi
                 || !self.surface_network()
                     && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         if (!surface && (a.local || a.reservoir.is_some()))
             || self.sphere_radius().is_some()
             || self.compartment.is_some()
             || self.before_add.is_some()
-            || self.changing_assembly()
+            || (self.changing_assembly() && !multi)
             || self.cluster_overlap
             || self.templates.iter().enumerate().any(|(k, t)| {
                 t.copies == 0
@@ -122,7 +126,7 @@ impl Model {
         let mut rules = Vec::new();
         for p in &a.products {
             if (!surface && p.observable.is_some())
-                || (surface && !indirect && p.conditional())
+                || (surface && !indirect && !multi && p.conditional())
                 || p.converts
                 || (!surface && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
@@ -130,11 +134,10 @@ impl Model {
             }
             let angles = p.angles;
             rules.push(binary::Rule {
-                // Internally the soluble arm comes first. The side anchor
-                // is declared carrier-first with symmetric geometry and
-                // no auxiliary conditions in the serial file.
+                // Carrier-first declarations retain the original angles.
+                // Only the internal endpoint indices were swapped.
                 endpoints: [0, 1].map(|slot| {
-                    let i = if slab && p.kinds == [1, 0] {
+                    let i = if (slab || multi) && p.kinds == [1, 0] {
                         1 - slot
                     } else {
                         slot
@@ -199,7 +202,12 @@ fn read_table(rows: &mut Rows<'_>, table: &mut Table, dt: f64, copies: usize) ->
     rows.expect("")
 }
 
-fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) -> Result<()> {
+fn template(
+    mut rows: Rows<'_>,
+    model: &Model,
+    slots: &[Slot],
+    transitions: &mut Transitions,
+) -> Result<()> {
     let count = model.serial_species_count();
     if rows
         .indices()?
@@ -254,7 +262,10 @@ fn template(mut rows: Rows<'_>, model: &Model, transitions: &mut Transitions) ->
         let end = start
             .checked_add(t.copies)
             .ok_or("assembly population overflow")?;
-        if rows.indices()?.into_iter().ne(start..end) {
+        // With removal enabled, only an unbound molecule is eligible.
+        let eligible =
+            (start..end).filter(|&s| !model.multi_anchor() || slots[s - 1].anchors.is_empty());
+        if rows.indices()?.into_iter().ne(eligible) {
             return Err("C++ assembly sampling list".into());
         }
         if let Some(table) = &mut transitions.0[kind] {
@@ -276,7 +287,7 @@ struct Slot {
     group: usize,
     kind: usize,
     peers: Vec<Option<Binding>>,
-    attached: bool,
+    anchors: Vec<usize>,
     capture: bool,
     order: Vec<usize>,
 }
@@ -288,7 +299,7 @@ fn contacts(
     i: usize,
     n: usize,
     shift: usize,
-    anchor: Option<usize>,
+    is_anchor: impl Fn(usize) -> bool,
     old: &mut History,
 ) -> Result<bool> {
     let peers = rows.indices()?;
@@ -308,12 +319,12 @@ fn contacts(
         return Err("unequal assembly contact arrays".into());
     }
     let mut carrier = false;
-    for (k, j) in peers.into_iter().enumerate() {
-        if j == 0 && anchor.is_some() {
+    for (k, &j) in peers.iter().enumerate() {
+        if j == 0 && shift == 1 {
             // Surface trials are sampled anew. A contact on an occupied
             // site dates the attachment to this update.
-            if carrier
-                || Some(own[k]) != anchor
+            if !is_anchor(own[k])
+                || (0..k).any(|idx| peers[idx] == 0 && own[idx] == own[k])
                 || other[k] != 0
                 || finite(weights[k])? != 1.
                 || !(0. ..=1.).contains(&finite(survival[k])?)
@@ -358,7 +369,7 @@ fn particle(
     let [mass, a, b, c, d, e] = rows.fields()?;
     let shift = usize::from(model.reservoir().is_some());
     let width = t.sites.len();
-    let anchor = model.reservoir().and_then(|plane| plane.direct_site(ty));
+    let anchor = |s| model.reservoir().and_then(|plane| plane.for_site(ty, s));
     if index(slot)? != i + shift
         || empty != "0"
         || index(kind)? != ty
@@ -389,8 +400,14 @@ fn particle(
     if width == 2 && free.len() < 2 {
         order = vec![0, 1];
     }
-    let attached = anchor.is_some_and(|s| bound[s]);
-    if index(c)? != usize::from(attached) {
+    // Preserve the declared bound list, including repeated carrier slot
+    // zero. The release cursor visits sites in this order.
+    let anchors: Vec<_> = sites
+        .iter()
+        .copied()
+        .filter(|&s| anchor(s).is_some())
+        .collect();
+    if index(c)? != anchors.len() {
         return Err("invalid implicit link count".into());
     }
     rows.expect(&width.to_string())?;
@@ -428,11 +445,8 @@ fn particle(
                 .position(|&v| v == j)
                 .ok_or("inconsistent assembly partner list")?;
             peers.swap_remove(pos);
-            if anchor == Some(s) {
-                if j != 0
-                    || site != 0
-                    || model.reservoir().and_then(|p| p.for_site(ty, s)) != Some(product)
-                {
+            if let Some(expected) = anchor(s) {
+                if j != 0 || site != 0 || expected != product {
                     return Err("invalid assembly carrier bond".into());
                 }
                 continue;
@@ -444,7 +458,7 @@ fn particle(
             });
         }
     }
-    let capture = contacts(rows, i, n, shift, anchor, old)? && attached;
+    let capture = contacts(rows, i, n, shift, |s| anchor(s).is_some(), old)? && !anchors.is_empty();
     let p = Particle {
         id: ParticleId(i as u64),
         kind: ty,
@@ -461,7 +475,7 @@ fn particle(
             group: index(group)?,
             kind: ty,
             peers: occupied,
-            attached,
+            anchors,
             capture,
             order,
         },
@@ -878,7 +892,7 @@ pub(super) fn import<'a, 'b>(
             return Err("unexpected assembly transition time".into());
         }
     }
-    template(templates, model, &mut transitions)?;
+    template(templates, model, &slots, &mut transitions)?;
     let mut sites = SiteState {
         order: slots.iter().map(|s| s.order.clone()).collect(),
         sizes: vec![0; model.event_bins()],
@@ -888,15 +902,18 @@ pub(super) fn import<'a, 'b>(
     // Each non-closing edge reduced the component count by one.
     let joins: usize = complexes.groups.iter().map(|g| g.len() - 1).sum();
     let loops = complexes.len() - joins;
+    let anchors: usize = slots.iter().map(|s| s.anchors.len()).sum();
     if surface {
-        sites.attached = slots.iter().map(|s| s.attached).collect();
+        sites.attached = slots.iter().map(|s| !s.anchors.is_empty()).collect();
+        if model.multi_anchor() {
+            sites.anchor_sites = slots.iter().map(|s| s.anchors.clone()).collect();
+        }
         let [id, capacity, states, free, proteins, area] =
             Rows(parameter("membrane")?.lines()).fields()?;
-        let occupied = sites.attached.iter().filter(|&&v| v).count();
         if [id, states, free, proteins] != ["0", "1", "0", "0"]
             || index(capacity)? != model.templates[0].copies
             || !close(finite(area)?, model.size[0] * model.size[1])
-            || index(parameter("implicitLipidStates")?)?.checked_add(occupied)
+            || index(parameter("implicitLipidStates")?)?.checked_add(anchors)
                 != Some(model.templates[0].copies)
         {
             return Err("inconsistent assembly surface capacity".into());
@@ -920,6 +937,7 @@ pub(super) fn import<'a, 'b>(
             let bin = index % stride;
             let minimum = match (index / stride, bin) {
                 (1, 0) => 1,
+                (2, 0) if model.multi_anchor() => 1,
                 (1 | 2, 1) | (_, 0) => 2,
                 (_, 1) => 3,
                 (_, 2..=9) => bin * 2,
@@ -930,7 +948,6 @@ pub(super) fn import<'a, 'b>(
             }
         }
     }
-    let anchors = sites.attached.iter().filter(|&&v| v).count();
     if associations.total > i32::MAX as u64
         || (a.products.iter().all(|p| p.off == 0.)
             && associations.total != (joins + anchors) as u64)

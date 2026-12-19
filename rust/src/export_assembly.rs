@@ -41,6 +41,9 @@ fn history(out: &mut impl Write, events: &[(usize, usize, usize, Encounter)]) ->
 
 impl Simulation<'_> {
     pub(super) fn check_serial_assembly(&self) -> Result<()> {
+        if self.model.multi_anchor() && self.next_id != self.population() as u64 {
+            return Err("C++ multi-anchor export cannot remap replaced particles".into());
+        }
         if self.associations.since != 0
             || self.associations.total > i32::MAX as u64
             || self.sites.sizes.len() != self.model.event_bins()
@@ -150,10 +153,21 @@ impl Simulation<'_> {
             let kind = p.kind;
             let t = &self.model.templates[kind];
             let attached = self.sites.attached.get(i) == Some(&true);
+            let mut anchors = 0;
             if let Some(plane) = a.reservoir.as_ref().filter(|_| attached) {
-                let site = plane.site(kind);
-                products[i][site] = Some(plane.product(kind));
-                bonds[i].push((site, 0));
+                let sites = if plane.multi() {
+                    &self.sites.anchor_sites[i][..]
+                } else {
+                    &[plane.site(kind)]
+                };
+                anchors = sites.len();
+                for &site in sites {
+                    let product = plane
+                        .for_site(kind, site)
+                        .ok_or_else(|| io::Error::other("unknown carrier site"))?;
+                    products[i][site] = Some(product);
+                    bonds[i].push((site, 0));
+                }
             }
             writeln!(
                 out,
@@ -161,7 +175,7 @@ impl Simulation<'_> {
                 i + offset,
                 ids[i],
                 t.mass,
-                u8::from(attached)
+                anchors
             )?;
             vector(out, p.center)?;
             let mut free: Vec<_> = (0..p.offsets.len())

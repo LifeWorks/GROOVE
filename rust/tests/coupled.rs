@@ -6672,6 +6672,157 @@ mod multi_anchor {
             "{name}"
         );
     }
+    fn serial_model(name: &str) -> Temp {
+        let tmp = match name {
+            "legacy_partial4" | "legacy_partial9" | "legacy_held10" => prepare("legacy_held1"),
+            _ => prepare(name),
+        };
+        if name.contains("partial") {
+            let mut text = fs::read_to_string(tmp.input()).unwrap();
+            let key = "offRatekb = 0";
+            let sites: Vec<_> = text.match_indices(key).take(3).map(|(i, _)| i).collect();
+            for i in [sites[2], sites[0]] {
+                text.replace_range(i..i + key.len(), "offRatekb = 500000");
+            }
+            fs::write(tmp.input(), text).unwrap();
+        }
+        tmp
+    }
+
+    fn serial_step(name: &str, n: u64, from: &str, to: &str) {
+        let tmp = serial_model(name);
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let file = |step, ext| {
+            Path::new("tests/fixtures/serial_anchor").join(format!("{name}-{step}.{ext}"))
+        };
+        let mut stock =
+            Simulation::import_cpp_with_rng(&model, file(n, "txt"), file(n, "bin")).unwrap();
+        let capacity = if name.starts_with("small") {
+            7000
+        } else {
+            9000
+        };
+        let check = |sim: &Simulation<'_>, sites: &str| {
+            let count = sites.split_whitespace().count() - 1;
+            assert_eq!(sim.surface_bound(), count);
+            assert_eq!(sim.surface_free(), Some(capacity - count));
+            let native = sim.snapshot();
+            assert!(native.starts_with("NERDSS-RS 15 "));
+            assert_eq!(native.lines().nth(4), Some(sites));
+        };
+        check(&stock, from);
+        let save = tmp.0.join("save");
+        stock.run_to_with_cpp(n, &save).unwrap();
+        let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+        assert_eq!(stock.snapshot(), native.snapshot());
+        let exported = Simulation::import_cpp_with_rng(
+            &model,
+            save.join("restart.dat"),
+            save.join("rng_state"),
+        )
+        .unwrap();
+        check(&exported, from);
+        for (mode, mut run) in [("direct", stock), ("native", native), ("round", exported)] {
+            let out = tmp.0.join(mode);
+            run.run_to_with_cpp(n + 1, &out).unwrap();
+            check(&run, to);
+            let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+            assert_eq!(
+                xyz.splitn(3, '\n').nth(2).unwrap(),
+                fs::read_to_string(file(n + 1, "xyz.txt")).unwrap(),
+                "{name} {mode}"
+            );
+            assert!(
+                fs::read(out.join("rng_state")).unwrap() == fs::read(file(n + 1, "bin")).unwrap(),
+                "{name} {mode}"
+            );
+            let reloaded = Simulation::import_cpp_with_rng(
+                &model,
+                out.join("restart.dat"),
+                out.join("rng_state"),
+            )
+            .unwrap();
+            check(&reloaded, to);
+        }
+    }
+
+    #[test]
+    fn serial_anchor_capture_and_last_release() {
+        serial_step("legacy_held1", 1, "0", "1 5");
+        serial_step("small_escape2", 1, "1 3", "0");
+    }
+
+    #[test]
+    #[ignore = "PBS planar quadrature"]
+    fn serial_anchor_triple_and_partial_release() {
+        serial_step("legacy_held10", 4, "2 3 5", "3 3 5 4");
+        serial_step("legacy_partial9", 8, "3 4 5 3", "2 4 5");
+        serial_step("legacy_partial4", 8, "2 4 3", "1 4");
+    }
+
+    #[test]
+    fn serial_anchor_rejects_invalid_occupancy_history_and_population_rules() {
+        let tmp = serial_model("legacy_partial9");
+        let model = Model::load(tmp.input()).unwrap();
+        let src = include_str!("fixtures/serial_anchor/legacy_partial9-8.txt");
+        let bad = tmp.0.join("bad.dat");
+        fs::write(&bad, src).unwrap();
+        Simulation::import_cpp(&model, &bad, 1).unwrap();
+        for (a, b) in [
+            ("2 0 4\n1 8", "2 4 0\n1 8"),
+            ("3 4 5 3\n3 0 0 0", "3 4 5 4\n3 0 0 0"),
+            ("3 4 5 3\n3 0 0 0", "3 4 5 3\n3 0 0 1"),
+            ("0 0 2\n7 6 1 0", "0 0 1\n7 6 1 0"),
+            ("3 0 1\n0\n2.754", "2 0 1\n0\n2.754"),
+            ("0 0 3 0 0\n2.754", "0 0 1 0 0\n2.754"),
+            ("1 0\n1 3\n1 0\n1 1.", "1 0\n1 2\n1 0\n1 1."),
+            ("implicitLipidStates = 8997", "implicitLipidStates = 8998"),
+            ("0\n#Reactions", "1 1\n#Reactions"),
+            (
+                "0.00000104000000000000\n0\n21 1",
+                "0.00000105000000000000\n0\n21 1",
+            ),
+            ("21 1\n4 0", "20 1\n4 0"),
+            ("1 clat 7\n1\ncd1 1 0", "1 clat 6\n1\ncd1 1 0"),
+        ] {
+            let changed = src.replacen(a, b, 1);
+            assert!(changed != src, "missing {a}");
+            fs::write(&bad, changed).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &bad, 1).is_err(),
+                "accepted {b}"
+            );
+        }
+    }
+
+    #[test]
+    fn serial_anchor_refuses_cluster_and_changed_population() {
+        for name in ["cluster_random", "legacy_random"] {
+            let tmp = prepare(name);
+            if name == "legacy_random" {
+                let text = fs::read_to_string(tmp.input()).unwrap();
+                let (prefix, _) = text.rsplit_once("onRate3Dka = ").unwrap();
+                fs::write(
+                    tmp.input(),
+                    format!("{prefix}onRate3Dka = 1e10\nend reactions\n"),
+                )
+                .unwrap();
+            }
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::new(&model, 123).unwrap();
+            if name == "legacy_random" {
+                sim.step().unwrap();
+                assert_eq!(sim.population(), 0);
+            }
+            let out = tmp.0.join("bad");
+            assert!(sim.run_to_with_cpp(2, &out).is_err());
+            assert!(!out.exists());
+        }
+    }
+
     #[test]
     fn original_random_wall_and_far() {
         for tag in ["legacy", "small", "cluster"] {

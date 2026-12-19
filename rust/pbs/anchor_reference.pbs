@@ -1,0 +1,51 @@
+#!/bin/bash
+#PBS -N nerdss-anchors
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+# Find partial releases and triple attachments in the two non-cluster templates.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for id in "${SOURCE_JOB:?}" "${MULTI_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+cpp="$root/$SOURCE_JOB/bin/nerdss"
+grep -Fq "$(sha256sum "$cpp")" "$root/$MULTI_JOB/job.log"
+sha256sum "$cpp"
+cp rust/pbs/{anchor_reference.pbs,point_reference.py,extract.py} "$run/"
+cd "$run"
+python3 -B - "$run" "$root/$MULTI_JOB" "$cpp" <<'PY'
+from pathlib import Path
+import csv
+import re
+import sys
+from point_reference import run_trace
+
+root, ref, exe = map(Path, sys.argv[1:])
+for tag in ("legacy", "small"):
+    src = ref / (tag + "_held1")
+    coords = (src / "start.txt").read_text()
+    held = (src / "short.inp").read_text()
+    changes = iter(("500000", "0", "500000"))
+    partial = re.sub("offRatekb = 0", lambda m: "offRatekb = " + next(changes), held, count=3)
+    for label, model in (("held", held), ("partial", partial)):
+        for seed in range(4 if label == "held" else 1, 25):
+            case = f"{tag}_{label}{seed}"
+            dest = root / case
+            run_trace(dest, exe, model, 1, 10, coords, seed, src, units=8)
+            with (dest / "DATA/copy_numbers_time.dat").open() as f:
+                rows = list(csv.reader(f))[1:12]
+            states = ["".join(row[9:12]) for row in rows]
+            if any(len(s)!=3 or set(s)-set("01") for s in states):
+                raise ValueError(case)
+            print("states", case, *states)
+PY

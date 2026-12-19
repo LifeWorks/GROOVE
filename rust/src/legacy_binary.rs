@@ -22,6 +22,41 @@ pub(super) struct Rule<'a> {
     pub cooperation: f64,
 }
 
+impl Model {
+    // Population reactions follow all binary records. Their absolute
+    // reaction IDs continue the sequence, but their local IDs start at 0.
+    pub(crate) fn append_population_records(&self, out: &mut String, first: usize) {
+        let offsets = self.serial_state_offsets();
+        for (id, row) in self.rules.population_rows.iter().enumerate() {
+            let kind = row.kind;
+            let template = &self.templates[kind];
+            let source = row.source_radius.is_some();
+            let class = if source { 3 } else { 4 };
+            let radius = row.source_radius.unwrap_or(1.);
+            writeln!(
+                out,
+                "{} {id}\n{class} 0\n0 \n{radius:.20e}\n0\n0",
+                first + id
+            )
+            .unwrap();
+            for product in [false, true] {
+                if product == source {
+                    writeln!(out, "1\n{kind} {} {}", template.name, template.sites.len()).unwrap();
+                    for (i, site) in template.sites.iter().enumerate() {
+                        writeln!(out, "{kind}\n{} {} {i}\n\0 0", site.name, offsets[kind] + i)
+                            .unwrap();
+                    }
+                } else {
+                    out.push_str("0\n");
+                }
+            }
+            writeln!(out, "1\n{:.20e}", row.rate).unwrap();
+            // Each reactant has one empty auxiliary-interface list.
+            out.push_str(if source { "0\n" } else { "1\n0\n" });
+        }
+    }
+}
+
 impl Rule<'_> {
     pub(super) fn text(&self, model: &Model) -> String {
         Self::records(model, std::slice::from_ref(self))
@@ -30,7 +65,8 @@ impl Rule<'_> {
     pub(super) fn records(model: &Model, rules: &[Self]) -> String {
         let n = rules.len();
         let first = model.serial_species_count();
-        let mut out = format!("{} {n} {n} 0 0 {}\n", 2 * n, first + n);
+        let edits = model.rules.population_rows.len();
+        let mut out = format!("{} {n} {n} {edits} 0 {}\n", 2 * n + edits, first + n);
         // Absolute IDs alternate, although all forward records precede
         // the reverse records in the file.
         for back in [false, true] {
@@ -38,6 +74,7 @@ impl Rule<'_> {
                 rule.write_record(model, &mut out, first + i, i, back);
             }
         }
+        model.append_population_records(&mut out, 2 * n);
         out
     }
 

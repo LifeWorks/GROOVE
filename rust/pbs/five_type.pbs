@@ -16,7 +16,15 @@ export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/
 ulimit -c 0
 hostname
 git rev-parse HEAD
-if [[ -n ${SLAB_JOB:-} ]];then
+if [[ -n ${ANCHOR_JOB:-} ]];then
+    test -z "${CROSS_JOB:-}${SLAB_JOB:-}${MULTI_JOB:-}"
+    trace=$ANCHOR_JOB
+    cases=({legacy,small}_held{4..24} {legacy,small}_partial{1..24})
+elif [[ -n ${MULTI_JOB:-} ]];then
+    test -z "${CROSS_JOB:-}${SLAB_JOB:-}"
+    trace=$MULTI_JOB
+    cases=({legacy,small}_{random,far,wall} {legacy,small}_{held,escape}{1,2,3,123})
+elif [[ -n ${SLAB_JOB:-} ]];then
     test -z "${CROSS_JOB:-}"
     trace=$SLAB_JOB
     cases=(far wall capture {a,b,c,d}_{bound,cycle} surface{1..8})
