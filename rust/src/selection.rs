@@ -17,6 +17,10 @@ impl<T> Selection<T> {
         }
     }
 
+    pub(crate) fn visits(&self) -> usize {
+        self.visits
+    }
+
     // Call even for a zeroed contact. Out-of-range pairs never enter the list.
     pub fn draw(&mut self, rng: &mut Rng) -> f64 {
         self.visits += 1;

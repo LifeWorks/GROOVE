@@ -19,6 +19,7 @@ pub(crate) struct Compartment {
     density: f64,
     site: usize,
     cutoff: f64,
+    pub(crate) rates: [f64; 2],
     kernels: [Option<SurfaceKernel3D>; 2],
     contact: f64,
 }
@@ -74,21 +75,23 @@ impl Boundary {
             + rotational_diffusion(length(a.sites[site].offset), a.dr[0], dt, false)
             + self.diffusion;
         // The reverse rate in a transmission record is also an intrinsic rate.
-        let mut kernel = |key| -> Result<_> {
-            let k = nonnegative(&take(&mut row.fields, key)?)?;
+        let mut rate = |key| nonnegative(&take(&mut row.fields, key)?);
+        let rates = [rate("onrate3dka")?, rate("offratekb")?];
+        let kernel = |k| -> Result<_> {
             if k == 0. {
                 Ok(None)
             } else {
                 Ok(Some(SurfaceKernel3D::new(d, dt, contact, k)?))
             }
         };
-        let kernels = [kernel("onrate3dka")?, kernel("offratekb")?];
+        let kernels = [kernel(rates[0])?, kernel(rates[1])?];
         remaining(&row.fields)?;
         Ok(Compartment {
             radius: self.radius,
             density: self.density,
             site,
             cutoff: contact + 3. * (6. * d * dt).sqrt(),
+            rates,
             kernels,
             contact,
         })

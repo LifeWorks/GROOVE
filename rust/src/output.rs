@@ -366,7 +366,8 @@ impl Simulation<'_> {
             // C++ still emits the scheduled time and section headers
             // for this model when all transition tables are disabled.
             .or_else(|| {
-                (export_cpp && self.model.explicit_network()).then(|| (self.model.n / 10).max(1))
+                (export_cpp && (self.model.explicit_network() || self.model.compartment.is_some()))
+                    .then(|| (self.model.n / 10).max(1))
             })
             .map(|period| {
                 File::create(dir.join("transition_matrix_time.dat"))

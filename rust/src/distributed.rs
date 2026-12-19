@@ -20,6 +20,37 @@ pub trait Exchange {
     fn size(&self) -> usize;
     /// Return one byte buffer per rank, in increasing rank order.
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>>;
+    /// Rank zero supplies one task per rank. Workers supply an empty vector.
+    /// Transports may specialize this star pattern with a scatter collective.
+    fn scatter_work(&mut self, mut tasks: Vec<Vec<u8>>) -> Result<Vec<u8>> {
+        if self.rank() != 0 && tasks.is_empty() {
+            tasks.resize_with(self.size(), Vec::new);
+        }
+        let mut incoming = self.route(tasks)?;
+        if incoming.len() != self.size()
+            || incoming.is_empty()
+            || incoming[1..].iter().any(|v| !v.is_empty())
+        {
+            return Err("unexpected work sender".into());
+        }
+        Ok(incoming.swap_remove(0))
+    }
+    /// Collect replies in rank order at rank zero only.
+    fn collect_work(&mut self, reply: Vec<u8>) -> Result<Vec<Vec<u8>>> {
+        let mut replies = vec![vec![]; self.size()];
+        replies[0] = reply;
+        let results = self.route(replies)?;
+        if results.len() != self.size()
+            || (self.rank() != 0 && results.iter().any(|v| !v.is_empty()))
+        {
+            return Err("unexpected work reply".into());
+        }
+        Ok(if self.rank() == 0 {
+            results
+        } else {
+            Vec::new()
+        })
+    }
     /// Send one buffer per destination, returning one buffer per source.
     /// Required for local motion or routed contact work.
     fn route(&mut self, _outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {

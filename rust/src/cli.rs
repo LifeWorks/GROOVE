@@ -16,7 +16,7 @@ const HELP: &str =
   -r, --restart   Native restart.rsdat from the same input
   -a, --add       Set restart schedule, change point pair rates or add one rod type
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
-  --import-cpp    Import supported C++ points, bodies, two-site assemblies or implicit surfaces
+  --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --export-cpp    Write scheduled and final restarts for those serial C++ models
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability
@@ -290,6 +290,9 @@ pub fn run_with_workers(
     }
     if links.is_some() && (cpp.is_some() || restart.is_some()) {
         return Err("--links is only for new runs".into());
+    }
+    if writer && model.compartment.is_some() && (cpp.is_some() || export) {
+        eprintln!("Compartment text requires the original input model for the transfer site, contact radius, density and diffusion. Stock C++ can crash on reload (#25). Use restart.rsdat for continuation.");
     }
     let dir = out.unwrap_or_else(|| "DATA".into());
     if local_workers && !writer {

@@ -70,6 +70,8 @@ struct Candidates {
     // Earlier cells have already appended their contacts when this
     // particle visits the implicit surface. Its outgoing pairs come next.
     surface_at: usize,
+    surface_visits: usize,
+    cleared: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -851,7 +853,7 @@ impl Simulation<'_> {
             trial.release_anchors(plane, &mut frozen)?;
         }
         let mut free = trial.surface_free().unwrap_or(0);
-        let lists = trial.find_candidates(rule, search)?;
+        let mut lists = trial.find_candidates(rule, search)?;
         // A reaction prevents motion of the entire rigid group, but
         // only its two participants lose the ability to react. On a
         // longer chain the other end can join in the same update.
@@ -920,7 +922,7 @@ impl Simulation<'_> {
         // Only the two reacting particles lose their candidate lists. Other
         // members stop moving but still consume draws for their visits.
         let mut cleared = vec![false; self.population()];
-        for (i, contacts) in lists.iter().enumerate() {
+        for (i, contacts) in lists.iter_mut().enumerate() {
             // Just-released endpoints still visit their candidate lists.
             if cleared[i] {
                 continue;
@@ -932,10 +934,13 @@ impl Simulation<'_> {
             let mut scan = crate::selection::Selection::new(self.model.force_assoc);
             for position in 0..=contacts.pairs.len() {
                 if let Some(plane) = &rule.reservoir {
-                    if position == contacts.surface_at
-                        && trial.scan_capture(plane, i, frozen[i], free, &mut scan)?
-                    {
-                        break;
+                    if position == contacts.surface_at {
+                        let start = scan.visits();
+                        let stop = trial.scan_capture(plane, i, frozen[i], free, &mut scan)?;
+                        contacts.surface_visits = scan.visits() - start;
+                        if stop {
+                            break;
+                        }
                     }
                 }
                 let Some(&visit) = contacts.pairs.get(position) else {
@@ -1004,6 +1009,7 @@ impl Simulation<'_> {
                         &mut frozen,
                         &mut free,
                     )?;
+                    contacts.cleared = frozen[i];
                 }
                 None => {}
             }
@@ -1061,9 +1067,17 @@ impl Simulation<'_> {
                 trial.rng.discard_retry_axes(false);
             }
         }
+        if self.model.cluster_overlap && self.model.serial_neighbors {
+            for (list, clear) in lists.iter_mut().zip(cleared) {
+                list.cleared |= clear;
+            }
+        }
         if (self.model.cluster_overlap
             && rule.reservoir.is_some()
             && !trial.sweep_clusters(self, rule, &lists, &frozen)?)
+            || (self.model.explicit_network()
+                && self.model.serial_neighbors
+                && !trial.sweep_plane(self, rule, &lists, &frozen)?)
             || !trial.resolve_overlaps(self, rule, &frozen, &lists)?
         {
             // If retries failed or a long jump generated a new conflict,

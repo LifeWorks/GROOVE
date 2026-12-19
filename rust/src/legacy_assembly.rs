@@ -14,6 +14,14 @@ use crate::{
 use std::collections::BTreeMap;
 
 impl Model {
+    pub(crate) fn serial_compartment_flags(&self, kind: usize) -> &'static str {
+        match (self.compartment.is_some(), kind) {
+            (true, 0) => "1 0 1 0",
+            (true, 1) => "0 1 1 1",
+            _ => "0 0 0 -1",
+        }
+    }
+
     // Rod localization disables center checks internally. The serial
     // parameter still records the original default separation.
     pub(crate) fn serial_assembly_separation(&self) -> f64 {
@@ -68,7 +76,7 @@ impl Model {
 
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
-        let unsupported = "serial assembly exchange requires fixed two-site types or a supported surface assembly in a box, with one loop multiplier per product";
+        let unsupported = "serial assembly exchange requires fixed two-site types or a supported surface or compartment assembly in a box, with one loop multiplier per product";
         // The model compiler already checks each network topology. The
         // 11-product adapter has one capture, three gated targets, six
         // leg products sharing a label and one inactive center exclusion.
@@ -100,15 +108,16 @@ impl Model {
         // The v16 point is a real molecule, with its own slot and mass.
         // The four-type switching variant has a different state format.
         let explicit = self.explicit_network() && layout == (3, 10);
-        let network = surface || explicit;
+        let transmission = self.compartment.is_some() && layout == (2, 7);
+        let network = surface || explicit || transmission;
         if (!network && (a.local || a.reservoir.is_some()))
             || self.sphere_radius().is_some()
-            || self.compartment.is_some()
+            || (self.compartment.is_some() && !transmission)
             || self.before_add.is_some()
             || (self.changing_assembly() && !multi)
             || (self.cluster_overlap && !multi)
             || self.templates.iter().enumerate().any(|(k, t)| {
-                t.copies == 0
+                (t.copies == 0 && !transmission)
                     || t.planar != (explicit && k == 0)
                     || t.implicit != (surface && k == 0)
                     || (!network && t.sites.len() != 2)
@@ -216,8 +225,10 @@ fn template(
     if rows
         .indices()?
         .into_iter()
-        .ne(model.templates.iter().map(|t| {
-            if t.implicit {
+        .ne(model.templates.iter().enumerate().map(|(kind, t)| {
+            if model.compartment.is_some() {
+                slots.iter().filter(|s| s.kind == kind).count()
+            } else if t.implicit {
                 1
             } else if model.multi_anchor() {
                 slots.len()
@@ -245,14 +256,15 @@ fn template(
             return Err("C++ assembly template dimensions".into());
         }
         rows.expect(&format!(
-            "{} {} {} {} {} {} {} 0 0 0 -1",
+            "{} {} {} {} {} {} {} {}",
             u8::from(t.planar || t.implicit),
             u8::from(t.implicit),
             u8::from(rod),
             u8::from(point),
             u8::from(t.check_overlap),
             u8::from(t.transitions.is_some()),
-            t.serial_transition_size()
+            t.serial_transition_size(),
+            model.serial_compartment_flags(kind)
         ))?;
         if rows.vector()? != [0.; 3] || rows.vector()? != t.d || rows.vector()? != t.dr {
             return Err("C++ assembly template mobility".into());
@@ -279,7 +291,14 @@ fn template(
         // With removal enabled, only an unbound molecule is eligible.
         let eligible =
             (start..end).filter(|&s| !model.multi_anchor() || slots[s - 1].anchors.is_empty());
-        if rows.indices()?.into_iter().ne(eligible) {
+        let pool = rows.indices()?;
+        let matches = if model.compartment.is_some() {
+            pool.into_iter()
+                .eq((0..slots.len()).filter(|&s| slots[s].kind == kind))
+        } else {
+            pool.into_iter().eq(eligible)
+        };
+        if !matches {
             return Err("C++ assembly sampling list".into());
         }
         if let Some(table) = &mut transitions.0[kind] {
@@ -378,8 +397,14 @@ fn particle(
     n: usize,
     old: &mut History,
 ) -> Result<(Particle, Slot)> {
-    let t = &model.templates[ty];
     let [slot, empty, group, kind, cell] = rows.fields()?;
+    // Transmission changes a slot's live type without changing its ID.
+    let ty = if model.compartment.is_some() {
+        index(kind)?
+    } else {
+        ty
+    };
+    let t = model.templates.get(ty).ok_or("invalid assembly type")?;
     let [mass, a, b, c, d, e] = rows.fields()?;
     let shift = usize::from(model.reservoir().is_some());
     let width = t.sites.len();
@@ -395,6 +420,13 @@ fn particle(
         return Err("invalid assembly slot".into());
     }
     let center = rows.vector()?;
+    if model
+        .compartment
+        .as_ref()
+        .is_some_and(|c| !c.accepts(ty, center))
+    {
+        return Err("wrong compartment side in serial archive".into());
+    }
     let free = rows.indices()?;
     let sites = rows.indices()?;
     let mut peers = rows.indices()?;
@@ -427,6 +459,9 @@ fn particle(
     }
     rows.expect(&width.to_string())?;
     let mut offsets = Vec::new();
+    // Transmission resets the full pose to the unrotated template. For
+    // this pose subtracting a large center would lose tiny components.
+    let mut reset_pose = model.compartment.is_some();
     let mut occupied = vec![None; width];
     for (s, is_bound) in bound.into_iter().enumerate() {
         // At a shared site the occupied species selects the product.
@@ -443,6 +478,8 @@ fn particle(
             return Err("invalid assembly site record".into());
         }
         let site = rows.vector()?;
+        reset_pose = reset_pose
+            && (0..3).all(|k| body::written_coordinate(site[k], center[k] + t.sites[s].offset[k]));
         offsets.push(std::array::from_fn(|k| site[k] - center[k]));
         if is_bound {
             let [peer, other, product] = rows.fields()?;
@@ -472,6 +509,9 @@ fn particle(
                 product,
             });
         }
+    }
+    if reset_pose {
+        offsets = t.sites.iter().map(|s| s.offset).collect();
     }
     let capture = contacts(rows, i, n, shift, |s| anchor(s).is_some(), old)? && !anchors.is_empty();
     let p = Particle {
@@ -893,9 +933,13 @@ pub(super) fn import<'a, 'b>(
     let [enabled, flat, boxed, sphere, r, compartment, cr] =
         Rows(parameter("implicitLipidsParams")?.lines()).fields()?;
     if index(enabled)? != usize::from(surface)
-        || [flat, boxed, sphere, compartment] != ["0", "1", "0", "0"]
+        || [flat, boxed, sphere] != ["0", "1", "0"]
+        || index(compartment)? != usize::from(model.compartment.is_some())
         || finite(r)? != 0.
-        || finite(cr)? != 0.
+        || !close(
+            finite(cr)?,
+            model.compartment.as_ref().map_or(0., |c| c.radius),
+        )
         || index(parameter("numTotalSpecies")?)? != model.serial_species_count() + a.products.len()
         || index(parameter("numComplexs")?)? != initial
         || parameter("clusterOverlapCheck")? != if model.cluster_overlap { "1" } else { "0" }
@@ -907,14 +951,14 @@ pub(super) fn import<'a, 'b>(
     {
         return Err("inconsistent C++ assembly parameters".into());
     }
-    if model.explicit_network() {
+    if model.explicit_network() || model.compartment.is_some() {
         let [id, capacity, states, free, proteins, area] =
             Rows(parameter("membrane")?.lines()).fields()?;
         if [id, capacity, states, free, proteins] != ["-1", "0", "0", "0", "0"]
             || !parameter("implicitLipidStates")?.is_empty()
             || !close(finite(area)?, model.size[0] * model.size[1])
         {
-            return Err("unexpected implicit reservoir on explicit plane".into());
+            return Err("unexpected implicit reservoir on explicit plane or compartment".into());
         }
     }
     if last.len() != model.templates.len() || last.iter().any(|&v| v as u64 > iteration) {

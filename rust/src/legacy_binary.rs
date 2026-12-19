@@ -66,7 +66,12 @@ impl Rule<'_> {
         let n = rules.len();
         let first = model.serial_species_count();
         let edits = model.rules.population_rows.len();
-        let mut out = format!("{} {n} {n} {edits} 0 {}\n", 2 * n + edits, first + n);
+        let transfers = 2 * usize::from(model.compartment.is_some());
+        let mut out = format!(
+            "{} {n} {n} {edits} {transfers} {}\n",
+            transfers + 2 * n + edits,
+            first + n
+        );
         // Absolute IDs alternate, although all forward records precede
         // the reverse records in the file.
         for back in [false, true] {
@@ -75,10 +80,33 @@ impl Rule<'_> {
             }
         }
         model.append_population_records(&mut out, 2 * n);
+        if let Some(c) = &model.compartment {
+            // The legacy writer stores all sites, not the selected one.
+            // The paired input supplies the site, sigma, density and diffusion.
+            for (from, k) in c.rates.into_iter().enumerate() {
+                writeln!(out, "{from} 0\n7 0\n0\n0\n0\n1").unwrap();
+                for kind in [from, from ^ 1] {
+                    let t = &model.templates[kind];
+                    writeln!(out, "{kind} {} {}", t.name, t.sites.len()).unwrap();
+                    for (rel, s) in t.sites.iter().enumerate() {
+                        writeln!(
+                            out,
+                            "{kind}\n{} {} {rel}\n\0 0",
+                            s.name,
+                            model.assembly_offset(kind) + rel
+                        )
+                        .unwrap();
+                    }
+                    out.push_str("1\n");
+                }
+                writeln!(out, "{k:.20e}\n1\n0").unwrap();
+            }
+        }
         out
     }
 
     fn write_record(&self, model: &Model, out: &mut String, product: usize, i: usize, back: bool) {
+        let offset = 2 * usize::from(model.compartment.is_some());
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
         let observed = u8::from(self.observable.is_some());
         let name = self.observable.unwrap_or("");
@@ -86,14 +114,14 @@ impl Rule<'_> {
             writeln!(
                 out,
                 "{} {i}\n1 {symmetric} 0 0\n{observed} {name}\n{i}\n0",
-                2 * i + 1
+                offset + 2 * i + 1
             )
             .unwrap();
         } else {
             writeln!(
                 out,
                 "{} {i} nonspecified\n1 {symmetric} 0 0\n{observed} {name} {}\n1 {i} 0 {:.20e} {:.20e}",
-                2 * i,
+                offset + 2 * i,
                 self.label,
                 self.range,
                 self.cooperation

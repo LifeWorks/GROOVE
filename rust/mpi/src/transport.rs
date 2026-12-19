@@ -25,6 +25,48 @@ unsafe extern "C" {
     fn MPI_Comm_size(comm: Handle, size: *mut c_int) -> c_int;
     fn MPI_Comm_rank(comm: Handle, rank: *mut c_int) -> c_int;
     fn MPI_Abort(comm: Handle, code: c_int) -> c_int;
+    fn MPI_Scatter(
+        send: *const c_void,
+        n: c_int,
+        stype: Handle,
+        recv: *mut c_void,
+        m: c_int,
+        rtype: Handle,
+        root: c_int,
+        comm: Handle,
+    ) -> c_int;
+    fn MPI_Scatterv(
+        send: *const c_void,
+        counts: *const c_int,
+        offsets: *const c_int,
+        stype: Handle,
+        recv: *mut c_void,
+        m: c_int,
+        rtype: Handle,
+        root: c_int,
+        comm: Handle,
+    ) -> c_int;
+    fn MPI_Gather(
+        send: *const c_void,
+        n: c_int,
+        stype: Handle,
+        recv: *mut c_void,
+        m: c_int,
+        rtype: Handle,
+        root: c_int,
+        comm: Handle,
+    ) -> c_int;
+    fn MPI_Gatherv(
+        send: *const c_void,
+        n: c_int,
+        stype: Handle,
+        recv: *mut c_void,
+        counts: *const c_int,
+        offsets: *const c_int,
+        rtype: Handle,
+        root: c_int,
+        comm: Handle,
+    ) -> c_int;
     fn MPI_Allgather(
         send: *const c_void,
         n: c_int,
@@ -105,12 +147,123 @@ fn layout(lengths: &[[u8; 8]]) -> Result<(Vec<c_int>, Vec<c_int>, usize)> {
     Ok((sizes, offsets, total as usize))
 }
 
+fn pack(outgoing: Vec<Vec<u8>>, sent: usize) -> Result<Vec<u8>> {
+    let mut pieces = outgoing.into_iter();
+    let mut send = pieces.next().ok_or("missing MPI rank")?;
+    send.try_reserve_exact(sent.max(1) - send.len())
+        .map_err(|e| e.to_string())?;
+    for part in pieces {
+        send.extend_from_slice(&part);
+    }
+    if send.is_empty() {
+        send.push(0);
+    }
+    Ok(send)
+}
+fn buffer(received: usize) -> Result<Vec<u8>> {
+    let mut recv = Vec::new();
+    recv.try_reserve_exact(received.max(1))
+        .map_err(|e| e.to_string())?;
+    recv.resize(received.max(1), 0u8);
+    Ok(recv)
+}
 impl Exchange for World {
     fn rank(&self) -> usize {
         self.rank
     }
     fn size(&self) -> usize {
         self.size
+    }
+    fn scatter_work(&mut self, tasks: Vec<Vec<u8>>) -> Result<Vec<u8>> {
+        if tasks.len() != if self.rank == 0 { self.size } else { 0 } {
+            return Err("only rank zero supplies work packets".into());
+        }
+        let lengths: Vec<_> = tasks
+            .iter()
+            .map(|v| (v.len() as u64).to_le_bytes())
+            .collect();
+        let (counts, offsets, total) = layout(&lengths)?;
+        let mut length = [0u8; 8];
+        // SAFETY: Root supplies one eight-byte length per rank. Non-root
+        // send arguments are ignored by MPI. Every rank receives eight bytes.
+        check(unsafe {
+            MPI_Scatter(
+                lengths.as_ptr().cast(),
+                8,
+                byte(),
+                length.as_mut_ptr().cast(),
+                8,
+                byte(),
+                0,
+                world(),
+            )
+        })?;
+        let n = c_int::try_from(u64::from_le_bytes(length)).map_err(|_| "invalid work size")?;
+        let mut packet = buffer(n as usize)?;
+        let mut send = Vec::new();
+        if self.rank == 0 {
+            send = pack(tasks, total)?;
+        }
+        // SAFETY: Checked displacements cover the concatenated root buffer.
+        // The preceding scatter gave each destination its exact byte count.
+        check(unsafe {
+            MPI_Scatterv(
+                send.as_ptr().cast(),
+                counts.as_ptr(),
+                offsets.as_ptr(),
+                byte(),
+                packet.as_mut_ptr().cast(),
+                n,
+                byte(),
+                0,
+                world(),
+            )
+        })?;
+        packet.truncate(n as usize);
+        Ok(packet)
+    }
+    fn collect_work(&mut self, mut reply: Vec<u8>) -> Result<Vec<Vec<u8>>> {
+        let length = (reply.len() as u64).to_le_bytes();
+        let n = c_int::try_from(reply.len()).map_err(|_| "rank message exceeds MPI count")?;
+        let mut lengths = vec![[0u8; 8]; if self.rank == 0 { self.size } else { 0 }];
+        // SAFETY: Each rank sends eight bytes. Only root needs receive storage.
+        check(unsafe {
+            MPI_Gather(
+                length.as_ptr().cast(),
+                8,
+                byte(),
+                lengths.as_mut_ptr().cast(),
+                8,
+                byte(),
+                0,
+                world(),
+            )
+        })?;
+        let (counts, offsets, total) = layout(&lengths)?;
+        let mut received = buffer(total)?;
+        if reply.is_empty() {
+            reply.push(0);
+        }
+        // SAFETY: Counts match the gathered lengths. Root offsets and total
+        // were checked by layout. Empty messages have live dummy storage.
+        check(unsafe {
+            MPI_Gatherv(
+                reply.as_ptr().cast(),
+                n,
+                byte(),
+                received.as_mut_ptr().cast(),
+                counts.as_ptr(),
+                offsets.as_ptr(),
+                byte(),
+                0,
+                world(),
+            )
+        })?;
+        Ok(counts
+            .iter()
+            .zip(offsets)
+            .map(|(&n, start)| received[start as usize..(start + n) as usize].to_vec())
+            .collect())
     }
     fn route(&mut self, outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
         if outgoing.len() != self.size {
@@ -136,20 +289,8 @@ impl Exchange for World {
             )
         })?;
         let (recv_counts, recv_offsets, received) = layout(&incoming)?;
-        let mut pieces = outgoing.into_iter();
-        let mut send = pieces.next().ok_or("missing MPI rank")?;
-        send.try_reserve_exact(sent.max(1) - send.len())
-            .map_err(|e| e.to_string())?;
-        for part in pieces {
-            send.extend_from_slice(&part);
-        }
-        if send.is_empty() {
-            send.push(0);
-        }
-        let mut recv = Vec::new();
-        recv.try_reserve_exact(received.max(1))
-            .map_err(|e| e.to_string())?;
-        recv.resize(received.max(1), 0u8);
+        let send = pack(outgoing, sent)?;
+        let mut recv = buffer(received)?;
         // SAFETY: The prefix sums are checked by layout for both buffers.
         // The preceding all-to-all matched each sender count to its receiver.
         // Dummy bytes provide live pointers even for entirely idle ranks.
@@ -284,6 +425,17 @@ pub fn run(threaded: bool, f: impl FnOnce(&mut World) -> Result<()>) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn sparse_work_keeps_rank_order_and_live_empty_buffers() {
+        assert_eq!(
+            pack(vec![vec![], vec![1, 2], vec![], vec![3]], 3).unwrap(),
+            [1, 2, 3]
+        );
+        assert_eq!(pack(vec![vec![], vec![]], 0).unwrap(), [0]);
+        assert_eq!(buffer(0).unwrap(), [0]);
+        assert!(pack(vec![], 0).is_err());
+    }
+
     #[test]
     fn nonuniform_lengths_and_overflow() {
         let lengths = [0u64, 15, 4].map(u64::to_le_bytes);

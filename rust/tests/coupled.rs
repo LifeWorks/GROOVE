@@ -6958,6 +6958,51 @@ mod multi_anchor {
     }
 
     #[test]
+    fn reversible_turnover_preserves_trimer_and_releases_last_anchor() {
+        let root = Path::new("tests/fixtures/reversible");
+        for (case, lost, born, anchors) in [
+            ("trimer-18-6975", &[1253][..], 1257, [42, 42]),
+            ("release_edit-17-7571", &[1361, 1362][..], 1364, [1, 0]),
+        ] {
+            let m = Model::load_with_template_dir(
+                root.join(format!("{case}.inp")),
+                "../sample_inputs/clathrin_invitro_invivo/invitro",
+            )
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+            let file = |side: &str| root.join(format!("{case}-{side}.rsdat"));
+            let mut sim = Simulation::restore(&m, file("before")).unwrap();
+            let old: Vec<_> = sim.particle_ids().map(|p| p.0).collect();
+            let edges: Vec<_> = sim.links().collect();
+            assert_eq!(edges.len(), if born == 1257 { 2 } else { 0 });
+            assert_eq!(sim.surface_bound(), anchors[0]);
+            sim.step().unwrap();
+            assert!(lost.iter().all(|id| old.contains(id)));
+            assert!(sim
+                .particle_ids()
+                .map(|p| p.0)
+                .eq(old.into_iter().filter(|p| !lost.contains(p)).chain([born])));
+            assert!(sim.links().eq(edges));
+            if born == 1257 {
+                let group = sim.complex_id(nerdss_rs::ParticleId(0)).unwrap();
+                for id in [71, 718] {
+                    assert_eq!(sim.complex_id(nerdss_rs::ParticleId(id)), Some(group));
+                }
+            }
+            assert_eq!(sim.surface_bound(), anchors[1]);
+            assert_eq!(sim.surface_free(), Some(9000 - anchors[1]));
+            assert_eq!(sim.snapshot(), fs::read_to_string(file("after")).unwrap());
+            let mut resumed = Simulation::restore(&m, file("after")).unwrap();
+            for _ in 0..3 {
+                sim.step().unwrap();
+                resumed.step().unwrap();
+                assert_eq!(sim.snapshot(), resumed.snapshot());
+            }
+        }
+    }
+
+    #[test]
     fn serial_anchor_same_count_after_retirement_requires_native_ids() {
         let tmp = prepare("cluster_growth");
         tmp.replace("short.inp", "13.0   #/s", "1e10   #/s");
@@ -7488,6 +7533,64 @@ mod compartment {
         assert!(Simulation::with_coordinates(&model, 123, &coords).is_err());
     }
     #[test]
+    fn compartment_serial_archives_resume_and_reexport() {
+        let root = Path::new("tests/fixtures/serial_compartment");
+        for case in ["inside", "outside", "pair1_held", "pair2_cycle"] {
+            let tmp = prepare(case);
+            let m = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let text = root.join(format!("{case}.txt"));
+            let rng = root.join(format!("{case}-1.bin"));
+            let mut sim = Simulation::import_cpp_with_rng(&m, &text, &rng).unwrap();
+            assert_eq!(sim.iteration(), 1);
+            if case == "pair1_held" {
+                assert_eq!(sim.links().count(), 1);
+            }
+            let dir = tmp.0.join("save");
+            sim.run_to_with_cpp(1, &dir).unwrap();
+            let mut round =
+                Simulation::import_cpp_with_rng(&m, dir.join("restart.dat"), dir.join("rng_state"))
+                    .unwrap();
+            let mut native = Simulation::restore(&m, dir.join("restart.rsdat")).unwrap();
+            let next = tmp.0.join("next");
+            sim.run_to_with_cpp(2, &next).unwrap();
+            assert_eq!(
+                fs::read(next.join("rng_state")).unwrap(),
+                fs::read(root.join(format!("{case}-2.bin"))).unwrap()
+            );
+            native.step().unwrap();
+            round.step().unwrap();
+            assert_eq!(native.snapshot(), sim.snapshot());
+            assert_eq!(round.snapshot(), sim.snapshot());
+        }
+    }
+
+    #[test]
+    fn compartment_serial_rejects_mismatched_geometry_and_transmission() {
+        let tmp = prepare("inside");
+        let m = Model::load(tmp.input()).unwrap();
+        let src = fs::read_to_string("tests/fixtures/serial_compartment/inside.txt").unwrap();
+        let path = tmp.0.join("bad.dat");
+        for (old, new) in [
+            ("400.00000000000000000000", "401.00000000000000000000"),
+            ("0.00000000000000474282", "0.00000000000000474283"),
+            ("0.00000000000000474282", "NaN"),
+            ("500 1 0 1 0", "500 0 1 1 0"),
+            ("16 7 7 0 2 21", "16 7 7 0 1 21"),
+            (
+                "50.00000000000000000000\n1\n0\n#All Molecules",
+                "51.0\n1\n0\n#All Molecules",
+            ),
+        ] {
+            assert!(src.contains(old), "{old}");
+            fs::write(&path, src.replacen(old, new, 1)).unwrap();
+            assert!(Simulation::import_cpp(&m, &path, 123).is_err(), "{old}");
+        }
+    }
+
+    #[test]
     fn transfer_and_restore_both_directions() {
         for (case, from) in [("outside3", 0), ("inside3", 1)] {
             let tmp = prepare(case);
@@ -7535,10 +7638,21 @@ mod compartment {
                 fs::write(&path, &snapshot).unwrap();
                 let mut resumed = Simulation::restore(&model, &path).unwrap();
                 assert_eq!(resumed.snapshot(), snapshot);
+                let dir = tmp.0.join("transferred");
+                sim.run_to_with_cpp(1, &dir).unwrap();
+                let mut converted = Simulation::import_cpp_with_rng(
+                    &model,
+                    dir.join("restart.dat"),
+                    dir.join("rng_state"),
+                )
+                .unwrap();
+                assert_eq!(converted.snapshot(), snapshot);
                 for _ in 0..9 {
+                    converted.step().unwrap();
                     sim.step().unwrap();
                     resumed.step().unwrap();
                     assert_eq!(sim.snapshot(), resumed.snapshot());
+                    assert_eq!(sim.snapshot(), converted.snapshot());
                 }
                 transferred = true;
                 break;

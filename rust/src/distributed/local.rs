@@ -203,21 +203,17 @@ pub(super) fn route_work(
     team: &mut dyn Exchange,
     requests: Vec<Vec<u8>>,
 ) -> Result<Vec<Vec<u8>>> {
-    let incoming = team.route(requests)?;
-    if incoming.len() != domain.ranks || incoming[1..].iter().any(|v| !v.is_empty()) {
-        return Err("unexpected work sender".into());
-    }
-    let mut replies = vec![vec![]; domain.ranks];
-    replies[0] = if m.rules.pair.is_some() || m.assembly.is_some() {
-        routed::search(m, step, domain, team.rank(), &incoming[0])?
+    let incoming = team.scatter_work(requests)?;
+    let reply = if m.rules.pair.is_some() || m.assembly.is_some() {
+        routed::search(m, step, domain, team.rank(), &incoming)?
     } else {
-        transform(m, step, domain, team.rank(), &incoming[0])?
+        transform(m, step, domain, team.rank(), &incoming)?
     };
     drop(incoming);
-    let results = team.route(replies)?;
-    if results.len() != domain.ranks || (team.rank() != 0 && results.iter().any(|v| !v.is_empty()))
-    {
-        return Err("unexpected work reply".into());
+    let results = team.collect_work(reply)?;
+    let expected = if team.rank() == 0 { domain.ranks } else { 0 };
+    if results.len() != expected {
+        return Err("unexpected work reply count".into());
     }
     Ok(results)
 }
@@ -444,13 +440,7 @@ impl Simulation<'_> {
             sim.population()
         } else {
             for step in start..end {
-                route_work(
-                    m,
-                    step + u64::from(contacts),
-                    domain,
-                    team,
-                    vec![vec![]; domain.ranks],
-                )?;
+                route_work(m, step + u64::from(contacts), domain, team, Vec::new())?;
             }
             0
         };

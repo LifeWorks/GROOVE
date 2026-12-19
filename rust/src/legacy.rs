@@ -170,7 +170,9 @@ impl Model {
 }
 
 impl<'a> Simulation<'a> {
-    /// Import supported serial points, independent bodies, two-site assemblies or implicit surfaces.
+    /// Import supported serial points, independent bodies, assemblies, surfaces or compartments.
+    /// Compartment archives require the original model to recover the selected
+    /// site, contact radius, density and diffusion missing from the text.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
         Self::import_with_rng(model, path.as_ref(), Rng::new(seed))

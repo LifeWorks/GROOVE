@@ -22,6 +22,7 @@ struct Sweep<'a> {
     groups: &'a [Vec<usize>],
     fixed: &'a [bool],
     pairs: Vec<Pair>,
+    carrier_visits: usize,
     // Each failed attempt restarts from the beginning of this substep.
     start: BTreeMap<usize, Particle>,
     shift: f64,
@@ -73,7 +74,13 @@ impl Sweep<'_> {
     }
 
     fn run(&mut self, sim: &mut Simulation<'_>) -> Result<bool> {
-        let steps = if self.pairs.len() > 30 { 10 } else { 1 };
+        // Virtual carrier contacts count in the serial threshold, but
+        // never constitute a body to move, collide with or draw RNG for.
+        let steps = if self.pairs.len() + self.carrier_visits > 30 {
+            10
+        } else {
+            1
+        };
         let dt = sim.model.dt / steps as f64;
         let partners = (steps > 1 && sim.model.serial_neighbors).then(|| self.partner_order());
         for step in 0..steps {
@@ -102,6 +109,83 @@ impl Sweep<'_> {
 }
 
 impl Simulation<'_> {
+    // Stock visits components in slot order. A contact can become occupied
+    // during selection, so the sweep needs the original candidate list.
+    // Previously propagated groups stay fixed while later partners retry.
+    pub(super) fn sweep_plane(
+        &mut self,
+        before: &Self,
+        rule: &Assembly,
+        lists: &[Candidates],
+        frozen: &[bool],
+    ) -> Result<bool> {
+        let mut done = frozen.to_vec();
+        for i in 0..lists.len() {
+            if done[i] {
+                continue;
+            }
+            let members = self.members(i);
+            let mut contacts = Vec::new();
+            for &j in &members {
+                done[j] = true;
+                for &visit in &lists[j].pairs {
+                    let Visit::Reaction(key, _, _) = visit else {
+                        continue;
+                    };
+                    let [x, y] = key.map(|e| self.slot(e.particle));
+                    let other = if x == j { y } else { x };
+                    if members.contains(&other) {
+                        continue;
+                    }
+                    let product = rule.lookup(self, key).ok_or("unknown plane contact")?;
+                    contacts.push(Pair {
+                        key,
+                        owners: [i, other],
+                        radius: product.radius,
+                        planar: self.anchors(&members) > 0
+                            && self.anchors(&self.members(other)) > 0,
+                    });
+                }
+            }
+            let mut attempts = 0;
+            while contacts.iter().any(|p| p.overlaps(self)) {
+                if attempts == 100 {
+                    return Ok(false);
+                }
+                attempts += 1;
+                let mut redraw = vec![i];
+                for pair in &contacts {
+                    let other = pair.owners[1];
+                    if !done[other] && pair.overlaps(self) {
+                        let owner = self.slot(self.complexes.owner(self.particles[other].id).0);
+                        if !redraw.contains(&owner) {
+                            redraw.push(owner);
+                        }
+                    }
+                }
+                for k in redraw {
+                    let indices = self.members(k);
+                    for &j in &indices {
+                        self.particles[j] = before.particles[j].clone();
+                    }
+                    let body = crate::rigid::component(self.model, &self.particles, &indices)?;
+                    // Retry code draws all six axes, even for a planar point.
+                    let step = self.rng.cluster_displacement(body.d, self.model.dt);
+                    let angles = self.rng.cluster_displacement(body.dr, self.model.dt);
+                    crate::rigid::move_component(
+                        self.model,
+                        &mut self.particles,
+                        &indices,
+                        body.center,
+                        step,
+                        angles,
+                    )?;
+                }
+            }
+        }
+        Ok(true)
+    }
+
     pub(super) fn sweep_clusters(
         &mut self,
         before: &Self,
@@ -131,17 +215,26 @@ impl Simulation<'_> {
             let mut visited = BTreeSet::from([first]);
             let mut seen = BTreeSet::new();
             let mut pairs = Vec::new();
+            let mut carrier_visits = 0;
             // The reference build visits both directions before testing the
             // 30-entry threshold. class_Cluster.cpp compares an uninitialized
             // i2 when deduplicating. Native runs count each physical pair once.
             while let Some(k) = queue.pop_front() {
                 for &i in &groups[k] {
+                    if self.model.serial_neighbors {
+                        if lists[i].cleared {
+                            continue;
+                        }
+                        carrier_visits += lists[i].surface_visits;
+                    }
                     for visit in &lists[i].pairs {
                         let Visit::Reaction(key, _, _) = *visit else {
                             continue;
                         };
                         let [a, b] = key.map(owner);
-                        if a == b || (!self.model.serial_neighbors && !seen.insert(key)) {
+                        let mut physical = key;
+                        physical.sort_unstable();
+                        if a == b || (!self.model.serial_neighbors && !seen.insert(physical)) {
                             continue;
                         }
                         let other = if k == a { b } else { a };
@@ -162,10 +255,10 @@ impl Simulation<'_> {
                 done[k] = true;
             }
             if !pairs.is_empty() {
-                clusters.push((first, pairs));
+                clusters.push((first, pairs, carrier_visits));
             }
         }
-        for (first, pairs) in clusters {
+        for (first, pairs, carrier_visits) in clusters {
             let mut start = BTreeMap::new();
             let shift = rule.reservoir.as_ref().unwrap().shift(self, &groups[first]);
             for p in &pairs {
@@ -180,6 +273,7 @@ impl Simulation<'_> {
             if !(Sweep {
                 groups: &groups,
                 fixed: frozen,
+                carrier_visits,
                 shift,
                 pairs,
                 start,
@@ -221,6 +315,7 @@ mod tests {
         let mut sweep = Sweep {
             groups: &[vec![0], vec![1]],
             fixed: &[true, true],
+            carrier_visits: 0,
             pairs: vec![pair],
             start: BTreeMap::new(),
             shift: 0.,
@@ -231,10 +326,79 @@ mod tests {
     }
 
     #[test]
+    fn fixed_partners_and_virtual_visits_at_trimer_threshold() {
+        let model = Model::load_with_template_dir(
+            "tests/fixtures/reversible/trimer-18-6975.inp",
+            "../sample_inputs/clathrin_invitro_invivo/invitro",
+        )
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+        let before = Simulation::restore(
+            &model,
+            "tests/fixtures/reversible/trimer-18-6975-before.rsdat",
+        )
+        .unwrap();
+        let members = before.members(0);
+        assert_eq!(members.len(), 3);
+        let mut fixed = vec![true; before.population()];
+        for &i in &members {
+            fixed[i] = false;
+        }
+        let rule = model.assembly.as_ref().unwrap();
+        let mut lists = vec![Candidates::default(); fixed.len()];
+        // Use distinct sites on the trimer and distant stationary bodies.
+        // The reverse list of each reacted partner has been cleared.
+        let mut count = 0;
+        for &i in &members {
+            for j in [1, 3, 4, 5] {
+                for site in 0..3 {
+                    let key = [
+                        Endpoint::new(before.particles[i].id.0, site),
+                        Endpoint::new(before.particles[j].id.0, site),
+                    ];
+                    let v = Visit::Reaction(key, 100., 1.);
+                    lists[i].pairs.push(v);
+                    lists[j].pairs.push(v);
+                    lists[j].cleared = true;
+                    count += 1;
+                    if count == 28 {
+                        break;
+                    }
+                }
+                if count == 28 {
+                    break;
+                }
+            }
+            if count == 28 {
+                break;
+            }
+        }
+        for extra in 1..=4 {
+            lists[0].surface_visits = extra;
+            let mut sim = before.clone();
+            assert!(sim.sweep_clusters(&before, rule, &lists, &fixed).unwrap());
+            assert_eq!(before.rng.next == sim.rng.next, extra <= 2);
+            for (i, &immobile) in fixed.iter().enumerate() {
+                assert_eq!(
+                    before.particles[i].center == sim.particles[i].center,
+                    immobile || extra <= 2
+                );
+            }
+            for &k in &members {
+                let distance = |s: &Simulation<'_>| {
+                    crate::spatial::distance(s.particles[0].center, s.particles[k].center)
+                };
+                assert!((distance(&before) - distance(&sim)).abs() < 1e-9);
+            }
+        }
+    }
+
+    #[test]
     fn thirty_one_contacts_use_ten_substeps() {
         let model = Model::load("../sample_inputs/clathrin_pioneer/ap2cla/parms.inp").unwrap();
         let groups: Vec<_> = (0..9).map(|i| vec![i]).collect();
-        for size in [30, 31] {
+        for (size, carrier_visits) in [(29, 0), (30, 0), (31, 0), (32, 0), (28, 2), (28, 3)] {
             let mut sim = Simulation::new(&model, 123).unwrap();
             let mut expected = sim.clone();
             let pairs = (0..9)
@@ -245,12 +409,13 @@ mod tests {
             let mut sweep = Sweep {
                 groups: &groups,
                 fixed: &[false; 9],
+                carrier_visits,
                 pairs,
                 start,
                 shift: 0.,
             };
             assert!(sweep.run(&mut sim).unwrap());
-            if size > 30 {
+            if size + carrier_visits > 30 {
                 for _ in 0..10 {
                     for i in 0..9 {
                         let p = expected

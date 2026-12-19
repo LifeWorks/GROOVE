@@ -30,6 +30,9 @@ impl Simulation<'_> {
     /// point populations with sources and sinks in a box or sphere. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
     /// native checkpoints to maintain uniform source placement.
+    /// The three-type explicit plane and two-type compartment are also
+    /// supported. Compartment text requires the matching input model in Rust.
+    /// The stock C++ compartment reader can crash on its own files (#25).
     pub fn run_to_with_cpp(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
         self.check_cpp_export()?;
         self.run_segment(end, dir.as_ref(), true)
@@ -228,8 +231,10 @@ impl Simulation<'_> {
             writeln!(out, "membrane = -1 0 0 0 0 {area:.20}")?;
             writeln!(
                 out,
-                "implicitLipidStates =\nimplicitLipidsParams = 0 {} {geometry} 0 0",
-                u8::from(m.is_planar())
+                "implicitLipidStates =\nimplicitLipidsParams = 0 {} {geometry} {} {}",
+                u8::from(m.is_planar()),
+                u8::from(m.compartment.is_some()),
+                m.compartment.as_ref().map_or(0., |c| c.radius)
             )?;
             m.rules.pair.as_ref().map_or_else(
                 || if m.rules.changes.is_empty() { 40. } else { 0. },
@@ -325,7 +330,7 @@ impl Simulation<'_> {
             )?;
             writeln!(
                 out,
-                "{} {} {} {} {} {} {} 0 0 0 -1\n0 0 0",
+                "{} {} {} {} {} {} {} {}\n0 0 0",
                 u8::from(t.planar || t.implicit),
                 u8::from(t.implicit),
                 u8::from(rod),
@@ -336,7 +341,8 @@ impl Simulation<'_> {
                     t.serial_transition_size()
                 } else {
                     500
-                }
+                },
+                m.serial_compartment_flags(kind)
             )?;
             vector(out, t.d)?;
             vector(out, t.dr)?;

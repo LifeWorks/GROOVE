@@ -72,6 +72,11 @@ impl Template {
     }
 }
 
+// Both serial writers print vectors with 20 fractional digits.
+pub(super) fn written_coordinate(actual: f64, expected: f64) -> bool {
+    actual == expected || format!("{expected:.20}").parse::<f64>() == Ok(actual)
+}
+
 pub(super) fn template(
     rows: &mut Rows<'_>,
     model: &Model,
@@ -91,7 +96,12 @@ pub(super) fn template(
     }
     for (i, site) in t.sites.iter().enumerate() {
         rows.expect(&format!("{i} {}", site.name))?;
-        if rows.vector()? != site.offset {
+        if rows
+            .vector()?
+            .into_iter()
+            .zip(site.offset)
+            .any(|(actual, expected)| !written_coordinate(actual, expected))
+        {
             return Err("C++ template offset mismatch".into());
         }
         if !site.states.is_empty() {
