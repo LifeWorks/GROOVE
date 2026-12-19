@@ -1391,7 +1391,8 @@ reader if an older build rejected a valid linked body during restore.
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
-- [Two-type v17 compartments](#spherical-compartment-inside-a-box) with seven interior products. The legacy reader needs additional model data as explained below.\n- [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
+- [Two-type v17 compartments](#spherical-compartment-inside-a-box) with seven interior products. The legacy reader needs additional model data as explained below.
+- [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
 - [Multi-anchor v15 models](#multi-anchor-serial-restarts) starting with one body, with matching cluster settings and no retired IDs.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
@@ -1477,21 +1478,33 @@ Initialization rejects centers on the wrong side before sampling an orientation.
 
 The serial executable sometimes lets a center cross a closed boundary without changing label. Rust reflects the center in that case. A forced exit also crashed the serial executable in a separate probe. Successful transfer and restart tests in Rust do not establish C++ parity for that event. The comparison covers ten steps, including the original population. Use PBS for a full run.
 
-**Use native `restart.rsdat` for reliable compartment continuation.**
-The stock C++ reader crashes on its own compartment archives and on
-the corresponding Rust conversions ([#25](https://github.com/LifeWorks/GROOVE/issues/25)).
-The [diagnostic reader](TESTING.md#thresholds-turnover-and-compartment-exchange)
-runs only on isolated copies of the control data.
+**Rebuild the C++ serial executable before resuming a compartment.**
+Pre-fix binaries crash even on their own compartment text
+([#25](https://github.com/LifeWorks/GROOVE/issues/25)). Keep the matching
+`rng_state` in the current working directory. Use separate output directories.
 
-For a box with a concentric spherical compartment, two matching rigid
-types and seven interior products, Rust reads the serial text with
-`--import-cpp` and writes it with `--export-cpp`. Supply the original
-input and templates. The text lacks the selected transmission site,
-contact radius, compartment site density and diffusion. Rust cannot
-verify those omitted parameters against the archive. It does check
-the radius of the compartment, type flags, both transmission rates,
-live type counts and sampling lists, molecular poses, bonds and the
-side of each center. The LP64 GSL file must accompany the same iteration.
+* With old text, use `nerdss -r restart.dat -f original.inp`. The C++
+  fallback recognizes one reversible rule of the form
+  `A(x) + compartment() <-> B(x) + compartment()`. It checks names,
+  radius and rates. The input is authoritative for the selected sites,
+  contact radius, diffusion and site density. These fields were omitted
+  from the old archive, so another input with the same stored fields
+  could give a different continuation.
+* With new text, use `nerdss -r restart.dat`. Both writers append
+  `TX1 D rho count` to the `implicitLipidsParams` line, then source
+  site name, product site name and sigma per transmission record.
+  The rebuilt reader reconstructs the selected interfaces from the
+  stored templates. This extension leaves non-compartment output and
+  Rust native formats unchanged.
+* Use `restart.rsdat` for Rust-only continuation. For a box with a
+  concentric spherical compartment, two matching rigid types and seven
+  interior products, Rust reads serial text with `--import-cpp` and
+  writes it with `--export-cpp`. Always supply the original input and
+  templates. Rust validates TX1 against them and checks
+  the radius of the compartment, type flags, both transmission rates,
+  live type counts and sampling lists, molecular poses, bonds and the
+  side of each center. The LP64 GSL file must accompany the same iteration.
+  See the [exchange matrix](reports/7a44d4797da7/README.md).
 
 ```bash
 cargo build --locked --offline -j1 --bin nerdss-rs

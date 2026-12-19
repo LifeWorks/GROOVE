@@ -1348,6 +1348,59 @@ done
 qstat -u "$USER"
 ```
 
+### Natural collisions and TX1
+
+From the repository root on this cluster, use the retained unmodified
+reference 311340, instrumented probe 315512 and compartment trace 312172
+or substitute the corresponding job IDs. See [cluster reproduction](#cluster-retries-turnover-and-v16-exchange)
+and [compartment comparisons](#compartment-comparisons). Rebuilding
+`reference.pbs` now archives the stock C++ tree at `8159fc9`. Probes
+that relink historical objects also extract the stock driver. Keep
+these separate from the new production build in `tx1.pbs`.
+
+```bash
+qsub -q kevlishvili rust/pbs/anchor_survival.pbs
+qsub -q kevlishvili -v TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs
+nat=$(qsub -q kevlishvili -v BASE_JOB=315512.bcm11 rust/pbs/natural.pbs)
+wide=$(qsub -q kevlishvili -v WIDE_PLANE=1 rust/pbs/exchange.pbs)
+qsub -q kevlishvili -W depend=afterok:"$nat":"$wide" -v NATURAL_JOB="$nat",BUILD_JOB="$wide" rust/pbs/odd_replay.pbs
+qsub -q kevlishvili -W depend=afterok:"$wide" -v PLANE_JOB="$wide" rust/pbs/tx1.pbs
+```
+
+Compare both `observations.tsv` files byte for byte. In the private
+trace, `sweep` stores iteration, RNG cursor, physical and carrier counts,
+substeps and largest movable group. A `retry` stores the largest movable
+body in the colliding pair and in the redrawn prefix. Exclude snapshot
+replay windows from counts. All 16 seeds must reach 30,000 steps.
+In `paired.tsv`, compare through the step after the targeted sweep and
+retain the first different frame and RNG index. The script requires at
+least one complete match on each side of 30. Review every other row.
+The v16 job imports steps 1–3. The TX1 job builds C++ from source,
+checks both transfer directions on paired archives, and requires clean
+rejection of four malformed extensions and two legacy input errors.
+
+For full validation repeat the release loop above with
+`rev=7a44d4797da77651bfc360799fe91c5cec1591da`. Run the following
+after the hybrid build, replacing `hyb` with its job ID. The old
+baseline is the retained 9av hybrid build. Each job requires one host
+with four slots, Open MPI, `/usr/bin/time` and the complete binary sets.
+
+```bash
+hyb=315639.bcm11
+qsub -q kevlishvili -v HYBRID_JOB="$hyb",CHECK_ONLY=1 rust/pbs/resident_scale.pbs
+for steps in 48 256; do
+    qsub -q kevlishvili -v HYBRID_JOB="$hyb",BASE_JOB=315610.bcm11,STEPS="$steps" rust/pbs/resident_scale.pbs
+done
+bash rust/reports/7a44d4797da7/verify.sh
+bash rust/reports/7a44d4797da7/verify.sh --local
+```
+
+The first command after the loop verifies portable tables and
+recomputes the distributions. The second requires the original
+job directories, including both uninstrumented and traced follow-up.
+The [report](reports/7a44d4797da7/README.md) lists retained differences
+and distinguishes the two benchmark durations.
+
 ### Compartment comparisons
 
 Use a successful serial build for SOURCE_JOB. Wait for `exit=0` before each dependent step. Replace the IDs here when repeating the run.

@@ -1,0 +1,4 @@
+model	step	rust_roundtrip	stock_rng	original_rc	converted_rc
+plane	1	ok	1	0	0
+plane	2	ok	1	-	-
+plane	3	ok	1	-	-

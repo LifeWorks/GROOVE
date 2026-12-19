@@ -39,6 +39,17 @@ The separate [Rust Open MPI runner](rust/mpi/README.md) supports independent par
 
 The [Rust data reader](rust/DOWNSTREAM.md) combines rank tables, joins restart segments and extracts plot-ready series from count, histogram, XYZ and CIF files. The [local archive guide](rust/README.md#local-release-archives) covers offline builds with and without Open MPI.
 
+### Serial compartment restarts
+
+Rebuild with `make serial`. Keep the matching `rng_state` in the run
+directory and use a fresh directory for each continuation. For the
+legacy reversible single-body compartment model, supply the original
+input via `nerdss -r restart.dat -f original.inp`. Legacy files omit
+transfer parameters that the reader cannot reconstruct. For text with
+the new `TX1` suffix use `nerdss -r restart.dat`. Older executables
+can crash on either compartment format. See [supported exchanges and
+limits](rust/README.md#spherical-compartment-inside-a-box).
+
 ### Installation
 
 To build serial NERDSS, you need:

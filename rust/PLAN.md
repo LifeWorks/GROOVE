@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9av
+## Current execution order after 9aw
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -168,21 +168,25 @@ when changing placement, eligibility or stream order.
 
 ### Next serial checkpoint tests
 
-[Stage 9av](reports/df3662f93c71/README.md) covers the strict 30-entry
-threshold, reversible turnover, the 5,400-particle v16 archive and paired
-v17 exchange. The [PBS recipe](TESTING.md#thresholds-turnover-and-compartment-exchange)
-includes the private C++ diagnostic build. Preserve native v15–v17
-formats and the separate v19 state-switching path.
+[Stage 9aw](reports/7a44d4797da7/README.md) adds natural 29/30/31
+sweeps, trimer and tetramer redraws, 90 ms of follow-up per seed, a
+21,600-particle plane, the TX1 reader and partitioned MPI state changes.
+Use the [PBS recipes](TESTING.md#natural-collisions-and-tx1) and keep
+the [earlier controlled cases](reports/df3662f93c71/README.md).
 
-1. Extend the controlled odd threshold cases to independently sampled
-   trimer collisions. Measure cluster size and conditional turnover
-   histograms with longer follow-up for censored anchor lifetimes.
-2. Test longer explicit-plane continuations and additional occupied
-   adapter topologies. Validate v17 models with a non-first selected
-   site. Stock C++ still needs a versioned reader fix for #25.
-3. For P5, measure the new MPI collectives with PBS, then reduce
-   replicated sampling and centralized event decisions without changing
-   ownership order, RNG consumption or checkpoint portability.
+1. Isolate the first different trial for the five pre-threshold
+   divergences and the one post-threshold divergence. Keep #32 as a
+   stock control. Seek trajectories with both a three-member collision
+   retry and an odd threshold in the same sweep.
+2. Continue the slow-release population beyond 90 ms per seed.
+   Separate repeated site visits and last-anchor loss. Save in-progress
+   lifetime start times alongside snapshots when splitting observations.
+3. Extend v16 past three steps and test more occupied adapters. Keep
+   legacy v17 paired models and TX1 round trips. Resolve the closed-wall
+   control in #13 before comparing the excluded continuation.
+4. Profile communication versus stream advancement on multiple nodes.
+   Extend distributed decisions beyond binary switches only with a
+   deterministic serial draw schedule and conflict resolution.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed
