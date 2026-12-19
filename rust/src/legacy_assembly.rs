@@ -68,7 +68,7 @@ impl Model {
 
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
-        let unsupported = "serial assembly exchange requires fixed two-site types or a supported implicit assembly in a box, with one loop multiplier per product";
+        let unsupported = "serial assembly exchange requires fixed two-site types or a supported surface assembly in a box, with one loop multiplier per product";
         // The model compiler already checks each network topology. The
         // 11-product adapter has one capture, three gated targets, six
         // leg products sharing a label and one inactive center exclusion.
@@ -97,7 +97,11 @@ impl Model {
                 || multi
                 || !self.surface_network()
                     && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
-        if (!surface && (a.local || a.reservoir.is_some()))
+        // The v16 point is a real molecule, with its own slot and mass.
+        // The four-type switching variant has a different state format.
+        let explicit = self.explicit_network() && layout == (3, 10);
+        let network = surface || explicit;
+        if (!network && (a.local || a.reservoir.is_some()))
             || self.sphere_radius().is_some()
             || self.compartment.is_some()
             || self.before_add.is_some()
@@ -105,10 +109,10 @@ impl Model {
             || (self.cluster_overlap && !multi)
             || self.templates.iter().enumerate().any(|(k, t)| {
                 t.copies == 0
-                    || t.planar
+                    || t.planar != (explicit && k == 0)
                     || t.implicit != (surface && k == 0)
-                    || (!surface && t.sites.len() != 2)
-                    || (surface
+                    || (!network && t.sites.len() != 2)
+                    || (network
                         && t.transitions.is_some()
                         && !(extended && k == 4 || slab && k == 1))
                     || t.sites.iter().any(|s| !s.states.is_empty())
@@ -125,10 +129,10 @@ impl Model {
         }
         let mut rules = Vec::new();
         for p in &a.products {
-            if (!surface && p.observable.is_some())
+            if (!network && p.observable.is_some())
                 || (surface && !indirect && !multi && p.conditional())
                 || p.converts
-                || (!surface && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
+                || (!network && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
                 return Err(unsupported.into());
             }
@@ -242,7 +246,7 @@ fn template(
         }
         rows.expect(&format!(
             "{} {} {} {} {} {} {} 0 0 0 -1",
-            u8::from(t.implicit),
+            u8::from(t.planar || t.implicit),
             u8::from(t.implicit),
             u8::from(rod),
             u8::from(point),
@@ -385,7 +389,8 @@ fn particle(
         || index(kind)? != ty
         || cell.parse::<i32>().is_err()
         || !close(finite(mass)?, t.mass)
-        || [a, b, d, e] != ["0"; 4]
+        || index(a)? != usize::from(t.planar)
+        || [b, d, e] != ["0"; 3]
     {
         return Err("invalid assembly slot".into());
     }
@@ -561,6 +566,9 @@ impl Simulation<'_> {
         let n = self.anchors(members);
         if n == 0 {
             bulk
+        } else if self.model.explicit_network() {
+            let d = crate::plane::quantize(bulk[0]);
+            [d, d, 0.]
         } else {
             let d = self.reservoir_diffusion(members, n);
             [d, d, 0.]
@@ -696,7 +704,12 @@ fn groups(
         members.sort_unstable();
         let body = sim.component_body(&members)?;
         let anchors = sim.anchors(&members);
-        if index(bound)? != anchors
+        if index(bound)?
+            != if sim.model.explicit_network() {
+                0
+            } else {
+                anchors
+            }
             || unused != "0"
             || index(flat)? != usize::from(anchors > 0)
             || members != sim.members(members[0])
@@ -806,7 +819,7 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
         let d = prior.encounter_mobility(key)?;
         let recover = |(mobility, on)| {
             let event = prior
-                .site_kernel(p, key, mobility, on)
+                .history_kernel(p, key, mobility, on)
                 .ok()?
                 .weighted(r, w)
                 .ok()?;
@@ -819,8 +832,14 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
             .filter(|r| !same && r.on > 0.)
             .and_then(|r| recover((d, r.on)))
             .or_else(|| prior.prior_join_kernels(key).find_map(recover))
+            // The consumed plane contact may be absent on re-export.
+            // Require the old bulk kernel to reproduce the stored survival.
+            .or_else(|| recover((prior.prior_plane_mobility(key)?, rate?.on)))
             .ok_or("invalid assembly encounter survival")?;
-        if !key.iter().any(|e| frozen[sim.slot(e.particle)]) || sim.before_join(key, d) {
+        if !key.iter().any(|e| frozen[sim.slot(e.particle)])
+            || sim.before_join(key, d)
+            || sim.before_plane_capture(key, d)
+        {
             sim.sites.history.insert(key, (d, event));
         }
     }
@@ -887,6 +906,16 @@ pub(super) fn import<'a, 'b>(
         || !close(finite(parameter("scaleMaxDisplace")?)?, a.max_move)
     {
         return Err("inconsistent C++ assembly parameters".into());
+    }
+    if model.explicit_network() {
+        let [id, capacity, states, free, proteins, area] =
+            Rows(parameter("membrane")?.lines()).fields()?;
+        if [id, capacity, states, free, proteins] != ["-1", "0", "0", "0", "0"]
+            || !parameter("implicitLipidStates")?.is_empty()
+            || !close(finite(area)?, model.size[0] * model.size[1])
+        {
+            return Err("unexpected implicit reservoir on explicit plane".into());
+        }
     }
     if last.len() != model.templates.len() || last.iter().any(|&v| v as u64 > iteration) {
         return Err("invalid assembly transition times".into());

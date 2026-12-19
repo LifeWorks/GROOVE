@@ -176,6 +176,33 @@ def check_tables(src, got, start, multi=False):
         require(data == actual, (got, file))
 
 
+def explicit_state(path):
+    # Compare slot identity and each bound endpoint independently of
+    # the component numbering chosen by a writer.
+    header, rest = path.read_bytes().split(b"#All Molecules and coordinates", 1)
+    require(b"numLipids = 1" in header.splitlines(), path)
+    rows = rest.splitlines()
+    n, live = map(int, rows[1].split())
+    require(n == live and n in (3, 4), path)
+    result = []
+    i = 2
+    for slot, width in enumerate([1, 2, 6, 6][:n]):
+        number, empty, group, kind, cell = map(int, rows[i].split())
+        require((number, empty, kind) == (slot, 0, min(2, slot)), path)
+        require(list(map(int, rows[i+1].split()[1:])) == [int(slot == 0), 0, 0, 0, 0], path)
+        require(int(rows[i+6]) == width, path)
+        i += 7
+        for site in range(width):
+            row = rows[i].split()
+            require(int(row[1]) == site and int(row[2]) == kind, path)
+            i += 2
+            if row[-1] == b"1":
+                result.append((slot, site, int(row[0]), tuple(map(int, rows[i].split()))))
+                i += 1
+        i += 6
+    return result
+
+
 def check_case(run, cpp, name, starts, scratch):
     src = run / "source" / name
     dest = scratch / name
@@ -187,6 +214,10 @@ def check_case(run, cpp, name, starts, scratch):
         if not seed.isdigit():
             seed = "123"
     state = anchor_state if multi else transition_state
+    if (src / "pip2.mol").exists() and name.startswith(("large_", "small_")):
+        state = explicit_state
+        multi = True
+        seed = "123"
     if name == "cluster_growth":
         state = growth_state
     serial = run / "cargo/release/nerdss-rs"
@@ -286,8 +317,8 @@ def check_case(run, cpp, name, starts, scratch):
 
 def main(run, cpp, expected=35):
     names = sorted(p.name for p in (run / "source").iterdir() if (p / "cpp.inp").is_file())
-    require(expected in (19, 22, 23, 24, 35, 90) and len(names) == expected, names)
-    starts = range(1, 10) if expected in (23, 24, 90) else (1, 2, 5)
+    require(expected in (19, 22, 23, 24, 35, 38, 90) and len(names) == expected, names)
+    starts = range(1, 10) if expected in (23, 24, 38, 90) else (1, 2, 5)
 
     def trial(name):
         if expected == 90:

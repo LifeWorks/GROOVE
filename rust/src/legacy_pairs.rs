@@ -607,7 +607,8 @@ pub(super) fn counters(
                 return Err("C++ rejection counter overflow".into());
             }
         }
-        let surface = !state.attached.is_empty();
+        // Explicit planar particles have no virtual attachment array.
+        let surface = !state.attached.is_empty() || state.sizes.len() == 3 * stride;
         let mut sum = 0u64;
         for row in 0..3 {
             for (col, token) in rows.fields::<20>()?.into_iter().enumerate() {

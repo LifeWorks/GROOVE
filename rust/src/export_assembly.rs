@@ -182,10 +182,11 @@ impl Simulation<'_> {
             }
             writeln!(
                 out,
-                "{} 0 {} {kind} {bin}\n{:.20} 0 0 {} 0 0",
+                "{} 0 {} {kind} {bin}\n{:.20} {} 0 {} 0 0",
                 i + offset,
                 ids[i],
                 t.mass,
+                u8::from(t.planar),
                 anchors
             )?;
             vector(out, p.center)?;
@@ -258,8 +259,13 @@ impl Simulation<'_> {
             let anchors = self.anchors(members);
             writeln!(
                 out,
-                "{} 0 {radius:.20} {mass:.20}\n{anchors} 0 {}\n0",
+                "{} 0 {radius:.20} {mass:.20}\n{} 0 {}\n0",
                 i + offset,
+                if self.model.explicit_network() {
+                    0
+                } else {
+                    anchors
+                },
                 u8::from(anchors > 0)
             )?;
             vector(out, body.center)?;

@@ -700,16 +700,7 @@ impl<'a> Simulation<'a> {
                     .or_else(|| product.rate(&sim, key).map(|r| r.on))
                     .filter(|&on| on > 0.)
                     .ok_or("invalid survivor condition")?;
-                let k = if sim.before_plane_capture(key, d) {
-                    crate::pair::Kernel::Bulk(crate::PairKernel3D::new(
-                        d,
-                        model.dt,
-                        product.radius,
-                        on,
-                    )?)
-                } else {
-                    sim.site_kernel(product, key, d, on)?
-                };
+                let k = sim.history_kernel(product, key, d, on)?;
                 let event = k.weighted(tokens.get()?, tokens.get()?)?;
                 if sim.sites.history.insert(key, (d, event)).is_some() {
                     return Err("duplicate site history".into());

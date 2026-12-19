@@ -7201,6 +7201,90 @@ mod explicit_plane {
         }
     }
     #[test]
+    fn serial_explicit_plane_preserves_prior_bulk_survival() {
+        for (name, bonds) in [
+            ("small_chain_held", 2),
+            ("small_survive", 1),
+            ("large_chain_cycle", 2),
+            ("large_plane_cycle", 0),
+            ("small_pair12_held", 1),
+        ] {
+            let tmp = prepare(name);
+            let model = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let file = |ext: &str| {
+                Path::new("tests/fixtures/serial_explicit").join(format!("{name}{ext}"))
+            };
+            let mut run =
+                Simulation::import_cpp_with_rng(&model, file(".txt"), file("-1.bin")).unwrap();
+            assert_eq!(run.links().count(), 1);
+            let save = tmp.0.join("save");
+            run.run_to_with_cpp(1, &save).unwrap();
+            let native = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+            assert!(native.snapshot().starts_with("NERDSS-RS 16 "));
+            assert_eq!(run.snapshot(), native.snapshot());
+            let converted = Simulation::import_cpp_with_rng(
+                &model,
+                save.join("restart.dat"),
+                save.join("rng_state"),
+            )
+            .unwrap();
+            for (mode, mut sim) in [
+                ("direct", run),
+                ("native", native),
+                ("converted", converted),
+            ] {
+                let out = tmp.0.join(mode);
+                sim.run_to_with_cpp(2, &out).unwrap();
+                assert_eq!(sim.links().count(), bonds, "{name} {mode}");
+                let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+                assert_eq!(
+                    xyz.splitn(3, '\n').nth(2).unwrap(),
+                    fs::read_to_string(file(".xyz.txt")).unwrap(),
+                    "{name} {mode}"
+                );
+                assert_eq!(
+                    fs::read(out.join("rng_state")).unwrap(),
+                    fs::read(file("-2.bin")).unwrap()
+                );
+                let headers = fs::read_to_string(out.join("transition_matrix_time.dat")).unwrap();
+                assert_eq!(headers.matches("time: ").count(), 2);
+            }
+        }
+    }
+
+    #[test]
+    fn serial_explicit_plane_checks_real_point_and_history() {
+        let tmp = prepare("small_chain_held");
+        let model = Model::load(tmp.input()).unwrap();
+        let src = include_str!("fixtures/serial_explicit/small_chain_held.txt");
+        let path = tmp.0.join("bad.dat");
+        fs::write(&path, src).unwrap();
+        Simulation::import_cpp(&model, &path, 123).unwrap();
+        for (old, bad) in [
+            ("numLipids = 1", "numLipids = 0"),
+            ("membrane = -1 0", "membrane = 0 0"),
+            ("implicitLipidStates = \n", "implicitLipidStates = 1\n"),
+            ("1 0 1 0 0 0 500", "1 1 1 0 0 0 500"),
+            (
+                "0.00010000000000000000 1 0 0 0 0",
+                "0.00010000000000000000 0 0 0 0 0",
+            ),
+            ("0 0 1\n0\n-3.335", "1 0 1\n0\n-3.335"),
+            ("0 0 1\n0\n-3.335", "0 0 0\n0\n-3.335"),
+            ("0.95999999999999996447", "0.5"),
+            ("0.99972432812214995224", "0.8"),
+            ("0.00674876826359194215", "0.5"),
+        ] {
+            assert!(src.contains(old), "{old}");
+            fs::write(&path, src.replacen(old, bad, 1)).unwrap();
+            assert!(Simulation::import_cpp(&model, &path, 123).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn placements_and_survival_at_changed_mobility() {
         for case in [
             "random",

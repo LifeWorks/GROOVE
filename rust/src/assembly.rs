@@ -181,9 +181,9 @@ impl Simulation<'_> {
 
     // A soluble encounter with a rod can survive attachment of the
     // other end of that rod. The checkpoint stores the old mobility.
-    pub(crate) fn before_plane_capture(&self, [a, b]: Key, d: f64) -> bool {
+    pub(crate) fn prior_plane_mobility(&self, [a, b]: Key) -> Option<f64> {
         if !self.model.explicit_network() {
-            return false;
+            return None;
         }
         let [i, j] = [a, b].map(|e| self.slot(e.particle));
         if self.particles[i].kind != 1
@@ -196,7 +196,7 @@ impl Simulation<'_> {
                 })
                 .is_none_or(|p| self.particles[self.slot(p.particle)].kind != 0)
         {
-            return false;
+            return None;
         }
         let old = [a, b].map(|e| {
             let t = &self.model.templates[self.particles[self.slot(e.particle)].kind];
@@ -208,7 +208,33 @@ impl Simulation<'_> {
                     false,
                 )
         });
-        ((old[0] + old[1]) / d - 1.).abs() < 1e-10
+        Some(old[0] + old[1])
+    }
+
+    pub(crate) fn before_plane_capture(&self, key: Key, d: f64) -> bool {
+        self.prior_plane_mobility(key)
+            .is_some_and(|old| (old / d - 1.).abs() < 1e-10)
+    }
+
+    // A surviving contact evaluated before attachment used the bulk
+    // intrinsic rate, without the mixed-dimensional factor of two.
+    pub(crate) fn history_kernel(
+        &self,
+        product: &Product,
+        key: Key,
+        d: f64,
+        on: f64,
+    ) -> Result<crate::pair::Kernel> {
+        if self.before_plane_capture(key, d) {
+            Ok(crate::pair::Kernel::Bulk(PairKernel3D::new(
+                d,
+                self.model.dt,
+                product.radius,
+                on,
+            )?))
+        } else {
+            self.site_kernel(product, key, d, on)
+        }
     }
 
     // Enumerate the rigid groups that could have carried a free end

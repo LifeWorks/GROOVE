@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N nerdss-ens
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+[[ ${MULTI_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+ref="$root/$MULTI_JOB"
+test "$(tail -1 "$ref/job.log")" = exit=0
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/anchor_ensemble.rs rust/pbs/anchor_ensemble.pbs "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+cp "$ref/cluster_held1"/{*.mol,start.txt} .
+sed -e 's/nItr = 11$/nItr = 4097/' -e 's/0.00000104 /0.0001 /' -e 's/13.0   #\/s/100000   #\/s/' "$ref/cluster_held1/cpp.inp" >model.inp
+grep -Fq 'onRate3Dka = 100000   #' model.inp
+grep -Fq 'onRate3Dka = 0.0001 #' model.inp
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline --release -j1 --example anchor_ensemble
+"$run/cargo/release/examples/anchor_ensemble" | tee "$run/ensemble.tsv"
+mv concurrent.tsv "$run/"
+sha256sum --quiet --strict --check "$run/manifest.sha256"
