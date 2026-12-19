@@ -35,12 +35,27 @@ for obj in "$ref"/obj/*/*.o;do
 done
 g++ -std=c++0x -O0 -Iinclude EXEs/nerdss.cpp "$run/trace.cpp" "${objects[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
 cd "$run"
+# Rebuild the four stock controls when only the standard suite is retained.
+# Accept its original 1000 rate and the earlier 10000000 stress inputs.
+for seed in 1 2 3 123;do
+    name=cluster_held$seed
+    dir="$run/stock/$name"
+    mkdir -p "$dir"
+    (
+        cd "$dir"
+        cp "$cases/$name"/{*.mol,start.txt} .
+        sed -E 's/onRate3Dka = 1000([[:space:]]|$)/onRate3Dka = 10000000\1/' "$cases/$name/cpp.inp" >cpp.inp
+        test "$(grep -Ec 'onRate3Dka = 10000000([[:space:]]|$)' cpp.inp)" = 3
+        timeout 60s "$ref/bin/nerdss" -f cpp.inp -c start.txt -s "$seed" >cpp.log 2>&1
+        grep -Fxq 'End simulation' cpp.log
+    )
+done
 printf 'case\teps\td\tka\tsigma\tdt\tblock\tfree\tintegral\terror\tprobability\n' >flux.tsv
 for eps in 1e-5 1e-9 1e-10;do
     export ANCHOR_EPS=$eps
     for seed in 1 2 3 123;do
         name=cluster_held$seed
-        src="$cases/$name"
+        src="$run/stock/$name"
         mkdir -p "$eps/$name"
         (
             cd "$eps/$name"

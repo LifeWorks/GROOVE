@@ -530,7 +530,7 @@ work=$(mktemp -d)
 target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/short"
 ```
 
-For one original body, see [multi-anchor serial exchange](#multi-anchor-serial-restarts). Native v15 stores the occupied sites in attachment order for each body, separately from free-site ranks. Each release uses the rate of that site. The original long runs, turnover in crowded assemblies and large-rate planar capture are experimental. See [the serial comparison notes](TESTING.md#multiple-carrier-sites-and-changing-populations) before using the model for quantitative work.
+For growth from one original body, see [multi-anchor serial exchange](#multi-anchor-serial-restarts). Native v15 stores the occupied sites in attachment order for each body, separately from free-site ranks. Each release uses the rate of that site. The original long runs, turnover in crowded assemblies and large-rate planar capture are experimental. See [the serial comparison notes](TESTING.md#multiple-carrier-sites-and-changing-populations) before using the model for quantitative work.
 
 ### Explicit plane with rotating adapters
 
@@ -1280,7 +1280,8 @@ C++ runs. The short controls do not establish long-run agreement.
 
 ### Multi-anchor serial restarts
 
-The tested `#pucadyil#` and `pucadyil` families have one seven-site body and one
+The tested `#pucadyil#`, `pucadyil` and `clathrin_invitro_invivo/invitro`
+families start with one seven-site body and one
 implicit carrier type in a reflecting box. Up to three different sites
 can use the same carrier slot. Preserve attachment order when preparing
 a restart. The release loop draws in that order, including for sites
@@ -1304,14 +1305,39 @@ tail -n +3 "$work/resume/final_coords.xyz" | cmp - "$d/legacy_held1-2.xyz.txt"
 
 Use the original model, templates and rates. Keep the text and GSL files
 from the same update together. These models declare creation and removal.
-Exchange is limited to one original body with cluster checking off. Use
-`restart.rsdat` for changing populations or cluster checks. Rust refuses
-to export a replacement body even when the count has returned to one.
-External serial files cannot establish the full history of retired IDs.
+The cluster overlap flag must match the input in both directions.
+The [cluster and growth controls](reports/e5cf4c2768ad/README.md)
+include a source that grows the system from one body to seven. To
+continue through two births from three bodies, use the supplied pair.
+
+```bash
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_cluster
+target/debug/nerdss-rs -f rust/reports/e5cf4c2768ad/cluster_growth.inp \
+    --template-dir sample_inputs/clathrin_invitro_invivo/invitro --serial-neighbors \
+    --import-cpp "$d/cluster_growth-2.txt" --cpp-rng "$d/cluster_growth-2.bin" \
+    --until 3 --export-cpp --out "$work/resume"
+cmp "$d/cluster_growth-3.bin" "$work/resume/rng_state"
+tail -n +3 "$work/resume/final_coords.xyz" | cmp - "$d/cluster_growth-3.xyz.txt"
+```
+
+Use `restart.rsdat` from the beginning if removals can occur. Native v15
+keeps the next unused ID through deletion, compaction, an empty system
+and subsequent growth. Rust rejects C++ export once an ID is retired,
+even if the population later returns to its initial count. The external
+format cannot prove an earlier slot was never reused. Import only a
+known history without retirements. After a stock C++ reload, a source
+may place new particles at x = 0.
+
+At the extreme intrinsic rate of 10 million, the original C++ integration
+tolerance changed attachment times for three of four tested seeds.
+Rust matched both tighter-tolerance runs on all four. See the
+[rate comparison](TESTING.md#cluster-growth-and-high-rates) before
+comparing high-rate trajectories.
 
 For exact replay, use the same solver revision, flags and native checkpoint.
 The [v15 release correction](reports/14afba39b3c8/README.md) preserves the
-file layout and can change subsequent release decisions. All three writers
+file layout and can change subsequent release decisions. For the two families with cluster checking off, all three writers
 agreed when reloaded by C++ in 876 trials. Only 43 C++ reloads reached the
 same final random state as uninterrupted C++.
 
@@ -1320,7 +1346,7 @@ same final random state as uninterrupted C++.
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
-- [Multi-anchor v15 models](#multi-anchor-serial-restarts) with one original body and cluster checking off.
+- [Multi-anchor v15 models](#multi-anchor-serial-restarts) starting with one body, with matching cluster settings and no retired IDs.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.

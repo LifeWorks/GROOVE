@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from five_type import TABLES, anchor_state, check_tables, compare_xyz
+from five_type import TABLES, anchor_state, check_tables, compare_xyz, growth_frames, growth_state
 
 
 class AnchorChecks(unittest.TestCase):
@@ -25,6 +25,32 @@ class AnchorChecks(unittest.TestCase):
                     altered.write_bytes(data.replace(before, after))
                     with self.assertRaises(ValueError):
                         anchor_state(altered)
+
+
+class GrowthChecks(unittest.TestCase):
+    def test_slot_counts_and_free_pool(self):
+        src = Path(__file__).resolve().parents[1] / "tests/fixtures/serial_cluster"
+        path = src / "cluster_growth-2.txt"
+        self.assertEqual(growth_state(path)[:2], (3, [3, 1, 2, 3]))
+        with TemporaryDirectory() as tmp:
+            altered = Path(tmp) / "restart.dat"
+            for key, changed in [(b"numTotalUnits = 24", b"numTotalUnits = 40"),
+                                 (b"\n3 1 2 3\n#Reactions", b"\n3 1 3 2\n#Reactions"),
+                                 (b"\n2 0 2 1 ", b"\n2 1 2 1 ")]:
+                with self.subTest(key=key):
+                    self.assertIn(key, path.read_bytes())
+                    altered.write_bytes(path.read_bytes().replace(key, changed))
+                    with self.assertRaises(ValueError):
+                        growth_state(altered)
+
+    def test_variable_width_and_truncation(self):
+        frames = [[str(n).encode(), f"iteration: {i}".encode()] + [b"clat 1 2 3"] * n
+                  for i, n in enumerate([8, 16, 24, 40])]
+        rows = sum(frames, [])
+        self.assertEqual(growth_frames(rows), frames)
+        for bad in [rows[:-1], [b"0", *rows[1:]], [b"9", *rows[1:]]]:
+            with self.assertRaises(ValueError):
+                growth_frames(bad)
 
 
 class SlabTableChecks(unittest.TestCase):

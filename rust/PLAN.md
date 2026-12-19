@@ -143,25 +143,34 @@ The release calculation now removes one carrier's drag from the stored
 rounded complex mobility. Keep the native format and the three seeded
 last-link decision tests when extending the supported scope.
 
+### Cluster and population checkpoints
+
+The [cluster matrix](reports/e5cf4c2768ad/README.md) at `e5cf4c2`
+adds all 23 fixed cases and growth from 312144. Model and checkpoint
+cluster flags must agree. C++ retains the initial template declaration
+and `numComplexs` even when live counts and unit totals grow. Rust
+keeps the next unused ID through compaction and empty populations.
+Use native v15 after any retirement. The serial writer refuses to
+lose that history.
+
+At an intrinsic rate of 10 million, the four high-rate seeds agree
+with both refined C++ tolerances. Three differ from stock C++.
+Preserve the [quadrature controls](TESTING.md#cluster-growth-and-high-rates)
+alongside the stock reader checks.
+
 ### Next serial checkpoint tests
 
-1. Isolate the 23 `cluster_*` cases in PBS 312144 with one original
-   body. Exclude `cluster_growth`. All 230 numbered text records set
-   `clusterOverlapCheck = 1`. The writer in `export.rs` already emits
-   the flag. The model gate in `legacy_assembly.rs` rejects clusters
-   and the header check expects zero. Require the model and file to
-   agree in both directions. Inspect `check_overlap.cpp` and the Rust
-   `sweep_clusters` path before narrowing the rejection. Compare
-   `cluster_held10` at step 5 and `cluster_partial4` at steps 8 and 9.
-2. Use [the same comparison protocol](TESTING.md#multi-anchor-serial-restarts)
-   for all ten steps, including the GSL stream, native v15 recovery,
-   the three C++ writers and cross-mode checks. Keep unsupported
-   population changes and other cluster topologies rejected.
-3. Then test growth and deletion separately. Track retired IDs, source
-   and removal sampling pools, empty populations and variable frame sizes.
-   The high-rate planar difference in 312139 and 312140 and long-time
-   statistics remain open. P5 continues to reduce duplicate sampling
-   and centralized decisions.
+1. Exercise actual cluster retries using two mobile components near
+   the plane. Start with a fixed seed and inspect the encounter list,
+   blocking contacts, redraw order and GSL cursor before and after a
+   retry. The one-body controls cannot trigger a pairwise retry.
+2. Exercise source growth with attachment and removal in the same
+   trajectory. Track the free removal pool and stable IDs through
+   compaction. Use native snapshots for turnover. Check the previous
+   single-body and growth controls before extending serial exchange.
+3. Continue long-time distribution tests, then extend serial exchange
+   to the v16 explicit plane. P5 continues to reduce duplicate sampling
+   and centralized decisions. Run intensive tests on PBS.
 
 ### Parallel validation checkpoints
 

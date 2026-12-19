@@ -1,0 +1,103 @@
+#!/bin/bash
+#PBS -N nerdss-ids
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+# Reuse the checked release builds. Compare complete output trees,
+# including native checkpoints through deletion and replacement.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+hostname
+git rev-parse HEAD
+cp rust/pbs/anchor_turnover.pbs "$run/"
+inputs=${DIMERS_JOB:?}
+for id in "${RAYON_JOB:?}" "${HYBRID_JOB:?}" "$inputs";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+for id in "$RAYON_JOB" "$HYBRID_JOB";do
+    (cd "$root/$id/source" && grep -F '  ./rust/src/' "../manifest.sha256" | sha256sum --strict --quiet --check -)
+done
+diff -qr "$root/$RAYON_JOB/source/rust/src" "$root/$HYBRID_JOB/source/rust/src"
+bin="$root/$HYBRID_JOB/cargo/release"
+serial="$bin/nerdss-rs"
+rayon="$root/$RAYON_JOB/cargo/release/nerdss-rs-rayon"
+mpi="$bin/nerdss-rs-mpi"
+hybrid="$bin/nerdss-rs-hybrid"
+sha256sum "$serial" "$rayon" "$mpi" "$hybrid"
+(cd "$root/$inputs/source" && sha256sum --strict --quiet --check ../manifest.sha256)
+diff -qr "$root/$inputs/source/rust/src" "$root/$HYBRID_JOB/source/rust/src"
+src="$root/$inputs/source/cluster_growth"
+cd "$run"
+printf 'case\tstep\tnext_id\tlive\tsha256\n' >turnover.tsv
+for name in replace turnover;do
+    rate=1e10
+    if [[ $name == turnover ]];then rate=500000;fi
+    mkdir "$name"
+    cp "$src"/*.mol "$name/"
+    sed "s/onRate3Dka = 13.0   #/onRate3Dka = $rate   #/" "$src/cpp.inp" >"$name/model.inp"
+    grep -Fq "onRate3Dka = $rate   #" "$name/model.inp"
+    opts=(-f "$name/model.inp" --serial-neighbors)
+    "$serial" "${opts[@]}" -s 123 --until 10 --out "$name/full"
+    for step in {0..10};do
+        args=(-s 123)
+        if ((step>0));then args=(-r "$name/$((step-1))/serial/restart.rsdat");fi
+        dir="$name/$step"
+        mkdir "$dir"
+        "$serial" "${opts[@]}" "${args[@]}" --until "$step" --out "$dir/serial"
+        if ((step==0));then continue;fi
+        cmp "$name/full/RESTARTS/rng_state$step" "$dir/serial/rng_state"
+        # Read a midpoint from the preceding mode at every step.
+        prev=serial
+        for mode in rayon1 rayon4 mpi hybrid;do
+            case $mode in
+                rayon*) export RAYON_NUM_THREADS=${mode#rayon};command=("$rayon") ;;
+                mpi|hybrid)
+                    if [[ $mode == mpi ]];then ranks=4;threads=1;exe=$mpi
+                    else ranks=2;threads=2;exe=$hybrid;fi
+                    export RAYON_NUM_THREADS=$threads
+                    command=(timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads"
+                        --bind-to core --mca pml ob1 --mca btl self,vader -np "$ranks" "$exe" --local-contacts) ;;
+            esac
+            if ((step>1));then args=(-r "$name/$((step-1))/$prev/restart.rsdat");fi
+            "${command[@]}" "${opts[@]}" "${args[@]}" --until "$step" --out "$dir/$mode"
+            diff -qr "$dir/serial" "$dir/$mode"
+            prev=$mode
+        done
+    done
+    cmp "$name/full/restart.rsdat" "$name/10/serial/restart.rsdat"
+    "$serial" "${opts[@]}" -r "$name/9/hybrid/restart.rsdat" --until 10 --out "$name/back"
+    diff -qr "$name/back" "$name/10/serial"
+    python3 -B - "$name" >>turnover.tsv <<'PY'
+import sys
+from pathlib import Path
+from hashlib import sha256
+
+name = sys.argv[1]
+last, previous = 0, set()
+for step in range(11):
+    data = (Path(name) / str(step) / "serial/restart.rsdat").read_bytes()
+    lines = data.splitlines()
+    _, itr, n, _, cursor, *_ = map(int, lines[1].split())
+    live = [int(row.split()[0]) for row in lines[3:3+n]]
+    if (not lines[0].startswith(b"NERDSS-RS 15 ") or itr != step or cursor < last
+            or live != sorted(set(live)) or len(live) != n
+            or set(live) - previous != set(range(last, cursor))
+            or (name == "replace" and previous.intersection(live))):
+        raise ValueError((name, step, last, cursor, live))
+    print(name, step, cursor, ",".join(map(str, live)) or "-", sha256(data).hexdigest(), sep="\t")
+    last, previous = cursor, set(live)
+PY
+done
+cat turnover.tsv

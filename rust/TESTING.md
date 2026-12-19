@@ -1069,7 +1069,7 @@ qsub rust/pbs/validation.pbs
 
 Substitute the actual completed job IDs. The 46 controls use seed 123 for the original random starts, fixed far and near-wall starts, and the growing population. The other cases use the seed in the name. In cluster_held10 the body has three bound sites at step 5. In cluster_partial4 one of the two sites detaches at step 9. The planar reaction list is empty during that release step. The bulk path after the last release still consumes draws. The growth case has 1, 2, 3, 5, 5, 5, 5, 5, 5, 6 and 7 bodies. Validate all 506 frames, five output tables and 460 serial random states. Restart after every step, including the variable-width frames. Check duplicate, impossible and excessive site records with a recomputed checksum.
 
-These comparisons use a forced intrinsic on rate of 1000. In a separate stress test at 10000000 (job 312139), seed 1, the cluster model captured a second site at step 3 in Rust and step 6 in C++. The instrumented serial copy (312140) preserved the trajectory bytes. It reported a planar probability of 0.16577 at rounded relative diffusion 1.08. Rust computed 0.19054 at that diffusion. The C++ integral has an absolute tolerance of 0.00001 before multiplying by four times the planar rate. The difference at extreme rates remains unresolved. No trajectory tolerance is used for the 46 controls.
+These comparisons use a forced intrinsic on rate of 1000. In a separate stress test at 10000000 (job 312139), seed 1, the cluster model captured a second site at step 3 in Rust and step 6 in C++. The instrumented serial copy (312140) preserved the trajectory bytes. It reported a planar probability of 0.16577 at rounded relative diffusion 1.08. Rust computed 0.19054 at that diffusion. The C++ integral has an absolute tolerance of 0.00001 before multiplying by four times the planar rate. The [tolerance sweep](#cluster-growth-and-high-rates) below explains this difference for the four tested seeds. No trajectory tolerance is used for the 46 controls.
 
 The initial probe at z = -493 placed a site below the box in the larger template at seed 123. Those supplied centers now use z = -491.5. The reference in job 312143 terminated with SIGSEGV on forced loss of the last body. The tests for removal through zero, repeated removal with growth, permanent retirement of IDs and restore of an empty population are Rust-only.
 
@@ -1134,6 +1134,64 @@ Check `exit=0` on every job, including both parallel jobs with 110
 and 450 data rows. A zero in the last column of `paired` records a
 difference between a C++ restart and uninterrupted C++. The driver
 separately rejects differences between the three C++ restart paths.
+
+### Cluster, growth and high rates
+
+The [v15 cluster report](reports/e5cf4c2768ad/README.md) covers fixed
+and growing populations, replacement, and high-rate planar capture.
+Use these quick checks and the [CLI example](README.md#multi-anchor-serial-restarts)
+from the repository root. The release suite on PBS also runs the
+ignored triple attachment, partial release and high-rate quadrature.
+
+```bash
+cargo test --locked --offline -j1 --test coupled serial_anchor -- --test-threads=1
+python3 -B rust/pbs/test_five_type.py
+bash rust/reports/e5cf4c2768ad/verify.sh
+```
+
+With the retained jobs, add `--local` to the verifier or extract the
+four cluster fixture pairs into an empty directory.
+
+```bash
+dest=$(mktemp -d)
+python3 -B rust/pbs/extract_anchor_restart.py --cluster target/pbs/312144.bcm11 "$dest"
+diff -qr rust/tests/fixtures/serial_cluster "$dest"
+```
+
+For a fresh PBS run, substitute the job IDs from the same checkout.
+Use the unmodified serial executable (311340) and the original controls
+(312144). Use `CLUSTER_JOB` alone for the 23 fixed cases or include the
+growth case for 24. The latter is required for the turnover check.
+Run the release, MPI, Rayon, hybrid and offline jobs as in the
+[preceding section](#multi-anchor-serial-restarts).
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,INCLUDE_GROWTH=1,CLUSTER_JOB=312144.bcm11 rust/pbs/five_type.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,ANCHOR_JOB=312144.bcm11 rust/pbs/anchor_rate.pbs
+```
+
+The historical stress controls in 312139 use the same four
+`cluster_held` seeds and starts as 312144 with the first three
+intrinsic rates set to 10000000. The probe regenerates those inputs
+from the standard suite, runs the stock executable, builds a private
+object and checks the stock trajectories and GSL files. It then runs
+two stricter absolute and relative tolerances. After the probe (315453) succeeds,
+compare against both sets of trajectories. Run the last two jobs
+after successful serial (315442), Rayon (315445) and hybrid (315446)
+builds with identical Rust sources.
+
+```bash
+qsub -q kevlishvili -v RATE_JOB=315453.bcm11 rust/pbs/anchor_rate_compare.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v DIMERS_JOB=315442.bcm11,RAYON_JOB=315445.bcm11,HYBRID_JOB=315446.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v DIMERS_JOB=315442.bcm11,RAYON_JOB=315445.bcm11,HYBRID_JOB=315446.bcm11 rust/pbs/anchor_turnover.pbs
+```
+
+Require 240 imports, zero failures and 216 three-way restarts for
+the combined run. Check all ten post-start RNG files for each fresh
+high-rate run and every remaining state after import. Compare each
+turnover segment against serial, including the next unused ID and
+particle list. The C++ reader cannot recover retired IDs from a
+compacted file. Avoid C++ exchange when testing deletion.
 
 ### Explicit planar points with rotating adapters
 
