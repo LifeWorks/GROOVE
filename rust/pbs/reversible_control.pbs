@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N groove-control
+#PBS -l select=1:ncpus=4:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+stock="$root/${SOURCE_JOB:-311340.bcm11}/bin/nerdss"
+build="$root/${BUILD_JOB:?}"
+trace="$root/${MULTI_JOB:-312144.bcm11}"
+test "$(tail -1 "$build/job.log")" = exit=0
+grep -Fq "$(sha256sum "$stock")" "$trace/job.log"
+git rev-parse HEAD
+cp rust/pbs/reversible_control.{py,pbs} "$trace/cluster_held1"/{*.mol,cpp.inp,start.txt} "$run/source/"
+cd "$run/source"
+sha256sum * "$stock" "$build/cargo/release/nerdss-rs"
+python3 -B -u reversible_control.py "$stock" "$build/cargo/release/nerdss-rs"

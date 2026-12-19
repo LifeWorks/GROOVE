@@ -1294,6 +1294,60 @@ uninitialized site index. Serial comparison keeps directed visits.
 Default native ordering counts each physical pair once. The tested
 threshold uses ten substeps only when the list has more than 30 entries.
 
+### Thresholds, turnover and compartment exchange
+
+The [stage 9av report](reports/df3662f93c71/README.md) includes
+per-seed counts, paired controls, threshold counts and the stock
+reader failures. These quick checks run from the repository root.
+
+```bash
+bash rust/reports/df3662f93c71/verify.sh
+cargo test --locked --offline -j1 --lib assembly::cluster -- --test-threads=1
+cargo test --locked --offline -j1 --test coupled reversible_turnover -- --test-threads=1
+cargo test --locked --offline -j1 --test coupled compartment:: -- --test-threads=1
+```
+
+The full matrix runs only on compute nodes. The examples use the
+retained stock binary from 311340.bcm11 and the original trace folders
+on this host. Use `SOURCE_JOB` for the binary, `TRACE_JOB` for the
+compartment traces, `MULTI_JOB` for the cluster model, and `BASE_JOB`
+and `THREE_JOB` for replacement instrumented traces. The threshold
+job instruments a private Rust copy. The reader probe relinks a
+private driver against the original objects.
+
+```bash
+qsub -q kevlishvili rust/pbs/threshold.pbs
+qsub -q kevlishvili rust/pbs/reversible.pbs
+qsub -q kevlishvili -v OFF_RATE=100000 rust/pbs/reversible.pbs
+qsub -q kevlishvili -v OFF_RATE=1000000 rust/pbs/reversible.pbs
+job=$(qsub -q kevlishvili rust/pbs/exchange.pbs)
+qsub -q kevlishvili -W depend=afterok:"$job" -v EXCHANGE_JOB="$job" rust/pbs/v17_reader.pbs
+qsub -q kevlishvili -W depend=afterok:"$job" -v BUILD_JOB="$job" rust/pbs/reversible_control.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,INCLUDE_GROWTH=1,CLUSTER_JOB=312144.bcm11 rust/pbs/five_type.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,EXPLICIT_JOB=312162.bcm11 rust/pbs/five_type.pbs
+```
+
+The exchange job deliberately checks stock reloads in isolated
+directories with core dumps disabled. Inspect `exchange.tsv` even
+when the job exits successfully. Negative return codes are stock
+failures. For the historical result the verifier expects −11 on
+both sides of each v17 step-1 pair. The independent reader job uses
+the matching model fields and requires successful continuations.
+
+For the release and execution modes use a clean solver checkout.
+The MPI and hybrid scripts snapshot working files at job start.
+
+```bash
+rev=df3662f93c713383bc580531bc255aa5033ee94a
+for test in validation rayon serial_offline; do
+    qsub -q kevlishvili -l walltime=00:20:00 -v REVISION="$rev" "rust/pbs/$test.pbs"
+done
+for test in mpi hybrid; do
+    qsub -q kevlishvili -l walltime=00:20:00 "rust/pbs/$test.pbs"
+done
+qstat -u "$USER"
+```
+
 ### Compartment comparisons
 
 Use a successful serial build for SOURCE_JOB. Wait for `exit=0` before each dependent step. Replace the IDs here when repeating the run.

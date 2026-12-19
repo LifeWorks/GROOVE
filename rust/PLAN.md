@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9at
+## Current execution order after 9av
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -168,18 +168,26 @@ when changing placement, eligibility or stream order.
 
 ### Next serial checkpoint tests
 
-1. Stress the 30-entry cluster threshold with both implicit carrier
-   entries and frozen partners. The dual-body probes found different
-   raw lists with identical physical retries. Extend to connected
-   groups with more than one body per moving component.
-2. Repeat the ensemble with reversible capture. Measure first-passage
-   times, bound fractions, lifetimes and component size distributions
-   against independent C++ controls where removal is safe. Retain the
-   conditional birth and removal histograms for each seed batch.
-3. Extend v16 exchange beyond one planar point. Check multiple adapters,
-   creation of connected groups, slot ordering and reload at larger
-   populations. Then evaluate v17 compartment exchange. Keep v19
-   state switching separate. Run all intensive tests through PBS.
+[Stage 9av](reports/df3662f93c71/README.md) covers the strict 30-entry
+threshold, reversible turnover, the 5,400-particle v16 archive and paired
+v17 exchange. The [PBS recipe](TESTING.md#thresholds-turnover-and-compartment-exchange)
+includes the private C++ diagnostic build. Preserve native v15–v17
+formats and the separate v19 state-switching path.
+
+1. Extend the controlled odd threshold cases to independently sampled
+   trimer collisions. Measure cluster size and conditional turnover
+   histograms with longer follow-up for censored anchor lifetimes.
+2. Test longer explicit-plane continuations and additional occupied
+   adapter topologies. Validate v17 models with a non-first selected
+   site. Stock C++ still needs a versioned reader fix for #25.
+3. For P5, measure the new MPI collectives with PBS, then reduce
+   replicated sampling and centralized event decisions without changing
+   ownership order, RNG consumption or checkpoint portability.
+
+Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
+issue. Check existing issues first. Include reproducer, expected and observed
+results, cause, proposed changes and acceptance tests. Record uncertainty
+and update the issue as soon as the cause or test results are known.
 
 ### Parallel validation checkpoints
 

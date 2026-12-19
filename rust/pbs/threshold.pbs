@@ -1,0 +1,22 @@
+#!/bin/bash
+#PBS -N groove-threshold
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+git rev-parse HEAD
+cp --parents Cargo.lock Cargo.toml rust/Cargo.toml rust/pbs/threshold.{pbs,py} "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/original.sha256"
+python3 -B rust/pbs/threshold.py instrument
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+python3 -B -u rust/pbs/threshold.py "$run" "$root/${BASE_JOB:-315512.bcm11}" "$root/${THREE_JOB:-315530.bcm11}"

@@ -491,7 +491,7 @@ Restore with the same input and neighbor mode. Use the supplied ten-step control
 
 The box assembly engine supports `clusterOverlapCheck = true` for implicit surfaces. Contacts on two attached groups use xy distance. Other contacts use all three axes. At a conflict, retry each movable group through the conflicting pair in encounter order. Above 30 contacts, use ten shorter moves. If the search exhausts 100 retries, Rust rejects the physical step and retains the advanced random stream. A final check still enforces site exclusion. Spherical and explicit-membrane cluster sweeps remain unsupported.
 
-The serial build compared an uninitialized local site index in `src/classes/class_Cluster.cpp`. In our three-body control, this kept both directions of 16 contacts and triggered substeps. Native mode counts the 16 physical pairs once. The comparison option `--serial-neighbors` deliberately counts 32 directed visits and reproduces the extra serial proposals. Other C++ builds may behave differently. Keep the neighbor mode and cluster flag unchanged on restart.
+The serial build compared an uninitialized local site index in `src/classes/class_Cluster.cpp`. In our three-body control, this kept both directions of 16 contacts and triggered substeps. Native mode counts the 16 physical pairs once. The comparison option `--serial-neighbors` deliberately counts 32 directed visits and reproduces the extra serial proposals. In this mode, the threshold also includes virtual surface visits and omits the outgoing lists of reacted partners. Virtual sites have no extra pose or random draw. The native key contains both real particle IDs and both sites. The [threshold study](reports/df3662f93c71/README.md) checks 516 sweeps plus a controlled three-member group at 29 through 32 entries. Other C++ builds may behave differently. Keep the neighbor mode and cluster flag unchanged on restart.
 
 The two-site models under `sample_inputs/clathrin_invitro_invivo/invivo` and the matching macro input under `sample_inputs/clathrin_pioneer/macro` use 251 explicit bodies. Use PBS for these runs and set an explicit stopping iteration.
 
@@ -1373,6 +1373,13 @@ one adapter and one or two soluble bodies. They disable cluster
 checking. The four-type state-switching model remains outside this
 exchange path. Use native checkpoints for that model.
 
+The [5,400-particle exchange](reports/df3662f93c71/README.md) uses
+5,000 plane points, 300 adapters and 100 soluble bodies. The serial
+neighbor option retains candidate order through captures, locks
+earlier groups after propagation and draws all six retry components
+even for immobile axes. This covers three original checkpoints and
+two continuation updates. Use PBS for replay.
+
 For the separate v15 turnover model, keep the exact input bytes and
 `--serial-neighbors` when replaying the archived events. A multi-anchor
 bond can join different legs. The reader checks each actual endpoint
@@ -1384,7 +1391,7 @@ reader if an older build rejected a valid linked body during restore.
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
-- [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
+- [Two-type v17 compartments](#spherical-compartment-inside-a-box) with seven interior products. The legacy reader needs additional model data as explained below.\n- [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
 - [Multi-anchor v15 models](#multi-anchor-serial-restarts) starting with one body, with matching cluster settings and no retired IDs.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
@@ -1469,6 +1476,37 @@ See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate the label, center, total number of bodies and pose.
 
 The serial executable sometimes lets a center cross a closed boundary without changing label. Rust reflects the center in that case. A forced exit also crashed the serial executable in a separate probe. Successful transfer and restart tests in Rust do not establish C++ parity for that event. The comparison covers ten steps, including the original population. Use PBS for a full run.
+
+**Use native `restart.rsdat` for reliable compartment continuation.**
+The stock C++ reader crashes on its own compartment archives and on
+the corresponding Rust conversions ([#25](https://github.com/LifeWorks/GROOVE/issues/25)).
+The [diagnostic reader](TESTING.md#thresholds-turnover-and-compartment-exchange)
+runs only on isolated copies of the control data.
+
+For a box with a concentric spherical compartment, two matching rigid
+types and seven interior products, Rust reads the serial text with
+`--import-cpp` and writes it with `--export-cpp`. Supply the original
+input and templates. The text lacks the selected transmission site,
+contact radius, compartment site density and diffusion. Rust cannot
+verify those omitted parameters against the archive. It does check
+the radius of the compartment, type flags, both transmission rates,
+live type counts and sampling lists, molecular poses, bonds and the
+side of each center. The LP64 GSL file must accompany the same iteration.
+
+```bash
+cargo build --locked --offline -j1 --bin nerdss-rs
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_compartment
+sed -e 's/nItr = .*/nItr = 11/' -e 's/timeWrite = .*/timeWrite = 1/' \
+    -e 's/trajWrite = .*/trajWrite = 1/' -e 's/restartWrite = .*/restartWrite = 10/' \
+    -e 's/checkPoint = .*/checkPoint = 1/' -e 's/clatComp : 100/clatComp : 1/' \
+    sample_inputs/compartment/clath_compartment.inp > "$work/model.inp"
+target/debug/nerdss-rs -f "$work/model.inp" --template-dir sample_inputs/compartment \
+    --serial-neighbors --import-cpp "$d/inside.txt" --cpp-rng "$d/inside-1.bin" \
+    --until 2 --export-cpp --out "$work/resume"
+cmp "$d/inside-2.bin" "$work/resume/rng_state"
+```
+
 
 ### Supplying a missing template
 
