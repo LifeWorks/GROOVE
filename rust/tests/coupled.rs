@@ -6837,6 +6837,123 @@ mod multi_anchor {
     }
 
     #[test]
+    fn serial_anchor_growth_matches_live_counts_and_ids() {
+        let tmp = prepare("cluster_growth");
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let dir = Path::new("tests/fixtures/serial_cluster");
+        let src = dir.join("cluster_growth-2.txt");
+        let mut run =
+            Simulation::import_cpp_with_rng(&model, &src, dir.join("cluster_growth-2.bin"))
+                .unwrap();
+        assert_eq!(
+            run.particle_ids().map(|id| id.0).collect::<Vec<_>>(),
+            [0, 1, 2]
+        );
+        let out = tmp.0.join("grown");
+        run.run_to_with_cpp(3, &out).unwrap();
+        assert_eq!(
+            run.particle_ids().map(|id| id.0).collect::<Vec<_>>(),
+            [0, 1, 2, 3, 4]
+        );
+        assert_eq!(
+            fs::read(out.join("rng_state")).unwrap(),
+            fs::read(dir.join("cluster_growth-3.bin")).unwrap()
+        );
+        let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+        assert_eq!(
+            xyz.splitn(3, '\n').nth(2).unwrap(),
+            fs::read_to_string(dir.join("cluster_growth-3.xyz.txt")).unwrap()
+        );
+        let mut native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        assert_eq!(run.snapshot(), native.snapshot());
+        let mut reloaded =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        let mut reference = Simulation::import_cpp_with_rng(
+            &model,
+            dir.join("cluster_growth-3.txt"),
+            dir.join("cluster_growth-3.bin"),
+        )
+        .unwrap();
+        // Text stores absolute site positions. Reconstructing offsets
+        // loses low bits, so compare printed trajectories and the full RNG.
+        let expected = tmp.0.join("original");
+        reference.run_to_with_cpp(10, &expected).unwrap();
+        for (tag, sim) in [
+            ("direct", &mut run),
+            ("native", &mut native),
+            ("converted", &mut reloaded),
+        ] {
+            let path = tmp.0.join(tag);
+            sim.run_to_with_cpp(10, &path).unwrap();
+            for name in ["trajectory.xyz", "rng_state", "copy_numbers_time.dat"] {
+                assert_eq!(
+                    fs::read(path.join(name)).unwrap(),
+                    fs::read(expected.join(name)).unwrap()
+                );
+            }
+            assert!(sim.particle_ids().map(|id| id.0).eq(0..7));
+        }
+        assert_eq!(native.snapshot(), run.snapshot());
+        assert_eq!(run.population(), 7);
+        let data = fs::read_to_string(src).unwrap();
+        let bad = tmp.0.join("invalid");
+        for (key, wrong) in [
+            ("numComplexs = 1\n", "numComplexs = 3\n"),
+            ("numTotalUnits = 24\n", "numTotalUnits = 25\n"),
+            ("numTotalUnits = 24\n", "numTotalUnits = 0\n"),
+            ("numTotalUnits = 24\n", "numTotalUnits = 2147483648\n"),
+            ("2 1 3\n8 0 0", "2 1 1\n8 0 0"),
+            ("3 1 2 3\n#Reactions", "3 1 3 2\n#Reactions"),
+            ("\n2 0 2 1 ", "\n1 0 2 1 "),
+            ("\n2 0 2 1 ", "\n2 1 2 1 "),
+        ] {
+            assert!(data.contains(key), "{key}");
+            fs::write(&bad, data.replacen(key, wrong, 1)).unwrap();
+            assert!(
+                Simulation::import_cpp(&model, &bad, 123).is_err(),
+                "{wrong}"
+            );
+        }
+    }
+
+    #[test]
+    fn serial_anchor_same_count_after_retirement_requires_native_ids() {
+        let tmp = prepare("cluster_growth");
+        tmp.replace("short.inp", "13.0   #/s", "1e10   #/s");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let first = sim.particle_ids().next().unwrap();
+        for _ in 0..9 {
+            sim.step().unwrap();
+            if sim.population() == 1 {
+                break;
+            }
+        }
+        assert_eq!(sim.population(), 1);
+        let replacement = sim.particle_ids().next().unwrap();
+        assert!(replacement > first);
+        assert!(sim.complex_id(first).is_none());
+        let path = tmp.0.join("native");
+        fs::write(&path, sim.snapshot()).unwrap();
+        let mut resumed = Simulation::restore(&model, &path).unwrap();
+        assert_eq!(resumed.snapshot(), sim.snapshot());
+        let out = tmp.0.join("invalid");
+        assert!(resumed
+            .run_to_with_cpp(10, &out)
+            .unwrap_err()
+            .contains("retirement"));
+        assert!(!out.exists());
+        sim.step().unwrap();
+        resumed.step().unwrap();
+        assert_eq!(sim.snapshot(), resumed.snapshot());
+        assert!(resumed.particle_ids().all(|id| id > replacement));
+    }
+
+    #[test]
     fn serial_anchor_refuses_empty_population() {
         let tmp = prepare("legacy_random");
         let text = fs::read_to_string(tmp.input()).unwrap();

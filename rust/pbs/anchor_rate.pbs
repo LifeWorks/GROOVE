@@ -1,0 +1,59 @@
+#!/bin/bash
+#PBS -N nerdss-rate
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+# Measure sensitivity of the original planar quadrature to absolute tolerance.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${ANCHOR_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+ref="$root/$SOURCE_JOB"
+cases="$root/$ANCHOR_JOB"
+grep -Fq "$(sha256sum "$ref/bin/nerdss")" "$cases/job.log"
+cp rust/pbs/anchor_rate.pbs "$run/"
+src=src/reactions/functions_implicitlipid.cpp
+test "$(grep -c 'double eps1 = 1.0e-5;' "$src")" = 2
+# With kb=0 both sides of the radius bisection are exactly zero.
+# Skip only its unused integrals. Keep all bisection steps and the final integral.
+sed -e 's/right = 4 \* kb \* integral_for_blockdistance2D(parameters2D);/right = kb == 0 ? 0 : 4 * kb * integral_for_blockdistance2D(parameters2D);/' \
+    -e 's/double eps1 = 1.0e-5;/double eps1 = atof(getenv("ANCHOR_EPS"));/' \
+    -e '/return result \* 4 \* ka;/i\    fprintf(stderr,"flux %.17g %.17g %.17g %.17g %.17g %d %.17g %.17g %.17g\\n",params.Dtot,params.ka,params.sigma,params.dt,params.R2D,params.Nlipid,result,error,result*4*ka*params.Nlipid/params.area);' "$src" >"$run/trace.cpp"
+objects=()
+for obj in "$ref"/obj/*/*.o;do
+    if [[ $obj != */reactions/functions_implicitlipid.o ]];then objects+=("$obj");fi
+done
+g++ -std=c++0x -O0 -Iinclude EXEs/nerdss.cpp "$run/trace.cpp" "${objects[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+cd "$run"
+printf 'case\teps\td\tka\tsigma\tdt\tblock\tfree\tintegral\terror\tprobability\n' >flux.tsv
+for eps in 1e-5 1e-9 1e-10;do
+    export ANCHOR_EPS=$eps
+    for seed in 1 2 3 123;do
+        name=cluster_held$seed
+        src="$cases/$name"
+        mkdir -p "$eps/$name"
+        (
+            cd "$eps/$name"
+            cp "$src"/{*.mol,cpp.inp,start.txt} .
+            timeout 60s ../../probe -f cpp.inp -c start.txt -s "$seed" >cpp.log 2>draws
+            grep -Fxq 'End simulation' cpp.log
+            if [[ $eps == 1e-5 ]];then
+                cmp "$src/DATA/trajectory.xyz" DATA/trajectory.xyz
+                for i in {1..10};do cmp "$src/RESTARTS/rng_state$i" "RESTARTS/rng_state$i";done
+            fi
+            awk -v name="$name" -v e="$eps" 'BEGIN{OFS="\t"} /^flux / {$1=name OFS e;print}' draws >>../../flux.tsv
+            echo "checked $name $eps"
+        )
+    done
+done
+cat flux.tsv

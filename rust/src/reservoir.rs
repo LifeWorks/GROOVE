@@ -926,6 +926,23 @@ mod tests {
         assert!((capture - area.min(max) * free as f64 / reservoir.area).abs() < 1e-14);
     }
     #[test]
+    #[ignore = "PBS planar quadrature"]
+    fn high_rate_anchor_flux_against_refined_quadrature() {
+        // The stock 1e-5 absolute tolerance is comparable to the
+        // unscaled integrals. Use both mobilities measured at 1e-10.
+        for (d, free, refined, stock) in [
+            (1.08, 8999., 0.1905342241649609, 0.16577049234542707),
+            (0.84, 8998., 0.16101058659549985, 0.1853662795032197),
+        ] {
+            let disk = Plane::new(1., d, 3., 1e7 / 30.).unwrap();
+            let probability = disk.capture_area() * free / 1e6;
+            eprintln!("anchor flux D={d} probability={probability:.17}");
+            assert!((probability - refined).abs() < 5e-6);
+            assert!((probability - stock).abs() > 0.02);
+        }
+    }
+
+    #[test]
     fn disk_flux_and_release_against_serial_quadrature() {
         let data = include_str!("../tests/fixtures/localization/disk.tsv");
         assert_eq!(data.lines().count(), 18);

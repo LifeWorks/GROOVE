@@ -24,7 +24,7 @@ impl Simulation<'_> {
     /// for C++ continuation. Also publish numbered pairs at checkPoint
     /// intervals. Supports single-rule implicit surfaces, fixed implicit
     /// dimers and selected indirect and adapter networks in a box,
-    /// two-site chains and rings in a box,
+    /// v15 multi-anchor populations with no retired IDs, two-site chains and rings in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
     /// point populations with sources and sinks in a box or sphere. The original
@@ -170,7 +170,12 @@ impl Simulation<'_> {
 
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
-        let count = self.population();
+        // C++ leaves numComplexs at the original count even after births.
+        let count = if m.multi_anchor() {
+            m.templates[1].copies
+        } else {
+            self.population()
+        };
         let n = self.model.serial_species_count()
             + m.rules.pair.as_ref().map_or(0, |r| r.entries.len())
             + usize::from(m.implicit.is_some())

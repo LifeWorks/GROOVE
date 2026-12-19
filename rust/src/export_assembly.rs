@@ -41,23 +41,34 @@ fn history(out: &mut impl Write, events: &[(usize, usize, usize, Encounter)]) ->
 
 impl Simulation<'_> {
     pub(super) fn check_serial_assembly(&self) -> Result<()> {
-        if self.model.multi_anchor() && self.next_id != self.population() as u64 {
-            return Err("C++ multi-anchor export cannot remap replaced particles".into());
+        if self.model.multi_anchor() {
+            // The serial format has no next-ID watermark. Compaction,
+            // even back to the starting count, would resurrect retired IDs.
+            if self.next_id != self.population() as u64
+                || self.population() == 0
+                || self.population() > i32::MAX as usize / (1 + self.model.templates[1].sites.len())
+            {
+                return Err(
+                    "C++ multi-anchor export needs contiguous live IDs without retirement".into(),
+                );
+            }
+        } else if self.population()
+            != self
+                .model
+                .templates
+                .iter()
+                .filter(|t| !t.implicit)
+                .map(|t| t.copies)
+                .sum::<usize>()
+        {
+            return Err("C++ export requires a fixed assembly population".into());
         }
         if self.associations.since != 0
             || self.associations.total > i32::MAX as u64
             || self.sites.sizes.len() != self.model.event_bins()
             || self.sites.rejected.iter().any(|&n| n > i32::MAX as u64)
-            || self.population()
-                != self
-                    .model
-                    .templates
-                    .iter()
-                    .filter(|t| !t.implicit)
-                    .map(|t| t.copies)
-                    .sum::<usize>()
         {
-            return Err("C++ export requires a fixed assembly population and complete, representable event counts".into());
+            return Err("C++ export requires complete, representable event counts".into());
         }
         for table in self.sites.transitions.0.iter().flatten() {
             if table.matrix.iter().flatten().any(|&v| v > i64::MAX as u64)

@@ -83,7 +83,7 @@ impl Model {
         // distinct symmetric products, including the inactive tip.
         let slab = layout == (2, 6) && self.side_anchor() && self.templates[1].sites.len() == 6;
         // v15 records the three competing contacts in attachment order.
-        // A single original soluble body needs no identity or pool remapping.
+        // The original body may be followed by newly allocated slots.
         let multi = layout == (2, 10) && self.multi_anchor() && self.templates[1].copies == 1;
         let indirect = self.surface_network()
             && (extended || matches!(layout, (3, 5 | 11) | (4, 7)))
@@ -212,10 +212,15 @@ fn template(
     if rows
         .indices()?
         .into_iter()
-        .ne(model
-            .templates
-            .iter()
-            .map(|t| if t.implicit { 1 } else { t.copies }))
+        .ne(model.templates.iter().map(|t| {
+            if t.implicit {
+                1
+            } else if model.multi_anchor() {
+                slots.len()
+            } else {
+                t.copies
+            }
+        }))
         || rows
             .indices()?
             .into_iter()
@@ -259,8 +264,13 @@ fn template(
             start = 1;
             continue;
         }
+        let live = if model.multi_anchor() {
+            slots.len()
+        } else {
+            t.copies
+        };
         let end = start
-            .checked_add(t.copies)
+            .checked_add(live)
             .ok_or("assembly population overflow")?;
         // With removal enabled, only an unbound molecule is eligible.
         let eligible =
@@ -828,7 +838,7 @@ pub(super) fn import<'a, 'b>(
     let record = model.serial_assembly_rule()?;
     let a = model.assembly.as_ref().unwrap();
     let surface = a.reservoir.is_some();
-    let (n, units) = model
+    let (initial, initial_units) = model
         .templates
         .iter()
         .filter(|t| !t.implicit)
@@ -839,6 +849,27 @@ pub(super) fn import<'a, 'b>(
             ))
         })
         .ok_or("assembly population overflow")?;
+    // numComplexs and the template declaration retain their initial
+    // values after creation. Unit, slot and live template counts grow.
+    let units = index(parameter("numTotalUnits")?)?;
+    let n = if model.multi_anchor() {
+        let width = 1 + model.templates[1].sites.len();
+        let n = units / width;
+        if units > i32::MAX as usize
+            || !units.is_multiple_of(width)
+            || n == 0
+            || (n != initial
+                && (iteration == 0 || !model.rules.sources.iter().any(|(_, mean)| *mean > 0.)))
+        {
+            return Err("invalid multi-anchor live population".into());
+        }
+        n
+    } else {
+        if units != initial_units {
+            return Err("inconsistent C++ assembly unit count".into());
+        }
+        initial
+    };
     let count = n + usize::from(surface);
     let [enabled, flat, boxed, sphere, r, compartment, cr] =
         Rows(parameter("implicitLipidsParams")?.lines()).fields()?;
@@ -847,8 +878,7 @@ pub(super) fn import<'a, 'b>(
         || finite(r)? != 0.
         || finite(cr)? != 0.
         || index(parameter("numTotalSpecies")?)? != model.serial_species_count() + a.products.len()
-        || index(parameter("numComplexs")?)? != n
-        || index(parameter("numTotalUnits")?)? != units
+        || index(parameter("numComplexs")?)? != initial
         || parameter("clusterOverlapCheck")? != if model.cluster_overlap { "1" } else { "0" }
         || !close(
             finite(parameter("ifaceOverlapSepLimit")?)?,
@@ -875,7 +905,8 @@ pub(super) fn import<'a, 'b>(
         .enumerate()
         .skip(usize::from(surface))
     {
-        for _ in 0..t.copies {
+        let live = if model.multi_anchor() { n } else { t.copies };
+        for _ in 0..live {
             let (p, slot) = particle(&mut molecules, model, particles.len(), ty, n, &mut old)?;
             particles.push(p);
             slots.push(slot);

@@ -54,8 +54,50 @@ def transition_state(path):
     return [row.strip() for row in rows]
 
 
+def growth_frames(rows):
+    frames = []
+    i = 0
+    while i < len(rows):
+        units = int(rows[i])
+        end = i + 2 + units
+        require(0 < units and units % 8 == 0 and end <= len(rows)
+                and rows[i+1].startswith(b"iteration: "), ("growth frame", i))
+        frames.append(rows[i:end])
+        i = end
+    return frames
+
+
+def growth_state(path):
+    data = path.read_bytes()
+    template, rest = data.split(b"#Reactions", 1)
+    counts = template.split(b"#MolTemplates", 1)[1].splitlines()[1].split()
+    n = int(counts[-1])
+    require(counts == [b"2", b"1", str(n).encode()] and n > 0, path)
+    require(b"numComplexs = 1" in template.splitlines()
+            and f"numTotalUnits = {8*n}".encode() in template.splitlines(), path)
+    pool = list(map(int, template.splitlines()[-1].split()))
+    require(pool == [n, *range(1, n+1)], path)
+    body = rest.split(b"#All Molecules and coordinates", 1)[1].splitlines()
+    require(body[1].split() == [str(n+1).encode()]*2, path)
+    slots = [row.split()[:4] for row in body if len(row.split()) == 5
+             and row.split()[1:2] == [b"0"] and row.split()[3:4] == [b"1"]]
+    require(slots == [[str(i).encode(), b"0", str(i).encode(), b"1"]
+                      for i in range(1, n+1)], path)
+    return n, pool, slots
+
+
 def compare_xyz(ref, got, filename, start, sample, differences):
     a, b = [(p / filename).read_bytes().splitlines(keepends=True) for p in (ref, got)]
+    if sample.startswith("cluster_growth-"):
+        if filename == "trajectory.xyz":
+            frames = growth_frames(a)
+            if len(frames) == 12:
+                require(frames[-1] == frames[-2], sample)
+                frames = frames[start:-1]
+            require(frames == growth_frames(b), sample)
+        else:
+            require(a == b, sample)
+        return
     size = int(a[0]) + 2
     if filename == "trajectory.xyz":
         require(len(a) == 12 * size and a[-size:] == a[-2*size:-size], ref)
@@ -145,6 +187,8 @@ def check_case(run, cpp, name, starts, scratch):
         if not seed.isdigit():
             seed = "123"
     state = anchor_state if multi else transition_state
+    if name == "cluster_growth":
+        state = growth_state
     serial = run / "cargo/release/nerdss-rs"
     fresh = dest / "fresh"
     result, paired = [], []
@@ -242,8 +286,8 @@ def check_case(run, cpp, name, starts, scratch):
 
 def main(run, cpp, expected=35):
     names = sorted(p.name for p in (run / "source").iterdir() if (p / "cpp.inp").is_file())
-    require(expected in (19, 22, 23, 35, 90) and len(names) == expected, names)
-    starts = range(1, 10) if expected in (23, 90) else (1, 2, 5)
+    require(expected in (19, 22, 23, 24, 35, 90) and len(names) == expected, names)
+    starts = range(1, 10) if expected in (23, 24, 90) else (1, 2, 5)
 
     def trial(name):
         if expected == 90:

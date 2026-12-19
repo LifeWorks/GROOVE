@@ -1,0 +1,62 @@
+#!/bin/bash
+#PBS -N nerdss-flux
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp" "$run/source/rust"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+[[ ${RATE_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+ref="$root/$RATE_JOB"
+test "$(tail -1 "$ref/job.log")" = exit=0
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/{anchor_rate_compare.pbs,five_type.py,compare_network_xyz.py} "$run/source"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+for name in cluster_held{1,2,3,123};do
+    src="$ref/1e-10/$name"
+    mkdir "$name"
+    cp -R "$src"/{*.mol,cpp.inp,start.txt,RESTARTS} "$name/"
+    for file in trajectory.xyz final_coords.xyz copy_numbers_time.dat bound_pair_time.dat event_counters_time.dat observables_time.dat transition_matrix_time.dat;do
+        cmp "$src/DATA/$file" "$ref/1e-9/$name/DATA/$file"
+        cp "$src/DATA/$file" "$name/"
+    done
+    for n in {1..10};do cmp "$name/RESTARTS/rng_state$n" "$ref/1e-9/$name/RESTARTS/rng_state$n";done
+done
+find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+PYTHONPATH=rust/pbs python3 -B -u - "$run" "$ref" <<'PY'
+from pathlib import Path
+from five_type import check_case, require
+import csv
+import sys
+
+run, ref = map(Path, sys.argv[1:])
+
+
+def states(src):
+    with (src / "copy_numbers_time.dat").open() as stream:
+        rows = list(csv.reader(stream))[1:12]
+    return "".join(str(sum(map(int, row[9:12]))) for row in rows)
+
+
+with (run / "rate.tsv").open("w") as out:
+    print("case\tstock\tstrict\trust\timports", file=out)
+    for seed in (1, 2, 3, 123):
+        name = f"cluster_held{seed}"
+        trials, paired, differences = check_case(run, None, name, (), run)
+        require(len(trials) == 10 and not any(code for _, _, code in trials)
+                and not differences and not paired, name)
+        stock, strict = [states(ref / eps / name / "DATA") for eps in ("1e-5", "1e-10")]
+        actual = states(run / name / "fresh")
+        require(strict == actual, name)
+        print(name, stock, strict, actual, len(trials), sep="\t", file=out)
+PY
+sha256sum --quiet --strict --check "$run/manifest.sha256"
+cat "$run/rate.tsv"

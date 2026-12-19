@@ -20,6 +20,7 @@ if [[ -n ${CLUSTER_JOB:-} ]];then
     test -z "${CROSS_JOB:-}${SLAB_JOB:-}${MULTI_JOB:-}${ANCHOR_JOB:-}"
     trace=$CLUSTER_JOB
     cases=(cluster_{random,far,wall,held{1..11},held123,escape{1,2,3,123},partial{1..4}})
+    if [[ ${INCLUDE_GROWTH:-0} == 1 ]];then cases+=(cluster_growth);fi
 elif [[ -n ${ANCHOR_JOB:-} ]];then
     test -z "${CROSS_JOB:-}${SLAB_JOB:-}${MULTI_JOB:-}"
     trace=$ANCHOR_JOB
