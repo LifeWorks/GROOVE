@@ -646,7 +646,7 @@ impl Simulation<'_> {
             } else {
                 let rule = self.model.assembly.as_ref().unwrap();
                 let check = self.model.templates[self.particles[i].kind].check_overlap;
-                let saved = (check || plane.side_anchor).then(|| {
+                let saved = (check || plane.side_anchor || plane.multi()).then(|| {
                     group
                         .iter()
                         .map(|&j| (j, self.particles[j].clone()))
@@ -659,10 +659,16 @@ impl Simulation<'_> {
                             self.particles.iter().enumerate().any(|(k, q)| {
                                 !group.contains(&k)
                                     && self.model.templates[q.kind].check_overlap
-                                    && capture_overlap(&self.particles[j], q, rule.separation)
+                                    && if self.model.multi_anchor() && self.model.serial_neighbors {
+                                        self.external_overlap(rule, j, k, false)
+                                    } else {
+                                        capture_overlap(&self.particles[j], q, rule.separation)
+                                    }
                             })
                         });
-                    let invalid = plane.side_anchor && !self.valid_anchor(i);
+                    // The first capture must obey the same pose invariant as
+                    // later anchors and the native checkpoint reader.
+                    let invalid = (plane.side_anchor || plane.multi()) && !self.valid_anchor(i);
                     if overlap || invalid {
                         for (j, p) in original {
                             self.particles[j] = p;

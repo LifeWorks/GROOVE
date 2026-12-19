@@ -72,13 +72,7 @@ Molecule initialize_molecule_after_transmission_reaction(int index, const Molecu
     // clean up
     tmp.isEmpty = false;
 
-    // iterate number of molecules in the system and set index
+    // A rejected placement must not change population counters.
     tmp.index = index;
-    ++Molecule::numberOfMolecules;
-    params.numTotalUnits = params.numTotalUnits + molTemplate.interfaceList.size() + 1;
-
-    // keep track of molecule types
-    ++MolTemplate::numEachMolType[molTemplate.molTypeIndex];
-
     return tmp;
 }

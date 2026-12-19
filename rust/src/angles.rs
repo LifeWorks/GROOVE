@@ -998,6 +998,12 @@ impl Simulation<'_> {
             [false, false] => angles.orient(&mut groups, |_| {})?,
             // The allowed surface-bound rods are already parallel to z.
             [true, true] if !self.model.wide_sites() => {}
+            [true, true] if self.model.serial_neighbors && self.model.multi_anchor() => {
+                // The serial box restores the slower complex and uses the
+                // second only as the tie breaker. Anchor drag can differ.
+                let slow = usize::from(groups[0].d[0] >= groups[1].d[0]);
+                orient_on_surface(&mut groups, angles, slow)?;
+            }
             _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
         }
         let state_change = self.model.state_plane()

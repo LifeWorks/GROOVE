@@ -23,6 +23,9 @@ def instrument(turnover=False):
         path.write_text(code.replace(marker, marker + """
         let largest_mover=|pairs: &[Pair]| pairs.iter().flat_map(|p| p.owners)
             .filter(|&k| !self.fixed[k]).map(|k|self.groups[k].len()).max().unwrap_or(0);
+        if matches!(self.pairs.len()+self.carrier_visits,29|31) && self.pairs[i].owners.iter().any(|&k|!self.fixed[k] && self.groups[k].len()==3) {
+            eprintln!("odd {} {} {} {} {}",sim.iteration,self.pairs.len(),self.carrier_visits,step,i);
+        }
         eprintln!("retry {} {}",largest_mover(&self.pairs[i..=i]),largest_mover(&self.pairs[..=i]));
         """))
         sample = Path("rust/examples/anchor_survival.rs")
@@ -103,6 +106,8 @@ def aggregate_traces(run, first, end):
                 elif tag == "primary":
                     replay = False
                     windows += 1
+                elif not replay and tag == "odd":
+                    print("trimer",seed,*values)
                 elif not replay and tag == "sweep":
                     step,cursor,real,carrier,steps,members = map(int,values)
                     assert steps == (10 if real+carrier > 30 else 1)

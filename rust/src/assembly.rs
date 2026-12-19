@@ -22,6 +22,9 @@ pub(crate) enum Association<'a> {
 }
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    // Links originally closed without projection and still present after
+    // a different edge of the ring was released.
+    pub opened: BTreeSet<Key>,
     // Endpoints of newly separated dimers. Other sites of the two frozen
     // bodies can still be closer than their reaction radius on release.
     pub released: BTreeMap<[ParticleId; 2], [usize; 2]>,
@@ -443,6 +446,26 @@ impl Simulation<'_> {
                     .released
                     .insert([a.particle, b.particle], [a.site, b.site]);
             }
+            self.sites.opened.remove(&[a, b]);
+            if cycle && self.model.multi_anchor() {
+                // An old v15 ring has no closure timestamp. Only carry over
+                // bonds which actually need the unprojected geometry.
+                let rules = self.model.assembly.as_ref().unwrap();
+                let mut unprojected = Vec::new();
+                for (x, y) in self.links() {
+                    if (x, y) == (a, b)
+                        || self.complexes.owner(x.particle) != self.complexes.owner(a.particle)
+                        || !self.in_cycle(x, y)
+                    {
+                        continue;
+                    }
+                    let p = rules.lookup(self, [x, y]).ok_or("invalid ring edge")?;
+                    if !self.projected_bond(p, x, y) {
+                        unprojected.push([x, y]);
+                    }
+                }
+                self.sites.opened.extend(unprojected);
+            }
             self.complexes = new;
             dissociated.extend([a.particle, b.particle]);
             self.log_change(Action::Break, rule.order(self, [a, b]));
@@ -676,6 +699,49 @@ impl Simulation<'_> {
         }
     }
 
+    // The serial box checks the first complex against every interface
+    // at 1 nm, then the second against free, reactive partners at sigma.
+    // An implicit carrier occupies the first slot during planar capture.
+    pub(crate) fn external_overlap(
+        &self,
+        rule: &Assembly,
+        i: usize,
+        j: usize,
+        first: bool,
+    ) -> bool {
+        let p = &self.particles[i];
+        let q = &self.particles[j];
+        let separation = distance(p.center, q.center);
+        if separation < rule.separation {
+            return true;
+        }
+        let t = &self.model.templates;
+        if separation >= t[p.kind].serial_radius() + t[q.kind].serial_radius() {
+            return false;
+        }
+        (0..p.offsets.len()).any(|s| {
+            let x = Endpoint {
+                particle: p.id,
+                site: s,
+            };
+            (0..q.offsets.len()).any(|u| {
+                let y = Endpoint {
+                    particle: q.id,
+                    site: u,
+                };
+                if first {
+                    return distance(self.position(x), self.position(y)) < 1.;
+                }
+                self.partner(x).is_none()
+                    && self.partner(y).is_none()
+                    && rule.lookup(self, [y, x]).is_some_and(|r| {
+                        r.rate(self, [y, x]).is_some()
+                            && distance(self.position(x), self.position(y)) < r.radius
+                    })
+            })
+        })
+    }
+
     fn bind_sites(&mut self, rule: &Assembly, key: Key, frozen: &mut [bool]) -> Result<()> {
         let product = rule.lookup(self, key).ok_or("unknown association")?;
         let [a, b] = product.order(self, key);
@@ -741,7 +807,7 @@ impl Simulation<'_> {
                 if !self.model.templates[p.kind].check_overlap {
                     continue;
                 }
-                for q in &trial.particles {
+                for (q_index, q) in trial.particles.iter().enumerate() {
                     if !self.model.templates[q.kind].check_overlap {
                         continue;
                     }
@@ -778,7 +844,13 @@ impl Simulation<'_> {
                                 }
                             })
                         });
-                    if separation < rule.separation || overlap {
+                    if separation < rule.separation
+                        || overlap
+                        || (!partner
+                            && self.model.multi_anchor()
+                            && self.model.serial_neighbors
+                            && trial.external_overlap(rule, idx, q_index, side == 0))
+                    {
                         self.sites.rejected[usize::from(!partner)] += 1;
                         return Ok(());
                     }
@@ -1241,6 +1313,18 @@ impl Simulation<'_> {
 }
 
 impl Simulation<'_> {
+    fn projected_bond(&self, p: &Product, a: Endpoint, b: Endpoint) -> bool {
+        if (distance(self.position(a), self.position(b)) / p.radius - 1.).abs() > 1e-7 {
+            return false;
+        }
+        let mut pair = [a, b].map(|e| &self.particles[self.slot(e.particle)]);
+        if p.sites != [a.site, b.site] {
+            pair.reverse();
+        }
+        crate::angles::validate_surface_dimer(pair, p.sites, &self.model.templates[1], p.angles)
+            .is_ok()
+    }
+
     fn in_cycle(&self, a: Endpoint, b: Endpoint) -> bool {
         let mut seen = std::collections::BTreeSet::from([a.particle]);
         let mut pending = vec![a.particle];
@@ -1420,6 +1504,16 @@ impl Simulation<'_> {
             return Err("unexpected initial assembly state".into());
         }
         let mut endpoints = std::collections::BTreeSet::new();
+        if !self.sites.opened.is_empty()
+            && (!self.model.multi_anchor()
+                || self
+                    .sites
+                    .opened
+                    .iter()
+                    .any(|&[a, b]| !self.links().any(|edge| edge == (a, b))))
+        {
+            return Err("unknown former ring edge".into());
+        }
         for (a, b) in self.links() {
             if (self.model.surface_network() || self.model.bulk_population())
                 && !endpoints.insert((a.particle, b.particle))
@@ -1430,7 +1524,11 @@ impl Simulation<'_> {
             // Closing a ring adds an edge without projecting the two
             // endpoints. Only an edge with an alternate path can use
             // this exception to the projected dimer geometry.
-            let closing = self.model.multi_anchor() && self.in_cycle(a, b);
+            let former = self.sites.opened.contains(&[a, b]);
+            if former && self.projected_bond(p, a, b) {
+                return Err("redundant former ring edge".into());
+            }
+            let closing = self.model.multi_anchor() && (former || self.in_cycle(a, b));
             let dimer = !closing
                 && p.kinds == [1, 1]
                 && rule

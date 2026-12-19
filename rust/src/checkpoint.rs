@@ -222,6 +222,17 @@ impl<'a> Simulation<'a> {
                 18
             } else if self.model.compartment.is_some() {
                 17
+            } else if self.model.multi_anchor() && !self.sites.opened.is_empty() {
+                writeln!(body, "{}", self.sites.opened.len()).unwrap();
+                for [a, b] in &self.sites.opened {
+                    writeln!(
+                        body,
+                        "{} {} {} {}",
+                        a.particle.0, a.site, b.particle.0, b.site
+                    )
+                    .unwrap();
+                }
+                23
             } else if self.model.multi_anchor() {
                 15
             } else if self.model.state_plane() {
@@ -323,6 +334,8 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
+        let opened = version == "NERDSS-RS 23";
+        let version = if opened { "NERDSS-RS 15" } else { version };
         if (version == "NERDSS-RS 15") != model.multi_anchor() {
             return Err("incompatible multi-anchor checkpoint".into());
         }
@@ -743,6 +756,19 @@ impl<'a> Simulation<'a> {
                             return Err("invalid lifetime".into());
                         }
                         times.push(duration);
+                    }
+                }
+            }
+            if opened {
+                let n = tokens.get::<usize>()?;
+                if n == 0 || n > sim.complexes.dynamic_bonds.len() {
+                    return Err("invalid former ring count".into());
+                }
+                for _ in 0..n {
+                    let a = Endpoint::new(tokens.get()?, tokens.get()?);
+                    let b = Endpoint::new(tokens.get()?, tokens.get()?);
+                    if !sim.sites.opened.insert([a, b]) {
+                        return Err("duplicate former ring edge".into());
                     }
                 }
             }

@@ -1286,6 +1286,10 @@ int main(int argc, char *argv[]) {
 
     // Now we have to check for overlap!!!
     for (auto &mol : moleculeList) {
+      // Transmission and deletion leave a retired slot until compaction.
+      // Molecule::destroy has already cleared its complex index.
+      if (mol.isEmpty)
+        continue;
       // Now track each complex (ncrosscom), and test for overlap of all
       // proteins in that complex before performing final position updates.
       // determine RS3Dinput
@@ -1422,7 +1426,7 @@ int main(int argc, char *argv[]) {
 
     // remove the empty complexes
     // first remove the empty complexes in the tail
-    while (complexList.back().isEmpty == true) {
+    while (!complexList.empty() && complexList.back().isEmpty) {
       int tempIndex{complexList.back().index}; // the removed complex's index
       complexList.pop_back();
       // update Complex::emptyComList
@@ -1453,7 +1457,7 @@ int main(int argc, char *argv[]) {
       Complex::emptyComList.pop_back();
 
       // remove the empty complexes in the tail
-      while (complexList.back().isEmpty == true) {
+      while (!complexList.empty() && complexList.back().isEmpty) {
         int tempIndex{complexList.back().index}; // the removed complex's index
         complexList.pop_back();
         // update Complex::emptyComList
@@ -1470,7 +1474,7 @@ int main(int argc, char *argv[]) {
     //------------------------------------------------------------------------------------
     // remove the empty molecules
     // first remove the empty molecule in the tail
-    while (moleculeList.back().isEmpty == true) {
+    while (!moleculeList.empty() && moleculeList.back().isEmpty) {
       int tempIndex{moleculeList.back().index}; // the removed molecule's index
       moleculeList.pop_back();
       // update Molecule::emptyMolList
@@ -1554,7 +1558,7 @@ int main(int argc, char *argv[]) {
       Molecule::emptyMolList.pop_back();
 
       // remove the empty molecules in the tail
-      while (moleculeList.back().isEmpty == true) {
+      while (!moleculeList.empty() && moleculeList.back().isEmpty) {
         int tempIndex{
             moleculeList.back().index}; // the removed molecule's index
         moleculeList.pop_back();

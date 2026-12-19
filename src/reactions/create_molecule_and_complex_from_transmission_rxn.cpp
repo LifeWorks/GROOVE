@@ -67,6 +67,13 @@ void create_molecule_and_complex_from_transmission_rxn(int parentMolIndex, int& 
         ++overlapCounter;
     }
 
+    // Count the accepted replacement once. The caller destroys its
+    // parent, which decrements the molecule counts but not the XYZ rows.
+    ++Molecule::numberOfMolecules;
+    ++MolTemplate::numEachMolType[createdMolTemp.molTypeIndex];
+    params.numTotalUnits -= moleculeList[parentMolIndex].interfaceList.size();
+    params.numTotalUnits += moleculeList[newMolIndex].interfaceList.size();
+
     moleculeList[newMolIndex].myComIndex = newComIndex;
     moleculeList[newMolIndex].trajStatus = TrajStatus::propagated;
     moleculeList[newMolIndex].isDissociated = true;

@@ -14,12 +14,13 @@ trap 'echo "exit=$?"' EXIT
 cp rust/pbs/plane_audit.pbs "$run/"
 cd "$run"
 # Independent cross-reader checks. The converted text leg is checked in plane_long.
-python3 -B - "$src" <<'PY'
+python3 -B - "$src" "$PBS_O_WORKDIR/target/pbs/${REPLAY_JOB:-$PLANE_LONG_JOB}" <<'PY'
 import sys
 from pathlib import Path
 from hashlib import sha256
 
-root=Path(sys.argv[1])
+root,updated=map(Path,sys.argv[1:])
+changes=[]
 
 def frames(file):
     out={}
@@ -51,11 +52,12 @@ assert set(stock)==set(range(101))
 with open("audit.tsv","w") as out:
     print("split\tstep\trust_stock\tcpp_stock\trust_cpp\trng_rust_stock\trng_cpp_stock\trng_rust_cpp",file=out)
     for n in (10,50,90):
-        rust,cpp=root/str(n)/"direct",root/str(n)/"original"
+        rust,cpp=updated/str(n)/"direct",root/str(n)/"original"
         r=frames(rust/"trajectory.xyz")
         c=frames(cpp/"DATA/trajectory.xyz")
         assert set(r)==set(range(n,101)) and set(c)==set(range(n+1,101))
         for i in range(n+1,101):
+            if r[i]!=stock[i]: changes.append((n,i))
             rng=['-']*3
             if i%10==0:
                 x,y,z=[(d/f"RESTARTS/rng_state{i}").read_bytes() for d in (rust,cpp,root/"source")]
@@ -63,8 +65,8 @@ with open("audit.tsv","w") as out:
             print(n,i,int(r[i]==stock[i]),int(c[i]==stock[i]),int(c[i]==r[i]),*rng,sep="\t",file=out)
 with open("coordinates.tsv","w") as out:
     print("split\tstep\tchanged_rows\tfirst_row\tlabel\tmax_axis_nm\tcounts_match",file=out)
-    for n,i in [(10,15),(10,16),(10,17),(50,72),(50,90)]:
-        rust,cpp=root/str(n)/"direct",root/"source/DATA"
+    for n,i in changes:
+        rust,cpp=updated/str(n)/"direct",root/"source/DATA"
         r,c=[rows(d/"trajectory.xyz",i) for d in (rust,cpp)]
         different=[k for k,(a,b) in enumerate(zip(r,c)) if a!=b]
         assert all(r[k].split()[0]==c[k].split()[0] for k in different)

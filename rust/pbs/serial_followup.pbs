@@ -1,0 +1,23 @@
+#!/bin/bash
+#PBS -N groove-serial
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/serial_followup.{pbs,py} "$run/source"
+cp -R rust/src "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+python3 -B -u rust/pbs/serial_followup.py "$run" "$root/${PAIR_JOB:-315633.bcm11}" "$root/${LONG_JOB:-315647.bcm11}"
+sha256sum --quiet -c "$run/manifest.sha256"

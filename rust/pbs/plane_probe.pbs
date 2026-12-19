@@ -1,0 +1,83 @@
+#!/bin/bash
+#PBS -N groove-probe
+#PBS -l select=1:ncpus=3:mem=6gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust,case}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+git rev-parse HEAD
+ref="$root/${SOURCE_JOB:-311340.bcm11}"
+plane="$root/${LONG_JOB:-315647.bcm11}"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_probe.pbs "$run/source"
+cp -R rust/src "$run/source/rust/"
+git show 8159fc9:EXEs/nerdss.cpp >"$run/source/main.cpp"
+for src in sweep_separation_complex_rot{,_memtest}_box; do
+    git show "8159fc9:src/trajectory_functions/$src.cpp" >"$run/source/$src.cpp"
+done
+cd "$run/source"
+python3 - <<'PY'
+from pathlib import Path
+import re
+for p in Path(".").glob("sweep*.cpp"):
+    s=p.read_text()
+    def trace(m):
+        return ('{ int cur; memcpy(&cur,(char*)gsl_rng_state(::r)+624*sizeof(unsigned long),sizeof(int));'
+                'fprintf(stderr,"retry %d %d %d %d\\n",simItr,cur,complexList['+m[1]+'].memberList.front(),numOverlap); }\n'+m[0])
+    s,n=re.subn(r'complexList\[(\w+)\]\.trajTrans\.x = sqrt',trace,s)
+    assert n==2
+    p.write_text('#include <cstring>\n'+s)
+p=Path("rust/src/assembly/cluster.rs")
+s=p.read_text()
+key="for k in redraw {"
+assert s.count(key)==1
+p.write_text(s.replace(key,key+'''
+                    eprintln!("retry {} {} {} {}",self.iteration,self.rng.next,k,i);
+'''))
+PY
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+objs=()
+for obj in "$ref"/obj/*/*.o; do
+    if [[ $obj != */sweep_separation_complex_rot_box.o && $obj != */sweep_separation_complex_rot_memtest_box.o ]]; then objs+=("$obj");fi
+done
+cp "$plane/source/"{*.mol,cpp.inp} "$run/case/"
+cd "$run/case"
+sed -e 's/^numItr = 101$/numItr = 17/' -e 's/^checkPoint = 10$/checkPoint = 1/' "$plane/source/RESTARTS/restart10.dat" >restart.dat
+cp "$plane/source/RESTARTS/rng_state10" rng_state
+(
+g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" ../source/*.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+"$run/probe" -r restart.dat -s 123 >cpp.log 2>&1
+) &
+pid=$!
+(cd ../source; cargo build --offline --locked --release -j1 --bin nerdss-rs)
+sed -i 's/checkPoint = 10$/checkPoint = 1/' cpp.inp
+"$run/cargo/release/nerdss-rs" -f cpp.inp --serial-neighbors --import-cpp "$plane/source/RESTARTS/restart10.dat" \
+    --cpp-rng "$plane/source/RESTARTS/rng_state10" --until 16 --out rs >rs.log 2>&1
+wait "$pid"
+python3 - "$plane" <<'PY'
+from pathlib import Path
+import sys
+def frame(f):
+    assert int(f.readline())==46400
+    i=int(f.readline().split()[-1])
+    return i,[f.readline() for _ in range(46400)]
+with open("DATA/trajectory.xyz","rb") as a, open("rs/trajectory.xyz","rb") as b, (Path(sys.argv[1])/"10/original/DATA/trajectory.xyz").open("rb") as c, open("diff.tsv","w") as out:
+    frame(b)
+    for step in range(11,17):
+        i,x=frame(a)
+        j,y=frame(b)
+        assert (i,x)==frame(c) and i==j==step
+        diff=[k for k,(m,n) in enumerate(zip(x,y)) if m!=n]
+        print(step,len(diff),Path(f"RESTARTS/rng_state{i}").read_bytes()==Path(f"rs/RESTARTS/rng_state{i}").read_bytes())
+        if step==15:
+            for k in diff:
+                print(k,x[k].decode().strip(),y[k].decode().strip(),sep="\t",file=out)
+PY
+(cd ../source;sha256sum --quiet -c "$run/manifest.sha256")

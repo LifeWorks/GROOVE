@@ -40,21 +40,18 @@ fn checked(data: &[u8]) -> Result<&[u8]> {
 
 // Exactly one outgoing rule per state consumes one uniform per ID.
 // Receivers apply accepted IDs without repeating the decisions.
-fn switch_targets(m: &Model) -> Option<Vec<usize>> {
-    let [t] = m.templates.as_slice() else {
-        return None;
-    };
+fn switch_targets(m: &Model, kind: usize) -> Option<Vec<usize>> {
+    let t = m.templates.get(kind)?;
     let [site] = t.sites.as_slice() else {
         return None;
     };
     let n = site.states.len();
-    if n < 2 || m.rules.changes.len() != n {
+    if n < 2 {
         return None;
     }
     let mut targets = vec![None; n];
-    for rule in &m.rules.changes {
-        if rule.from.kind != 0
-            || rule.from.site != 0
+    for rule in m.rules.changes.iter().filter(|r| r.from.kind == kind) {
+        if rule.from.site != 0
             || rule.to >= n
             || targets
                 .get_mut(rule.from.state?)?
@@ -74,8 +71,74 @@ fn block(n: usize, rank: usize, size: usize) -> Range<usize> {
     start..start + width + usize::from(rank < extra)
 }
 
+// For large partitions scatter MT states once. The producer advances
+// through the prefix of the last rank. Workers only advance their blocks.
+fn switch_start(
+    rng: &Rng,
+    n: usize,
+    kind: usize,
+    step: u64,
+    team: &mut dyn Exchange,
+) -> Result<Rng> {
+    let (rank, size) = (team.rank(), team.size());
+    let mut start = rng.clone();
+    if size < 4 || n < 65536 {
+        start.skip_uniforms(block(n, rank, size).start);
+        return Ok(start);
+    }
+    let mut tasks = Vec::new();
+    if rank == 0 {
+        let mut cursor = rng.clone();
+        let mut offset = 0;
+        for dest in 0..size {
+            let id = block(n, dest, size).start;
+            cursor.skip_uniforms(id - offset);
+            offset = id;
+            let mut msg = b"NRSP\x01".to_vec();
+            for value in [
+                step,
+                kind as u64,
+                dest as u64,
+                id as u64,
+                cursor.next as u64,
+            ] {
+                put(&mut msg, value);
+            }
+            for word in &cursor.words {
+                msg.extend_from_slice(&word.to_le_bytes());
+            }
+            seal(&mut msg);
+            tasks.push(msg);
+        }
+    }
+    let data = team.scatter_work(tasks)?;
+    let mut rows = checked(&data)?
+        .strip_prefix(b"NRSP\x01")
+        .ok_or("bad prefix packet")?;
+    let offset = block(n, rank, size).start;
+    let cursor = if offset == 0 {
+        rng.next
+    } else {
+        (rng.next + offset - 1) % WORDS + 1
+    };
+    for expected in [step, kind as u64, rank as u64, offset as u64, cursor as u64] {
+        if take(&mut rows)? != expected {
+            return Err("misrouted prefix".into());
+        }
+    }
+    if rows.len() != WORDS * 4 || rows.iter().all(|&x| x == 0) {
+        return Err("invalid prefix state".into());
+    }
+    for (word, bytes) in start.words.iter_mut().zip(rows.as_chunks::<4>().0) {
+        *word = u32::from_le_bytes(*bytes);
+    }
+    start.next = cursor;
+    Ok(start)
+}
+
 fn switch_packet(
     m: &Model,
+    kind: usize,
     states: &[usize],
     rng: &mut Rng,
     step: u64,
@@ -83,9 +146,10 @@ fn switch_packet(
     size: usize,
 ) -> Vec<u8> {
     let ids = block(states.len(), rank, size);
-    let mut packet = b"NRSW\x02".to_vec();
+    let mut packet = b"NRSW\x03".to_vec();
     for value in [
         m.fingerprint,
+        kind as u64,
         step,
         rank as u64,
         ids.start as u64,
@@ -93,10 +157,9 @@ fn switch_packet(
     ] {
         put(&mut packet, value);
     }
-    rng.skip_uniforms(ids.start);
     for id in ids.clone() {
         let mut local = [states[id]];
-        if m.change_state(0, &mut local, rng) {
+        if m.change_state(kind, &mut local, rng) {
             put(&mut packet, id as u64);
         }
     }
@@ -114,6 +177,7 @@ fn switch_packet(
 
 fn distributed_switch(
     m: &Model,
+    kind: usize,
     targets: &[usize],
     states: &mut [usize],
     rng: &mut Rng,
@@ -121,8 +185,8 @@ fn distributed_switch(
     team: &mut dyn Exchange,
 ) -> Result<Vec<bool>> {
     let size = team.size();
-    let mut end = rng.clone();
-    let local = switch_packet(m, states, &mut end, step, team.rank(), size);
+    let mut end = switch_start(rng, states.len(), kind, step, team)?;
+    let local = switch_packet(m, kind, states, &mut end, step, team.rank(), size);
     let packets = team.gather(&local)?;
     if packets.len() != size {
         return Err("missing state decisions".into());
@@ -131,10 +195,11 @@ fn distributed_switch(
     for (rank, packet) in packets.iter().enumerate() {
         let ids = block(states.len(), rank, size);
         let mut rows = checked(packet)?
-            .strip_prefix(b"NRSW\x02")
+            .strip_prefix(b"NRSW\x03")
             .ok_or("bad decision packet")?;
         for expected in [
             m.fingerprint,
+            kind as u64,
             step,
             rank as u64,
             ids.start as u64,
@@ -365,22 +430,23 @@ impl<'a> Resident<'a> {
     fn advance_fixed(&mut self, team: &mut dyn Exchange) -> Result<()> {
         let m = self.model;
         let mut skip = Vec::new();
-        let partition = (team.size() > 1 && self.labels.len() == 1 && self.labels[0].len() >= 4096)
-            .then(|| switch_targets(m))
-            .flatten();
-        if let Some(targets) = partition {
-            skip = distributed_switch(
-                m,
-                &targets,
-                &mut self.labels[0],
-                &mut self.rng,
-                self.step,
-                team,
-            )?;
-        } else if !m.rules.changes.is_empty() {
+        if !m.rules.changes.is_empty() {
             for (kind, t) in m.templates.iter().enumerate() {
+                let partition = (team.size() > 1 && t.copies >= 4096)
+                    .then(|| switch_targets(m, kind))
+                    .flatten();
                 if self.labels[kind].is_empty() {
                     skip.resize(skip.len() + t.copies, false);
+                } else if let Some(targets) = partition {
+                    skip.extend(distributed_switch(
+                        m,
+                        kind,
+                        &targets,
+                        &mut self.labels[kind],
+                        &mut self.rng,
+                        self.step,
+                        team,
+                    )?);
                 } else {
                     for states in self.labels[kind].chunks_exact_mut(t.sites.len()) {
                         skip.push(m.change_state(kind, states, &mut self.rng));
@@ -591,6 +657,53 @@ pub(super) fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[derive(Default)]
+    struct Starts {
+        rank: usize,
+        tasks: Vec<Vec<u8>>,
+    }
+    impl Exchange for Starts {
+        fn rank(&self) -> usize {
+            self.rank
+        }
+        fn size(&self) -> usize {
+            4
+        }
+        fn gather(&mut self, _: &[u8]) -> Result<Vec<Vec<u8>>> {
+            panic!("unexpected gather")
+        }
+        fn scatter_work(&mut self, tasks: Vec<Vec<u8>>) -> Result<Vec<u8>> {
+            if self.rank == 0 {
+                assert_eq!(tasks.len(), self.size());
+                self.tasks = tasks;
+            } else {
+                assert!(tasks.is_empty());
+            }
+            Ok(self.tasks[self.rank].clone())
+        }
+    }
+    #[test]
+    fn scattered_switch_starts_match_serial_and_validate_destination() {
+        let mut team = Starts::default();
+        let mut rng = Rng::new(7);
+        rng.skip_uniforms(621);
+        for rank in 0..team.size() {
+            team.rank = rank;
+            let mut expected = rng.clone();
+            expected.skip_uniforms(block(65539, rank, team.size()).start);
+            let actual = switch_start(&rng, 65539, 1, 3, &mut team).unwrap();
+            assert_eq!(actual.words, expected.words);
+            assert_eq!(actual.next, expected.next);
+        }
+        assert!(switch_start(&rng, 65539, 0, 3, &mut team).is_err());
+        assert!(switch_start(&rng, 65539, 1, 4, &mut team).is_err());
+        team.tasks.swap(2, 3);
+        assert!(switch_start(&rng, 65539, 1, 3, &mut team).is_err());
+        team.tasks.swap(2, 3);
+        team.tasks[3][60] ^= 1;
+        assert!(switch_start(&rng, 65539, 1, 3, &mut team).is_err());
+    }
+
     struct Decisions(Vec<Vec<u8>>);
     impl Exchange for Decisions {
         fn rank(&self) -> usize {
@@ -610,7 +723,7 @@ mod tests {
         let mut m =
             Model::load("../sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp")
                 .unwrap();
-        let targets = switch_targets(&m).unwrap();
+        let targets = switch_targets(&m, 0).unwrap();
         // Exercise both outcomes without requiring a rare stochastic hit.
         m.rules.changes[0].probability = 0.37;
         m.rules.changes[1].probability = 0.61;
@@ -626,7 +739,8 @@ mod tests {
                 (0..size)
                     .map(|rank| {
                         let mut rng = Rng::new(42);
-                        let msg = switch_packet(&m, &original, &mut rng, 3, rank, size);
+                        rng.skip_uniforms(block(original.len(), rank, size).start);
+                        let msg = switch_packet(&m, 0, &original, &mut rng, 3, rank, size);
                         let mut expected_cursor = Rng::new(42);
                         expected_cursor.skip_uniforms(block(original.len(), rank, size).end);
                         assert_eq!(rng.next, expected_cursor.next);
@@ -638,7 +752,7 @@ mod tests {
             let mut states = original.clone();
             let mut rng = Rng::new(42);
             assert_eq!(
-                distributed_switch(&m, &targets, &mut states, &mut rng, 3, &mut team).unwrap(),
+                distributed_switch(&m, 0, &targets, &mut states, &mut rng, 3, &mut team).unwrap(),
                 changed
             );
             assert_eq!(states, expected);
@@ -647,13 +761,15 @@ mod tests {
             let mut rng = Rng::new(42);
             team.0[1].pop();
             let mut states = original.clone();
-            assert!(distributed_switch(&m, &targets, &mut states, &mut rng, 3, &mut team).is_err());
+            assert!(
+                distributed_switch(&m, 0, &targets, &mut states, &mut rng, 3, &mut team).is_err()
+            );
             assert_eq!(states, original);
             assert_eq!(rng.words, Rng::new(42).words);
             assert_eq!(rng.next, WORDS);
         }
         m.rules.changes.pop();
-        assert!(switch_targets(&m).is_none());
+        assert!(switch_targets(&m, 0).is_none());
     }
     #[test]
     fn three_state_switch_rejects_bad_cursor_without_commit() {
@@ -672,7 +788,7 @@ mod tests {
             probability: 0.5,
         });
         m.templates[0].sites[0].states.push("X".into());
-        let targets = switch_targets(&m).unwrap();
+        let targets = switch_targets(&m, 0).unwrap();
         let mut serial = Rng::new(13);
         serial.skip_uniforms(521);
         let mut rng = serial.clone();
@@ -680,7 +796,11 @@ mod tests {
         let mut expected = states.clone();
         let mut team = Decisions(
             (0..3)
-                .map(|r| switch_packet(&m, &states, &mut rng.clone(), 7, r, 3))
+                .map(|r| {
+                    let mut start = rng.clone();
+                    start.skip_uniforms(block(states.len(), r, 3).start);
+                    switch_packet(&m, 0, &states, &mut start, 7, r, 3)
+                })
                 .collect(),
         );
         let valid = team.0[2].clone();
@@ -688,7 +808,7 @@ mod tests {
         team.0[2].truncate(n - 16);
         put(&mut team.0[2], 0);
         seal(&mut team.0[2]);
-        assert!(distributed_switch(&m, &targets, &mut states, &mut rng, 7, &mut team).is_err());
+        assert!(distributed_switch(&m, 0, &targets, &mut states, &mut rng, 7, &mut team).is_err());
         assert_eq!(states, expected);
         assert_eq!(rng.next, serial.next);
         assert_eq!(rng.words, serial.words);
@@ -696,12 +816,12 @@ mod tests {
         for state in &mut expected {
             m.change_state(0, std::slice::from_mut(state), &mut serial);
         }
-        distributed_switch(&m, &targets, &mut states, &mut rng, 7, &mut team).unwrap();
+        distributed_switch(&m, 0, &targets, &mut states, &mut rng, 7, &mut team).unwrap();
         assert_eq!(states, expected);
         assert_eq!(rng.words, serial.words);
         assert_eq!(rng.next, serial.next);
         m.rules.changes[2].from.state = Some(1);
-        assert!(switch_targets(&m).is_none());
+        assert!(switch_targets(&m, 0).is_none());
     }
 
     struct Replay {

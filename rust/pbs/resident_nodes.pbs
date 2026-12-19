@@ -39,9 +39,13 @@ echo "inter-host interface $iface"
 export OMPI_MCA_btl_tcp_if_include="$iface"
 dir="$new/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
 cp "$dir/A.mol" .
-sed -e 's/A:108/A:65536/' -e 's/144.22/1800.0/g' "$dir/uni_reverse.inp" >large.inp
-grep -q A:65536 large.inp
-args=(-f "$run/large.inp" -s 123 --until 256)
+copies=${COPIES:-65536}
+steps=${STEPS:-256}
+[[ $copies =~ ^[1-9][0-9]*$ && $steps =~ ^[1-9][0-9]*$ ]]
+echo "copies=$copies steps=$steps"
+sed -e "s/A:108/A:$copies/" -e 's/144.22/1800.0/g' "$dir/uni_reverse.inp" >large.inp
+grep -q "A:$copies" large.inp
+args=(-f "$run/large.inp" -s 123 --until "$steps")
 serial="$new/cargo/release/nerdss-rs"
 "$serial" "${args[@]}" --out oracle
 printf 'rep\tversion\tnodes\tranks\tthreads\tseconds\tsha256\n' >results.tsv
@@ -75,7 +79,7 @@ done
 # Uneven state partitions with a three-state cycle, including a rank-count change.
 mkdir cycle
 sed 's/ser~U~P/ser~U~P~X/' A.mol >cycle/A.mol
-sed -e 's/A:65536/A:5003/' -e 's/rate = 20.12 /rate = 4500000 /' -e 's/rate = 10\. /rate = 9000000 /' \
+sed -e "s/A:$copies/A:5003/" -e 's/rate = 20.12 /rate = 4500000 /' -e 's/rate = 10\. /rate = 9000000 /' \
     -e 's/A(ser~P) -> A(ser~U)/A(ser~P) -> A(ser~X)/' \
     -e '/end reactions/i\    A(ser~X) -> A(ser~U)\n    rate = 4000000' large.inp >cycle/model.inp
 grep -q 'P) -> A(ser~X)' cycle/model.inp
@@ -90,3 +94,16 @@ diff -qr prefix mixed
     -f cycle/model.inp --resident-motion -r mixed/restart.rsdat --until 39 --out mpi8
 diff -qr suffix mpi8
 echo "Three-state cross-host restart passed"
+
+# More than one type, unequal partitions, high switching rates and scatter.
+mkdir mixed_types
+cp A.mol mixed_types/
+sed 's/Name    = A/Name    = B/' A.mol >mixed_types/B.mol
+sed -e "s/A:$copies/A:65539\\n    B:5003/" \
+    -e 's/rate = 20.12 /rate = 3500000 /' \
+    -e '/end reactions/i\    B(ser~U) -> B(ser~P)\n    rate = 5000000\n    B(ser~P) -> B(ser~U)\n    rate = 3000000' large.inp >mixed_types/model.inp
+"$serial" -f mixed_types/model.inp -s 17 --until 17 --out multi_ref
+"${launch[@]}" -np 4 --map-by ppr:2:node:PE=2 "$new/cargo/release/nerdss-rs-hybrid" \
+    -f mixed_types/model.inp --resident-motion -s 17 --until 17 --out multi_run
+diff -qr multi_ref multi_run
+echo "Two-template distributed switches passed"

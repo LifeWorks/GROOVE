@@ -164,10 +164,9 @@ impl Simulation<'_> {
                 }
             }
             let mut attempts = 0;
-            while contacts.iter().any(|p| p.overlaps(self)) {
-                if attempts == 100 {
-                    return Ok(false);
-                }
+            // Both serial box sweeps stop after the tenth redraw. The
+            // separate free-site guard still checks the completed poses.
+            while attempts < 10 && contacts.iter().any(|p| p.overlaps(self)) {
                 attempts += 1;
                 let mut redraw = vec![i];
                 for pair in &contacts {
@@ -274,7 +273,18 @@ impl Simulation<'_> {
                 clusters.push((first, pairs, carrier_visits));
             }
         }
+        // The serial driver visits bulk and surface groups in molecule order.
+        // Earlier bulk moves and completed sweeps still participate in contact
+        // tests but cannot be sampled again by a later surface sweep.
+        let mut committed = frozen.to_vec();
+        let mut cursor = 0;
         for (first, pairs, carrier_visits) in clusters {
+            if self.model.serial_neighbors {
+                while cursor < groups[first][0] {
+                    committed[owners[cursor]] = true;
+                    cursor += 1;
+                }
+            }
             let mut start = BTreeMap::new();
             let shift = rule.reservoir.as_ref().unwrap().shift(self, &groups[first]);
             for p in &pairs {
@@ -286,17 +296,21 @@ impl Simulation<'_> {
                     }
                 }
             }
-            if !(Sweep {
+            let mut sweep = Sweep {
                 groups: &groups,
-                fixed: frozen,
+                fixed: &committed,
                 carrier_visits,
                 shift,
                 pairs,
                 start,
-            })
-            .run(self)?
-            {
+            };
+            if !sweep.run(self)? {
                 return Ok(false);
+            }
+            if self.model.serial_neighbors {
+                for k in sweep.pairs.iter().flat_map(|pair| pair.owners) {
+                    committed[k] = true;
+                }
             }
         }
         Ok(true)
@@ -308,8 +322,97 @@ mod tests {
     use super::*;
     use crate::{Endpoint, Model};
 
+    fn test_dir(case: &str) -> std::path::PathBuf {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!("nerdss-{case}-{}-{stamp}", std::process::id()))
+    }
+
     thread_local! {
         pub(super) static TRIMER: std::cell::RefCell<Vec<[usize;5]>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+
+    // C++ witnesses in the paired matrix. The last safe frame and last
+    // matching RNG state differ when a stock capture violates sigma (#32).
+    #[test]
+    fn paired_serial_cluster_prefixes() {
+        use std::fmt::Write;
+        use std::fs;
+        let dir = test_dir("clusters");
+        fs::create_dir(&dir).unwrap();
+        let data = include_str!("../../tests/fixtures/long_anchor/paired.txt");
+        for (index, line) in data.lines().skip(1).enumerate() {
+            let mut fields = line.split_whitespace();
+            let [n, gap, rate, seed, target, xyz_end, rng_end]: [usize; 7] =
+                std::array::from_fn(|_| fields.next().unwrap().parse().unwrap());
+            let mut input = include_str!("../../tests/fixtures/anchor_turnover/model.inp")
+                .replace(
+                    "start parameters\n",
+                    "start parameters\n    transitionWrite = 1\n",
+                )
+                .replace("nItr = 4097", &format!("nItr = {}", 11.max(target + 2)))
+                .replace("clat : 1", &format!("clat : {n}"))
+                .replace("onRate3Dka = 0.0001 ", "onRate3Dka = 0.00000104 ")
+                .replace("onRate3Dka = 100000 ", "onRate3Dka = 13.0 ");
+            if rate == 100 {
+                input = input
+                    .replace("onRate3Dka = 0.277 ", "onRate3Dka = 100 ")
+                    .replace("onRate3Dka = 0.1385 ", "onRate3Dka = 50.0 ");
+            }
+            fs::write(dir.join("model.inp"), input).unwrap();
+            let mut coords = String::new();
+            for j in 0..n {
+                let x = ((j % 2) as f64 + (j / 2 % 2) as f64 * 0.5) * gap as f64;
+                let y = (j / 2 * gap) as f64 * 0.8660254;
+                writeln!(
+                    coords,
+                    "ATOM  {:5} COM  clat {:4}    {x:8.3}{y:8.3}-493.000",
+                    j + 1,
+                    j + 1
+                )
+                .unwrap();
+            }
+            fs::write(dir.join("start.txt"), coords).unwrap();
+            let model = Model::load_with_template_dir(
+                dir.join("model.inp"),
+                "../sample_inputs/clathrin_invitro_invivo/invitro",
+            )
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+            let mut sim =
+                Simulation::with_coordinates(&model, seed as u32, dir.join("start.txt")).unwrap();
+            let out = dir.join(index.to_string());
+            sim.run_to(10.max(target + 1) as u64, &out).unwrap();
+            let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
+            let prefix: String = xyz
+                .split_inclusive('\n')
+                .take((8 * n + 2) * (xyz_end + 1))
+                .collect();
+            let rng: Vec<u8> = (1..=rng_end)
+                .flat_map(|t| fs::read(out.join(format!("RESTARTS/rng_state{t}"))).unwrap())
+                .collect();
+            for bytes in [prefix.as_bytes(), &rng] {
+                assert_eq!(
+                    format!("{:016x}", crate::checksum(bytes)),
+                    fields.next().unwrap(),
+                    "{line}"
+                );
+            }
+            if xyz_end < rng_end {
+                let rows: Vec<_> = xyz.lines().collect();
+                let width = 8 * n + 2;
+                let first = xyz_end * width + 2;
+                assert_eq!(
+                    rows[first..first + width - 2],
+                    rows[first + width..first + 2 * width - 2],
+                    "{line}"
+                );
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
@@ -318,7 +421,7 @@ mod tests {
         let input = include_str!("../../tests/fixtures/anchor_turnover/model.inp")
             .replace("nItr = 4097", "nItr = 80001")
             .replace("offRatekb = 0", "offRatekb = 1000");
-        let dir = std::env::temp_dir().join(format!("nerdss-long-anchor-{}", std::process::id()));
+        let dir = test_dir("long-anchor");
         std::fs::create_dir(&dir).unwrap();
         std::fs::write(dir.join("model.inp"), input).unwrap();
         let model = Model::load_with_template_dir(
@@ -328,14 +431,23 @@ mod tests {
         .unwrap()
         .with_serial_neighbors()
         .unwrap();
+        // This historical exposure ended before the next checkpoint,
+        // but the pre-release pose already violated the capture constraint.
+        let bad = Simulation::restore(&model, "tests/fixtures/long_anchor/39771.rsdat");
+        assert!(matches!(bad,Err(e) if e=="invalid attached pose"));
         for (step, digest) in [
             (37792, "fb9c29d03e0dfd3b"),
             (49258, "2f5bb31e16162f04"),
             (39269, "80ec650cffcd0c17"),
             (70465, "fe81ebf57d0c99c4"),
-            (51289, "a6c11582f63fff63"),
+            (51289, "48c6b2b0f2cd98fb"),
             (65640, "05a6f476c78ce0f0"),
             (75000, "4d713d488319d248"),
+            (43391, "044bdd59fe78b9eb"),
+            (44650, "aed8f90f50b3513d"),
+            (67266, "5b840bb617ac31fb"),
+            (67267, "e70c8f526440c653"),
+            (72929, ""),
         ] {
             let path = format!("tests/fixtures/long_anchor/{step}.rsdat");
             let mut sim = Simulation::restore(&model, &path).unwrap();
@@ -343,6 +455,8 @@ mod tests {
             let released = match step {
                 39269 => Some(7022),
                 70465 => Some(12610),
+                43391 => Some(7853),
+                44650 => Some(8112),
                 _ => None,
             };
             let anchors = |state: &Simulation<'_>, id| {
@@ -368,12 +482,32 @@ mod tests {
                 };
                 TRIMER.with(|log| assert!(log.borrow().contains(&event)));
             }
+            if matches!(step, 67266 | 67267) {
+                let substep = if step == 67266 { 9 } else { 0 };
+                TRIMER.with(|log| {
+                    assert_eq!(
+                        log.borrow()
+                            .iter()
+                            .filter(|&&r| r == [28, 3, 10, substep, 8])
+                            .count(),
+                        if step == 67266 { 3 } else { 1 }
+                    )
+                });
+            }
             let snapshot = sim.snapshot();
-            assert_eq!(
-                snapshot.lines().next().unwrap(),
-                format!("NERDSS-RS 15 {digest}"),
-                "step {step}"
-            );
+            if step == 72929 {
+                assert_eq!(
+                    anchors(&sim, 13159),
+                    0,
+                    "invalid first capture must be rejected"
+                );
+            } else {
+                assert_eq!(
+                    snapshot.lines().next().unwrap(),
+                    format!("NERDSS-RS 15 {digest}"),
+                    "step {step}"
+                );
+            }
             let tmp = dir.join("step.rsdat");
             std::fs::write(&tmp, &snapshot).unwrap();
             let restored = Simulation::restore(&model, &tmp).unwrap();
@@ -390,6 +524,79 @@ mod tests {
             }
         }
         std::fs::remove_file(dir.join("model.inp")).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn restore_after_opening_each_ring_edge() {
+        let input = include_str!("../../tests/fixtures/anchor_turnover/model.inp")
+            .replace("nItr = 4097", "nItr = 80001")
+            .replace("offRatekb = 0", "offRatekb = 1000");
+        let dir = test_dir("ring");
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("model.inp");
+        std::fs::write(&path, input).unwrap();
+        let mut model = Model::load_with_template_dir(
+            &path,
+            "../sample_inputs/clathrin_invitro_invivo/invitro",
+        )
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+        let mut state =
+            Simulation::restore(&model, "tests/fixtures/long_anchor/75000.rsdat").unwrap();
+        state.step().unwrap();
+        let file = dir.join("open.rsdat");
+        std::fs::write(&file, state.snapshot()).unwrap();
+        drop(state);
+        // Force exactly one release in the production path, without changing
+        // the source fingerprint, geometry, ordering, or association rates.
+        for product in &mut model.assembly.as_mut().unwrap().products {
+            product.release = 1.;
+            product.correction = 1.;
+        }
+        let rule = model.assembly.as_ref().unwrap();
+        let closed = Simulation::restore(&model, &file).unwrap();
+        let ring = [270, 3854, 6838, 344, 7829, 414];
+        let mut tested = 0;
+        for &(a, b) in &closed.complexes.dynamic_bonds {
+            if !ring.contains(&a.particle.0) || !ring.contains(&b.particle.0) {
+                continue;
+            }
+            assert!(closed.in_cycle(a, b));
+            let mut open = closed.clone();
+            let mut frozen = vec![false; open.population()];
+            open.release_product(
+                rule.lookup(&closed, [a, b]).unwrap(),
+                &[(a, b)],
+                &mut frozen,
+                &mut BTreeSet::new(),
+            )
+            .unwrap();
+            assert_eq!(open.links().count() + 1, closed.links().count());
+            assert_eq!(open.complex_count(), closed.complex_count());
+            let file = dir.join("open.rsdat");
+            std::fs::write(&file, open.snapshot()).unwrap();
+            let mut replay =
+                Simulation::restore(&model, &file).unwrap_or_else(|e| panic!("{a:?} {b:?} {e}"));
+            assert!(open.snapshot() == replay.snapshot());
+            if !open.sites.opened.is_empty() {
+                assert!(open.snapshot().starts_with("NERDSS-RS 23 "));
+                let mut corrupt = open.clone();
+                corrupt.sites.opened.insert([a, b]);
+                std::fs::write(&file, corrupt.snapshot()).unwrap();
+                assert!(Simulation::restore(&model, &file).is_err());
+            } else {
+                assert!(open.snapshot().starts_with("NERDSS-RS 15 "));
+            }
+            open.step().unwrap();
+            replay.step().unwrap();
+            assert!(open.snapshot() == replay.snapshot());
+            tested += 1;
+        }
+        assert_eq!(tested, 6);
+        std::fs::remove_file(dir.join("open.rsdat")).unwrap();
+        std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(dir).unwrap();
     }
 

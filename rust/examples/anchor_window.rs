@@ -57,6 +57,9 @@ fn main() {
         sim.step().unwrap();
         if step == witness {
             fs::write("after.rsdat", sim.snapshot()).unwrap();
+            if env::var_os("STOP_AT_WITNESS").is_some() {
+                return;
+            }
         }
         for (id, n) in sim.particle_surface_counts() {
             if n > 0 {
