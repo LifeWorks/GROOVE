@@ -1,10 +1,41 @@
-"""Negative controls for five-type archival coordinate comparisons."""
+"""Regression controls for five-type and thin-box archive comparisons."""
 import io
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from five_type import compare_xyz
+from five_type import TABLES, check_tables, compare_xyz
+
+
+class SlabTableChecks(unittest.TestCase):
+    def test_empty_observables_do_not_hide_other_differences(self):
+        with TemporaryDirectory() as temp:
+            src, got = (Path(temp) / folder for folder in ("original", "rust"))
+            src.mkdir()
+            got.mkdir()
+            for filename in TABLES:
+                if filename == "observables_time.dat":
+                    data = resumed = b""
+                elif filename == "transition_matrix_time.dat":
+                    data = b"time: 0\n0\ntime: 10\n1\n"
+                    resumed = b"time: 5\n0\ntime: 10\n1\n"
+                elif filename == "event_counters_time.dat":
+                    data = b"".join(f"time (s): {i}\n".encode() for i in range(11))
+                    resumed = data[data.index(b"time (s): 5"):]
+                else:
+                    data = b"time,count\n" + b"1,2\n" * 11
+                    resumed = b"time,count\n" + b"1,2\n" * 6
+                (src / filename).write_bytes(data)
+                (got / filename).write_bytes(resumed)
+            check_tables(src, got, 5)
+            for filename in TABLES:
+                with self.subTest(filename=filename):
+                    path = got / filename
+                    original = path.read_bytes()
+                    path.write_bytes(original + b"unexpected\n")
+                    with self.assertRaises(ValueError):
+                        check_tables(src, got, 5)
+                    path.write_bytes(original)
 
 
 class CoordinateChecks(unittest.TestCase):

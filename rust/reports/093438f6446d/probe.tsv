@@ -1,0 +1,13 @@
+case	path	stage	cell8	cell14	neighbors	contact8	contact14
+kd1	baseline	before	164	365	false	0	0
+kd1	extra	before	164	365	false	0	0
+kd1	extra	after	164	365	false	1	1
+kd10	baseline	before	164	365	false	0	0
+kd10	extra	before	164	365	false	0	0
+kd10	extra	after	164	365	false	1	1
+kd100	baseline	before	164	365	false	0	0
+kd100	extra	before	164	365	false	0	0
+kd100	extra	after	164	365	false	1	1
+kd500	baseline	before	164	365	false	0	0
+kd500	extra	before	164	365	false	0	0
+kd500	extra	after	164	365	false	1	1

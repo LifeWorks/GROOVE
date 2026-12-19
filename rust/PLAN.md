@@ -117,31 +117,39 @@ case keeps all 10,000 carriers free at both steps. The break case
 loses the explicit link at step 3. Check the disabled table width
 and the output headers even when no data rows are present.
 
-### Next serial checkpoint tests
+### Five-type and six-site checkpoint tests
 
-The [five-type exchange](reports/ccdd768ba5fc/README.md) is now in
+The [five-type exchange](reports/ccdd768ba5fc/README.md) is in
 the shared solver at `ccdd768`. Preserve the native v14 format and
 the distinction between the first sampled rate and the intrinsic
 release rate serialized for each conditional row. Use the 350 imports,
 105 three-way C++ reloads, 175 mode comparisons and six 100-step
-controls as regression tests. The stock restart RNG and last-digit
-coordinate exceptions are documented in the report.
+controls as regression tests.
 
-1. Start with the [six-site thin box](TESTING.md#six-site-thin-box).
-   Inspect the serial side-anchor layout in PBS 312084 and retain
-   the native `side_anchor` dynamics. Add small reader and corruption
-   fixtures before enabling serial exchange. Cover all 19 two-body
-   controls through update 10 and compare stock restarts at 1, 2 and 5.
-2. Compare the four 200-body controls through update 9 separately.
-   At update 10 the original leaves sites 8d and 14d only 0.857508 nm
-   apart. Rust resamples to 2.390756 nm and advances the GSL cursor
-   from 253 to 281. Trace the C++ rejection decision before changing
-   dynamics. Keep the pinned hashes and the 1 nm exclusion check.
-   Run full tables, populations and replay matrices on PBS.
-3. Validate v15 multiple anchors per body, surface clusters and
-   changing populations separately using original restart controls.
-   Independent work remains on high rates, long-time statistics and
-   reducing duplicate work across MPI ranks.
+The [six-site exchange](reports/093438f6446d/README.md) at `093438f`
+preserves the carrier-first order of the original reaction. Keep the
+19 two-body controls, four populations and the [C++ diagnostic](TESTING.md#six-site-serial-restarts)
+separate. In the 200-body runs only the first nine steps are valid
+original restart inputs. The original grid skips cells 164 and 365 as
+a pair. Preserve the final Rust exclusion check, the rejection of the
+original overlapping state and the two pinned trajectory hashes.
+
+### Next serial checkpoint tests
+
+1. Start with the [v15 multiple-anchor cases](TESTING.md#multiple-carrier-sites-and-changing-populations)
+   from PBS 312144. Separate the 22 fixed `legacy_*` and `small_*`
+   models without cluster checks from the `cluster_*` models. Confirm
+   carrier-first order, the direct site for every link, bound site
+   order, component anchor count, free capacity and sampling lists.
+   Include a release followed by free motion and corrupt link tests.
+2. Test original, re-exported and independently generated checkpoints
+   with the C++ reader. Compare all ten updates, full GSL states and
+   native cross-mode recovery on PBS. Preserve the v15 format.
+3. Keep cluster retries and changing populations separate. Check
+   `cluster_held10` at step 5, `cluster_partial4` at steps 8 and 9,
+   then growth and deletion with stable particle IDs. Keep the high
+   rate discrepancy and long-time statistics under investigation.
+   P5 continues to reduce duplicate sampling and centralized decisions.
 
 ### Parallel validation checkpoints
 

@@ -1,0 +1,100 @@
+#!/bin/bash
+#PBS -N nerdss-zgap
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+# Instrument only a temporary copy of the serial main. Never edit the reference tree.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for job in "${SOURCE_JOB:?}" "${SLAB_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+ref="$root/$SOURCE_JOB"
+slab="$root/$SLAB_JOB"
+grep -Fq "$(sha256sum "$ref/bin/nerdss")" "$slab/job.log"
+cp rust/pbs/{slab_probe.pbs,compare_short.py} "$run/"
+git rev-parse HEAD
+sha256sum EXEs/nerdss.cpp "$ref/bin/nerdss"
+python3 - "$run/main.cpp" <<'PY'
+from pathlib import Path
+import sys
+s = Path("EXEs/nerdss.cpp").read_text()
+needle = "    // Now we have to check for overlap!!!"
+if s.count(needle) != 1:
+    raise ValueError("serial loop changed")
+probe = r"""
+    if (simItr == 10) {
+      // Insert after tentative motion selection to preserve all earlier draws.
+      // Carrier occupies slot zero. Soluble bodies 8 and 14 are slots 9 and 15.
+      int a=-1, b=-1;
+      for (unsigned j=0; j<simulVolume.subCellList.size(); ++j)
+        for (auto i: simulVolume.subCellList[j].memberMolList) {
+          if (i==9) a=j;
+          if (i==15) b=j;
+        }
+      if (a<0 || b<0) return 2;
+      auto adjacent = [&](int u,int v) {
+        for (auto i: simulVolume.subCellList[u].neighborList) if (i==v) return true;
+        return u==v;
+      };
+      auto report = [&](const char *stage) {
+        std::cout << "probe " << stage << " " << a << " " << b << " "
+                  << (adjacent(a,b)||adjacent(b,a));
+        for (int i: {9,15}) {
+          auto &m=moleculeList[i];
+          int count=0;
+          for (unsigned k=0;k<m.crossbase.size();++k)
+            if (m.crossbase[k]==24-i && m.mycrossint[k]==3) ++count;
+          std::cout << " " << count;
+        }
+        std::cout << std::endl;
+      };
+      report("before");
+      if (std::getenv("SLAB_ADD_PAIR")) {
+        check_bimolecular_reactions(9,15,simItr,tableIDs,DDTableIndex,
+          params,normMatrices,survMatrices,pirMatrices,moleculeList,complexList,
+          molTemplateList,forwardRxns,backRxns,counterArrays,membraneObject);
+        report("after");
+      }
+    }
+"""
+Path(sys.argv[1]).write_text('#include <cstdlib>\n'+s.replace(needle,probe+needle))
+PY
+# Preserve object order from the reference link. Accept only plain object paths.
+read -ra args < <(grep '^g++ .* -o bin/nerdss EXEs/nerdss.cpp ' "$ref/build.log")
+objects=()
+for arg in "${args[@]}";do
+    if [[ $arg =~ ^obj/[a-zA-Z0-9_/-]+\.o$ ]];then objects+=("$ref/$arg");fi
+done
+sha256sum "${objects[@]}" >"$run/objects.sha256"
+g++ -O0 -std=c++0x -I/usr/include -Iinclude -o "$run/probe" "$run/main.cpp" "${objects[@]}" -lgsl -lgslcblas -lm
+cd "$run"
+unset SLAB_ADD_PAIR
+for name in kd1 kd10 kd100 kd500;do
+    src="$slab/$name"
+    for mode in baseline extra;do
+        mkdir -p "$name/$mode"
+        (
+            cd "$name/$mode"
+            cp "$src"/{*.mol,cpp.inp} .
+            if [[ $mode == extra ]];then export SLAB_ADD_PAIR=1;fi
+            timeout 90s "$run/probe" -f cpp.inp -s 123 >cpp.log 2>&1
+            grep -Fxq 'End simulation' cpp.log
+            grep '^probe ' cpp.log
+            for n in {1..9};do cmp "$src/RESTARTS/rng_state$n" "RESTARTS/rng_state$n";done
+            if [[ $mode == baseline ]];then
+                cmp "$src/DATA/trajectory.xyz" DATA/trajectory.xyz
+                cmp "$src/RESTARTS/rng_state10" RESTARTS/rng_state10
+            fi
+        )
+    done
+done

@@ -557,7 +557,11 @@ Use PBS for the 200-body controls. Limit the run explicitly. The original horizo
 qsub -v INPUT=sample_inputs/secretion_catalyzed_assembly/membrane/kd1/parms.inp,UNTIL=10,SEED=123 rust/pbs/run.pbs
 ```
 
-With serial neighbor order, step ten of seed 123 requires a redraw to enforce the 1 nm separation. Two bodies and the random stream then differ from C++. Restarting Rust preserves the redrawn state. The short controls do not establish long-run agreement.
+For seed 123 the original grid misses two sites in nonadjacent cells
+at update 10. Rust enforces the 1 nm exclusion and redraws their poses.
+[Serial exchange](#six-site-serial-restarts) accepts the four original
+populations through update 9. Rust rejects the overlapping C++ checkpoint
+at update 10. Use native checkpoints to preserve the redrawn state.
 
 ## Single-site propagation
 
@@ -1156,7 +1160,7 @@ native checkpoints for exact Rust continuation. The
 [comparison report](reports/823eb50c694f/README.md) separates the
 effects of reloading C++ from those of changing writers.
 
-Use native snapshots for side anchors, multiple anchors per body,
+Use native snapshots for multiple anchors per body,
 population changes, cluster overlap checks, spherical multi-rule
 surfaces and unsupported transition tables.
 
@@ -1239,11 +1243,46 @@ stock reader's RNG behavior and known six-decimal crossings.
 `--serial-neighbors` is for comparison with the original program.
 It may omit contacts found by the default search.
 
+### Six-site serial restarts
+
+The [thin-box model](#side-arm-in-a-thin-box) supports serial C++ exchange
+for one fixed, stateless soluble type and one implicit membrane type.
+The serial rule lists the carrier first. Rust retains the internal
+soluble-first ordering and the native v14 format. Keep the text checkpoint
+and GSL file from the same step together.
+
+From the repository root, after `cargo build --locked --offline -j1`,
+resume two particles from just before the first capture. This example
+uses a matching four-bin template and checks the next complete GSL
+state and every printed coordinate. Keep all 500 bins for the original
+models and submit the [full checks](TESTING.md#six-site-serial-restarts)
+through PBS.
+
+```bash
+work=$(mktemp -d)
+templates=sample_inputs/secretion_catalyzed_assembly/membrane/kd1
+cp "$templates/l.mol" "$work/"
+sed 's/transitionMatrixSize = 500/transitionMatrixSize = 4/' "$templates/s.mol" >"$work/s.mol"
+d=rust/tests/fixtures/serial_slab
+target/debug/nerdss-rs -f rust/tests/fixtures/slab/surface3.inp \
+    --template-dir "$work" --serial-neighbors \
+    --import-cpp "$d/surface3-1.txt" --cpp-rng "$d/surface3-1.bin" \
+    --until 2 --export-cpp --out "$work/resume"
+cmp "$d/surface3-2.bin" "$work/resume/rng_state"
+tail -n +3 "$work/resume/final_coords.xyz" | cmp - "$d/surface3-2.xyz.txt"
+```
+
+The original reader can change the random stream even when it reads
+its own files. Prefer `restart.rsdat` for exact continuation. The
+[comparison report](reports/093438f6446d/README.md) explains the
+update 10 exclusion and the separate tests for original and modified
+C++ runs. The short controls do not establish long-run agreement.
+
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
-- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts) and [five-type assemblies](#five-type-serial-restarts).
+- [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.

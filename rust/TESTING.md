@@ -946,7 +946,50 @@ qsub rust/pbs/validation.pbs
 
 The 19 two-body controls include four forced joins, four releases, wall motion, a high-rate miss and eight orientations. Seeds 1, 3, 4, 6, 7 and 8 reach the plane. Compare eleven frames, ten RNG files, all counts, events and 500-bin transition output per case. Quick tests reduce only the matrix size to four bins. Release tests also replay the four 200-body controls at 500 bins and restart every frame.
 
-Each full population uses seed 123 with serial neighbor order. Through step nine the trajectories and full RNG records agree. In the last C++ frame the d sites of zero-based bodies 8 and 14 are 0.857508 nm apart, inside a 1 nm exclusion. Rust resamples both moves, leaving 2.390756 nm and advancing the cursor from 253 to 281. The portable test verifies the Rust digest and reconstructs the exact C++ digest by restoring only those fourteen rows. The PBS comparator pins both complete trajectory SHA-256 hashes, checks the other tables byte for byte and requires the exact cursor change with all other RNG bytes identical. The cause of the skipped serial rejection remains open.
+Each full population uses seed 123 with serial neighbor order. Through step nine the trajectories and full RNG records agree. In the last C++ frame the d sites of zero-based bodies 8 and 14 are 0.857508 nm apart, inside a 1 nm exclusion. Rust resamples both moves, leaving 2.390756 nm and advancing the cursor from 253 to 281. The portable test verifies the Rust digest and reconstructs the exact C++ digest by restoring only those fourteen rows. The PBS comparator pins both complete trajectory SHA-256 hashes, checks the other tables byte for byte and requires the exact cursor change with all other RNG bytes identical. The [instrumented serial control](reports/093438f6446d/README.md)
+traces the missed pair to nonadjacent center cells. The Rust check
+of the proposed positions still enforces the exclusion.
+
+### Six-site serial restarts
+
+Use the [two-body CLI example](README.md#six-site-serial-restarts)
+and these checks from the repository root. The four fixtures
+exercise `a_bound`, `d_cycle`, `surface3` and `surface4`. The extractor
+retains both GSL records and all populated transition cells. The
+negative tests change the carrier order, capacity, site, species,
+component count, table width and association total.
+
+```bash
+cargo test --locked --offline -j1 --test coupled serial_slab -- --test-threads=1
+python3 -B rust/pbs/test_five_type.py
+bash rust/reports/093438f6446d/verify.sh
+```
+
+Use PBS for the 500-bin tables and the C++ diagnostic. Substitute
+successful job IDs before starting dependent commands. Use one solver
+revision for the matrix, Rayon and hybrid builds. The diagnostic uses
+the retained object files from `reference.pbs` and compiles a modified
+copy of the serial main only in the job directory.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11 rust/pbs/slab.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,SLAB_JOB=312084.bcm11 rust/pbs/five_type.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,SLAB_JOB=312084.bcm11 rust/pbs/slab_probe.pbs
+qsub -q kevlishvili -v SLAB_JOB=312084.bcm11,PROBE_JOB=315379.bcm11,MATRIX_JOB=315380.bcm11 rust/pbs/slab_population.pbs
+qsub -q kevlishvili -v REVISION=$(git rev-parse HEAD) rust/pbs/rayon.pbs
+qsub -q kevlishvili rust/pbs/hybrid.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -W depend=afterok:315383.bcm11:315384.bcm11 -v DIMERS_JOB=315380.bcm11,RAYON_JOB=315383.bcm11,HYBRID_JOB=315384.bcm11 rust/pbs/assembly_types_parallel.pbs
+```
+
+The shared `five_type.pbs` driver accepts either `SLAB_JOB` or
+`CROSS_JOB`. The slab run uses all 19 two-body cases, the documented
+seeds and no rounding exceptions. The original reader omits the empty
+observables file when restarting. Require its absence on all three
+stock paths. Compare the other four tables, XYZ output and every
+subsequent saved random state. `slab_population.pbs` separately checks
+the four `kd*` populations against both original and diagnostic output.
+Add `--local` to the archive verifier to compare the retained job
+summaries and regenerate the compact fixtures.
 
 ### Three-type surface adapter
 

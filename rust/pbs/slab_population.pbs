@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -N nerdss-zcheck
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+for job in "${SLAB_JOB:?}" "${PROBE_JOB:?}" "${MATRIX_JOB:?}";do
+    [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+done
+matrix="$root/$MATRIX_JOB"
+grep -Fxq 'imports=190 failures=0 paired=57' "$matrix/job.log"
+diff -qr "$matrix/source/rust/src" rust/src
+(cd "$matrix/source" && sha256sum --quiet --strict --check ../manifest.sha256)
+bin="$matrix/cargo/release/nerdss-rs"
+git rev-parse HEAD
+sha256sum "$bin"
+cp rust/pbs/{slab_population.pbs,slab_population.py,compare_short.py,five_type.py,compare_network_xyz.py} "$run/"
+python3 -B -u "$run/slab_population.py" "$root/$SLAB_JOB" "$root/$PROBE_JOB" "$bin"
