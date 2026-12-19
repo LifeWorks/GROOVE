@@ -18,7 +18,7 @@ impl Rng {
         }
         Self { words, next: WORDS }
     }
-    fn word(&mut self) -> u32 {
+    fn refill(&mut self) {
         if self.next == WORDS {
             for i in 0..WORDS {
                 let y = (self.words[i] & 0x80000000) | (self.words[(i + 1) % WORDS] & 0x7fffffff);
@@ -26,6 +26,17 @@ impl Rng {
             }
             self.next = 0;
         }
+    }
+    pub(crate) fn skip_uniforms(&mut self, mut count: usize) {
+        while count > 0 {
+            self.refill();
+            let n = count.min(WORDS - self.next);
+            self.next += n;
+            count -= n;
+        }
+    }
+    fn word(&mut self) -> u32 {
+        self.refill();
         let mut y = self.words[self.next];
         self.next += 1;
         y ^= y >> 11;
@@ -37,13 +48,26 @@ impl Rng {
         f64::from(self.word()) / 4294967296.
     }
     // Like GaussV in src/math/rand_gsl.cpp, discard the other polar variate.
-    fn gaussian(&mut self) -> f64 {
+    fn polar(&mut self) -> (f64, f64) {
         loop {
             let x = 2. * self.uniform() - 1.;
             let y = 2. * self.uniform() - 1.;
             let r = x * x + y * y;
             if r > 0. && r < 1. {
-                return x * (-2. * r.ln() / r).sqrt();
+                return (x, r);
+            }
+        }
+    }
+    fn gaussian(&mut self) -> f64 {
+        let (x, r) = self.polar();
+        x * (-2. * r.ln() / r).sqrt()
+    }
+    // Remote poses share the stream cursor, but only the owner needs
+    // the logarithm, square root and diffusion scaling.
+    pub(crate) fn skip_motion(&mut self, d: Vec3, dr: Vec3) {
+        for axis in d.into_iter().chain(dr) {
+            if axis != 0. {
+                self.polar();
             }
         }
     }
@@ -233,6 +257,26 @@ pub(crate) fn reflect(x: f64, lo: f64, hi: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn remote_draws_preserve_cursor_and_twists() {
+        let mut serial = Rng::new(948);
+        let mut remote = serial.clone();
+        for n in [0, 1, 623, 624, 625, 5000] {
+            remote.skip_uniforms(n);
+            for _ in 0..n {
+                serial.uniform();
+            }
+            for i in 0..512 {
+                let d = [1., 0., (i % 3) as f64];
+                let dr = [0., 0., (i % 2) as f64];
+                serial.displacement(d, 2.);
+                serial.displacement(dr, 2.);
+                remote.skip_motion(d, dr);
+            }
+            assert_eq!(serial.next, remote.next);
+            assert_eq!(serial.words, remote.words);
+        }
+    }
     #[test]
     fn mt_reference() {
         let mut r = Rng::new(5489);

@@ -1,0 +1,68 @@
+#!/bin/bash
+#PBS -N groove-odd
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export TMPDIR="$run/tmp" LC_ALL=C
+nat="$root/${NATURAL_JOB:-315623.bcm11}"
+cpp="$root/${BASE_JOB:-315512.bcm11}/probe"
+rust="$root/${BUILD_JOB:-315620.bcm11}/cargo/release/nerdss-rs"
+test "$(tail -1 "$nat/job.log")" = exit=0
+sha256sum "$cpp" "$rust"
+cp rust/pbs/odd_replay.pbs "$run"
+cd "$run"
+printf 'case\tseed\ttarget\tcpp_count\trust_count\tfirst_rng_diff\tfirst_xyz_diff\n' >paired.tsv
+for spec in 3:17:0:22:9 3:17:0:47:3 3:17:0:104:3 3:23:0:16:5 3:17:100:52:6 3:17:100:52:27 5:17:0:13:6 5:17:0:109:7 5:23:0:27:3 5:23:0:29:5 5:23:0:112:7;do
+    (
+    IFS=: read -r n gap rate seed target <<<"$spec"
+    name=n$n-d$gap-k$rate
+    src="$nat/$name"
+    mkdir "$spec"
+    cd "$spec"
+    cp "$src"/{*.mol,start.txt} .
+    sed -e "s/nItr = 101/nItr = $((target<10 ? 11 : target+2))/" -e '/start parameters/a\    transitionWrite = 1' "$src/model.inp" >model.inp
+    "$cpp" -f model.inp -c start.txt -s "$seed" >cpp.log 2>&1
+    "$rust" -f model.inp -c start.txt -s "$seed" --serial-neighbors --out rs >rust.log 2>&1
+    if [[ $seed == 22 ]];then
+        mkdir stock
+        cp *.mol model.inp start.txt stock/
+        (cd stock; "$root/311340.bcm11/bin/nerdss" -f model.inp -c start.txt -s "$seed" >stock.log 2>&1)
+        cmp DATA/trajectory.xyz stock/DATA/trajectory.xyz
+        cmp DATA/copy_numbers_time.dat stock/DATA/copy_numbers_time.dat
+    fi
+    python3 - "$nat" "$name" "$seed" "$target" >row <<'PY'
+import sys
+from pathlib import Path
+_,nat,name,seed,target=sys.argv
+ref=[line.split() for line in Path("cpp.log").read_text(errors="replace").splitlines() if line.startswith(f"sweep {target} ")]
+count=[len(row[3].split(",")) for row in ref]
+hits=[r for r in (s.split() for s in (Path(nat)/"natural.tsv").read_text().splitlines())
+      if r[:3]==[name,seed,target] and int(r[4])+int(r[5]) in (29,31)]
+assert len(hits)==1
+width=8*int(name[1])+2
+a,b=[Path(d+"/trajectory.xyz").read_bytes().splitlines() for d in ("DATA","rs")]
+first_rng=next((i for i in range(1,int(target)+2) if Path(f"RESTARTS/rng_state{i}").read_bytes()!=Path(f"rs/RESTARTS/rng_state{i}").read_bytes()),"-")
+first_xyz=next((i for i in range(int(target)+2) if a[i*width:(i+1)*width]!=b[i*width:(i+1)*width]),"-")
+print(name,seed,target,",".join(map(str,count)) or "-",int(hits[0][4])+int(hits[0][5]),first_rng,first_xyz,sep="\t")
+PY
+    ) &
+    pids+=($!)
+    if ((${#pids[@]}==4));then
+        for p in "${pids[@]}";do wait "$p";done
+        pids=()
+    fi
+done
+for p in "${pids[@]}";do wait "$p";done
+cat */row >>paired.tsv
+cat paired.tsv
+test "$(wc -l <paired.tsv)" = 12
+awk 'NR>1 && $4==$5 && $6=="-" && $7=="-"{seen[$5]=1} END{exit !(seen[29] && seen[31])}' paired.tsv

@@ -116,16 +116,21 @@ impl Pool {
         let mut found = 0;
         let mut motions = crate::simulation::Motions::new(m, owned.len());
         for (slot, &skip) in self.slots.iter().zip(&update.skip) {
-            let motion = (!skip)
-                .then(|| crate::simulation::sample_motion(&m.templates[slot.kind], m.dt, rng));
+            let t = &m.templates[slot.kind];
             if let Ok(i) = owned.binary_search_by_key(&slot.id, |p| p.id) {
                 if owned[i].kind != slot.kind {
                     return Err("resident pool type mismatch".into());
                 }
                 found += 1;
-                if let Some(motion) = motion {
-                    motions.push(i, &mut owned[i], motion)?;
+                if !skip {
+                    motions.push(
+                        i,
+                        &mut owned[i],
+                        crate::simulation::sample_motion(t, m.dt, rng),
+                    )?;
                 }
+            } else if !skip {
+                rng.skip_motion(t.d, t.dr);
             }
         }
         if found != owned.len() {

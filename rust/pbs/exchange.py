@@ -1,5 +1,6 @@
 """PBS-only paired legacy restart checks. Keep stock failures distinct from Rust checks."""
 from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
@@ -7,6 +8,7 @@ import sys
 
 run = Path(sys.argv[1])
 cpp = Path(sys.argv[2])
+wide = os.environ.get("WIDE_PLANE") == "1"
 exe = run / "cargo/release/nerdss-rs"
 
 
@@ -23,6 +25,11 @@ def plane():
     for mol in Path("plane").glob("*.mol"):
         shutil.copy(mol, dst)
     src = Path("plane/parms_clath_ap_pip.inp").read_text()
+    if wide:
+        for old, new in [("[100,100,100]", "[200,200,100]"), ("pip2 : 5000","pip2 : 20000"),
+                         ("ap2 : 300","ap2 : 1200"), ("clat : 100","clat : 400")]:
+            assert src.count(old) == 1
+            src = src.replace(old,new)
     for key, value in dict(nItr=4, timeWrite=1, trajWrite=1, restartWrite=3).items():
         src, n = re.subn(rf"(?m)^    {key} = \d+ *$", f"    {key} = {value}", src)
         assert n == 1
@@ -69,7 +76,7 @@ def case(src, step):
     assert stream, (src.name, step, "stock RNG")
     if src.name == "plane":
         # 5,400 centers and 6,200 sites. Stock writes the last frame twice.
-        width = 11602
+        width = 46402 if wide else 11602
         rows = (src / "DATA/trajectory.xyz").read_bytes().splitlines(keepends=True)
         assert len(rows) == (end + 2) * width
         assert rows[-width:] == rows[-2*width:-width]
@@ -101,7 +108,7 @@ rejected = {("outside3", i) for i in (2, 7, 8, 10)}
 failed = 0
 with (run / "exchange.tsv").open("w") as out:
     print("model\tstep\trust_roundtrip\tstock_rng\toriginal_rc\tconverted_rc", file=out)
-    for src in [plane(), *sorted(p.parent.resolve() for p in Path.cwd().glob("*/cpp.inp"))]:
+    for src in ([plane()] if wide else [plane(), *sorted(p.parent.resolve() for p in Path.cwd().glob("*/cpp.inp"))]):
         for step in range(1, 4 if src.name == "plane" else 11):
             try:
                 result = case(src, step)

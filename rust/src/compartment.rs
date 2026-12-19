@@ -16,12 +16,13 @@ pub(crate) struct Boundary {
 #[derive(Debug)]
 pub(crate) struct Compartment {
     pub radius: f64,
-    density: f64,
-    site: usize,
+    pub(crate) density: f64,
+    pub(crate) diffusion: f64,
+    pub(crate) site: usize,
     cutoff: f64,
     pub(crate) rates: [f64; 2],
     kernels: [Option<SurfaceKernel3D>; 2],
-    contact: f64,
+    pub(crate) contact: f64,
 }
 
 impl Boundary {
@@ -89,6 +90,7 @@ impl Boundary {
         Ok(Compartment {
             radius: self.radius,
             density: self.density,
+            diffusion: self.diffusion,
             site,
             cutoff: contact + 3. * (6. * d * dt).sqrt(),
             rates,

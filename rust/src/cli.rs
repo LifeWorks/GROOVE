@@ -292,7 +292,7 @@ pub fn run_with_workers(
         return Err("--links is only for new runs".into());
     }
     if writer && model.compartment.is_some() && (cpp.is_some() || export) {
-        eprintln!("Compartment text requires the original input model for the transfer site, contact radius, density and diffusion. Stock C++ can crash on reload (#25). Use restart.rsdat for continuation.");
+        eprintln!("Use the matching compartment input and a TX1-aware C++ reader. Older C++ readers can crash on reload (#25).");
     }
     let dir = out.unwrap_or_else(|| "DATA".into());
     if local_workers && !writer {

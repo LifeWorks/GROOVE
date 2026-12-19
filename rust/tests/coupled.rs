@@ -6977,6 +6977,11 @@ mod multi_anchor {
             let edges: Vec<_> = sim.links().collect();
             assert_eq!(edges.len(), if born == 1257 { 2 } else { 0 });
             assert_eq!(sim.surface_bound(), anchors[0]);
+            assert_eq!(sim.multi_anchor_endpoints().count(), anchors[0]);
+            assert_eq!(
+                sim.particle_surface_counts().map(|(_, n)| n).sum::<usize>(),
+                anchors[0]
+            );
             sim.step().unwrap();
             assert!(lost.iter().all(|id| old.contains(id)));
             assert!(sim
@@ -7564,6 +7569,42 @@ mod compartment {
             round.step().unwrap();
             assert_eq!(native.snapshot(), sim.snapshot());
             assert_eq!(round.snapshot(), sim.snapshot());
+        }
+    }
+
+    #[test]
+    fn compartment_tx1_checks_selected_site_and_transport_fields() {
+        let tmp = prepare("inside");
+        let m = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::import_cpp(&m, "tests/fixtures/serial_compartment/inside.txt", 123)
+                .unwrap();
+        let folder = tmp.0.join("tx1");
+        sim.run_to_with_cpp(1, &folder).unwrap();
+        let path = folder.join("restart.dat");
+        let original = fs::read_to_string(&path).unwrap();
+        let line = original.lines().find(|r| r.contains(" TX1 ")).unwrap();
+        let (geometry, fields) = line.split_once(" TX1 ").unwrap();
+        assert!(Simulation::import_cpp(&m, &path, 123).is_ok());
+        for (index, value) in [
+            (0, "2"),
+            (1, "0.5"),
+            (2, "3"),
+            (3, "cd2"),
+            (4, "cd2"),
+            (5, "1.2"),
+            (6, "cd2"),
+            (7, "cd2"),
+            (8, "1.2"),
+        ] {
+            let mut values: Vec<_> = fields.split_whitespace().collect();
+            values[index] = value;
+            fs::write(
+                &path,
+                original.replace(line, &format!("{geometry} TX1 {}", values.join(" "))),
+            )
+            .unwrap();
+            assert!(Simulation::import_cpp(&m, &path, 123).is_err(), "{index}");
         }
     }
 

@@ -109,6 +109,15 @@ void read_restart(long long int& simItr, std::ifstream& restartFile, Parameters&
     std::vector<TransmissionRxn>& transmissionRxns,
     std::map<std::string, int>& observablesList, Membrane& membraneObject, copyCounters& counterArrays);
 
+// Legacy compartment files require the paired input to restore missing fields.
+void read_restart(long long int& simItr, std::ifstream& restartFile, Parameters& params, SimulVolume& simulVolume,
+    std::vector<Molecule>& moleculeList, std::vector<Complex>& complexList,
+    std::vector<MolTemplate>& molTemplateList, std::vector<ForwardRxn>& forwardRxns,
+    std::vector<BackRxn>& backRxns, std::vector<CreateDestructRxn>& createDestructRxns,
+    std::vector<TransmissionRxn>& transmissionRxns,
+    std::map<std::string, int>& observablesList, Membrane& membraneObject, copyCounters& counterArrays,
+    const std::string& compartmentModel);
+
 /*! \ingroup IO
  * \ingroup SpeciesTracker
  * \brief Writes current number of each Observable to a CSV formatted file

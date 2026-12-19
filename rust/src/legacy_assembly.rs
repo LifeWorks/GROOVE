@@ -930,8 +930,28 @@ pub(super) fn import<'a, 'b>(
         initial
     };
     let count = n + usize::from(surface);
-    let [enabled, flat, boxed, sphere, r, compartment, cr] =
-        Rows(parameter("implicitLipidsParams")?.lines()).fields()?;
+    let raw = parameter("implicitLipidsParams")?;
+    let geometry = if let Some((geometry, extension)) = raw.split_once(" TX1 ") {
+        let c = model
+            .compartment
+            .as_ref()
+            .ok_or("unexpected TX1 metadata")?;
+        let name = &model.templates[0].sites[c.site].name;
+        let [d, rho, n, a, b, sigma, x, y, reverse] = Rows(extension.lines()).fields()?;
+        if n != "2"
+            || [a, b, x, y] != [name.as_str(); 4]
+            || finite(d)? != c.diffusion
+            || finite(rho)? != c.density
+            || finite(sigma)? != c.contact
+            || finite(reverse)? != c.contact
+        {
+            return Err("mismatched TX1 compartment metadata".into());
+        }
+        geometry
+    } else {
+        raw
+    };
+    let [enabled, flat, boxed, sphere, r, compartment, cr] = Rows(geometry.lines()).fields()?;
     if index(enabled)? != usize::from(surface)
         || [flat, boxed, sphere] != ["0", "1", "0"]
         || index(compartment)? != usize::from(model.compartment.is_some())

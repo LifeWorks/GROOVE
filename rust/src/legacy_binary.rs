@@ -82,7 +82,7 @@ impl Rule<'_> {
         model.append_population_records(&mut out, 2 * n);
         if let Some(c) = &model.compartment {
             // The legacy writer stores all sites, not the selected one.
-            // The paired input supplies the site, sigma, density and diffusion.
+            // The TX1 extension or legacy paired input supplies omitted fields.
             for (from, k) in c.rates.into_iter().enumerate() {
                 writeln!(out, "{from} 0\n7 0\n0\n0\n0\n1").unwrap();
                 for kind in [from, from ^ 1] {

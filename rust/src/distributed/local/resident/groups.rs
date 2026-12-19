@@ -87,14 +87,15 @@ impl Groups {
 
     pub(super) fn advance(&self, m: &Model, owned: &mut [Particle], rng: &mut Rng) -> Result<()> {
         for g in &self.groups {
-            let delta = rng.displacement(g.d, m.dt);
-            let angles = rng.displacement(g.dr, m.dt);
             if owned
                 .binary_search_by_key(&(g.ids[0] as u64), |p| p.id.0)
                 .is_err()
             {
+                rng.skip_motion(g.d, g.dr);
                 continue;
             }
+            let delta = rng.displacement(g.d, m.dt);
+            let angles = rng.displacement(g.dr, m.dt);
             let slots = g
                 .ids
                 .iter()

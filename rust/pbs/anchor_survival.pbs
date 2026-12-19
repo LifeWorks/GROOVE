@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-survival
+#PBS -l select=1:ncpus=16:mem=8gb
+#PBS -l walltime=00:40:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/anchor_survival.rs rust/pbs/anchor_survival.pbs rust/pbs/natural.py "$run/source"
+cp -R rust/src "$run/source/rust/"
+cp sample_inputs/clathrin_invitro_invivo/invitro/{IL,clat}.mol "$run/source/"
+rate=${OFF_RATE:-1000}
+[[ $rate =~ ^[1-9][0-9]*$ ]]
+sed -e 's/nItr = 4097/nItr = 30001/' -E -e "s/offRatekb = 0( |$)/offRatekb = $rate\\1/"  rust/tests/fixtures/anchor_turnover/model.inp >"$run/source/model.inp"
+cd "$run/source"
+test "$(grep -c "offRatekb = $rate" model.inp)" -eq 3
+printf 'ATOM      1 COM  clat    1       0.000   0.000-493.000\n' >start.txt
+if [[ ${TRACE_GROUPS:-0} == 1 ]];then python3 -B rust/pbs/natural.py instrument-turnover;fi
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked --release -j1 --example anchor_survival
+for i in {1..16};do
+    mkdir "$run/$i"
+    cp *.mol model.inp start.txt "$run/$i"
+    (cd "$run/$i"; "$run/cargo/release/examples/anchor_survival" "$i" >rows 2>trace) &
+    pids[i]=$!
+done
+rc=0
+for p in "${pids[@]}";do wait "$p" || rc=1;done
+test "$rc" = 0
+cat "$run"/{1..16}/rows > "$run/observations.tsv"
+if [[ ${TRACE_GROUPS:-0} == 1 ]];then python3 -B rust/pbs/natural.py aggregate "$run";fi
+sha256sum --quiet -c "$run/manifest.sha256"

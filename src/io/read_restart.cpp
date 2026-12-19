@@ -1,4 +1,5 @@
 #include "io/io.hpp"
+#include "compartment_restart.hpp"
 #include "tracing.hpp"
 #include <chrono>
 #include <ctime>
@@ -10,8 +11,21 @@ void read_restart(long long int& simItr, std::ifstream& restartFile, Parameters&
     std::vector<TransmissionRxn>& transmissionRxns,
     std::map<std::string, int>& observablesList, Membrane& membraneObject, copyCounters& counterArrays)
 {
+    read_restart(simItr, restartFile, params, simulVolume, moleculeList, complexList, molTemplateList,
+        forwardRxns, backRxns, createDestructRxns, transmissionRxns, observablesList, membraneObject, counterArrays, "");
+}
+
+void read_restart(long long int& simItr, std::ifstream& restartFile, Parameters& params, SimulVolume& simulVolume,
+    std::vector<Molecule>& moleculeList, std::vector<Complex>& complexList,
+    std::vector<MolTemplate>& molTemplateList, std::vector<ForwardRxn>& forwardRxns,
+    std::vector<BackRxn>& backRxns, std::vector<CreateDestructRxn>& createDestructRxns,
+    std::vector<TransmissionRxn>& transmissionRxns,
+    std::map<std::string, int>& observablesList, Membrane& membraneObject, copyCounters& counterArrays,
+    const std::string& compartmentModel)
+{
     // TRACE();
     try {
+        std::string transferRow;
         // Read parameters
         std::cout << "READ IN PARMATERS from restart file" << std::endl;
         restartFile.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -75,6 +89,7 @@ void read_restart(long long int& simItr, std::ifstream& restartFile, Parameters&
 
             restartFile.ignore(std::numeric_limits<std::streamsize>::max(), '=');
             restartFile >> membraneObject.implicitLipid >> membraneObject.TwoD >> membraneObject.isBox >> membraneObject.isSphere >> membraneObject.sphereR >> membraneObject.hasCompartment >> membraneObject.compartmentR;
+            std::getline(restartFile, transferRow);
 
             restartFile.ignore(std::numeric_limits<std::streamsize>::max(), '=');
             restartFile >> params.overlapSepLimit;
@@ -920,6 +935,7 @@ void read_restart(long long int& simItr, std::ifstream& restartFile, Parameters&
             }
         }
 
+        compartment_restart::restore(transferRow, compartmentModel, membraneObject, molTemplateList, transmissionRxns);
         std::cout << "Now read in coordinates " << std::endl;
         restartFile.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         // write Molecules

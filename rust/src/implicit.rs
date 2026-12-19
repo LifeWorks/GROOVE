@@ -346,6 +346,31 @@ impl Simulation<'_> {
         }
         self.sites.attached.iter().filter(|&&v| v).count()
     }
+    /// Live particle IDs and their occupied implicit sites in trajectory order.
+    /// A particle with no implicit sites contributes zero.
+    pub fn particle_surface_counts(&self) -> impl Iterator<Item = (crate::ParticleId, usize)> + '_ {
+        let multi = self.model.multi_anchor();
+        self.particle_ids().enumerate().map(move |(i, id)| {
+            let count = if multi {
+                self.sites.anchor_sites[i].len()
+            } else {
+                usize::from(self.sites.attached.get(i).copied().unwrap_or(false))
+            };
+            (id, count)
+        })
+    }
+    /// Occupied sites of the v15 multi-anchor surface. Other models
+    /// return no endpoints. Site order follows the release cursor.
+    pub fn multi_anchor_endpoints(&self) -> impl Iterator<Item = crate::Endpoint> + '_ {
+        self.particle_ids()
+            .zip(self.sites.anchor_sites.iter())
+            .flat_map(|(id, sites)| {
+                sites
+                    .iter()
+                    .map(move |&site| crate::Endpoint::new(id.0, site))
+            })
+    }
+
     /// Remaining capacity of an implicit surface, if present.
     pub fn surface_free(&self) -> Option<usize> {
         self.model

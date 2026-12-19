@@ -1,0 +1,64 @@
+#!/bin/bash
+#PBS -N groove-mpi-time
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+# End-to-end resident run at a fixed total of four CPUs.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+[[ ${HYBRID_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+ref="$root/$HYBRID_JOB"
+test "$(tail -1 "$ref/job.log")" = exit=0
+(cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
+cp rust/pbs/resident_scale.pbs "$run/"
+cd "$run"
+hostname
+bin="$ref/cargo/release"
+dir="$ref/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
+cp "$dir/A.mol" .
+sed -e 's/A:108/A:65536/' -e 's/144.22/1800.0/g' "$dir/uni_reverse.inp" >large.inp
+grep -q A:65536 large.inp
+old="$root/${BASE_JOB:-315610.bcm11}"
+test "$(tail -1 "$old/job.log")" = exit=0
+sha256sum "$old"/cargo/release/nerdss-rs-{mpi,hybrid} "$bin"/nerdss-rs{,-mpi,-hybrid}
+steps=${STEPS:-48}
+[[ $steps =~ ^[1-9][0-9]*$ ]]
+echo "steps=$steps"
+args=(-f "$run/large.inp" -s 123 --until "$steps")
+"$bin/nerdss-rs" "${args[@]}" --out serial
+printf 'repeat\tversion\tranks\tthreads\tseconds\tsha256\n' >results.tsv
+cases=(new:4:1 old:2:2 new:1:4 old:4:1 new:2:2 old:1:4 new:1:1)
+if [[ $steps != 48 ]];then cases+=(serial:1:1);fi
+for rep in 1 2 3;do
+    for offset in "${!cases[@]}";do
+        IFS=: read -r version ranks threads <<<"${cases[$(((rep*3+offset)%${#cases[@]}))]}"
+        b="$bin"
+        if [[ $version == old ]];then b="$old/cargo/release";fi
+        exe="$b/nerdss-rs-mpi"
+        if ((threads>1));then exe="$b/nerdss-rs-hybrid";fi
+        export RAYON_NUM_THREADS=$threads
+        dest="$run/$version-$rep-$ranks-$threads"
+        if [[ $version == serial ]];then
+            /usr/bin/time -f '%e' -o seconds "$bin/nerdss-rs" "${args[@]}" --out "$dest"
+        else
+        /usr/bin/time -f '%e' -o seconds timeout --kill-after=5s 100s mpiexec --host "$(hostname):4" \
+            --map-by "slot:PE=$threads" --bind-to core --report-bindings \
+            --mca pml ob1 --mca btl self,vader -np "$ranks" "$exe" \
+            "${args[@]}" --resident-motion --out "$dest"
+        fi
+        diff -qr serial "$dest"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$rep" "$version" "$ranks" "$threads" "$(cat seconds)" \
+            "$(sha256sum "$dest/restart.rsdat"|cut -d' ' -f1)" >>results.tsv
+    done
+done

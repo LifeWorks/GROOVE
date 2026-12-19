@@ -32,7 +32,7 @@ impl Simulation<'_> {
     /// native checkpoints to maintain uniform source placement.
     /// The three-type explicit plane and two-type compartment are also
     /// supported. Compartment text requires the matching input model in Rust.
-    /// The stock C++ compartment reader can crash on its own files (#25).
+    /// Use a TX1-aware C++ reader. Older readers can crash on reload (#25).
     pub fn run_to_with_cpp(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
         self.check_cpp_export()?;
         self.run_segment(end, dir.as_ref(), true)
@@ -229,13 +229,22 @@ impl Simulation<'_> {
             })
         } else {
             writeln!(out, "membrane = -1 0 0 0 0 {area:.20}")?;
-            writeln!(
+            write!(
                 out,
                 "implicitLipidStates =\nimplicitLipidsParams = 0 {} {geometry} {} {}",
                 u8::from(m.is_planar()),
                 u8::from(m.compartment.is_some()),
                 m.compartment.as_ref().map_or(0., |c| c.radius)
             )?;
+            if let Some(c) = &m.compartment {
+                let site = &m.templates[0].sites[c.site].name;
+                write!(
+                    out,
+                    " TX1 {:.20e} {:.20e} 2 {site} {site} {:.20e} {site} {site} {:.20e}",
+                    c.diffusion, c.density, c.contact, c.contact
+                )?;
+            }
+            writeln!(out)?;
             m.rules.pair.as_ref().map_or_else(
                 || if m.rules.changes.is_empty() { 40. } else { 0. },
                 |r| r.cutoff,

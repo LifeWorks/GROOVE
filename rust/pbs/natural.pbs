@@ -1,0 +1,22 @@
+#!/bin/bash
+#PBS -N groove-natural
+#PBS -l select=1:ncpus=4:mem=4gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/natural.{pbs,py} "$run/source"
+cp -R rust/src "$run/source/rust/"
+cp target/pbs/"${BASE_JOB:-315512.bcm11}"/dual5/{cpp.inp,*.mol} "$run/source/"
+cd "$run/source"
+sha256sum *.mol cpp.inp rust/src/assembly/cluster.rs rust/pbs/natural.*
+python3 -B rust/pbs/natural.py instrument
+cargo build --offline --locked --release -j1 --example natural
+python3 -B -u rust/pbs/natural.py "$run"

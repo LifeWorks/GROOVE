@@ -364,7 +364,7 @@ int main(int argc, char *argv[]) {
     read_restart(simItr, restartFileInput, params, simulVolume, moleculeList,
                  complexList, molTemplateList, forwardRxns, backRxns,
                  createDestructRxns, transmissionRxns, observablesList,
-                 membraneObject, counterArrays);
+                 membraneObject, counterArrays, paramFile);
     restartFileInput.close();
 
     // initialize numberOfProteinEachState

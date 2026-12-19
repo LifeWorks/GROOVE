@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N groove-tx1
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+ulimit -c 0
+git rev-parse HEAD
+trace="$root/${TRACE_JOB:-312172.bcm11}"
+cp --parents Cargo.toml Cargo.lock Makefile rust/Cargo.toml rust/pbs/tx1.{pbs,py} "$run/source"
+cp -R rust/src "$run/source/rust/"
+cp -R include src EXEs "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+make -j3 serial CFLAGS=-O0 >"$run/build.log" 2>&1 &
+pids=($!)
+cargo build --offline --locked --release -j1 --bin nerdss-rs &
+pids+=($!)
+rc=0
+for p in "${pids[@]}"; do wait "$p" || rc=1;done
+test "$rc" = 0
+cp bin/nerdss "$run/nerdss"
+sha256sum "$run/nerdss" "$run/cargo/release/nerdss-rs"
+python3 -B -u rust/pbs/tx1.py "$run" "$trace" "$root/${PLANE_JOB:-315620.bcm11}/plane"
+sha256sum --quiet -c "$run/manifest.sha256"

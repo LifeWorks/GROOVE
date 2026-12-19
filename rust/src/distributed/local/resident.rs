@@ -38,6 +38,110 @@ fn checked(data: &[u8]) -> Result<&[u8]> {
     Ok(body)
 }
 
+// A reversible binary site with one outgoing rule per state always
+// consumes exactly one uniform per particle. Divide that serial range
+// by ID independently of pose ownership. Only the chosen IDs are shared.
+fn binary_switch(m: &Model) -> bool {
+    let [t] = m.templates.as_slice() else {
+        return false;
+    };
+    let rules = &m.rules.changes;
+    t.sites.len() == 1
+        && t.sites[0].states.len() == 2
+        && rules.len() == 2
+        && (0..2).all(|s| {
+            rules
+                .iter()
+                .any(|c| c.from.state == Some(s) && c.to == 1 - s)
+        })
+}
+
+fn block(n: usize, rank: usize, size: usize) -> Range<usize> {
+    let width = n / size;
+    let extra = n % size;
+    let start = rank * width + rank.min(extra);
+    start..start + width + usize::from(rank < extra)
+}
+
+fn switch_packet(
+    m: &Model,
+    states: &[usize],
+    rng: &mut Rng,
+    step: u64,
+    rank: usize,
+    size: usize,
+) -> Vec<u8> {
+    let ids = block(states.len(), rank, size);
+    let mut packet = b"NRSW\x01".to_vec();
+    for value in [
+        m.fingerprint,
+        step,
+        rank as u64,
+        ids.start as u64,
+        ids.end as u64,
+    ] {
+        put(&mut packet, value);
+    }
+    rng.skip_uniforms(ids.start);
+    for id in ids.clone() {
+        let mut local = [states[id]];
+        if m.change_state(0, &mut local, rng) {
+            put(&mut packet, id as u64);
+        }
+    }
+    rng.skip_uniforms(states.len() - ids.end);
+    seal(&mut packet);
+    packet
+}
+
+fn distributed_switch(
+    m: &Model,
+    states: &mut [usize],
+    rng: &mut Rng,
+    step: u64,
+    team: &mut dyn Exchange,
+) -> Result<Vec<bool>> {
+    let size = team.size();
+    let local = switch_packet(m, states, rng, step, team.rank(), size);
+    let packets = team.gather(&local)?;
+    if packets.len() != size {
+        return Err("missing state decisions".into());
+    }
+    let mut skip = vec![false; states.len()];
+    for (rank, packet) in packets.iter().enumerate() {
+        let ids = block(states.len(), rank, size);
+        let mut rows = checked(packet)?
+            .strip_prefix(b"NRSW\x01")
+            .ok_or("bad decision packet")?;
+        for expected in [
+            m.fingerprint,
+            step,
+            rank as u64,
+            ids.start as u64,
+            ids.end as u64,
+        ] {
+            if take(&mut rows)? != expected {
+                return Err("misrouted state decisions".into());
+            }
+        }
+        let mut next = ids.start;
+        while !rows.is_empty() {
+            let i = usize::try_from(take(&mut rows)?).map_err(|_| "decision ID overflow")?;
+            if i < next || i >= ids.end {
+                return Err("unordered state decisions".into());
+            }
+            skip[i] = true;
+            next = i + 1;
+        }
+    }
+    for (label, &changed) in states.iter_mut().zip(&skip) {
+        if changed {
+            *label ^= 1;
+        }
+    }
+    Ok(skip)
+}
+
 fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
     if !population::variable(s.model) && s.next_id != s.population() as u64 {
         return Err(
@@ -222,10 +326,16 @@ impl<'a> Resident<'a> {
         Ok(result)
     }
 
-    fn advance_fixed(&mut self) -> Result<()> {
+    fn advance_fixed(&mut self, team: &mut dyn Exchange) -> Result<()> {
         let m = self.model;
         let mut skip = Vec::new();
-        if !m.rules.changes.is_empty() {
+        if team.size() > 1
+            && self.labels.len() == 1
+            && self.labels[0].len() >= 4096
+            && binary_switch(m)
+        {
+            skip = distributed_switch(m, &mut self.labels[0], &mut self.rng, self.step, team)?;
+        } else if !m.rules.changes.is_empty() {
             for (kind, t) in m.templates.iter().enumerate() {
                 if self.labels[kind].is_empty() {
                     skip.resize(skip.len() + t.copies, false);
@@ -250,9 +360,14 @@ impl<'a> Resident<'a> {
                 if self.groups.linked(id) || !skip.is_empty() && skip[id] {
                     continue;
                 }
-                let motion = crate::simulation::sample_motion(t, m.dt, &mut self.rng);
                 if let Some((i, p)) = p {
-                    motions.push(i, p, motion)?;
+                    motions.push(
+                        i,
+                        p,
+                        crate::simulation::sample_motion(t, m.dt, &mut self.rng),
+                    )?;
+                } else {
+                    self.rng.skip_motion(t.d, t.dr);
                 }
             }
         }
@@ -273,7 +388,7 @@ impl<'a> Resident<'a> {
                 self.rank,
             )?;
         } else {
-            self.advance_fixed()?;
+            self.advance_fixed(team)?;
         }
         self.step += 1;
         let mut leaving = Vec::new();
@@ -434,6 +549,63 @@ pub(super) fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+    struct Decisions(Vec<Vec<u8>>);
+    impl Exchange for Decisions {
+        fn rank(&self) -> usize {
+            0
+        }
+        fn size(&self) -> usize {
+            self.0.len()
+        }
+        fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>> {
+            assert_eq!(self.0[0], local);
+            Ok(self.0.clone())
+        }
+    }
+
+    #[test]
+    fn partitioned_decisions_keep_serial_labels_and_rng() {
+        let mut m =
+            Model::load("../sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp")
+                .unwrap();
+        assert!(binary_switch(&m));
+        // Exercise both outcomes without requiring a rare stochastic hit.
+        m.rules.changes[0].probability = 0.37;
+        m.rules.changes[1].probability = 0.61;
+        let original: Vec<_> = (0..5003).map(|i| i % 2).collect();
+        let mut serial = Rng::new(42);
+        let mut expected = original.clone();
+        let changed: Vec<_> = expected
+            .iter_mut()
+            .map(|state| m.change_state(0, std::slice::from_mut(state), &mut serial))
+            .collect();
+        for size in [2, 3, 8] {
+            let mut team = Decisions(
+                (0..size)
+                    .map(|rank| {
+                        let mut rng = Rng::new(42);
+                        let msg = switch_packet(&m, &original, &mut rng, 3, rank, size);
+                        assert_eq!(rng.next, serial.next);
+                        assert_eq!(rng.words, serial.words);
+                        msg
+                    })
+                    .collect(),
+            );
+            let mut states = original.clone();
+            let mut rng = Rng::new(42);
+            assert_eq!(
+                distributed_switch(&m, &mut states, &mut rng, 3, &mut team).unwrap(),
+                changed
+            );
+            assert_eq!(states, expected);
+            team.0[1].pop();
+            let mut states = original.clone();
+            assert!(distributed_switch(&m, &mut states, &mut Rng::new(42), 3, &mut team).is_err());
+            assert_eq!(states, original);
+        }
+        m.rules.changes.pop();
+        assert!(!binary_switch(&m));
+    }
     struct Replay {
         rank: usize,
         expected: Vec<Vec<u8>>,
