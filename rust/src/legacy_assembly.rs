@@ -102,7 +102,7 @@ impl Model {
             || self.compartment.is_some()
             || self.before_add.is_some()
             || (self.changing_assembly() && !multi)
-            || self.cluster_overlap
+            || (self.cluster_overlap && !multi)
             || self.templates.iter().enumerate().any(|(k, t)| {
                 t.copies == 0
                     || t.planar
@@ -849,7 +849,7 @@ pub(super) fn import<'a, 'b>(
         || index(parameter("numTotalSpecies")?)? != model.serial_species_count() + a.products.len()
         || index(parameter("numComplexs")?)? != n
         || index(parameter("numTotalUnits")?)? != units
-        || parameter("clusterOverlapCheck")? != "0"
+        || parameter("clusterOverlapCheck")? != if model.cluster_overlap { "1" } else { "0" }
         || !close(
             finite(parameter("ifaceOverlapSepLimit")?)?,
             model.serial_assembly_separation(),

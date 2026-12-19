@@ -6678,7 +6678,7 @@ mod multi_anchor {
             "legacy_partial4" | "legacy_partial9" | "legacy_held10" => prepare("legacy_held1"),
             _ => prepare(name),
         };
-        if name.contains("partial") {
+        if name.contains("partial") && !name.starts_with("cluster_") {
             let mut text = fs::read_to_string(tmp.input()).unwrap();
             let key = "offRatekb = 0";
             let sites: Vec<_> = text.match_indices(key).take(3).map(|(i, _)| i).collect();
@@ -6697,7 +6697,14 @@ mod multi_anchor {
             .with_serial_neighbors()
             .unwrap();
         let file = |step, ext| {
-            Path::new("tests/fixtures/serial_anchor").join(format!("{name}-{step}.{ext}"))
+            let dir = if name.starts_with("cluster_") {
+                "serial_cluster"
+            } else {
+                "serial_anchor"
+            };
+            Path::new("tests/fixtures")
+                .join(dir)
+                .join(format!("{name}-{step}.{ext}"))
         };
         let mut stock =
             Simulation::import_cpp_with_rng(&model, file(n, "txt"), file(n, "bin")).unwrap();
@@ -6764,6 +6771,8 @@ mod multi_anchor {
         serial_step("legacy_held10", 4, "2 3 5", "3 3 5 4");
         serial_step("legacy_partial9", 8, "3 4 5 3", "2 4 5");
         serial_step("legacy_partial4", 8, "2 4 3", "1 4");
+        serial_step("cluster_held10", 4, "2 3 5", "3 3 5 4");
+        serial_step("cluster_partial4", 8, "2 4 3", "1 4");
     }
 
     #[test]
@@ -6802,28 +6811,48 @@ mod multi_anchor {
     }
 
     #[test]
-    fn serial_anchor_refuses_cluster_and_changed_population() {
-        for name in ["cluster_random", "legacy_random"] {
+    fn serial_anchor_cluster_flag_must_match_model() {
+        serial_step("cluster_escape2", 1, "1 3", "0");
+        for (name, folder, flag) in [
+            ("cluster_escape2", "serial_cluster", 1),
+            ("legacy_held1", "serial_anchor", 0),
+        ] {
             let tmp = prepare(name);
-            if name == "legacy_random" {
-                let text = fs::read_to_string(tmp.input()).unwrap();
-                let (prefix, _) = text.rsplit_once("onRate3Dka = ").unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let file = format!("tests/fixtures/{folder}/{name}-1.txt");
+            Simulation::import_cpp(&model, &file, 123).unwrap();
+            let src = fs::read_to_string(file).unwrap();
+            let key = format!("clusterOverlapCheck = {flag}");
+            assert!(src.contains(&key));
+            for bad in [1 - flag, 2] {
+                let path = tmp.0.join("bad.dat");
                 fs::write(
-                    tmp.input(),
-                    format!("{prefix}onRate3Dka = 1e10\nend reactions\n"),
+                    &path,
+                    src.replace(&key, &format!("clusterOverlapCheck = {bad}")),
                 )
                 .unwrap();
+                assert!(Simulation::import_cpp(&model, path, 123).is_err());
             }
-            let model = Model::load(tmp.input()).unwrap();
-            let mut sim = Simulation::new(&model, 123).unwrap();
-            if name == "legacy_random" {
-                sim.step().unwrap();
-                assert_eq!(sim.population(), 0);
-            }
-            let out = tmp.0.join("bad");
-            assert!(sim.run_to_with_cpp(2, &out).is_err());
-            assert!(!out.exists());
         }
+    }
+
+    #[test]
+    fn serial_anchor_refuses_empty_population() {
+        let tmp = prepare("legacy_random");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let (prefix, _) = text.rsplit_once("onRate3Dka = ").unwrap();
+        fs::write(
+            tmp.input(),
+            format!("{prefix}onRate3Dka = 1e10\nend reactions\n"),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.population(), 0);
+        let out = tmp.0.join("bad");
+        assert!(sim.run_to_with_cpp(2, &out).is_err());
+        assert!(!out.exists());
     }
 
     #[test]

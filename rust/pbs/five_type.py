@@ -139,7 +139,7 @@ def check_case(run, cpp, name, starts, scratch):
     dest = scratch / name
     dest.mkdir()
     seed = next((name[len(p):] for p in ("seed", "surface") if name.startswith(p)), "123")
-    multi = name.startswith(("legacy_", "small_"))
+    multi = name.startswith(("legacy_", "small_", "cluster_"))
     if multi:
         seed = name.split("_")[1].removeprefix("held").removeprefix("escape").removeprefix("partial")
         if not seed.isdigit():
@@ -242,8 +242,8 @@ def check_case(run, cpp, name, starts, scratch):
 
 def main(run, cpp, expected=35):
     names = sorted(p.name for p in (run / "source").iterdir() if (p / "cpp.inp").is_file())
-    require(expected in (19, 22, 35, 90) and len(names) == expected, names)
-    starts = range(1, 10) if expected == 90 else (1, 2, 5)
+    require(expected in (19, 22, 23, 35, 90) and len(names) == expected, names)
+    starts = range(1, 10) if expected in (23, 90) else (1, 2, 5)
 
     def trial(name):
         if expected == 90:

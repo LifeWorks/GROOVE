@@ -3,12 +3,16 @@ from pathlib import Path
 import sys
 
 
-def extract(original, extra, dest):
+def extract(original, extra, dest, cluster=False):
     dest.mkdir(parents=True, exist_ok=True)
     (dest / ".gitattributes").write_text("*.txt binary\n*.bin binary\n")
-    for source, name, step in [(original, "legacy_held1", 1), (original, "small_escape2", 1),
+    cases = [(original, "legacy_held1", 1), (original, "small_escape2", 1),
                                (extra, "legacy_held10", 4), (extra, "legacy_partial9", 8),
-                               (extra, "legacy_partial4", 8), (extra, "small_partial1", 4)]:
+                               (extra, "legacy_partial4", 8), (extra, "small_partial1", 4)]
+    if cluster:
+        cases = [(original, "cluster_held10", 4), (original, "cluster_partial4", 8),
+                 (original, "cluster_escape2", 1)]
+    for source, name, step in cases:
         src = source / name
         pairs = src / "RESTARTS"
         for n in (step, step+1):
@@ -26,4 +30,7 @@ def extract(original, extra, dest):
 
 
 if __name__ == "__main__":
-    extract(*map(Path, sys.argv[1:]))
+    if sys.argv[1:2] == ["--cluster"]:
+        extract(Path(sys.argv[2]), None, Path(sys.argv[3]), cluster=True)
+    else:
+        extract(*map(Path, sys.argv[1:]))

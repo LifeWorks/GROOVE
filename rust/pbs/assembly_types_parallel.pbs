@@ -43,6 +43,7 @@ if [[ -n ${DIMERS_JOB:-} ]];then
     diff -qr "$root/$inputs/source/rust/src" "$root/$HYBRID_JOB/source/rust/src"
     mapfile -t cases < <(awk '$2==1 && $3==0 {print $1}' "$root/$inputs/results.tsv")
     expected=20
+    if [[ -d $root/$inputs/source/cluster_held10 ]];then expected=23;fi
     if [[ -d $root/$inputs/source/legacy_held1 ]];then expected=22;fi
     if [[ -d $root/$inputs/source/legacy_partial9 ]];then expected=90;fi
     if [[ -d $root/$inputs/source/arm1held_2 ]];then expected=37;fi
