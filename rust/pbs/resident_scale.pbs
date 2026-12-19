@@ -29,6 +29,30 @@ dir="$ref/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
 cp "$dir/A.mol" .
 sed -e 's/A:108/A:65536/' -e 's/144.22/1800.0/g' "$dir/uni_reverse.inp" >large.inp
 grep -q A:65536 large.inp
+# Force frequent decisions and uneven rank blocks across a native restart.
+sed -e 's/A:65536/A:5003/' -e 's/rate = 20.12 /rate = 4500000 /' \
+    -e 's/rate = 10\. /rate = 9000000 /' large.inp >switch.inp
+test "$(grep -c '00000 ' switch.inp)" = 2
+mpi_switch() {
+    local ranks=$1 threads=$2 exe=$3
+    shift 3
+    export RAYON_NUM_THREADS=$threads
+    timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads" \
+        --bind-to core --mca pml ob1 --mca btl self,vader -np "$ranks" \
+        "$bin/nerdss-rs-$exe" -f switch.inp --resident-motion "$@"
+}
+"$bin/nerdss-rs" -f switch.inp -s 123 --until 19 --out prefix
+"$bin/nerdss-rs" -f switch.inp -r prefix/restart.rsdat --until 39 --out suffix
+mpi_switch 3 1 mpi -s 123 --until 19 --out mpi3
+diff -qr prefix mpi3
+mpi_switch 2 2 hybrid -r mpi3/restart.rsdat --until 39 --out hybrid2
+diff -qr suffix hybrid2
+mpi_switch 2 2 hybrid -s 123 --until 19 --out first2
+diff -qr prefix first2
+mpi_switch 4 1 mpi -r first2/restart.rsdat --until 39 --out mpi4
+diff -qr suffix mpi4
+echo "Uneven switch partitions and both restart directions passed"
+if [[ ${CHECK_ONLY:-0} == 1 ]];then exit 0;fi
 old="$root/${BASE_JOB:-315610.bcm11}"
 test "$(tail -1 "$old/job.log")" = exit=0
 sha256sum "$old"/cargo/release/nerdss-rs-{mpi,hybrid} "$bin"/nerdss-rs{,-mpi,-hybrid}

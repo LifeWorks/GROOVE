@@ -19,8 +19,9 @@ sha256sum "$ref/bin/nerdss" rust/pbs/{free_sphere.py,point_reference.py,extract.
 ulimit -c 0
 # In the no-surface case the serial program stops after frame zero.
 # Skip its implicit-only lookup when the implicit surface is absent.
-sed '/^            for (int RS3Dindex = 0; RS3Dindex < 100; RS3Dindex++) {/s/for (/if (membraneObject.implicitLipid) for (/' EXEs/nerdss.cpp >"$run/nerdss.cpp"
-diff -u EXEs/nerdss.cpp "$run/nerdss.cpp" >"$run/guard.diff" || test "$?" -eq 1
+git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
+sed '/^            for (int RS3Dindex = 0; RS3Dindex < 100; RS3Dindex++) {/s/for (/if (membraneObject.implicitLipid) for (/' "$run/stock.cpp" >"$run/nerdss.cpp"
+diff -u "$run/stock.cpp" "$run/nerdss.cpp" >"$run/guard.diff" || test "$?" -eq 1
 test "$(grep -c '^+ ' "$run/guard.diff")" = 1
 cat "$run/guard.diff"
 g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) "$run/nerdss.cpp" "$ref"/obj/*/*.o $(gsl-config --libs) -o "$run/nerdss"

@@ -15,7 +15,7 @@ hostname
 git -C "$root" rev-parse HEAD
 g++ --version
 gsl-config --version
-for item in src include EXEs Makefile; do ln -s "$root/$item" .; done
+git -C "$root" archive 8159fc9 src include EXEs Makefile | tar -xf -
 make -j2 serial CFLAGS=-O0 >build.log 2>&1
 for case in unimolecular_reverse create_destroy; do
     mkdir "$case"

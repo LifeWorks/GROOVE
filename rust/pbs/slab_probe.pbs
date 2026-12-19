@@ -23,11 +23,12 @@ slab="$root/$SLAB_JOB"
 grep -Fq "$(sha256sum "$ref/bin/nerdss")" "$slab/job.log"
 cp rust/pbs/{slab_probe.pbs,compare_short.py} "$run/"
 git rev-parse HEAD
-sha256sum EXEs/nerdss.cpp "$ref/bin/nerdss"
+git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
+sha256sum "$run/stock.cpp" "$ref/bin/nerdss"
 python3 - "$run/main.cpp" <<'PY'
 from pathlib import Path
 import sys
-s = Path("EXEs/nerdss.cpp").read_text()
+s = Path(sys.argv[1]).with_name("stock.cpp").read_text()
 needle = "    // Now we have to check for overlap!!!"
 if s.count(needle) != 1:
     raise ValueError("serial loop changed")

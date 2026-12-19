@@ -44,7 +44,8 @@ objects=()
 for obj in "$ref"/obj/*/*.o; do
     if [[ "$obj" != */associate_ImplicitLipid_sphere.o ]]; then objects+=("$obj");fi
 done
-g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) EXEs/nerdss.cpp "$run/associate_ImplicitLipid_sphere.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/nerdss"
+git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
+g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) "$run/stock.cpp" "$run/associate_ImplicitLipid_sphere.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/nerdss"
 for name in small-cycle large-cycle; do
     mkdir "$run/$name"
     cp "$rod/$name"/{cpp.inp,start.txt,*.mol} "$run/$name"

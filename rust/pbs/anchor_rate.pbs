@@ -33,7 +33,8 @@ objects=()
 for obj in "$ref"/obj/*/*.o;do
     if [[ $obj != */reactions/functions_implicitlipid.o ]];then objects+=("$obj");fi
 done
-g++ -std=c++0x -O0 -Iinclude EXEs/nerdss.cpp "$run/trace.cpp" "${objects[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
+g++ -std=c++0x -O0 -Iinclude "$run/stock.cpp" "$run/trace.cpp" "${objects[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
 cd "$run"
 # Rebuild the four stock controls when only the standard suite is retained.
 # Accept its original 1000 rate and the earlier 10000000 stress inputs.

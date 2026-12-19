@@ -33,7 +33,8 @@ objs=()
 for obj in "$ref"/obj/*/*.o;do
     if [[ $obj != */"$base.o" ]];then objs+=("$obj");fi
 done
-g++ -std=c++0x -O0 -Iinclude EXEs/nerdss.cpp "$run/source/trace.cpp" "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
+g++ -std=c++0x -O0 -Iinclude "$run/stock.cpp" "$run/source/trace.cpp" "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
 cd "$run/source"
 cargo build --offline --locked --release -j1 --bin nerdss-rs
 python3 -B -u rust/pbs/cluster_retry.py "$run" "$ref/bin/nerdss" "$root/$CLUSTER_JOB" "$root/$MULTI_JOB"

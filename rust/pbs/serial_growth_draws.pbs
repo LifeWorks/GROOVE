@@ -28,7 +28,8 @@ cd "$run/source"
 sed -i '/let draw = scan.draw(.*trial.rng);/a\                if trial.iteration==165 { if let Visit::Reaction([a,b], _, _) = visit {eprintln!("DRAW {} {} {:.17}", i, if a.particle.0 == i as u64 {b.particle.0} else {a.particle.0}, draw);} }' rust/src/assembly.rs
 cargo build -j1 --locked --offline --bin nerdss-rs
 cd "$ref"
-sed '/bool willReact{determine_if_reaction_occurs/i\        std::cerr << "STEP " << simItr << std::endl;' EXEs/nerdss.cpp >"$run/source/main.cpp"
+git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
+sed '/bool willReact{determine_if_reaction_occurs/i\        std::cerr << "STEP " << simItr << std::endl;' "$run/stock.cpp" >"$run/source/main.cpp"
 sed '/double rand1 { rand_gsl64() };/a\        std::cerr.precision(17); std::cerr << "DRAW " << mol.index << " " << mol.crossbase[crossMolItr] << " " << rand1 << std::endl;' \
     src/reactions/determine_if_reaction_occurs.cpp >"$run/source/draws.cpp"
 objects=()

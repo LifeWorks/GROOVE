@@ -21,7 +21,8 @@ sha256sum "$ref/bin/nerdss"
 # The serial reader restores box dimensions but leaves both x bounds at
 # zero. Keep an unmodified A/B control, then isolate only this discrepancy.
 if [[ "${CONTROL_ONLY:-0}" != 1 ]]; then
-    src=src/io/read_restart.cpp
+    src="$run/stock_reader.cpp"
+    git show 8159fc9:src/io/read_restart.cpp >"$src"
     sed '/membraneObject.waterBox.volume = membraneObject.waterBox.x /a\            membraneObject.waterBox.xLeft = -membraneObject.waterBox.x / 2.0;\n            membraneObject.waterBox.xRight = membraneObject.waterBox.x / 2.0;' "$src" >"$run/reader.cpp"
     diff -u "$src" "$run/reader.cpp" >"$run/reader.diff" || test "$?" -eq 1
     test "$(grep -c '^+ ' "$run/reader.diff")" = 2
@@ -30,7 +31,8 @@ if [[ "${CONTROL_ONLY:-0}" != 1 ]]; then
     for obj in "$ref"/obj/*/*.o; do
         if [[ "$obj" != */io/read_restart.o ]]; then objects+=("$obj"); fi
     done
-    g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) EXEs/nerdss.cpp "$run/reader.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/reader"
+    git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
+    g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) "$run/stock.cpp" "$run/reader.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/reader"
 fi
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/population_export.pbs "$run/source"
 cp -R rust/src "$run/source/rust"

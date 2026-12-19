@@ -19,7 +19,8 @@ exchange="$root/${EXCHANGE_JOB:?}"
 test "$(tail -1 "$exchange/job.log")" = exit=0
 grep -Fq "$(sha256sum "$base/bin/nerdss")" "$exchange/job.log"
 git rev-parse HEAD
-cp rust/pbs/v17_reader.{py,pbs} EXEs/nerdss.cpp "$run"
+cp rust/pbs/v17_reader.{py,pbs} "$run"
+git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/nerdss.cpp"
 python3 -B "$run/v17_reader.py" instrument
 g++ -std=c++0x -O0 -Iinclude "$run/adapter.cpp" "$base"/obj/*/*.o -lgsl -lgslcblas -lm -o "$run/reader"
 cd "$run"
