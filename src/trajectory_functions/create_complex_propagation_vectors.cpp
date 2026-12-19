@@ -59,6 +59,34 @@ void create_complex_propagation_vectors(const Parameters& params, Complex& targC
     bool isInsideCompartment = molTemplateList[index].insideCompartment;
     reflect_traj_complex_rad_rot(params, moleculeList, targCom, membraneObject, RS3Dinput, isInsideCompartment);
 
+    // Transfers change type before diffusion. An exterior monomer that
+    // retained its type must remain outside even if the transfer site is
+    // far from the boundary. Its sites can straddle the sphere.
+    if (membraneObject.hasCompartment && targCom.memberList.size() == 1
+        && molTemplateList[index].outsideCompartment) {
+        Coord proposed = targCom.comCoord + targCom.trajTrans;
+        const double r = proposed.get_magnitude();
+        const double radius = membraneObject.compartmentR;
+        if (r < radius) {
+            // Reject only the translation at the singular origin or if
+            // a deep overshoot can put the reflected pose past a box wall.
+            if (r == 0.0) {
+                targCom.trajTrans.zero_crds();
+                return;
+            }
+            const double scale = (2.0 * radius - r) / r;
+            Coord mirrored { proposed.x * scale, proposed.y * scale, proposed.z * scale };
+            const auto& box = membraneObject.waterBox;
+            if (std::abs(mirrored.x) + targCom.radius > box.x / 2.0
+                || std::abs(mirrored.y) + targCom.radius > box.y / 2.0
+                || std::abs(mirrored.z) + targCom.radius > box.z / 2.0) {
+                targCom.trajTrans.zero_crds();
+            } else {
+                targCom.trajTrans = Vector(mirrored - targCom.comCoord);
+            }
+        }
+    }
+
     // // Create Gaussian distributed random translational motion
     // targCom.trajTrans.x = sqrt(2.0 * params.timeStep * targCom.D.x) * GaussV();
     // targCom.trajTrans.y = sqrt(2.0 * params.timeStep * targCom.D.y) * GaussV();

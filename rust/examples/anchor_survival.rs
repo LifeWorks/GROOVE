@@ -7,6 +7,8 @@ use std::{
 
 fn main() {
     let seed: u32 = env::args().nth(1).unwrap().parse().unwrap();
+    let end: usize = env::args().nth(2).map_or(30000, |v| v.parse().unwrap());
+    assert!(end > 0 && end.is_multiple_of(5000));
     let model = Model::load("model.inp")
         .unwrap()
         .with_serial_neighbors()
@@ -19,7 +21,7 @@ fn main() {
     let mut bins = BTreeMap::<_, usize>::new();
     let mut edits = BTreeMap::<_, usize>::new();
     let mut groups = BTreeMap::<_, usize>::new();
-    for step in 1..=30000 {
+    for step in 1..=end {
         let linked: BTreeSet<_> = sim
             .links()
             .flat_map(|(a, b)| [a.particle.0, b.particle.0])
@@ -85,11 +87,21 @@ fn main() {
             .or_default() += 1;
         live = now;
         if step % 5000 == 0 {
+            use std::fmt::Write;
             let state = sim.snapshot();
+            let mut ages = format!("{seed} {step} {cursor}\n");
+            for (id, start) in &bound {
+                writeln!(ages, "body {id} {start}").unwrap();
+            }
+            for (ep, start) in &sites {
+                writeln!(ages, "site {} {} {start}", ep.particle.0, ep.site).unwrap();
+            }
+            fs::write(format!("{step}.ages"), ages).unwrap();
+            fs::write(format!("{step}.rsdat"), &state).unwrap();
             fs::write("resume.rsdat", &state).unwrap();
             let mut other = Simulation::restore(&model, "resume.rsdat").unwrap();
             assert!(other.snapshot() == state);
-            if step < 30000 {
+            if step < end {
                 let mut probe = sim.clone();
                 for _ in 0..8 {
                     probe.step().unwrap();
@@ -100,10 +112,10 @@ fn main() {
         }
     }
     for start in sites.values() {
-        println!("site\t{seed}\t{start}\t{}\t0", 30001 - start);
+        println!("site\t{seed}\t{start}\t{}\t0", end + 1 - start);
     }
     for start in bound.values() {
-        println!("age\t{seed}\t{start}\t{}\t0", 30001 - start);
+        println!("age\t{seed}\t{start}\t{}\t0", end + 1 - start);
     }
     for ((block, n, b), k) in bins {
         println!("population\t{seed}\t{block}\t{n}\t{b}\t{k}");

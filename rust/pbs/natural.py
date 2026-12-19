@@ -89,10 +89,10 @@ def trial(args):
     return result.returncode,rows
 
 
-def aggregate_traces(run):
+def aggregate_traces(run, first, end):
     from collections import Counter
     bins = Counter()
-    for seed in range(1,17):
+    for seed in range(first, first+16):
         replay = False
         windows = 0
         with (run/str(seed)/"trace").open() as f:
@@ -111,7 +111,7 @@ def aggregate_traces(run):
                     hit,moved = map(int,values)
                     assert 1 <= hit <= moved <= members
                     bins[seed,"retry",hit,moved] += 1
-        assert windows == 5 and not replay
+        assert windows == end//5000 - 1 and not replay
     with (run/"turnover.tsv").open("w") as f:
         print("seed","event","largest","substeps_or_redrawn","count",sep="\t",file=f)
         for key,count in sorted(bins.items()):
@@ -121,7 +121,7 @@ def aggregate_traces(run):
 if sys.argv[1:] == ["instrument-turnover"]:
     instrument(True)
 elif sys.argv[1] == "aggregate":
-    aggregate_traces(Path(sys.argv[2]))
+    aggregate_traces(Path(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]))
 elif sys.argv[1:] == ["instrument"]:
     instrument()
 else:

@@ -27,6 +27,50 @@ def staged(path, text, rng, model=None, reason=None):
     return path
 
 
+def closed_wall(src,folder,args,original):
+    def frames(path):
+        lines=path.read_text().splitlines()
+        assert len(lines)%10==0
+        result={}
+        for k in range(0,len(lines),10):
+            step=int(lines[k+1].split()[-1])
+            pose=lines[k+2:k+10]
+            assert sum(float(x)**2 for x in pose[0].split()[1:]) >= (400-1e-6)**2
+            result[step]=pose
+        return result
+
+    execute(folder,[*args,"--import-cpp",src/"RESTARTS/restart1.dat",
+                    "--cpp-rng",src/"RESTARTS/rng_state1","--out",folder/"closed"])
+    reference=frames(folder/"closed/trajectory.xyz")
+    assert frames(original/"DATA/trajectory.xyz")=={i:reference[i] for i in range(2,11)}
+    # The patched reader must accept every corrected frame, including
+    # the four previously rejected ones, and preserve the RNG stream.
+    for i in range(2,11):
+        execute(folder,[*args,"--import-cpp",original/f"RESTARTS/restart{i}.dat",
+                        "--cpp-rng",original/f"RESTARTS/rng_state{i}",
+                        "--until",str(i),"--out",folder/f"check-{i}"])
+    with (run/"wall.tsv").open("w") as out:
+        print("seed","frames","minimum_radius",sep="\t",file=out)
+        for seed in (1,17,123,4096):
+            dest=folder/f"seed-{seed}"
+            dest.mkdir()
+            for mol in src.glob("*.mol"):
+                shutil.copy(mol,dest)
+            inp=dest/"wall.inp"
+            inp.write_text((src/"cpp.inp").read_text().replace("nItr = 11","nItr = 501")
+                           .replace("checkPoint = 1","checkPoint = 50"))
+            opts=["-f",inp,"-c",src/"start.txt","-s",str(seed)]
+            execute(dest,[cpp,*opts])
+            execute(dest,[rust,*opts,"--serial-neighbors","--out","rs"])
+            a,b=frames(dest/"DATA/trajectory.xyz"),frames(dest/"rs/trajectory.xyz")
+            assert sorted(a)==list(range(501)) and a==b, (seed,next((k for k in a if a[k]!=b[k]),None))
+            for i in range(50,501,50):
+                fn=f"RESTARTS/rng_state{i}"
+                assert (dest/fn).read_bytes()==(dest/"rs"/fn).read_bytes()
+            print(seed,len(a),min(sum(float(x)**2 for x in p[0].split()[1:])**.5
+                                  for p in a.values()),sep="\t",file=out,flush=True)
+
+
 def check(src, legacy):
     folder = run/"results"/src.name
     folder.mkdir()
@@ -49,10 +93,11 @@ def check(src, legacy):
         for path in [original,converted]+([reload] if i>2 else []):
             f=f"RESTARTS/rng_state{i}"
             assert (src/f).read_bytes()==(path/f).read_bytes(),(path,i)
-    if src.name!="outside3":
-        execute(folder,[*args,"--import-cpp",second,"--cpp-rng",original/"RESTARTS/rng_state2",
-                        "--until","3","--out",folder/"back"])
-        assert (folder/"back/rng_state").read_bytes()==(data/"rng_state3").read_bytes()
+    execute(folder,[*args,"--import-cpp",second,"--cpp-rng",original/"RESTARTS/rng_state2",
+                    "--until","3","--out",folder/"back"])
+    assert (folder/"back/rng_state").read_bytes()==(data/"rng_state3").read_bytes()
+    if src.name=="outside3":
+        closed_wall(src,folder,args,original)
     if src.name=="inside":
         staged(folder/"missing",first,rng,reason="legacy file needs")
         bad=folder/"mismatch.inp"

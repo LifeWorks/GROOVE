@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N groove-plane
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:35:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export TMPDIR="$run/tmp" LC_ALL=C
+wide="$root/${PLANE_JOB:-315620.bcm11}"
+cpp="$root/${SOURCE_JOB:-311340.bcm11}/bin/nerdss"
+rust="$root/${BUILD_JOB:-315639.bcm11}/cargo/release/nerdss-rs"
+grep -Fq "$(sha256sum "$cpp")" "$wide/job.log"
+cp "$wide/plane/"{*.mol,cpp.inp} rust/pbs/plane_long.{py,pbs} "$run/source/"
+cd "$run/source"
+sed -i -e 's/nItr = 4$/nItr = 101/' -e 's/checkPoint = 1$/checkPoint = 10/' \
+       -e 's/restartWrite = 3$/restartWrite = 100/' cpp.inp
+sha256sum * "$cpp" "$rust"
+python3 -B -u plane_long.py "$run" "$cpp" "$rust"

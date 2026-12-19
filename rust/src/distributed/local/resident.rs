@@ -38,22 +38,33 @@ fn checked(data: &[u8]) -> Result<&[u8]> {
     Ok(body)
 }
 
-// A reversible binary site with one outgoing rule per state always
-// consumes exactly one uniform per particle. Divide that serial range
-// by ID independently of pose ownership. Only the chosen IDs are shared.
-fn binary_switch(m: &Model) -> bool {
+// Exactly one outgoing rule per state consumes one uniform per ID.
+// Receivers apply accepted IDs without repeating the decisions.
+fn switch_targets(m: &Model) -> Option<Vec<usize>> {
     let [t] = m.templates.as_slice() else {
-        return false;
+        return None;
     };
-    let rules = &m.rules.changes;
-    t.sites.len() == 1
-        && t.sites[0].states.len() == 2
-        && rules.len() == 2
-        && (0..2).all(|s| {
-            rules
-                .iter()
-                .any(|c| c.from.state == Some(s) && c.to == 1 - s)
-        })
+    let [site] = t.sites.as_slice() else {
+        return None;
+    };
+    let n = site.states.len();
+    if n < 2 || m.rules.changes.len() != n {
+        return None;
+    }
+    let mut targets = vec![None; n];
+    for rule in &m.rules.changes {
+        if rule.from.kind != 0
+            || rule.from.site != 0
+            || rule.to >= n
+            || targets
+                .get_mut(rule.from.state?)?
+                .replace(rule.to)
+                .is_some()
+        {
+            return None;
+        }
+    }
+    targets.into_iter().collect()
 }
 
 fn block(n: usize, rank: usize, size: usize) -> Range<usize> {
@@ -72,7 +83,7 @@ fn switch_packet(
     size: usize,
 ) -> Vec<u8> {
     let ids = block(states.len(), rank, size);
-    let mut packet = b"NRSW\x01".to_vec();
+    let mut packet = b"NRSW\x02".to_vec();
     for value in [
         m.fingerprint,
         step,
@@ -89,20 +100,29 @@ fn switch_packet(
             put(&mut packet, id as u64);
         }
     }
-    rng.skip_uniforms(states.len() - ids.end);
+    // Only the last block reaches the end of the switch stream.
+    // Include its state in the existing all-gather. No suffix replay.
+    if rank + 1 == size {
+        for word in rng.words {
+            packet.extend_from_slice(&word.to_le_bytes());
+        }
+        put(&mut packet, rng.next as u64);
+    }
     seal(&mut packet);
     packet
 }
 
 fn distributed_switch(
     m: &Model,
+    targets: &[usize],
     states: &mut [usize],
     rng: &mut Rng,
     step: u64,
     team: &mut dyn Exchange,
 ) -> Result<Vec<bool>> {
     let size = team.size();
-    let local = switch_packet(m, states, rng, step, team.rank(), size);
+    let mut end = rng.clone();
+    let local = switch_packet(m, states, &mut end, step, team.rank(), size);
     let packets = team.gather(&local)?;
     if packets.len() != size {
         return Err("missing state decisions".into());
@@ -111,7 +131,7 @@ fn distributed_switch(
     for (rank, packet) in packets.iter().enumerate() {
         let ids = block(states.len(), rank, size);
         let mut rows = checked(packet)?
-            .strip_prefix(b"NRSW\x01")
+            .strip_prefix(b"NRSW\x02")
             .ok_or("bad decision packet")?;
         for expected in [
             m.fingerprint,
@@ -123,6 +143,21 @@ fn distributed_switch(
             if take(&mut rows)? != expected {
                 return Err("misrouted state decisions".into());
             }
+        }
+        if rank + 1 == size {
+            let (accepted, stream) = rows
+                .split_last_chunk::<{ WORDS * 4 + 8 }>()
+                .ok_or("short switch RNG")?;
+            rows = accepted;
+            let (words, cursor) = stream.split_at(WORDS * 4);
+            let expected = (rng.next + states.len() - 1) % WORDS + 1;
+            if cursor != (expected as u64).to_le_bytes() || words.iter().all(|&b| b == 0) {
+                return Err("invalid switch RNG".into());
+            }
+            for (w, bytes) in end.words.iter_mut().zip(words.as_chunks::<4>().0) {
+                *w = u32::from_le_bytes(*bytes);
+            }
+            end.next = expected;
         }
         let mut next = ids.start;
         while !rows.is_empty() {
@@ -136,9 +171,10 @@ fn distributed_switch(
     }
     for (label, &changed) in states.iter_mut().zip(&skip) {
         if changed {
-            *label ^= 1;
+            *label = targets[*label];
         }
     }
+    *rng = end;
     Ok(skip)
 }
 
@@ -329,12 +365,18 @@ impl<'a> Resident<'a> {
     fn advance_fixed(&mut self, team: &mut dyn Exchange) -> Result<()> {
         let m = self.model;
         let mut skip = Vec::new();
-        if team.size() > 1
-            && self.labels.len() == 1
-            && self.labels[0].len() >= 4096
-            && binary_switch(m)
-        {
-            skip = distributed_switch(m, &mut self.labels[0], &mut self.rng, self.step, team)?;
+        let partition = (team.size() > 1 && self.labels.len() == 1 && self.labels[0].len() >= 4096)
+            .then(|| switch_targets(m))
+            .flatten();
+        if let Some(targets) = partition {
+            skip = distributed_switch(
+                m,
+                &targets,
+                &mut self.labels[0],
+                &mut self.rng,
+                self.step,
+                team,
+            )?;
         } else if !m.rules.changes.is_empty() {
             for (kind, t) in m.templates.iter().enumerate() {
                 if self.labels[kind].is_empty() {
@@ -568,7 +610,7 @@ mod tests {
         let mut m =
             Model::load("../sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp")
                 .unwrap();
-        assert!(binary_switch(&m));
+        let targets = switch_targets(&m).unwrap();
         // Exercise both outcomes without requiring a rare stochastic hit.
         m.rules.changes[0].probability = 0.37;
         m.rules.changes[1].probability = 0.61;
@@ -585,8 +627,10 @@ mod tests {
                     .map(|rank| {
                         let mut rng = Rng::new(42);
                         let msg = switch_packet(&m, &original, &mut rng, 3, rank, size);
-                        assert_eq!(rng.next, serial.next);
-                        assert_eq!(rng.words, serial.words);
+                        let mut expected_cursor = Rng::new(42);
+                        expected_cursor.skip_uniforms(block(original.len(), rank, size).end);
+                        assert_eq!(rng.next, expected_cursor.next);
+                        assert_eq!(rng.words, expected_cursor.words);
                         msg
                     })
                     .collect(),
@@ -594,18 +638,72 @@ mod tests {
             let mut states = original.clone();
             let mut rng = Rng::new(42);
             assert_eq!(
-                distributed_switch(&m, &mut states, &mut rng, 3, &mut team).unwrap(),
+                distributed_switch(&m, &targets, &mut states, &mut rng, 3, &mut team).unwrap(),
                 changed
             );
             assert_eq!(states, expected);
+            assert_eq!(rng.words, serial.words);
+            assert_eq!(rng.next, serial.next);
+            let mut rng = Rng::new(42);
             team.0[1].pop();
             let mut states = original.clone();
-            assert!(distributed_switch(&m, &mut states, &mut Rng::new(42), 3, &mut team).is_err());
+            assert!(distributed_switch(&m, &targets, &mut states, &mut rng, 3, &mut team).is_err());
             assert_eq!(states, original);
+            assert_eq!(rng.words, Rng::new(42).words);
+            assert_eq!(rng.next, WORDS);
         }
         m.rules.changes.pop();
-        assert!(!binary_switch(&m));
+        assert!(switch_targets(&m).is_none());
     }
+    #[test]
+    fn three_state_switch_rejects_bad_cursor_without_commit() {
+        let mut m =
+            Model::load("../sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp")
+                .unwrap();
+        let mut extra = m.rules.changes.pop().unwrap();
+        extra.to = 2;
+        let mut from = extra.from;
+        from.state = Some(2);
+        m.rules.changes.push(extra);
+        m.rules.changes.push(crate::reaction::StateChange {
+            from,
+            to: 0,
+            rate: 1.,
+            probability: 0.5,
+        });
+        m.templates[0].sites[0].states.push("X".into());
+        let targets = switch_targets(&m).unwrap();
+        let mut serial = Rng::new(13);
+        serial.skip_uniforms(521);
+        let mut rng = serial.clone();
+        let mut states: Vec<_> = (0..5100).map(|i| i % 3).collect();
+        let mut expected = states.clone();
+        let mut team = Decisions(
+            (0..3)
+                .map(|r| switch_packet(&m, &states, &mut rng.clone(), 7, r, 3))
+                .collect(),
+        );
+        let valid = team.0[2].clone();
+        let n = valid.len();
+        team.0[2].truncate(n - 16);
+        put(&mut team.0[2], 0);
+        seal(&mut team.0[2]);
+        assert!(distributed_switch(&m, &targets, &mut states, &mut rng, 7, &mut team).is_err());
+        assert_eq!(states, expected);
+        assert_eq!(rng.next, serial.next);
+        assert_eq!(rng.words, serial.words);
+        team.0[2] = valid;
+        for state in &mut expected {
+            m.change_state(0, std::slice::from_mut(state), &mut serial);
+        }
+        distributed_switch(&m, &targets, &mut states, &mut rng, 7, &mut team).unwrap();
+        assert_eq!(states, expected);
+        assert_eq!(rng.words, serial.words);
+        assert_eq!(rng.next, serial.next);
+        m.rules.changes[2].from.state = Some(1);
+        assert!(switch_targets(&m).is_none());
+    }
+
     struct Replay {
         rank: usize,
         expected: Vec<Vec<u8>>,
