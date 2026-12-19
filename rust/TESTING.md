@@ -2823,3 +2823,55 @@ if the absolute difference exceeds one unit of the last printed place.
 The [saved report](reports/96f29ffdd333/README.md) records the one
 observed difference. The 60 sampled full-run frames are checked
 separately without this rounding allowance.
+
+## Long follow-up and two-host validation
+
+[Stage 9ax](reports/a8ac1ce55014/README.md) contains per-frame and
+per-run evidence. From the repository root the following small checks use
+only archived tables. Add `--local` to require the retained PBS outputs.
+
+```bash
+bash rust/reports/a8ac1ce55014/verify.sh
+cargo fmt --all --check
+cargo clippy --locked --offline --all-targets -j1 -- -D warnings
+```
+
+Run the simulations, trace extraction and timing on PBS. The defaults
+below use the original stock executable and object tree in `311340.bcm11`,
+the paired runs in `315633.bcm11`, legacy inputs in `312172.bcm11` and
+the plane model in `315620.bcm11`. Recreate those inputs with the
+[previous recipes](#natural-collisions-and-tx1) if needed. Substitute the
+corresponding job IDs via `SOURCE_JOB`, `PAIR_JOB`, `TRACE_JOB` and
+`PLANE_JOB`. The plane controls retain the `315639.bcm11` serial executable
+by default. Set `BUILD_JOB` to a successful hybrid build to check a newer
+solver. Use a clean build of the C++ reader for TX1.
+
+```bash
+qsub -q kevlishvili rust/pbs/first_divergence.pbs
+life=$(qsub -q kevlishvili -v END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+for script in rust/pbs/{anchor_window,trimer_scan}.pbs rust/reports/a8ac1ce55014/extract.pbs
+do
+    qsub -q kevlishvili -W depend=afterok:"$life" -v LIFE_JOB="$life" "$script"
+done
+qsub -q kevlishvili rust/pbs/tx1.pbs
+plane=$(qsub -q kevlishvili -l walltime=01:00:00 rust/pbs/plane_long.pbs)
+qsub -q kevlishvili -W depend=afterok:"$plane" -v PLANE_LONG_JOB="$plane" rust/pbs/plane_audit.pbs
+hybrid=$(qsub -q kevlishvili -l walltime=00:20:00 rust/pbs/hybrid.pbs)
+qsub -q kevlishvili -W depend=afterok:"$hybrid" -v HYBRID_JOB="$hybrid",BASE_JOB=315639.bcm11 rust/pbs/resident_nodes.pbs
+```
+
+The window checks expect the original seeds, model bytes and horizon.
+Use `FIRST_SEED` and `END_STEP` for other cohorts, with a positive multiple
+of 5,000 for the horizon. Each snapshot has a same-step `.ages` file
+containing the seed, iteration, next ID and open body and site intervals.
+The raw solver snapshot alone cannot recover the beginning of an interval.
+The branch scan changes only the random stream for one update. Run the
+`long_anchor_replays` unit test in the release validation job for seven
+single-step witnesses without the diagnostic build.
+
+The two-node job requests scatter placement and checks both host counts
+and binding. It selects the peer route for Open MPI TCP. Check `job.log`
+for `exit=0` and `results.tsv` for 27 measured runs. The comparison
+includes startup, simulation, output and shutdown. The stock trajectory
+comparison in `plane_long.pbs` and `plane_audit.pbs` records mismatches
+even when both jobs succeed. Inspect the tables before claiming parity.

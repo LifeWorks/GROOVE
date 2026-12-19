@@ -1,0 +1,77 @@
+#!/bin/bash
+#PBS -N groove-audit
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+src="$PWD/target/pbs/${PLANE_LONG_JOB:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+cp rust/pbs/plane_audit.pbs "$run/"
+cd "$run"
+# Independent cross-reader checks. The converted text leg is checked in plane_long.
+python3 -B - "$src" <<'PY'
+import sys
+from pathlib import Path
+from hashlib import sha256
+
+root=Path(sys.argv[1])
+
+def frames(file):
+    out={}
+    with file.open("rb") as f:
+        while (size:=f.readline()):
+            assert int(size)==46400
+            step=int(f.readline().split()[-1])
+            h=sha256()
+            for _ in range(int(size)):
+                line=f.readline()
+                assert line
+                h.update(line)
+            digest=h.digest()
+            assert out.setdefault(step,digest)==digest
+    return out
+
+def rows(file,step):
+    with file.open("rb") as f:
+        while (size:=f.readline()):
+            n=int(size)
+            found=int(f.readline().split()[-1])==step
+            data=[f.readline() for _ in range(n)]
+            if found:
+                return data
+    raise ValueError(step)
+
+stock=frames(root/"source/DATA/trajectory.xyz")
+assert set(stock)==set(range(101))
+with open("audit.tsv","w") as out:
+    print("split\tstep\trust_stock\tcpp_stock\trust_cpp\trng_rust_stock\trng_cpp_stock\trng_rust_cpp",file=out)
+    for n in (10,50,90):
+        rust,cpp=root/str(n)/"direct",root/str(n)/"original"
+        r=frames(rust/"trajectory.xyz")
+        c=frames(cpp/"DATA/trajectory.xyz")
+        assert set(r)==set(range(n,101)) and set(c)==set(range(n+1,101))
+        for i in range(n+1,101):
+            rng=['-']*3
+            if i%10==0:
+                x,y,z=[(d/f"RESTARTS/rng_state{i}").read_bytes() for d in (rust,cpp,root/"source")]
+                rng=[int(x==z),int(y==z),int(x==y)]
+            print(n,i,int(r[i]==stock[i]),int(c[i]==stock[i]),int(c[i]==r[i]),*rng,sep="\t",file=out)
+with open("coordinates.tsv","w") as out:
+    print("split\tstep\tchanged_rows\tfirst_row\tlabel\tmax_axis_nm\tcounts_match",file=out)
+    for n,i in [(10,15),(10,16),(10,17),(50,72),(50,90)]:
+        rust,cpp=root/str(n)/"direct",root/"source/DATA"
+        r,c=[rows(d/"trajectory.xyz",i) for d in (rust,cpp)]
+        different=[k for k,(a,b) in enumerate(zip(r,c)) if a!=b]
+        assert all(r[k].split()[0]==c[k].split()[0] for k in different)
+        delta=max(abs(float(a)-float(b)) for k in different
+                  for a,b in zip(r[k].split()[1:],c[k].split()[1:]))
+        def counts(d,offset):
+            return (d/"copy_numbers_time.dat").read_text().splitlines()[i-offset+1].split(",")[1:]
+        print(n,i,len(different),different[0],r[different[0]].split()[0].decode(),
+              f"{delta:.9g}",int(counts(rust,n)==counts(cpp,0)),sep="\t",file=out)
+PY

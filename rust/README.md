@@ -1476,7 +1476,7 @@ See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
 
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate the label, center, total number of bodies and pose.
 
-The serial executable sometimes lets a center cross a closed boundary without changing label. Rust reflects the center in that case. A forced exit also crashed the serial executable in a separate probe. Successful transfer and restart tests in Rust do not establish C++ parity for that event. The comparison covers ten steps, including the original population. Use PBS for a full run.
+Rebuild the serial executable for the exterior monomer fix in [#13](https://github.com/LifeWorks/GROOVE/issues/13). In a reflecting box, an exterior monomer that does not transmit now reflects at the closed spherical wall. Earlier C++ archives with the center already on the wrong side remain invalid. The [four-seed check](reports/a8ac1ce55014/README.md) covers 500 steps each. The original population comparison covers ten steps. A separate historical forced-exit crash still needs independent coverage. Use PBS for a full run.
 
 **Rebuild the C++ serial executable before resuming a compartment.**
 Pre-fix binaries crash even on their own compartment text
@@ -1504,7 +1504,7 @@ Pre-fix binaries crash even on their own compartment text
   the radius of the compartment, type flags, both transmission rates,
   live type counts and sampling lists, molecular poses, bonds and the
   side of each center. The LP64 GSL file must accompany the same iteration.
-  See the [exchange matrix](reports/7a44d4797da7/README.md).
+  See the [exchange matrix](reports/7a44d4797da7/README.md) and [100-step plane audit](reports/a8ac1ce55014/README.md). A restart from step 10 diverges from stock C++ at step 15.
 
 ```bash
 cargo build --locked --offline -j1 --bin nerdss-rs

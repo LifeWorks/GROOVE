@@ -1,0 +1,29 @@
+Eligible, births, deaths 885465 231825 229734
+Group steps [(1, 47851082), (2, 10369320), (3, 3346565), (4, 1145249), (5, 301982), (6, 96551), (7, 8270)]
+0 mean live and attached 9.842 9.15 live p05 p50 p95 max 2 10 20 29
+1 mean live and attached 26.366 25.678 live p05 p50 p95 max 15 26 38 47
+2 mean live and attached 42.534 41.838 live p05 p50 p95 max 28 42 56 66
+3 mean live and attached 57.842 57.154 live p05 p50 p95 max 43 57 76 91
+4 mean live and attached 74.078 73.381 live p05 p50 p95 max 53 75 91 108
+5 mean live and attached 90.702 90.017 live p05 p50 p95 max 70 91 108 121
+6 mean live and attached 108.088 107.393 live p05 p50 p95 max 83 110 126 135
+7 mean live and attached 124.032 123.339 live p05 p50 p95 max 99 126 140 151
+age events censored 2 2098
+Pooled Kaplan-Meier median (steps) None
+site events censored 49977 6272
+Pooled Kaplan-Meier median (steps) 3455
+median new 1 2 2 3.29
+median new 1 4 1 2.66
+median new 2 2 2 5.31
+median new 2 4 1 4.31
+median new 2 4 2 4.53
+median new 2 8 1 4.19
+median old 2 2 2 5.27
+median old 2 4 1 4.46
+median serial 1 1 1 2.34
+split 10 different frames and random states 86 9
+split 50 different frames and random states 2 0
+split 90 different frames and random states 0 0
+width 29 sweeps, retries, trimer as largest mover, largest hit of three 233 0 35 0
+width 30 sweeps, retries, trimer as largest mover, largest hit of three 21 0 5 0
+width 31 sweeps, retries, trimer as largest mover, largest hit of three 561 79 21 0

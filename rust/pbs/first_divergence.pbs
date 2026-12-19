@@ -21,7 +21,8 @@ git show 8159fc9:EXEs/nerdss.cpp >"$run/source/main.cpp"
 git show 8159fc9:src/reactions/determine_if_reaction_occurs.cpp >"$run/source/draw.cpp"
 base=sweep_separation_complex_rot_memtest_cluster_box
 git show "8159fc9:src/trajectory_functions/$base.cpp" >"$run/source/original.cpp"
-for f in reactions/associate_box reactions/associate_ImplicitLipid_box classes/class_Cluster;do
+for f in reactions/associate_box reactions/associate_ImplicitLipid_box classes/class_Cluster \
+         reactions/check_for_structure_overlap_system reactions/measure_overlap{,_free}_protein_interfaces;do
     git show "8159fc9:src/$f.cpp" >"$run/source/${f##*/}.cpp"
 done
 cd "$run/source"
@@ -32,9 +33,10 @@ objs=()
 for obj in "$ref"/obj/*/*.o;do
     if [[ $obj != */"$base.o" && $obj != */determine_if_reaction_occurs.o &&
           $obj != */associate_box.o && $obj != */associate_ImplicitLipid_box.o &&
-          $obj != */class_Cluster.o ]];then objs+=("$obj");fi
+          $obj != */class_Cluster.o && $obj != */check_for_structure_overlap_system.o &&
+          $obj != */measure_overlap*protein_interfaces.o ]];then objs+=("$obj");fi
 done
-g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" main.cpp draw.cpp trace.cpp associate*box.cpp class_Cluster.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe" &
+g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" main.cpp draw.cpp trace.cpp associate*box.cpp class_Cluster.cpp *overlap*.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe" &
 pid=$!
 cargo build --offline --locked --release -j1 --bin nerdss-rs
 wait "$pid"

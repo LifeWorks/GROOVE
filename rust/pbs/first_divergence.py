@@ -19,6 +19,13 @@ def instrument():
     mark("main.cpp","int crossIndex2{0};",'fprintf(stderr,"turn %lld %d\\n",(long long)simItr,(int)molItr);')
     mark("draw.cpp","double rand1 { rand_gsl64() };",
          'fprintf(stderr,"draw %d %d %d %.17g %.17g\\n",mol.index,mol.mycrossint[crossMolItr],mol.crossbase[crossMolItr],rand1,mol.probvec[crossMolItr]);')
+    path=Path("check_for_structure_overlap_system.cpp")
+    s=path.read_text()
+    assert s.count("if (r2 < tol2) {")==2
+    path.write_text(s.replace("if (r2 < tol2) {",r'if (r2 < tol2) { fprintf(stderr,"veto com %d %d %.17g %.17g\n",pp,mp,r2,tol2);'))
+    for kind,sites in [("free_","relIface1,relIface2"),("","i,m")]:
+        mark(f"measure_overlap_{kind}protein_interfaces.cpp","if (d2 < bindrad2) {",
+             'fprintf(stderr,"veto site %d %d %d %d %.17g %.17g\\n",base1.index,baseTmp.index,'+sites+',d2,bindrad2);')
     for path in Path(".").glob("associate*box.cpp"):
         checks = r"^(\s*)(check_for_structure_overlap(?:_system)?|check_if_spans_box|measure_complex_displacement)\(cancelAssoc,[^;]+;"
         def report(m):
@@ -81,7 +88,7 @@ def trial(spec):
         lines=(dest/f"{tag}.log").read_text(errors="replace").splitlines()
         cut=[i for i,l in enumerate(lines) if l.startswith(f"turn {t} ")]
         end=next((i for i,l in enumerate(lines) if l.startswith(f"turn {t+1} ")),len(lines))
-        keep=("pose ","resampled ","status ","turn ","draw ","surface ","accepted ","denied ","rollback ","pair ","pair-hit ","blocked ","sweep ","counts ","retry ","invalid ")
+        keep=("veto ","pose ","resampled ","status ","turn ","draw ","surface ","accepted ","denied ","rollback ","pair ","pair-hit ","blocked ","sweep ","counts ","retry ","invalid ")
         (dest/f"{tag}.step").write_text("\n".join(l for l in lines[min(cut):end] if l.startswith(keep))+"\n")
     def frame(d):
         width=n*8+2

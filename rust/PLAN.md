@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9aw
+## Current execution order after 9ax
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -168,25 +168,25 @@ when changing placement, eligibility or stream order.
 
 ### Next serial checkpoint tests
 
-[Stage 9aw](reports/7a44d4797da7/README.md) adds natural 29/30/31
-sweeps, trimer and tetramer redraws, 90 ms of follow-up per seed, a
-21,600-particle plane, the TX1 reader and partitioned MPI state changes.
-Use the [PBS recipes](TESTING.md#natural-collisions-and-tx1) and keep
-the [earlier controlled cases](reports/df3662f93c71/README.md).
+[Stage 9ax](reports/a8ac1ce55014/README.md) localizes six mismatches,
+adds real trimer retry fixtures, extends follow-up to 240 ms per seed
+and checks long v16, the closed exterior wall and two-host MPI.
+Use the [PBS recipes](TESTING.md#long-follow-up-and-two-host-validation).
 
-1. Isolate the first different trial for the five pre-threshold
-   divergences and the one post-threshold divergence. Keep #32 as a
-   stock control. Seek trajectories with both a three-member collision
-   retry and an odd threshold in the same sweep.
-2. Continue the slow-release population beyond 90 ms per seed.
-   Separate repeated site visits and last-anchor loss. Save in-progress
-   lifetime start times alongside snapshots when splitting observations.
-3. Extend v16 past three steps and test more occupied adapters. Keep
-   legacy v17 paired models and TX1 round trips. Resolve the closed-wall
-   control in #13 before comparing the excluded continuation.
-4. Profile communication versus stream advancement on multiple nodes.
-   Extend distributed decisions beyond binary switches only with a
-   deterministic serial draw schedule and conflict resolution.
+1. Reproduce the step-15 deviation from the step-10 v16 pair (#39).
+   Trace the first 35 changed rows and the retry stream. Keep the other
+   two splits as controls and check reader-to-reader parity separately.
+2. Implement ordered bulk and surface commitment (#37). Reconcile
+   per-pose vetoes (#38) without permitting the invalid #32 geometries.
+   Replay the complete paired matrix and the 29/30/31 witnesses.
+3. Seek unbranched odd trimer retries. Extend the independent slow-release
+   cohort, retaining open exposure across continuations. Check reopening
+   a ring after closure. Keep invalid historical v17 archives rejected
+   and retest forced transmission and larger exterior populations.
+4. Separate collective and motion costs. Reduce duplicated prefix work
+   and distribute conflict-free contact decisions while preserving
+   deterministic global arbitration. Retest larger two-host workloads
+   and rank-count changes before recommending a production mode.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed
