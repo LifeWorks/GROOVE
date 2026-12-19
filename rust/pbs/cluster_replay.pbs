@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N nerdss-replay
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+for id in "${BASE_JOB:?}" "${THREE_JOB:?}" "${BUILD_JOB:?}" "${CLUSTER_JOB:?}";do
+    [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    test "$(tail -1 "$root/$id/job.log")" = exit=0
+done
+cp rust/pbs/{cluster_replay.pbs,check_cluster_retry.py} "$run/"
+build="$root/$BUILD_JOB"
+(cd "$build/source" && sha256sum --strict --quiet --check ../manifest.sha256)
+bin="$build/cargo/release/nerdss-rs"
+sha256sum "$bin"
+python3 -B "$run/check_cluster_retry.py" "$root/$BASE_JOB" "$root/$THREE_JOB" "$root/$CLUSTER_JOB" "$run"
+cd "$run"
+printf 'case\tsha256\n' >replay.tsv
+for name in retry{1..3}_true prefix_true dual{1..12} three{1..64};do
+    ref="$root/$BASE_JOB/$name"
+    case $name in
+        retry*) seed=123 ;;
+        prefix*) seed=5 ;;
+        dual*) seed=${name#dual} ;;
+        three*) ref="$root/$THREE_JOB/$name";seed=${name#three} ;;
+    esac
+    args=(-f "$ref/cpp.inp" --serial-neighbors)
+    "$bin" "${args[@]}" -s "$seed" -c "$ref/start.txt" --out "$name"
+    diff -qr "$ref/rs/out" "$name"
+    "$bin" "${args[@]}" -r "$name/restart.rsdat" --until 10 --out "$name-resume"
+    cmp "$name/restart.rsdat" "$name-resume/restart.rsdat"
+    printf '%s\t%s\n' "$name" "$(sha256sum "$name/restart.rsdat" | cut -d' ' -f1)" >>replay.tsv
+done

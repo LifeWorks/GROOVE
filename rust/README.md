@@ -1341,11 +1341,50 @@ file layout and can change subsequent release decisions. For the two families wi
 agreed when reloaded by C++ in 876 trials. Only 43 C++ reloads reached the
 same final random state as uninterrupted C++.
 
+### Explicit plane serial restarts
+
+Rust can read and write serial C++ checkpoints for the stateless v16
+box model with a planar point, a two-site adapter and a six-site
+soluble partner. The point has its own identity and mass. It consumes
+no implicit carrier. Use the original templates, template order and
+rates. Pair each text file with the GSL state from the same step.
+
+The following example advances a real C++ step-one archive by one
+update. Both the printed coordinates and all 5,000 RNG bytes should
+match the original run.
+
+```bash
+cargo build --locked --offline -j1 --bin nerdss-rs
+work=$(mktemp -d)
+d=rust/tests/fixtures/serial_explicit
+target/debug/nerdss-rs -f rust/reports/6120304655de/small_chain_held.inp \
+    --template-dir sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir \
+    --serial-neighbors --import-cpp "$d/small_chain_held.txt" \
+    --cpp-rng "$d/small_chain_held-1.bin" --export-cpp --until 2 --out "$work/resume"
+cmp "$d/small_chain_held-2.bin" "$work/resume/rng_state"
+tail -n +3 "$work/resume/final_coords.xyz" | cmp - "$d/small_chain_held.xyz.txt"
+```
+
+The adapter can attach to the plane while its other end retains an
+encounter from solution. Rust reconstructs the earlier bulk mobility
+and checks the stored survival probability before resuming. The
+[38 controls](reports/6120304655de/README.md) use one planar point,
+one adapter and one or two soluble bodies. They disable cluster
+checking. The four-type state-switching model remains outside this
+exchange path. Use native checkpoints for that model.
+
+For the separate v15 turnover model, keep the exact input bytes and
+`--serial-neighbors` when replaying the archived events. A multi-anchor
+bond can join different legs. The reader checks each actual endpoint
+and reconstructs the two normals from the template. Use the updated
+reader if an older build rejected a valid linked body during restore.
+
 ### Exporting a serial restart
 
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
+- [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
 - [Multi-anchor v15 models](#multi-anchor-serial-restarts) starting with one body, with matching cluster settings and no retired IDs.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.

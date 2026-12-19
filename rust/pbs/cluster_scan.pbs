@@ -47,7 +47,13 @@ def check(job):
                                  "--serial-neighbors","--out",dest/"out"],stdout=log,stderr=log,timeout=90)
     lines = (dest/"run.log").read_text().splitlines()
     events = [s for s in lines if s.startswith("retry ")]
-    status.check_returncode()
+    # At 14 nm two initial orientations overlap before any sweep.
+    if folder == "dual1" and gap == 14 and seed in (5, 7):
+        message = "nerdss-rs: overlapping free sites in supplied coordinates"
+        if status.returncode != 1 or events or message not in lines:
+            raise ValueError((dest, "expected initial overlap"))
+    else:
+        status.check_returncode()
     return (dest,status.returncode, len(events), *events[:1])
 gaps = (17,14) if folder == "dual1" else (15,12,9)
 seeds = range(1,25) if folder == "dual1" else range(1,65)

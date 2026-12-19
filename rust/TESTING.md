@@ -1211,6 +1211,89 @@ The instrumented C++ run 312161 matched the original trajectories. In small_chai
 
 Job 312165 ran the scale example on one CPU. At 5,400 particles the first step took 0.100 s and had three links. At 500,400 particles it took 0.851 s and had zero links. Peak resident memory was 15,268 KiB and 471,100 KiB respectively. Each split run reproduced the entire second-step checkpoint. These single measurements exclude trajectory I/O and do not estimate the runtime of a complete production simulation.
 
+### Cluster retries, turnover and v16 exchange
+
+The [report and compact checks](reports/6120304655de/README.md) use
+committed C++ and native fixtures. From the repository root run
+
+```bash
+cargo test --locked --offline -j1 --test coupled serial_explicit_plane -- --test-threads=1
+cargo test --locked --offline -j1 --test coupled serial_anchor_simultaneous -- --test-threads=1
+cargo test --locked --offline -j1 --lib multi_anchor_roll -- --test-threads=1
+python3 -B rust/pbs/test_five_type.py
+bash rust/reports/6120304655de/verify.sh
+```
+
+Append `--local` to check the retained job directories. Run larger tests
+on PBS. The IDs below identify the retained references and dependencies.
+Substitute successful new IDs when repeating any producer. Run dependent
+rows only after the producer logs end in `exit=0`.
+
+**Restart exchange.** Use the original explicit-plane job 312162 from
+the preceding section. Use a clean checkout of the solver revision
+matching the release, MPI, Rayon, hybrid and offline jobs. The commands
+below regenerate the two archive matrices and the ensemble.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,INCLUDE_GROWTH=1,CLUSTER_JOB=312144.bcm11 rust/pbs/five_type.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v REVISION=6120304655debb52eea1e34eefdaba2cbe9f5e5a rust/pbs/validation.pbs
+qsub -q kevlishvili -l walltime=00:20:00 rust/pbs/mpi.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v REVISION=6120304655debb52eea1e34eefdaba2cbe9f5e5a rust/pbs/rayon.pbs
+qsub -q kevlishvili -l walltime=00:20:00 rust/pbs/hybrid.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v REVISION=6120304655debb52eea1e34eefdaba2cbe9f5e5a rust/pbs/serial_offline.pbs
+qsub -q kevlishvili -v MULTI_JOB=312144.bcm11 rust/pbs/anchor_ensemble.pbs
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,EXPLICIT_JOB=312162.bcm11 rust/pbs/five_type.pbs
+```
+
+Use `dest=$(mktemp -d)` and rebuild the small C++ fixtures with
+`python3 -B rust/pbs/extract_explicit_restart.py target/pbs/312162.bcm11 "$dest"`
+in an empty directory. Compare that directory with
+`rust/tests/fixtures/serial_explicit`. The 38-case driver expects
+one real planar point and one adapter. It checks the count and status
+of every slot and every occupied endpoint, ignoring writer-specific
+component numbers. It compares all ten imports per case and sends
+steps 1 through 9 to the original C++ reader.
+
+**Turnover and cross-mode replay.** Use `DIMERS_JOB` from the ensemble
+for concurrent steps, from the 38-case exchange for v16 and from the
+24-case exchange for short replacement and deletion. The ensemble
+writes the exact input and native before/after checkpoints under
+`source/`. Preserve the whitespace in `model.inp` for the native
+fingerprint. Each event run compares the entire output tree and the
+next native checkpoint across serial, one and four Rayon threads,
+four MPI ranks and two ranks with two threads each.
+
+```bash
+qsub -q kevlishvili -v DIMERS_JOB=315541.bcm11,RAYON_JOB=315538.bcm11,HYBRID_JOB=315539.bcm11 rust/pbs/anchor_turnover.pbs
+qsub -q kevlishvili -l walltime=00:20:00 -v DIMERS_JOB=315542.bcm11,RAYON_JOB=315538.bcm11,HYBRID_JOB=315539.bcm11 rust/pbs/assembly_types_parallel.pbs
+qsub -q kevlishvili -v DIMERS_JOB=315535.bcm11,RAYON_JOB=315538.bcm11,HYBRID_JOB=315539.bcm11 rust/pbs/anchor_turnover.pbs
+```
+
+**Collision probes.** The base and three-body jobs instrument private
+builds of the serial C++ cluster sweep and the Rust sweep. The C++
+probe reads the LP64 GSL MT19937 cursor after 624 words. Use the same
+reference objects as the original trajectories, including the original
+compiler options. The two scans search additional geometries in Rust.
+At 14 nm two initial orientations (seeds 5 and 7) must fail with
+overlapping free sites. All other starts must complete.
+The release replay checks stock C++, instrumented C++ and instrumented
+Rust before comparing the complete Rust output directories with an
+ordinary release build. A probe log alone does not establish agreement.
+
+```bash
+qsub -q kevlishvili -v SOURCE_JOB=311340.bcm11,CLUSTER_JOB=312116.bcm11,MULTI_JOB=312144.bcm11 rust/pbs/cluster_retry.pbs
+qsub -q kevlishvili -l select=1:ncpus=4:mpiprocs=4:mem=5gb -v THREE=1,SOURCE_JOB=311340.bcm11,CLUSTER_JOB=312116.bcm11,MULTI_JOB=312144.bcm11 rust/pbs/cluster_retry.pbs
+qsub -q kevlishvili -v PROBE_JOB=315512.bcm11 rust/pbs/cluster_scan.pbs
+qsub -q kevlishvili -v PROBE_JOB=315512.bcm11,SCAN=three rust/pbs/cluster_scan.pbs
+qsub -q kevlishvili -v BASE_JOB=315512.bcm11,THREE_JOB=315530.bcm11,BUILD_JOB=315535.bcm11,CLUSTER_JOB=312116.bcm11 rust/pbs/cluster_replay.pbs
+```
+
+For a different reference build, inspect `sweeps.tsv` first. The C++
+deduplication test in `src/classes/class_Cluster.cpp` reads an
+uninitialized site index. Serial comparison keeps directed visits.
+Default native ordering counts each physical pair once. The tested
+threshold uses ten substeps only when the list has more than 30 entries.
+
 ### Compartment comparisons
 
 Use a successful serial build for SOURCE_JOB. Wait for `exit=0` before each dependent step. Replace the IDs here when repeating the run.

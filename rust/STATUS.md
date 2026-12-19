@@ -1,6 +1,6 @@
 # 断点恢复记录
 
-当前求解器提交 `e5cf4c2`，见[簇检查、粒子增减与高速率验证](reports/e5cf4c2768ad/README.md)。此前 `14afba3` 对应[单粒子多锚点交换和释放修正](reports/14afba39b3c8/README.md)。此前 `093438f` 对应[六位点薄盒存档交换和第 10 步诊断](reports/093438f6446d/README.md)。此前 `ccdd768` 对应[五类型存档交换与跨模式恢复](reports/ccdd768ba5fc/README.md)。此前 09c49ae 对应 [三类型条件适配器存档交换](reports/09c49ae179c4/README.md)。此前 823eb50 对应 [v14 间接结合与轴向伙伴的存档交换](reports/823eb50c694f/README.md)。此前 4e1605f 对应 [膜吸附后平面结合的方向修复](reports/4e1605fdfe04/README.md)。此前 a25ef3f 对应 [固定隐式膜二聚体存档交换](reports/a25ef3f7b344/README.md)。此前 724e084 对应 [同位点竞争与跨模式恢复](reports/724e084b52be/README.md)。此前 43bc84b 的 [条件反应和断点验证](reports/43bc84b50f71/README.md) 可独立复核。此前的 [多类型组装验证](reports/9b2425ae5ec2/README.md) 对应 9b2425a。1–64 核实测对应 8c93822，见 [并行验证报告](reports/8c938223ce1d/README.md)。路线为 Serial → Rayon → MPI + Rayon。根工作区和原 MPI 工作区不依赖 Rayon。按文末 P1–P6 和 TESTING.md 恢复，1–64 线程复现与性能实测均已完成。P0 是已测模型的串行基线，仓库整体仍有未验证范围。
+当前求解器提交 `6120304`，见[显式平面交换、簇重试和混合事件](reports/6120304655de/README.md)。此前 `e5cf4c2` 对应[簇检查、粒子增减与高速率验证](reports/e5cf4c2768ad/README.md)。此前 `14afba3` 对应[单粒子多锚点交换和释放修正](reports/14afba39b3c8/README.md)。此前 `093438f` 对应[六位点薄盒存档交换和第 10 步诊断](reports/093438f6446d/README.md)。此前 `ccdd768` 对应[五类型存档交换与跨模式恢复](reports/ccdd768ba5fc/README.md)。此前 09c49ae 对应 [三类型条件适配器存档交换](reports/09c49ae179c4/README.md)。此前 823eb50 对应 [v14 间接结合与轴向伙伴的存档交换](reports/823eb50c694f/README.md)。此前 4e1605f 对应 [膜吸附后平面结合的方向修复](reports/4e1605fdfe04/README.md)。此前 a25ef3f 对应 [固定隐式膜二聚体存档交换](reports/a25ef3f7b344/README.md)。此前 724e084 对应 [同位点竞争与跨模式恢复](reports/724e084b52be/README.md)。此前 43bc84b 的 [条件反应和断点验证](reports/43bc84b50f71/README.md) 可独立复核。此前的 [多类型组装验证](reports/9b2425ae5ec2/README.md) 对应 9b2425a。1–64 核实测对应 8c93822，见 [并行验证报告](reports/8c938223ce1d/README.md)。路线为 Serial → Rayon → MPI + Rayon。根工作区和原 MPI 工作区不依赖 Rayon。按文末 P1–P6 和 TESTING.md 恢复，1–64 线程复现与性能实测均已完成。P0 是已测模型的串行基线，仓库整体仍有未验证范围。
 
 第 9au 阶段完成 P0 双位点链增长和断点恢复对照，盒内及球内固定数量的可逆点对（含部分耦合状态切换）已支持 C++ 检查点导入和写回。额外清单 68 份输入有 55 份独立模型和 5 份追加输入通过校验，另 3 份可用 --template，2 份需用 --legacy-copies 指定数量，1 份可用 --template-dir 明确选择测试目录。另有 1 份速率冲突和 1 份需要基础模型的续跑文件。VALIDATE_SUITE 模型校验 23/23，结构校验 23/23。点模型检查点为 v4，双站点为 v5，记录转移时为 v6，更多站点为 v7，单类型隐式面为 v8，显式膜定位为 v9，隐式膜定位为 v10，盒内添加后为 v11，独立移除池需存储抽样次序时为 v12，点对变更速率后为 v13，多类型隐式面网络为 v14，多锚点为 v15，显式面网络为 v16，隔室为 v17，变数量体相组装为 v18，显式平面状态为 v19，双来源为 v20，球内旋转网络为 v21，双位点球面杆为 v22。薄盒第 10 步的轨迹差异已定位到原版网格漏检，保留 Rust 的重叠检查。完整仓库迁移仍在进行。基线是 `8159fc9`。原 C++ 源码、Makefile、CMake、MPI 入口和样例未改动。Rust 工作保存在本地 rust-rewrite 分支。退出后应回到同一工作区，先检查当前分支及未提交的改动。
 
@@ -11,12 +11,13 @@ git status --short --branch -uall
 git log -3 --oneline
 qstat -u fengs
 cat rust/PLAN.md rust/STATUS.md
-bash rust/reports/e5cf4c2768ad/verify.sh
+bash rust/reports/6120304655de/verify.sh
 python3 -B rust/pbs/test_five_type.py
-cargo test --locked --offline -j1 --test coupled serial_anchor -- --test-threads=1
+cargo test --locked --offline -j1 --test coupled serial_explicit_plane -- --test-threads=1
+cargo test --locked --offline -j1 --test coupled serial_anchor_simultaneous -- --test-threads=1
 ```
 
-打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近的发布和跨模式记录见 `tail target/pbs/315443.bcm11/job.log` 和 `tail target/pbs/315450.bcm11/job.log`。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
+打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近的发布和跨模式记录见 `tail target/pbs/315536.bcm11/job.log` 和 `tail target/pbs/315544.bcm11/job.log`。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
 
 ## 独立粒子串行版基线
 
@@ -933,6 +934,20 @@ cargo test --locked --offline -j1 --test coupled serial_anchor -- --test-threads
 python3 -B rust/pbs/test_five_type.py
 ```
 
+## v16 显式平面交换、真实碰撞和混合事件
+
+- `0948712` 实现无状态三类型 v16 的 C++ 读写，原生格式不变。平面点有真实粒子槽和质量。适配器的一端刚附着时，另一端可能保留附着前的体相相遇概率。315514 暴露缺失的空转移表，315516 发现 6 份存档回读时未能重建先前的扩散系数。修复后 315518 和 315542 均通过 38 组、380 次导入、342 组三方续跑。三方比较原版读取自身存档、Rust 转写、Rust 从头生成。342 组最终 RNG 全部匹配原版连续运行。315528 和 315544 各做 190 项跨模式核对。两套参数都只使用一个平面点、一个适配器及一到两个可溶粒子。
+- 315512 和 315530 只改 PBS 私有副本，检查两个或三个真实粒子的运动。80 次运行中 25 次触发重试，共 68 次。每次阻塞接触、子步及重抽前后的随机游标均相符，含 4 次游标回绕。800 份完整 RNG 一致。11 组双粒子模型的原始候选列表不同，涉及虚拟载体和冻结端点。315546 用未插桩的发布版复核了 80 组完整输出和末步恢复。另有 315517、315529、315551 的几何扫描，240 种组合中 238 个完成，14 nm 下种子 5、7 的初值因自由位点重叠被正确拒绝。
+- 315541 共 32 个种子，每个 4096 步，每步 3 微秒。生成 23612 次，删除 23384 次。3552 步在附着状态下同时发生增删，其中 4 步还有新粒子首次附着。见[粒子编号](reports/6120304655de/concurrent.tsv)。第 2048 步恢复后逐步比较余下 65536 份快照。按每步可删除数量计算的条件二项分布和泊松生成分布共 8 个分组通过，最大标准化偏差 2.85。模型不可逆，尚未验证平衡分布。
+- 315533 暴露种子 4 第 3586 步的有效连接被旧读取器拒绝。`6120304` 依据两端实际位点、模板法向和放置时使用的角度容差校验。保留 315531 的四组事件前后原始文件和精确输入，勿修改 `rust/tests/fixtures/anchor_turnover/model.inp` 的空白字符。315543 已通过四组事件的 20 项串行、Rayon、MPI 和混合续跑。删除或替换始终使用原生存档。
+- 最终求解器的 315535 和 315545 复核上阶段 v15 的 240 次导入、216 组三方回读及短程编号回收。315536 发布版含忽略用例共 527 项通过。315537–315540 对应 MPI、Rayon、混合和干净缓存离线构建。所有重计算均在 `kevlishvili` 完成。详见[报告](reports/6120304655de/README.md)和[重跑方法](TESTING.md#cluster-retries-turnover-and-v16-exchange)。
+
+```bash
+bash rust/reports/6120304655de/verify.sh --local
+cargo test --locked --offline -j1 --lib multi_anchor_roll -- --test-threads=1
+python3 -B rust/pbs/test_five_type.py
+```
+
 ## 下一阶段
 
-P0 继续[实际多粒子簇碰撞重试和附着期间的粒子增减](PLAN.md#next-serial-checkpoint-tests)。先检查 `src/reactions/check_overlap.cpp` 与 `rust/src/assembly/cluster.rs`，对比每次重试的候选列表、顺序及随机游标。继续长期分布验证和 v16 显式平面交换。P5 继续减少进程重复抽样和中心化决策。原有 CI、PBS 日志改动及两个原有未跟踪文件保持原样。重计算和性能测量继续通过 PBS。
+按 [P0 计划](PLAN.md#next-serial-checkpoint-tests) 检查 30 项阈值附近混有虚拟载体、冻结伙伴及多成员刚体的簇，扩大可逆附着寿命和分布对照。v16 优先扩大到多个真实平面点和多个适配器，再评估 v17 隔室交换。保留现有 MPI、可选 Rayon 和串行离线构建。P5 继续减少重复抽样与中心化决策。原有 CI、PBS 日志改动及两个原有未跟踪文件保持原样。重计算和性能测量继续通过 PBS。

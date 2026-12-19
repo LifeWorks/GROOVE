@@ -158,19 +158,28 @@ with both refined C++ tolerances. Three differ from stock C++.
 Preserve the [quadrature controls](TESTING.md#cluster-growth-and-high-rates)
 alongside the stock reader checks.
 
+The [v16 and cluster checks](reports/6120304655de/README.md) at
+`6120304` cover 380 explicit plane imports, 342 three-way continuations,
+68 physical redraws and 131,072 native updates with concurrent turnover.
+Archive exchange still excludes retired IDs. Keep the saved event pairs
+as regression cases for multi-anchor bond orientation. Use the
+[reproduction commands](TESTING.md#cluster-retries-turnover-and-v16-exchange)
+when changing placement, eligibility or stream order.
+
 ### Next serial checkpoint tests
 
-1. Exercise actual cluster retries using two mobile components near
-   the plane. Start with a fixed seed and inspect the encounter list,
-   blocking contacts, redraw order and GSL cursor before and after a
-   retry. The one-body controls cannot trigger a pairwise retry.
-2. Exercise source growth with attachment and removal in the same
-   trajectory. Track the free removal pool and stable IDs through
-   compaction. Use native snapshots for turnover. Check the previous
-   single-body and growth controls before extending serial exchange.
-3. Continue long-time distribution tests, then extend serial exchange
-   to the v16 explicit plane. P5 continues to reduce duplicate sampling
-   and centralized decisions. Run intensive tests on PBS.
+1. Stress the 30-entry cluster threshold with both implicit carrier
+   entries and frozen partners. The dual-body probes found different
+   raw lists with identical physical retries. Extend to connected
+   groups with more than one body per moving component.
+2. Repeat the ensemble with reversible capture. Measure first-passage
+   times, bound fractions, lifetimes and component size distributions
+   against independent C++ controls where removal is safe. Retain the
+   conditional birth and removal histograms for each seed batch.
+3. Extend v16 exchange beyond one planar point. Check multiple adapters,
+   creation of connected groups, slot ordering and reload at larger
+   populations. Then evaluate v17 compartment exchange. Keep v19
+   state switching separate. Run all intensive tests through PBS.
 
 ### Parallel validation checkpoints
 
