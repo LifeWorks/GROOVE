@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前恢复点为 **9ay**，求解器 `482cb62c75ac`。先读[阶段报告](reports/482cb62c75ac/README.md)、[恢复操作](#9ay-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。本阶段所有 PBS 作业均已结束。
+当前恢复点为 **9az**，求解器 `16a045d51067`。先读[阶段报告](reports/16a045d51067/README.md)、[恢复操作](#9az-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。本阶段 PBS 作业已结束。重计算、完整回归和计时都提交 PBS。
+
+此前为 **9ay**，求解器 `482cb62c75ac`。先读[阶段报告](reports/482cb62c75ac/README.md)、[恢复操作](#9ay-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。本阶段所有 PBS 作业均已结束。
 
 上一阶段为 9ax。求解器 `8c8a86a` 和 `a8ac1ce`。先读[阶段报告](reports/a8ac1ce55014/README.md)和[恢复点](#9ax-恢复点)。本阶段作业均已结束。上一阶段 9aw 的求解器为 `7a44d47`，历史对照与不均匀 MPI 分区测试为 `02f5926`，见[9aw 报告](reports/7a44d4797da7/README.md)。
 
@@ -17,7 +19,7 @@ git status --short --branch -uall
 git log -3 --oneline
 qstat -u fengs
 cat rust/PLAN.md rust/STATUS.md
-bash rust/reports/a8ac1ce55014/verify.sh --local
+bash rust/reports/16a045d51067/verify.sh --local
 cargo test --locked --offline -j1 --test coupled compartment:: -- --test-threads=1
 python3 -B rust/pbs/test_five_type.py
 cargo test --locked --offline -j1 --test coupled serial_explicit_plane -- --test-threads=1
@@ -1009,3 +1011,22 @@ bash rust/reports/482cb62c75ac/verify.sh --local
 - 315703 短试验 1,024 项。历史连续两步自然宽度 31 的三成员重试已进入测试。315699、315712、315713 修正 #42 后以种子 17–32 运行至 80,000 步，三次整粒子脱附均可恢复。后续从独立种子 33 起扩充，保留 `.ages` 和 `.rsdat`。
 - 六条环边分别打开后均可续跑，#43 特殊状态需 v23。315694、315711 修正 C++ #40、#41 后 8 项 v17 强制跨越通过。315705–315709 回归通过，含 #44 的测试目录修复。
 - 315695 双节点 262,144 粒子，27 次输出完全一致。P5 分区切换减少重复随机流推进，仍慢于串行。继续测量远端运动、通信及输出耗时，分散无冲突接触决策。
+
+## 9az 恢复点
+
+2026-12-19，求解器 `16a045d51067`。已将[阶段报告](reports/16a045d51067/README.md)、校验表和可独立重算的统计记录保存在仓库中。回到原目录检查本地 `rust-rewrite` 分支，保留已有的 CI、PBS 输出配置和辅助文件。
+
+```bash
+git status --short --branch
+git log -3 --oneline
+qstat -u fengs
+bash rust/reports/16a045d51067/verify.sh --local
+```
+
+PBS 临时目录过期时去掉 `--local`，重新生成数据见[作业命令](TESTING.md#cluster-guard-and-motion-profile)。旧作业号是本地来源记录，重跑后用新作业号接续。
+
+1. #32 用 315939 完整重建 C++，315940 对 315929 的 11 项碰撞回放全部相同。315633 的历史对照保留 3 个差异。下一步验证高密度、相邻网格及粒子增删时的拒绝与事件计数。
+2. #39 的七处输出舍入差异已消除。315913 和 315920 原始数值见 `targeted.tsv`，315934 的 v16 帧 150/150、随机状态 15/15 一致。继续跟踪全体双精度最大误差，增加其他种子。
+3. 315911、315912、315935、315924、315928 为 33–64 号种子、每条 80,000 步。8 次整粒子脱附重放成功，种子 34 长区间已固定。315925 缺观测，不参与汇总。从种子 65 开始，保存每 5,000 步的 `.ages` 和 `.rsdat`，新批次分析时调整 `cohort.pbs` 和汇总脚本的种子范围。继续找自然双环和宽度 29、31 的三成员直接重试。
+4. 原生单环、构造双环断裂和再闭合已回归。C++ #45、#46 已修正，315941 多粒子跨越和 315942 原单粒子跨越各 8 项，315947 放置顺序测试通过。
+5. 315931–315933、315945 通过 MPI、Rayon、离线及混合回归，315950 归档 540 项通过。315936、315938 的 #47 和 315948 的 #48 已修复并由 315953 复验。跨节点计时 27 次及 315955 启动对照 24 次完成。`NERDSS_MPI_POLAR` 默认关闭。继续减掉重复前缀推进及本地抽样，分发无冲突接触决策。将启动、初始分发、写入和同步等待分开测量。

@@ -6,7 +6,15 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
-The [9ay compatibility results](reports/482cb62c75ac/README.md) cover
+The [9az compatibility results](reports/16a045d51067/README.md) compare
+all eleven paired trajectories with a corrected serial C++ driver and
+preserve the three divergences from the original driver. All 150 printed
+post-import v16 frames agree. Raw binary64 ap2 coordinates still differ.
+Multi-particle v17 exchange requires the in-place C++ transmission fix
+to maintain particle order. Native copies preserve offsets exactly.
+Absolute-site TX1 reconstruction can change their low bits.
+
+The previous [9ay compatibility results](reports/482cb62c75ac/README.md) cover
 the 11 paired collision trajectories, the v16 restarts at steps 10, 50
 and 90, and eight forced v17 crossings. The paired comparison still has
 three unsafe C++ poses. Six v16 frame comparisons differ in printed ap2

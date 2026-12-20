@@ -1,0 +1,23 @@
+Complete lifetimes in steps [((34, 71153, 21797, 49356), 1), ((42, 79680, 79675, 5), 1), ((43, 77057, 77046, 11), 1), ((45, 59073, 59065, 8), 1), ((46, 64570, 64564, 6), 1), ((49, 68342, 68341, 1), 1), ((60, 69287, 69284, 3), 1), ((63, 72083, 72082, 1), 1)]
+Eligible, births, deaths 1778078 463720 459427
+Group steps [(1, 95222350), (2, 20195634), (3, 7447442), (4, 2705102), (5, 926944), (6, 362587), (7, 154338), (8, 36577), (9, 24176), (10, 1486)]
+0 mean live and attached 9.949 9.26 live p05 p50 p95 max 1 10 20 29
+1 mean live and attached 27.738 27.041 live p05 p50 p95 max 17 28 40 49
+2 mean live and attached 44.41 43.713 live p05 p50 p95 max 32 44 58 72
+3 mean live and attached 60.845 60.149 live p05 p50 p95 max 45 60 77 87
+4 mean live and attached 77.835 77.135 live p05 p50 p95 max 61 77 96 107
+5 mean live and attached 94.831 94.134 live p05 p50 p95 max 76 94 112 120
+6 mean live and attached 110.894 110.203 live p05 p50 p95 max 94 112 125 148
+7 mean live and attached 127.224 126.534 live p05 p50 p95 max 108 127 146 162
+age events censored 8 4298
+Pooled Kaplan-Meier median (steps) None
+site events censored 102212 12853
+Pooled Kaplan-Meier median (steps) 3505
+precision-before.tsv max error nm 4.1031000819202745e-10 axes differing 1018885
+precision.tsv max error nm 7.17633952262986e-10 axes differing 1014927
+width 29 sweeps, retries, max mover three 497 1 103
+width 30 sweeps, retries, max mover three 35 0 12
+width 31 sweeps, retries, max mover three 1094 79 85
+Trimer retries 37096
+Odd trimer retries 0
+TX1 max native coordinate delta nm 1.9539925233402755e-14

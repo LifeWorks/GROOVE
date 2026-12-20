@@ -1325,8 +1325,8 @@ A multi-anchor ring can close without projecting the new bond. If another
 edge opens and an unprojected bond survives, Rust writes **native v23**.
 It adds a nonempty list of surviving endpoint pairs to the v15 state.
 Only real, nonprojected bonds within the loop cutoff qualify. The mark
-expires on release. Ordinary multi-anchor snapshots continue to use v15.
-Older readers cannot load v23. Keep these paths native, as C++ exchange
+expires on release or when a new path closes that cycle again. Ordinary multi-anchor snapshots continue to use v15.
+Older readers cannot load v23. A [fused-ring regression](reports/16a045d51067/README.md) checks returning to v15 after both loops are restored. Keep these paths native, as C++ exchange
 of the extra history has not been validated. See the
 [six ring-opening tests](reports/482cb62c75ac/README.md).
 

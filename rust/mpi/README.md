@@ -107,12 +107,38 @@ For independent particles with optional creation and removal, or fixed populatio
 mpiexec -np 4 "$exe" -f rust/tests/fixtures/rigid/box.inp -s 123 --resident-motion --out "$run/resident"
 ```
 
-Rank zero loads the initial state and writes each scheduled output. For fixed populations, the `NRST` version 3 start message carries the model identity, iteration, random stream, state labels in template order, and fixed group membership and mobility. Each rank keeps its own particle poses and replicates the state labels of stateful types and the random stream. For fixed populations the runner checks each template separately, in model order. With multiple ranks, at least 4,096 copies of that type, one site, at least two states and exactly one outgoing transition per state, each rank decides a contiguous block of IDs. Other state changes retain replicated decisions.
+Rank zero loads the initial state and writes each scheduled output. For fixed populations, the `NRST` version 4 start message carries the model identity, iteration, random stream, state labels in template order, and fixed group membership and mobility. Each rank keeps its own particle poses and replicates the state labels of stateful types and the random stream. For fixed populations the runner checks each template separately, in model order. With multiple ranks, at least 4,096 copies of that type, one site, at least two states and at most one outgoing transition per state, each rank decides a contiguous block of active IDs. Terminal states are omitted in template order and consume no random numbers. Other state changes retain replicated decisions.
 
-For at least four ranks and 65,536 copies of an eligible type, rank zero advances to each block start once and scatters checksummed `NRSP` v1 messages. Each 2,549-byte packet includes the step, template, destination, offset, cursor and 624 MT words. Smaller jobs advance through each prefix locally. Ranks share accepted IDs in `NRSW` v3 messages with template, model, step, sender and interval checks. The last block supplies the final random state. All ranks must run the same build. These wire changes do not change native checkpoints. For remote motions each rank still performs the polar rejection test to preserve serial stream order. Only the owner computes the Gaussian scale and transforms the pose. A particle crossing several slabs goes directly to the final owner via Open MPI all-to-all exchange. A particle staying with the same owner generates no migration record.
+For at least four ranks and 65,536 active copies of an eligible type, rank zero advances to each block start once and scatters checksummed `NRSP` v1 messages. Each 2,549-byte packet includes the step, template, destination, offset, cursor and 624 MT words. Smaller jobs advance through each prefix locally. Ranks share accepted IDs in `NRSW` v3 messages with template, model, step, sender and interval checks. The last block supplies the final random state. All ranks must run the same build. These wire changes do not change native checkpoints. For remote motions each rank still performs the polar rejection test to preserve serial stream order. Only the owner computes the Gaussian scale and transforms the pose. A particle crossing several slabs goes directly to the final owner via Open MPI all-to-all exchange. A particle staying with the same owner generates no migration record.
 
 For changing populations, the start message includes the next ID, slot order, particle types, internal states and removal order. These data are replicated. Every rank replays removal selection and new placements, keeping only the newborn poses it owns. New particles remain stationary for their first step. A death removes the previous ID from spatial ownership even if a birth reuses its storage slot. On collection, the writer reorders the poses to the current serial slot order and includes the latest removal order and ID cursor in the checkpoint. This mode still needs memory proportional to the population on every rank.
 
 Groups consume a single translation and rotation in serial group order after all free particles. Their membership and diffusion coefficients are replicated. Only the rank holding the lowest ID transforms the entire group. Every member follows the new owner of that ID regardless of individual slab crossings. Members can be interleaved with unrelated particles in a packet, but must arrive together and in order. A partial group, duplicate member or mismatched group mobility stops the run.
 
-`NRSD` packets identify initialization, migration or frame collection and include fingerprint, iteration, group size, source, destination and checksum. Each sender uses increasing particle ID order. For scheduled outputs the writer checks the complete sorted population before serializing it, then releases the global coordinates before the next propagation. This still requires memory for a complete frame on the writer. Motion still advances the full stream per rank. Rank zero still generates switch prefixes for the scatter. See the [two-host measurements](../reports/482cb62c75ac/README.md) for end-to-end costs. Contact searches using `--local-contacts` retain rank-zero event selection. The [four-core comparison](../reports/7a44d4797da7/README.md) includes short runs and a serial baseline. See the [benchmark](../TESTING.md#resident-motion) before selecting a mode.
+`NRSD` packets identify initialization, migration or frame collection and include fingerprint, iteration, group size, source, destination and checksum. Each sender uses increasing particle ID order. For scheduled outputs the writer checks the complete sorted population before serializing it, then releases the global coordinates before the next propagation. This still requires memory for a complete frame on the writer. Default motion still advances the full stream per rank. Rank zero still generates switch prefixes for the scatter. See the [two-host measurements](../reports/482cb62c75ac/README.md) for end-to-end costs. Contact searches using `--local-contacts` retain rank-zero event selection. The [four-core comparison](../reports/7a44d4797da7/README.md) includes short runs and a serial baseline. See the [benchmark](../TESTING.md#resident-motion) before selecting a mode.
+
+## Resident motion profiling
+
+Use a uniform executable version across ranks. The v4 startup packet
+distributes two options from the writer. Both default to off. They change
+neither model fingerprints nor native checkpoints.
+
+- `NERDSS_MPI_PROFILE=1` emits one `resident_profile` line per rank on
+  stderr. The fields after the tag are rank, elapsed resident time,
+  state decisions, polar masks, motion, migration and frame collection.
+  Times are nanoseconds. The elapsed interval starts during resident
+  decoding. It excludes earlier MPI startup, initial state generation
+  and later finalization. Waiting inside a collective belongs to its
+  calling phase. Use separate stderr files per rank.
+- `NERDSS_MPI_POLAR=1` partitions the polar rejection tests for free
+  particles in fixed populations. Each rank tests a contiguous block of
+  uniform pairs and shares 64 acceptance flags per mask word using
+  checksummed `NRPA` v1 messages. A short batch extends at the next
+  untested pair. Each rank consumes the same accepted prefix, advancing
+  over remote particle draws by word count. Owners still sample the
+  exact motion with the shared serial routine. Group motion and variable
+  populations retain the original path. Prefix advancement, local replay
+  and the collective have measurable costs. This option is experimental.
+
+See the [profile and restart evidence](../reports/16a045d51067/README.md)
+and [PBS commands](../TESTING.md#cluster-guard-and-motion-profile).

@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9ay
+## Current execution order after 9az
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -178,18 +178,23 @@ six ring openings and forced crossings, and tests distributed switches
 on two hosts. Preserve the exact regression cases and use the
 [9ay PBS recipes](TESTING.md#serial-and-distributed-follow-up).
 
-1. Test a diagnostic C++ overlap fix for #32 on seeds 22, 29 and 52
-   before changing rollback. Compare full precision ap2 coordinates
-   upstream of the six remaining v16 printed frame differences.
-2. Extend independent exposure beyond seeds 17–32. Seek more last-anchor
-   losses and unbranched width-29 trimer retries. Preserve IDs and
-   interval start times across splits. Keep the rejected #42 cohort separate.
-3. Reclose and reopen intersecting rings. Check multiple simultaneous
-   v17 replacements and rejected placements on both sides of the wall.
-4. Profile motion, communication and frame writing separately before
-   changing the MPI cutoffs. Distribute independent contact decisions
-   with deterministic ordering for conflicts. Repeat two-host and
-   changing-rank comparisons against serial.
+[Stage 9az](reports/16a045d51067/README.md) retains the historical
+comparison while validating all eleven cases against the corrected C++
+driver. It adds fused rings, simultaneous compartment events, 32 more
+independent seeds and opt-in distributed motion diagnostics. See the
+[PBS recipes](TESTING.md#cluster-guard-and-motion-profile).
+
+1. Exercise crowded placements across adjacent cells, including retries,
+   event-log consistency and rollback with changing populations. Compare
+   long v16 trajectories at full precision with additional seeds.
+2. Extend independent low-release follow-up from seed 65. Keep natural
+   and constructed topologies separate. Look for direct trimer retries at
+   widths 29 and 31 and natural fused-ring openings. Preserve age sidecars.
+3. Reduce duplicate prefix generation and rank-local mask replay. Move
+   independent contact decisions off rank zero, retaining ordered conflict
+   resolution. Measure initialization, I/O and collective waiting separately.
+4. Audit remaining C++ model features, unsupported archives and package
+   compatibility before a production release.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed

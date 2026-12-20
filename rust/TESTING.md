@@ -2917,3 +2917,50 @@ The current window tool expects a preceding checkpoint for every loss.
 For an earlier loss, replay from the original initial state.
 Read [9ay results](reports/482cb62c75ac/README.md) before interpreting
 the output. A successful job alone does not establish C++ equivalence.
+
+## Cluster guard and motion profile
+
+Recompute the [9az report](reports/16a045d51067/README.md) with
+`bash rust/reports/16a045d51067/verify.sh`. Add `--local` to check retained
+scratch files. The full release job includes the historical C++ prefixes,
+the corrected C++ digests, a long-lived particle, the fused-ring fixture,
+terminal-state selection and the polar MT refill test.
+
+From the repository root on the original system, use the following
+jobs. Replace historical scratch IDs using the earlier recipes when
+needed. The raw coordinate probe uses the original C++ objects and
+writes diagnostic binary64 files on the compute node. Run
+`plane_precision.py` from a separate output directory to analyze an
+existing probe folder without repeating the simulation. The report
+compares both versions on identical raw C++ output.
+
+```bash
+qsub -q kevlishvili -l walltime=00:25:00 -v REVISION=16a045d5106757bbdb7a29fbf0d92c34e6c13eda rust/pbs/validation.pbs
+qsub -q kevlishvili -v LONG_JOB=315647.bcm11,SOURCE_JOB=311340.bcm11 rust/pbs/plane_precision.pbs
+serial=$(qsub -q kevlishvili -v PAIR_JOB=315633.bcm11,LONG_JOB=315647.bcm11 rust/pbs/serial_followup.pbs)
+qsub -q kevlishvili -W depend=afterok:"$serial" -v PLANE_LONG_JOB=315647.bcm11,REPLAY_JOB="$serial" rust/pbs/plane_audit.pbs
+cpp=$(qsub -q kevlishvili rust/pbs/tx1.pbs)
+qsub -q kevlishvili -W depend=afterok:"$cpp":"$serial" -v FULL_JOB="$cpp",RUST_JOB="$serial" rust/pbs/cluster_guard.pbs
+qsub -q kevlishvili -W depend=afterok:"$cpp" -v CPP_JOB="$cpp" rust/pbs/placement.pbs
+for script in rust/pbs/{transmit,transmit_multi}.pbs
+do
+    qsub -q kevlishvili -W depend=afterok:"$cpp" -v CPP_JOB="$cpp",BUILD_JOB="$cpp" "$script"
+done
+a=$(qsub -q kevlishvili -v FIRST_SEED=33,END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+b=$(qsub -q kevlishvili -v FIRST_SEED=49,END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+for id in "$a" "$b"
+do
+    qsub -q kevlishvili -W depend=afterok:"$id" -v LIFE_JOB="$id",FOLLOWUP=1 rust/pbs/anchor_window.pbs
+done
+qsub -q kevlishvili -W depend=afterok:"$a":"$b" -v FIRST_JOB="$a",SECOND_JOB="$b" rust/pbs/cohort.pbs
+hybrid=$(qsub -q kevlishvili -l walltime=00:20:00 rust/pbs/hybrid.pbs)
+qsub -q kevlishvili -W depend=afterok:"$hybrid" -v HYBRID_JOB="$hybrid" rust/pbs/resident_profile.pbs
+qsub -q kevlishvili -W depend=afterok:"$hybrid" -v HYBRID_JOB="$hybrid",LAUNCH_ONLY=1 rust/pbs/resident_profile.pbs
+```
+
+The cohort extractor expects the two indicated 80,000-step batches.
+Use the same geometry, seeds, release rates and time step to regenerate
+the 9az statistics. Confirm each job's `exit=0`, check `guard.tsv`
+against the corrected C++ binary and `replays.tsv` against historical
+controls. Keep separate Open MPI rank files for profiling. See
+[resident options](mpi/README.md#resident-motion-profiling).

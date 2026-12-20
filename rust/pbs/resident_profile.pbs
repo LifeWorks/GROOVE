@@ -36,6 +36,36 @@ iface=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $
 test -n "$iface"
 echo "inter-host interface $iface"
 export OMPI_MCA_btl_tcp_if_include="$iface"
+# Control for MPI startup, the CLI argument exchange and process teardown.
+if [[ ${LAUNCH_ONLY:-0} == 1 ]];then
+    printf 'rep\tnodes\tranks\tthreads\tcommand\tseconds\n' >launch.tsv
+    cases=(1:4:1 2:4:1 2:4:2 2:8:1)
+    for rep in 1 2 3;do
+        for i in "${!cases[@]}";do
+            IFS=: read -r nodes ranks threads <<<"${cases[$(((i+rep)%4))]}"
+            export RAYON_NUM_THREADS=$threads NERDSS_MPI_PROFILE=1 NERDSS_MPI_POLAR=0
+            exe="$new/cargo/release/nerdss-rs-mpi"
+            if ((threads>1));then exe="$new/cargo/release/nerdss-rs-hybrid";fi
+            for command in host help;do
+                target=(hostname)
+                if [[ $command == help ]];then target=("$exe" --help);fi
+                dest="$command-$rep-$nodes-$ranks-$threads"
+                /usr/bin/time -f '%e' -o seconds timeout --kill-after=5s 60s mpiexec \
+                    --hostfile "$run/host$nodes" -np "$ranks" --map-by "ppr:$((ranks/nodes)):node:PE=$threads" \
+                    --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader,tcp \
+                    -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR \
+                    --output-filename "$run/$dest-logs" "${target[@]}" >"$dest.out" 2>"$dest.log"
+                if [[ $command == host ]];then
+                    sort "$dest.out" | uniq -c | awk -v n="$nodes" -v k="$((ranks/nodes))" '$1!=k{exit 1}END{if(NR!=n)exit 1}'
+                else
+                    grep -q -- '--help' "$dest.out"
+                fi
+                printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$rep" "$nodes" "$ranks" "$threads" "$command" "$(cat seconds)" >>launch.tsv
+            done
+        done
+    done
+    exit 0
+fi
 dir="$new/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
 cp "$dir/A.mol" .
 copies=${COPIES:-262144}
@@ -70,8 +100,8 @@ for rep in 1 2 3;do
                 "${mpi[@]}" hostname >"$dest.hosts"
                 sort "$dest.hosts" | uniq -c | awk -v n="$nodes" -v k="$((ranks/nodes))" '$1!=k{exit 1}END{if(NR!=n)exit 1}'
             fi
-            /usr/bin/time -f '%e' -o seconds "${mpi[@]}" "$exe" "${args[@]}" --resident-motion --out "$dest" 2>"$dest.log"
-            grep "^resident_profile " "$dest.log" >"$dest.times"
+            /usr/bin/time -f '%e' -o seconds "${mpi[@]}" --output-filename "$run/$dest-logs" "$exe" "${args[@]}" --resident-motion --out "$dest" 2>"$dest.log"
+            grep -h "^resident_profile " "$dest-logs"/*/rank.*/stderr >"$dest.times"
             test "$(wc -l < "$dest.times")" = "$ranks"
         fi
         diff -qr oracle "$dest"
