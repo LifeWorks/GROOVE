@@ -11,6 +11,7 @@ struct Slot {
 
 pub(super) struct Pool {
     slots: Vec<Slot>,
+    owners: Option<HashMap<ParticleId, usize>>,
     pub next_id: u64,
     pub order: Vec<usize>,
 }
@@ -84,9 +85,29 @@ impl Pool {
             return Err("redundant resident removal pool permutation".into());
         }
         Ok(Self {
+            owners: None,
             slots,
             next_id,
             order,
+        })
+    }
+
+    // Slot compaction may exchange two IDs. Rebuild ownership after commit
+    // and let normal migration transfer survivors to the next slot block.
+    pub(super) fn partition(&mut self, ranks: usize) {
+        let mut owners = HashMap::with_capacity(self.slots.len());
+        for r in 0..ranks {
+            for slot in &self.slots[super::block(self.slots.len(), r, ranks)] {
+                owners.insert(slot.id, r);
+            }
+        }
+        self.owners = Some(owners);
+    }
+    pub(super) fn owner(&self, id: ParticleId) -> Option<Result<usize>> {
+        self.owners.as_ref().map(|o| {
+            o.get(&id)
+                .copied()
+                .ok_or_else(|| "missing slot owner".into())
         })
     }
 
@@ -97,6 +118,7 @@ impl Pool {
         rng: &mut Rng,
         domain: Partition,
         rank: usize,
+        block_team: Option<(u64, &mut dyn super::Exchange)>,
     ) -> Result<()> {
         let mut update = Update::sample(
             m,
@@ -113,6 +135,23 @@ impl Pool {
                 *skip = m.change_state(slot.kind, &mut slot.states, rng);
             }
         }
+        let mut draws = if self.owners.is_some() {
+            let (step, team) = block_team.ok_or("missing slot exchange")?;
+            let mut need = vec![0];
+            for r in 0..domain.ranks {
+                let mut count = 0;
+                for i in super::block(self.slots.len(), r, domain.ranks) {
+                    if !update.skip[i] {
+                        let t = &m.templates[self.slots[i].kind];
+                        count += super::blocks::axes(t.d, t.dr);
+                    }
+                }
+                need.push(need[r] + count);
+            }
+            Some(super::blocks::normals(rng, step, &need, team)?.into_iter())
+        } else {
+            None
+        };
         let mut found = 0;
         let mut motions = crate::simulation::Motions::new(m, owned.len());
         for (slot, &skip) in self.slots.iter().zip(&update.skip) {
@@ -126,14 +165,17 @@ impl Pool {
                     motions.push(
                         i,
                         &mut owned[i],
-                        crate::simulation::sample_motion(t, m.dt, rng),
+                        match &mut draws {
+                            Some(d) => super::blocks::motion(t.d, t.dr, m.dt, d),
+                            None => crate::simulation::sample_motion(t, m.dt, rng),
+                        },
                     )?;
                 }
-            } else if !skip {
+            } else if !skip && draws.is_none() {
                 rng.skip_motion(t.d, t.dr);
             }
         }
-        if found != owned.len() {
+        if found != owned.len() || draws.is_some_and(|mut v| v.next().is_some()) {
             return Err("unknown resident pool member".into());
         }
         motions.finish(owned)?;
@@ -161,6 +203,9 @@ impl Pool {
             },
             |_, _| {},
         );
+        if self.owners.is_some() {
+            self.partition(domain.ranks);
+        }
         Ok(())
     }
 
@@ -226,7 +271,8 @@ mod tests {
                         .cloned()
                         .collect();
                     owned.sort_unstable_by_key(|p| p.id);
-                    pool.advance(&m, &mut owned, &mut rng, d, rank).unwrap();
+                    pool.advance(&m, &mut owned, &mut rng, d, rank, None)
+                        .unwrap();
                     assert_eq!(rng.next, serial.rng.next);
                     assert_eq!(rng.words, serial.rng.words);
                     assert_eq!(pool.next_id, serial.next_id);

@@ -449,6 +449,15 @@ int main(int argc, char *argv[]) {
                  membraneObject, counterArrays, paramFile);
     restartFileInput.close();
 
+    // The implicit carrier draws once during initialization and is exempt
+    // from the step reset. A plain text restart loses this flag (#9).
+    // Add-on runs initialize their new population separately.
+    if (simItr > 0 && addFileNameInput.empty()) {
+      for (auto &mol : moleculeList)
+        if (!mol.isEmpty && mol.isImplicitLipid)
+          mol.trajStatus = TrajStatus::propagated;
+    }
+
     // initialize numberOfProteinEachState
     for (int tmpStateIndex = 0; tmpStateIndex < membraneObject.nStates;
          tmpStateIndex++) {

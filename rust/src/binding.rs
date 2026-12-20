@@ -9,9 +9,9 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-// Only an isolated first encounter has no earlier selection or weight.
+// Independent bulk pairs can delegate their own history and decision.
 pub(crate) type Decide<'a> =
-    dyn FnMut(usize, Contact, f64) -> Result<(Option<Encounter>, bool)> + 'a;
+    dyn FnMut(usize, Contact, f64, Option<Encounter>) -> Result<(Option<Encounter>, bool)> + 'a;
 
 pub(crate) type History = BTreeMap<(ParticleId, ParticleId), Encounter>;
 
@@ -424,14 +424,14 @@ impl Simulation<'_> {
                 let mut prior = self.history.get(&key).copied();
                 if contacts.len() == 1
                     && candidates[j].len() == 1
-                    && prior.is_none()
-                    && matches!(kernel, crate::pair::Kernel::Bulk(_))
+                    && matches!(kernel, crate::pair::Kernel::Bulk(k)
+                        if prior.is_none_or(|e|e.kernel==Some(*k)))
                 {
                     if let Some(worker) = decide.as_deref_mut() {
                         let index = rules
                             .index(&trial.particles[i], &trial.particles[j])
                             .expect("candidate pair");
-                        let (event, accepted) = worker(index, *c, draw)?;
+                        let (event, accepted) = worker(index, *c, draw, prior)?;
                         if accepted {
                             scan.picked = Some((c, i, j, rule, kernel.radius()));
                         } else if let Some(event) = event {

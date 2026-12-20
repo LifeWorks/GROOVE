@@ -625,10 +625,30 @@ mod tests {
             let path = dir.join("after.rsdat");
             std::fs::write(&path, snap).unwrap();
             let mut resumed = Simulation::restore(&model, &path).unwrap();
-            for _ in 0..4 {
+            let last = if seed == 253 { 18081 } else { step + 4 };
+            while s.iteration < last {
                 s.step().unwrap();
                 resumed.step().unwrap();
                 assert!(s.snapshot() == resumed.snapshot());
+                if seed == 253 {
+                    let (a, b, closed) = match s.iteration {
+                        17945 => (Endpoint::new(3878, 2), Endpoint::new(5251, 1), true),
+                        18077 | 18079 => (
+                            Endpoint::new(2002, 2),
+                            Endpoint::new(2223, 2),
+                            s.iteration == 18079,
+                        ),
+                        _ => continue,
+                    };
+                    assert_eq!(s.partner(a) == Some(b), closed);
+                    assert_eq!(s.complex_id(a.particle), s.complex_id(b.particle));
+                    if closed {
+                        assert!(s.in_cycle(a, b));
+                    }
+                    std::fs::write(&path, s.snapshot()).unwrap();
+                    resumed = Simulation::restore(&model, &path).unwrap();
+                    assert!(s.snapshot() == resumed.snapshot());
+                }
             }
             std::fs::remove_file(path).unwrap();
         }

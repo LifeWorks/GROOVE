@@ -317,7 +317,7 @@ fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
                 .into(),
         );
     }
-    let mut data = b"NRST\x05".to_vec();
+    let mut data = b"NRST\x06".to_vec();
     for name in [
         "NERDSS_MPI_POLAR",
         "NERDSS_MPI_PROFILE",
@@ -371,7 +371,7 @@ impl<'a> Resident<'a> {
         data: &[u8],
     ) -> Result<Self> {
         let mut rows = checked(data)?
-            .strip_prefix(b"NRST\x05")
+            .strip_prefix(b"NRST\x06")
             .ok_or("invalid resident start")?;
         let mut flag = || match take(&mut rows)? {
             0 => Ok(false),
@@ -396,7 +396,7 @@ impl<'a> Resident<'a> {
             *x = u32::try_from(take(&mut rows)?).map_err(|_| "invalid RNG word")?;
         }
         let mut labels = Vec::new();
-        let (groups, pool) = if population::variable(model) {
+        let (groups, mut pool) = if population::variable(model) {
             (
                 Groups::default(),
                 Some(population::Pool::decode(model, &mut rows)?),
@@ -419,14 +419,14 @@ impl<'a> Resident<'a> {
             }
             (Groups::decode(model, &mut rows)?, None)
         };
-        let ids = if use_blocks
-            && domain.ranks > 1
-            && pool.is_none()
-            && groups.is_empty()
-            && model.templates.len() == 1
-            && model.templates[0].copies >= domain.ranks
-        {
-            Some(Partition::new(model.templates[0].copies, domain.ranks)?)
+        let ids = if use_blocks && domain.ranks > 1 {
+            if let Some(pool) = &mut pool {
+                pool.partition(domain.ranks);
+                None
+            } else {
+                let n = model.templates.iter().map(|t| t.copies).sum::<usize>();
+                Some(Partition::new(n.max(domain.ranks), domain.ranks)?)
+            }
         } else {
             None
         };
@@ -454,6 +454,11 @@ impl<'a> Resident<'a> {
             return ids
                 .owner(usize::try_from(p.id.0).map_err(|_| "invalid block ID")?)
                 .ok_or_else(|| "invalid block owner".into());
+        }
+        if let Some(pool) = &self.pool {
+            if let Some(owner) = pool.owner(p.id) {
+                return owner;
+            }
         }
         self.domain.at(p.center[0], self.model.size[0])
     }
@@ -637,6 +642,7 @@ impl<'a> Resident<'a> {
                 &mut self.rng,
                 self.domain,
                 self.rank,
+                Some((self.step, team)),
             )?;
         } else {
             self.advance_fixed(team)?;

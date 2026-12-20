@@ -6443,16 +6443,37 @@ mod binders {
     }
 
     #[test]
-    fn serial_cross_excludes_other_seventeen_product_topologies() {
+    fn dual_binder_exchange_uses_its_own_site_order() {
         let tmp = prepare("one_far", "ap2clafchoeps", 3);
         let model = Model::load(tmp.input()).unwrap();
         let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
-        let out = tmp.0.join("unsupported");
-        assert!(sim
-            .run_to_with_cpp(1, &out)
-            .unwrap_err()
-            .contains("serial assembly exchange"));
-        assert!(!out.exists());
+        let out = tmp.0.join("dual");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        let mut resumed =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(
+            sim.links().collect::<Vec<_>>(),
+            resumed.links().collect::<Vec<_>>()
+        );
+        // Serial text stores absolute sites. Reconstructing local offsets
+        // can change low bits, so compare the RNG and public outputs.
+        let direct = tmp.0.join("direct");
+        let reload = tmp.0.join("reload");
+        sim.run_to_with_cpp(2, &direct).unwrap();
+        resumed.run_to_with_cpp(2, &reload).unwrap();
+        for file in [
+            "rng_state",
+            "final_coords.xyz",
+            "bound_pair_time.dat",
+            "copy_numbers_time.dat",
+        ] {
+            assert_eq!(
+                fs::read(direct.join(file)).unwrap(),
+                fs::read(reload.join(file)).unwrap(),
+                "{file}"
+            );
+        }
     }
 
     fn check((tag, dir, n): (&str, &str, usize), case: &str) {

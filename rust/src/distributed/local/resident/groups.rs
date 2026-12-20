@@ -35,6 +35,10 @@ impl Groups {
     pub(super) fn is_empty(&self) -> bool {
         self.groups.is_empty()
     }
+
+    pub(super) fn motions(&self) -> impl Iterator<Item = (usize, Vec3, Vec3)> + '_ {
+        self.groups.iter().map(|g| (g.ids[0], g.d, g.dr))
+    }
     pub(super) fn decode(m: &Model, rows: &mut &[u8]) -> Result<Self> {
         let total = m.templates.iter().map(|t| t.copies).sum::<usize>();
         let n = take(rows)?;
@@ -89,16 +93,28 @@ impl Groups {
     }
 
     pub(super) fn advance(&self, m: &Model, owned: &mut [Particle], rng: &mut Rng) -> Result<()> {
-        for g in &self.groups {
-            if owned
-                .binary_search_by_key(&(g.ids[0] as u64), |p| p.id.0)
-                .is_err()
-            {
-                rng.skip_motion(g.d, g.dr);
-                continue;
+        self.apply(m, owned, |d, dr, local| {
+            if !local {
+                rng.skip_motion(d, dr);
+                return None;
             }
-            let delta = rng.displacement(g.d, m.dt);
-            let angles = rng.displacement(g.dr, m.dt);
+            Some((rng.displacement(d, m.dt), rng.displacement(dr, m.dt)))
+        })
+    }
+
+    pub(super) fn apply(
+        &self,
+        m: &Model,
+        owned: &mut [Particle],
+        mut draw: impl FnMut(Vec3, Vec3, bool) -> Option<(Vec3, Vec3)>,
+    ) -> Result<()> {
+        for g in &self.groups {
+            let local = owned
+                .binary_search_by_key(&(g.ids[0] as u64), |p| p.id.0)
+                .is_ok();
+            let Some((delta, angles)) = draw(g.d, g.dr, local) else {
+                continue;
+            };
             let slots = g
                 .ids
                 .iter()

@@ -25,7 +25,7 @@ impl Model {
     // Rod localization disables center checks internally. The serial
     // parameter still records the original default separation.
     pub(crate) fn serial_assembly_separation(&self) -> f64 {
-        if self.reservoir().is_some() && !self.wide_sites() {
+        if self.uses_localization() && !self.wide_sites() {
             0.1
         } else {
             self.assembly.as_ref().unwrap().separation
@@ -74,9 +74,13 @@ impl Model {
         partners
     }
 
+    pub(crate) fn serial_explicit_plane(&self) -> bool {
+        self.uses_localization() && self.reservoir().is_none()
+    }
+
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
-        let unsupported = "serial assembly exchange requires fixed two-site types or a supported surface or compartment assembly in a box, with one loop multiplier per product";
+        let unsupported = "serial assembly exchange requires fixed site types or a supported surface or compartment assembly in a box, with one loop multiplier per product";
         // The model compiler already checks each network topology. The
         // 11-product adapter has one capture, three gated targets, six
         // leg products sharing a label and one inactive center exclusion.
@@ -93,8 +97,9 @@ impl Model {
         // v15 records the three competing contacts in attachment order.
         // The original body may be followed by newly allocated slots.
         let multi = layout == (2, 10) && self.multi_anchor() && self.templates[1].copies == 1;
+        let dual = matches!(layout.0, 4 | 5) && a.products.iter().any(|p| p.kinds == [2, 0]);
         let indirect = self.surface_network()
-            && (extended || matches!(layout, (3, 5 | 11) | (4, 7)))
+            && (dual || extended || matches!(layout, (3, 5 | 11) | (4, 7)))
             && !self.side_anchor()
             && !self.multi_anchor();
         let surface = a.reservoir.is_some()
@@ -107,23 +112,34 @@ impl Model {
                     && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         // The v16 point is a real molecule, with its own slot and mass.
         // The four-type switching variant has a different state format.
-        let explicit = self.explicit_network() && layout == (3, 10);
+        let rods = self.serial_explicit_plane() && !self.wide_sites() && layout == (3, 3);
+        let explicit = rods || self.explicit_network() && layout == (3, 10);
+        let bulk = !a.local && self.wide_sites() && !self.changing_assembly();
         let transmission = self.compartment.is_some() && layout == (2, 7);
-        let network = surface || explicit || transmission;
+        let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
             || self.sphere_radius().is_some()
             || (self.compartment.is_some() && !transmission)
             || self.before_add.is_some()
             || (self.changing_assembly() && !multi)
-            || (self.cluster_overlap && !multi)
+            || (self.cluster_overlap && !(multi || indirect || bulk))
             || self.templates.iter().enumerate().any(|(k, t)| {
                 (t.copies == 0 && !transmission)
-                    || t.planar != (explicit && k == 0)
+                    || t.planar
+                        != if rods {
+                            t.sites.len() == 1
+                        } else {
+                            explicit && k == 0
+                        }
                     || t.implicit != (surface && k == 0)
                     || (!network && t.sites.len() != 2)
                     || (network
+                        && !bulk
+                        && !dual
                         && t.transitions.is_some()
-                        && !(extended && k == 4 || slab && k == 1))
+                        && !(extended && k == 4
+                            || slab && k == 1
+                            || indirect && layout == (3, 11) && k == 2))
                     || t.sites.iter().any(|s| !s.states.is_empty())
             })
         {
@@ -606,7 +622,7 @@ impl Simulation<'_> {
         let n = self.anchors(members);
         if n == 0 {
             bulk
-        } else if self.model.explicit_network() {
+        } else if self.model.serial_explicit_plane() {
             let d = crate::plane::quantize(bulk[0]);
             [d, d, 0.]
         } else {
@@ -745,7 +761,7 @@ fn groups(
         let body = sim.component_body(&members)?;
         let anchors = sim.anchors(&members);
         if index(bound)?
-            != if sim.model.explicit_network() {
+            != if sim.model.serial_explicit_plane() {
                 0
             } else {
                 anchors
@@ -974,7 +990,7 @@ pub(super) fn import<'a, 'b>(
     {
         return Err("inconsistent C++ assembly parameters".into());
     }
-    if model.explicit_network() || model.compartment.is_some() {
+    if model.serial_explicit_plane() || model.compartment.is_some() {
         let [id, capacity, states, free, proteins, area] =
             Rows(parameter("membrane")?.lines()).fields()?;
         if [id, capacity, states, free, proteins] != ["-1", "0", "0", "0", "0"]

@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N groove-reclose
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+ref="$root/${DENSE_JOB:-315967.bcm11}"
+mkdir -p "$run"/{source/rust/examples,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp"
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/reclose.pbs "$run/source"
+cp -R rust/src "$run/source/rust/"
+cp rust/pbs/reclose.rs "$run/source/rust/examples/"
+cd "$run/source"
+find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked --release -j1 --example reclose
+for spec in 253:17943 254:20678;do
+    id=${spec%:*}
+    mkdir "$run/$id"
+    cp "$ref/$id/"{model.inp,*.mol} "$run/$id"
+    cp "$ref/$id/${spec#*:}-before.rsdat" "$run/$id/start.rsdat"
+    (cd "$run/$id"; "$run/cargo/release/examples/reclose" >rows) &
+    jobs+=($!)
+done
+for pid in "${jobs[@]}";do wait "$pid";done
+sha256sum --quiet -c "$run/manifest.sha256"
+cd "$run"
+for id in 253 254;do sed "s/^/$id /" "$id/rows";done >cycles.tsv
+grep ' reclose ' cycles.tsv

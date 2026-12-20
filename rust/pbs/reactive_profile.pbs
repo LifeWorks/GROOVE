@@ -1,0 +1,73 @@
+#!/bin/bash
+#PBS -N groove-react
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l place=scatter
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+new="$root/${HYBRID_JOB:?}"
+for ref in "$new";do
+    test "$(tail -1 "$ref/job.log")" = exit=0
+    (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
+    sha256sum "$ref"/cargo/release/nerdss-rs{,-hybrid,-mpi}
+done
+cp rust/pbs/reactive_profile.pbs "$run/"
+cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{A.mol,R.mol,parms3d.inp} "$run/"
+cd "$run"
+sort "${PBS_NODEFILE:?}" | uniq -c >allocation
+cat allocation
+awk '$1!=4{exit 1} END{if(NR!=2)exit 1}' allocation
+head -4 "$PBS_NODEFILE" >host1
+cp "$PBS_NODEFILE" host2
+# Keep Open MPI on the interface used between the two PBS hosts.
+peer=$(tail -1 host2)
+address=$(getent ahostsv4 "$peer" | awk 'NR==1{print $1}')
+iface=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+test -n "$iface"
+echo "inter-host interface $iface"
+export OMPI_MCA_btl_tcp_if_include="$iface"
+export NERDSS_MPI_PROFILE=1
+bin="$new/cargo/release"
+args=(-f parms3d.inp -s 123 --until "${STEPS:-512}")
+printf 'rep\tmode\tranks\tthreads\tseconds\tdelegated\thistory\tsha256\n' >results.tsv
+"$bin/nerdss-rs" "${args[@]}" --out ref
+cases=(serial:1:1 writer:8:1 worker:8:1 writer:4:2 worker:4:2)
+for rep in 1 2 3;do
+    for i in "${!cases[@]}";do
+        IFS=: read -r mode ranks threads <<<"${cases[$(((i+rep*2)%5))]}"
+        dest="$rep-$mode-$ranks"
+        cmd=("$bin/nerdss-rs")
+        if [[ $mode != serial ]];then
+            export NERDSS_MPI_CONTACTS=0 RAYON_NUM_THREADS=$threads
+            if [[ $mode == worker ]];then export NERDSS_MPI_CONTACTS=1;fi
+            exe="$bin/nerdss-rs-mpi"
+            if ((threads>1));then exe="$bin/nerdss-rs-hybrid";fi
+            cmd=(mpiexec --hostfile host2 -np "$ranks" --map-by "ppr:$((ranks/2)):node:PE=$threads"
+                 --bind-to core --mca pml ob1 --mca btl self,vader,tcp
+                 -x RAYON_NUM_THREADS -x NERDSS_MPI_CONTACTS -x NERDSS_MPI_PROFILE
+                 --output-filename "$run/$dest-logs" "$exe" --local-contacts)
+        fi
+        /usr/bin/time -f '%e' -o seconds timeout -k 10s 180s "${cmd[@]}" "${args[@]}" --out "$dest" >"$dest.log" 2>&1
+        diff -qr ref "$dest"
+        decisions=0
+        history=0
+        if [[ $mode == worker ]];then
+            file="$dest-logs/1/rank.0/stderr"
+            decisions=$(awk '$1=="isolated_contacts"{s+=$3}END{print s+0}' "$file")
+            history=$(awk '$1=="reweighted_contacts"{s+=$3}END{print s+0}' "$file")
+            (( decisions>history && history>0 ))
+        fi
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$rep" "$mode" "$ranks" "$threads" "$(cat seconds)" "$decisions" "$history" "$(sha256sum "$dest/restart.rsdat"|cut -d' ' -f1)" |tee -a results.tsv
+    done
+done

@@ -12,7 +12,12 @@ fn overlap(source: Range<usize>, target: Range<usize>) -> Range<usize> {
     lo - source.start..hi - source.start
 }
 
-fn normals(rng: &mut Rng, step: u64, need: &[usize], team: &mut dyn Exchange) -> Result<Vec<f64>> {
+pub(super) fn normals(
+    rng: &mut Rng,
+    step: u64,
+    need: &[usize],
+    team: &mut dyn Exchange,
+) -> Result<Vec<f64>> {
     let (rank, size) = (team.rank(), team.size());
     let total = need[size];
     if total == 0 {
@@ -141,6 +146,20 @@ fn normals(rng: &mut Rng, step: u64, need: &[usize], team: &mut dyn Exchange) ->
     Ok(result)
 }
 
+pub(super) fn axes(d: [f64; 3], dr: [f64; 3]) -> usize {
+    d.into_iter().chain(dr).filter(|&v| v != 0.).count()
+}
+
+pub(super) fn motion(
+    d: [f64; 3],
+    dr: [f64; 3],
+    dt: f64,
+    draws: &mut impl Iterator<Item = f64>,
+) -> ([f64; 3], [f64; 3]) {
+    let mut scale = |v| Rng::scale_normals(v, dt, || draws.next().expect("checked block size"));
+    (scale(d), scale(dr))
+}
+
 impl Resident<'_> {
     pub(super) fn block_motion(
         &mut self,
@@ -149,41 +168,59 @@ impl Resident<'_> {
         team: &mut dyn Exchange,
     ) -> Result<()> {
         let started = self.profile.mark();
-        let t = &self.model.templates[0];
-        let axes = t.d.into_iter().chain(t.dr).filter(|&x| x != 0.).count();
+        let m = self.model;
+        // The serial stream visits free particles in template order, then
+        // rigid bodies in order of the first ID. Never split a rigid body.
         let mut need = vec![0];
         for r in 0..team.size() {
             let range = ids.owned(r).ok_or("missing ID block")?;
-            let active = if skip.is_empty() {
-                range.len()
-            } else {
-                skip[range].iter().filter(|&&x| !x).count()
-            };
-            need.push(need[r] + active * axes);
-        }
-        let values = normals(&mut self.rng, self.step, &need, team)?;
-        let mut next = values.into_iter();
-        let range = ids.owned(self.rank).ok_or("missing motion IDs")?;
-        if range.len() != self.owned.len() {
-            return Err("missing block particle".into());
-        }
-        let mut motions = crate::simulation::Motions::new(self.model, self.owned.len());
-        for (i, p) in self.owned.iter_mut().enumerate() {
-            let id = range.start + i;
-            if p.id.0 != id as u64 || p.kind != 0 {
-                return Err("wrong block particle".into());
+            let mut start = 0;
+            let mut count = 0;
+            for t in &m.templates {
+                let end = start + t.copies;
+                let chunk = range.start.max(start)..range.end.min(end);
+                let active = if skip.is_empty() && self.groups.is_empty() {
+                    chunk.len()
+                } else {
+                    chunk
+                        .filter(|&i| !self.groups.linked(i) && (skip.is_empty() || !skip[i]))
+                        .count()
+                };
+                count += active * axes(t.d, t.dr);
+                start = end;
             }
-            if !skip.is_empty() && skip[id] {
+            need.push(need[r] + count);
+        }
+        let mut next = normals(&mut self.rng, self.step, &need, team)?.into_iter();
+        let mut motions = crate::simulation::Motions::new(m, self.owned.len());
+        for (i, p) in self.owned.iter_mut().enumerate() {
+            let id = p.id.0 as usize;
+            if self.groups.linked(id) || !skip.is_empty() && skip[id] {
                 continue;
             }
-            let mut scale = |d| {
-                Rng::scale_normals(d, self.model.dt, || {
-                    next.next().expect("checked normal count")
-                })
-            };
-            motions.push(i, p, (scale(t.d), scale(t.dr)))?;
+            let t = &m.templates[p.kind];
+            motions.push(i, p, motion(t.d, t.dr, m.dt, &mut next))?;
         }
         motions.finish(&mut self.owned)?;
+        if next.next().is_some() {
+            return Err("incomplete block motion".into());
+        }
+        if !self.groups.is_empty() {
+            need.fill(0);
+            for (id, d, dr) in self.groups.motions() {
+                need[ids.owner(id).ok_or("invalid rigid block")? + 1] += axes(d, dr);
+            }
+            for i in 1..need.len() {
+                need[i] += need[i - 1];
+            }
+            let mut draws = normals(&mut self.rng, self.step, &need, team)?.into_iter();
+            self.groups.apply(m, &mut self.owned, |d, dr, local| {
+                local.then(|| motion(d, dr, m.dt, &mut draws))
+            })?;
+            if draws.next().is_some() {
+                return Err("incomplete rigid block".into());
+            }
+        }
         if let Some(t) = started {
             self.profile.motion += t.elapsed();
         }
@@ -223,9 +260,7 @@ mod tests {
         }
     }
 
-    #[test]
-    fn normal_blocks_match_serial_across_empty_ranks_and_refills() {
-        let size = 4;
+    fn make_teams(size: usize) -> Vec<Team> {
         let mut teams: Vec<_> = (0..size)
             .map(|rank| Team {
                 rank,
@@ -240,8 +275,75 @@ mod tests {
                 teams[dest].rx.push(rx);
             }
         }
+        teams
+    }
+
+    #[test]
+    fn resident_blocks_replay_compacted_slots_and_whole_rigid_groups() {
+        use super::super::{initial_data, Model, Simulation, INIT};
+        let rigid = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut s =
+            Simulation::with_coordinates(&rigid, 123, "tests/fixtures/rigid/crossing.txt").unwrap();
+        compare(&s, 10);
+        s.load_links("tests/fixtures/rigid/ring.links").unwrap();
+        compare(&s, 10);
+        for file in ["reuse", "zero", "growth"] {
+            let m = Model::load_with_template_dir(
+                format!("tests/fixtures/independent/{file}.inp"),
+                "../sample_inputs/VALIDATE_SUITE/create_destroy",
+            )
+            .unwrap();
+            let mut s = Simulation::new(&m, 123).unwrap();
+            s.step().unwrap();
+            compare(&s, m.last_iteration() - 1);
+        }
+        fn compare(initial: &Simulation<'_>, steps: u64) {
+            let size = 8;
+            let domain = Partition::new(size, size).unwrap();
+            let mut boot = initial_data(initial).unwrap();
+            boot.truncate(boot.len() - 8);
+            boot[21..29].copy_from_slice(&1u64.to_le_bytes());
+            seal(&mut boot);
+            std::thread::scope(|scope| {
+                for mut team in make_teams(size) {
+                    let mut serial = initial.clone();
+                    let mut r =
+                        Resident::start(serial.model, serial.iteration, domain, team.rank, &boot)
+                            .unwrap();
+                    scope.spawn(move || {
+                        let mut input = serial.particles.clone();
+                        input.sort_by_key(|p| p.id);
+                        if team.rank != 0 {
+                            input.clear();
+                        }
+                        r.owned = r.exchange(&mut team, INIT, &input).unwrap();
+                        for _ in 0..steps {
+                            serial.step().unwrap();
+                            r.advance(&mut team).unwrap();
+                            assert_eq!(r.rng.words, serial.rng.words);
+                            assert_eq!(r.rng.next, serial.rng.next);
+                            let poses = r.frame(&mut team).unwrap();
+                            if team.rank == 0 {
+                                let mut actual = serial.clone();
+                                actual.particles = poses;
+                                if let Some(pool) = &r.pool {
+                                    actual.next_id = pool.next_id;
+                                    actual.removal_order.clone_from(&pool.order);
+                                }
+                                assert!(actual.snapshot() == serial.snapshot());
+                            }
+                        }
+                    });
+                }
+            });
+        }
+    }
+
+    #[test]
+    fn normal_blocks_match_serial_across_empty_ranks_and_refills() {
+        let size = 4;
         std::thread::scope(|scope| {
-            for mut team in teams {
+            for mut team in make_teams(size) {
                 let rank = team.rank;
                 scope.spawn(move || {
                     for (step, need) in [

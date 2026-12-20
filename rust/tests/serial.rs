@@ -872,3 +872,34 @@ fn initial_count_group_separators_are_not_empty_counts() {
         assert!(Model::load(d.input()).is_err(), "{groups}");
     }
 }
+
+#[test]
+fn serial_multisite_and_rod_membrane_exchange() {
+    for (path, version) in [
+        ("clathrin_coat/flat_clat.dir/parms_rev.inp", 7),
+        ("membrane_rev_localization/SmallBox/FastDsol/parms.inp", 9),
+    ] {
+        let tmp = Temp::new();
+        let model = Model::load(Path::new("../sample_inputs").join(path))
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let out = tmp.0.join("exchange");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        assert!(sim.snapshot().starts_with(&format!("NERDSS-RS {version} ")));
+        let mut resumed =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        let direct = tmp.0.join("direct");
+        let reload = tmp.0.join("reload");
+        sim.run_to_with_cpp(2, &direct).unwrap();
+        resumed.run_to_with_cpp(2, &reload).unwrap();
+        for name in ["final_coords.xyz", "rng_state"] {
+            assert!(
+                fs::read(direct.join(name)).unwrap() == fs::read(reload.join(name)).unwrap(),
+                "{path} {name}"
+            );
+        }
+    }
+}
