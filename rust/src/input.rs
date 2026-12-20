@@ -1411,6 +1411,11 @@ impl Model {
     pub fn is_planar(&self) -> bool {
         self.templates.iter().all(|t| t.planar)
     }
+    // The serial TwoD header also covers axial promoters with frozen z.
+    // Keep it distinct from lower-face placement and pair counters.
+    pub(crate) fn serial_two_d(&self) -> bool {
+        self.is_planar() || self.templates.iter().all(|t| t.fiber)
+    }
     pub(crate) fn independent_plane(&self) -> bool {
         self.rules.pair.is_none()
             && self.assembly.is_none()

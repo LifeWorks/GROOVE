@@ -16,14 +16,25 @@ git rev-parse HEAD
 git archive HEAD Cargo.toml Cargo.lock rust/Cargo.toml sample_inputs include src EXEs Makefile |tar -x -C "$run/source"
 cp --parents src/system_setup/initialize_parameters_for_implicitlipid_and_compartment_model.cpp EXEs/nerdss.cpp "$run/source/"
 cp -R rust/src "$run/source/rust/"
+cp -R --parents rust/tests/fixtures/fiber "$run/source"
 cp --parents rust/pbs/late_exchange.{py,pbs} rust/reports/567d38852001/exchange.tsv "$run/source/"
 cd "$run/source"
 python3 -B rust/pbs/late_exchange.py instrument
 find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-make -j3 serial CFLAGS="-O2 -ffp-contract=off" >"$run/build.log" 2>&1 &
-pid=$!
+if [[ -n ${REFERENCE_JOB:-} ]];then
+    prior="$PBS_O_WORKDIR/target/pbs/$REFERENCE_JOB"
+    # Reuse only the instrumented serial executable on identical C++ input.
+    grep -E '  \./(include/|src/|EXEs/|Makefile$)' "$run/manifest.sha256" >"$run/cpp.sha256"
+    grep -E '  \./(include/|src/|EXEs/|Makefile$)' "$prior/manifest.sha256" |cmp - "$run/cpp.sha256"
+    mkdir -p bin
+    cp "$prior/source/bin/nerdss" bin/
+    grep -E '  bin/nerdss$' "$prior/job.log" |sha256sum -c -
+else
+    make -j3 serial CFLAGS="-O2 -ffp-contract=off" >"$run/build.log" 2>&1 &
+    pid=$!
+fi
 cargo build --offline --locked --release -j1 --bin nerdss-rs
-wait "$pid"
+if [[ -n ${pid:-} ]];then wait "$pid";fi
 sha256sum --quiet -c "$run/manifest.sha256"
 sha256sum bin/nerdss "$run/cargo/release/nerdss-rs"
-python3 -Bu rust/pbs/late_exchange.py compare
+python3 -Bu rust/pbs/late_exchange.py "${EXCHANGE_MODE:-compare}"

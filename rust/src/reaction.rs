@@ -512,6 +512,7 @@ pub(crate) struct PairRule {
     // Intrinsic rates in the serial restart convention, before symmetry correction.
     pub serial_rates: [f64; 2],
     pub surface_length: f64,
+    pub capture_area: f64,
     pub same_complex_radius: f64,
     pub off: f64,
     pub product: String,
@@ -590,6 +591,7 @@ impl PairRule {
         let off = probability(release, dt);
         let [first, second] = kinds.map(|k| &templates[k]);
         let mut conversion_length = 2. * sigma;
+        let mut capture_area = 4. * std::f64::consts::PI * sigma * sigma;
         let kernel = if first.fiber || second.fiber {
             if macro_rates
                 || !first.fiber
@@ -600,12 +602,13 @@ impl PairRule {
             {
                 return Err("axial pairs require distinct promoters and intrinsic rates".into());
             }
-            let area = fields
+            capture_area = fields
                 .remove("area3dto1d")
                 .as_deref()
                 .map(nonnegative)
                 .transpose()?
-                .unwrap_or(4. * std::f64::consts::PI * sigma * sigma);
+                .unwrap_or(capture_area);
+            let area = capture_area;
             if area <= 0. || !area.is_finite() || rate / area == 0. {
                 return Err("invalid fiber capture area".into());
             }
@@ -637,6 +640,7 @@ impl PairRule {
             kernel,
             serial_rates: [rate / factor, release],
             surface_length: conversion_length,
+            capture_area,
             same_complex_radius,
             off,
             product: product.to_string(),

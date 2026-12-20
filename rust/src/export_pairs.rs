@@ -62,8 +62,7 @@ impl Simulation<'_> {
                     writeln!(
                         out,
                         "{}\n{}\n{r} nan nan nan nan nan",
-                        rule.surface_length,
-                        4. * std::f64::consts::PI * r * r
+                        rule.surface_length, rule.capture_area
                     )?;
                     writeln!(out, "0 0 1\n0 0 1\n0")?;
                 }
@@ -212,10 +211,11 @@ impl Simulation<'_> {
             let bin = x + dims[0] * (y + z * dims[1]);
             writeln!(
                 out,
-                "{i} 0 {} {k} {bin}\n{} {} 0 0 0 0",
+                "{i} 0 {} {k} {bin}\n{} {} 0 0 {} 0",
                 membership[i],
                 t.mass,
-                u8::from(t.planar)
+                u8::from(t.planar),
+                u8::from(t.fiber)
             )?;
             vector(out, p.center)?;
             let state = p.states[0];
@@ -261,7 +261,15 @@ impl Simulation<'_> {
                 .map(|&j| distance(self.particles[j].center, body.center))
                 .fold(0., f64::max)
                 + 0.0001;
-            writeln!(out, "{i} 0 {radius} {mass}\n0 0 {}\n0", u8::from(planar))?;
+            let fiber = members
+                .iter()
+                .any(|&j| self.model.templates[self.particles[j].kind].fiber);
+            writeln!(
+                out,
+                "{i} 0 {radius} {mass}\n0 0 {}\n{}",
+                u8::from(planar),
+                u8::from(fiber)
+            )?;
             vector(out, body.center)?;
             vector(out, body.d)?;
             vector(out, body.dr)?;

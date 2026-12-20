@@ -194,8 +194,7 @@ impl<'a> Simulation<'a> {
         Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?)
     }
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
-        let planar = model.is_planar();
-        let flag = if planar { "1" } else { "0" };
+        let flag = if model.serial_two_d() { "1" } else { "0" };
         if model.rules.pair.is_some() && !model.supports_serial_pairs() {
             return Err(
                 "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),

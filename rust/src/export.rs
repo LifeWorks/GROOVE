@@ -238,7 +238,7 @@ impl Simulation<'_> {
             write!(
                 out,
                 "implicitLipidStates =\nimplicitLipidsParams = 0 {} {geometry} {} {}",
-                u8::from(m.is_planar()),
+                u8::from(m.serial_two_d()),
                 u8::from(m.compartment.is_some()),
                 m.compartment.as_ref().map_or(0., |c| c.radius)
             )?;

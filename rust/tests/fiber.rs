@@ -6,7 +6,7 @@ use nerdss_rs::{Model, PairKernel1D, Simulation};
 use std::{fs, path::Path};
 
 #[test]
-fn fiber_invalid_geometry_and_exchange_are_rejected() {
+fn fiber_geometry_and_exchange() {
     let dir = Temp::new();
     let root = Path::new("tests/fixtures/fiber");
     for name in ["area.inp", "A.mol", "R.mol", "contact.txt"] {
@@ -17,8 +17,40 @@ fn fiber_invalid_geometry_and_exchange_are_rejected() {
     let xyz = dir.0.join("contact.txt");
     let sim = Simulation::with_coordinates(&model, 123, &xyz).unwrap();
     let out = dir.0.join("serial");
-    assert!(sim.clone().run_to_with_cpp(1, &out).is_err());
-    assert!(!out.exists());
+    let mut original = sim;
+    original.run_to_with_cpp(1, &out).unwrap();
+    let archive = out.join("restart.dat");
+    let state = out.join("rng_state");
+    let mut imported = Simulation::import_cpp_with_rng(&model, &archive, &state).unwrap();
+    for _ in 1..model.last_iteration() {
+        original.step().unwrap();
+        imported.step().unwrap();
+        assert_eq!(imported.snapshot(), original.snapshot());
+    }
+    let source = fs::read_to_string(&archive).unwrap();
+    for (from, to, diagnostic) in [
+        (
+            "implicitLipidsParams = 0 1 1",
+            "implicitLipidsParams = 0 0 1",
+            "boundary geometry",
+        ),
+        ("\n1.25\n", "\n1.5\n", "capture area"),
+        ("0.0001 0 0 0 1 0\n", "0.0001 0 0 0 0 0\n", "point record"),
+        ("\n0 0 0\n1\n", "\n0 0 0\n0\n", "fiber flag"),
+    ] {
+        let data = if diagnostic == "fiber flag" {
+            let (head, body) = source.split_once("#All Complexes").unwrap();
+            format!("{head}#All Complexes{}", body.replacen(from, to, 1))
+        } else {
+            source.replacen(from, to, 1)
+        };
+        assert_ne!(data, source, "{diagnostic}");
+        fs::write(&archive, data).unwrap();
+        let err = Simulation::import_cpp_with_rng(&model, &archive, &state)
+            .err()
+            .expect("invalid archive");
+        assert!(err.contains(diagnostic), "{err}");
+    }
     dir.replace("contact.txt", "   1.000   0.000", "   1.000   1.000");
     assert!(Simulation::with_coordinates(&model, 123, &xyz).is_err());
     let text = fs::read_to_string(&inp).unwrap();

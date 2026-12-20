@@ -24,9 +24,6 @@ impl Model {
         }
     }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
-        if self.templates.iter().any(|t| t.fiber) {
-            return false;
-        }
         self.rules.pair.as_ref().is_some_and(|rules| {
             (!rules.population.active()
                 || (rules.serial_changes().is_empty()
@@ -145,7 +142,12 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 {
                     return Err("C++ surface conversion length mismatch".into());
                 }
-                nonnegative(rows.row()?)?; // derived area
+                let area = nonnegative(rows.row()?)?;
+                if matches!(rule.kernel, crate::pair::Kernel::Fiber(_))
+                    && (area - rule.capture_area).abs() > 1e-12 * rule.capture_area
+                {
+                    return Err("C++ fiber capture area mismatch".into());
+                }
                 let [radius, angles @ ..] = rows.fields::<6>()?;
                 if finite(radius)? != rule.kernel.radius()
                     || angles.iter().any(|a| !a.eq_ignore_ascii_case("nan"))
@@ -362,7 +364,7 @@ impl Points {
             if index(id)? != i
                 || empty != "0"
                 || flags[0] != if t.planar { "1" } else { "0" }
-                || flags[1..] != ["0"; 4]
+                || flags[1..] != ["0", "0", if t.fiber { "1" } else { "0" }, "0"]
                 || finite(mass)? != t.mass
             {
                 return Err("invalid C++ point record".into());
@@ -451,7 +453,7 @@ impl Points {
                 return Err("invalid C++ complex".into());
             }
             let [first, second, surface] = rows.fields()?;
-            rows.expect("0")?;
+            let fiber = rows.row()?;
             let center = rows.vector()?;
             let d = rows.vector()?;
             let dr = rows.vector()?;
@@ -477,7 +479,13 @@ impl Points {
             if [first, second] != ["0", "0"] || surface != if planar { "1" } else { "0" } {
                 return Err("C++ complex surface flag mismatch".into());
             }
-            if planar {
+            let on_fiber = members
+                .iter()
+                .any(|&i| model.templates[self.particles[i].kind].fiber);
+            if fiber != if on_fiber { "1" } else { "0" } {
+                return Err("C++ complex fiber flag mismatch".into());
+            }
+            if planar || on_fiber {
                 let body = crate::rigid::component(model, &self.particles, &members)?;
                 let close = |a: [f64; 3], b: [f64; 3]| {
                     a.iter()
@@ -485,7 +493,7 @@ impl Points {
                         .all(|(&x, y)| (x - y).abs() <= 1e-10 * y.abs().max(1.))
                 };
                 if !close(center, body.center) || !close(d, body.d) || !close(dr, body.dr) {
-                    return Err("C++ planar pair center or mobility mismatch".into());
+                    return Err("C++ constrained pair center or mobility mismatch".into());
                 }
             }
             if rows.indices()? != actual || rows.indices()?.len() != types {

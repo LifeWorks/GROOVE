@@ -67,6 +67,7 @@ def rx(p):
 
 def compare(case):
     i, version, model, seed, t, end = case
+    axial = i.startswith("fiber-")
     base = root/f"{i}-{seed}-{t}"
     base.mkdir()
     inp = base/"model.inp"
@@ -85,6 +86,8 @@ def compare(case):
     model_args = [exe, "-f", inp, "--serial-neighbors", "--export-cpp"]
     def rust(label, stop, source=None, state=None):
         args = ["-s", str(seed)] if source is None else ["--import-cpp", source, "--cpp-rng", state]
+        if axial and source is None:
+            args.extend(["-c", (model.parent/"contact.txt").resolve()])
         status = record(base, label, model_args + args + ["--until",str(stop),"--out",label])
         return status
     rows = []
@@ -134,7 +137,8 @@ def compare(case):
         shutil.copy(inp, fresh)
         for p in base.glob("*.mol"):
             shutil.copy(p, fresh)
-        code = record(fresh,"original",[cpp,"-f","model.inp","-s",str(seed)])
+        coords = ["-c", (model.parent/"contact.txt").resolve()] if axial else []
+        code = record(fresh,"original",[cpp,"-f","model.inp","-s",str(seed),*coords])
         if not code:
             check_rust("original",fresh/f"RESTARTS/restart{t}.dat",fresh/f"RESTARTS/rng_state{t}")
         else:
@@ -150,6 +154,13 @@ def main():
              for s in [1,17,123,832]]
     cases += [(m["id"],m["version"],Path(m["path"]),s,32,64)
               for m in models if m["version"]!="18" for s in [17,123,832]]
+    fiber = sys.argv[1]=="fiber"
+    if fiber:
+        cases = [("fiber-"+name, "4", Path("rust/tests/fixtures/fiber")/(name+".inp"),seed,t,end)
+                 for name in ("model","25","988.19","release","area")
+                 for seed in (1,17,123,832)
+                 for end in (64 if name in ("area","release") else 20,)
+                 for t in (1, end//2)]
     with ThreadPoolExecutor(4) as pool, (root/"late.tsv").open("w") as out:
         table = csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow("model version seed split end live path status xyz rng axes changed max_nm ids".split())
@@ -161,14 +172,14 @@ def main():
             print(rows[0][:6], [r[6:10] for r in rows])
 
 
-    if len(results) != 108 or any(
+    if len(results) != (160 if fiber else 108) or any(
         r[7:10] != [0, 1, 1] or r[12] == "-" or r[12] > 1e-8
         or (r[1] == "18" and r[13] != 1) for r in results
     ):
         raise SystemExit("exchange mismatch, inspect late.tsv")
-    if not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
+    if not fiber and not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
         raise SystemExit("missing repopulation control")
 
 
 if __name__ == "__main__":
-    {"instrument":instrument, "compare":main}[sys.argv[1]]()
+    {"instrument":instrument, "compare":main, "fiber":main}[sys.argv[1]]()
