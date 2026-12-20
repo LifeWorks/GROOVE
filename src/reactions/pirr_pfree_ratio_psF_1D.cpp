@@ -5,34 +5,25 @@ double pirr_pfree_ratio_psF_1D(
     double rCurr, double r0, double tCurr, double Dtot, double bindrad, double ka, double ps_prev)
 {
     if (bindrad == 0.0){
-        /*
-        This follows the solution of "semi-permeable boundary condition" for co-localized proteins.
-        The PDE should be rewritten as:
-            dp/dt = D d2p/dx2 - ka delta(x) p(x,t)
-        with initial condition 
-            p(x,0) = delta(x - r0)
-        The solution is
-            p(x,t) = (1/sqrt(4 pi D t)) [ exp(-(x - r0)^2/4 D t) ]
-                 - (ka/2D) exp(ka (|x| + x0)/D + (ka^2 t)/D) erfc( (|x| + x0)/sqrt(4 D t) + ka sqrt(t/D) )
-        The normalized p_free is
-            p_free_norm = (1/sqrt(4 pi D t)) [ exp(-(x - r0)^2/4 D t) ]
-        which is simply the free diffusion solution with initial condition p(x,0) = delta(x - r0).
-        */
-        // p_irr
-        const double fDt = 4.0 * Dtot * tCurr;
-        const double sq_fDt = sqrt(fDt);
-        const double sq_pifDt = sqrt(4.0 * M_PI * Dtot * tCurr);
-        const double dx_m = rCurr - r0;
-        const double dx_p = rCurr + r0;
-        const double sq_scale_t{ka * sqrt(tCurr / Dtot)};  
-        double ep1 = exp(-dx_m * dx_m / fDt);
-        double ep2 = exp(-dx_p * dx_p / fDt);
-        double p_irr = (ep1) / sq_pifDt - ka / Dtot * ep2 * Faddeeva::erfcx( dx_p / sq_fDt + sq_scale_t );
-        // normalized p_free
-        double p_free_norm = (ep1) / sq_pifDt; 
-        // reweighting ratio
-        double ratio = p_irr / ps_prev / p_free_norm;
-        return ratio;
+        // With b = ka sqrt(t/D) as in passocF_1D, the full-line sink
+        // strength is 2 ka. The image term in the signed propagator is
+        // ka/(2D) exp(-s²) erfcx(s+b), s = (|x|+x0)/sqrt(4Dt).
+        // Cancel the common free Gaussian before dividing to avoid 0/0.
+        const double length = sqrt(4.0 * Dtot * tCurr);
+        const double s = (rCurr + r0) / length;
+        const double z = 4.0 * (rCurr / length) * (r0 / length);
+        const double b = ka * sqrt(tCurr / Dtot);
+        const double u = s + b;
+        const double e = Faddeeva::erfcx(u);
+        // Evaluate 1 - sqrt(pi) b erfcx(u) without subtracting nearly
+        // equal values at large rates and small separations.
+        double residual = 1.0 - sqrt(M_PI) * b * e;
+        if (u > 32.0) {
+            const double q = 0.5 / (u * u);
+            const double h = q * (1.0 - 3*q*(1.0 - 5*q*(1.0 - 7*q*(1.0 - 9*q*(1.0 - 11*q)))));
+            residual = h + sqrt(M_PI) * s * e;
+        }
+        return (-expm1(-z) + exp(-z) * residual) / ps_prev;
     } else {
         /*
         This follows the solution of "radiation boundary condition"

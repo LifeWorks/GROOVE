@@ -1,0 +1,54 @@
+#!/bin/bash
+#PBS -N groove-fiber
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export LC_ALL=C
+git rev-parse HEAD
+git archive HEAD include src EXEs Makefile rust/tests/fixtures/pair |tar -x -C "$run/source"
+cp rust/pbs/fiber_reference.{pbs,cpp} "$run/source"
+cd "$run/source"
+# Verify entry into the actual C++ 1D branch in every trajectory.
+python3 -B - <<'PY'
+from pathlib import Path
+p=Path("src/reactions/determine_1D_bimolecular_reaction_probability.cpp")
+s=p.read_text()
+key="      moleculeList[proA].currprevsep.push_back(R1);"
+assert s.count(key)==1
+p.write_text(s.replace(key,'''      std::cerr.precision(17);
+      std::cerr << "fiber " << simItr << " " << R1 << " " << kact << " " << currnorm << " " << rxnProb << std::endl;
+'''+key))
+PY
+find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+make -j2 serial CFLAGS="-O2 -ffp-contract=off" >"$run/build.log" 2>&1
+g++ -std=c++11 -O2 -ffp-contract=off fiber_reference.cpp obj/reactions/{passocF_1D,pirr_pfree_ratio_psF_1D}.o obj/math/Faddeeva.o -o "$run/kernel"
+"$run/kernel" >"$run/kernel.tsv"
+sha256sum --quiet -c "$run/manifest.sha256"
+exe="$run/source/bin/nerdss"
+fixture="$run/source/rust/tests/fixtures/pair"
+cd "$run"
+for rate in 1 25 988.19;do
+    for seed in 1 17 123 832;do
+        mkdir "$rate-$seed"
+        (
+            cd "$rate-$seed"
+            for name in A R; do
+                sed -E 's/^D +\=.*/D = [20.0,0.0,0.0]\nisPromoter = true/' "$fixture/$name.mol" >"$name.mol"
+            done
+            sed -E "s/988.19/$rate/;s/nItr = 11/nItr = 21\\n    checkPoint = 1\\n    RNGwrite = 1/;s/99.15/0.0/" "$fixture/short.inp" >model.inp
+            cp "$fixture/contact.txt" .
+            timeout 30 "$exe" -f model.inp -c contact.txt -s "$seed" >stdout 2>stderr
+            grep '^fiber ' stderr >trace
+            test -s RESTARTS/rng_state20
+            head -1 trace
+        )
+    done
+done
