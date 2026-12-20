@@ -96,7 +96,8 @@ def compare(case,model,seed):
 with (root/"many.tsv").open("w") as file:
     writer=csv.writer(file,delimiter="\t",lineterminator="\n")
     writer.writerow("case model seed steps outcome xyz count rng peak".split())
-    failures=[]\n    for name in cases:
+    failures=[]
+    for name in cases:
         for model in ("model","988.19","release"):
             for seed in (1,17,123,832):
                 row=[name,model,seed,*compare(name,model,seed)]
