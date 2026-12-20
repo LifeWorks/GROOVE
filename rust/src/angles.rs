@@ -247,6 +247,7 @@ fn signed(axis: Vec3, a: Vec3, b: Vec3) -> Result<f64> {
 
 struct Group {
     absolute_turn: bool,
+    serial_projection: bool,
     members: Vec<(usize, Particle)>,
     site: usize,
     normal: Vec3,
@@ -449,7 +450,26 @@ impl AssociationAngles {
                 p.leg()
             }
         });
-        signed(sub(g[0].anchor(), g[1].anchor()), a, b)
+        let axis = sub(g[0].anchor(), g[1].anchor());
+        if g[0].serial_projection && !self.uses_normals() {
+            // calculate_omega first aligns sigma with z, rotates absolute
+            // site and COM coordinates about site 0, then subtracts them.
+            // On a 0.0001 nm membrane leg, the subtraction changes the
+            // azimuth enough to affect six-decimal trajectory output.
+            let n = unit(axis)?;
+            let angle = n[2].clamp(-1., 1.).acos();
+            if angle != 0. && angle != PI {
+                let [x, y, z] = unit(cross([0., 0., 1.], n))?;
+                let (s, c) = (-angle * 0.5).sin_cos();
+                let pivot = g[0].anchor();
+                let turn = |p| add(pivot, rotate([c, x * s, y * s, z * s], sub(p, pivot)));
+                let [a, b] = g
+                    .each_ref()
+                    .map(|body| sub(turn(body.anchor()), turn(body.members[0].1.center)));
+                return signed([0., 0., 1.], a, b);
+            }
+        }
+        signed(axis, a, b)
     }
     fn orient(&self, g: &mut [Group; 2], mut observe: impl FnMut(&[Group; 2])) -> Result<()> {
         self.check()?;
@@ -595,6 +615,7 @@ pub(crate) fn capture_spherical_group(
         let t = &templates[body.kind];
         Group {
             absolute_turn: false,
+            serial_projection: false,
             site: if body.kind == 0 { 0 } else { sphere.site },
             members: vec![(0, body)],
             normal: [0., 0., 1.],
@@ -726,6 +747,7 @@ impl Simulation<'_> {
             )?,
             Group {
                 absolute_turn: false,
+                serial_projection: false,
                 members: vec![(0, virtual_partner)],
                 site: 0,
                 normal: [0.; 3],
@@ -892,6 +914,7 @@ impl Simulation<'_> {
         }
         Ok(Group {
             absolute_turn: false,
+            serial_projection: self.model.serial_neighbors && self.model.explicit_network(),
             members,
             site: endpoint.site,
             normal,
@@ -1295,6 +1318,7 @@ mod tests {
             };
             Group {
                 absolute_turn: false,
+                serial_projection: false,
                 members: vec![(i, p)],
                 site: 0,
                 normal: [0., 0., 1.],

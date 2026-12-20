@@ -41,14 +41,16 @@ bool moleculeOverlaps(const Parameters& params, SimulVolume& simulVolume, Molecu
         //          << " is outside simulation volume in the x-dimension, with center of mass coordinates ["
         //          << createdMol.comCoord << "]. Attempting to fit back into box.\n";
         return true;
-    } else if (currBin > (simulVolume.numSubCells.tot) || currBin < 0) {
+    } else if (xItr < 0 || xItr >= simulVolume.numSubCells.x ||
+               yItr < 0 || yItr >= simulVolume.numSubCells.y ||
+               zItr < 0 || zItr >= simulVolume.numSubCells.z ||
+               currBin < 0 || static_cast<size_t>(currBin) >= simulVolume.subCellList.size()) {
         //std::cout << "Molecule " << createdMol.index
         //          << " is outside simulation volume with center of mass coordinates [" << createdMol.comCoord
         //          << "]. Attempting to fit back into box.\n";
         return true;
     } else {
         // if it's inside the box, check if it overlaps with any molecule
-        std::vector<unsigned> checkedMols {};
         for (auto memMol : simulVolume.subCellList[currBin].memberMolList) {
             if (moleculeList[memMol].myComIndex == -1) continue;
             if (moleculeList[memMol].myComIndex >= complexList.size()) continue;
@@ -58,7 +60,7 @@ bool moleculeOverlaps(const Parameters& params, SimulVolume& simulVolume, Molecu
             Vector tmpVec { createdMol.comCoord - oneCom.comCoord };
             tmpVec.calc_magnitude();
             if (tmpVec.magnitude > (molTemplateList[createdMol.molTypeIndex].radius + oneCom.radius))
-                return false;
+                continue;
 
             // TODO: this is awful
             for (auto& comMemMol : oneCom.memberList) {
@@ -66,6 +68,7 @@ bool moleculeOverlaps(const Parameters& params, SimulVolume& simulVolume, Molecu
 
                 const Molecule& partMol = moleculeList[comMemMol];
                 for (const auto& oneRxn : forwardRxns) {
+                    if (oneRxn.reactantListNew.size() != 2) continue;
                     for (unsigned iface1Itr { 0 }; iface1Itr < createdMol.interfaceList.size(); ++iface1Itr) {
                         for (unsigned iface2Itr { 0 }; iface2Itr < partMol.interfaceList.size(); ++iface2Itr) {
                             if (isReactant(createdMol.interfaceList[iface1Itr], createdMol, oneRxn.reactantListNew[0])

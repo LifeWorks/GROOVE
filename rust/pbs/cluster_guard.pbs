@@ -1,0 +1,70 @@
+#!/bin/bash
+#PBS -N groove-guard
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export TMPDIR="$run/tmp" LC_ALL=C
+git rev-parse HEAD
+cp rust/pbs/cluster_guard.pbs EXEs/nerdss.cpp "$run/"
+cd "$run"
+sha256sum cluster_guard.pbs nerdss.cpp
+if [[ -n ${FULL_JOB:-} ]];then
+    cp "$root/$FULL_JOB/nerdss" .
+else
+    g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" nerdss.cpp "$root/${OBJ_JOB:-315694.bcm11}/source"/obj/*/*.o -lgsl -lgslcblas -lm -o nerdss
+fi
+python3 -u - "$root/${PAIR_JOB:-315633.bcm11}" "$root/${RUST_JOB:-315710.bcm11}" <<'PY'
+import sys,subprocess,shutil
+from pathlib import Path
+pairs,rust=map(Path,sys.argv[1:])
+def frames(path):
+    rows=(path/"trajectory.xyz").read_text().splitlines()
+    size=int(rows[0])+2
+    assert len(rows)%size==0
+    return {int(rows[i+1].split()[-1]):rows[i+2:i+size] for i in range(0,len(rows),size)}
+with open("guard.tsv","w") as out:
+    print("case end rejected first_xyz first_rng first_count",file=out)
+    cases=sorted(p.parent for p in pairs.glob("*/row"))
+    assert len(cases)==11
+    def check(src):
+        dest=Path(src.name)
+        dest.mkdir()
+        for f in [*src.glob("*.mol"),src/"start.txt",src/"model.inp"]:
+            shutil.copy(f,dest)
+        seed,target=map(int,src.name.split(":")[-2:])
+        ref=rust/src.name/"direct"
+        with (dest/"cpp.log").open("w") as log:
+            subprocess.run(["../nerdss","-f","model.inp","-c","start.txt","-s",str(seed)],cwd=dest,
+                           stdout=log,stderr=log,check=True,timeout=310)
+        rejected=[line.split()[-1] for line in (dest/"cpp.log").read_text().splitlines()
+                  if line.startswith("Rejected cluster")]
+        cpp=dest/"DATA"
+        a,b=frames(cpp),frames(ref)
+        n=max(10,target+1)
+        assert set(a)==set(b)==set(range(n+1)),(dest,a.keys(),b.keys())
+        def counts(d):
+            return [l.split(",")[1:] for l in (d/"copy_numbers_time.dat").read_text().splitlines()[1:]]
+        x,y=counts(cpp),counts(ref)
+        if len(x)==n+2 and x[-1]==x[-2]: x.pop()
+        assert len(x)==len(y)==n+1,(len(x),len(y))
+        def rng(d,i):
+            return (d/f"RESTARTS/rng_state{i}").read_bytes()
+        return (dest,n,",".join(rejected) or "-",next((i for i in a if a[i]!=b[i]),"-"),
+              next((i for i in range(1,n+1) if rng(dest,i)!=rng(ref,i)),"-"),
+              next((i for i in range(n+1) if x[i]!=y[i]) ,"-"))
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(4) as pool:
+        for row in pool.map(check,cases):
+            print(*row,file=out,flush=True)
+PY
+cat guard.tsv
+awk 'NR>1 && ($4!="-"||$5!="-"||$6!="-"){exit 1}' guard.tsv

@@ -48,13 +48,16 @@ impl Rng {
         f64::from(self.word()) / 4294967296.
     }
     // Like GaussV in src/math/rand_gsl.cpp, discard the other polar variate.
+    pub(crate) fn polar_candidate(&mut self) -> Option<(f64, f64)> {
+        let x = 2. * self.uniform() - 1.;
+        let y = 2. * self.uniform() - 1.;
+        let r = x * x + y * y;
+        (r > 0. && r < 1.).then_some((x, r))
+    }
     fn polar(&mut self) -> (f64, f64) {
         loop {
-            let x = 2. * self.uniform() - 1.;
-            let y = 2. * self.uniform() - 1.;
-            let r = x * x + y * y;
-            if r > 0. && r < 1. {
-                return (x, r);
+            if let Some(pair) = self.polar_candidate() {
+                return pair;
             }
         }
     }

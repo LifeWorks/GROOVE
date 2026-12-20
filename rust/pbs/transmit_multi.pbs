@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N groove-multi
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export TMPDIR="$run/tmp" LC_ALL=C
+cp rust/pbs/transmit_multi.{py,pbs} EXEs/nerdss.cpp "$run/"
+cd "$run"
+rust="$root/${BUILD_JOB:?}/cargo/release/nerdss-rs"
+cpp="$root/${CPP_JOB:-315649.bcm11}/nerdss"
+if [[ ${RELINK:-0} == 1 ]];then
+    cp "$PBS_O_WORKDIR"/src/reactions/{initialize_molecule_after_transmission_reaction,create_molecule_and_complex_from_transmission_rxn,perform_transmission_reaction,create_molecule_and_complex_from_rxn}.cpp .
+    objs=()
+    for obj in "$root/${CPP_JOB:-315649.bcm11}"/source/obj/*/*.o; do
+        if [[ ! -f $(basename "$obj" .o).cpp ]];then objs+=("$obj");fi
+    done
+    g++ -std=c++0x -O0 -g -I"$PBS_O_WORKDIR/include" ./*.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/nerdss"
+    cpp="$run/nerdss"
+fi
+sha256sum "$rust" "$cpp" transmit_multi.*
+python3 -B -u transmit_multi.py "$root/${TRACE_JOB:-312172.bcm11}" "$rust" "$cpp"

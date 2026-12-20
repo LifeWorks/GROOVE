@@ -12,7 +12,24 @@ use crate::{
 use std::{ops::Range, path::Path};
 
 mod groups;
+mod polar;
 mod population;
+
+#[derive(Default)]
+struct Profile {
+    select: std::time::Duration,
+    masks: std::time::Duration,
+    motion: std::time::Duration,
+    migration: std::time::Duration,
+    frame: std::time::Duration,
+    total: Option<std::time::Instant>,
+}
+impl Profile {
+    fn mark(&self) -> Option<std::time::Instant> {
+        self.total.map(|_| std::time::Instant::now())
+    }
+}
+
 use groups::{Groups, Routes};
 
 struct Resident<'a> {
@@ -26,6 +43,8 @@ struct Resident<'a> {
     owned: Vec<Particle>,
     groups: Groups,
     pool: Option<population::Pool>,
+    partition_polar: bool,
+    profile: Profile,
 }
 
 fn checked(data: &[u8]) -> Result<&[u8]> {
@@ -38,7 +57,8 @@ fn checked(data: &[u8]) -> Result<&[u8]> {
     Ok(body)
 }
 
-// Exactly one outgoing rule per state consumes one uniform per ID.
+// At most one outgoing rule per state. Compact out terminal states so
+// each active ID consumes exactly one uniform in serial order.
 // Receivers apply accepted IDs without repeating the decisions.
 fn switch_targets(m: &Model, kind: usize) -> Option<Vec<usize>> {
     let t = m.templates.get(kind)?;
@@ -61,7 +81,15 @@ fn switch_targets(m: &Model, kind: usize) -> Option<Vec<usize>> {
             return None;
         }
     }
-    targets.into_iter().collect()
+    if targets.iter().all(Option::is_none) {
+        return None;
+    }
+    Some(
+        targets
+            .into_iter()
+            .map(|x| x.unwrap_or(usize::MAX))
+            .collect(),
+    )
 }
 
 fn block(n: usize, rank: usize, size: usize) -> Range<usize> {
@@ -184,6 +212,48 @@ fn distributed_switch(
     step: u64,
     team: &mut dyn Exchange,
 ) -> Result<Vec<bool>> {
+    if targets.contains(&usize::MAX) {
+        let active: Vec<_> = states
+            .iter()
+            .copied()
+            .filter(|&s| targets[s] != usize::MAX)
+            .collect();
+        let mut skip = vec![false; states.len()];
+        if active.is_empty() {
+            return Ok(skip);
+        }
+        let changes = switch_decisions(m, kind, &active, rng, step, team)?;
+        let mut i = 0;
+        for (id, &s) in states.iter().enumerate() {
+            if targets[s] != usize::MAX {
+                skip[id] = changes[i];
+                i += 1;
+            }
+        }
+        for (s, &changed) in states.iter_mut().zip(&skip) {
+            if changed {
+                *s = targets[*s];
+            }
+        }
+        return Ok(skip);
+    }
+    let skip = switch_decisions(m, kind, states, rng, step, team)?;
+    for (label, &changed) in states.iter_mut().zip(&skip) {
+        if changed {
+            *label = targets[*label];
+        }
+    }
+    Ok(skip)
+}
+
+fn switch_decisions(
+    m: &Model,
+    kind: usize,
+    states: &[usize],
+    rng: &mut Rng,
+    step: u64,
+    team: &mut dyn Exchange,
+) -> Result<Vec<bool>> {
     let size = team.size();
     let mut end = switch_start(rng, states.len(), kind, step, team)?;
     let local = switch_packet(m, kind, states, &mut end, step, team.rank(), size);
@@ -234,11 +304,6 @@ fn distributed_switch(
             next = i + 1;
         }
     }
-    for (label, &changed) in states.iter_mut().zip(&skip) {
-        if changed {
-            *label = targets[*label];
-        }
-    }
     *rng = end;
     Ok(skip)
 }
@@ -250,7 +315,13 @@ fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
                 .into(),
         );
     }
-    let mut data = b"NRST\x03".to_vec();
+    let mut data = b"NRST\x04".to_vec();
+    for name in ["NERDSS_MPI_POLAR", "NERDSS_MPI_PROFILE"] {
+        put(
+            &mut data,
+            u64::from(std::env::var(name).as_deref() == Ok("1")),
+        );
+    }
     for x in [s.model.fingerprint, s.iteration, s.rng.next as u64] {
         put(&mut data, x);
     }
@@ -294,8 +365,18 @@ impl<'a> Resident<'a> {
         data: &[u8],
     ) -> Result<Self> {
         let mut rows = checked(data)?
-            .strip_prefix(b"NRST\x03")
+            .strip_prefix(b"NRST\x04")
             .ok_or("invalid resident start")?;
+        let mut flag = || match take(&mut rows)? {
+            0 => Ok(false),
+            1 => Ok(true),
+            _ => Err("invalid resident option".to_string()),
+        };
+        let partition_polar = flag()?;
+        let profile = Profile {
+            total: flag()?.then(std::time::Instant::now),
+            ..Profile::default()
+        };
         if take(&mut rows)? != model.fingerprint || take(&mut rows)? != step {
             return Err("wrong resident model or step".into());
         }
@@ -344,6 +425,8 @@ impl<'a> Resident<'a> {
             owned: Vec::new(),
             groups,
             pool,
+            partition_polar,
+            profile,
         })
     }
 
@@ -429,6 +512,7 @@ impl<'a> Resident<'a> {
 
     fn advance_fixed(&mut self, team: &mut dyn Exchange) -> Result<()> {
         let m = self.model;
+        let selected = self.profile.mark();
         let mut skip = Vec::new();
         if !m.rules.changes.is_empty() {
             for (kind, t) in m.templates.iter().enumerate() {
@@ -454,6 +538,32 @@ impl<'a> Resident<'a> {
                 }
             }
         }
+        if let Some(t) = selected {
+            self.profile.select += t.elapsed();
+        }
+        let mask_time = self.profile.mark();
+        let axes =
+            |t: &crate::input::Template| t.d.into_iter().chain(t.dr).filter(|&x| x != 0.).count();
+        let mut stream = if self.partition_polar && team.size() > 1 {
+            let mut id = 0;
+            let mut count = 0;
+            for t in &m.templates {
+                let width = axes(t);
+                for _ in 0..t.copies {
+                    if !self.groups.linked(id) && (skip.is_empty() || !skip[id]) {
+                        count += width;
+                    }
+                    id += 1;
+                }
+            }
+            Some(polar::Stream::new(&self.rng, self.step, count, team)?)
+        } else {
+            None
+        };
+        if let Some(t) = mask_time {
+            self.profile.masks += t.elapsed();
+        }
+        let moving = self.profile.mark();
         let mut slot = 0;
         let mut motions = crate::simulation::Motions::new(m, self.owned.len());
         let mut local = self.owned.iter_mut().enumerate().peekable();
@@ -468,12 +578,15 @@ impl<'a> Resident<'a> {
                 if self.groups.linked(id) || !skip.is_empty() && skip[id] {
                     continue;
                 }
+                let words = stream.as_mut().map(|s| s.consume(axes(t))).transpose()?;
                 if let Some((i, p)) = p {
                     motions.push(
                         i,
                         p,
                         crate::simulation::sample_motion(t, m.dt, &mut self.rng),
                     )?;
+                } else if let Some(n) = words {
+                    self.rng.skip_uniforms(n);
                 } else {
                     self.rng.skip_motion(t.d, t.dr);
                 }
@@ -484,6 +597,9 @@ impl<'a> Resident<'a> {
         }
         motions.finish(&mut self.owned)?;
         self.groups.advance(m, &mut self.owned, &mut self.rng)?;
+        if let Some(t) = moving {
+            self.profile.motion += t.elapsed();
+        }
         Ok(())
     }
     fn advance(&mut self, team: &mut dyn Exchange) -> Result<()> {
@@ -498,6 +614,7 @@ impl<'a> Resident<'a> {
         } else {
             self.advance_fixed(team)?;
         }
+        let routing = self.profile.mark();
         self.step += 1;
         let mut leaving = Vec::new();
         let mut staying = Vec::new();
@@ -516,10 +633,22 @@ impl<'a> Resident<'a> {
             sort_unique(&mut staying)?;
         }
         self.owned = staying;
+        if let Some(t) = routing {
+            self.profile.migration += t.elapsed();
+        }
         Ok(())
     }
 
-    fn frame(&self, team: &mut dyn Exchange) -> Result<Vec<Particle>> {
+    fn frame(&mut self, team: &mut dyn Exchange) -> Result<Vec<Particle>> {
+        let t = self.profile.mark();
+        let result = self.collect_frame(team);
+        if let Some(t) = t {
+            self.profile.frame += t.elapsed();
+        }
+        result
+    }
+
+    fn collect_frame(&self, team: &mut dyn Exchange) -> Result<Vec<Particle>> {
         let mut particles = self.exchange(team, FRAME, &self.owned)?;
         if self.rank == 0 {
             sort_unique(&mut particles)?;
@@ -609,7 +738,7 @@ pub(super) fn run(
     };
     drop(boot);
     let end = steps.end;
-    if let Some(mut s) = initial {
+    let result = if let Some(mut s) = initial {
         s.run_segment_by(
             end,
             dir,
@@ -651,7 +780,21 @@ pub(super) fn run(
             }
         }
         Ok(0)
+    };
+    let p = &state.profile;
+    if let Some(t) = p.total {
+        eprintln!(
+            "resident_profile {} {} {} {} {} {} {}",
+            rank,
+            t.elapsed().as_nanos(),
+            p.select.as_nanos(),
+            p.masks.as_nanos(),
+            p.motion.as_nanos(),
+            p.migration.as_nanos(),
+            p.frame.as_nanos()
+        );
     }
+    result
 }
 
 #[cfg(test)]
@@ -769,7 +912,36 @@ mod tests {
             assert_eq!(rng.next, WORDS);
         }
         m.rules.changes.pop();
-        assert!(switch_targets(&m, 0).is_none());
+        let targets = switch_targets(&m, 0).unwrap();
+        let active: Vec<_> = original
+            .iter()
+            .copied()
+            .filter(|&s| targets[s] != usize::MAX)
+            .collect();
+        let mut team = Decisions(
+            (0..4)
+                .map(|rank| {
+                    let mut start = Rng::new(42);
+                    start.skip_uniforms(block(active.len(), rank, 4).start);
+                    switch_packet(&m, 0, &active, &mut start, 4, rank, 4)
+                })
+                .collect(),
+        );
+        let mut expected = original.clone();
+        let mut serial = Rng::new(42);
+        let changed: Vec<_> = expected
+            .iter_mut()
+            .map(|s| m.change_state(0, std::slice::from_mut(s), &mut serial))
+            .collect();
+        let mut rng = Rng::new(42);
+        let mut states = original;
+        assert_eq!(
+            distributed_switch(&m, 0, &targets, &mut states, &mut rng, 4, &mut team).unwrap(),
+            changed
+        );
+        assert_eq!(expected, states);
+        assert_eq!(serial.words, rng.words);
+        assert_eq!(serial.next, rng.next);
     }
     #[test]
     fn three_state_switch_rejects_bad_cursor_without_commit() {

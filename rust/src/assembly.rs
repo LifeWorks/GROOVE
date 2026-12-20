@@ -753,6 +753,17 @@ impl Simulation<'_> {
                 &self.particles,
                 self.complexes.dynamic_bonds.iter().copied().chain([(a, b)]),
             )?;
+            // Once the alternative path exists again, the ordinary cycle
+            // test supplies the geometry exception without v23 metadata.
+            if !self.sites.opened.is_empty() {
+                self.sites.opened = self
+                    .sites
+                    .opened
+                    .iter()
+                    .copied()
+                    .filter(|&[x, y]| !self.in_cycle(x, y))
+                    .collect();
+            }
             self.remove_free_sites(key);
             self.log_change(Action::Bond, [a, b]);
             for i in left {

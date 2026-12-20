@@ -29,6 +29,8 @@
 #include "system_setup/system_setup.hpp"
 #include "tracing.hpp"
 #include "trajectory_functions/trajectory_functions.hpp"
+#include <algorithm>
+#include <memory>
 #include <chrono>
 #include <cstring>
 #include <iomanip>
@@ -43,6 +45,86 @@ using timeDuration = std::chrono::duration<double, std::chrono::seconds>;
 /* INITIALIZE GLOBALS */
 long long randNum = 0;
 unsigned long totMatches = 0;
+
+namespace {
+// A capture can move an interface into range of a partner absent from the
+// pre-move encounter list. Check final coordinates, including frozen pairs.
+bool clusterClash(const std::vector<Molecule>& molecules,
+                  const std::vector<MolTemplate>& types,
+                  const std::vector<ForwardRxn>& forward,
+                  const std::vector<BackRxn>& back) {
+  struct Site { double x; int mol, iface; };
+  std::vector<Site> sites;
+  double reach = 0.;
+  for (const auto& rx : forward)
+    if (rx.rxnType == ReactionType::bimolecular)
+      reach = std::max(reach, rx.bindRadius);
+  if (reach <= 0.) return false;
+  for (const auto& m : molecules) {
+    if (m.isEmpty || m.isImplicitLipid || !types[m.molTypeIndex].checkOverlap) continue;
+    for (int i : m.freelist)
+      sites.push_back({m.interfaceList[i].coord.x, m.index, i});
+  }
+  std::sort(sites.begin(), sites.end(),
+            [](const Site& a, const Site& b) { return a.x < b.x; });
+  for (size_t i = 0; i < sites.size(); ++i) {
+    const auto& a = sites[i];
+    const auto& p = molecules[a.mol];
+    const auto& u = p.interfaceList[a.iface];
+    const auto& state = types[p.molTypeIndex].interfaceList[a.iface].stateList[u.stateIndex];
+    for (size_t j = i + 1; j < sites.size() && sites[j].x - a.x < reach; ++j) {
+      const auto& b = sites[j];
+      const auto& q = molecules[b.mol];
+      if (p.myComIndex == q.myComIndex) continue;
+      const auto& v = q.interfaceList[b.iface];
+      double dx = a.x-b.x, dy = u.coord.y-v.coord.y, dz = u.coord.z-v.coord.z;
+      double d2 = dx*dx + dy*dy + dz*dz;
+      if (d2 >= reach*reach || std::find(state.rxnPartners.begin(), state.rxnPartners.end(),
+                                        v.index) == state.rxnPartners.end()) continue;
+      int rx = -1, rate = -1;
+      bool reverse = false;
+      find_which_reaction(a.iface, b.iface, rx, rate, reverse, state, p, q, forward, back, types);
+      if (rx < 0 || rate < 0 || reverse || forward[rx].rxnType != ReactionType::bimolecular)
+        continue;
+      const double sigma = forward[rx].bindRadius * (1. - 1e-8);
+      if (d2 < sigma*sigma) return true;
+    }
+  }
+  return false;
+}
+
+// After population edits in implicit planar cluster mode. Keep reaction bookkeeping
+// and geometry together. Time and the consumed RNG stream never roll back.
+struct ClusterStep {
+  std::vector<Molecule> molecules;
+  std::vector<Complex> complexes;
+  std::vector<MolTemplate> types;
+  std::map<std::string, int> observables;
+  Membrane membrane;
+  copyCounters counters;
+  std::vector<int> empty = Complex::emptyComList;
+  int count = Complex::numberOfComplexes;
+  std::ostream& events;
+  std::ostringstream pending;
+  std::streambuf* original;
+
+  ClusterStep(const std::vector<Molecule>& m, const std::vector<Complex>& c,
+              const std::vector<MolTemplate>& t, const std::map<std::string, int>& o,
+              const Membrane& wall, const copyCounters& stats, std::ofstream& file)
+      : molecules(m), complexes(c), types(t), observables(o), membrane(wall),
+        counters(stats), events(file),
+        original(file.is_open() ? events.rdbuf(pending.rdbuf()) : nullptr) {}
+
+  void finish(bool accepted) {
+    if (original) {
+      events.rdbuf(original);
+      original = nullptr;
+      if (accepted) events << pending.str();
+    }
+  }
+  ~ClusterStep() { finish(false); }
+};
+} // namespace
 
 // debug function
 void debug_print_wrong_Mol(std::vector<Molecule> &moleculeList,
@@ -856,6 +938,14 @@ int main(int argc, char *argv[]) {
     simulVolume.update_memberMolLists(params, moleculeList, complexList,
                                       molTemplateList, membraneObject, simItr);
 
+    std::unique_ptr<ClusterStep> checkpoint;
+    if (params.clusterOverlapCheck && params.implicitLipid && !membraneObject.isSphere &&
+        transmissionRxns.empty()) {
+      checkpoint.reset(new ClusterStep(moleculeList, complexList, molTemplateList,
+                                      observablesList, membraneObject, counterArrays,
+                                      assocDissocFile));
+    }
+
     // check for unimol state change reactions
     if (params.hasUniMolStateChange == true) {
       check_for_unimolstatechange_reactions(
@@ -1393,6 +1483,28 @@ int main(int argc, char *argv[]) {
     for (auto &moli : moleculeList) {
       // raise error if there is nan in the coordinates
       debug_check_nan_Mol(moli, simItr, "After overlap checking");
+    }
+
+    if (checkpoint) {
+      bool reject = clusterClash(moleculeList, molTemplateList, forwardRxns, backRxns);
+      checkpoint->finish(!reject);
+      if (reject) {
+        // The implicit carrier is initialized by its first propagation
+        // and excluded from the end-of-step reset. Do not draw it twice.
+        for (auto& m : checkpoint->molecules)
+          if (m.isImplicitLipid) m.trajStatus = moleculeList[m.index].trajStatus;
+        moleculeList.swap(checkpoint->molecules);
+        complexList.swap(checkpoint->complexes);
+        molTemplateList.swap(checkpoint->types);
+        observablesList.swap(checkpoint->observables);
+        membraneObject = std::move(checkpoint->membrane);
+        counterArrays = std::move(checkpoint->counters);
+        Complex::emptyComList.swap(checkpoint->empty);
+        Complex::numberOfComplexes = checkpoint->count;
+        // The usual end-of-step clear discards old encounter weights.
+        std::cerr << "Rejected cluster overlap at step " << simItr << '\n';
+      }
+      checkpoint.reset();
     }
 
     if (simItr % params.trajWrite == 0) {

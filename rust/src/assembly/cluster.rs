@@ -394,7 +394,12 @@ mod tests {
             let rng: Vec<u8> = (1..=rng_end)
                 .flat_map(|t| fs::read(out.join(format!("RESTARTS/rng_state{t}"))).unwrap())
                 .collect();
-            for bytes in [prefix.as_bytes(), &rng] {
+            // Preserve historical prefixes and compare the entire run
+            // against the independently corrected serial C++ driver.
+            let all_rng: Vec<u8> = (1..=10.max(target + 1))
+                .flat_map(|t| fs::read(out.join(format!("RESTARTS/rng_state{t}"))).unwrap())
+                .collect();
+            for bytes in [prefix.as_bytes(), &rng, xyz.as_bytes(), &all_rng] {
                 assert_eq!(
                     format!("{:016x}", crate::checksum(bytes)),
                     fields.next().unwrap(),
@@ -447,6 +452,7 @@ mod tests {
             (44650, "aed8f90f50b3513d"),
             (67266, "5b840bb617ac31fb"),
             (67267, "e70c8f526440c653"),
+            (71153, "3f8ece364134d600"),
             (72929, ""),
         ] {
             let path = format!("tests/fixtures/long_anchor/{step}.rsdat");
@@ -457,6 +463,7 @@ mod tests {
                 70465 => Some(12610),
                 43391 => Some(7853),
                 44650 => Some(8112),
+                71153 => Some(3959),
                 _ => None,
             };
             let anchors = |state: &Simulation<'_>, id| {
@@ -589,12 +596,103 @@ mod tests {
             } else {
                 assert!(open.snapshot().starts_with("NERDSS-RS 15 "));
             }
+            let mut reclosed = replay.clone();
+            reclosed.bind_sites(rule, [a, b], &mut frozen).unwrap();
+            assert!(reclosed.in_cycle(a, b));
+            assert!(reclosed.sites.opened.is_empty());
+            assert!(reclosed.snapshot().starts_with("NERDSS-RS 15 "));
+            assert_eq!(reclosed.links().count(), closed.links().count());
+            std::fs::write(&file, reclosed.snapshot()).unwrap();
+            let mut restored = Simulation::restore(&model, &file).unwrap();
+            assert!(reclosed.snapshot() == restored.snapshot());
+            reclosed.step().unwrap();
+            restored.step().unwrap();
+            assert!(reclosed.snapshot() == restored.snapshot());
             open.step().unwrap();
             replay.step().unwrap();
             assert!(open.snapshot() == replay.snapshot());
             tested += 1;
         }
         assert_eq!(tested, 6);
+        // Build a second hexagon around the shared 270--3854 edge by
+        // rotating four copies of existing poses 180 degrees about its
+        // midpoint. Reuse unlinked IDs to preserve population bookkeeping.
+        let mut double = closed.clone();
+        double.sites.history.clear();
+        let free: Vec<_> = double
+            .particles
+            .iter()
+            .filter(|p| !double.complexes.linked(p.id))
+            .take(4)
+            .map(|p| p.id)
+            .collect();
+        let center = |id| closed.particles[closed.slot(crate::ParticleId(id))].center;
+        for (&id, source) in free.iter().zip([6838, 344, 7829, 414]) {
+            let from = closed.slot(crate::ParticleId(source));
+            let slot = double.slot(id);
+            let p = &mut double.particles[slot];
+            p.center = center(source);
+            p.offsets.clone_from(&closed.particles[from].offsets);
+            for k in 0..2 {
+                p.center[k] = center(270)[k] + center(3854)[k] - p.center[k];
+                for v in &mut p.offsets {
+                    v[k] = -v[k];
+                }
+            }
+        }
+        let edges = [
+            (270, 0, free[0].0, 2),
+            (free[0].0, 1, free[1].0, 2),
+            (free[1].0, 1, free[2].0, 1),
+            (free[2].0, 0, free[3].0, 1),
+            (free[3].0, 0, 3854, 0),
+        ];
+        for (a, i, b, j) in edges {
+            let mut pair = [Endpoint::new(a, i), Endpoint::new(b, j)];
+            pair.sort();
+            double.complexes = crate::complex::Complexes::build(
+                &model,
+                &double.particles,
+                double.links().chain([(pair[0], pair[1])]),
+            )
+            .unwrap();
+            double.remove_free_sites(pair);
+        }
+        let file = dir.join("open.rsdat");
+        let shared = [Endpoint::new(270, 1), Endpoint::new(3854, 2)];
+        let across = [Endpoint::new(344, 1), Endpoint::new(7829, 1)];
+        let mut frozen = vec![false; double.population()];
+        let groups = double.complex_count();
+        for (key, join) in [
+            (shared, false),
+            (across, false),
+            (across, true),
+            (shared, true),
+        ] {
+            let [a, b] = key;
+            if join {
+                double.bind_sites(rule, key, &mut frozen).unwrap();
+            } else {
+                assert!(double.in_cycle(a, b));
+                double
+                    .release_product(
+                        rule.lookup(&double, key).unwrap(),
+                        &[(a, b)],
+                        &mut frozen,
+                        &mut BTreeSet::new(),
+                    )
+                    .unwrap();
+            }
+            assert_eq!(double.complex_count(), groups);
+            assert_eq!(double.partner(a) == Some(b), join);
+            std::fs::write(&file, double.snapshot()).unwrap();
+            let restored = Simulation::restore(&model, &file).unwrap();
+            assert!(restored.snapshot() == double.snapshot());
+            double = restored;
+        }
+        assert!(double.sites.opened.is_empty());
+        assert!(double.in_cycle(shared[0], shared[1]));
+        assert!(double.in_cycle(across[0], across[1]));
         std::fs::remove_file(dir.join("open.rsdat")).unwrap();
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(dir).unwrap();

@@ -1,6 +1,7 @@
 #include "reactions/shared_reaction_functions.hpp"
 #include "reactions/unimolecular/unimolecular_reactions.hpp"
 #include "tracing.hpp"
+#include <algorithm>
 
 void create_molecule_and_complex_from_transmission_rxn(int parentMolIndex, int& newMolIndex, int& newComIndex,
     MolTemplate& createdMolTemp, Parameters& params, const TransmissionRxn& currRxn, SimulVolume& simulVolume,
@@ -8,78 +9,33 @@ void create_molecule_and_complex_from_transmission_rxn(int parentMolIndex, int& 
     std::vector<MolTemplate>& molTemplateList, const std::vector<ForwardRxn>& forwardRxns, const Membrane& membraneObject,
     const Coord& newPos)
 {
-    newMolIndex = 0;
-    newComIndex = 0;
-    if (Molecule::emptyMolList.size() > 0) {
-        // Check to make sure the object pointed to by the last element in the each list is actually empty
-        // If it isn't delete it from the list and move on until you find one that is
-        try {
-            while (!moleculeList[Molecule::emptyMolList.back()].isEmpty)
-                Molecule::emptyMolList.pop_back();
+    // A transmission changes one monomer in place. Reusing the previous
+    // parent's slot shifts later motion draws to different particles.
+    auto& parent = moleculeList.at(parentMolIndex);
+    newMolIndex = parentMolIndex;
+    newComIndex = parent.myComIndex;
+    auto& cell = simulVolume.subCellList.at(parent.mySubVolIndex).memberMolList;
+    cell.erase(std::remove(cell.begin(), cell.end(), parentMolIndex), cell.end());
 
-            // if there's an available empty Molecule spot, make the new Molecule in place
-            newMolIndex = Molecule::emptyMolList.back();
-            Molecule::emptyMolList.pop_back(); // remove the empty Molecule spot index from the list
-        } catch (std::out_of_range& e) {
-            newMolIndex = moleculeList.size();
-            moleculeList.emplace_back(); // create new empty Molecule spot
-        }
-    } else {
-        newMolIndex = moleculeList.size();
-        moleculeList.emplace_back(); // create new empty Molecule spot
-    }
+    Molecule candidate;
+    bool retry = false;
+    do {
+        candidate = initialize_molecule_after_transmission_reaction(
+            parentMolIndex, parent, params, createdMolTemp, currRxn, newPos, retry, membraneObject);
+        retry = true;
+    } while (moleculeOverlaps(params, simulVolume, candidate, moleculeList, complexList,
+                              forwardRxns, molTemplateList, membraneObject));
 
-    if (Complex::emptyComList.size() > 0) {
-        // Check to make sure the object pointed to by the last element in the each list is actually empty
-        // If it isn't delete it from the list and move on until you find one that is
-        try {
-            while (!complexList[Complex::emptyComList.back()].isEmpty)
-                Complex::emptyComList.pop_back();
-            // if there's an available empty Complex spot, make the new Complex in place
-            newComIndex = Complex::emptyComList.back();
-            Complex::emptyComList.pop_back(); // remove the empty Complex spot index from the list
-        } catch (std::out_of_range) {
-            newComIndex = complexList.size();
-            complexList.emplace_back(); // create new empty Complex spot
-        }
-
-    } else {
-        newComIndex = complexList.size();
-        complexList.emplace_back(); // create new empty Complex spot
-    }
-
-    // Now create the new species
-    
-    bool needsResampling { true };
-    int overlapCounter { 0 };
-    while (needsResampling) {
-        if (overlapCounter == 0) {
-            moleculeList[newMolIndex] = initialize_molecule_after_transmission_reaction(
-                newMolIndex, moleculeList[parentMolIndex], params, createdMolTemp, currRxn, newPos, false, membraneObject);
-            needsResampling = moleculeOverlaps(params, simulVolume, moleculeList[newMolIndex], moleculeList,
-            complexList, forwardRxns, molTemplateList, membraneObject);
-        } else {
-            moleculeList[newMolIndex] = initialize_molecule_after_transmission_reaction(
-                newMolIndex, moleculeList[parentMolIndex], params, createdMolTemp, currRxn, newPos, true, membraneObject);
-            needsResampling = moleculeOverlaps(params, simulVolume, moleculeList[newMolIndex], moleculeList,
-                complexList, forwardRxns, molTemplateList, membraneObject);
-        }
-        ++overlapCounter;
-    }
-
-    // Count the accepted replacement once. The caller destroys its
-    // parent, which decrements the molecule counts but not the XYZ rows.
-    ++Molecule::numberOfMolecules;
+    --MolTemplate::numEachMolType[parent.molTypeIndex];
     ++MolTemplate::numEachMolType[createdMolTemp.molTypeIndex];
-    params.numTotalUnits -= moleculeList[parentMolIndex].interfaceList.size();
-    params.numTotalUnits += moleculeList[newMolIndex].interfaceList.size();
-
+    params.numTotalUnits -= parent.interfaceList.size();
+    params.numTotalUnits += candidate.interfaceList.size();
+    parent = std::move(candidate);
     moleculeList[newMolIndex].myComIndex = newComIndex;
     moleculeList[newMolIndex].trajStatus = TrajStatus::propagated;
     moleculeList[newMolIndex].isDissociated = true;
     complexList[newComIndex] = Complex { newComIndex, moleculeList.at(newMolIndex), createdMolTemp };
     complexList[newComIndex].trajStatus = TrajStatus::propagated;
-    ++Complex::numberOfComplexes;
 
     // add to monomerList if canDestroy = true
     {

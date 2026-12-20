@@ -1,0 +1,87 @@
+#!/bin/bash
+#PBS -N groove-ulp
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+plane="$root/${LONG_JOB:-315647.bcm11}/source"
+ref="$root/${SOURCE_JOB:-311340.bcm11}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_precision.{pbs,py} "$run/source"
+cp -R rust/src "$run/source/rust/"
+git show 8159fc9:EXEs/nerdss.cpp >"$run/source/main.cpp"
+git show 8159fc9:src/io/write_traj.cpp >"$run/source/frame.cpp"
+cd "$run/source"
+python3 - <<'PY'
+from pathlib import Path
+p=Path("frame.cpp")
+s=p.read_text()
+key="    int numWritten"
+assert s.count(key)==1
+p.write_text(s.replace(key,'''    std::ofstream raw("ap2.bin",std::ios::app|std::ios::binary);
+    auto dump = [&](const Coord& c) {
+        for(double v: {c.x,c.y,c.z}) raw.write(reinterpret_cast<char*>(&v),sizeof(v));
+    };
+    for (const auto& m : moleculeList) {
+        if (!m.isEmpty && molTypeNames[m.molTypeIndex]=="ap2") {
+            dump(m.comCoord);
+            for(const auto& i:m.interfaceList) dump(i.coord);
+        }
+    }
+''' + key))
+p=Path("rust/src/output.rs")
+s=p.read_text()
+key='        writeln!(out, "{count}")?;'
+assert s.count(key)==1
+p.write_text(s.replace(key,'''        if trajectory {
+            let mut raw=BufWriter::new(std::fs::OpenOptions::new().append(true).create(true).open("rs.bin")?);
+            for p in &self.particles {
+                if self.model.templates[p.kind].name!="ap2" {continue;}
+                for offset in std::iter::once(&[0.;3]).chain(&p.offsets) {
+                    for i in 0..3 {raw.write_all(&(p.center[i]+offset[i]).to_ne_bytes())?;}
+                }
+            }
+            raw.flush()?;
+        }
+'''+key))
+PY
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+objs=()
+for obj in "$ref"/obj/*/*.o;do
+    if [[ $obj != */write_traj.o ]];then objs+=("$obj");fi
+done
+if [[ -z ${CPP_RAW:-} ]];then
+g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" main.cpp frame.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe" &
+pid=$!
+fi
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+if [[ -n ${pid:-} ]];then wait "$pid";fi
+for t in 10 50;do
+    mkdir "$run/$t"
+    if [[ -n ${CPP_RAW:-} ]];then
+        for attempt in {1..150};do
+            if [[ $(stat -c %s "$root/$CPP_RAW/$t/ap2.bin") -ge $(( (101-t)*86400 )) ]];then break;fi
+            sleep 3
+        done
+        cp "$root/$CPP_RAW/$t/ap2.bin" "$run/$t/"
+    else
+    (cd "$run/$t";cp "$plane"/{*.mol,cpp.inp} .
+     cp "$plane/RESTARTS/rng_state$t" rng_state
+     "$run/probe" -r "$plane/RESTARTS/restart$t.dat" -s 123 >cpp.log 2>&1) &
+    jobs+=($!)
+    fi
+    (cd "$run/$t";"$run/cargo/release/nerdss-rs" -f "$plane/cpp.inp" --serial-neighbors --import-cpp "$plane/RESTARTS/restart$t.dat" --cpp-rng "$plane/RESTARTS/rng_state$t" --out rs >rs.log 2>&1) &
+    jobs+=($!)
+done
+for job in "${jobs[@]}";do wait "$job";done
+sha256sum --quiet -c "$run/manifest.sha256"
+cd "$run"
+python3 -B source/rust/pbs/plane_precision.py .

@@ -1,0 +1,66 @@
+#!/bin/bash
+#PBS -N groove-place
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+ref="$PWD/target/pbs/${CPP_JOB:?}/source"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+cp rust/pbs/placement.pbs "$run/"
+cd "$run"
+cat >test.cpp <<'CPP'
+#include "reactions/unimolecular/unimolecular_reactions.hpp"
+#include "reactions/shared_reaction_functions.hpp"
+#include "math/rand_gsl.hpp"
+#include <cassert>
+gsl_rng* r;
+long long randNum=0;
+unsigned long totMatches=0;
+int main(){
+    SimulVolume volume{};
+    volume.numSubCells.x=volume.numSubCells.y=volume.numSubCells.z=volume.numSubCells.tot=1;
+    volume.subCellSize=Coord{100,100,100};
+    volume.subCellList.resize(1);
+    auto& ids=volume.subCellList[0].memberMolList;
+    Membrane wall{};
+    wall.waterBox.x=wall.waterBox.y=wall.waterBox.z=100;
+    Parameters params{};
+    std::vector<MolTemplate> types(1);
+    types[0].radius=1;
+    std::vector<Molecule> molecules(3);
+    std::vector<Complex> groups(3);
+    std::vector<ForwardRxn> forward(1);
+    forward[0].bindRadius=1;
+    forward[0].reactantListNew.assign(2,RxnIface("a",0,0,0,'U',false));
+    for(int i=0;i<3;++i){
+        auto& m=molecules[i];
+        m.index=m.myComIndex=i;
+        m.molTypeIndex=0;
+        m.comCoord=Coord{i==0?30.:0.,0.,0.};
+        m.interfaceList.emplace_back(m.comCoord,'U',0,0,false);
+        groups[i].radius=1;
+        groups[i].comCoord=m.comCoord;
+        groups[i].memberList={i};
+    }
+    auto overlap=[&](){
+        return moleculeOverlaps(params,volume,molecules[2],molecules,groups,forward,types,wall);
+    };
+    ids={0,1};
+    assert(overlap() && ids.size()==2);
+    ids={1,0};
+    assert(overlap() && ids.size()==2);
+    ids={0};
+    assert(!overlap() && ids.size()==2 && ids.back()==2 && molecules[2].mySubVolIndex==0);
+    molecules[2].comCoord.x=50.;
+    assert(overlap() && ids.size()==2);
+}
+CPP
+g++ -std=c++0x -O0 -I"$ref/include" test.cpp "$ref"/obj/*/*.o -lgsl -lgslcblas -lm -o test
+./test
+echo "Placement ordering, registration and bounds passed"

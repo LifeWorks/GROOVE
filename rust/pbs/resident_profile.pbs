@@ -1,0 +1,123 @@
+#!/bin/bash
+#PBS -N groove-profile
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l place=scatter
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+new="$root/${HYBRID_JOB:?}"
+for ref in "$new";do
+    test "$(tail -1 "$ref/job.log")" = exit=0
+    (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
+    sha256sum "$ref"/cargo/release/nerdss-rs{,-hybrid,-mpi}
+done
+cp rust/pbs/resident_profile.pbs "$run/"
+cd "$run"
+sort "${PBS_NODEFILE:?}" | uniq -c >allocation
+cat allocation
+awk '$1!=4{exit 1} END{if(NR!=2)exit 1}' allocation
+head -4 "$PBS_NODEFILE" >host1
+cp "$PBS_NODEFILE" host2
+# Keep Open MPI on the interface used between the two PBS hosts.
+peer=$(tail -1 host2)
+address=$(getent ahostsv4 "$peer" | awk 'NR==1{print $1}')
+iface=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+test -n "$iface"
+echo "inter-host interface $iface"
+export OMPI_MCA_btl_tcp_if_include="$iface"
+dir="$new/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
+cp "$dir/A.mol" .
+copies=${COPIES:-262144}
+steps=${STEPS:-96}
+[[ $copies =~ ^[1-9][0-9]*$ && $steps =~ ^[1-9][0-9]*$ ]]
+echo "copies=$copies steps=$steps"
+sed -e "s/A:108/A:$copies/" -e 's/144.22/1800.0/g' "$dir/uni_reverse.inp" >large.inp
+grep -q "A:$copies" large.inp
+args=(-f "$run/large.inp" -s 123 --until "$steps")
+serial="$new/cargo/release/nerdss-rs"
+"$serial" "${args[@]}" --out oracle
+printf 'rep\tversion\tnodes\tranks\tthreads\tseconds\tsha256\n' >results.tsv
+cases=(new:1:4:1 masks:2:8:1 new:2:4:1 masks:2:4:2 new:2:8:1 masks:1:4:1 new:2:4:2 masks:2:4:1 serial:1:1:1)
+export NERDSS_MPI_PROFILE=1
+for rep in 1 2 3;do
+    for i in "${!cases[@]}";do
+        IFS=: read -r version nodes ranks threads <<<"${cases[$(((i+rep*4)%${#cases[@]}))]}"
+        bin="$new/cargo/release"
+        export NERDSS_MPI_POLAR=0
+        if [[ $version == masks ]];then export NERDSS_MPI_POLAR=1;fi
+        exe="$bin/nerdss-rs-mpi"
+        if ((threads>1));then exe="$bin/nerdss-rs-hybrid";fi
+        dest="$version-$rep-$nodes-$ranks-$threads"
+        export RAYON_NUM_THREADS=$threads
+        if [[ $version == serial ]];then
+            /usr/bin/time -f '%e' -o seconds "$serial" "${args[@]}" --out "$dest"
+        else
+            mpi=(timeout --kill-after=5s 130s mpiexec --hostfile "$run/host$nodes" -np "$ranks"
+                --map-by "ppr:$((ranks/nodes)):node:PE=$threads" --bind-to core --report-bindings
+                --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR)
+            if ((rep==1));then
+                "${mpi[@]}" hostname >"$dest.hosts"
+                sort "$dest.hosts" | uniq -c | awk -v n="$nodes" -v k="$((ranks/nodes))" '$1!=k{exit 1}END{if(NR!=n)exit 1}'
+            fi
+            /usr/bin/time -f '%e' -o seconds "${mpi[@]}" "$exe" "${args[@]}" --resident-motion --out "$dest" 2>"$dest.log"
+            grep "^resident_profile " "$dest.log" >"$dest.times"
+            test "$(wc -l < "$dest.times")" = "$ranks"
+        fi
+        diff -qr oracle "$dest"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$rep" "$version" "$nodes" "$ranks" "$threads" \
+            "$(cat seconds)" "$(sha256sum "$dest/restart.rsdat"|cut -d' ' -f1)" >>results.tsv
+    done
+done
+# Uneven state partitions with a three-state cycle, including a rank-count change.
+export NERDSS_MPI_POLAR=1
+mkdir cycle
+sed 's/ser~U~P/ser~U~P~X/' A.mol >cycle/A.mol
+sed -e "s/A:$copies/A:5003/" -e 's/rate = 20.12 /rate = 4500000 /' -e 's/rate = 10\. /rate = 9000000 /' \
+    -e 's/A(ser~P) -> A(ser~U)/A(ser~P) -> A(ser~X)/' \
+    -e '/end reactions/i\    A(ser~X) -> A(ser~U)\n    rate = 4000000' large.inp >cycle/model.inp
+grep -q 'P) -> A(ser~X)' cycle/model.inp
+"$serial" -f cycle/model.inp -s 123 --until 19 --out prefix
+"$serial" -f cycle/model.inp -r prefix/restart.rsdat --until 39 --out suffix
+export RAYON_NUM_THREADS=2
+launch=(timeout 90 mpiexec --hostfile "$run/host2" --bind-to core --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR)
+"${launch[@]}" -np 4 --map-by ppr:2:node:PE=2 "$new/cargo/release/nerdss-rs-hybrid" \
+    -f cycle/model.inp --resident-motion -s 123 --until 19 --out mixed
+diff -qr prefix mixed
+"${launch[@]}" -np 8 --map-by ppr:4:node "$new/cargo/release/nerdss-rs-mpi" \
+    -f cycle/model.inp --resident-motion -r mixed/restart.rsdat --until 39 --out mpi8
+diff -qr suffix mpi8
+echo "Three-state cross-host restart passed"
+
+# More than one type, unequal partitions, high switching rates and scatter.
+mkdir mixed_types
+cp A.mol mixed_types/
+sed 's/Name    = A/Name    = B/' A.mol >mixed_types/B.mol
+sed -e "s/A:$copies/A:65539\\n    B:5003/" \
+    -e 's/rate = 20.12 /rate = 3500000 /' \
+    -e '/end reactions/i\    B(ser~U) -> B(ser~P)\n    rate = 5000000\n    B(ser~P) -> B(ser~U)\n    rate = 3000000' large.inp >mixed_types/model.inp
+"$serial" -f mixed_types/model.inp -s 17 --until 17 --out multi_ref
+"${launch[@]}" -np 4 --map-by ppr:2:node:PE=2 "$new/cargo/release/nerdss-rs-hybrid" \
+    -f mixed_types/model.inp --resident-motion -s 17 --until 17 --out multi_run
+diff -qr multi_ref multi_run
+echo "Two-template distributed switches passed"
+
+# An absorbing state consumes no uniform. Check switching and skipped motions.
+mkdir terminal
+cp A.mol terminal/
+sed -e "s/A:$copies/A:70003/" -e 's/rate = 20.12 /rate = 1100000 /' -e '/A(ser~P) -> A(ser~U)/,+1d' large.inp >terminal/model.inp
+"$serial" -f terminal/model.inp -s 17 --until 17 --out terminal_ref
+"${launch[@]}" -np 4 --map-by ppr:2:node:PE=2 "$new/cargo/release/nerdss-rs-hybrid" \
+    -f terminal/model.inp --resident-motion -s 17 --until 17 --out terminal_run
+diff -qr terminal_ref terminal_run
+echo "Absorbing state passed"

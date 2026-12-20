@@ -18,7 +18,7 @@ cd "$run"
 rust="$root/${BUILD_JOB:?}/cargo/release/nerdss-rs"
 cpp="$root/${CPP_JOB:-315649.bcm11}/nerdss"
 if [[ ${RELINK:-0} == 1 ]];then
-    cp "$PBS_O_WORKDIR"/src/reactions/{initialize_molecule_after_transmission_reaction,create_molecule_and_complex_from_transmission_rxn}.cpp .
+    cp "$PBS_O_WORKDIR"/src/reactions/{initialize_molecule_after_transmission_reaction,create_molecule_and_complex_from_transmission_rxn,perform_transmission_reaction,create_molecule_and_complex_from_rxn}.cpp .
     objs=()
     for obj in "$root/${CPP_JOB:-315649.bcm11}"/source/obj/*/*.o; do
         if [[ ! -f $(basename "$obj" .o).cpp ]];then objs+=("$obj");fi
