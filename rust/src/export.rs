@@ -25,6 +25,7 @@ impl Simulation<'_> {
     /// intervals. Supports single-rule implicit surfaces, fixed implicit
     /// dimers and selected indirect, adapter and dual-binder networks,
     /// fixed multisite assemblies and explicit rod localization in a box,
+    /// single-template bulk growth before any association or retirement,
     /// v15 multi-anchor populations with no retired IDs, two-site chains and rings in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
@@ -175,7 +176,9 @@ impl Simulation<'_> {
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
         // C++ leaves numComplexs at the original count even after births.
-        let count = if m.multi_anchor() {
+        let count = if m.bulk_population() {
+            m.templates[0].copies
+        } else if m.multi_anchor() {
             m.templates[1].copies
         } else {
             self.population()

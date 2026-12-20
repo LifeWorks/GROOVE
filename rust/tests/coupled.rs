@@ -7973,6 +7973,24 @@ mod bulk_population {
         }
     }
     #[test]
+    fn serial_pre_binding_growth() {
+        let tmp = prepare("both_growth");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let out = tmp.0.join("growing");
+        sim.run_to_with_cpp(10, &out).unwrap();
+        assert_eq!(sim.population(), 3);
+        let resumed =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(sim.population(), resumed.population());
+        assert_eq!(
+            sim.particle_ids().collect::<Vec<_>>(),
+            resumed.particle_ids().collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
     fn serial_turnover_and_binding() {
         for tag in ["both", "birth"] {
             for case in ["random", "far", "growth", "held", "cycle"] {
@@ -8049,6 +8067,9 @@ mod bulk_population {
             } else {
                 assert!(gap && (1..12).contains(&sim.population()));
             }
+            assert!(sim
+                .run_to_with_cpp(sim.iteration(), tmp.0.join("retired"))
+                .is_err());
         }
     }
 
@@ -8064,6 +8085,7 @@ mod bulk_population {
         let (_, body) = snapshot.split_once('\n').unwrap();
         let marker = "\n1\n0 0 1 0\n";
         assert!(body.contains(marker));
+        assert!(sim.run_to_with_cpp(2, tmp.0.join("released")).is_err());
         let path = tmp.0.join("damaged");
         for line in [
             "0",

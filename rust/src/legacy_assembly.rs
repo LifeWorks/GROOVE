@@ -114,14 +114,15 @@ impl Model {
         // The four-type switching variant has a different state format.
         let rods = self.serial_explicit_plane() && !self.wide_sites() && layout == (3, 3);
         let explicit = rods || self.explicit_network() && layout == (3, 10);
-        let bulk = !a.local && self.wide_sites() && !self.changing_assembly();
+        let bulk =
+            !a.local && self.wide_sites() && (!self.changing_assembly() || self.bulk_population());
         let transmission = self.compartment.is_some() && layout == (2, 7);
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
             || self.sphere_radius().is_some()
             || (self.compartment.is_some() && !transmission)
             || self.before_add.is_some()
-            || (self.changing_assembly() && !multi)
+            || (self.changing_assembly() && !multi && !bulk)
             || (self.cluster_overlap && !(multi || indirect || bulk))
             || self.templates.iter().enumerate().any(|(k, t)| {
                 (t.copies == 0 && !transmission)
@@ -246,7 +247,7 @@ fn template(
                 slots.iter().filter(|s| s.kind == kind).count()
             } else if t.implicit {
                 1
-            } else if model.multi_anchor() {
+            } else if model.changing_assembly() {
                 slots.len()
             } else {
                 t.copies
@@ -296,7 +297,7 @@ fn template(
             start = 1;
             continue;
         }
-        let live = if model.multi_anchor() {
+        let live = if model.changing_assembly() {
             slots.len()
         } else {
             t.copies
@@ -308,7 +309,9 @@ fn template(
         let eligible =
             (start..end).filter(|&s| !model.multi_anchor() || slots[s - 1].anchors.is_empty());
         let pool = rows.indices()?;
-        let matches = if model.compartment.is_some() {
+        let matches = if model.bulk_population() && model.rules.removal.is_empty() {
+            pool.is_empty()
+        } else if model.compartment.is_some() {
             pool.into_iter()
                 .eq((0..slots.len()).filter(|&s| slots[s].kind == kind))
         } else {
@@ -930,16 +933,17 @@ pub(super) fn import<'a, 'b>(
     // numComplexs and the template declaration retain their initial
     // values after creation. Unit, slot and live template counts grow.
     let units = index(parameter("numTotalUnits")?)?;
-    let n = if model.multi_anchor() {
-        let width = 1 + model.templates[1].sites.len();
+    let n = if model.changing_assembly() {
+        let width = 1 + model.templates[usize::from(surface)].sites.len();
         let n = units / width;
         if units > i32::MAX as usize
             || !units.is_multiple_of(width)
             || n == 0
+            || (model.bulk_population() && n < initial)
             || (n != initial
                 && (iteration == 0 || !model.rules.sources.iter().any(|(_, mean)| *mean > 0.)))
         {
-            return Err("invalid multi-anchor live population".into());
+            return Err("invalid live assembly population".into());
         }
         n
     } else {
@@ -1017,7 +1021,11 @@ pub(super) fn import<'a, 'b>(
         .enumerate()
         .skip(usize::from(surface))
     {
-        let live = if model.multi_anchor() { n } else { t.copies };
+        let live = if model.changing_assembly() {
+            n
+        } else {
+            t.copies
+        };
         for _ in 0..live {
             let (p, slot) = particle(&mut molecules, model, particles.len(), ty, n, &mut old)?;
             particles.push(p);
@@ -1070,6 +1078,10 @@ pub(super) fn import<'a, 'b>(
         0,
         Some((&mut sites, loops, model.event_stride())),
     )?;
+    // The C++ records lack the native v18 one-step released-dimer list.
+    if model.bulk_population() && associations.total != 0 {
+        return Err("C++ bulk population import requires a pre-association state".into());
+    }
     if !surface || model.surface_network() {
         // Bin one joins a monomer to a larger component. Subsequent
         // bins classify the smaller of the two components, by tens from 10.

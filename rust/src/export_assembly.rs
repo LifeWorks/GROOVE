@@ -41,7 +41,20 @@ fn history(out: &mut impl Write, events: &[(usize, usize, usize, Encounter)]) ->
 
 impl Simulation<'_> {
     pub(super) fn check_serial_assembly(&self) -> Result<()> {
-        if self.model.multi_anchor() {
+        if self.model.bulk_population() {
+            // v18 needs the next ID and released-dimer pairs after turnover.
+            // Neither field exists in the C++ restart.
+            if self.associations.total != 0
+                || !self.sites.released.is_empty()
+                || self.next_id != self.population() as u64
+                || self.population() == 0
+                || self.population() > i32::MAX as usize / (1 + self.model.templates[0].sites.len())
+            {
+                return Err(
+                    "C++ bulk population export requires no prior binding or retirement".into(),
+                );
+            }
+        } else if self.model.multi_anchor() {
             // The serial format has no next-ID watermark. Compaction,
             // even back to the starting count, would resurrect retired IDs.
             if self.next_id != self.population() as u64

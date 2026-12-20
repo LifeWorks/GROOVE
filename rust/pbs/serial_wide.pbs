@@ -81,7 +81,7 @@ def probe(row):
             result[11]=int((d/"back/final_coords.xyz").read_bytes()==(d/"DATA/final_coords.xyz").read_bytes())
     return result
 with open("audit.tsv") as f:
-    cases=[(i,r) for i,r in enumerate(csv.DictReader(f,delimiter="\t")) if r["version"] in ("7","9","14") and r["export"]!="ok"]
+    cases=[(i,r) for i,r in enumerate(csv.DictReader(f,delimiter="\t")) if r["version"] in ("7","9","14","18") and r["export"]!="ok"]
 with ThreadPoolExecutor(4) as pool,open("../exchange.tsv","w") as out:
     print("id version path export read xyz rng cpp cpp_rng cpp_xyz back back_xyz".replace(" ","\t"),file=out)
     failures=[]
@@ -91,6 +91,6 @@ with ThreadPoolExecutor(4) as pool,open("../exchange.tsv","w") as out:
         expected=["ok","ok"]+(["-"]*7 if result[0]==37 else [1,1,"ok",1,1,"ok",1])
         if result[3:]!=expected:
             failures.append(result[0])
-if len(cases)!=25 or failures:
+if len(cases)!=26 or failures:
     sys.exit(f"checked {len(cases)} cases, failures {failures}")
 PY
