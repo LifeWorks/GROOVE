@@ -68,12 +68,22 @@ def rx(p):
 def compare(case):
     i, version, model, seed, t, end = case
     axial = i.startswith("fiber-")
+    coords_file = (model.parent / "contact.txt").resolve()
     base = root/f"{i}-{seed}-{t}"
     base.mkdir()
     inp = base/"model.inp"
     text = model.read_text()
     for p in model.parent.glob("*.mol"):
         shutil.copy(p, base)
+    if i in ("fiber-chain","fiber-dense","fiber-double"):
+        x = {"fiber-chain":([-3,1],[-1,3]),
+             "fiber-dense":([-7,-3,1,5],[-5,-1,3,7]),
+             "fiber-double":([-81,79],[-79,81])}[i]
+        text = text.replace("A : 1",f"A : {len(x[0])}").replace("R : 1",f"R : {len(x[1])}")
+        positions = "".join(f"{line[:30]}{v:8.3f}{line[38:]}\n"
+                            for line,group in zip(coords_file.read_text().splitlines(),x) for v in group)
+        coords_file=base/"coords"
+        coords_file.write_text(positions)
     if i in ("empty", "reuse", "zero"):
         text = text.replace("gag : 1", {"empty":"gag : 1", "zero":"gag : 0", "reuse":"gag : 12"}[i])
         text = text.replace("0.000033", "0.005" if i == "empty" else "0.02")
@@ -87,7 +97,7 @@ def compare(case):
     def rust(label, stop, source=None, state=None):
         args = ["-s", str(seed)] if source is None else ["--import-cpp", source, "--cpp-rng", state]
         if axial and source is None:
-            args.extend(["-c", (model.parent/"contact.txt").resolve()])
+            args.extend(["-c", coords_file])
         status = record(base, label, model_args + args + ["--until",str(stop),"--out",label])
         return status
     rows = []
@@ -137,7 +147,7 @@ def compare(case):
         shutil.copy(inp, fresh)
         for p in base.glob("*.mol"):
             shutil.copy(p, fresh)
-        coords = ["-c", (model.parent/"contact.txt").resolve()] if axial else []
+        coords = ["-c", coords_file] if axial else []
         code = record(fresh,"original",[cpp,"-f","model.inp","-s",str(seed),*coords])
         if not code:
             check_rust("original",fresh/f"RESTARTS/restart{t}.dat",fresh/f"RESTARTS/rng_state{t}")
@@ -165,6 +175,11 @@ def main():
     if mixed:
         cases = [("fiber-bulk-"+name, "4", Path("rust/tests/fixtures/fiber")/("bulk-"+name)/"release.inp", seed,t,64)
                  for name in ("A","R") for seed in (1,17,123,832) for t in (1, 2, 16, 32)]
+    many = sys.argv[1]=="many"
+    if many:
+        cases = [("fiber-"+name, "4", Path("rust/tests/fixtures/fiber/release.inp"),seed,t,64)
+                 for name in ("double","chain","dense") for seed in (1,17,123,832)
+                 for t in (1,2,7,9,32)]
     with ThreadPoolExecutor(4) as pool, (root/"late.tsv").open("w") as out:
         table = csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow("model version seed split end live path status xyz rng axes changed max_nm ids".split())
@@ -176,14 +191,14 @@ def main():
             print(rows[0][:6], [r[6:10] for r in rows])
 
 
-    if len(results) != (160 if fiber else 128 if mixed else 108) or any(
+    if len(results) != (160 if fiber else 128 if mixed else 240 if many else 108) or any(
         r[7:10] != [0, 1, 1] or r[12] == "-" or r[12] > 1e-8
         or (r[1] == "18" and r[13] != 1) for r in results
     ):
         raise SystemExit("exchange mismatch, inspect late.tsv")
-    if not (fiber or mixed) and not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
+    if not (fiber or mixed or many) and not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
         raise SystemExit("missing repopulation control")
 
 
 if __name__ == "__main__":
-    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main}[sys.argv[1]]()
+    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main,"many":main}[sys.argv[1]]()

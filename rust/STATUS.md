@@ -1118,3 +1118,4 @@ bash rust/reports/567d38852001/verify.sh --local
 - 316171 的混合维度初测为 81/96，问题 #72。316172 修复后为 96/96，316173 通过 128 项 C++ 双向交换，316174 通过格式、Clippy 和 9 项聚焦测试，316177 使用固定版本进行 release 回归。
 - 316175、316176 已提交种子 193–208 和 209–224，每条 200,000 步。316178 在两个作业都成功后核验 1,280 个检查点。316179、316180 在对应上游成功后复盘。全部走 kevlishvili。**不要重复提交**。检查各自 `target/pbs/作业号.bcm11/job.log` 末行、种子数、年龄表和状态文件。模拟与复盘都指定 `REVISION=37a2b3eaa68828fd5cb74728b5b86e93d20fddb2`。
 - 统计归档需保存 316178 的 coverage.tsv、observations.tsv.gz、压缩的 model.inp，合并两份 loss.tsv 后核对全部事件、右删失和每个时间段的暴露量。此前数据及方法在 [9bd 报告](reports/e2e89a33e784/README.md)。继续跨维度与多体存档测试。
+- 316177 通过 560 项 release；316181 通过 240 项多粒子存档、绑定计数和随机数核验。用 `python3 -B rust/reports/37a2b3eaa688/check_mixed.py --local` 复算。

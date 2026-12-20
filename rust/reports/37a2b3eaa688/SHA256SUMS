@@ -1,0 +1,13 @@
+52af90b01a7192cee1564ea20302a45bfb41406ecee26bcfded6cd09e2c6a702  before.tsv
+22227224aa88f2ddf3adc22ed4d33bfb735303efe2b51f89c9d2f8b27ad895ba  exchange.tsv
+7f573dc79345ef59f945d6fc574506e9d8cb7a1ba6c55035a6652eacca00bf52  many.tsv
+031624867e8619075a282550ea2385c4a30a9bdd7f5fca216eeafa7b91e95029  mixed.tsv
+cd59db198d4dac2f6ce617962b7d64639594c4be5695b77acac8c24cfc0d2eea  check_mixed.py
+5a99f8344e58684a853be94b7c7b1829b997c9f31c56412b49ef2d3a1af88f32  ../../tests/fixtures/fiber/bulk-A/A.mol
+9ce48b48beebfc829520c694ee9f4b65234cb3aa4a844f6893dbc2f5cd1d743a  ../../tests/fixtures/fiber/bulk-A/R.mol
+8f027bd90b004122df8ff8494e53f6662e3ee9dbaba9752b641240e8dcadd2af  ../../tests/fixtures/fiber/bulk-A/contact.txt
+5e525b62e636369ec8a93303bb6398db025fcfeb3145274edefe8590fa987fa7  ../../tests/fixtures/fiber/bulk-A/release.inp
+3d3754496bfa895132f953f0634eb1a04c75be30b27139e2094aa6ffd106716b  ../../tests/fixtures/fiber/bulk-R/A.mol
+b2de526c22719ccdd2e14835d66d12b0ab5c09e9f4bfa5014f0ae35616694a68  ../../tests/fixtures/fiber/bulk-R/R.mol
+15574093bc112cc53ec64f62ecac7a4543954cd04334485c15c752f669eddf44  ../../tests/fixtures/fiber/bulk-R/contact.txt
+5e525b62e636369ec8a93303bb6398db025fcfeb3145274edefe8590fa987fa7  ../../tests/fixtures/fiber/bulk-R/release.inp

@@ -45,3 +45,21 @@ for row in data:
     assert row["xyz"]==row["rng"]=="1"
     assert int(row["axes"])==12 and int(row["changed"])==0 and float(row["max_nm"])==0.
 print("128 serial exchange comparisons matched including all 1536 raw components")
+
+many=rows("many",316181,"late")
+assert len(many)==240
+assert {(r["model"],int(r["seed"]),int(r["split"]),r["path"]) for r in many}=={
+    ("fiber-"+case,s,t,p) for case in ("double","chain","dense") for s in seeds
+    for t in (1,2,7,9,32) for p in ("reload","cpp","back","original")}
+for r in many:
+    assert (r["version"],r["end"],r["status"])==("4","64","0")
+    assert int(r["axes"])==(48 if r["model"]=="fiber-dense" else 24)
+    assert 0<=float(r["max_nm"])<=1e-12 and r["xyz"]==r["rng"]=="1"
+    if "--local" in sys.argv:
+        folder=pbs/"316181.bcm11"/("-".join(r[k] for k in ("model","seed","split")))
+        got=folder/r["path"]/("RESTARTS/restart64.dat" if r["path"]=="cpp" else "restart.dat")
+        def counters(file):
+            tail=file.read_bytes().split(b"#counterArrays.NLoops .nCancels")[1]
+            return tail.split()
+        assert counters(got)==counters(folder/"direct/restart.dat"),folder
+print("240 many-point exchanges, max nm",max(float(r["max_nm"]) for r in many))
