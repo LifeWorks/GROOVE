@@ -308,6 +308,27 @@ bool break_interaction(long long int iter, size_t relIface1, size_t relIface2, M
             else
                 dx = 0.01;
             dx = (dx > 0) ? small : -small; // fix for precision issues
+            // At simultaneous axial releases the precision shift alone
+            // can move a point into the neighbor on its other side.
+            // That neighbor may still be bound at this point in the step.
+            if (reactMol1.isPromoter && reactMol2.isPromoter
+                && reactMol1.interfaceList.size() == 1 && reactMol2.interfaceList.size() == 1
+                && complexList[reactMol1.myComIndex].memberList.size() == 1) {
+                const auto& p = reactMol1.interfaceList[relIface1].coord;
+                const double radius = conjForwardRxn.bindRadius;
+                for (const auto& other : moleculeList) {
+                    if (other.isEmpty || !other.isPromoter || other.index == reactMol2.index
+                        || other.index == reactMol1.index || other.molTypeIndex != reactMol2.molTypeIndex
+                        || other.interfaceList.size() != 1)
+                        continue;
+                    const auto& q = other.interfaceList[0].coord;
+                    if (q.y == p.y && q.z == p.z && std::abs(p.x - q.x) >= radius * (1. - 1e-10)
+                        && std::abs(p.x + dx - q.x) < radius) {
+                        dx = 0.;
+                        break;
+                    }
+                }
+            }
             Vector chg1 { dx, 0, 0 };
 
             /*Update the positions of each protein. Then calculate the COMs of each

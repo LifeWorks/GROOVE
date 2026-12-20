@@ -6,8 +6,54 @@
 #include "reactions/shared_reaction_functions.hpp"
 #include "reactions/unimolecular/unimolecular_reactions.hpp"
 #include "tracing.hpp"
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <vector>
+
+namespace {
+// Uncoupled one-site axial dimers have no intervening stochastic actions.
+// Stage only that case. A pair of simultaneous breaks would freeze all
+// four endpoints, so the subsequent motion sweep cannot separate them.
+bool axialReleaseBatch(const std::vector<int>& pool, const std::vector<Molecule>& molecules,
+    int count, double sigma, std::vector<int>& picks, std::vector<bool>& cancel)
+{
+    if (count < 2 || static_cast<size_t>(count) > pool.size())
+        return false;
+    std::vector<int> partners;
+    for (int i : pool) {
+        const auto& a = molecules.at(i);
+        if (!a.isPromoter || a.interfaceList.size() != 1 || a.isDissociated || a.isEmpty)
+            return false;
+        int j = a.interfaceList[0].interaction.partnerIndex;
+        if (j < 0 || static_cast<size_t>(j) >= molecules.size())
+            return false;
+        const auto& b = molecules[j];
+        if (!b.isPromoter || b.interfaceList.size() != 1 || b.isDissociated || b.isEmpty
+            || a.molTypeIndex == b.molTypeIndex)
+            return false;
+        partners.push_back(j);
+    }
+    std::vector<bool> seen(pool.size(), false);
+    cancel.assign(pool.size(), false);
+    while (static_cast<int>(picks.size()) < count) {
+        int k = std::min(static_cast<int>(pool.size() * rand_gsl()), static_cast<int>(pool.size()) - 1);
+        if (seen[k])
+            continue;
+        seen[k] = true;
+        const auto overlaps = [&](int a, int b) {
+            const auto& p = molecules[pool[a]].interfaceList[0].coord;
+            const auto& q = molecules[partners[b]].interfaceList[0].coord;
+            return p.y == q.y && p.z == q.z && std::abs(p.x - q.x) < sigma * (1. - 1e-10);
+        };
+        for (int prev : picks)
+            if (overlaps(prev, k) || overlaps(k, prev))
+                cancel[prev] = cancel[k] = true;
+        picks.push_back(k);
+    }
+    return true;
+}
+}
 
 void check_for_unimolecular_reactions_population(long long int simItr, Parameters& params, std::vector<Molecule>& moleculeList, std::vector<Complex>& complexList,
     SimulVolume& simulVolume, const std::vector<ForwardRxn>& forwardRxns, const std::vector<BackRxn>& backRxns,
@@ -369,8 +415,19 @@ void check_for_unimolecular_reactions_population(long long int simItr, Parameter
                         // record the index of the selected mol
                         //dissociateMolIndex.clear();
                         std::vector<int> dissociateMolIndex {};
+                        std::vector<int> axial;
+                        std::vector<bool> cancel;
+                        const bool staged = !oneRxn.isCoupled && axialReleaseBatch(
+                            counterArrays.bindPairList[oneRxn.reactantListNew[0].absIfaceIndex],
+                            moleculeList, numEvents, forwardRxns[oneRxn.conjForwardRxnIndex].bindRadius,
+                            axial, cancel);
+                        size_t nextPick = 0;
                         while (numEvents > 0) {
-                            int randIntNum { static_cast<int>(1.0 * NAB * rand_gsl()) };
+                            int randIntNum = staged ? axial[nextPick++] : static_cast<int>(1.0 * NAB * rand_gsl());
+                            if (staged && cancel[randIntNum]) {
+                                --numEvents;
+                                continue;
+                            }
                             if (randIntNum == NAB) {
                                 randIntNum = NAB - 1;
                             }

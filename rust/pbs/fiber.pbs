@@ -13,8 +13,10 @@ trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
 git rev-parse HEAD
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/fiber.pbs "$run/source"
-cp -R rust/src rust/tests "$run/source/rust/"
+cp -R rust/src rust/tests rust/examples "$run/source/rust/"
 cd "$run/source"
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+cargo fmt --all --check
+cargo clippy --locked --offline -j2 --all-targets -- -D warnings
 cargo test --offline --locked -j2 --lib --test fiber fiber_ -- --nocapture
 sha256sum --quiet -c "$run/manifest.sha256"

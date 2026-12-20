@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N groove-many
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export LC_ALL=C PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo"
+git rev-parse HEAD
+prior="$root/${REFERENCE_JOB:?}"
+(cd "$prior/source";sha256sum --quiet -c "$prior/manifest.sha256")
+if [[ ${REBUILD_RELEASE:-0} == 1 ]];then
+    cp -a "$prior/source" "$run/reference"
+    cp src/reactions/{break_interaction,check_for_unimolecular_reactions_population}.cpp "$run/reference/src/reactions/"
+    (cd "$run/reference";make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+    sha256sum "$run/reference/src/reactions/"{break_interaction,check_for_unimolecular_reactions_population}.cpp
+    cp "$run/reference/bin/nerdss" "$run/cpp"
+else
+    cp "$prior/source/bin/nerdss" "$run/cpp"
+fi
+sha256sum "$run/cpp"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/fiber_many.{pbs,py} "$run/source"
+cp -R --parents rust/src rust/tests/fixtures/fiber "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --locked --offline --bin nerdss-rs
+sha256sum --quiet -c "$run/manifest.sha256"
+python3 -Bu rust/pbs/fiber_many.py

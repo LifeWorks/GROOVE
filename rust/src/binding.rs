@@ -228,14 +228,54 @@ impl Simulation<'_> {
         // The serial sampler draws from the original list and retries
         // duplicate picks. Do not reorder surviving bonds.
         let mut selected = vec![false; edges.len()];
-        let mut remaining = n;
-        while remaining > 0 {
-            let index = (edges.len() as f64 * trial.rng.uniform()) as usize;
-            if selected[index] {
-                continue;
+        let mut pick = |rng: &mut crate::math::Rng| loop {
+            let index = (edges.len() as f64 * rng.uniform()) as usize;
+            if !selected[index] {
+                selected[index] = true;
+                break index;
             }
-            selected[index] = true;
-            remaining -= 1;
+        };
+        // Axial rules have no coupled draws. Both newly freed endpoints
+        // would be frozen, so suppress both breaks before moving anything
+        // when they would expose an existing cross-pair overlap.
+        let mut staged = Vec::new();
+        let mut cancel = Vec::new();
+        if n > 1 && matches!(rule.kernel, crate::pair::Kernel::Fiber(_)) {
+            cancel.resize(edges.len(), false);
+            let ends = |k: usize| {
+                let (i, j) = self.slots(edges[k].0, edges[k].1);
+                if self.particles[i].matches(rule.reactants[0]) {
+                    (i, j)
+                } else {
+                    (j, i)
+                }
+            };
+            let close = |i: usize, j: usize| {
+                (self.particles[i].center[0] - self.particles[j].center[0]).abs()
+                    < rule.kernel.radius() * (1. - 1e-10)
+            };
+            for _ in 0..n {
+                let k = pick(&mut trial.rng);
+                let (a, b) = ends(k);
+                for &previous in &staged {
+                    let (c, d) = ends(previous);
+                    if close(a, d) || close(c, b) {
+                        cancel[k] = true;
+                        cancel[previous] = true;
+                    }
+                }
+                staged.push(k);
+            }
+        }
+        for turn in 0..n {
+            let index = if let Some(&k) = staged.get(turn) {
+                if cancel[k] {
+                    continue;
+                }
+                k
+            } else {
+                pick(&mut trial.rng)
+            };
             let (i, j) = self.slots(edges[index].0, edges[index].1);
             // break_interaction.cpp shifts the first reactant by 1e-9 nm
             // away from contact along x. At a curved wall, keep the
@@ -256,8 +296,23 @@ impl Simulation<'_> {
                 -1e-9
             };
             let half = self.model.size[0] * 0.5;
+            // A neighboring dimer may release later in the same step.
+            // If the numerical nudge creates an overlap, leave this point
+            // at contact. The sweep still rejects any genuine conflict.
+            let sigma = rule.kernel.radius();
+            let blocked = self.model.templates[self.particles[a].kind].fiber
+                && self.particles.iter().enumerate().any(|(other, p)| {
+                    other != b
+                        && p.kind == self.particles[b].kind
+                        && (x - p.center[0]).abs() >= sigma * (1. - 1e-10)
+                        && (x + dx - p.center[0]).abs() < sigma
+                });
             let point = &mut trial.particles[a];
-            point.center[0] = (x + dx).clamp(-half, half);
+            point.center[0] = if blocked {
+                x
+            } else {
+                (x + dx).clamp(-half, half)
+            };
             if self
                 .model
                 .sphere_radius()

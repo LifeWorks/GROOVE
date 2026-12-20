@@ -55,7 +55,7 @@ fn fiber_geometry_and_exchange() {
     assert!(Simulation::with_coordinates(&model, 123, &xyz).is_err());
     let text = fs::read_to_string(&inp).unwrap();
     for (from, to) in [
-        ("A : 1", "A : 2"),
+        ("A : 1", "A : 0"),
         ("1.25", "0"),
         ("sigma = 2.0", "sigma = 0"),
     ] {
@@ -102,4 +102,57 @@ fn fiber_kernel_limits() {
     assert!((r / 5e-21 - 1.).abs() < 1e-12);
     let slow = PairKernel1D::new(1., 1., 0., 1e-20).unwrap();
     assert!(slow.association(0.).unwrap() > 0.);
+}
+
+#[test]
+fn fiber_many_splits() {
+    let dir = Temp::new();
+    let root = Path::new("tests/fixtures/fiber");
+    for name in ["A.mol", "R.mol"] {
+        fs::copy(root.join(name), dir.0.join(name)).unwrap();
+    }
+    let input = dir.0.join("model.inp");
+    let coords = dir.0.join("contact.txt");
+    let snap = dir.0.join("native.rsdat");
+    let template = fs::read_to_string(root.join("release.inp")).unwrap();
+    for (a, b) in [
+        (&[-81, 79][..], &[-79, 81][..]),
+        (&[-2, 2], &[0]),
+        (&[0], &[-2, 2]),
+        (&[-3, 1], &[-1, 3]),
+        (&[-7, -3, 1, 5], &[-5, -1, 3, 7]),
+    ] {
+        let text = template
+            .replace("A : 1", &format!("A : {}", a.len()))
+            .replace("R : 1", &format!("R : {}", b.len()));
+        fs::write(&input, text).unwrap();
+        let mut positions = String::new();
+        for (kind, group) in [("A", a), ("R", b)] {
+            for x in group {
+                positions.push_str(&format!(
+                    "ATOM      1 COM    {kind}     1    {:8.3}   0.000   0.000\n",
+                    *x as f64
+                ));
+            }
+        }
+        fs::write(&coords, positions).unwrap();
+        let model = Model::load(&input).unwrap();
+        for seed in [1, 17, 123, 832] {
+            let mut sim = Simulation::with_coordinates(&model, seed, &coords).unwrap();
+            for step in 1..=64 {
+                sim.step().unwrap();
+                if [1, 2, 3, 16, 32, 63].contains(&step) {
+                    let saved = sim.snapshot();
+                    fs::write(&snap, &saved).unwrap();
+                    let mut resumed = Simulation::restore(&model, &snap)
+                        .unwrap_or_else(|e| panic!("{a:?} {b:?} {seed} {step} {e}"));
+                    assert_eq!(resumed.snapshot(), saved);
+                    resumed.step().unwrap();
+                    let mut direct = sim.clone();
+                    direct.step().unwrap();
+                    assert_eq!(resumed.snapshot(), direct.snapshot());
+                }
+            }
+        }
+    }
 }

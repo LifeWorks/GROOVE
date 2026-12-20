@@ -1079,14 +1079,14 @@ impl Model {
                 || !doc.reactions[0].expression.contains("<->")
                 || templates.iter().any(|t| {
                     !t.fiber
-                        || t.copies != 1
+                        || t.copies == 0
                         || t.implicit
                         || t.planar
                         || !t.sites[0].states.is_empty()
                         || t.d != [t.d[0], 0., 0.]
                 }))
         {
-            return Err("fiber support requires two stateless axial points and one reversible rule in a box".into());
+            return Err("fiber support requires two populated stateless axial point types and one reversible rule in a box".into());
         }
         let explicit =
             possible_plane && templates[0].planar && templates[0].sites[0].offset[2] > 0.;

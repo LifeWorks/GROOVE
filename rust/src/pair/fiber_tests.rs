@@ -140,3 +140,28 @@ fn fiber_trajectory() {
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+#[test]
+fn fiber_simultaneous_release_does_not_nudge_into_neighbor() {
+    let model = Model::load("tests/fixtures/fiber/chain.inp").unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 1, "tests/fixtures/fiber/chain.txt").unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 2);
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 0);
+    sim.validate_pairs().unwrap();
+    // The outer A moves away from R. The inner A is already tangent to
+    // another R on its left and must stay at the exact pre-release x.
+    let x: Vec<_> = sim.particles.iter().map(|p| p.center[0]).collect();
+    assert_eq!(x, [-3. - 1e-9, 1., -1., 3.]);
+    for i in 0..2 {
+        for j in 2..4 {
+            assert!((x[i] - x[j]).abs() >= 2.);
+        }
+    }
+    for _ in 2..model.last_iteration() {
+        sim.step().unwrap();
+        sim.validate_pairs().unwrap();
+    }
+}
