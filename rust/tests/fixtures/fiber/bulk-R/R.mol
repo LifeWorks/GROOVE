@@ -1,0 +1,12 @@
+##
+# R molecule information file
+##
+Name    = R
+# translational diffusion constants
+D = [20.0,0.0,0.0]
+isPromoter = true
+# rotational diffusion constants
+Dr      = [0.0,0.0,0.0]
+# Coordinates, with states below, or
+COM     0.0000    0.0000    0.0000
+r       0.0000    0.0000    0.0000

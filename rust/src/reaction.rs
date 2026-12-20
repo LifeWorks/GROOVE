@@ -592,14 +592,16 @@ impl PairRule {
         let [first, second] = kinds.map(|k| &templates[k]);
         let mut conversion_length = 2. * sigma;
         let mut capture_area = 4. * std::f64::consts::PI * sigma * sigma;
-        let kernel = if first.fiber || second.fiber {
-            if macro_rates
-                || !first.fiber
-                || !second.fiber
-                || symmetric
-                || rate <= 0.
-                || sigma <= 0.
-            {
+        let kernel = if first.fiber != second.fiber {
+            if macro_rates || rate <= 0. || sigma <= 0. {
+                return Err("bulk/fiber pairs require positive intrinsic rates and radius".into());
+            }
+            // Relative 3D mobility averaged over all three axes. A fiber
+            // does not exclude a half-space like the lower membrane does.
+            let d = (0..3).map(|i| (first.d[i] + second.d[i]) * (1. / 3.)).sum();
+            crate::pair::Kernel::Bulk(crate::PairKernel3D::new(d, dt, sigma, rate)?)
+        } else if first.fiber {
+            if macro_rates || symmetric || rate <= 0. || sigma <= 0. {
                 return Err("axial pairs require distinct promoters and intrinsic rates".into());
             }
             capture_area = fields

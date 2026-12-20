@@ -1,5 +1,6 @@
 """Locate the first axial divergence using printed coordinates, occupancy and GSL."""
 import csv
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +12,13 @@ cpp = root / "cpp"
 cases = {"double":([-81.,79.],[-79.,81.]), "triple":([-2.,2.],[0.]),
          "mirror":([0.],[-2.,2.]), "chain":([-3.,1.],[-1.,3.]),
          "dense":([-7.,-3.,1.,5.],[-5.,-1.,3.,7.])}
+
+
+mixed=os.environ.get("MIXED")=="1"
+if mixed:
+    cases={f"{type_}-{label}":(type_,xyz) for type_ in ("A","R") for label,xyz in [
+        ("axis", (2.,0.,0.)), ("normal",(0.,0.,2.)), ("diagonal",(1.2,1.6,0.)),
+        ("apart",(2.,2.,2.))]}
 
 
 def positions(xs):
@@ -61,13 +69,24 @@ def validate_positions(directory,step,n):
 def compare(case,model,seed):
     d=root/f"{case}-{model}-{seed}"
     d.mkdir()
-    a,b=cases[case]
+    a,b=([0],[0]) if mixed else cases[case]
     for file in ["A.mol","R.mol"]:
         shutil.copy(fixture/file,d)
     text = (fixture/(model+".inp")).read_text()
     text = text.replace("A : 1",f"A : {len(a)}").replace("R : 1",f"R : {len(b)}")
     (d/"model.inp").write_text(text)
-    (d/"coords").write_text(positions((a,b)))
+    if mixed:
+        kind,xyz=cases[case]
+        bulk="R" if kind=="A" else "A"
+        mol=d/(bulk+".mol")
+        mol.write_text(mol.read_text().replace("20.0,0.0,0.0","20.0,20.0,20.0").replace("isPromoter = true","isPromoter = false"))
+        coords=[]
+        for line in (fixture/"contact.txt").read_text().splitlines():
+            p=xyz if line[17:21].strip()==bulk else (0.,0.,0.)
+            coords.append(line[:30]+"".join(f"{v:8.3f}" for v in p))
+        (d/"coords").write_text("\n".join(coords)+"\n")
+    else:
+        (d/"coords").write_text(positions((a,b)))
     end=64 if model=="release" else 20
     args=["-f","model.inp","-s",str(seed),"-c","coords"]
     for label,cmd in (("cpp",[cpp,*args]),("rust",[rust,*args,"--serial-neighbors","--out","rs"])):
@@ -83,8 +102,9 @@ def compare(case,model,seed):
     x,y=(frames(folder/"trajectory.xyz",n) for folder in (ref,got))
     p,q=(copies(folder/"copy_numbers_time.dat") for folder in (ref,got))
     assert set(x)==set(y)==set(range(end+1))
-    for step in range(1,end+1):
-        validate_positions(d,step,n)
+    if not mixed:
+        for step in range(1,end+1):
+            validate_positions(d,step,n)
     first=lambda bad:next((i for i in range(1,end+1) if bad(i)),0)
     different=first(lambda i:x[i]!=y[i])
     count=first(lambda i:p[i]!=q[i])

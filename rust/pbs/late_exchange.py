@@ -161,6 +161,10 @@ def main():
                  for seed in (1,17,123,832)
                  for end in (64 if name in ("area","release") else 20,)
                  for t in (1, end//2)]
+    mixed = sys.argv[1]=="mixed"
+    if mixed:
+        cases = [("fiber-bulk-"+name, "4", Path("rust/tests/fixtures/fiber")/("bulk-"+name)/"release.inp", seed,t,64)
+                 for name in ("A","R") for seed in (1,17,123,832) for t in (1, 2, 16, 32)]
     with ThreadPoolExecutor(4) as pool, (root/"late.tsv").open("w") as out:
         table = csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow("model version seed split end live path status xyz rng axes changed max_nm ids".split())
@@ -172,14 +176,14 @@ def main():
             print(rows[0][:6], [r[6:10] for r in rows])
 
 
-    if len(results) != (160 if fiber else 108) or any(
+    if len(results) != (160 if fiber else 128 if mixed else 108) or any(
         r[7:10] != [0, 1, 1] or r[12] == "-" or r[12] > 1e-8
         or (r[1] == "18" and r[13] != 1) for r in results
     ):
         raise SystemExit("exchange mismatch, inspect late.tsv")
-    if not fiber and not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
+    if not (fiber or mixed) and not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
         raise SystemExit("missing repopulation control")
 
 
 if __name__ == "__main__":
-    {"instrument":instrument, "compare":main, "fiber":main}[sys.argv[1]]()
+    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main}[sys.argv[1]]()

@@ -45,7 +45,7 @@ impl Simulation<'_> {
             return Ok(());
         };
         self.validate_population(rule)?;
-        if self.model.templates[0].fiber
+        if self.model.templates.iter().all(|t| t.fiber)
             && self
                 .particles
                 .windows(2)
@@ -138,7 +138,7 @@ impl Simulation<'_> {
             if frozen[i] || contacts.is_empty() {
                 continue;
             }
-            let attempts = if self.model.templates[0].fiber {
+            let attempts = if self.model.templates[self.particles[i].kind].fiber {
                 50
             } else {
                 10
@@ -148,6 +148,14 @@ impl Simulation<'_> {
                 for c in contacts {
                     let (a, b) = self.slots(c.a, c.b);
                     let j = if a == i { b } else { a };
+                    // A promoter defers a mixed contact to the bulk sweep.
+                    // When the bulk partner comes second it can redraw
+                    // only itself, leaving the axial proposal untouched.
+                    if self.model.templates[self.particles[i].kind].fiber
+                        && !self.model.templates[self.particles[j].kind].fiber
+                    {
+                        continue;
+                    }
                     let radius = rules
                         .lookup(&self.particles[i], &self.particles[j])
                         .expect("candidate pair")
@@ -300,7 +308,7 @@ impl Simulation<'_> {
             // If the numerical nudge creates an overlap, leave this point
             // at contact. The sweep still rejects any genuine conflict.
             let sigma = rule.kernel.radius();
-            let blocked = self.model.templates[self.particles[a].kind].fiber
+            let blocked = matches!(rule.kernel, crate::pair::Kernel::Fiber(_))
                 && self.particles.iter().enumerate().any(|(other, p)| {
                     other != b
                         && p.kind == self.particles[b].kind

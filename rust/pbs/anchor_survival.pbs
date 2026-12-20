@@ -12,16 +12,27 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
 git rev-parse HEAD
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/anchor_survival.rs rust/pbs/anchor_survival.pbs rust/pbs/natural.py "$run/source"
-cp -R rust/src "$run/source/rust/"
-cp sample_inputs/clathrin_invitro_invivo/invitro/{IL,clat}.mol "$run/source/"
+input=rust/tests/fixtures/anchor_turnover/model.inp
+if [[ -n ${REVISION:-} ]];then
+    [[ $REVISION =~ ^[0-9a-f]{40}$ ]]
+    echo "Testing git archive $REVISION"
+    git archive "$REVISION" Cargo.toml Cargo.lock rust/Cargo.toml rust/src \
+        rust/examples/anchor_survival.rs rust/pbs/anchor_survival.pbs rust/pbs/natural.py \
+        "$input" sample_inputs/clathrin_invitro_invivo/invitro/{IL,clat}.mol | tar -xf - -C "$run/source"
+    input="$run/source/$input"
+    cp "$run/source"/sample_inputs/clathrin_invitro_invivo/invitro/{IL,clat}.mol "$run/source/"
+else
+    cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/anchor_survival.rs rust/pbs/anchor_survival.pbs rust/pbs/natural.py "$run/source"
+    cp -R rust/src "$run/source/rust/"
+    cp sample_inputs/clathrin_invitro_invivo/invitro/{IL,clat}.mol "$run/source/"
+fi
 end=${END_STEP:-30000}
 first=${FIRST_SEED:-1}
 [[ $end =~ ^[1-9][0-9]*$ && $first =~ ^[1-9][0-9]*$ ]]
 ((end % 5000 == 0))
 rate=${OFF_RATE:-1000}
 [[ $rate =~ ^[1-9][0-9]*$ ]]
-sed -e "s/nItr = 4097/nItr = $((end+1))/" -E -e "s/offRatekb = 0( |$)/offRatekb = $rate\\1/"  rust/tests/fixtures/anchor_turnover/model.inp >"$run/source/model.inp"
+sed -e "s/nItr = 4097/nItr = $((end+1))/" -E -e "s/offRatekb = 0( |$)/offRatekb = $rate\\1/" "$input" >"$run/source/model.inp"
 cd "$run/source"
 test "$(grep -c "offRatekb = $rate" model.inp)" -eq 3
 printf 'ATOM      1 COM  clat    1       0.000   0.000-493.000\n' >start.txt

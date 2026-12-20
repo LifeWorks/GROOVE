@@ -15,7 +15,12 @@ trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
 git rev-parse HEAD
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/anchor_window.pbs rust/examples/anchor_window.rs "$run/source"
-if [[ ${BASELINE:-0} == 1 ]];then
+if [[ -n ${REVISION:-} ]];then
+    [[ $REVISION =~ ^[0-9a-f]{40}$ ]]
+    grep -Fx "Testing git archive $REVISION" "$trace/job.log"
+    git archive "$REVISION" Cargo.toml Cargo.lock rust/Cargo.toml rust/src \
+        rust/examples/anchor_window.rs rust/pbs/anchor_window.pbs |tar -xf - -C "$run/source"
+elif [[ ${BASELINE:-0} == 1 ]];then
     git archive 5440703 rust/src |tar -x -C "$run/source"
 else
     cp -R rust/src "$run/source/rust/"

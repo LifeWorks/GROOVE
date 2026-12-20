@@ -165,3 +165,51 @@ fn fiber_simultaneous_release_does_not_nudge_into_neighbor() {
         sim.validate_pairs().unwrap();
     }
 }
+
+#[test]
+fn fiber_bulk_sweep_defers_to_the_3d_partner() {
+    let root = std::path::Path::new("tests/fixtures/fiber/bulk-A");
+    let model = Model::load(root.join("release.inp")).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 17, root.join("contact.txt")).unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.rng.next, 38);
+    for (p, coords) in sim
+        .particles
+        .iter()
+        .zip([[0.583626, 0., 0.], [0.759264, -1.311797, 3.729507]])
+    {
+        for (actual, reference) in p.center.into_iter().zip(coords) {
+            assert!((actual - reference).abs() <= 5.01e-7);
+        }
+    }
+}
+
+#[test]
+fn fiber_bulk_keeps_the_transverse_axes_fixed_while_bound() {
+    for kind in ["A", "R"] {
+        let root = std::path::PathBuf::from(format!("tests/fixtures/fiber/bulk-{kind}"));
+        let model = Model::load(root.join("release.inp")).unwrap();
+        assert!(!model.is_planar());
+        let mut bound = 0;
+        let mut detached = 0;
+        for seed in [1, 17, 123, 832] {
+            let mut sim =
+                Simulation::with_coordinates(&model, seed, root.join("contact.txt")).unwrap();
+            for _ in 0..64 {
+                let before = sim.links().count();
+                sim.step().unwrap();
+                let after = sim.links().count();
+                if after > 0 {
+                    bound += 1;
+                }
+                if before > after {
+                    detached += 1;
+                }
+                let fiber = usize::from(kind == "R");
+                assert_eq!(sim.particles[fiber].center[1..], [0., 0.]);
+                sim.validate_pairs().unwrap();
+            }
+        }
+        assert!(bound > 0 && detached > 0);
+    }
+}
