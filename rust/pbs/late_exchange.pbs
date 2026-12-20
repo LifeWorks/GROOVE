@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N groove-late
+#PBS -l select=1:ncpus=4:mem=12gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+git rev-parse HEAD
+git archive HEAD Cargo.toml Cargo.lock rust/Cargo.toml sample_inputs include src EXEs Makefile |tar -x -C "$run/source"
+cp --parents src/system_setup/initialize_parameters_for_implicitlipid_and_compartment_model.cpp EXEs/nerdss.cpp "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp --parents rust/pbs/late_exchange.{py,pbs} rust/reports/567d38852001/exchange.tsv "$run/source/"
+cd "$run/source"
+python3 -B rust/pbs/late_exchange.py instrument
+find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+make -j3 serial CFLAGS="-O2 -ffp-contract=off" >"$run/build.log" 2>&1 &
+pid=$!
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+wait "$pid"
+sha256sum --quiet -c "$run/manifest.sha256"
+sha256sum bin/nerdss "$run/cargo/release/nerdss-rs"
+python3 -Bu rust/pbs/late_exchange.py compare

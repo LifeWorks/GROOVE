@@ -10,6 +10,12 @@ void initialize_paramters_for_implicitlipid_and_compartment_model(int& implicitl
 {
     // check if it is a 2D simulation
     bool is2D = true;
+    // A restart may have retired the last 3D particle. Its source can
+    // still repopulate the box, so an empty live list cannot imply 2D.
+    if (moleculeList.empty()) {
+        for (const auto& type : molTemplateList)
+            if (!type.isImplicitLipid && type.D.z > 0) is2D = false;
+    }
     for (int mol { 0 }; mol < moleculeList.size(); ++mol) {
         int molTypeIndex = moleculeList[mol].molTypeIndex;
         if (molTemplateList[molTypeIndex].isImplicitLipid == true) {

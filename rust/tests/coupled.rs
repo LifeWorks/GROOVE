@@ -8099,13 +8099,7 @@ mod bulk_population {
             } else {
                 assert!(gap && (1..12).contains(&sim.population()));
             }
-            if n == 1 {
-                assert!(sim
-                    .run_to_with_cpp(sim.iteration(), tmp.0.join("empty"))
-                    .is_err());
-            } else {
-                exchange(&mut sim, &model, &tmp.0.join("retired"));
-            }
+            exchange(&mut sim, &model, &tmp.0.join("retired"));
         }
     }
 
@@ -8137,6 +8131,39 @@ mod bulk_population {
         }
     }
     #[test]
+    fn serial_retirement_to_zero_and_repopulation() {
+        let tmp = prepare("both_random");
+        tmp.replace("short.inp", "0.000033 #M/s", "0.005 #M/s");
+        tmp.replace("short.inp", "onRate3Dka = 1\n", "onRate3Dka = 5000000\n");
+        let model = Model::load(tmp.input()).unwrap();
+        for seed in 1..=32 {
+            let mut sim = Simulation::new(&model, seed).unwrap();
+            for _ in 1..model.last_iteration() {
+                sim.step().unwrap();
+                if sim.population() != 0 {
+                    continue;
+                }
+                let mut probe = sim.clone();
+                probe.step().unwrap();
+                if probe.population() > 0 {
+                    let out = tmp.0.join("empty");
+                    exchange(&mut sim, &model, &out);
+                    let text = fs::read_to_string(out.join("restart.dat")).unwrap();
+                    let stripped = text
+                        .lines()
+                        .map(|l| l.split(" RX1 ").next().unwrap())
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    fs::write(out.join("untagged"), stripped).unwrap();
+                    assert!(Simulation::import_cpp(&model, out.join("untagged"), seed).is_err());
+                    return;
+                }
+            }
+        }
+        panic!("no repopulation");
+    }
+
+    #[test]
     fn initial_empty_population_and_strict_patterns() {
         let tmp = prepare("both_growth");
         tmp.replace("short.inp", "gag : 2", "gag : 0");
@@ -8144,6 +8171,7 @@ mod bulk_population {
         let model = Model::load(tmp.input()).unwrap();
         let mut sim = Simulation::new(&model, 123).unwrap();
         assert_eq!(sim.population(), 0);
+        exchange(&mut sim, &model, &tmp.0.join("empty_initial"));
         for _ in 0..10 {
             sim.step().unwrap();
         }
@@ -8473,6 +8501,34 @@ mod two_sources {
 mod rotate_sphere {
     use super::*;
     const DIR: &str = "tests/fixtures/rotate_sphere";
+
+    #[test]
+    fn serial_external_carrier_has_physical_radius_and_inward_site() {
+        let tmp = prepare("random");
+        let model = Model::load(tmp.input()).unwrap();
+        let out = tmp.0.join("carrier");
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        sim.run_to_with_cpp(1, &out).unwrap();
+        let file = out.join("restart.dat");
+        let data = fs::read_to_string(&file).unwrap();
+        let (header, body) = data.split_once("#All Molecules and coordinates").unwrap();
+        let trial = |r: f64, site: f64| {
+            let replaced = body
+                .replace("-70.00000000000000000000", &format!("{r}"))
+                .replace("-69.50000000000000000000", &format!("{site}"));
+            assert_ne!(replaced, body);
+            fs::write(
+                &file,
+                format!("{header}#All Molecules and coordinates{replaced}"),
+            )
+            .unwrap();
+            Simulation::import_cpp(&model, &file, 123).is_ok()
+        };
+        assert!(trial(-71.5, -71.));
+        assert!(!trial(-71.5, -72.));
+        assert!(!trial(-72.5, -72.));
+        assert!(!trial(-71.5, -70.9));
+    }
     fn prepare(case: &str) -> Temp {
         line_edit_case(
             DIR,

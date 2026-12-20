@@ -1,0 +1,174 @@
+"""Isolated PBS probe for final binary64 coordinates and serial continuations."""
+import csv
+import math
+import re
+import shutil
+import subprocess
+import sys
+from array import array
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+root = Path.cwd().parent
+cpp = Path("bin/nerdss").resolve()
+exe = root / "cargo/release/nerdss-rs"
+
+
+def instrument():
+    def insert(file, key, code):
+        p = Path(file)
+        s = p.read_text()
+        assert s.count(key) == 1
+        p.write_text(s.replace(key, code + key))
+    insert("src/io/write_xyz.cpp", "    int numWritten", """
+    std::ofstream raw(filename+".raw", std::ios::binary);
+    auto dump = [&](const Coord& p) {
+        for (double v: {p.x,p.y,p.z}) raw.write(reinterpret_cast<char*>(&v),sizeof(v));
+    };
+    for (const auto& m : moleculeList) {
+        if (molTemplateList[m.molTypeIndex].isImplicitLipid) continue;
+        dump(m.comCoord);
+        for (const auto& site : m.interfaceList) dump(site.coord);
+    }
+""")
+    insert("rust/src/output.rs", "                        self.frame(&mut out, false)", """
+                        if i == end {
+                            let mut raw = BufWriter::new(File::create(dir.join("final_coords.xyz.raw")).map_err(io_err)?);
+                            for p in &self.particles {
+                                for d in std::iter::once(&[0.; 3]).chain(&p.offsets) {
+                                    for (a,b) in p.center.iter().zip(d) {
+                                        raw.write_all(&(a+b).to_ne_bytes()).map_err(io_err)?;
+                                    }
+                                }
+                            }
+                            raw.flush().map_err(io_err)?;
+                        }
+""")
+
+
+def record(d, label, args):
+    with (d/(label+".log")).open("wb") as out:
+        try:
+            return subprocess.run(args, cwd=d, stdout=out, stderr=out, timeout=360).returncode
+        except subprocess.TimeoutExpired:
+            return "timeout"
+
+
+def numbers(p):
+    a = array("d")
+    a.frombytes(p.read_bytes())
+    assert all(math.isfinite(v) for v in a) and len(a) % 3 == 0
+    return a
+
+
+def rx(p):
+    return next((r.split(b" RX1 ")[1] for r in p.read_bytes().splitlines() if b" RX1 " in r), None)
+
+
+def compare(case):
+    i, version, model, seed, t, end = case
+    base = root/f"{i}-{seed}-{t}"
+    base.mkdir()
+    inp = base/"model.inp"
+    text = model.read_text()
+    for p in model.parent.glob("*.mol"):
+        shutil.copy(p, base)
+    if i in ("empty", "reuse", "zero"):
+        text = text.replace("gag : 1", {"empty":"gag : 1", "zero":"gag : 0", "reuse":"gag : 12"}[i])
+        text = text.replace("0.000033", "0.005" if i == "empty" else "0.02")
+        text = text.replace("onRate3Dka = 1\n", "onRate3Dka = "+("5000000" if i == "empty" else "500000")+"\n")
+    text = re.sub(r"(?mi)^[ \t]*(?:RNGwrite|checkPoint|timeWrite|trajWrite|restartWrite|nItr)[ \t]*=.*\n", "", text)
+    period = math.gcd(end, t)
+    text, n = re.subn(r"(?mi)^([ \t]*start parameters.*)$", rf"\1\n    nItr = {end+1}\n    timeWrite = {period}\n    trajWrite = {period}\n    restartWrite = {period}\n    checkPoint = {period}\n    RNGwrite = 1", text)
+    assert n == 1
+    inp.write_text(text)
+    model_args = [exe, "-f", inp, "--serial-neighbors", "--export-cpp"]
+    def rust(label, stop, source=None, state=None):
+        args = ["-s", str(seed)] if source is None else ["--import-cpp", source, "--cpp-rng", state]
+        status = record(base, label, model_args + args + ["--until",str(stop),"--out",label])
+        return status
+    rows = []
+    live = "-"
+    def save(path, status, xyz=None, rng=None, archive=None):
+        row = [i, version, seed, t, end, live, path, status]
+        fields = ["-"]*6
+        if not status and xyz:
+            ref = base/"direct"
+            a, b = (numbers(Path(str(x)+".raw")) for x in (ref/"final_coords.xyz",xyz))
+            assert len(a) == 3 * int((ref/"final_coords.xyz").read_bytes().splitlines()[0])
+            fields = [int((ref/"final_coords.xyz").read_bytes()==xyz.read_bytes()),
+                      int((ref/"rng_state").read_bytes()==rng.read_bytes()),len(b),
+                      "-", "-", "-"]
+            if len(a)==len(b):
+                fields[3:5] = [sum(x!=y for x,y in zip(a,b)),max((abs(x-y) for x,y in zip(a,b)),default=0)]
+            if version=="18":
+                assert rx(ref/"restart.dat")
+                fields[5] = int(rx(ref/"restart.dat")==rx(archive))
+        rows.append(row+fields)
+    def check_rust(label, data, state):
+        here = base/label
+        save(label, rust(label,end,data,state), here/"final_coords.xyz",here/"rng_state",here/"restart.dat")
+    for label,stop in (("split",t),("direct",end)):
+        code = rust(label,stop)
+        if code:
+            save(label,code)
+            return rows
+    data, state = base/"split/restart.dat",base/"split/rng_state"
+    if version=="18":
+        live = int(rx(data).split()[3])
+    check_rust("reload",data,state)
+    d = base/"cpp"
+    d.mkdir()
+    raw,n = re.subn(b"(?m)^RNGwrite = [01]$",b"RNGwrite = 1",data.read_bytes())
+    assert n==1
+    (d/"restart.dat").write_bytes(raw)
+    shutil.copy(state,d)
+    code = record(d,"cpp",[cpp,"-r","restart.dat","-s",str(seed)])
+    back,stream = d/f"RESTARTS/restart{end}.dat", d/f"RESTARTS/rng_state{end}"
+    save("cpp",code,d/"DATA/final_coords.xyz",stream,back)
+    if not code:
+        check_rust("back",back,stream)
+    if version!="18":
+        fresh = base/"fresh"
+        fresh.mkdir()
+        shutil.copy(inp, fresh)
+        for p in base.glob("*.mol"):
+            shutil.copy(p, fresh)
+        code = record(fresh,"original",[cpp,"-f","model.inp","-s",str(seed)])
+        if not code:
+            check_rust("original",fresh/f"RESTARTS/restart{t}.dat",fresh/f"RESTARTS/rng_state{t}")
+        else:
+            save("fresh",code)
+    return rows
+
+
+def main():
+    with open("rust/reports/567d38852001/exchange.tsv") as f:
+        models = list(csv.DictReader(f,delimiter="\t"))
+    cases = [(i,"18",Path(models[3]["path"]),s,t,end)
+             for i,t,end in [("zero",0,10),("empty",1,10),("empty",4,16),("reuse",6,64)]
+             for s in [1,17,123,832]]
+    cases += [(m["id"],m["version"],Path(m["path"]),s,32,64)
+              for m in models if m["version"]!="18" for s in [17,123,832]]
+    with ThreadPoolExecutor(4) as pool, (root/"late.tsv").open("w") as out:
+        table = csv.writer(out,delimiter="\t",lineterminator="\n")
+        table.writerow("model version seed split end live path status xyz rng axes changed max_nm ids".split())
+        results = []
+        for rows in pool.map(compare,cases):
+            results.extend(rows)
+            table.writerows(rows)
+            out.flush()
+            print(rows[0][:6], [r[6:10] for r in rows])
+
+
+    if len(results) != 108 or any(
+        r[7:10] != [0, 1, 1] or r[12] == "-" or r[12] > 1e-8
+        or (r[1] == "18" and r[13] != 1) for r in results
+    ):
+        raise SystemExit("exchange mismatch, inspect late.tsv")
+    if not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
+        raise SystemExit("missing repopulation control")
+
+
+if __name__ == "__main__":
+    {"instrument":instrument, "compare":main}[sys.argv[1]]()

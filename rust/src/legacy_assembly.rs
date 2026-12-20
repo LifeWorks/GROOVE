@@ -154,7 +154,7 @@ impl Model {
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap && !(multi || indirect || bulk))
             || self.templates.iter().enumerate().any(|(k, t)| {
-                (t.copies == 0 && !transmission)
+                (t.copies == 0 && !transmission && !self.bulk_population())
                     || t.planar
                         != if rods {
                             t.sites.len() == 1
@@ -733,11 +733,7 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
         || cell.parse::<i32>().is_err()
         || !close(finite(mass)?, t.mass)
         || [l, implicit, x, y, z] != ["1", "1", "0", "0", "0"]
-        || if let Some(radius) = model.sphere_radius() {
-            (crate::sphere::length(center) - radius).abs() > 1e-8
-        } else {
-            !close(center[2], -model.size[2] / 2.)
-        }
+        || (model.sphere_radius().is_none() && !close(center[2], -model.size[2] / 2.))
     {
         return Err("invalid surface carrier".into());
     }
@@ -746,7 +742,23 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
     }
     let pos = rows.vector()?;
     if if model.rotating_sphere() {
-        (distance(pos, center) - crate::sphere::length(t.sites[0].offset)).abs() > 1e-8
+        // Slot zero is a virtual lipid. C++ create_position_implicit_lipid
+        // moves its site outside the shell by the binding radius and
+        // places its center a further site length out along the same ray.
+        let r = model.sphere_radius().ok_or("missing carrier sphere")?;
+        let norm = crate::sphere::length(center);
+        let arm = crate::sphere::length(t.sites[0].offset);
+        let initial = (norm - r).abs() <= 1e-8;
+        let external = model.assembly.as_ref().is_some_and(|a| {
+            a.products
+                .iter()
+                .any(|p| p.kinds.contains(&0) && (norm - (r + p.radius + arm)).abs() <= 1e-8)
+        });
+        !norm.is_finite()
+            || norm <= 0.
+            || !(initial || external)
+            || (distance(pos, center) - arm).abs() > 1e-8
+            || (external && distance(pos, center.map(|v| v * (1. - arm / norm))) > 1e-8)
     } else {
         distance(
             pos,
@@ -1030,7 +1042,7 @@ pub(super) fn import<'a, 'b>(
         let n = units / width;
         if units > i32::MAX as usize
             || !units.is_multiple_of(width)
-            || n == 0
+            || (n == 0 && metadata.is_none())
             || (model.bulk_population() && n < initial && metadata.is_none())
             || (n != initial
                 && (iteration == 0

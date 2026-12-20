@@ -42,9 +42,8 @@ fn history(out: &mut impl Write, events: &[(usize, usize, usize, Encounter)]) ->
 impl Simulation<'_> {
     pub(super) fn check_serial_assembly(&self) -> Result<()> {
         if self.model.bulk_population() {
-            if self.population() == 0
-                || self.population() > i32::MAX as usize / (1 + self.model.templates[0].sites.len())
-            {
+            // RX1 carries the next ID even when all live slots have gone.
+            if self.population() > i32::MAX as usize / (1 + self.model.templates[0].sites.len()) {
                 return Err("C++ bulk population requires representable live slots".into());
             }
         } else if self.model.multi_anchor() {
