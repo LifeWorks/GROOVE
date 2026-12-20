@@ -858,7 +858,7 @@ impl Simulation<'_> {
                     if separation < rule.separation
                         || overlap
                         || (!partner
-                            && self.model.multi_anchor()
+                            && (self.model.multi_anchor() || self.model.explicit_network())
                             && self.model.serial_neighbors
                             && trial.external_overlap(rule, idx, q_index, side == 0))
                     {
@@ -996,7 +996,9 @@ impl Simulation<'_> {
                 // The retention pass below drops certain encounters even
                 // if a competing join wins or the pose is rejected.
                 let next = match &k {
-                    crate::pair::Kernel::Surface(plane) if self.model.multi_anchor() => {
+                    crate::pair::Kernel::Surface(plane)
+                        if self.model.multi_anchor() || self.model.explicit_network() =>
+                    {
                         plane.selection_encounter(r, prior)
                     }
                     _ => k.encounter(r, prior),

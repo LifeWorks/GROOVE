@@ -822,7 +822,10 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
         if sim.iteration == 0
             || r < 0.
             || w <= 0.
-            || !(0. ..=1.).contains(&survival)
+            // Planar C++ quadrature can yield a small excess over one.
+            // compatible_survival checks the bound and the reconstructed
+            // probability below, including the stricter bulk and loop cases.
+            || !survival.is_finite()
             || key
                 .iter()
                 .any(|e| e.site >= slots[sim.slot(e.particle)].peers.len())

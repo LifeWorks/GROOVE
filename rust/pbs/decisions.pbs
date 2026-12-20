@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -N groove-contact
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+base="$root/${HYBRID_JOB:?}"
+test "$(tail -1 "$base/job.log")" = exit=0
+(cd "$base/source";sha256sum -c --quiet "$base/manifest.sha256")
+bin="$base/cargo/release"
+cp rust/pbs/decisions.pbs rust/tests/fixtures/pair/{*.mol,short.inp} "$run/"
+cd "$run"
+sed -e 's/ : 1$/ : 8/' -e 's/nItr = 11/nItr = 31/' short.inp >many.inp
+python3 - <<'PY'
+with open('coords.txt','w') as f:
+    for j in range(16):
+        k=j%8
+        name='A' if j<8 else 'R'
+        # Last two pairs share nearby endpoints and stay writer-side.
+        x=40*(k-4) if k!=7 else 84
+        y=0 if j<8 else 2
+        print(f"ATOM  {j+1:5d} COM  {name:>3} {j+1:5d}    {x:8.3f}{y:8.3f}{0.:8.3f}",file=f)
+PY
+export NERDSS_MPI_CONTACTS=1 NERDSS_MPI_PROFILE=1
+printf 'seed\tmode\tdecisions\tsha256\n' >contact.tsv
+for seed in 1 17 123 832;do
+    args=(-f many.inp -s "$seed" -c coords.txt)
+    "$bin/nerdss-rs" "${args[@]}" --out "$seed-serial"
+    "$bin/nerdss-rs" "${args[@]}" --until 10 --out "$seed-mid"
+    "$bin/nerdss-rs" -f many.inp -r "$seed-mid/restart.rsdat" --out "$seed-tail"
+    for mode in mpi hybrid resume;do
+        ranks=4
+        ref="$seed-serial"
+        exe="$bin/nerdss-rs-mpi"
+        export RAYON_NUM_THREADS=1
+        if [[ $mode == hybrid ]];then
+            exe="$bin/nerdss-rs-hybrid"
+            ranks=2
+            export RAYON_NUM_THREADS=2
+        elif [[ $mode == resume ]];then
+            args=(-f many.inp -r "$seed-mid/restart.rsdat")
+            ref="$seed-tail"
+        fi
+        dest="$seed-$mode"
+        timeout 60 mpiexec --host "$(hostname):4" -np "$ranks" --bind-to core --map-by "slot:PE=$RAYON_NUM_THREADS" \
+           --mca pml ob1 --mca btl self,vader -x RAYON_NUM_THREADS -x NERDSS_MPI_CONTACTS -x NERDSS_MPI_PROFILE \
+           "$exe" "${args[@]}" --local-contacts --out "$dest" >"$dest.log" 2>&1
+        diff -qr "$ref" "$dest"
+        n=$(awk '$1=="isolated_contacts"{s+=$3}END{print s+0}' "$dest.log")
+        if [[ $mode != resume ]];then grep -qx 'isolated_contacts 1 6' "$dest.log";fi
+        printf '%s\t%s\t%s\t%s\n' "$seed" "$mode" "$n" "$(sha256sum "$dest/restart.rsdat"|cut -d' ' -f1)" >>contact.tsv
+    done
+done

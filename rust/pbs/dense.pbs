@@ -1,0 +1,100 @@
+#!/bin/bash
+#PBS -N groove-dense
+#PBS -l select=1:ncpus=16:mem=10gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source/rust/examples,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/dense.{pbs,rs} "$run/source/"
+if [[ -n ${SOURCE_REV:-} ]];then
+    git archive "$SOURCE_REV" rust/src | tar -x -C "$run/source"
+else
+    cp -R rust/src "$run/source/rust/"
+fi
+cp rust/pbs/dense.rs "$run/source/rust/examples/"
+cp rust/tests/fixtures/anchor_turnover/model.inp sample_inputs/clathrin_invitro_invivo/invitro/{IL,clat}.mol "$run/source/"
+cd "$run/source"
+python3 - <<'PY'
+from pathlib import Path
+def replace(name,before,after):
+    p=Path('rust/src/'+name)
+    s=p.read_text()
+    assert s.count(before)==1
+    p.write_text(s.replace(before,after))
+with open('rust/src/lib.rs','a') as f:
+    print('\npub static FLAGS: std::sync::atomic::AtomicUsize=std::sync::atomic::AtomicUsize::new(0);',file=f)
+replace('assembly.rs','next.propagate_sites(rule, old, search)?;', '''
+next.propagate_sites(rule, old, search)?;
+if crate::FLAGS.load(std::sync::atomic::Ordering::Relaxed)&1!=0 {
+    let mut expected=self.clone();
+    expected.update_population(rule)?;
+    assert_eq!(expected.population(),next.population());
+    expected.iteration+=1;
+    expected.rng=next.rng.clone();
+    expected.sites.history.clear();
+    assert!(expected.snapshot()==next.snapshot());
+    assert!(next.bond_changes.is_empty());
+}
+''')
+replace('assembly.rs','// reject the physical step and advance only time and RNG.',
+    'crate::FLAGS.fetch_or(1,std::sync::atomic::Ordering::Relaxed);')
+key='self.redraw(sim, i + 1, dt)?;'
+replace('assembly/cluster.rs',key,key+'''
+let width=self.pairs.len()+self.carrier_visits;
+let three=self.pairs[i].owners.iter().any(|&k|!self.fixed[k]&&self.groups[k].len()==3);
+let bit=if three&&width==29 {2} else if three&&width==31 {4} else if three {8} else {16};
+crate::FLAGS.fetch_or(bit,std::sync::atomic::Ordering::Relaxed);
+''')
+PY
+find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+if [[ -n ${DENSE_JOB:-} ]];then
+    previous="$PBS_O_WORKDIR/target/pbs/$DENSE_JOB"
+    (cd "$previous/source";sha256sum -c --quiet "$previous/manifest.sha256")
+    diff -qr "$previous/source/rust/src" rust/src
+    cmp "$previous/source/rust/examples/dense.rs" rust/examples/dense.rs
+    binary="$previous/cargo/release/examples/dense"
+else
+    cargo build --offline --locked --release -j1 --example dense
+    binary="$run/cargo/release/examples/dense"
+fi
+first=${FIRST_SEED:-201}
+end=${END_STEP:-30000}
+for ((i=0;i<16;i++));do
+    seed=$((first+i))
+    d="$run/$seed"
+    mkdir "$d"
+    cp *.mol "$d/"
+    width=450
+    rate=0.001
+    coop=0.001
+    if ((i%2));then width=350;fi
+    if ((i%4>=2));then coop=1;fi
+    if ((i>=8));then rate=0.0015;fi
+    lipids=$((width*width*9/1000))
+    sed -E -e "s/IL : 9000/IL : $lipids/" -e "s/nItr = 4097/nItr = $((end+1))/" -e "s/1000,1000,1000/$width,$width,1000/" \
+        -e 's/offRatekb = 0( |$)/offRatekb = 1000\1/' -e "s/0.0001 #M/$rate #M/" \
+        -e "s/loopCoopFactor = 0.001/loopCoopFactor = $coop/" model.inp >"$d/model.inp"
+    if [[ ${GROW_RINGS:-0} == 1 ]];then
+        cutoff=1.1
+        if ((i%4>=2));then cutoff=2.0;fi
+        sed -i -E -e 's/onRate3Dka = 3.047 /onRate3Dka = 304.7 /' \
+            -e 's/onRate3Dka = 1.5235 /onRate3Dka = 152.35 /' \
+            -e 's/offRatekb = 10( |$)/offRatekb = 100\1/' \
+            -e "s/bindRadSameCom = 1.1/bindRadSameCom = $cutoff/" "$d/model.inp"
+    fi
+    printf 'ATOM      1 COM  clat    1       0.000   0.000-493.000\n' >"$d/start.txt"
+    (cd "$d"; "$binary" "$seed" >rows 2>trace) &
+    pids+=($!)
+done
+rc=0
+for p in "${pids[@]}";do wait "$p" || rc=1;done
+cat "$run"/[0-9]*/rows >"$run/rows"
+sha256sum -c --quiet "$run/manifest.sha256"
+exit "$rc"

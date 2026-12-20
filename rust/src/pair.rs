@@ -65,6 +65,25 @@ pub struct Encounter {
 }
 
 impl Encounter {
+    pub(crate) fn first_bulk(
+        kernel: PairKernel3D,
+        distance: f64,
+        probability: f64,
+    ) -> Result<Self> {
+        if !distance.is_finite()
+            || distance < 0.
+            || distance >= kernel.cutoff()
+            || !(0. ..=1.).contains(&probability)
+        {
+            return Err("invalid first encounter".into());
+        }
+        Ok(Self {
+            kernel: Some(kernel),
+            distance: distance.max(kernel.radius()),
+            weight: 1.,
+            probability,
+        })
+    }
     pub(crate) fn planar(distance: f64, weight: f64, probability: f64) -> Self {
         Self {
             kernel: None,

@@ -9,6 +9,10 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
+// Only an isolated first encounter has no earlier selection or weight.
+pub(crate) type Decide<'a> =
+    dyn FnMut(usize, Contact, f64) -> Result<(Option<Encounter>, bool)> + 'a;
+
 pub(crate) type History = BTreeMap<(ParticleId, ParticleId), Encounter>;
 
 impl Simulation<'_> {
@@ -335,6 +339,7 @@ impl Simulation<'_> {
         rules: &PairRules,
         mut frozen: Vec<bool>,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+        mut decide: Option<&mut Decide<'_>>,
     ) -> Result<()> {
         // Stage all RNG draws and moves so a numerical error leaves a
         // checkpointable state with its original random stream.
@@ -417,6 +422,24 @@ impl Simulation<'_> {
                     .expect("candidate pair");
                 let kernel = &rule.kernel;
                 let mut prior = self.history.get(&key).copied();
+                if contacts.len() == 1
+                    && candidates[j].len() == 1
+                    && prior.is_none()
+                    && matches!(kernel, crate::pair::Kernel::Bulk(_))
+                {
+                    if let Some(worker) = decide.as_deref_mut() {
+                        let index = rules
+                            .index(&trial.particles[i], &trial.particles[j])
+                            .expect("candidate pair");
+                        let (event, accepted) = worker(index, *c, draw)?;
+                        if accepted {
+                            scan.picked = Some((c, i, j, rule, kernel.radius()));
+                        } else if let Some(event) = event {
+                            trial.history.insert(key, event);
+                        }
+                        break;
+                    }
+                }
                 // On the first step after a rate update the serial solver
                 // uses the new density ratio with the old survival probability.
                 // The overlay cannot change diffusion, geometry or dt.

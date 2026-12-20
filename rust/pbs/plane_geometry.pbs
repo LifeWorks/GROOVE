@@ -1,0 +1,59 @@
+#!/bin/bash
+#PBS -N groove-planecheck
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+cp rust/pbs/plane_geometry.pbs "$run/"
+cd "$run"
+raw="$root/${ORIGINAL_JOB:?}"
+updated="$root/${EXTENDED_JOB:?}"
+test "$(tail -1 "$updated/job.log")" = exit=0
+python3 -Bu - "$raw" "$updated" <<'PY'
+import math,struct,sys
+from pathlib import Path
+from array import array
+with open("geometry.tsv","w") as out:
+    print("driver seed step row_a row_b height_gap_nm distance_nm lifted_lipids peak_height_nm",file=out)
+    for label,base in zip(["original","corrected"],map(Path,sys.argv[1:])):
+        for seed,step,a,b in [(123,195,40209,45356),(989,56,41820,46090)]:
+            with (base/str(seed)/"cpp.bin").open("rb") as f:
+                f.seek((step-1)*46400*24)
+                for i in range(step-1,step+1):
+                    data=array("d")
+                    data.fromfile(f,46400*3)
+                    left,right=data[3*a:3*a+3],data[3*b:3*b+3]
+                    heights=[abs(data[6*j+2]+50) for j in range(20000)]
+                    print(label,seed,i,a,b,abs(left[2]-right[2]),math.dist(left,right),
+                          sum(h>1e-8 for h in heights),max(heights),file=out)
+PY
+cat geometry.tsv
+exe="$updated/cargo/release/nerdss-rs"
+# Compare a native split immediately before the former threshold failure.
+d="$updated/989"
+cp "$d/"{cpp.inp,*.mol} .
+args=(-f cpp.inp --serial-neighbors --import-cpp "$d/RESTARTS/restart20.dat" --cpp-rng "$d/RESTARTS/rng_state20")
+"$exe" "${args[@]}" --until 166 --out prefix
+"$exe" -f cpp.inp --serial-neighbors -r prefix/restart.rsdat --until 200 --out tail
+cmp "$d/rs/restart.rsdat" tail/restart.rsdat
+# Validate step 160 from both versions, recording all rejection reasons.
+for version in original corrected;do
+    source="$raw/989"
+    if [[ $version == corrected ]];then source="$d";fi
+    if "$exe" -f cpp.inp --serial-neighbors --import-cpp "$source/RESTARTS/restart160.dat" \
+        --cpp-rng "$source/RESTARTS/rng_state160" --until 161 --out "$version" >"$version.log" 2>&1;then
+        echo "$version import ok"
+    else
+        echo "$version import failed"
+        tail -1 "$version.log"
+        if [[ $version == corrected ]];then exit 1;fi
+    fi
+done
+sha256sum "$d/rs/restart.rsdat" tail/restart.rsdat |cut -d' ' -f1 >native.txt

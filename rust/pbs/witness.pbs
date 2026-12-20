@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N groove-witness
+#PBS -l select=1:ncpus=3:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+cp rust/pbs/witness.pbs "$run/"
+cd "$run"
+exe="$root/${WINDOW_JOB:?}/cargo/release/examples/anchor_window"
+test "$(tail -1 "$root/$WINDOW_JOB/job.log")" = exit=0
+export FOLLOWUP=1
+while read -r seed step;do
+    job=${FIRST_JOB:?}
+    if ((seed>=81));then job=${SECOND_JOB:?};fi
+    block=$(( (step-1)/5000*5000 ))
+    src="$root/$job/$seed"
+    mkdir "$step"
+    cp "$src/"{*.mol,model.inp} "$step/"
+    for ext in ages rsdat;do cp "$src/$block.$ext" "$step/block.$ext";done
+    (cd "$step";"$exe" "$seed" "$block" "$step" >rows;cmp end.rsdat "$src/$((block+5000)).rsdat") &
+    jobs+=($!)
+done < <(tail -n +2 "$root/${COHORT_JOB:?}/odd.tsv"|cut -f1,2|sort -u)
+test "${#jobs[@]}" = 3
+for pid in "${jobs[@]}";do wait "$pid";done
+sha256sum */{before,after}.rsdat >replay.txt

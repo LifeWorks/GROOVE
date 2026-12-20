@@ -11,6 +11,7 @@ use crate::{
 };
 use std::{ops::Range, path::Path};
 
+mod blocks;
 mod groups;
 mod polar;
 mod population;
@@ -44,6 +45,7 @@ struct Resident<'a> {
     groups: Groups,
     pool: Option<population::Pool>,
     partition_polar: bool,
+    ids: Option<Partition>,
     profile: Profile,
 }
 
@@ -110,7 +112,7 @@ fn switch_start(
 ) -> Result<Rng> {
     let (rank, size) = (team.rank(), team.size());
     let mut start = rng.clone();
-    if size < 4 || n < 65536 {
+    if kind != usize::MAX && (size < 4 || n < 65536) {
         start.skip_uniforms(block(n, rank, size).start);
         return Ok(start);
     }
@@ -315,8 +317,12 @@ fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
                 .into(),
         );
     }
-    let mut data = b"NRST\x04".to_vec();
-    for name in ["NERDSS_MPI_POLAR", "NERDSS_MPI_PROFILE"] {
+    let mut data = b"NRST\x05".to_vec();
+    for name in [
+        "NERDSS_MPI_POLAR",
+        "NERDSS_MPI_PROFILE",
+        "NERDSS_MPI_BLOCKS",
+    ] {
         put(
             &mut data,
             u64::from(std::env::var(name).as_deref() == Ok("1")),
@@ -365,7 +371,7 @@ impl<'a> Resident<'a> {
         data: &[u8],
     ) -> Result<Self> {
         let mut rows = checked(data)?
-            .strip_prefix(b"NRST\x04")
+            .strip_prefix(b"NRST\x05")
             .ok_or("invalid resident start")?;
         let mut flag = || match take(&mut rows)? {
             0 => Ok(false),
@@ -377,6 +383,7 @@ impl<'a> Resident<'a> {
             total: flag()?.then(std::time::Instant::now),
             ..Profile::default()
         };
+        let use_blocks = flag()?;
         if take(&mut rows)? != model.fingerprint || take(&mut rows)? != step {
             return Err("wrong resident model or step".into());
         }
@@ -412,6 +419,17 @@ impl<'a> Resident<'a> {
             }
             (Groups::decode(model, &mut rows)?, None)
         };
+        let ids = if use_blocks
+            && domain.ranks > 1
+            && pool.is_none()
+            && groups.is_empty()
+            && model.templates.len() == 1
+            && model.templates[0].copies >= domain.ranks
+        {
+            Some(Partition::new(model.templates[0].copies, domain.ranks)?)
+        } else {
+            None
+        };
         if !rows.is_empty() {
             return Err("trailing resident state".into());
         }
@@ -426,11 +444,17 @@ impl<'a> Resident<'a> {
             groups,
             pool,
             partition_polar,
+            ids,
             profile,
         })
     }
 
     fn owner(&self, p: &Particle) -> Result<usize> {
+        if let Some(ids) = self.ids {
+            return ids
+                .owner(usize::try_from(p.id.0).map_err(|_| "invalid block ID")?)
+                .ok_or_else(|| "invalid block owner".into());
+        }
         self.domain.at(p.center[0], self.model.size[0])
     }
 
@@ -541,6 +565,9 @@ impl<'a> Resident<'a> {
         if let Some(t) = selected {
             self.profile.select += t.elapsed();
         }
+        if let Some(ids) = self.ids {
+            return self.block_motion(ids, &skip, team);
+        }
         let mask_time = self.profile.mark();
         let axes =
             |t: &crate::input::Template| t.d.into_iter().chain(t.dr).filter(|&x| x != 0.).count();
@@ -613,6 +640,10 @@ impl<'a> Resident<'a> {
             )?;
         } else {
             self.advance_fixed(team)?;
+        }
+        if self.ids.is_some() {
+            self.step += 1;
+            return Ok(());
         }
         let routing = self.profile.mark();
         self.step += 1;

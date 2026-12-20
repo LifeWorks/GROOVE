@@ -139,6 +139,18 @@ void associate_box(long long int iter, int ifaceIndex1, int ifaceIndex2,
       isOnMembrane = true;
       /*Store coordinates of one protein to recover membrane-bound orientation*/
 
+      // Two explicit membrane-bound groups cannot close a gap along z.
+      // Projecting an infeasible separation onto xy can lift an entire
+      // lipid off its plane during orientation (issue #52).
+      if (!params.implicitLipid &&
+          std::abs(sigma.z) > currRxn.bindRadius + 1E-6) {
+        for (auto member : reactCom1.memberList)
+          moleculeList[member].clear_tmp_association_coords();
+        for (auto member : reactCom2.memberList)
+          moleculeList[member].clear_tmp_association_coords();
+        ++counterArrays.nCancelDisplace2D;
+        return;
+      }
       DzSum = 1; // to prevent divide by 0
       if (std::abs(std::abs(sigma.z) - currRxn.bindRadius) < 1E-6) {
         // if entirety of sigma is in z-component, ignore x and y

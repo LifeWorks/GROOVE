@@ -32,6 +32,9 @@ pub(super) fn encode(sim: &Simulation<'_>, data: &mut Vec<u8>) -> Result<()> {
 }
 
 impl Groups {
+    pub(super) fn is_empty(&self) -> bool {
+        self.groups.is_empty()
+    }
     pub(super) fn decode(m: &Model, rows: &mut &[u8]) -> Result<Self> {
         let total = m.templates.iter().map(|t| t.copies).sum::<usize>();
         let n = take(rows)?;

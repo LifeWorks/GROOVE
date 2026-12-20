@@ -4,6 +4,7 @@ use super::{packet_header, put, read_particle, seal, take, write_particle, Excha
 use crate::{checksum, input::Vec3, simulation::Particle, Model, ParticleId, Result, Simulation};
 use std::path::Path;
 
+mod decisions;
 mod resident;
 
 pub(crate) struct WorkerOptions {
@@ -397,7 +398,13 @@ impl Simulation<'_> {
             return Err("invalid rank or target iteration".into());
         }
         let domain = Partition::new(team.size(), team.size())?;
+        let delegate = m.rules.pair.is_some()
+            && team.size() > 1
+            && std::env::var("NERDSS_MPI_CONTACTS").as_deref() == Ok("1");
         let mut request = b"NRSI\x01".to_vec();
+        if delegate {
+            request[4] = 2;
+        }
         put(&mut request, m.fingerprint);
         put(&mut request, end);
         let prefix = request.len();
@@ -429,7 +436,9 @@ impl Simulation<'_> {
             resident::run(m, initial, start..end, dir, team, export, rank_output)?
         } else if let Some(mut sim) = initial {
             sim.run_segment_by(end, dir, export, rank_output.then_some(domain.ranks), |s| {
-                if contacts {
+                if delegate {
+                    decisions::dispatch(s, team, domain)
+                } else if contacts {
                     s.dispatch_search(team, domain)
                 } else if m.implicit.is_some() {
                     s.dispatch_surface(team, domain)
@@ -441,6 +450,9 @@ impl Simulation<'_> {
         } else {
             for step in start..end {
                 route_work(m, step + u64::from(contacts), domain, team, Vec::new())?;
+                if delegate {
+                    decisions::serve(m, step + 1, team)?;
+                }
             }
             0
         };

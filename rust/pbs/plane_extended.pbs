@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -N groove-longraw
+#PBS -l select=1:ncpus=8:mem=12gb
+#PBS -l walltime=00:40:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source/rust,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+git rev-parse HEAD
+git archive 8159fc9 include src EXEs Makefile |tar -x -C "$run/source"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_extended.{pbs,py} "$run/source"
+cp -R rust/src "$run/source/rust/"
+cp "$root/${LONG_JOB:-315647.bcm11}/source/"{cpp.inp,*.mol} "$run/source/"
+cd "$run/source"
+sed -i -e 's/nItr = 101$/nItr = 201/' -e 's/restartWrite = 100$/restartWrite = 200/' -e 's/checkPoint = 10$/checkPoint = 20/' cpp.inp
+if [[ ${GUARD:-0} == 1 ]];then
+    cp "$PBS_O_WORKDIR/src/reactions/associate_box.cpp" src/reactions/
+fi
+python3 -B rust/pbs/plane_extended.py instrument
+find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+if [[ -n ${RAW_JOB:-} ]];then
+    base="$root/$RAW_JOB"
+    (cd "$base/source"; sha256sum -c --quiet "$base/manifest.sha256")
+    cmp cpp.inp "$base/source/cpp.inp"
+    for seed in 123 321 989;do
+        d="$run/$seed"
+        mkdir "$d"
+        cp cpp.inp *.mol "$d/"
+        for file in DATA RESTARTS cpp.bin;do ln -s "$base/$seed/$file" "$d/";done
+    done
+    cargo build --offline --locked --release -j1 --bin nerdss-rs
+    sha256sum -c --quiet "$run/manifest.sha256"
+    python3 -Bu rust/pbs/plane_extended.py "$run" resume
+    exit 0
+fi
+make -j7 serial CFLAGS="-O2 -ffp-contract=off" >"$run/build.log" 2>&1 &
+pid=$!
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+wait "$pid"
+sha256sum -c --quiet "$run/manifest.sha256"
+python3 -Bu rust/pbs/plane_extended.py "$run"

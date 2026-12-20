@@ -62,7 +62,9 @@ impl Rng {
         }
     }
     fn gaussian(&mut self) -> f64 {
-        let (x, r) = self.polar();
+        Self::normal(self.polar())
+    }
+    pub(crate) fn normal((x, r): (f64, f64)) -> f64 {
         x * (-2. * r.ln() / r).sqrt()
     }
     // Remote poses share the stream cursor, but only the owner needs
@@ -88,11 +90,14 @@ impl Rng {
         d.map(|x| (2. * dt * x).sqrt() * self.gaussian())
     }
     pub fn displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
+        Self::scale_normals(d, dt, || self.gaussian())
+    }
+    pub(crate) fn scale_normals(d: Vec3, dt: f64, mut next: impl FnMut() -> f64) -> Vec3 {
         d.map(|x| {
             if x == 0. {
                 0.
             } else {
-                (2. * dt * x).sqrt() * self.gaussian()
+                (2. * dt * x).sqrt() * next()
             }
         })
     }

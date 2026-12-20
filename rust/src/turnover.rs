@@ -206,13 +206,21 @@ impl Simulation<'_> {
         rules: &PairRules,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
     ) -> Result<()> {
+        self.step_pair_by(rules, search, None)
+    }
+    pub(crate) fn step_pair_by(
+        &mut self,
+        rules: &PairRules,
+        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+        decide: Option<&mut crate::binding::Decide<'_>>,
+    ) -> Result<()> {
         if !rules.population.active() {
-            return self.move_pairs(rules, vec![false; self.population()], search);
+            return self.move_pairs(rules, vec![false; self.population()], search, decide);
         }
         let mut stage = self.clone();
         stage.remove_free(rules)?;
         let frozen = stage.create_children(rules)?;
-        stage.move_pairs(rules, frozen, search)?;
+        stage.move_pairs(rules, frozen, search, decide)?;
         *self = stage;
         Ok(())
     }

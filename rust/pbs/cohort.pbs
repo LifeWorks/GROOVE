@@ -27,11 +27,13 @@ python3 -B - "$src" <<'PY'
 import sys
 from pathlib import Path
 from collections import Counter
+seeds=sorted(int(d.name) for d in Path(sys.argv[1]).iterdir() if d.name.isdecimal())
+assert len(seeds)==32 and seeds==list(range(seeds[0],seeds[0]+32))
 stats=Counter()
 odd=[]
 with open("boundary.tsv","w") as out:
     print("seed\tstep\tcursor\treal\tcarrier\tsteps\tlargest\tretries\tlargest_hit",file=out)
-    for seed in range(33,65):
+    for seed in seeds:
         replay=False
         data=[]
         current=None
@@ -71,7 +73,7 @@ with open("odd.tsv","w") as out:
         print(*row,sep="\t",file=out)
 with open("coverage.tsv","w") as out:
     print("seed\tend\tcheckpoints\tfinal_id\tfinal_attached",file=out)
-    for seed in range(33,65):
+    for seed in seeds:
         directory=Path(sys.argv[1])/str(seed)
         for t in range(5000,80001,5000):
             data=(directory/f"{t}.ages").read_text().splitlines()

@@ -1,0 +1,81 @@
+#!/bin/bash
+#PBS -N groove-inventory
+#PBS -l select=1:ncpus=4:mem=12gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+base="$root/${HYBRID_JOB:?}"
+test "$(tail -1 "$base/job.log")" = exit=0
+(cd "$base/source";sha256sum -c --quiet "$base/manifest.sha256")
+git rev-parse HEAD
+git ls-files 'sample_inputs/*.inp' 'run_code_tests/*.inp' >"$run/list"
+git archive HEAD sample_inputs run_code_tests rust/tests/fixtures/inventory |tar -x -C "$run/source"
+cp rust/pbs/archive_audit.pbs "$run/"
+cd "$run/source"
+python3 -Bu - "$base/cargo/release/nerdss-rs" <<'PY'
+from pathlib import Path
+import subprocess,sys,csv,filecmp
+from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
+exe=sys.argv[1]
+files=Path('../list').read_text().splitlines()
+modes={}
+for name,prefix in [('validation','sample_inputs/VALIDATE_SUITE/'),('other','')]:
+    with open('rust/tests/fixtures/inventory/'+name+'.tsv') as f:
+        for r in csv.DictReader(f,delimiter='\t'):
+            modes[prefix+r['input']]=r.get('mode','fresh')
+for f in files:
+    if '/.ipynb_checkpoints/' in f:modes[f]='backup'
+assert set(files)==set(modes)
+def run(item):
+    i,path=item
+    d=Path('..')/str(i)
+    d.mkdir()
+    model=Path(path)
+    extra=[]
+    if modes[path]=='add':
+        extra=['-a',str(model)]
+        model=model.with_name('parms.inp')
+    row=[path,modes[path],'-','-','-','-','-']
+    def invoke(label,*args):
+        dest=d/label
+        cmd=[exe,'-f',str(model),*args]
+        if label!='check':cmd+=['--out',str(dest)]
+        with (d/(label+'.log')).open('wb') as log:
+            try:
+                rc=subprocess.run(cmd,stdout=log,stderr=log,timeout=40).returncode
+            except subprocess.TimeoutExpired:
+                return 'timeout'
+        if rc:
+            text=(d/(label+'.log')).read_text(errors='replace').splitlines()
+            return text[-1].replace('\t',' ')[:250] if text else 'exit '+str(rc)
+        return 'ok'
+    row[2]=invoke('check','--check',*extra)
+    if row[2]!='ok' or extra:return row
+    row[3]=invoke('start','-s','123','--until','1')
+    if row[3]!='ok':return row
+    native=d/'start/restart.rsdat'
+    with native.open() as f:row[3]=f.readline().split()[1]
+    row[4]=invoke('direct','-s','123','--until','2')
+    if row[4]=='ok':row[4]=invoke('next','-r',str(native),'--until','2')
+    if row[4]=='ok' and not filecmp.cmp(d/'direct/restart.rsdat',d/'next/restart.rsdat',shallow=False):
+        row[4]='state mismatch'
+    row[5]=invoke('export','-r',str(native),'--until','1','--export-cpp')
+    if row[5]=='ok':
+        row[6]=invoke('read','--import-cpp',str(d/'export/restart.dat'),'--cpp-rng',str(d/'export/rng_state'),'--until','2')
+        if row[6]=='ok' and row[4]=='ok' and not filecmp.cmp(d/'direct/final_coords.xyz',d/'read/final_coords.xyz',shallow=False):
+            row[6]='coordinate mismatch'
+    return row
+with ThreadPoolExecutor(4) as pool,open('../audit.tsv','w') as out:
+    print('file','mode','check','version','native','export','import',sep='\t',file=out)
+    for row in pool.map(run,enumerate(files)):
+        print(*row,sep='\t',file=out,flush=True)
+PY

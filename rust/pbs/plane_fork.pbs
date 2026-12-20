@@ -1,0 +1,123 @@
+#!/bin/bash
+#PBS -N groove-probe
+#PBS -l select=1:ncpus=6:mem=10gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source/rust,case}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+ulimit -c 0
+git rev-parse HEAD
+ref="$root/${LONG_JOB:-315960.bcm11}/source"
+plane="$root/${LONG_JOB:-315960.bcm11}"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_fork.pbs "$run/source"
+cp -R rust/src "$run/source/rust/"
+git show 8159fc9:EXEs/nerdss.cpp >"$run/source/main.cpp"
+git show 8159fc9:src/reactions/associate_box.cpp >"$run/source/assoc.cpp"
+for src in sweep_separation_complex_rot{,_memtest}_box; do
+    git show "8159fc9:src/trajectory_functions/$src.cpp" >"$run/source/$src.cpp"
+done
+cd "$run/source"
+python3 - <<'PY'
+from pathlib import Path
+import re
+p=Path('assoc.cpp')
+s=p.read_text().replace('    if (cancelAssoc) {',r'''    fprintf(stderr,"join %lld %d %d %d %d cancel %d counters %d %d %d %d\n",iter,reactMol1.index,ifaceIndex1,reactMol2.index,ifaceIndex2,(int)cancelAssoc,(int)counterArrays.nCancelOverlapSystem,(int)counterArrays.nCancelDisplace2D,(int)counterArrays.nCancelDisplace3Dto2D,(int)counterArrays.nCancelDisplace3D);
+    if (cancelAssoc) {''')
+p.write_text(s)
+p=Path("rust/src/assembly.rs")
+s=p.read_text().replace(".project_link([a, b], product.radius, product.angles)",'.project_link([a, b], product.radius, product.angles).inspect_err(|e|eprintln!("pose {} {i} {j} {e}",self.iteration))').replace('trial.bind_sites(rule, key, &mut frozen)?;', '''trial.bind_sites(rule, key, &mut frozen)?;
+                    eprintln!("join {} {} {} {} {} cancel {} counters {:?}",trial.iteration,a.particle.0,a.site,b.particle.0,b.site,usize::from(trial.partner(a)!=Some(b)),trial.sites.rejected);''')
+p.write_text(s)
+p=Path("rust/src/legacy_assembly.rs")
+p.write_text(p.read_text().replace('return Err("invalid assembly contact values".into());','return Err(format!("invalid assembly contact values {key:?} {r} {w} {survival} {:?} {:?}",prior.partner(a),prior.partner(b)));'))
+for p in Path(".").glob("sweep*.cpp"):
+    s=p.read_text()
+    def trace(m):
+        return ('{ int cur; memcpy(&cur,(char*)gsl_rng_state(::r)+624*sizeof(unsigned long),sizeof(int));'
+                'fprintf(stderr,"retry %d %d %d %d\\n",simItr,cur,complexList['+m[1]+'].memberList.front(),numOverlap); }\n'+m[0])
+    s,n=re.subn(r'complexList\[(\w+)\]\.trajTrans\.x = sqrt',trace,s)
+    assert n==2
+    p.write_text('#include <cstring>\n'+s)
+p=Path("rust/src/assembly/cluster.rs")
+s=p.read_text()
+key="for k in redraw {"
+assert s.count(key)==1
+p.write_text(s.replace(key,key+'''
+                    eprintln!("retry {} {} {} {}",self.iteration,self.rng.next,k,i);
+'''))
+PY
+git -C "$PBS_O_WORKDIR" show 8159fc9:src/io/write_traj.cpp >writer.cpp
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+objs=()
+for obj in "$ref"/obj/*/*.o; do
+    if [[ $obj != */associate_box.o && $obj != */write_traj.o && $obj != */sweep_separation_complex_rot_box.o && $obj != */sweep_separation_complex_rot_memtest_box.o ]]; then objs+=("$obj");fi
+done
+g++ -std=c++0x -O2 -ffp-contract=off -I"$ref/include" ./*.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe" &
+pid=$!
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+wait "$pid"
+sha256sum --quiet -c "$run/manifest.sha256"
+for spec in ${CASES:-123:180:196 321:40:44 989:40:57};do
+    IFS=: read -r seed t last <<<"$spec"
+    d="$run/$spec"
+    mkdir "$d"
+    cp "$plane/$seed/"{*.mol,cpp.inp} "$d/"
+    cd "$d"
+    sed -e "s/^numItr = 201$/numItr = $((last+1))/" -e 's/^checkPoint = 20$/checkPoint = 1/' "$plane/$seed/RESTARTS/restart$t.dat" >restart.dat
+    cp "$plane/$seed/RESTARTS/rng_state$t" rng_state
+    sed -i 's/checkPoint = 20$/checkPoint = 1/' cpp.inp
+    if [[ -n ${CPP_JOB:-} ]];then
+        base="$root/$CPP_JOB/$spec"
+        grep -aq 'End simulation' "$base/cpp.log"
+        cmp restart.dat "$base/restart.dat"
+        for f in DATA RESTARTS cpp.log;do ln -s "$base/$f" "$f";done
+    else
+        "$run/probe" -r restart.dat -s "$seed" >cpp.log 2>&1 &
+        jobs+=($!)
+    fi
+    "$run/cargo/release/nerdss-rs" -f cpp.inp --serial-neighbors --import-cpp "$plane/$seed/RESTARTS/restart$t.dat" --cpp-rng "$plane/$seed/RESTARTS/rng_state$t" --until "$last" --out rs >rs.log 2>&1 &
+    jobs+=($!)
+done
+(cd "$run/case"; cp "$plane/989/"{*.mol,cpp.inp} .
+"$run/cargo/release/nerdss-rs" -f cpp.inp --serial-neighbors --import-cpp "$plane/989/RESTARTS/restart160.dat" --cpp-rng "$plane/989/RESTARTS/rng_state160" --until 161 --out rs >rs.log 2>&1 || cat rs.log)
+for job in "${jobs[@]}";do wait "$job";done
+cd "$run"
+python3 -B - "$plane" <<'PY'
+from pathlib import Path
+import sys
+def frames(f):
+    with f.open('rb') as stream:
+        while (s:=stream.readline()):
+            assert int(s)==46400
+            t=int(stream.readline().split()[-1])
+            yield t,[stream.readline() for _ in range(46400)]
+def trace(path):
+    return [line.split()[1:4] for line in path.read_text(errors="replace").splitlines() if line.startswith('retry ')]
+with open('fork.tsv','w') as out:
+    print('seed step cpp_stock rust_cpp first_row rng retries_cpp retries_rust first_retry',file=out)
+    for d in sorted(Path('.').glob('*:*:*')):
+        seed,start,end=map(int,d.name.split(':'))
+        cpp,rust=[frames(d/k/'trajectory.xyz') for k in ('DATA','rs')]
+        stock=frames(Path(sys.argv[1])/str(seed)/'DATA/trajectory.xyz')
+        assert next(rust)[0]==start
+        for i in range(start+1):assert next(stock)[0]==i
+        traces=[trace(d/k) for k in ('cpp.log','rs.log')]
+        for i in range(start+1,end+1):
+            (a,x),(b,y),(c,z)=next(cpp),next(rust),next(stock)
+            assert i==a==b==c
+            diff=[j for j in range(len(x)) if x[j]!=y[j]]
+            file=f'RESTARTS/rng_state{i}'
+            same=(d/file).read_bytes()==(d/'rs'/file).read_bytes()
+            p,q=[[v[1:] for v in rows if int(v[0])==i] for rows in traces]
+            m=next((k for k,(u,v) in enumerate(zip(p,q)) if u!=v),min(len(p),len(q)) if p!=q else '-')
+            if m!='-': print(d,i,m,p[m:m+3],q[m:m+3])
+            print(seed,i,int(x==z),len(diff),diff[0] if diff else '-',int(same),len(p),len(q),m,file=out)
+PY
+cat fork.tsv

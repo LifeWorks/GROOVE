@@ -79,12 +79,16 @@ serial="$new/cargo/release/nerdss-rs"
 "$serial" "${args[@]}" --out oracle
 printf 'rep\tversion\tnodes\tranks\tthreads\tseconds\tsha256\n' >results.tsv
 cases=(new:1:4:1 masks:2:8:1 new:2:4:1 masks:2:4:2 new:2:8:1 masks:1:4:1 new:2:4:2 masks:2:4:1 serial:1:1:1)
+if [[ ${LONG_PROFILE:-0} == 1 ]];then
+    cases=(new:2:8:1 blocks:2:4:2 serial:1:1:1 blocks:2:8:1 new:2:4:2)
+fi
 export NERDSS_MPI_PROFILE=1
 for rep in 1 2 3;do
     for i in "${!cases[@]}";do
         IFS=: read -r version nodes ranks threads <<<"${cases[$(((i+rep*4)%${#cases[@]}))]}"
         bin="$new/cargo/release"
-        export NERDSS_MPI_POLAR=0
+        export NERDSS_MPI_POLAR=0 NERDSS_MPI_BLOCKS=0
+        if [[ $version == blocks ]];then export NERDSS_MPI_BLOCKS=1;fi
         if [[ $version == masks ]];then export NERDSS_MPI_POLAR=1;fi
         exe="$bin/nerdss-rs-mpi"
         if ((threads>1));then exe="$bin/nerdss-rs-hybrid";fi
@@ -95,7 +99,7 @@ for rep in 1 2 3;do
         else
             mpi=(timeout --kill-after=5s 130s mpiexec --hostfile "$run/host$nodes" -np "$ranks"
                 --map-by "ppr:$((ranks/nodes)):node:PE=$threads" --bind-to core --report-bindings
-                --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR)
+                --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR -x NERDSS_MPI_BLOCKS)
             if ((rep==1));then
                 "${mpi[@]}" hostname >"$dest.hosts"
                 sort "$dest.hosts" | uniq -c | awk -v n="$nodes" -v k="$((ranks/nodes))" '$1!=k{exit 1}END{if(NR!=n)exit 1}'
@@ -110,7 +114,8 @@ for rep in 1 2 3;do
     done
 done
 # Uneven state partitions with a three-state cycle, including a rank-count change.
-export NERDSS_MPI_POLAR=1
+export NERDSS_MPI_POLAR=1 NERDSS_MPI_BLOCKS=0
+if [[ ${LONG_PROFILE:-0} == 1 ]];then export NERDSS_MPI_BLOCKS=1 NERDSS_MPI_POLAR=0;fi
 mkdir cycle
 sed 's/ser~U~P/ser~U~P~X/' A.mol >cycle/A.mol
 sed -e "s/A:$copies/A:5003/" -e 's/rate = 20.12 /rate = 4500000 /' -e 's/rate = 10\. /rate = 9000000 /' \
@@ -120,7 +125,7 @@ grep -q 'P) -> A(ser~X)' cycle/model.inp
 "$serial" -f cycle/model.inp -s 123 --until 19 --out prefix
 "$serial" -f cycle/model.inp -r prefix/restart.rsdat --until 39 --out suffix
 export RAYON_NUM_THREADS=2
-launch=(timeout 90 mpiexec --hostfile "$run/host2" --bind-to core --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR)
+launch=(timeout 90 mpiexec --hostfile "$run/host2" --bind-to core --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR -x NERDSS_MPI_BLOCKS)
 "${launch[@]}" -np 4 --map-by ppr:2:node:PE=2 "$new/cargo/release/nerdss-rs-hybrid" \
     -f cycle/model.inp --resident-motion -s 123 --until 19 --out mixed
 diff -qr prefix mixed
