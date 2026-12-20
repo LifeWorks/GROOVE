@@ -78,11 +78,33 @@ fn old_executable_checkpoint_upgrades_and_continues() {
     let mut original = Simulation::new(&model, 123).unwrap();
     assert!(upgraded.snapshot().starts_with("NERDSS-RS 2 "));
     assert_eq!(upgraded.snapshot(), original.snapshot());
-    for _ in 0..39 {
+    for _ in 0..19 {
         upgraded.step().unwrap();
         original.step().unwrap();
     }
     assert_eq!(upgraded.snapshot(), original.snapshot());
+
+    // Only the migrated state is written. Compare future positions and
+    // the GSL stream without assuming v1 persisted a retirement watermark.
+    let out = d.0.join("v1-exchange");
+    upgraded.clone().run_to_with_cpp(19, &out).unwrap();
+    let mut imported =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    assert_eq!(imported.iteration(), original.iteration());
+    let end = model.last_iteration();
+    for _ in upgraded.iteration()..end {
+        upgraded.step().unwrap();
+    }
+    original.run_to_with_cpp(end, out.join("direct")).unwrap();
+    assert_eq!(upgraded.snapshot(), original.snapshot());
+    imported.run_to_with_cpp(end, out.join("returned")).unwrap();
+    for name in ["final_coords.xyz", "rng_state"] {
+        assert_eq!(
+            fs::read(out.join("direct").join(name)).unwrap(),
+            fs::read(out.join("returned").join(name)).unwrap()
+        );
+    }
 }
 
 #[test]

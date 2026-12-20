@@ -47,6 +47,11 @@ impl Simulation<'_> {
                 return Err("C++ bulk population requires representable live slots".into());
             }
         } else if self.model.multi_anchor() {
+            if !self.sites.opened.is_empty() {
+                return Err(
+                    "C++ export cannot preserve v23 ring-opening history; use restart.rsdat".into(),
+                );
+            }
             // The serial format has no next-ID watermark. Compaction,
             // even back to the starting count, would resurrect retired IDs.
             if self.next_id != self.population() as u64

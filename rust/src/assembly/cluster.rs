@@ -710,6 +710,13 @@ mod tests {
             assert!(open.snapshot() == replay.snapshot());
             if !open.sites.opened.is_empty() {
                 assert!(open.snapshot().starts_with("NERDSS-RS 23 "));
+                let dest = dir.join("lossy-export");
+                let error = open
+                    .clone()
+                    .run_to_with_cpp(open.iteration(), &dest)
+                    .unwrap_err();
+                assert!(error.contains("v23"), "{error}");
+                assert!(!dest.exists());
                 let mut corrupt = open.clone();
                 corrupt.sites.opened.insert([a, b]);
                 std::fs::write(&file, corrupt.snapshot()).unwrap();
