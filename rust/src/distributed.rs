@@ -20,6 +20,23 @@ pub trait Exchange {
     fn size(&self) -> usize;
     /// Return one byte buffer per rank, in increasing rank order.
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>>;
+    /// Broadcast a variable-size update without requiring every rank to
+    /// materialize a list of empty senders. Non-producers supply no data.
+    fn broadcast_from(&mut self, root: usize, packet: Vec<u8>) -> Result<Vec<u8>> {
+        if root >= self.size() || (self.rank() != root && !packet.is_empty()) {
+            return Err("invalid broadcast producer".into());
+        }
+        let mut messages = self.gather(&packet)?;
+        if messages.len() != self.size()
+            || messages
+                .iter()
+                .enumerate()
+                .any(|(r, p)| r != root && !p.is_empty())
+        {
+            return Err("unexpected broadcast sender".into());
+        }
+        Ok(messages.swap_remove(root))
+    }
     /// Rank zero supplies one task per rank. Workers supply an empty vector.
     /// Transports may specialize this star pattern with a scatter collective.
     fn scatter_work(&mut self, tasks: Vec<Vec<u8>>) -> Result<Vec<u8>> {

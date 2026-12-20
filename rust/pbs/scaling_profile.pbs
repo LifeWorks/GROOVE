@@ -1,0 +1,91 @@
+#!/bin/bash
+#PBS -N groove-scale
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=12gb
+#PBS -l place=scatter
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+new="$root/${HYBRID_JOB:?}"
+for ref in "$new";do
+    test "$(tail -1 "$ref/job.log")" = exit=0
+    (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
+    sha256sum "$ref"/cargo/release/nerdss-rs{,-hybrid,-mpi}
+done
+cp rust/pbs/scaling_profile.pbs "$run/"
+cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{A.mol,R.mol,parms3d.inp} "$run/"
+cd "$run"
+sort "${PBS_NODEFILE:?}" | uniq -c >allocation
+cat allocation
+awk '$1!=4{exit 1} END{if(NR!=2)exit 1}' allocation
+head -4 "$PBS_NODEFILE" >host1
+cp "$PBS_NODEFILE" host2
+# Keep Open MPI on the interface used between the two PBS hosts.
+peer=$(tail -1 host2)
+address=$(getent ahostsv4 "$peer" | awk 'NR==1{print $1}')
+iface=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+test -n "$iface"
+echo "inter-host interface $iface"
+export OMPI_MCA_btl_tcp_if_include="$iface"
+export NERDSS_MPI_PROFILE=1
+bin="$new/cargo/release"
+steps=${STEPS:-64}
+reps=${REPS:-3}
+printf 'particles\tsteps\trep\tmode\tnodes\tranks\tthreads\tseconds\tdelegated\thistory\tbatches\tsha256\n' >results.tsv
+printf 'particles\trep\tmode\tnodes\tranks\tthreads\trank\toperation\tcalls\tns\n' >calls.tsv
+cases=(serial:1:1:1 worker:1:4:1 worker:2:4:1 worker:2:8:1 worker:2:4:2 writer:2:8:1)
+for pop in 2000 10000 50000 100000;do
+    python3 - "$pop" <<'PY'
+from pathlib import Path
+import sys
+n=int(sys.argv[1])
+s=Path("parms3d.inp").read_text()
+assert s.count(" : 1000")==2 and s.count("939.993")==3
+width=939.993*(n/2000)**(1/3)
+Path(f"{n}.inp").write_text(s.replace(" : 1000"," : "+str(n//2)).replace("939.993",str(width)))
+PY
+    args=(-f "$pop.inp" -s 123 --until "$steps")
+    for ((rep=1;rep<=reps;rep++)); do
+        for i in "${!cases[@]}"; do
+            IFS=: read -r mode nodes ranks threads <<<"${cases[$(((i+(rep-1)*2)%6))]}"
+            dest="$pop-$rep-$mode-$nodes-$ranks-$threads"
+            cmd=("$bin/nerdss-rs")
+            if [[ $mode != serial ]];then
+                export NERDSS_MPI_CONTACTS=0 RAYON_NUM_THREADS=$threads
+                if [[ $mode == worker ]];then export NERDSS_MPI_CONTACTS=1;fi
+                exe="$bin/nerdss-rs-mpi"
+                if ((threads>1));then exe="$bin/nerdss-rs-hybrid";fi
+                cmd=(mpiexec --hostfile "host$nodes" -np "$ranks" --map-by "ppr:$((ranks/nodes)):node:PE=$threads"
+                     --bind-to core --mca pml ob1 --mca btl self,vader,tcp
+                     -x RAYON_NUM_THREADS -x NERDSS_MPI_CONTACTS -x NERDSS_MPI_PROFILE
+                     --output-filename "$run/$dest-logs" "$exe" --local-contacts)
+            fi
+            /usr/bin/time -f '%e' -o seconds timeout -k 15s 300s "${cmd[@]}" "${args[@]}" --out "$dest" >"$dest.log" 2>&1
+            ref="$pop-1-serial-1-1-1"
+            if [[ $ref != "$dest" ]];then diff -qr "$ref" "$dest";fi
+            decisions=0; history=0; batches=0
+            if [[ $mode != serial ]];then
+                awk -v key="$dest" -v n="$ranks" 'BEGIN{OFS="\t";gsub(/-/,"\t",key)}
+                $1=="collective_profile" {if ($2>=n || seen[$2,$3]++) exit 1;print key,$2,$3,$4,$5;k++}
+                END{if(k!=5*n)exit 1}' "$dest-logs"/1/rank.*/stderr >>calls.tsv
+            fi
+            if [[ $mode == worker ]];then
+                file="$dest-logs/1/rank.0/stderr"
+                read -r decisions history batches < <(awk '$1=="isolated_contacts"{d+=$3}$1=="reweighted_contacts"{h+=$3}$1=="contact_batches"{b+=$3}END{print d+0,h+0,b+0}' "$file")
+                (( decisions>history && history>0 && batches>0 && batches<=steps ))
+            fi
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$pop" "$steps" "$rep" "$mode" "$nodes" "$ranks" "$threads" \
+                "$(cat seconds)" "$decisions" "$history" "$batches" "$(sha256sum "$dest/restart.rsdat"|cut -d' ' -f1)" |tee -a results.tsv
+        done
+    done
+done

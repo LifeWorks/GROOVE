@@ -167,16 +167,8 @@ impl Pool {
             }
             super::seal(&mut msg);
         }
-        let messages = team.gather(&msg)?;
-        if messages.len() != team.size()
-            || messages
-                .iter()
-                .enumerate()
-                .any(|(r, msg)| r != root && !msg.is_empty())
-        {
-            return Err("unexpected population sender".into());
-        }
-        self.read_edits(m, rng, &header, &messages[root])
+        let update = team.broadcast_from(root, msg)?;
+        self.read_edits(m, rng, &header, &update)
     }
 
     fn read_edits(

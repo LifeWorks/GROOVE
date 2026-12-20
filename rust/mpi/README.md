@@ -107,11 +107,11 @@ For independent particles with optional creation and removal, or fixed populatio
 mpiexec -np 4 "$exe" -f rust/tests/fixtures/rigid/box.inp -s 123 --resident-motion --out "$run/resident"
 ```
 
-Rank zero loads the initial state and writes each scheduled output. For fixed populations, the `NRST` version 8 start message carries the model identity, iteration, random stream, state labels in template order, and fixed group membership and mobility. Each rank keeps its own particle poses and replicates the state labels of stateful types and the random stream. For fixed populations the runner checks each template separately, in model order. With multiple ranks, at least 4,096 copies of that type, one site, at least two states and at most one outgoing transition per state, each rank decides a contiguous block of active IDs. Terminal states are omitted in template order and consume no random numbers. Other state changes retain replicated decisions.
+Rank zero loads the initial state and writes each scheduled output. For fixed populations, the `NRST` version 9 start message carries the model identity, iteration, random stream, state labels in template order, and fixed group membership and mobility. Each rank keeps its own particle poses and replicates the state labels of stateful types and the random stream. For fixed populations the runner checks each template separately, in model order. With multiple ranks, at least 4,096 copies of that type, one site, at least two states and at most one outgoing transition per state, each rank decides a contiguous block of active IDs. Terminal states are omitted in template order and consume no random numbers. Other state changes retain replicated decisions.
 
 For at least four ranks and 65,536 active copies of an eligible type, rank zero advances to each block start once and scatters checksummed `NRSP` v1 messages. Each 2,549-byte packet includes the step, template, destination, offset, cursor and 624 MT words. Smaller jobs advance through each prefix locally. Ranks share accepted IDs in `NRSW` v3 messages with template, model, step, sender and interval checks. The last block supplies the final random state. All ranks must run the same build. These wire changes do not change native checkpoints. In default spatial mode each rank still performs the polar rejection test to preserve serial stream order. Only the owner computes the Gaussian scale and transforms the pose. A particle crossing several slabs goes directly to the final owner via Open MPI all-to-all exchange. A particle staying with the same owner generates no migration record.
 
-For changing populations, the start message includes the next ID, slot order, particle types, internal states and removal order. These data are replicated. In spatial mode each rank replays removal and placement. In resident block mode (`NERDSS_MPI_BLOCKS=1` on all ranks), worker `1 + step % (size - 1)` samples the entire ordered population update once, including rejected placements. A checksummed `NRED` v1 message carries the ending MT state, vacant slots and newborn poses and labels. All ranks verify the step, sender, population and ID cursor, apply the changes and keep their own poses. State transitions and slot compaction still run on each rank. New particles remain stationary for their first step. A death removes the previous ID from spatial ownership even if a birth reuses its storage slot. On collection, the writer reorders the poses to the current serial slot order and includes the latest removal order and ID cursor in the checkpoint. This mode still needs memory proportional to the population on every rank.
+For changing populations, the start message includes the next ID, slot order, particle types, internal states and removal order. These data are replicated. In spatial mode each rank replays removal and placement. In resident block mode (`NERDSS_MPI_BLOCKS=1` on all ranks), worker `1 + step % (size - 1)` samples the entire ordered population update once, including rejected placements. Open MPI broadcasts the length and one checksummed `NRED` v1 message from that worker. It carries the ending MT state, vacant slots and newborn poses and labels. All ranks verify the step, sender, population and ID cursor, apply the changes and keep their own poses. State transitions and slot compaction still run on each rank. New particles remain stationary for their first step. A death removes the previous ID from spatial ownership even if a birth reuses its storage slot. On collection, the writer reorders the poses to the current serial slot order and includes the latest removal order and ID cursor in the checkpoint. This mode still needs memory proportional to the population on every rank.
 
 Groups consume a single translation and rotation in serial group order after all free particles. Their membership and diffusion coefficients are replicated. Only the rank holding the lowest ID transforms the entire group. Every member follows the new owner of that ID regardless of individual slab crossings. Members can be interleaved with unrelated particles in a packet, but must arrive together and in order. A partial group, duplicate member or mismatched group mobility stops the run.
 
@@ -158,6 +158,19 @@ neither model fingerprints nor native checkpoints.
   overshoot the worker with the last required acceptance advances from
   its starting state to the exact consumed word. The prefix pass and
   occasional replay remain part of motion time.
+
+## Collective timing
+
+Set `NERDSS_MPI_PROFILE=1` on all ranks. Each MPI process prints
+`collective_profile RANK FAMILY CALLS NANOSECONDS` for scatter, gather,
+all-to-all, all-gather and broadcast. Counts include both length and
+payload collectives. Elapsed time inside a blocking call includes waiting
+for other ranks. It can overlap work on those ranks, and it overlaps the
+resident phase timers. Compare ranks separately. Never sum rank times
+as an estimate of elapsed job time. With profiling off the transport
+does not read the clock for these counters. All ranks must use matching
+versions. The change from all-gather to broadcast is specific to shared
+population edits and leaves native checkpoints unchanged.
 
 ## Independent point contacts
 

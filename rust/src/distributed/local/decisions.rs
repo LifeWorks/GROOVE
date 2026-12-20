@@ -97,13 +97,13 @@ fn decode(
     step: u64,
     rank: usize,
     reply: &[u8],
-    request: &[u8],
+    request_hash: u64,
     jobs: &[Job],
 ) -> Result<Vec<Option<Encounter>>> {
     let mut rows = checked(reply)?
         .strip_prefix(header(m, step, rank).as_slice())
         .ok_or("wrong batch sender")?;
-    if take(&mut rows)? != checksum(request) {
+    if take(&mut rows)? != request_hash {
         return Err("mismatched batch".into());
     }
     let mut out = Vec::with_capacity(jobs.len());
@@ -168,15 +168,17 @@ pub(super) fn dispatch(
         for (i, chunk) in chunks.clone().enumerate() {
             packets[i + 1] = task(m, step, i + 1, chunk);
         }
-        if !world.scatter_work(packets.clone())?.is_empty() {
+        // Keep only the request identities while the transport owns the buffers.
+        let hashes: Vec<_> = packets.iter().map(|p| checksum(p)).collect();
+        if !world.scatter_work(packets)?.is_empty() {
             return Err("misrouted decision".into());
         }
         let replies = world.collect_work(Vec::new())?;
         if replies.len() != n
             || replies
                 .iter()
-                .zip(&packets)
-                .any(|(r, p)| r.is_empty() != p.is_empty())
+                .enumerate()
+                .any(|(rank, r)| r.is_empty() != (rank == 0 || rank > chunks.len()))
         {
             return Err("missing or unexpected decision sender".into());
         }
@@ -187,7 +189,7 @@ pub(super) fn dispatch(
                 step,
                 i + 1,
                 &replies[i + 1],
-                &packets[i + 1],
+                hashes[i + 1],
                 chunk,
             )?);
         }
@@ -223,7 +225,7 @@ mod tests {
         let jobs = [(0, c, None), (0, c, prior)];
         let req = task(&m, 7, 2, &jobs);
         let mut reply = answer(&m, 7, 2, &req).unwrap();
-        let values = decode(&m, 7, 2, &reply, &req, &jobs).unwrap();
+        let values = decode(&m, 7, 2, &reply, checksum(&req), &jobs).unwrap();
         for ((_, c, old), v) in jobs.into_iter().zip(values) {
             let expected = k.encounter(c.distance, old).unwrap().unwrap();
             let v = v.unwrap();
@@ -234,8 +236,16 @@ mod tests {
         }
         assert!(answer(&m, 6, 2, &req).is_err());
         assert!(answer(&m, 7, 1, &req).is_err());
-        assert!(decode(&m, 7, 2, &reply, &task(&m, 7, 2, &jobs[..1]), &jobs).is_err());
+        assert!(decode(
+            &m,
+            7,
+            2,
+            &reply,
+            checksum(&task(&m, 7, 2, &jobs[..1])),
+            &jobs
+        )
+        .is_err());
         reply.pop();
-        assert!(decode(&m, 7, 2, &reply, &req, &jobs).is_err());
+        assert!(decode(&m, 7, 2, &reply, checksum(&req), &jobs).is_err());
     }
 }
