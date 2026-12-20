@@ -1,0 +1,65 @@
+#!/bin/bash
+#PBS -N groove-ages
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+first="$root/${FIRST_JOB:?}"
+second="$root/${SECOND_JOB:?}"
+for d in "$first" "$second";do
+    test "$(tail -1 "$d/job.log")" = exit=0
+    (cd "$d/source";sha256sum --quiet --strict -c "$d/manifest.sha256")
+done
+cmp "$first/source/model.inp" "$second/source/model.inp"
+cp "$first/source/model.inp" rust/pbs/extended_cohort.pbs "$run/"
+cd "$run"
+cat "$first/observations.tsv" "$second/observations.tsv"|gzip -n >observations.tsv.gz
+python3 -B - "$first" "$second" <<'PY'
+from collections import Counter
+from pathlib import Path
+import sys,hashlib
+with open("coverage.tsv","w") as out:
+    print("seed step next_id live bodies sites state_hash ages_hash".replace(" ","\t"),file=out)
+    for seed in range(129,161):
+        d=Path(sys.argv[1+int(seed>=145)],str(seed))
+        spans={"age":[],"site":[]}
+        for r in (d/"rows").read_text().splitlines():
+            tag,s,*v=r.split()
+            assert int(s)==seed
+            if tag in spans:
+                start,n,complete=map(int,v)
+                assert (start+n==100001)==(complete==0)
+                spans[tag].append((start,start+n))
+        last=0
+        for step in range(5000,100001,5000):
+            snap=(d/f"{step}.rsdat").read_bytes()
+            ages=(d/f"{step}.ages").read_bytes()
+            lines=snap.splitlines()
+            _,time,live,_,cursor,*_=map(int,lines[1].split())
+            assert step==time and cursor>=last
+            last=cursor
+            ids={int(r.split()[0]) for r in lines[3:3+live]}
+            assert len(ids)==live
+            head,*records=ages.splitlines()
+            assert list(map(int,head.split()))==[seed,step,cursor]
+            seen=set()
+            counts={"age":Counter(),"site":Counter()}
+            for r in records:
+                tag,p,*rest=r.split()
+                key=(p,*rest[:-1])
+                assert key not in seen and int(p) in ids
+                seen.add(key)
+                assert tag in (b"body",b"site")
+                counts["age" if tag==b"body" else "site"][int(rest[-1])]+=1
+            for tag in spans:
+                assert counts[tag]==Counter(a for a,b in spans[tag] if a<=step<b)
+            print(seed,step,cursor,live,sum(counts["age"].values()),sum(counts["site"].values()),
+                  hashlib.sha256(snap).hexdigest(),hashlib.sha256(ages).hexdigest(),sep="\t",file=out)
+PY

@@ -12,6 +12,18 @@ void write_restart(long long int simItr, std::ofstream& restartFile, const Param
     const std::vector<TransmissionRxn>& transmissionRxns,
     const std::map<std::string, int>& observablesList, const Membrane& membraneObject, const copyCounters& counterArrays)
 {
+    write_restart_with_ids(simItr, restartFile, params, simulVolume, moleculeList, complexList,
+        molTemplateList, forwardRxns, backRxns, createDestructRxns, transmissionRxns,
+        observablesList, membraneObject, counterArrays, {});
+}
+
+void write_restart_with_ids(long long int simItr, std::ofstream& restartFile, const Parameters& params, const SimulVolume& simulVolume,
+    const std::vector<Molecule>& moleculeList, const std::vector<Complex>& complexList,
+    const std::vector<MolTemplate>& molTemplateList, const std::vector<ForwardRxn>& forwardRxns,
+    const std::vector<BackRxn>& backRxns, const std::vector<CreateDestructRxn>& createDestructRxns,
+    const std::vector<TransmissionRxn>& transmissionRxns,
+    const std::map<std::string, int>& observablesList, const Membrane& membraneObject, const copyCounters& counterArrays, const std::string& idRecord)
+{
     // TRACE();
     // Write parameters
     restartFile.precision(20);
@@ -40,6 +52,7 @@ void write_restart(long long int simItr, std::ofstream& restartFile, const Param
         restartFile << '\n';
         restartFile << "implicitLipidsParams = " << membraneObject.implicitLipid << ' ' << membraneObject.TwoD << ' ' << membraneObject.isBox << ' ' << membraneObject.isSphere << ' ' << membraneObject.sphereR <<' ' << membraneObject.hasCompartment << ' ' << membraneObject.compartmentR;
         compartment_restart::write(restartFile, membraneObject, transmissionRxns);
+        restartFile << idRecord;
         restartFile << '\n';
         restartFile << "ifaceOverlapSepLimit = " << params.overlapSepLimit << '\n';
         restartFile << "rMaxLimit = " << params.rMaxLimit << '\n';

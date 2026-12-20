@@ -37,6 +37,7 @@
 #include <random>
 #include <sstream>
 #include <sys/stat.h>
+#include "serial_ids.hpp"
 gsl_rng *r; /* global generator */
 
 // easier to read timer
@@ -156,6 +157,7 @@ void debug_check_nan_Mol(const Molecule& moli, const int simItr, const std::stri
 }
 
 int main(int argc, char *argv[]) {
+  SerialIds serialIds;
   //  if(PROFILE) {ProfilerStart("profile_output.prof");}
   /* SIMULATION SETUP */
   // Get seed for random number generation
@@ -448,6 +450,9 @@ int main(int argc, char *argv[]) {
                  createDestructRxns, transmissionRxns, observablesList,
                  membraneObject, counterArrays, paramFile);
     restartFileInput.close();
+    if (addFileNameInput.empty() && molTemplateList.size()==1 &&
+        !molTemplateList.front().isImplicitLipid && molTemplateList.front().interfaceList.size()>2)
+      serialIds.load(restartFileNameInput, simItr, moleculeList);
 
     // The text reader restores the box width but omits the placement
     // interval. The serial domain spans the entire box (#4).
@@ -883,10 +888,10 @@ int main(int argc, char *argv[]) {
     // std::localtime(&endTimeFormat))) std::cout << charTime << '\n';
     if (params.rngwrite == true) // only do this if you need a rng sequence for debugging
       write_rng_state(); // write the current RNG state
-    write_restart(simItr, restartFile, params, simulVolume, moleculeList,
+    write_restart_with_ids(simItr, restartFile, params, simulVolume, moleculeList,
                   complexList, molTemplateList, forwardRxns, backRxns,
                   createDestructRxns, transmissionRxns, observablesList,
-                  membraneObject, counterArrays);
+                  membraneObject, counterArrays, serialIds.record(simItr));
     restartFile.close();
   }
 
@@ -918,6 +923,7 @@ int main(int argc, char *argv[]) {
     // }
 
     // destruct, unimol create, and dissociation (explicit) based on population
+    serialIds.before(moleculeList);
     check_for_unimolecular_reactions_population(
         simItr, params, moleculeList, complexList, simulVolume, forwardRxns,
         backRxns, createDestructRxns, molTemplateList, observablesList,
@@ -942,6 +948,7 @@ int main(int argc, char *argv[]) {
     //        simulVolume.update_memberMolLists(params, moleculeList,
     //        complexList, molTemplateList, membraneObject, simItr);
 
+    serialIds.removed();
     // Zeroth order reactions (creation)
     check_for_zeroth_order_creation(
         simItr, params, simulVolume, forwardRxns, createDestructRxns,
@@ -1598,6 +1605,7 @@ int main(int argc, char *argv[]) {
     }
 
     //------------------------------------------------------------------------------------
+    serialIds.finish(moleculeList, complexList, molTemplateList.front(), counterArrays);
     // remove the empty molecules
     // first remove the empty molecule in the tail
     while (!moleculeList.empty() && moleculeList.back().isEmpty) {
@@ -1700,11 +1708,15 @@ int main(int argc, char *argv[]) {
     }
     //------------------------------------------------------------------------------------
 
+    // Destruction retires the center and every site. Allocation counts
+    // are stale after compaction (#58). Count in the existing live pass.
+    params.numTotalUnits = 0;
     // Clear lists used for reweighting and encounter tracking
     for (auto &oneMol : moleculeList) {
       if (oneMol.isEmpty || oneMol.isImplicitLipid)
         continue;
 
+      params.numTotalUnits += 1 + oneMol.interfaceList.size();
       clear_reweight_vecs(oneMol);
       oneMol.trajStatus = TrajStatus::none;
       oneMol.isDissociated = false;
@@ -1754,10 +1766,10 @@ int main(int argc, char *argv[]) {
       // std::localtime(&endTimeFormat))) std::cout << charTime << '\n';
       if (params.rngwrite == true) // only do this if you need a rng sequence for debugging
         write_rng_state(); // write the current RNG state
-      write_restart(simItr, restartFile, params, simulVolume, moleculeList,
+      write_restart_with_ids(simItr, restartFile, params, simulVolume, moleculeList,
                     complexList, molTemplateList, forwardRxns, backRxns,
                     createDestructRxns, transmissionRxns, observablesList,
-                    membraneObject, counterArrays);
+                    membraneObject, counterArrays, serialIds.record(simItr));
       restartFile.close();
     }
 
@@ -1774,10 +1786,10 @@ int main(int argc, char *argv[]) {
       std::ofstream restartFile(fnameProXYZ);
       if (params.rngwrite == true) // only do this if you need a rng sequence for debugging
         write_rng_state_simItr(simItr); // write the current RNG state
-      write_restart(simItr, restartFile, params, simulVolume, moleculeList,
+      write_restart_with_ids(simItr, restartFile, params, simulVolume, moleculeList,
                     complexList, molTemplateList, forwardRxns, backRxns,
                     createDestructRxns, transmissionRxns, observablesList,
-                    membraneObject, counterArrays);
+                    membraneObject, counterArrays, serialIds.record(simItr));
       restartFile.close();
     }
 
@@ -1889,10 +1901,10 @@ int main(int argc, char *argv[]) {
                               std::ios::out}; // to show different from append
     if (params.rngwrite == true) // only do this if you need a rng sequence for debugging
       write_rng_state(); // write the current RNG state
-    write_restart(simItr, restartFile, params, simulVolume, moleculeList,
+    write_restart_with_ids(simItr, restartFile, params, simulVolume, moleculeList,
                   complexList, molTemplateList, forwardRxns, backRxns,
                   createDestructRxns, transmissionRxns, observablesList,
-                  membraneObject, counterArrays);
+                  membraneObject, counterArrays, serialIds.record(simItr));
     restartFile.close();
 
     // write bonded complex data

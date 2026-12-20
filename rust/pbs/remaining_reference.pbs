@@ -14,7 +14,7 @@ trap 'echo "exit=$?"' EXIT
 ulimit -c 0
 mkdir "$run/source"
 git archive HEAD Makefile include src EXEs | tar -x -C "$run/source"
-cp EXEs/nerdss.cpp "$run/source/EXEs/"
+cp --parents EXEs/nerdss.cpp EXEs/serial_ids.hpp include/io/io.hpp src/io/write_restart.cpp "$run/source/"
 (cd "$run/source";make -j4 serial CFLAGS="-O2 -ffp-contract=off" >../build.log 2>&1)
 cpp="$run/source/bin/nerdss"
 rc=0

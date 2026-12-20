@@ -1,0 +1,144 @@
+#pragma once
+#include <algorithm>
+#include <cstdint>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
+#include <vector>
+
+// Optional RX1 metadata for one-template solution assemblies. Keep the
+// external identity separate from the dense molecule and complex indices.
+class SerialIds {
+    using Id = std::uint64_t;
+    struct Link { Id a, x, b, y; };
+    Id next = 0;
+    std::vector<Id> ids;
+    std::vector<Link> pairs;
+    std::vector<int> vacancies;
+    bool enabled = false;
+
+    static Id checksum(const std::string& s) {
+        Id h = 0xcbf29ce484222325ULL;
+        for (unsigned char c : s) h = (h ^ c) * 0x100000001b3ULL;
+        return h;
+    }
+    static void require(bool ok) {
+        if (!ok) throw std::runtime_error("Inconsistent RX1 turnover metadata");
+    }
+public:
+    void load(const std::string& file, long long step, const std::vector<Molecule>& mol) {
+        std::ifstream input(file);
+        std::string line;
+        while (std::getline(input, line)) {
+            if (line.find("implicitLipidsParams = ") != 0) continue;
+            const auto pos = line.find(" RX1 ");
+            if (pos == std::string::npos) return;
+            std::istringstream row(line.substr(pos + 5));
+            Id hash, count, releases;
+            long long saved;
+            require(bool(row >> hash));
+            std::string body;
+            require(bool(std::getline(row, body)) && body.size() > 1 && checksum(body.substr(1)) == hash);
+            std::istringstream fields(body.substr(1));
+            require(bool(fields >> saved >> next >> count) && saved == step && count == mol.size());
+            for (const auto& m : mol) {
+                Id id;
+                require(bool(fields >> id) && id < next && (ids.empty() || ids.back() < id)
+                        && !m.isEmpty && m.index == static_cast<int>(ids.size()));
+                ids.push_back(id);
+            }
+            require(bool(fields >> releases) && releases <= count / 2);
+            for (Id i = 0; i < releases; ++i) {
+                Link e;
+                require(bool(fields >> e.a >> e.x >> e.b >> e.y) && e.a < e.b && e.b < next);
+                pairs.push_back(e);
+            }
+            std::string extra;
+            require(!(fields >> extra));
+            enabled = true;
+            return;
+        }
+    }
+
+    void before(const std::vector<Molecule>& mol) {
+        if (!enabled) return;
+        pairs.clear();
+        for (const auto& m : mol) {
+            if (m.bndlist.size() != 1) continue;
+            const int x = m.bndlist.front();
+            const auto& partner = m.interfaceList.at(x).interaction;
+            const int j = partner.partnerIndex;
+            if (j > m.index && mol.at(j).bndlist.size() == 1)
+                pairs.push_back({ids.at(m.index), Id(x), ids.at(j), Id(partner.partnerIfaceIndex)});
+        }
+    }
+
+    void removed() {
+        if (enabled) vacancies = Molecule::emptyMolList;
+    }
+
+    void finish(std::vector<Molecule>& mol, std::vector<Complex>& groups,
+                MolTemplate& type, copyCounters& counters) {
+        if (!enabled) return;
+        // Zeroth-order births first reuse vacant slots in LIFO order.
+        auto allocate = [&]() {
+            require(next != UINT64_MAX);
+            return next++;
+        };
+        for (auto i = vacancies.rbegin(); i != vacancies.rend(); ++i)
+            if (!mol.at(*i).isEmpty) ids.at(*i) = allocate();
+        while (ids.size() < mol.size()) ids.push_back(allocate());
+        if (!vacancies.empty()) {
+            // RX1 uses ascending stable IDs. Repair all live references
+            // before the next cell-list rebuild, including encounter peers.
+            std::vector<int> order, map(mol.size(), -1);
+            for (const auto& m : mol) if (!m.isEmpty) order.push_back(m.index);
+            std::sort(order.begin(), order.end(), [&](int i,int j){return ids.at(i)<ids.at(j);});
+            std::vector<Molecule> live;
+            std::vector<Id> kept;
+            live.reserve(order.size());
+            for (int i : order) {
+                map.at(i) = static_cast<int>(live.size());
+                live.push_back(std::move(mol.at(i)));
+                kept.push_back(ids.at(i));
+            }
+            auto remap = [&](int& index) {
+                index = map.at(index);
+                require(index >= 0);
+            };
+            for (auto& m : live) {
+                remap(m.index);
+                for (auto& p : m.bndpartner) remap(p);
+                for (auto& s : m.interfaceList)
+                    if (s.isBound) remap(s.interaction.partnerIndex);
+                for (auto& p : m.currlist) remap(p);
+            }
+            for (auto& g : groups) if (!g.isEmpty)
+                for (auto& i : g.memberList) remap(i);
+            for (auto& list : counters.bindPairList)
+                for (auto& i : list) remap(i);
+            for (auto& i : type.monomerList) remap(i);
+            std::sort(type.monomerList.begin(), type.monomerList.end());
+            mol.swap(live);
+            ids.swap(kept);
+            Molecule::emptyMolList.clear();
+        }
+        auto free = [&](Id id) {
+            auto i = std::lower_bound(ids.begin(), ids.end(), id);
+            return i != ids.end() && *i == id && mol.at(i-ids.begin()).bndlist.empty();
+        };
+        pairs.erase(std::remove_if(pairs.begin(), pairs.end(), [&](const Link& e){
+            return !free(e.a) || !free(e.b);
+        }), pairs.end());
+    }
+
+    std::string record(long long step) const {
+        if (!enabled) return {};
+        std::ostringstream data;
+        data << step << ' ' << next << ' ' << ids.size();
+        for (Id id : ids) data << ' ' << id;
+        data << ' ' << pairs.size();
+        for (const auto& e : pairs) data << ' ' << e.a << ' ' << e.x << ' ' << e.b << ' ' << e.y;
+        return " RX1 " + std::to_string(checksum(data.str())) + " " + data.str();
+    }
+};

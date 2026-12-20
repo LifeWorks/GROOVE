@@ -18,16 +18,15 @@ cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/remaining_exchange.p
 cp -R rust/src "$run/source/rust/"
 cp rust/reports/9df5cf2ce0dd/audit.tsv "$run/source"
 git archive HEAD sample_inputs run_code_tests include src EXEs Makefile |tar -x -C "$run/source"
-cp "$PBS_O_WORKDIR/EXEs/nerdss.cpp" "$run/source/EXEs/"
+cp --parents EXEs/nerdss.cpp EXEs/serial_ids.hpp include/io/io.hpp src/io/write_restart.cpp "$run/source/"
 cd "$run/source"
 find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-ref="$root/${REF_JOB:-316074.bcm11}"
+ref="$root/${REF_JOB:?}"
 test "$(tail -1 "$ref/job.log")" = exit=0
 cpp="$ref/source/bin/nerdss"
-cmp "$ref/source/EXEs/nerdss.cpp" EXEs/nerdss.cpp
+for f in EXEs/nerdss.cpp EXEs/serial_ids.hpp include/io/io.hpp src/io/write_restart.cpp; do cmp "$ref/source/$f" "$f"; done
 export ref
 cargo build --offline --locked --release -j1 --bin nerdss-rs
-if [[ -n ${pid:-} ]];then wait "$pid";fi
 sha256sum "$cpp"
 sha256sum --quiet -c "$run/manifest.sha256"
 python3 -Bu - "$cpp" "$run/cargo/release/nerdss-rs" <<'PY'
@@ -55,7 +54,7 @@ def probe(row):
     def rust(tag,*args):
         return invoke(tag,[exe,"-f",model,"--serial-neighbors","--out",tag,*args])
     original=Path(os.environ["ref"],str(i),"RESTARTS")
-    result.append(rust("original","--import-cpp",original/"restart1.dat","--cpp-rng",original/"rng_state1","--until","2"))
+    result.append(rust("original","--export-cpp","--import-cpp",original/"restart1.dat","--cpp-rng",original/"rng_state1","--until","2"))
     result[3]=rust("export","-s","123","--until","1","--export-cpp")
     if result[3]!="ok":return result
     if r["native"]!="ok":
@@ -64,6 +63,8 @@ def probe(row):
     result[4]=rust("read","--export-cpp","--import-cpp","export/restart.dat","--cpp-rng","export/rng_state","--until","2")
     if result[4]=="ok":
         assert rust("direct","-s","123","--until","2","--export-cpp")=="ok"
+        for f in ("final_coords.xyz","rng_state"):
+            assert (d/"direct"/f).read_bytes()==(d/"original"/f).read_bytes(), (i,f)
         result[5:7]=[int((d/"direct"/f).read_bytes()==(d/"read"/f).read_bytes()) for f in ("final_coords.xyz","rng_state")]
     data=(d/"export/restart.dat").read_bytes()
     for key,value in [(b"RNGwrite",1),(b"numItr",3),(b"checkPoint",1),(b"trajWrite",1),(b"timeWrite",1),(b"restartWrite",2)]:

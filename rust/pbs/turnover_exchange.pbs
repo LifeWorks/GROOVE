@@ -12,7 +12,7 @@ mkdir "$run"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 ulimit -c 0
-reference="$root/${REF_JOB:-316074.bcm11}"
+reference="$root/${REF_JOB:?}"
 solver="$root/${EXCHANGE_JOB:?}"
 for base in "$reference" "$solver"; do test "$(tail -1 "$base/job.log")" = exit=0; done
 cpp="$reference/source/bin/nerdss"
@@ -31,15 +31,15 @@ def one(name,t):
     root=Path(name+str(t))
     root.mkdir()
     raw=Path("parms.inp").read_text().splitlines()
-    case="random" if name=="remove" else name
+    case="random" if name in ("remove","reuse") else name
     changes,coords,_=Path("both_"+case+".case").read_text().split("---\n")
     for row in changes.splitlines():
         i,v=row.split(" ",1)
         if i.startswith("+"):raw.insert(int(i),v)
         else:raw[int(i)]=v
     text="\n".join(raw)+"\n"
-    if name=="remove":
-        text=text.replace("gag : 1","gag : 12").replace("0.000033","0").replace("onRate3Dka = 1\n","onRate3Dka = 500000\n")
+    if name in ("remove","reuse"):
+        text=text.replace("gag : 1","gag : 12").replace("0.000033","0" if name=="remove" else "0.02").replace("onRate3Dka = 1\n","onRate3Dka = 500000\n")
     (root/"model.inp").write_text(text)
     shutil.copy("gag.mol",root)
     (root/"coords").write_text(coords)
@@ -66,12 +66,23 @@ def one(name,t):
     except (subprocess.CalledProcessError,subprocess.TimeoutExpired):ok=0
     result=[name,t,cursor,live,released,same("read/rng_state","direct/rng_state"),same("read/final_coords.xyz","direct/final_coords.xyz"),ok,
             ok and same("RESTARTS/rng_state"+str(t+1),"direct/rng_state"),ok and same("DATA/final_coords.xyz","direct/final_coords.xyz")]
+    back=Path("RESTARTS",f"restart{t+1}.dat")
+    if ok:
+        try:
+            run("back",args+["--import-cpp",str(back),"--cpp-rng",f"RESTARTS/rng_state{t+1}","--until",str(t+1),"--out","back"])
+            def rx(path):
+                return next(line.split(b" RX1 ")[1] for line in Path(path).read_bytes().splitlines() if b" RX1 " in line)
+            result.extend([same("direct/final_coords.xyz","back/final_coords.xyz"),int(rx(back)==rx("direct/restart.dat"))])
+        except (subprocess.CalledProcessError,subprocess.TimeoutExpired,StopIteration):
+            result.extend([0,0])
+    else:result.extend([0,0])
     os.chdir("..")
     return result
 with open("turnover.tsv","w") as out:
-    print("model step next_id live released reload_rng reload_xyz cpp cpp_rng cpp_xyz".replace(" ","\t"),file=out)
-    cases=[one(name,t) for name in ("cycle","remove","growth") for t in range(1,10)]
+    print("model step next_id live released reload_rng reload_xyz cpp cpp_rng cpp_xyz back_xyz ids".replace(" ","\t"),file=out)
+    cases=[one(name,t) for name in ("cycle","remove","growth","reuse") for t in range(1,10)]
     for row in cases:print(*row,sep="\t",file=out)
-assert all(r[5:7]==[1,1] for r in cases)
+assert all(r[5:]==[1]*7 for r in cases)
+assert any(r[0]=="reuse" and r[2]>12 and r[2]>r[3] for r in cases)
 assert any(r[2]>r[3] for r in cases) and any(r[4] for r in cases)
 PY
