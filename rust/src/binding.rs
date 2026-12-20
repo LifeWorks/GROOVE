@@ -9,9 +9,9 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-// Independent bulk pairs can delegate their own history and decision.
-pub(crate) type Decide<'a> =
-    dyn FnMut(usize, Contact, f64, Option<Encounter>) -> Result<(Option<Encounter>, bool)> + 'a;
+// Evaluate independent bulk kernels together. Draws remain in serial order.
+pub(crate) type Job = (usize, Contact, Option<Encounter>);
+pub(crate) type Decide<'a> = dyn FnMut(&[Job]) -> Result<Vec<Option<Encounter>>> + 'a;
 
 pub(crate) type History = BTreeMap<(ParticleId, ParticleId), Encounter>;
 
@@ -339,7 +339,7 @@ impl Simulation<'_> {
         rules: &PairRules,
         mut frozen: Vec<bool>,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
-        mut decide: Option<&mut Decide<'_>>,
+        decide: Option<&mut Decide<'_>>,
     ) -> Result<()> {
         // Stage all RNG draws and moves so a numerical error leaves a
         // checkpointable state with its original random stream.
@@ -388,6 +388,36 @@ impl Simulation<'_> {
         // dimers, while both released sites take part in zero-rate visits.
         let candidates = trial.candidates(&occupied, rules.cutoff, search)?;
 
+        // A single candidate on both free endpoints guarantees that no
+        // preceding visit can change the rule, distance or prior history.
+        let mut prepared = BTreeMap::new();
+        if let Some(worker) = decide {
+            let mut jobs = Vec::new();
+            for (slot, contacts) in candidates.iter().enumerate() {
+                let [c] = contacts.as_slice() else { continue };
+                let (i, j) = self.slots(c.a, c.b);
+                if i != slot || candidates[j].len() != 1 || frozen[i] || frozen[j] {
+                    continue;
+                }
+                let index = rules
+                    .index(&trial.particles[i], &trial.particles[j])
+                    .expect("candidate pair");
+                let prior = self.history.get(&(c.a.particle, c.b.particle)).copied();
+                if matches!(&rules.entries[index].kernel,crate::pair::Kernel::Bulk(k)
+                    if prior.is_none_or(|e|e.kernel==Some(*k)))
+                {
+                    jobs.push((index, *c, prior));
+                }
+            }
+            let answers = worker(&jobs)?;
+            if answers.len() != jobs.len() {
+                return Err("incomplete contact batch".into());
+            }
+            for ((_, c, _), answer) in jobs.into_iter().zip(answers) {
+                prepared.insert((c.a.particle, c.b.particle), answer);
+            }
+        }
+
         // EXEs/nerdss.cpp visits particles in slot order after discovering
         // candidates in cell order. The first member moves an existing dimer.
         for (slot, contacts) in candidates.iter().enumerate() {
@@ -422,24 +452,6 @@ impl Simulation<'_> {
                     .expect("candidate pair");
                 let kernel = &rule.kernel;
                 let mut prior = self.history.get(&key).copied();
-                if contacts.len() == 1
-                    && candidates[j].len() == 1
-                    && matches!(kernel, crate::pair::Kernel::Bulk(k)
-                        if prior.is_none_or(|e|e.kernel==Some(*k)))
-                {
-                    if let Some(worker) = decide.as_deref_mut() {
-                        let index = rules
-                            .index(&trial.particles[i], &trial.particles[j])
-                            .expect("candidate pair");
-                        let (event, accepted) = worker(index, *c, draw, prior)?;
-                        if accepted {
-                            scan.picked = Some((c, i, j, rule, kernel.radius()));
-                        } else if let Some(event) = event {
-                            trial.history.insert(key, event);
-                        }
-                        break;
-                    }
-                }
                 // On the first step after a rate update the serial solver
                 // uses the new density ratio with the old survival probability.
                 // The overlay cannot change diffusion, geometry or dt.
@@ -448,9 +460,13 @@ impl Simulation<'_> {
                         e.kernel = Some(*k);
                     }
                 }
-                let event = match kernel {
-                    crate::pair::Kernel::Surface(k) => k.selection_encounter(c.distance, prior),
-                    crate::pair::Kernel::Bulk(k) => k.encounter(c.distance, prior),
+                let event = if let Some(event) = prepared.remove(&key) {
+                    Ok(event)
+                } else {
+                    match kernel {
+                        crate::pair::Kernel::Surface(k) => k.selection_encounter(c.distance, prior),
+                        crate::pair::Kernel::Bulk(k) => k.encounter(c.distance, prior),
+                    }
                 };
                 let Some(event) =
                     event.map_err(|e| format!("step {} pair {key:?}: {e}", self.iteration + 1))?

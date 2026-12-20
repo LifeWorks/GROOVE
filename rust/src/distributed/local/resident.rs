@@ -328,7 +328,7 @@ fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
                 .into(),
         );
     }
-    let mut data = b"NRST\x07".to_vec();
+    let mut data = b"NRST\x08".to_vec();
     for name in [
         "NERDSS_MPI_POLAR",
         "NERDSS_MPI_PROFILE",
@@ -382,7 +382,7 @@ impl<'a> Resident<'a> {
         data: &[u8],
     ) -> Result<Self> {
         let mut rows = checked(data)?
-            .strip_prefix(b"NRST\x07")
+            .strip_prefix(b"NRST\x08")
             .ok_or("invalid resident start")?;
         let mut flag = || match take(&mut rows)? {
             0 => Ok(false),

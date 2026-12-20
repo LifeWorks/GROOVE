@@ -449,6 +449,11 @@ int main(int argc, char *argv[]) {
                  membraneObject, counterArrays, paramFile);
     restartFileInput.close();
 
+    // The text reader restores the box width but omits the placement
+    // interval. The serial domain spans the entire box (#4).
+    membraneObject.waterBox.xLeft = -0.5 * membraneObject.waterBox.x;
+    membraneObject.waterBox.xRight = 0.5 * membraneObject.waterBox.x;
+
     // The implicit carrier draws once during initialization and is exempt
     // from the step reset. A plain text restart loses this flag (#9).
     // Add-on runs initialize their new population separately.
@@ -786,10 +791,10 @@ int main(int argc, char *argv[]) {
 
   // set some parameters
   if (params.checkPoint == -1) {
-    params.checkPoint = params.nItr / 10;
+    params.checkPoint = params.nItr < 10 ? 1 : params.nItr / 10;
   }
   if (params.transitionWrite == -1) {
-    params.transitionWrite = params.nItr / 10;
+    params.transitionWrite = params.nItr < 10 ? 1 : params.nItr / 10;
   }
 
   // set the excludeVolumeBoundList for each molTemplate according to the

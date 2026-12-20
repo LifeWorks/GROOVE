@@ -111,16 +111,8 @@ impl Pool {
         })
     }
 
-    pub(super) fn advance(
-        &mut self,
-        m: &Model,
-        owned: &mut Vec<Particle>,
-        rng: &mut Rng,
-        domain: Partition,
-        rank: usize,
-        block_team: Option<(u64, &mut dyn super::Exchange)>,
-    ) -> Result<()> {
-        let mut update = Update::sample(
+    fn sample(&mut self, m: &Model, rng: &mut Rng) -> Result<Update> {
+        Update::sample(
             m,
             &mut self.slots,
             self.next_id,
@@ -129,7 +121,147 @@ impl Pool {
             |slot, pat| {
                 slot.kind == pat.kind && pat.state.is_none_or(|s| s == slot.states[pat.site])
             },
-        )?;
+        )
+    }
+
+    // One worker samples the exact serial edit order, including any failed
+    // placement attempts. Other ranks need the final cursor and the poses,
+    // but never repeat the rejection loops or removal sampling.
+    fn shared_edits(
+        &mut self,
+        m: &Model,
+        rng: &mut Rng,
+        step: u64,
+        team: &mut dyn super::Exchange,
+    ) -> Result<Update> {
+        let root = 1 + (step % (team.size() - 1) as u64) as usize;
+        let mut header = b"NRED\x01".to_vec();
+        for x in [
+            m.fingerprint,
+            step,
+            self.next_id,
+            self.slots.len() as u64,
+            root as u64,
+        ] {
+            put(&mut header, x);
+        }
+        let mut msg = Vec::new();
+        if team.rank() == root {
+            let mut stream = rng.clone();
+            let update = self.sample(m, &mut stream)?;
+            msg = header.clone();
+            put(&mut msg, stream.next as u64);
+            for word in stream.words {
+                msg.extend_from_slice(&word.to_le_bytes());
+            }
+            put(&mut msg, update.vacant.len() as u64);
+            for slot in update.vacant {
+                put(&mut msg, slot as u64);
+            }
+            put(&mut msg, update.births.len() as u64);
+            for p in update.births {
+                super::write_particle(&mut msg, &p);
+                for x in p.states {
+                    put(&mut msg, x as u64);
+                }
+            }
+            super::seal(&mut msg);
+        }
+        let messages = team.gather(&msg)?;
+        if messages.len() != team.size()
+            || messages
+                .iter()
+                .enumerate()
+                .any(|(r, msg)| r != root && !msg.is_empty())
+        {
+            return Err("unexpected population sender".into());
+        }
+        self.read_edits(m, rng, &header, &messages[root])
+    }
+
+    fn read_edits(
+        &mut self,
+        m: &Model,
+        rng: &mut Rng,
+        header: &[u8],
+        msg: &[u8],
+    ) -> Result<Update> {
+        let mut rows = super::checked(msg)?
+            .strip_prefix(header)
+            .ok_or("wrong population step")?;
+        let mut stream = rng.clone();
+        stream.next = usize::try_from(take(&mut rows)?).map_err(|_| "bad population cursor")?;
+        let (state, tail) = rows
+            .split_at_checked(super::WORDS * 4)
+            .ok_or("short population RNG")?;
+        if stream.next > super::WORDS || state.iter().all(|&b| b == 0) {
+            return Err("bad population RNG".into());
+        }
+        for (word, bytes) in stream.words.iter_mut().zip(state.as_chunks::<4>().0) {
+            *word = u32::from_le_bytes(*bytes);
+        }
+        rows = tail;
+        let mut skip = vec![false; self.slots.len()];
+        let mut vacant = Vec::new();
+        for _ in 0..take(&mut rows)? {
+            let i = index(&mut rows)?;
+            let flag = skip.get_mut(i).ok_or("unknown removal slot")?;
+            if *flag {
+                return Err("duplicate removal slot".into());
+            }
+            *flag = true;
+            vacant.push(i);
+        }
+        let mut births = Vec::new();
+        let n = take(&mut rows)?;
+        self.next_id
+            .checked_add(n)
+            .ok_or("population ID exhaustion")?;
+        for i in 0..n {
+            let mut p = super::read_member(m, &mut rows)?;
+            if p.id.0 != self.next_id + i
+                || !m.rules.sources.iter().any(|(pat, _)| pat.kind == p.kind)
+            {
+                return Err("invalid newborn identity".into());
+            }
+            for site in &m.templates[p.kind].sites {
+                let state = index(&mut rows)?;
+                if state >= site.states.len().max(1) {
+                    return Err("invalid newborn state".into());
+                }
+                p.states.push(state);
+            }
+            births.push(p);
+        }
+        if !rows.is_empty() {
+            return Err("trailing population data".into());
+        }
+        self.slots
+            .try_reserve(births.len().saturating_sub(vacant.len()))
+            .map_err(|e| e.to_string())?;
+        *rng = stream;
+        Ok(Update {
+            skip,
+            vacant,
+            births,
+        })
+    }
+
+    pub(super) fn advance(
+        &mut self,
+        m: &Model,
+        owned: &mut Vec<Particle>,
+        rng: &mut Rng,
+        domain: Partition,
+        rank: usize,
+        mut block_team: Option<(u64, &mut dyn super::Exchange)>,
+    ) -> Result<()> {
+        let mut update = if self.owners.is_some() {
+            let (step, team) = block_team.as_mut().ok_or("missing edit exchange")?;
+            self.shared_edits(m, rng, *step, *team)?
+        } else {
+            self.sample(m, rng)?
+        };
         for (slot, skip) in self.slots.iter_mut().zip(&mut update.skip) {
             if !*skip {
                 *skip = m.change_state(slot.kind, &mut slot.states, rng);

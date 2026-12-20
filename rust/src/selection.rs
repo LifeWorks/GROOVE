@@ -17,15 +17,6 @@ impl<T> Selection<T> {
         }
     }
 
-    // The writer has already consumed the first draw of an isolated visit.
-    pub(crate) fn first(force: bool) -> Self {
-        Self {
-            force,
-            visits: 1,
-            picked: None,
-        }
-    }
-
     pub(crate) fn visits(&self) -> usize {
         self.visits
     }

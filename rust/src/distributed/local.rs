@@ -403,7 +403,7 @@ impl Simulation<'_> {
             && std::env::var("NERDSS_MPI_CONTACTS").as_deref() == Ok("1");
         let mut request = b"NRSI\x01".to_vec();
         if delegate {
-            request[4] = 3;
+            request[4] = 4;
         }
         put(&mut request, m.fingerprint);
         put(&mut request, end);

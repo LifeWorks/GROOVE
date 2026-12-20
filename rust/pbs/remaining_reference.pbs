@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N groove-refs
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+mkdir "$run/source"
+git archive HEAD Makefile include src EXEs | tar -x -C "$run/source"
+cp EXEs/nerdss.cpp "$run/source/EXEs/"
+(cd "$run/source";make -j4 serial CFLAGS="-O2 -ffp-contract=off" >../build.log 2>&1)
+cpp="$run/source/bin/nerdss"
+rc=0
+sha256sum "$cpp"
+for i in 17 65 66 69 71 72;do
+    file=$(awk -v n="$i" 'NR==n+2{print $1}' rust/reports/9df5cf2ce0dd/audit.tsv)
+    mkdir "$run/$i"
+    cp "$(dirname "$file")"/*.mol "$run/$i/"
+    sed -E '/^ *checkPoint *=/Id;s/^ *nItr *=.*/    nItr = 3\n    checkPoint = 1\n    RNGwrite = 1/I;s/^ *(trajWrite|timeWrite|restartWrite) *=.*/    \1 = 1/I' "$file" >"$run/$i/test.inp"
+    (cd "$run/$i";timeout 60 "$cpp" -f test.inp -s 123 >cpp.log 2>&1 && ls RESTARTS) || { echo "failed $i";rc=1; }
+done
+exit "$rc"
