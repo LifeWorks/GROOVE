@@ -105,6 +105,15 @@ impl Particle {
     ) -> Result<Self> {
         let t = &model.templates[kind];
         let size = model.size;
+        if t.fiber {
+            return Ok(Self {
+                id,
+                kind,
+                center: [size[0] * rng.uniform() - size[0] / 2., 0., 0.],
+                offsets: vec![[0.; 3]],
+                states: vec![0],
+            });
+        }
         if t.planar {
             let [x, y, z] = size;
             return Ok(Self {

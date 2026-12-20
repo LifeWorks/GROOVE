@@ -21,6 +21,7 @@ pub(crate) struct Template {
     pub dr: Vec3,
     pub check_overlap: bool,
     pub planar: bool,
+    pub fiber: bool,
     pub implicit: bool,
     pub transitions: Option<usize>,
     // The serial template records the width even when it has no table.
@@ -510,11 +511,14 @@ impl Template {
             }
             None
         };
+        let fiber = output_flag(
+            "isPromoter",
+            fields.remove("ispromoter").as_deref().unwrap_or("false"),
+        )?;
         require_disabled(
             &mut fields,
             &[
                 "isimplicitlipid",
-                "ispromoter",
                 "checkoverlap",
                 "counttransition",
                 "insidecompartment",
@@ -615,6 +619,7 @@ impl Template {
             dr,
             check_overlap,
             planar,
+            fiber,
             implicit,
             transitions,
             disabled_transition_size,
@@ -1064,6 +1069,24 @@ impl Model {
                 return Err("diffusion variance overflow".into());
             }
             templates.push(t);
+        }
+        if templates.iter().any(|t| t.fiber)
+            && (templates.len() != 2
+                || geometry.is_some()
+                || spherical
+                || boundary.is_some()
+                || doc.reactions.len() != 1
+                || !doc.reactions[0].expression.contains("<->")
+                || templates.iter().any(|t| {
+                    !t.fiber
+                        || t.copies != 1
+                        || t.implicit
+                        || t.planar
+                        || !t.sites[0].states.is_empty()
+                        || t.d != [t.d[0], 0., 0.]
+                }))
+        {
+            return Err("fiber support requires two stateless axial points and one reversible rule in a box".into());
         }
         let explicit =
             possible_plane && templates[0].planar && templates[0].sites[0].offset[2] > 0.;

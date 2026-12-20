@@ -45,6 +45,14 @@ impl Simulation<'_> {
             return Ok(());
         };
         self.validate_population(rule)?;
+        if self.model.templates[0].fiber
+            && self
+                .particles
+                .windows(2)
+                .any(|p| p[0].center[1..] != p[1].center[1..])
+        {
+            return Err("fiber partners must share a single x-axis line".into());
+        }
         if self.particles.iter().any(|p| {
             self.model.templates[p.kind].planar && p.center[2] != -0.5 * self.model.size[2]
         }) {
@@ -105,8 +113,13 @@ impl Simulation<'_> {
     fn retry_point(&mut self, before: &Self, i: usize) -> Result<()> {
         self.particles[i].center = before.particles[i].center;
         self.propose(i)?;
-        self.rng
-            .discard_retry_axes(self.model.templates[self.particles[i].kind].planar);
+        let t = &self.model.templates[self.particles[i].kind];
+        // The fiber sweep draws both immobile axes and all rotations.
+        if t.fiber {
+            self.rng.discard_fiber_retry_axes();
+        } else {
+            self.rng.discard_retry_axes(t.planar);
+        }
         Ok(())
     }
 
@@ -125,7 +138,12 @@ impl Simulation<'_> {
             if frozen[i] || contacts.is_empty() {
                 continue;
             }
-            for _ in 0..10 {
+            let attempts = if self.model.templates[0].fiber {
+                50
+            } else {
+                10
+            };
+            for _ in 0..attempts {
                 let mut overlaps = Vec::new();
                 for c in contacts {
                     let (a, b) = self.slots(c.a, c.b);
@@ -465,7 +483,7 @@ impl Simulation<'_> {
                 } else {
                     match kernel {
                         crate::pair::Kernel::Surface(k) => k.selection_encounter(c.distance, prior),
-                        crate::pair::Kernel::Bulk(k) => k.encounter(c.distance, prior),
+                        _ => kernel.encounter(c.distance, prior),
                     }
                 };
                 let Some(event) =

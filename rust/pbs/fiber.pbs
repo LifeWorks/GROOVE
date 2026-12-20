@@ -1,0 +1,20 @@
+#!/bin/bash
+#PBS -N groove-axial
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/fiber.pbs "$run/source"
+cp -R rust/src rust/tests "$run/source/rust/"
+cd "$run/source"
+find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+cargo test --offline --locked -j2 --lib --test fiber fiber_ -- --nocapture
+sha256sum --quiet -c "$run/manifest.sha256"

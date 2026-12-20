@@ -24,6 +24,9 @@ impl Model {
         }
     }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
+        if self.templates.iter().any(|t| t.fiber) {
+            return false;
+        }
         self.rules.pair.as_ref().is_some_and(|rules| {
             (!rules.population.active()
                 || (rules.serial_changes().is_empty()

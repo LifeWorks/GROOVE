@@ -1,4 +1,6 @@
-//! Radial 3D point-pair probabilities. Distances in nm, time in µs.
+//! Axial 1D and radial 3D point-pair probabilities. Distances in nm, time in µs.
+mod fiber;
+pub use fiber::PairKernel1D;
 mod surface;
 use crate::Result;
 use std::f64::consts::{FRAC_2_SQRT_PI, PI};
@@ -281,6 +283,7 @@ impl PairKernel3D {
 #[derive(Debug)]
 pub(crate) enum Kernel {
     Bulk(PairKernel3D),
+    Fiber(PairKernel1D),
     Surface(std::sync::Arc<crate::plane::Plane>),
 }
 
@@ -288,25 +291,33 @@ impl Kernel {
     pub fn cutoff(&self) -> f64 {
         match self {
             Self::Bulk(k) => k.cutoff(),
+            // The shared neighbor list uses a strict comparison.
+            Self::Fiber(k) => f64::from_bits(k.cutoff().to_bits() + 1),
             Self::Surface(k) => k.cutoff(),
         }
     }
     pub fn radius(&self) -> f64 {
         match self {
             Self::Bulk(k) => k.radius(),
+            Self::Fiber(k) => k.radius(),
             Self::Surface(k) => k.radius,
         }
     }
     pub fn weighted(&self, r: f64, w: f64) -> Result<Encounter> {
         match self {
             Self::Bulk(k) => k.weighted(r, w),
+            Self::Fiber(k) => k.weighted(r, w),
             Self::Surface(k) => k.weighted(r, w),
         }
     }
     pub fn encounter(&self, r: f64, prev: Option<Encounter>) -> Result<Option<Encounter>> {
         match self {
             Self::Bulk(k) => k.encounter(r, prev),
+            Self::Fiber(k) => k.encounter(r, prev),
             Self::Surface(k) => k.encounter(r, prev),
         }
     }
 }
+
+#[cfg(test)]
+mod fiber_tests;

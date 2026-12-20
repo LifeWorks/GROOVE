@@ -13,6 +13,15 @@ trap 'echo "exit=$?"' EXIT
 ulimit -c 0
 export LC_ALL=C
 git rev-parse HEAD
+if [[ -n ${REFERENCE_JOB:-} ]];then
+    prior="$PWD/target/pbs/$REFERENCE_JOB"
+    (cd "$prior/source";sha256sum --quiet -c "$prior/manifest.sha256")
+    cp -R "$prior/source" "$run/reference"
+    cp "$prior/kernel.tsv" "$run/"
+    sha256sum "$prior/source/bin/nerdss" "$run/reference/bin/nerdss"
+    exe="$run/reference/bin/nerdss"
+    fixture="$run/reference/rust/tests/fixtures/pair"
+else
 git archive HEAD include src EXEs Makefile rust/tests/fixtures/pair |tar -x -C "$run/source"
 cp rust/pbs/fiber_reference.{pbs,cpp} "$run/source"
 cd "$run/source"
@@ -34,8 +43,14 @@ g++ -std=c++11 -O2 -ffp-contract=off fiber_reference.cpp obj/reactions/{passocF_
 sha256sum --quiet -c "$run/manifest.sha256"
 exe="$run/source/bin/nerdss"
 fixture="$run/source/rust/tests/fixtures/pair"
+fi
 cd "$run"
-for rate in 1 25 988.19;do
+for rate in 1 25 988.19 release area;do
+    on=$rate off=0.0 steps=20 extra=""
+    case $rate in
+        release) on=988.19 off=10000000 steps=64 ;;
+        area) on=25 off=100000000 steps=64 extra="area3Dto1D = 1.25" ;;
+    esac
     for seed in 1 17 123 832;do
         mkdir "$rate-$seed"
         (
@@ -43,11 +58,11 @@ for rate in 1 25 988.19;do
             for name in A R; do
                 sed -E 's/^D +\=.*/D = [20.0,0.0,0.0]\nisPromoter = true/' "$fixture/$name.mol" >"$name.mol"
             done
-            sed -E "s/988.19/$rate/;s/nItr = 11/nItr = 21\\n    checkPoint = 1\\n    RNGwrite = 1/;s/99.15/0.0/" "$fixture/short.inp" >model.inp
+            sed -E "s/988.19/$on/;s/nItr = 11/nItr = $((steps+1))\\n    checkPoint = 1\\n    RNGwrite = 1/;s/99.15/$off\\n    $extra/" "$fixture/short.inp" >model.inp
             cp "$fixture/contact.txt" .
             timeout 30 "$exe" -f model.inp -c contact.txt -s "$seed" >stdout 2>stderr
             grep '^fiber ' stderr >trace
-            test -s RESTARTS/rng_state20
+            test -s RESTARTS/rng_state"$steps"
             head -1 trace
         )
     done

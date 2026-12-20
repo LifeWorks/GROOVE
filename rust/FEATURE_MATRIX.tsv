@@ -189,7 +189,7 @@ src/reactions/create_molecule_and_complex_from_transmission_rxn.cpp	8159fc9	M09	
 src/reactions/create_normMatrix.cpp	8159fc9	R03	verify	src/plane.rs,src/pair.rs	tests/pair.rs
 src/reactions/create_pirMatrix.cpp	8159fc9	R03	verify	src/plane.rs,src/pair.rs	tests/pair.rs
 src/reactions/create_survMatrix.cpp	8159fc9	R03	verify	src/plane.rs,src/pair.rs	tests/pair.rs
-src/reactions/determine_1D_bimolecular_reaction_probability.cpp	8159fc9	R01	missing	-	ARCHIVE_AUDIT_2026-12-19.md
+src/reactions/determine_1D_bimolecular_reaction_probability.cpp	8159fc9	R01	partial	src/pair/fiber.rs,src/binding.rs	src/pair/fiber_tests.rs
 src/reactions/determine_2D_bimolecular_reaction_probability.cpp	8159fc9	R03	verify	src/plane.rs,src/pair.rs	tests/pair.rs
 src/reactions/determine_2D_implicitlipid_reaction_probability.cpp	8159fc9	R08	partial	src/implicit.rs,src/reservoir.rs,src/pair/surface.rs	tests/surface.rs
 src/reactions/determine_3D_bimolecular_reaction_probability.cpp	8159fc9	R02	verify	src/pair.rs,src/binding.rs	tests/pair.rs
@@ -226,7 +226,7 @@ src/reactions/norm_function.cpp	8159fc9	R03	verify	src/plane.rs,src/pair.rs	test
 src/reactions/omega_rotation.cpp	8159fc9	R05	partial	src/angles.rs,src/rigid.rs,src/assembly.rs	tests/assembly.rs
 src/reactions/orient_crds_to_template.cpp	8159fc9	R05	partial	src/angles.rs,src/rigid.rs,src/assembly.rs	tests/assembly.rs
 src/reactions/passocF.cpp	8159fc9	R02	verify	src/pair.rs,src/binding.rs	tests/pair.rs
-src/reactions/passocF_1D.cpp	8159fc9	R01	missing	-	ARCHIVE_AUDIT_2026-12-19.md
+src/reactions/passocF_1D.cpp	8159fc9	R01	partial	src/pair/fiber.rs,src/binding.rs	src/pair/fiber_tests.rs
 src/reactions/perform_bimolecular_reactions.cpp	8159fc9	R04	partial	src/selection.rs,src/binding.rs,src/site_rules.rs,src/assembly.rs	tests/binding.rs
 src/reactions/perform_bimolecular_state_change.cpp	8159fc9	R07	partial	src/reaction.rs,src/site_rules.rs,src/assembly.rs	tests/coupled.rs
 src/reactions/perform_bimolecular_state_change_box.cpp	8159fc9	R07	partial	src/reaction.rs,src/site_rules.rs,src/assembly.rs	tests/coupled.rs
@@ -238,7 +238,7 @@ src/reactions/perform_transmission_reaction.cpp	8159fc9	M09	partial	src/compartm
 src/reactions/phi_rotation.cpp	8159fc9	R05	partial	src/angles.rs,src/rigid.rs,src/assembly.rs	tests/assembly.rs
 src/reactions/pir_function.cpp	8159fc9	R03	verify	src/plane.rs,src/pair.rs	tests/pair.rs
 src/reactions/pirr_pfree_ratio_psF.cpp	8159fc9	R02	verify	src/pair.rs,src/binding.rs	tests/pair.rs
-src/reactions/pirr_pfree_ratio_psF_1D.cpp	8159fc9	R01	missing	-	ARCHIVE_AUDIT_2026-12-19.md
+src/reactions/pirr_pfree_ratio_psF_1D.cpp	8159fc9	R01	partial	src/pair/fiber.rs,src/binding.rs	src/pair/fiber_tests.rs
 src/reactions/print_association_events.cpp	8159fc9	O03	verify	src/events.rs,src/transitions.rs	tests/bond_events.rs
 src/reactions/remove_empty_slots.cpp	8159fc9	R09	verify	src/simulation/population.rs,src/assembly/population.rs,src/turnover.rs	tests/turnover.rs
 src/reactions/requiresSignFlip.cpp	8159fc9	R05	partial	src/angles.rs,src/rigid.rs,src/assembly.rs	tests/assembly.rs
@@ -270,8 +270,8 @@ src/trajectory_functions/create_complex_propagation_vectors.cpp	8159fc9	M05	veri
 src/trajectory_functions/create_complex_propagation_vectors_on_sphere.cpp	8159fc9	M06	partial	src/sphere.rs,src/angles/rod.rs	tests/coupled.rs
 src/trajectory_functions/sweep_separation_complex_rot.cpp	8159fc9	R11	partial	src/assembly/cluster.rs,src/rigid.rs	reports/ea5cc6e5f4f2/README.md
 src/trajectory_functions/sweep_separation_complex_rot_box.cpp	8159fc9	R11	partial	src/assembly/cluster.rs,src/rigid.rs	reports/ea5cc6e5f4f2/README.md
-src/trajectory_functions/sweep_separation_complex_rot_fiber.cpp	8159fc9	R01	missing	-	ARCHIVE_AUDIT_2026-12-19.md
-src/trajectory_functions/sweep_separation_complex_rot_fiber_box.cpp	8159fc9	R01	missing	-	ARCHIVE_AUDIT_2026-12-19.md
+src/trajectory_functions/sweep_separation_complex_rot_fiber.cpp	8159fc9	R01	partial	src/pair/fiber.rs,src/binding.rs	src/pair/fiber_tests.rs
+src/trajectory_functions/sweep_separation_complex_rot_fiber_box.cpp	8159fc9	R01	partial	src/pair/fiber.rs,src/binding.rs	src/pair/fiber_tests.rs
 src/trajectory_functions/sweep_separation_complex_rot_memtest.cpp	8159fc9	R11	partial	src/assembly/cluster.rs,src/rigid.rs	reports/ea5cc6e5f4f2/README.md
 src/trajectory_functions/sweep_separation_complex_rot_memtest_box.cpp	8159fc9	R11	partial	src/assembly/cluster.rs,src/rigid.rs	reports/ea5cc6e5f4f2/README.md
 src/trajectory_functions/sweep_separation_complex_rot_memtest_cluster.cpp	8159fc9	R11	partial	src/assembly/cluster.rs,src/rigid.rs	reports/ea5cc6e5f4f2/README.md

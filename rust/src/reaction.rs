@@ -381,7 +381,7 @@ impl PairRules {
             t.sites.len() != 1
                 || t.sites[0].offset != [0.; 3]
                 || t.d[0] <= 0.
-                || (!t.planar && t.d != [t.d[0]; 3])
+                || (!t.planar && !t.fiber && t.d != [t.d[0]; 3])
                 || t.dr != [0.; 3]
                 || t.mass <= 0.
         }) {
@@ -590,7 +590,27 @@ impl PairRule {
         let off = probability(release, dt);
         let [first, second] = kinds.map(|k| &templates[k]);
         let mut conversion_length = 2. * sigma;
-        let kernel = if first.planar != second.planar {
+        let kernel = if first.fiber || second.fiber {
+            if macro_rates
+                || !first.fiber
+                || !second.fiber
+                || symmetric
+                || rate <= 0.
+                || sigma <= 0.
+            {
+                return Err("axial pairs require distinct promoters and intrinsic rates".into());
+            }
+            let area = fields
+                .remove("area3dto1d")
+                .as_deref()
+                .map(nonnegative)
+                .transpose()?
+                .unwrap_or(4. * std::f64::consts::PI * sigma * sigma);
+            if area <= 0. || !area.is_finite() || rate / area == 0. {
+                return Err("invalid fiber capture area".into());
+            }
+            crate::pair::Kernel::Fiber(crate::PairKernel1D::new(diffusion, dt, sigma, rate / area)?)
+        } else if first.planar != second.planar {
             if macro_rates {
                 return Err("mixed dimensions require intrinsic rates".into());
             }

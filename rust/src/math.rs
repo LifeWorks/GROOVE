@@ -85,6 +85,12 @@ impl Rng {
         }
     }
 
+    pub(crate) fn discard_fiber_retry_axes(&mut self) {
+        for _ in 0..5 {
+            self.polar();
+        }
+    }
+
     // Cluster retries use a Gaussian even on each frozen axis.
     pub(crate) fn cluster_displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
         d.map(|x| (2. * dt * x).sqrt() * self.gaussian())
