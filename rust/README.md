@@ -1,6 +1,10 @@
 # Native NERDSS in Rust
 
-The [execution plan](PLAN.md#current-execution-order-after-9at) follows
+See the [9ba results](reports/ea5cc6e5f4f2/README.md) and the
+[2026-12-19 archive audit](ARCHIVE_AUDIT_2026-12-19.md) for tested
+layouts, native recovery and limits of serial C++ exchange.
+
+The [execution plan](PLAN.md#current-execution-order-after-9ba) follows
 **Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
 The default build remains dependency-free and the existing MPI runner is
 available separately. The [optional Rayon adapter](rayon/README.md) uses a private

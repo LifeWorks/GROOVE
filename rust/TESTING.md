@@ -2964,3 +2964,93 @@ the 9az statistics. Confirm each job's `exit=0`, check `guard.tsv`
 against the corrected C++ binary and `replays.tsv` against historical
 controls. Keep separate Open MPI rank files for profiling. See
 [resident options](mpi/README.md#resident-motion-profiling).
+
+## Natural topology and long parallel comparisons
+
+[9ba evidence](reports/ea5cc6e5f4f2/README.md) can be checked with
+`bash rust/reports/ea5cc6e5f4f2/verify.sh`. Add `--local` for retained
+PBS files. The following jobs use the repository root, the original PBS
+file naming scheme and the kevlishvili queue. For exact source recovery
+use the solver commit named in the report. Use the existing job numbers
+only where those input directories are still available.
+
+### Geometry, topology and survival
+
+```bash
+qsub -q kevlishvili -v SOURCE_REV=ea5cc6e,FIRST_SEED=201,END_STEP=30000 rust/pbs/dense.pbs
+qsub -q kevlishvili -v SOURCE_REV=ea5cc6e,FIRST_SEED=241,GROW_RINGS=1,END_STEP=22000 rust/pbs/dense.pbs
+a=$(qsub -q kevlishvili -v FIRST_SEED=65,END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+b=$(qsub -q kevlishvili -v FIRST_SEED=81,END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+cohort=$(qsub -q kevlishvili -W depend=afterok:"$a":"$b" -v FIRST_JOB="$a",SECOND_JOB="$b" rust/pbs/cohort.pbs)
+qsub -q kevlishvili -W depend=afterok:"$a" -v LIFE_JOB="$a",FOLLOWUP=1 rust/pbs/anchor_window.pbs
+window=$(qsub -q kevlishvili -W depend=afterok:"$b" -v LIFE_JOB="$b",FOLLOWUP=1 rust/pbs/anchor_window.pbs)
+qsub -q kevlishvili -W depend=afterok:"$window":"$cohort" -v WINDOW_JOB="$window",FIRST_JOB="$a",SECOND_JOB="$b",COHORT_JOB="$cohort" rust/pbs/witness.pbs
+```
+
+The cohort script accepts two contiguous 16-seed blocks. The witness
+job targets the three particular steps observed at seeds 65–96. For
+other batches, select the source by seed and check the number of
+unique witnesses against the requested CPUs. Keep both sidecars per
+5,000-step boundary. A cohort without a completed loss needs no loss
+window. Never pool dense stress runs with the primary exposure.
+
+The private diagnostic build records a bit field for each update.
+Bit 0 indicates physical rollback, bits 1 and 2 indicate a retry by a
+mobile trimer at widths 29 and 31, bit 3 indicates other trimer retries,
+and bit 4 covers other retries. The bins also distinguish creation,
+deletion, maximum independent cycle count before the step and loss of a
+cycle edge with an alternative surviving path. Event rows preserve the
+first case per combination. Only the PBS source copy contains counters.
+The uninstrumented regression uses pre-update snapshots and checks both
+the outcome and its continuation.
+
+### Explicit-plane controls
+
+```bash
+raw=$(qsub -q kevlishvili -v LONG_JOB=315647.bcm11 rust/pbs/plane_extended.pbs)
+corrected=$(qsub -q kevlishvili -v GUARD=1,LONG_JOB=315647.bcm11 rust/pbs/plane_extended.pbs)
+qsub -q kevlishvili -W depend=afterok:"$raw":"$corrected" -v ORIGINAL_JOB="$raw",EXTENDED_JOB="$corrected",LATE_IMPORT=1 rust/pbs/plane_geometry.pbs
+qsub -q kevlishvili -W depend=afterok:"$corrected" -v EXTENDED_JOB="$corrected" rust/pbs/plane_checkpoints.pbs
+qsub -q kevlishvili -W depend=afterok:"$raw" -v LONG_JOB="$raw" rust/pbs/plane_fork.pbs
+```
+
+The stock driver uses 8159fc9. GUARD replaces associate_box.cpp and
+determine_2D_bimolecular_reaction_probability.cpp. For the intermediate
+pose-only control use GUARD=1,HISTORY=0 and omit LATE_IMPORT. That
+historical input contains a negative weight at step 180. LATE_IMPORT=1
+also compares a direct 180-to-200 restart to the longer Rust trajectory
+and the final C++ RNG. The grid job checks all 27 intermediate imports
+from 20 through 180. Inspect imports.tsv for individual failures.
+Both builds add binary coordinate probes before printing. The probe
+counts 46,400 rows per frame and requires a repeated last frame to be
+identical. Each Rust import starts at 20. The first compared frame is
+the imported state. The three-seed total is 543 frames and 27 later
+RNG samples. To repeat only the Rust leg use RAW_JOB with the original
+or corrected job number. The fork trace uses the selected C++ source for association and records
+attempted joins, sweep draws and Rust post-sweep rejections. Use
+`LONG_JOB="$corrected",CASES=989:160:185,TRACE_STEP=184` for the late
+window. To reproduce the missing visit in 315999 use the pre-projection
+Rust sources at `ea5cc6e` and the pose-only 315993 reference. Keep the
+current trace script for that comparison.
+Scratch from the historical failure contains complete stock data.
+Recreating the original Rust failure requires the older solver.
+
+### Parallel and archive tests
+
+```bash
+qsub -q kevlishvili -l walltime=00:25:00 -v REVISION=0b7e177bda64f4b0aea683e86cd902e5b446d3c5 rust/pbs/validation.pbs
+qsub -q kevlishvili rust/pbs/serial_offline.pbs
+qsub -q kevlishvili -l walltime=00:20:00 rust/pbs/mpi.pbs
+qsub -q kevlishvili rust/pbs/rayon.pbs
+hybrid=$(qsub -q kevlishvili rust/pbs/hybrid.pbs)
+qsub -q kevlishvili -W depend=afterok:"$hybrid" -v HYBRID_JOB="$hybrid",LONG_PROFILE=1,STEPS=384 rust/pbs/resident_profile.pbs
+qsub -q kevlishvili -W depend=afterok:"$hybrid" -v HYBRID_JOB="$hybrid" rust/pbs/decisions.pbs
+qsub -q kevlishvili -W depend=afterok:"$hybrid" -v HYBRID_JOB="$hybrid" rust/pbs/archive_audit.pbs
+```
+
+The timing job compares all files and uses three repetitions per
+configuration. The contact job requires six independent decisions on
+the first update, retaining two competing pairs for the writer. The
+[archive table](ARCHIVE_AUDIT_2026-12-19.md) records model rejection
+separately from job failure. Check speedups on the target machine
+before choosing an execution path.

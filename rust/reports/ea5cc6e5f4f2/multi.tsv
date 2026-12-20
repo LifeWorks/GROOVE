@@ -1,0 +1,9 @@
+case seed crossings mode tx1_nm order xyz count rng
+outside3 15 2 fresh 1.9539925233402755e-14 - - - -
+outside3 15 2 reload 1.9539925233402755e-14 - - - -
+outside3 106 3 fresh 0.0 - - - -
+outside3 106 3 reload 0.0 - - - -
+inside3 12 2 fresh 1.9539925233402755e-14 - - - -
+inside3 12 2 reload 1.9539925233402755e-14 - - - -
+inside3 74 3 fresh 0.0 - - - -
+inside3 74 3 reload 0.0 - - - -

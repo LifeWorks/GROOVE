@@ -1,0 +1,97 @@
+#!/bin/bash
+#PBS -N groove-v16grid
+#PBS -l select=1:ncpus=3:mem=8gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+source="$root/${EXTENDED_JOB:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C
+test "$(tail -1 "$source/job.log")" = exit=0
+cp rust/pbs/plane_checkpoints.pbs "$run/"
+git rev-parse HEAD
+cd "$run"
+python3 -Bu - "$source" <<'PY'
+from array import array
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import subprocess, shutil, sys, math
+
+source = Path(sys.argv[1])
+exe = source / "cargo/release/nerdss-rs"
+axes = 46400 * 3
+
+
+def frame(f):
+    n = int(f.readline())
+    step = int(f.readline().split()[-1])
+    assert n == 46400
+    lines = [f.readline() for _ in range(n)]
+    assert all(lines)
+    return step, lines
+
+
+def raw(f):
+    data = array("d")
+    data.fromfile(f, axes)
+    return data
+
+
+def compare(seed):
+    ref = source / str(seed)
+    rows = []
+    with (ref / "cpp.bin").open("rb") as a, (ref / "DATA/trajectory.xyz").open("rb") as xyz:
+        for i in range(182):
+            t, lines = frame(xyz)
+            assert t == i
+            if i < 20 or i % 20:
+                continue
+            d = Path(f"{seed}-{i}")
+            d.mkdir()
+            for p in [ref / "cpp.inp", *ref.glob("*.mol")]:
+                shutil.copy(p, d)
+            args = [exe, "-f", "cpp.inp", "--serial-neighbors", "--out", "rs",
+                    "--import-cpp", ref / f"RESTARTS/restart{i}.dat",
+                    "--cpp-rng", ref / f"RESTARTS/rng_state{i}", "--until", str(i+1)]
+            with (d / "read.log").open("w") as out:
+                rc = subprocess.run(args, cwd=d, stdout=out, stderr=out).returncode
+            if rc:
+                print(seed, i, (d / "read.log").read_text().splitlines()[-1])
+                rows.append((seed, i, rc, "-", "-", "-", "-"))
+                continue
+            a.seek(i * axes * 8)
+            differences = []
+            with (d / "rs.bin").open("rb") as b:
+                for _ in range(2):
+                    delta = [abs(x-y) for x, y in zip(raw(a), raw(b))]
+                    assert all(map(math.isfinite, delta))
+                    differences.append(max(delta))
+                assert not b.read(1)
+            with (d / "rs/trajectory.xyz").open("rb") as output:
+                start, current = frame(output)
+                end, following = frame(output)
+                assert start == i and end == i+1 and not output.read(1)
+            next_offset = xyz.tell()
+            # Compare the next step without retaining another copy of the trajectory.
+            after, expected = frame(xyz)
+            assert after == i+1
+            rows.append((seed, i, 0, int(current == lines), int(following == expected), *differences))
+            # Resume the main scan after the frame consumed above.
+            xyz.seek(next_offset)
+    return rows
+
+
+with ThreadPoolExecutor(3) as pool, open("imports.tsv", "w") as out:
+    print("seed step error current next current_nm next_nm", file=out)
+    for rows in pool.map(compare, (123, 321, 989)):
+        assert len(rows) == 9
+        for row in rows:
+            print(*row, file=out)
+            print(*row)
+PY

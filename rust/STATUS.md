@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前恢复点为 **9az**，求解器 `16a045d51067`。先读[阶段报告](reports/16a045d51067/README.md)、[恢复操作](#9az-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。本阶段 PBS 作业已结束。重计算、完整回归和计时都提交 PBS。
+当前恢复点为 **9ba**，主提交 `ea5cc6e5f4f2`，v16 修正 `0b7e177bda64`。先读[核验报告](reports/ea5cc6e5f4f2/README.md)、[存档审查](ARCHIVE_AUDIT_2026-12-19.md)、[恢复操作](#9ba-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。
+
+此前为 **9az**，求解器 `16a045d51067`。先读[阶段报告](reports/16a045d51067/README.md)、[恢复操作](#9az-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。本阶段 PBS 作业已结束。重计算、完整回归和计时都提交 PBS。
 
 此前为 **9ay**，求解器 `482cb62c75ac`。先读[阶段报告](reports/482cb62c75ac/README.md)、[恢复操作](#9ay-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。本阶段所有 PBS 作业均已结束。
 
@@ -19,7 +21,7 @@ git status --short --branch -uall
 git log -3 --oneline
 qstat -u fengs
 cat rust/PLAN.md rust/STATUS.md
-bash rust/reports/16a045d51067/verify.sh --local
+bash rust/reports/ea5cc6e5f4f2/verify.sh --local
 cargo test --locked --offline -j1 --test coupled compartment:: -- --test-threads=1
 python3 -B rust/pbs/test_five_type.py
 cargo test --locked --offline -j1 --test coupled serial_explicit_plane -- --test-threads=1
@@ -1030,3 +1032,19 @@ PBS 临时目录过期时去掉 `--local`，重新生成数据见[作业命令](
 3. 315911、315912、315935、315924、315928 为 33–64 号种子、每条 80,000 步。8 次整粒子脱附重放成功，种子 34 长区间已固定。315925 缺观测，不参与汇总。从种子 65 开始，保存每 5,000 步的 `.ages` 和 `.rsdat`，新批次分析时调整 `cohort.pbs` 和汇总脚本的种子范围。继续找自然双环和宽度 29、31 的三成员直接重试。
 4. 原生单环、构造双环断裂和再闭合已回归。C++ #45、#46 已修正，315941 多粒子跨越和 315942 原单粒子跨越各 8 项，315947 放置顺序测试通过。
 5. 315931–315933、315945 通过 MPI、Rayon、离线及混合回归，315950 归档 540 项通过。315936、315938 的 #47 和 315948 的 #48 已修复并由 315953 复验。跨节点计时 27 次及 315955 启动对照 24 次完成。`NERDSS_MPI_POLAR` 默认关闭。继续减掉重复前缀推进及本地抽样，分发无冲突接触决策。将启动、初始分发、写入和同步等待分开测量。
+
+## 9ba 恢复点
+
+2026-12-19。主提交 `ea5cc6e5f4f2`，v16 修正 `0b7e177bda64`。见[本阶段报告](reports/ea5cc6e5f4f2/README.md)、[审查清单](ARCHIVE_AUDIT_2026-12-19.md)和[PBS 参数](TESTING.md#natural-topology-and-long-parallel-comparisons)。脚本从仓库根目录运行。作业 ID 均带 `.bcm11` 后缀。
+
+```bash
+git status --short --branch
+git log -3 --oneline
+qstat -u fengs
+bash rust/reports/ea5cc6e5f4f2/verify.sh --local
+```
+
+- 315958、315959 为第 65–96 号种子原始队列。315961 统计，315970、315971 复跑完整脱附，315977 复现自然三成员重试。下一批从 97、113 起各跑 16 个种子，保持步长、解离率、粒子生成率和 80,000 步随访一致。保留同一步 `.ages` 与 `.rsdat`。切勿将 315963、315967 的密集及成环组并入寿命样本。
+- 315960 保留历史 C++ 原始数据，Rust 在第 167 步失败。315968 只复用 C++，315982、315993、315999 和 316000 为中间诊断组。316001 为两项 C++ 修正加投影搜索的三种子对照。316002 验证第 166 步原生分段和第 180 步 C++ 存档续跑至 200。316010 复核 27 份中间存档的导入与单步恢复。原版、只修几何、再修存活记录的存档应分开。继续用同一作业的模型和 GSL 文件。历史负权重与离面坐标不得作为有效恢复点。
+- 315965 为 384 步跨节点计时。316003 归档回归 545 项，316004 Rayon 25 个模型，316005 MPI 23 个模型，316006 混合 21 项及返回 MPI 7 项，316007 库存审查，316008 独立决策，316009 离线串行。跨节点测速固定 ID 分块和独立接触均默认关闭。
+- 下一轮按 [PLAN](PLAN.md#next-serial-checkpoint-tests) 处理自然再闭环、更多独立样本、尚未覆盖的存档和带反应模型的并行瓶颈。保留串行、Rayon 和 MPI 模式，所有重计算继续走 PBS。新确认的 bug 逐项登记，保留首次分叉证据。

@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9az
+## Current execution order after 9ba
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -184,17 +184,25 @@ driver. It adds fused rings, simultaneous compartment events, 32 more
 independent seeds and opt-in distributed motion diagnostics. See the
 [PBS recipes](TESTING.md#cluster-guard-and-motion-profile).
 
-1. Exercise crowded placements across adjacent cells, including retries,
-   event-log consistency and rollback with changing populations. Compare
-   long v16 trajectories at full precision with additional seeds.
-2. Extend independent low-release follow-up from seed 65. Keep natural
-   and constructed topologies separate. Look for direct trimer retries at
-   widths 29 and 31 and natural fused-ring openings. Preserve age sidecars.
-3. Reduce duplicate prefix generation and rank-local mask replay. Move
-   independent contact decisions off rank zero, retaining ordered conflict
-   resolution. Measure initialization, I/O and collective waiting separately.
-4. Audit remaining C++ model features, unsupported archives and package
-   compatibility before a production release.
+[Stage 9ba](reports/ea5cc6e5f4f2/README.md) adds 32 independent seeds,
+dense rollback and natural trimer and ring witnesses, longer v16 probes,
+distributed motion blocks, isolated contacts and the
+[archive audit](ARCHIVE_AUDIT_2026-12-19.md).
+
+1. Extend full-precision plane comparisons across more restart positions,
+   tracking candidate lists, ordered draws and geometry separately. Keep
+   the historical executable and corrected reference results separate.
+2. Continue the unchanged low-release model at seeds 97–128. Retain age
+   sidecars and summarize by seed before pooling. Reproduce a natural
+   second ring closure after an opening and test repeated topology changes
+   during rollback. Compare dense trajectories against a safe C++ control.
+3. Prioritize v7, v9 and remaining v14 exchange refusals. Add historical
+   v1/v3 files plus v11–v13 and v23 witnesses outside the default audit.
+   Exercise the actual C++ reader for each proposed exchange class.
+4. Extend block motion to heterogeneous populations and reduce the writer
+   prefix cost. Batch isolated contact decisions where draw order permits.
+   Measure startup and communication on reactive multi-node cases before
+   changing any defaults. Preserve grouped and conflict fallbacks.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed

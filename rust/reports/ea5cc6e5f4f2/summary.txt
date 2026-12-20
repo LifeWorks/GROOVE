@@ -1,0 +1,58 @@
+Complete lifetimes in steps [((67, 77777, 77773, 4), 1), ((70, 10574, 10567, 7), 1), ((71, 74321, 36268, 38053), 1), ((84, 65715, 65708, 7), 1), ((91, 70437, 12690, 57747), 1), ((94, 76517, 2016, 74501), 1), ((95, 32785, 2604, 30181), 1)]
+Eligible, births, deaths 1769617 462111 457778
+Group steps [(1, 97643142), (2, 20612199), (3, 6854508), (4, 2595892), (5, 957173), (6, 362589), (7, 119802), (8, 48816), (9, 32247), (10, 7314)]
+0 mean live and attached 10.338 9.643 live p05 p50 p95 max 2 10 21 32
+1 mean live and attached 27.429 26.738 live p05 p50 p95 max 17 27 40 50
+2 mean live and attached 45.209 44.517 live p05 p50 p95 max 33 45 58 69
+3 mean live and attached 61.471 60.777 live p05 p50 p95 max 49 61 76 89
+4 mean live and attached 78.325 77.632 live p05 p50 p95 max 65 78 95 108
+5 mean live and attached 95.128 94.441 live p05 p50 p95 max 77 95 114 129
+6 mean live and attached 111.353 110.669 live p05 p50 p95 max 93 112 133 145
+7 mean live and attached 128.15 127.454 live p05 p50 p95 max 107 129 148 158
+age events censored 7 4347
+Pooled Kaplan-Meier median (steps) None
+site events censored 103104 12997
+Pooled Kaplan-Meier median (steps) 3499
+dense.txt updates 480000 saved 37 [('rollback', 42), ('rollback_birth_death', 10), ('rollback_birth_death_trimer', 4), ('width31', 3)]
+growth.txt updates 352000 saved 46 [('lost_cycle_edge', 20), ('multiple_cycles', 5902), ('rollback', 21), ('rollback_birth_death', 1), ('width31', 1)]
+check 83
+native 77
+export 47
+import 47
+v 2 writes/native/export/read 2 2 2 2
+v 4 writes/native/export/read 8 8 6 6
+v 5 writes/native/export/read 4 4 4 4
+v 6 writes/native/export/read 3 3 3 3
+v 7 writes/native/export/read 12 11 0 0
+v 8 writes/native/export/read 9 9 9 9
+v 9 writes/native/export/read 7 7 0 0
+v 10 writes/native/export/read 6 6 6 6
+v 14 writes/native/export/read 15 15 9 9
+v 15 writes/native/export/read 3 3 3 3
+v 16 writes/native/export/read 2 2 2 2
+v 17 writes/native/export/read 1 1 1 1
+v 18 writes/native/export/read 1 1 0 0
+v 19 writes/native/export/read 1 1 0 0
+v 20 writes/native/export/read 1 1 0 0
+v 21 writes/native/export/read 1 1 0 0
+v 22 writes/native/export/read 2 2 2 2
+width/sweeps/retries 29 524 4
+width/sweeps/retries 30 28 0
+width/sweeps/retries 31 1112 49
+odd trimer retries [((70, 69817), 1), ((78, 70743), 1), ((87, 52558), 2)]
+largest mover three 35317
+isolated decisions in 12 runs 84
+baseline.tsv 123 different frames 6 first [195] different RNG 1 first [200] peak 36.07352370719537 different axes 5350376
+baseline.tsv 321 different frames 158 first [43] different RNG 8 first [60] peak 133.1748068147218 different axes 15839583
+baseline.tsv 989 different frames 145 first [56] different RNG 8 first [60] peak 128.1544008650643 different axes 14792591
+guarded.tsv 123 different frames 0 first [] different RNG 0 first [] peak 1.8189894035458565e-12 different axes 5098871
+guarded.tsv 321 different frames 0 first [] different RNG 0 first [] peak 1.9824142327706795e-12 different axes 5106400
+guarded.tsv 989 different frames 17 first [184] different RNG 1 first [200] peak 45.50460007133209 different axes 6035190
+projected.tsv 123 different frames 0 first [] different RNG 0 first [] peak 1.8189894035458565e-12 different axes 5098871
+projected.tsv 321 different frames 0 first [] different RNG 0 first [] peak 1.9824142327706795e-12 different axes 5106400
+projected.tsv 989 different frames 0 first [] different RNG 0 first [] peak 5.9543481256696396e-12 different axes 5119182
+precision.tsv 123 different frames 0 first [] different RNG 0 first [] peak 1.8189894035458565e-12 different axes 5098871
+precision.tsv 321 different frames 0 first [] different RNG 0 first [] peak 1.9824142327706795e-12 different axes 5106400
+precision.tsv 989 different frames 0 first [] different RNG 0 first [] peak 5.9543481256696396e-12 different axes 5119182
+27 imports current_nm 1.7763568394002505e-15
+27 imports next_nm 8.171241461241152e-14

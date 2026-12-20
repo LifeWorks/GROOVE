@@ -6,6 +6,19 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+The [9ba evidence](reports/ea5cc6e5f4f2/README.md) includes recovered
+natural cycle breaks, collision retries with simultaneous population edits,
+longer three-seed plane controls and optional distributed decisions.
+The [archive audit](ARCHIVE_AUDIT_2026-12-19.md) separates native
+continuation, Rust exchange through C++ files and C++ executable comparisons.
+An old C++ run can contain a lipid displaced from its plane after joining
+sites at incompatible heights. Keep such files separate from valid resumes.
+The corrected reference counts an impossible planar pose in the geometry
+bin and drops reweighting history for a certain encounter. Older invalid
+weights still fail validation. Rust now supplements the 3D candidate
+list for anchored endpoints within the xy disk. This affects selection
+and RNG consumption while leaving the 3D exclusion tests in place.
+
 The [9az compatibility results](reports/16a045d51067/README.md) compare
 all eleven paired trajectories with a corrected serial C++ driver and
 preserve the three divergences from the original driver. All 150 printed

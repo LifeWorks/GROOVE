@@ -1,0 +1,280 @@
+reference_path	change	inspect_rust_src	review_area
+EXEs/nerdss.cpp	modified	main.rs,cli.rs,simulation.rs	EXEs
+EXEs/nerdss_mpi.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+include/boundary_conditions/reflect_functions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Cluster.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Coord.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_MDTimer.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Membrane.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_MolTemplate.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Molecule_Complex.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Observable.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Parameters.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Quat.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Rxns.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_SimulVolume.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_Vector.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_bngl_parser.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/class_copyCounters.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/classes/mpi_functions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/debug/debug.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/error/error.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/error_handling.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/io/io.hpp	modified	lib.rs,input.rs,simulation.rs	include
+include/json.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/macro.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/math/Faddeeva.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/math/constants.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/math/math_functions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/math/matrix.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/math/rand_gsl.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/mpi/mpi_function.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/parser/parser_functions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/reactions/association/association.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/reactions/association/functions_for_spherical_system.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/reactions/bimolecular/2D_reaction_table_functions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/reactions/bimolecular/bimolecular_reactions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/reactions/implicitlipid/implicitlipid_reactions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/reactions/shared_reaction_functions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/reactions/unimolecular/unimolecular_reactions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/split.cpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/system_setup/system_setup.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/tracing.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+include/trajectory_functions/trajectory_functions.hpp	unchanged	lib.rs,input.rs,simulation.rs	include
+src/boundary_conditions/check_if_spans.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/check_if_spans_box.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/check_if_spans_sphere.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_complex_compartment.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_complex_rad_rot.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_complex_rad_rot_box.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_complex_rad_rot_sphere.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_check_span.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_check_span_box.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_check_span_sphere.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_complex_compartment.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_complex_rad_rot.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_complex_rad_rot_box.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_complex_rad_rot_nocheck.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_complex_rad_rot_nocheck_box.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_complex_rad_rot_nocheck_sphere.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_complex_rad_rot_sphere.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_tmp_crds.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_tmp_crds_box.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_tmp_crds_compartment.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/boundary_conditions/reflect_traj_tmp_crds_sphere.cpp	unchanged	rigid.rs,sphere.rs,compartment.rs	boundary_conditions
+src/classes/class_Cluster.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_Coord.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_MDTimer.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_MolTemplate.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_Molecule_Complex.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_Observable.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_Parameters.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_Quat.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_Rxns.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_SimulVolume.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_Vector.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/class_bngl_parser_functions.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/classes/mpi_functions.cpp	unchanged	complex.rs,rigid.rs,simulation.rs	classes
+src/debug/debug.cpp	unchanged	cli.rs,output.rs	debug
+src/debug/debug_molecule_complex_missmatch.cpp	unchanged	cli.rs,output.rs	debug
+src/debug/write_debug_information.cpp	unchanged	cli.rs,output.rs	debug
+src/error/error.cpp	unchanged	lib.rs,cli.rs	error
+src/io/compartment_restart.hpp	added	checkpoint.rs,legacy.rs,export.rs	serial exchange and TX1
+src/io/eye_candy.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/init_NboundPairs.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/init_counterCopyNums.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/init_print_dimers.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/init_speciesFile.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/print_complex_hist.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/print_dimers.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/print_system_information.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/read_restart.cpp	modified	checkpoint.rs,legacy.rs,export.rs	serial exchange and TX1
+src/io/write_NboundPairs.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_all_species.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_bonded_complex_json.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_complex_components.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_complex_crds.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_crds.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_observables.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_pdb.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_psf.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_restart.cpp	modified	checkpoint.rs,legacy.rs,export.rs	serial exchange and TX1
+src/io/write_timestep_information.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_traj.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_transition.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_xyz.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_xyz_assoc.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io/write_xyz_assoc_cout.cpp	unchanged	output.rs,events.rs,transitions.rs	io
+src/io_mpi/merge_outputs.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/io_mpi/print_complex_hist.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/io_mpi/write_all_species.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/io_mpi/write_output.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/io_mpi/write_pdb.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/math/Faddeeva.cpp	unchanged	math.rs,gsl.rs	math
+src/math/math_functions.cpp	unchanged	math.rs,gsl.rs	math
+src/math/matrix_functions.cpp	unchanged	math.rs,gsl.rs	math
+src/math/rand_gsl.cpp	unchanged	math.rs,gsl.rs	math
+src/mpi/check_molecule_coordinates.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/mpi/delete_disappeared.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/mpi/deserialize.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/mpi/id_index.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/mpi/prepare.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/mpi/send_receive.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/mpi/serialize.cpp	unchanged	distributed.rs,output.rs	MPI wire format and per-rank outputs
+src/parser/areSameExceptState.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/check_for_state_change.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/check_for_valid_states.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/create_conjugate_reaction_itrs.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/determine_bound_iface_index.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/determine_iface_indices.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/display_all_MolTemplates.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/display_all_reactions.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_command.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_input.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_input_array.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_input_for_a_new_simulation.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_input_for_a_restart_simulation.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_input_for_add_file.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_molFile.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_molecule_bngl.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_observable.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_reaction.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/parse_states.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/populate_reaction_lists.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/read_bonds.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/read_boolean.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/read_internal_coordinates.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/remove_comment.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/parser/write_mol_iface.cpp	unchanged	input.rs,reaction.rs,site_rules.rs	parser
+src/reactions/DDpirr_pfree_ratio_ps.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/angleSignIsCorrect.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/areParallel.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/areSameAngle.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/associate.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/associate_ImplicitLipid.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/associate_ImplicitLipid_box.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/associate_ImplicitLipid_sphere.cpp	unchanged	sphere.rs,rigid.rs	surface transport
+src/reactions/associate_box.cpp	modified	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/associate_sphere.cpp	unchanged	sphere.rs,rigid.rs	surface transport
+src/reactions/break_interaction.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/break_interaction_implicitlipid.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/calc_angular_displacement.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/calc_one_angular_displacement.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/calc_pirr.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/calculate_omega.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/calculate_phi.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/check_bases.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/check_bimolecular_reactions.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/check_compartment_reaction.cpp	unchanged	compartment.rs	crossings and boundary rejection
+src/reactions/check_dissociation.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/check_dissociation_implicitlipid.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/check_for_structure_overlap.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/check_for_structure_overlap_system.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/check_for_unimolecular_reactions.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/check_for_unimolecular_reactions_population.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/check_for_unimolstatechange_reactions.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/check_for_zeroth_order_creation.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/check_implicit_reactions.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/check_overlap.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/check_perform_zeroth_first_order_reactions.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/com_of_two_tmp_complexes.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/conservedMags.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/conservedRigid.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/correct_structutre.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/create_DDMatrices.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/create_arbitrary_vector.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/create_molecule_and_complex_from_rxn.cpp	modified	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/create_molecule_and_complex_from_transmission_rxn.cpp	modified	compartment.rs	crossings and boundary rejection
+src/reactions/create_normMatrix.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/create_pirMatrix.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/create_survMatrix.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/determine_1D_bimolecular_reaction_probability.cpp	unchanged	input.rs,pair.rs	fiber geometry and 1D kinetics
+src/reactions/determine_2D_bimolecular_reaction_probability.cpp	modified	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/determine_2D_implicitlipid_reaction_probability.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/determine_3D_bimolecular_reaction_probability.cpp	unchanged	pair.rs,binding.rs	bulk encounters
+src/reactions/determine_3D_implicitlipid_reaction_probability.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/determine_entering_compartment_probability.cpp	unchanged	compartment.rs	crossings and boundary rejection
+src/reactions/determine_exiting_compartment_probability.cpp	unchanged	compartment.rs	crossings and boundary rejection
+src/reactions/determine_if_reaction_occurs.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/determine_normal.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/determine_parent_complex.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/determine_parent_complex_IL.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/determine_rotation_angles.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/evaluate_binding_within_complex.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/find_reaction_rate_state.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/find_which_reaction.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/find_which_state_change_reaction.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/functions_for_spherical_system.cpp	unchanged	sphere.rs,rigid.rs	surface transport
+src/reactions/functions_implicitlipid.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/get_distance.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/get_distance_to_surface.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/get_geodesic_distance.cpp	unchanged	sphere.rs,rigid.rs	surface transport
+src/reactions/get_prevNorm.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/get_prevSurv.cpp	unchanged	plane.rs,assembly.rs	planar quadrature and history
+src/reactions/hasIntangibles.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/init_association_events.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/initialize_molecule_after_reaction.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/initialize_molecule_after_transmission_reaction.cpp	modified	compartment.rs	crossings and boundary rejection
+src/reactions/integrator.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/isReactant.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/measure_complex_displacement.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/measure_overlap_free_protein_interfaces.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/measure_overlap_protein_interfaces.cpp	unchanged	assembly.rs,angles.rs,rigid.rs	association geometry and exclusion
+src/reactions/measure_separations_to_identify_possible_reactions.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/norm_function.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/omega_rotation.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/orient_crds_to_template.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/passocF.cpp	unchanged	pair.rs,binding.rs	bulk encounters
+src/reactions/passocF_1D.cpp	unchanged	input.rs,pair.rs	fiber geometry and 1D kinetics
+src/reactions/perform_bimolecular_reactions.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/perform_bimolecular_state_change.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/perform_bimolecular_state_change_box.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/perform_bimolecular_state_change_sphere.cpp	unchanged	sphere.rs,rigid.rs	surface transport
+src/reactions/perform_implicitlipid_state_change.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/perform_implicitlipid_state_change_box.cpp	unchanged	implicit.rs,reservoir.rs	reservoir occupancy
+src/reactions/perform_implicitlipid_state_change_sphere.cpp	unchanged	sphere.rs,rigid.rs	surface transport
+src/reactions/perform_transmission_reaction.cpp	modified	compartment.rs	crossings and boundary rejection
+src/reactions/phi_rotation.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/pir_function.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/pirr_pfree_ratio_psF.cpp	unchanged	pair.rs,binding.rs	bulk encounters
+src/reactions/pirr_pfree_ratio_psF_1D.cpp	unchanged	input.rs,pair.rs	fiber geometry and 1D kinetics
+src/reactions/print_association_events.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/remove_empty_slots.cpp	unchanged	turnover.rs,site_rules.rs,simulation.rs	state and population changes
+src/reactions/requiresSignFlip.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/reverse_rotation.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/rotate.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/save_mem_orientation.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/size_lookup.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/subtract_off_com_position.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/survival_function.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/theta_rotation.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/track_association_events.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/transform.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/update_Nboundpairs.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/reactions/update_complex_tmp_com_crds.cpp	unchanged	reaction.rs,assembly.rs,site_rules.rs	reactions
+src/system_setup/areInVicinity.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/are_molecules_in_vicinity.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/determine_shape_molecule.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/generate_coordinates.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/generate_coordinates_for_restart.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/initialize_complex.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/initialize_molecule.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/initialize_parameters_for_implicitlipid_and_compartment_model.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/initialize_states.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/set_exclude_volume_bound.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/system_setup/set_rMaxLimit.cpp	unchanged	placement.rs,coordinates.rs,spatial.rs	system_setup
+src/trajectory_functions/calculate_update_position_interface.cpp	unchanged	rigid.rs,simulation.rs,assembly/cluster.rs	trajectory_functions
+src/trajectory_functions/clear_reweight_vecs.cpp	unchanged	rigid.rs,simulation.rs,assembly/cluster.rs	trajectory_functions
+src/trajectory_functions/create_complex_propagation_vectors.cpp	modified	rigid.rs,simulation.rs,assembly/cluster.rs	trajectory_functions
+src/trajectory_functions/create_complex_propagation_vectors_on_sphere.cpp	unchanged	sphere.rs,rigid.rs	surface transport
+src/trajectory_functions/sweep_separation_complex_rot.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_box.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_fiber.cpp	unchanged	input.rs,pair.rs	fiber geometry and 1D kinetics
+src/trajectory_functions/sweep_separation_complex_rot_fiber_box.cpp	unchanged	input.rs,pair.rs	fiber geometry and 1D kinetics
+src/trajectory_functions/sweep_separation_complex_rot_memtest.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_memtest_box.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_memtest_cluster.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_memtest_cluster_box.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_memtest_cluster_sphere.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_memtest_sphere.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
+src/trajectory_functions/sweep_separation_complex_rot_sphere.cpp	unchanged	assembly/cluster.rs,rigid.rs	sweep ordering and rollback
