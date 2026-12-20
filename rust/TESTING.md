@@ -3054,3 +3054,48 @@ the first update, retaining two competing pairs for the writer. The
 [archive table](ARCHIVE_AUDIT_2026-12-19.md) records model rejection
 separately from job failure. Check speedups on the target machine
 before choosing an execution path.
+
+### Repeated closures, growth and reactive MPI
+
+See [stage 9bb](reports/9df5cf2ce0dd/README.md). From the repository
+root, verify saved results with `bash rust/reports/9df5cf2ce0dd/verify.sh`.
+Use `--local` to compare with the original PBS workspace as well.
+For a fresh run, keep the source checkout unchanged until each job
+has taken its snapshot. Submit builds and simulation work to PBS.
+
+```bash
+a=$(qsub -q kevlishvili -v FIRST_SEED=97,END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+b=$(qsub -q kevlishvili -v FIRST_SEED=113,END_STEP=80000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+qsub -q kevlishvili -W depend=afterok:"$a":"$b" -v FIRST_JOB="$a",SECOND_JOB="$b" rust/pbs/cohort.pbs
+qsub -q kevlishvili -W depend=afterok:"$a" -v LIFE_JOB="$a",FOLLOWUP=1 rust/pbs/anchor_window.pbs
+dense=$(qsub -q kevlishvili -v SOURCE_REV=ea5cc6e,FIRST_SEED=241,GROW_RINGS=1,END_STEP=22000 rust/pbs/dense.pbs)
+qsub -q kevlishvili -W depend=afterok:"$dense" -v DENSE_JOB="$dense" rust/pbs/reclose.pbs
+qsub -q kevlishvili rust/pbs/serial_wide.pbs
+qsub -q kevlishvili -l walltime=00:25:00 -v REVISION=9df5cf2ce0ddf8c6a74b06ed98d02db996f031ca rust/pbs/validation.pbs
+qsub -q kevlishvili -v NERDSS_MPI_BLOCKS=1 rust/pbs/mpi.pbs
+h=$(qsub -q kevlishvili -v NERDSS_MPI_BLOCKS=1 rust/pbs/hybrid.pbs)
+for script in archive_audit decisions reactive_profile;do
+    qsub -q kevlishvili -W depend=afterok:"$h" -v HYBRID_JOB="$h" "rust/pbs/$script.pbs"
+done
+qsub -q kevlishvili -W depend=afterok:"$h" -v HYBRID_JOB="$h",LONG_PROFILE=1,COPIES=65536,STEPS=128 rust/pbs/resident_profile.pbs
+```
+
+The follow-up script requires at least one completed whole-particle
+lifetime. Seeds 113–128 have none. For new batches check the age rows
+in observations.tsv first. The reclosure probe needs both saved
+pre-opening frames. Each event row records seed, step, action, both
+particle/site pairs and the cycle ranks of their component before and
+after. Reclosure means that the same pair of sites formed a bond again.
+
+The wide exchange test uses the 9ba inventory to define its 26 cases.
+It adjusts C++ schedule fields only, and compares printed coordinates,
+GSL state and the Rust readback of the C++ output. The standalone audit
+uses default neighbor selection. The single-step model must reject
+a request to continue past its end.
+
+Reactive timing uses 2,000 particles in the unmodified reversible 3D
+sample, 512 updates and three repetitions in rotated order. Each
+parallel run uses two hosts. The script compares all files with a
+serial oracle and records the final native digest and decision counts.
+Resident timing uses an enlarged single-type switch model and checks
+a rank-count change, two templates and an absorbing state separately.

@@ -1,0 +1,18 @@
+Complete lifetimes in steps [((98, 15346, 15344, 2), 1), ((102, 41081, 41080, 1), 1), ((109, 59282, 59281, 1), 1), ((111, 20022, 20015, 7), 1), ((112, 71439, 71432, 7), 1)]
+Eligible, births, deaths 1761701 462267 457896
+Group steps [(1, 98718524), (2, 20710428), (3, 7527926), (4, 2653355), (5, 1025737), (6, 501423), (7, 133159), (8, 58644), (9, 868), (10, 10566), (11, 9745), (12, 1636)]
+0 mean live and attached 10.938 10.25 live p05 p50 p95 max 2 10 22 32
+1 mean live and attached 28.92 28.234 live p05 p50 p95 max 17 29 40 53
+2 mean live and attached 46.645 45.956 live p05 p50 p95 max 33 46 60 74
+3 mean live and attached 63.961 63.277 live p05 p50 p95 max 50 64 78 92
+4 mean live and attached 80.824 80.129 live p05 p50 p95 max 64 81 98 107
+5 mean live and attached 97.115 96.426 live p05 p50 p95 max 80 98 114 124
+6 mean live and attached 113.76 113.074 live p05 p50 p95 max 94 113 132 143
+7 mean live and attached 130.073 129.383 live p05 p50 p95 max 111 130 150 161
+age events censored 5 4383
+Pooled Kaplan-Meier median (steps) None
+site events censored 106391 13110
+Pooled Kaplan-Meier median (steps) 3494
+Whole particles 33-128, completed, censored, exposure 20 13028 533366499
+Final pooled whole-particle survival, median unavailable (80000, 45, 0, 45, '0.99717258')
+Observed topology changes [(('253', 'close', '0', '1'), 5), (('253', 'open', '1', '0'), 3), (('253', 'open', '2', '1'), 15), (('253', 'reclose', '1', '2'), 15), (('254', 'open', '2', '1'), 5), (('254', 'reclose', '1', '2'), 5)]

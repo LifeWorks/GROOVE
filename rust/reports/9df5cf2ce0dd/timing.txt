@@ -1,0 +1,19 @@
+New exchanges [('14', 6), ('18', 1), ('7', 12), ('9', 7)]
+results median seconds
+serial 1 1 1.73
+worker 4 2 7.34
+worker 8 1 6.50
+writer 4 2 3.95
+writer 8 1 3.76
+reactive median seconds
+serial 1 1 1.71
+worker 4 2 7.25
+worker 8 1 7.07
+writer 4 2 3.86
+writer 8 1 3.73
+blocks median seconds
+blocks 4 2 3.21
+blocks 8 1 3.18
+new 4 2 3.50
+new 8 1 3.30
+serial 1 1 1.50

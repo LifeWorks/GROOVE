@@ -6,6 +6,13 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+The [9bb evidence](reports/9df5cf2ce0dd/README.md) covers 73 exports
+in 78 standalone runs, including 25 new continuations through the actual
+C++ binary and one same-step read. See the
+[export conditions](README.md#exporting-a-serial-restart) for v18.
+A matching printed frame and GSL file establish a short continuation.
+Neither measures long-term convergence or sub-print precision.
+
 The [9ba evidence](reports/ea5cc6e5f4f2/README.md) includes recovered
 natural cycle breaks, collision retries with simultaneous population edits,
 longer three-seed plane controls and optional distributed decisions.

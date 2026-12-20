@@ -1,10 +1,10 @@
 # Native NERDSS in Rust
 
-See the [9ba results](reports/ea5cc6e5f4f2/README.md) and the
+See the [9bb results](reports/9df5cf2ce0dd/README.md) and the
 [2026-12-19 archive audit](ARCHIVE_AUDIT_2026-12-19.md) for tested
 layouts, native recovery and limits of serial C++ exchange.
 
-The [execution plan](PLAN.md#current-execution-order-after-9ba) follows
+The [execution plan](PLAN.md#current-execution-order-after-9bb) follows
 **Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
 The default build remains dependency-free and the existing MPI runner is
 available separately. The [optional Rayon adapter](rayon/README.md) uses a private
@@ -98,7 +98,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, two-site assemblies, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, pre-binding v18 growth without retirement, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -1400,6 +1400,22 @@ and reconstructs the two normals from the template. Use the updated
 reader if an older build rejected a valid linked body during restore.
 
 ### Exporting a serial restart
+
+See the [per-file exchange results](reports/9df5cf2ce0dd/exchange.tsv)
+for tested fixed multisite (v7), explicit rod and point (v9), and
+implicit dual-binder and adapter (v14) models. The version numbers refer
+to the native Rust source state. The C++ pair is still text and GSL.
+Use the corrected serial reader for implicit carriers on plain restarts
+after step zero. Older readers may consume extra random numbers
+([#9](https://github.com/LifeWorks/GROOVE/issues/9)).
+
+Single-template bulk growth (v18) is limited to live contiguous IDs
+before any binding or retirement. Rust checks these conditions again
+at publication. The C++ text has no retirement watermark or one-step
+released-dimer history. For imported text, verify provenance separately.
+Deletions followed by births can leave a plausible count even after IDs
+were recycled. Keep native checkpoints for population turnover and
+continued placement of new particles.
 
 Use `--export-cpp` for any of these models.
 

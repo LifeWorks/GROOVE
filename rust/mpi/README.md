@@ -107,9 +107,9 @@ For independent particles with optional creation and removal, or fixed populatio
 mpiexec -np 4 "$exe" -f rust/tests/fixtures/rigid/box.inp -s 123 --resident-motion --out "$run/resident"
 ```
 
-Rank zero loads the initial state and writes each scheduled output. For fixed populations, the `NRST` version 5 start message carries the model identity, iteration, random stream, state labels in template order, and fixed group membership and mobility. Each rank keeps its own particle poses and replicates the state labels of stateful types and the random stream. For fixed populations the runner checks each template separately, in model order. With multiple ranks, at least 4,096 copies of that type, one site, at least two states and at most one outgoing transition per state, each rank decides a contiguous block of active IDs. Terminal states are omitted in template order and consume no random numbers. Other state changes retain replicated decisions.
+Rank zero loads the initial state and writes each scheduled output. For fixed populations, the `NRST` version 7 start message carries the model identity, iteration, random stream, state labels in template order, and fixed group membership and mobility. Each rank keeps its own particle poses and replicates the state labels of stateful types and the random stream. For fixed populations the runner checks each template separately, in model order. With multiple ranks, at least 4,096 copies of that type, one site, at least two states and at most one outgoing transition per state, each rank decides a contiguous block of active IDs. Terminal states are omitted in template order and consume no random numbers. Other state changes retain replicated decisions.
 
-For at least four ranks and 65,536 active copies of an eligible type, rank zero advances to each block start once and scatters checksummed `NRSP` v1 messages. Each 2,549-byte packet includes the step, template, destination, offset, cursor and 624 MT words. Smaller jobs advance through each prefix locally. Ranks share accepted IDs in `NRSW` v3 messages with template, model, step, sender and interval checks. The last block supplies the final random state. All ranks must run the same build. These wire changes do not change native checkpoints. For remote motions each rank still performs the polar rejection test to preserve serial stream order. Only the owner computes the Gaussian scale and transforms the pose. A particle crossing several slabs goes directly to the final owner via Open MPI all-to-all exchange. A particle staying with the same owner generates no migration record.
+For at least four ranks and 65,536 active copies of an eligible type, rank zero advances to each block start once and scatters checksummed `NRSP` v1 messages. Each 2,549-byte packet includes the step, template, destination, offset, cursor and 624 MT words. Smaller jobs advance through each prefix locally. Ranks share accepted IDs in `NRSW` v3 messages with template, model, step, sender and interval checks. The last block supplies the final random state. All ranks must run the same build. These wire changes do not change native checkpoints. In default spatial mode each rank still performs the polar rejection test to preserve serial stream order. Only the owner computes the Gaussian scale and transforms the pose. A particle crossing several slabs goes directly to the final owner via Open MPI all-to-all exchange. A particle staying with the same owner generates no migration record.
 
 For changing populations, the start message includes the next ID, slot order, particle types, internal states and removal order. These data are replicated. Every rank replays removal selection and new placements, keeping only the newborn poses it owns. New particles remain stationary for their first step. A death removes the previous ID from spatial ownership even if a birth reuses its storage slot. On collection, the writer reorders the poses to the current serial slot order and includes the latest removal order and ID cursor in the checkpoint. This mode still needs memory proportional to the population on every rank.
 
@@ -119,7 +119,7 @@ Groups consume a single translation and rotation in serial group order after all
 
 ## Resident motion profiling
 
-Use a uniform executable version across ranks. The v5 startup packet
+Use a uniform executable version across ranks. The v7 startup packet
 distributes three options from the writer. All default to off. They change
 neither model fingerprints nor native checkpoints.
 
@@ -140,35 +140,44 @@ neither model fingerprints nor native checkpoints.
   populations retain the original path. Prefix advancement, local replay
   and the collective have measurable costs. This option is experimental.
 
-- `NERDSS_MPI_BLOCKS=1` assigns consecutive IDs to ranks for one fixed
-  template with at least one particle per rank and no linked groups.
-  This takes precedence over polar masks when eligible. Each rank tests
-  its own consecutive stream segment. The starting MT states come from
-  one prefix pass by the writer. `NRBC` v1 advertises acceptance counts.
-  `NRBN` v1 transfers normals that belong to a different ID block and
-  the exact final cursor and state. A short batch is completed by the
-  last rank. For an overshoot, the rank holding the final accepted pair
-  restores its block start and advances to the exact consumed prefix.
-  Skipped motion consumes no normals. Owners never change in this mode.
-  The profile charges this communication to motion. Other models retain
-  spatial ownership, including the ordinary group and population paths.
+- `NERDSS_MPI_BLOCKS=1` selects contiguous blocks with at least two
+  ranks, taking precedence over polar masks. For fixed templates, count
+  the active translation and rotation axes of free particles in ID order,
+  skipping stationary particles and reacted IDs. Linked rigid groups follow
+  in their own pass, ordered and owned by their first member. For a varying
+  population, use current serial slots. Rebuild ownership after compaction,
+  migrate new poses and skip newborn motion. Removals and placements still
+  run on all ranks. These modes use `--resident-motion` with the existing
+  independent solver eligibility checks.
+
+  Worker `1 + step % (size - 1)` produces the motion stream prefixes
+  with one MT pass and a rooted scatter. The state-switch scatter still
+  uses rank zero. `NRBC` v1 shares acceptance counts. `NRBN` v1 routes
+  Gaussian values across block boundaries and supplies the exact final
+  MT cursor and words. The last worker completes a short batch. For an
+  overshoot the worker with the last required acceptance advances from
+  its starting state to the exact consumed word. The prefix pass and
+  occasional replay remain part of motion time.
 
 ## Independent point contacts
 
 To test the experimental hand-off, export `NERDSS_MPI_CONTACTS=1` to
 **every rank** and use `--local-contacts`. A startup tag disagreement is
-rejected. When each partner has just one candidate and the pair has no
-previous history, an eligible bulk encounter goes to a worker in round-robin
-order. The writer supplies a draw in serial order. The worker computes
+rejected. When each partner has just one candidate, an eligible
+bulk encounter goes to a worker in round-robin
+order. The writer supplies a draw in serial order and includes prior distance,
+weight and probability for a repeated encounter. The worker computes
 the probability and accepts or rejects with the same selection logic as
-serial. The writer verifies the checksummed `NRDC` reply and commits the
+serial. The writer verifies the checksummed `NRDC` v2 reply and commits the
 event or stores the encounter. The next draw depends on whether the
 particle diffuses, so this hand-off blocks until the decision returns.
-Conflicts, ongoing encounters, planar reactions and rigid assembly
+Conflicts, planar reactions and rigid assembly
 selection stay on the writer. With `NERDSS_MPI_PROFILE=1` the writer
-reports the count as `isolated_contacts STEP COUNT`. These settings do
+reports the count as `isolated_contacts STEP COUNT`, with a separate
+`reweighted_contacts STEP COUNT` for the nonzero subset. These settings do
 not change the native snapshot. The hand-off has no measured speedup.
 
-See [9ba timings and constraints](../reports/ea5cc6e5f4f2/README.md)
+See [9bb reactive and block timings](../reports/9df5cf2ce0dd/README.md),
+[9ba timings and constraints](../reports/ea5cc6e5f4f2/README.md)
 and the [profile and restart evidence](../reports/16a045d51067/README.md)
 and [PBS commands](../TESTING.md#cluster-guard-and-motion-profile).
