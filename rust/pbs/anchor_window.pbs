@@ -29,7 +29,13 @@ if [[ ${COHORT:-1} == 17 ]];then
 fi
 if [[ ${FOLLOWUP:-0} == 1 ]];then
     mapfile -t cases < <(awk '$1=="age" && $5==1 {t=$3+$4;printf "%d:%d:%d\n",$2,int((t-1)/5000)*5000,t}' "$trace/observations.tsv" |sort -u)
-    ((${#cases[@]} > 0)) || exit 1
+    if ((${#cases[@]} == 0)); then
+        test "$(tail -1 "$trace/job.log")" = exit=0
+        grep -q '^population' "$trace/observations.tsv"
+        : >"$run/loss.tsv"
+        echo "no complete lifetimes"
+        exit 0
+    fi
 fi
 if [[ ${CAPTURE_PROBE:-0} == 1 ]];then
     export STOP_AT_WITNESS=1
