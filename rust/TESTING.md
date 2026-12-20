@@ -3132,3 +3132,84 @@ for steps in 512 1024; do
     qsub -q kevlishvili -W depend=afterok:"$h" -v HYBRID_JOB="$h",STEPS="$steps" rust/pbs/batched_profile.pbs
 done
 ```
+
+## Late checkpoints and collective timing
+
+Use the 9bd report in [reports/e2e89a33e784](reports/e2e89a33e784/README.md)
+for saved evidence. Run the following from the repository root on the PBS
+cluster. Use identical source for each cohort and for its dependent replays.
+An execution combines the Git archive with selected working files, including
+instrumentation from `late_exchange.py`. Keep the checkout stable until all
+jobs have captured their sources.
+
+```bash
+a=$(qsub -q kevlishvili -l walltime=01:10:00 -v FIRST_SEED=161,END_STEP=150000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+b=$(qsub -q kevlishvili -l walltime=01:10:00 -v FIRST_SEED=177,END_STEP=150000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+qsub -q kevlishvili -W depend=afterok:"$a":"$b" -v FIRST_JOB="$a",SECOND_JOB="$b",FIRST_SEED=161,END_STEP=150000 rust/pbs/extended_cohort.pbs
+for job in "$a" "$b"; do
+    qsub -q kevlishvili -l walltime=00:35:00 -W depend=afterok:"$job" -v LIFE_JOB="$job",FOLLOWUP=1 rust/pbs/anchor_window.pbs
+done
+qsub -q kevlishvili rust/pbs/late_exchange.pbs
+qsub -q kevlishvili -l walltime=00:25:00 rust/pbs/validation.pbs
+qsub -q kevlishvili -v NERDSS_MPI_BLOCKS=1 rust/pbs/mpi.pbs
+h=$(qsub -q kevlishvili -v NERDSS_MPI_BLOCKS=1 rust/pbs/hybrid.pbs)
+for script in decisions population_profile scaling_profile; do
+    qsub -q kevlishvili -W depend=afterok:"$h" -v HYBRID_JOB="$h" "rust/pbs/$script.pbs"
+done
+```
+
+Check each exit status in `target/pbs/JOBID/job.log`. Review errors by
+direction in `late.tsv`. In the scaling and turnover jobs a run only
+contributes a timing after the output directory matches the serial control.
+The profile measures time spent inside collectives, including rank skew.
+Summing times across ranks cannot estimate wall time.
+
+## Axial pair controls
+
+Run the C++ scalar probe and deterministic traces in an isolated PBS
+directory. Replace JOBID below with the full identifier of the completed
+reference job. The reduced table excludes four bytes of GSL struct padding.
+The legacy ratios in `original.tsv` were generated before the correction
+in `db508a1` and must stay separate from `kernel.tsv`.
+
+```bash
+qsub -q kevlishvili rust/pbs/fiber_reference.pbs
+qsub -q kevlishvili rust/pbs/fiber.pbs
+qsub -q kevlishvili -v EXCHANGE_MODE=fiber rust/pbs/late_exchange.pbs
+cmp target/pbs/JOBID/kernel.tsv rust/tests/fixtures/fiber/kernel.tsv
+python3 -B rust/pbs/fiber_controls.py target/pbs/JOBID | cmp - rust/tests/fixtures/fiber/trajectory.tsv
+```
+
+The five inputs cover intrinsic on-rates 1, 25 and 988.19, a non-default
+capture area of 1.25 nm² and off-rates of 0, 10⁷ and 10⁸ s⁻¹. Seeds 1,
+17, 123 and 832 start at contact. In each trajectory check the axial
+position within 0.501 × 10⁻⁶ nm, fixed transverse axes, bond count, full
+GSL state checksum and intermediate native restart. The 192 scalar controls
+exercise positive-radius and zero-radius cases. The latter are kernel tests
+only. Use the full release job above for non-fiber regressions.
+
+For the multi-particle replay, pass the full ID of a completed
+`fiber_reference.pbs` build from the same source. Set
+`REBUILD_RELEASE=1` to rebuild both C++ release files from the working
+tree. This leaves the prior build intact. The script reports the first
+differing frame in each column of `many.tsv` and exits unsuccessfully
+on any mismatch.
+
+```bash
+qsub -q kevlishvili -v REFERENCE_JOB=316146.bcm11,REBUILD_RELEASE=1 rust/pbs/fiber_many.pbs
+qsub -q kevlishvili -v REFERENCE_JOB=316146.bcm11,REBUILD_RELEASE=1,MIXED=1 rust/pbs/fiber_many.pbs
+```
+
+For mixed and simultaneous-release archive checks, run
+`qsub -q kevlishvili -v EXCHANGE_MODE=mixed rust/pbs/late_exchange.pbs`
+and `qsub -q kevlishvili -v EXCHANGE_MODE=many rust/pbs/late_exchange.pbs`.
+Use an instrumented binary from a prior job only when the C++ input
+manifests and binary checksum match. Set `REFERENCE_JOB` to its full job
+identifier. The default fresh build does not require a prior allocation.
+
+To reproduce the 193–224 cohort, use the [late checkpoint commands](#late-checkpoints-and-collective-timing)
+with seeds 193 and 209, `END_STEP=200000` for simulation and coverage,
+`FIRST_SEED=193` for coverage and
+`REVISION=37a2b3eaa68828fd5cb74728b5b86e93d20fddb2` on both simulation
+and replay jobs. Allow 02:30:00 for simulation and 01:20:00 for replay.
+The pinned replay checks the simulation revision before compilation.

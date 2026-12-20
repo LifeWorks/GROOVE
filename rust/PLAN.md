@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9bc
+## Current execution order after 9bd
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -200,17 +200,31 @@ checks 36 v18 splits. It batches independent bulk probabilities and
 shares one ordered population sample in resident block mode.
 See the [PBS recipes](TESTING.md#extended-follow-up-and-serial-exchange).
 
-1. Start the next independent cohort at seed 161. Pilot longer observation
-   windows with saved ages. Keep the original rates and report censoring,
-   time at risk and population growth separately for each horizon.
-2. Exercise late v4, v19, v20 and v21 events with full precision and
-   multiple seeds. Test persistent C++ turnover over many steps, empty
-   v18 populations and additions separately. Preserve RX1 or retain the
-   native file. Audit historical v1/v3 and fixture-only v11–v13 and v23.
-3. Measure collective waits, metadata replication and the MT prefix
-   pass separately. Test larger systems with matched node allocations.
-   Keep selection draws and conflicts in serial order. Retain opt-in
-   settings until there is a reproducible end-to-end improvement.
+[Stage 9bd](reports/e2e89a33e784/README.md) adds the 150,000-step
+cohort, late exchange probes, empty v18 turnover and per-rank timing.
+Use the [feature matrix](FEATURE_MATRIX.md) to find implementation and
+evidence for each reference file, including the remaining partial paths.
+
+[Stage 9be](reports/67a6b14986fb/README.md) covers same-axis point
+models, competing contacts, simultaneous releases and C++ exchange.
+[Stage 9bf](reports/37a2b3eaa688/README.md) adds one mixed bulk/axial
+pair in either order and pins statistical runs to a source revision.
+
+1. Extend mixed bulk/fiber interactions to competing contacts, transitions
+   between encounter dimensions and no-passing constraints. Exercise
+   multi-particle archive exchange independently of native continuation.
+2. Collect the submitted cohort for seeds 193–224 before advancing. Compare
+   horizons with at-risk counts and independent seed summaries. Keep
+   unobserved lifetimes censored. Exercise populations past the current
+   horizon and verify every completed lifetime using checkpoint replay.
+3. Close remaining serial gaps by feature group, including input variants,
+   product state changes, network geometry and observables. Preserve v23
+   open-edge history during exchange or require a native file. Validate
+   new conversions against both original and corrected readers.
+4. Profile the serial work between collectives, including the MT prefix
+   pass and membership updates. Compare matched-node allocations across
+   sizes and repetitions. Keep the existing MPI runner and optional
+   Rayon support, including offline serial regression and split checks.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed

@@ -6,6 +6,13 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+[9bd](reports/e2e89a33e784/README.md) extends five models to 32→64
+steps and tests v18 through empty pools and subsequent slot reuse.
+Use a C++ build including `d54c7ca` for these controls. All 108 printed
+coordinate and GSL checks passed. The largest unrounded coordinate
+difference was 4.095 × 10⁻¹¹ nm. Retain native v23 when there are
+unprojected open edges. See the [version-specific limits](CHECKPOINT_MATRIX.md).
+
 [9bc](reports/567d38852001/README.md) reaches 78 exports for 78
 standalone inputs and 77 Rust continuations. The remaining input ends
 at step 1. The five newly covered files and a v18 control use an actual
@@ -179,3 +186,19 @@ decimal reference within 5.26e-16.
 
 The original build and install targets remain unchanged. No archive is
 published by the PBS jobs.
+
+## Axial and mixed points
+
+The [9be controls](reports/67a6b14986fb/README.md) include 192
+numeric cases, 20 single-pair trajectories, 160 serial exchanges, 60
+multiple-pair trajectories and 120 native recovery points. The signed
+zero-radius kernel is tested separately from the end-to-end simulations.
+C++ builds predating `3ae528c` can leave two free sites less than one
+contact radius apart after simultaneous axial releases.
+
+The [9bf mixed controls](reports/37a2b3eaa688/README.md) cover one point
+of each type, both declaration orders and four initial geometries. Keep
+the full-space 3D encounter for this mixed case. The restricted motion of
+the bound pair does not justify using a planar half-space reaction rate.
+Additional models that require orientation changes or a bulk protein
+engaging another site while attached are outside these controls.

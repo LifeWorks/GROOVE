@@ -1,10 +1,10 @@
 # Native NERDSS in Rust
 
-See the [9bc results](reports/567d38852001/README.md) and the
+See the [feature matrix](FEATURE_MATRIX.md), [9bd results](reports/e2e89a33e784/README.md) and the
 [2026-12-19 archive audit](ARCHIVE_AUDIT_2026-12-19.md) for tested
 layouts, native recovery and limits of serial C++ exchange.
 
-The [execution plan](PLAN.md#current-execution-order-after-9bc) follows
+The [execution plan](PLAN.md#current-execution-order-after-9bd) follows
 **Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
 The default build remains dependency-free and the existing MPI runner is
 available separately. The [optional Rayon adapter](rayon/README.md) uses a private
@@ -1661,3 +1661,33 @@ engines. `--debug-force-dissoc` forces implicit surface release and keeps
 the ordinary release draw. The active serial loop samples explicit bonds
 through its population path, which ignores this flag. A point pair
 therefore keeps its normal dissociation law even with both switches.
+
+## Reversible axial points
+
+Use two populated point types with one centered stateless site each in
+a reflecting WaterBox. Each template declares `isPromoter = true`,
+`D = [Dx,0,0]` with positive Dx and `Dr = [0,0,0]`. The two types share
+one x-axis line. Random placement uses y = z = 0. Explicit coordinates
+must place all points at the same y and z. Specify a reversible rule with
+positive sigma, intrinsic onRate3Dka and nonnegative offRatekb. The axial
+rate is the intrinsic on-rate divided by area3Dto1D, defaulting to 4πσ².
+
+[One dimer](tests/fixtures/fiber/release.inp) and
+[two competing dimers](tests/fixtures/fiber/chain.inp) have matching
+[contact](tests/fixtures/fiber/contact.txt) and
+[chain](tests/fixtures/fiber/chain.txt) coordinates for `-c`.
+The library also exposes `PairKernel1D` in nm and µs. The zero-radius
+propagator is available for numerical checks. For one axial point and one isotropic bulk point, use the
+[axial-first](tests/fixtures/fiber/bulk-A/release.inp) or
+[bulk-first](tests/fixtures/fiber/bulk-R/release.inp) input. The bulk
+encounter uses the full-space 3D rate and averaged relative mobility.
+The dimer translates along x. After release each particle recovers its
+own diffusion tensor. This path still excludes competing mixed contacts,
+multiple fibers, rotation and a zero-radius reaction.
+
+Use native v4 for recovery. The serial reader also validates the area
+and both molecule and complex fiber flags. For the
+[tested exchange cases](reports/67a6b14986fb/README.md) retain the
+matching GSL state. Older C++ executables can leave invalid axial
+separations after simultaneous releases. Use the corrections through
+`3ae528c` for these populations.
