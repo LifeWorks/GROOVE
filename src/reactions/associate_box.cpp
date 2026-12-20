@@ -148,7 +148,8 @@ void associate_box(long long int iter, int ifaceIndex1, int ifaceIndex2,
           moleculeList[member].clear_tmp_association_coords();
         for (auto member : reactCom2.memberList)
           moleculeList[member].clear_tmp_association_coords();
-        ++counterArrays.nCancelDisplace2D;
+        // Failed pose, before any displacement trial (v16 geometry bin).
+        ++counterArrays.nCancelSpanBox;
         return;
       }
       DzSum = 1; // to prevent divide by 0

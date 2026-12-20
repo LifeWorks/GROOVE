@@ -237,6 +237,13 @@ void determine_2D_bimolecular_reaction_probability(int simItr, int rxnIndex, int
             // }
             //------------------------------------------------------------------------
 
+            // A certain encounter has no surviving density to condition
+            // on. Keep both ordered selection visits above, but restart
+            // its history after a rejected pose instead of dividing by
+            // a nonpositive survival on the next step (#55).
+            if (rxnProb * currnorm >= 1.0)
+                return;
+
             /*Store all the reweighting numbers for next step.*/
             // below used to be moleculeList[proA].vector[s] = value
             //                                            s =

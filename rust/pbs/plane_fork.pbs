@@ -19,14 +19,50 @@ plane="$root/${LONG_JOB:-315960.bcm11}"
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_fork.pbs "$run/source"
 cp -R rust/src "$run/source/rust/"
 git show 8159fc9:EXEs/nerdss.cpp >"$run/source/main.cpp"
-git show 8159fc9:src/reactions/associate_box.cpp >"$run/source/assoc.cpp"
+cp "$ref/src/reactions/associate_box.cpp" "$run/source/assoc.cpp"
 for src in sweep_separation_complex_rot{,_memtest}_box; do
     git show "8159fc9:src/trajectory_functions/$src.cpp" >"$run/source/$src.cpp"
 done
 cd "$run/source"
 python3 - <<'PY'
 from pathlib import Path
-import re
+import os,re
+step=int(os.environ.get("TRACE_STEP",0))
+if step:
+    p=Path("main.cpp")
+    s=p.read_text()
+    key="      // only monomer is allowed to transmit!"
+    assert s.count(key)==1
+    code=r"""
+      if (simItr==TRACE_AT) {
+          int cur;
+          memcpy(&cur,(char*)gsl_rng_state(::r)+624*sizeof(unsigned long),sizeof(int));
+          fprintf(stderr,"visit %d %d %zu",molItr,cur,moleculeList[molItr].crossbase.size());
+          for (int other : moleculeList[molItr].crossbase) fprintf(stderr," %d",other);
+          fprintf(stderr,"\n");
+      }
+"""
+    p.write_text('#include <cstring>\n'+s.replace(key,code.replace("TRACE_AT",str(step))+key))
+    p=Path("rust/src/assembly.rs")
+    s=p.read_text()
+    key="for (i, contacts) in lists.iter_mut().enumerate() {"
+    assert s.count(key)==1
+    code="""
+            if trial.iteration==TRACE_AT {
+                let mut ids = vec![];
+                for &v in &contacts.pairs {
+                    match v {
+                        Visit::Reaction(key,_,_) => {
+                            let [x,y]=key.map(|e|trial.slot(e.particle));
+                            ids.push(if i==x {y} else {x});
+                        }
+                        Visit::Exclusion => ids.push(usize::MAX),
+                    }
+                }
+                eprintln!("visit {} {} {} {}", i, trial.rng.next, ids.len(), ids.iter().map(usize::to_string).collect::<Vec<_>>().join(" "));
+            }
+"""
+    p.write_text(s.replace(key,key+code.replace("TRACE_AT",str(step))))
 p=Path('assoc.cpp')
 s=p.read_text().replace('    if (cancelAssoc) {',r'''    fprintf(stderr,"join %lld %d %d %d %d cancel %d counters %d %d %d %d\n",iter,reactMol1.index,ifaceIndex1,reactMol2.index,ifaceIndex2,(int)cancelAssoc,(int)counterArrays.nCancelOverlapSystem,(int)counterArrays.nCancelDisplace2D,(int)counterArrays.nCancelDisplace3Dto2D,(int)counterArrays.nCancelDisplace3D);
     if (cancelAssoc) {''')
@@ -34,7 +70,9 @@ p.write_text(s)
 p=Path("rust/src/assembly.rs")
 s=p.read_text().replace(".project_link([a, b], product.radius, product.angles)",'.project_link([a, b], product.radius, product.angles).inspect_err(|e|eprintln!("pose {} {i} {j} {e}",self.iteration))').replace('trial.bind_sites(rule, key, &mut frozen)?;', '''trial.bind_sites(rule, key, &mut frozen)?;
                     eprintln!("join {} {} {} {} {} cancel {} counters {:?}",trial.iteration,a.particle.0,a.site,b.particle.0,b.site,usize::from(trial.partner(a)!=Some(b)),trial.sites.rejected);''')
-p.write_text(s)
+p.write_text(s.replace("let moved_group = self.propose_sites(&indices, retry)?;", r'''
+                    eprintln!("guard {} {} {:?} {:?} {:?} {:?} {:?} {}", self.iteration,self.rng.next,indices,x,y,self.position(x),self.position(y),radius);
+                    let moved_group = self.propose_sites(&indices, retry)?;'''))
 p=Path("rust/src/legacy_assembly.rs")
 p.write_text(p.read_text().replace('return Err("invalid assembly contact values".into());','return Err(format!("invalid assembly contact values {key:?} {r} {w} {survival} {:?} {:?}",prior.partner(a),prior.partner(b)));'))
 for p in Path(".").glob("sweep*.cpp"):

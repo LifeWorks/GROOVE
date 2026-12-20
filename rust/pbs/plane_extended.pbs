@@ -21,6 +21,9 @@ cd "$run/source"
 sed -i -e 's/nItr = 101$/nItr = 201/' -e 's/restartWrite = 100$/restartWrite = 200/' -e 's/checkPoint = 10$/checkPoint = 20/' cpp.inp
 if [[ ${GUARD:-0} == 1 ]];then
     cp "$PBS_O_WORKDIR/src/reactions/associate_box.cpp" src/reactions/
+    if [[ ${HISTORY:-1} == 1 ]];then
+        cp "$PBS_O_WORKDIR/src/reactions/determine_2D_bimolecular_reaction_probability.cpp" src/reactions/
+    fi
 fi
 python3 -B rust/pbs/plane_extended.py instrument
 find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"

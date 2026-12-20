@@ -585,7 +585,35 @@ impl Simulation<'_> {
         if rule.local {
             cutoff = cutoff.max(rule.radius + 7. * (2. * maximum * dt).sqrt());
         }
-        let mut contacts = search(self, cutoff.max(rule.loop_cutoff))?;
+        let cutoff = cutoff.max(rule.loop_cutoff);
+        let mut contacts = search(self, cutoff)?;
+        if self.model.explicit_network() {
+            // Two anchored sites can be inside the planar encounter disk
+            // while outside the 3D search ball (#53). Include only missing
+            // pairs and preserve physical distances for exclusion checks.
+            let (prefix, bound) = self.model.assembly_filter()?;
+            let projected = self.assembly_points(bound).filter_map(|mut p| {
+                if !mobilities[self.slot(p.key.particle)].planar {
+                    return None;
+                }
+                p.position[2] = 0.;
+                Some(p)
+            });
+            let extra = crate::spatial::collect_region(
+                projected,
+                cutoff,
+                prefix,
+                None,
+                self.model.workers.as_deref(),
+                |pair| self.accept_assembly_pair(pair, bound),
+            )?;
+            for mut pair in extra {
+                pair.distance = distance(self.position(pair.a), self.position(pair.b));
+                if pair.distance > cutoff {
+                    contacts.push(pair);
+                }
+            }
+        }
         let cell = self.assembly_cell_width(rule);
         let visits = rule
             .reservoir
@@ -1736,6 +1764,68 @@ mod tests {
         assert!(!sim.before_join(key, sim.encounter_mobility(key).unwrap()));
         assert!(!sim.before_join(key, 1e6));
         assert!(!sim.before_join([key[0], Endpoint::new(2, 0)], 1.));
+    }
+
+    #[test]
+    fn anchored_disk_adds_missing_visits_without_duplicating_sphere_hits() {
+        let mut model =
+            Model::load("../sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms.inp").unwrap();
+        for (t, n) in model.templates.iter_mut().zip([2, 2, 1]) {
+            t.copies = n;
+            t.groups[0].0 = n;
+        }
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let rule = model.assembly.as_ref().unwrap();
+        let key = [Endpoint::new(2, 1), Endpoint::new(4, 5)];
+        let links = [
+            (Endpoint::new(0, 0), Endpoint::new(2, 0)),
+            (Endpoint::new(1, 0), Endpoint::new(3, 0)),
+            (Endpoint::new(3, 1), Endpoint::new(4, 3)),
+        ];
+        sim.complexes = Complexes::build(&model, &sim.particles, links).unwrap();
+        // Keep each body's geometry fixed while separating the two
+        // groups in z. Test candidate construction alone, before posing.
+        for p in &mut sim.particles {
+            p.offsets = model.templates[p.kind]
+                .sites
+                .iter()
+                .map(|s| s.offset)
+                .collect();
+        }
+        for (height, expected) in [(0., 1), (40., 1)] {
+            for (p, center) in sim.particles.iter_mut().zip([
+                [0., 0., 0.],
+                [7., 4., height],
+                [0., 0., 3.],
+                [7., 4., height + 3.],
+                [6.5, 0., height + 10.],
+            ]) {
+                p.center = center;
+            }
+            let candidates = sim
+                .find_candidates(rule, |s, cutoff| {
+                    let pairs = s.assembly_contacts(cutoff)?;
+                    assert_eq!(pairs.iter().any(|c| [c.a, c.b] == key), height == 0.);
+                    Ok(pairs)
+                })
+                .unwrap();
+            for slot in [2, 4] {
+                assert_eq!(
+                    candidates[slot]
+                        .pairs
+                        .iter()
+                        .filter(|v| matches!(v,Visit::Reaction(k,..) if *k==key))
+                        .count(),
+                    expected
+                );
+            }
+        }
+        // A soluble partner still uses the physical separation.
+        sim.complexes = Complexes::build(&model, &sim.particles, [links[0]]).unwrap();
+        assert!(!sim.site_candidates(rule).unwrap()[2]
+            .pairs
+            .iter()
+            .any(|v| matches!(v,Visit::Reaction(k,..) if *k==key)));
     }
 
     fn competing_model() -> Model {

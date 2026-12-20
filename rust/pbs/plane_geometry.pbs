@@ -57,3 +57,11 @@ for version in original corrected;do
     fi
 done
 sha256sum "$d/rs/restart.rsdat" tail/restart.rsdat |cut -d' ' -f1 >native.txt
+# A second import after the original nonpositive conditional survival.
+if [[ ${LATE_IMPORT:-0} == 1 ]];then
+    "$exe" -f cpp.inp --serial-neighbors --import-cpp "$d/RESTARTS/restart180.dat" \
+        --cpp-rng "$d/RESTARTS/rng_state180" --until 200 --out late
+    cmp "$d/RESTARTS/rng_state200" late/RESTARTS/rng_state200
+    tail -n $((21 * 46402)) "$d/rs/trajectory.xyz" |cmp - late/trajectory.xyz
+    echo "late import ok"
+fi
