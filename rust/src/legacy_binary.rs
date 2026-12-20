@@ -8,6 +8,7 @@ pub(super) struct Rate {
 }
 
 pub(super) struct Rule<'a> {
+    pub converts: bool,
     // Template, relative site, absolute species.
     pub endpoints: [(usize, usize, usize); 2],
     pub label: &'a str,
@@ -65,7 +66,7 @@ impl Rule<'_> {
     pub(super) fn records(model: &Model, rules: &[Self]) -> String {
         let n = rules.len();
         let first = model.serial_species_count();
-        let bound = model.serial_product_count();
+        let bound = rules.iter().filter(|r| !r.converts).count();
         let edits = model.rules.population_rows.len();
         let transfers = 2 * usize::from(model.compartment.is_some());
         let mut out = format!(
@@ -76,11 +77,13 @@ impl Rule<'_> {
         // Absolute IDs alternate, although all forward records precede
         // the reverse records in the file.
         for back in [false, true] {
+            let mut product = first;
             for (i, rule) in rules.iter().enumerate() {
-                if back && model.assembly.as_ref().unwrap().products[i].converts {
+                if back && rule.converts {
                     continue;
                 }
-                rule.write_record(model, &mut out, first + model.serial_product(i), i, back);
+                rule.write_record(model, &mut out, product, i, back);
+                product += usize::from(!rule.converts);
             }
         }
         model.append_population_records(&mut out, if model.two_sources() { 0 } else { n + bound });
@@ -111,9 +114,9 @@ impl Rule<'_> {
 
     fn write_record(&self, model: &Model, out: &mut String, product: usize, i: usize, back: bool) {
         let offset = 2 * usize::from(model.compartment.is_some() || model.two_sources());
-        let rev = model.serial_product(i);
+        let rev = product - model.serial_species_count();
         let absolute = offset + i + rev;
-        let converts = model.assembly.as_ref().unwrap().products[i].converts;
+        let converts = self.converts;
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
         let observed = u8::from(self.observable.is_some());
         let name = self.observable.unwrap_or("");

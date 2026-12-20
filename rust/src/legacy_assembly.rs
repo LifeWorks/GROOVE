@@ -193,6 +193,7 @@ impl Model {
             }
             let angles = p.angles;
             rules.push(binary::Rule {
+                converts: p.converts,
                 // Carrier-first declarations retain the original angles.
                 // Only the internal endpoint indices were swapped.
                 endpoints: [0, 1].map(|slot| {

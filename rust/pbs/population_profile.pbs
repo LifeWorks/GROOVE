@@ -1,0 +1,78 @@
+#!/bin/bash
+#PBS -N groove-pool
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l place=scatter
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ulimit -c 0
+new="$root/${HYBRID_JOB:?}"
+for ref in "$new";do
+    test "$(tail -1 "$ref/job.log")" = exit=0
+    (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
+    sha256sum "$ref"/cargo/release/nerdss-rs{,-hybrid,-mpi}
+done
+cp rust/pbs/population_profile.pbs "$run/"
+cd "$run"
+sort "${PBS_NODEFILE:?}" | uniq -c >allocation
+cat allocation
+awk '$1!=4{exit 1} END{if(NR!=2)exit 1}' allocation
+head -4 "$PBS_NODEFILE" >host1
+cp "$PBS_NODEFILE" host2
+# Keep Open MPI on the interface used between the two PBS hosts.
+peer=$(tail -1 host2)
+address=$(getent ahostsv4 "$peer" | awk 'NR==1{print $1}')
+iface=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+test -n "$iface"
+echo "inter-host interface $iface"
+export OMPI_MCA_btl_tcp_if_include="$iface"
+cp "$new/source/sample_inputs/VALIDATE_SUITE/create_destroy/"{A.mol,Phos.mol,create.inp} .
+sed -e 's/A:0/A:4096/' -e 's/0.01   # M/0.25   # M/' -e 's/1000   # s/40000   # s/' create.inp >model.inp
+grep -q '40000   # s' model.inp
+grep -q '0.25   # M' model.inp
+args=(-f "$run/model.inp" -s 123 --until 256)
+serial="$new/cargo/release/nerdss-rs"
+"$serial" "${args[@]}" --out oracle
+printf 'rep\tversion\tnodes\tranks\tthreads\tseconds\tsha256\n' >results.tsv
+cases=(blocks:1:4:1 blocks:2:4:1 blocks:2:8:1 blocks:2:4:2 new:2:8:1 new:2:4:2 serial:1:1:1)
+export NERDSS_MPI_PROFILE=1
+for rep in 1 2 3;do
+    for i in "${!cases[@]}";do
+        IFS=: read -r version nodes ranks threads <<<"${cases[$(((i+rep*4)%${#cases[@]}))]}"
+        bin="$new/cargo/release"
+        export NERDSS_MPI_POLAR=0 NERDSS_MPI_BLOCKS=0
+        if [[ $version == blocks ]];then export NERDSS_MPI_BLOCKS=1;fi
+        if [[ $version == masks ]];then export NERDSS_MPI_POLAR=1;fi
+        exe="$bin/nerdss-rs-mpi"
+        if ((threads>1));then exe="$bin/nerdss-rs-hybrid";fi
+        dest="$version-$rep-$nodes-$ranks-$threads"
+        export RAYON_NUM_THREADS=$threads
+        if [[ $version == serial ]];then
+            /usr/bin/time -f '%e' -o seconds "$serial" "${args[@]}" --out "$dest"
+        else
+            mpi=(timeout --kill-after=5s 130s mpiexec --hostfile "$run/host$nodes" -np "$ranks"
+                --map-by "ppr:$((ranks/nodes)):node:PE=$threads" --bind-to core --report-bindings
+                --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR -x NERDSS_MPI_BLOCKS)
+            if ((rep==1));then
+                "${mpi[@]}" hostname >"$dest.hosts"
+                sort "$dest.hosts" | uniq -c | awk -v n="$nodes" -v k="$((ranks/nodes))" '$1!=k{exit 1}END{if(NR!=n)exit 1}'
+            fi
+            /usr/bin/time -f '%e' -o seconds "${mpi[@]}" --output-filename "$run/$dest-logs" "$exe" "${args[@]}" --resident-motion --out "$dest" 2>"$dest.log"
+            grep -h "^resident_profile " "$dest-logs"/*/rank.*/stderr >"$dest.times"
+            test "$(wc -l < "$dest.times")" = "$ranks"
+        fi
+        diff -qr oracle "$dest"
+        printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$rep" "$version" "$nodes" "$ranks" "$threads" \
+            "$(cat seconds)" "$(sha256sum "$dest/restart.rsdat"|cut -d' ' -f1)" >>results.tsv
+    done
+done
