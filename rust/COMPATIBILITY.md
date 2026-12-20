@@ -6,6 +6,14 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+[9bc](reports/567d38852001/README.md) reaches 78 exports for 78
+standalone inputs and 77 Rust continuations. The remaining input ends
+at step 1. The five newly covered files and a v18 control use an actual
+serial driver built with the corrections through `e70069b`. An older
+binary may ignore or lose RX1, use zero placement bounds on restart
+or count retired coordinate rows. Check [the export conditions](README.md#exporting-a-serial-restart)
+before exchanging files. These results cover selected states and seeds.
+
 The [9bb evidence](reports/9df5cf2ce0dd/README.md) covers 73 exports
 in 78 standalone runs, including 25 new continuations through the actual
 C++ binary and one same-step read. See the

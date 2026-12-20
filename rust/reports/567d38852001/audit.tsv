@@ -1,0 +1,97 @@
+file	mode	check	version	native	export	import
+run_code_tests/BimolecularTest3D/parms3d.inp	fresh	ok	4	ok	ok	ok
+run_code_tests/HomoTimerTest/parms.inp	fresh	ok	5	ok	ok	ok
+run_code_tests/PropagationOnSphereTest/ParticleDiffusionOnFlatMembrane/parms.inp	fresh	ok	8	ok	ok	ok
+run_code_tests/PropagationOnSphereTest/SingleParticleBindingToImplicitLipid/parms.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/#pucadyil#/parms.inp	fresh	ok	15	ok	ok	ok
+sample_inputs/Gag/parm.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/RefinedGagSphere/R50/parm_R50.inp	fresh	nerdss-rs: sample_inputs/RefinedGagSphere/R50/A.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/RefinedGagSphere/R65/parm_R65.inp	fresh	nerdss-rs: sample_inputs/RefinedGagSphere/R65/A.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp	fresh	ok	4	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/parms3d.inp	fresh	ok	4	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/.ipynb_checkpoints/parms3dto2d-checkpoint.inp	backup	nerdss-rs: sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/.ipynb_checkpoints/A.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp	fresh	ok	4	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/clathrin/.ipynb_checkpoints/parms_clath_kon0.2uM-checkpoint.inp	backup	nerdss-rs: sample_inputs/VALIDATE_SUITE/clathrin/.ipynb_checkpoints/clat.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/VALIDATE_SUITE/clathrin/.ipynb_checkpoints/parms_clath_kon100uM-checkpoint.inp	backup	nerdss-rs: sample_inputs/VALIDATE_SUITE/clathrin/.ipynb_checkpoints/clat.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon0.2uM.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon100uM.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1uM.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/clock_model/clock_model.inp	fresh	ok	4	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/closed_homoTrimer/parmTri6.inp	fresh	ok	5	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/create_destroy/.ipynb_checkpoints/create-checkpoint.inp	backup	nerdss-rs: sample_inputs/VALIDATE_SUITE/create_destroy/.ipynb_checkpoints/A.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/VALIDATE_SUITE/create_destroy/create.inp	fresh	ok	2	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/hetTrimer/parm_autodiff_hetTri.inp	fresh	ok	6	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp	fresh	ok	5	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/homoTrimer/parmTri6.inp	fresh	ok	5	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/implicit_lipid/parms.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/mem_localization/LargeBox/IL/parms.inp	fresh	ok	10	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/EL/parms.inp	fresh	ok	9	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/parms.inp	fresh	ok	10	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/parms.inp	fresh	ok	9	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/SlowDsol/parms.inp	fresh	ok	9	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/michaelis_menten/michaelis.inp	fresh	ok	4	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/sphere/parms_sphere.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/trimer/parm_autodiff_hetTri.inp	fresh	ok	6	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp	fresh	ok	6	ok	ok	ok
+sample_inputs/VALIDATE_SUITE/unimolecular_reverse/.ipynb_checkpoints/uni_reverse-checkpoint.inp	backup	nerdss-rs: sample_inputs/VALIDATE_SUITE/unimolecular_reverse/.ipynb_checkpoints/A.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp	fresh	ok	2	ok	ok	ok
+sample_inputs/auto_phos/autophos_D10.inp	fresh	ok	4	ok	ok	ok
+sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp	fresh	ok	7	nerdss-rs: target iteration exceeds nItr - 1	ok	nerdss-rs: target iteration exceeds nItr - 1
+sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_10x.inp	legacy	nerdss-rs: sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_10x.inp: line 24: expected Name:count	-	-	-	-
+sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_coop_none.inp	legacy	nerdss-rs: sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_coop_none.inp: line 24: expected Name:count	-	-	-	-
+sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms.inp	fresh	ok	16	ok	ok	ok
+sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms_clath_ap_pip.inp	fresh	ok	16	ok	ok	ok
+sample_inputs/clathrin_coat/flat_clat.dir/clath_kon1uM.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/clathrin_coat/flat_clat.dir/parms_rev.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/clathrin_coat/puckered_clat.dir/parms.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/clathrin_coat/puckered_clat.dir/parms_pucker.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/clathrin_invitro_invivo/curved_clathrin_solution/parms.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/clathrin_invitro_invivo/invitro/parms.inp	fresh	ok	15	ok	ok	ok
+sample_inputs/clathrin_invitro_invivo/invivo/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_invitro_invivo/invivo/parmsMacroRate.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/ap2cla/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/ap2clafcho/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/ap2clafchoeps/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/ap2clafchoeps4site/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/fel/parmsfel.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/fela/parmsfela.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/ffl/parmsffl.inp	fresh	ok	10	ok	ok	ok
+sample_inputs/clathrin_pioneer/macro/parmsMacroRate.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/parms.inp	fresh	nerdss-rs: sample_inputs/clathrin_pioneer/pip2.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/clathrin_pioneer/parmsMacroRate.inp	fresh	nerdss-rs: sample_inputs/clathrin_pioneer/pip2.mol: No such file or directory (os error 2)	-	-	-	-
+sample_inputs/clathrin_pioneer/parmscross.inp	fresh	nerdss-rs: reaction line 110: unknown site ap2(ae)	-	-	-	-
+sample_inputs/clathrin_pioneer/parmsfel.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/clathrin_pioneer/parmsffl.inp	fresh	ok	10	ok	ok	ok
+sample_inputs/clathrin_pioneer/test/parmscross.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/compartment/clath_compartment.inp	fresh	ok	17	ok	ok	ok
+sample_inputs/enzyme/parms_clat_enzyme.inp	fresh	ok	19	ok	ok	ok
+sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp	fresh	ok	20	ok	ok	ok
+sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp	rates	nerdss-rs: sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp: missing molecules	-	-	-	-
+sample_inputs/gag_coat/gagpol/parms_gag_pol.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/gag_coat/solution/parms.inp	fresh	ok	18	ok	ok	ok
+sample_inputs/gagsphere/gagOriginalModelSolution.inp	fresh	ok	7	ok	ok	ok
+sample_inputs/gagsphere/parms.inp	fresh	ok	21	ok	ok	ok
+sample_inputs/genetic_oscillator/clock_model.inp	fresh	ok	4	ok	ok	ok
+sample_inputs/implicit_lipid/parms.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/membrane_rev_localization/LargeBox/explicit/parms.inp	fresh	ok	9	ok	ok	ok
+sample_inputs/membrane_rev_localization/LargeBox/implicitLipid/parms.inp	fresh	ok	10	ok	ok	ok
+sample_inputs/membrane_rev_localization/SmallBox/FastDsol/EL/parms.inp	fresh	ok	9	ok	ok	ok
+sample_inputs/membrane_rev_localization/SmallBox/FastDsol/IL/parms.inp	fresh	ok	10	ok	ok	ok
+sample_inputs/membrane_rev_localization/SmallBox/FastDsol/parms.inp	fresh	ok	9	ok	ok	ok
+sample_inputs/membrane_rev_localization/SmallBox/SlowDsol/parms.inp	fresh	ok	9	ok	ok	ok
+sample_inputs/pucadyil/parms_pucadyil_ka3d.inp	fresh	ok	15	ok	ok	ok
+sample_inputs/secretion_catalyzed_assembly/membrane/kd1/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/secretion_catalyzed_assembly/membrane/kd10/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/secretion_catalyzed_assembly/membrane/kd100/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/secretion_catalyzed_assembly/membrane/kd500/parms.inp	fresh	ok	14	ok	ok	ok
+sample_inputs/sphere/parms_sphere.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/testAdd/add.inp	add	ok	-	-	-	-
+sample_inputs/testAdd/box/1/add.inp	add	ok	-	-	-	-
+sample_inputs/testAdd/box/1/parms.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/testAdd/box/add.inp	add	ok	-	-	-	-
+sample_inputs/testAdd/box/parms.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/testAdd/parms.inp	fresh	ok	8	ok	ok	ok
+sample_inputs/testAdd/sphere/1/add.inp	add	ok	-	-	-	-
+sample_inputs/testAdd/sphere/1/parms.inp	fresh	ok	22	ok	ok	ok
+sample_inputs/testAdd/sphere/add.inp	add	ok	-	-	-	-
+sample_inputs/testAdd/sphere/parms.inp	fresh	ok	22	ok	ok	ok

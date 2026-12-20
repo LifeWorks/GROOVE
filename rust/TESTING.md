@@ -3099,3 +3099,36 @@ parallel run uses two hosts. The script compares all files with a
 serial oracle and records the final native digest and decision counts.
 Resident timing uses an enlarged single-type switch model and checks
 a rank-count change, two templates and an absorbing state separately.
+
+## Extended follow-up and serial exchange
+
+The [9bc report](reports/567d38852001/README.md) includes self-contained
+checks of the saved results. From the repository root, run
+`bash rust/reports/567d38852001/verify.sh`. Add `--local` on the original
+cluster while the job directories remain available. The following commands
+submit new jobs. Use a consistent checkout with the C++ changes through
+`e70069b`. Scripts copy some working files at job start. Keep the checkout
+unchanged until their snapshots are complete.
+
+```bash
+a=$(qsub -q kevlishvili -v FIRST_SEED=129,END_STEP=100000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+b=$(qsub -q kevlishvili -v FIRST_SEED=145,END_STEP=100000,TRACE_GROUPS=1 rust/pbs/anchor_survival.pbs)
+qsub -q kevlishvili -W depend=afterok:"$a":"$b" -v FIRST_JOB="$a",SECOND_JOB="$b" rust/pbs/extended_cohort.pbs
+for j in "$a" "$b"; do
+    qsub -q kevlishvili -W depend=afterok:"$j" -v LIFE_JOB="$j",FOLLOWUP=1 rust/pbs/anchor_window.pbs
+done
+c=$(qsub -q kevlishvili rust/pbs/remaining_reference.pbs)
+x=$(qsub -q kevlishvili -W depend=afterok:"$c" -v REF_JOB="$c" rust/pbs/remaining_exchange.pbs)
+t=$(qsub -q kevlishvili -W depend=afterok:"$x" -v REF_JOB="$c",EXCHANGE_JOB="$x" rust/pbs/turnover_exchange.pbs)
+qsub -q kevlishvili -W depend=afterok:"$t" -v TURNOVER_JOB="$t" rust/pbs/turnover_followup.pbs
+qsub -q kevlishvili rust/pbs/serial_wide.pbs
+qsub -q kevlishvili -l walltime=00:25:00 -v REVISION=$(git rev-parse HEAD) rust/pbs/validation.pbs
+qsub -q kevlishvili -v NERDSS_MPI_BLOCKS=1 rust/pbs/mpi.pbs
+h=$(qsub -q kevlishvili -v NERDSS_MPI_BLOCKS=1 rust/pbs/hybrid.pbs)
+for script in archive_audit decisions population_profile; do
+    qsub -q kevlishvili -W depend=afterok:"$h" -v HYBRID_JOB="$h" "rust/pbs/$script.pbs"
+done
+for steps in 512 1024; do
+    qsub -q kevlishvili -W depend=afterok:"$h" -v HYBRID_JOB="$h",STEPS="$steps" rust/pbs/batched_profile.pbs
+done
+```

@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N groove-return
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+base="$root/${TURNOVER_JOB:?}"
+test "$(tail -1 "$base/job.log")" = exit=0
+head -2 "$base/job.log" | sha256sum -c -
+exe=$(awk 'NR==1{print $2}' "$base/job.log")
+cpp=$(awk 'NR==2{print $2}' "$base/job.log")
+cp rust/pbs/turnover_followup.pbs sample_inputs/clathrin_coat/cooperative_flat_clat.dir/{clat.mol,parms.inp} "$run/"
+cd "$run"
+# Exercise #11 with the original two-iteration example and both defaults.
+timeout 60 "$cpp" -f parms.inp -s 123 >short.log 2>&1
+test -s RESTARTS/restart1.dat
+printf 'model\tsplit\tend\txyz\trng\tids\n' >return.tsv
+for model in cycle remove growth reuse; do
+    for t in {1..8}; do
+        src="$base/$model$t"
+        args=(-f "$src/model.inp" --serial-neighbors --until "$((t+2))" --export-cpp)
+        seed=(-s 123)
+        if grep -q '[^[:space:]]' "$src/coords"; then seed+=(-c "$src/coords"); fi
+        a="$model$t-full"
+        b="$model$t-return"
+        "$exe" "${args[@]}" "${seed[@]}" --out "$a"
+        "$exe" "${args[@]}" --import-cpp "$src/RESTARTS/restart$((t+1)).dat" \
+            --cpp-rng "$src/RESTARTS/rng_state$((t+1))" --out "$b"
+        for f in final_coords.xyz rng_state;do cmp "$a/$f" "$b/$f"; done
+        for d in "$a" "$b";do
+            LC_ALL=C grep -ao ' RX1 .*' "$d/restart.dat" >"$d/ids"
+            test -s "$d/ids" && test "$(wc -l <"$d/ids")" -eq 1
+        done
+        cmp "$a/ids" "$b/ids"
+        printf '%s\t%s\t%s\t1\t1\t1\n' "$model" "$t" "$((t+2))" >>return.tsv
+    done
+done

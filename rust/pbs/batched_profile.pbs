@@ -22,7 +22,7 @@ for ref in "$new";do
     (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
     sha256sum "$ref"/cargo/release/nerdss-rs{,-hybrid,-mpi}
 done
-cp rust/pbs/reactive_profile.pbs "$run/"
+cp rust/pbs/batched_profile.pbs "$run/"
 cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{A.mol,R.mol,parms3d.inp} "$run/"
 cd "$run"
 sort "${PBS_NODEFILE:?}" | uniq -c >allocation

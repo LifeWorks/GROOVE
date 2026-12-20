@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前恢复点为 **9bb**，最终求解器 `9df5cf2ce0dd`。先读[阶段报告](reports/9df5cf2ce0dd/README.md)、[恢复操作](#9bb-恢复点)、[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。
+当前恢复点为 **9bc**，Rust `567d38852001`，C++ `e70069b77426`。先读[阶段报告](reports/567d38852001/README.md)、[恢复操作](#9bc-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。
+
+此前为 **9bb**，最终求解器 `9df5cf2ce0dd`。先读[阶段报告](reports/9df5cf2ce0dd/README.md)、[恢复操作](#9bb-恢复点)、[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。
 
 此前为 **9ba**，主提交 `ea5cc6e5f4f2`，v16 修正 `0b7e177bda64`。先读[核验报告](reports/ea5cc6e5f4f2/README.md)、[存档审查](ARCHIVE_AUDIT_2026-12-19.md)、[恢复操作](#9ba-恢复点)和[下一轮计划](PLAN.md#next-serial-checkpoint-tests)。
 
@@ -23,14 +25,14 @@ git status --short --branch -uall
 git log -3 --oneline
 qstat -u fengs
 cat rust/PLAN.md rust/STATUS.md
-bash rust/reports/9df5cf2ce0dd/verify.sh --local
+bash rust/reports/567d38852001/verify.sh --local
 cargo test --locked --offline -j1 --test coupled compartment:: -- --test-threads=1
 python3 -B rust/pbs/test_five_type.py
 cargo test --locked --offline -j1 --test coupled serial_explicit_plane -- --test-threads=1
 cargo test --locked --offline -j1 --test coupled serial_anchor_simultaneous -- --test-threads=1
 ```
 
-打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近的发布和跨模式记录见 `tail target/pbs/315636.bcm11/job.log` 和 `tail target/pbs/315637.bcm11/job.log`。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
+打开 [使用说明](README.md) 和 [测试说明](TESTING.md)。最近的发布和跨模式记录见 `tail target/pbs/316095.bcm11/job.log` 和 `tail target/pbs/316096.bcm11/job.log`。其他项目的 PBS 作业保持原样。大计算只通过 PBS，登录节点使用单任务小测试。
 
 ## 独立粒子串行版基线
 
@@ -1067,3 +1069,18 @@ bash rust/reports/9df5cf2ce0dd/verify.sh --local
 - 316013–316016、316025 的统计和闭环验证已完成。种子 97–128 共 5 个完整脱附，33–128 累计 20 个，仍无整粒子中位数。下一批从 129 开始。设计跨 80,000 步的延长观察，保持原年龄、粒子 ID 和删失口径。双环压力模型另存，20 次原位点闭环。
 - 316038、316040 检查 26 个新增交换和全仓 96 个输入。现有 73/78 独立模型可导出。余下的时钟模型、v19–v21 及 v18 绑定后状态均需单独处理。跟踪 [#56](https://github.com/LifeWorks/GROOVE/issues/56) 与 [#9](https://github.com/LifeWorks/GROOVE/issues/9) 的 C++ 载体修正。旧程序不能作为修复后的对照。
 - 316037 最终归档 548 项通过。316028、316029、316031、316035、316039 分别覆盖 Rayon、离线构建、接触委派、MPI 与混合恢复。316036、316041 两组跨节点计时均慢于串行，保持开关默认关闭。后续优先减少每次决策的通信往返，再复测。按 [PLAN.md](PLAN.md#next-serial-checkpoint-tests) 继续。
+
+## 9bc 恢复点
+
+2026-12-20，分支 `rust-rewrite`。按顺序为 `a4b71da` 分批接触与共享粒子增删抽样、`c20f329` 串行交换扩展、`567d388` 共享反应编号修复、`e70069b` C++ RX1 跟踪。见[证据和局限](reports/567d38852001/README.md)及[重跑命令](TESTING.md#extended-follow-up-and-serial-exchange)。
+
+```bash
+git status --short --branch
+git log -6 --oneline
+qstat -u fengs
+bash rust/reports/567d38852001/verify.sh --local
+```
+
+无保留作业目录时去掉 `--local`。本批任务已结束。316071、316072 的 32 条轨迹各 10 万步，316102 核验 640 个断点。316087、316088 复盘 7 个完整脱附。下一组从 161 开始。单条续跑需保留同一步的 .ages 和 .rsdat、原始模板和输入。不要直接将 10 万步末尾的右删失当作完整事件。
+
+316095、316096、316098 分别验证 release、混合、MPI。316097 扫描 96 项。316099 构建串行 C++ 并生成原生存档，316104 交叉续跑，316105 复跑 26 例，316109 检查 36 个 v18 断点，316113 再续跑 32 例。316112 的 RX1 提取无效。316106、316107、316110 复测两节点，暂不启用默认并行。新问题 #57–61 已登记。保留已有 CI 和 PBS 改动，其他项目作业不动。

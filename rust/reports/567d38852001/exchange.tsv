@@ -1,0 +1,7 @@
+id	version	path	export	read	xyz	rng	cpp	cpp_rng	cpp_xyz	back	back_xyz	original
+17	4	sample_inputs/VALIDATE_SUITE/clock_model/clock_model.inp	ok	ok	1	1	ok	1	1	ok	1	ok
+65	19	sample_inputs/enzyme/parms_clat_enzyme.inp	ok	ok	1	1	ok	1	1	ok	1	ok
+66	20	sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp	ok	ok	1	1	ok	1	1	ok	1	ok
+69	18	sample_inputs/gag_coat/solution/parms.inp	ok	ok	1	1	ok	1	1	ok	1	ok
+71	21	sample_inputs/gagsphere/parms.inp	ok	ok	1	1	ok	1	1	ok	1	ok
+72	4	sample_inputs/genetic_oscillator/clock_model.inp	ok	ok	1	1	ok	1	1	ok	1	ok

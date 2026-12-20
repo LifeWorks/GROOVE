@@ -1,10 +1,10 @@
 # Native NERDSS in Rust
 
-See the [9bb results](reports/9df5cf2ce0dd/README.md) and the
+See the [9bc results](reports/567d38852001/README.md) and the
 [2026-12-19 archive audit](ARCHIVE_AUDIT_2026-12-19.md) for tested
 layouts, native recovery and limits of serial C++ exchange.
 
-The [execution plan](PLAN.md#current-execution-order-after-9bb) follows
+The [execution plan](PLAN.md#current-execution-order-after-9bc) follows
 **Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
 The default build remains dependency-free and the existing MPI runner is
 available separately. The [optional Rayon adapter](rayon/README.md) uses a private
@@ -98,7 +98,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, pre-binding v18 growth without retirement, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, v18 turnover with RX1, tested clock, stateful plane, two-source and spherical models, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
@@ -1409,13 +1409,22 @@ Use the corrected serial reader for implicit carriers on plain restarts
 after step zero. Older readers may consume extra random numbers
 ([#9](https://github.com/LifeWorks/GROOVE/issues/9)).
 
-Single-template bulk growth (v18) is limited to live contiguous IDs
-before any binding or retirement. Rust checks these conditions again
-at publication. The C++ text has no retirement watermark or one-step
-released-dimer history. For imported text, verify provenance separately.
-Deletions followed by births can leave a plausible count even after IDs
-were recycled. Keep native checkpoints for population turnover and
-continued placement of new particles.
+The [additional controls](reports/567d38852001/exchange.tsv) cover
+both v4 clock inputs, the v19 stateful plane, v20 dual source and v21
+sphere. They compare step 1 → 2 with serial neighbor order and seed 123.
+The native format remains the preferred way to retain all model history.
+
+For nonempty single-template bulk turnover (v18), use the serial C++
+driver at `e70069b` or later for both directions. An `RX1` suffix on
+`implicitLipidsParams` records a checksum, iteration, next unused ID,
+live IDs in slot order and pairs released during this update with their
+site indices. Vacant slots can be reused while external IDs stay unique.
+Keep the suffix intact and use the matching `rng_state`. Older C++ writers
+can discard the suffix. Missing IDs and release history cannot be
+recovered reliably from dense indices alone. Rust also writes RX1 for
+point pairs with sources or sinks. C++ propagation of this metadata
+is limited to the single-template multisite case without add-on input.
+The separate v15 retirement restriction still applies.
 
 Use `--export-cpp` for any of these models.
 
@@ -1462,7 +1471,7 @@ The Rust reader does not require a C++ installation. Rust exports
 models, a positive explicit `transitionWrite` produces the sampled time
 and section headings even when no template requests a transition matrix.
 
-**The original serial C++ reader leaves both x placement bounds at zero when restarting a box.** It places new particles at x = 0 for both C++ and Rust checkpoints. For continuous uniform source placement, resume with Rust. The following command checks a Rust-written C++ checkpoint and matching GSL state against the uninterrupted run.
+The serial driver beginning at `a4b71da` restores the box placement bounds after restart. Binaries with [#4](https://github.com/LifeWorks/GROOVE/issues/4) place all newborns at x = 0 after a restart. For continuous uniform source placement, resume with Rust. The following command checks a Rust-written C++ checkpoint and matching GSL state against the uninterrupted run.
 
 ```bash
 work=$(mktemp -d target/population.XXXXXX)

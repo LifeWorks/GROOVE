@@ -1,0 +1,19 @@
+Complete lifetimes in steps [((130, 44630, 44627, 3), 1), ((136, 90259, 90255, 4), 1), ((141, 63992, 63982, 10), 1), ((141, 76033, 40373, 35660), 1), ((144, 40283, 40282, 1), 1), ((145, 85679, 85673, 6), 1), ((160, 99094, 99093, 1), 1)]
+Eligible, births, deaths 2216024 579042 573736
+Group steps [(1, 127184507), (2, 32845408), (3, 13172134), (4, 4917662), (5, 2292062), (6, 884972), (7, 394727), (8, 147245), (9, 68298), (10, 8437), (11, 7848), (12, 7114), (13, 9205)]
+0 mean live and attached 10.085 9.39 live p05 p50 p95 max 1 9 22 36
+1 mean live and attached 28.037 27.342 live p05 p50 p95 max 16 28 40 54
+2 mean live and attached 44.248 43.551 live p05 p50 p95 max 32 45 56 66
+3 mean live and attached 60.633 59.946 live p05 p50 p95 max 47 61 74 87
+4 mean live and attached 77.277 76.591 live p05 p50 p95 max 63 77 94 109
+5 mean live and attached 93.741 93.054 live p05 p50 p95 max 79 93 111 129
+6 mean live and attached 110.576 109.885 live p05 p50 p95 max 95 109 130 142
+7 mean live and attached 127.43 126.736 live p05 p50 p95 max 111 126 148 161
+8 mean live and attached 144.052 143.354 live p05 p50 p95 max 128 143 165 178
+9 mean live and attached 159.432 158.738 live p05 p50 p95 max 142 157 181 192
+age events censored 7 5317
+Pooled Kaplan-Meier median (steps) None
+site events censored 155098 15898
+Pooled Kaplan-Meier median (steps) 3592
+Whole particles 33-160, completed, censored, exposure 27 18345 804914427
+Final pooled whole-particle survival, median unavailable (100000, 15, 0, 15, '0.99789046')

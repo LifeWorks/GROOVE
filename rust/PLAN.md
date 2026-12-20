@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9bb
+## Current execution order after 9bc
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -194,22 +194,23 @@ repeated cycle openings and closures, serial exchange for selected v7,
 v9, v14 and pre-association v18 files, heterogeneous motion blocks and
 two-host measurements on a reversible reaction model.
 
-1. For the next independent 80,000-step batch use seeds 129–160.
-   Keep release rates and censoring unchanged. Plan separate longer
-   observation windows with persistent particle ages. More short runs
-   alone cannot extend the time range of a survival estimate.
-2. Expand serial exchange to v4 coupled deletion and creation, v19
-   stateful products, v20 multiple sources and v21 spherical carriers.
-   Preserve retired IDs and released dimers before relaxing the v18
-   guard. Exercise the actual C++ reader and long continuations. Add
-   historical v1/v3 files and explicit v11–v13 and v23 fixtures.
-3. Compare later restarts in full precision. Check the carrier change
-   with add-on inputs separately. Stress repeated cycles with simultaneous
-   slot reuse and rejected moves, recording site order and RNG state.
-4. Batch independent encounter computations while preserving draw order.
-   Profile collective waits separately. Reduce replicated placement and
-   removal work and measure the MT prefix pass. Keep the opt-in defaults
-   until timing and reproducibility gates pass.
+[Stage 9bc](reports/567d38852001/README.md) extends seeds 129–160 to
+100,000 steps each, verifies exports for all 78 standalone inputs and
+checks 36 v18 splits. It batches independent bulk probabilities and
+shares one ordered population sample in resident block mode.
+See the [PBS recipes](TESTING.md#extended-follow-up-and-serial-exchange).
+
+1. Start the next independent cohort at seed 161. Pilot longer observation
+   windows with saved ages. Keep the original rates and report censoring,
+   time at risk and population growth separately for each horizon.
+2. Exercise late v4, v19, v20 and v21 events with full precision and
+   multiple seeds. Test persistent C++ turnover over many steps, empty
+   v18 populations and additions separately. Preserve RX1 or retain the
+   native file. Audit historical v1/v3 and fixture-only v11–v13 and v23.
+3. Measure collective waits, metadata replication and the MT prefix
+   pass separately. Test larger systems with matched node allocations.
+   Keep selection draws and conflicts in serial order. Retain opt-in
+   settings until there is a reproducible end-to-end improvement.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed
