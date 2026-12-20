@@ -1,0 +1,96 @@
+#!/bin/bash
+#PBS -N groove-tail
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source/rust,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+ulimit -c 0
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+git rev-parse HEAD
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/remaining_exchange.pbs "$run/source/"
+cp -R rust/src "$run/source/rust/"
+cp rust/reports/9df5cf2ce0dd/audit.tsv "$run/source"
+git archive HEAD sample_inputs run_code_tests include src EXEs Makefile |tar -x -C "$run/source"
+cp "$PBS_O_WORKDIR/EXEs/nerdss.cpp" "$run/source/EXEs/"
+cd "$run/source"
+find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+ref="$root/${REF_JOB:-316074.bcm11}"
+test "$(tail -1 "$ref/job.log")" = exit=0
+cpp="$ref/source/bin/nerdss"
+cmp "$ref/source/EXEs/nerdss.cpp" EXEs/nerdss.cpp
+export ref
+cargo build --offline --locked --release -j1 --bin nerdss-rs
+if [[ -n ${pid:-} ]];then wait "$pid";fi
+sha256sum "$cpp"
+sha256sum --quiet -c "$run/manifest.sha256"
+python3 -Bu - "$cpp" "$run/cargo/release/nerdss-rs" <<'PY'
+from concurrent.futures import ThreadPoolExecutor
+import os,csv,re,sys,subprocess,shutil
+from pathlib import Path
+cpp,exe=sys.argv[1:]
+def probe(row):
+    i,r=row
+    name=r["file"]
+    model=Path(name).resolve()
+    d=Path("..",str(i)).resolve()
+    d.mkdir()
+    result=[i,r["version"],name]+["-"]*9
+    def invoke(tag,command):
+        with (d/(tag+".log")).open("wb") as out:
+            try:
+                status=subprocess.run(command,cwd=d,stdout=out,stderr=out,timeout=90).returncode
+            except subprocess.TimeoutExpired:
+                return "timeout"
+        if status:
+            lines=(d/(tag+".log")).read_text(errors="replace").splitlines()
+            return (lines[-1] if lines else str(status))[:130].replace("\t"," ")
+        return "ok"
+    def rust(tag,*args):
+        return invoke(tag,[exe,"-f",model,"--serial-neighbors","--out",tag,*args])
+    original=Path(os.environ["ref"],str(i),"RESTARTS")
+    result.append(rust("original","--import-cpp",original/"restart1.dat","--cpp-rng",original/"rng_state1","--until","2"))
+    result[3]=rust("export","-s","123","--until","1","--export-cpp")
+    if result[3]!="ok":return result
+    if r["native"]!="ok":
+        result[4]=rust("read","--import-cpp","export/restart.dat","--cpp-rng","export/rng_state","--until","1")
+        return result
+    result[4]=rust("read","--export-cpp","--import-cpp","export/restart.dat","--cpp-rng","export/rng_state","--until","2")
+    if result[4]=="ok":
+        assert rust("direct","-s","123","--until","2","--export-cpp")=="ok"
+        result[5:7]=[int((d/"direct"/f).read_bytes()==(d/"read"/f).read_bytes()) for f in ("final_coords.xyz","rng_state")]
+    data=(d/"export/restart.dat").read_bytes()
+    for key,value in [(b"RNGwrite",1),(b"numItr",3),(b"checkPoint",1),(b"trajWrite",1),(b"timeWrite",1),(b"restartWrite",2)]:
+        data,n=re.subn(b"(?m)^"+key+b" = [0-9]+$",key+b" = "+str(value).encode(),data)
+        assert n==1,key
+    (d/"restart.dat").write_bytes(data)
+    shutil.copy(d/"export/rng_state",d/"rng_state")
+    result[7]=invoke("cpp",[cpp,"-r","restart.dat","-s","123"])
+    final=d/"RESTARTS/rng_state2"
+    if result[7]=="ok" and final.exists() and result[4]=="ok":
+        result[8]=int(final.read_bytes()==(d/"direct/rng_state").read_bytes())
+        result[9]=int((d/"DATA/final_coords.xyz").read_bytes()==(d/"direct/final_coords.xyz").read_bytes())
+        result[10]=rust("back","--import-cpp","RESTARTS/restart2.dat","--cpp-rng",final,"--until","2")
+        if result[10]=="ok":
+            result[11]=int((d/"back/final_coords.xyz").read_bytes()==(d/"DATA/final_coords.xyz").read_bytes())
+    return result
+with open("audit.tsv") as f:
+    cases=[(i,r) for i,r in enumerate(csv.DictReader(f,delimiter="\t")) if i in (17,65,66,69,71,72)]
+with ThreadPoolExecutor(4) as pool,open("../exchange.tsv","w") as out:
+    print("id version path export read xyz rng cpp cpp_rng cpp_xyz back back_xyz original".replace(" ","\t"),file=out)
+    failures=[]
+    for result in pool.map(probe,cases):
+        print(*result,sep="\t",file=out,flush=True)
+        print(result[0:2],result[3:])
+        expected=["ok","ok",1,1,"ok",1,1,"ok",1,"ok"]
+        if result[3:]!=expected:
+            failures.append(result[0])
+if len(cases)!=6 or failures:
+    sys.exit(f"checked {len(cases)} cases, failures {failures}")
+PY

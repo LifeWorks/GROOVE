@@ -242,26 +242,22 @@ fn typed_assembly_export_includes_transition_state() {
 
 #[test]
 fn unsupported_exports_fail_before_creating_output() {
-    for case in ["trimer", "clock_model"] {
-        let tmp = Temp::case(case);
-        if case == "trimer" {
-            // A serial product has only one loop multiplier for all its rates.
-            let input = fs::read_to_string("tests/fixtures/trimers/conditional-free.inp").unwrap();
-            fs::write(
-                tmp.input(),
-                input.replacen("loopCoopFactor = 1.0", "loopCoopFactor = 2.0", 1),
-            )
-            .unwrap();
-        }
-        let o = tmp
-            .cmd()
-            .args(["-f", "short.inp", "--until", "1", "--export-cpp"])
-            .output()
-            .unwrap();
-        assert!(!o.status.success());
-        assert!(String::from_utf8_lossy(&o.stderr).contains("C++ export"));
-        assert!(!tmp.0.join("DATA").exists());
-    }
+    let tmp = Temp::case("trimer");
+    // A serial product has only one loop multiplier for all its rates.
+    let input = fs::read_to_string("tests/fixtures/trimers/conditional-free.inp").unwrap();
+    fs::write(
+        tmp.input(),
+        input.replacen("loopCoopFactor = 1.0", "loopCoopFactor = 2.0", 1),
+    )
+    .unwrap();
+    let o = tmp
+        .cmd()
+        .args(["-f", "short.inp", "--until", "1", "--export-cpp"])
+        .output()
+        .unwrap();
+    assert!(!o.status.success());
+    assert!(String::from_utf8_lossy(&o.stderr).contains("C++ export"));
+    assert!(!tmp.0.join("DATA").exists());
 }
 
 #[test]

@@ -119,7 +119,11 @@ pub(super) fn template(
             {
                 (vec![other], vec![0])
             } else {
-                model.serial_assembly_site_lists(kind, i)
+                if j == 0 {
+                    model.serial_assembly_site_lists(kind, i)
+                } else {
+                    (vec![], vec![])
+                }
             };
             if rows.indices()? != partners || rows.indices()? != indices {
                 return Err("C++ template site partners or reaction indices".into());

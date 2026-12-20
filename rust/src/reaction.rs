@@ -248,8 +248,20 @@ pub(crate) struct Birth {
     pub radius: f64,
 }
 
+#[derive(Debug)]
+pub(crate) struct EditRecord {
+    pub line: usize,
+    pub parents: Vec<usize>,
+    pub child: Option<usize>,
+    pub radius: f64,
+    pub rate: f64,
+}
+
 #[derive(Debug, Default)]
 pub(crate) struct PopulationRules {
+    // Preserve declaration order and original rates. The sampling tables
+    // below group channels by operation and canonicalize bound parents.
+    pub serial: Vec<EditRecord>,
     pub births: Vec<Birth>,
     pub deaths: Vec<(Pattern, f64)>,
 }
@@ -284,6 +296,13 @@ impl PopulationRules {
             if self.deaths.iter().any(|(other, _)| *other == pattern) {
                 return Err("duplicate removal".into());
             }
+            self.serial.push(EditRecord {
+                line: row.line,
+                parents: vec![pattern.kind],
+                child: None,
+                radius: 1.,
+                rate,
+            });
             self.deaths.push((pattern, p));
         } else {
             let child = right
@@ -306,6 +325,17 @@ impl PopulationRules {
             } else {
                 Parent::Free(point(left)?)
             };
+            let parents = left
+                .split('.')
+                .map(|s| point(&s.replace("!*", "")).map(|p| p.kind))
+                .collect::<Result<Vec<_>>>()?;
+            self.serial.push(EditRecord {
+                line: row.line,
+                parents,
+                child: Some(child.kind),
+                radius,
+                rate,
+            });
             self.births.push(Birth {
                 parent,
                 child,
@@ -388,7 +418,8 @@ impl PairRules {
         // while reading declarations. Our pair records precede transitions.
         let last = rows.iter().map(|r| r.line).max().unwrap_or(0);
         let mut rules = Self {
-            serial_pairs_first: labels.values().all(|r| r.line > last),
+            serial_pairs_first: labels.values().all(|r| r.line > last)
+                && population.serial.iter().all(|r| r.line > last),
             population,
             entries: Vec::new(),
             by_state: Default::default(),
@@ -454,6 +485,7 @@ impl PairRules {
             .entries
             .iter()
             .filter_map(|r| r.coupling.as_ref())
+            .filter(|c| matches!(c.action, ReleaseAction::Change(_)))
             .collect();
         changes.sort_by_key(|c| c.line);
         changes

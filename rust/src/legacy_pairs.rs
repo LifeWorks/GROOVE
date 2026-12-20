@@ -25,11 +25,21 @@ impl Model {
     }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
-            !rules.population.active()
+            (!rules.population.active()
+                || (rules.serial_changes().is_empty()
+                    && self
+                        .templates
+                        .iter()
+                        .all(|t| !t.planar && t.sites[0].states.is_empty())))
                 && rules.serial_pairs_first
                 && rules.entries.iter().all(|r| {
                     r.coupling.as_ref().is_none_or(|c| {
-                        matches!(c.action, crate::reaction::ReleaseAction::Change(_))
+                        (matches!(c.action, crate::reaction::ReleaseAction::Change(_))
+                            || rules
+                                .population
+                                .serial
+                                .iter()
+                                .any(|r| r.line == c.line && r.child.is_none()))
                             && !c.label.is_empty()
                             && !c.label.contains('#')
                             && !c.label.contains(char::is_whitespace)
@@ -76,13 +86,21 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
     let n = rules.entries.len();
     let changes = rules.serial_changes();
     let types = model.serial_species_count();
+    let edits = rules.population.serial.len();
     let offsets = model.serial_state_offsets();
     if rows
         .fields::<6>()?
         .map(index)
         .into_iter()
         .collect::<Result<Vec<_>>>()?
-        != [2 * n + changes.len(), n + changes.len(), n, 0, 0, types + n]
+        != [
+            2 * n + changes.len() + edits,
+            n + changes.len(),
+            n,
+            edits,
+            0,
+            types + n,
+        ]
     {
         return Err("C++ pair reaction count mismatch".into());
     }
@@ -137,14 +155,11 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
             }
             if let Some(c) = &rule.coupling {
                 let [active, abs, rel, kind, label, chance] = rows.fields()?;
-                let k = changes
-                    .iter()
-                    .position(|p| p.line == c.line)
-                    .ok_or("missing coupled transition")?;
+                let (k, relative, class) = rules.serial_coupling(c)?;
                 if active != "1"
                     || index(abs)? != 2 * n + k
-                    || index(rel)? != n + k
-                    || kind != "0"
+                    || index(rel)? != relative
+                    || index(kind)? != class
                     || label != c.label
                     || (finite(chance)? - c.chance).abs() > 1e-12 * c.chance
                 {
@@ -198,7 +213,7 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
             }
         }
     }
-    rows.finish()
+    super::binary::check(rows, &model.pair_edits(rules))
 }
 
 // Forward state changes follow the reversible declarations, before
@@ -659,6 +674,7 @@ pub(super) fn import<'a>(
     rng: Rng,
     counts: &[usize],
     [rxns, molecules, groups, mut observables, events, lists]: [Rows<'_>; 6],
+    metadata: Option<&str>,
 ) -> Result<Simulation<'a>> {
     // A serial restart can precede the rate change or have been written
     // under the updated model. Require a complete matching reaction list.
@@ -689,12 +705,16 @@ pub(super) fn import<'a>(
     let associations = counters(
         events,
         iteration,
-        next_id / 2,
+        if rules.population.active() {
+            i32::MAX as u64
+        } else {
+            next_id / 2
+        },
         complexes.len() as u64,
         model.serial_pair_dimension(),
         None,
     )?;
-    let sim = Simulation {
+    let mut sim = Simulation {
         model,
         iteration,
         rng,
@@ -707,10 +727,92 @@ pub(super) fn import<'a>(
         bond_changes: Vec::new(),
         removal_order: Vec::new(),
     };
+    if let Some(tail) = metadata {
+        super::assembly::restore_ids(&mut sim, tail)?;
+    }
     sim.validate_pairs()?;
     Ok(sim)
 }
 
+impl PairRules {
+    pub(crate) fn serial_coupling(
+        &self,
+        c: &crate::reaction::Coupling,
+    ) -> Result<(usize, usize, usize)> {
+        if let Some(k) = self
+            .population
+            .serial
+            .iter()
+            .position(|r| r.line == c.line && r.child.is_none())
+        {
+            Ok((k, k, 4))
+        } else {
+            let k = self
+                .serial_changes()
+                .iter()
+                .position(|p| p.line == c.line)
+                .ok_or("missing coupled transition")?;
+            Ok((k, self.entries.len() + k, 0))
+        }
+    }
+}
+
+impl Model {
+    // Write free or bound parents twice for creation. The empty product
+    // list represents destruction. C++ repeats bound sites as auxiliaries.
+    pub(crate) fn pair_edits(&self, rules: &PairRules) -> String {
+        use std::fmt::Write;
+        let mut out = String::new();
+        for (i, row) in rules.population.serial.iter().enumerate() {
+            let bound = row.parents.len() == 2;
+            let class = if row.child.is_some() { 5 } else { 4 };
+            writeln!(
+                out,
+                "{} {i}\n{class} 0\n0\n{:.20e}\n0\n0",
+                2 * rules.entries.len() + i,
+                row.radius
+            )
+            .unwrap();
+            for product in [false, true] {
+                if product && row.child.is_none() {
+                    out.push_str("0\n");
+                    continue;
+                }
+                writeln!(out, "{}", row.parents.len() + usize::from(product)).unwrap();
+                for (k, &kind) in row
+                    .parents
+                    .iter()
+                    .chain(row.child.iter().filter(|_| product))
+                    .enumerate()
+                {
+                    let t = &self.templates[kind];
+                    writeln!(
+                        out,
+                        "{kind} {} 1\n{kind}\n{} {kind} 0\n\0 {}",
+                        t.name,
+                        t.sites[0].name,
+                        u8::from(bound && k < 2)
+                    )
+                    .unwrap();
+                }
+            }
+            writeln!(out, "1\n{:.20e}\n{}", row.rate, row.parents.len()).unwrap();
+            for &kind in &row.parents {
+                if bound {
+                    writeln!(
+                        out,
+                        "1\n{kind} {} {kind} 0 \0 1",
+                        self.templates[kind].sites[0].name
+                    )
+                    .unwrap();
+                } else {
+                    out.push_str("0\n");
+                }
+            }
+        }
+        out
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::compatible_survival;

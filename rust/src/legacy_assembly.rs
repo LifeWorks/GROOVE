@@ -54,7 +54,34 @@ impl Model {
     }
 
     pub(crate) fn assembly_offset(&self, kind: usize) -> usize {
-        self.templates[..kind].iter().map(|t| t.sites.len()).sum()
+        self.templates[..kind]
+            .iter()
+            .flat_map(|t| &t.sites)
+            .map(|s| s.states.len().max(1))
+            .sum()
+    }
+    pub(crate) fn serial_product_count(&self) -> usize {
+        self.assembly
+            .as_ref()
+            .map_or(0, |a| a.products.iter().filter(|p| !p.converts).count())
+    }
+    pub(crate) fn serial_product(&self, index: usize) -> usize {
+        self.assembly.as_ref().unwrap().products[..index]
+            .iter()
+            .filter(|p| !p.converts)
+            .count()
+    }
+    pub(crate) fn product_for_serial(&self, index: usize) -> Result<usize> {
+        self.assembly
+            .as_ref()
+            .unwrap()
+            .products
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| !p.converts)
+            .nth(index)
+            .map(|(i, _)| i)
+            .ok_or("invalid serial product".into())
     }
 
     pub(crate) fn serial_assembly_neighbors(&self, kind: usize) -> Vec<usize> {
@@ -102,27 +129,29 @@ impl Model {
             && (dual || extended || matches!(layout, (3, 5 | 11) | (4, 7)))
             && !self.side_anchor()
             && !self.multi_anchor();
-        let surface = a.reservoir.is_some()
-            && a.local
-            && self.templates[0].implicit
-            && (indirect
-                || slab
-                || multi
-                || !self.surface_network()
-                    && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
+        let surface = self.rotating_sphere()
+            || self.two_sources()
+            || a.reservoir.is_some()
+                && a.local
+                && self.templates[0].implicit
+                && (indirect
+                    || slab
+                    || multi
+                    || !self.surface_network()
+                        && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         // The v16 point is a real molecule, with its own slot and mass.
         // The four-type switching variant has a different state format.
         let rods = self.serial_explicit_plane() && !self.wide_sites() && layout == (3, 3);
-        let explicit = rods || self.explicit_network() && layout == (3, 10);
+        let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
         let bulk =
             !a.local && self.wide_sites() && (!self.changing_assembly() || self.bulk_population());
         let transmission = self.compartment.is_some() && layout == (2, 7);
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
-            || self.sphere_radius().is_some()
+            || (self.sphere_radius().is_some() && !self.rotating_sphere())
             || (self.compartment.is_some() && !transmission)
             || self.before_add.is_some()
-            || (self.changing_assembly() && !multi && !bulk)
+            || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap && !(multi || indirect || bulk))
             || self.templates.iter().enumerate().any(|(k, t)| {
                 (t.copies == 0 && !transmission)
@@ -141,7 +170,7 @@ impl Model {
                         && !(extended && k == 4
                             || slab && k == 1
                             || indirect && layout == (3, 11) && k == 2))
-                    || t.sites.iter().any(|s| !s.states.is_empty())
+                    || (!self.state_plane() && t.sites.iter().any(|s| !s.states.is_empty()))
             })
         {
             return Err(unsupported.into());
@@ -157,7 +186,7 @@ impl Model {
         for p in &a.products {
             if (!network && p.observable.is_some())
                 || (surface && !indirect && !multi && p.conditional())
-                || p.converts
+                || (p.converts && !self.state_plane())
                 || (!network && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
                 return Err(unsupported.into());
@@ -243,7 +272,7 @@ fn template(
         .indices()?
         .into_iter()
         .ne(model.templates.iter().enumerate().map(|(kind, t)| {
-            if model.compartment.is_some() {
+            if model.compartment.is_some() || (model.two_sources() && !t.implicit) {
                 slots.iter().filter(|s| s.kind == kind).count()
             } else if t.implicit {
                 1
@@ -256,7 +285,12 @@ fn template(
         || rows
             .indices()?
             .into_iter()
-            .ne(model.templates.iter().flat_map(|t| 0..t.sites.len()))
+            .ne(model.templates.iter().flat_map(|t| {
+                t.sites
+                    .iter()
+                    .enumerate()
+                    .flat_map(|(i, s)| std::iter::repeat_n(i, s.states.len().max(1)))
+            }))
         || index(rows.row()?)? != count
     {
         return Err("C++ assembly template counts".into());
@@ -309,8 +343,12 @@ fn template(
         let eligible =
             (start..end).filter(|&s| !model.multi_anchor() || slots[s - 1].anchors.is_empty());
         let pool = rows.indices()?;
-        let matches = if model.bulk_population() && model.rules.removal.is_empty() {
+        let matches = if model.two_sources() {
             pool.is_empty()
+        } else if model.bulk_population() {
+            pool.into_iter().eq((0..slots.len()).filter(|&i| {
+                !model.rules.removal.is_empty() && slots[i].peers.iter().all(Option::is_none)
+            }))
         } else if model.compartment.is_some() {
             pool.into_iter()
                 .eq((0..slots.len()).filter(|&s| slots[s].kind == kind))
@@ -418,12 +456,15 @@ fn particle(
 ) -> Result<(Particle, Slot)> {
     let [slot, empty, group, kind, cell] = rows.fields()?;
     // Transmission changes a slot's live type without changing its ID.
-    let ty = if model.compartment.is_some() {
+    let ty = if model.compartment.is_some() || model.two_sources() {
         index(kind)?
     } else {
         ty
     };
     let t = model.templates.get(ty).ok_or("invalid assembly type")?;
+    if t.implicit {
+        return Err("implicit type in explicit slots".into());
+    }
     let [mass, a, b, c, d, e] = rows.fields()?;
     let shift = usize::from(model.reservoir().is_some());
     let width = t.sites.len();
@@ -478,6 +519,7 @@ fn particle(
     }
     rows.expect(&width.to_string())?;
     let mut offsets = Vec::new();
+    let mut states = Vec::new();
     // Transmission resets the full pose to the unrotated template. For
     // this pose subtracting a large center would lose tiny components.
     let mut reset_pose = model.compartment.is_some();
@@ -487,12 +529,16 @@ fn particle(
         // Verify its ID again in the local link and the ordered bond list.
         let [species, local, kind, state, name, flag] = rows.fields()?;
         let abs = index(species)?;
+        let state = index(state)?;
+        let label = t.sites[s].states.get(state).map_or("\0", String::as_str);
+        if state >= t.sites[s].states.len().max(1) || name != label {
+            return Err("invalid assembly state".into());
+        }
+        states.push(state);
         if index(local)? != s
             || index(kind)? != ty
-            || state != "0"
-            || name != "\0"
             || flag != if is_bound { "1" } else { "0" }
-            || (!is_bound && abs != model.assembly_offset(ty) + s)
+            || (!is_bound && abs != model.assembly_offset(ty) + s + state)
         {
             return Err("invalid assembly site record".into());
         }
@@ -503,11 +549,12 @@ fn particle(
         if is_bound {
             let [peer, other, product] = rows.fields()?;
             let j = index(peer)?;
-            let product = index(product)?;
+            let serial = index(product)?;
+            let product = model.product_for_serial(serial)?;
             let site = index(other)?;
             if j == i + shift
                 || j >= n + shift
-                || abs.checked_sub(model.serial_species_count()) != Some(product)
+                || abs.checked_sub(model.serial_species_count()) != Some(serial)
             {
                 return Err("invalid assembly site partner".into());
             }
@@ -538,7 +585,7 @@ fn particle(
         kind: ty,
         center,
         offsets,
-        states: vec![0; width],
+        states,
     };
     if !p.inside(model.size) {
         return Err("assembly pose outside box".into());
@@ -559,7 +606,7 @@ fn particle(
 fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpoint, Endpoint)>> {
     let products = &model.assembly.as_ref().unwrap().products;
     let base = model.serial_species_count();
-    rows.expect(&(base + products.len()).to_string())?;
+    rows.expect(&(base + model.serial_product_count()).to_string())?;
     for _ in 0..base {
         rows.expect("0")?;
         rows.expect("")?;
@@ -568,6 +615,9 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
     let mut edges = Vec::new();
     // The file carries a separate ordered dissociation list per product.
     for (id, product) in products.iter().enumerate() {
+        if product.converts {
+            continue;
+        }
         let [first, second] = product.sites;
         let n = index(rows.row()?)?;
         if model.reservoir().is_some() && product.kinds[1] == 0 && n != 0 {
@@ -640,7 +690,17 @@ impl Simulation<'_> {
         };
         for p in &a.products {
             if let Some(name) = p.observable.as_deref() {
-                out.insert(name, 0);
+                out.insert(
+                    name,
+                    if p.converts {
+                        self.particles
+                            .iter()
+                            .filter(|p| p.kind == 0 && p.states[0] == 1)
+                            .count()
+                    } else {
+                        0
+                    },
+                );
             }
         }
         for &(x, y) in &self.complexes.dynamic_bonds {
@@ -672,7 +732,11 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
         || cell.parse::<i32>().is_err()
         || !close(finite(mass)?, t.mass)
         || [l, implicit, x, y, z] != ["1", "1", "0", "0", "0"]
-        || !close(center[2], -model.size[2] / 2.)
+        || if let Some(radius) = model.sphere_radius() {
+            (crate::sphere::length(center) - radius).abs() > 1e-8
+        } else {
+            !close(center[2], -model.size[2] / 2.)
+        }
     {
         return Err("invalid surface carrier".into());
     }
@@ -680,11 +744,14 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
         rows.expect(line)?;
     }
     let pos = rows.vector()?;
-    if distance(
-        pos,
-        std::array::from_fn(|i| center[i] + t.sites[0].offset[i]),
-    ) > 1e-8
-    {
+    if if model.rotating_sphere() {
+        (distance(pos, center) - crate::sphere::length(t.sites[0].offset)).abs() > 1e-8
+    } else {
+        distance(
+            pos,
+            std::array::from_fn(|i| center[i] + t.sites[0].offset[i]),
+        ) > 1e-8
+    } {
         return Err("invalid surface carrier pose".into());
     }
     for _ in 0..6 {
@@ -932,16 +999,41 @@ pub(super) fn import<'a, 'b>(
         .ok_or("assembly population overflow")?;
     // numComplexs and the template declaration retain their initial
     // values after creation. Unit, slot and live template counts grow.
+    let raw = parameter("implicitLipidsParams")?;
+    let (raw, metadata) = if let Some((geometry, tail)) = raw.split_once(" RX1 ") {
+        if !model.bulk_population() {
+            return Err("unexpected RX1 extension".into());
+        }
+        (geometry, Some(tail))
+    } else {
+        (raw, None)
+    };
     let units = index(parameter("numTotalUnits")?)?;
-    let n = if model.changing_assembly() {
+    let n = if model.two_sources() {
+        let counts = Rows(templates.0.clone()).indices()?;
+        if counts.len() != 3
+            || counts[0] != 1
+            || counts[1..].iter().any(|&c| c > i32::MAX as usize)
+            || counts[1..]
+                .iter()
+                .zip(&model.templates[1..])
+                .map(|(&n, t)| n * (1 + t.sites.len()))
+                .sum::<usize>()
+                != units
+        {
+            return Err("invalid two-source population".into());
+        }
+        counts[1] + counts[2]
+    } else if model.changing_assembly() {
         let width = 1 + model.templates[usize::from(surface)].sites.len();
         let n = units / width;
         if units > i32::MAX as usize
             || !units.is_multiple_of(width)
             || n == 0
-            || (model.bulk_population() && n < initial)
+            || (model.bulk_population() && n < initial && metadata.is_none())
             || (n != initial
-                && (iteration == 0 || !model.rules.sources.iter().any(|(_, mean)| *mean > 0.)))
+                && (iteration == 0
+                    || (n > initial && !model.rules.sources.iter().any(|(_, mean)| *mean > 0.))))
         {
             return Err("invalid live assembly population".into());
         }
@@ -953,7 +1045,6 @@ pub(super) fn import<'a, 'b>(
         initial
     };
     let count = n + usize::from(surface);
-    let raw = parameter("implicitLipidsParams")?;
     let geometry = if let Some((geometry, extension)) = raw.split_once(" TX1 ") {
         let c = model
             .compartment
@@ -976,14 +1067,19 @@ pub(super) fn import<'a, 'b>(
     };
     let [enabled, flat, boxed, sphere, r, compartment, cr] = Rows(geometry.lines()).fields()?;
     if index(enabled)? != usize::from(surface)
-        || [flat, boxed, sphere] != ["0", "1", "0"]
+        || flat != "0"
+        || if let Some(radius) = model.sphere_radius() {
+            [boxed, sphere] != ["0", "1"] || !close(finite(r)?, radius)
+        } else {
+            [boxed, sphere] != ["1", "0"] || finite(r)? != 0.
+        }
         || index(compartment)? != usize::from(model.compartment.is_some())
-        || finite(r)? != 0.
         || !close(
             finite(cr)?,
             model.compartment.as_ref().map_or(0., |c| c.radius),
         )
-        || index(parameter("numTotalSpecies")?)? != model.serial_species_count() + a.products.len()
+        || index(parameter("numTotalSpecies")?)?
+            != model.serial_species_count() + model.serial_product_count()
         || index(parameter("numComplexs")?)? != initial
         || parameter("clusterOverlapCheck")? != if model.cluster_overlap { "1" } else { "0" }
         || !close(
@@ -1021,7 +1117,9 @@ pub(super) fn import<'a, 'b>(
         .enumerate()
         .skip(usize::from(surface))
     {
-        let live = if model.changing_assembly() {
+        let live = if model.two_sources() && ty != 1 {
+            0
+        } else if model.changing_assembly() {
             n
         } else {
             t.copies
@@ -1063,7 +1161,14 @@ pub(super) fn import<'a, 'b>(
             Rows(parameter("membrane")?.lines()).fields()?;
         if [id, states, free, proteins] != ["0", "1", "0", "0"]
             || index(capacity)? != model.templates[0].copies
-            || !close(finite(area)?, model.size[0] * model.size[1])
+            || !close(
+                finite(area)?,
+                model
+                    .sphere_radius()
+                    .map_or(model.size[0] * model.size[1], |r| {
+                        4. * std::f64::consts::PI * r * r
+                    }),
+            )
             || index(parameter("implicitLipidStates")?)?.checked_add(anchors)
                 != Some(model.templates[0].copies)
         {
@@ -1073,15 +1178,17 @@ pub(super) fn import<'a, 'b>(
     let associations = pairs::counters(
         counters,
         iteration,
-        if surface { n } else { n / 2 } as u64,
+        if model.bulk_population() {
+            i32::MAX as u64
+        } else if surface {
+            n as u64
+        } else {
+            (n / 2) as u64
+        },
         joins as u64,
         0,
         Some((&mut sites, loops, model.event_stride())),
     )?;
-    // The C++ records lack the native v18 one-step released-dimer list.
-    if model.bulk_population() && associations.total != 0 {
-        return Err("C++ bulk population import requires a pre-association state".into());
-    }
     if !surface || model.surface_network() {
         // Bin one joins a monomer to a larger component. Subsequent
         // bins classify the smaller of the two components, by tens from 10.
@@ -1098,7 +1205,7 @@ pub(super) fn import<'a, 'b>(
                 (_, 2..=9) => bin * 2,
                 _ => (bin - 9) * 20,
             };
-            if count > 0 && n < minimum {
+            if count > 0 && n < minimum && !model.bulk_population() {
                 return Err("assembly event exceeds fixed population".into());
             }
         }
@@ -1131,6 +1238,99 @@ pub(super) fn import<'a, 'b>(
     observations.finish()?;
     groups(components, &mut sim, &slots, dummy)?;
     restore_history(&mut sim, old, &slots)?;
+    if let Some(tail) = metadata {
+        restore_ids(&mut sim, tail)?;
+    }
     sim.validate_sites(a)?;
     Ok(sim)
+}
+
+pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
+    let bad = "invalid RX1 live ID or release metadata";
+    let (hash, body) = tail.split_once(' ').ok_or(bad)?;
+    if hash.parse::<u64>().ok() != Some(crate::checksum(body.as_bytes())) {
+        return Err(bad.into());
+    }
+    let mut fields = body.split_whitespace();
+    let mut next = || fields.next().and_then(|s| s.parse::<u64>().ok()).ok_or(bad);
+    if next()? != sim.iteration {
+        return Err(bad.into());
+    }
+    sim.next_id = next()?;
+    let initial = sim
+        .model
+        .templates
+        .iter()
+        .map(|t| t.copies as u64)
+        .sum::<u64>();
+    let pop = sim.model.rules.pair.as_ref().map(|r| &r.population);
+    if next()? != sim.population() as u64
+        || sim.next_id < initial
+        || (sim.next_id > sim.population() as u64
+            && (sim.iteration == 0
+                || (sim.model.rules.removal.is_empty() && pop.is_none_or(|p| p.deaths.is_empty()))))
+        || (sim.next_id > initial
+            && (sim.iteration == 0
+                || (sim.model.rules.sources.is_empty() && pop.is_none_or(|p| p.births.is_empty()))))
+    {
+        return Err(bad.into());
+    }
+    let mut last = None;
+    for p in &mut sim.particles {
+        let id = next()?;
+        if id >= sim.next_id || last.is_some_and(|prev| prev >= id) {
+            return Err(bad.into());
+        }
+        last = Some(id);
+        p.id = ParticleId(id);
+    }
+    let remap = |e: Endpoint| Endpoint {
+        particle: sim.particles[e.particle.0 as usize].id,
+        site: e.site,
+    };
+    sim.complexes = Complexes::build(
+        sim.model,
+        &sim.particles,
+        sim.complexes
+            .dynamic_bonds
+            .iter()
+            .map(|&(a, b)| (remap(a), remap(b))),
+    )?;
+    sim.sites.history = std::mem::take(&mut sim.sites.history)
+        .into_iter()
+        .map(|(k, v)| (k.map(remap), v))
+        .collect();
+    sim.history = std::mem::take(&mut sim.history)
+        .into_iter()
+        .map(|((a, b), v)| {
+            (
+                (
+                    sim.particles[a.0 as usize].id,
+                    sim.particles[b.0 as usize].id,
+                ),
+                v,
+            )
+        })
+        .collect();
+    let count = next()?;
+    if (pop.is_some() && count > 0) || count > sim.population() as u64 / 2 {
+        return Err(bad.into());
+    }
+    for _ in 0..count {
+        let (a, x, b, y) = (next()?, next()?, next()?, next()?);
+        if x >= sim.model.templates[0].sites.len() as u64
+            || y >= sim.model.templates[0].sites.len() as u64
+            || sim
+                .sites
+                .released
+                .insert([ParticleId(a), ParticleId(b)], [x as usize, y as usize])
+                .is_some()
+        {
+            return Err(bad.into());
+        }
+    }
+    if fields.next().is_some() {
+        return Err(bad.into());
+    }
+    Ok(())
 }

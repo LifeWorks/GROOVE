@@ -25,7 +25,7 @@ impl Simulation<'_> {
     /// intervals. Supports single-rule implicit surfaces, fixed implicit
     /// dimers and selected indirect, adapter and dual-binder networks,
     /// fixed multisite assemblies and explicit rod localization in a box,
-    /// single-template bulk growth before any association or retirement,
+    /// single-template bulk growth and turnover with RX1 ID metadata,
     /// v15 multi-anchor populations with no retired IDs, two-site chains and rings in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes or stateless
@@ -176,7 +176,9 @@ impl Simulation<'_> {
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
         // C++ leaves numComplexs at the original count even after births.
-        let count = if m.bulk_population() {
+        let count = if m.two_sources() {
+            m.templates[1].copies + m.templates[2].copies
+        } else if m.bulk_population() {
             m.templates[0].copies
         } else if m.multi_anchor() {
             m.templates[1].copies
@@ -186,7 +188,7 @@ impl Simulation<'_> {
         let n = self.model.serial_species_count()
             + m.rules.pair.as_ref().map_or(0, |r| r.entries.len())
             + usize::from(m.implicit.is_some())
-            + m.assembly.as_ref().map_or(0, |a| a.products.len());
+            + m.serial_product_count();
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let transition = m.transition_write.unwrap_or(period);
@@ -240,6 +242,19 @@ impl Simulation<'_> {
                 u8::from(m.compartment.is_some()),
                 m.compartment.as_ref().map_or(0., |c| c.radius)
             )?;
+            if m.bulk_population() || m.rules.pair.as_ref().is_some_and(|r| r.population.active()) {
+                // C++ indexes live slots. Keep the original ID domain and
+                // one-step release exceptions in the ignored geometry tail.
+                let mut row = format!("{} {} {}", self.iteration, self.next_id, self.population());
+                for p in &self.particles {
+                    row.push_str(&format!(" {}", p.id.0));
+                }
+                row.push_str(&format!(" {}", self.sites.released.len()));
+                for ([a, b], [x, y]) in &self.sites.released {
+                    row.push_str(&format!(" {} {x} {} {y}", a.0, b.0));
+                }
+                write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
+            }
             if let Some(c) = &m.compartment {
                 let site = &m.templates[0].sites[c.site].name;
                 write!(
@@ -314,7 +329,15 @@ impl Simulation<'_> {
             let slot = self.removal_order.get(i).copied().unwrap_or(i);
             let kind = self.particles[slot].kind;
             counts[kind] += 1;
-            if keep[kind] && !(m.multi_anchor() && self.sites.attached[slot]) {
+            if keep[kind]
+                && m.rules.pair.as_ref().is_none_or(|r| {
+                    !r.population.active()
+                        || r.population.deaths.iter().any(|(pat, _)| pat.kind == kind)
+                            && !self.complexes.linked(self.particles[slot].id)
+                })
+                && !(m.bulk_population() && self.complexes.linked(self.particles[slot].id))
+                && !(m.multi_anchor() && self.sites.attached[slot])
+            {
                 pools[kind].push(slot + carrier_slots);
             }
         }
@@ -390,7 +413,11 @@ impl Simulation<'_> {
                     {
                         (vec![other], vec![0])
                     } else if m.assembly.is_some() {
-                        m.serial_assembly_site_lists(kind, j)
+                        if i == 0 {
+                            m.serial_assembly_site_lists(kind, j)
+                        } else {
+                            (vec![], vec![])
+                        }
                     } else {
                         m.serial_site_lists(&offsets, kind, i)
                     };

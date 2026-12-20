@@ -65,21 +65,25 @@ impl Rule<'_> {
     pub(super) fn records(model: &Model, rules: &[Self]) -> String {
         let n = rules.len();
         let first = model.serial_species_count();
+        let bound = model.serial_product_count();
         let edits = model.rules.population_rows.len();
         let transfers = 2 * usize::from(model.compartment.is_some());
         let mut out = format!(
-            "{} {n} {n} {edits} {transfers} {}\n",
-            transfers + 2 * n + edits,
-            first + n
+            "{} {n} {bound} {edits} {transfers} {}\n",
+            transfers + n + bound + edits,
+            first + bound
         );
         // Absolute IDs alternate, although all forward records precede
         // the reverse records in the file.
         for back in [false, true] {
             for (i, rule) in rules.iter().enumerate() {
-                rule.write_record(model, &mut out, first + i, i, back);
+                if back && model.assembly.as_ref().unwrap().products[i].converts {
+                    continue;
+                }
+                rule.write_record(model, &mut out, first + model.serial_product(i), i, back);
             }
         }
-        model.append_population_records(&mut out, 2 * n);
+        model.append_population_records(&mut out, if model.two_sources() { 0 } else { n + bound });
         if let Some(c) = &model.compartment {
             // The legacy writer stores all sites, not the selected one.
             // The TX1 extension or legacy paired input supplies omitted fields.
@@ -106,27 +110,37 @@ impl Rule<'_> {
     }
 
     fn write_record(&self, model: &Model, out: &mut String, product: usize, i: usize, back: bool) {
-        let offset = 2 * usize::from(model.compartment.is_some());
+        let offset = 2 * usize::from(model.compartment.is_some() || model.two_sources());
+        let rev = model.serial_product(i);
+        let absolute = offset + i + rev;
+        let converts = model.assembly.as_ref().unwrap().products[i].converts;
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
         let observed = u8::from(self.observable.is_some());
         let name = self.observable.unwrap_or("");
         if back {
             writeln!(
                 out,
-                "{} {i}\n1 {symmetric} 0 0\n{observed} {name}\n{i}\n0",
-                offset + 2 * i + 1
+                "{} {rev}\n1 {symmetric} 0 0\n{observed} {name}\n{i}\n0",
+                absolute + 1
             )
             .unwrap();
         } else {
-            writeln!(
-                out,
-                "{} {i} nonspecified\n1 {symmetric} 0 0\n{observed} {name} {}\n1 {i} 0 {:.20e} {:.20e}",
-                offset + 2 * i,
-                self.label,
-                self.range,
-                self.cooperation
-            )
-            .unwrap();
+            writeln!(out, "{absolute} {i} nonspecified").unwrap();
+            if converts {
+                writeln!(
+                    out,
+                    "2 0 0 1\n{observed} {name} twoStates\n0 -1 0 {:.20e} {:.20e}",
+                    self.range, self.cooperation
+                )
+                .unwrap();
+            } else {
+                writeln!(
+                    out,
+                    "1 {symmetric} 0 0\n{observed} {name} {}\n1 {rev} 0 {:.20e} {:.20e}",
+                    self.label, self.range, self.cooperation
+                )
+                .unwrap();
+            }
             writeln!(
                 out,
                 "{:.20e}\n{:.20e}",
@@ -147,7 +161,9 @@ impl Rule<'_> {
             writeln!(out, "\n{}\n0", u8::from(self.exclude_bound)).unwrap();
         }
         for bound in [back, !back] {
-            if bound {
+            if bound && converts {
+                writeln!(out, "2 {} {}", self.endpoints[0].2, self.endpoints[1].2 + 1).unwrap();
+            } else if bound {
                 writeln!(out, "1 {product}").unwrap();
             } else {
                 writeln!(out, "2 {} {}", self.endpoints[0].2, self.endpoints[1].2).unwrap();
@@ -157,8 +173,22 @@ impl Rule<'_> {
             out.push_str("2\n");
             for (kind, rel, absolute) in self.endpoints {
                 let name = &model.templates[kind].sites[rel].name;
-                let abs = if bound { product } else { absolute };
-                writeln!(out, "{kind}\n{name} {abs} {rel}\n\0 {}", u8::from(bound)).unwrap();
+                let state = usize::from(converts && bound && kind == 0);
+                let label = model.templates[kind].sites[rel]
+                    .states
+                    .get(state)
+                    .map_or("\0", String::as_str);
+                let abs = if bound && !converts {
+                    product
+                } else {
+                    absolute + state
+                };
+                writeln!(
+                    out,
+                    "{kind}\n{name} {abs} {rel}\n{label} {}",
+                    u8::from(bound && !converts)
+                )
+                .unwrap();
             }
         }
         writeln!(out, "{}", self.rates.len()).unwrap();

@@ -120,6 +120,11 @@ impl Model {
         site: usize,
         state: usize,
     ) -> Option<usize> {
+        if self.state_plane() && state == 0 {
+            return self.assembly.as_ref()?.products.iter().position(|p| {
+                p.converts && (0..2).any(|i| p.kinds[i] == kind && p.sites[i] == site)
+            });
+        }
         let matches = |p: crate::reaction::Pattern| {
             p.kind == kind && p.site == site && p.state == Some(state)
         };
@@ -262,9 +267,21 @@ impl<'a> Simulation<'a> {
                 data,
             );
         }
-        let geometry = parameter("implicitLipidsParams")?
-            .split_whitespace()
-            .collect::<Vec<_>>();
+        let raw = parameter("implicitLipidsParams")?;
+        let (geometry, metadata) = if let Some((geometry, tail)) = raw.split_once(" RX1 ") {
+            if !model
+                .rules
+                .pair
+                .as_ref()
+                .is_some_and(|r| r.population.active())
+            {
+                return Err("unexpected RX1 extension".into());
+            }
+            (geometry, Some(tail))
+        } else {
+            (raw, None)
+        };
+        let geometry = geometry.split_whitespace().collect::<Vec<_>>();
         let compatible = match (geometry.as_slice(), model.sphere_radius()) {
             (["0", "0", "0", "1", radius, "0", _], Some(r)) => finite(radius)? == r,
             (["0", mode, "1", "0", _, "0", _], None) => *mode == flag,
@@ -438,7 +455,7 @@ impl<'a> Simulation<'a> {
             if sections.next().is_some() {
                 return Err("extra C++ restart sections".into());
             }
-            return pairs::import(model, rules, iteration, rng, &counts[1..], rows);
+            return pairs::import(model, rules, iteration, rng, &counts[1..], rows, metadata);
         }
         let mut reactions = section("Reactions")?;
         let [total, forward, back, source, transmission, species] = reactions.fields()?;

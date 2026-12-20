@@ -42,17 +42,10 @@ fn history(out: &mut impl Write, events: &[(usize, usize, usize, Encounter)]) ->
 impl Simulation<'_> {
     pub(super) fn check_serial_assembly(&self) -> Result<()> {
         if self.model.bulk_population() {
-            // v18 needs the next ID and released-dimer pairs after turnover.
-            // Neither field exists in the C++ restart.
-            if self.associations.total != 0
-                || !self.sites.released.is_empty()
-                || self.next_id != self.population() as u64
-                || self.population() == 0
+            if self.population() == 0
                 || self.population() > i32::MAX as usize / (1 + self.model.templates[0].sites.len())
             {
-                return Err(
-                    "C++ bulk population export requires no prior binding or retirement".into(),
-                );
+                return Err("C++ bulk population requires representable live slots".into());
             }
         } else if self.model.multi_anchor() {
             // The serial format has no next-ID watermark. Compaction,
@@ -65,14 +58,15 @@ impl Simulation<'_> {
                     "C++ multi-anchor export needs contiguous live IDs without retirement".into(),
                 );
             }
-        } else if self.population()
-            != self
-                .model
-                .templates
-                .iter()
-                .filter(|t| !t.implicit)
-                .map(|t| t.copies)
-                .sum::<usize>()
+        } else if !self.model.two_sources()
+            && self.population()
+                != self
+                    .model
+                    .templates
+                    .iter()
+                    .filter(|t| !t.implicit)
+                    .map(|t| t.copies)
+                    .sum::<usize>()
         {
             return Err("C++ export requires a fixed assembly population".into());
         }
@@ -109,7 +103,7 @@ impl Simulation<'_> {
         let offset = usize::from(a.reservoir.is_some());
         let offsets = self.model.serial_state_offsets();
         let slots = n + offset;
-        let mut lists = vec![Vec::new(); a.products.len()];
+        let mut lists = vec![Vec::new(); self.model.serial_product_count()];
         let mut history_by_slot = vec![vec![]; n];
         for (&[x, y], &(_, event)) in &self.sites.history {
             history_by_slot[self.slot(x.particle)].push((
@@ -130,7 +124,7 @@ impl Simulation<'_> {
                 .index(self, [x, y])
                 .ok_or_else(|| io::Error::other("unknown assembly product"))?;
             let first = a.products[id].order(self, [x, y])[0];
-            lists[id].push(self.slot(first.particle) + offset);
+            lists[self.model.serial_product(id)].push(self.slot(first.particle) + offset);
             for (src, dst) in [(x, y), (y, x)] {
                 let slot = self.slot(src.particle);
                 bonds[slot].push((src.site, self.slot(dst.particle) + offset));
@@ -168,7 +162,13 @@ impl Simulation<'_> {
             writeln!(out, "0 0 0 0 -1\n{:.20} 1 1 0 0 0", carrier.mass)?;
             vector(out, center)?;
             writeln!(out, "1 0\n0\n0\n1\n0 0 0 0 \0 0")?;
-            vector(out, [0., 0., center[2] + carrier.sites[0].offset[2]])?;
+            let site = carrier.sites[0].offset;
+            let pos = if self.model.rotating_sphere() {
+                [0., 0., center[2] + crate::sphere::length(site)]
+            } else {
+                std::array::from_fn(|i| center[i] + site[i])
+            };
+            vector(out, pos)?;
             history(out, &[])?;
         }
         for (i, p) in self.particles.iter().enumerate() {
@@ -213,8 +213,16 @@ impl Simulation<'_> {
             list(out, &peers)?;
             writeln!(out, "{}", p.offsets.len())?;
             for (j, &partner) in products[i].iter().enumerate() {
-                let abs = partner.map_or(offsets[kind] + j, |id| base + id);
-                writeln!(out, "{abs} {j} {kind} 0 \0 {}", u8::from(partner.is_some()))?;
+                let state = p.states[j];
+                let label = t.sites[j].states.get(state).map_or("\0", String::as_str);
+                let abs = partner.map_or(offsets[kind] + j + state, |id| {
+                    base + self.model.serial_product(id)
+                });
+                writeln!(
+                    out,
+                    "{abs} {j} {kind} {state} {label} {}",
+                    u8::from(partner.is_some())
+                )?;
                 vector(out, std::array::from_fn(|k| p.center[k] + p.offsets[j][k]))?;
                 if let Some(id) = partner {
                     if a.products[id].kinds[1] == 0 && offset == 1 {
@@ -228,9 +236,10 @@ impl Simulation<'_> {
                             .ok_or_else(|| io::Error::other("missing bond"))?;
                         writeln!(
                             out,
-                            "{} {} {id}",
+                            "{} {} {}",
                             self.slot(peer.particle) + offset,
-                            peer.site
+                            peer.site,
+                            self.model.serial_product(id)
                         )?;
                     }
                 }

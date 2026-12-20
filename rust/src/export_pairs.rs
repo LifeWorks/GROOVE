@@ -33,10 +33,11 @@ impl Simulation<'_> {
         let species = self.model.serial_species_count();
         let offsets = self.model.serial_state_offsets();
         let changes = rules.serial_changes();
+        let edits = rules.population.serial.len();
         writeln!(
             out,
-            "#Reactions\n{} {} {n} 0 0 {}",
-            2 * n + changes.len(),
+            "#Reactions\n{} {} {n} {edits} 0 {}",
+            2 * n + changes.len() + edits,
             n + changes.len(),
             species + n
         )?;
@@ -67,15 +68,12 @@ impl Simulation<'_> {
                     writeln!(out, "0 0 1\n0 0 1\n0")?;
                 }
                 if let Some(c) = &rule.coupling {
-                    let k = changes
-                        .iter()
-                        .position(|p| p.line == c.line)
-                        .expect("indexed coupled label");
+                    let (k, relative, class) =
+                        rules.serial_coupling(c).map_err(io::Error::other)?;
                     writeln!(
                         out,
-                        "1 {} {} 0 {} {:.20e}",
+                        "1 {} {relative} {class} {} {:.20e}",
                         2 * n + k,
-                        n + k,
                         c.label,
                         c.chance
                     )?;
@@ -129,17 +127,17 @@ impl Simulation<'_> {
                 }
             }
         }
-        Ok(())
+        out.write_all(self.model.pair_edits(rules).as_bytes())
     }
 
     fn cpp_encounters(&self, out: &mut impl Write, i: usize) -> io::Result<()> {
         // Both engines store the record on the lower particle ID.
-        let id = ParticleId(i as u64);
+        let id = self.particles[i].id;
         let records = self.history.range((id, id)..=(id, ParticleId(u64::MAX)));
         let mut ids = Vec::new();
         let mut events = Vec::new();
         for (&(_, j), &event) in records {
-            ids.push(j.0 as usize);
+            ids.push(self.slot(j));
             events.push(event);
         }
         list(out, &ids)?;

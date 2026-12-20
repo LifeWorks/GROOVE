@@ -3623,7 +3623,7 @@ fn damaged_serial_pair_records_are_rejected() {
 }
 
 #[test]
-fn serial_pair_seed_replaces_only_the_stream_and_population_models_fail_early() {
+fn serial_pair_seed_replaces_only_the_stream_and_mismatched_models_fail() {
     let model = Model::load(Path::new(NETWORK).join("history.inp")).unwrap();
     let path = Path::new(SERIAL_PAIRS).join("history-3.txt");
     let a = Simulation::import_cpp(&model, &path, 17)
@@ -3637,10 +3637,7 @@ fn serial_pair_seed_replaces_only_the_stream_and_population_models_fail_early() 
     let tmp = Temp::case("clock_model");
     fs::copy("tests/fixtures/turnover/bound_parent.inp", tmp.input()).unwrap();
     let model = Model::load(tmp.input()).unwrap();
-    assert!(Simulation::import_cpp(&model, &path, 17)
-        .err()
-        .unwrap()
-        .contains("fixed point pairs"));
+    assert!(Simulation::import_cpp(&model, &path, 17).is_err());
 }
 
 // Serial bond lists keep separate sampling orders for each product. Interleaving
@@ -3723,12 +3720,12 @@ fn serial_pair_export_needs_complete_history_and_supported_model() {
     let tmp = Temp::case("clock_model");
     fs::copy("tests/fixtures/turnover/bound_parent.inp", tmp.input()).unwrap();
     let model = Model::load(tmp.input()).unwrap();
-    assert!(Simulation::new(&model, 123)
-        .unwrap()
-        .run_to_with_cpp(3, &out)
-        .unwrap_err()
-        .contains("fixed point pairs"));
-    assert!(!out.exists());
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    sim.run_to_with_cpp(3, &out).unwrap();
+    let other =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    assert!(sim.particle_ids().eq(other.particle_ids()));
 }
 
 #[test]
@@ -7973,6 +7970,41 @@ mod bulk_population {
         }
     }
     #[test]
+    fn serial_bound_release_and_recapture() {
+        let tmp = prepare("both_cycle");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        for t in 1..=5 {
+            sim.step().unwrap();
+            exchange(&mut sim, &model, &tmp.0.join(t.to_string()));
+        }
+    }
+    fn exchange(sim: &mut Simulation, model: &Model, out: &std::path::Path) {
+        sim.run_to_with_cpp(sim.iteration(), out).unwrap();
+        let mut other =
+            Simulation::import_cpp_with_rng(model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert!(sim.particle_ids().eq(other.particle_ids()));
+        assert!(sim.links().eq(other.links()));
+        let end = (sim.iteration() + 1).min(model.last_iteration());
+        sim.clone()
+            .run_to_with_cpp(end, out.join("direct"))
+            .unwrap();
+        other.run_to_with_cpp(end, out.join("resumed")).unwrap();
+        for file in ["final_coords.xyz", "rng_state"] {
+            assert!(
+                fs::read(out.join("direct").join(file)).unwrap()
+                    == fs::read(out.join("resumed").join(file)).unwrap(),
+                "{file}"
+            );
+        }
+        let file = out.join("restart.dat");
+        let raw = fs::read_to_string(&file).unwrap();
+        assert!(raw.contains(" RX1 "));
+        fs::write(&file, raw.replace(" RX1 ", " RX1 1")).unwrap();
+        assert!(Simulation::import_cpp_with_rng(model, file, out.join("rng_state")).is_err());
+    }
+    #[test]
     fn serial_pre_binding_growth() {
         let tmp = prepare("both_growth");
         let model = Model::load(tmp.input()).unwrap();
@@ -8067,9 +8099,13 @@ mod bulk_population {
             } else {
                 assert!(gap && (1..12).contains(&sim.population()));
             }
-            assert!(sim
-                .run_to_with_cpp(sim.iteration(), tmp.0.join("retired"))
-                .is_err());
+            if n == 1 {
+                assert!(sim
+                    .run_to_with_cpp(sim.iteration(), tmp.0.join("empty"))
+                    .is_err());
+            } else {
+                exchange(&mut sim, &model, &tmp.0.join("retired"));
+            }
         }
     }
 
@@ -8085,7 +8121,7 @@ mod bulk_population {
         let (_, body) = snapshot.split_once('\n').unwrap();
         let marker = "\n1\n0 0 1 0\n";
         assert!(body.contains(marker));
-        assert!(sim.run_to_with_cpp(2, tmp.0.join("released")).is_err());
+        exchange(&mut sim, &model, &tmp.0.join("released"));
         let path = tmp.0.join("damaged");
         for line in [
             "0",

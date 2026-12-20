@@ -878,6 +878,14 @@ fn serial_multisite_and_rod_membrane_exchange() {
     for (path, version) in [
         ("clathrin_coat/flat_clat.dir/parms_rev.inp", 7),
         ("membrane_rev_localization/SmallBox/FastDsol/parms.inp", 9),
+        ("VALIDATE_SUITE/clock_model/clock_model.inp", 4),
+        ("genetic_oscillator/clock_model.inp", 4),
+        ("enzyme/parms_clat_enzyme.inp", 19),
+        (
+            "gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp",
+            20,
+        ),
+        ("gagsphere/parms.inp", 21),
     ] {
         let tmp = Temp::new();
         let model = Model::load(Path::new("../sample_inputs").join(path))
