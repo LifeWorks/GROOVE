@@ -116,8 +116,15 @@ fn switch_start(
         start.skip_uniforms(block(n, rank, size).start);
         return Ok(start);
     }
+    // All ranks have the same starting state. Rotate the motion prefix
+    // pass among workers without changing the serial order of the blocks.
+    let producer = if kind == usize::MAX && size > 1 {
+        1 + (step % (size - 1) as u64) as usize
+    } else {
+        0
+    };
     let mut tasks = Vec::new();
-    if rank == 0 {
+    if rank == producer {
         let mut cursor = rng.clone();
         let mut offset = 0;
         for dest in 0..size {
@@ -141,7 +148,11 @@ fn switch_start(
             tasks.push(msg);
         }
     }
-    let data = team.scatter_work(tasks)?;
+    let data = if producer == 0 {
+        team.scatter_work(tasks)?
+    } else {
+        team.scatter_from(producer, tasks)?
+    };
     let mut rows = checked(&data)?
         .strip_prefix(b"NRSP\x01")
         .ok_or("bad prefix packet")?;
@@ -317,7 +328,7 @@ fn initial_data(s: &Simulation<'_>) -> Result<Vec<u8>> {
                 .into(),
         );
     }
-    let mut data = b"NRST\x06".to_vec();
+    let mut data = b"NRST\x07".to_vec();
     for name in [
         "NERDSS_MPI_POLAR",
         "NERDSS_MPI_PROFILE",
@@ -371,7 +382,7 @@ impl<'a> Resident<'a> {
         data: &[u8],
     ) -> Result<Self> {
         let mut rows = checked(data)?
-            .strip_prefix(b"NRST\x06")
+            .strip_prefix(b"NRST\x07")
             .ok_or("invalid resident start")?;
         let mut flag = || match take(&mut rows)? {
             0 => Ok(false),

@@ -246,6 +246,12 @@ mod tests {
         }
         fn route(&mut self, out: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
             assert_eq!(out.len(), self.size());
+            // A motion prefix must come from the designated worker, even
+            // on steps where the writer has the only live particles.
+            if let Some(msg) = out.first().filter(|m| m.starts_with(b"NRSP")) {
+                let step = u64::from_le_bytes(msg[5..13].try_into().unwrap());
+                assert_eq!(self.rank, 1 + step as usize % (self.size() - 1));
+            }
             for (to, m) in self.tx.iter().zip(out) {
                 to.send(m).unwrap();
             }

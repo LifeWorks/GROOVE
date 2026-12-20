@@ -174,9 +174,9 @@ impl Exchange for World {
     fn size(&self) -> usize {
         self.size
     }
-    fn scatter_work(&mut self, tasks: Vec<Vec<u8>>) -> Result<Vec<u8>> {
-        if tasks.len() != if self.rank == 0 { self.size } else { 0 } {
-            return Err("only rank zero supplies work packets".into());
+    fn scatter_from(&mut self, root: usize, tasks: Vec<Vec<u8>>) -> Result<Vec<u8>> {
+        if root >= self.size || tasks.len() != if self.rank == root { self.size } else { 0 } {
+            return Err("only the designated producer supplies work packets".into());
         }
         let lengths: Vec<_> = tasks
             .iter()
@@ -194,14 +194,14 @@ impl Exchange for World {
                 length.as_mut_ptr().cast(),
                 8,
                 byte(),
-                0,
+                root as c_int,
                 world(),
             )
         })?;
         let n = c_int::try_from(u64::from_le_bytes(length)).map_err(|_| "invalid work size")?;
         let mut packet = buffer(n as usize)?;
         let mut send = Vec::new();
-        if self.rank == 0 {
+        if self.rank == root {
             send = pack(tasks, total)?;
         }
         // SAFETY: Checked displacements cover the concatenated root buffer.
@@ -215,7 +215,7 @@ impl Exchange for World {
                 packet.as_mut_ptr().cast(),
                 n,
                 byte(),
-                0,
+                root as c_int,
                 world(),
             )
         })?;
