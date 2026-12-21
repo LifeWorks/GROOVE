@@ -47,6 +47,9 @@ def run(case, seed, release):
     def same(where, first):
         actual = rows(where)
         wanted = [native[0],*native[1+max(0,first-skip):]]
+        if where == "back/DATA":
+            # Serial continuation appends after the restart frame without a header.
+            wanted = wanted[2:]
         return int(actual == wanted or actual == wanted + [wanted[-1]])
     return [sum(sum(map(int,r[1:])) for r in native[1:]),*split,
             same("DATA",0),same("native",3),same("import",3),same("back/DATA",3)]
