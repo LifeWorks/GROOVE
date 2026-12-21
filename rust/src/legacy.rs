@@ -236,9 +236,11 @@ impl<'a> Simulation<'a> {
             .parse::<u64>()
             .map_err(|_| "invalid currItr")?;
         let types = index(parameter("numMolTypes")?)?;
-        if model.rules.pair.is_some() && types < model.templates.len() {
+        if (model.rules.pair.is_some() || model.fixed_two_site_box())
+            && types < model.templates.len()
+        {
             if let Some(parent) = &model.before_add {
-                return Self::import_text(parent, text, rng)?.extend_points(model);
+                return Self::import_text(parent, text, rng)?.extend_bulk(model);
             }
         }
         if iteration > model.last_iteration()

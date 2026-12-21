@@ -160,7 +160,7 @@ impl Model {
                 && !self.rotating_sphere()
                 && !self.fixed_two_site_bulk())
             || (self.compartment.is_some() && !transmission)
-            || self.before_add.is_some()
+            || (self.before_add.is_some() && !self.fixed_two_site_box())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap
                 && !(multi || indirect || bulk || explicit || self.rotating_sphere()))

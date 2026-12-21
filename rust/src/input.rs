@@ -916,6 +916,8 @@ impl Model {
             model = if !extra.molecules.is_empty() {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
+                } else if model.fixed_two_site_box() {
+                    Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else {
                     Self::extend_surface(model, file.as_ref(), rows.clone(), extra, &raw)?
                 }
@@ -929,7 +931,7 @@ impl Model {
     }
 
     /// Apply a schedule, replace intrinsic rates of reversible point pairs
-    /// or add bulk point species or a second rod type on a two-site implicit surface.
+    /// or add bulk points, two-site bodies in a box or a second surface rod type.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
@@ -1028,6 +1030,112 @@ impl Model {
             fingerprint,
         );
         model.before_rates = history;
+        if extra.parameters.is_empty() {
+            Ok(model)
+        } else {
+            model.apply_schedule(extra.parameters)
+        }
+    }
+
+    fn body_switches(
+        rows: &mut Vec<Reaction>,
+        templates: &[Template],
+        dt: f64,
+        volume: f64,
+        labels: &mut BTreeMap<String, Reaction>,
+    ) -> Result<Rules> {
+        let (mut switches, products): (Vec<_>, Vec<_>) = std::mem::take(rows)
+            .into_iter()
+            .partition(|r| !r.expression.contains("<->"));
+        *rows = products;
+        for row in &mut switches {
+            if let Some(label) = row.fields.get("rxnlabel").cloned() {
+                if label.is_empty() || labels.insert(label, row.clone()).is_some() {
+                    return Err("ambiguous state change label".into());
+                }
+                row.fields.remove("rxnlabel");
+            }
+        }
+        let rules = Rules::compile(switches, templates, dt, volume)?;
+        if !rules.sources.is_empty() || !rules.removal.is_empty() {
+            return Err("stateful bodies require a fixed population".into());
+        }
+        Ok(rules)
+    }
+
+    fn extend_bodies(
+        base: Self,
+        addition: &Path,
+        rows: &mut Vec<Reaction>,
+        extra: Document,
+        raw: &str,
+    ) -> Result<Self> {
+        let prior = base.assembly.as_ref().unwrap();
+        let mut templates = base.templates.clone();
+        let mut bytes = b"nerdss-add-bodies-v1".to_vec();
+        bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
+        let mut identify = |s: &str| {
+            bytes.extend_from_slice(&(s.len() as u64).to_le_bytes());
+            bytes.extend_from_slice(s.as_bytes());
+        };
+        identify(raw);
+        for (name, count) in extra.molecules {
+            if templates.iter().any(|t| t.name == name) {
+                return Err(format!("duplicate add type {name}"));
+            }
+            let file = addition.with_file_name(format!("{name}.mol"));
+            let text = read(&file)?;
+            identify(&text);
+            let t = Template::parse(name, &count, &text, true, false, None)
+                .map_err(|e| format!("{}: {e}", file.display()))?;
+            if t.copies == 0
+                || t.sites.len() != 2
+                || t.fiber
+                || t.planar
+                || t.d
+                    .iter()
+                    .chain(&t.dr)
+                    .any(|d| !(2. * base.dt * d).is_finite())
+            {
+                return Err("expected a populated two-site bulk body".into());
+            }
+            templates.push(t);
+        }
+        // Compile the new rows separately first. Merging an extra rate
+        // into an existing product would invalidate the saved encounters.
+        let compile = |products, labels| {
+            crate::site_rules::Assembly::compile(
+                products,
+                &templates,
+                base.dt,
+                prior.separation,
+                prior.max_move,
+                labels,
+            )
+        };
+        let new = compile(extra.reactions.clone(), BTreeMap::new())?;
+        if new
+            .products
+            .iter()
+            .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
+        {
+            return Err("added reactions must involve a new type".into());
+        }
+        rows.extend(extra.reactions);
+        let mut products = rows.clone();
+        let mut labels = BTreeMap::new();
+        let rules = Self::body_switches(
+            &mut products,
+            &templates,
+            base.dt,
+            base.size.iter().product(),
+            &mut labels,
+        )?;
+        let assembly = compile(products, labels)?;
+        let n = base.n;
+        let transition_write = base.transition_write;
+        let mut model = Self::extended(base, n, templates, rules, Some(assembly), checksum(&bytes));
+        model.transition_write = transition_write;
         if extra.parameters.is_empty() {
             Ok(model)
         } else {
@@ -1429,24 +1537,7 @@ impl Model {
                     .iter()
                     .any(|t| t.sites.iter().any(|s| !s.states.is_empty()))
             {
-                let (mut switches, products): (Vec<_>, Vec<_>) = doc
-                    .reactions
-                    .into_iter()
-                    .partition(|r| !r.expression.contains("<->"));
-                doc.reactions = products;
-                for row in &mut switches {
-                    if let Some(label) = row.fields.get("rxnlabel").cloned() {
-                        if label.is_empty() || labels.insert(label, row.clone()).is_some() {
-                            return Err("ambiguous state change label".into());
-                        }
-                        row.fields.remove("rxnlabel");
-                    }
-                }
-                let rules = Rules::compile(switches, &templates, dt, volume)?;
-                if !rules.sources.is_empty() || !rules.removal.is_empty() {
-                    return Err("stateful bodies require a fixed population".into());
-                }
-                rules
+                Self::body_switches(&mut doc.reactions, &templates, dt, volume, &mut labels)?
             } else if templates.len() == 1
                 && templates[0].sites.len() > 2
                 && templates[0].transitions.is_none()
@@ -1709,7 +1800,7 @@ impl Model {
     /// Reproduce serial restart placement (x=0 in boxes) and random draw reuse for
     /// comparison. Keep this disabled for ordinary simulations.
     pub fn with_serial_add(mut self) -> Result<Self> {
-        if self.before_add.is_none() || self.rules.pair.is_some() {
+        if self.before_add.is_none() || self.reservoir().is_none() {
             return Err("--serial-add requires a surface species addition".into());
         }
         if !self.serial_add {
@@ -1725,7 +1816,7 @@ impl Model {
             return Err("--serial-neighbors requires point pairs or a rigid assembly".into());
         }
         if !self.serial_neighbors {
-            if self.rules.pair.is_some() {
+            if self.rules.pair.is_some() || self.fixed_two_site_box() {
                 if let Some(parent) = self.before_add.take() {
                     self.before_add = Some(Box::new(parent.with_serial_neighbors()?));
                 }

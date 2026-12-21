@@ -355,9 +355,21 @@ impl Simulation<'_> {
             .collect();
         self.sites.transitions =
             crate::transitions::Transitions::new(self.model, self.population());
+        self.separate_sites(rule, &fixed, 0)
+    }
+
+    pub(crate) fn separate_sites(
+        &mut self,
+        rule: &Assembly,
+        fixed: &[bool],
+        old: usize,
+    ) -> Result<()> {
         for _ in 0..50 {
             let mut moved = false;
             for c in self.assembly_contacts(rule.radius)? {
+                if self.slot(c.a.particle) < old && self.slot(c.b.particle) < old {
+                    continue;
+                }
                 let Some(product) = rule.lookup(self, [c.a, c.b]) else {
                     continue;
                 };

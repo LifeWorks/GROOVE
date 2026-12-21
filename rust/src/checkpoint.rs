@@ -155,7 +155,7 @@ impl<'a> Simulation<'a> {
                 4
             }
         } else if self.model.uses_assembly() {
-            if self.model.before_add.is_some() {
+            if self.model.before_add.is_some() && self.model.reservoir().is_some() {
                 writeln!(body, "{}", self.sites.added_at).unwrap();
             }
             if self.model.bulk_population() {
@@ -233,7 +233,7 @@ impl<'a> Simulation<'a> {
                     }
                 }
             }
-            if self.model.before_add.is_some() {
+            if self.model.before_add.is_some() && self.model.reservoir().is_some() {
                 11
             } else if self.model.bulk_population() {
                 18
@@ -290,7 +290,7 @@ impl<'a> Simulation<'a> {
             checksum(body.as_bytes())
         )
     }
-    pub(crate) fn extend_points(mut self, model: &'a Model) -> Result<Self> {
+    pub(crate) fn extend_bulk(mut self, model: &'a Model) -> Result<Self> {
         if self.iteration > model.last_iteration() {
             return Err("add duration precedes checkpoint".into());
         }
@@ -308,11 +308,34 @@ impl<'a> Simulation<'a> {
                     self.next_id = self
                         .next_id
                         .checked_add(1)
-                        .ok_or("point ID limit reached")?;
+                        .ok_or("particle ID limit reached")?;
                     p.states.copy_from_slice(states);
                     self.particles.push(p);
                 }
             }
+        }
+        if let Some(rule) = &model.assembly {
+            // Keep the free-site order and every outstanding encounter of
+            // the parent. New type clocks start on this iteration.
+            let count = self.population();
+            self.sites.order.resize(count, vec![0, 1]);
+            let mut tables = crate::transitions::Transitions::new(model, count);
+            for table in tables.0.iter_mut().skip(first).flatten() {
+                table.last = self.iteration;
+                table.clocks.fill(self.iteration);
+            }
+            for (dest, mut prior) in tables.0.iter_mut().zip(self.sites.transitions.0.drain(..)) {
+                if let Some(table) = &mut prior {
+                    table.clocks.resize(count, self.iteration);
+                }
+                *dest = prior;
+            }
+            self.sites.transitions = tables;
+            let mut fixed = vec![false; count];
+            fixed[..old].fill(true);
+            self.separate_sites(rule, &fixed, old)?;
+            self.validate_sites(rule)?;
+            return Ok(self);
         }
         let pair = model
             .rules
@@ -330,7 +353,9 @@ impl<'a> Simulation<'a> {
     }
     pub(crate) fn decode(model: &'a Model, text: &str) -> Result<Self> {
         if let Some(original) = &model.before_add {
-            if text.starts_with("NERDSS-RS 8 ") || text.starts_with("NERDSS-RS 22 ") {
+            if model.reservoir().is_some()
+                && (text.starts_with("NERDSS-RS 8 ") || text.starts_with("NERDSS-RS 22 "))
+            {
                 return Self::decode(original, text)?.extend_surface(model);
             }
         }
@@ -338,6 +363,17 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
+        if model.fixed_two_site_box() && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6") {
+            if let Some(parent) = &model.before_add {
+                let saved = body
+                    .split_whitespace()
+                    .next()
+                    .and_then(|s| s.parse::<u64>().ok());
+                if saved != Some(model.fingerprint) {
+                    return Self::decode(parent, text)?.extend_bulk(model);
+                }
+            }
+        }
         if (version == "NERDSS-RS 18") != model.bulk_population() {
             return Err("incompatible bulk population checkpoint".into());
         }
@@ -361,7 +397,9 @@ impl<'a> Simulation<'a> {
         }
         let version = if updated { "NERDSS-RS 4" } else { version };
         // v11 extends the v10 payload with the iteration of the addition.
-        if (version == "NERDSS-RS 11") != (model.before_add.is_some() && model.uses_assembly()) {
+        if (version == "NERDSS-RS 11")
+            != (model.before_add.is_some() && model.reservoir().is_some())
+        {
             return Err("checkpoint and add file disagree".into());
         }
         let version = if version == "NERDSS-RS 11" {
@@ -464,7 +502,7 @@ impl<'a> Simulation<'a> {
                 .is_some_and(|r| r.iter().any(|p| p.fingerprint == saved))
         {
             if let Some(parent) = &model.before_add {
-                return Self::decode(parent, text)?.extend_points(model);
+                return Self::decode(parent, text)?.extend_bulk(model);
             }
         }
         // Only the exact base or a prefix of the supplied rate sequence
@@ -700,7 +738,11 @@ impl<'a> Simulation<'a> {
             }
         }
         if let Some(rule) = &model.assembly {
-            if let Some(base) = &model.before_add {
+            if let Some(base) = model
+                .before_add
+                .as_ref()
+                .filter(|_| model.reservoir().is_some())
+            {
                 sim.sites.added_at = tokens.get()?;
                 if sim.sites.added_at > iteration || sim.sites.added_at > base.last_iteration() {
                     return Err("invalid addition iteration".into());

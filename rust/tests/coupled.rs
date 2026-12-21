@@ -1111,6 +1111,97 @@ mod assembly {
         }
     }
 
+    #[test]
+    fn add_two_site_competitors_to_a_bound_parent() {
+        let tmp = Temp::case("hetTrimer");
+        let text = include_str!("fixtures/trimers/shared-cycle.inp")
+            .replace("offRatekb = 1e9", "offRatekb = 0");
+        let (_, tail) = text.split_once("    A(a1) + B").unwrap();
+        fs::write(tmp.input(), &text).unwrap();
+        let coords = Path::new("tests/fixtures/trimers/shared-both.txt");
+        let mol = fs::read_to_string(tmp.0.join("B.mol")).unwrap();
+        fs::write(tmp.0.join("E.mol"), mol.replace("Name = B", "Name = E")).unwrap();
+        let added = tmp.0.join("add.inp");
+        let body =
+            format!("start molecules\n E : 2\nend molecules\nstart reactions\n    A(a1) + B{tail}")
+                .replace("B(", "E(");
+        fs::write(&added, &body).unwrap();
+        let base = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut start = Simulation::with_coordinates(&base, 123, &coords).unwrap();
+        let dir = tmp.0.join("parent");
+        start.run_to_with_cpp(1, &dir).unwrap();
+        assert_eq!(start.links().count(), 1);
+        let expanded = Model::load_with_add(tmp.input(), &added)
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut expanded_run = Simulation::restore(&expanded, dir.join("restart.rsdat")).unwrap();
+        assert_eq!(expanded_run.population(), 5);
+        assert_eq!(
+            expanded_run.links().collect::<Vec<_>>(),
+            start.links().collect::<Vec<_>>()
+        );
+        let first = tmp.0.join("first");
+        expanded_run.run_to_with_cpp(3, &first).unwrap();
+        let mut imported = Simulation::import_cpp_with_rng(
+            &expanded,
+            dir.join("restart.dat"),
+            dir.join("rng_state"),
+        )
+        .unwrap();
+        let other = tmp.0.join("imported");
+        imported.run_to_with_cpp(3, &other).unwrap();
+        for file in [
+            "final_coords.xyz",
+            "transition_matrix_time.dat",
+            "rng_state",
+        ] {
+            assert!(
+                fs::read(first.join(file)).unwrap() == fs::read(other.join(file)).unwrap(),
+                "{file}"
+            );
+        }
+        let again = tmp.0.join("again.inp");
+        let mol = fs::read_to_string(tmp.0.join("B.mol"))
+            .unwrap()
+            .replace("Name = B", "Name = D");
+        fs::write(tmp.0.join("D.mol"), mol).unwrap();
+        fs::write(&again, body.replace("E :", "D :").replace("E(", "D(")).unwrap();
+        let twice = Model::load_with_additions(tmp.input(), &[&added, &again])
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let resumed = Simulation::restore(&twice, first.join("restart.rsdat")).unwrap();
+        let returned = Simulation::import_cpp_with_rng(
+            &twice,
+            first.join("restart.dat"),
+            first.join("rng_state"),
+        )
+        .unwrap();
+        for mut run in [resumed, returned] {
+            assert_eq!(run.population(), 7);
+            run.step().unwrap();
+            assert_eq!(run.links().count(), 1);
+        }
+        // Replaying a prefix adds each declared batch exactly once.
+        let mut direct = Simulation::restore(&twice, dir.join("restart.rsdat")).unwrap();
+        assert_eq!(direct.population(), 7);
+        let out = tmp.0.join("both");
+        direct.run_to(3, &out).unwrap();
+        assert_eq!(
+            Simulation::restore(&twice, out.join("restart.rsdat"))
+                .unwrap()
+                .population(),
+            7
+        );
+        assert!(Simulation::restore(&expanded, out.join("restart.rsdat")).is_err());
+        fs::write(&added, body.replace("E(b2", "C(c1")).unwrap();
+        assert!(Model::load_with_add(tmp.input(), added).is_err());
+    }
+
     fn shared_model(tmp: &Temp) -> Model {
         fs::copy("tests/fixtures/trimers/shared-cycle.inp", tmp.input()).unwrap();
         Model::load(tmp.input())
