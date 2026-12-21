@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9cp**，先读[恢复点](#9cp-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9cq**，先读[恢复点](#9cq-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1286,3 +1286,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9cp 恢复点
 
 48f98d9 和 8a03a61 的 316712–316716 见[串行双向交换](reports/9cp/README.md)及[复核](TESTING.md#two-site-population-exchange)。468 项功能测试通过。第一步诊断参考双向各 24，第三步保留 2 例无 RX1 的拒绝。下一步 I06 独立状态反应观测量及同版回归。
+
+## 9cq 恢复点
+
+1139755、27813cc 的 316717–316721 通过[独立状态观测量](reports/9cq/README.md)和[并行复核](TESTING.md#observing-independent-switches)。#112 涉及单标签零时刻行。6fcf1ea 补齐离线并行包示例所需的消息与测试模块（#113）。从 316722 开始在该版本做同版回归，包括统计、扩展、归档包和跨语言对照。

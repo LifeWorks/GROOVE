@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9co。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9cq。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 11 组，🟡 部分支持 22 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -11,7 +11,7 @@
 1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留 #80 的 15 个快速解离差异。[跨纤维再结合](reports/9bz/README.md)已通过 168 组对照。
 2. I05 [多次变速](TESTING.md#ordered-restart-changes)和[双位点追加](reports/9cd/README.md)。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。
 3. P01、P03 已验证[分布式竞争选择](reports/9cd/README.md)，已复核[消息量](reports/9cg/README.md)和[P7 邻居交换](reports/9ch/README.md)，另见[P8–P11 最终对照](reports/9cl/README.md)。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)、[进程间迁移](reports/9bp/README.md)和[混合进程回传](reports/9co/README.md)。
-4. 参见[双位点种群更新](reports/9cn/README.md)、[交替变速](reports/9cm/README.md)、[同版回归和显式膜重试](reports/9ce/README.md)、[多伙伴竞争](reports/9ca/README.md)及[隔室对照](reports/9cc/README.md)。保留 #87 的三例差异。
+4. 参见[独立状态标签](reports/9cq/README.md)、[种群串行交换](reports/9cp/README.md)、[双位点种群更新](reports/9cn/README.md)、[交替变速](reports/9cm/README.md)、[同版回归和显式膜重试](reports/9ce/README.md)、[多伙伴竞争](reports/9ca/README.md)及[隔室对照](reports/9cc/README.md)。保留 #87 的三例差异。
 
 ## 按功能审查
 
@@ -20,9 +20,9 @@
 | I01 | 命令行、串行执行和调度 | 🟡 部分支持 | 4 | [cli](src/cli.rs)、[simulation](src/simulation.rs)、[output](src/output.rs) | [schedule.rs](tests/schedule.rs) | 继续核对旧开关、非法周期及输出顺序 |
 | I02 | 数组、布尔、注释和输入段 | ✅ 指定范围通过 | 3 | [input](src/input.rs) | [serial.rs](tests/serial.rs) | 保留错误分隔符拒绝测试 |
 | I03 | 模型、模板与 BNGL 语法 | 🟡 部分支持 | 11 | [input](src/input.rs)、[reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [inventory.rs](tests/inventory.rs) | 13 个默认例外已分为 5 个备份、6 个需要显式参数和 2 个有明确阻因的输入 |
-| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争、24 组状态相关种群原生续跑通过 |
+| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争、24 组状态相关种群原生续跑通过，第一步诊断参考双向交换通过 |
 | I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加、盒内与球内双位点两轮追加共 48 组通过，宏观与内禀速率交替更新 48 组通过 |
-| I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[reaction](src/reaction.rs)、[events](src/events.rs)、[output](src/output.rs) | [README.md](reports/9cf/README.md) | 点反应和多位点标签，24 组点反应对照通过，纯状态标签待验证 |
+| I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[reaction](src/reaction.rs)、[events](src/events.rs)、[output](src/output.rs) | [README.md](reports/9cf/README.md) | 点反应和多位点标签，24 组点反应对照通过，独立状态标签 32 组和并行续跑 18 组通过 |
 | I07 | 初始化、形状、体积排除 | 🟡 部分支持 | 10 | [placement](src/placement.rs)、[coordinates](src/coordinates.rs)、[spatial](src/spatial.rs) | [serial.rs](tests/serial.rs) | 补充不同模板和排除半径的混合初始分布 |
 | M01 | GSL MT19937 序列和状态 | ✅ 指定范围通过 | 2 | [gsl](src/gsl.rs) | [gsl.rs](tests/gsl.rs) | GSL 文件本身无法验证迭代号，须配套保存 |
 | M02 | 向量、矩阵、旋转及特殊函数 | 🟢 待扩大验证 | 13 | [math](src/math.rs)、[angles](src/angles.rs)、[rigid](src/rigid.rs)、[pair](src/pair.rs) | [assembly.rs](tests/assembly.rs) | 数值边界和全部旧数学接口仍需审查 |

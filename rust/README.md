@@ -1803,3 +1803,18 @@ The [serial bridge](reports/9cp/README.md) writes the state labels and
 the ordered free list for these two-site rules. A reduced live population
 requires RX1 for import. A legacy C++ file with only compacted slots
 cannot identify which particles survived. Keep the native checkpoint.
+
+### Observing independent switches
+
+Add `observeLabel = visits` to an independent one-way state transition
+with a fixed population. For a count of transitions in either direction,
+use the same label on both rules. Separate names produce separate columns.
+A molecule switching back and forth ten times contributes ten visits.
+The table records cumulative events. Use `copy_numbers_time.dat` for
+current occupancy.
+
+For compatibility with the serial driver, a label first declared on a
+return to the template's first state starts with the initial copy count.
+The single-label time-zero row always displays zero. With several labels
+the first row follows the first sampling interval. Native v25 and paired
+serial restart files preserve these counters. See [examples and results](reports/9cq/README.md).

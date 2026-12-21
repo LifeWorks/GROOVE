@@ -3557,3 +3557,18 @@ trajectory table with 9cn and state_exchange.tsv with the respective
 [9cp controls](reports/9cp/README.md). Run
 `python3 -B rust/reports/9cp/check.py` and
 `cargo test -j1 --locked --offline --test coupled dimer_release_orders`.
+
+## Observing independent switches
+
+Choose the queue with more available cores before each submission.
+
+```bash
+rev=$(git rev-parse 27813cc)
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=switch_observables rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/switch_modes.pbs
+cargo test -j1 --offline --locked --test coupled shared_state_labels
+python3 -B rust/reports/9cq/check.py
+```
+
+Compare both output tables to [9cq](reports/9cq/README.md). The last
+command rechecks the archived results.
