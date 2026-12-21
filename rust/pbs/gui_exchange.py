@@ -1,5 +1,6 @@
 """Drive real text and GSL exchange in both directions from the tested GUI input."""
 import csv
+import math
 from pathlib import Path
 import re
 import shutil
@@ -11,7 +12,7 @@ assert mode in ('probe', 'check')
 base = Path.cwd()
 cpp = base/'cpp'
 peer = base/'peer' if (base/'peer').exists() else cpp
-columns = 'case split path status xyz rng counts tables native'.split()
+columns = 'case split path status xyz rng counts tables native variation changed max_delta'.split()
 rows = []
 
 
@@ -27,6 +28,36 @@ def compare(a, b):
     if not (a.exists() and b.exists()):
         return 'missing'
     return 'same' if a.read_bytes() == b.read_bytes() else 'diff'
+
+
+def native_delta(original, resumed):
+    # Fields after the particle coordinates include site states, complex
+    # clocks, transition records and the removal permutation.
+    if not (original.exists() and resumed.exists()):
+        return ['missing', '-', '-']
+    a, b = [p.read_bytes().splitlines() for p in (original, resumed)]
+    if a == b:
+        return ['exact', 0, '0']
+    assert len(a) == len(b) and a[0].split()[:2] == b[0].split()[:2]
+    left, right = a[1].split(), b[1].split()
+    count = int(left[2])
+    assert left[:4]+left[5:] == right[:4]+right[5:] and a[2] == b[2]
+    assert a[3+count:] == b[3+count:], resumed
+    renumbered = left[4] != right[4]
+    deltas = []
+    for i in range(3, count+3):
+        x, y = a[i].split(), b[i].split()
+        assert x[1] == y[1] and x[5:] == y[5:], resumed
+        if x[0] != y[0]:
+            renumbered = True
+        for u, v in zip(x[2:5], y[2:5]):
+            if u != v:
+                delta = abs(float(u)-float(v))
+                assert math.isfinite(delta)
+                deltas.append(delta)
+    category = 'legacy-ids' if renumbered else 'coordinates'
+    assert deltas or renumbered
+    return [category, len(deltas), format(max(deltas, default=0.), '.17g')]
 
 
 def last(path, name):
@@ -49,7 +80,8 @@ def record(case, split, tag, status, reference, result, rng, native=True):
             values[i] = 'missing' if a is None or b is None else 'same' if a == b else 'diff'
         if native:
             values[4] = compare(reference/'restart.rsdat', result/'restart.rsdat')
-    rows.append([case, split, tag, status, *values])
+    details = native_delta(reference/'restart.rsdat', result/'restart.rsdat') if native and not status else ['-']*3
+    rows.append([case, split, tag, status, *values, *details])
     writer.writerow(rows[-1])
     output.flush()
 
@@ -118,5 +150,9 @@ if mode == 'check':
     for row in rows:
         assert row[3] == 0 and row[4:8] == ['same']*4, row
         if row[2] == 'reload':
-            assert row[8] == 'same', row
+            assert row[8:10] == ['same', 'exact'], row
+        if row[2] in ('incoming', 'back'):
+            legacy = row[0] in ('sink', 'labeled-sink') and (
+                (row[2] == 'incoming' and row[1] == 8) or (row[2] == 'back' and peer == cpp))
+            assert (row[9] == 'legacy-ids') == legacy and float(row[11]) < 1e-12, row
     assert len(rows) == 17*13

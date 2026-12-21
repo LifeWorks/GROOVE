@@ -1,5 +1,6 @@
 """Exercise vacancy reuse and the independent RX1 extension after every split."""
 import csv
+import hashlib
 from pathlib import Path
 import re
 import shutil
@@ -77,6 +78,14 @@ def check(name):
         else:
             out = folder/'RESTARTS'
             comparisons = [compare_pair(full, folder, t) for t in range(split+1, end+1)]
+            for t, (identities, streams) in enumerate(comparisons, split+1):
+                data = ids(full/f'RESTARTS/restart{t}.dat')
+                assert data
+                values = data.split()
+                assert int(values[1]) == t
+                trace.writerow([name, split, t, int(values[3]), int(values[2]), int(b' RO1 ' in data),
+                                identities, streams, hashlib.sha256(data).hexdigest(),
+                                hashlib.sha256((full/f'RESTARTS/rng_state{t}').read_bytes()).hexdigest()])
             results.extend(['same' if all(x == 'same' for x in col) else 'diff' for col in zip(*comparisons)])
             results.append(compare(full/'final_coords.xyz', folder/'DATA/final_coords.xyz'))
             last = path/f'back-{split}'
@@ -89,7 +98,9 @@ def check(name):
         records.append(results)
 
 
-with (base/'independent.tsv').open('w') as output:
+with (base/'independent.tsv').open('w') as output, (base/'identities.tsv').open('w') as details:
+    trace = csv.writer(details, delimiter='\t', lineterminator='\n')
+    trace.writerow('case split step live next order ids rng metadata_sha256 rng_sha256'.split())
     writer = csv.writer(output, delimiter='\t', lineterminator='\n')
     writer.writerow('case split end cpp identities streams final back rng xyz'.split())
     for case in cases:
