@@ -301,9 +301,10 @@ A free parent can create a particle without a binding channel. The
 with a first-order `rate` in s⁻¹. Use one centered site per soluble type.
 The optional `creationRadius` defaults to 1 nm. The parent and its new
 particle skip movement for this step. A parent selected earlier in the
-same step is ineligible. Serial exchange supports stateless independent
-parent creation without other population rules. A mixed model needs its
-native restart file.
+same step is ineligible. Centered independent points can exchange serial
+checkpoints with parent creation, sources, removals and one-character
+state changes. Keep the native restart to retain exact particle identity
+and placement across all splits.
 A unique `rxnLabel` names a rule. Use `observeLabel` for a supported
 counter and `coupledRxnLabel` for a release action. See the
 [GUI and MPI comparisons](reports/9cw/README.md).
@@ -1543,7 +1544,7 @@ Use `--export-cpp` for any of these models.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
-- Stateless independent point sources and sinks in a box or sphere.
+- Independent centered point sources and sinks in a box or sphere, including one-character states.
 - [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
 
 From the repository root, export the reversible pair example and continue from iteration 5.
@@ -1569,7 +1570,7 @@ cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng39.bin
 
 ### Exporting sources and sinks
 
-For independent stateless points the text checkpoint contains current per-type counts, the original rule order and rates, source radii and the live monomer lists in sampling order. The C++ format uses a null byte for the empty state label. Keep the files byte intact. Rust writes the live particle and coordinate counts. After slot reuse, the original serial writer can retain old counts in its header.
+For independent centered points the text checkpoint contains current per-type counts, the original rule order and rates, source radii and the live monomer lists in sampling order. The C++ format uses a null byte for the empty state label. Keep the files byte intact. Rust writes the live particle and coordinate counts. After slot reuse, the original serial writer can retain old counts in its header.
 
 Spherical source and removal checkpoints require a C++ reader that skips
 the implicit-surface lookup when that surface is absent. See the
@@ -1890,3 +1891,12 @@ its live count after each sample. With one label the fresh time-zero
 row displays zero. With multiple labels sampling starts at the first
 interval. [Examples and serial exchange](reports/9dd/README.md) cover
 both forms. Native v36 and v37 retain signed counts across restarts.
+
+A state change adds one each time it occurs, including a change on
+release. A label introduced by a change to the template's first state
+starts with the original copy count. A change to another state starts
+at zero. When the same label also observes binding, creation or removal,
+the first declaration chooses its initial value. Native v38 retains
+[free and release-coupled changes](reports/9df/README.md). Native v36
+and v37 retain [independent changes alongside edits](reports/9dg/README.md),
+including changes made before the last contributing point was removed.

@@ -3954,3 +3954,41 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",OBS_JOB=317210.bcm11,ADJUSTED_J
 qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317222.bcm11 rust/pbs/gui_parallel.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9de rust/pbs/archive_checks.pbs
 ```
+
+### Coupled state labels
+
+[9df](reports/9df/README.md) follows both directions of a point state
+change. For new PBS runs select a free approved queue in Q before each
+submission. Wait for the reference and replace OBS_JOB with its ID.
+Wait for the serial job and use its ID as SOURCE_JOB. The last command
+checks the archived evidence against the original directories.
+
+```bash
+python3 -B rust/reports/9df/check.py
+rev=cdc782033446855fc053d66680093c46f82e1a32
+driver=e3038009d19efba1b221f95fc0d4a1e58e5bc98a
+qsub -q "$Q" -v REVISION=b0be73800eec4e13926ca4c2798f4703e8300421,EXCHANGE_JOB=317146.bcm11 rust/pbs/coupled_label_reference.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SUITE=coupled,OBS_JOB=317226.bcm11 rust/pbs/dynamic_observations.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317230.bcm11 rust/pbs/gui_parallel.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9df rust/pbs/archive_checks.pbs
+```
+
+### Mixed independent labels
+
+[9dg](reports/9dg/README.md) compares a change to a second state with
+creation, removal and parent channels. Keep the original executable
+and the diagnostic copy with #105 and #106 separate. For a new run
+wait for the two reference IDs, update OBS_JOB and ADJUSTED_JOB, then
+pass the serial result as SOURCE_JOB. The archive check uses the
+original PBS IDs.
+
+```bash
+python3 -B rust/reports/9dg/check.py
+rev=1af6463b38e5254da6e6d7bf74c05ccf2e9c04ea
+driver=6ddc417b5db6d607b7b2ff0bee6e4fdd58f29200
+qsub -q "$Q" -v REVISION=8393559556b77bc787d6748380d44c06960a6fe5,EXCHANGE_JOB=317146.bcm11 rust/pbs/mixed_label_reference.pbs
+qsub -q "$Q" -v REVISION=d01a7728d0500a290a5e2dd613370128477dd0ce,EXCHANGE_JOB=317146.bcm11,STATE_JOB=316705.bcm11 rust/pbs/mixed_label_reference.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",OBS_JOB=317233.bcm11,ADJUSTED_JOB=317234.bcm11 rust/pbs/mixed_observations.pbs
+qsub -q "$Q" -l walltime=00:35:00 -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317236.bcm11 rust/pbs/gui_parallel.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dg rust/pbs/archive_checks.pbs
+```
