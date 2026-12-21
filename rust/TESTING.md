@@ -4133,3 +4133,17 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB="$ref" rust/pbs/d
 python3 -B rust/reports/9dq/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dq rust/pbs/archive_checks.pbs
 ```
+
+### Owner release and free changes
+
+Use [9dr](reports/9dr/README.md) for free and coupled changes with bond
+competition, rollback and cumulative observations. To test a newer
+revision, replace both hashes with the same full commit.
+
+```bash
+rev=bd752e36c5acf1b5e065c8e49b1f62ca6dbbf078
+driver=51944c262255b6052986565e17bcfba3ce26bdb7
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9dr/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dr rust/pbs/archive_checks.pbs
+```

@@ -338,8 +338,8 @@ cover empty owners and groups wider than a cell.
 Use `--distributed 2x2x1` on four ranks. The three positive numbers
 specify the x, y and z grid dimensions. This mode accepts fixed counts
 of centered single-site points in a reflecting box, with free diffusion,
-[independent state changes](../reports/9dp/README.md) or multiple
-reversible bulk pair rules. For pairs use zero
+[independent state changes](../reports/9dp/README.md), multiple
+reversible bulk pair rules and [release-coupled changes](../reports/9dr/README.md). For pairs use zero
 rotation, one rule per unordered pair of type and site state, and no
 transition tables. See [state-dependent pair selection](../reports/9dq/README.md). The maximum cutoff sets the halo extent. Each
 type pair uses its own rate, contact radius and release probability.
@@ -355,7 +355,11 @@ priority, breaking ties by partner ID. Only mutual votes bind. A dimer's
 owner samples release and moves retained dimers as rigid bodies. New
 bonds and released endpoints skip motion. Overlapping free sites retry
 motion up to ten times, then revert if needed. A conflicting release
-is canceled. Each rejection round shares a one-byte convergence flag.
+is canceled. A free site selected for a state change skips binding and
+motion. The owner and its neighbors reproduce that decision from the
+step and particle ID on channel 3. Release-coupled changes draw from
+channel 4 using both IDs. Reverted changes keep their original states
+and contribute zero to cumulative observations. Each rejection round shares a one-byte convergence flag.
 
 The distributed SplitMix64 stream starts from the unsigned seed and folds
 in the absolute step, first ID, second ID and channel using one SplitMix64

@@ -171,7 +171,9 @@ checks the native stream archives and bonded snapshots (#151–153).
 [9dp](reports/9dp/README.md) checks 120 independent single-site state runs,
 including counters and changed-rank continuation. [9dq](reports/9dq/README.md)
 checks 132 equivalent state and type models with fixed site states.
-Next, exercise independent and release-coupled changes alongside binding.
+[9dr](reports/9dr/README.md) checks free and release-coupled changes
+alongside binding in 192 segments, including reversions and shared labels.
+Next, handle state changes on contact, signed counts and continuation.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 
