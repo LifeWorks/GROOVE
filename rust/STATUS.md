@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9bz**，先读[恢复点](#9bz-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9ca**，先读[恢复点](#9ca-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+
+此前为 **9bz**，先读[恢复点](#9bz-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9bi**，先读[恢复点](#9bi-恢复点)、[本轮报告](reports/9bi/README.md)、[MPI 消息说明](mpi/README.md#legacy-neighbor-messages)和[计划](PLAN.md#next-serial-checkpoint-tests)。上一阶段 9bf 的[低解离率统计](reports/37a2b3eaa688/README.md#低解离率统计)已归档。
 
@@ -1212,3 +1214,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9bz 恢复点
 
 2026-12-20，`73507f0`。316554 通过 168 条轨迹、168 次原生拆分和 336 次串行交换，有 8 条实际换轨。316555 通过 454 项测试，316556 至 316559 及 316561 的六张表与前版相同。各次均为 maggard 空闲资源更多，作业已结束。运行 `python3 -B rust/reports/9bz/check.py` 核验[报告](reports/9bz/README.md)。下一步 I04、R07 带状态位点的多伙伴竞争和球形边界。
+
+## 9ca 恢复点
+
+2026-12-20，`85853e2`。316566 复现 #96，修复后 316568 通过全部 96 组竞争、96 次原生拆分和 192 次串行交换。球内沿用专用对照 311745，盒内用 316507。316569、316571 与 9bt 两表相同，316570 通过 455 项测试。按每次提交的空闲资源选用 maggard，作业已结束。运行 `python3 -B rust/reports/9ca/check.py` 核验[报告](reports/9ca/README.md)。下一步 I05 在双位点刚体体系追加多个新类型。

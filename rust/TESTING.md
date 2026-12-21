@@ -3424,3 +3424,10 @@ Use `SUITE=transfer,REFERENCE_JOB=316507.bcm11` with a full `REVISION` on
 `rust/pbs/site_switch.pbs`. Run `python3 -B rust/reports/9bz/check.py` for
 the archive or supply a new transfer.tsv as its argument. The focused
 integration test is `cargo test --offline --locked --test fiber released_bulk`.
+
+## Stateful competition in boxes and spheres
+
+Submit `rust/pbs/site_switch.pbs` at a full `REVISION` with
+`SUITE=state_competition,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11`.
+The sphere executable is the existing soluble sphere control. Run
+`python3 -B rust/reports/9ca/check.py` for archived counts and eligibility.

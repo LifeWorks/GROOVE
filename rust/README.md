@@ -969,11 +969,12 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 
 ### Two-site assembly restarts
 
-Use a fixed population of soluble types in a reflecting box. Each
+Use a fixed population of soluble types in a reflecting box or sphere. Each
 type needs two sites. For [stateful models](reports/9bt/README.md), use
 single-character state labels and specify the state on the binding site.
 The other site can select the rate by state or occupancy. Free sites
-can switch while the other site remains bound. A catalytic release can
+can switch while the other site remains bound. The new state can bind
+[on the same step](reports/9ca/README.md). A catalytic release can
 change the released site via a labeled reaction. Use one binding rule per
 state combination for coupled products. A reactive site can have several
 possible partners and bind one at a time. Each reversible product
