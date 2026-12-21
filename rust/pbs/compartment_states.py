@@ -1,0 +1,87 @@
+"""Check spectator labels during active transmission through the spherical interface."""
+import csv
+from itertools import product
+from pathlib import Path
+import subprocess
+from site_switch import cpp,rust,root,exchange
+
+templates=Path("sample_inputs/compartment")
+src=templates/"clath_compartment.inp"
+
+
+def prepare(d,direction,case,gap):
+    entering=direction=="enter"
+    origin,destination=("clat","inr") if entering else ("inr","clat")
+    for name,old in (("clat","clat"),("inr","clatComp")):
+        t=(templates/(old+".mol")).read_text().replace(old,name)
+        (d/(name+".mol")).write_text(t+"\nstate = td1~U~P\nstate = td2~B~A\n")
+    changes=Path("rust/tests/fixtures/compartment/pair1_held.case").read_text().split("---")[0]
+    lines=src.read_text().splitlines()
+    for entry in changes.splitlines():
+        i,value=entry.split(" ",1)
+        lines[int(i)]=value
+    model="\n".join(lines).replace("start parameters","start parameters\n    RNGwrite = 1")
+    model=model.replace("compartmentSiteRho = 0.02","compartmentSiteRho = 0.09")
+    if entering:
+        model=model.replace("onRate3Dka = 0.0","onRate3Dka = 10000000").replace("offRatekb = 50.0","offRatekb = 0")
+    else:
+        model=model.replace("offRatekb = 50.0","offRatekb = 10000000")
+    initial="td1~P,td2~A" if case in ("alternate","switch") else "td1~U,td2~B"
+    model=model.replace("inr : 2","inr : 0").replace(origin+" : 0",f"{origin} : 1({initial})")
+    if case in ("switch","later"):
+        change=f"{destination}(td1~U) -> {destination}(td1~P)\n    rate = 1e10\n"
+        model=model.replace("end reactions",change+"end reactions")
+    (d/"model.inp").write_text(model+"\n")
+    x=-400-gap if entering else -400+gap
+    (d/"coords").write_text(f"ATOM      1 COM  {origin:4}     1    {x:8.3f}   0.000   0.000\n")
+    return origin,destination
+
+
+def series(path):
+    with (path/"copy_numbers_time.dat").open() as f:
+        labels,*rows=csv.reader(f)
+    values=[tuple(map(int,row[1:])) for row in rows[:11]]
+    assert len(values)==11
+    coords=(path/"trajectory.xyz").read_text().splitlines()
+    assert len(coords) in (110,120)
+    poses=[tuple(coords[t+2:t+10]) for t in range(0,110,10)]
+    return labels,values,poses
+
+
+def difference(a,b):
+    return next((i for i,(p,q) in enumerate(zip(a,b)) if p!=q),"-")
+
+
+def run(direction,case,gap,seed):
+    d=root/f"{direction}-{case}-{gap}-{seed}"
+    d.mkdir()
+    origin,dest=prepare(d,direction,case,gap)
+    args=["-f","model.inp","-s",str(seed),"-c","coords"]
+    for name,cmd in [("cpp",[cpp,*args]),("rust",[rust,*args,"--out","rs"])]:
+        with (d/(name+".log")).open("w") as f:
+            if subprocess.run(cmd,cwd=d,stdout=f,stderr=f,timeout=45).returncode:
+                return [name+"-failed"]+["-"]*11
+    left,cc,poses=series(d/"DATA")
+    right,rs,xyz=series(d/"rs")
+    assert left==right
+    cross=next((i for i,frame in enumerate(xyz) if frame[0].split()[0]==dest),"-")
+    def states(values):
+        if cross=="-":
+            return "-"
+        row=dict(zip(right[1:],values[cross]))
+        return "".join(str(row[f"{dest}({name})"]) for name in ("td1~U","td1~P","td2~B","td2~A"))
+    rng=next((i for i in range(1,11) if (d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]!=
+              (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
+    split=exchange(d,seed,("-c","coords"),step=3)
+    return ["ok",cross,states(cc),states(rs),difference(cc,rs),difference(poses,xyz),rng,
+            *split,origin,dest]
+
+
+with (root/"compartment_states.tsv").open("w") as f:
+    writer=csv.writer(f,delimiter="\t",lineterminator="\n")
+    writer.writerow("direction case gap seed result cross cpp_states rust_states counts_diff xyz_diff rng_diff native from_cpp to_cpp origin destination".split())
+    for item in product(("enter","exit"),("initial","alternate","later","switch"),(1,5),(1,17,123,832)):
+        row=run(*item)
+        print(*item,*row)
+        writer.writerow([*item,*row])
+        f.flush()
