@@ -1,5 +1,6 @@
 """Export through Tk callbacks and pass untouched inputs to the model readers."""
 import csv
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -109,6 +110,15 @@ def exercise(root):
         button(rxn).invoke()
         forms.append([case, "unknown", str(len(errors)), "1"])
         errors.clear()
+        if mode != "baseline":
+            for tag, fractions in (("negative", "-0.5 (s~U), 1.5 (s~P)"),
+                                   ("missing", "0.5 (s~U)"), ("bad", "not a fraction")):
+                molecule(mol, "Bad", 5, ", U~P", fractions)
+                forms.append([case, tag, str(len(errors)), "1"])
+                assert not Path("Bad.mol").exists() and "Bad" not in field(rxn, 0)["values"]
+                errors.clear()
+            molecule(mol, "C", 10, ", U~P", "0.3 (s~U), 0.7 (s~P)")
+            reaction(rxn, "switch")
     else:
         if case == "switch":
             molecule(mol, "B", 12, ", U~P", "1 (s~U)")
@@ -159,6 +169,9 @@ for case in ("selectors", "all", "source", "sink", "switch", "bind", "macro", "c
     if case == "selectors":
         line, = [s.strip() for s in text.splitlines() if "B :" in s]
         forms.append([case, "counts", line, "B : 2 (s~U),1 (s~P)"])
+        if mode != "baseline":
+            assert "C : 3 (s~U),7 (s~P)" in text and "Bad" not in text
+            assert "B(s~U) -> B(s~P)" in text
         continue
     if case == "all":
         part = text.split("start reactions\n")[1].split("end reactions")[0]
@@ -174,7 +187,13 @@ for case in ("selectors", "all", "source", "sink", "switch", "bind", "macro", "c
         for i, expected in enumerate(["1 0", "0 1", "1 1"]):
             line, = [s for s in rules[14+i].splitlines() if "assocAngles" in s]
             angles = line.split("[")[1].split("]")[0].split(",")
-            forms.append([case, f"phi{i}", " ".join(str(int(a != "nan")) for a in angles[2:4]), expected])
+            phi = [float(a) for a in angles[2:4]]
+            assert all(math.isnan(a) or math.isclose(a, math.pi/2) for a in phi)
+            forms.append([case, f"phi{i}", " ".join(str(int(math.isfinite(a))) for a in phi), expected])
+        if mode != "baseline":
+            assert all("coupledRxnLabel = change" in rules[j] for j in (6, 7))
+            assert "offRatekb" not in rules[10] and "offRatekb" in rules[-1]
+            assert "A(s) + B(s~U) <-> A(s) + B(s~P)" in rules[-1]
         continue
     run = subprocess.run([binary/"nerdss-rs", "-f", "parms.inp", "--check"], capture_output=True,
                          text=True, timeout=10)

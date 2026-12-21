@@ -1,7 +1,75 @@
+from fractions import Fraction
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
 import numpy as np
+
+
+# Keep the displayed direction and the exported reaction together.
+BIND = "Bimolecular Association: (A + B <-> A.B)"
+SOURCE = "Zeroth Creation: null -> A"
+SINK = "Destruction: A -> null"
+COUPLED = "Michaelis-Menten: A + B <-> A.B -> A + C"
+CHILD = "Unimolecular Creation: A -> A + B"
+CONVERT = "Bimolecular Statechange: A + B(b~U) -> A + B(b~P)"
+SWITCH = "Statechange: B(b~U) -> B(b~P)"
+REVERSE = "Reversible Bimolecular Statechange: A + B(b~U) <-> A + B(b~P)"
+REACTIONS = (BIND, SOURCE, SINK, COUPLED, CHILD, CONVERT, SWITCH, REVERSE)
+
+
+def state_counts(copies, fractions):
+    """Allocate by largest remainder. Keep declaration order for exact ties."""
+    total = int(copies)
+    parts = []
+    for item in fractions.split(","):
+        amount, pattern = item.strip().split(maxsplit=1)
+        parts.append((Fraction(amount), pattern.strip()))
+    if total < 0 or any(f < 0 for f, _ in parts) or sum(f for f, _ in parts) != 1:
+        raise ValueError("State fractions must be nonnegative and sum to one.")
+    quotas = [total * f for f, _ in parts]
+    counts = [int(q) for q in quotas]
+    order = sorted(range(len(parts)), key=lambda i: counts[i] - quotas[i])
+    for i in order[:total - sum(counts)]:
+        counts[i] += 1
+    return ",".join(f"{n} {pattern}" for n, (_, pattern) in zip(counts, parts))
+
+
+def binding_geometry(com1, site1, com2, site2):
+    """Compute each site's orientation relative to its own separation vector."""
+    def vector(text):
+        xyz = np.array([float(v) for v in text.strip().strip("[]").split(",")])
+        if xyz.shape != (3,) or not np.all(np.isfinite(xyz)):
+            raise ValueError("Each position needs three finite coordinates.")
+        return xyz
+
+    def zero(v):
+        return np.isclose(np.linalg.norm(v), 0)
+
+    def angle(x, y):
+        if zero(x) or zero(y):
+            return float("nan")
+        cosine = np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y))
+        return float(np.arccos(np.clip(cosine, -1., 1.)))
+
+    def orientation(arm, direction):
+        plane = np.cross(arm, direction)
+        normal = np.array([0., 0., 1.]) if zero(plane) else plane / np.linalg.norm(plane)
+        return normal, angle(arm, direction), angle(plane, np.cross(arm, normal))
+
+    c1, p1, c2, p2 = map(vector, (com1, site1, com2, site2))
+    delta = p1 - p2
+    if zero(delta):
+        raise ValueError("The reaction sites must have a nonzero separation.")
+    v1, v2 = p1 - c1, p2 - c2
+    n1, theta1, phi1 = orientation(v1, delta)
+    n2, theta2, phi2 = orientation(v2, -delta)
+    omega = float("nan")
+    if not zero(v1) and not zero(v2):
+        axes = (n1, n2) if np.isnan(phi1) or np.isnan(phi2) else (v1, v2)
+        omega = angle(np.cross(delta, axes[0]), np.cross(delta, axes[1]))
+    return {"sigma": float(np.linalg.norm(delta)), "norm1": n1.tolist(), "norm2": n2.tolist(),
+            "assocAngles": [theta1, theta2, phi1, phi2, omega]}
+
 
 def gui():
     class Mol:
@@ -95,7 +163,7 @@ def gui():
         messagebox.showinfo("File Generated", "The .inp file has been successfully generated.")
 
     def create_mol_file_from_entries():
-        mol_name = mol_name_entry.get()
+        mol_name = mol_name_entry.get().strip()
         check_overlap = checkOverlap_entry.get().lower() == "true"
         count_transition = countTransition_entry.get().lower() == "true"
         transition_matrix_size = int(transitionMatrixSize_entry.get())
@@ -110,7 +178,7 @@ def gui():
         coords_formatted = ''
         for site_str in sites_list:
             if ',' not in site_str:
-                site_name, site_coord = site_str.split(':')
+                site_name, site_coord = site_str.strip().split(':')
                 x, y, z = site_coord.split()
                 coords_formatted += site_name + '\t' + x + '\t' + y + '\t' + z + '\n'
                 sites.append(Site(site_name))
@@ -124,7 +192,7 @@ def gui():
                 states = []
                 states_str = state_str.split('~')
                 for state in states_str:
-                    states.append(State(state))
+                    states.append(State(state.strip().upper()))
                 sites.append(Site(site_name, states=states)) 
 
 
@@ -164,750 +232,98 @@ def gui():
                         all_states_str += '~' + one_state.name.upper()
                     file.write(f"{all_states_str}\n")
 
+    def read_reaction():
+        kind = reaction_type_entry.get()
+        if kind not in REACTIONS:
+            raise ValueError("Please select a reaction type.")
+
+        def endpoint(molecule, site, state, required, join=False):
+            name, site_name = molecule.get().strip(), site.get().strip()
+            if not name:
+                raise ValueError("Please select each molecule in the reaction.")
+            content = site_name
+            if state.get().strip():
+                content += "~" + state.get().strip()
+            if join:
+                content += "!1"
+            if required.get().strip():
+                content += ", " + required.get().strip() + "!*"
+            return f"{name}({content})"
+
+        a = (reactant1_entry, reactant1_site, reactant1_state, reactant1_bound_site_requirment)
+        b = (reactant2_entry, reactant2_site, reactant2_state, reactant2_bound_site_requirment)
+        c = (product1_entry, product1_site, product1_state, product1_bound_site_requirment)
+        d = (product2_entry, product2_site, product2_state, product2_bound_site_requirment)
+        fields = {}
+        if kind in (SOURCE, SINK, SWITCH, CHILD):
+            left = "NULL" if kind == SOURCE else endpoint(*a)
+            right = "NULL" if kind == SINK else endpoint(*c)
+            if kind == CHILD:
+                right += " + " + endpoint(*d)
+            expression = f"{left} -> {right}"
+            fields["rate"] = rate_entry.get().strip()
+            if not fields["rate"]:
+                raise ValueError("Please enter the reaction rate.")
+        else:
+            left = endpoint(*a) + " + " + endpoint(*b)
+            if kind in (BIND, COUPLED):
+                right = endpoint(*a, join=True) + "." + endpoint(*b, join=True)
+            else:
+                right = endpoint(*c) + " + " + endpoint(*d)
+            arrow = "->" if kind == CONVERT else "<->"
+            expression = f"{left} {arrow} {right}"
+            if onRate3Dka_entry.get().strip():
+                on, off = onRate3Dka_entry, offRatekb_entry
+                on_key, off_key = "onRate3Dka", "offRatekb"
+            elif onRate3DMacro_entry.get().strip():
+                on, off = onRate3DMacro_entry, offRateMacro_entry
+                on_key, off_key = "onRate3DMacro", "offRateMacro"
+            else:
+                raise ValueError("Please enter reaction rates (either micro or macro).")
+            fields[on_key] = on.get().strip()
+            if kind == CONVERT:
+                if off.get().strip():
+                    raise ValueError("For an off rate, choose Reversible Bimolecular Statechange.")
+            else:
+                if not off.get().strip():
+                    raise ValueError("Please enter the matching off rate.")
+                fields[off_key] = off.get().strip()
+            kcat = kcat_entry.get().strip()
+            coupled = coupledLabel_entry.get().strip()
+            if kind == COUPLED and not kcat:
+                raise ValueError("Please specify kcat for Michaelis-Menten.")
+            if kind == COUPLED and not coupled:
+                raise ValueError("Please specify coupled reaction for Michaelis-Menten.")
+            if kcat:
+                fields["kcat"] = kcat
+            geometry = binding_geometry(
+                coord_com_reactant1_entry.get(), coord_site_reactant1_entry.get(),
+                coord_com_reactant2_entry.get(), coord_site_reactant2_entry.get())
+            fields["sigma"] = geometry.pop("sigma")
+            for name, control in (("bindRadSameCom", bindRadSameCom_entry),
+                                  ("loopCoopFactor", loopCoopFactor_entry),
+                                  ("length3Dto2D", length3dto2d_entry)):
+                if control.get().strip():
+                    fields[name] = control.get().strip()
+            fields.update(geometry)
+            if exclude_entry.get().strip():
+                fields["excludeVolumeBound"] = exclude_entry.get().strip().lower() == "true"
+
+        label = label_entry.get().strip()
+        if label:
+            fields["rxnLabel"] = label
+        if kind not in (SOURCE, SINK, SWITCH) and coupledLabel_entry.get().strip():
+            fields["coupledRxnLabel"] = coupledLabel_entry.get().strip()
+        return f"    {expression}\n" + "".join(f"    {k} = {v}\n" for k, v in fields.items())
+
     def add_reaction():
-        react_type = reaction_type_entry.get()
-        if react_type == 'Zeroth Creation: null -> A':
-            react_str = '    NULL -> '
-            prod_name = product1_entry.get()
-            prod_site = product1_site.get()
-            prod_state = product1_state.get()
-            r = rate_entry.get().strip()
-            l = label_entry.get().strip()
-            if prod_state == '':
-                react_str += prod_name + '(' + prod_site + ')\n'
-            else:
-                react_str += prod_name + '(' + prod_site + '~' + prod_state + ')\n'
-            react_str += '    rate = ' + r +'\n'
-            if l != '':
-                react_str += '    rxnLagbel = ' + l + '\n'
-            reactions.append(react_str)
-
-        elif react_type == 'Destruction: A -> null':
-            react_str = '    '
-            react_name = reactant1_entry.get()
-            react_site = reactant1_site.get()
-            react_state = reactant1_state.get()
-            r = rate_entry.get().strip()
-            l = label_entry.get().strip()
-            if react_state == '':
-                react_str += react_name + '(' + react_site + ') -> NULL\n'
-            else:
-                react_str += react_name + '(' + react_site + '~' + react_state + ') -> NULL\n'
-            react_str += '    rate = ' + r +'\n'
-            if l != '':
-                react_str += '    rxnLagbel = ' + l + '\n'
-            reactions.append(react_str)
-
-        elif react_type == 'Statechange: B(b~U) -> B(b~P)':
-            react_str = '    '
-            react_name = reactant1_entry.get()
-            react_site = reactant1_site.get()
-            react_state = reactant1_state.get()
-            prod_name = product1_entry.get()
-            prod_site = product1_site.get()
-            prod_state = product1_state.get()
-            r = rate_entry.get().strip()
-            l = label_entry.get().strip()
-            if react_state == '':
-                react_str += react_name + '(' + react_site + ') -> '
-            else:
-                react_str += react_name + '(' + react_site + '~' + react_state + ') -> '
-            if prod_state == '':
-                react_str += prod_name + '(' + prod_site + ')\n'
-            else:
-                react_str += prod_name + '(' + prod_site + '~' + prod_state + ')\n'
-            react_str += '    rate = ' + r +'\n'
-            if l != '':
-                react_str += '    rxnLagbel = ' + l + '\n'
-            reactions.append(react_str)
-
-        elif react_type == 'Bimolecular Association: (A + B <-> A.B)':
-            react1_name = reactant1_entry.get()
-            react1_site = reactant1_site.get()
-            react1_state = reactant1_state.get()
-            react1_req = reactant1_bound_site_requirment.get()
-            prod1_name = product1_entry.get()
-            prod1_site = product1_site.get()
-            prod1_state = product1_state.get()
-            react2_name = reactant2_entry.get()
-            react2_site = reactant2_site.get()
-            react2_state = reactant2_state.get()
-            react2_req = reactant2_bound_site_requirment.get()
-            prod2_name = product2_entry.get()
-            prod2_site = product2_site.get()
-            prod2_state = product2_state.get()
-            micro_on_rate_str = onRate3Dka_entry.get().strip()
-            micro_off_rate_str = offRatekb_entry.get().strip()
-            macro_on_rate_str = onRate3DMacro_entry.get().strip()
-            macro_off_rate_str = offRateMacro_entry.get().strip()
-            kcat_str = kcat_entry.get().strip()
-            bindRadSameCom_str = bindRadSameCom_entry.get().strip()
-            loopCoopFactor_str = loopCoopFactor_entry.get().strip()
-            length3dto2d_str = length3dto2d_entry.get().strip()
-            exclude_str = exclude_entry.get().strip()
-            coupledLabel_str = coupledLabel_entry.get().strip()
-            l = label_entry.get().strip()
-            c1_str = coord_com_reactant1_entry.get().strip()
-            c2_str = coord_com_reactant2_entry.get().strip()
-            p1_str = coord_site_reactant1_entry.get().strip()
-            p2_str = coord_site_reactant2_entry.get().strip()
-
-            theta1 = 'nan'
-            theta2 = 'nan'
-            phi1 = 'nan'
-            phi2 = 'nan'
-            omega = 'nan'
-            # get c1
-            c1_list = c1_str[1:-1].split(',')
-            c1 = np.array([float(one) for one in c1_list])
-            # get c2
-            c2_list = c2_str[1:-1].split(',')
-            c2 = np.array([float(one) for one in c2_list])
-            # get p1
-            p1_list = p1_str[1:-1].split(',')
-            p1 = np.array([float(one) for one in p1_list])
-            # get p2
-            p2_list = p2_str[1:-1].split(',')
-            p2 = np.array([float(one) for one in p2_list])
-            # get sigma1
-            sigma1 = p1 - p2
-            # get sigma2
-            sigma2 = -sigma1
-            # get sigma
-            sigma = np.linalg.norm(sigma1)
-
-            v1 = p1 - c1
-            v2 = p2 - c2
-
-            # get n1
-            n1 = np.cross(v1, sigma1)
-            if not np.isclose(np.linalg.norm(n1), 0):
-                n1 = n1 / np.linalg.norm(n1)
-            else:
-                n1 = np.array([0,0,1])
-
-            # get n2
-            n2 = np.cross(v2, sigma2)
-            if not np.isclose(np.linalg.norm(n2), 0):
-                n2 = n2 / np.linalg.norm(n2)
-            else:
-                n2 = np.array([0,0,1])
-
-            # get theta1, theta2
-            if not np.isclose(np.linalg.norm(v1), 0):
-                theta1 = np.arccos(np.dot(v1, sigma1) / (np.linalg.norm(v1) * np.linalg.norm(sigma1)))
-            else:
-                theta1 = 'nan'
-            if not np.isclose(np.linalg.norm(v2), 0):
-                theta2 = np.arccos(np.dot(v2, sigma2) / (np.linalg.norm(v2) * np.linalg.norm(sigma2)))
-            else:
-                theta2 = 'nan'
-
-            # get phi1, phi2
-            if not np.isclose(np.linalg.norm(np.cross(v1, sigma1)), 0):
-                t1 = np.cross(v1, sigma1)
-                t2 = np.cross(v1, n1)
-                norm_t1 = t1 / np.linalg.norm(t1)
-                norm_t2 = t2 / np.linalg.norm(t2)
-                phi1 = np.arccos(np.dot(norm_t1, norm_t2))
-            else:
-                phi1 = 'nan'
-            
-            if not np.isclose(np.linalg.norm(np.cross(v2, sigma2)), 0):
-                t1 = np.cross(v2, sigma2)
-                t2 = np.cross(v2, n2)
-                norm_t1 = t1 / np.linalg.norm(t1)
-                norm_t2 = t2 / np.linalg.norm(t2)
-                phi2 = np.arccos(np.dot(norm_t1, norm_t2))
-            else:
-                phi1 = 'nan'
-
-            # get omega
-            if not np.isclose(np.linalg.norm(v1), 0) and not np.isclose(np.linalg.norm(v2), 0):
-                if not np.isclose(np.linalg.norm(np.cross(v1, sigma1)), 0) and not np.isclose(np.linalg.norm(np.cross(v2, sigma2)), 0):
-                    t1 = np.cross(sigma1, v1)
-                    t2 = np.cross(sigma1, v2)
-                else:
-                    t1 = np.cross(sigma1, n1)
-                    t2 = np.cross(sigma1, n2)
-
-                omega = np.arccos(np.dot(t1, t2) / (np.linalg.norm(t1) * np.linalg.norm(t2)))
-            else:
-                omega = 'nan'
-
-            react_str = '    '
-            if react1_state == '':
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + ')'
-                    prod1_str = react1_name + '(' + react1_site + '!1)'
-                else:
-                    react1_str = f"{react1_name}({react1_site}, {react1_req}!*)"
-                    prod1_str = f"{react1_name}({react1_site}!1, {react1_req}!*)"
-            else:
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + '~' + react1_state + ')'
-                    prod1_str = react1_name + '(' + react1_site + '~' + react1_state + '!1)'
-                else:
-                    react1_str = f"{react1_name}({react1_site}~{react1_state}, {react1_req}!*)"
-                    prod1_str = f"{react1_name}({react1_site}~{react1_state}!1, {react1_req}!*)"
-            if react2_state == '':
-                if react2_req == '':
-                    react2_str = react2_name + '(' + react2_site + ')'
-                    prod2_str = react2_name + '(' + react2_site + '!1)'
-                else:
-                    react2_str = f"{react2_name}({react2_site}, {react2_req}!*)"
-                    prod2_str = f"{react2_name}({react2_site}!1, {react2_req}!*)"
-            else:
-                if react2_req == '':
-                    react2_str = react2_name + '(' + react2_site + '~' + react2_state + ')'
-                    prod2_str = react2_name + '(' + react2_site + '~' + react2_state + '!1)'
-                else:
-                    react2_str = f"{react2_name}({react2_site}~{react2_state}, {react2_req}!*)"
-                    prod2_str = f"{react2_name}({react2_site}~{react2_state}!1, {react2_req}!*)"
-
-            prod_str = prod1_str + '.' + prod2_str
-
-            react_str += f"{react1_str} + {react2_str} <-> {prod_str}\n" 
-            
-            if micro_on_rate_str != '':
-                if micro_off_rate_str == '':
-                    messagebox.showerror("Error", "Please enter micro off rate.")
-                    return
-                else:
-                    react_str += f'    onRate3Dka = {micro_on_rate_str}\n'
-                    react_str += f'    offRatekb = {micro_off_rate_str}\n'
-            elif macro_on_rate_str != '':
-                if macro_off_rate_str == '':
-                    messagebox.showerror("Error", "Please enter macro off rate.")
-                    return
-                else:
-                    react_str += f'    onRate3DMacro = {macro_on_rate_str}\n'
-                    react_str += f'    offRateMacro = {macro_off_rate_str}\n'
-            else:
-                messagebox.showerror("Error", "Please enter reaction rates (either micro or macro).")
-                return
-            
-            if kcat_str != '':
-                react_str += f'    kcat = {kcat_str}\n'
-
-            react_str += f'    sigma = {sigma}\n'
-
-            if bindRadSameCom_str != '':
-                react_str += f'    bindRadSameCom = {bindRadSameCom_str}\n'
-
-            if loopCoopFactor_str != '':
-                react_str += f'    loopCoopFactor = {loopCoopFactor_str}\n'
-
-            if length3dto2d_str != '':
-                react_str += f'    length3Dto2D = {length3dto2d_str}\n'
-
-            react_str += f'    norm1 = {str(list(n1))}\n'
-            react_str += f'    norm2 = {str(list(n2))}\n'
-            react_str += '    assocAngles = [' + str(theta1) + ',' + str(theta2) + ',' + str(phi1) + ',' + str(phi2) + ',' + str(omega) + ']\n'
-
-            if l != '':
-                react_str += '    rxnLagbel = ' + l + '\n'
-
-            if coupledLabel_str != '':
-                react_str += '    coupledRxnLabel = ' + coupledLabel_str + '\n'
-
-            if exclude_str != '':
-                exclude_value = exclude_str.lower() == 'true'
-                react_str += f'    excludeVolumeBound = {exclude_value}\n'
-            
-            reactions.append(react_str)
-
-        elif react_type == 'Michaelis-Menten: A + B <-> A.B -> A + C':
-            react1_name = reactant1_entry.get()
-            react1_site = reactant1_site.get()
-            react1_state = reactant1_state.get()
-            react1_req = reactant1_bound_site_requirment.get()
-            prod1_name = product1_entry.get()
-            prod1_site = product1_site.get()
-            prod1_state = product1_state.get()
-            react2_name = reactant2_entry.get()
-            react2_site = reactant2_site.get()
-            react2_state = reactant2_state.get()
-            react2_req = reactant2_bound_site_requirment.get()
-            prod2_name = product2_entry.get()
-            prod2_site = product2_site.get()
-            prod2_state = product2_state.get()
-            micro_on_rate_str = onRate3Dka_entry.get().strip()
-            micro_off_rate_str = offRatekb_entry.get().strip()
-            macro_on_rate_str = onRate3DMacro_entry.get().strip()
-            macro_off_rate_str = offRateMacro_entry.get().strip()
-            kcat_str = kcat_entry.get().strip()
-            bindRadSameCom_str = bindRadSameCom_entry.get().strip()
-            loopCoopFactor_str = loopCoopFactor_entry.get().strip()
-            length3dto2d_str = length3dto2d_entry.get().strip()
-            exclude_str = exclude_entry.get().strip()
-            coupledLabel_str = coupledLabel_entry.get().strip()
-            l = label_entry.get().strip()
-            c1_str = coord_com_reactant1_entry.get().strip()
-            c2_str = coord_com_reactant2_entry.get().strip()
-            p1_str = coord_site_reactant1_entry.get().strip()
-            p2_str = coord_site_reactant2_entry.get().strip()
-
-            theta1 = 'nan'
-            theta2 = 'nan'
-            phi1 = 'nan'
-            phi2 = 'nan'
-            omega = 'nan'
-            # get c1
-            c1_list = c1_str[1:-1].split(',')
-            c1 = np.array([float(one) for one in c1_list])
-            # get c2
-            c2_list = c2_str[1:-1].split(',')
-            c2 = np.array([float(one) for one in c2_list])
-            # get p1
-            p1_list = p1_str[1:-1].split(',')
-            p1 = np.array([float(one) for one in p1_list])
-            # get p2
-            p2_list = p2_str[1:-1].split(',')
-            p2 = np.array([float(one) for one in p2_list])
-            # get sigma1
-            sigma1 = p1 - p2
-            # get sigma2
-            sigma2 = -sigma1
-            # get sigma
-            sigma = np.linalg.norm(sigma1)
-
-            v1 = p1 - c1
-            v2 = p2 - c2
-
-            # get n1
-            n1 = np.cross(v1, sigma1)
-            if not np.isclose(np.linalg.norm(n1), 0):
-                n1 = n1 / np.linalg.norm(n1)
-            else:
-                n1 = np.array([0,0,1])
-
-            # get n2
-            n2 = np.cross(v2, sigma2)
-            if not np.isclose(np.linalg.norm(n2), 0):
-                n2 = n2 / np.linalg.norm(n2)
-            else:
-                n2 = np.array([0,0,1])
-
-            # get theta1, theta2
-            if not np.isclose(np.linalg.norm(v1), 0):
-                theta1 = np.arccos(np.dot(v1, sigma1) / (np.linalg.norm(v1) * np.linalg.norm(sigma1)))
-            else:
-                theta1 = 'nan'
-            if not np.isclose(np.linalg.norm(v2), 0):
-                theta2 = np.arccos(np.dot(v2, sigma2) / (np.linalg.norm(v2) * np.linalg.norm(sigma2)))
-            else:
-                theta2 = 'nan'
-
-            # get phi1, phi2
-            if not np.isclose(np.linalg.norm(np.cross(v1, sigma1)), 0):
-                t1 = np.cross(v1, sigma1)
-                t2 = np.cross(v1, n1)
-                norm_t1 = t1 / np.linalg.norm(t1)
-                norm_t2 = t2 / np.linalg.norm(t2)
-                phi1 = np.arccos(np.dot(norm_t1, norm_t2))
-            else:
-                phi1 = 'nan'
-            
-            if not np.isclose(np.linalg.norm(np.cross(v2, sigma2)), 0):
-                t1 = np.cross(v2, sigma2)
-                t2 = np.cross(v2, n2)
-                norm_t1 = t1 / np.linalg.norm(t1)
-                norm_t2 = t2 / np.linalg.norm(t2)
-                phi2 = np.arccos(np.dot(norm_t1, norm_t2))
-            else:
-                phi1 = 'nan'
-
-            # get omega
-            if not np.isclose(np.linalg.norm(v1), 0) and not np.isclose(np.linalg.norm(v2), 0):
-                if not np.isclose(np.linalg.norm(np.cross(v1, sigma1)), 0) and not np.isclose(np.linalg.norm(np.cross(v2, sigma2)), 0):
-                    t1 = np.cross(sigma1, v1)
-                    t2 = np.cross(sigma1, v2)
-                else:
-                    t1 = np.cross(sigma1, n1)
-                    t2 = np.cross(sigma1, n2)
-
-                omega = np.arccos(np.dot(t1, t2) / (np.linalg.norm(t1) * np.linalg.norm(t2)))
-            else:
-                omega = 'nan'
-
-            react_str = '    '
-            if react1_state == '':
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + ')'
-                    prod1_str = react1_name + '(' + react1_site + '!1)'
-                else:
-                    react1_str = f"{react1_name}({react1_site}, {react1_req}!*)"
-                    prod1_str = f"{react1_name}({react1_site}!1, {react1_req}!*)"
-            else:
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + '~' + react1_state + ')'
-                    prod1_str = react1_name + '(' + react1_site + '~' + react1_state + '!1)'
-                else:
-                    react1_str = f"{react1_name}({react1_site}~{react1_state}, {react1_req}!*)"
-                    prod1_str = f"{react1_name}({react1_site}~{react1_state}!1, {react1_req}!*)"
-            if react2_state == '':
-                if react2_req == '':
-                    react2_str = react2_name + '(' + react2_site + ')'
-                    prod2_str = react2_name + '(' + react2_site + '!1)'
-                else:
-                    react2_str = f"{react2_name}({react2_site}, {react2_req}!*)"
-                    prod2_str = f"{react2_name}({react2_site}!1, {react2_req}!*)"
-            else:
-                if react2_req == '':
-                    react2_str = react2_name + '(' + react2_site + '~' + react2_state + ')'
-                    prod2_str = react2_name + '(' + react2_site + '~' + react2_state + '!1)'
-                else:
-                    react2_str = f"{react2_name}({react2_site}~{react2_state}, {react2_req}!*)"
-                    prod2_str = f"{react2_name}({react2_site}~{react2_state}!1, {react2_req}!*)"
-
-            prod_str = prod1_str + '.' + prod2_str
-
-            react_str += f"{react1_str} + {react2_str} <-> {prod_str}\n" 
-            
-            if micro_on_rate_str != '':
-                if micro_off_rate_str == '':
-                    messagebox.showerror("Error", "Please enter micro off rate.")
-                    return
-                else:
-                    react_str += f'    onRate3Dka = {micro_on_rate_str}\n'
-                    react_str += f'    offRatekb = {micro_off_rate_str}\n'
-            elif macro_on_rate_str != '':
-                if macro_off_rate_str == '':
-                    messagebox.showerror("Error", "Please enter macro off rate.")
-                    return
-                else:
-                    react_str += f'    onRate3DMacro = {macro_on_rate_str}\n'
-                    react_str += f'    offRateMacro = {macro_off_rate_str}\n'
-            else:
-                messagebox.showerror("Error", "Please enter reaction rates (either micro or macro).")
-                return
-            
-            if kcat_str != '':
-                react_str += f'    kcat = {kcat_str}\n'
-            else:
-                messagebox.showerror("Error", "Please specify kcat for Michaelis-Menten.")
-                return
-
-            react_str += f'    sigma = {sigma}\n'
-
-            if bindRadSameCom_str != '':
-                react_str += f'    bindRadSameCom = {bindRadSameCom_str}\n'
-
-            if loopCoopFactor_str != '':
-                react_str += f'    loopCoopFactor = {loopCoopFactor_str}\n'
-
-            if length3dto2d_str != '':
-                react_str += f'    length3Dto2D = {length3dto2d_str}\n'
-
-            react_str += f'    norm1 = {str(list(n1))}\n'
-            react_str += f'    norm2 = {str(list(n2))}\n'
-            react_str += '    assocAngles = [' + str(theta1) + ',' + str(theta2) + ',' + str(phi1) + ',' + str(phi2) + ',' + str(omega) + ']\n'
-
-            if l != '':
-                react_str += '    rxnLagbel = ' + l + '\n'
-
-            if coupledLabel_str != '':
-                react_str += '    coupledRxnLabel = ' + coupledLabel_str + '\n'
-            else:
-                messagebox.showerror("Error", "Please specify coupled reaction for Michaelis-Menten.")
-                return
-
-            if exclude_str != '':
-                exclude_value = exclude_str.lower() == 'true'
-                react_str += f'    excludeVolumeBound = {exclude_value}\n'
-            
-            reactions.append(react_str)
-
-        elif react_type == 'Bimolecular Statechange: A + B(b~U) -> A + B(b~P)':
-            react1_name = reactant1_entry.get()
-            react1_site = reactant1_site.get()
-            react1_state = reactant1_state.get()
-            react1_req = reactant1_bound_site_requirment.get()
-            prod1_name = product1_entry.get()
-            prod1_site = product1_site.get()
-            prod1_state = product1_state.get()
-            prod1_req = product1_bound_site_requirment.get()
-            react2_name = reactant2_entry.get()
-            react2_site = reactant2_site.get()
-            react2_state = reactant2_state.get()
-            react2_req = reactant2_bound_site_requirment.get()
-            prod2_name = product2_entry.get()
-            prod2_site = product2_site.get()
-            prod2_state = product2_state.get()
-            prod2_req = product2_bound_site_requirment.get()
-            micro_on_rate_str = onRate3Dka_entry.get().strip()
-            micro_off_rate_str = offRatekb_entry.get().strip()
-            macro_on_rate_str = onRate3DMacro_entry.get().strip()
-            macro_off_rate_str = offRateMacro_entry.get().strip()
-            kcat_str = kcat_entry.get().strip()
-            bindRadSameCom_str = bindRadSameCom_entry.get().strip()
-            loopCoopFactor_str = loopCoopFactor_entry.get().strip()
-            length3dto2d_str = length3dto2d_entry.get().strip()
-            exclude_str = exclude_entry.get().strip()
-            coupledLabel_str = coupledLabel_entry.get().strip()
-            l = label_entry.get().strip()
-            c1_str = coord_com_reactant1_entry.get().strip()
-            c2_str = coord_com_reactant2_entry.get().strip()
-            p1_str = coord_site_reactant1_entry.get().strip()
-            p2_str = coord_site_reactant2_entry.get().strip()
-
-            theta1 = 'nan'
-            theta2 = 'nan'
-            phi1 = 'nan'
-            phi2 = 'nan'
-            omega = 'nan'
-            # get c1
-            c1_list = c1_str[1:-1].split(',')
-            c1 = np.array([float(one) for one in c1_list])
-            # get c2
-            c2_list = c2_str[1:-1].split(',')
-            c2 = np.array([float(one) for one in c2_list])
-            # get p1
-            p1_list = p1_str[1:-1].split(',')
-            p1 = np.array([float(one) for one in p1_list])
-            # get p2
-            p2_list = p2_str[1:-1].split(',')
-            p2 = np.array([float(one) for one in p2_list])
-            # get sigma1
-            sigma1 = p1 - p2
-            # get sigma2
-            sigma2 = -sigma1
-            # get sigma
-            sigma = np.linalg.norm(sigma1)
-
-            v1 = p1 - c1
-            v2 = p2 - c2
-
-            # get n1
-            n1 = np.cross(v1, sigma1)
-            if not np.isclose(np.linalg.norm(n1), 0):
-                n1 = n1 / np.linalg.norm(n1)
-            else:
-                n1 = np.array([0,0,1])
-
-            # get n2
-            n2 = np.cross(v2, sigma2)
-            if not np.isclose(np.linalg.norm(n2), 0):
-                n2 = n2 / np.linalg.norm(n2)
-            else:
-                n2 = np.array([0,0,1])
-
-            # get theta1, theta2
-            if not np.isclose(np.linalg.norm(v1), 0):
-                theta1 = np.arccos(np.dot(v1, sigma1) / (np.linalg.norm(v1) * np.linalg.norm(sigma1)))
-            else:
-                theta1 = 'nan'
-            if not np.isclose(np.linalg.norm(v2), 0):
-                theta2 = np.arccos(np.dot(v2, sigma2) / (np.linalg.norm(v2) * np.linalg.norm(sigma2)))
-            else:
-                theta2 = 'nan'
-
-            # get phi1, phi2
-            if not np.isclose(np.linalg.norm(np.cross(v1, sigma1)), 0):
-                t1 = np.cross(v1, sigma1)
-                t2 = np.cross(v1, n1)
-                norm_t1 = t1 / np.linalg.norm(t1)
-                norm_t2 = t2 / np.linalg.norm(t2)
-                phi1 = np.arccos(np.dot(norm_t1, norm_t2))
-            else:
-                phi1 = 'nan'
-            
-            if not np.isclose(np.linalg.norm(np.cross(v2, sigma2)), 0):
-                t1 = np.cross(v2, sigma2)
-                t2 = np.cross(v2, n2)
-                norm_t1 = t1 / np.linalg.norm(t1)
-                norm_t2 = t2 / np.linalg.norm(t2)
-                phi2 = np.arccos(np.dot(norm_t1, norm_t2))
-            else:
-                phi1 = 'nan'
-
-            # get omega
-            if not np.isclose(np.linalg.norm(v1), 0) and not np.isclose(np.linalg.norm(v2), 0):
-                if not np.isclose(np.linalg.norm(np.cross(v1, sigma1)), 0) and not np.isclose(np.linalg.norm(np.cross(v2, sigma2)), 0):
-                    t1 = np.cross(sigma1, v1)
-                    t2 = np.cross(sigma1, v2)
-                else:
-                    t1 = np.cross(sigma1, n1)
-                    t2 = np.cross(sigma1, n2)
-
-                omega = np.arccos(np.dot(t1, t2) / (np.linalg.norm(t1) * np.linalg.norm(t2)))
-            else:
-                omega = 'nan'
-
-            react_str = '    '
-            if react1_state == '':
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + ')'
-                else:
-                    react1_str = f"{react1_name}({react1_site}, {react1_req}!*)"
-            else:
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + '~' + react1_state + ')'
-                else:
-                    react1_str = f"{react1_name}({react1_site}~{react1_state}, {react1_req}!*)"
-            if react2_state == '':
-                if react2_req == '':
-                    react2_str = react2_name + '(' + react2_site + ')'
-                else:
-                    react2_str = f"{react2_name}({react2_site}, {react2_req}!*)"
-            else:
-                if react2_req == '':
-                    react2_str = react2_name + '(' + react2_site + '~' + react2_state + ')'
-                else:
-                    react2_str = f"{react2_name}({react2_site}~{react2_state}, {react2_req}!*)"
-
-            if prod1_state == '':
-                if prod1_req == '':
-                    prod1_str = prod1_name + '(' + prod1_site + ')'
-                else:
-                    prod1_str = f"{prod1_name}({prod1_site}, {prod1_req}!*)"
-            else:
-                if prod1_req == '':
-                    prod1_str = prod1_name + '(' + prod1_site + '~' + prod1_state + ')'
-                else:
-                    prod1_str = f"{prod1_name}({prod1_site}~{prod1_state}, {prod1_req}!*)"
-            if prod2_state == '':
-                if prod2_req == '':
-                    prod2_str = prod2_name + '(' + prod2_site + ')'
-                else:
-                    prod2_str = f"{prod2_name}({prod2_site}, {prod2_req}!*)"
-            else:
-                if prod2_req == '':
-                    prod2_str = prod2_name + '(' + prod2_site + '~' + prod2_state + ')'
-                else:
-                    prod2_str = f"{prod2_name}({prod2_site}~{prod2_state}, {prod2_req}!*)"
-
-            react_str += f"{react1_str} + {react2_str} <-> {prod1_str} + {prod2_str}\n" 
-            
-            if micro_on_rate_str != '':
-                if micro_off_rate_str == '':
-                    messagebox.showerror("Error", "Please enter micro off rate.")
-                    return
-                else:
-                    react_str += f'    onRate3Dka = {micro_on_rate_str}\n'
-                    react_str += f'    offRatekb = {micro_off_rate_str}\n'
-            elif macro_on_rate_str != '':
-                if macro_off_rate_str == '':
-                    messagebox.showerror("Error", "Please enter macro off rate.")
-                    return
-                else:
-                    react_str += f'    onRate3DMacro = {macro_on_rate_str}\n'
-                    react_str += f'    offRateMacro = {macro_off_rate_str}\n'
-            else:
-                messagebox.showerror("Error", "Please enter reaction rates (either micro or macro).")
-                return
-            
-            if kcat_str != '':
-                react_str += f'    kcat = {kcat_str}\n'
-
-            react_str += f'    sigma = {sigma}\n'
-
-            if bindRadSameCom_str != '':
-                react_str += f'    bindRadSameCom = {bindRadSameCom_str}\n'
-
-            if loopCoopFactor_str != '':
-                react_str += f'    loopCoopFactor = {loopCoopFactor_str}\n'
-
-            if length3dto2d_str != '':
-                react_str += f'    length3Dto2D = {length3dto2d_str}\n'
-
-            react_str += f'    norm1 = {str(list(n1))}\n'
-            react_str += f'    norm2 = {str(list(n2))}\n'
-            react_str += '    assocAngles = [' + str(theta1) + ',' + str(theta2) + ',' + str(phi1) + ',' + str(phi2) + ',' + str(omega) + ']\n'
-
-            if l != '':
-                react_str += '    rxnLagbel = ' + l + '\n'
-
-            if coupledLabel_str != '':
-                react_str += '    coupledRxnLabel = ' + coupledLabel_str + '\n'
-
-            if exclude_str != '':
-                exclude_value = exclude_str.lower() == 'true'
-                react_str += f'    excludeVolumeBound = {exclude_value}\n'
-            
-            reactions.append(react_str)
-
-        elif react_type == 'Unimolecular Creation: A -> A + B':
-            react1_name = reactant1_entry.get()
-            react1_site = reactant1_site.get()
-            react1_state = reactant1_state.get()
-            react1_req = reactant1_bound_site_requirment.get()
-            prod1_name = product1_entry.get()
-            prod1_site = product1_site.get()
-            prod1_state = product1_state.get()
-            prod1_req = product1_bound_site_requirment.get()
-            react2_name = reactant2_entry.get()
-            react2_site = reactant2_site.get()
-            react2_state = reactant2_state.get()
-            react2_req = reactant2_bound_site_requirment.get()
-            prod2_name = product2_entry.get()
-            prod2_site = product2_site.get()
-            prod2_state = product2_state.get()
-            prod2_req = product2_bound_site_requirment.get()
-            micro_on_rate_str = onRate3Dka_entry.get().strip()
-            micro_off_rate_str = offRatekb_entry.get().strip()
-            macro_on_rate_str = onRate3DMacro_entry.get().strip()
-            macro_off_rate_str = offRateMacro_entry.get().strip()
-            kcat_str = kcat_entry.get().strip()
-            bindRadSameCom_str = bindRadSameCom_entry.get().strip()
-            loopCoopFactor_str = loopCoopFactor_entry.get().strip()
-            length3dto2d_str = length3dto2d_entry.get().strip()
-            exclude_str = exclude_entry.get().strip()
-            coupledLabel_str = coupledLabel_entry.get().strip()
-            l = label_entry.get().strip()
-            r = rate_entry.get().strip()
-
-            react_str = '    '
-            if react1_state == '':
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + ')'
-                else:
-                    react1_str = f"{react1_name}({react1_site}, {react1_req}!*)"
-            else:
-                if react1_req == '':
-                    react1_str = react1_name + '(' + react1_site + '~' + react1_state + ')'
-                else:
-                    react1_str = f"{react1_name}({react1_site}~{react1_state}, {react1_req}!*)"
-            
-            if prod1_state == '':
-                if prod1_req == '':
-                    prod1_str = prod1_name + '(' + prod1_site + ')'
-                else:
-                    prod1_str = f"{prod1_name}({prod1_site}, {prod1_req}!*)"
-            else:
-                if prod1_req == '':
-                    prod1_str = prod1_name + '(' + prod1_site + '~' + prod1_state + ')'
-                else:
-                    prod1_str = f"{prod1_name}({prod1_site}~{prod1_state}, {prod1_req}!*)"
-            if prod2_state == '':
-                if prod2_req == '':
-                    prod2_str = prod2_name + '(' + prod2_site + ')'
-                else:
-                    prod2_str = f"{prod2_name}({prod2_site}, {prod2_req}!*)"
-            else:
-                if prod2_req == '':
-                    prod2_str = prod2_name + '(' + prod2_site + '~' + prod2_state + ')'
-                else:
-                    prod2_str = f"{prod2_name}({prod2_site}~{prod2_state}, {prod2_req}!*)"
-
-            react_str += f"{react1_str} <-> {prod1_str} + {prod2_str}\n" 
-            
-            
-            if r != '':
-                react_str += f'    rate = {r}\n'
-
-
-            if l != '':
-                react_str += '    rxnLagbel = ' + l + '\n'
-
-            if coupledLabel_str != '':
-                react_str += '    coupledRxnLabel = ' + coupledLabel_str + '\n'
-            
-            reactions.append(react_str)
-
+        try:
+            text = read_reaction()
+        except ValueError as error:
+            messagebox.showerror("Error", str(error))
+            return
+        reactions.append(text)
         messagebox.showinfo("Reaction Added", "Reaction Added.")
-        return
 
     def add_molecule():
         mol_name = mol_name_entry.get().strip()
@@ -945,27 +361,14 @@ def gui():
             copy_num = int(float(concentration) / 1000000 * volume /1000000000000000 * 6.02E+23)
 
         percentage = states_entry.get().strip()
-        if not percentage:
-            mol_data = {
-                "name": mol_name,
-                "copy_number": copy_num
-            }
-            added_molecules.append(mol_data)
-            molecules_listbox.insert(tk.END, f"{mol_name} : {copy_num}")
-        else:
-            state_str_list = percentage.split(',')
-            new_copy_number_str_list = []
-            for one_state in state_str_list:
-                num, name = one_state.split()
-                num = int(float(num) * int(copy_num))
-                new_copy_number_str_list.append(str(num) + ' ' + name)
-                new_copy_number_str = ','.join(new_copy_number_str_list)
-            mol_data = {
-                "name": mol_name,
-                "copy_number":new_copy_number_str
-            }
-            added_molecules.append(mol_data)
-            molecules_listbox.insert(tk.END, f"{mol_name} : {new_copy_number_str}")
+        if percentage:
+            try:
+                copy_num = state_counts(copy_num, percentage)
+            except (ValueError, ZeroDivisionError):
+                messagebox.showerror("Error", "Use nonnegative state fractions summing to one, e.g. 0.5 (s~U), 0.5 (s~P).")
+                return
+        added_molecules.append({"name": mol_name, "copy_number": copy_num})
+        molecules_listbox.insert(tk.END, f"{mol_name} : {copy_num}")
 
         create_mol_file_from_entries()
         messagebox.showinfo("Molecule Added", f"The {mol_name}.mol file has been successfully generated.")
@@ -974,64 +377,44 @@ def gui():
         combobox["values"] = options
         combobox.set('')  # Clear the current selection
             
-    def update_reaction_site_options(selected_molecule, sites_combobox):
-        sites_options = []
-        for mol in mols:
-            if mol.name == selected_molecule:
-                for site in mol.sites:
-                    sites_options.append(site.name)
-        if sites_options:
-            update_combobox_options(sites_combobox, sites_options)
-        else:
-            update_combobox_options(sites_combobox, [])
+    def update_reaction_site_options(molecule, sites, required, states):
+        options = [s.name for m in mols if m.name == molecule.get() for s in m.sites]
+        update_combobox_options(sites, options)
+        update_combobox_options(required, options)
+        update_combobox_options(states, [])
 
-    def update_reaction_state_options(selected_site, states_combobox):
-        states_options = []
-        for mol in mols:
-            for site in mol.sites:
-                if site.name == selected_site:
-                    for state in site.states:
-                        states_options.append(state.name)
-        if states_options:
-            update_combobox_options(states_combobox, states_options)
-        else:
-            update_combobox_options(states_combobox, [])
+    def update_reaction_state_options(molecule, site, states):
+        options = [v.name for m in mols if m.name == molecule.get()
+                   for s in m.sites if s.name == site.get() for v in s.states]
+        update_combobox_options(states, options)
 
     def on_reactant1_selected(event):
-        selected_mol = reactant1_entry.get()
-        update_reaction_site_options(selected_mol, reactant1_site)
-        update_reaction_site_options(selected_mol, reactant1_bound_site_requirment)
-
-    def on_reactant2_selected(event):
-        selected_mol = reactant2_entry.get()
-        update_reaction_site_options(selected_mol, reactant2_site)
-        update_reaction_site_options(selected_mol, reactant2_bound_site_requirment)
-
-    def on_product1_selected(event):
-        selected_mol = product1_entry.get()
-        update_reaction_site_options(selected_mol, product1_site)
-
-    def on_product2_selected(event):
-        selected_mol = product2_entry.get()
-        update_reaction_site_options(selected_mol, product2_site)
+        update_reaction_site_options(reactant1_entry, reactant1_site,
+                                     reactant1_bound_site_requirment, reactant1_state)
 
     def on_reactant1_site_selected(event):
-        selected_site = reactant1_site.get()
-        update_reaction_state_options(selected_site, reactant1_state)
+        update_reaction_state_options(reactant1_entry, reactant1_site, reactant1_state)
+
+    def on_reactant2_selected(event):
+        update_reaction_site_options(reactant2_entry, reactant2_site,
+                                     reactant2_bound_site_requirment, reactant2_state)
 
     def on_reactant2_site_selected(event):
-        selected_site = reactant2_site.get()
-        update_reaction_state_options(selected_site, reactant2_state)
+        update_reaction_state_options(reactant2_entry, reactant2_site, reactant2_state)
+
+    def on_product1_selected(event):
+        update_reaction_site_options(product1_entry, product1_site,
+                                     product1_bound_site_requirment, product1_state)
 
     def on_product1_site_selected(event):
-        selected_site = product1_site.get()
-        update_reaction_state_options(selected_site, product1_state)
+        update_reaction_state_options(product1_entry, product1_site, product1_state)
+
+    def on_product2_selected(event):
+        update_reaction_site_options(product2_entry, product2_site,
+                                     product2_bound_site_requirment, product2_state)
 
     def on_product2_site_selected(event):
-        selected_site = product2_site.get()
-        update_reaction_state_options(selected_site, product2_state)
-
-
+        update_reaction_state_options(product2_entry, product2_site, product2_state)
 
     root = tk.Tk()
     root.title("Simulation Parameters")
@@ -1130,8 +513,7 @@ def gui():
     coupledLabel_entry = create_labeled_entry_with_hint(reactions_tab, "Enter coupled reaction label, used if you allow \nthe completion of this reaction to cause another reaction:", "", 15, 0, width=10)
     kcat_entry = create_labeled_entry_with_hint(reactions_tab, "Enter rate of the coupled reaction (s^-1):", "", 15, 2, width=10)
     exclude_entry = create_labeled_entry_with_hint(reactions_tab, "Enter if check exclude volume for bound sites:", "False", 16, 0, width=10)
-    reaction_type = ['Bimolecular Association: (A + B <-> A.B)', 'Zeroth Creation: null -> A', 'Destruction: A -> null', 'Michaelis-Menten: A + B <-> A.B -> A + C', 'Unimolecular Creation: A -> A + B', 'Bimolecular Statechange: A + B(b~U) -> A + B(b~P)', 'Statechange: B(b~U) -> B(b~P)']
-    reaction_type_entry = create_labeled_combobox_entry(reactions_tab, "Select reaction type:", reaction_type, 17, 0)
+    reaction_type_entry = create_labeled_combobox_entry(reactions_tab, "Select reaction type:", REACTIONS, 17, 0)
     add_reaction_button = tk.Button(reactions_tab, text="Add Reaction", command=add_reaction)
     add_reaction_button.grid(row=18, column=1, pady=10)
 
