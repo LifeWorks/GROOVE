@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9bn。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9bo。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 10 组，🟡 部分支持 23 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -49,7 +49,7 @@
 | O03 | 事件、键计数和转移矩阵 | 🟢 待扩大验证 | 8 | [events](src/events.rs)、[transitions](src/transitions.rs) | [bond_events.rs](tests/bond_events.rs) | 核对事件计数溢出、稀少转移和末帧时间 |
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 继续验证真实 GUI、脚本和旧 PDB、PSF、JSON 消费者 |
 | O05 | 诊断输出和失败路径 | 🟡 部分支持 | 12 | [cli](src/cli.rs)、[output](src/output.rs)、[events](src/events.rs) | [serial.rs](tests/serial.rs) | 核对调试输出与错误处理，明确哪些诊断需要保留 |
-| P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs) | [README.md](mpi/README.md) | 扩大复杂反应分布式决策，减少复制和通信等待 |
+| P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs) | [README.md](mpi/README.md) | 多进程竞争候选计算已通过 36 组，继续分发复杂反应决策和减少通信等待 |
 | P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs) | [data.rs](tests/data.rs) | 已支持小端 LP64 邻居消息离线合并与显式移除，待接入真实进程的归属和跨步迁移 |
 | P03 | 分区输出及合并 | 🟡 部分支持 | 5 | [output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 逐类对照旧进程输出和合并顺序 |
 | X01 | C++ 内部依赖与展示辅助 | ⚪ 无需复制实现 | 6 | — | [README.md](README.md) | 不移植第三方 JSON 库实现、宏、计时包装及终端装饰，功能输出由 O04 和 O05 核对 |

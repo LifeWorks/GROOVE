@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9bn
+## Current execution order after 9bo
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -235,7 +235,8 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
 4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. Check transfer followed by binding. [9bm](reports/9bm/README.md)
    covers explicit membrane and spherical cluster sweeps. Extend to dense
    natural clusters and the reference fallback after repeated contacts.
-5. P01. Extend distributed decisions for changing reaction populations.
+5. P01. [9bo](reports/9bo/README.md) batches competing point candidates.
+   Extend ownership and distributed decisions for changing reaction populations.
    P02 offline merge is covered by 316455 (four tests and 320 messages).
    Verify live ownership and migration separately.
 6. Repeat functional, exchange and execution-mode regressions on one pinned

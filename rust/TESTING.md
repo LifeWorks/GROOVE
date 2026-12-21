@@ -3360,3 +3360,20 @@ python3 -B rust/reports/9bn/check.py
 
 See the [report](reports/9bn/README.md) for the initial coordinates,
 two product layouts and limitations of the 16 comparisons.
+
+## Competing point candidates on MPI
+
+Use the less busy eligible queue before each submission. Keep the full
+source revision fixed for these three jobs.
+
+```bash
+rev=ff4c836354e9c79e4dc2f4d414a161303995b8ce
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/candidates.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/functional.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/fiber_modes.pbs
+python3 -B rust/reports/9bo/check.py
+```
+
+Compare the full output trees and require two candidates for the initial
+three-type competition and four for the axial chain. The [report](reports/9bo/README.md)
+distinguishes the rate-change suffix from an unmodified continuation.

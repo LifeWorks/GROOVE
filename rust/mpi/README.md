@@ -176,16 +176,24 @@ population edits and leaves native checkpoints unchanged.
 
 To test the experimental hand-off, export `NERDSS_MPI_CONTACTS=1` to
 **every rank** and use `--local-contacts`. A startup tag disagreement is
-rejected. The delegated startup uses `NRSI` v4. Use the same binary revision
+rejected. The isolated startup uses `NRSI` v5. Use the same binary revision
 on all ranks. For bulk pairs whose endpoints each have one candidate,
 the writer partitions the ordered list into contiguous chunks. Each
-nonempty step uses one scatter and one collection of `NRDC` v3 packets.
+nonempty step uses one scatter and one collection of `NRDC` v4 packets.
 An empty step sends a marker. Workers evaluate encounter probabilities
 and weights with the shared kernel and previous history. The writer
 checks each reply against the request checksum, restores serial order
 and interleaves acceptance draws with motion. Conflicts, planar reactions
 and rigid selection stay local to the writer. Native checkpoint bytes
 are independent of this setting.
+
+Set `NERDSS_MPI_CONTACTS=2` on all ranks to distribute competing
+candidates as well, including axial and planar point reactions and
+rate-change restarts. This uses `NRSI` v6 and `NRDC` v4. Rank zero
+consumes random draws and resolves conflicts in serial order. A
+candidate that loses a partner before its turn is discarded. A deferred
+kernel is reevaluated only if its turn arrives. The profile reports
+`candidate_contacts` for this mode. See the [six model comparisons](../reports/9bo/README.md).
 
 With `NERDSS_MPI_PROFILE=1`, sum `isolated_contacts`, `reweighted_contacts`
 and `contact_batches` separately. For the 512-step case, 10,062 contacts
