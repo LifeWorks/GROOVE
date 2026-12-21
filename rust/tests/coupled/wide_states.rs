@@ -203,3 +203,59 @@ fn whole_body_population_conditions_follow_declared_site_names() {
         assert!(set_rules(&format!("{bad}\n    rate = 1")).is_err());
     }
 }
+
+#[test]
+fn replacement_births_cannot_reconstruct_survivor_ids_from_the_population() {
+    for wide in [false, true] {
+        let (tmp, text) = if wide {
+            inputs()
+        } else {
+            let tmp = Temp::case("homoTrimer");
+            let mol = tmp.0.join("A.mol");
+            fs::write(
+                &mol,
+                fs::read_to_string(&mol).unwrap() + "\nstate = c~U~P\nstate = q~U~P\n",
+            )
+            .unwrap();
+            (
+                tmp,
+                fs::read_to_string(Path::new(COO).with_extension("inp")).unwrap(),
+            )
+        };
+        let rest = if wide { ",x~U,y~P" } else { "" };
+        let all = if wide { ",x~U,y~U" } else { "" };
+        let rules = format!(
+            "0 -> A(c~P,q~U{rest})\n    rate = 0.45\n    A(c~U,q~U{all}) -> 0\n    rate = 1e10\nend reactions"
+        );
+        fs::write(
+            tmp.input(),
+            text.replace(PAIR, &pair("", ""))
+                .replace("end reactions", &rules),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let saved = tmp.0.join("saved");
+        sim.run_to_with_cpp(3, &saved).unwrap();
+        let ids: Vec<_> = sim.particle_ids().collect();
+        assert!(ids.len() >= 2 && ids[0].0 >= 2);
+        let file = saved.join("restart.dat");
+        let state = saved.join("rng_state");
+        let copy = Simulation::import_cpp_with_rng(&model, &file, &state).unwrap();
+        assert_eq!(ids, copy.particle_ids().collect::<Vec<_>>());
+        let raw = fs::read_to_string(&file).unwrap();
+        let plain = raw
+            .lines()
+            .map(|r| r.split(" RX1 ").next().unwrap())
+            .collect::<Vec<_>>()
+            .join("\n");
+        fs::write(&file, plain + "\n").unwrap();
+        match Simulation::import_cpp_with_rng(&model, &file, &state) {
+            Err(e) => assert!(e.contains("requires RX1"), "{e}"),
+            Ok(copy) => panic!(
+                "retired IDs were reused: expected {ids:?}, got {:?}",
+                copy.particle_ids().collect::<Vec<_>>()
+            ),
+        }
+    }
+}

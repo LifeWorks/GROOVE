@@ -1091,13 +1091,18 @@ pub(super) fn import<'a, 'b>(
     } else if model.changing_assembly() {
         let width = 1 + model.templates[usize::from(surface)].sites.len();
         let n = units / width;
-        if model.rules.body_sink.is_some() && n < initial && metadata.is_none() {
+        // After even one removal, a simultaneous source can hide every
+        // vacancy. The live count alone cannot identify the prior slots.
+        // An initially empty system has no candidates until step two.
+        let replacements = iteration > u64::from(initial == 0)
+            && model.rules.sources.iter().any(|(_, mean)| *mean > 0.)
+            && model.rules.removal.iter().any(|(_, chance)| *chance > 0.);
+        if model.bulk_population() && metadata.is_none() && (n < initial || replacements) {
             return Err("body removal requires RX1 to recover retired particle IDs".into());
         }
         if units > i32::MAX as usize
             || !units.is_multiple_of(width)
             || (n == 0 && metadata.is_none())
-            || (model.bulk_population() && n < initial && metadata.is_none())
             || (n != initial
                 && (iteration == 0
                     || (n > initial && !model.rules.sources.iter().any(|(_, mean)| *mean > 0.))))
