@@ -508,6 +508,7 @@ impl Simulation<'_> {
         let kind = source.kind;
         let template = &self.model.templates[kind];
         let site = &template.sites[source.site];
+        let conditions = self.model.serial_conditions(rel, base);
         let base = template.serial_site_base(base, source.site);
         let from = source.state.expect("compiled state change");
         // One-way unimolecular change, no binding geometry or coupling.
@@ -527,7 +528,10 @@ impl Simulation<'_> {
                 site.states[state]
             )?;
         }
-        writeln!(out, "1\n{:.20e}\n1\n0", rate)?;
+        writeln!(out, "1\n{:.20e}\n1\n{}", rate, conditions.len())?;
+        for condition in conditions {
+            writeln!(out, "{condition}")?;
+        }
         Ok(())
     }
 

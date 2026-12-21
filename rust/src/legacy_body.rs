@@ -12,9 +12,40 @@ impl Model {
             .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3])
     }
 
+    // The absolute state indices start at the molecule type's first
+    // interface. Coupled pair transitions carry no ancillary conditions.
+    pub(crate) fn serial_conditions(&self, reaction: usize, base: usize) -> Vec<String> {
+        if self.rules.pair.is_some() {
+            return Vec::new();
+        }
+        self.rules.changes[reaction]
+            .conditions
+            .iter()
+            .map(|p| {
+                let template = &self.templates[p.kind];
+                let site = &template.sites[p.site];
+                let state = p.state.expect("explicit state condition");
+                let index = template.serial_site_base(base, p.site) + state;
+                format!(
+                    "{} {} {} {} {} 0",
+                    p.kind, site.name, index, p.site, site.states[state]
+                )
+            })
+            .collect()
+    }
+
     pub(crate) fn check_serial_bodies(&self) -> Result<()> {
-        if self.rules.changes.iter().any(|c| !c.conditions.is_empty()) {
-            return Err("conditional state changes require native checkpoints".into());
+        // Multiple rates with the same active state are grouped into a
+        // single C++ reaction. Only native files support that case so far.
+        for (i, change) in self.rules.changes.iter().enumerate() {
+            if self.rules.changes[..i]
+                .iter()
+                .any(|other| other.from == change.from)
+            {
+                return Err(
+                    "alternative conditions on one state require native checkpoints".into(),
+                );
+            }
         }
         if self.uses_dynamic_pairs()
             || !self.rules.population_rows.is_empty()

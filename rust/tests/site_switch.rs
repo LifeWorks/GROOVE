@@ -56,13 +56,24 @@ fn conditions_filter_without_a_draw_and_survive_native_restart() {
     let base = Path::new(DIR);
     let model = Model::load(base.join("conditional.inp")).unwrap();
     let mut sim = Simulation::new(&model, 123).unwrap();
-    assert!(sim.run_to_with_cpp(1, tmp.0.join("unsupported")).is_err());
-    sim.run_to(1, tmp.0.join("first")).unwrap();
+    sim.run_to_with_cpp(1, tmp.0.join("first")).unwrap();
+    let path = tmp.0.join("first/restart.dat");
+    let rng = tmp.0.join("first/rng_state");
+    let mut imported = Simulation::import_cpp_with_rng(&model, &path, &rng).unwrap();
+    imported.run_to(3, tmp.0.join("serial")).unwrap();
+    let raw = fs::read_to_string(&path).unwrap();
+    assert!(raw.contains("0 x 1 0 P 0"));
+    fs::write(&path, raw.replace("0 x 1 0 P 0", "0 x 0 0 U 0")).unwrap();
+    assert!(Simulation::import_cpp_with_rng(&model, &path, &rng).is_err());
     let mut resumed = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
     resumed.run_to(3, tmp.0.join("last")).unwrap();
     sim.run_to(3, tmp.0.join("direct")).unwrap();
     assert_eq!(resumed.snapshot(), sim.snapshot());
     let counts = fs::read_to_string(tmp.0.join("last/copy_numbers_time.dat")).unwrap();
+    assert_eq!(
+        counts,
+        fs::read_to_string(tmp.0.join("serial/copy_numbers_time.dat")).unwrap()
+    );
     assert!(counts.lines().nth(1).unwrap().ends_with(",0,1,1,0"));
     assert!(counts.lines().nth(2).unwrap().ends_with(",0,1,0,1"));
 }
@@ -90,4 +101,30 @@ fn require_one_changed_site_and_disjoint_conditions() {
     assert!(check(with(",x~U")));
     assert!(!check(with(",x~P")));
     assert!(!check(with("")));
+}
+
+#[test]
+fn alternative_conditions_use_only_matching_rate() {
+    let tmp = Temp::new();
+    let base = Path::new(DIR);
+    fs::copy(base.join("A.mol"), tmp.0.join("A.mol")).unwrap();
+    let raw = fs::read_to_string(base.join("conditional.inp")).unwrap();
+    let rules = "    A(x~U,y~U) -> A(x~P,y~U)\n    rate = 0\n    A(x~U,y~P) -> A(x~P,y~P)\n    rate = 1e10\n    A(y~U) -> A(y~P)\n    rate = 1e10\n";
+    fs::write(
+        tmp.input(),
+        format!(
+            "{}start reactions\n{rules}end reactions\n",
+            raw.split_once("start reactions").unwrap().0
+        ),
+    )
+    .unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    assert!(sim.run_to_with_cpp(1, tmp.0.join("cpp")).is_err());
+    sim.run_to(1, tmp.0.join("first")).unwrap();
+    let mut split = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+    split.run_to(2, tmp.0.join("second")).unwrap();
+    let counts = fs::read_to_string(tmp.0.join("second/copy_numbers_time.dat")).unwrap();
+    assert!(counts.lines().nth(1).unwrap().ends_with(",1,0,0,1"));
+    assert!(counts.lines().nth(2).unwrap().ends_with(",0,1,0,1"));
 }

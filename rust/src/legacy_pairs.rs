@@ -257,6 +257,7 @@ pub(super) fn read_transition(
     let kind = source.kind;
     let t = &model.templates[kind];
     let site = &t.sites[source.site];
+    let mut conditions = model.serial_conditions(rel, base);
     let base = t.serial_site_base(base, source.site);
     let from = source.state.ok_or("missing transition state")?;
     rows.expect(&format!("{abs} {rel} {label}"))?;
@@ -293,7 +294,15 @@ pub(super) fn read_transition(
         return Err("C++ state change rate mismatch".into());
     }
     rows.expect("1")?;
-    rows.expect("0")?;
+    rows.expect(&conditions.len().to_string())?;
+    while !conditions.is_empty() {
+        let line = rows.row()?;
+        let matched = conditions
+            .iter()
+            .position(|s| s == line)
+            .ok_or("C++ transition condition mismatch")?;
+        conditions.swap_remove(matched);
+    }
     Ok(())
 }
 
