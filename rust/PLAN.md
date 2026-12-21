@@ -6,7 +6,12 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9co
+## Current execution order
+
+[9cr](reports/9cr/README.md) reruns the P7–P11 point controls together
+with the P0–P6 regressions on 6fcf1ea. Check [current coverage](FEATURE_MATRIX.md)
+and the [resume record](STATUS.md) before extending a model. Retain
+the C++ defaults until the production review and release approval.
 
 The agreed route is **Serial → Rayon → Deterministic MPI + Rayon → Distributed MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -300,7 +305,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)
    verifies competing stateful partners and immediate capture after switching in
-   boxes and spheres. [9cn](reports/9cn/README.md) tests population changes and native v24. Extend serial exchange where the required history survives.
+   boxes and spheres. [9cn](reports/9cn/README.md) tests population changes and native v24. [9cp](reports/9cp/README.md) exchanges these models at steps 1 and 3. Keep the two missing-ID refusals. [9cq](reports/9cq/README.md) adds independent state labels and native v25.
 4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. [9bv](reports/9bv/README.md) covers two competitors on each side. [9cc](reports/9cc/README.md) covers concurrent transfer and competition in distinct groups. [9bm](reports/9bm/README.md)
    covers explicit membrane and spherical cluster sweeps. [9bx](reports/9bx/README.md) covers dense
    explicit clusters and controlled fallback. [9ce](reports/9ce/README.md) adds nine natural fallback traces.
@@ -312,7 +317,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
 6. [9ce](reports/9ce/README.md) records a 19-job same-version regression.
    [9ch](reports/9ch/README.md), [9ci](reports/9ci/README.md), [9cj](reports/9cj/README.md),
    [9ck](reports/9ck/README.md) and [9cl](reports/9cl/README.md) cover P7–P11
-   through a 28-job regression on the supported point models. Repeat on the final revision. Reuse P1–P4, cycle and collision, native v23, downstream
+   through a 28-job regression on the supported point models. [9cr](reports/9cr/README.md) repeats these checks on 6fcf1ea with the later serial and MPI extensions. Reuse P1–P4, cycle and collision, native v23, downstream
    stitching and input evidence. Of the 13 input exceptions, five are backups,
    six need explicit arguments and two have documented blockers. Preserve
    open-edge history on exchange or require a native file.

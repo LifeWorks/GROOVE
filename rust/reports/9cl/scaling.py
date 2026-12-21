@@ -1,10 +1,12 @@
 """Validate placement, compute per-repetition timings and apply the protocol."""
 import csv
+import sys
 from itertools import product
 from pathlib import Path
 from statistics import median
 
-with Path(__file__).with_name("timings.tsv").open() as f:
+path=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).with_name("timings.tsv")
+with path.open() as f:
     data=list(csv.DictReader(f,delimiter="\t"))
 assert len(data)==84
 seen={}

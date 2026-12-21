@@ -3572,3 +3572,26 @@ python3 -B rust/reports/9cq/check.py
 
 Compare both output tables to [9cq](reports/9cq/README.md). The last
 command rechecks the archived results.
+
+## Candidate 6fcf1ea
+
+[The report](reports/9cr/README.md) links the [job list](reports/9cr/jobs.tsv).
+Run these commands from the checkout root. The inventory check compares
+the captured source manifests with the Git objects at the tested revision.
+
+```bash
+python3 -B rust/reports/9cr/check.py
+python3 -B rust/reports/9cr/inventory.py
+python3 -B rust/tools/feature_matrix.py --check
+```
+
+With the retained PBS directories, append `target/pbs` to the first two
+commands to also check the logs, raw result tables and local packages.
+For a new run set REVISION to the full commit ID and choose the queue
+with more available slots before each submission. Reproduce the 9cl
+workloads, 9cm macro_rates, 9cn state_population with both references,
+9co legacy_peer, both 9cq jobs, thread_package and package with INCLUDE_MPI=1.
+Submit rayon.pbs at that revision. Use the suite and secondary drivers on a checkout of that revision.
+Compare the two inventory manifests before combining their evidence with
+archived runs. Preserve old results and record fresh timing tables and job
+IDs in a separate directory. The original clocks will not repeat.

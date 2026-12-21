@@ -6,6 +6,19 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
+The [6fcf1ea regression](reports/9cr/README.md) covers 469 tests and
+41 table comparisons, the primary and secondary input suites, both
+offline packages and a two-node scaling run. [P7–P11](PLAN.md#distributed-mpi-acceptance-criteria)
+apply to a defined point-model scope. The distributed option uses
+statistical comparisons and sharded restart files. Deterministic MPI
+continues to use the serial decision order.
+
+[Two-site population exchange](reports/9cp/README.md) requires stable
+particle identities after removal. For [independent state labels](reports/9cq/README.md)
+the v25 counter records repeated transitions across a split.
+[Live C++ test peers](reports/9co/README.md) exercise message exchange
+with the original record methods on little-endian LP64 builds.
+
 [9bd](reports/e2e89a33e784/README.md) extends five models to 32→64
 steps and tests v18 through empty pools and subsequent slot reuse.
 Use a C++ build including `d54c7ca` for these controls. All 108 printed

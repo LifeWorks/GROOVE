@@ -1,17 +1,17 @@
 # Native NERDSS in Rust
 
-See the [feature matrix](FEATURE_MATRIX.md), [9bd results](reports/e2e89a33e784/README.md) and the
-[2026-12-19 archive audit](ARCHIVE_AUDIT_2026-12-19.md) for tested
-layouts, native recovery and limits of serial C++ exchange.
+The [6fcf1ea regression](reports/9cr/README.md) covers serial, Rayon,
+deterministic MPI and hybrid execution. Start with the [feature matrix](FEATURE_MATRIX.md)
+and [checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
+known differences. The [execution plan](PLAN.md#current-execution-order)
+keeps the serial build dependency-free. The [Rayon adapter](rayon/README.md)
+uses a private pool. The [hybrid runner](hybrid/README.md) combines the
+same pool with Open MPI 4. Use PBS for all parallel runs and measurements.
 
-The [execution plan](PLAN.md#current-execution-order-after-9bd) follows
-**Serial → Rayon → MPI + Rayon**. P0 establishes serial controls first.
-The default build remains dependency-free and the existing MPI runner is
-available separately. The [optional Rayon adapter](rayon/README.md) uses a private
-pool and its own Cargo lockfile. The [hybrid runner](hybrid/README.md)
-combines that same pool with Open MPI 4. All four modes share the same
-solver and native checkpoint code. Use PBS for all parallel runs and
-performance measurements.
+For the supported box point models, [distributed MPI](mpi/README.md#opt-in-distributed-point-runs)
+is a separate opt-in mode with independent random streams, rank-local
+output and sharded restarts. Use the deterministic runners for exact
+comparisons with serial MT19937 trajectories.
 
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
 
@@ -23,21 +23,20 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 
 ## Local release archives
 
-The [parallel validation report](reports/8c938223ce1d/README.md) identifies
-the tested revision, serial and MPI archives and the supported upgrade test.
+See the [current package results](reports/9cr/README.md) and the earlier
+[upgrade test](reports/8c938223ce1d/README.md). Compare both queues and
+set Q to the one with more available CPU slots before each submission.
 
 Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
 
 ```bash
-qsub rust/pbs/package.pbs
-qsub -v INCLUDE_MPI=1 rust/pbs/package.pbs
-# Rebuild the verified MPI package from the same sources.
-qsub -v REVISION=8c938223ce1d293f6b347636a798a68bd2993825,INCLUDE_MPI=1 rust/pbs/package.pbs
+rev=$(git rev-parse 6fcf1ea)
+qsub -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1 rust/pbs/package.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/thread_package.pbs
 ```
 
 To rebuild the optional runners from source without registry access,
-submit `qsub rust/pbs/thread_package.pbs` after preparing the optional
-cache. The separate source archive contains all four workspaces, the
+use the second command after preparing the optional cache. The separate source archive contains all four workspaces, the
 locked dependency sources and their licenses, a test input and
 `REBUILD.md`. It requires a local Rust toolchain and Open MPI 4 for
 the MPI binaries. Keep the extracted directory as the working directory
