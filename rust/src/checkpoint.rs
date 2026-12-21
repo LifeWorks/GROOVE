@@ -290,6 +290,37 @@ impl<'a> Simulation<'a> {
             checksum(body.as_bytes())
         )
     }
+    pub(crate) fn extend_points(mut self, model: &'a Model) -> Result<Self> {
+        if self.iteration > model.last_iteration() {
+            return Err("add duration precedes checkpoint".into());
+        }
+        let first = self.model.templates.len();
+        let old = self.population();
+        self.model = model;
+        for (kind, t) in model.templates.iter().enumerate().skip(first) {
+            self.particles
+                .try_reserve(t.copies)
+                .map_err(|e| e.to_string())?;
+            for (n, states) in &t.groups {
+                for _ in 0..*n {
+                    let mut p =
+                        Particle::place(ParticleId(self.next_id), kind, model, &mut self.rng)?;
+                    self.next_id += 1;
+                    p.states.copy_from_slice(states);
+                    self.particles.push(p);
+                }
+            }
+        }
+        let pair = model
+            .rules
+            .pair
+            .as_ref()
+            .ok_or("missing added pair rules")?;
+        self.place_added_points(pair, old)?;
+        self.validate_pairs()?;
+        Ok(self)
+    }
+
     /// Restore a native snapshot. The original .inp and .mol contents must match.
     pub fn restore(model: &'a Model, path: impl AsRef<Path>) -> Result<Self> {
         Self::decode(model, &read(path.as_ref())?)
@@ -327,7 +358,7 @@ impl<'a> Simulation<'a> {
         }
         let version = if updated { "NERDSS-RS 4" } else { version };
         // v11 extends the v10 payload with the iteration of the addition.
-        if (version == "NERDSS-RS 11") != model.before_add.is_some() {
+        if (version == "NERDSS-RS 11") != (model.before_add.is_some() && model.uses_assembly()) {
             return Err("checkpoint and add file disagree".into());
         }
         let version = if version == "NERDSS-RS 11" {
@@ -420,11 +451,24 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        // Each addition has a distinct fingerprint. A saved prefix acquires
+        // only the missing templates, in the same order as separate resumes.
+        if model.rules.pair.is_some()
+            && saved != model.fingerprint
+            && !model
+                .before_rates
+                .as_ref()
+                .is_some_and(|r| r.iter().any(|p| p.fingerprint == saved))
+        {
+            if let Some(parent) = &model.before_add {
+                return Self::decode(parent, text)?.extend_points(model);
+            }
+        }
         // Only the exact base or a prefix of the supplied rate sequence
         // can supply a checkpoint. A v4 file must precede every change.
         let saved_rates = if switching {
             let base = model.before_rates.as_ref().unwrap().iter().last().unwrap();
-            if saved != base.fingerprint {
+            if base.history_only || saved != base.fingerprint {
                 return Err("checkpoint input mismatch".into());
             }
             Some(base)
@@ -437,7 +481,7 @@ impl<'a> Simulation<'a> {
                     .as_ref()
                     .unwrap()
                     .iter()
-                    .find(|p| p.fingerprint == saved && p.previous.is_some())
+                    .find(|p| !p.history_only && p.fingerprint == saved && p.previous.is_some())
                     .ok_or("checkpoint input mismatch")?,
             )
         } else {

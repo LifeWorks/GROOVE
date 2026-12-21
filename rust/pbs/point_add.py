@@ -1,0 +1,84 @@
+"""Bulk point additions from native and C++ parents and a C++ return."""
+import csv
+from pathlib import Path
+import shutil
+import subprocess
+from site_switch import cpp, rust, root
+
+fixtures = Path("rust/tests/fixtures")
+
+
+def run(case, seed, order):
+    folder = root/f"{case}-{seed}-{order}"
+    folder.mkdir()
+    for name in ("A.mol","R.mol","contact.txt"):
+        shutil.copy(fixtures/"pair"/name,folder)
+    for kind in ("C","D"):
+        (folder/f"{kind}.mol").write_text((folder/"R.mol").read_text().replace("Name    = R",f"Name    = {kind}"))
+    base=(fixtures/f"rate_restart/pair-{case}.inp").read_text().replace("939.993","32")
+    (folder/"model.inp").write_text(base)
+    shutil.copy(fixtures/f"rate_restart/pair-{case}.add",folder/"rates.inp")
+    source=(fixtures/"rate_restart/pair-release.inp").read_text().split("start reactions")[1]
+    extra=source.replace("A(a","C(r").replace("R(r","D(r")
+    (folder/"extra.inp").write_text("start molecules\nC : 12\nD : 12\nend molecules\nstart reactions"+extra)
+    changes=["rates.inp","extra.inp"]
+    if order=="add-first":
+        changes.reverse()
+    args=[rust,"-f","model.inp","--serial-neighbors"]
+    start=["-s",str(seed),"-c","contact.txt"]
+    def invoke(name, command, where=folder):
+        with (where/(name+".log")).open("w") as log:
+            subprocess.run(command,cwd=where,stdout=log,stderr=log,check=True,timeout=45)
+    invoke("cpp",[cpp,"-f","model.inp",*start])
+    invoke("original",[*args,*start,"--until","1","--out","original"])
+    args += ["-a",changes[0],"-a",changes[1]]
+    native=["-r","original/restart.rsdat"]
+    invoke("rs",[*args,*native,"--out","rs"])
+    invoke("from_cpp",[*args,"--import-cpp","RESTARTS/restart1.dat","--cpp-rng","RESTARTS/rng_state1","--out","from_cpp"])
+    invoke("split",[*args,*native,"--until","3","--export-cpp","--out","split"])
+    invoke("resume",[*args,"-r","split/restart.rsdat","--out","resume"])
+    back=folder/"back"
+    back.mkdir()
+    for name in ("restart.dat","rng_state"):
+        shutil.copy(folder/"split"/name,back)
+    invoke("return",[cpp,"-r","restart.dat","-s",str(seed)],back)
+    def counts(d):
+        with (folder/d/"copy_numbers_time.dat").open() as f:
+            header,*rows=csv.reader(f)
+        assert len(header)==7 and header[-1]=="C(r!1).D(r!1)",header
+        data=[tuple(map(int,r[1:])) for r in rows]
+        for a,r,c,d,ar,cd in data:
+            assert a+ar==r+ar==1 and c+cd==d+cd==12
+        return data
+    full=counts("rs")
+    after=counts("back/DATA")
+    assert len(full)==10 and len(after) in (8,9)
+    if len(after)==9:
+        assert after[-2]==after.pop()
+    def compare(where,begin):
+        def same(name):
+            return (folder/"rs"/name).read_bytes()==(folder/where/name).read_bytes()
+        rng=folder/("back" if where=="back/DATA" else where)/"RESTARTS"
+        return [int((after if where=="back/DATA" else counts(where))==full[begin-2:]),
+                int(same("final_coords.xyz")),
+                int(all((folder/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]==
+                        (rng/f"rng_state{i}").read_bytes()[:4996] for i in range(begin,11)))]
+    return [max(r[-1] for r in full),int((folder/"rs/restart.rsdat").read_bytes()==
+                                        (folder/"resume/restart.rsdat").read_bytes()),
+            *compare("from_cpp",2),*compare("back/DATA",4)]
+
+
+with (root/"point_add.tsv").open("w") as out:
+    writer=csv.writer(out,delimiter="\t",lineterminator="\n")
+    writer.writerow("case seed order bonds native in_counts in_xyz in_rng out_counts out_xyz out_rng".split())
+    passed=bonded=0
+    for case in ("history","release"):
+        for seed in (1,2,7,123):
+            for order in ("rate-first","add-first"):
+                values=run(case,seed,order)
+                writer.writerow([case,seed,order,*values])
+                print(case,seed,order,*values)
+                out.flush()
+                passed+=all(values[1:])
+                bonded+=values[0]>0
+    assert passed==16 and bonded>0, (passed,bonded)

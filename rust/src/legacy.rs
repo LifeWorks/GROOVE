@@ -194,6 +194,9 @@ impl<'a> Simulation<'a> {
         Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?)
     }
     fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
+        Self::import_text(model, &read(path)?, rng)
+    }
+    fn import_text(model: &'a Model, text: &str, rng: Rng) -> Result<Self> {
         let flag = if model.serial_two_d() { "1" } else { "0" };
         if model.rules.pair.is_some() && !model.supports_serial_pairs() {
             return Err(
@@ -205,7 +208,6 @@ impl<'a> Simulation<'a> {
         if bodies {
             model.check_serial_bodies()?;
         }
-        let text = read(path)?;
         let mut sections = text.split('#');
         if sections.next() != Some("") {
             return Err("invalid C++ restart".into());
@@ -228,8 +230,14 @@ impl<'a> Simulation<'a> {
         let iteration = parameter("currItr")?
             .parse::<u64>()
             .map_err(|_| "invalid currItr")?;
+        let types = index(parameter("numMolTypes")?)?;
+        if model.rules.pair.is_some() && types < model.templates.len() {
+            if let Some(parent) = &model.before_add {
+                return Self::import_text(parent, text, rng)?.extend_points(model);
+            }
+        }
         if iteration > model.last_iteration()
-            || index(parameter("numMolTypes")?)? != model.templates.len()
+            || types != model.templates.len()
             || index(parameter("numLipids")?)? != model.serial_lipids()
             || finite(parameter("timestep")?)? != model.dt
             || Rows(parameter("simulDimensions")?.lines()).vector()? != model.size

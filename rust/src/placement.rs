@@ -17,6 +17,18 @@ impl Simulation<'_> {
         })
     }
 
+    pub(crate) fn place_added_points(&mut self, rule: &PairRules, old: usize) -> Result<()> {
+        // Existing bound endpoints may touch at sigma or lie close to
+        // another group. Preserve the entire validated parent pose.
+        let first_new = self.particles[old].id;
+        self.place_ordered(&(0..old).collect::<Vec<_>>(), rule.max_radius, |a, b| {
+            (a.id >= first_new || b.id >= first_new)
+                && rule
+                    .lookup(a, b)
+                    .is_some_and(|p| distance(a.center, b.center) < p.kernel.radius())
+        })
+    }
+
     // generate_coordinates.cpp checks the first rule for each source
     // site and pair of kinds against *all* destination sites, in both
     // directions. Keep the independent reactive-site check afterwards.

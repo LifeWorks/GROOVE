@@ -594,3 +594,137 @@ fn partial_rate_updates_compose_across_partner_families() {
         );
     }
 }
+
+fn point_add(tmp: &Temp, name: &str, count: usize) -> std::path::PathBuf {
+    let dir = tmp.0.join(name);
+    fs::create_dir(&dir).unwrap();
+    let template = fs::read_to_string(tmp.0.join("R.mol"))
+        .unwrap()
+        .replace("Name    = R", &format!("Name    = {name}"));
+    fs::write(dir.join(format!("{name}.mol")), template).unwrap();
+    let src = fs::read_to_string(tmp.input()).unwrap();
+    let rule = src
+        .split_once("start reactions")
+        .unwrap()
+        .1
+        .replace("R(", &format!("{name}("));
+    let file = dir.join("extra.inp");
+    fs::write(
+        &file,
+        format!("start molecules\n{name} : {count}\nend molecules\nstart reactions{rule}"),
+    )
+    .unwrap();
+    file
+}
+
+#[test]
+fn append_bulk_point_types_preserves_parent_and_resumes_each_prefix() {
+    for mode in ["release", "history"] {
+        let tmp = case("pair", mode);
+        let base = parent(&tmp);
+        let start = tmp.0.join("parent");
+        let original = Simulation::restore(&base, &start).unwrap();
+        let c = point_add(&tmp, "C", 3);
+        let d = point_add(&tmp, "D", 2);
+        let first = Model::load_with_add(tmp.input(), &c).unwrap();
+        let all = Model::load_with_additions(tmp.input(), &[&c, &d]).unwrap();
+        let prefix = tmp.0.join("prefix");
+        let part = Simulation::restore(&first, &start).unwrap();
+        assert_eq!(part.population(), 5);
+        fs::write(&prefix, part.snapshot()).unwrap();
+        let mut direct = Simulation::restore(&all, &start).unwrap();
+        assert_eq!(direct.population(), 7);
+        assert_eq!(
+            direct.links().collect::<Vec<_>>(),
+            original.links().collect::<Vec<_>>()
+        );
+        assert_eq!(direct.association_count(), original.association_count());
+        assert_eq!(
+            direct
+                .snapshot()
+                .lines()
+                .skip(3)
+                .take(2)
+                .collect::<Vec<_>>(),
+            original
+                .snapshot()
+                .lines()
+                .skip(3)
+                .take(2)
+                .collect::<Vec<_>>()
+        );
+        let mut staged = Simulation::restore(&all, &prefix).unwrap();
+        assert_eq!(staged.snapshot(), direct.snapshot());
+        assert!(Simulation::new(&all, 123).is_err());
+        for _ in 0..4 {
+            staged.step().unwrap();
+            direct.step().unwrap();
+            assert_eq!(staged.snapshot(), direct.snapshot());
+            fs::write(&prefix, staged.snapshot()).unwrap();
+            staged = Simulation::restore(&all, &prefix).unwrap();
+            assert_eq!(staged.population(), 7);
+        }
+        let changed =
+            Model::load_with_additions(tmp.input(), &[&c, &d, &tmp.0.join("rates.inp")]).unwrap();
+        let mut after = Simulation::restore(&changed, &start).unwrap();
+        assert!(after.snapshot().starts_with("NERDSS-RS 13 "));
+        assert_eq!(after.population(), 7);
+        after.step().unwrap();
+        fs::write(&prefix, after.snapshot()).unwrap();
+        assert_eq!(
+            Simulation::restore(&changed, &prefix).unwrap().snapshot(),
+            after.snapshot()
+        );
+        assert!(Simulation::restore(&first, &prefix).is_err());
+        assert!(Model::load_with_additions(tmp.input(), &[&c, &c]).is_err());
+        fs::write(
+            &c,
+            fs::read_to_string(&c).unwrap().replace("C : 3", "C : 4"),
+        )
+        .unwrap();
+        let different =
+            Model::load_with_additions(tmp.input(), &[&c, &d, &tmp.0.join("rates.inp")]).unwrap();
+        assert!(Simulation::restore(&different, &prefix).is_err());
+    }
+}
+
+#[test]
+fn append_after_rate_change_keeps_pending_history_and_imports_serial_parent() {
+    let tmp = case("pair", "history");
+    let base = parent(&tmp);
+    let start = tmp.0.join("parent");
+    let mut original = Simulation::restore(&base, &start).unwrap();
+    let serial = tmp.0.join("serial");
+    original.run_to_with_cpp(1, &serial).unwrap();
+    let c = point_add(&tmp, "C", 3);
+    let rate = tmp.0.join("rates.inp");
+    let before = update(&tmp);
+    let changed = Simulation::restore(&before, &start).unwrap();
+    let prefix = tmp.0.join("prefix");
+    fs::write(&prefix, changed.snapshot()).unwrap();
+    let all = Model::load_with_additions(tmp.input(), &[&rate, &c]).unwrap();
+    let mut direct = Simulation::restore(&all, &start).unwrap();
+    let mut staged = Simulation::restore(&all, &prefix).unwrap();
+    let mut imported =
+        Simulation::import_cpp_with_rng(&all, serial.join("restart.dat"), serial.join("rng_state"))
+            .unwrap();
+    assert_eq!(staged.snapshot(), direct.snapshot());
+    assert_eq!(imported.snapshot(), direct.snapshot());
+    assert!(direct.snapshot().starts_with("NERDSS-RS 13 "));
+    fs::write(&prefix, direct.snapshot()).unwrap();
+    let mut reloaded = Simulation::restore(&all, &prefix).unwrap();
+    let reordered = Model::load_with_additions(tmp.input(), &[&c, &rate]).unwrap();
+    assert!(Simulation::restore(&reordered, &prefix).is_err());
+    let added = tmp.0.join("added");
+    direct.run_to_with_cpp(1, &added).unwrap();
+    let mut converted =
+        Simulation::import_cpp_with_rng(&all, added.join("restart.dat"), added.join("rng_state"))
+            .unwrap();
+    for _ in 0..5 {
+        direct.step().unwrap();
+        for other in [&mut staged, &mut imported, &mut reloaded, &mut converted] {
+            other.step().unwrap();
+            assert_eq!(direct.snapshot(), other.snapshot());
+        }
+    }
+}

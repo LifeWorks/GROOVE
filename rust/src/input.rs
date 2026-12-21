@@ -65,6 +65,10 @@ pub struct Model {
 
 #[derive(Debug)]
 pub(crate) struct PreviousRates {
+    // Keep the source rows so an append can also compile the rates that
+    // generated a pending encounter, including macro-rate conversions.
+    rows: Vec<Reaction>,
+    pub history_only: bool,
     pub fingerprint: u64,
     pub rules: crate::reaction::PairRules,
     pub previous: Option<Box<PreviousRates>>,
@@ -817,6 +821,7 @@ impl Model {
         {
             return Err("rate updates require fixed uncoupled point pairs".into());
         }
+        let previous_rows = rows.to_vec();
         let mut seen = std::collections::BTreeSet::new();
         for change in extra.reactions {
             let row = rows
@@ -853,6 +858,8 @@ impl Model {
         )?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
+            rows: previous_rows,
+            history_only: false,
             fingerprint: self.fingerprint,
             rules: old,
             previous: self.before_rates.take(),
@@ -886,7 +893,11 @@ impl Model {
             let raw = read(file.as_ref())?;
             let extra = Document::parse_add(&raw)?;
             model = if !extra.molecules.is_empty() {
-                Self::extend_surface(model, file.as_ref(), rows.clone(), extra, &raw)?
+                if model.rules.pair.is_some() {
+                    Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
+                } else {
+                    Self::extend_surface(model, file.as_ref(), rows.clone(), extra, &raw)?
+                }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
             } else {
@@ -897,11 +908,109 @@ impl Model {
     }
 
     /// Apply a schedule, replace intrinsic rates of reversible point pairs
-    /// or extend a two-site implicit surface with a second rod type and two rules.
+    /// or add bulk point species or a second rod type on a two-site implicit surface.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
         Self::load_with_additions(path, &[addition])
+    }
+
+    // Extend a fixed population without changing the meaning or numbering
+    // of any existing reaction, species, bond or encounter.
+    fn extend_points(
+        base: Self,
+        addition: &Path,
+        rows: &mut Vec<Reaction>,
+        extra: Document,
+        raw: &str,
+    ) -> Result<Self> {
+        if !base.supports_serial_pairs()
+            || base.sphere_radius().is_some()
+            || base.templates.iter().any(|t| t.planar || t.fiber)
+            || rows.len() != base.rules.pair.as_ref().unwrap().entries.len()
+        {
+            return Err("point additions require fixed bulk pairs".into());
+        }
+        let mut templates = base.templates.clone();
+        let mut bytes = b"nerdss-add-points-v1".to_vec();
+        bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
+        let mut identify = |s: &str| {
+            bytes.extend_from_slice(&(s.len() as u64).to_le_bytes());
+            bytes.extend_from_slice(s.as_bytes());
+        };
+        identify(raw);
+        for (name, count) in extra.molecules {
+            if templates.iter().any(|t| t.name == name) {
+                return Err(format!("duplicate add type {name}"));
+            }
+            let file = addition.with_file_name(format!("{name}.mol"));
+            let text = read(&file)?;
+            identify(&text);
+            let t = Template::parse(name, &count, &text, false, false, None)
+                .map_err(|e| format!("{}: {e}", file.display()))?;
+            if t.copies == 0
+                || t.fiber
+                || t.planar
+                || t.transitions.is_some()
+                || t.d.iter().any(|d| !(2. * base.dt * d).is_finite())
+            {
+                return Err("expected a nonempty bulk point population".into());
+            }
+            templates.push(t);
+        }
+        let first_new = rows.len();
+        rows.extend(extra.reactions);
+        let pair =
+            crate::reaction::PairRules::compile(rows.clone(), Vec::new(), &templates, base.dt)?;
+        if pair.entries[first_new..]
+            .iter()
+            .any(|rule| rule.reactants.iter().all(|p| p.kind < base.templates.len()))
+        {
+            return Err("added reactions must involve a new type".into());
+        }
+        let fingerprint = checksum(&bytes);
+        let mut history = None;
+        if let Some(prior) = &base.before_rates {
+            // These reconstructed rates describe old probabilities only.
+            // No checkpoint was written with the new species at these rates.
+            for old in prior.iter().collect::<Vec<_>>().into_iter().rev() {
+                let mut historical = old.rows.clone();
+                historical.extend_from_slice(&rows[first_new..]);
+                let mut id = b"nerdss-add-history-v1".to_vec();
+                id.extend_from_slice(&fingerprint.to_le_bytes());
+                id.extend_from_slice(&old.fingerprint.to_le_bytes());
+                history = Some(Box::new(PreviousRates {
+                    rules: crate::reaction::PairRules::compile(
+                        historical.clone(),
+                        Vec::new(),
+                        &templates,
+                        base.dt,
+                    )?,
+                    rows: historical,
+                    fingerprint: checksum(&id),
+                    history_only: true,
+                    previous: history,
+                }));
+            }
+        }
+        let n = base.n;
+        let mut model = Self::extended(
+            base,
+            n,
+            templates,
+            Rules {
+                pair: Some(pair),
+                ..Default::default()
+            },
+            None,
+            fingerprint,
+        );
+        model.before_rates = history;
+        if extra.parameters.is_empty() {
+            Ok(model)
+        } else {
+            model.apply_schedule(extra.parameters)
+        }
     }
 
     fn extend_surface(
@@ -945,7 +1054,25 @@ impl Model {
         bytes.extend_from_slice(&(raw.len() as u64).to_le_bytes());
         bytes.extend_from_slice(raw.as_bytes());
         bytes.extend_from_slice(template.as_bytes());
-        Ok(Self {
+        Ok(Self::extended(
+            base,
+            n,
+            templates,
+            Rules::default(),
+            Some(assembly),
+            checksum(&bytes),
+        ))
+    }
+
+    fn extended(
+        base: Self,
+        n: u64,
+        templates: Vec<Template>,
+        rules: Rules,
+        assembly: Option<crate::site_rules::Assembly>,
+        fingerprint: u64,
+    ) -> Self {
+        Self {
             n,
             dt: base.dt,
             size: base.size,
@@ -961,20 +1088,20 @@ impl Model {
             bond_log: base.bond_log,
             transition_write: None,
             templates,
-            rules: Rules::default(),
+            rules,
             implicit: None,
-            assembly: Some(assembly),
+            assembly,
             system_info: false,
             force_assoc: false,
             force_dissoc: false,
             workers: None,
             serial_neighbors: false,
             cluster_overlap: base.cluster_overlap,
-            fingerprint: checksum(&bytes),
+            fingerprint,
             serial_add: false,
             before_add: Some(Box::new(base)),
             before_rates: None,
-        })
+        }
     }
 
     fn compile(path: &Path, text: String, doc: Document) -> Result<Self> {
@@ -1509,8 +1636,8 @@ impl Model {
     /// Reproduce serial restart placement (x=0 in boxes) and random draw reuse for
     /// comparison. Keep this disabled for ordinary simulations.
     pub fn with_serial_add(mut self) -> Result<Self> {
-        if self.before_add.is_none() {
-            return Err("--serial-add requires a species addition".into());
+        if self.before_add.is_none() || self.rules.pair.is_some() {
+            return Err("--serial-add requires a surface species addition".into());
         }
         if !self.serial_add {
             self.serial_add = true;
@@ -1525,6 +1652,11 @@ impl Model {
             return Err("--serial-neighbors requires point pairs or a rigid assembly".into());
         }
         if !self.serial_neighbors {
+            if self.rules.pair.is_some() {
+                if let Some(parent) = self.before_add.take() {
+                    self.before_add = Some(Box::new(parent.with_serial_neighbors()?));
+                }
+            }
             self.serial_neighbors = true;
             self.fingerprint ^= checksum(b"serial-neighbors");
             if let Some(previous) = &mut self.before_rates {

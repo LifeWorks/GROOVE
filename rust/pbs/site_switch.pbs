@@ -20,6 +20,7 @@ grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
 cp "$ref/cpp" "$run/cpp"
 case "${SUITE:-sites}" in
     sites) driver=site_switch; inputs=(rust/tests/fixtures/site_switch);;
+    point_add) driver=point_add; inputs=(rust/tests/fixtures/{pair,rate_restart} rust/pbs/point_add.py);;
     compartment|crossing) driver=exterior_compartment; inputs=(rust/tests/fixtures/compartment
         rust/pbs/exterior_compartment.py sample_inputs/compartment/{clat,clatComp}.mol
         sample_inputs/compartment/clath_compartment.inp);;

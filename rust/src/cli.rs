@@ -14,8 +14,8 @@ const HELP: &str =
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native restart.rsdat from the same input
-  -a, --add       Repeat for schedules and point pair rates, or add one rod type once
-  --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
+  -a, --add       Repeat for schedules, point rates and bulk point types, or add one rod type once
+  --serial-add  Surface comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --export-cpp    Write scheduled and final restarts for those serial C++ models
