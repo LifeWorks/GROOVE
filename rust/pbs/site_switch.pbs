@@ -17,8 +17,12 @@ echo "Testing $rev"
 ref="$PWD/target/pbs/${REFERENCE_JOB:?supply a successful fiber_many job}"
 grep -qx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
-if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 ]]; then
-    if [[ ${TRANSFER_REFERENCE:-0} == 1 ]]; then
+if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 ]]; then
+    if [[ ${SURFACE_REFERENCE:-0} == 1 ]]; then
+        [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && $SUITE == surface_rates ]]
+        patch=surface_reference.py
+        units=(functions_implicitlipid.cpp)
+    elif [[ ${TRANSFER_REFERENCE:-0} == 1 ]]; then
         [[ ${STATE_REFERENCE:-0} == 0 && $SUITE == compartment_* ]]
         patch=transfer_reference.py
         units=(initialize_molecule_after_transmission_reaction.cpp)
