@@ -3,7 +3,7 @@ use crate::{distributed::Exchange, Document, Model, Simulation};
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
@@ -15,10 +15,11 @@ const HELP: &str =
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native restart.rsdat from the same input
-  -a, --add       Repeat for schedules, point rates and bulk point types, or add one rod type once
+  -a, --add       Repeat for schedules, reversible rates and bulk types, or add one rod type once
   --serial-add  Surface comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
+  --cpp-stage N   Rigid serial writer, 0 for the base model, count species and rate files only
   --export-cpp    Write scheduled and final restarts for those serial C++ models
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability
   --debug-force-dissoc  Debug only. Force implicit surface release
@@ -74,6 +75,7 @@ pub fn run_with_workers(
     let mut system_info = false;
     let mut export = false;
     let mut cpp_rng = None;
+    let mut cpp_stage = None;
     let mut out = None;
     let mut until = None;
     let mut contacts = None;
@@ -127,6 +129,13 @@ pub fn run_with_workers(
             "--print-system-info" if !system_info => system_info = true,
             "--export-cpp" if !export => export = true,
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
+            "--cpp-stage" if cpp_stage.is_none() => {
+                cpp_stage = Some(
+                    value()?
+                        .parse::<usize>()
+                        .map_err(|_| "invalid --cpp-stage")?,
+                );
+            }
             "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
             "-a" | "--add" => additions.push(value()?),
             "--serial-add" if !serial_add => serial_add = true,
@@ -208,6 +217,9 @@ pub fn run_with_workers(
     }
     if local_workers && (check || inspect || contacts.is_some()) {
         return Err("local workers require simulation output".into());
+    }
+    if cpp_stage.is_some() && cpp.is_none() {
+        return Err("--cpp-stage requires --import-cpp".into());
     }
     if cpp_rng.is_some() && (cpp.is_none() || seed.is_some()) {
         return Err("--cpp-rng requires --import-cpp and excludes --seed".into());
@@ -386,14 +398,24 @@ pub fn run_with_workers(
             return Err("conflicting state inputs".into());
         }
         if let Some(rng) = cpp_rng {
-            let sim = Simulation::import_cpp_with_rng(&model, file, rng)?;
+            let sim = Simulation::import_with_rng(
+                &model,
+                file.as_ref(),
+                crate::math::Rng::read_gsl(rng.as_ref())?,
+                cpp_stage,
+            )?;
             if writer {
                 eprintln!("Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.");
             }
             sim
         } else {
             let seed = seed.ok_or("--import-cpp requires --cpp-rng FILE or -s SEED")?;
-            let sim = Simulation::import_cpp(&model, file, seed)?;
+            let sim = Simulation::import_with_rng(
+                &model,
+                file.as_ref(),
+                crate::math::Rng::new(seed),
+                cpp_stage,
+            )?;
             if writer {
                 eprintln!("Imported C++ particle state. Using input rules and a new random stream (seed {seed}).");
             }

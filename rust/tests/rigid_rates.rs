@@ -261,3 +261,107 @@ fn stop_uses_the_conditions_that_made_the_survivor_before_the_competing_join() {
             .starts_with(&format!("NERDSS-RS {expected} ")));
     }
 }
+
+#[test]
+fn serial_parent_must_not_revive_a_stopped_condition_when_the_rate_returns_to_its_old_value() {
+    let tmp = competing(false);
+    let original = load(&tmp, &[]);
+    let stop = rate(&tmp, "stop-ac", AC, "0", "0");
+    let reopen = rate(&tmp, "reopen-ac", AC, "1", "0");
+    let model = load(&tmp, &[&stop, &reopen]);
+    let bring = |m| {
+        Simulation::import_cpp_with_rng(
+            m,
+            "tests/fixtures/serial_assembly/conditional-1.txt",
+            "tests/fixtures/serial_assembly/conditional-1.bin",
+        )
+    };
+    let file = tmp.0.join("parent");
+    fs::write(&file, bring(&original).unwrap().snapshot()).unwrap();
+    let mut direct = Simulation::restore(&model, &file).unwrap();
+    let error = bring(&model).err().unwrap();
+    assert!(error.contains("--cpp-stage"), "{error}");
+    let marked = tmp.0.join("marked");
+    direct.run_to_with_cpp(1, &marked).unwrap();
+    let mut reread = Simulation::import_cpp_with_rng(
+        &model,
+        marked.join("restart.dat"),
+        marked.join("rng_state"),
+    )
+    .unwrap();
+    assert!(reread.snapshot().starts_with("NERDSS-RS 39 "));
+    let text = fs::read_to_string(marked.join("restart.dat")).unwrap();
+    let tag = text.lines().find_map(|l| l.split_once(" BR1 ")).unwrap().1;
+    for bad in [
+        "unknown 5".to_owned(),
+        format!("{} 0", tag.split_once(' ').unwrap().0),
+        tag.to_owned() + " extra",
+    ] {
+        let path = tmp.0.join("broken.dat");
+        fs::write(&path, text.replace(tag, &bad)).unwrap();
+        assert!(Simulation::import_cpp(&model, &path, 1).is_err());
+    }
+    direct.step().unwrap();
+    reread.step().unwrap();
+    assert_eq!(direct.links().count(), 2);
+    assert_eq!(reread.links().count(), 2);
+    let fixture = Path::new("tests/fixtures/serial_assembly");
+    for ext in ["txt", "bin"] {
+        let name = format!("conditional-1.{ext}");
+        fs::copy(fixture.join(&name), tmp.0.join(&name)).unwrap();
+    }
+    fs::write(
+        tmp.0.join("schedule"),
+        "start parameters\n    timeWrite = 1\nend parameters\n",
+    )
+    .unwrap();
+    let invoke = |path: &str, stage: &str, folder: &str| {
+        tmp.cmd()
+            .args([
+                "-f",
+                "short.inp",
+                "--serial-neighbors",
+                "-a",
+                "stop-ac",
+                "-a",
+                "schedule",
+                "-a",
+                "reopen-ac",
+                "--import-cpp",
+                path,
+                "--cpp-rng",
+                "conditional-1.bin",
+                "--cpp-stage",
+                stage,
+                "--until",
+                "2",
+                "--out",
+                folder,
+            ])
+            .output()
+            .unwrap()
+    };
+    let known = invoke("conditional-1.txt", "0", "known");
+    assert!(
+        known.status.success(),
+        "{}",
+        String::from_utf8_lossy(&known.stderr)
+    );
+    assert!(fs::read_to_string(tmp.0.join("known/restart.rsdat")).unwrap() == direct.snapshot());
+    for n in ["1", "3", "invalid"] {
+        assert!(!invoke("conditional-1.txt", n, "bad").status.success());
+    }
+    let conflict = invoke("marked/restart.dat", "0", "conflict");
+    assert!(!conflict.status.success());
+    assert!(String::from_utf8_lossy(&conflict.stderr).contains("BR1"));
+    assert!(invoke("marked/restart.dat", "2", "matching")
+        .status
+        .success());
+    assert!(!tmp
+        .cmd()
+        .args(["-f", "short.inp", "--cpp-stage", "0", "--until", "0"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+}

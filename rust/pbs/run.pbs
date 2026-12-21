@@ -20,7 +20,7 @@ args=(-f "${INPUT:?pass INPUT with qsub -v}" --out "$run/DATA")
 if [[ -n ${LEGACY_COPIES:-} ]]; then args+=(--legacy-copies "$LEGACY_COPIES"); fi
 if [[ -n ${IMPORT_CPP:-} || -n ${CPP_RNG:-} ]]; then
     if [[ -n ${RESTART:-} || -n ${SEED:-} || -n ${LINKS:-} || -n ${COORDINATES:-} ]]; then
-        echo "IMPORT_CPP and CPP_RNG require a serial point restart without other state inputs" >&2
+        echo "IMPORT_CPP and CPP_RNG require a serial restart without other state inputs" >&2
         exit 1
     fi
     args+=(--import-cpp "${IMPORT_CPP:?pass the text restart}" --cpp-rng "${CPP_RNG:?pass the matching GSL state}")
@@ -35,12 +35,23 @@ else
     if [[ -n ${LINKS:-} ]]; then args+=(--links "$LINKS"); fi
     if [[ -n ${COORDINATES:-} ]]; then args+=(-c "$COORDINATES"); fi
 fi
-if [[ -n ${ADD:-} ]]; then
+if [[ -n ${CPP_STAGE:-} ]]; then args+=(--cpp-stage "$CPP_STAGE"); fi
+if [[ -n ${ADD:-} || -n ${ADD_LIST:-} ]]; then
     if [[ -z ${RESTART:-} && -z ${IMPORT_CPP:-} ]]; then
         echo "ADD requires RESTART or IMPORT_CPP with CPP_RNG" >&2
         exit 1
     fi
-    args+=(-a "$ADD")
+    if [[ -n ${ADD_LIST:-} ]]; then
+        [[ -z ${ADD:-} ]] || { echo "Choose ADD or ADD_LIST" >&2; exit 1; }
+        mapfile -t files <"$ADD_LIST"
+        ((${#files[@]} > 0)) || { echo "Empty ADD_LIST" >&2; exit 1; }
+        for file in "${files[@]}"; do
+            [[ -n $file ]] || { echo "Blank entry in ADD_LIST" >&2; exit 1; }
+            args+=(-a "$file")
+        done
+    else
+        args+=(-a "$ADD")
+    fi
 fi
 case "${EXPORT_CPP:-0}" in
     1) args+=(--export-cpp) ;;

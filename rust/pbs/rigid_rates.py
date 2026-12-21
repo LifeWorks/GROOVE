@@ -36,7 +36,7 @@ def compare(d, name, width, step, backup=False, baseline="full"):
     return "ok" if all(matches) else "+".join(key for key,ok in zip(("labels","counts","xyz","final","rng"),matches) if not ok)
 
 
-def replay(d, ref, seed, width, edits):
+def replay(d, ref, seed, width, edits, repeated=False):
     def invoke(label, cmd, where=d):
         with (where/(label+".log")).open("w") as log:
             subprocess.run(cmd,cwd=where,stdout=log,stderr=log,timeout=45,check=True)
@@ -49,8 +49,8 @@ def replay(d, ref, seed, width, edits):
         invoke("return",[ref,"-r","restart.dat","-s",str(seed)],folder)
         return compare(d,label,width,step,True)
 
-    def resume(label, file, rng):
-        invoke(label,[*options,"--import-cpp",file,"--cpp-rng",rng,"--out",label])
+    def resume(label, file, rng, extra=()):
+        invoke(label,[*options,"--import-cpp",file,"--cpp-rng",rng,*extra,"--out",label])
         return compare(d,label,width,1)
 
     args = ["-f","model.inp"]
@@ -76,10 +76,19 @@ def replay(d, ref, seed, width, edits):
         return (d/label/"restart.rsdat").read_bytes()
     versions = [archive(label).split()[1].decode() for label in ("middle","zero","cut")]
     counts = samples(d/"full",width,1,10)[1]
+    extra = []
+    if repeated:
+        cmd = [*options, "--import-cpp","RESTARTS/restart1.dat","--cpp-rng","RESTARTS/rng_state1",
+               "--until","1","--out","ambiguous"]
+        with (d/"ambiguous.log").open("w") as log:
+            assert subprocess.run(cmd,cwd=d,stdout=log,stderr=log,timeout=45).returncode!=0
+        assert "ambiguous rigid rate history" in (d/"ambiguous.log").read_text()
+        extra = ["--cpp-stage","0"]
     return [*versions, counts, sha256(archive("full")).hexdigest(),
             int(archive("staged")==archive("full")), int(archive("resume")==archive("full")),
-            resume("foreign","RESTARTS/restart1.dat","RESTARTS/rng_state1"),
+            resume("foreign","RESTARTS/restart1.dat","RESTARTS/rng_state1",extra),
             resume("edited","middle/restart.dat","middle/rng_state"),
+            resume("marked","zero/restart.dat","zero/rng_state"),
             back("immediate","zero",1),back("later","cut",4)]
 
 
@@ -115,7 +124,7 @@ def conditional(boundary, case, seed, mode):
     assert len(formulas)==9
     # The A+C and C+B records both predate the competing A+B join.
     edits = {"stop":((1,"0"),(2,"0")), "keep":((1,"1e4"),(2,"100")),
-             "retune":((3,"100"),(4,"1e4")), "reopen":((1,"0"),(1,"1e4"))}[mode]
+             "retune":((3,"100"),(4,"1e4")), "reopen":((1,"0"),(1,"1e4")), "repeat":((1,"0"),(1,"1"))}[mode]
     names = ("first","second")
     for name,(index,on) in zip(names,edits):
         # Two occupied alternatives can apply at the same time. Change
@@ -123,7 +132,7 @@ def conditional(boundary, case, seed, mode):
         indices = {3:(3,7),4:(4,5)}.get(index,(index,))
         rules = "".join(f"    {formulas[i]}\n    onRate3Dka = {on}\n    offRatekb = 0\n" for i in indices)
         (d/name).write_text("start reactions\n"+rules+"end reactions\n")
-    row = replay(d,cpp if boundary=="box" else root/"sphere",seed,5+sum(widths[case]),names)
+    row = replay(d,cpp if boundary=="box" else root/"sphere",seed,5+sum(widths[case]),names,mode=="repeat")
     row[3] = "".join(str(sum(map(int,c[-3:]))) for c in row[3])
     return row
 
@@ -131,7 +140,7 @@ def conditional(boundary, case, seed, mode):
 if __name__=="__main__":
     suite = os.environ["SUITE"]
     if suite=="conditional_edits":
-        grid = (("two","three","mixed","all","state"),(123,17),("stop","keep","retune","reopen"))
+        grid = (("two","three","mixed","all","state"),(123,17),("stop","keep","retune","reopen","repeat"))
         execute = conditional
     else:
         assert suite=="rigid_rates"
@@ -139,13 +148,13 @@ if __name__=="__main__":
         execute = run
     with (root/(suite+".tsv")).open("w") as table:
         w = csv.writer(table,delimiter="\t",lineterminator="\n")
-        w.writerow("boundary sites seed case middle zero cut bonds sha256 staged resume foreign edited immediate later".split())
+        w.writerow("boundary sites seed case middle zero cut bonds sha256 staged resume foreign edited marked immediate later".split())
         passed = 0
         cases = list(product(("box","sphere"),*grid))
         for key in cases:
             row = execute(*key)
-            print(*key,*row[:4],*row[-6:])
+            print(*key,*row[:4],*row[-7:])
             w.writerow([*key,*row])
             table.flush()
-            passed += row[-6:]==[1,1,"ok","ok","ok","ok"]
+            passed += row[-7:]==[1,1,"ok","ok","ok","ok","ok"]
         assert passed==len(cases),passed

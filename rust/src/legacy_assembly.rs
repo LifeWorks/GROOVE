@@ -952,17 +952,35 @@ fn groups(
     rows.finish()
 }
 
-fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Result<()> {
+fn restore_history(
+    sim: &mut Simulation<'_>,
+    old: History,
+    slots: &[Slot],
+    saved: Option<u64>,
+) -> Result<()> {
     // Contacts are measured before association. Remove newly formed
     // edges to recover the motion of the two original components.
+    let model = sim.model;
+    if let Some(id) = saved {
+        if id != model.fingerprint {
+            let writer = model
+                .body_rate_sources()
+                .find(|m| m.fingerprint == id)
+                .ok_or("unknown BR1 contact source")?;
+            recover_contacts(sim, &old, slots, writer)?;
+            if sim.sites.prior_rates != Some(id) {
+                return Err("missing BR1 contacts".into());
+            }
+            return Ok(());
+        }
+    }
     if old.is_empty() {
         return Ok(());
     }
-    let model = sim.model;
     let result = recover_contacts(sim, &old, slots, model);
     // Before the first step after an edit the serial rules can be newer
     // than the stored survival terms. Require one table for all contacts.
-    if result.is_err() {
+    if result.is_err() && saved.is_none() {
         for source in model.body_rate_sources() {
             if recover_contacts(sim, &old, slots, source).is_ok() {
                 return Ok(());
@@ -1105,6 +1123,22 @@ pub(super) fn import<'a, 'b>(
     // numComplexs and the template declaration retain their initial
     // values after creation. Unit, slot and live template counts grow.
     let raw = parameter("implicitLipidsParams")?;
+    let (raw, contact_source) = if let Some((geometry, tail)) = raw.split_once(" BR1 ") {
+        if model.body_rate_sources().next().is_none() {
+            return Err("unexpected BR1 writer".into());
+        }
+        let [_, source] = Rows(tail.lines()).fields()?;
+        (
+            geometry,
+            Some(
+                source
+                    .parse::<u64>()
+                    .map_err(|_| "invalid BR1 contact source")?,
+            ),
+        )
+    } else {
+        (raw, None)
+    };
     let (raw, metadata) = if let Some((geometry, tail)) = raw.split_once(" RX1 ") {
         if !model.bulk_population() {
             return Err("unexpected RX1 extension".into());
@@ -1364,7 +1398,7 @@ pub(super) fn import<'a, 'b>(
     }
     observations.finish()?;
     groups(components, &mut sim, &slots, dummy)?;
-    restore_history(&mut sim, old, &slots)?;
+    restore_history(&mut sim, old, &slots, contact_source)?;
     if let Some(tail) = metadata {
         restore_ids(&mut sim, tail)?;
     }

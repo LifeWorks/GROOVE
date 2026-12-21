@@ -316,7 +316,7 @@ impl<'a> Simulation<'a> {
     /// site, contact radius, density and diffusion missing from the text.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
-        Self::import_with_rng(model, path.as_ref(), Rng::new(seed))
+        Self::import_with_rng(model, path.as_ref(), Rng::new(seed), None)
     }
 
     /// Restore a supported serial restart and its matching GSL MT19937 state.
@@ -327,12 +327,30 @@ impl<'a> Simulation<'a> {
         path: impl AsRef<Path>,
         rng: impl AsRef<Path>,
     ) -> Result<Self> {
-        Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?)
+        Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?, None)
     }
-    fn import_with_rng(model: &'a Model, path: &Path, rng: Rng) -> Result<Self> {
-        Self::import_text(model, &read(path)?, rng)
+    pub(crate) fn import_with_rng(
+        model: &'a Model,
+        path: &Path,
+        rng: Rng,
+        stage: Option<usize>,
+    ) -> Result<Self> {
+        let mut writer = None;
+        if let Some(n) = stage {
+            if !model.fixed_bulk_assembly() {
+                return Err("--cpp-stage requires a fixed soluble rigid assembly".into());
+            }
+            // A schedule alone does not change model identity.
+            let mut chain = std::iter::successors(Some(model), |m| m.before_add.as_deref());
+            let last = chain.clone().count() - 1;
+            if n > last {
+                return Err(format!("--cpp-stage must be in 0..={last}"));
+            }
+            writer = chain.nth(last - n).map(|m| m.fingerprint);
+        }
+        Self::import_text(model, &read(path)?, rng, writer)
     }
-    fn import_text(model: &'a Model, text: &str, rng: Rng) -> Result<Self> {
+    fn import_text(model: &'a Model, text: &str, rng: Rng, requested: Option<u64>) -> Result<Self> {
         let mut sections = text.split('#');
         if sections.next() != Some("") {
             return Err("invalid C++ restart".into());
@@ -356,12 +374,30 @@ impl<'a> Simulation<'a> {
             .parse::<u64>()
             .map_err(|_| "invalid currItr")?;
         let types = index(parameter("numMolTypes")?)?;
-        if (model.rules.pair.is_some() || model.fixed_bulk_assembly())
-            && types < model.templates.len()
-        {
-            if let Some(parent) = &model.before_add {
-                return Self::import_text(parent, text, rng)?.extend_bulk(model);
-            }
+        let marked = if model.fixed_bulk_assembly() {
+            parameter("implicitLipidsParams")?
+                .split_once(" BR1 ")
+                .map(|(_, tail)| {
+                    let [saved, _] = Rows(tail.lines()).fields()?;
+                    saved
+                        .parse::<u64>()
+                        .map_err(|_| "invalid BR1 writer".to_string())
+                })
+                .transpose()?
+        } else {
+            None
+        };
+        if requested.is_some() && marked.is_some() && requested != marked {
+            return Err("--cpp-stage disagrees with BR1 writer".into());
+        }
+        let writer = requested.or(marked);
+        let earlier = writer.map_or(types < model.templates.len(), |id| id != model.fingerprint);
+        if (model.rules.pair.is_some() || model.fixed_bulk_assembly()) && earlier {
+            let parent = model
+                .before_add
+                .as_ref()
+                .ok_or("unknown serial writer or missing model prefix")?;
+            return Self::import_text(parent, text, rng, requested)?.extend_bulk(model);
         }
         // Only the writer has to be serial-compatible. After restoring
         // it, native additions can introduce new contact channels.
@@ -401,15 +437,25 @@ impl<'a> Simulation<'a> {
             if let Some(plane) = &model.implicit {
                 return surface::import(model, plane, iteration, rng, parameter, data);
             }
-            // There is no fingerprint in a serial restart. Match complete
-            // reaction records before choosing a rate prefix of equal width.
-            if let Some(parent) = model
-                .before_add
-                .as_deref()
-                .filter(|p| model.fixed_bulk_assembly() && p.templates.len() == types)
-            {
-                if binary::check(Rows(data[1].0.clone()), &model.serial_assembly_rule()?).is_err() {
-                    return Self::import_text(parent, text, rng)?.extend_bulk(model);
+            // Original C++ files only identify the complete reaction list.
+            // Equivalent lists can occur on either side of a disabled stage.
+            let mut alternatives = Vec::new();
+            if let Some(parent) = model.before_add.as_deref().filter(|p| {
+                writer.is_none() && model.fixed_bulk_assembly() && p.templates.len() == types
+            }) {
+                let matches = |m: &Model| -> Result<()> {
+                    binary::check(Rows(data[1].0.clone()), &m.serial_assembly_rule()?)
+                };
+                if matches(model).is_err() {
+                    return Self::import_text(parent, text, rng, None)?.extend_bulk(model);
+                }
+                for prior in model
+                    .body_rate_sources()
+                    .take_while(|p| p.templates.len() == types)
+                {
+                    if matches(prior).is_ok() {
+                        alternatives.push(prior.fingerprint);
+                    }
                 }
             }
             let last = params
@@ -417,14 +463,25 @@ impl<'a> Simulation<'a> {
                 .clone()
                 .last()
                 .ok_or("missing assembly transition times")?;
-            return assembly::import(
+            let sim = assembly::import(
                 model,
                 iteration,
                 rng,
                 parameter,
                 Rows(last.lines()).indices()?,
                 data,
-            );
+            )?;
+            for id in alternatives {
+                if sim
+                    .sites
+                    .history
+                    .iter()
+                    .any(|(&key, &(d, _))| sim.check_rigid_channel(id, key, d).is_err())
+                {
+                    return Err("ambiguous rigid rate history, supply --cpp-stage N (0 for the original input, count species and rate updates only)".into());
+                }
+            }
+            return Ok(sim);
         }
         let raw = parameter("implicitLipidsParams")?;
         let (geometry, metadata) = if let Some((geometry, tail)) = raw.split_once(" RX1 ") {
