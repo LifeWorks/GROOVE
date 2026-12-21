@@ -344,6 +344,11 @@ impl<'a> Simulation<'a> {
     pub fn iteration(&self) -> u64 {
         self.iteration
     }
+    /// Current centers in nm, keyed by persistent particle ID.
+    pub fn particle_centers(&self) -> impl Iterator<Item = (ParticleId, [f64; 3])> + '_ {
+        self.particles.iter().map(|p| (p.id, p.center))
+    }
+
     /// Live particle count.
     pub fn population(&self) -> usize {
         self.particles.len()
