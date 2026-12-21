@@ -70,6 +70,8 @@ def verify_crossing(folder, row):
 
 def compare(case, both, x, crossing=None, seed=123, scene=None):
     folder = root/f"{case}-{seed if scene else crossing or both}-{x}"
+    if crossing and scene:
+        folder = root/f"{case}-{seed}-{x}-{crossing}"
     folder.mkdir()
     shutil.copy(templates/"clat.mol", folder)
     second = (templates/"clatComp.mol").read_text().replace("clatComp","inr")
@@ -85,8 +87,9 @@ def compare(case, both, x, crossing=None, seed=123, scene=None):
     if scene:
         header = header.replace("clat : 0","clat : 3").replace("inr : 2","inr : 3")
         points = scene
-    elif crossing:
-        header = header.replace("clat : 0","clat : 1").replace("inr : 2","inr : 1")
+    if crossing:
+        if not scene:
+            header = header.replace("clat : 0","clat : 1").replace("inr : 2","inr : 1")
         header = header.replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.09")
         if crossing=="enter":
             header = header.replace("onRate3Dka = 0.0", "onRate3Dka = 10000000").replace("offRatekb = 50.0", "offRatekb = 0")
@@ -94,7 +97,9 @@ def compare(case, both, x, crossing=None, seed=123, scene=None):
         else:
             header = header.replace("offRatekb = 50.0", "offRatekb = 10000000")
             points = (("clat",-400-x-12.7,2.5,-0.24),("inr",-400+x,0,0))
-    else:
+        if scene:
+            points = scene
+    elif not scene:
         header = header.replace("clat : 0","clat : 2").replace("inr : 2","inr : 0")
         points = (("clat",x,0,0),("clat",x+0.808,10.119,11.698))
     text = header + rules.replace("inr(","clat(") + (rules if both else "") + "end reactions\n"
@@ -123,7 +128,7 @@ def compare(case, both, x, crossing=None, seed=123, scene=None):
         for source in ("DATA","rs"):
             records=(folder/source/"trajectory.xyz").read_text().splitlines()[2:50]
             coords=[tuple(map(float,r.split()[1:])) for r in records]
-            for start in (0,24):
+            for start in ({"enter": (24,), "exit": (0,)}.get(crossing, (0,24))):
                 bodies=[coords[i+1:i+4] for i in range(start,start+24,8)]
                 assert any(all(any(abs(distance(u,v)-x)<0.002 for v in sites)
                                for sites in bodies[1:]) for u in bodies[0])
@@ -140,7 +145,7 @@ def compare(case, both, x, crossing=None, seed=123, scene=None):
             side="inr" if crossing=="enter" else "clat"
             free=names.index(side+"(td1)")
             products=[i for i,label in enumerate(names) if label.startswith(side+"(") and "!" in label]
-            events.extend([next((i for i,r in enumerate(rows) if int(r[free])==2),"-"),
+            events.extend([next((i for i,r in enumerate(rows) if int(r[free])==(4 if scene else 2)),"-"),
                            next((i for i,r in enumerate(rows) if any(int(r[j]) for j in products)),"-")])
     return ["same" if count==xyz==rng=="-" else "different", count,xyz,rng,*exchange(folder,seed,("-c","coords")),*events]
 
@@ -239,6 +244,37 @@ def competition():
                     w.writerow([case,seed,distance,*row])
                     f.flush()
 
+
+def concurrent():
+    """Keep two partners at the destination and transfer one remote monomer."""
+    with (root/"concurrent.tsv").open("w") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w.writerow("case seed distance direction result count xyz rng native from_cpp to_cpp outside inside cpp_cross cpp_bond rs_cross rs_bond fresh_delta import_delta return_delta".split())
+        for seed in (1,17,123,832):
+            isolated = [(name,x,y,0) for name,x in (("clat",445),("inr",0)) for y in (-60,0,60)]
+            assert compare("held",1,"cal",seed=seed,scene=isolated) == ["same","-","-","-",1,1,1]
+            rows = (root/f"held-{seed}-cal/DATA/trajectory.xyz").read_text().splitlines()[2:50]
+            points = [tuple(map(float,r.split()[1:])) for r in rows]
+            for case in ("held", "cycle"):
+                for distance in (1.05, 2.0):
+                    for direction in ("enter", "exit"):
+                        scene = competing(points, distance)
+                        if direction == "enter":
+                            scene[:3] = [("clat",-401,0,0), *isolated[1:3]]
+                        else:
+                            scene[3:] = [("inr",-399,0,0), *isolated[4:]]
+                        folder = root/f"{case}-{seed}-{distance}-{direction}"
+                        row = compare(case,1,distance,direction,seed,scene)
+                        print(case,seed,distance,direction,*row)
+                        row = verify_competition(folder,row)
+                        assert row[9:11] == row[11:13]
+                        w.writerow([case,seed,distance,direction,*row])
+                        f.flush()
+
+
+if os.getenv("SUITE")=="concurrent":
+    concurrent()
+    raise SystemExit
 
 if os.getenv("SUITE")=="competition":
     competition()
