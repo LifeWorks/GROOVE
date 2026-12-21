@@ -27,6 +27,42 @@ pub(crate) struct BondChange {
 }
 
 impl Simulation<'_> {
+    // The point observable is the number of currently bound products.
+    // Several distinct reactions may contribute to one label.
+    fn point_label(&self, a: crate::Endpoint, b: crate::Endpoint) -> Option<&str> {
+        self.model
+            .rules
+            .pair
+            .as_ref()?
+            .lookup(
+                &self.particles[self.slot(a.particle)],
+                &self.particles[self.slot(b.particle)],
+            )?
+            .observable
+            .as_deref()
+    }
+
+    pub(crate) fn point_observables(&self) -> BTreeMap<&str, usize> {
+        let mut labels = BTreeMap::new();
+        if let Some(rules) = &self.model.rules.pair {
+            for rule in &rules.entries {
+                if let Some(label) = rule.observable.as_deref() {
+                    labels.insert(label, 0);
+                }
+            }
+        }
+        if !labels.is_empty() {
+            for &(a, b) in &self.complexes.dynamic_bonds {
+                if let Some(label) = self.point_label(a, b) {
+                    *labels.entry(label).or_default() += 1;
+                }
+            }
+        }
+        labels
+    }
+}
+
+impl Simulation<'_> {
     fn event_end(&self, e: crate::Endpoint) -> End {
         End {
             kind: self.particles[self.slot(e.particle)].kind,
@@ -115,6 +151,9 @@ impl EventTables {
         let mut labels = BTreeMap::new();
         if let Some(rules) = &sim.model.rules.pair {
             for rule in &rules.entries {
+                if let Some(label) = &rule.observable {
+                    labels.insert(label.clone(), 0);
+                }
                 let mut key = rule.reactants.map(|p| p.kind);
                 key.sort_unstable();
                 columns.insert(key, 0);
@@ -243,7 +282,14 @@ impl EventTables {
                 .assembly
                 .as_ref()
                 .and_then(|r| r.lookup(sim, [a, b]))
-                .and_then(|p| p.observable.as_ref())
+                .and_then(|p| p.observable.as_deref())
+                .or_else(|| {
+                    if self.labels.is_empty() {
+                        None
+                    } else {
+                        sim.point_label(a, b)
+                    }
+                })
             {
                 *self.labels.get_mut(label).expect("known observable") += 1;
             }

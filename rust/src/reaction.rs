@@ -574,6 +574,7 @@ impl PairRules {
 
 #[derive(Debug)]
 pub(crate) struct PairRule {
+    pub observable: Option<String>,
     pub reactants: [Pattern; 2],
     pub coupling: Option<Coupling>,
     pub kernel: crate::pair::Kernel,
@@ -703,8 +704,15 @@ impl PairRule {
         } else {
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };
+        let observable = fields.remove("observelabel");
+        if observable.as_deref().is_some_and(|s| {
+            s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
+        }) {
+            return Err("invalid point observable label".into());
+        }
         remaining(&fields)?;
         Ok(Self {
+            observable,
             reactants,
             coupling,
             kernel,

@@ -49,13 +49,15 @@ impl Simulation<'_> {
                     .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
                 let sym = usize::from(a == b);
                 let product = species + i;
+                let observed = u8::from(rule.observable.is_some());
+                let label = rule.observable.as_deref().unwrap_or("");
                 if back {
-                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n0 \n{i}")?;
+                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n{observed} {label}\n{i}")?;
                 } else {
                     let r = rule.kernel.radius();
                     writeln!(
                         out,
-                        "{id} {i} nonspecified\n1 {sym} 0 0\n0  {}",
+                        "{id} {i} nonspecified\n1 {sym} 0 0\n{observed} {label} {}",
                         rule.product
                     )?;
                     writeln!(out, "1 {i} 0 {} 1", rule.same_complex_radius)?;
@@ -278,7 +280,12 @@ impl Simulation<'_> {
             writeln!(out, "{types}{}", " 0".repeat(types))?;
         }
         let total = self.associations.total;
-        writeln!(out, "0\n#Observables\n0\n#counterArrays.NLoops .nCancels")?;
+        let observed = self.point_observables();
+        writeln!(out, "0\n#Observables\n{}", observed.len())?;
+        for (name, count) in observed {
+            writeln!(out, "{name} {count}")?;
+        }
+        writeln!(out, "#counterArrays.NLoops .nCancels")?;
         writeln!(out, "0 0 0 0 0 0 0 {total} 20")?;
         for row in 0..3 {
             let first = if row == self.model.serial_pair_dimension() {

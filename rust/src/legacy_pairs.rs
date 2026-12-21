@@ -123,12 +123,22 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 return Err("unsupported C++ pair reaction flags".into());
             }
             if back {
-                rows.expect("0")?;
+                if let Some(name) = &rule.observable {
+                    rows.expect(&format!("1 {name}"))?;
+                } else {
+                    rows.expect("0")?;
+                }
                 rows.expect(&i.to_string())?;
             } else {
-                let [observed, label] = rows.fields()?;
+                let (observed, label) = if let Some(name) = &rule.observable {
+                    let [flag, saved, product] = rows.fields()?;
+                    (flag == "1" && saved == name, product)
+                } else {
+                    let [flag, product] = rows.fields()?;
+                    (flag == "0", product)
+                };
                 let [reversible, reverse, coupled, _, _] = rows.fields()?;
-                if observed != "0"
+                if !observed
                     || label != rule.product
                     || reversible != "1"
                     || index(reverse)? != i
@@ -709,8 +719,6 @@ pub(super) fn import<'a>(
     }
     let points = Points::read(molecules, model, counts)?;
     points.groups(groups, model)?;
-    observables.expect("0")?;
-    observables.finish()?;
     let complexes = points.bonds(lists, model, rules)?;
     // An immediate export can contain the new rates and the preceding
     // step's survival data. All records must match one complete rate set.
@@ -752,6 +760,12 @@ pub(super) fn import<'a>(
         super::assembly::restore_ids(&mut sim, tail)?;
     }
     sim.validate_pairs()?;
+    let observed = sim.point_observables();
+    observables.expect(&observed.len().to_string())?;
+    for (name, count) in observed {
+        observables.expect(&format!("{name} {count}"))?;
+    }
+    observables.finish()?;
     Ok(sim)
 }
 

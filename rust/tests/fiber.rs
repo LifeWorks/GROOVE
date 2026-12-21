@@ -422,3 +422,59 @@ fn released_bulk_particle_can_bind_on_another_fiber() {
         sim = Simulation::restore(&model, file).unwrap();
     }
 }
+
+#[test]
+fn point_observe_labels_follow_release_and_recapture() {
+    let root = Path::new("tests/fixtures/fiber/competition");
+    let tmp = Temp::new();
+    for name in ["A.mol", "B.mol", "R.mol"] {
+        fs::copy(root.join(name), tmp.0.join(name)).unwrap();
+    }
+    for shared in [false, true] {
+        let source = fs::read_to_string(root.join("transfer.inp"))
+            .unwrap()
+            .replace("R(r!1).B(b!1)", "R(r!1).B(b!1)\n    observeLabel = right")
+            .replace(
+                "A(a!1).B(b!1)",
+                if shared {
+                    "A(a!1).B(b!1)\n    observeLabel = right"
+                } else {
+                    "A(a!1).B(b!1)\n    observeLabel = left"
+                },
+            );
+        fs::write(tmp.input(), source).unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 17, root.join("transfer.txt")).unwrap();
+        let dir = tmp.0.join(if shared { "shared" } else { "distinct" });
+        sim.run_to_with_cpp(3, &dir).unwrap();
+        let obs = fs::read_to_string(dir.join("observables_time.dat")).unwrap();
+        let mut lines = obs.lines();
+        let expected = if shared {
+            assert_eq!(lines.next(), Some("Time (s),right"));
+            vec!["0", "1", "0", "1"]
+        } else {
+            assert_eq!(lines.next(), Some("Time (s),left,right"));
+            vec!["1,0", "0,0", "0,1"]
+        };
+        assert_eq!(
+            lines
+                .map(|r| r.split_once(',').unwrap().1)
+                .collect::<Vec<_>>(),
+            expected
+        );
+        let file = dir.join("restart.dat");
+        let mut serial =
+            Simulation::import_cpp_with_rng(&model, &file, dir.join("rng_state")).unwrap();
+        serial.step().unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.snapshot(), serial.snapshot());
+        let restart = fs::read_to_string(&file).unwrap();
+        let wrong = restart.replace("\nright 1\n", "\nright 0\n");
+        assert_ne!(wrong, restart);
+        fs::write(&file, wrong).unwrap();
+        assert!(Simulation::import_cpp(&model, &file, 17).is_err());
+    }
+}
