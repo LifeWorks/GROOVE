@@ -3885,3 +3885,19 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/anchor_replay_referenc
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)" rust/pbs/serial_ci.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9da rust/pbs/archive_checks.pbs
 ```
+
+### Signed contact observations
+
+The [matrix](reports/9db/README.md) uses the 317103 reference binaries
+and inputs. Q is an available PBS queue. Use the original successful
+317163 for the parallel replay, or replace its ID after a fresh serial
+run completes. The final command compares the archived records on PBS.
+
+```bash
+python3 -B rust/reports/9db/check.py
+rev=fc2723ea1b7c86478d9a9ebc4ccbf4afe1bec646
+driver=6dcbcc83fd351c0eea8d78945e8242dbb1e09753
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",CONTACT_JOB=317103.bcm11 rust/pbs/contact_observables.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317163.bcm11 rust/pbs/gui_parallel.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9db rust/pbs/archive_checks.pbs
+```

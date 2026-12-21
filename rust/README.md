@@ -411,6 +411,14 @@ This sample combines 45 declarations into six bound products and one shared obse
 
 Use `observeLabel` for reversible point pairs and site networks to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. With no labels the writer creates an empty file. The serial writer includes the zero-time row for one label and omits it for multiple labels. A segment starting later includes the current counts at its first sample. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
 
+For a free-point contact that changes one state, `observeLabel` starts
+at zero. Each accepted forward event adds one. The reverse direction
+of a single `<->` subtracts one, so an initial reverse event yields −1.
+Two explicit `->` declarations each add one, even when the names match.
+These events create no bonds. The [signed contact checks](reports/9db/README.md)
+include both initial directions, shared names and native continuation.
+Use the original model and `restart.rsdat` to preserve these counters.
+
 ### Historical inputs with no copy count
 
 The two `parms_kd100_*.inp` examples in the cooperative flat model directory omit the initial population. Use `--inspect` to identify the missing name. Supply its exact case and a positive count with `--legacy-copies`. The following uses 100 for a short test. Select the intended population for a new simulation.

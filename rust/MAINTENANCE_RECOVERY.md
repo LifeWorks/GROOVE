@@ -70,13 +70,13 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 11:23 CST，`rust-rewrite`，`40a29b645f46f34ff28bdeda9ca5f2e74eb05be2` |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 12:10 CST，`rust-rewrite`，求解器 fc2723ea1b7c86478d9a9ebc4ccbf4afe1bec646，后续 0bf1be6 收紧重放测试 |
 | 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
-| 已完成任务及仍有差异的测试 | [9cx](reports/9cx/README.md) 的 144 行、432 个并行段和 [9cw](reports/9cw/README.md) 已通过 317111 原始产物复核。#126、#130、#131 仍有参考差异。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317103 至 317109 及 317111 均完成。收尾时再查 qstat。 |
+| 已完成任务及仍有差异的测试 | [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放及 [9db](reports/9db/README.md) 接触计数均已复核。#126、#130、#131 仍有参考差异。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317160、317161、317163 至 317167 均完成。收尾时再查 qstat。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 12 月 21 日 11:21 CST 首次远端备份 e051833e253c76fa220a9a1898a35bf65f766f59 已核对，后续提交需再次推送。 |
-| 维护后第一项任务及可直接重跑的命令 | O01 亲本生成与转移表交换，见 [9cx 恢复点](STATUS.md#9cx-恢复点)。已有对照可运行 `python3 -B rust/reports/9cx/check.py`。 |
+| 远端分支是否已核对、备份时间 | 12 月 21 日 12:07 CST 核对 0bf1be67493c4da2db13fd3f0bf1591c302231b8，GitHub 50865518179 成功。后续提交需再次推送。 |
+| 维护后第一项任务及可直接重跑的命令 | I05 追加后恢复 #139，见 [9db 恢复点](STATUS.md#9db-恢复点)。已有对照可运行 `python3 -B rust/reports/9db/check.py`。 |
 
 ## 维护前操作清单
 

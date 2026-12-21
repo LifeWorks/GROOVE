@@ -22,9 +22,9 @@
 | I01 | 命令行、串行执行和调度 | 🟡 部分支持 | 4 | [cli](src/cli.rs)、[simulation](src/simulation.rs)、[output](src/output.rs) | [schedule.rs](tests/schedule.rs) | 原命令行开关、调度与续跑有测试。旧串行存档使用显式导入，MPI 不从原进程文件自动恢复 |
 | I02 | 数组、布尔、注释和输入段 | ✅ 指定范围通过 | 3 | [input](src/input.rs) | [serial.rs](tests/serial.rs) | 保留错误分隔符拒绝测试 |
 | I03 | 模型、模板与 BNGL 语法 | 🟡 部分支持 | 11 | [input](src/input.rs)、[reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [inventory.rs](tests/inventory.rs) | 13 个默认例外已分为 5 个备份、6 个需要显式参数和 2 个有明确阻因的输入 |
-| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争、24 组状态相关种群原生续跑通过，第一步诊断参考双向交换通过。新增游离点单向和可逆接触切换 |
+| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争、24 组状态相关种群原生续跑通过，第一步诊断参考双向交换通过。新增游离点单向和可逆接触切换及方向计数 |
 | I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加、盒内与球内双位点两轮追加共 48 组通过，宏观与内禀速率交替更新 48 组通过 |
-| I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[reaction](src/reaction.rs)、[events](src/events.rs)、[output](src/output.rs) | [README.md](reports/9cf/README.md) | 点反应和多位点标签，24 组点反应对照通过，独立状态标签 32 组和并行续跑 18 组通过，GUI 反应声明标签及无标签对照通过 |
+| I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[reaction](src/reaction.rs)、[events](src/events.rs)、[output](src/output.rs) | [README.md](reports/9cf/README.md) | 点反应和多位点标签，24 组点反应对照通过，独立状态标签 32 组和并行续跑 18 组通过，GUI 声明标签及 80 组接触净计数通过，11 组原版差异见 9db |
 | I07 | 初始化、形状、体积排除 | 🟢 待扩大验证 | 10 | [placement](src/placement.rs)、[coordinates](src/coordinates.rs)、[spatial](src/spatial.rs) | [README.md](reports/9cs/README.md) | 三类点和两种接触半径换序的 48 组初始化与 C++ 一致。继续覆盖混合形状 |
 | M01 | GSL MT19937 序列和状态 | ✅ 指定范围通过 | 2 | [gsl](src/gsl.rs) | [gsl.rs](tests/gsl.rs) | GSL 文件本身无法验证迭代号，须配套保存 |
 | M02 | 向量、矩阵、旋转及特殊函数 | 🟢 待扩大验证 | 13 | [math](src/math.rs)、[angles](src/angles.rs)、[rigid](src/rigid.rs)、[pair](src/pair.rs) | [assembly.rs](tests/assembly.rs) | 数值边界和全部旧数学接口仍需审查 |
@@ -41,12 +41,12 @@
 | R04 | 多重接触、条件选择及环化 | 🟢 待扩大验证 | 9 | [selection](src/selection.rs)、[binding](src/binding.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [passed.txt](reports/9cs/passed.txt) | 正反方向的条件组合、开环、竞争和双环释放通过。继续覆盖多环同时打开 |
 | R05 | 结合几何和守恒检查 | 🟢 待扩大验证 | 30 | [angles](src/angles.rs)、[rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [passed.txt](reports/9cs/passed.txt) | 退化模板、投影拒绝回滚、双向结合和球面旋转通过。继续扩大多体几何范围 |
 | R06 | 显式解离与拓扑变化 | 🟢 待扩大验证 | 2 | [binding](src/binding.rs)、[topology](src/topology.rs)、[assembly](src/assembly.rs) | [complexes.rs](tests/complexes.rs) | 扩大多环自然断裂与恢复样本 |
-| R07 | 体相、膜及球面状态转变 | 🟡 部分支持 | 8 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [coupled.rs](tests/coupled.rs) | 双位点自由及催化切换、串行交换通过，盒内及球内同一步激活并结合 13 组通过，双位点种群对照常规参考匹配 13/24，诊断副本 24/24。游离点接触切换和重试共 144 组通过，参考差异见 9cx |
+| R07 | 体相、膜及球面状态转变 | 🟡 部分支持 | 8 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [coupled.rs](tests/coupled.rs) | 双位点自由及催化切换、串行交换通过，盒内及球内同一步激活并结合 13 组通过，双位点种群对照常规参考匹配 13/24，诊断副本 24/24。游离点接触切换和重试共 144 组通过，方向计数及参考差异见 9cx、9db |
 | R08 | 有限隐式膜和可逆附着 | 🟡 部分支持 | 12 | [implicit](src/implicit.rs)、[reservoir](src/reservoir.rs)、[pair/surface](src/pair/surface.rs) | [surface.rs](tests/surface.rs) | 继续验证多类载体、长时解离、复杂曲面及几何限制 |
 | R09 | 源、汇、槽位压缩与再生成 | 🟢 待扩大验证 | 8 | [simulation/population](src/simulation/population.rs)、[assembly/population](src/assembly/population.rs)、[turnover](src/turnover.rs) | [turnover.rs](tests/turnover.rs) | 独立亲本生成的 13 次事件、空间归属和分块续跑通过。持续核验混合模板和抽样顺序 |
 | R10 | 结构重叠与立体排除 | 🟡 部分支持 | 6 | [assembly](src/assembly.rs)、[spatial](src/spatial.rs) | [README.md](reports/16a045d51067/README.md) | 扩充高密度多体和复合边界下的排除检查 |
 | R11 | 复合体碰撞扫掠和重试 | 🟢 待扩大验证 | 9 | [assembly/cluster](src/assembly/cluster.rs)、[rigid](src/rigid.rs) | [README.md](reports/9cs/README.md) | 显式膜和球面 51 组、密集簇 32 组、显式膜自然回退 9 组通过。#114 多锚点回滚和双环释放加入回归，待扩展球面自然回退 |
-| O01 | 串行存档与转换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | [README.md](reports/567d38852001/README.md) | v24 至 v29 已有原生恢复证据，9cy 的 221 行 GUI 对照、30 组独立移除续跑和 132 对编号与随机状态通过。缺少 RX1 时无法还原已删除粒子的身份，多锚点未闭合边历史需原生存档 |
+| O01 | 串行存档与转换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | [README.md](reports/567d38852001/README.md) | v24 至 v31 已有原生恢复证据，9cy 的 221 行 GUI 对照、30 组独立移除续跑和 132 对编号与随机状态通过。缺少 RX1 时无法还原已删除粒子的身份，多锚点未闭合边历史需原生存档 |
 | O02 | 组分、二聚体和复合体统计 | 🟢 待扩大验证 | 8 | [output](src/output.rs)、[bonded](src/bonded.rs) | [bonded.rs](tests/bonded.rs) | 核对历史文件的计数列和空系统输出 |
 | O03 | 事件、键计数和转移矩阵 | 🟢 待扩大验证 | 8 | [events](src/events.rs)、[transitions](src/transitions.rs) | [bond_events.rs](tests/bond_events.rs) | 核对事件计数溢出、稀少转移和末帧时间 |
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | GUI 盒形和球形自由运动、50 项表单、17 组反应和 83 个并行段、PDB 转换、Octave 三个旋转函数、368 个分段 PSF 及 358 份旧轨迹导入通过。继续验证反应事件与旧格式消费者 |

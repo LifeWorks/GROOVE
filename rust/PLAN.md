@@ -144,8 +144,10 @@ independent parent creation, recorded point transitions and identity after
 removal on e72f9ea. [Legacy XYZ](reports/9cz/README.md) adds a
 model-checked importer for #7 and #8 with 358 trajectory checks.
 Retain [serial CI and exact PBS replays](reports/9da/README.md) for #137 and #138.
-Next, extend I04, I06 and R07 to signed contact-switch observables,
-including native continuations and deterministic parallel output.
+[Signed contact observables](reports/9db/README.md) cover 80 native
+continuations and 240 deterministic parallel segments for I04, I06 and
+R07. Next, fix I05 parent restoration after a contact addition (#139),
+exercise repeated rate changes and extend I06 population labels.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 
