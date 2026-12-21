@@ -176,13 +176,57 @@ def competing(points, distance):
     return group("clat",(445,0,0),0)+group("inr",(0,0,0),24)
 
 
+def verify_competition(folder, row):
+    """Keep exact flags and measure every rounded coordinate on each path."""
+    assert row[1] == row[3] == "-" and row[4] == 1, (folder, row)
+
+    def frames(path, start):
+        lines = (path/"trajectory.xyz").read_text().splitlines()
+        assert len(lines) % 50 == 0
+        blocks = [lines[i:i+50] for i in range(0, len(lines), 50)]
+        if len(blocks) == 12-start and blocks[-1] == blocks[-2]:
+            blocks.pop()
+        assert len(blocks) == 11-start
+        for step, block in enumerate(blocks, start):
+            assert int(block[0]) == 48 and block[1] == f"iteration: {step}"
+        return [line.split() for block in blocks for line in block[2:]]
+
+    def counts(path):
+        with (path/"copy_numbers_time.dat").open() as f:
+            _, *values = csv.reader(f)
+        return [r[1:] for r in values]
+
+    expected = frames(folder/"rs", 0)
+    populations = counts(folder/"rs")
+    deltas = []
+    for name, rng, start in (("DATA", ".", 0), ("import", "import", 3), ("back/DATA", "back", 4)):
+        actual = frames(folder/name, start)
+        ref = expected[48*start:]
+        assert len(actual) == len(ref)
+        assert all(a[0] == b[0] and len(a) == len(b) == 4 for a,b in zip(actual,ref))
+        delta = max(abs(float(x)-float(y)) for a,b in zip(actual,ref) for x,y in zip(a[1:],b[1:]))
+        assert delta <= 1.000001e-6, (folder, name, delta)
+        values = counts(folder/name)
+        target = populations[3:] if start else populations
+        assert values == target or values == target + [target[-1]]
+        for i in range(4 if start else 1,11):
+            file = f"RESTARTS/rng_state{i}"
+            assert (folder/rng/file).read_bytes()[:4996] == (folder/"rs"/file).read_bytes()[:4996]
+        deltas.append(f"{delta:.9g}")
+    if row[0] != "same":
+        assert any(float(d) for d in deltas)
+        row[0] = "rounding"
+    return [*row, *deltas]
+
+
 def competition():
     with (root/"competition.tsv").open("w") as f:
         w=csv.writer(f,delimiter="\t",lineterminator="\n")
-        w.writerow("case seed distance result count xyz rng native from_cpp to_cpp outside inside".split())
+        w.writerow("case seed distance result count xyz rng native from_cpp to_cpp outside inside fresh_delta import_delta return_delta".split())
         for seed in (1,17,123,832):
             isolated=[(name,x,y,0) for name,x in (("clat",445),("inr",0)) for y in (-60,0,60)]
-            compare("held",1,"cal",seed=seed,scene=isolated)
+            control=compare("held",1,"cal",seed=seed,scene=isolated)
+            assert control == ["same","-","-","-",1,1,1], control
             base=root/f"held-{seed}-cal"
             rows=(base/"DATA/trajectory.xyz").read_text().splitlines()[2:50]
             points=[tuple(map(float,r.split()[1:])) for r in rows]
@@ -190,6 +234,7 @@ def competition():
                 for distance in (1.05,1.5,2.0):
                     scene=competing(points,distance)
                     row=compare(case,1,distance,seed=seed,scene=scene)
+                    row=verify_competition(root/f"{case}-{seed}-{distance}",row)
                     print(case,seed,distance,*row)
                     w.writerow([case,seed,distance,*row])
                     f.flush()
