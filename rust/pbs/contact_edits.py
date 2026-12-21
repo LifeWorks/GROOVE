@@ -81,20 +81,28 @@ def prepare(folder):
 
 
 def compare_state(a, b):
-    # The original serial parent can have slightly different coordinates.
-    # All discrete fields, site offsets, tables and random words must agree.
+    # A different final coordinate bit can propagate into a later
+    # encounter. Compare centers and the two floating history fields,
+    # preserving the complete channel, endpoint and clock records.
     x, y = [(f/rst).read_text().splitlines() for f in (a, b)]
     assert x[0].split()[:2] == y[0].split()[:2] and x[1:3] == y[1:3]
     count = int(x[1].split()[2])
-    assert x[3+count:] == y[3+count:]
+    assert len(x) == len(y)
+    version = int(x[0].split()[1])
+    assert version in (31,35)
+    offset = 3 + count + int(x[1].split()[5]) + int(version==35)
+    assert x[3+count:offset+1] == y[3+count:offset+1]
+    stop = offset + 1 + int(x[offset])
+    assert x[stop:] == y[stop:]
     err = 0.
-    for i in range(3, 3+count):
-        s, t = x[i].split(), y[i].split()
-        assert s[:2]+s[5:] == t[:2]+t[5:]
-        for u,v in zip(s[2:5], t[2:5]):
-            delta = abs(float(u)-float(v))
-            assert delta <= 1e-11
-            err = max(delta, err)
+    for first, last, col in [(3,3+count,2), (offset+1,stop,3)]:
+        for i in range(first,last):
+            s,t = x[i].split(),y[i].split()
+            assert len(s) == len(t) and s[:col]+s[5:] == t[:col]+t[5:]
+            for u,v in zip(s[col:5],t[col:5]):
+                delta = abs(float(u)-float(v))
+                assert delta <= 1e-13, (a,b,i,u,v)
+                err = max(delta,err)
     for name in [obs, cn, tr, 'final_coords.xyz', 'bound_pair_time.dat', 'trajectory.xyz']:
         assert (a/name).read_bytes() == (b/name).read_bytes(), (a,b,name)
     return err
