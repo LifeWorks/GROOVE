@@ -160,9 +160,9 @@ impl Model {
         if (!network && (a.local || a.reservoir.is_some()))
             || (self.sphere_radius().is_some()
                 && !self.rotating_sphere()
-                && !self.fixed_two_site_bulk())
+                && !self.fixed_bulk_assembly())
             || (self.compartment.is_some() && !transmission)
-            || (self.before_add.is_some() && !self.fixed_two_site_bulk())
+            || (self.before_add.is_some() && !self.fixed_bulk_assembly())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap
                 && !(multi || indirect || bulk || explicit || self.rotating_sphere()))

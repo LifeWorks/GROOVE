@@ -259,3 +259,132 @@ fn replacement_births_cannot_reconstruct_survivor_ids_from_the_population() {
         }
     }
 }
+
+#[test]
+fn append_wide_competitors_across_two_native_and_serial_restarts() {
+    fn check_serial(a: &Simulation<'_>, b: &Simulation<'_>) {
+        // C++ stores absolute site coordinates. Subtracting the center can
+        // round an offset. Require exact states, clocks, IDs, bonds and RNG.
+        let (left, right) = (a.snapshot(), b.snapshot());
+        let mut x = left.lines().skip(1);
+        let mut y = right.lines().skip(1);
+        assert_eq!(x.next(), y.next());
+        assert_eq!(x.next(), y.next());
+        for sites in [2, 2, 2, 4, 4, 7, 7] {
+            let mut u = x.next().unwrap().split_whitespace();
+            let mut v = y.next().unwrap().split_whitespace();
+            assert_eq!(u.next(), v.next());
+            assert_eq!(u.next(), v.next());
+            for _ in 0..3 * (1 + sites) {
+                let l = u.next().unwrap().parse::<f64>().unwrap();
+                let r = v.next().unwrap().parse::<f64>().unwrap();
+                assert!((l - r).abs() < 1e-12, "{l} {r}");
+            }
+            assert!(u.eq(v));
+        }
+        assert!(x.eq(y));
+    }
+    for sphere in [false, true] {
+        let tmp = Temp::case("hetTrimer");
+        let mut text = include_str!("../fixtures/trimers/shared-cycle.inp")
+            .replace("offRatekb = 1e9", "offRatekb = 0");
+        if sphere {
+            text = text.replace(
+                "WaterBox = [321.47, 321.47, 321.47]",
+                "isSphere = true\n    sphereR = 25",
+            );
+        }
+        fs::write(tmp.input(), &text).unwrap();
+        let (_, tail) = text.split_once("    A(a1) + B").unwrap();
+        let mol = fs::read_to_string(tmp.0.join("B.mol")).unwrap();
+        let d = tmp.0.join("D.inp");
+        let e = tmp.0.join("E.inp");
+        for (kind, more, file) in [
+            ("D", "", &d),
+            ("E", "i 0.2 0.3 0.4\nj 0.4 0.3 0.2\nk 0.1 0.3 0.4\n", &e),
+        ] {
+            let extra = format!("x 0.15 0.10 0.05\ny -0.1 0.2 -0.2\n{more}# bonds");
+            let template = mol
+                .replace("Name = B", &format!("Name = {kind}"))
+                .replace("# bonds", &extra);
+            fs::write(
+                tmp.0.join(format!("{kind}.mol")),
+                template + "\nstate = x~U~P\nstate = y~U~P\n",
+            )
+            .unwrap();
+            let rule = format!("start molecules\n {kind} : 2(x~U,y~P)\nend molecules\nstart reactions\n    A(a1) + B{tail}")
+                .replace("B(", &format!("{kind}("))
+                .replace("b2)", "b2,x~P,y~P)").replace("b2!1)", "b2!1,x~P,y~P)")
+                .replace("end reactions",&format!("{kind}(x~U) -> {kind}(x~P)\n    rate = 1e10\nend reactions"));
+            fs::write(file, rule).unwrap();
+        }
+        let base = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let once = Model::load_with_add(tmp.input(), &d)
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let twice = Model::load_with_additions(tmp.input(), &[&d, &e])
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut parent =
+            Simulation::with_coordinates(&base, 123, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let start = tmp.0.join("parent");
+        parent.run_to_with_cpp(1, &start).unwrap();
+        assert_eq!(parent.links().count(), 1);
+        let mut first = Simulation::restore(&once, start.join("restart.rsdat")).unwrap();
+        let mut both = Simulation::restore(&twice, start.join("restart.rsdat")).unwrap();
+        let file = tmp.0.join("first.rsdat");
+        fs::write(&file, first.snapshot()).unwrap();
+        assert_eq!(
+            Simulation::restore(&twice, &file).unwrap().snapshot(),
+            both.snapshot()
+        );
+        let mut from_cpp = Simulation::import_cpp_with_rng(
+            &twice,
+            start.join("restart.dat"),
+            start.join("rng_state"),
+        )
+        .unwrap();
+        for _ in 1..5 {
+            both.step().unwrap();
+            from_cpp.step().unwrap();
+            check_serial(&from_cpp, &both);
+        }
+        let intermediate = tmp.0.join("between");
+        first.run_to_with_cpp(3, &intermediate).unwrap();
+        let mut resumed = Simulation::restore(&twice, intermediate.join("restart.rsdat")).unwrap();
+        let mut returned = Simulation::import_cpp_with_rng(
+            &twice,
+            intermediate.join("restart.dat"),
+            intermediate.join("rng_state"),
+        )
+        .unwrap();
+        assert_eq!(resumed.population(), 7);
+        for _ in 3..6 {
+            resumed.step().unwrap();
+            returned.step().unwrap();
+            check_serial(&returned, &resumed);
+            assert_eq!(resumed.links().count(), 1);
+        }
+        let out = tmp.0.join("out");
+        resumed.run_to_with_cpp(8, &out).unwrap();
+        assert_eq!(
+            Simulation::restore(&twice, out.join("restart.rsdat"))
+                .unwrap()
+                .snapshot(),
+            resumed.snapshot()
+        );
+        assert!(Simulation::restore(&once, out.join("restart.rsdat")).is_err());
+        let mut last =
+            Simulation::import_cpp_with_rng(&twice, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        resumed.step().unwrap();
+        last.step().unwrap();
+        check_serial(&last, &resumed);
+    }
+}

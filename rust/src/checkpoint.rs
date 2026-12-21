@@ -461,7 +461,11 @@ impl<'a> Simulation<'a> {
             self.sites.transitions = tables;
         }
         if let Some(rule) = &model.assembly {
-            self.sites.order.resize(count, vec![0, 1]);
+            self.sites.order.extend(
+                self.particles[old..]
+                    .iter()
+                    .map(|p| (0..p.offsets.len()).collect::<Vec<_>>()),
+            );
             let mut fixed = vec![false; count];
             fixed[..old].fill(true);
             self.separate_sites(rule, &fixed, old)?;
@@ -503,11 +507,12 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
-        // Point additions can enable new contact channels, observable
-        // columns or transition tables. Decode the actual writer's layout
-        // before introducing the extra templates and their clocks.
+        // An added type may introduce wider bodies, new contact channels,
+        // observable columns or transition tables. Decode the writer's
+        // layout before introducing new templates and their clocks.
         if model.rules.pair.is_some()
-            || (model.fixed_two_site_bulk() && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6"))
+            || (model.fixed_bulk_assembly()
+                && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7"))
         {
             if let Some(parent) = &model.before_add {
                 let saved = body

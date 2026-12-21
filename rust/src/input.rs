@@ -944,7 +944,7 @@ impl Model {
             model = if !extra.molecules.is_empty() {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
-                } else if model.fixed_two_site_bulk() {
+                } else if model.fixed_bulk_assembly() {
                     Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else {
                     Self::extend_surface(model, file.as_ref(), rows.clone(), extra, &raw)?
@@ -959,7 +959,7 @@ impl Model {
     }
 
     /// Apply a schedule, replace rates of reversible point pairs
-    /// or add bulk points, soluble two-site bodies or a second surface rod type.
+    /// or add bulk points, soluble multi-site bodies or a second surface rod type.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
@@ -1199,7 +1199,7 @@ impl Model {
             let t = Template::parse(name, &count, &text, true, false, None)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.copies == 0
-                || t.sites.len() != 2
+                || !(2..=64).contains(&t.sites.len())
                 || t.fiber
                 || t.planar
                 || t.d
@@ -1207,7 +1207,7 @@ impl Model {
                     .chain(&t.dr)
                     .any(|d| !(2. * base.dt * d).is_finite())
             {
-                return Err("expected a populated two-site bulk body".into());
+                return Err("expected a populated rigid bulk body with 2 to 64 sites".into());
             }
             templates.push(t);
         }
@@ -1223,7 +1223,22 @@ impl Model {
                 labels,
             )
         };
-        let new = compile(extra.reactions.clone(), BTreeMap::new())?;
+        let volume = match base.radius {
+            Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
+            None => base.size.iter().product(),
+        };
+        let mut additions = extra.reactions.clone();
+        let mut labels = BTreeMap::new();
+        let added_rules =
+            Self::body_switches(&mut additions, &templates, base.dt, volume, &mut labels)?;
+        if added_rules
+            .changes
+            .iter()
+            .any(|c| c.from.kind < base.templates.len())
+        {
+            return Err("added state changes require a new type".into());
+        }
+        let new = compile(additions, labels)?;
         if new
             .products
             .iter()
@@ -1234,16 +1249,7 @@ impl Model {
         rows.extend(extra.reactions);
         let mut products = rows.clone();
         let mut labels = BTreeMap::new();
-        let rules = Self::body_switches(
-            &mut products,
-            &templates,
-            base.dt,
-            match base.radius {
-                Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
-                None => base.size.iter().product(),
-            },
-            &mut labels,
-        )?;
+        let rules = Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
         let assembly = compile(products, labels)?;
         if base.radius.is_some() {
             Self::check_sphere_assembly(&assembly, &templates, base.size[0])?;
@@ -1810,9 +1816,10 @@ impl Model {
         self.sphere_radius().is_none() && self.fixed_two_site_bulk()
     }
     pub(crate) fn fixed_two_site_bulk(&self) -> bool {
-        self.templates
-            .iter()
-            .all(|t| t.sites.len() == 2 && !t.planar && !t.implicit)
+        self.fixed_bulk_assembly() && self.templates.iter().all(|t| t.sites.len() == 2)
+    }
+    pub(crate) fn fixed_bulk_assembly(&self) -> bool {
+        self.templates.iter().all(|t| !t.planar && !t.implicit)
             && self
                 .assembly
                 .as_ref()
@@ -1949,7 +1956,7 @@ impl Model {
             return Err("--serial-neighbors requires point pairs or a rigid assembly".into());
         }
         if !self.serial_neighbors {
-            if self.rules.pair.is_some() || self.fixed_two_site_bulk() {
+            if self.rules.pair.is_some() || self.fixed_bulk_assembly() {
                 if let Some(parent) = self.before_add.take() {
                     self.before_add = Some(Box::new(parent.with_serial_neighbors()?));
                 }
