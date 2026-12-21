@@ -1235,3 +1235,34 @@ fn merge_spatial_changes_across_sparse_restarted_frames() {
     bad(&dir, &args);
     bad(&dir, &["changes", "--ranks", "1", "."]);
 }
+
+#[test]
+fn observations_allow_negative_rank_contributions_and_signed_restart_rows() {
+    let dir = Temp::new();
+    let left = "Time (s),net,edits\n0,0,1\n1,-2,3\n1,-1,4\n";
+    let right = "Time (s),net,edits\n0,0,0\n1,1,3\n1,1,-2\n";
+    let joint = "Time (s),net,edits\n0,0,1\n1,-1,6\n1,0,2\n";
+    fs::write(dir.0.join("left"), left).unwrap();
+    fs::write(dir.0.join("right"), right).unwrap();
+    assert_eq!(ok(&dir, &["observables", "left", "right"]), joint);
+    assert_eq!(
+        ok(&dir, &["observables", "--column", "net", "right", "left"]),
+        "Time (s),net\n0,0\n1,-1\n1,0\n"
+    );
+    bad(&dir, &["counts", "left", "right"]);
+    fs::write(dir.0.join("after"), "Time (s),net,edits\n1,-1,4\n2,-3,6\n").unwrap();
+    assert_eq!(
+        ok(&dir, &["join", "observables", "left", "after"]),
+        format!("{left}2,-3,6\n")
+    );
+    bad(&dir, &["join", "observables", "right", "after"]);
+    bad(&dir, &["join", "counts", "left", "after"]);
+    for row in ["0,0", "0,1.5,2", "1,-1,3", "0,-1,3,7"] {
+        fs::write(
+            dir.0.join("after"),
+            format!("Time (s),net,edits\n{row}\n1,1,1\n1,1,1\n"),
+        )
+        .unwrap();
+        bad(&dir, &["observables", "left", "after"]);
+    }
+}

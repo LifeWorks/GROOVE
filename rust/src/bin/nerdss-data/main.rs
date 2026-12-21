@@ -13,6 +13,7 @@ use std::{
 };
 
 const HELP: &str = "nerdss-data counts [--column NAME]... FILE...
+nerdss-data observables [--column NAME]... FILE...
 nerdss-data histogram [--composition [LABEL:]TYPE=N[,TYPE=N...]]... FILE...
 nerdss-data clusters --type TYPE FILE...
 nerdss-data domains --ranks N DIR
@@ -23,7 +24,7 @@ nerdss-data legacy-xyz --model INPUT --counts TABLE [--restart-step ITER] TRAJEC
 nerdss-data xyz-pdb --model INPUT --step ITER TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
 nerdss-data merge-cif --ranks N --step ITER PDB_DIR
-nerdss-data join counts|histogram|xyz FIRST NEXT [MORE...]
+nerdss-data join counts|observables|histogram|xyz FIRST NEXT [MORE...]
 Label each composition when selecting several in the same table.
 Use join for consecutive segments with a shared endpoint.
 Other table commands combine simultaneous observations from different ranks.
@@ -76,7 +77,7 @@ fn run() -> Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     match mode.as_str() {
         "-h" | "--help" => writeln!(out, "{HELP}")?,
-        "counts" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
+        "counts" | "observables" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
         "domains" | "changes" => domains::run(mode, args, &mut out)?,
         "mpi-wire" => mpi_wire(args, &mut out)?,
         "join" => join::run(args, &mut out)?,

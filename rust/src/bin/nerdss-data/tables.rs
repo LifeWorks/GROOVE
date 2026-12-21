@@ -5,7 +5,7 @@ type Frame = BTreeMap<Composition, u64>;
 
 pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<()> {
     let flag = match mode {
-        "counts" => "--column",
+        "counts" | "observables" => "--column",
         "histogram" => "--composition",
         "clusters" => "--type",
         _ => return Err(HELP.into()),
@@ -24,7 +24,8 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<(
         paths = tail;
     }
     match (mode, selections.as_slice()) {
-        ("counts", columns) => counts(inputs(paths)?, columns, out),
+        ("counts", columns) => counts::<u64>(inputs(paths)?, columns, out),
+        ("observables", columns) => counts::<i128>(inputs(paths)?, columns, out),
         ("histogram", []) => histograms(inputs(paths)?, View::All, out),
         ("histogram", specs) => {
             let mut queries = Vec::new();
@@ -101,7 +102,29 @@ impl Clock {
     }
 }
 
-pub(super) fn add_row(file: &Input, row: &str, stamp: &str, totals: &mut [u64]) -> Result<()> {
+// Copy counts and XYZ validation use unsigned integers. A rank can
+// contribute negative observations even when the merged sum is positive.
+pub(super) trait Count: std::str::FromStr + std::fmt::Display + Default + Copy {
+    fn accumulate(&mut self, n: Self) -> Result<()>;
+}
+impl Count for u64 {
+    fn accumulate(&mut self, n: Self) -> Result<()> {
+        add(self, n)
+    }
+}
+impl Count for i128 {
+    fn accumulate(&mut self, n: Self) -> Result<()> {
+        *self = self.checked_add(n).ok_or("observable total out of range")?;
+        Ok(())
+    }
+}
+
+pub(super) fn add_row<T: Count>(
+    file: &Input,
+    row: &str,
+    stamp: &str,
+    totals: &mut [T],
+) -> Result<()> {
     let mut columns = row.split(',');
     if columns.next() != Some(stamp) {
         return Err(file.error("timestamp mismatch").into());
@@ -111,7 +134,7 @@ pub(super) fn add_row(file: &Input, row: &str, stamp: &str, totals: &mut [u64]) 
             .next()
             .and_then(|x| x.parse().ok())
             .ok_or_else(|| file.error("missing or invalid count"))?;
-        add(c, n)?;
+        c.accumulate(n)?;
     }
     if columns.next().is_some() {
         return Err(file.error("extra column").into());
@@ -127,7 +150,7 @@ pub(super) fn count_fields(header: &str) -> Result<Vec<&str>> {
     Ok(fields)
 }
 
-fn counts(mut files: Vec<Input>, columns: &[&str], out: &mut impl Write) -> Result<()> {
+fn counts<T: Count>(mut files: Vec<Input>, columns: &[&str], out: &mut impl Write) -> Result<()> {
     let mut pending = vec![None; files.len()];
     let headers = next_rows(&mut files, &mut pending)?.ok_or("empty count table")?;
     let header = &headers[0];
@@ -160,7 +183,7 @@ fn counts(mut files: Vec<Input>, columns: &[&str], out: &mut impl Write) -> Resu
     while let Some(rows) = next_rows(&mut files, &mut pending)? {
         let stamp = rows[0].split(',').next().unwrap();
         clock.advance(stamp)?;
-        let mut totals = vec![0; fields.len() - 1];
+        let mut totals = vec![T::default(); fields.len() - 1];
         for (file, row) in files.iter().zip(&rows) {
             add_row(file, row, stamp, &mut totals)?;
         }

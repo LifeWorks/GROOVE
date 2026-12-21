@@ -4,14 +4,19 @@ use super::{coordinates, inputs, tables, Input, Result, Write, HELP};
 
 pub(super) fn run(args: &[String], out: &mut impl Write) -> Result<()> {
     let (mode, paths) = args.split_first().ok_or(HELP)?;
-    if paths.len() < 2 || !matches!(mode.as_str(), "counts" | "histogram" | "xyz") {
+    if paths.len() < 2
+        || !matches!(
+            mode.as_str(),
+            "counts" | "observables" | "histogram" | "xyz"
+        )
+    {
         return Err(HELP.into());
     }
     let mut header = None;
     let mut previous = String::new();
     for (index, mut file) in inputs(paths)?.into_iter().enumerate() {
         let mut columns = 0;
-        if mode == "counts" {
+        if mode == "counts" || mode == "observables" {
             let row = file.next()?.ok_or("empty count table")?;
             columns = tables::count_fields(&row)?.len() - 1;
             if let Some(expected) = &header {
@@ -62,10 +67,14 @@ impl Segment {
         };
         let mut text = format!("{line}\n");
         match mode {
-            "counts" => {
+            "counts" | "observables" => {
                 let stamp = line.split(',').next().unwrap();
                 self.clock.advance(stamp)?;
-                tables::add_row(file, &line, stamp, &mut vec![0; columns])?;
+                if mode == "observables" {
+                    tables::add_row(file, &line, stamp, &mut vec![0i128; columns])?;
+                } else {
+                    tables::add_row(file, &line, stamp, &mut vec![0u64; columns])?;
+                }
             }
             "histogram" => {
                 let stamp = line
