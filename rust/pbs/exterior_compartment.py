@@ -68,8 +68,8 @@ def verify_crossing(folder, row):
     return [*row,f"{delta:.9g}",*radii]
 
 
-def compare(case, both, x, crossing=None):
-    folder = root/f"{case}-{crossing or both}-{x}"
+def compare(case, both, x, crossing=None, seed=123, scene=None):
+    folder = root/f"{case}-{seed if scene else crossing or both}-{x}"
     folder.mkdir()
     shutil.copy(templates/"clat.mol", folder)
     second = (templates/"clatComp.mol").read_text().replace("clatComp","inr")
@@ -82,7 +82,10 @@ def compare(case, both, x, crossing=None):
     header, rules = "\n".join(lines).split("    ### Clathrin reactions inside")
     rules = rules.split("\n",1)[1].split("end reactions")[0]
     header = header.replace("start parameters","start parameters\n    RNGwrite = 1")
-    if crossing:
+    if scene:
+        header = header.replace("clat : 0","clat : 3").replace("inr : 2","inr : 3")
+        points = scene
+    elif crossing:
         header = header.replace("clat : 0","clat : 1").replace("inr : 2","inr : 1")
         header = header.replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.09")
         if crossing=="enter":
@@ -99,7 +102,7 @@ def compare(case, both, x, crossing=None):
     (folder/"coords").write_text("".join(
         f"ATOM  {i:5d} COM  {name:4} {i:4d}    {a:8.3f}{b:8.3f}{c:8.3f}\n"
         for i,(name,a,b,c) in enumerate(points,1)))
-    args = ["-f","model.inp","-s","123","-c","coords"]
+    args = ["-f","model.inp","-s",str(seed),"-c","coords"]
     for name,cmd in [("cpp",[cpp,*args]),("rust",[rust,*args,"--out","rs"])]:
         with (folder/(name+".log")).open("w") as out:
             rc = subprocess.run(cmd,cwd=folder,stdout=out,stderr=out,timeout=45).returncode
@@ -110,10 +113,16 @@ def compare(case, both, x, crossing=None):
         assert len(a)==12*width and len(b)==11*width and a[-width:]==a[-2*width:-width]
         return next((i//width for i,(u,v) in enumerate(zip(a,b)) if u!=v),"-")
     count = first("copy_numbers_time.dat",1,1)
-    xyz = first("trajectory.xyz",18,0)
+    xyz = first("trajectory.xyz",8*len(points)+2,0)
     rng = next((i for i in range(1,11) if (folder/f"RESTARTS/rng_state{i}").read_bytes()[:4996] !=
                 (folder/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
     events=[]
+    if scene:
+        with (folder/"rs/copy_numbers_time.dat").open() as f:
+            names,*rows=csv.reader(f)
+        for side in ("clat","inr"):
+            indices=[i for i,label in enumerate(names) if label.startswith(side+"(") and "!" in label]
+            events.append(max(sum(int(r[i]) for i in indices) for r in rows))
     if crossing:
         for d in ("DATA","rs"):
             with (folder/d/"copy_numbers_time.dat").open() as f:
@@ -123,8 +132,61 @@ def compare(case, both, x, crossing=None):
             products=[i for i,label in enumerate(names) if label.startswith(side+"(") and "!" in label]
             events.extend([next((i for i,r in enumerate(rows) if int(r[free])==2),"-"),
                            next((i for i,r in enumerate(rows) if any(int(r[j]) for j in products)),"-")])
-    return ["same" if count==xyz==rng=="-" else "different", count,xyz,rng,*exchange(folder,123,("-c","coords")),*events]
+    return ["same" if count==xyz==rng=="-" else "different", count,xyz,rng,*exchange(folder,seed,("-c","coords")),*events]
 
+
+def competing(points, distance):
+    """Place two different partners beside the same site on each central body."""
+    from itertools import product
+    def minus(a,b):
+        return tuple(x-y for x,y in zip(a,b))
+    def norm(a):
+        return math.sqrt(sum(x*x for x in a))
+    def shift(a,b):
+        return tuple(x+y for x,y in zip(a,b))
+    def group(name,center,first):
+        offsets=[[minus(points[i+s],points[i]) for s in (1,2,3)] for i in range(first,first+24,8)]
+        def candidates():
+            for a,b,c in product(*offsets):
+                delta=tuple(x*distance/norm(a) for x in a)
+                p,q=[minus(shift(a,delta),v) for v in (b,c)]
+                sep=min(norm(p),norm(q),norm(minus(p,q)))
+                if sep<7.5:
+                    continue
+                # Avoid overlap of unrelated reactive sites.
+                poses=[(0,0,0),p,q]
+                if any(norm(minus(shift(poses[i],u),shift(poses[j],v)))<1
+                       for i in range(3) for j in range(i)
+                       for u in offsets[i] for v in offsets[j]):
+                    continue
+                yield sep,poses
+        _,poses=max(candidates())
+        return [(name,*shift(center,d)) for d in poses]
+    return group("clat",(445,0,0),0)+group("inr",(0,0,0),24)
+
+
+def competition():
+    with (root/"competition.tsv").open("w") as f:
+        w=csv.writer(f,delimiter="\t",lineterminator="\n")
+        w.writerow("case seed distance result count xyz rng native from_cpp to_cpp outside inside".split())
+        for seed in (1,17,123,832):
+            isolated=[(name,x,y,0) for name,x in (("clat",445),("inr",0)) for y in (-60,0,60)]
+            compare("held",1,"cal",seed=seed,scene=isolated)
+            base=root/f"held-{seed}-cal"
+            rows=(base/"DATA/trajectory.xyz").read_text().splitlines()[2:50]
+            points=[tuple(map(float,r.split()[1:])) for r in rows]
+            for case in ("held","cycle"):
+                for distance in (1.05,1.5,2.0):
+                    scene=competing(points,distance)
+                    row=compare(case,1,distance,seed=seed,scene=scene)
+                    print(case,seed,distance,*row)
+                    w.writerow([case,seed,distance,*row])
+                    f.flush()
+
+
+if os.getenv("SUITE")=="competition":
+    competition()
+    raise SystemExit
 
 if os.getenv("SUITE")=="crossing":
     matches = 0
