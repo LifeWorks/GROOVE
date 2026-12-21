@@ -40,27 +40,56 @@ impl Simulation<'_> {
         Ok(conflicts)
     }
 
+    // Promoters can move only along x. Compare each distinct line just
+    // once per partner type. When the transverse separation exceeds the
+    // reference 3D cutoff, no x displacement can yield a cross-line pair.
+    fn validate_fiber_lines(&self, rules: &PairRules) -> Result<()> {
+        let mut lines = vec![Vec::new(); self.model.templates.len()];
+        for p in &self.particles {
+            if self.model.templates[p.kind].fiber {
+                let yz = [p.center[1], p.center[2]];
+                if lines[p.kind].last() != Some(&yz) {
+                    lines[p.kind].push(yz);
+                }
+            }
+        }
+        for group in &mut lines {
+            group.sort_unstable_by(|a, b| a.partial_cmp(b).expect("finite positions"));
+            group.dedup();
+        }
+        for entry in &rules.entries {
+            let crate::pair::Kernel::Fiber(kernel) = entry.kernel else {
+                continue;
+            };
+            let [a, b] = entry.reactants.map(|p| p.kind);
+            let d = self.model.templates[a].d[0] + self.model.templates[b].d[0];
+            let cutoff = kernel.radius() + 3. * (6. * d * self.model.dt).sqrt();
+            for &[y, z] in &lines[a] {
+                let first = lines[b].partition_point(|p| p[0] < y - cutoff);
+                for &[v, w] in &lines[b][first..] {
+                    if v > y + cutoff {
+                        break;
+                    }
+                    if (y != v || z != w) && (y - v).hypot(z - w) <= cutoff {
+                        return Err(format!("distinct fiber lines must be farther than {cutoff} nm apart for this reaction"));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn validate_pairs(&self) -> Result<()> {
         let Some(rule) = &self.model.rules.pair else {
             return Ok(());
         };
         self.validate_population(rule)?;
-        // A bulk competitor can be off the axis. Only promoters use
-        // the signed x coordinate as the entire encounter geometry.
         if rule
             .entries
             .iter()
             .any(|r| matches!(r.kernel, crate::pair::Kernel::Fiber(_)))
         {
-            let mut axial = self
-                .particles
-                .iter()
-                .filter(|p| self.model.templates[p.kind].fiber);
-            if let Some(first) = axial.next() {
-                if axial.any(|p| p.center[1..] != first.center[1..]) {
-                    return Err("fiber partners must share a single x-axis line".into());
-                }
-            }
+            self.validate_fiber_lines(rule)?;
         }
         if self.particles.iter().any(|p| {
             self.model.templates[p.kind].planar && p.center[2] != -0.5 * self.model.size[2]
@@ -83,7 +112,11 @@ impl Simulation<'_> {
                 || self.complexes.linked(b)
                 || rule
                     .lookup(&self.particles[self.slot(a)], &self.particles[self.slot(b)])
-                    .is_none()
+                    .is_none_or(|r| {
+                        matches!(r.kernel, crate::pair::Kernel::Fiber(_))
+                            && self.particles[self.slot(a)].center[1..]
+                                != self.particles[self.slot(b)].center[1..]
+                    })
                 || encounter.probability() >= 1.
                 || self.iteration == 0
             {

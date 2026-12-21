@@ -81,6 +81,8 @@ def compare(case):
         shape = "fiber-" + name
         bulk = base / ("R.mol" if promoter == "A" else "A.mol")
         shutil.copy(model.parent / ("bulk-" + promoter) / bulk.name, bulk)
+    if shape == "fiber-parallel":
+        coords_file = (model.parent / "parallel.txt").resolve()
     if shape in ("fiber-chain","fiber-dense","fiber-double"):
         x = {"fiber-chain":([-3,1],[-1,3]),
              "fiber-dense":([-7,-3,1,5],[-5,-1,3,7]),
@@ -190,6 +192,9 @@ def main():
         cases = [(f"fiber-multi-{kind}-{name}", "4", Path("rust/tests/fixtures/fiber/988.19.inp"),seed,t,20)
                  for kind in ("A","R") for name in ("double","chain","dense")
                  for seed in (1,17,123,832) for t in (1,2,10)]
+    if sys.argv[1]=="parallel":
+        cases = [("fiber-parallel", "4", Path("rust/tests/fixtures/fiber/chain.inp"), seed,t,64)
+                 for seed in (1,17,123,832) for t in (1,2,7,9,32)]
     if sys.argv[1]=="compete":
         cases = [("fiber-competition", "4", Path("rust/tests/fixtures/fiber/competition/release.inp"), seed,t,64)
                  for seed in (1,17,123,832) for t in (1,3,8,15,16,18,32)]
@@ -214,4 +219,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main, "many":main, "mixed-many":main, "compete":main}[sys.argv[1]]()
+    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main, "many":main, "mixed-many":main, "compete":main, "parallel":main}[sys.argv[1]]()

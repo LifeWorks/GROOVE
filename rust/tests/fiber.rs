@@ -274,3 +274,53 @@ fn fiber_competes_with_bulk_at_one_site() {
     .unwrap();
     assert!(Simulation::with_coordinates(&model, 1, &off_axis).is_err());
 }
+
+#[test]
+fn parallel_fibers_keep_separate_histories_and_partners() {
+    let tmp = Temp::new();
+    let base = Path::new("tests/fixtures/fiber");
+    let model = Model::load(base.join("chain.inp"))
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let xyz = base.join("parallel.txt");
+    let mut direct = Simulation::with_coordinates(&model, 1, &xyz).unwrap();
+    let first = tmp.0.join("first");
+    direct.run_to_with_cpp(1, &first).unwrap();
+    let mut native = Simulation::restore(&model, first.join("restart.rsdat")).unwrap();
+    let mut serial =
+        Simulation::import_cpp_with_rng(&model, first.join("restart.dat"), first.join("rng_state"))
+            .unwrap();
+    let mut bound = [false; 2];
+    for step in 1..=16 {
+        assert_eq!(direct.snapshot(), native.snapshot());
+        assert_eq!(direct.snapshot(), serial.snapshot());
+        for (a, b) in direct.links() {
+            let line = (a.particle.0 % 2) as usize;
+            assert_eq!(b.particle.0 % 2, line as u64);
+            bound[line] = true;
+        }
+        if step < 16 {
+            direct.step().unwrap();
+            native.step().unwrap();
+            serial.step().unwrap();
+        }
+    }
+    assert_eq!(bound, [true, true]);
+    // sigma + 3 sqrt(6 D dt) = 16.696938... nm. The axial cutoff alone
+    // would let both of these spacings through.
+    let text = fs::read_to_string(xyz).unwrap();
+    for (spacing, accepted) in [("16.696", false), ("16.697", true)] {
+        let path = tmp.0.join("offset");
+        fs::write(
+            &path,
+            text.replace("-20.000", "  0.000")
+                .replace("20.000", spacing),
+        )
+        .unwrap();
+        assert_eq!(
+            Simulation::with_coordinates(&model, 1, path).is_ok(),
+            accepted
+        );
+    }
+}

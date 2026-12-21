@@ -16,10 +16,13 @@ cases = {"double":([-81.,79.],[-79.,81.]), "triple":([-2.,2.],[0.]),
 
 
 mode=os.environ.get("MIXED","0")
-assert mode in ("0", "1", "many", "compete")
-mixed=mode!="0"
+assert mode in ("0", "1", "many", "compete", "parallel")
+mixed=mode not in ("0", "parallel")
 if mode=="compete":
     cases = {"".join(order):None for order in permutations("ARB")}
+elif mode=="parallel":
+    cases={"y": [(0,0), (40,0)], "z": [(0,0), (0,40)],
+           "diagonal": [(0,0), (12,12), (-12,-12)], "close": [(0,0), (16.697,0)]}
 elif mode=="many":
     cases={f"{kind}-{label}":coords for kind in ("A","R") for label,coords in cases.items()}
 elif mixed:
@@ -81,7 +84,19 @@ def validate_positions(directory,step,n):
 def compare(case,model,seed):
     d=root/f"{case}-{model}-{seed}"
     d.mkdir()
-    if mode == "compete":
+    if mode == "parallel":
+        lines = cases[case]
+        for name in ("A.mol", "R.mol"):
+            shutil.copy(fixture/name,d)
+        text = (fixture/(model+".inp")).read_text()
+        for kind in "AR":
+            text = text.replace(f"{kind} : 1", f"{kind} : {len(lines)}")
+        (d/"model.inp").write_text(text)
+        source_rows = (fixture/"contact.txt").read_text().splitlines()
+        (d/"coords").write_text("".join(f"{row[:38]}{y:8.3f}{z:8.3f}\n"
+                                          for row in source_rows for y,z in lines))
+        n = 2 * len(lines)
+    elif mode == "compete":
         source = fixture/"competition"
         for mol in source.glob("*.mol"):
             shutil.copy(mol,d)
@@ -131,7 +146,10 @@ def compare(case,model,seed):
     x,y=(frames(folder/"trajectory.xyz",n) for folder in (ref,got))
     p,q=(copies(folder/"copy_numbers_time.dat") for folder in (ref,got))
     assert set(x)==set(y)==set(range(end+1))
-    if not mixed:
+    if mode == "parallel":
+        for step in range(1,end+1):
+            assert [r[1:] for r in y[step]] == [r[1:] for r in y[0]]
+    elif not mixed:
         for step in range(1,end+1):
             validate_positions(d,step,n)
     first=lambda bad:next((i for i in range(1,end+1) if bad(i)),0)
