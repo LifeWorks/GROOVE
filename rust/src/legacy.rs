@@ -267,18 +267,6 @@ impl<'a> Simulation<'a> {
         Self::import_text(model, &read(path)?, rng)
     }
     fn import_text(model: &'a Model, text: &str, rng: Rng) -> Result<Self> {
-        model.check_serial_points()?;
-        let flag = if model.serial_two_d() { "1" } else { "0" };
-        if model.rules.pair.is_some() && !model.supports_serial_pairs() {
-            return Err(
-                "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
-            );
-        }
-        let bodies = !model.uses_dynamic_pairs() && model.serial_bodies();
-        let fixed_groups = bodies || model.independent_plane();
-        if bodies {
-            model.check_serial_bodies()?;
-        }
         let mut sections = text.split('#');
         if sections.next() != Some("") {
             return Err("invalid C++ restart".into());
@@ -308,6 +296,20 @@ impl<'a> Simulation<'a> {
             if let Some(parent) = &model.before_add {
                 return Self::import_text(parent, text, rng)?.extend_bulk(model);
             }
+        }
+        // Only the writer has to be serial-compatible. After restoring
+        // it, native additions can introduce new contact channels.
+        model.check_serial_points()?;
+        let flag = if model.serial_two_d() { "1" } else { "0" };
+        if model.rules.pair.is_some() && !model.supports_serial_pairs() {
+            return Err(
+                "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
+            );
+        }
+        let bodies = !model.uses_dynamic_pairs() && model.serial_bodies();
+        let fixed_groups = bodies || model.independent_plane();
+        if bodies {
+            model.check_serial_bodies()?;
         }
         if iteration > model.last_iteration()
             || types != model.templates.len()

@@ -691,10 +691,21 @@ fn contact_addition_decodes_the_parent_before_adding_labels_and_clocks() {
         }
         let base = Model::load(dir.input()).unwrap();
         let mut initial = Simulation::new(&base, 207).unwrap();
-        initial.run_to(4, dir.0.join("first")).unwrap();
+        initial.run_to_with_cpp(4, dir.0.join("first")).unwrap();
         let add = add_contact(&dir, "switch");
         let model = Model::load_with_add(dir.input(), &add).unwrap();
         let mut next = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();
+        let mut imported = Simulation::import_cpp_with_rng(
+            &model,
+            dir.0.join("first/restart.dat"),
+            dir.0.join("first/rng_state"),
+        )
+        .unwrap();
+        assert_eq!(imported.snapshot(), next.snapshot());
+        assert!(imported
+            .run_to_with_cpp(6, dir.0.join("unsupported"))
+            .is_err());
+        assert_eq!(imported.snapshot(), next.snapshot());
         assert!(next
             .particle_centers()
             .take(16)
