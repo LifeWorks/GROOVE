@@ -1170,3 +1170,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9bp 恢复点
 
 2026-12-20，`4aa2d4a`。maggard 当时可用 670 核，kevlishvili 无空闲节点。316484 已结束，2、3、4 进程共 33 轮和 903 次归属变更通过。执行 `python3 -B rust/reports/9bp/check.py` 复核[报告](reports/9bp/README.md)。下一步 M09 穿越后结合。P02 已覆盖受控平移，仍需接入反应中的成键和拆分。
+
+## 9bq 恢复点
+
+2026-12-20，`1110629`。316485 至 316487 为隔室定位作业，#86 已修复并反馈。316489 完成 24 例，含 14 例穿越后结合，3 例保留 #87 的物理差异。316490 同版 440 项测试通过。两次提交时 maggard 资源较多，作业均结束。执行 `python3 -B rust/reports/9bq/check.py` 核验[报告](reports/9bq/README.md)。下一步 I05 支持追加体相点类型。

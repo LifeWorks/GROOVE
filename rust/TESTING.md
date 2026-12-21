@@ -3381,3 +3381,7 @@ distinguishes the rate-change suffix from an unmodified continuation.
 ### Live migration of legacy records
 
 Submit `rust/pbs/wire_migration.pbs` with a full `REVISION` on whichever of maggard and kevlishvili currently has more usable slots. The 2/3/4-rank runs compare complete records with an independent geometric reference on every rank and emit `migration.tsv`. Run `python3 -B rust/reports/9bp/check.py` to check the archived counts. The focused test `mpi_wire_routing_keeps_complete_groups_and_rejects_duplicate_producers` covers nonadjacent members and duplicate senders.
+
+### Compartment transmission followed by binding
+
+Use `SUITE=crossing` with `rust/pbs/site_switch.pbs`, a full `REVISION` and `REFERENCE_JOB=316466.bcm11`. See [9bq](reports/9bq/README.md). The script verifies event order in both directions, native restart identity and serial exchange. For #87 it checks the two radii sum to 800 nm at first divergence and every site shares the same translation. The report distinguishes exact coordinates from release differences at the last printed digit.
