@@ -29,7 +29,7 @@ impl Simulation<'_> {
         fs::create_dir(dir.join("DATA"))?;
         fs::create_dir(dir.join("mergeOUT"))?;
         let mut header = Vec::new();
-        self.header(&mut header)?;
+        self.model.header(&mut header)?;
         for rank in 0..n {
             fs::write(
                 dir.join(format!("DATA/copy_numbers_time_{rank}.dat")),

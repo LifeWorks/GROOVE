@@ -18,6 +18,7 @@ nerdss-data clusters --type TYPE FILE...
 nerdss-data domains --ranks N DIR
 nerdss-data mpi-wire [--topology|--merge] CAPTURE.bin [MORE...]
 nerdss-data xyz TRAJECTORY
+nerdss-data legacy-xyz --model INPUT --counts TABLE [--restart-step ITER] TRAJECTORY
 nerdss-data xyz-pdb --model INPUT --step ITER TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
 nerdss-data merge-cif --ranks N --step ITER PDB_DIR
@@ -78,7 +79,9 @@ fn run() -> Result<()> {
         "domains" => domains::run(args, &mut out)?,
         "mpi-wire" => mpi_wire(args, &mut out)?,
         "join" => join::run(args, &mut out)?,
-        "xyz" | "xyz-pdb" | "centers" | "merge-cif" => coordinates::run(mode, args, &mut out)?,
+        "xyz" | "legacy-xyz" | "xyz-pdb" | "centers" | "merge-cif" => {
+            coordinates::run(mode, args, &mut out)?
+        }
         _ => return Err(HELP.into()),
     }
     out.flush()?;

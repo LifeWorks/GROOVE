@@ -1,11 +1,27 @@
 //! Read the solver's XYZ and rank CIF dialects. XYZ row numbers are
 //! deliberately kept separate from stable particle IDs.
-use super::{inputs, Input, Result, Write, HELP};
+use super::{inputs, tables, Input, Result, Write, HELP};
 use std::{collections::BTreeMap, fs, path::Path};
 
 pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<()> {
     match (mode, args) {
         ("xyz", [_]) => xyz(inputs(args)?.pop().unwrap(), out),
+        ("legacy-xyz", [model, path, counts, table, rest @ ..])
+            if model == "--model" && counts == "--counts" =>
+        {
+            let (restart, file) = match rest {
+                [file] => (None, file),
+                [flag, iteration, file] if flag == "--restart-step" => {
+                    (Some(iteration.parse()?), file)
+                }
+                _ => return Err(HELP.into()),
+            };
+            let mut files = inputs(&[table.clone(), file.clone()])?;
+            let trajectory = files.pop().unwrap();
+            let counts = files.pop().unwrap();
+            let model = nerdss_rs::Model::load(path)?;
+            legacy_xyz(trajectory, counts, &model, restart, out)
+        }
         ("xyz-pdb", [model, path, select, iteration, _])
             if model == "--model" && select == "--step" =>
         {
@@ -110,6 +126,153 @@ fn xyz(mut input: Input, out: &mut impl Write) -> Result<()> {
         }
     }
     last.ok_or("empty XYZ")?;
+    Ok(())
+}
+
+#[derive(PartialEq)]
+struct LegacyFrame {
+    step: u64,
+    counts: String,
+    text: String,
+}
+
+fn xyz_counts<'a>(
+    counts: &Input,
+    row: &str,
+    columns: usize,
+    step: u64,
+    layout: &nerdss_rs::XyzLayout<'a>,
+) -> Result<BTreeMap<&'a str, (usize, usize)>> {
+    let stamp = row.split(',').next().unwrap();
+    let mut values = vec![0; columns];
+    tables::add_row(counts, row, stamp, &mut values)?;
+    Ok(layout
+        .population(step, stamp, &values)
+        .map_err(|e| counts.error(&e))?)
+}
+
+fn count_row(counts: &mut Input) -> Result<String> {
+    Ok(counts
+        .next()?
+        .ok_or_else(|| counts.error("missing XYZ count row"))?)
+}
+
+// Read the number of rows supported by the copy numbers, then require
+// the next line to be a fresh frame header. Never scan past an invalid
+// coordinate to find another iteration tag.
+fn legacy_xyz(
+    mut trajectory: Input,
+    mut counts: Input,
+    model: &nerdss_rs::Model,
+    restart: Option<u64>,
+    out: &mut impl Write,
+) -> Result<()> {
+    let labels = counts.next()?.ok_or("empty copy-number file")?;
+    let layout = model.xyz_layout(&labels)?;
+    let columns = labels.split(',').count() - 1;
+    if let Some(start) = restart {
+        let row = count_row(&mut counts)?;
+        xyz_counts(&counts, &row, columns, start, &layout)?;
+    }
+    let mut previous = None::<LegacyFrame>;
+    let mut corrected = 0;
+    let mut duplicates = 0;
+    let mut frames = 0;
+    while let Some(raw) = trajectory.next()? {
+        let (declared, step, title) = header(&mut trajectory, &raw, &mut None)?;
+        if restart.is_some_and(|start| step <= start) {
+            return Err(trajectory
+                .error("expected an XYZ frame after the restart step")
+                .into());
+        }
+        // Validate intermediate samples even when XYZ frames are
+        // written less frequently than the counts.
+        if let Some(mut now) = previous.as_ref().map(|p| p.step).or(restart) {
+            while let Some(next) = layout.next_observation(now).filter(|&next| next < step) {
+                let row = count_row(&mut counts)?;
+                xyz_counts(&counts, &row, columns, next, &layout)?;
+                now = next;
+            }
+        }
+        let row = match &previous {
+            Some(prior) if step == prior.step => prior.counts.clone(),
+            _ => count_row(&mut counts)?,
+        };
+        let mut remaining = xyz_counts(&counts, &row, columns, step, &layout)?;
+        let n = remaining
+            .values()
+            .try_fold(0usize, |sum, (copies, width)| {
+                sum.checked_add(copies.checked_mul(*width)?)
+            })
+            .ok_or_else(|| counts.error("invalid XYZ row total"))?;
+        if declared < n || (declared > n && (step == 0 || !layout.permits_extra_rows(declared - n)))
+        {
+            return Err(trajectory
+                .error("XYZ length conflicts with copy numbers")
+                .into());
+        }
+        let mut text = format!("{n}\n{title}\n");
+        let mut read = 0;
+        while read < n {
+            let first = trajectory
+                .next()?
+                .ok_or_else(|| trajectory.error("truncated XYZ center"))?;
+            let (name, _) = point(&trajectory, &first)?;
+            let (copies, width) = remaining
+                .get_mut(name)
+                .filter(|(copies, _)| *copies > 0)
+                .ok_or_else(|| trajectory.error("XYZ type conflicts with copy numbers"))?;
+            *copies -= 1;
+            text.push_str(&first);
+            text.push('\n');
+            for _ in 1..*width {
+                let line = trajectory
+                    .next()?
+                    .ok_or_else(|| trajectory.error("truncated XYZ particle"))?;
+                if point(&trajectory, &line)?.0 != name {
+                    return Err(trajectory.error("inconsistent XYZ particle labels").into());
+                }
+                text.push_str(&line);
+                text.push('\n');
+            }
+            read += *width;
+        }
+        let current = LegacyFrame {
+            step,
+            counts: row,
+            text,
+        };
+        if let Some(prior) = &previous {
+            if *prior == current {
+                if trajectory.next()?.is_some() {
+                    return Err(trajectory.error("duplicate XYZ frame before end").into());
+                }
+                duplicates = 1;
+                break;
+            }
+            if step <= prior.step {
+                return Err(trajectory
+                    .error("conflicting or out of order XYZ iteration")
+                    .into());
+            }
+        }
+        if n != declared {
+            eprintln!(
+                "nerdss-data: iteration {step} declared {declared} XYZ rows, counts and coordinates give {n}"
+            );
+            corrected += 1;
+        }
+        out.write_all(current.text.as_bytes())?;
+        frames += 1;
+        previous = Some(current);
+    }
+    let last = previous.ok_or("empty XYZ")?;
+    if let Some(extra) = counts.next()? {
+        if extra != last.counts || counts.next()?.is_some() {
+            return Err(counts.error("XYZ and count frame totals differ").into());
+        }
+    }
+    eprintln!("nerdss-data: {frames} XYZ frames written, {corrected} lengths corrected, {duplicates} terminal repeats removed");
     Ok(())
 }
 

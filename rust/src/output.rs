@@ -1,5 +1,6 @@
 mod ranks;
 mod system;
+mod xyz;
 use crate::{Result, Simulation};
 use std::{
     collections::BTreeMap,
@@ -7,6 +8,7 @@ use std::{
     io::{self, BufWriter, Write},
     path::Path,
 };
+pub use xyz::XyzLayout;
 
 // Match defaultfloat with six significant digits for legacy tables.
 pub(crate) fn decimal(x: f64) -> String {
@@ -27,10 +29,10 @@ pub(crate) fn decimal(x: f64) -> String {
     }
 }
 
-impl Simulation<'_> {
+impl crate::Model {
     fn header(&self, out: &mut impl Write) -> io::Result<()> {
         write!(out, "Time (s)")?;
-        for t in &self.model.templates {
+        for t in &self.templates {
             for s in &t.sites {
                 if s.states.len() <= 1 {
                     write!(out, ",{}({})", t.name, s.name)?
@@ -41,7 +43,7 @@ impl Simulation<'_> {
                 }
             }
         }
-        if let Some(rules) = &self.model.rules.pair {
+        if let Some(rules) = &self.rules.pair {
             for rule in rules
                 .entries
                 .iter()
@@ -50,16 +52,19 @@ impl Simulation<'_> {
                 write!(out, ",{}", rule.product)?;
             }
         }
-        if let Some(rule) = &self.model.implicit {
+        if let Some(rule) = &self.implicit {
             write!(out, ",{}", rule.product)?;
         }
-        if let Some(rule) = &self.model.assembly {
+        if let Some(rule) = &self.assembly {
             for product in rule.products.iter().filter(|p| !p.converts) {
                 write!(out, ",{}", product.label)?;
             }
         }
         writeln!(out)
     }
+}
+
+impl Simulation<'_> {
     fn counts(
         &self,
         out: &mut impl Write,
@@ -365,7 +370,7 @@ impl Simulation<'_> {
             write!(dimers, "MONO:{}\tDIMERS W:{}\t", t.name, t.name).map_err(io_err)?;
         }
         writeln!(dimers).map_err(io_err)?;
-        self.header(&mut counts).map_err(io_err)?;
+        self.model.header(&mut counts).map_err(io_err)?;
         let mut transitions = self
             .model
             .transition_write

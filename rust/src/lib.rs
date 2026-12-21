@@ -44,6 +44,7 @@ pub mod workers;
 pub use angles::AssociationAngles;
 pub use complex::{ComplexId, Endpoint, ParticleId};
 pub use input::{Document, Model};
+pub use output::XyzLayout;
 pub use pair::{Encounter, PairKernel1D, PairKernel3D, SurfaceKernel3D};
 pub use simulation::Simulation;
 pub use spatial::{write_contacts, Contact};

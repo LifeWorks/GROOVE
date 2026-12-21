@@ -1024,3 +1024,119 @@ fn cpp_class_fields_follow_the_last_record_only_on_explicit_round_trip() {
     replay.apply_cpp_class_fields();
     assert_eq!(replay, once);
 }
+
+const LEGACY: &[&str] = &[
+    "legacy-xyz",
+    "--model",
+    "short.inp",
+    "--counts",
+    "counts",
+    "raw",
+];
+
+#[test]
+fn legacy_xyz_uses_site_totals_and_retains_raw_rows() {
+    let dir = Temp::new();
+    fs::copy("tests/fixtures/gui/A.mol", dir.0.join("A.mol")).unwrap();
+    fs::copy("tests/fixtures/gui/sink.inp", dir.input()).unwrap();
+    let raw = dir.0.join("raw");
+    let counts = dir.0.join("counts");
+    let first = "4\niteration: 4\n   A 0  0 -0.000000\nA 0 0 0\nA 0 1 0\nA 0 1 0\n";
+    let last = "4\niteration: 5\n   A 1 2.25 3\nA 1 2.25 3\n";
+    let text = format!("{first}{last}{last}");
+    let normalized = format!("{first}2{}", &last[1..]);
+    fs::write(&raw, &text).unwrap();
+    bad(&dir, &["xyz", "raw"]);
+    for data in [
+        "Time (s),A(s)\n4e-07,2\n5e-07,1\n5e-07,1\n",
+        "Itr,A(s)\n4,2\n5,1\n",
+    ] {
+        fs::write(&counts, data).unwrap();
+        assert_eq!(ok(&dir, LEGACY), normalized);
+    }
+    for data in [
+        "Itr,A(s)\n4,2\n5,0\n",
+        "Itr,A(s)\n4,2\n6,1\n",
+        "Itr,A(x)\n4,2\n5,1\n",
+        "Itr,A(s)\n4,2\n5,1\n5,2\n",
+        "Itr,A(s)\n4,2\n5,1\n5,1\n5,1\n",
+    ] {
+        fs::write(&counts, data).unwrap();
+        bad(&dir, LEGACY);
+    }
+    fs::write(&counts, "Itr,A(s)\n4,2\n5,1\n").unwrap();
+    for malformed in [
+        format!("{first}{last}{}", last.replace("2.25", "2.26")),
+        format!("{first}{first}{last}"),
+        format!("{first}3{}", &last[1..]),
+        format!("{first}1{}", &last[1..]),
+        format!("{first}{last}A 1 2 3\n"),
+        format!("{first}4\niteration: 5\nA 1 2 3\n"),
+        format!("{first}4\niteration: 5\nA 1 2 3\nB 1 2 3\n"),
+    ] {
+        fs::write(&raw, malformed).unwrap();
+        bad(&dir, LEGACY);
+    }
+    fs::write(&raw, format!("{first}2\niteration: 5\n")).unwrap();
+    fs::write(&counts, "Itr,A(s)\n4,2\n5,0\n").unwrap();
+    assert_eq!(ok(&dir, LEGACY), format!("{first}0\niteration: 5\n"));
+}
+
+#[test]
+fn legacy_xyz_counts_both_ends_of_a_homodimer_and_matches_dense_observations() {
+    let dir = Temp::case("symmetric");
+    let frame = "4\niteration: 0\nA 0 0 0\nA 0 0 0\nA 2 0 0\nA 2 0 0\n";
+    let raw = format!("{frame}{}", frame.replace("iteration: 0", "iteration: 2"));
+    let counts = "Time (s),A(a),A(a!1).A(a!1)\n0,2,0\n1e-07,2,0\n2e-07,0,1\n";
+    fs::write(dir.0.join("counts"), counts).unwrap();
+    fs::write(dir.0.join("raw"), &raw).unwrap();
+    assert_eq!(ok(&dir, LEGACY), raw);
+    fs::write(dir.0.join("counts"), counts.replace("1e-07", "2e-07")).unwrap();
+    bad(&dir, LEGACY);
+    fs::write(dir.0.join("counts"), counts).unwrap();
+    fs::write(
+        dir.0.join("raw"),
+        raw.replace("4\niteration: 2", "6\niteration: 2"),
+    )
+    .unwrap();
+    bad(&dir, LEGACY);
+}
+
+#[test]
+fn legacy_xyz_reconciles_each_site_of_a_rigid_particle() {
+    let dir = rigid_dir();
+    let counts = "Time (s),A(x),A(y),B(z)\n0,1,1,1\n";
+    let frame = "5\niteration: 0\nA 0 0 0\nA 1 0 0\nA 0 1 0\nB 1 1 1\nB 1 1 2\n";
+    fs::write(dir.0.join("counts"), counts).unwrap();
+    fs::write(dir.0.join("raw"), frame).unwrap();
+    assert_eq!(ok(&dir, LEGACY), frame);
+    fs::write(dir.0.join("counts"), counts.replace("0,1,1,1", "0,1,0,1")).unwrap();
+    bad(&dir, LEGACY);
+}
+
+#[test]
+fn legacy_xyz_restart_requires_an_explicit_count_at_the_split() {
+    let dir = Temp::new();
+    fs::copy("tests/fixtures/gui/A.mol", dir.0.join("A.mol")).unwrap();
+    fs::copy("tests/fixtures/gui/sink.inp", dir.input()).unwrap();
+    let args = [
+        "legacy-xyz",
+        "--model",
+        "short.inp",
+        "--counts",
+        "counts",
+        "--restart-step",
+        "4",
+        "raw",
+    ];
+    let frame = "2\niteration: 5\n A 2 3 4\n A 2 3 4\n";
+    fs::write(dir.0.join("counts"), "Itr,A(s)\n4,2\n5,1\n5,1\n").unwrap();
+    fs::write(dir.0.join("raw"), format!("4{}{frame}", &frame[1..])).unwrap();
+    bad(&dir, LEGACY);
+    assert_eq!(ok(&dir, &args), frame);
+    fs::write(dir.0.join("counts"), "Itr,A(s)\n5,1\n5,1\n").unwrap();
+    bad(&dir, &args);
+    fs::write(dir.0.join("counts"), "Itr,A(s)\n4,2\n5,1\n").unwrap();
+    fs::write(dir.0.join("raw"), "0\niteration: 4\n").unwrap();
+    bad(&dir, &args);
+}
