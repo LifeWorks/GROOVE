@@ -400,6 +400,12 @@ Only owned particles contribute. Requested labels automatically enable
 and multiple distinct labels omit step zero. See the [merge and join
 commands](../DOWNSTREAM.md#files-from-spatial-owners).
 
+Set `assocDissocWrite = true` for `DATA/assoc_dissoc_time_R.dat`.
+Each deciding owner records the [committed changes](../reports/9dm/README.md)
+at every step, including unsampled steps. The owner was the rank holding
+the lower ID at the start of the step. Its output uses reactant order.
+Empty logs are valid. A restarted segment begins without changes.
+
 `traffic-R.tsv` reports step time, total exchange time, outgoing neighbor
 payload bytes, messages, rounds, one-byte convergence calls, before and
 after load and repartition time. Repartition and file I/O are outside

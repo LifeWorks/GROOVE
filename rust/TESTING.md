@@ -4066,3 +4066,16 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/domain_output.pbs
 python3 -B rust/reports/9dl/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dl rust/pbs/archive_checks.pbs
 ```
+
+### Spatial bond events
+
+[9dm](reports/9dm/README.md) checks #150, including the canceled release.
+The driver processes each step even between table and CIF writes.
+
+```bash
+rev=4822f4e12b60b07aec744127a59152362669c8ab
+driver=aff4e70ff457183735da6899d99595d14a35a081
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",EVENT_LOG=1 rust/pbs/domain_output.pbs
+python3 -B rust/reports/9dm/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dm rust/pbs/archive_checks.pbs
+```
