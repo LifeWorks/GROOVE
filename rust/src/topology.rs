@@ -4,15 +4,15 @@ use std::io::{self, Write};
 impl Simulation<'_> {
     pub(crate) fn psf(&self, out: &mut impl Write) -> io::Result<()> {
         let n = self.population();
-        writeln!(
-            out,
-            "PSF CMAP CHEQ\n\n       2 !NTITLE\nREMARKS PSF for entire system"
-        )?;
-        writeln!(
-            out,
-            "REMARKS total molecules: {n}\nREMARKS total complexes: {}",
-            self.complex_count()
-        )?;
+        let remarks = [
+            "PSF for entire system".to_owned(),
+            format!("total molecules: {n}"),
+            format!("total complexes: {}", self.complex_count()),
+        ];
+        writeln!(out, "PSF CMAP CHEQ\n\n{:8} !NTITLE", remarks.len())?;
+        for remark in remarks {
+            writeln!(out, "REMARKS {remark}")?;
+        }
         let units: usize = self.particles.iter().map(|x| x.offsets.len() + 1).sum();
         writeln!(out, "\n{units:8} !NATOM")?;
         let mut serial = 1;

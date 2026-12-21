@@ -22,12 +22,23 @@ fn reference(name: &str) {
         .lines()
     {
         let (file, digest) = row.split_once(' ').unwrap();
-        let hash = fs::read(out.join(file))
-            .unwrap()
-            .iter()
-            .fold(0xcbf29ce484222325u64, |h, b| {
-                (h ^ u64::from(*b)).wrapping_mul(0x100000001b3)
-            });
+        let mut bytes = fs::read(out.join(file)).unwrap();
+        if file == "system.psf" {
+            // The original fixtures declare two remarks but emit three (#118).
+            // Require a correct count, then compare every other byte to C++.
+            let text = String::from_utf8(bytes).unwrap();
+            let mut lines = text.lines().skip(2);
+            assert_eq!(lines.next(), Some("       3 !NTITLE"));
+            for _ in 0..3 {
+                assert!(lines.next().unwrap().starts_with("REMARKS "));
+            }
+            assert_eq!(lines.next(), Some(""));
+            assert!(lines.next().unwrap().ends_with(" !NATOM"));
+            bytes = text.replacen("3 !NTITLE", "2 !NTITLE", 1).into_bytes();
+        }
+        let hash = bytes.iter().fold(0xcbf29ce484222325u64, |h, b| {
+            (h ^ u64::from(*b)).wrapping_mul(0x100000001b3)
+        });
         assert_eq!(format!("{hash:016x}"), digest, "{file}");
     }
     let xyz = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
