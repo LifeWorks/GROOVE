@@ -29,6 +29,9 @@ def run(shape, gate, mode, seed):
     def specify(block, label):
         return block.replace("A(a1)", f"A(a1~{label})").replace("A(a1!1)", f"A(a1~{label}!1)")
     text = specify(first, gate[0]) + specify("    A(a1) + B" + second, gate[1])
+    if mode in ("early", "delayed"):
+        rate = "1e10" if mode == "early" else "1e6"
+        text = text.replace("end reactions", f"    A(a1~U) -> A(a1~P)\n    rate = {rate}\nend reactions")
     (d / "model.inp").write_text(text)
     coords = (fixture / "shared-both.txt").read_text()
     if shape == "wall":
@@ -42,7 +45,7 @@ def run(shape, gate, mode, seed):
     for name, cmd in (("cpp", [reference, *args]), ("rust", [rust, *args, *opts, "--out", "rs"])):
         with (d / (name + ".log")).open("w") as out:
             if subprocess.run(cmd, cwd=d, stdout=out, stderr=out, timeout=45).returncode:
-                return [name + "-failed"] + ["-"] * 8
+                return [name + "-failed"] + ["-"] * 9
 
     def frames(path):
         with (path / "copy_numbers_time.dat").open() as f:
@@ -58,18 +61,24 @@ def run(shape, gate, mode, seed):
     rng = next((i for i in range(1,11) if (d/f"RESTARTS/rng_state{i}").read_bytes()[:4996] !=
                 (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]), "-")
     trace = "".join({("0","0"): ".", ("1","0"): "C", ("0","1"): "B"}[tuple(v[-2:])] for v in values)
+    for value in values:
+        u, p, other, unused, b1, b2, c1, c2, ac, ab = map(int, value)
+        assert u+p+ac+ab == other == b1 == c2 == b2+ab == c1+ac == 1
+        assert unused == 0
+    changed = next((i for i, v in enumerate(values)
+                    if int(v[1]) or any(state == "P" and int(n) for state, n in zip(gate, v[-2:]))), "-")
     return ["ok", int(labels == header), first_difference(counts, values), first_difference(xyz, positions),
-            rng, *exchange(d, seed, start, opts, reference), trace]
+            rng, *exchange(d, seed, start, opts, reference), trace, changed]
 
 
 with (root / "state_competition.tsv").open("w") as table:
     writer = csv.writer(table, delimiter="\t", lineterminator="\n")
-    writer.writerow("shape gate mode seed run labels counts xyz rng native from_cpp to_cpp partners".split())
+    writer.writerow("shape gate mode seed run labels counts xyz rng native from_cpp to_cpp partners change".split())
     passed = 0
-    for key in product(("box", "sphere", "wall"), ("UU", "UP", "PU", "PP"), ("held", "cycle"), (17, 123)):
+    for key in product(("box", "sphere", "wall"), ("UU", "UP", "PU", "PP"), ("held", "cycle", "early", "delayed"), (17, 123)):
         row = run(*key)
         print(*key, *row)
         writer.writerow([*key, *row])
         table.flush()
         passed += row[:8] == ["ok", 1, "-", "-", "-", 1, 1, 1]
-    assert passed == 48, passed
+    assert passed == 96, passed

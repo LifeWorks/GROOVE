@@ -1040,6 +1040,67 @@ mod assembly {
         }
     }
 
+    #[test]
+    fn stateful_competition_tracks_the_correct_partner_in_a_sphere() {
+        use nerdss_rs::Endpoint;
+        for (gate, expected) in [
+            (['U', 'U'], Some((1, 1))),
+            (['U', 'P'], Some((2, 0))),
+            (['P', 'U'], Some((1, 1))),
+            (['P', 'P'], None),
+        ] {
+            let tmp = Temp::case("hetTrimer");
+            let name = tmp.0.join("A.mol");
+            let template = fs::read_to_string(&name).unwrap();
+            fs::write(
+                name,
+                format!("{template}\nstate = a1~U~P\nstate = a2~U~P\n"),
+            )
+            .unwrap();
+            let text = include_str!("fixtures/trimers/shared-cycle.inp")
+                .replace(
+                    "WaterBox = [321.47, 321.47, 321.47]",
+                    "isSphere = true\n    sphereR = 100",
+                )
+                .replace("A : 1", "A : 1(a1~U,a2~U)");
+            let (first, second) = text.split_once("    A(a1) + B").unwrap();
+            let specify = |part: &str, label| {
+                part.replace("A(a1)", &format!("A(a1~{label})"))
+                    .replace("A(a1!1)", &format!("A(a1~{label}!1)"))
+            };
+            fs::write(
+                tmp.input(),
+                specify(first, gate[0]) + &specify(&format!("    A(a1) + B{second}"), gate[1]),
+            )
+            .unwrap();
+            let model = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let mut sim =
+                Simulation::with_coordinates(&model, 123, "tests/fixtures/trimers/shared-both.txt")
+                    .unwrap();
+            let dir = tmp.0.join("step1");
+            sim.run_to_with_cpp(1, &dir).unwrap();
+            let links: Vec<_> = expected
+                .into_iter()
+                .map(|(p, s)| (Endpoint::new(0, 0), Endpoint::new(p, s)))
+                .collect();
+            let native = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+            let serial = Simulation::import_cpp_with_rng(
+                &model,
+                dir.join("restart.dat"),
+                dir.join("rng_state"),
+            )
+            .unwrap();
+            for mut run in [sim, native, serial] {
+                assert_eq!(run.links().collect::<Vec<_>>(), links, "{gate:?}");
+                run.step().unwrap();
+                assert_eq!(run.links().count(), 0);
+            }
+        }
+    }
+
     fn shared_model(tmp: &Temp) -> Model {
         fs::copy("tests/fixtures/trimers/shared-cycle.inp", tmp.input()).unwrap();
         Model::load(tmp.input())
