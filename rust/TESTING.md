@@ -4079,3 +4079,16 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",EVENT_LOG=1 rust/pbs/domain_out
 python3 -B rust/reports/9dm/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dm rust/pbs/archive_checks.pbs
 ```
+
+### Spatial snapshots and streams
+
+[9dn](reports/9dn/README.md) adds a restart at an archive-only step and
+a zero-length segment. It checks the full JSON records, including empty
+arrays, and compares the earlier changes and joins with 9dm.
+
+```bash
+rev=86b8c359243b8de1377a310457a8c4c940868958
+qsub -q "$Q" -v REVISION="$rev",EVENT_LOG=1,SNAPSHOTS=1 rust/pbs/domain_output.pbs
+python3 -B rust/reports/9dn/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dn rust/pbs/archive_checks.pbs
+```
