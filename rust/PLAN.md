@@ -8,6 +8,13 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Current execution order
 
+Read [maintenance recovery](MAINTENANCE_RECOVERY.md) before resuming on
+Kodiak. On 2026-12-22 Chicago time, begin shutdown at 07:00, save and
+pause by 08:00, and keep jobs out of the maintenance period from 09:00
+until 2026-12-23 17:00. Back up only `rust-rewrite`. Keep P0–P11 and
+[#101](#issue-101-work-list) in scope. Defer #98 and #102 until after
+the rewrite.
+
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged
 continuations after the [GUI checks](reports/9ct/README.md) and the
@@ -130,9 +137,12 @@ and its five boxes were unchecked at the 2026-12-21 review.
 **Next engineering task.** Retain the [same-revision checks](TESTING.md#candidate-13921dc)
 for the supported point models. O04 [GUI reactions](reports/9cw/README.md)
 now covers 17 direct runs with native splits and 83 deterministic MPI
-segments. Next, verify contact-triggered state changes against the original
-trajectory, a separate count correction for #126 and changed MPI layouts. Track legacy readers and the
-remaining inputs separately in the [feature matrix](FEATURE_MATRIX.md).
+segments. [Contact changes](reports/9cx/README.md) add 144 native splits
+and 432 deterministic MPI segments on 40a29b6 with explicitly separated
+reference effects. Next, extend O01 serial exchange to independent
+parent creation and recorded transition tables. Track legacy readers and
+the remaining inputs separately in the [feature matrix](FEATURE_MATRIX.md).
+Rerun the full common-revision controls when the solver changes settle.
 
 **Handoff.** Record the tested commit, PBS IDs, result links, limitations
 and next unfinished task in [STATUS.md](STATUS.md). Keep tests, the
@@ -316,8 +326,9 @@ pair in either order and pins statistical runs to a source revision.
 
 **Handoff for the next run.** Read the [current work list](#issue-101-work-list)
 and [STATUS.md](STATUS.md). Maintain P0–P6 while reviewing
-[P7–P11](#distributed-mpi-acceptance-criteria) in order. Record evidence
-and the next unfinished task at each checkpoint. Keep #98 for after the
+[P7–P11](#distributed-mpi-acceptance-criteria) in order. Track completion
+and link each stage's evidence in [enhancement #101](https://github.com/LifeWorks/GROOVE/issues/101).
+Record the next unfinished task in STATUS.md. Keep #98 for after the
 rewrite. The historical review below covers only the earlier scope.
 
 The review of `dbaf181` recommends treating 14 groups as accepted within

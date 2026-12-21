@@ -60,6 +60,13 @@ mpiexec -np 2 "$exe" -f "$model/short.inp" -r "$run/start/restart.rsdat" \
     --local-contacts --rank-output --out "$run/last"
 ```
 
+The [contact-change controls](../reports/9cx/README.md) include a
+four-rank run with `--local-contacts` and `NERDSS_MPI_CONTACTS=4`,
+resumed on two ranks with two Rayon threads each. The writer handles
+a surviving encounter from a different direction using its original
+kernel. These tests use deterministic decisions. The distributed
+point model has its own [scope](#opt-in-distributed-point-runs).
+
 Only rank zero loads the starting population. It retains the full graph, consumes random draws, applies events and handles overlap retries. At each main search it sends each rank only the site positions in its slab or within the cutoff. This includes the writer's own slab. Workers build a new index, return candidate endpoint pairs and discard their local points. The writer rechecks the pairs, filters assembly rules against current state and restores the same ordering as the serial run. A wide cutoff can send a site to every rank. The writer still needs memory for the full population and routed packets. No speed improvement is assumed.
 
 An `NRSH` request uses the motion header with the destination rank, new step number and global population. It carries the cutoff as f64 bits, then six words per site (particle ID, site, component ID and three coordinates), a site count and the checksum. Assembly uses the particle ID as the component key so the search can find loop closures. Inactive searches send a header with zero population followed directly by its checksum. Active searches respond with `NRSC` records, including an explicit zero count on empty ranks. Workers receive requests with `MPI_Scatterv` and return replies with `MPI_Gatherv`. Each payload collective has a corresponding eight-byte length exchange using `MPI_Scatter` or `MPI_Gather`.

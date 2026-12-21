@@ -3803,3 +3803,27 @@ use solver and GUI_REVISION 13921dc, PACKAGE_JOB=317026.bcm11,
 DRIVER=1e7096e and MODE=baseline. Expand both commits with
 `git rev-parse` before submitting. MODE=probe records unimplemented
 cases as well. Only MODE=check requires all serial comparisons to pass.
+
+### Contact state controls
+
+Use the [two-point comparison](reports/9cx/README.md) for directional
+changes without a product bond. Select a queue with available slots.
+The box reference is 316507 and the soluble-sphere control is 311745.
+The job preserves the original output alongside the count-only,
+direction and spherical-displacement controls. In check mode it requires
+ten-step output equality with the final applicable control, plus a native
+split at step four. Wait for a successful serial job before submitting
+the parallel job with its full PBS ID in SOURCE_JOB.
+
+```bash
+rev=40a29b645f46f34ff28bdeda9ca5f2e74eb05be2
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,MODE=check rust/pbs/contact_states.pbs
+qsub -q "$Q" -v REVISION="$rev",SOURCE_JOB="$SOURCE_JOB" rust/pbs/gui_parallel.pbs
+python3 -B rust/reports/9cx/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9cw+9cx rust/pbs/archive_checks.pbs
+```
+
+The last job checks the archived tables against the original PBS paths.
+Run the GUI, functional, physics and switch controls on the same revision
+as the contact job. A full MPI run uses four ranks. The split changes
+from four ranks to two two-thread ranks with local contacts.

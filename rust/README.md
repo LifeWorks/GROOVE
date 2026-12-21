@@ -144,6 +144,15 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
 - Use one or more reversible rules of the form `A(a) + R(r) <-> A(a!1).R(r!1)` or `A(a) + A(a) <-> A(a!1).A(a!1)` for identical sites. Each type must have one site at COM, positive mass, positive isotropic D and isotropic Dr. Nonzero Dr is supported for soluble points in bulk. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. A type can participate in several rules or diffuse as a spectator. Each unordered combination of types and states must select at most one rule. A labeled change or removal must select a unique rule. Fixed links are rejected. Use [native restart](CHECKPOINT_MATRIX.md) for point transition tables.
+- A [contact state change](tests/fixtures/gui/state/convert.inp) uses
+  `A(s) + B(s~U) -> A(s) + B(s~P)` with two distinct soluble types.
+  Preserve the order and change one site. Both points remain free.
+  For the [reversible form](tests/fixtures/gui/state/reverse.inp),
+  `offRatekb` supplies the numeric encounter rate for the opposite
+  direction. Zero disables it. A change restores the original mass
+  center at contact. The next direction may need the previous encounter
+  history. Use a native restart. Coupled actions and observables on
+  these rules are unsupported. See the [reference differences](reports/9cx/README.md).
 - The alternative pair of fields is onRate3DMacro in µM⁻¹ s⁻¹ and offRateMacro in s⁻¹. Always use both macro fields together. For a symmetric pair, the radial calculation doubles the intrinsic on-rate. When using macro rates it instead doubles the macro on-rate before the distinct-type conversion. Supply the original input rates without any manual adjustment. Rust rejects rates at or above the diffusion limit, where a finite intrinsic rate cannot be inferred. Check a complete example with `target/debug/nerdss-rs -f run_code_tests/BimolecularTest3D/parms3d.inp --check`. Use PBS for its full population.
 - `PairKernel3D` uses relative diffusion D equal to the sum of the two diffusivities. The encounter zone ends at `sigma + 3 sqrt(6 D dt)`. A surviving pair carries its previous separation and accumulated density ratio into the next calculation. Leaving the zone or binding drops this history. A probability outside [0,1] fails the step and preserves the previous state.
 - Within the pair pass, dissociation is sampled first. Newly released and newly bound points skip diffusion that step. Association moves the endpoints along their connecting line to sigma in proportion to their diffusivities. Existing dimers undergo rigid translation and rotate when rotational diffusion is enabled. On release the first endpoint moves 1e-9 nm along x away from its partner, limited by the wall. Free sites that can react must stay apart by sigma, allowing 1e-10 relative roundoff. Initial placement scans ordered pairs and updates the grid after each relocation. Remaining conflicts after 50 passes fail explicitly.

@@ -31,8 +31,14 @@ on cf7da14. Deterministic MPI and hybrid modes match the full serial
 directories across 83 segments. Keep native files for independent
 parent creation and recorded point transitions. Both sink cases preserve
 the documented C++ trajectory header and ordering differences in the
-comparison. Contact-triggered state changes have a separate
-[reference count discrepancy](https://github.com/LifeWorks/GROOVE/issues/126).
+comparison.
+
+[Contact-triggered state changes](reports/9cx/README.md) use native v28 or
+v29 for two soluble points in bulk. The 144 runs include explicit
+controls for reference differences in species counts (#126), the
+first reverse direction (#130) and spherical displacement (#131).
+The original and adjusted references are tracked separately. The 432
+deterministic MPI segments reproduce serial outputs on 40a29b6.
 
 [Two-site population exchange](reports/9cp/README.md) requires stable
 particle identities after removal. For [independent state labels](reports/9cq/README.md)

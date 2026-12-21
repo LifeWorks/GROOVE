@@ -1,0 +1,109 @@
+# Kodiak 维护前保存与维护后恢复指南
+
+适用于 GROOVE 仓库的 `rust-rewrite` 分支。时间均为美国中部时间（America/Chicago，CST）。
+
+| 时间 | 安排 |
+|---|---|
+| 2026-12-22 周二 07:00 | 开始收尾，留出时间核对作业、保存结果和备份 |
+| 2026-12-22 周二 08:00 | 此前完成保存，停止本次重写的开发和计算 |
+| 2026-12-22 周二 09:00 | Baylor 通知的维护开始时间，集群将重启 |
+| 2026-12-23 周三 17:00 | 预计维护结束，确认 Kodiak 已恢复服务后再登录 |
+
+维护窗口为 32 小时。07:00 和 08:00 分别是指定的收尾起点和备份截止时间，对应 13:00 和 14:00 UTC。本文件只记录操作步骤，不会自动停止或恢复任务。
+
+## 维护后先做这三件事
+
+### 1. 登录 Kodiak，核对本地工作
+
+在登录节点运行以下只读命令。若进入目录失败，先确认工作区已挂载。
+
+```bash
+cd /data/fengs/workspace/BioJazz/GROOVE
+pwd
+git status --short --branch
+git log -5 --oneline --decorate
+git rev-parse HEAD
+head -n 12 rust/STATUS.md
+tail -n 30 rust/STATUS.md
+qstat -u fengs
+```
+
+确认分支为 `rust-rewrite`。对照下方的停机交接表和 [STATUS.md](STATUS.md) 最新恢复点。若提交、分支或未提交文件与预期不同，先保留现场并核对差异，避免直接重置、清理工作区或覆盖本地改动。
+
+如已做 GitHub 备份，可用 `git ls-remote origin refs/heads/rust-rewrite` 核对远端提交。远端分支只包含已推送的提交。单独核对未提交的文件、PBS 结果和模拟存档。
+
+### 2. 核对 PBS 作业，避免重复提交
+
+- 调度器尚未恢复时先等待。连接失败不能说明队列为空。
+- 对照交接表逐个核验任务。仍在运行或排队的作业无需重复提交。已离开队列的作业可以尝试用 `qstat -xf 作业号` 查询历史。
+- 查看 `target/pbs/<作业号>.bcm11/job.log`、结果表和对应的阶段报告。核对所用提交、运行模式、末尾退出状态和实际断言。诊断脚本返回零也可能同时报告模型差异。
+- 对中断或缺少结果的任务，按 [TESTING.md](TESTING.md) 或恢复点里的原命令重跑。先核对依赖作业与输入路径，使用新的输出目录，记录新旧作业号。
+- 每次提交前用 `qstat -Q` 和 `pbsnodes -av` 比较获准使用的队列。比较 maggard、craven、capybara、kevlishvili、zeke 的可用节点和积压，无固定优先级。zeke 仅有的可用节点之前两次无法启动作业，再用前先核对。完整构建、MPI、批量验证和性能测试都通过 PBS 运行。
+
+### 3. 恢复 Codex 工作
+
+在仓库根目录恢复原 Codex 会话，或新开会话并粘贴下面的指令。先确认没有其他会话在推进同一分支。
+
+```text
+/goal 继续完成 GROOVE 仓库的 Rust 重写。Kodiak 维护已经结束。
+
+请先读 rust/MAINTENANCE_RECOVERY.md、rust/STATUS.md 最新恢复点、
+rust/PLAN.md、rust/FEATURE_MATRIX.md 和相关的 rust/TESTING.md 章节。
+核对 Git 分支、提交、未提交改动、PBS 作业和已有测试证据。
+保留现有工作，确认中断任务，避免重复提交或覆盖结果。
+从最新证据对应的第一项未完成任务继续，逐阶段推进 P0–P11 和 #101。
+按计划更新测试、文档和恢复记录，发现新 bug 时逐项创建 GitHub Issue。
+所有重计算通过 PBS 提交，按当前资源选择队列，不固定优先级。
+#98 和 #102 留到整个 Rust 重写完成后再评估。保留现有默认程序。
+每个阶段完成后自动进入下一阶段，只有必须由我决定的问题才暂停。
+```
+
+## 停机前交接表
+
+以下为 12 月 21 日的阶段记录，尚未执行最终收尾。停机时更新此表。核对最终文档提交请执行下列命令。第一行和第二行输出的完整哈希应一致，第三行列出最后一次修改求解器的提交。
+
+```bash
+git rev-parse HEAD
+git ls-remote --heads origin refs/heads/rust-rewrite
+git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
+```
+
+| 项目 | 停机前最终记录 |
+|---|---|
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 11:23 CST，`rust-rewrite`，`40a29b645f46f34ff28bdeda9ca5f2e74eb05be2` |
+| 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
+| 已完成任务及仍有差异的测试 | [9cx](reports/9cx/README.md) 的 144 行、432 个并行段和 [9cw](reports/9cw/README.md) 已通过 317111 原始产物复核。#126、#130、#131 仍有参考差异。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317103 至 317109 及 317111 均完成。收尾时再查 qstat。 |
+| 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
+| 远端分支是否已核对、备份时间 | 12 月 21 日 11:21 CST 首次远端备份 e051833e253c76fa220a9a1898a35bf65f766f59 已核对，后续提交需再次推送。 |
+| 维护后第一项任务及可直接重跑的命令 | O01 亲本生成与转移表交换，见 [9cx 恢复点](STATUS.md#9cx-恢复点)。已有对照可运行 `python3 -B rust/reports/9cx/check.py`。 |
+
+## 维护前操作清单
+
+- [x] 提前把维护时间告知正在工作的主会话。提交前考虑排队、最长运行时间和保存结果所需时间，避免新作业跨过维护开始时间。
+- [ ] 07:00 起用 `qstat -u fengs` 核对运行和排队中的任务。确认每个作业的归属，只处理本次重写的任务。对无法按时完成的任务先保存可恢复结果，再按集群指引停止或暂停。记录需要重跑的任务。
+- [ ] 保存输入、日志、结果表和校验记录。不要假设临时目录或正在运行的进程会在重启后保留。
+- [ ] 更新 [STATUS.md](STATUS.md)、[PLAN.md](PLAN.md) 和上方交接表，记录未解决问题、精确提交、作业号及恢复命令。
+- [ ] 检查 Git 差异和未跟踪文件，按授权提交本次重写相关的代码、文档与测试。将重要的未跟踪数据单独备份，不要把整批临时输出加入 Git。
+- [ ] 若已授权推送，核对 `origin`，仅备份 `rust-rewrite` 分支。用 `git rev-parse HEAD` 与远端提交核对。保留默认分支，不强制推送。
+- [ ] 08:00 前再次核对队列、交接记录及备份。将本指南和最终提交号另存一份到集群外，方便停机期间查阅。
+
+## 如需恢复一条模拟
+
+开发进度通过 Git、阶段报告和作业记录恢复。模拟进度另需匹配的模型文件与检查点。
+
+| 运行模式 | 需要保留的文件 |
+|---|---|
+| Rust 串行、Rayon、确定性 MPI | 原始 `.inp`、`.mol`、必要的追加输入和 `restart.rsdat`。续跑使用 `-r 路径/restart.rsdat`，不重新指定种子。 |
+| Rust 分布式 MPI | 保留整个 `restart-STEP/` 目录，包括 `manifest` 和全部分片。续跑使用 `--distributed -r 路径/restart-STEP/manifest`。 |
+| 旧 C++ 串行模拟 | 保留匹配的重启文本、随机数状态文件及原始模型。先查 [存档兼容范围](CHECKPOINT_MATRIX.md)。 |
+
+恢复后使用新输出目录，核对恢复步数、粒子数量和后续输出。详见 [Rust 使用说明](README.md) 和 [MPI 指南](mpi/README.md)。
+
+## 编写本指南时的进度快照
+
+2026-12-21 11:19 CST，分支 `rust-rewrite`，求解器提交 `40a29b6`。此记录早于停机，维护后不要据此回退版本或直接重复提交作业。
+
+- [9cv](reports/9cv/README.md) 为最近一次同版回归。[9cw](reports/9cw/README.md) 验证了 17 个 GUI 模型和 83 个确定性 MPI 片段。
+- [STATUS.md](STATUS.md) 已推进到 9cx，正在核对接触触发的状态转换及跨布局续跑，随后计划推进 O01 串行存档交换。
+- [功能矩阵](FEATURE_MATRIX.md) 记录适用范围。[#101](https://github.com/LifeWorks/GROOVE/issues/101) 属于本次重写。[#98](https://github.com/LifeWorks/GROOVE/issues/98) 和 [#102](https://github.com/LifeWorks/GROOVE/issues/102) 留待重写完成后评估。
