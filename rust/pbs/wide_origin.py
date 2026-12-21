@@ -74,7 +74,27 @@ def compare(row):
         shutil.copy(d/"start/rng_state",side)
         run(side,"return",[cpp,"-r","restart.dat","-s",row["seed"]])
         actual=frames(side/"DATA",n)
-        assert actual==control, (tag,name)
+        if name=="plain":
+            assert actual==control, (tag,name)
+        else:
+            # write_traj precedes SerialIds::finish. At retirement only,
+            # the transient order is still that of the original writer.
+            assert actual[:2]==control[:2]
+            transient=[]
+            previous=0
+            for i,(seen,want) in enumerate(zip(actual[2],control[2]),1):
+                data=(side/f"RESTARTS/restart{i}.dat").read_bytes()
+                record,=re.findall(rb" RX1 ([^\n]+)",data)
+                _,step,cursor,live,*fields=map(int,record.split())
+                assert i==step and live==len(want)
+                assert fields[:live]==sorted(set(fields[:live]))
+                retired=cursor-live
+                assert retired>=previous
+                if seen!=want:
+                    assert retired>previous and seen==fresh[2][i-1] and Counter(seen)==Counter(want)
+                    transient.append(i)
+                previous=retired
+            assert previous==int(row["deaths"])
         assert (side/"DATA/final_coords.xyz").read_bytes()==(src/("rs" if name=="tagged" else "DATA")/"final_coords.xyz").read_bytes()
         for i in range(1,11):
             file=f"RESTARTS/rng_state{i}"
@@ -82,13 +102,15 @@ def compare(row):
     assert expected[:2]==fresh[:2]
     changed=[i for i,(a,b) in enumerate(zip(expected[2],fresh[2]),1) if a!=b]
     if not changed:
-        return [tag,1,1,"-","-","-"]
+        assert not transient
+        return [tag,1,1,"-","-","-","-"]
     i=changed[0]
     a,b=expected[2][i-1],fresh[2][i-1]
     assert Counter(a)==Counter(b)
     order=",".join(str(a.index(body)) for body in b)
     different=next((j for j,(a,b) in enumerate(zip(expected[2],fresh[2]),1) if Counter(a)!=Counter(b)),"-")
-    return [tag,1,1,i,order,different]
+    assert transient==[i] and different==i+1
+    return [tag,1,1,i,order,different,transient[0]]
 
 
 with (prior/"wide_population.tsv").open() as f:
@@ -96,7 +118,7 @@ with (prior/"wide_population.tsv").open() as f:
 assert len(rows)==96
 with (root/"origin.tsv").open("w") as f:
     writer=csv.writer(f,delimiter="\t",lineterminator="\n")
-    writer.writerow("case tagged plain first_order serial_permutation first_pose".split())
+    writer.writerow("case tagged plain first_order serial_permutation first_pose tagged_order".split())
     for row in rows:
         if row["mode"]=="both":
             record=compare(row)
