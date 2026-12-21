@@ -236,7 +236,7 @@ impl<'a> Simulation<'a> {
             .parse::<u64>()
             .map_err(|_| "invalid currItr")?;
         let types = index(parameter("numMolTypes")?)?;
-        if (model.rules.pair.is_some() || model.fixed_two_site_box())
+        if (model.rules.pair.is_some() || model.fixed_two_site_bulk())
             && types < model.templates.len()
         {
             if let Some(parent) = &model.before_add {

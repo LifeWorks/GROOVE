@@ -916,7 +916,7 @@ impl Model {
             model = if !extra.molecules.is_empty() {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
-                } else if model.fixed_two_site_box() {
+                } else if model.fixed_two_site_bulk() {
                     Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else {
                     Self::extend_surface(model, file.as_ref(), rows.clone(), extra, &raw)?
@@ -931,7 +931,7 @@ impl Model {
     }
 
     /// Apply a schedule, replace intrinsic rates of reversible point pairs
-    /// or add bulk points, two-site bodies in a box or a second surface rod type.
+    /// or add bulk points, soluble two-site bodies or a second surface rod type.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
@@ -1037,6 +1037,30 @@ impl Model {
         }
     }
 
+    fn check_sphere_assembly(
+        rule: &crate::site_rules::Assembly,
+        templates: &[Template],
+        diameter: f64,
+    ) -> Result<()> {
+        if rule.radius >= diameter {
+            return Err(
+                "assembly contact distance must be smaller than the sphere diameter".into(),
+            );
+        }
+        for t in templates {
+            for (i, site) in t.sites.iter().enumerate() {
+                if crate::sphere::length(site.offset) >= diameter
+                    || t.sites[..i].iter().any(|other| {
+                        crate::spatial::distance(site.offset, other.offset) >= diameter
+                    })
+                {
+                    return Err(format!("{} cannot fit inside the sphere", t.name));
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn body_switches(
         rows: &mut Vec<Reaction>,
         templates: &[Template],
@@ -1128,10 +1152,16 @@ impl Model {
             &mut products,
             &templates,
             base.dt,
-            base.size.iter().product(),
+            match base.radius {
+                Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
+                None => base.size.iter().product(),
+            },
             &mut labels,
         )?;
         let assembly = compile(products, labels)?;
+        if base.radius.is_some() {
+            Self::check_sphere_assembly(&assembly, &templates, base.size[0])?;
+        }
         let n = base.n;
         let transition_write = base.transition_write;
         let mut model = Self::extended(base, n, templates, rules, Some(assembly), checksum(&bytes));
@@ -1572,23 +1602,7 @@ impl Model {
             return Err("spherical pair contact distance must be smaller than the diameter".into());
         }
         if let Some(rule) = assembly.as_ref().filter(|a| spherical && !a.local) {
-            let diameter = size[0];
-            if rule.radius >= diameter {
-                return Err(
-                    "assembly contact distance must be smaller than the sphere diameter".into(),
-                );
-            }
-            for t in &templates {
-                for (i, site) in t.sites.iter().enumerate() {
-                    if crate::sphere::length(site.offset) >= diameter
-                        || t.sites[..i].iter().any(|other| {
-                            crate::spatial::distance(site.offset, other.offset) >= diameter
-                        })
-                    {
-                        return Err(format!("{} cannot fit inside the sphere", t.name));
-                    }
-                }
-            }
+            Self::check_sphere_assembly(rule, &templates, size[0])?;
         }
         if let Some(c) = &compartment {
             if assembly.as_ref().is_none_or(|a| {
@@ -1816,7 +1830,7 @@ impl Model {
             return Err("--serial-neighbors requires point pairs or a rigid assembly".into());
         }
         if !self.serial_neighbors {
-            if self.rules.pair.is_some() || self.fixed_two_site_box() {
+            if self.rules.pair.is_some() || self.fixed_two_site_bulk() {
                 if let Some(parent) = self.before_add.take() {
                     self.before_add = Some(Box::new(parent.with_serial_neighbors()?));
                 }

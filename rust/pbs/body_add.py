@@ -1,11 +1,15 @@
 """Append two-site competitors to a running three-type simulation."""
 import csv
+import os
+import math
 from itertools import product
 from pathlib import Path
 import shutil
 import subprocess
 from site_switch import cpp, rust, root
 
+spherical = os.getenv("SUITE") == "sphere_add"
+reference = root / "sphere" if spherical else cpp
 fixture = Path("rust/tests/fixtures/trimers")
 templates = Path("sample_inputs/VALIDATE_SUITE/hetTrimer")
 
@@ -17,7 +21,10 @@ def run(mode, seed, copies):
         shutil.copy(templates / (name + ".mol"), d)
     text = (fixture / "shared-cycle.inp").read_text()
     text = text.replace("start parameters", "start parameters\n    RNGwrite = 1")
-    if copies > 1:
+    if spherical:
+        radius = 100 if copies == 1 else 25
+        text = text.replace("WaterBox = [321.47, 321.47, 321.47]", f"isSphere = true\n    sphereR = {radius}")
+    elif copies > 1:
         text = text.replace("321.47", "45.0")
     if mode == "held":
         text = text.replace("offRatekb = 1e9", "offRatekb = 0")
@@ -46,7 +53,7 @@ def run(mode, seed, copies):
     model = ["-f", "model.inp"]
     start = ["-s", str(seed), "-c", "coords"]
     base = [rust, *model, "--serial-neighbors"]
-    invoke("cpp", [cpp, *model, *start])
+    invoke("cpp", [reference, *model, *start])
     invoke("parent", [*base, *start, "--until", "1", "--out", "parent"])
     args = [*base, "-a", "D.inp", "-a", "E.inp"]
     native = ["-r", "parent/restart.rsdat"]
@@ -59,7 +66,7 @@ def run(mode, seed, copies):
     back.mkdir()
     for name in ("restart.dat", "rng_state"):
         shutil.copy(d / "split" / name, back)
-    invoke("return", [cpp, "-r", "restart.dat", "-s", str(seed)], back)
+    invoke("return", [reference, "-r", "restart.dat", "-s", str(seed)], back)
 
     def counts(path):
         with (d / path / "copy_numbers_time.dat").open() as f:
@@ -73,6 +80,13 @@ def run(mode, seed, copies):
             assert v[-10] + ac == v[-11] + ab == 1
             assert sum(v[:2 if mode == "switch" else 1]) + sum(v[-4:]) == 1
         return values
+    if spherical:
+        width = 3 * (3 + 2 * copies)
+        xyz = (d / "rs/trajectory.xyz").read_text().splitlines()
+        assert len(xyz) == (width + 2) * 10
+        for start_at in range(0, len(xyz), width + 2):
+            for line in xyz[start_at+2:start_at+2+width]:
+                assert math.hypot(*map(float, line.split()[1:])) <= radius + 1e-6
     expected = counts("rs")
     assert len(expected) == 10
     def compare(path, first):
@@ -90,7 +104,7 @@ def run(mode, seed, copies):
     return [trace, int(same), *compare("foreign", 2), *compare("back/DATA", 5)]
 
 
-with (root / "body_add.tsv").open("w") as table:
+with (root / ("sphere_add.tsv" if spherical else "body_add.tsv")).open("w") as table:
     w = csv.writer(table, delimiter="\t", lineterminator="\n")
     w.writerow("mode seed copies partners native in_counts in_xyz in_rng out_counts out_xyz out_rng".split())
     passed = 0

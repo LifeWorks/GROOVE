@@ -363,7 +363,7 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
-        if model.fixed_two_site_box() && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6") {
+        if model.fixed_two_site_bulk() && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6") {
             if let Some(parent) = &model.before_add {
                 let saved = body
                     .split_whitespace()
