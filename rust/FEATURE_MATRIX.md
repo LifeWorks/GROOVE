@@ -1,16 +1,16 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9bd。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9bh。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
-共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 10 组，🟡 部分支持 22 组，🔴 未实现 1 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
+共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 10 组，🟡 部分支持 23 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
 ✅ 适用于清单所述测试范围。🟢 表示已有实现和对照，需扩展边界。🟡 仍有已知限制。🔴 需要实现或明确兼容性方案。⚪ 仅排除特定实现细节。🐛 问题独立跟踪，修复后保留原始记录。缺失项的链接是审查背景。
 
 ## 本轮优先事项
 
-1. R01 先验证原版是否能从输入触发 1D 反应，再逐步加入概率、状态和运动对照。
+1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留快速解离差异，继续核验维度转换。
 2. O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。
-3. P01、P03 保留原版 MPI 路径，按实际分区验证性能和下游读回。P02 需要独立判断历史文件是否包含瞬态消息。
+3. P01、P03 保留原版 MPI 路径，按实际分区验证性能和下游读回。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)。
 4. 🐛 [#62](https://github.com/LifeWorks/GROOVE/issues/62) 涉及空体系维度，[#63](https://github.com/LifeWorks/GROOVE/issues/63) 涉及球面虚拟载体，[#64](https://github.com/LifeWorks/GROOVE/issues/64) 涉及测试目录。
 
 ## 按功能审查
@@ -33,7 +33,7 @@
 | M07 | 盒状边界与跨度检查 | 🟡 部分支持 | 13 | [rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [assembly.rs](tests/assembly.rs) | 核对跨多个壁面与超过盒宽时的行为 |
 | M08 | 球面反射 | 🟡 部分支持 | 6 | [sphere](src/sphere.rs)、[assembly](src/assembly.rs) | [surface.rs](tests/surface.rs) | 覆盖多点刚体同时越界 |
 | M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 扩充跨膜后相互作用和多边界组合 |
-| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 同轴多点、体相与纤维两点交换通过，继续核验多体混合竞争与多条纤维 |
+| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 混合竞争原生续跑通过，15 组与 C++ 快速解离有差异，继续核对维度转换和多条纤维 |
 | R02 | 三维反应概率与历史权重 | 🟢 待扩大验证 | 4 | [pair](src/pair.rs)、[binding](src/binding.rs) | [pair.rs](tests/pair.rs) | 跟踪极高速率下的尾部误差 |
 | R03 | 二维反应积分、表和重加权 | 🟢 待扩大验证 | 14 | [plane](src/plane.rs)、[pair](src/pair.rs) | [pair.rs](tests/pair.rs) | 检验极端扩散率和历史归一值 |
 | R04 | 多重接触、条件选择及环化 | 🟡 部分支持 | 9 | [selection](src/selection.rs)、[binding](src/binding.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [binding.rs](tests/binding.rs) | 覆盖竞争伙伴、多个候选和环化后同时解离 |
@@ -50,7 +50,7 @@
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 继续验证真实 GUI、脚本和旧 PDB、PSF、JSON 消费者 |
 | O05 | 诊断输出和失败路径 | 🟡 部分支持 | 12 | [cli](src/cli.rs)、[output](src/output.rs)、[events](src/events.rs) | [serial.rs](tests/serial.rs) | 核对调试输出与错误处理，明确哪些诊断需要保留 |
 | P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs) | [README.md](mpi/README.md) | 扩大复杂反应分布式决策，减少复制和通信等待 |
-| P02 | 直接读写旧 C++ MPI 进程消息 | 🔴 未实现 | 2 | — | [README.md](mpi/README.md) | 当前保留原 MPI 执行路径，明确旧消息和持久文件的边界 |
+| P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs) | [data.rs](tests/data.rs) | 已支持小端 LP64 邻居消息离线合并与显式移除，待接入真实进程的归属和跨步迁移 |
 | P03 | 分区输出及合并 | 🟡 部分支持 | 5 | [output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 逐类对照旧进程输出和合并顺序 |
 | X01 | C++ 内部依赖与展示辅助 | ⚪ 无需复制实现 | 6 | — | [README.md](README.md) | 不移植第三方 JSON 库实现、宏、计时包装及终端装饰，功能输出由 O04 和 O05 核对 |
 

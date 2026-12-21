@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9bf**，先读[恢复点](#9bf-恢复点)、[混合维度报告](reports/37a2b3eaa688/README.md)和[计划](PLAN.md#next-serial-checkpoint-tests)。
+当前阶段 **9bh**，先读[恢复点](#9bh-恢复点)、[本轮报告](reports/dbaf1815b0f3/README.md)、[MPI 消息说明](mpi/README.md#legacy-neighbor-messages)和[计划](PLAN.md#next-serial-checkpoint-tests)。上一阶段 9bf 的[低解离率统计](reports/37a2b3eaa688/README.md#低解离率统计)已归档。
 
 此前为 **9be**，参见[恢复点](#9be-恢复点)。
 
@@ -1119,3 +1119,18 @@ bash rust/reports/567d38852001/verify.sh --local
 - 316175、316176 已提交种子 193–208 和 209–224，每条 200,000 步。316178 在两个作业都成功后核验 1,280 个检查点。316179、316180 在对应上游成功后复盘。全部走 kevlishvili。**不要重复提交**。检查各自 `target/pbs/作业号.bcm11/job.log` 末行、种子数、年龄表和状态文件。模拟与复盘都指定 `REVISION=37a2b3eaa68828fd5cb74728b5b86e93d20fddb2`。
 - 统计归档需保存 316178 的 coverage.tsv、observations.tsv.gz、压缩的 model.inp，合并两份 loss.tsv 后核对全部事件、右删失和每个时间段的暴露量。此前数据及方法在 [9bd 报告](reports/e2e89a33e784/README.md)。继续跨维度与多体存档测试。
 - 316177 通过 560 项 release；316181 通过 240 项多粒子存档、绑定计数和随机数核验。用 `python3 -B rust/reports/37a2b3eaa688/check_mixed.py --local` 复算。
+
+## 9bg 恢复点
+
+2026-12-20，`rust-rewrite`，基于 `9d1811d` 的工作区。316175、316176、316178、316179、316180 均以 `exit=0` 结束。已归档并核对全部 1,280 个断点和 16 次整粒子脱附，详见[9bf 报告](reports/37a2b3eaa688/README.md#低解离率统计)。本轮没有提交新作业。
+
+- P02 支持对小端 LP64 单条邻居消息做离线编解码、全局 ID 映射和位点配对。复算见[测试指南](TESTING.md#legacy-mpi-neighbor-messages)。`cargo test -j1 --locked --offline --test data -- --test-threads=1` 通过 19 项。316182 的 320 条消息全部通过字节往返和拓扑核对，共 16,752 个单分子复合物记录。
+- 316188 的双分子作业未完成。保留下来的 64 条消息都能逐字节往返。逐文件运行 `mpi-wire --topology`，43 条通过，4 条出现成员重复，15 条配对不一致，2 条复合物不连通。这里按每条消息首个错误计数。这批样本仅用于协议测试，无法证明轨迹正确或确定作业中断原因。
+- 后续工作是结合接收进程已有成员验证外部 ID，再核对跨步迁移和归属。消息缺少模型、随机状态和完整的相遇历史，不能直接恢复模拟。
+
+## 9bh 恢复点
+
+2026-12-20，分支 `rust-rewrite`，求解器 `dbaf1815b0f3`。先运行 `git status --short --branch`、`qstat -u fengs`、`python3 -B rust/tools/feature_matrix.py --check`、`python3 -B rust/reports/dbaf1815b0f3/check.py --local`。每次提交前比较 maggard 和 kevlishvili 的可用节点、空闲 CPU 和排队情况，选择更空闲且能容纳任务的队列，两者无固定优先级。此前示例中的队列名仅作历史记录。
+
+- [本阶段报告](reports/dbaf1815b0f3/README.md)和[重跑命令](TESTING.md#mixed-fiber-competition-and-neighbor-replay)。316448、316454 分别 104/120、105/120。316449、316451、316456 核验几何和续跑。316452 有一组超时，已由 316454 取代。316450 模式分派已修复，316453 通过 288 项交换。316455 验证 320 条接收和 8 条重复消息。316457 的 32 项跨模式和 8 项回到串行均通过。上述作业已经结束。
+- 新登记 #78、#80、#81、#82。下一步跟踪 #80 的快速解离差异，继续 P0 维度转换及非启动子轴向运动约束。P02 已可离线合并和移除整簇，仍需验证带归属变化的真实进程更新。不要把通过单个模型的结果视为全部完成。

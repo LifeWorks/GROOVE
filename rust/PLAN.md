@@ -39,6 +39,8 @@ workspace dependency-free if optional dependencies would require
 registry access. Never assume the login node's package cache is available
 on a compute node.
 
+Compare available nodes and backlogs in maggard and kevlishvili at submission time. Neither queue has fixed priority.
+
 Use PBS for every benchmark, full build, ensemble, MPI job and other
 heavy computation. Request sufficient CPU slots for the actual workers.
 Keep lightweight checks single-job on the login node. For each stage
@@ -210,11 +212,12 @@ models, competing contacts, simultaneous releases and C++ exchange.
 [Stage 9bf](reports/37a2b3eaa688/README.md) adds one mixed bulk/axial
 pair in either order and pins statistical runs to a source revision.
 
-1. Extend mixed bulk/fiber interactions to competing contacts, transitions
-   between encounter dimensions and no-passing constraints. Exercise
-   multi-particle archive exchange independently of native continuation.
-2. Collect the submitted cohort for seeds 193–224 before advancing. Compare
-   horizons with at-risk counts and independent seed summaries. Keep
+1. [Stage 9bh](reports/dbaf1815b0f3/README.md) covers competing mixed
+   contacts and multi-particle exchange. Retain the 15 release differences
+   as controls. Extend to transitions between encounter dimensions and
+   no-passing constraints for non-promoters.
+2. Use the [completed 200,000-step cohort](reports/37a2b3eaa688/README.md#低解离率统计)
+   for seeds 193–224 as the next comparison. Keep
    unobserved lifetimes censored. Exercise populations past the current
    horizon and verify every completed lifetime using checkpoint replay.
 3. Close remaining serial gaps by feature group, including input variants,

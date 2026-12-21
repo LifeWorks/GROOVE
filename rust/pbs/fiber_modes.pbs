@@ -1,0 +1,70 @@
+#!/bin/bash
+#PBS -N groove-fmodes
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/fiber |
+    tar -xf - -C "$run/source"
+cp --parents rust/pbs/fiber_modes.pbs "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+build=(cargo build --locked --offline -j2)
+"${build[@]}" --bin nerdss-rs
+"${build[@]}" --manifest-path rust/rayon/Cargo.toml --features rayon
+"${build[@]}" --manifest-path rust/mpi/Cargo.toml
+"${build[@]}" --manifest-path rust/hybrid/Cargo.toml
+serial="$CARGO_TARGET_DIR/debug/nerdss-rs"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+base=rust/tests/fixtures/fiber
+printf 'promoter\tseed\tmode\tsha256\n' >"$run/results.tsv"
+for kind in A R; do
+    for seed in 1 17 123 832; do
+        d="$run/$kind-$seed"
+        mkdir "$d"
+        cp "$base/bulk-$kind/"{A,R}.mol "$base/chain.inp" "$base/chain.txt" "$d"
+        opts=(-f "$d/chain.inp" --serial-neighbors)
+        fresh=(-s "$seed" -c "$d/chain.txt")
+        "$serial" "${opts[@]}" "${fresh[@]}" --out "$d/full"
+        "$serial" "${opts[@]}" "${fresh[@]}" --until 2 --out "$d/first"
+        prev="$d/first/restart.rsdat"
+        "$serial" "${opts[@]}" -r "$prev" --out "$d/last"
+        cmp "$d/full/restart.rsdat" "$d/last/restart.rsdat"
+        for mode in rayon mpi hybrid halo; do
+            export RAYON_NUM_THREADS=1
+            case "$mode" in
+                rayon) export RAYON_NUM_THREADS=4; cmd=("$serial-rayon");;
+                mpi) cmd=("${launch[@]}" -np 2 "$serial-mpi");;
+                hybrid) export RAYON_NUM_THREADS=2; cmd=("${launch[@]}" -np 2 "$serial-hybrid" --local-contacts);;
+                halo) cmd=("${launch[@]}" -np 4 "$serial-mpi" --local-contacts);;
+            esac
+            timeout 90s "${cmd[@]}" "${opts[@]}" -r "$prev" --out "$d/last-$mode"
+            diff -qr "$d/last" "$d/last-$mode"
+            timeout 90s "${cmd[@]}" "${opts[@]}" "${fresh[@]}" --until 2 --out "$d/first-$mode"
+            diff -qr "$d/first" "$d/first-$mode"
+            prev="$d/first-$mode/restart.rsdat"
+            printf '%s\t%s\t%s\t%s\n' "$kind" "$seed" "$mode" "$(sha256sum "$d/last-$mode/restart.rsdat" |cut -d' ' -f1)" >>"$run/results.tsv"
+        done
+        "$serial" "${opts[@]}" -r "$prev" --out "$d/return"
+        diff -qr "$d/last" "$d/return"
+    done
+done
+sha256sum --quiet -c "$run/manifest.sha256"
+test "$(wc -l <"$run/results.tsv")" -eq 33
+echo "Verified 32 cross-mode splits and 8 returns to serial"

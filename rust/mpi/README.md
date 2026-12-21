@@ -197,3 +197,62 @@ See [9bb reactive and block timings](../reports/9df5cf2ce0dd/README.md),
 [9ba timings and constraints](../reports/ea5cc6e5f4f2/README.md)
 and the [profile and restart evidence](../reports/16a045d51067/README.md)
 and [PBS commands](../TESTING.md#cluster-guard-and-motion-profile).
+
+## Legacy neighbor messages
+
+For a capture of one C++ neighbor send at revision `8159fc9` on a
+little-endian LP64 host, run the following offline from the repository root.
+
+```bash
+cargo build --locked --offline -j1 --bin nerdss-data
+d=rust/tests/fixtures/mpi_wire
+target/debug/nerdss-data mpi-wire "$d"/wire-*.bin
+target/debug/nerdss-data mpi-wire --topology "$d/wire-1-Left-20.bin" "$d/wire-0-Right-20.bin"
+```
+
+Both modes decode and re-encode each message and compare all bytes.
+The default prints counts even when the graph is inconsistent.
+`--topology` also resolves global IDs within each file and stops on the
+first inconsistency. It adds four columns before the filename.
+
+| Column | Meaning |
+|---|---|
+| bonds | Reciprocal explicit site pairs with both endpoints present, counted once |
+| external_members | IDs named by a complex but absent from the molecule list |
+| external_sites | Transmitted sites bound to external members |
+| lipid_sites | Sites with the implicit lipid marker −3 |
+
+The [Rust API](../src/legacy_wire/topology.rs) preserves message order.
+`complex_index` carries the current complex ID during transmission.
+`complex_id` and sender-local indices can be stale. A member outside
+the message keeps its ID. Each local fragment of a partial complex must
+have a bond to an external member. The remote site's state and any links
+among absent members remain unknown.
+
+Default and topology modes process each send separately. None of these
+modes can establish ownership, recover RNG or encounter history, or produce
+a restart. The native Rust MPI transport uses its own protocol.
+
+### Applying a sequence of sends
+
+Use `--merge` with files in receive order. Start with a complete
+neighborhood. In this example, the first message supplies molecule 0,
+which is absent from the second message. The two directions here are
+fixtures for receiver behavior, not a recorded run of a single rank.
+
+```bash
+d=rust/tests/fixtures/mpi_wire
+target/debug/nerdss-data mpi-wire --merge "$d/wire-1-Left-20.bin" "$d/wire-0-Right-20.bin"
+```
+
+The last three numeric columns count resident molecules, complexes and
+explicit bonds after each update. The example goes from 62 to 63
+molecules while retaining one bond. An incomplete first send fails.
+
+[Neighborhood](../src/legacy_wire/receiver.rs) resolves links before
+committing the update. A failed update leaves the previous records and
+topology intact. Molecule slots survive a join or split. New molecules
+append in arrival order. An explicit `retain_complexes` call drops whole
+groups and rebuilds the slots. The command has no ownership or departure
+information, so its counts accumulate across messages. They do not
+estimate the population on a live rank.

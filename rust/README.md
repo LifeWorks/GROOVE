@@ -1677,13 +1677,17 @@ rate is the intrinsic on-rate divided by area3Dto1D, defaulting to 4πσ².
 [contact](tests/fixtures/fiber/contact.txt) and
 [chain](tests/fixtures/fiber/chain.txt) coordinates for `-c`.
 The library also exposes `PairKernel1D` in nm and µs. The zero-radius
-propagator is available for numerical checks. For one axial point and one isotropic bulk point, use the
+propagator is available for numerical checks. For one axial type and one isotropic bulk type, use the
 [axial-first](tests/fixtures/fiber/bulk-A/release.inp) or
 [bulk-first](tests/fixtures/fiber/bulk-R/release.inp) input. The bulk
 encounter uses the full-space 3D rate and averaged relative mobility.
 The dimer translates along x. After release each particle recovers its
-own diffusion tensor. This path still excludes competing mixed contacts,
-multiple fibers, rotation and a zero-radius reaction.
+own diffusion tensor. Either type can have several copies. For competing
+contacts, a release is canceled if the proposed free motion and its rollback
+both leave an overlap. The release shift is omitted if it alone would create
+an overlap at a neighboring site. See the [comparison](reports/dbaf1815b0f3/README.md)
+for 15 rapid-release differences from C++. Use native restarts for these cases.
+Rotation, transfers between fibers and zero-radius reactions remain unsupported.
 
 Use native v4 for recovery. The serial reader also validates the area
 and both molecule and complex fiber flags. For the

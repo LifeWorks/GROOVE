@@ -11,3 +11,9 @@ cd59db198d4dac2f6ce617962b7d64639594c4be5695b77acac8c24cfc0d2eea  check_mixed.py
 b2de526c22719ccdd2e14835d66d12b0ab5c09e9f4bfa5014f0ae35616694a68  ../../tests/fixtures/fiber/bulk-R/R.mol
 15574093bc112cc53ec64f62ecac7a4543954cd04334485c15c752f669eddf44  ../../tests/fixtures/fiber/bulk-R/contact.txt
 5e525b62e636369ec8a93303bb6398db025fcfeb3145274edefe8590fa987fa7  ../../tests/fixtures/fiber/bulk-R/release.inp
+c300db9f85a0aede98e88f49764027e154404f101c47ea05d38dd0466764fbfa  check_cohort.py
+e1a9b92a9a1b6485cd2c0c57f1b48716d989cec444c602c28ef09d191340d34b  cohort.txt
+a6042b57d98400ef0fdc3424f8c06a7c217a4933e2e7ef05b8502bad12cf0fa6  coverage.tsv
+07ca16b01b388283d891081c1c2c8efb03f06f56ccc5f4781275583d2b5c46f5  loss.tsv
+53fdac5aaf98f0552631a8d47abd25aa846bcc8cf9931db11bd954bbf042a806  model.inp.gz
+754b8eb3539e0ce975542f3ec13e8ffbabd2ff0b1de1dbc69d429f8fcf32e2d7  observations.tsv.gz

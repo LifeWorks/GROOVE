@@ -3213,3 +3213,46 @@ with seeds 193 and 209, `END_STEP=200000` for simulation and coverage,
 `REVISION=37a2b3eaa68828fd5cb74728b5b86e93d20fddb2` on both simulation
 and replay jobs. Allow 02:30:00 for simulation and 01:20:00 for replay.
 The pinned replay checks the simulation revision before compilation.
+
+## Legacy MPI neighbor messages
+
+Run `cargo test -j1 --locked --offline --test data mpi_wire` from the root
+for the [four captured sends](tests/fixtures/mpi_wire/README.md) and
+synthetic site-order, lipid, external and connectivity cases.
+The [CLI examples](mpi/README.md#legacy-neighbor-messages) run without MPI.
+
+With the original PBS output available, the following command verifies
+the 320 unimolecular sends from two and four ranks. The expected totals
+are 6,587,376 bytes and 16,752 molecules, each in a singleton complex.
+
+```bash
+set -o pipefail
+cargo build -j1 --locked --offline --bin nerdss-data
+target/debug/nerdss-data mpi-wire --topology target/pbs/316182.bcm11/rank{2,4}/wire-*.bin |
+    awk -F '\t' 'NR>1 {n++; b+=$1; m+=$2; if (NF!=10 || $2!=$3 || $2!=$4 || $2!=$5 || $6 || $7 || $8 || $9) exit 1}
+                 END {print n,b,m; if (n!=320 || b!=6587376 || m!=16752) exit 1}'
+```
+
+## Mixed fiber competition and neighbor replay
+
+Check both queues before each submission. Choose the available queue
+with the most free CPU slots that can accommodate the request. Use the
+assigned CPU count per node and the backlog when comparing queues.
+Substitute the selected queue for `QUEUE` below. No queue has priority.
+
+```bash
+qstat -Q maggard kevlishvili
+pbsnodes -av -F json
+qsub -q "$QUEUE" -v REFERENCE_JOB=316146.bcm11,REBUILD_RELEASE=1,MIXED=many rust/pbs/fiber_many.pbs
+qsub -q "$QUEUE" -v COMPARE_JOB=316454.bcm11 rust/pbs/fiber_mixed_check.pbs
+qsub -q "$QUEUE" -v REFERENCE_JOB=316181.bcm11,EXCHANGE_MODE=mixed-many rust/pbs/late_exchange.pbs
+qsub -q "$QUEUE" -v CAPTURE_JOB=316182.bcm11 rust/pbs/mpi_wire_replay.pbs
+qsub -q "$QUEUE" -v REVISION=dbaf1815b0f30a7d26358c3b18a342554f23b553 rust/pbs/fiber_modes.pbs
+```
+
+The job IDs refer to retained controls. For a new comparison set
+`COMPARE_JOB` to the completed mixed-many run with 120 rows and no
+failed or timed-out simulations. The strict comparison returns 1 on
+any difference. The geometry job separately requires every first
+divergence to coincide with a free-pair overlap in the C++ checkpoint.
+See the [report](reports/dbaf1815b0f3/README.md) for the remaining differences.
