@@ -1,5 +1,6 @@
 """Compare binding on stateful two-site bodies and check product ordering."""
 import csv
+import os
 from pathlib import Path
 import subprocess
 from itertools import product
@@ -18,7 +19,7 @@ def binding(state, guard):
             .replace("A(q)","A(q~U)").replace("A(q!1)","A(q~U!1)"))
 
 
-def run(state, guard, order, mode):
+def run(state, guard, order, mode, switch=None):
     d=root/f"{state}-{guard}-{order}-{mode}"
     d.mkdir()
     (d/"A.mol").write_text(template+"\nstate = c~U~P\nstate = q~U~P\n")
@@ -26,6 +27,22 @@ def run(state, guard, order, mode):
     text+="\n".join(binding(s,guard) for s in order)+"\nend reactions\n"
     if mode=="held":
         text=text.replace("offRatekb = 1000000000.0","offRatekb = 0")
+    if switch:
+        site,rate=switch
+        text=header.replace("A : 2","A : 2(c~U,q~U)")+"start reactions\n"
+        pair=binding("U","absent")
+        if order=="reverse":
+            pair=pair.replace("A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)",
+                              "A(q~U) + A(c~U) <-> A(q~U!1).A(c~U!1)")
+            pair=pair.replace("2.664786,2.493340,0.333380,-0.238772","2.493340,2.664786,-0.238772,0.333380")
+        if mode=="free":
+            pair=pair.replace("offRatekb = 1000000000.0","offRatekb = 0")
+        else:
+            pair=pair.replace("offRatekb = 1000000000.0","offRatekb = 0\n    kcat = 1e10\n    coupledRxnLabel = activate")
+        text+=pair+f"\n    A({site}~U) -> A({site}~P)\n    rate = {rate}\n"
+        if mode!="free":
+            text+="    rxnLabel = activate\n"
+        text+="end reactions\n"
     (d/"model.inp").write_text(text)
     (d/"coords").write_text(base.with_suffix(".txt").read_text())
     def invoke(name, command):
@@ -47,9 +64,10 @@ def run(state, guard, order, mode):
         return labels,[list(map(int,r[1:])) for r in values[:11]]
     a,p=rows("DATA")
     b,q=rows("rs")
-    assert len(q)==11 and len(b)==7
+    assert len(q)==11 and len(b)==(6 if switch else 7)
     assert all(sum(r[:2])+sum(r[4:])==sum(r[2:4])+sum(r[4:])==2 for r in q)
-    assert q[1][4:]==[int(s==state and guard!="P") for s in order]
+    if not switch:
+        assert q[1][4:]==[int(s==state and guard!="P") for s in order]
     def frame(name):
         return (d/name/"trajectory.xyz").read_bytes().splitlines()[:88]
     x,y=frame("DATA"),frame("rs")
@@ -57,8 +75,26 @@ def run(state, guard, order, mode):
     same=[int(a==b),int(p==q),int(x==y),int(all(
         (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]==(d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]
         for i in range(1,11)))]
+    if switch:
+        changed=1 if site=="c" else 3
+        first=lambda values:next((i for i,r in enumerate(values) if r[changed]),"-")
+        return ["same" if all(same) else "different",*same,1,first(p),first(q),max(r[-1] for r in q)]
     return ["same" if all(same) else "different",*same,1,*q[1][4:]]
 
+
+if os.getenv("SUITE")=="state_release":
+    with (root/"state_release.tsv").open("w") as f:
+        w=csv.writer(f,delimiter="\t",lineterminator="\n")
+        w.writerow("site rate order mode result labels counts xyz rng native cpp_change rs_change peak".split())
+        passed=0
+        for item in product("cq",("0","1e6","1e10"),("forward","reverse"),("free","catalytic")):
+            row=run(*item,item[:2])
+            print(*item,*row)
+            w.writerow([*item,*row])
+            f.flush()
+            passed+=row[0]=="same"
+        assert passed==24,passed
+    raise SystemExit
 
 with (root/"state_binding.tsv").open("w") as f:
     w=csv.writer(f,delimiter="\t",lineterminator="\n")

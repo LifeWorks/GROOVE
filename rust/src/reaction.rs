@@ -239,7 +239,7 @@ pub(crate) struct Coupling {
 }
 
 impl Coupling {
-    fn compile(
+    pub(crate) fn compile(
         mut row: Reaction,
         fields: &mut Fields,
         templates: &[Template],

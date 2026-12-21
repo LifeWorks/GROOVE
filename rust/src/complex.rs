@@ -132,7 +132,8 @@ impl Complexes {
                         .removal
                         .iter()
                         .any(|(pattern, _)| pattern.kind == p.kind))
-                    || model.rules.changes.iter().any(|c| c.from.kind == p.kind)
+                    || (!model.uses_assembly()
+                        && model.rules.changes.iter().any(|c| c.from.kind == p.kind))
                 {
                     return Err(format!(
                         "fixed links cannot use {} with removal or state-change rules",

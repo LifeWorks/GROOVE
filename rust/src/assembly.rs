@@ -470,7 +470,15 @@ impl Simulation<'_> {
             }
             self.complexes = new;
             dissociated.extend([a.particle, b.particle]);
-            self.log_change(Action::Break, rule.order(self, [a, b]));
+            let ordered = rule.order(self, [a, b]);
+            self.log_change(Action::Break, ordered);
+            if let Some((side, target, chance)) = rule.switch_on_release {
+                if self.rng.uniform() < chance {
+                    let end = ordered[side];
+                    let slot = self.slot(end.particle);
+                    self.particles[slot].states[end.site] = target;
+                }
+            }
             for e in [a, b] {
                 let i = self.slot(e.particle);
                 let order = &mut self.sites.order[i];
@@ -961,7 +969,36 @@ impl Simulation<'_> {
             trial.rng.uniform();
         }
         trial.sites.released.clear();
-        let dissociated = trial.release_sites(rule, &mut frozen)?;
+        let mut dissociated = trial.release_sites(rule, &mut frozen)?;
+        // A free interface can switch while a different site is bound.
+        // Process in template order, at most once per molecule. Hold the
+        // complete body stationary until the next motion step.
+        if !trial.model.rules.changes.is_empty() {
+            for i in 0..trial.population() {
+                let p = &trial.particles[i];
+                if dissociated.contains(&p.id) {
+                    continue;
+                }
+                let free = [0, 1].map(|site| {
+                    trial
+                        .partner(Endpoint {
+                            particle: p.id,
+                            site,
+                        })
+                        .is_none()
+                });
+                let p = &mut trial.particles[i];
+                if trial
+                    .model
+                    .change_free_state(p.kind, &mut p.states, &mut trial.rng, |s| free[s])
+                {
+                    dissociated.insert(p.id);
+                    for j in trial.members(i) {
+                        frozen[j] = true;
+                    }
+                }
+            }
+        }
         if let Some(plane) = &rule.reservoir {
             trial.release_anchors(plane, &mut frozen)?;
         }

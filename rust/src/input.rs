@@ -1402,7 +1402,31 @@ impl Model {
                 )?),
             )
         } else if let Some((limit, scale)) = geometry {
-            let population = if templates.len() == 1
+            let mut labels = BTreeMap::new();
+            let population = if templates.iter().all(|t| t.sites.len() == 2)
+                && templates
+                    .iter()
+                    .any(|t| t.sites.iter().any(|s| !s.states.is_empty()))
+            {
+                let (mut switches, products): (Vec<_>, Vec<_>) = doc
+                    .reactions
+                    .into_iter()
+                    .partition(|r| !r.expression.contains("<->"));
+                doc.reactions = products;
+                for row in &mut switches {
+                    if let Some(label) = row.fields.get("rxnlabel").cloned() {
+                        if label.is_empty() || labels.insert(label, row.clone()).is_some() {
+                            return Err("ambiguous state change label".into());
+                        }
+                        row.fields.remove("rxnlabel");
+                    }
+                }
+                let rules = Rules::compile(switches, &templates, dt, volume)?;
+                if !rules.sources.is_empty() || !rules.removal.is_empty() {
+                    return Err("stateful bodies require a fixed population".into());
+                }
+                rules
+            } else if templates.len() == 1
                 && templates[0].sites.len() > 2
                 && templates[0].transitions.is_none()
                 && !spherical
@@ -1421,6 +1445,7 @@ impl Model {
                     dt,
                     limit,
                     scale,
+                    labels,
                 )?),
             )
         } else {

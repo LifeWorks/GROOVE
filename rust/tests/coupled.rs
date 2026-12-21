@@ -9228,3 +9228,65 @@ fn two_site_states_select_products_and_guard_binding() {
         assert!(Model::load(tmp.input()).is_err());
     }
 }
+
+#[test]
+fn two_site_catalytic_release_switches_only_the_reacting_endpoint() {
+    let tmp = Temp::case("homoTrimer");
+    let mol = tmp.0.join("A.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = c~U~P\nstate = q~U~P\n",
+    )
+    .unwrap();
+    let base = Path::new("tests/fixtures/sites/homoTrimer-cycle.inp");
+    let source = fs::read_to_string(base)
+        .unwrap()
+        .replace(
+            "A(c) + A(q) <-> A(c!1).A(q!1)",
+            "A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)",
+        )
+        .replace(
+            "offRatekb = 1000000000.0",
+            "offRatekb = 0\n    kcat = 1e10\n    coupledRxnLabel = activate",
+        );
+    for site in ["c", "q"] {
+        let rule = format!(
+            "A({site}~U) -> A({site}~P)\n    rate = 0\n    rxnLabel = activate\nend reactions"
+        );
+        let input = source.replace("end reactions", &rule);
+        fs::write(tmp.input(), &input).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, base.with_extension("txt")).unwrap();
+        sim.step().unwrap();
+        let (a, b) = sim.links().next().unwrap();
+        let target = if site == "c" { 0 } else { 1 };
+        let switched = if a.site == target { a } else { b };
+        let path = tmp.0.join("bound");
+        fs::write(&path, sim.snapshot()).unwrap();
+        let mut copy = Simulation::restore(&model, &path).unwrap();
+        sim.step().unwrap();
+        copy.step().unwrap();
+        assert_eq!(sim.snapshot(), copy.snapshot());
+        assert_eq!(sim.links().count(), 0);
+        for (i, line) in sim.snapshot().lines().skip(3).take(2).enumerate() {
+            let row: Vec<_> = line.split_whitespace().collect();
+            for j in 0..2 {
+                assert_eq!(
+                    row[row.len() - 2 + j],
+                    if switched.particle.0 == i as u64 && target == j {
+                        "1"
+                    } else {
+                        "0"
+                    }
+                );
+            }
+        }
+        fs::write(
+            tmp.input(),
+            input.replace("rxnLabel = activate", "rxnLabel = missing"),
+        )
+        .unwrap();
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}

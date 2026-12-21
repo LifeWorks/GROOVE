@@ -36,6 +36,8 @@ pub(crate) struct Product {
     pub angles: AssociationAngles,
     pub surface_length: f64,
     pub release: f64,
+    // Product endpoint, state after release and conditional probability.
+    pub switch_on_release: Option<(usize, usize, f64)>,
     pub off: f64,
     macro_off: Option<f64>,
     pub loop_cutoff: f64,
@@ -471,6 +473,7 @@ impl Product {
             off,
             macro_off: declared_off.filter(|_| local),
             release: -(-off * dt * 1e-6).exp_m1(),
+            switch_on_release: None,
             loop_cutoff: inherited.map_or(range * radius, |p| p.loop_cutoff),
             cooperation: coop,
             correction: if mean == 0. { 1. } else { close / mean },
@@ -1284,6 +1287,7 @@ impl Assembly {
         dt: f64,
         separation: f64,
         max_move: f64,
+        mut labels: std::collections::BTreeMap<String, Reaction>,
     ) -> Result<Self> {
         if rows.is_empty() || max_move <= 0. {
             return Err("expected a reversible site rule and positive displacement scale".into());
@@ -1311,10 +1315,42 @@ impl Assembly {
         }
         let mut products: Vec<Product> = vec![];
         let (mut radius, mut loop_cutoff) = (0f64, 0f64);
-        for row in rows {
+        for mut row in rows {
             let line = row.line;
-            let product = Product::compile(row, templates, dt, false, &products)
+            let coupling = if let Some(label) = row.fields.remove("coupledrxnlabel") {
+                let change = labels
+                    .remove(&label)
+                    .ok_or_else(|| format!("unknown or reused state change label {label}"))?;
+                let mut fields = Fields::new();
+                fields.insert("coupledrxnlabel".into(), label);
+                fields.insert("kcat".into(), take(&mut row.fields, "kcat")?);
+                Some((change, fields))
+            } else {
+                None
+            };
+            let mut product = Product::compile(row, templates, dt, false, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
+            if let Some((change, mut fields)) = coupling {
+                let sites = std::array::from_fn(|i| Pattern {
+                    kind: product.kinds[i],
+                    site: product.sites[i],
+                    state: product.states[i],
+                });
+                let c = crate::reaction::Coupling::compile(
+                    change,
+                    &mut fields,
+                    templates,
+                    sites,
+                    &mut product.off,
+                    dt,
+                )?;
+                let crate::reaction::ReleaseAction::Change(target) = c.action else {
+                    return Err("expected coupled site change".into());
+                };
+                let side = usize::from(sites[1] == c.source);
+                product.switch_on_release = Some((side, target, c.chance));
+                product.release = -(-product.off * dt * 1e-6).exp_m1();
+            }
             radius = radius.max(product.radius);
             loop_cutoff = loop_cutoff.max(product.loop_cutoff);
             if let Some(p) = products.iter_mut().find(|p| {
@@ -1325,11 +1361,17 @@ impl Assembly {
                 }
                 p.matches(product.kinds, product.sites) && p.states == states
             }) {
+                if p.switch_on_release.is_some() || product.switch_on_release.is_some() {
+                    return Err("coupled products require one binding rule per state".into());
+                }
                 let reverse = p.sites != product.sites || p.kinds != product.kinds;
                 p.merge(product, reverse, false)?;
             } else {
                 products.push(product);
             }
+        }
+        if !labels.is_empty() {
+            return Err("unreferenced assembly state change label".into());
         }
         Ok(Self {
             local: false,
