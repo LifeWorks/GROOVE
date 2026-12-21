@@ -83,23 +83,40 @@ impl Member {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Group(Vec<Member>, BTreeMap<u64, [f64; 2]>);
+pub struct Group {
+    members: Vec<Member>,
+    history: BTreeMap<u64, [f64; 2]>,
+    // Empty in the original point protocol. Stateful groups have one
+    // single-site index per member, in stable ID order.
+    states: Vec<usize>,
+}
 impl Group {
     pub fn new(mut members: Vec<Member>) -> Result<Self> {
         members.sort_by_key(|p| p.id);
         if members.is_empty() || members.windows(2).any(|w| w[0].id == w[1].id) {
             return Err("empty body or repeated member".into());
         }
-        Ok(Self(members, BTreeMap::new()))
+        Ok(Self {
+            members,
+            history: BTreeMap::new(),
+            states: vec![],
+        })
+    }
+    /// State indices parallel to members, or an empty slice for stateless points.
+    pub fn states(&self) -> &[usize] {
+        &self.states
+    }
+    fn state(&self, index: usize) -> usize {
+        self.states.get(index).copied().unwrap_or(0)
     }
     pub fn members(&self) -> &[Member] {
-        &self.0
+        &self.members
     }
     pub fn id(&self) -> u64 {
-        self.0[0].id
+        self.members[0].id
     }
     pub fn anchor(&self) -> Vec3 {
-        self.0[0].position
+        self.members[0].position
     }
     /// Apply a serial rigid-body proposal around the supplied pivot.
     pub fn transform(
@@ -110,7 +127,7 @@ impl Group {
         angles: Vec3,
     ) -> Result<()> {
         let mut points: Vec<_> = self
-            .0
+            .members
             .iter()
             .map(|p| Particle {
                 id: ParticleId(p.id),
@@ -122,37 +139,54 @@ impl Group {
             .collect();
         let slots: Vec<_> = (0..points.len()).collect();
         if rigid::apply(&mut points, &slots, pivot, size, translation, angles)? {
-            for (p, q) in self.0.iter_mut().zip(points) {
+            for (p, q) in self.members.iter_mut().zip(points) {
                 p.position = q.center;
             }
         }
         Ok(())
     }
     fn pack(&self, out: &mut Vec<u8>) {
-        put(out, self.0.len() as u64);
-        for p in &self.0 {
-            p.pack(out)
+        // A group always contains at least one point. A zero prefix
+        // introduces a stateful group on the wire and in v2 shards.
+        if !self.states.is_empty() {
+            put(out, 0);
         }
-        put(out, self.1.len() as u64);
-        for (&peer, &[distance, weight]) in &self.1 {
+        put(out, self.members.len() as u64);
+        for (i, p) in self.members.iter().enumerate() {
+            p.pack(out);
+            if !self.states.is_empty() {
+                put(out, self.states[i] as u64);
+            }
+        }
+        put(out, self.history.len() as u64);
+        for (&peer, &[distance, weight]) in &self.history {
             put(out, peer);
             put(out, distance.to_bits());
             put(out, weight.to_bits());
         }
     }
     fn unpack(data: &mut &[u8]) -> Result<Self> {
-        let n = take(data)?;
+        let tag = take(data)?;
+        let n = if tag == 0 { take(data)? } else { tag };
         let mut members = Vec::new();
+        let mut states = Vec::new();
         for _ in 0..n {
             members.push(Member::unpack(data)?);
+            if tag == 0 {
+                states.push(take(data)? as usize);
+            }
+        }
+        if tag == 0 && !members.windows(2).all(|p| p[0].id < p[1].id) {
+            return Err("unordered stateful group".into());
         }
         let mut group = Self::new(members)?;
+        group.states = states;
         for _ in 0..take(data)? {
             let peer = take(data)?;
             let values = [f64::from_bits(take(data)?), f64::from_bits(take(data)?)];
             if peer <= group.id()
                 || !values.iter().all(|v| v.is_finite() && *v > 0.)
-                || group.1.insert(peer, values).is_some()
+                || group.history.insert(peer, values).is_some()
             {
                 return Err("invalid encounter record".into());
             }
@@ -166,6 +200,7 @@ type Mail = BTreeMap<usize, Vec<u8>>;
 struct Site {
     body: u64,
     free: bool,
+    state: usize,
     rank: usize,
     point: Member,
 }
@@ -206,7 +241,7 @@ impl Domain {
     fn insert(&mut self, g: Group) -> Result<()> {
         if self.grid.owner(g.anchor()) != self.rank
             || self.owned.contains_key(&g.id())
-            || g.0.iter().any(|p| {
+            || g.members.iter().any(|p| {
                 p.position
                     .iter()
                     .enumerate()
@@ -220,6 +255,10 @@ impl Domain {
     }
     pub fn owned(&self) -> impl Iterator<Item = &Group> {
         self.owned.values()
+    }
+    /// Current local or ghost site state. Unlabeled point sites have index zero.
+    pub fn site_state(&self, id: u64) -> Option<usize> {
+        self.sites.get(&id).map(|s| s.state)
     }
     pub fn ghost_ids(&self) -> impl Iterator<Item = u64> + '_ {
         self.sites
@@ -268,7 +307,7 @@ impl Domain {
         let mut mail = Mail::new();
         let mut ids = BTreeSet::new();
         for g in self.owned.values() {
-            for &point in &g.0 {
+            for (index, &point) in g.members.iter().enumerate() {
                 if !ids.insert(point.id) {
                     return Err("repeated owned ID".into());
                 }
@@ -278,7 +317,8 @@ impl Domain {
                             point.id,
                             Site {
                                 body: g.id(),
-                                free: g.0.len() == 1,
+                                free: g.members.len() == 1,
+                                state: g.state(index),
                                 rank: self.rank,
                                 point,
                             },
@@ -286,8 +326,12 @@ impl Domain {
                     } else {
                         let out = mail.entry(dst).or_default();
                         put(out, g.id());
-                        out.push(u8::from(g.0.len() == 1));
+                        let tagged = !g.states.is_empty();
+                        out.push(u8::from(g.members.len() == 1) | (u8::from(tagged) << 1));
                         point.pack(out);
+                        if tagged {
+                            put(out, g.state(index) as u64);
+                        }
                     }
                 });
             }
@@ -298,8 +342,13 @@ impl Domain {
                 let body = take(&mut data)?;
                 let (&flag, tail) = data.split_first().ok_or("missing occupancy")?;
                 data = tail;
-                let free = flag == 1;
+                let free = flag & 1 == 1;
                 let point = Member::unpack(&mut data)?;
+                let state = if flag & 2 == 0 {
+                    0
+                } else {
+                    take(&mut data)? as usize
+                };
                 if ids.contains(&point.id)
                     || self
                         .sites
@@ -308,6 +357,7 @@ impl Domain {
                             Site {
                                 body,
                                 free,
+                                state,
                                 rank,
                                 point,
                             },

@@ -12,7 +12,7 @@ type Writer = BufWriter<File>;
 
 pub(super) struct RankOutput<'a> {
     tables: Option<(Writer, Writer)>,
-    labels: BTreeMap<&'a str, usize>,
+    labels: BTreeMap<&'a str, i128>,
     observations: Option<Writer>,
     changes: Option<(Writer, Vec<BondChange>)>,
 }
@@ -30,6 +30,12 @@ impl<'a> RankOutput<'a> {
             .iter()
             .flat_map(|r| &r.entries)
             .filter_map(|r| Some((r.observable.as_deref()?, 0)))
+            .chain(
+                model
+                    .rules
+                    .state_observations()
+                    .map(|(_, name, _, _)| (name, 0)),
+            )
             .collect();
         if enabled || !labels.is_empty() || model.bond_log {
             fs::create_dir_all(dir.join("DATA"))?;
@@ -119,11 +125,15 @@ impl<'a> RankOutput<'a> {
             return Ok(());
         }
         let time = decimal(t as f64 * m.dt * 1e-6);
-        let mut free = vec![0usize; m.templates.len()];
+        let mut free = m
+            .templates
+            .iter()
+            .map(|t| vec![0usize; t.sites[0].states.len().max(1)])
+            .collect::<Vec<_>>();
         let mut products = vec![0usize; run.rules.map_or(0, |r| r.0.entries.len())];
         for g in domain.owned() {
             match g.members() {
-                [p] => free[p.kind] += 1,
+                [p] => free[p.kind][g.state(0)] += 1,
                 [a, b] => {
                     let i = run
                         .rules
@@ -134,7 +144,9 @@ impl<'a> RankOutput<'a> {
                 _ => return Err(io::Error::other("unexpected distributed component")),
             }
         }
-        self.labels.values_mut().for_each(|n| *n = 0);
+        for (key, n) in &mut self.labels {
+            *n = run.switches.get(*key).copied().unwrap_or(0).into();
+        }
         let mut dimers = BTreeMap::new();
         if let Some(rules) = run.rules {
             for (rule, &n) in rules.0.entries.iter().zip(&products) {
@@ -142,14 +154,14 @@ impl<'a> RankOutput<'a> {
                     continue;
                 }
                 if let Some(label) = &rule.observable {
-                    *self.labels.get_mut(label.as_str()).expect("compiled label") += n;
+                    *self.labels.get_mut(label.as_str()).expect("compiled label") += n as i128;
                 }
                 if self.tables.is_some() {
                     let mut composition = BTreeMap::new();
                     for p in rule.reactants {
                         *composition.entry(p.kind).or_insert(0usize) += 1;
                     }
-                    dimers.insert(composition, n);
+                    *dimers.entry(composition).or_insert(0usize) += n;
                 }
             }
         }
@@ -166,12 +178,13 @@ impl<'a> RankOutput<'a> {
         }
         if let Some((counts, hist)) = &mut self.tables {
             write!(counts, "{time}")?;
-            for n in free.iter().chain(&products) {
+            for n in free.iter().flatten().chain(&products) {
                 write!(counts, ",{n}")?;
             }
             writeln!(counts)?;
             writeln!(hist, "Time (s): {time}")?;
-            for (kind, &n) in free.iter().enumerate() {
+            for (kind, states) in free.iter().enumerate() {
+                let n = states.iter().sum::<usize>();
                 if n != 0 {
                     writeln!(hist, "{n}\t{}: 1. ", m.templates[kind].name)?;
                 }

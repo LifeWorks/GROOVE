@@ -570,3 +570,111 @@ fn local_output_schedules_bonded_groups_without_rank_tables() {
         );
     }
 }
+
+#[test]
+fn independent_states_keep_shared_observations_across_a_rank_change() {
+    use std::{fs, process::Command};
+    let dir = common::Temp::new();
+    for file in ["A.mol", "B.mol", "C.mol"] {
+        fs::copy(
+            format!("tests/fixtures/point_types/{file}"),
+            dir.0.join(file),
+        )
+        .unwrap();
+    }
+    let text = include_str!("fixtures/point_types/states.inp");
+    let mut config = String::new();
+    for line in text.lines() {
+        if line.trim_start().starts_with("rate") {
+            config.push_str("    rate = 1e12\n    observeLabel = switches\n");
+        } else {
+            config.push_str(line);
+            config.push('\n');
+        }
+    }
+    fs::write(dir.input(), config).unwrap();
+    let run = |n, name: &str, start: Option<&str>| {
+        let mut args = vec![
+            "--distributed".to_owned(),
+            format!("{n}x1x1"),
+            "-f".into(),
+            dir.input().display().to_string(),
+            "--out".into(),
+            dir.0.join(name).display().to_string(),
+            "--rank-output".into(),
+            "--rebalance".into(),
+            "2".into(),
+            "--until".into(),
+            "5".into(),
+        ];
+        if let Some(source) = start {
+            args.extend(["-r".into(), dir.0.join(source).display().to_string()]);
+        } else {
+            args.extend(["-s".into(), "17".into()]);
+        }
+        std::thread::scope(|s| {
+            for mut team in make_teams(n) {
+                let args = &args;
+                s.spawn(move || {
+                    nerdss_rs::cli::run(args.iter().cloned(), Some(&mut team)).unwrap()
+                });
+            }
+        });
+    };
+    run(1, "one", None);
+    run(4, "four", None);
+    run(2, "last", Some("four/restart-3/manifest"));
+    let merge = |name: &str, n: usize, table: &str| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_nerdss-data"));
+        cmd.current_dir(&dir.0);
+        if table == "domains" {
+            cmd.args(["domains", "--ranks", &n.to_string(), name]);
+        } else {
+            cmd.arg("counts")
+                .args((0..n).map(|i| format!("{name}/DATA/{table}_time_{i}.dat")));
+        }
+        let result = cmd.output().unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        String::from_utf8(result.stdout).unwrap()
+    };
+    for table in ["copy_numbers", "observables", "domains"] {
+        let all = merge("one", 1, table);
+        assert_eq!(all, merge("four", 4, table));
+        let resumed = merge("last", 2, table);
+        assert_eq!(resumed.lines().next(), all.lines().next());
+        assert!(all.ends_with(resumed.split_once('\n').unwrap().1));
+    }
+    let obs = merge("four", 4, "observables");
+    assert_eq!(
+        obs.lines()
+            .skip(1)
+            .map(|l| l.split_once(',').unwrap().1)
+            .collect::<Vec<_>>(),
+        ["0", "9", "18", "27", "36", "45"]
+    );
+    let counts = merge("four", 4, "copy_numbers");
+    assert!(counts
+        .starts_with("Time (s),A(x~L),A(x~H),B(x),C(x~P),C(x~Q)\n0,4,0,3,5,0\n1e-07,0,4,3,0,5\n"));
+    let poses = merge("one", 1, "domains");
+    assert!(poses.lines().next().unwrap().ends_with("\tstate"));
+    let rows = poses
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .collect::<Vec<_>>();
+    for (t, frame) in rows.chunks_exact(12).enumerate() {
+        for (i, p) in frame.iter().enumerate() {
+            if p[2] != "1" {
+                assert_eq!(p[7], (t % 2).to_string());
+                assert_eq!(p[3..6], rows[i][3..6]);
+            }
+        }
+    }
+    assert!(fs::read_to_string(dir.0.join("four/restart-3/manifest"))
+        .unwrap()
+        .starts_with("NRDM2 "));
+}

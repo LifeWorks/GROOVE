@@ -24,8 +24,17 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
     let mut poses = files("particles")?;
     let mut events = files("events")?;
     let mut next = vec![];
+    let mut site_states = None;
+    let extended = format!("{HEADER}\tstate");
     for (p, e) in poses.iter_mut().zip(&mut events) {
-        if p.next()?.as_deref() != Some(HEADER)
+        let state = match p.next()?.as_deref() {
+            Some(HEADER) => false,
+            Some(s) if s == extended => true,
+            _ => return Err("invalid distributed particle header".into()),
+        };
+        if site_states
+            .replace(state)
+            .is_some_and(|previous| previous != state)
             || !e
                 .next()?
                 .is_some_and(|s| s.starts_with("step\tparticles\tdimers\t"))
@@ -34,10 +43,11 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
         }
         next.push(p.next()?);
     }
+    let stateful = site_states.unwrap_or(false);
     let mut log = if mode == "changes" {
         Some(changes::Changes::new(n, folder)?)
     } else {
-        writeln!(out, "{HEADER}")?;
+        writeln!(out, "{}", if stateful { &extended } else { HEADER })?;
         None
     };
     let mut previous = None;
@@ -73,7 +83,9 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
         for r in 0..n {
             while let Some(row) = &next[r] {
                 let fields: Vec<_> = row.split('\t').collect();
-                if fields.len() != 7 {
+                if fields.len() != 7 + usize::from(stateful)
+                    || (stateful && fields[7].parse::<usize>().is_err())
+                {
                     return Err("invalid particle row".into());
                 }
                 let at = fields[0].parse::<u64>()?;

@@ -99,6 +99,8 @@ pub struct Dynamics<'a> {
     model: &'a Model,
     domain: Domain,
     rules: Option<Reactions<'a>>,
+    stateful: bool,
+    switches: crate::simulation::population::Observations,
     seed: u32,
     step: u64,
 }
@@ -119,6 +121,13 @@ fn send(mail: &mut Mail, dst: usize, words: &[u64]) {
 }
 
 impl<'a> Dynamics<'a> {
+    fn tracks_states(model: &Model) -> bool {
+        model
+            .templates
+            .iter()
+            .any(|t| !t.sites[0].states.is_empty())
+    }
+
     fn validate(model: &'a Model) -> Result<Option<Reactions<'a>>> {
         if model.sphere_radius().is_some()
             || model.compartment.is_some()
@@ -127,27 +136,27 @@ impl<'a> Dynamics<'a> {
             || model.before_add.is_some()
             || model.before_rates.is_some()
             || model.cluster_overlap
-            || !model.rules.changes.is_empty()
             || !model.rules.sources.is_empty()
             || model.rules.parents.active()
             || !model.rules.removal.is_empty()
             || model.templates.iter().any(|t| {
                 t.sites.len() != 1
                     || t.sites[0].offset != [0.; 3]
-                    || !t.sites[0].states.is_empty()
                     || t.planar
                     || t.fiber
                     || t.implicit
-                    || !t.bonds.is_empty()
             })
         {
             return Err(
-                "distributed mode requires fixed-count stateless bulk points in a box".into(),
+                "distributed mode requires fixed-count single-site bulk points in a box".into(),
             );
         }
         let Some(rules) = &model.rules.pair else {
             return Ok(None);
         };
+        if Self::tracks_states(model) || !model.rules.changes.is_empty() {
+            return Err("distributed pair rules require stateless sites".into());
+        }
         if model.point_transitions() || model.templates.iter().any(|t| t.dr != [0.; 3]) {
             return Err("distributed pairs require zero rotation and no transition tables".into());
         }
@@ -185,6 +194,12 @@ impl<'a> Dynamics<'a> {
         if grid.ranks != team.size() {
             return Err("grid product differs from team size".into());
         }
+        let stateful = Self::tracks_states(model);
+        let mut switches = model.initial_switches();
+        // A shared baseline contributes once, regardless of initial placement.
+        if team.rank() != 0 {
+            switches.values_mut().for_each(|c| *c = 0);
+        }
         let mut packets = vec![];
         if team.rank() == 0 {
             packets.resize_with(team.size(), Vec::new);
@@ -194,19 +209,27 @@ impl<'a> Dynamics<'a> {
                 Simulation::new(model, seed)?
             };
             for p in original.particles {
+                let out = &mut packets[grid.owner(p.center)];
                 Member {
                     id: p.id.0,
                     kind: p.kind,
                     position: p.center,
                 }
-                .pack(&mut packets[grid.owner(p.center)]);
+                .pack(out);
+                if stateful {
+                    put(out, p.states[0] as u64);
+                }
             }
         }
         let local = team.scatter_work(packets)?;
         let mut data = &local[..];
         let mut groups = vec![];
         while !data.is_empty() {
-            groups.push(Group::new(vec![Member::unpack(&mut data)?])?);
+            let mut group = Group::new(vec![Member::unpack(&mut data)?])?;
+            if stateful {
+                group.states.push(take(&mut data)? as usize);
+            }
+            groups.push(group);
         }
         let mut domain = Domain::new(grid, team.rank(), rules.map_or(1., |r| r.0.cutoff), groups)?;
         domain.refresh(team)?;
@@ -216,6 +239,8 @@ impl<'a> Dynamics<'a> {
             rules,
             seed,
             step: 0,
+            stateful,
+            switches,
         })
     }
     pub fn domain(&self) -> &Domain {
@@ -246,7 +271,7 @@ impl<'a> Dynamics<'a> {
                 continue;
             };
             let old = d.owned[&a]
-                .1
+                .history
                 .get(&b)
                 .map(|&[r, w]| rule.kernel.weighted(r, w))
                 .transpose()?;
@@ -270,7 +295,7 @@ impl<'a> Dynamics<'a> {
             }
         }
         for (&id, g) in &mut d.owned {
-            g.1 = next.remove(&id).unwrap_or_default();
+            g.history = next.remove(&id).unwrap_or_default();
         }
         for (src, packet) in team.neighbors(offers.into_iter().collect())? {
             let mut data = &packet[..];
@@ -392,7 +417,7 @@ impl<'a> Dynamics<'a> {
             for id in conflicts {
                 if let Some(&key) = splits.get(&id) {
                     let g = &original[&key];
-                    for p in &g.0 {
+                    for p in &g.members {
                         d.owned.remove(&p.id);
                     }
                     d.owned.insert(key, g.clone());
@@ -439,27 +464,48 @@ impl<'a> Dynamics<'a> {
                 if let Some(&peer) = votes.get(&id) {
                     if peer > id {
                         let other = d.sites[&peer];
-                        let rule = rules.required(g.0[0], other.point)?;
-                        let joined =
-                            Self::bind(self.model, g.0[0], other.point, rule.kernel.radius())?;
+                        let rule = rules.required(g.members[0], other.point)?;
+                        let joined = Self::bind(
+                            self.model,
+                            g.members[0],
+                            other.point,
+                            rule.kernel.radius(),
+                        )?;
                         d.owned.insert(id, joined);
                         events.associations += 1;
                         events.cross += u64::from(other.rank != d.rank);
                     }
                     continue;
                 }
-                if g.0.len() == 2
-                    && Stream::new(self.seed, self.step, id, g.0[1].id, 1).uniform()
-                        < rules.required(g.0[0], g.0[1])?.off
+                if g.members.len() == 2
+                    && Stream::new(self.seed, self.step, id, g.members[1].id, 1).uniform()
+                        < rules.required(g.members[0], g.members[1])?.off
                 {
-                    for &p in &g.0 {
+                    for &p in &g.members {
                         d.owned.insert(p.id, Group::new(vec![p])?);
                         splits.insert(p.id, id);
                     }
                     continue;
                 }
             }
-            mobile.push(g.clone());
+            let mut group = g.clone();
+            if !self.model.rules.changes.is_empty() {
+                let mut rng = Stream::new(self.seed, self.step, id, 0, 3);
+                if let Some(change) = self.model.selected_change(
+                    group.members[0].kind,
+                    &mut group.states,
+                    || rng.uniform(),
+                    |_| true,
+                ) {
+                    if let Some(label) = &change.observable {
+                        crate::simulation::population::apply_delta(&mut self.switches, label, 1)?;
+                    }
+                    // A successful state update consumes this point's step.
+                    d.owned.insert(id, group);
+                    continue;
+                }
+            }
+            mobile.push(group);
         }
         let work = |_: usize, groups: &mut [Group]| {
             for g in groups {
@@ -496,7 +542,7 @@ impl<'a> Dynamics<'a> {
         let d = &mut self.domain;
         events.migrated_dimers = d
             .owned()
-            .filter(|g| g.0.len() == 2 && d.grid.owner(g.anchor()) != d.rank)
+            .filter(|g| g.members.len() == 2 && d.grid.owner(g.anchor()) != d.rank)
             .count() as u64;
         d.refresh(team)?;
         Ok(events)
@@ -531,7 +577,8 @@ impl Dynamics<'_> {
             };
             let mut poses = file("particles")?;
             let mut counts = file("events")?;
-            writeln!(poses, "step\tid\tkind\tx\ty\tz\tpartner")?;
+            let states = if self.stateful { "\tstate" } else { "" };
+            writeln!(poses, "step\tid\tkind\tx\ty\tz\tpartner{states}")?;
             writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers")?;
             let mut trace = file("traffic")?;
             writeln!(trace,"step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns")?;
@@ -556,19 +603,24 @@ impl Dynamics<'_> {
             let mut count = 0;
             let mut dimers = 0;
             for g in self.domain.owned() {
-                count += g.0.len();
-                dimers += usize::from(g.0.len() == 2);
+                count += g.members.len();
+                dimers += usize::from(g.members.len() == 2);
                 if !t.is_multiple_of(self.model.traj_write) && t != end && t != first {
                     continue;
                 }
-                for p in &g.0 {
-                    let partner =
-                        g.0.iter()
-                            .find(|q| q.id != p.id)
-                            .map_or_else(|| "-".to_string(), |q| q.id.to_string());
+                for (member, p) in g.members.iter().enumerate() {
+                    let partner = g
+                        .members
+                        .iter()
+                        .find(|q| q.id != p.id)
+                        .map_or_else(|| "-".to_string(), |q| q.id.to_string());
                     let [x, y, z] = p.position;
-                    writeln!(poses, "{t}\t{}\t{}\t{x}\t{y}\t{z}\t{partner}", p.id, p.kind)
+                    write!(poses, "{t}\t{}\t{}\t{x}\t{y}\t{z}\t{partner}", p.id, p.kind)
                         .map_err(|e| e.to_string())?;
+                    if self.stateful {
+                        write!(poses, "\t{}", g.state(member)).map_err(|e| e.to_string())?;
+                    }
+                    writeln!(poses).map_err(|e| e.to_string())?;
                 }
             }
             writeln!(
@@ -625,7 +677,7 @@ impl Dynamics<'_> {
                 )
                 .map_err(|e| e.to_string())?;
             }
-            let load = |d: &Domain| d.owned().map(|g| g.0.len()).sum::<usize>();
+            let load = |d: &Domain| d.owned().map(|g| g.members.len()).sum::<usize>();
             let before = load(&self.domain);
             let mut partition = 0;
             if rebalance.is_some_and(|period| self.step.is_multiple_of(period)) {

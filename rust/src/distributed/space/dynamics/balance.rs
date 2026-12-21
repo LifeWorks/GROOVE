@@ -11,7 +11,7 @@ impl Dynamics<'_> {
             for (axis, bins) in counts.iter_mut().enumerate() {
                 let x = g.anchor()[axis] / d.grid.size[axis] + 0.5;
                 let i = ((x * BINS as f64) as usize).min(BINS - 1);
-                bins[i] += g.0.len() as u64;
+                bins[i] += g.members.len() as u64;
             }
         }
         let mut data = vec![];

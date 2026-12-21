@@ -28,7 +28,9 @@ impl<'a> Dynamics<'a> {
             return Err("checkpoint requires a current domain".into());
         }
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        let mut data = b"NRDS\x01".to_vec();
+        let version = if self.stateful { 2 } else { 1 };
+        let mut data = b"NRDS".to_vec();
+        data.push(version);
         for value in [
             self.model.fingerprint,
             self.step,
@@ -38,6 +40,12 @@ impl<'a> Dynamics<'a> {
         ] {
             put(&mut data, value);
         }
+        if self.stateful {
+            put(&mut data, self.switches.len() as u64);
+            for &value in self.switches.values() {
+                put(&mut data, value as u64);
+            }
+        }
         for g in self.domain.owned() {
             g.pack(&mut data)
         }
@@ -45,7 +53,7 @@ impl<'a> Dynamics<'a> {
         let hashes = team.gather(&checksum(&data).to_le_bytes())?;
         if team.rank() == 0 {
             let mut manifest = format!(
-                "NRDM1 {} {} {} {}\n",
+                "NRDM{version} {} {} {} {}\n",
                 self.model.fingerprint,
                 self.step,
                 self.seed,
@@ -75,7 +83,11 @@ impl<'a> Dynamics<'a> {
         let text = String::from_utf8(read(path)?).map_err(|e| e.to_string())?;
         let dir = path.parent().ok_or("missing checkpoint directory")?;
         let mut fields = text.split_whitespace();
-        if fields.next() != Some("NRDM1") {
+        let stateful = Self::tracks_states(model);
+        let manifest = if stateful { "NRDM2" } else { "NRDM1" };
+        let mut switches = model.initial_switches();
+        switches.values_mut().for_each(|c| *c = 0);
+        if fields.next() != Some(manifest) {
             return Err("expected distributed checkpoint manifest".into());
         }
         let mut field = || {
@@ -121,7 +133,7 @@ impl<'a> Dynamics<'a> {
                 return Err("shard differs from manifest".into());
             }
             let mut data = bytes
-                .strip_prefix(b"NRDS\x01")
+                .strip_prefix(if stateful { b"NRDS\x02" } else { b"NRDS\x01" })
                 .ok_or("invalid domain shard")?;
             for expected in [
                 fingerprint,
@@ -134,15 +146,29 @@ impl<'a> Dynamics<'a> {
                     return Err("inconsistent shard header".into());
                 }
             }
+            if stateful {
+                if take(&mut data)? != switches.len() as u64 {
+                    return Err("inconsistent state counter count".into());
+                }
+                // Each previous shard is read once. Keep the contribution
+                // on its reader when ranks change. Future edits add locally.
+                for value in switches.values_mut() {
+                    let count = i64::try_from(take(&mut data)?).map_err(|_| "bad state counter")?;
+                    *value = value.checked_add(count).ok_or("bad state counter sum")?;
+                }
+            }
             while !data.is_empty() {
                 let g = Group::unpack(&mut data)?;
-                if g.0.len() > 2
-                    || (g.0.len() == 2
-                        && (!g.1.is_empty()
+                if stateful == g.states.is_empty() {
+                    return Err("inconsistent site state protocol".into());
+                }
+                if g.members.len() > 2
+                    || (g.members.len() == 2
+                        && (!g.history.is_empty()
                             || !rules
-                                .and_then(|r| r.get(g.0[0].kind, g.0[1].kind))
+                                .and_then(|r| r.get(g.members[0].kind, g.members[1].kind))
                                 .is_some_and(|r| {
-                                    (spatial::distance(g.anchor(), g.0[1].position)
+                                    (spatial::distance(g.anchor(), g.members[1].position)
                                         - r.kernel.radius())
                                     .abs()
                                         < 1e-8
@@ -150,9 +176,12 @@ impl<'a> Dynamics<'a> {
                 {
                     return Err("invalid checkpoint dimer".into());
                 }
-                for p in &g.0 {
+                for (i, p) in g.members.iter().enumerate() {
                     if p.id >= population || p.kind != kind(p.id) {
                         return Err("unknown particle in shard".into());
+                    }
+                    if g.state(i) >= model.templates[p.kind].sites[0].states.len().max(1) {
+                        return Err("unknown point state in shard".into());
                     }
                     let check = p.id as usize % team.size();
                     if check == team.rank() {
@@ -163,12 +192,12 @@ impl<'a> Dynamics<'a> {
                         send(&mut checks, check, &[p.id]);
                     }
                 }
-                for (&peer, &[r, w]) in &g.1 {
+                for (&peer, &[r, w]) in &g.history {
                     if peer >= population {
                         return Err("invalid encounter partner".into());
                     }
                     rules
-                        .and_then(|rules| rules.get(g.0[0].kind, kind(peer)))
+                        .and_then(|rules| rules.get(g.members[0].kind, kind(peer)))
                         .ok_or("unexpected encounter")?
                         .kernel
                         .weighted(r, w)?;
@@ -213,6 +242,8 @@ impl<'a> Dynamics<'a> {
             rules,
             seed,
             step,
+            stateful,
+            switches,
         })
     }
 }

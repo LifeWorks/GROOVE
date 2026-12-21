@@ -78,7 +78,8 @@ impl Model {
         rng: &mut Rng,
         free: impl Fn(usize) -> bool,
     ) -> bool {
-        self.selected_change(kind, states, rng, free).is_some()
+        self.selected_change(kind, states, || rng.uniform(), free)
+            .is_some()
     }
 
     pub(crate) fn initial_contacts(&self) -> std::collections::BTreeMap<String, i64> {
@@ -136,7 +137,7 @@ impl Model {
         rng: &mut Rng,
         counts: &mut std::collections::BTreeMap<String, i64>,
     ) -> Result<bool> {
-        let Some(change) = self.selected_change(kind, states, rng, |_| true) else {
+        let Some(change) = self.selected_change(kind, states, || rng.uniform(), |_| true) else {
             return Ok(false);
         };
         if let Some(label) = &change.observable {
@@ -146,11 +147,11 @@ impl Model {
         Ok(true)
     }
 
-    fn selected_change(
+    pub(crate) fn selected_change(
         &self,
         kind: usize,
         states: &mut [usize],
-        rng: &mut Rng,
+        mut uniform: impl FnMut() -> f64,
         free: impl Fn(usize) -> bool,
     ) -> Option<&crate::reaction::StateChange> {
         // The serial solver tries stateful interfaces in template order
@@ -167,7 +168,7 @@ impl Model {
                         .conditions
                         .iter()
                         .all(|p| free(p.site) && p.state == Some(states[p.site]))
-                    && rng.uniform() < change.probability
+                    && uniform() < change.probability
                 {
                     states[site] = change.to;
                     return Some(change);
