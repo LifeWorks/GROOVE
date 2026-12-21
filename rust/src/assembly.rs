@@ -1158,14 +1158,14 @@ impl Simulation<'_> {
         }
         let mut free = trial.surface_free().unwrap_or(0);
         let mut lists = trial.find_candidates(rule, search)?;
-        // A reaction prevents motion of the entire rigid group, but
-        // only its two participants lose the ability to react. On a
-        // longer chain the other end can join in the same update.
-        let chains = self.model.two_site_box();
+        // The motion proposal belongs to the entire rigid group. In a
+        // fixed bulk assembly only the two reacting particles consume
+        // their visits. A third member can bind in the same step (#175).
+        let bulk = self.model.fixed_bulk_assembly();
         let blocked = |i: usize, frozen: &[bool]| {
-            (chains || !self.model.rules.changes.is_empty())
+            (bulk || !self.model.rules.changes.is_empty())
                 && dissociated.contains(&self.particles[i].id)
-                || (!chains && frozen[i])
+                || (!bulk && frozen[i])
         };
         trial.sites.history.clear();
         trial.sites.prior_rates = None;
@@ -1197,7 +1197,7 @@ impl Simulation<'_> {
                     let changed_mobility = (old / d - 1.).abs() >= 1e-10;
                     if r < kernel.cutoff()
                         && (self.sites.prior_rates.is_some()
-                            || (changed_mobility && (chains || self.before_capture(key, old))))
+                            || (changed_mobility && (bulk || self.before_capture(key, old))))
                     {
                         let r = r.max(kernel.radius());
                         let w = prev.weight()
@@ -1277,7 +1277,7 @@ impl Simulation<'_> {
                 let [a, b] = key;
                 let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
                 if (i != x && !selected[x])
-                    || (chains && (cleared[x] || cleared[y]))
+                    || (bulk && (cleared[x] || cleared[y]))
                     || blocked(x, &frozen)
                     || blocked(y, &frozen)
                 {
@@ -1352,7 +1352,7 @@ impl Simulation<'_> {
             if !frozen[x] && !frozen[y] {
                 return true;
             }
-            if chains {
+            if bulk {
                 return trial.partner(a).is_none()
                     && trial.partner(b).is_none()
                     && (trial.before_join(key, *d)

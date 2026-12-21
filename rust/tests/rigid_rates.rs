@@ -478,3 +478,48 @@ fn edited_encounter_survives_new_wide_templates_and_rate_edits_at_every_prefix()
         assert!(Simulation::restore(&reordered, checkpoint).is_err());
     }
 }
+
+#[test]
+fn spectator_can_bind_while_its_neighbor_releases_a_different_partner() {
+    let tmp = competing(false);
+    tmp.replace("short.inp", "118.41,118.41,118.41", "45.0,45.0,45.0");
+    let base = load(&tmp, &[]);
+    let mut sim = Simulation::with_coordinates(&base, 123, JOIN).unwrap();
+    sim.step().unwrap();
+    let file = tmp.0.join("parent");
+    fs::write(&file, sim.snapshot()).unwrap();
+    let ac = rate(&tmp, "ac", AC, "1e4", "0");
+    let d = append_body(&tmp, "D");
+    let ad = rate(&tmp, "ad", AD, "1e7", "1e8");
+    let e = append_body(&tmp, "E");
+    let b = rate(&tmp, "cb", CB, "0", "0");
+    for name in ["D.add", "E.add"] {
+        tmp.replace(name, " : 3(", " : 12(");
+    }
+    tmp.replace("E.add", "onRate3Dka = 100", "onRate3Dka = 1e7");
+    tmp.replace("E.add", "rate = 1e10", "rate = 1e6");
+    let model = load(&tmp, &[&ac, &d, &ad, &e, &b]);
+    let mut run = Simulation::restore(&model, &file).unwrap();
+    let start = tmp.0.join("start");
+    run.run_to_with_cpp(5, &start).unwrap();
+    let mut imported =
+        Simulation::import_cpp_with_rng(&model, start.join("restart.dat"), start.join("rng_state"))
+            .unwrap();
+    let mut native = Simulation::restore(&model, start.join("restart.rsdat")).unwrap();
+    for sim in [&mut run, &mut imported, &mut native] {
+        assert_eq!(sim.links().count(), 2);
+        sim.step().unwrap();
+        let pairs: Vec<_> = sim
+            .links()
+            .map(|(a, b)| {
+                let mut pair = [a.particle.0, b.particle.0];
+                pair.sort_unstable();
+                pair
+            })
+            .collect();
+        assert_eq!(pairs, [[0, 1], [1, 2]]);
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 3);
+    }
+    assert!(run.snapshot() == native.snapshot());
+}
