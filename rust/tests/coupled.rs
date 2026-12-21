@@ -9751,4 +9751,22 @@ fn dimer_release_orders_the_two_site_removal_pool() {
     let (_, center) = run.particle_centers().next().unwrap();
     assert_eq!(run.population(), 1);
     assert!((center[0] + 3.772534).abs() < 0.000001);
+
+    // Seed 123 releases the initial bond before sampling births on step 2.
+    let source = fs::read_to_string(tmp.input())
+        .unwrap()
+        .replace("A(c~U,q~U) -> 0", "0 -> A(c~U,q~U)")
+        .replace("rate = 2e5", "rate = 0.2");
+    fs::write(tmp.input(), source).unwrap();
+    let model = Model::load(tmp.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/sites/homoTrimer-cycle.txt")
+            .unwrap();
+    sim.step().unwrap();
+    assert_eq!((sim.population(), sim.complex_count()), (4, 3));
+    sim.step().unwrap();
+    assert_eq!((sim.population(), sim.complex_count()), (4, 4));
 }

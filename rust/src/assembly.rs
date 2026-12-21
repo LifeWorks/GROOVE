@@ -968,24 +968,23 @@ impl Simulation<'_> {
     ) -> Result<()> {
         if self.model.changing_assembly() {
             let mut next = self.clone();
-            let old = next.update_population(rule)?;
-            next.propagate_sites(rule, old, search)?;
+            next.remove_bodies()?;
+            next.propagate_sites(rule, search)?;
             next.sites.monomers.retain(|&id| !next.complexes.linked(id));
             *self = next;
             return Ok(());
         }
-        self.propagate_sites(rule, self.population(), search)
+        self.propagate_sites(rule, search)
     }
     fn propagate_sites(
         &mut self,
         rule: &Assembly,
-        existing: usize,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
     ) -> Result<()> {
         let mut trial = self.clone();
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
-        frozen[existing..].fill(true);
+        let existing = self.population();
         // The serial add traces consume an additional uniform variate
         // before the first propagation of each step, even with no links.
         if self.model.serial_add {
@@ -993,6 +992,31 @@ impl Simulation<'_> {
         }
         trial.sites.released.clear();
         let dissociated = trial.release_sites(rule, &mut frozen)?;
+        // The population pass samples destruction and bond release before
+        // zeroth-order creation. Keep births in the fallback pose as well.
+        if self.model.changing_assembly() {
+            trial.create_bodies(rule)?;
+            frozen.resize(trial.population(), true);
+            self.next_id = trial.next_id;
+            self.particles
+                .extend_from_slice(&trial.particles[existing..]);
+            self.sites
+                .order
+                .extend_from_slice(&trial.sites.order[existing..]);
+            if self.model.rules.body_sink.is_some() {
+                self.sites
+                    .monomers
+                    .extend(trial.particles[existing..].iter().map(|p| p.id));
+            }
+            if self.model.reservoir().is_some() {
+                self.sites.attached.resize(trial.population(), false);
+            }
+            if self.model.multi_anchor() {
+                self.sites
+                    .anchor_sites
+                    .resize_with(trial.population(), Vec::new);
+            }
+        }
         let mut visited = vec![false; self.population()];
         // A free interface can switch while a different site is bound.
         // A switch consumes the motion proposal only. The new state can

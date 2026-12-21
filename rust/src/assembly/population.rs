@@ -40,7 +40,14 @@ impl Simulation<'_> {
         }
         Ok(())
     }
+    #[cfg(test)]
     pub(super) fn update_population(&mut self, rule: &Assembly) -> Result<usize> {
+        self.remove_bodies()?;
+        let existing = self.population();
+        self.create_bodies(rule)?;
+        Ok(existing)
+    }
+    pub(super) fn remove_bodies(&mut self) -> Result<()> {
         let surface = self.model.multi_anchor();
 
         let mut remove = BTreeSet::new();
@@ -105,7 +112,10 @@ impl Simulation<'_> {
                 self.complexes.dynamic_bonds.iter().copied(),
             )?;
         }
-        let old = self.population();
+        Ok(())
+    }
+    pub(super) fn create_bodies(&mut self, rule: &Assembly) -> Result<()> {
+        let surface = self.model.multi_anchor();
         for &(pattern, mean) in &self.model.rules.sources {
             let kind = pattern.kind;
             let births = self.rng.poisson(mean);
@@ -145,7 +155,7 @@ impl Simulation<'_> {
                     .push((0..self.model.templates[kind].sites.len()).collect());
             }
         }
-        Ok(old)
+        Ok(())
     }
 }
 
