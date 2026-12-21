@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N groove-guix
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,inputs}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?supply the solver revision}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+echo "GUI job ${SOURCE_JOB:?}"
+hostname
+rustc -V
+python3 -V
+src="$PWD/target/pbs/$SOURCE_JOB"
+grep -Fqx 'exit=0' "$src/job.log"
+ref="$PWD/target/pbs/${REFERENCE_JOB:-316507.bcm11}"
+grep -Fqx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cmp "$ref/cpp" "$src/cpp"
+cp "$ref/cpp" "$run/"
+cp "$src/compare.tsv" "$run/inputs/"
+while read -r name; do
+    path="$src/model-$name"
+    folder="$run/inputs/$name"
+    mkdir "$folder"
+    cp "$path"/{parms.inp,*.mol} "$folder/"
+    if [[ -f $path/initial.txt ]]; then cp "$path/initial.txt" "$folder/"; fi
+done < <(awk -F'\t' 'NR>1 && $2=="0" && $3=="same" && $7=="same" {print $1}' "$src/compare.tsv")
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/gui_exchange.{py,pbs} |tar -xf - -C "$run/source"
+cd "$run"
+find source inputs cpp -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
+cargo build --offline --locked -j2 --manifest-path source/rust/Cargo.toml --bin nerdss-rs
+python3 -B source/rust/pbs/gui_exchange.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "${MODE:-check}"
+sha256sum --check --quiet manifest.sha256
+wc -l exchange.tsv
