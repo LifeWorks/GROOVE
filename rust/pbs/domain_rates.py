@@ -11,6 +11,9 @@ from domain_contact import encounter
 from domain_coupled import frames
 from domain_states import seeds, sha, stream, clock, tables
 
+# Seed 5 exercises an early reverse as well as an early forward change.
+# Keep the complete first three seeds for comparison to the original runs.
+seeds=(*seeds,5)
 cases=('plain','labeled','forward','reverse','dynamic')
 switches={'forward','reverse'}
 typed=switches|{'labeled'}
