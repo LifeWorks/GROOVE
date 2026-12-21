@@ -3868,3 +3868,20 @@ driver=31e5e6ba265d9e673b87e700d06fd677a52f5d9a
 qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",GUI_JOB=317144.bcm11,CONTACT_JOB=317103.bcm11,EXCHANGE_JOB=317146.bcm11 rust/pbs/legacy_xyz.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9cz rust/pbs/archive_checks.pbs
 ```
+
+### Anchor replay and serial CI
+
+Use an available queue for Q. The [9da report](reports/9da/README.md)
+distinguishes cross-platform numerical agreement from the exact Kodiak
+test. The replay job uses the solver that failed the old single-digest
+check on Ubuntu. The renamed driver regenerates its 16 one-step outputs.
+The final command reads the original job directories.
+
+```bash
+python3 -B rust/reports/9da/check.py
+rev=3bda2f2ff1fd9819ce70e82c8d5e85193b81c6f9
+driver=390a85805da31de68cc2cacf04dd95aabfc5186f
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/anchor_replay_reference.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)" rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9da rust/pbs/archive_checks.pbs
+```

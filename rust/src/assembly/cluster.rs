@@ -542,7 +542,7 @@ mod tests {
         let mut largest = 0_f64;
         let mut compare = |a: f64, b: f64| {
             let delta = (a - b).abs();
-            assert!(delta <= 1e-11, "anchor {step} expected {b}, got {a}");
+            assert!(delta <= 1e-13, "anchor {step} expected {b}, got {a}");
             if a.to_bits() != b.to_bits() {
                 differences += 1;
                 largest = largest.max(delta);
