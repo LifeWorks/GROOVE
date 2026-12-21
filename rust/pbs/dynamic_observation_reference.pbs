@@ -24,6 +24,25 @@ for app in cpp peer; do
     grep -F "  $src/$app" "$src/job.log" |sha256sum -c -
     cp "$src/$app" "$run"
 done
+if [[ ${FIX_PARENT:-0} == 1 ]]; then
+    ref="$root/${REFERENCE_JOB:-316507.bcm11}"
+    cmp "$run/cpp" "$ref/reference/bin/nerdss"
+    echo "Reference ${ref##*/} with #143 correction in a disposable copy"
+    cp -a "$ref/reference" "$run/reference"
+    python3 - "$run/reference/src/parser/parse_reaction.cpp" <<'FIX'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+source = path.read_text()
+old = 'int startNum { molTemplateList[parsedRxn.rxnProducts[1].molTypeIndex].copies };'
+assert source.count(old)==1
+path.write_text(source.replace(old,old.replace('rxnProducts[1]', 'rxnProducts.back()')))
+FIX
+    (cd "$run/reference"; make -j1 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+    grep -F 'Compiling src/parser/parse_reaction.cpp' "$run/build.log"
+    cp "$run/reference/bin/nerdss" "$run/cpp"
+    sha256sum "$run/reference/src/parser/parse_reaction.cpp"
+fi
 git archive "$rev" rust/pbs/dynamic_observation_reference.{pbs,py} rust/tests/fixtures/pair/{A,R}.mol rust/tests/fixtures/turnover/{parent,bound_parent}.inp |tar -xf - -C "$run/source"
 cd "$run"
 find source -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
