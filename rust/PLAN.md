@@ -147,8 +147,10 @@ Retain [serial CI and exact PBS replays](reports/9da/README.md) for #137 and #13
 [Signed contact observables](reports/9db/README.md) cover 80 native
 continuations and 240 deterministic parallel segments for I04, I06 and
 R07. [Ordered contact continuations](reports/9dc/README.md) cover
-136 I05 sequences, including #139–141. Next, extend I06 population
-labels, test serial exchange and compare distributed output modes.
+136 I05 sequences, including #139–141. [Independent population labels](reports/9dd/README.md)
+add 44 I06 controls, 132 exchange splits and 308 parallel segments.
+Next, test creation and removal labels in dynamic point models, including
+coupled releases and mixed state changes.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

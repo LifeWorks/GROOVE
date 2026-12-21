@@ -1870,3 +1870,16 @@ return to the template's first state starts with the initial copy count.
 The single-label time-zero row always displays zero. With several labels
 the first row follows the first sampling interval. Native v25 and paired
 serial restart files preserve these counters. See [examples and results](reports/9cq/README.md).
+
+### Observing creation and removal
+
+Use `observeLabel = copies` on an independent source, removal or parent
+rule. The first declaration for a label sets the initial value to the
+affected type's initial copy count. A parent rule uses the child's count.
+Each successful creation adds one. Each observed removal subtracts one,
+so a removal label can become negative when other rules replenish the
+population. Share the label across all channels for one type to follow
+its live count after each sample. With one label the fresh time-zero
+row displays zero. With multiple labels sampling starts at the first
+interval. [Examples and serial exchange](reports/9dd/README.md) cover
+both forms. Native v36 and v37 retain signed counts across restarts.

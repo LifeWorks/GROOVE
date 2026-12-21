@@ -3917,3 +3917,20 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",EXCHANGE_JOB=317146.bcm11,CONTA
 qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SERIAL_JOB=317196.bcm11 rust/pbs/contact_edits.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dc rust/pbs/archive_checks.pbs
 ```
+
+### Independent population observations
+
+Run the [9dd](reports/9dd/README.md) table check anywhere. On Kodiak,
+choose an available queue Q before each submission. The commands use the
+original reference and serial directories. Substitute the successful
+new job IDs in OBS_JOB and SOURCE_JOB to verify another build.
+
+```bash
+python3 -B rust/reports/9dd/check.py
+rev=b9654216286b03f2bcf2b1997df757b8ecd0f73e
+driver=ddd37e249fd403dc1ce61098399bd7112c92c659
+qsub -q "$Q" -v REVISION=b597253835477dbf2af98d0ba67eb74d04640619,EXCHANGE_JOB=317146.bcm11 rust/pbs/population_label_reference.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",OBS_JOB=317199.bcm11 rust/pbs/population_observations.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317206.bcm11 rust/pbs/gui_parallel.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dd rust/pbs/archive_checks.pbs
+```
