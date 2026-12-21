@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9ca**，先读[恢复点](#9ca-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9cb**，先读[恢复点](#9cb-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+
+此前为 **9ca**，先读[恢复点](#9ca-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9bz**，先读[恢复点](#9bz-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1218,3 +1220,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9ca 恢复点
 
 2026-12-20，`85853e2`。316566 复现 #96，修复后 316568 通过全部 96 组竞争、96 次原生拆分和 192 次串行交换。球内沿用专用对照 311745，盒内用 316507。316569、316571 与 9bt 两表相同，316570 通过 455 项测试。按每次提交的空闲资源选用 maggard，作业已结束。运行 `python3 -B rust/reports/9ca/check.py` 核验[报告](reports/9ca/README.md)。下一步 I05 在双位点刚体体系追加多个新类型。
+
+## 9cb 恢复点
+
+2026-12-20，求解器 `013ea5f`，对照脚本 `3b01094`。316576 核对两轮刚体追加的 24 组原生拆分和 48 次交换。316573 通过 456 项测试，316574、316575 与 9bw、9ca 的表相同。按当时空闲资源均选用 maggard，作业已结束。运行 `python3 -B rust/reports/9cb/check.py` 核验[报告](reports/9cb/README.md)。下一步 M09 同一运行内穿越隔室与竞争结合。

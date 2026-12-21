@@ -3431,3 +3431,9 @@ Submit `rust/pbs/site_switch.pbs` at a full `REVISION` with
 `SUITE=state_competition,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11`.
 The sphere executable is the existing soluble sphere control. Run
 `python3 -B rust/reports/9ca/check.py` for archived counts and eligibility.
+
+## Two-site body additions
+
+Submit `rust/pbs/site_switch.pbs` with `SUITE=body_add,REFERENCE_JOB=316507.bcm11`
+and a full `REVISION`. The comparison includes the restart frame in the count
+table. Run `python3 -B rust/reports/9cb/check.py` to verify the archive.

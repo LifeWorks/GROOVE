@@ -94,7 +94,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat for schedules, point rates and bulk point additions. A surface model supports one rod addition with schedules. Validate with `--check`. |
+| `-a`, `--add FILE` | Repeat for schedules, point rates, bulk points and fixed two-site assembly additions. A surface model supports one rod addition with schedules. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
@@ -719,6 +719,17 @@ For uncoupled single-site bulk point pairs in a reflecting box, put one or more 
 Repeat `-a` in chronological order, including earlier changes. A native checkpoint can start at the original model or a saved prefix. No species is added twice. Existing coordinates, IDs, links and pending contacts survive. New particles draw from the resumed Rust stream. The serial bridge also accepts a matching C++ parent with fewer types and its paired RNG file. See [9br](reports/9br/README.md) for the comparison and limitations. The `--serial-add` placement diagnostic applies to surface additions only.
 
 A stateless parent may have ongoing particle births and removals. Keep these channels in the original file and use fixed counts for the added types. Particle IDs of surviving children and the gaps left by removed particles persist across native restarts. For a serial round trip with gaps, keep the RX1 metadata. The [population tests](reports/9bw/README.md) include free and bound parents.
+
+## Add soluble two-site bodies on restart
+
+For a fixed two-site assembly in a reflecting box, supply one or more
+`-a` files in chronological order. Put each new template beside the file
+declaring it. Provide a positive count and reversible binding rules
+involving at least one new type. Keep existing switches and rates in the
+original model. A restart can use the parent or an already expanded
+prefix. Rust draws new positions from the resumed random stream.
+[The comparison](reports/9cb/README.md) includes changes of binding
+partner after activation and an existing bond across two additions.
 
 ## Add one rod type on restart
 
