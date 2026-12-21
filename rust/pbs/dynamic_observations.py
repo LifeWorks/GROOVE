@@ -9,6 +9,8 @@ import sys
 exe, source, fixed, mode = sys.argv[1:]
 root = Path.cwd()
 raw, ref = Path(source), Path(fixed)
+coupled = raw==ref
+imports = ('reload','incoming') if coupled else ('reload','incoming','original')
 obs, cn = 'observables_time.dat', 'copy_numbers_time.dat'
 rst = 'restart.rsdat'
 assert mode in ('check','probe') and __debug__
@@ -44,7 +46,8 @@ def compare(row):
     name, seed = row['case'],row['seed']
     stock, src, work = raw/name, ref/name, root/name
     work.mkdir()
-    for file in ('parms.inp','initial.txt','A.mol','R.mol','C.mol'):
+    files = ['B.mol'] if coupled else ['R.mol','C.mol']
+    for file in ('parms.inp','initial.txt','A.mol',*files):
         assert (stock/file).read_bytes()==(src/file).read_bytes()
         shutil.copy(src/file,work)
     rust=[exe,'-f','parms.inp']
@@ -74,7 +77,7 @@ def compare(row):
     cases.append(details)
     for split in (1,4,9):
         results=[name,split]
-        for tag, folder in [('reload',export),('incoming',src),('original',stock)]:
+        for tag, folder in zip(imports,(export,src,stock)):
             output=f'{tag}-{split}'
             source=folder/'RESTARTS'
             code=run(work,output,[*rust,'--import-cpp',source/f'restart{split}.dat',
@@ -110,19 +113,22 @@ with (ref/'reference.tsv').open() as src, Path('population.tsv').open('w') as ou
     population=csv.writer(out,delimiter='\t',lineterminator='\n')
     exchange=csv.writer(ex,delimiter='\t',lineterminator='\n')
     population.writerow('case seed end original labels counts xyz rng restart_sha256'.split())
-    paths=[f'{tag}_{key}' for tag in ('reload','incoming','original','peer')
+    paths=[f'{tag}_{key}' for tag in (*imports,'peer')
            for key in ('rc','labels','counts','rng','state') if key!='state' or tag!='peer']
     exchange.writerow(['case','step',*paths])
     for row in csv.DictReader(src,delimiter='\t'):
         compare(row)
         out.flush()
         ex.flush()
-    assert len(cases)==96 and len(splits)==288
+    assert len(cases)==(120 if coupled else 96) and len(splits)==3*len(cases)
 if mode=='check':
     for row in cases:
         assert row[4:8]==['same']*4,row
     for row in splits:
         assert row[2:7]==[0]+['same']*4 and row[7:11]==[0]+['same']*3,row
+        if coupled:
+            assert row[12:]==[0]+['same']*3,row
+            continue
         if row[0].startswith(('bound-single','bound-separate')):
             assert row[12]!=0,row
         else:

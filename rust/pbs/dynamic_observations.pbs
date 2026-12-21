@@ -17,14 +17,24 @@ driver=${DRIVER:-$rev}
 [[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
 echo "Driver $driver"
-src="$root/${OBS_JOB:-317210.bcm11}"
-fixed="$root/${ADJUSTED_JOB:-317216.bcm11}"
-echo "Source ${src##*/}"
-echo "Adjusted ${fixed##*/}"
-grep -Fxq 'exit=0' "$fixed/job.log"
-grep -Fq '#143 correction' "$fixed/job.log"
-(cd "$fixed"; sha256sum --quiet -c manifest.sha256)
-cmp "$src/peer" "$fixed/peer"
+case ${SUITE:-population} in
+    population)
+        src="$root/${OBS_JOB:-317210.bcm11}"
+        fixed="$root/${ADJUSTED_JOB:-317216.bcm11}"
+        echo "Source ${src##*/}"
+        echo "Adjusted ${fixed##*/}"
+        grep -Fxq 'exit=0' "$fixed/job.log"
+        grep -Fq '#143 correction' "$fixed/job.log"
+        (cd "$fixed"; sha256sum --quiet -c manifest.sha256)
+        cmp "$src/peer" "$fixed/peer"
+        ;;
+    coupled)
+        src="$root/${OBS_JOB:-317226.bcm11}"
+        fixed="$src"
+        echo "Coupled ${src##*/}"
+        ;;
+    *) echo 'Expected population or coupled'; exit 2 ;;
+esac
 hostname
 rustc -V
 python3 -V
