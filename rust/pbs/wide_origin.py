@@ -19,22 +19,31 @@ def run(path,name,command):
 def frames(folder,n):
     with (folder/"copy_numbers_time.dat").open() as f:
         header,*data=csv.reader(f)
-    values=[tuple(row[1:]) for row in data]
+    counts={}
+    for row in data:
+        i=round(float(row[0])/3e-7)
+        value=tuple(row[1:])
+        assert counts.setdefault(i,value)==value
+    assert set(counts)==set(range(11))
     # Legacy writer can include retired rows in its total (#7).
     rows=(folder/"trajectory.xyz").read_text().splitlines()
     poses=[]
+    steps=[]
     step=None
     for line in rows:
         if line.startswith("iteration:"):
             step=int(line.split()[-1])
+            steps.append(step)
             poses.append([])
         elif line.split()[:1]==["A"]:
             poses[-1].append(tuple(line.split()[1:]))
-    assert step==10 and len(values)==len(poses)
-    if len(poses)>10 and poses[-1]==poses[-2] and values[-1]==values[-2]:
+    # A restart from zero writes the initial count but starts XYZ at step 1.
+    if steps[-2:]==[10,10]:
+        assert poses[-1]==poses[-2]
+        steps.pop()
         poses.pop()
-        values.pop()
-    assert len(poses) in (10,11)
+    assert steps in (list(range(11)),list(range(1,11)))
+    values=[counts[i] for i in steps]
     groups=[]
     for pose,row in zip(poses,values):
         assert len(pose)==(sum(map(int,row[:2]))+int(row[-1]))*(n+1)
