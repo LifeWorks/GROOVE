@@ -3661,3 +3661,37 @@ Use the downstream driver at dc19810 or later.
 qsub -q "$Q" -v SERIAL_PACKAGE=316854.bcm11 rust/pbs/continuation.pbs
 qsub -q "$Q" -v LONG_JOB=316874.bcm11,BEFORE_JOB=316853.bcm11 rust/pbs/downstream.pbs
 ```
+
+## Issue 101 review
+
+Use the [P7–P11 work list](PLAN.md#issue-101-work-list) and the
+[9cu job list](reports/9cu/jobs.tsv). These commands recheck the
+archived stage controls and compare them to the retained PBS results
+for `5a6f546`. Omit `target/pbs` on systems without the job directories.
+
+```bash
+for stage in 9ch 9ci 9cj 9ck; do
+    python3 -B "rust/reports/$stage/check.py" || break
+done
+python3 -B rust/reports/9cr/check.py --stage 9cu target/pbs
+python3 -B rust/reports/9cr/inventory.py --stage 9cu target/pbs
+```
+
+For P10 inspect the complete 32-step segment from job 316862.
+The last two columns of each profile row are call count and elapsed
+nanoseconds. The profile covers initialization and checkpoints as well as
+ordinary steps. The [traffic table](reports/9cu/traffic.tsv) reports
+application-level exchanges. Do not subtract these totals to infer wait time.
+
+```bash
+grep -h '^collective_profile ' target/pbs/316862.bcm11/full-logs/1/rank.*/stderr
+```
+
+For new runs compare both queues before each submission, then follow
+[P7](#point-labels-worker-updates-and-directed-mpi-rounds),
+[P8](#cartesian-ownership-and-contact-snapshots),
+[P9](#distributed-point-dynamics), [P10](#distributed-shard-continuation-and-balance)
+and [P11](#distributed-ensemble-and-scaling) in order. Replace the historical
+revisions in those sections with the same full solver commit. Preserve the
+original results and record new timings, placements and deterministic
+regressions together.

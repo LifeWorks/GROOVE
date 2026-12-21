@@ -20,6 +20,10 @@ migration history below describes work already performed. Use the
 priorities here for new work, including any further MPI changes.
 Keep the existing MPI runner operational and regression-tested throughout.
 
+Use the [P7–P11 work list](#issue-101-work-list) to resume the distributed
+stages of [#101](https://github.com/LifeWorks/GROOVE/issues/101). Keep P0–P6
+as regression controls as each distributed stage advances.
+
 | Priority | Deliverable | Verification before advancing |
 | --- | --- | --- |
 | P0 | Serial correctness and compatibility | Compare fresh runs, native splits and serial exchange against independent C++ controls. Record model-specific scope, exceptions and error bounds. Exercise chains beyond three members, multiple products, surface networks, older formats, original input populations and downstream readers. Resolve or explicitly account for remaining differences before treating a kernel as the reference. |
@@ -106,6 +110,38 @@ Run PBS strong scaling at fixed total work and weak scaling at fixed work
 per rank, including multi-node runs. Report hardware, placement, timings,
 efficiency, communication cost and load imbalance. Publish the evidence
 alongside exact deterministic regressions on the same revision.
+
+### Issue 101 work list
+
+The [GitHub checklist](https://github.com/LifeWorks/GROOVE/issues/101)
+tracks five required stages in order. Review the evidence below against
+each criterion above before marking a stage complete. All five have local
+results on `5a6f546` from [9cu](reports/9cu/README.md). The issue is open
+and its five boxes were unchecked at the 2026-12-21 review.
+
+| Stage | Evidence on the common revision | What to retain or finish |
+| --- | --- | --- |
+| [P7 transport](reports/9ch/README.md) | 316865 covers 42 rank rounds at 1, 2 and 4 ranks. 316866–316868 cover offline serial and deterministic restarts. | Keep the [test transport](tests/neighbors.rs) and Open MPI on the same contract. Sparse messages currently use collective routing. |
+| [P8 ownership](reports/9ci/README.md) | 316864 covers 93 rank frames, including long groups, rotations, multi-domain motion and empty owners. | Keep the independent [snapshot comparison](tests/common/space_contract.rs) for IDs, ghost removal and unique contacts. These checks use prescribed transforms. |
+| [P9 reactions](reports/9cj/README.md) | 316863 covers 16 runs including 12 with cross-domain capture, migration and release. | Preserve owner voting, reciprocal links, event totals and [stream recovery](mpi/README.md#opt-in-distributed-point-runs). The tested dynamics cover free points or one reversible bulk pair rule in a box. |
+| [P10 communication and I/O](reports/9ck/README.md) | 316862 covers four continuations after migration, empty partitions and [rebalancing](reports/9cu/traffic.tsv) from 512 on one rank to 128, 128, 127, 129. | Finish the timing breakdown described below. Retain the collective counts and compare merged outputs after changing rank counts. |
+| [P11 validation](reports/9cl/protocol.md) | 316861 repeats 4,096 seeds on three layouts with seven passing intervals. 316860 covers [scaling](reports/9cu/scaling.tsv) and [placement](reports/9cu/affinity.tsv). 316855 and 316872 cover functional and thread controls. | Repeat on the P10 revision with exact deterministic regressions. Preserve the ten-step scope and count the same seeds only once. Pre-register any new scientific case before sampling. |
+
+**Next engineering task after P7–P9 review.** For P10, distinguish time
+waiting for exchange completion from packing, unpacking and total blocking
+call time. The existing `communication_ns` includes waiting and serialization.
+Archive per-rank call counts and timing alongside the traffic table. Check
+an empty exchange, a clustered run and the migration split with profiling
+on and off. Require identical events, merged output and restored state.
+Then repeat P11 on that same revision using the
+[reproduction steps](TESTING.md#issue-101-review).
+
+**Handoff.** Record the tested commit, PBS IDs, result links, limitations
+and next unfinished task in [STATUS.md](STATUS.md). Keep tests, the
+[MPI guide](mpi/README.md) and [TESTING.md](TESTING.md) in sync. Track
+individual bugs separately. Link each stage's evidence in #101 when
+published and close it only after all five criteria have supporting
+evidence. Production cutover remains a separate decision.
 
 **After the rewrite.** Track the optional `rsmpi` backend in
 [#98](https://github.com/LifeWorks/GROOVE/issues/98). Implement it behind
@@ -280,8 +316,8 @@ pair in either order and pins statistical runs to a source revision.
 
 ### Acceptance review and next work
 
-**Handoff for the next run.** Resume the current P0–P6 work from
-[STATUS.md](STATUS.md). After P6, continue directly through
+**Handoff for the next run.** Read the [current work list](#issue-101-work-list)
+and [STATUS.md](STATUS.md). Maintain P0–P6 while reviewing
 [P7–P11](#distributed-mpi-acceptance-criteria) in order. Record evidence
 and the next unfinished task at each checkpoint. Keep #98 for after the
 rewrite. The historical review below covers only the earlier scope.
@@ -319,7 +355,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
 6. [9ce](reports/9ce/README.md) records a 19-job same-version regression.
    [9ch](reports/9ch/README.md), [9ci](reports/9ci/README.md), [9cj](reports/9cj/README.md),
    [9ck](reports/9ck/README.md) and [9cl](reports/9cl/README.md) cover P7–P11
-   through a 28-job regression on the supported point models. [9cr](reports/9cr/README.md), [9cs](reports/9cs/README.md) and [9ct](reports/9ct/README.md) repeat these checks through f39e5a9. Use the latter for free GUI exports and multi-anchor rollback. Reuse P1–P4, cycle and collision, native v23, downstream
+   through a 28-job regression on the supported point models. [9cr](reports/9cr/README.md), [9cs](reports/9cs/README.md), [9ct](reports/9ct/README.md) and [9cu](reports/9cu/README.md) repeat these checks through 5a6f546. Use 9cu for free GUI exports, multi-anchor rollback and PSF titles. Reuse P1–P4, cycle and collision, native v23, downstream
    stitching and input evidence. Of the 13 input exceptions, five are backups,
    six need explicit arguments and two have documented blockers. Preserve
    open-edge history on exchange or require a native file.
