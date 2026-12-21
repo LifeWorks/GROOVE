@@ -1,4 +1,4 @@
-//! Connected encounter sweep for attached complexes in a reflecting box.
+//! Connected encounter sweep for attached complexes in a box or on a sphere.
 use super::{Assembly, Candidates, Key, Result, Simulation, Visit};
 use crate::simulation::Particle;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -13,7 +13,11 @@ struct Pair {
 impl Pair {
     fn overlaps(&self, sim: &Simulation<'_>) -> bool {
         let [a, b] = self.key.map(|e| sim.position(e));
-        let dz = if self.planar { 0. } else { a[2] - b[2] };
+        // In a box both anchors share a plane. On a sphere native
+        // contacts use the 3D chord. The serial comparison follows the
+        // reference's xy projection for two attached partners.
+        let xy = self.planar && (sim.model.sphere_radius().is_none() || sim.model.serial_neighbors);
+        let dz = if xy { 0. } else { a[2] - b[2] };
         (a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + dz * dz < self.radius * self.radius
     }
 }
@@ -77,7 +81,11 @@ impl Sweep<'_> {
         // Virtual carrier contacts count in the serial threshold, but
         // never constitute a body to move, collide with or draw RNG for.
         let steps = if self.pairs.len() + self.carrier_visits > 30 {
-            10
+            if sim.model.sphere_radius().is_some() {
+                5
+            } else {
+                10
+            }
         } else {
             1
         };
@@ -937,6 +945,68 @@ mod tests {
                 assert!((distance(&before) - distance(&sim)).abs() < 1e-9);
             }
         }
+    }
+
+    #[test]
+    fn sphere_cluster_substeps_follow_the_curved_surface() {
+        let mut model = Model::load("../sample_inputs/gagsphere/parms.inp").unwrap();
+        model.cluster_overlap = true;
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        for _ in 0..6 {
+            sim.step().unwrap();
+        }
+        let attached = sim.sites.attached.iter().position(|&yes| yes).unwrap();
+        let ids: Vec<_> = std::iter::once(attached)
+            .chain((0..sim.population()).filter(|&i| i != attached))
+            .take(9)
+            .collect();
+        let groups: Vec<_> = (0..sim.population()).map(|i| vec![i]).collect();
+        let fixed = vec![false; sim.population()];
+        let mut expected = sim.clone();
+        let pairs = ids
+            .iter()
+            .enumerate()
+            .flat_map(|(i, &a)| ids[i + 1..].iter().map(move |&b| encounter(a, b)))
+            .take(31)
+            .collect();
+        let start = ids.iter().map(|&i| (i, sim.particles[i].clone())).collect();
+        let mut sweep = Sweep {
+            groups: &groups,
+            fixed: &fixed,
+            carrier_visits: 0,
+            pairs,
+            start,
+            shift: 0.,
+        };
+        assert!(sweep.run(&mut sim).unwrap());
+        let sphere = model.reservoir().unwrap().sphere(1).unwrap();
+        for _ in 0..5 {
+            for &i in &ids {
+                if i == attached {
+                    let d = expected.reservoir_diffusion(&[i], 1);
+                    sphere
+                        .move_bound(
+                            &mut expected.particles[i],
+                            d,
+                            model.dt / 5.,
+                            &mut expected.rng,
+                        )
+                        .unwrap();
+                } else {
+                    expected.particles[i] = expected
+                        .propose_sites(&[i], Some((model.dt / 5., 0.)))
+                        .unwrap()
+                        .pop()
+                        .unwrap();
+                }
+            }
+        }
+        assert_eq!(
+            expected.particles[attached].center,
+            sim.particles[attached].center
+        );
+        assert!(sim.valid_anchor(attached));
+        assert_eq!(expected.rng.next, sim.rng.next);
     }
 
     #[test]

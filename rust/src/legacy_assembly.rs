@@ -152,7 +152,8 @@ impl Model {
             || (self.compartment.is_some() && !transmission)
             || self.before_add.is_some()
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
-            || (self.cluster_overlap && !(multi || indirect || bulk || explicit))
+            || (self.cluster_overlap
+                && !(multi || indirect || bulk || explicit || self.rotating_sphere()))
             || self.templates.iter().enumerate().any(|(k, t)| {
                 (t.copies == 0 && !transmission && !self.bulk_population())
                     || t.planar

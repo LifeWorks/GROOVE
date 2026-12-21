@@ -27,4 +27,5 @@ cd "$run/source"
 find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo test --release -j 4 --locked --offline --no-fail-fast --test '*' -- --include-ignored
 cargo test --release -j 4 --locked --offline --doc
+cargo test --release -j 4 --locked --offline --lib sphere_cluster_substeps_follow_the_curved_surface
 sha256sum --check --quiet "$run/manifest.sha256"

@@ -1163,6 +1163,7 @@ impl Model {
             && templates.iter().any(|t| t.sites.len() > 2);
         if cluster_overlap
             && !explicit_clusters
+            && !rotating
             && templates.iter().any(|t| t.planar || t.implicit)
             && !(geometry.is_some() && !spherical && templates[0].implicit)
         {

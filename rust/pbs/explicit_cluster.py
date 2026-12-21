@@ -1,4 +1,4 @@
-"""Match explicit three-type membrane clusters against the serial control."""
+"""Match explicit membrane and rotating sphere clusters against the serial control."""
 import csv
 from pathlib import Path
 import shutil
@@ -6,7 +6,7 @@ import subprocess
 
 root = Path.cwd().parent
 fixture = Path("rust/tests/fixtures/explicit_plane")
-templates = Path("sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir")
+plane_templates = Path("sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir")
 cpp = root/"cpp"
 rust = root/"cargo/debug/nerdss-rs"
 
@@ -17,17 +17,22 @@ def execute(folder, name, args):
 
 
 def compare(path, slow):
-    case = path.stem + ("-retry" if slow else "")
+    sphere = path.parent.name == "rotate_sphere"
+    templates = Path("sample_inputs/gagsphere") if sphere else plane_templates
+    case = ("sphere-" if sphere else "") + path.stem + ("-retry" if slow else "")
     work = root/case
     work.mkdir()
     for p in templates.glob("*.mol"):
         shutil.copy(p,work)
-    source = "parms.inp" if case.startswith("large") else "parms_clath_ap_pip.inp"
+    source = "parms.inp" if sphere or case.startswith("large") else "parms_clath_ap_pip.inp"
     lines = (templates/source).read_text().splitlines()
     changes, coordinates, _ = path.read_text().split("---\n")
     for change in changes.splitlines():
         index, value = change.split(" ",1)
-        lines[int(index)] = value
+        if index.startswith("+"):
+            lines.insert(int(index[1:]), value)
+        else:
+            lines[int(index)] = value
     if slow:
         lines[27] = "    onRate3Dka = 0.0001"
     text = "\n".join(lines).replace("start parameters",
@@ -70,11 +75,11 @@ with (root/"cluster.tsv").open("w") as out:
     table = csv.writer(out,delimiter="\t",lineterminator="\n")
     table.writerow("case result xyz count rng native".split())
     statuses = []
-    for case in sorted(fixture.glob("*.case")):
+    for case in sorted(fixture.glob("*.case")) + sorted(fixture.with_name("rotate_sphere").glob("*.case")):
         for slow in ([False,True] if case.stem.endswith(("plane_held","chain_held")) else [False]):
             row = compare(case,slow)
             table.writerow(row)
             out.flush()
             print(*row)
             statuses.append(row[1])
-    assert len(statuses)==42 and set(statuses)=={"same"}
+    assert len(statuses)==51 and set(statuses)=={"same"}

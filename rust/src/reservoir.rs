@@ -723,11 +723,12 @@ impl Simulation<'_> {
             let n = self.anchors(indices);
             let d = self.reservoir_diffusion(indices, n);
             if let Some(sphere) = plane.sphere(proposed[0].kind) {
+                let dt = retry.map_or(plane.dt, |(dt, _)| dt);
                 if n == 0 {
-                    let step = self.rng.displacement([d; 3], plane.dt);
+                    let step = self.rng.displacement([d; 3], dt);
                     if self.model.rotating_sphere() {
                         let body = self.component_body(indices)?;
-                        let angles = self.rng.displacement(body.dr, plane.dt);
+                        let angles = self.rng.displacement(body.dr, dt);
                         crate::sphere::rotate_group(&mut proposed, body.center, angles);
                     }
                     crate::sphere::reflect_group(
@@ -737,11 +738,11 @@ impl Simulation<'_> {
                     )?;
                 } else if self.model.rotating_sphere() && proposed.len() > 1 {
                     let body = self.component_body(indices)?;
-                    sphere.move_group(&mut proposed, body.center, d, plane.dt, &mut self.rng)?;
+                    sphere.move_group(&mut proposed, body.center, d, dt, &mut self.rng)?;
                 } else if proposed.len() == 1 {
-                    sphere.move_bound(&mut proposed[0], d, plane.dt, &mut self.rng)?;
+                    sphere.move_bound(&mut proposed[0], d, dt, &mut self.rng)?;
                 } else {
-                    sphere.move_pair(&mut proposed, d, plane.dt, &mut self.rng)?;
+                    sphere.move_pair(&mut proposed, d, dt, &mut self.rng)?;
                 }
                 return Ok(proposed);
             }

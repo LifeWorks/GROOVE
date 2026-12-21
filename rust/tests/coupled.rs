@@ -8652,6 +8652,47 @@ mod rotate_sphere {
         }
     }
     #[test]
+    fn sphere_cluster_exchange_and_splits() {
+        for name in ["wall", "pole", "equal", "distinct"] {
+            let tmp = prepare(name);
+            tmp.replace(
+                "short.inp",
+                "start parameters",
+                "start parameters\n    clusterOverlapCheck = true",
+            );
+            let model = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+            let prefix = tmp.0.join("prefix");
+            sim.run_to_with_cpp(3, &prefix).unwrap();
+            let mut native = Simulation::restore(&model, prefix.join("restart.rsdat")).unwrap();
+            let mut serial = Simulation::import_cpp_with_rng(
+                &model,
+                prefix.join("restart.dat"),
+                prefix.join("rng_state"),
+            )
+            .unwrap();
+            for _ in 3..10 {
+                native.step().unwrap();
+            }
+            let direct = tmp.0.join("direct");
+            let back = tmp.0.join("back");
+            sim.run_to_with_cpp(10, &direct).unwrap();
+            serial.run_to_with_cpp(10, &back).unwrap();
+            assert_eq!(sim.snapshot(), native.snapshot(), "{name}");
+            for file in ["rng_state", "copy_numbers_time.dat", "final_coords.xyz"] {
+                assert_eq!(
+                    fs::read(direct.join(file)).unwrap(),
+                    fs::read(back.join(file)).unwrap(),
+                    "{name} {file}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn require_spherical_carrier_and_complete_site_rules() {
         let tmp = prepare("random");
         let original = fs::read_to_string(tmp.input()).unwrap();
