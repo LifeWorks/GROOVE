@@ -602,7 +602,7 @@ impl<'a> Simulation<'a> {
         };
         let ordered_sink = version == "NERDSS-RS 24";
         if ordered_sink && model.rules.body_sink.is_none() {
-            return Err("unexpected two-site removal pool".into());
+            return Err("unexpected body removal pool".into());
         }
         if (ordered_sink || version == "NERDSS-RS 18") != model.bulk_population() {
             return Err("incompatible bulk population checkpoint".into());

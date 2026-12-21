@@ -1123,12 +1123,8 @@ impl Model {
             if !create && !null(right) {
                 continue;
             }
-            if templates.len() != 1
-                || templates[0].sites.len() != 2
-                || templates[0].transitions.is_some()
-                || !labels.is_empty()
-            {
-                return Err("two-site population changes require one type without transition tables or release coupling".into());
+            if templates.len() != 1 || templates[0].transitions.is_some() || !labels.is_empty() {
+                return Err("stateful body population changes require one type without transition tables or release coupling".into());
             }
             let t = &templates[0];
             let body = if create { right } else { left };
@@ -1136,9 +1132,9 @@ impl Model {
                 .strip_prefix(&t.name)
                 .and_then(|s| s.strip_prefix('('))
                 .and_then(|s| s.strip_suffix(')'))
-                .ok_or("expected whole two-site molecule")?;
-            let mut states = [None; 2];
-            let mut seen = [false; 2];
+                .ok_or("expected a whole free molecule")?;
+            let mut states = vec![None; t.sites.len()];
+            let mut seen = vec![false; t.sites.len()];
             for site in sites.split(',') {
                 let pat =
                     crate::reaction::Pattern::parse(&format!("{}({site})", t.name), templates)?;
@@ -1148,19 +1144,22 @@ impl Model {
                 states[pat.site] = pat.state;
             }
             if !seen.iter().all(|&v| v) {
-                return Err("list both free sites in a two-site population rule".into());
+                return Err("list each free site once in a body population rule".into());
             }
             // Delegate rate parsing and volume conversion to the existing
-            // population compiler after recording both state patterns.
+            // population compiler after resolving the site patterns.
             let point = format!("{}({})", t.name, t.sites[0].name);
             if create {
-                if birth.replace(states.map(|s| s.unwrap_or(0))).is_some() {
-                    return Err("multiple two-site sources".into());
+                if birth
+                    .replace(states.into_iter().map(Option::unwrap_or_default).collect())
+                    .is_some()
+                {
+                    return Err("multiple stateful body sources".into());
                 }
                 row.expression = format!("NULL->{point}");
             } else {
                 if sink.replace(states).is_some() {
-                    return Err("multiple two-site removals".into());
+                    return Err("multiple stateful body removals".into());
                 }
                 row.expression = format!("{point}->NULL");
             }
@@ -1708,7 +1707,7 @@ impl Model {
             return Err("state observables require independent molecules".into());
         }
         if spherical && (rules.body_birth.is_some() || rules.body_sink.is_some()) {
-            return Err("two-site population changes require a box".into());
+            return Err("stateful body population changes require a box".into());
         }
         if spherical
             && rules

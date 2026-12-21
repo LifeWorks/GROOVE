@@ -46,9 +46,10 @@ pub(crate) struct Rules {
     // Keep the original rates and declaration order for serial restart
     // export. Per-step probabilities cannot be inverted after saturation.
     pub population_rows: Vec<PopulationRow>,
-    // A two-site population row applies to one whole free body.
-    pub body_birth: Option<[usize; 2]>,
-    pub body_sink: Option<[Option<usize>; 2]>,
+    // Whole free body in template order. Omitted state labels on a
+    // source select the initial state, on a sink they accept any state.
+    pub body_birth: Option<Vec<usize>>,
+    pub body_sink: Option<Vec<Option<usize>>>,
     pub pair: Option<PairRules>,
     // Parent-dependent births do not require a contact channel. Their
     // positions depend on the parent's pre-motion center.

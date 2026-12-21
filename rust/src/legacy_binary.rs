@@ -62,9 +62,9 @@ impl Model {
                     let state = if template.sites.len() == 1 {
                         row.state
                     } else if source {
-                        self.rules.body_birth.map(|states| states[i])
+                        self.rules.body_birth.as_ref().map(|states| states[i])
                     } else {
-                        self.rules.body_sink.and_then(|states| states[i])
+                        self.rules.body_sink.as_ref().and_then(|states| states[i])
                     };
                     let label = state
                         .and_then(|s| site.states.get(s))

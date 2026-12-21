@@ -131,3 +131,75 @@ fn stateful_auxiliaries_and_catalytic_release_round_trip() {
         }
     }
 }
+
+#[test]
+fn whole_body_population_conditions_follow_declared_site_names() {
+    let (tmp, text) = inputs();
+    let model = text.replace(PAIR, &pair("", ""));
+    let set_rules = |rules: &str| {
+        fs::write(
+            tmp.input(),
+            model.replace("end reactions", &format!("{rules}\nend reactions")),
+        )
+        .unwrap();
+        Model::load(tmp.input())
+    };
+    let birth = "0 -> A(y~P,x~U,q~P,c~U)\n    rate = 0.45";
+    let sink = "A(x~U,y~U,c~U,q~U) -> 0\n    rate = 1e10";
+    for (name, rules) in [
+        ("birth", birth.to_owned()),
+        ("sink", sink.to_owned()),
+        ("both", format!("{birth}\n    {sink}")),
+    ] {
+        let m = set_rules(&rules).unwrap();
+        let mut sim = Simulation::new(&m, 123).unwrap();
+        for i in 1..=6 {
+            let out = tmp.0.join(format!("{name}-{i}"));
+            sim.run_to_with_cpp(i, &out).unwrap();
+            assert_eq!(sim.population() == 0, name == "sink");
+            let save = sim.snapshot();
+            assert!(save.starts_with(if name == "birth" {
+                "NERDSS-RS 18 "
+            } else {
+                "NERDSS-RS 24 "
+            }));
+            for row in save.lines().skip(3).take(sim.population()) {
+                let id = row
+                    .split_whitespace()
+                    .next()
+                    .unwrap()
+                    .parse::<usize>()
+                    .unwrap();
+                if id < 2 {
+                    assert_eq!(name, "birth");
+                    assert!(row.ends_with(" 0 0 0 0"));
+                } else {
+                    assert!(row.ends_with(" 0 1 0 1"));
+                }
+            }
+            let native = Simulation::restore(&m, out.join("restart.rsdat")).unwrap();
+            assert_eq!(native.snapshot(), save);
+            let mut copy =
+                Simulation::import_cpp_with_rng(&m, out.join("restart.dat"), out.join("rng_state"))
+                    .unwrap();
+            assert_eq!(
+                sim.particle_ids().collect::<Vec<_>>(),
+                copy.particle_ids().collect::<Vec<_>>()
+            );
+            if i < 6 {
+                copy.step().unwrap();
+                let mut expected = sim.clone();
+                expected.step().unwrap();
+                assert_eq!(copy.population(), expected.population());
+            }
+        }
+    }
+    for bad in [
+        "0 -> A(x~U,y~P,q~U)",
+        "0 -> A(x~U,c~U,q~U,c~U)",
+        "A(x~U,y~P,c~U,q~H) -> 0",
+        "A(x~U,y~P,c~U) -> 0",
+    ] {
+        assert!(set_rules(&format!("{bad}\n    rate = 1")).is_err());
+    }
+}

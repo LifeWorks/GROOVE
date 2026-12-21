@@ -52,7 +52,7 @@ impl Simulation<'_> {
 
         let mut remove = BTreeSet::new();
         if let Some(&(_, probability)) = self.model.rules.removal.first() {
-            let pool: Vec<_> = if let Some(states) = self.model.rules.body_sink {
+            let pool: Vec<_> = if let Some(states) = &self.model.rules.body_sink {
                 if self.iteration == 0 {
                     self.sites.monomers = self.particles.iter().map(|p| p.id).collect();
                 }
@@ -128,8 +128,8 @@ impl Simulation<'_> {
                 let mut placed = false;
                 for _ in 0..50 {
                     let mut body = Particle::place(id, kind, self.model, &mut self.rng)?;
-                    if let Some(states) = self.model.rules.body_birth {
-                        body.states.copy_from_slice(&states);
+                    if let Some(states) = &self.model.rules.body_birth {
+                        body.states.copy_from_slice(states);
                     }
                     self.particles.push(body);
                     if !self.has_assembly_overlap(rule)? {

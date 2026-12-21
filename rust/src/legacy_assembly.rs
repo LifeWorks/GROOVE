@@ -151,9 +151,9 @@ impl Model {
         // The four-type switching variant has a different state format.
         let rods = self.serial_explicit_plane() && !self.wide_sites() && layout == (3, 3);
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
-        let two_site_population = self.rules.body_birth.is_some() || self.rules.body_sink.is_some();
+        let stateful_population = self.rules.body_birth.is_some() || self.rules.body_sink.is_some();
         let bulk = !a.local
-            && (two_site_population
+            && (stateful_population
                 || self.wide_sites() && (!self.changing_assembly() || self.bulk_population()));
         let transmission = self.compartment.is_some() && layout.0 == 2;
         let network = surface || explicit || transmission || bulk;
@@ -1092,7 +1092,7 @@ pub(super) fn import<'a, 'b>(
         let width = 1 + model.templates[usize::from(surface)].sites.len();
         let n = units / width;
         if model.rules.body_sink.is_some() && n < initial && metadata.is_none() {
-            return Err("two-site removal requires RX1 to recover retired particle IDs".into());
+            return Err("body removal requires RX1 to recover retired particle IDs".into());
         }
         if units > i32::MAX as usize
             || !units.is_multiple_of(width)
