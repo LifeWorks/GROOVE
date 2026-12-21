@@ -572,6 +572,17 @@ fn local_output_schedules_bonded_groups_without_rank_tables() {
 }
 
 fn run_states(dir: &common::Temp, n: usize, name: &str, start: Option<&str>) {
+    run_edited(dir, n, name, start, 5, &[]);
+}
+
+fn run_edited(
+    dir: &common::Temp,
+    n: usize,
+    name: &str,
+    start: Option<&str>,
+    end: u64,
+    edits: &[&str],
+) {
     let mut args = vec![
         "--distributed".to_owned(),
         format!("{n}x1x1"),
@@ -583,7 +594,7 @@ fn run_states(dir: &common::Temp, n: usize, name: &str, start: Option<&str>) {
         "--rebalance".into(),
         "2".into(),
         "--until".into(),
-        "5".into(),
+        end.to_string(),
     ];
     if let Some(source) = start {
         args.extend(["-r".into(), dir.0.join(source).display().to_string()]);
@@ -593,6 +604,9 @@ fn run_states(dir: &common::Temp, n: usize, name: &str, start: Option<&str>) {
         if coords.exists() {
             args.extend(["-c".into(), coords.display().to_string()]);
         }
+    }
+    for file in edits {
+        args.extend(["-a".into(), dir.0.join(file).display().to_string()]);
     }
     std::thread::scope(|s| {
         for mut team in make_teams(n) {
@@ -1266,4 +1280,101 @@ observeLabel=live"
             }
         });
     }
+}
+
+#[test]
+fn ordered_rate_restarts_keep_old_contact_survival_and_retire_disabled_channels() {
+    use std::fs;
+    let expr = "B(x) + A(x~L) <-> B(x) + A(x~H)";
+    let dir = spatial_contact(
+        'L',
+        &format!("{expr}\nonRate3Dka=988.19\noffRatekb=700\nsigma=1\nobserveLabel=net"),
+    );
+    for (name, on, off) in [
+        ("first", 100., 199.),
+        ("second", 988.19, 700.),
+        ("stop", 988.19, 0.),
+    ] {
+        fs::write(
+            dir.0.join(name),
+            format!("start reactions\n{expr}\nonRate3Dka={on}\noffRatekb={off}\nend reactions\n"),
+        )
+        .unwrap();
+    }
+    run_states(&dir, 4, "base", None);
+    let base = Some("base/restart-1/manifest");
+    run_edited(&dir, 2, "prefix", base, 1, &["first"]);
+    run_edited(&dir, 3, "changed", base, 5, &["first"]);
+    let prefix = Some("prefix/restart-1/manifest");
+    run_edited(&dir, 1, "split", prefix, 5, &["first"]);
+    run_edited(&dir, 2, "rolled", prefix, 5, &["first", "second"]);
+    run_edited(&dir, 4, "both", base, 5, &["first", "second"]);
+    let header = |name: &str| {
+        let file = fs::read_to_string(dir.0.join(name).join("manifest")).unwrap();
+        file.lines()
+            .next()
+            .unwrap()
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    let old = header("base/restart-1");
+    let before = header("prefix/restart-1");
+    let after = header("changed/restart-2");
+    assert_eq!(before[0], "NRDM5");
+    assert_ne!(before[1], old[1]);
+    assert_eq!(before[5], old[1]);
+    assert_eq!(after[5], before[1]);
+    for table in ["domains", "observables", "copy_numbers"] {
+        let control = state_table(&dir, "base", 4, table);
+        let restored = state_table(&dir, "rolled", 2, table);
+        assert!(control.ends_with(restored.split_once('\n').unwrap().1));
+        assert_eq!(restored, state_table(&dir, "both", 4, table));
+        assert_eq!(
+            state_table(&dir, "changed", 3, table),
+            state_table(&dir, "split", 1, table)
+        );
+    }
+    run_edited(&dir, 3, "disabled", base, 1, &["stop"]);
+    run_edited(
+        &dir,
+        1,
+        "remain",
+        Some("disabled/restart-1/manifest"),
+        5,
+        &["stop"],
+    );
+    let obs = state_table(&dir, "remain", 1, "observables");
+    assert_eq!(obs.lines().count(), 6);
+    assert!(obs.lines().skip(1).all(|line| line.ends_with(",1")));
+}
+
+#[test]
+fn distributed_schedule_edit_extends_duration_without_changing_identity() {
+    use std::fs;
+    let dir = population_case("B:4", "B(x) -> NULL\nrate=1e6\nobserveLabel=live");
+    fs::write(
+        dir.0.join("later"),
+        "start parameters\nnItr=12\ntrajWrite=3\nrestartWrite=2\nend parameters\n",
+    )
+    .unwrap();
+    run_states(&dir, 2, "base", None);
+    run_edited(
+        &dir,
+        3,
+        "extra",
+        Some("base/restart-5/manifest"),
+        11,
+        &["later"],
+    );
+    let text = fs::read_to_string(dir.0.join("extra/restart-11/manifest")).unwrap();
+    assert!(text.starts_with("NRDM4 "));
+    let old = fs::read_to_string(dir.0.join("base/restart-5/manifest")).unwrap();
+    assert_eq!(
+        text.split_whitespace().nth(1),
+        old.split_whitespace().nth(1)
+    );
+    let obs = state_table(&dir, "extra", 3, "observables");
+    assert_eq!(obs.lines().count(), 8);
+    assert!(obs.lines().last().unwrap().starts_with("1.1e-06,"));
 }

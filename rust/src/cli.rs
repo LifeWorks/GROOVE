@@ -201,8 +201,8 @@ pub fn run_with_workers(
             || system_info
             || links.is_some()
             || cpp.is_some()
-            || (restart.is_some() && (seed.is_some() || coords.is_some()))
-            || !additions.is_empty())
+            || serial_add
+            || (restart.is_some() && (seed.is_some() || coords.is_some())))
     {
         return Err("unsupported distributed mode combination".into());
     }

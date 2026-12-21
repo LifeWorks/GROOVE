@@ -55,10 +55,12 @@ fn peer_types(
 }
 
 impl<'a> Dynamics<'a> {
-    fn shard_version(stateful: bool, rules: Option<Reactions<'_>>, dynamic: bool) -> u8 {
-        if dynamic {
+    fn shard_version(stateful: bool, rates: Rates<'_>, dynamic: bool) -> u8 {
+        if rates.previous.is_some() {
+            5
+        } else if dynamic {
             4
-        } else if rules.is_some_and(|r| r.0.contact_switches()) {
+        } else if rates.rules.is_some_and(|r| r.0.contact_switches()) {
             3
         } else if stateful {
             2
@@ -75,7 +77,11 @@ impl<'a> Dynamics<'a> {
             return Err("checkpoint requires a current domain".into());
         }
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        let version = Self::shard_version(self.stateful, self.rules, self.population.is_some());
+        let version = Self::shard_version(
+            self.stateful,
+            Rates::current(self.model),
+            self.population.is_some(),
+        );
         let mut data = b"NRDS".to_vec();
         data.push(version);
         for value in [
@@ -86,6 +92,9 @@ impl<'a> Dynamics<'a> {
             team.rank() as u64,
         ] {
             put(&mut data, value);
+        }
+        if version >= 5 {
+            put(&mut data, self.history_rates.fingerprint);
         }
         if let Some(pop) = &self.population {
             put(&mut data, pop.next);
@@ -110,6 +119,9 @@ impl<'a> Dynamics<'a> {
                 self.seed,
                 team.size()
             );
+            if version >= 5 {
+                manifest.push_str(&format!(" {}", self.history_rates.fingerprint));
+            }
             if let Some(pop) = &self.population {
                 manifest.push_str(&format!(" {} {}", pop.next, pop.live));
             }
@@ -140,13 +152,11 @@ impl<'a> Dynamics<'a> {
         let mut fields = text.split_whitespace();
         let stateful = Self::tracks_states(model);
         let mut active = Population::start(model);
-        let version = Self::shard_version(stateful, rules, active.is_some());
-        let manifest = format!("NRDM{version}");
+        let manifest = fields
+            .next()
+            .ok_or("expected distributed checkpoint manifest")?;
         let mut switches = Self::initial_counts(model);
         switches.values_mut().for_each(|c| *c = 0);
-        if fields.next() != Some(manifest.as_str()) {
-            return Err("expected distributed checkpoint manifest".into());
-        }
         let mut field = || {
             fields
                 .next()
@@ -157,9 +167,19 @@ impl<'a> Dynamics<'a> {
         let step = field()?;
         let seed = u32::try_from(field()?).map_err(|_| "invalid seed")?;
         let previous = field()? as usize;
-        if fingerprint != model.fingerprint || step > model.last_iteration() || previous == 0 {
+        if step > model.last_iteration() || previous == 0 {
             return Err("incompatible distributed checkpoint".into());
         }
+        let saved = Rates::current(model).prefix(fingerprint, false)?;
+        let version = Self::shard_version(stateful, saved, active.is_some());
+        if manifest != format!("NRDM{version}") {
+            return Err("expected distributed checkpoint manifest".into());
+        }
+        let history_rates = if version >= 5 {
+            saved.prefix(field()?, true)?
+        } else {
+            saved
+        };
         if let Some(pop) = &mut active {
             let initial = pop.live;
             pop.next = field()?;
@@ -175,7 +195,7 @@ impl<'a> Dynamics<'a> {
         let mut groups = Vec::new();
         let mut checks = Mail::new();
         let mut local_ids = BTreeMap::new();
-        let mut pending = Vec::new();
+        let mut pending = BTreeSet::new();
         let has_children = rules.is_some_and(|r| !r.0.population.births.is_empty());
         // The initial population is numbered in template order. Cumulative
         // counts recover the kind of a distant history partner without
@@ -215,6 +235,9 @@ impl<'a> Dynamics<'a> {
                 if take(&mut data)? != expected {
                     return Err("inconsistent shard header".into());
                 }
+            }
+            if version >= 5 && take(&mut data)? != history_rates.fingerprint {
+                return Err("inconsistent encounter rates in shard".into());
             }
             if let Some(pop) = &active {
                 if take(&mut data)? != pop.next || take(&mut data)? != pop.live {
@@ -285,26 +308,15 @@ impl<'a> Dynamics<'a> {
                         send(&mut checks, check, &[p.id]);
                     }
                 }
-                for (&peer, prior) in &g.history {
+                for &peer in g.history.keys() {
                     if peer >= population {
                         if !has_children || active.as_ref().is_none_or(|pop| peer >= pop.next) {
                             return Err("invalid encounter partner".into());
                         }
-                        pending.push((g.key(0), peer, *prior));
-                        continue;
+                        pending.insert(peer);
                     }
-                    let rules = rules.ok_or("unexpected encounter")?;
-                    let a = g.key(0);
-                    let b = (kind(peer), prior.peer_state);
-                    let rule = rules.get(a, b).ok_or("unexpected encounter")?;
-                    rules.prior(a, b, rule, *prior)?;
                 }
-                let owner = grid.owner(g.anchor());
-                if owner == team.rank() {
-                    groups.push(g)
-                } else {
-                    g.pack(mail.entry(owner).or_default())
-                }
+                groups.push(g);
             }
         }
         if fields.next().is_some() {
@@ -343,22 +355,43 @@ impl<'a> Dynamics<'a> {
         {
             return Err("missing shard particles".into());
         }
-        if has_children {
-            let types = peer_types(
-                team,
-                &local_ids,
-                pending.iter().map(|&(_, id, _)| id).collect(),
-            )?;
-            for (a, id, prior) in pending {
-                let rules = rules.ok_or("missing active pair rule")?;
-                let b = (
-                    *types.get(&id).ok_or("missing encounter partner type")?,
-                    prior.peer_state,
-                );
-                let rule = rules.get(a, b).ok_or("unexpected encounter")?;
-                rules.prior(a, b, rule, prior)?;
+        let types = if has_children {
+            peer_types(team, &local_ids, pending)?
+        } else {
+            BTreeMap::new()
+        };
+        for g in &mut groups {
+            let a = g.key(0);
+            let mut retired = Vec::new();
+            for (&peer, &prior) in &g.history {
+                let other = if peer < population {
+                    kind(peer)
+                } else {
+                    *types.get(&peer).ok_or("missing encounter partner type")?
+                };
+                let b = (other, prior.peer_state);
+                history_rates.encounter(a, b, prior)?;
+                if saved.rules.and_then(|r| r.get(a, b)).is_none() {
+                    return Err("inactive encounter in shard".into());
+                }
+                // Disabling the reverse direction ends that free encounter.
+                if rules.and_then(|r| r.get(a, b)).is_none() {
+                    retired.push(peer);
+                }
+            }
+            for peer in retired {
+                g.history.remove(&peer);
             }
         }
+        groups.retain(|g| {
+            let owner = grid.owner(g.anchor());
+            if owner == team.rank() {
+                true
+            } else {
+                g.pack(mail.entry(owner).or_default());
+                false
+            }
+        });
         for (_, packet) in team.neighbors(mail.into_iter().collect())? {
             let mut data = &packet[..];
             while !data.is_empty() {
@@ -373,6 +406,7 @@ impl<'a> Dynamics<'a> {
             rules,
             seed,
             step,
+            history_rates,
             stateful,
             population: active,
             switches,

@@ -1,6 +1,7 @@
 //! Owner-computed point reactions. An edge needs both endpoint votes.
 //! A proposal is evaluated once, by the owner of the lower particle ID.
 mod balance;
+mod continuation;
 mod output;
 mod population;
 mod shards;
@@ -8,6 +9,7 @@ mod switches;
 use super::*;
 use crate::events::{Action, BondChange};
 use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
+use continuation::Rates;
 use population::Population;
 use std::path::Path;
 use switches::Switches;
@@ -159,6 +161,7 @@ pub struct Dynamics<'a> {
     model: &'a Model,
     domain: Domain,
     rules: Option<Reactions<'a>>,
+    history_rates: Rates<'a>,
     stateful: bool,
     switches: crate::simulation::population::Observations,
     population: Option<Population>,
@@ -203,7 +206,6 @@ impl<'a> Dynamics<'a> {
             || model.implicit.is_some()
             || model.assembly.is_some()
             || model.before_add.is_some()
-            || model.before_rates.is_some()
             || model.cluster_overlap
             || model.templates.iter().any(|t| {
                 t.sites.len() != 1
@@ -242,6 +244,9 @@ impl<'a> Dynamics<'a> {
         shape: [usize; 3],
         team: &mut dyn Exchange,
     ) -> Result<Self> {
+        if model.before_rates.is_some() || model.before_add.is_some() {
+            return Err("distributed rate and population edits require a restart".into());
+        }
         let rules = Self::validate(model)?;
         let grid = Grid::new(model.size, shape)?;
         if grid.ranks != team.size() {
@@ -292,6 +297,7 @@ impl<'a> Dynamics<'a> {
             rules,
             seed,
             step: 0,
+            history_rates: Rates::current(model),
             population: Population::start(model),
             stateful,
             switches,
@@ -329,7 +335,10 @@ impl<'a> Dynamics<'a> {
                 .history
                 .get(&b)
                 .filter(|prior| prior.peer_state == right.state)
-                .map(|prior| rules.prior(left.key(), right.key(), rule, *prior))
+                .map(|prior| {
+                    self.history_rates
+                        .encounter(left.key(), right.key(), *prior)
+                })
                 .transpose()?;
             let Some(event) = rules.0.entries[rule.index]
                 .kernel
@@ -362,6 +371,7 @@ impl<'a> Dynamics<'a> {
         for (&id, g) in &mut d.owned {
             g.history = next.remove(&id).unwrap_or_default();
         }
+        self.history_rates = Rates::current(self.model);
         for (src, packet) in team.neighbors(offers.into_iter().collect())? {
             let mut data = &packet[..];
             while !data.is_empty() {
