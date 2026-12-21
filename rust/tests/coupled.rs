@@ -8053,6 +8053,27 @@ mod compartment {
                     .collect::<Vec<_>>();
                 assert_eq!(other[1], row[1]);
                 assert_eq!(other[other.len() - 7..], row[row.len() - 7..]);
+                let live = start ^ usize::from(i >= crossing);
+                let alternate = usize::from(i < crossing);
+                let base = 9 * live + 3;
+                let species = base + alternate;
+                let label = if alternate == 1 { "P" } else { "U" };
+                let key = format!("\n{species} 3 {live} {alternate} {label} 0\n");
+                assert!(text.contains(&key));
+                let legacy = dir.join("legacy");
+                let load = |species: usize, index: usize, label: &str| {
+                    let row = format!("\n{species} 3 {live} {index} {label} 0\n");
+                    fs::write(&legacy, text.replacen(&key, &row, 1)).unwrap();
+                    Simulation::import_cpp_with_rng(&model, &legacy, dir.join("rng_state"))
+                };
+                if i >= crossing {
+                    assert_eq!(load(base, 0, "\0").unwrap().snapshot(), imported);
+                } else {
+                    assert!(load(base, 0, "\0").is_err());
+                }
+                assert!(load(base + 1, 1, "\0").is_err());
+                assert!(load(base + 1, 0, "\0").is_err());
+                assert!(load(base, 0, "P").is_err());
                 assert_eq!(
                     Simulation::restore(&model, dir.join("restart.rsdat"))
                         .unwrap()

@@ -502,8 +502,9 @@ fn particle(
     rows: &mut Rows<'_>,
     model: &Model,
     i: usize,
-    ty: usize,
+    initial_type: usize,
     n: usize,
+    iteration: u64,
     old: &mut History,
 ) -> Result<(Particle, Slot)> {
     let [slot, empty, group, kind, cell] = rows.fields()?;
@@ -511,9 +512,15 @@ fn particle(
     let ty = if model.compartment.is_some() || model.two_sources() {
         index(kind)?
     } else {
-        ty
+        initial_type
     };
     let t = model.templates.get(ty).ok_or("invalid assembly type")?;
+    let transferred = iteration > 0
+        && ty != initial_type
+        && model
+            .compartment
+            .as_ref()
+            .is_some_and(|c| c.rates[initial_type] > 0.);
     if t.implicit {
         return Err("implicit type in explicit slots".into());
     }
@@ -583,7 +590,11 @@ fn particle(
         let abs = index(species)?;
         let state = index(state)?;
         let label = t.sites[s].states.get(state).map_or("\0", String::as_str);
-        if state >= t.sites[s].states.len().max(1) || name != label {
+        // The C++ transmission initializer clears unqualified spectator
+        // names (#167). Recover only the numeric default on a free site
+        // after a side change. The species check below must also agree.
+        let unnamed_default = transferred && !is_bound && state == 0 && name == "\0";
+        if state >= t.sites[s].states.len().max(1) || (name != label && !unnamed_default) {
             return Err("invalid assembly state".into());
         }
         states.push(state);
@@ -1197,7 +1208,15 @@ pub(super) fn import<'a, 'b>(
             t.copies
         };
         for _ in 0..live {
-            let (p, slot) = particle(&mut molecules, model, particles.len(), ty, n, &mut old)?;
+            let (p, slot) = particle(
+                &mut molecules,
+                model,
+                particles.len(),
+                ty,
+                n,
+                iteration,
+                &mut old,
+            )?;
             particles.push(p);
             slots.push(slot);
         }
