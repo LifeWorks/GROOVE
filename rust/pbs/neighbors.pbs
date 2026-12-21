@@ -32,4 +32,7 @@ for n in 1 2 4; do
     timeout 60s "${launch[@]}" -np "$n" "$CARGO_TARGET_DIR/debug/examples/neighbors" >>"$run/neighbors.tsv"
 done
 test "$(wc -l <"$run/neighbors.tsv")" -eq 43
+printf 'ranks\trank\talltoall_calls\tallgather_calls\tidle_routes\tpack_ns\tpost_ns\twait_ns\tunpack_ns\n' >"$run/idle.tsv"
+grep '^neighbor_profile' "$run/job.log" | cut -f2- >>"$run/idle.tsv"
+test "$(wc -l <"$run/idle.tsv")" -eq 8
 sha256sum --check --quiet "$run/manifest.sha256"

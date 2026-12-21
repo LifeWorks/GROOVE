@@ -366,11 +366,38 @@ Each rank contributes three 512-bin histograms of member-weighted anchor
 coordinates. New cuts approximate marginal quantiles. Empty owners remain
 valid. The grid starts uniform on every resume.
 
-traffic-R.tsv reports step time, blocking exchange time, outgoing neighbor
+`traffic-R.tsv` reports step time, total exchange time, outgoing neighbor
 payload bytes, messages, rounds, one-byte convergence calls, before and
 after load and repartition time. Repartition and file I/O are outside
-step time. Set NERDSS_MPI_PROFILE=1 to include backend call counts in
+step time. Set `NERDSS_MPI_PROFILE=1` to include per-family backend
+call counts and nanoseconds for the entire invocation in each rank's
 stderr. [P10 evidence](../reports/9ck/README.md) includes a migration split.
+
+### Exchange timing
+
+Add `--profile-exchange` to `--distributed` on every MPI or hybrid
+rank. Each rank writes `exchange-R.tsv` with one row per completed step.
+Join it to `traffic-R.tsv` on step. The counters exclude initialization,
+checkpoint operations, repartitioning and output. The option can be
+changed on restart and is independent of `NERDSS_MPI_PROFILE`.
+
+| Column | Measurement |
+| --- | --- |
+| alltoall_calls, allgather_calls | Count and payload calls for neighbor routes and convergence flags, respectively. |
+| idle_routes | Neighbor rounds in which this rank neither sent nor received any payload. |
+| pack_ns | Transport layout preparation, send packing and receive preparation. |
+| post_ns | Time issuing nonblocking collectives. |
+| wait_ns | Time in the immediately following MPI_Wait, including MPI progress. |
+| unpack_ns | Time splitting received payloads into messages by source. |
+
+The default path uses blocking collectives. The timing option keeps the
+same schedule and completes each request on the initiating thread before
+starting another. MPI may select different algorithms in these modes.
+Use the ordinary mode for scaling. Waiting includes data movement and
+does not measure peer idleness in isolation. The four intervals are
+subsets of `communication_ns`, which also includes neighbor routing and
+adapter work. Encoding solver records before entering the exchange falls
+outside these intervals. Durations use the local clock on each rank.
 
 ### Mixed MPI peer test
 

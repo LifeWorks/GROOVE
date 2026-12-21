@@ -13,12 +13,33 @@ pub(crate) use contacts::Slab;
 pub(crate) use local::WorkerOptions;
 use std::{ops::Range, path::Path};
 
+/// Transport costs for a group of completed neighbor and convergence calls.
+/// Durations are rank-local nanoseconds. Waiting includes MPI progress.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct ExchangeProfile {
+    pub alltoall_calls: u64,
+    pub allgather_calls: u64,
+    pub idle_routes: u64,
+    pub pack_ns: u128,
+    pub post_ns: u128,
+    pub wait_ns: u128,
+    pub unpack_ns: u128,
+}
+
 /// Ordered variable-length exchange on a fixed group of ranks.
 pub trait Exchange {
     /// Zero-based rank in the group.
     fn rank(&self) -> usize;
     /// Number of ranks including the caller.
     fn size(&self) -> usize;
+    /// All ranks must enter the same profiling interval before exchanging.
+    fn begin_exchange_profile(&mut self) -> Result<()> {
+        Err("this transport does not support --profile-exchange".into())
+    }
+    /// End the interval and return just its local counters.
+    fn finish_exchange_profile(&mut self) -> Result<ExchangeProfile> {
+        Err("this transport does not support --profile-exchange".into())
+    }
     /// Return one byte buffer per rank, in increasing rank order.
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>>;
     /// Broadcast a variable-size update without requiring every rank to

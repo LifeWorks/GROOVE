@@ -181,3 +181,118 @@ fn migrated_dimer_shards_survive_repartition_and_empty_owners() {
     }
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn exchange_profile_covers_only_solver_steps() {
+    use nerdss_rs::{cli, distributed::ExchangeProfile};
+    use std::fs;
+    #[derive(Default)]
+    struct Local(Option<ExchangeProfile>);
+    impl Exchange for Local {
+        fn rank(&self) -> usize {
+            0
+        }
+        fn size(&self) -> usize {
+            1
+        }
+        fn begin_exchange_profile(&mut self) -> Result<(), String> {
+            assert!(self.0.is_none());
+            self.0 = Some(ExchangeProfile::default());
+            Ok(())
+        }
+        fn finish_exchange_profile(&mut self) -> Result<ExchangeProfile, String> {
+            Ok(self.0.take().unwrap())
+        }
+        fn route(&mut self, data: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {
+            if let Some(profile) = &mut self.0 {
+                profile.alltoall_calls += 2;
+                profile.idle_routes += 1;
+                assert_eq!(data, [Vec::<u8>::new()]);
+            }
+            Ok(data)
+        }
+        fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
+            if let Some(profile) = &mut self.0 {
+                assert_eq!(local.len(), 1);
+                profile.allgather_calls += 2;
+            }
+            Ok(vec![local.to_vec()])
+        }
+    }
+    let root = std::env::temp_dir().join(format!("groove-exchange-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let run = |name: &str, mode: &[&str]| {
+        let mut team = Local::default();
+        let out = root.join(name);
+        let args = [
+            "-f",
+            "tests/fixtures/pair/distributed.inp",
+            "-c",
+            "tests/fixtures/pair/distributed.txt",
+            "--until",
+            "3",
+            "--out",
+            out.to_str().unwrap(),
+        ];
+        let result = cli::run(
+            args.into_iter()
+                .chain(mode.iter().copied())
+                .map(str::to_owned),
+            Some(&mut team),
+        );
+        assert!(team.0.is_none());
+        result
+    };
+    assert!(run("invalid", &["--profile-exchange"])
+        .unwrap_err()
+        .contains("requires --distributed"));
+    assert!(!root.join("invalid").exists());
+    let mut mode = vec!["--distributed", "1x1x1", "--rebalance", "1"];
+    run("base", &mode).unwrap();
+    assert!(!root.join("base/exchange-0.tsv").exists());
+    mode.push("--profile-exchange");
+    run("timed", &mode).unwrap();
+    mode.push("--profile-exchange");
+    assert!(run("twice", &mode).unwrap_err().contains("repeated"));
+    assert!(!root.join("twice").exists());
+    for name in [
+        "particles-0.tsv",
+        "events-0.tsv",
+        "restart-3/manifest",
+        "restart-3/rank-0.bin",
+    ] {
+        assert_eq!(
+            fs::read(root.join("base").join(name)).unwrap(),
+            fs::read(root.join("timed").join(name)).unwrap()
+        );
+    }
+    let read = |file| fs::read_to_string(root.join("timed").join(file)).unwrap();
+    let timings = read("exchange-0.tsv");
+    let traffic = read("traffic-0.tsv");
+    assert_eq!(timings.lines().count(), 4);
+    assert_eq!(traffic.lines().count(), 4);
+    for (line, original) in timings.lines().zip(traffic.lines()).skip(1) {
+        let stats: Vec<_> = line
+            .split('\t')
+            .map(|s| s.parse::<u64>().unwrap())
+            .collect();
+        let totals: Vec<_> = original
+            .split('\t')
+            .map(|s| s.parse::<u64>().unwrap())
+            .collect();
+        assert_eq!(
+            stats,
+            [
+                totals[0],
+                totals[1] * 2,
+                totals[4] * 2,
+                totals[1],
+                0,
+                0,
+                0,
+                0
+            ]
+        );
+    }
+    fs::remove_dir_all(root).unwrap();
+}

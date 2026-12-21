@@ -445,6 +445,7 @@ impl Dynamics<'_> {
         end: u64,
         dir: &Path,
         rebalance: Option<u64>,
+        profile_exchange: bool,
     ) -> Result<()> {
         use std::{
             fs::{self, File},
@@ -466,9 +467,16 @@ impl Dynamics<'_> {
             writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers")?;
             let mut trace = file("traffic")?;
             writeln!(trace,"step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns")?;
-            Ok((poses, counts, trace))
+            let exchange = if profile_exchange {
+                let mut out = file("exchange")?;
+                writeln!(out, "step\talltoall_calls\tallgather_calls\tidle_routes\tpack_ns\tpost_ns\twait_ns\tunpack_ns")?;
+                Some(out)
+            } else {
+                None
+            };
+            Ok((poses, counts, trace, exchange))
         };
-        let (mut poses, mut counts, mut trace) = io().map_err(|e| e.to_string())?;
+        let (mut poses, mut counts, mut trace, mut exchange) = io().map_err(|e| e.to_string())?;
         let mut e = Events::default();
         loop {
             let t = self.step;
@@ -515,10 +523,32 @@ impl Dynamics<'_> {
             if self.step == end {
                 break;
             }
+            if profile_exchange {
+                team.begin_exchange_profile()?;
+            }
             let mut meter = balance::Trace::new(team);
             let started = std::time::Instant::now();
-            e = self.advance(&mut meter)?;
+            let next = self.advance(&mut meter);
             let elapsed = started.elapsed().as_nanos();
+            let timing = profile_exchange
+                .then(|| meter.team.finish_exchange_profile())
+                .transpose()?;
+            e = next?;
+            if let (Some(out), Some(timing)) = (exchange.as_mut(), timing) {
+                writeln!(
+                    out,
+                    "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    self.step,
+                    timing.alltoall_calls,
+                    timing.allgather_calls,
+                    timing.idle_routes,
+                    timing.pack_ns,
+                    timing.post_ns,
+                    timing.wait_ns,
+                    timing.unpack_ns,
+                )
+                .map_err(|e| e.to_string())?;
+            }
             let load = |d: &Domain| d.owned().map(|g| g.0.len()).sum::<usize>();
             let before = load(&self.domain);
             let mut partition = 0;
@@ -540,6 +570,9 @@ impl Dynamics<'_> {
                 load(&self.domain)
             )
             .map_err(|e| e.to_string())?;
+        }
+        if let Some(mut out) = exchange {
+            out.flush().map_err(|e| e.to_string())?;
         }
         poses
             .flush()

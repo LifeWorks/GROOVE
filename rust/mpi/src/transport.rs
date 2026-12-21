@@ -1,6 +1,6 @@
-//! Main-thread Open MPI 4 binding. All MPI calls are blocking, and
-//! MPI_BYTE carries only explicit little-endian messages from the solver.
-use nerdss_rs::distributed::Exchange;
+//! Main-thread Open MPI 4 binding. Each operation completes before returning.
+//! The optional exchange profiler times request initiation and completion separately.
+use nerdss_rs::distributed::{Exchange, ExchangeProfile};
 use std::{
     ffi::{c_char, c_int, c_void},
     marker::PhantomData,
@@ -24,6 +24,7 @@ unsafe extern "C" {
     ) -> c_int;
     fn MPI_Bcast(data: *mut c_void, n: c_int, datatype: Handle, root: c_int, comm: Handle)
         -> c_int;
+    fn MPI_Wait(request: *mut Handle, status: *mut c_void) -> c_int;
     fn MPI_Finalize() -> c_int;
     fn MPI_Comm_size(comm: Handle, size: *mut c_int) -> c_int;
     fn MPI_Comm_rank(comm: Handle, rank: *mut c_int) -> c_int;
@@ -79,6 +80,16 @@ unsafe extern "C" {
         recv_type: Handle,
         comm: Handle,
     ) -> c_int;
+    fn MPI_Iallgather(
+        send: *const c_void,
+        n: c_int,
+        send_type: Handle,
+        recv: *mut c_void,
+        per_rank: c_int,
+        recv_type: Handle,
+        comm: Handle,
+        request: *mut Handle,
+    ) -> c_int;
     fn MPI_Alltoall(
         send: *const c_void,
         n: c_int,
@@ -87,6 +98,16 @@ unsafe extern "C" {
         per_rank: c_int,
         recv_type: Handle,
         comm: Handle,
+    ) -> c_int;
+    fn MPI_Ialltoall(
+        send: *const c_void,
+        n: c_int,
+        send_type: Handle,
+        recv: *mut c_void,
+        per_rank: c_int,
+        recv_type: Handle,
+        comm: Handle,
+        request: *mut Handle,
     ) -> c_int;
     fn MPI_Alltoallv(
         send: *const c_void,
@@ -99,6 +120,18 @@ unsafe extern "C" {
         recv_type: Handle,
         comm: Handle,
     ) -> c_int;
+    fn MPI_Ialltoallv(
+        send: *const c_void,
+        counts: *const c_int,
+        displacements: *const c_int,
+        send_type: Handle,
+        recv: *mut c_void,
+        sizes: *const c_int,
+        offsets: *const c_int,
+        recv_type: Handle,
+        comm: Handle,
+        request: *mut Handle,
+    ) -> c_int;
     fn MPI_Allgatherv(
         send: *const c_void,
         n: c_int,
@@ -108,6 +141,17 @@ unsafe extern "C" {
         displacements: *const c_int,
         recv_type: Handle,
         comm: Handle,
+    ) -> c_int;
+    fn MPI_Iallgatherv(
+        send: *const c_void,
+        n: c_int,
+        send_type: Handle,
+        recv: *mut c_void,
+        counts: *const c_int,
+        displacements: *const c_int,
+        recv_type: Handle,
+        comm: Handle,
+        request: *mut Handle,
     ) -> c_int;
 }
 
@@ -134,7 +178,18 @@ struct Collective {
     nanos: u128,
 }
 
+// Keep counts, ordering, communicator and data identical in both modes.
+macro_rules! initiate {
+    ($request:expr, $blocking:ident, $post:ident, $($arg:expr),+ $(,)?) => {
+        match $request {
+            Some(request) => $post($($arg),+, request),
+            None => $blocking($($arg),+),
+        }
+    };
+}
+
 pub struct World {
+    profile: Option<ExchangeProfile>,
     timings: Option<[Collective; 5]>,
     rank: usize,
     size: usize,
@@ -178,6 +233,51 @@ fn buffer(received: usize) -> Result<Vec<u8>> {
     Ok(recv)
 }
 impl World {
+    // With profiling disabled the same blocking operation runs as before.
+    fn exchange(
+        &mut self,
+        kind: usize,
+        issue: impl FnOnce(Option<*mut Handle>) -> c_int,
+    ) -> Result<()> {
+        let Some(profile) = &mut self.profile else {
+            return self.timed(kind, || check(issue(None)));
+        };
+        let mut request = ptr::null_mut();
+        let start = Instant::now();
+        check(issue(Some(&mut request)))?;
+        let posted = Instant::now();
+        // SAFETY: Complete this collective on its initiating thread before
+        // returning to the caller. Open MPI 4 defines MPI_STATUS_IGNORE as null.
+        check(unsafe { MPI_Wait(&mut request, ptr::null_mut()) })?;
+        let done = Instant::now();
+        if kind == 2 {
+            profile.alltoall_calls += 1;
+        } else {
+            profile.allgather_calls += 1;
+        }
+        profile.post_ns += (posted - start).as_nanos();
+        profile.wait_ns += (done - posted).as_nanos();
+        if let Some(stats) = &mut self.timings {
+            stats[kind].calls += 1;
+            stats[kind].nanos += (done - start).as_nanos();
+        }
+        Ok(())
+    }
+
+    fn local<T>(
+        &mut self,
+        counter: fn(&mut ExchangeProfile) -> &mut u128,
+        work: impl FnOnce() -> T,
+    ) -> T {
+        let Some(profile) = &mut self.profile else {
+            return work();
+        };
+        let start = Instant::now();
+        let result = work();
+        *counter(profile) += start.elapsed().as_nanos();
+        result
+    }
+
     fn timed(&mut self, kind: usize, operation: impl FnOnce() -> Result<()>) -> Result<()> {
         let Some(stats) = &mut self.timings else {
             return operation();
@@ -190,6 +290,18 @@ impl World {
     }
 }
 impl Exchange for World {
+    fn begin_exchange_profile(&mut self) -> Result<()> {
+        if self.profile.is_some() {
+            return Err("exchange profiling interval already started".into());
+        }
+        self.profile = Some(ExchangeProfile::default());
+        Ok(())
+    }
+    fn finish_exchange_profile(&mut self) -> Result<ExchangeProfile> {
+        self.profile
+            .take()
+            .ok_or_else(|| "no active exchange profiling interval".into())
+    }
     fn rank(&self) -> usize {
         self.rank
     }
@@ -338,17 +450,32 @@ impl Exchange for World {
         if outgoing.len() != self.size {
             return Err("expected one payload per rank".into());
         }
-        let lengths: Vec<_> = outgoing
-            .iter()
-            .map(|v| (v.len() as u64).to_le_bytes())
-            .collect();
-        let (send_counts, send_offsets, sent) = layout(&lengths)?;
-        let mut incoming = vec![[0u8; 8]; self.size];
-        self.timed(2, || {
+        let size = self.size;
+        let (lengths, send_counts, send_offsets, sent, mut incoming) = self.local(
+            |p| &mut p.pack_ns,
+            || -> Result<_> {
+                let lengths: Vec<_> = outgoing
+                    .iter()
+                    .map(|v| (v.len() as u64).to_le_bytes())
+                    .collect();
+                let (send_counts, send_offsets, sent) = layout(&lengths)?;
+                Ok((
+                    lengths,
+                    send_counts,
+                    send_offsets,
+                    sent,
+                    vec![[0u8; 8]; size],
+                ))
+            },
+        )?;
+        self.exchange(2, |request| {
             // SAFETY: Each rank exchanges one 8-byte count with each peer.
             // Both buffers have exactly size entries and do not overlap.
-            check(unsafe {
-                MPI_Alltoall(
+            unsafe {
+                initiate!(
+                    request,
+                    MPI_Alltoall,
+                    MPI_Ialltoall,
                     lengths.as_ptr().cast(),
                     8,
                     byte(),
@@ -357,17 +484,28 @@ impl Exchange for World {
                     byte(),
                     world(),
                 )
-            })
+            }
         })?;
-        let (recv_counts, recv_offsets, received) = layout(&incoming)?;
-        let send = pack(outgoing, sent)?;
-        let mut recv = buffer(received)?;
-        self.timed(2, || {
+        let (recv_counts, recv_offsets, received, send, mut recv) = self.local(
+            |p| &mut p.pack_ns,
+            || -> Result<_> {
+                let (recv_counts, recv_offsets, received) = layout(&incoming)?;
+                let send = pack(outgoing, sent)?;
+                Ok((recv_counts, recv_offsets, received, send, buffer(received)?))
+            },
+        )?;
+        if let Some(profile) = &mut self.profile {
+            profile.idle_routes += u64::from(sent == 0 && received == 0);
+        }
+        self.exchange(2, |request| {
             // SAFETY: The prefix sums are checked by layout for both buffers.
             // The preceding all-to-all matched each sender count to its receiver.
             // Dummy bytes provide live pointers even for entirely idle ranks.
-            check(unsafe {
-                MPI_Alltoallv(
+            unsafe {
+                initiate!(
+                    request,
+                    MPI_Alltoallv,
+                    MPI_Ialltoallv,
                     send.as_ptr().cast(),
                     send_counts.as_ptr(),
                     send_offsets.as_ptr(),
@@ -378,29 +516,40 @@ impl Exchange for World {
                     byte(),
                     world(),
                 )
-            })
+            }
         })?;
-        // Workers receive a single packet from rank zero. Move the
-        // backing buffer directly when the other messages are empty.
-        if received != 0 && recv_counts[0] as usize == received {
-            let mut messages = vec![vec![]; self.size];
-            messages[0] = recv;
-            return Ok(messages);
-        }
-        Ok(recv_counts
-            .iter()
-            .zip(recv_offsets)
-            .map(|(&n, start)| recv[start as usize..(start + n) as usize].to_vec())
-            .collect())
+        self.local(
+            |p| &mut p.unpack_ns,
+            || {
+                // Workers receive a single packet from rank zero. Move the
+                // backing buffer directly when the other messages are empty.
+                if received != 0 && recv_counts[0] as usize == received {
+                    let mut messages = vec![vec![]; size];
+                    messages[0] = recv;
+                    return Ok(messages);
+                }
+                Ok(recv_counts
+                    .iter()
+                    .zip(recv_offsets)
+                    .map(|(&n, start)| recv[start as usize..(start + n) as usize].to_vec())
+                    .collect())
+            },
+        )
     }
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>> {
-        let length = (local.len() as u64).to_le_bytes();
-        let mut lengths = vec![[0u8; 8]; self.size];
-        self.timed(3, || {
+        let (size, rank) = (self.size, self.rank);
+        let (length, mut lengths) = self.local(
+            |p| &mut p.pack_ns,
+            || ((local.len() as u64).to_le_bytes(), vec![[0u8; 8]; size]),
+        );
+        self.exchange(3, |request| {
             // SAFETY: Initialized on this thread. Each of size ranks writes
             // eight bytes into a distinct part of lengths during this call.
-            check(unsafe {
-                MPI_Allgather(
+            unsafe {
+                initiate!(
+                    request,
+                    MPI_Allgather,
+                    MPI_Iallgather,
                     length.as_ptr().cast(),
                     8,
                     byte(),
@@ -409,27 +558,36 @@ impl Exchange for World {
                     byte(),
                     world(),
                 )
-            })
+            }
         })?;
-        let (sizes, offsets, total) = layout(&lengths)?;
+        let (sizes, offsets, total, mut data) = self.local(
+            |p| &mut p.pack_ns,
+            || -> Result<_> {
+                let (sizes, offsets, total) = layout(&lengths)?;
+                let mut data = Vec::new();
+                data.try_reserve_exact(total).map_err(|e| e.to_string())?;
+                data.resize(total, 0u8);
+                Ok((sizes, offsets, total, data))
+            },
+        )?;
         // Every rank already completed the same length exchange. Open MPI
         // 4.1 rejects the redundant all-empty payload collective (#103).
         if total == 0 {
-            return Ok(vec![Vec::new(); self.size]);
+            return self.local(|p| &mut p.unpack_ns, || Ok(vec![Vec::new(); size]));
         }
-        let count = sizes[self.rank];
+        let count = sizes[rank];
         if count as usize != local.len() {
             return Err("MPI rank length disagreement".into());
         }
-        let mut data = Vec::new();
-        data.try_reserve_exact(total).map_err(|e| e.to_string())?;
-        data.resize(total, 0u8);
-        self.timed(3, || {
+        self.exchange(3, |request| {
             // SAFETY: layout checked all counts and offsets, including their
             // sum. Both slices live until this collective returns. Local data
             // does not alias the destination and MPI_BYTE has extent one.
-            check(unsafe {
-                MPI_Allgatherv(
+            unsafe {
+                initiate!(
+                    request,
+                    MPI_Allgatherv,
+                    MPI_Iallgatherv,
                     local.as_ptr().cast(),
                     count,
                     byte(),
@@ -439,13 +597,18 @@ impl Exchange for World {
                     byte(),
                     world(),
                 )
-            })
+            }
         })?;
-        Ok(sizes
-            .iter()
-            .zip(offsets)
-            .map(|(&n, start)| data[start as usize..(start + n) as usize].to_vec())
-            .collect())
+        self.local(
+            |p| &mut p.unpack_ns,
+            || {
+                Ok(sizes
+                    .iter()
+                    .zip(offsets)
+                    .map(|(&n, start)| data[start as usize..(start + n) as usize].to_vec())
+                    .collect())
+            },
+        )
     }
 }
 
@@ -493,6 +656,7 @@ pub fn run(threaded: bool, f: impl FnOnce(&mut World) -> Result<()>) -> Result<(
         abort("invalid MPI rank");
     }
     let mut team = World {
+        profile: None,
         timings: (std::env::var("NERDSS_MPI_PROFILE").as_deref() == Ok("1")).then(Default::default),
         size: size as usize,
         rank: rank as usize,
@@ -510,7 +674,7 @@ pub fn run(threaded: bool, f: impl FnOnce(&mut World) -> Result<()>) -> Result<(
         }
     }
     // SAFETY: No communicator escapes the callback. All operations were
-    // blocking and finalization occurs on the initializing thread.
+    // completed before returning to the initializing thread.
     check(unsafe { MPI_Finalize() })
 }
 

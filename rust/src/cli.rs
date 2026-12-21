@@ -83,6 +83,7 @@ pub fn run_with_workers(
     let mut check = false;
     let mut distributed = None;
     let mut rebalance = None;
+    let mut profile_exchange = false;
     let mut resident = false;
     let mut local_motion = false;
     let mut local_contacts = false;
@@ -102,7 +103,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point domains with independent random streams\n  --rebalance N  Repartition distributed points every N steps\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point domains with independent random streams\n  --rebalance N  Repartition distributed points every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -140,6 +141,7 @@ pub fn run_with_workers(
             "--independent-fibers" if !independent_fibers => independent_fibers = true,
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
+            "--profile-exchange" if !profile_exchange && world.is_some() => profile_exchange = true,
             "--rebalance" if rebalance.is_none() && world.is_some() => {
                 rebalance = Some(
                     value()?
@@ -180,6 +182,9 @@ pub fn run_with_workers(
         return Err("choose only one MPI worker mode".into());
     }
     let local_workers = resident || local_motion || local_contacts;
+    if distributed.is_none() && profile_exchange {
+        return Err("--profile-exchange requires --distributed".into());
+    }
     if distributed.is_none() && rebalance.is_some() {
         return Err("--rebalance requires --distributed".into());
     }
@@ -360,7 +365,7 @@ pub fn run_with_workers(
                 team,
             )?
         };
-        return dynamics.run(team, end, &dir, rebalance);
+        return dynamics.run(team, end, &dir, rebalance, profile_exchange);
     }
     if local_workers && !writer {
         Simulation::run_local_workers(
