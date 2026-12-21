@@ -1083,6 +1083,33 @@ fn legacy_xyz_uses_site_totals_and_retains_raw_rows() {
 }
 
 #[test]
+fn legacy_xyz_recognizes_only_whole_particle_permutations_after_removal() {
+    let dir = Temp::new();
+    fs::copy("tests/fixtures/gui/A.mol", dir.0.join("A.mol")).unwrap();
+    fs::copy("tests/fixtures/gui/sink.inp", dir.input()).unwrap();
+    let raw = dir.0.join("raw");
+    fs::write(dir.0.join("counts"), "Itr,A(s)\n5,3\n5,3\n").unwrap();
+    let a = "A 0 0 0\nA 0 1 0\n";
+    let b = "A 1 0 0\nA 1 1 0\n";
+    let scheduled = format!("8\niteration: 5\n{a}{b}{a}");
+    let last = format!("6\niteration: 5\n{a}{a}{b}");
+    let expected = format!("6\niteration: 5\n{a}{b}{a}");
+    fs::write(&raw, format!("{scheduled}{last}")).unwrap();
+    assert_eq!(ok(&dir, LEGACY), expected);
+    for malformed in [
+        // No evidence of any retired slots in the scheduled frame.
+        format!("{expected}{last}"),
+        format!("{scheduled}{last}{last}"),
+        format!("{scheduled}6\niteration: 5\n{b}{a}{b}"),
+        // Same individual XYZ rows, different center and site grouping.
+        format!("{scheduled}6\niteration: 5\n{a}A 0 0 0\nA 1 1 0\nA 1 0 0\nA 0 1 0\n"),
+    ] {
+        fs::write(&raw, malformed).unwrap();
+        bad(&dir, LEGACY);
+    }
+}
+
+#[test]
 fn legacy_xyz_counts_both_ends_of_a_homodimer_and_matches_dense_observations() {
     let dir = Temp::case("symmetric");
     let frame = "4\niteration: 0\nA 0 0 0\nA 0 0 0\nA 2 0 0\nA 2 0 0\n";

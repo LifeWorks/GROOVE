@@ -129,11 +129,33 @@ fn xyz(mut input: Input, out: &mut impl Write) -> Result<()> {
     Ok(())
 }
 
-#[derive(PartialEq)]
 struct LegacyFrame {
     step: u64,
     counts: String,
     text: String,
+    // C++ writes scheduled frames before filling retired slots. Keep
+    // particle boundaries only when compaction can affect a repeat.
+    boundaries: Vec<usize>,
+}
+
+impl LegacyFrame {
+    fn sorted_particles(&self) -> Vec<&str> {
+        let mut records: Vec<_> = self
+            .boundaries
+            .windows(2)
+            .map(|b| &self.text[b[0]..b[1]])
+            .collect();
+        records.sort_unstable();
+        records
+    }
+
+    fn repeats(&self, other: &Self) -> bool {
+        self.step == other.step
+            && self.counts == other.counts
+            && (self.text == other.text
+                || (!self.boundaries.is_empty()
+                    && self.sorted_particles() == other.sorted_particles()))
+    }
 }
 
 fn xyz_counts<'a>(
@@ -212,6 +234,14 @@ fn legacy_xyz(
                 .into());
         }
         let mut text = format!("{n}\n{title}\n");
+        let track = declared > n
+            || previous
+                .as_ref()
+                .is_some_and(|p| p.step == step && !p.boundaries.is_empty());
+        let mut boundaries = Vec::new();
+        if track {
+            boundaries.push(text.len());
+        }
         let mut read = 0;
         while read < n {
             let first = trajectory
@@ -236,14 +266,18 @@ fn legacy_xyz(
                 text.push('\n');
             }
             read += *width;
+            if track {
+                boundaries.push(text.len());
+            }
         }
         let current = LegacyFrame {
             step,
             counts: row,
             text,
+            boundaries,
         };
         if let Some(prior) = &previous {
-            if *prior == current {
+            if prior.repeats(&current) {
                 if trajectory.next()?.is_some() {
                     return Err(trajectory.error("duplicate XYZ frame before end").into());
                 }
