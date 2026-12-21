@@ -176,7 +176,8 @@ pub(super) fn dispatch(
             }
             return Ok(Vec::new());
         }
-        let chunks = jobs.chunks(jobs.len().div_ceil(n - 1));
+        let parts = Partition::new(jobs.len(), jobs.len().min(n - 1))?;
+        let chunks = (0..parts.ranks).map(|rank| &jobs[parts.owned(rank).unwrap()]);
         let mut packets = vec![vec![]; n];
         for (i, chunk) in chunks.clone().enumerate() {
             packets[i + 1] = task(m, step, i + 1, chunk);
