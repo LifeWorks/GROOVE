@@ -811,6 +811,27 @@ impl Model {
         Ok(self)
     }
 
+    // A direction must have stayed active through every rate file since
+    // the writer. A save between two edits must not affect survival.
+    // A new template block starts after its reconstructed history tables.
+    pub(crate) fn retained_channel(
+        &self,
+        writer: Option<u64>,
+        a: (usize, usize),
+        b: (usize, usize),
+    ) -> bool {
+        let enabled = |r: &crate::reaction::PairRules| r.state_index(a, b).is_some();
+        self.rules.pair.as_ref().is_some_and(enabled)
+            && (writer == Some(self.fingerprint)
+                || self
+                    .before_rates
+                    .as_deref()
+                    .into_iter()
+                    .flat_map(PreviousRates::iter)
+                    .take_while(|r| !r.history_only && Some(r.fingerprint) != writer)
+                    .all(|r| enabled(&r.rules)))
+    }
+
     // Serial pair records precede population channels. Keep the relative
     // order within both lists across additions from independent files.
     fn updated_pairs(

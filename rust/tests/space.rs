@@ -1531,3 +1531,51 @@ fn distributed_add_then_disable_reverse_preserves_only_active_histories() {
         );
     }
 }
+
+#[test]
+fn disabling_then_reenabling_does_not_revive_a_retired_contact() {
+    use std::fs;
+    let expr = "B(x) + A(x~L) <-> B(x) + A(x~H)";
+    let dir = spatial_contact(
+        'L',
+        &format!("{expr}\nonRate3Dka=988.19\noffRatekb=700\nsigma=1\nobserveLabel=net"),
+    );
+    for (file, off) in [("off", 0), ("on", 700)] {
+        fs::write(
+            dir.0.join(file),
+            format!("start reactions\n{expr}\nonRate3Dka=988.19\noffRatekb={off}\nend reactions\n"),
+        )
+        .unwrap();
+    }
+    run_states(&dir, 1, "base", None);
+    let original = Some("base/restart-1/manifest");
+    run_edited(&dir, 2, "pause", original, 1, &["off"]);
+    run_edited(
+        &dir,
+        1,
+        "staged",
+        Some("pause/restart-1/manifest"),
+        1,
+        &["off", "on"],
+    );
+    run_edited(&dir, 1, "direct", original, 1, &["off", "on"]);
+    let shard = |name: &str| fs::read(dir.0.join(name).join("restart-1/rank-0.bin")).unwrap();
+    assert!(
+        shard("direct") == shard("staged"),
+        "a zero-step save changed the retained history"
+    );
+    run_edited(&dir, 3, "live", original, 5, &["off", "on"]);
+    run_edited(
+        &dir,
+        1,
+        "later",
+        Some("live/restart-2/manifest"),
+        5,
+        &["off", "on", "on"],
+    );
+    for table in ["domains", "observables", "copy_numbers"] {
+        let full = state_table(&dir, "live", 3, table);
+        let split = state_table(&dir, "later", 1, table);
+        assert!(full.ends_with(split.split_once('\n').unwrap().1));
+    }
+}

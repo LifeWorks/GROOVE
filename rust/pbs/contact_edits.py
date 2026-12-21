@@ -178,8 +178,11 @@ def cases():
             for seed in range(1,5):
                 source = contacts/f'{shape}-{kind}-{seed}'
                 variants = [('undo', ['editB','original']), ('live',['editB']), ('off',['off'])]
+                variants.append(('reopen',['off','original']))
                 if shape == 'box':
                     variants.extend([
+                        ('reopen-extra',['addC','off','original','addD','interval']),
+                        ('reopen-before',['off','original','addC','editB']),
                         ('extra',['editB','addC','editC','addD','interval']),
                         ('after',['addC','off']),
                         ('last',['addC','editC','addD','off']),
@@ -201,7 +204,7 @@ def parallel():
     source, = sources
     with (source/'edits.tsv').open() as f:
         recorded = list(csv.DictReader(f, delimiter='\t'))
-    assert len(recorded) == 200
+    assert len(recorded) == 264
     for row in recorded:
         folder = source/row['case']
         edits = row['edits'].split('+')
@@ -230,10 +233,10 @@ if __name__ == '__main__':
     if not __debug__ or len(sources) not in (1,2):
         raise SystemExit('supply the serial job or both input jobs')
     if len(sources) == 2:
-        name, generate, count = 'edits', cases, 200
+        name, generate, count = 'edits', cases, 264
         columns = 'case start middle edits version max_delta samples tables files first_sha full_sha'
     else:
-        name, generate, count = 'parallel', parallel, 600
+        name, generate, count = 'parallel', parallel, 792
         columns = 'case part ranks threads files restart_sha256'
     with (base/(name+'.tsv')).open('w') as f:
         writer = csv.writer(f,delimiter='\t',lineterminator='\n')

@@ -37,9 +37,14 @@ layouts=(
     ('direct','1x1x1',1,1,'four',1,12,0,'stop'),
     ('resume','1x1x3',3,1,'instant',4,12,2,'fast+next+long'),
     ('extra','1x1x1',1,1,'instant',12,15,0,'fast+next+long'),
+    ('reopen','2x2x1',4,1,'four',1,12,3,'stop+back'),
+    ('paused','1x1x2',2,2,'stop',1,12,2,'stop+back'),
+    ('again','1x1x1',1,1,'paused',2,12,0,'stop+back+back'),
+    ('fresh','3x1x1',3,1,'reopen',4,12,3,'stop+back+fast'),
+    ('fresh2','1x1x2',2,2,'paused',4,12,2,'stop+back+fast'),
 )
 peers={'four':'one','split':'changed','back':'one','revert':'one','instant':'early',
-       'twice':'later','direct':'constant','resume':'instant'}
+       'twice':'later','direct':'constant','resume':'instant','paused':'reopen','again':'reopen','fresh2':'fresh'}
 
 
 def rates(name,case):
@@ -245,7 +250,9 @@ def inspect(root,reader,case,seed,layout,traces,ids):
     else:
         previous,limit,history,prior=traces[source][first]
         assert previous==data[first]
-        if case in switches and selected=='stop' and previous[0][1]:
+        ed=next(row[-1] for row in layouts if row[0]==source)
+        assert active.startswith(ed)
+        if case in switches and 'stop' in active[len(ed):] and previous[0][1]:
             total['retired']+=int(history is not None)
             history=None
     trace={}

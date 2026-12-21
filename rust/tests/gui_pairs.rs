@@ -1156,3 +1156,49 @@ fn added_templates_and_disabled_contact_directions_compose_in_native_restarts() 
         );
     }
 }
+
+#[test]
+fn disabling_then_reenabling_does_not_revive_a_retired_contact() {
+    let dir = points("state/reverse");
+    let model = Model::load(dir.input()).unwrap();
+    let mut base =
+        Simulation::with_coordinates(&model, 3, Path::new(GUI).join("state/contact.txt")).unwrap();
+    base.run_to(1, dir.0.join("start")).unwrap();
+    let path = dir.0.join("start/restart.rsdat");
+    let off = dir.0.join("off.inp");
+    let on = dir.0.join("on.inp");
+    fs::write(&off, contact_edit("B", "988.19", "0")).unwrap();
+    fs::write(&on, contact_edit("B", "988.19", "99.15")).unwrap();
+    let first = Model::load_with_add(dir.input(), &off).unwrap();
+    let both = Model::load_with_additions(dir.input(), &[&off, &on]).unwrap();
+    let pause = dir.0.join("pause");
+    fs::write(
+        &pause,
+        Simulation::restore(&first, &path).unwrap().snapshot(),
+    )
+    .unwrap();
+    let mut staged = Simulation::restore(&both, &pause).unwrap();
+    let mut direct = Simulation::restore(&both, &path).unwrap();
+    assert!(
+        direct.snapshot() == staged.snapshot(),
+        "a zero-step save changed the retained history"
+    );
+    let same = Model::load_with_additions(dir.input(), &[&off, &on, &on]).unwrap();
+    for _ in 1..10 {
+        staged.step().unwrap();
+        direct.step().unwrap();
+        assert!(direct.snapshot() == staged.snapshot());
+        fs::write(&pause, staged.snapshot()).unwrap();
+        let restarted = Simulation::restore(&same, &pause).unwrap();
+        // Repeating the active rates may change the file identity. All
+        // new observations and the next update still have to agree.
+        let mut next = restarted;
+        let mut control = direct.clone();
+        if control.iteration() < 10 {
+            next.step().unwrap();
+            control.step().unwrap();
+            assert!(next.particle_centers().eq(control.particle_centers()));
+            assert!(next.particle_states().eq(control.particle_states()));
+        }
+    }
+}

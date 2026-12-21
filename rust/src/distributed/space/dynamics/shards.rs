@@ -440,14 +440,8 @@ impl<'a> Dynamics<'a> {
                 // The current prefix or any subsequent addition can turn
                 // off a reverse channel before the next update. The peer
                 // kind is known here even if it is outside the new halo.
-                if rules.and_then(|r| r.get(a, b)).is_none()
-                    || stages.iter().any(|m| {
-                        m.rules
-                            .pair
-                            .as_ref()
-                            .and_then(|p| p.state_index(a, b))
-                            .is_none()
-                    })
+                if !model.retained_channel(Some(fingerprint), a, b)
+                    || stages.iter().any(|m| !m.retained_channel(None, a, b))
                 {
                     retired.push(peer);
                 }
