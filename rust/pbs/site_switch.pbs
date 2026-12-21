@@ -32,6 +32,7 @@ fi
 sha256sum "$run/cpp"
 case "${SUITE:-sites}" in
     sites) driver=site_switch; inputs=(rust/tests/fixtures/site_switch);;
+    transfer) driver=fiber_transfer; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/fiber_transfer.py);;
     independent) driver=fiber_many; export MIXED=independent; inputs=(rust/tests/fixtures/fiber rust/pbs/fiber_many.py);;
     state_binding|state_release) driver=state_binding; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_binding.py);;
     dynamic_add) driver=point_add; inputs=(rust/tests/fixtures/{turnover,rate_restart} rust/pbs/point_add.py sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol);;
