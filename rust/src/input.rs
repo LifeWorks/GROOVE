@@ -1136,6 +1136,9 @@ impl Model {
             }
         }
         let mut rules = Rules::compile(switches, templates, dt, volume)?;
+        if rules.changes.iter().any(|c| c.observable.is_some()) {
+            return Err("state observables require independent molecules".into());
+        }
         rules.body_birth = birth;
         rules.body_sink = sink;
         Ok(rules)
@@ -1647,6 +1650,13 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
+        if rules.changes.iter().any(|c| c.observable.is_some())
+            && (assembly.is_some() || !rules.population_rows.is_empty())
+        {
+            return Err(
+                "state observables require independent molecules with fixed populations".into(),
+            );
+        }
         if spherical && (rules.body_birth.is_some() || rules.body_sink.is_some()) {
             return Err("two-site population changes require a box".into());
         }

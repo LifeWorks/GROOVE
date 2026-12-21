@@ -41,6 +41,7 @@ struct Resident<'a> {
     rng: Rng,
     // Per type, flattened in particle and site order. Stateless types need no entries.
     labels: Vec<Vec<usize>>,
+    switches: std::collections::BTreeMap<String, usize>,
     owned: Vec<Particle>,
     groups: Groups,
     pool: Option<population::Pool>,
@@ -451,6 +452,7 @@ impl<'a> Resident<'a> {
             step,
             rng,
             labels,
+            switches: model.initial_switches(),
             owned: Vec::new(),
             groups,
             pool,
@@ -556,7 +558,7 @@ impl<'a> Resident<'a> {
         let mut skip = Vec::new();
         if !m.rules.changes.is_empty() {
             for (kind, t) in m.templates.iter().enumerate() {
-                let partition = (team.size() > 1 && t.copies >= 4096)
+                let partition = (team.size() > 1 && t.copies >= 4096 && self.switches.is_empty())
                     .then(|| switch_targets(m, kind))
                     .flatten();
                 if self.labels[kind].is_empty() {
@@ -573,7 +575,12 @@ impl<'a> Resident<'a> {
                     )?);
                 } else {
                     for states in self.labels[kind].chunks_exact_mut(t.sites.len()) {
-                        skip.push(m.change_state(kind, states, &mut self.rng));
+                        skip.push(m.counted_change(
+                            kind,
+                            states,
+                            &mut self.rng,
+                            &mut self.switches,
+                        )?);
                     }
                 }
             }
@@ -787,6 +794,7 @@ pub(super) fn run(
     drop(boot);
     let end = steps.end;
     let result = if let Some(mut s) = initial {
+        state.switches.clone_from(&s.sites.switches);
         s.run_segment_by(
             end,
             dir,
@@ -808,6 +816,7 @@ pub(super) fn run(
                 if due(m, state.step, end, export) {
                     writer.particles = state.frame(team)?;
                     writer.rng = state.rng.clone();
+                    writer.sites.switches.clone_from(&state.switches);
                     if let Some(pool) = &state.pool {
                         writer.next_id = pool.next_id;
                         writer.removal_order.clone_from(&pool.order);
@@ -1002,6 +1011,7 @@ mod tests {
         from.state = Some(2);
         m.rules.changes.push(extra);
         m.rules.changes.push(crate::reaction::StateChange {
+            observable: None,
             from,
             conditions: vec![],
             to: 0,

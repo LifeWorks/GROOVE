@@ -22,6 +22,7 @@ pub(crate) enum Association<'a> {
 }
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    pub switches: BTreeMap<String, usize>,
     // Sampling order for whole two-site monomers, independent of storage order.
     pub monomers: Vec<ParticleId>,
     // Links originally closed without projection and still present after

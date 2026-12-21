@@ -573,7 +573,11 @@ impl Simulation<'_> {
             }
             writeln!(out, "\n{types}{}", " 0".repeat(types))?;
         }
-        writeln!(out, "0\n#Observables\n0\n#counterArrays.NLoops .nCancels")?;
+        writeln!(out, "0\n#Observables\n{}", self.sites.switches.len())?;
+        for (label, count) in &self.sites.switches {
+            writeln!(out, "{label} {count}")?;
+        }
+        writeln!(out, "#counterArrays.NLoops .nCancels")?;
         writeln!(out, "0 0 0 0 0 0 0 0 20")?;
         for _ in 0..3 {
             writeln!(out, "0{}", " 0".repeat(19))?;
@@ -601,7 +605,14 @@ impl crate::Model {
         let base = template.serial_site_base(base, source.site);
         let from = source.state.expect("compiled state change");
         // One-way unimolecular change, no binding geometry or coupling.
-        writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n0  oneStates")?;
+        let observation = self
+            .rules
+            .changes
+            .get(rel)
+            .and_then(|c| c.observable.as_deref());
+        let flag = u8::from(observation.is_some());
+        let name = observation.unwrap_or("");
+        writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n{flag} {name} oneStates")?;
         // The assembly bridge uses the decimal point to distinguish
         // physical quantities from structural integer fields (#90).
         if self.uses_assembly() {

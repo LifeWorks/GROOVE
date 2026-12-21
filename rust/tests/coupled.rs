@@ -9798,3 +9798,45 @@ fn dimer_release_orders_the_two_site_removal_pool() {
     sim.step().unwrap();
     assert_eq!((sim.population(), sim.complex_count()), (4, 4));
 }
+
+#[test]
+fn shared_state_labels_count_repeated_transitions_across_both_restarts() {
+    let tmp = Temp::case("homoTrimer");
+    fs::copy("tests/fixtures/site_switch/A.mol", tmp.0.join("A.mol")).unwrap();
+    let input = fs::read_to_string("tests/fixtures/site_switch/order.inp")
+        .unwrap()
+        .replace(
+            "A(y~U) -> A(y~P)",
+            "A(x~U) -> A(x~P)\n    observeLabel = visits",
+        )
+        .replace(
+            "A(x~U) -> A(x~P)\n    rate",
+            "A(x~P) -> A(x~U)\n    observeLabel = visits\n    rate",
+        );
+    fs::write(tmp.input(), input).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let run = |end, name: &str| {
+        let mut s = Simulation::new(&model, 17).unwrap();
+        s.run_to_with_cpp(end, tmp.0.join(name)).unwrap();
+        s
+    };
+    let full = run(10, "full");
+    run(3, "first");
+    let dir = tmp.0.join("first");
+    let mut native = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+    assert!(native.snapshot().starts_with("NERDSS-RS 25 "));
+    let mut imported =
+        Simulation::import_cpp_with_rng(&model, dir.join("restart.dat"), dir.join("rng_state"))
+            .unwrap();
+    for (s, name) in [(&mut native, "native"), (&mut imported, "import")] {
+        s.run_to_with_cpp(10, tmp.0.join(name)).unwrap();
+        let table = fs::read_to_string(tmp.0.join(name).join("observables_time.dat")).unwrap();
+        assert_eq!(table.lines().next(), Some("Time (s),visits"));
+        assert!(table
+            .lines()
+            .skip(1)
+            .map(|r| r.split(',').nth(1).unwrap().parse::<usize>().unwrap())
+            .eq(3..=10));
+    }
+    assert_eq!(native.snapshot(), full.snapshot());
+}

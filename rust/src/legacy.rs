@@ -480,7 +480,8 @@ impl<'a> Simulation<'a> {
         {
             return Err("reaction class mismatch".into());
         }
-        if bodies {
+        let mut switches = model.initial_switches();
+        if bodies || !switches.is_empty() {
             if index(total)? != model.rules.changes.len()
                 || index(species)? != model.serial_species_count()
             {
@@ -596,7 +597,20 @@ impl<'a> Simulation<'a> {
             complexes.row()?;
         }
         complexes.expect("0")?;
-        section("Observables")?.expect("0")?;
+        let mut observed = section("Observables")?;
+        observed.expect(&switches.len().to_string())?;
+        for (name, value) in &mut switches {
+            let [label, saved] = observed.fields()?;
+            let saved = index(saved)?;
+            if label != name
+                || saved < *value
+                || (saved - *value) as u64 > iteration.saturating_mul(count as u64)
+            {
+                return Err("invalid serial state observable".into());
+            }
+            *value = saved;
+        }
+        observed.finish()?;
         section("counterArrays.NLoops .nCancels")?;
         section("counterArrays.bindPairList")?.row()?;
         Ok(Self {
@@ -604,7 +618,10 @@ impl<'a> Simulation<'a> {
             iteration,
             next_id: count as u64,
             complexes: Default::default(),
-            sites: Default::default(),
+            sites: crate::assembly::SiteState {
+                switches,
+                ..Default::default()
+            },
             removal_order,
             bond_changes: Vec::new(),
             history: Default::default(),

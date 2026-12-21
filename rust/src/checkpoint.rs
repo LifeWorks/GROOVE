@@ -279,6 +279,11 @@ impl<'a> Simulation<'a> {
             } else {
                 5
             }
+        } else if !self.sites.switches.is_empty() {
+            for value in self.sites.switches.values() {
+                writeln!(body, "{value}").unwrap();
+            }
+            25
         } else if !self.removal_order.is_empty() {
             for (i, slot) in self.removal_order.iter().enumerate() {
                 if i > 0 {
@@ -380,6 +385,11 @@ impl<'a> Simulation<'a> {
                 }
             }
         }
+        let counted = version == "NERDSS-RS 25";
+        if counted != model.rules.changes.iter().any(|c| c.observable.is_some()) {
+            return Err("state observable checkpoint mismatch".into());
+        }
+        let version = if counted { "NERDSS-RS 2" } else { version };
         let ordered_sink = version == "NERDSS-RS 24";
         if ordered_sink && model.rules.body_sink.is_none() {
             return Err("unexpected two-site removal pool".into());
@@ -939,6 +949,18 @@ impl<'a> Simulation<'a> {
             }
             // Validate contact geometry once the component clocks are available.
             sim.validate_sites(rule)?;
+        }
+        if counted {
+            sim.sites.switches = model.initial_switches();
+            for value in sim.sites.switches.values_mut() {
+                let saved: usize = tokens.get()?;
+                if saved < *value
+                    || (saved - *value) as u64 > iteration.saturating_mul(count as u64)
+                {
+                    return Err("impossible state observable".into());
+                }
+                *value = saved;
+            }
         }
         if version == "NERDSS-RS 12" {
             if model.rules.removal.is_empty() || iteration == 0 {

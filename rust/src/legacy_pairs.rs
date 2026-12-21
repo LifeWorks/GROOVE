@@ -272,7 +272,16 @@ pub(super) fn read_transition(
     let from = source.state.ok_or("missing transition state")?;
     rows.expect(&format!("{abs} {rel} {label}"))?;
     rows.expect("0 0 0 1")?;
-    if rows.fields()? != ["0", "oneStates"] {
+    if let Some(name) = model
+        .rules
+        .changes
+        .get(rel)
+        .and_then(|c| c.observable.as_deref())
+    {
+        if rows.fields()? != ["1", name, "oneStates"] {
+            return Err("C++ state action label mismatch".into());
+        }
+    } else if rows.fields()? != ["0", "oneStates"] {
         return Err("C++ state action mismatch".into());
     }
     let [rev, reverse, bind, _, _] = rows.fields()?;

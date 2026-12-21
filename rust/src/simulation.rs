@@ -78,6 +78,49 @@ impl Model {
         rng: &mut Rng,
         free: impl Fn(usize) -> bool,
     ) -> bool {
+        self.selected_change(kind, states, rng, free).is_some()
+    }
+
+    pub(crate) fn initial_switches(&self) -> std::collections::BTreeMap<String, usize> {
+        let mut counts = std::collections::BTreeMap::new();
+        for change in &self.rules.changes {
+            if let Some(label) = &change.observable {
+                // The serial parser initializes a shared label only on its
+                // first declaration, using the first template state.
+                counts.entry(label.clone()).or_insert(if change.to == 0 {
+                    self.templates[change.from.kind].copies
+                } else {
+                    0
+                });
+            }
+        }
+        counts
+    }
+
+    pub(crate) fn counted_change(
+        &self,
+        kind: usize,
+        states: &mut [usize],
+        rng: &mut Rng,
+        counts: &mut std::collections::BTreeMap<String, usize>,
+    ) -> Result<bool> {
+        let Some(change) = self.selected_change(kind, states, rng, |_| true) else {
+            return Ok(false);
+        };
+        if let Some(label) = &change.observable {
+            let count = counts.get_mut(label).ok_or("missing switch counter")?;
+            *count = count.checked_add(1).ok_or("switch counter exhausted")?;
+        }
+        Ok(true)
+    }
+
+    fn selected_change(
+        &self,
+        kind: usize,
+        states: &mut [usize],
+        rng: &mut Rng,
+        free: impl Fn(usize) -> bool,
+    ) -> Option<&crate::reaction::StateChange> {
         // The serial solver tries stateful interfaces in template order
         // and stops after one success. Keep the reaction table in input
         // order for C++ reaction IDs and draw only for a matching rule.
@@ -95,11 +138,11 @@ impl Model {
                     && rng.uniform() < change.probability
                 {
                     states[site] = change.to;
-                    return true;
+                    return Some(change);
                 }
             }
         }
-        false
+        None
     }
 }
 
@@ -322,6 +365,7 @@ impl<'a> Simulation<'a> {
             iteration: 0,
             sites: crate::assembly::SiteState {
                 carrier,
+                switches: model.initial_switches(),
                 ..Default::default()
             },
             removal_order: Vec::new(),
@@ -430,7 +474,12 @@ impl<'a> Simulation<'a> {
                 if skip[i] {
                     continue;
                 }
-                skip[i] = model.change_state(x.kind, &mut x.states, &mut self.rng);
+                skip[i] = model.counted_change(
+                    x.kind,
+                    &mut x.states,
+                    &mut self.rng,
+                    &mut self.sites.switches,
+                )?;
             }
         }
 

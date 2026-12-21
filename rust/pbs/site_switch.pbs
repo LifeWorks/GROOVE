@@ -41,6 +41,7 @@ fi
 sha256sum "$run/cpp"
 case "${SUITE:-sites}" in
     sites) driver=site_switch; inputs=(rust/tests/fixtures/site_switch);;
+    switch_observables) driver=switch_observables; inputs=(rust/tests/fixtures/site_switch rust/tests/fixtures/point_types/A.mol rust/pbs/switch_observables.py);;
     point_observables) driver=point_observables; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/point_observables.py);;
     transfer) driver=fiber_transfer; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/fiber_transfer.py rust/reports/9bz/check.py);;
     independent) driver=fiber_many; export MIXED=independent; inputs=(rust/tests/fixtures/fiber rust/pbs/fiber_many.py);;

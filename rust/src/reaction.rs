@@ -56,6 +56,7 @@ pub(crate) struct Rules {
 }
 #[derive(Debug)]
 pub(crate) struct StateChange {
+    pub observable: Option<String>,
     pub from: Pattern,
     pub conditions: Vec<Pattern>,
     pub to: usize,
@@ -116,6 +117,7 @@ impl StateChange {
         let from = conditions.remove(index);
         Ok(Self {
             from,
+            observable: None,
             conditions,
             to: products[index].state.unwrap(),
             rate,
@@ -213,7 +215,13 @@ impl Rules {
                 source_radius: None,
             });
         } else {
-            let change = StateChange::compile(left, right, templates, rate, dt)?;
+            let mut change = StateChange::compile(left, right, templates, rate, dt)?;
+            change.observable = fields.remove("observelabel");
+            if change.observable.as_deref().is_some_and(|s| {
+                s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
+            }) {
+                return Err("invalid state observable label".into());
+            }
             if self.changes.iter().any(|c| c.overlaps(&change)) {
                 return Err(format!("competing state changes for {left}"));
             }

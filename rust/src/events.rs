@@ -148,7 +148,7 @@ impl EventTables {
         let mut pairs = BufWriter::new(File::create(dir.join("bound_pair_time.dat"))?);
         let events = BufWriter::new(File::create(dir.join("event_counters_time.dat"))?);
         let mut columns = BTreeMap::new();
-        let mut labels = BTreeMap::new();
+        let mut labels = sim.sites.switches.clone();
         if let Some(rules) = &sim.model.rules.pair {
             for rule in &rules.entries {
                 if let Some(label) = &rule.observable {
@@ -239,6 +239,9 @@ impl EventTables {
         }
         for n in self.labels.values_mut() {
             *n = 0;
+        }
+        for (name, value) in &sim.sites.switches {
+            *self.labels.get_mut(name).expect("known switch observable") = *value;
         }
         if sim.model.state_plane() {
             if let Some(label) = sim
