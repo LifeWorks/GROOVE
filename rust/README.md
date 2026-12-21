@@ -722,7 +722,7 @@ A stateless parent may have ongoing particle births and removals. Keep these cha
 
 ## Add soluble two-site bodies on restart
 
-For a fixed two-site assembly in a reflecting box, supply one or more
+For a fixed two-site assembly in a reflecting box or [sphere](reports/9cd/README.md), supply one or more
 `-a` files in chronological order. Put each new template beside the file
 declaring it. Provide a positive count and reversible binding rules
 involving at least one new type. Keep existing switches and rates in the

@@ -21,7 +21,7 @@
 | I02 | 数组、布尔、注释和输入段 | ✅ 指定范围通过 | 3 | [input](src/input.rs) | [serial.rs](tests/serial.rs) | 保留错误分隔符拒绝测试 |
 | I03 | 模型、模板与 BNGL 语法 | 🟡 部分支持 | 11 | [input](src/input.rs)、[reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [inventory.rs](tests/inventory.rs) | 按缺失模板、备份和旧数量输入区分 13 个未通过默认检查的文件 |
 | I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争对照通过 |
-| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加及盒内双位点两轮追加通过，待核对球内追加 |
+| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加、盒内与球内双位点两轮追加共 48 组通过 |
 | I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[output](src/output.rs) | [coupled.rs](tests/coupled.rs) | 已支持反应标签，独立 BNGL 可观测量解析器在原版调用链中的作用需单独确认 |
 | I07 | 初始化、形状、体积排除 | 🟡 部分支持 | 10 | [placement](src/placement.rs)、[coordinates](src/coordinates.rs)、[spatial](src/spatial.rs) | [serial.rs](tests/serial.rs) | 补充不同模板和排除半径的混合初始分布 |
 | M01 | GSL MT19937 序列和状态 | ✅ 指定范围通过 | 2 | [gsl](src/gsl.rs) | [gsl.rs](tests/gsl.rs) | GSL 文件本身无法验证迭代号，须配套保存 |
@@ -49,7 +49,7 @@
 | O03 | 事件、键计数和转移矩阵 | 🟢 待扩大验证 | 8 | [events](src/events.rs)、[transitions](src/transitions.rs) | [bond_events.rs](tests/bond_events.rs) | 核对事件计数溢出、稀少转移和末帧时间 |
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 继续验证真实 GUI、脚本和旧 PDB、PSF、JSON 消费者 |
 | O05 | 诊断输出和失败路径 | 🟡 部分支持 | 12 | [cli](src/cli.rs)、[output](src/output.rs)、[events](src/events.rs) | [serial.rs](tests/serial.rs) | 核对调试输出与错误处理，明确哪些诊断需要保留 |
-| P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs) | [README.md](mpi/README.md) | 多进程候选计算 36 组，动态种群更新 18 组通过，继续分发竞争裁决和减少通信等待 |
+| P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs) | [README.md](mpi/README.md) | 多进程候选计算 36 组，动态种群更新 18 组通过，竞争裁决 448 次通过，继续降低通信开销 |
 | P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs)、[legacy_wire/ownership](src/legacy_wire/ownership.rs) | [data.rs](tests/data.rs) | 小端 LP64 消息合并、实时迁移 33 轮和跨区拆分及成键各 12 次通过，未与运行中的 C++ 进程直连 |
 | P03 | 分区输出及合并 | 🟡 部分支持 | 5 | [output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 逐类对照旧进程输出和合并顺序 |
 | X01 | C++ 内部依赖与展示辅助 | ⚪ 无需复制实现 | 6 | — | [README.md](README.md) | 不移植第三方 JSON 库实现、宏、计时包装及终端装饰，功能输出由 O04 和 O05 核对 |

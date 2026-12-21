@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9cc
+## Current execution order after 9cd
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -230,7 +230,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    pending survival and schedules around a surface addition. [9br](reports/9br/README.md) covers
    repeated bulk point additions, parent identity and serial exchange. [9bw](reports/9bw/README.md) includes
    existing births and removals. [9cb](reports/9cb/README.md) covers repeated additions to fixed two-site
-   assemblies in a box. Extend to spherical confinement and further rate changes.
+   assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. Check additional rate changes.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)
@@ -241,7 +241,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    explicit clusters and controlled fallback. Seek a natural fallback trace for independent comparison.
 5. P01. [9bo](reports/9bo/README.md) batches competing point candidates.
    [9by](reports/9by/README.md) distributes birth and removal decisions.
-   Extend to conflict resolution and reduce the cost of each population handoff.
+   [9cd](reports/9cd/README.md) resolves competing draws on workers. Reduce the cost of each population handoff.
    P02 offline merge is covered by 316455 (four tests and 320 messages).
    [9bp](reports/9bp/README.md) verifies ownership and migration on live Rust ranks with captured records. [9bu](reports/9bu/README.md) adds 12 cross-rank splits and 12 joins. Direct exchange with a running C++ rank remains unverified.
 6. Repeat functional, exchange and execution-mode regressions on one pinned

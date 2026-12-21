@@ -3444,3 +3444,11 @@ Submit `rust/pbs/site_switch.pbs` at a pinned `REVISION` with
 `SUITE=concurrent,REFERENCE_JOB=316507.bcm11`. Use `SUITE=crossing` and
 `SUITE=competition` for the two earlier controls. Run
 `python3 -B rust/reports/9cc/check.py` to verify the archived results.
+
+## Ordered MPI contests and sphere additions
+
+Use `CONTESTS=1` on `rust/pbs/candidates.pbs` with a pinned `REVISION`.
+Run again with `POPULATION_EDITS=1,CONTESTS=1` for the birth and removal
+controls. For sphere additions use `rust/pbs/site_switch.pbs` with
+`SUITE=sphere_add,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11`.
+Run `python3 -B rust/reports/9cd/check.py` for the archived tables.

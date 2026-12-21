@@ -205,6 +205,14 @@ Models without population channels use mode 2 directly. The profile line
 across restarts. This experimental option adds one scatter and collection
 per active step. See [9by](../reports/9by/README.md).
 
+Set `NERDSS_MPI_CONTACTS=4` with `--local-contacts` to also distribute
+competing point selections. Workers return their first accepted candidate
+in list order. The writer advances the random stream through the global
+winner. Each `contest STEP SLOT CONTACTS WORKERS WINNER` profile row uses
+a one-based winner position, or zero when none wins. Forced selections
+and deferred probabilities stay on the writer. Each contest introduces
+another collective round. See [9cd](../reports/9cd/README.md).
+
 With `NERDSS_MPI_PROFILE=1`, sum `isolated_contacts`, `reweighted_contacts`
 and `contact_batches` separately. For the 512-step case, 10,062 contacts
 use 512 rounds. The [9bc timings](../reports/567d38852001/README.md)
