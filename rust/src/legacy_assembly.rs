@@ -1085,6 +1085,9 @@ pub(super) fn import<'a, 'b>(
     } else if model.changing_assembly() {
         let width = 1 + model.templates[usize::from(surface)].sites.len();
         let n = units / width;
+        if model.rules.body_sink.is_some() && n < initial && metadata.is_none() {
+            return Err("two-site removal requires RX1 to recover retired particle IDs".into());
+        }
         if units > i32::MAX as usize
             || !units.is_multiple_of(width)
             || (n == 0 && metadata.is_none())

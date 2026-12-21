@@ -10,19 +10,19 @@ cpp = root/"cpp"
 rust = root/"cargo/debug/nerdss-rs"
 
 
-def exchange(d, seed, initial=(), options=(), reference=cpp):
-    """Compare a native split and both serial directions at iteration 3."""
+def exchange(d, seed, initial=(), options=(), reference=cpp, step=3):
+    """Compare a native split and both serial directions after the selected step."""
     def simulate(where, log, cmd):
         with (where/(log+".log")).open("w") as f:
             return subprocess.run(cmd, cwd=where, stdout=f, stderr=f, timeout=45).returncode == 0
 
     base = [rust, "-f", "model.inp", *options]
-    if not simulate(d, "split", [*base, "-s", str(seed), *initial, "--until", "3", "--export-cpp", "--out", "split"]):
+    if not simulate(d, "split", [*base, "-s", str(seed), *initial, "--until", str(step), "--export-cpp", "--out", "split"]):
         return ["failed"] * 3
     native = (simulate(d, "native", [*base, "-r", "split/restart.rsdat", "--out", "native"])
               and (d/"native/restart.rsdat").read_bytes() == (d/"rs/restart.rsdat").read_bytes())
-    imported = simulate(d, "import", [*base, "--import-cpp", "RESTARTS/restart3.dat", "--cpp-rng",
-                                        "RESTARTS/rng_state3", "--out", "import"])
+    imported = simulate(d, "import", [*base, "--import-cpp", f"RESTARTS/restart{step}.dat", "--cpp-rng",
+                                        f"RESTARTS/rng_state{step}", "--out", "import"])
     back = d/"back"
     back.mkdir()
     for name in ("restart.dat", "rng_state"):
@@ -33,13 +33,13 @@ def exchange(d, seed, initial=(), options=(), reference=cpp):
         with (folder/"copy_numbers_time.dat").open() as f:
             actual = [row[1:] for row in list(csv.reader(f))[1:]]
         with (d/"rs/copy_numbers_time.dat").open() as f:
-            expected = [row[1:] for row in list(csv.reader(f))[4:]]
+            expected = [row[1:] for row in list(csv.reader(f))[step+1:]]
         if len(actual) == len(expected)+1 and actual[-2] == actual[-1]:
             actual.pop()
         return (actual == expected
                 and (folder/"final_coords.xyz").read_bytes() == (d/"rs/final_coords.xyz").read_bytes()
                 and all((rng/f"rng_state{i}").read_bytes()[:4996] ==
-                        (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(4,11)))
+                        (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(step+1,11)))
     return [int(native), int(imported and suffix(d/"import", d/"import/RESTARTS")),
             int(returned and suffix(back/"DATA", back/"RESTARTS"))]
 

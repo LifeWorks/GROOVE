@@ -1,5 +1,6 @@
 """State changes with a whole-body source or sink in a box."""
 import csv
+import shutil
 from itertools import product
 from pathlib import Path
 import subprocess
@@ -42,7 +43,16 @@ def run(mode,seed,rate):
     if not invoke("cpp",[cpp,"-f","model.inp",*start]):
         return [*summary,"failed","-","-","-"]
     split = exchange(d, seed, ("-c", "coords"), ("--serial-neighbors",))
-    transfers.writerow([mode, seed, rate, *split])
+    if mode == "loss" and seed == 832:
+        assert split[1] == 0 and "requires RX1" in (d/"import.log").read_text()
+    early = d/"early"
+    early.mkdir()
+    for name in ("coords","model.inp","A.mol"):
+        shutil.copy(d/name,early)
+    for name in ("RESTARTS","rs"):
+        (early/name).symlink_to(d/name, target_is_directory=True)
+    initial = exchange(early, seed, ("-c", "coords"), ("--serial-neighbors",), step=1)
+    transfers.writerow([mode, seed, rate, *initial, *split])
     b,cc=counts("DATA")
     def divergence(control,actual):
         return next((i for i,(v,w) in enumerate(zip(control,actual)) if v!=w),"-" if len(control)==len(actual) else min(len(control),len(actual)))
@@ -52,7 +62,7 @@ def run(mode,seed,rate):
 
 with (root/"state_population.tsv").open("w") as file, (root/"state_exchange.tsv").open("w") as output:
     transfers=csv.writer(output,delimiter="\t",lineterminator="\n")
-    transfers.writerow("mode seed rate native from_cpp to_cpp".split())
+    transfers.writerow("mode seed rate native1 from_cpp1 to_cpp1 native3 from_cpp3 to_cpp3".split())
     w=csv.writer(file,delimiter="\t",lineterminator="\n")
     w.writerow("mode seed rate native final active bonds header counts_diff rng_index xyz".split())
     for case in product(changes,(1,17,123,832),("0","1e6")):
