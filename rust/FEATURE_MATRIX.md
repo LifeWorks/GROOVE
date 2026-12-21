@@ -46,7 +46,7 @@
 | R09 | 源、汇、槽位压缩与再生成 | 🟢 待扩大验证 | 8 | [simulation/population](src/simulation/population.rs)、[assembly/population](src/assembly/population.rs)、[turnover](src/turnover.rs) | [turnover.rs](tests/turnover.rs) | 独立亲本生成的 13 次事件、空间归属和分块续跑通过。持续核验混合模板和抽样顺序 |
 | R10 | 结构重叠与立体排除 | 🟡 部分支持 | 6 | [assembly](src/assembly.rs)、[spatial](src/spatial.rs) | [README.md](reports/16a045d51067/README.md) | 扩充高密度多体和复合边界下的排除检查 |
 | R11 | 复合体碰撞扫掠和重试 | 🟢 待扩大验证 | 9 | [assembly/cluster](src/assembly/cluster.rs)、[rigid](src/rigid.rs) | [README.md](reports/9cs/README.md) | 显式膜和球面 51 组、密集簇 32 组、显式膜自然回退 9 组通过。#114 多锚点回滚和双环释放加入回归，待扩展球面自然回退 |
-| O01 | 串行存档与转换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | [README.md](reports/567d38852001/README.md) | v24 至 v29 已有原生恢复证据。缺少 RX1 时无法还原已删除粒子的身份，多锚点未闭合边历史需原生存档 |
+| O01 | 串行存档与转换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | [README.md](reports/567d38852001/README.md) | v24 至 v29 已有原生恢复证据，9cy 的 221 行 GUI 对照、30 组独立移除续跑和 132 对编号与随机状态通过。缺少 RX1 时无法还原已删除粒子的身份，多锚点未闭合边历史需原生存档 |
 | O02 | 组分、二聚体和复合体统计 | 🟢 待扩大验证 | 8 | [output](src/output.rs)、[bonded](src/bonded.rs) | [bonded.rs](tests/bonded.rs) | 核对历史文件的计数列和空系统输出 |
 | O03 | 事件、键计数和转移矩阵 | 🟢 待扩大验证 | 8 | [events](src/events.rs)、[transitions](src/transitions.rs) | [bond_events.rs](tests/bond_events.rs) | 核对事件计数溢出、稀少转移和末帧时间 |
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | GUI 盒形和球形自由运动、50 项表单、17 组反应和 83 个并行段、PDB 转换、Octave 三个旋转函数、368 个分段 PSF 对照通过。继续验证反应事件与旧格式消费者 |

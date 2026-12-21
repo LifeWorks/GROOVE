@@ -139,9 +139,11 @@ for the supported point models. O04 [GUI reactions](reports/9cw/README.md)
 now covers 17 direct runs with native splits and 83 deterministic MPI
 segments. [Contact changes](reports/9cx/README.md) add 144 native splits
 and 432 deterministic MPI segments on 40a29b6 with explicitly separated
-reference effects. Next, extend O01 serial exchange to independent
-parent creation and recorded transition tables. Track legacy readers and
-the remaining inputs separately in the [feature matrix](FEATURE_MATRIX.md).
+reference effects. [O01 serial exchange](reports/9cy/README.md) covers
+independent parent creation, recorded point transitions and identity after
+removal on e72f9ea. Next, give O04 an explicit import path for the known
+legacy XYZ lengths and repeated last frame, with matched counts.
+Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 
 **Handoff.** Record the tested commit, PBS IDs, result links, limitations

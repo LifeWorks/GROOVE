@@ -21,17 +21,26 @@ the remaining bytes are unchanged for all 368 files.
 The [GUI export tests](DOWNSTREAM.md#gui-and-rotation-checks) cover
 free motion in boxes and spheres. With no reactions, contact settings
 do not enable assembly. A requested transition table contains zero
-entries and empty lifetime bins. Use native restart for this option.
+entries and empty lifetime bins. Independent centered points can also
+exchange those zero tables through serial text.
 The box run matches the C++ reference up to its repeated final output.
 The sphere run has only a native split comparison.
 
 The [17 GUI reaction cases](reports/9cw/README.md) add point association,
 release, state labels, independent parent creation and native continuation
 on cf7da14. Deterministic MPI and hybrid modes match the full serial
-directories across 83 segments. Keep native files for independent
-parent creation and recorded point transitions. Both sink cases preserve
+directories across 83 segments. Both sink cases preserve
 the documented C++ trajectory header and ordering differences in the
 comparison.
+
+[Serial GUI exchange](reports/9cy/README.md) supports independent stateless
+parent creation, empty tables on centered independent points and recorded
+point-pair tables without removal. At splits 1, 4 and 8 the 51 Rust text
+round trips reproduce the full native snapshot. Existing C++ files without
+RX1 lose original identities after deletion. The optional serial peer
+carries IDs, the next ID and the interleaving of the removal lists through
+30 independent continuations. Use native files for mixed independent parent
+and source or sink rules.
 
 [Contact-triggered state changes](reports/9cx/README.md) use native v28 or
 v29 for two soluble points in bulk. The 144 runs include explicit

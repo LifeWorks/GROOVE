@@ -3827,3 +3827,29 @@ The last job checks the archived tables against the original PBS paths.
 Run the GUI, functional, physics and switch controls on the same revision
 as the contact job. A full MPI run uses four ranks. The split changes
 from four ranks to two two-thread ranks with local contacts.
+
+### GUI serial exchange
+
+The [9cy report](reports/9cy/README.md) uses the original GUI inputs
+with per-step serial text and GSL checkpoints enabled. Select an available
+queue for each command. Submit the second job only after the first has
+finished successfully. Set SOURCE_JOB to the full new ID, including the
+server suffix. The baseline 316507 directory supplies both the original
+executable and objects for the serial peer.
+
+```bash
+rev=e72f9ea301c96ba6a15928efeff72496864d7260
+driver=7b6875059434d44a680b4964c3bd2d299ba35007
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,MODE=check rust/pbs/gui_reactions.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB="$SOURCE_JOB",REFERENCE_JOB=316507.bcm11,EXTENDED=1,MODE=check rust/pbs/gui_exchange.pbs
+python3 -B rust/reports/9cy/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9cy rust/pbs/archive_checks.pbs
+```
+
+The exchange job checks the direct run, imports from C++, immediate Rust
+text round trips, continuations in C++ and the final readback. The driver
+compares printed XYZ, final counts, the last transition table and RNG
+bytes. It also checks every other field of the native snapshot separately
+from coordinates, permitting the two documented legacy renumberings after
+removal. The independent runs exercise all positive nonfinal split steps.
+Use probe mode to archive differences. Only check mode enforces agreement.

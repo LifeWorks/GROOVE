@@ -143,7 +143,7 @@ work=$(mktemp -d target/symmetric.XXXXXX)
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
-- Use one or more reversible rules of the form `A(a) + R(r) <-> A(a!1).R(r!1)` or `A(a) + A(a) <-> A(a!1).A(a!1)` for identical sites. Each type must have one site at COM, positive mass, positive isotropic D and isotropic Dr. Nonzero Dr is supported for soluble points in bulk. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. A type can participate in several rules or diffuse as a spectator. Each unordered combination of types and states must select at most one rule. A labeled change or removal must select a unique rule. Fixed links are rejected. Use [native restart](CHECKPOINT_MATRIX.md) for point transition tables.
+- Use one or more reversible rules of the form `A(a) + R(r) <-> A(a!1).R(r!1)` or `A(a) + A(a) <-> A(a!1).A(a!1)` for identical sites. Each type must have one site at COM, positive mass, positive isotropic D and isotropic Dr. Nonzero Dr is supported for soluble points in bulk. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. A type can participate in several rules or diffuse as a spectator. Each unordered combination of types and states must select at most one rule. A labeled change or removal must select a unique rule. Fixed links are rejected. For recorded point tables, see [serial exchange](reports/9cy/README.md). Retain [native checkpoints](CHECKPOINT_MATRIX.md) for switches and point cases with recorded tables and removal.
 - A [contact state change](tests/fixtures/gui/state/convert.inp) uses
   `A(s) + B(s~U) -> A(s) + B(s~P)` with two distinct soluble types.
   Preserve the order and change one site. Both points remain free.
@@ -284,7 +284,9 @@ A free parent can create a particle without a binding channel. The
 with a first-order `rate` in s⁻¹. Use one centered site per soluble type.
 The optional `creationRadius` defaults to 1 nm. The parent and its new
 particle skip movement for this step. A parent selected earlier in the
-same step is ineligible. Keep the native restart file for this case.
+same step is ineligible. Serial exchange supports stateless independent
+parent creation without other population rules. A mixed model needs its
+native restart file.
 A unique `rxnLabel` names a rule. Use `observeLabel` for a supported
 counter and `coupledRxnLabel` for a release action. See the
 [GUI and MPI comparisons](reports/9cw/README.md).
@@ -1490,9 +1492,15 @@ site indices. Vacant slots can be reused while external IDs stay unique.
 Keep the suffix intact and use the matching `rng_state`. Older C++ writers
 can discard the suffix. Missing IDs and release history cannot be
 recovered reliably from dense indices alone. Rust also writes RX1 for
-point pairs with sources or sinks. C++ propagation of this metadata
-is limited to the single-template multisite case without add-on input.
-The separate v15 retirement restriction still applies.
+point pairs with sources or sinks and independent point removals.
+[Independent point exchange](reports/9cy/README.md) uses slot order,
+including nonmonotonic IDs from moving the last particle into an empty
+slot. When needed, an optional `RO1` count and permutation at the end
+of the RX1 record preserves the global sampling order. The serial driver
+from e72f9ea propagates this information when it is supplied on input.
+Use the same model without add-on input. Existing files lacking IDs
+begin a new dense ID sequence on independent import. The earlier
+single-template multisite support and v15 restriction still apply.
 
 Use `--export-cpp` for any of these models.
 
