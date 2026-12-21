@@ -2,7 +2,68 @@
 //! the removal pool. Coordinate movement occurs between sample and commit.
 use super::{Model, Particle, ParticleId, Pattern, Result, Rng};
 
+pub(crate) type Observations = std::collections::BTreeMap<String, i64>;
+
+pub(crate) fn apply_observations(counts: &mut Observations, changes: &Observations) -> Result<()> {
+    for (name, &delta) in changes {
+        let value = counts
+            .get_mut(name)
+            .ok_or("missing population observable")?;
+        *value = value
+            .checked_add(delta)
+            .ok_or("population observable limit reached")?;
+    }
+    Ok(())
+}
+
+impl Model {
+    pub(crate) fn validate_observations(
+        &self,
+        saved: &Observations,
+        iteration: u64,
+        population: usize,
+    ) -> Result<()> {
+        let initial = self.initial_switches();
+        let mut total = 0i128;
+        let variable = self.rules.observes_population();
+        for (name, &value) in saved {
+            let delta = i128::from(value) - i128::from(initial[name]);
+            if variable {
+                // A removal label can become negative when particles born
+                // through a different channel subsequently disappear.
+                if delta != 0
+                    && (iteration == 0
+                        || !self
+                            .rules
+                            .population_observations()
+                            .any(|(_, l, _, birth)| l == name && birth == (delta > 0)))
+                {
+                    return Err("impossible population observable".into());
+                }
+                total += delta;
+            } else if delta < 0 || delta > i128::from(iteration.saturating_mul(population as u64)) {
+                return Err("impossible state observable".into());
+            }
+        }
+        if variable
+            && self.rules.population_observations().count()
+                == self.rules.population_rows.len() + self.rules.parents.serial.len()
+        {
+            let start = self
+                .templates
+                .iter()
+                .map(|t| t.copies as i128)
+                .sum::<i128>();
+            if total + start != population as i128 {
+                return Err("population observable total mismatch".into());
+            }
+        }
+        Ok(())
+    }
+}
+
 pub(crate) struct Update {
+    pub observations: Observations,
     pub skip: Vec<bool>,
     pub vacant: Vec<usize>,
     pub births: Vec<Particle>,
@@ -81,6 +142,12 @@ impl Update {
         matches: impl Fn(&T, Pattern) -> bool,
         mut center: impl FnMut(&T) -> Result<[f64; 3]>,
     ) -> Result<Self> {
+        let mut observations = Observations::new();
+        let mut count = |label: &Option<String>, delta| {
+            if let Some(name) = label {
+                *observations.entry(name.clone()).or_default() += delta;
+            }
+        };
         let mut skip = vec![false; particles.len()];
         let mut vacant = vec![];
         let mut births = vec![];
@@ -91,7 +158,14 @@ impl Update {
             // Stage the random stream and births so an impossible placement
             // cannot consume IDs, remove survivors or lose the sampling order.
             let mut rng = stream.clone();
-            for &(pattern, p) in &model.rules.removal {
+            let rules = &model.rules;
+            for (&(pattern, p), row) in rules.removal.iter().zip(
+                rules
+                    .population_rows
+                    .iter()
+                    .filter(|r| r.source_radius.is_none()),
+            ) {
+                let before = vacant.len();
                 Self::select_removals(
                     order,
                     |i, pat| matches(&particles[i], pat),
@@ -101,9 +175,10 @@ impl Update {
                     &mut vacant,
                     &mut skip,
                 );
+                count(&row.observable, -((vacant.len() - before) as i64));
             }
             let mut id = next_id;
-            for birth in &model.rules.parents.births {
+            for (birth, row) in rules.parents.births.iter().zip(&rules.parents.serial) {
                 let crate::reaction::Parent::Free(pattern) = birth.parent else {
                     return Err("independent creation requires a free parent".into());
                 };
@@ -116,6 +191,7 @@ impl Update {
                     .filter_map(|(i, p)| (!skip[i] && matches(p, pattern)).then_some(i))
                     .collect();
                 let mut n = rng.binomial(pool.len(), birth.probability);
+                count(&row.observable, n as i64);
                 births.try_reserve(n).map_err(|e| e.to_string())?;
                 while n > 0 {
                     let i = pool[(rng.uniform() * pool.len() as f64) as usize];
@@ -129,8 +205,14 @@ impl Update {
                     n -= 1;
                 }
             }
-            for &(pattern, mean) in &model.rules.sources {
+            for (&(pattern, mean), row) in rules.sources.iter().zip(
+                rules
+                    .population_rows
+                    .iter()
+                    .filter(|r| r.source_radius.is_some()),
+            ) {
                 let n = rng.poisson(mean);
+                count(&row.observable, n as i64);
                 births.try_reserve(n).map_err(|e| e.to_string())?;
                 for _ in 0..n {
                     let mut x = Particle::place(ParticleId(id), pattern.kind, model, &mut rng)?;
@@ -145,6 +227,7 @@ impl Update {
             *stream = rng;
         }
         Ok(Self {
+            observations,
             skip,
             vacant,
             births,
@@ -163,6 +246,7 @@ impl Update {
             mut skip,
             mut vacant,
             births,
+            ..
         } = self;
         if !vacant.is_empty() || !births.is_empty() {
             let reordered = !vacant.is_empty() || !order.is_empty();

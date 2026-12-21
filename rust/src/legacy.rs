@@ -602,6 +602,20 @@ impl<'a> Simulation<'a> {
                 return Err("C++ parent reaction counts mismatch".into());
             }
             binary::check(reactions, &model.point_edits(&model.rules.parents, 0))?;
+        } else if model.rules.observes_population() {
+            if index(total)? != model.rules.population_rows.len()
+                || index(species)? != model.serial_species_count()
+                || !model.rules.changes.is_empty()
+                || model
+                    .templates
+                    .iter()
+                    .any(|t| !t.sites[0].states.is_empty())
+            {
+                return Err("C++ population reaction counts mismatch".into());
+            }
+            let mut records = String::new();
+            model.append_population_records(&mut records, 0);
+            binary::check(reactions, &records)?;
         } else if bodies
             || !switches.is_empty()
             || model.rules.changes.iter().any(|c| c.label.is_some())
@@ -731,16 +745,17 @@ impl<'a> Simulation<'a> {
         observed.expect(&switches.len().to_string())?;
         for (name, value) in &mut switches {
             let [label, saved] = observed.fields()?;
-            let saved = index(saved)?;
-            if label != name
-                || saved < *value
-                || (saved - *value) as u64 > iteration.saturating_mul(count as u64)
-            {
+            if label != name {
                 return Err("invalid serial state observable".into());
             }
-            *value = saved;
+            *value = saved
+                .parse()
+                .map_err(|_| "invalid serial state observable")?;
         }
         observed.finish()?;
+        model
+            .validate_observations(&switches, iteration, count)
+            .map_err(|_| "invalid serial state observable")?;
         section("counterArrays.NLoops .nCancels")?;
         section("counterArrays.bindPairList")?.row()?;
         let mut sim = Self {

@@ -818,3 +818,34 @@ fn disabling_the_reverse_channel_retires_its_history() {
     let data = fs::read_to_string(dir.0.join("last/observables_time.dat")).unwrap();
     assert!(data.lines().skip(1).all(|r| r.ends_with(",1")));
 }
+
+#[test]
+fn population_labels_start_with_the_created_or_removed_type() {
+    for (kind, expected) in [("parent", 17), ("source", 14), ("sink", 10)] {
+        let dir = points(kind);
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "observeLabel = copies\nend reactions",
+        );
+        let model = Model::load(dir.input()).unwrap();
+        let mut sim = Simulation::new(&model, 207).unwrap();
+        let first = dir.0.join("first");
+        sim.run_to_with_cpp(4, &first).unwrap();
+        let mut split = Simulation::import_cpp_with_rng(
+            &model,
+            first.join("restart.dat"),
+            first.join("rng_state"),
+        )
+        .unwrap();
+        assert_eq!(sim.snapshot(), split.snapshot());
+        sim.run_to(10, dir.0.join("last")).unwrap();
+        split.run_to(10, dir.0.join("import")).unwrap();
+        assert_eq!(sim.snapshot(), split.snapshot());
+        let read =
+            |part: &str| fs::read_to_string(dir.0.join(part).join("observables_time.dat")).unwrap();
+        assert!(read("first").starts_with("Time (s),copies\n0,0\n"));
+        assert!(read("last").ends_with(&format!("1e-06,{expected}\n")));
+        assert_eq!(read("last"), read("import"));
+    }
+}

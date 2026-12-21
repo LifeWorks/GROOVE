@@ -91,14 +91,21 @@ impl Model {
             .collect()
     }
 
-    pub(crate) fn initial_switches(&self) -> std::collections::BTreeMap<String, usize> {
+    pub(crate) fn initial_switches(&self) -> std::collections::BTreeMap<String, i64> {
         let mut counts = std::collections::BTreeMap::new();
+        let mut observations = self.rules.population_observations().collect::<Vec<_>>();
+        observations.sort_by_key(|r| r.0);
+        for (_, name, kind, _) in observations {
+            counts
+                .entry(name.to_owned())
+                .or_insert(self.templates[kind].copies as i64);
+        }
         for change in &self.rules.changes {
             if let Some(label) = &change.observable {
                 // The serial parser initializes a shared label only on its
                 // first declaration, using the first template state.
                 counts.entry(label.clone()).or_insert(if change.to == 0 {
-                    self.templates[change.from.kind].copies
+                    self.templates[change.from.kind].copies as i64
                 } else {
                     0
                 });
@@ -112,7 +119,7 @@ impl Model {
         kind: usize,
         states: &mut [usize],
         rng: &mut Rng,
-        counts: &mut std::collections::BTreeMap<String, usize>,
+        counts: &mut std::collections::BTreeMap<String, i64>,
     ) -> Result<bool> {
         let Some(change) = self.selected_change(kind, states, rng, |_| true) else {
             return Ok(false);
@@ -500,6 +507,7 @@ impl<'a> Simulation<'a> {
         }
 
         motion(self, skip)?;
+        population::apply_observations(&mut self.sites.switches, &update.observations)?;
         update.commit(
             &mut self.particles,
             &mut self.next_id,

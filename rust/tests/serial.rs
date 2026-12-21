@@ -575,6 +575,58 @@ mod independent {
     }
 
     #[test]
+    fn independent_observables_preserve_signed_counts_and_vacancy_order() {
+        for shared in [true, false] {
+            let tmp = setup("growth");
+            let (source, sink) = if shared {
+                ("copies", "copies")
+            } else {
+                ("made", "lost")
+            };
+            for (rule, name) in [("NULL  -> A(ser)", source), ("A(ser) -> NULL", sink)] {
+                tmp.replace(
+                    "short.inp",
+                    rule,
+                    &format!("{rule}\n    observeLabel = {name}"),
+                );
+            }
+            let model = Model::load(tmp.input()).unwrap();
+            let mut full = Simulation::new(&model, 1).unwrap();
+            assert!(full.snapshot().starts_with("NERDSS-RS 36 "));
+            let mut first = full.clone();
+            full.run_to(10, tmp.0.join("full")).unwrap();
+            first.run_to_with_cpp(7, tmp.0.join("first")).unwrap();
+            let record = tmp.0.join("first/restart.dat");
+            let imported =
+                || Simulation::import_cpp_with_rng(&model, &record, tmp.0.join("first/rng_state"));
+            let mut decoded = imported().unwrap();
+            assert_eq!(decoded.snapshot(), first.snapshot());
+            let mut split = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+            decoded.run_to(10, tmp.0.join("import")).unwrap();
+            split.run_to(10, tmp.0.join("last")).unwrap();
+            assert_eq!(decoded.snapshot(), full.snapshot());
+            assert_eq!(split.snapshot(), full.snapshot());
+            let read = |part: &str| {
+                fs::read_to_string(tmp.0.join(part).join("observables_time.dat")).unwrap()
+            };
+            let data = read("full");
+            if shared {
+                assert!(data.starts_with("Time (s),copies\n0,0\n5e-07,44\n"));
+                assert!(data.ends_with("5e-06,149\n"));
+            } else {
+                assert!(data.starts_with("Time (s),lost,made\n5e-07,24,44\n"));
+                assert!(read("last").starts_with("Time (s),lost,made\n3.5e-06,-6,147\n"));
+            }
+            assert_eq!(read("last"), read("import"));
+            let text = fs::read_to_string(&record).unwrap();
+            let invalid = text.replacen(&format!("1 {source}\n"), "1 incorrect\n", 1);
+            assert_ne!(invalid, text);
+            fs::write(&record, invalid).unwrap();
+            assert!(imported().is_err());
+        }
+    }
+
+    #[test]
     fn source_sink_trace_and_restart_at_every_step() {
         for name in ["zero", "reuse", "growth"] {
             let tmp = setup(name);

@@ -1,6 +1,9 @@
 //! Reproduce serial slot reuse without keeping remote coordinates.
 use super::{put, take, Model, Particle, Partition, Result, Rng, Simulation};
-use crate::{simulation::population::Update, ParticleId};
+use crate::{
+    simulation::population::{Observations, Update},
+    ParticleId,
+};
 use std::collections::{HashMap, HashSet};
 
 struct Slot {
@@ -212,6 +215,9 @@ impl Pool {
                     put(&mut msg, x as u64);
                 }
             }
+            for &delta in update.observations.values() {
+                put(&mut msg, delta as u64);
+            }
             super::seal(&mut msg);
         }
         let update = team.broadcast_from(root, msg)?;
@@ -272,6 +278,13 @@ impl Pool {
             }
             births.push(p);
         }
+        let mut observations = m.initial_switches();
+        for delta in observations.values_mut() {
+            *delta = take(&mut rows)? as i64;
+            if *delta < -(vacant.len() as i64) || *delta > births.len() as i64 {
+                return Err("invalid population observable change".into());
+            }
+        }
         if !rows.is_empty() {
             return Err("trailing population data".into());
         }
@@ -280,6 +293,7 @@ impl Pool {
             .map_err(|e| e.to_string())?;
         *rng = stream;
         Ok(Update {
+            observations,
             skip,
             vacant,
             births,
@@ -294,7 +308,7 @@ impl Pool {
         domain: Partition,
         rank: usize,
         mut block_team: Option<(u64, &mut dyn super::Exchange)>,
-    ) -> Result<()> {
+    ) -> Result<Observations> {
         let mut update = if self.owners.is_some() && !m.rules.parents.active() {
             let (step, team) = block_team.as_mut().ok_or("missing edit exchange")?;
             self.shared_edits(m, rng, *step, *team)?
@@ -366,6 +380,7 @@ impl Pool {
                 owned.push(pose);
             }
         }
+        let observations = std::mem::take(&mut update.observations);
         update.commit(
             &mut self.slots,
             &mut self.next_id,
@@ -380,7 +395,7 @@ impl Pool {
         if self.owners.is_some() {
             self.partition(domain.ranks);
         }
-        Ok(())
+        Ok(observations)
     }
 
     pub(super) fn frame(&self, particles: Vec<Particle>) -> Result<Vec<Particle>> {

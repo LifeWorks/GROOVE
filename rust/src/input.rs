@@ -1677,6 +1677,9 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
+        if rules.observes_population() && assembly.is_some() {
+            return Err("population observables require independent particles".into());
+        }
         if rules.changes.iter().any(|c| c.observable.is_some())
             && (assembly.is_some() || !rules.population_rows.is_empty() || rules.parents.active())
         {

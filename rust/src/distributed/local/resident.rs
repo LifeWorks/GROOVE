@@ -41,7 +41,7 @@ struct Resident<'a> {
     rng: Rng,
     // Per type, flattened in particle and site order. Stateless types need no entries.
     labels: Vec<Vec<usize>>,
-    switches: std::collections::BTreeMap<String, usize>,
+    switches: std::collections::BTreeMap<String, i64>,
     owned: Vec<Particle>,
     groups: Groups,
     pool: Option<population::Pool>,
@@ -654,7 +654,7 @@ impl<'a> Resident<'a> {
     }
     fn advance(&mut self, team: &mut dyn Exchange) -> Result<()> {
         if let Some(pool) = &mut self.pool {
-            pool.advance(
+            let observations = pool.advance(
                 self.model,
                 &mut self.owned,
                 &mut self.rng,
@@ -662,6 +662,7 @@ impl<'a> Resident<'a> {
                 self.rank,
                 Some((self.step, team)),
             )?;
+            crate::simulation::population::apply_observations(&mut self.switches, &observations)?;
         } else {
             self.advance_fixed(team)?;
         }

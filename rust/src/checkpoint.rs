@@ -363,22 +363,27 @@ impl<'a> Simulation<'a> {
             } else {
                 5
             }
-        } else if !self.sites.switches.is_empty() {
+        } else {
             for value in self.sites.switches.values() {
                 writeln!(body, "{value}").unwrap();
             }
-            25
-        } else if !self.removal_order.is_empty() {
-            for (i, slot) in self.removal_order.iter().enumerate() {
-                if i > 0 {
-                    body.push(' ');
+            let ordered = !self.removal_order.is_empty();
+            if ordered {
+                for (i, slot) in self.removal_order.iter().enumerate() {
+                    if i > 0 {
+                        body.push(' ');
+                    }
+                    write!(body, "{slot}").unwrap();
                 }
-                write!(body, "{slot}").unwrap();
+                body.push('\n');
             }
-            body.push('\n');
-            12
-        } else {
-            2
+            match (self.model.rules.observes_population(), ordered) {
+                (true, true) => 37,
+                (true, false) => 36,
+                (false, true) => 12,
+                (false, false) if !self.sites.switches.is_empty() => 25,
+                _ => 2,
+            }
         };
         format!(
             "NERDSS-RS {version} {:016x}\n{body}",
@@ -523,11 +528,19 @@ impl<'a> Simulation<'a> {
             "NERDSS-RS 27" => "NERDSS-RS 13",
             other => other,
         };
+        let population_counts = matches!(version, "NERDSS-RS 36" | "NERDSS-RS 37");
+        if population_counts != model.rules.observes_population() {
+            return Err("population observable checkpoint mismatch".into());
+        }
         let counted = version == "NERDSS-RS 25";
         if counted != model.rules.changes.iter().any(|c| c.observable.is_some()) {
             return Err("state observable checkpoint mismatch".into());
         }
-        let version = if counted { "NERDSS-RS 2" } else { version };
+        let version = match version {
+            "NERDSS-RS 25" | "NERDSS-RS 36" => "NERDSS-RS 2",
+            "NERDSS-RS 37" => "NERDSS-RS 12",
+            _ => version,
+        };
         let ordered_sink = version == "NERDSS-RS 24";
         if ordered_sink && model.rules.body_sink.is_none() {
             return Err("unexpected two-site removal pool".into());
@@ -1069,17 +1082,12 @@ impl<'a> Simulation<'a> {
             // Validate contact geometry once the component clocks are available.
             sim.validate_sites(rule)?;
         }
-        if counted {
+        if counted || population_counts {
             sim.sites.switches = model.initial_switches();
             for value in sim.sites.switches.values_mut() {
-                let saved: usize = tokens.get()?;
-                if saved < *value
-                    || (saved - *value) as u64 > iteration.saturating_mul(count as u64)
-                {
-                    return Err("impossible state observable".into());
-                }
-                *value = saved;
+                *value = tokens.get()?;
             }
+            model.validate_observations(&sim.sites.switches, iteration, count)?;
         }
         if version == "NERDSS-RS 12" {
             if model.rules.removal.is_empty() || iteration == 0 {

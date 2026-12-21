@@ -159,7 +159,7 @@ pub(crate) struct EventTables {
     events: BufWriter<File>,
     changes: Option<BufWriter<File>>,
     observables: Option<BufWriter<File>>,
-    labels: BTreeMap<String, usize>,
+    labels: BTreeMap<String, i64>,
     // One column per unordered pair of types, shared across site states.
     columns: BTreeMap<[usize; 2], usize>,
 }
@@ -280,7 +280,7 @@ impl EventTables {
                     .iter()
                     .filter(|p| p.kind == 0 && p.states[0] == 1)
                     .count();
-                *self.labels.get_mut(label).expect("state observable") += changed;
+                *self.labels.get_mut(label).expect("state observable") += changed as i64;
             }
         }
         if let Some(plane) = sim.model.reservoir() {
@@ -290,7 +290,7 @@ impl EventTables {
                     continue;
                 }
                 if let Some(label) = &products[plane.product(p.kind)].observable {
-                    *self.labels.get_mut(label).expect("known observable") += usize::from(attached);
+                    *self.labels.get_mut(label).expect("known observable") += i64::from(attached);
                 }
                 *self
                     .columns
@@ -337,7 +337,8 @@ impl EventTables {
                 let value = if sim.iteration == 0 && !sim.sites.switches.is_empty() {
                     0
                 } else {
-                    n as i128 + i128::from(sim.sites.contact_counts.get(name).copied().unwrap_or(0))
+                    i128::from(n)
+                        + i128::from(sim.sites.contact_counts.get(name).copied().unwrap_or(0))
                 };
                 write!(out, ",{value}")?;
             }

@@ -143,6 +143,8 @@ impl StateChange {
 
 #[derive(Debug)]
 pub(crate) struct PopulationRow {
+    pub line: usize,
+    pub observable: Option<String>,
     pub kind: usize,
     pub rate: f64,
     pub source_radius: Option<f64>,
@@ -209,7 +211,46 @@ impl Rules {
         }
         Ok(rules)
     }
-    fn add(&mut self, row: Reaction, templates: &[Template], dt: f64, volume: f64) -> Result<()> {
+    // Preserve the order of declarations even when sampling groups rows
+    // by creation, removal and parent-dependent creation.
+    pub(crate) fn population_observations(
+        &self,
+    ) -> impl Iterator<Item = (usize, &str, usize, bool)> {
+        self.population_rows
+            .iter()
+            .filter_map(|r| {
+                Some((
+                    r.line,
+                    r.observable.as_deref()?,
+                    r.kind,
+                    r.source_radius.is_some(),
+                ))
+            })
+            .chain(
+                self.parents
+                    .serial
+                    .iter()
+                    .filter_map(|r| Some((r.line, r.observable.as_deref()?, r.child?, true))),
+            )
+    }
+
+    pub(crate) fn observes_population(&self) -> bool {
+        self.population_observations().next().is_some()
+    }
+
+    fn add(
+        &mut self,
+        mut row: Reaction,
+        templates: &[Template],
+        dt: f64,
+        volume: f64,
+    ) -> Result<()> {
+        let observable = row.fields.remove("observelabel");
+        if observable.as_deref().is_some_and(|s| {
+            s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
+        }) {
+            return Err("invalid state observable label".into());
+        }
         if let Some((left, right)) = row.expression.split_once("->") {
             if right.contains('+') && !left.contains(['<', '!', '.', '+']) {
                 if templates.iter().any(|t| {
@@ -221,7 +262,9 @@ impl Rules {
                 }) {
                     return Err("parent creation requires centered bulk points".into());
                 }
-                return self.parents.add(&row, templates, dt);
+                self.parents.add(&row, templates, dt)?;
+                self.parents.serial.last_mut().unwrap().observable = observable;
+                return Ok(());
             }
         }
         let expr = row.expression;
@@ -248,6 +291,8 @@ impl Rules {
                 .transpose()?
                 .unwrap_or(1.);
             self.population_rows.push(PopulationRow {
+                line: row.line,
+                observable,
                 kind: to.kind,
                 rate,
                 source_radius: Some(radius),
@@ -261,6 +306,8 @@ impl Rules {
             let from = Pattern::parse(left, templates)?;
             self.removal.push((from, p));
             self.population_rows.push(PopulationRow {
+                line: row.line,
+                observable,
                 kind: from.kind,
                 rate,
                 source_radius: None,
@@ -268,12 +315,7 @@ impl Rules {
         } else {
             let mut change = StateChange::compile(left, right, templates, rate, dt)?;
             change.label = label;
-            change.observable = fields.remove("observelabel");
-            if change.observable.as_deref().is_some_and(|s| {
-                s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
-            }) {
-                return Err("invalid state observable label".into());
-            }
+            change.observable = observable;
             if self.changes.iter().any(|c| c.overlaps(&change)) {
                 return Err(format!("competing state changes for {left}"));
             }
@@ -373,6 +415,7 @@ pub(crate) struct Birth {
 #[derive(Debug)]
 pub(crate) struct EditRecord {
     pub line: usize,
+    pub observable: Option<String>,
     pub parents: Vec<usize>,
     pub child: Option<usize>,
     pub radius: f64,
@@ -420,6 +463,7 @@ impl PopulationRules {
             }
             self.serial.push(EditRecord {
                 line: row.line,
+                observable: None,
                 parents: vec![pattern.kind],
                 child: None,
                 radius: 1.,
@@ -453,6 +497,7 @@ impl PopulationRules {
                 .collect::<Result<Vec<_>>>()?;
             self.serial.push(EditRecord {
                 line: row.line,
+                observable: None,
                 parents,
                 child: Some(child.kind),
                 radius,

@@ -850,9 +850,13 @@ impl Model {
         for (i, row) in population.serial.iter().enumerate() {
             let bound = row.parents.len() == 2;
             let class = if row.child.is_some() { 5 } else { 4 };
+            let observed = row
+                .observable
+                .as_ref()
+                .map_or_else(|| "0".to_owned(), |name| format!("1 {name}"));
             writeln!(
                 out,
-                "{} {i}\n{class} 0\n0\n{:.20e}\n0\n0",
+                "{} {i}\n{class} 0\n{observed}\n{:.20e}\n0\n0",
                 first + i,
                 row.radius
             )

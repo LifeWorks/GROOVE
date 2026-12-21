@@ -36,8 +36,10 @@ impl Model {
             let radius = row.source_radius.unwrap_or(1.);
             writeln!(
                 out,
-                "{} {id}\n{class} 0\n0 \n{radius:.20e}\n0\n0",
-                first + id
+                "{} {id}\n{class} 0\n{} {}\n{radius:.20e}\n0\n0",
+                first + id,
+                u8::from(row.observable.is_some()),
+                row.observable.as_deref().unwrap_or("")
             )
             .unwrap();
             for product in [false, true] {
