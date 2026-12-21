@@ -1,6 +1,7 @@
 """Compare exterior binding at several distances from the inner sphere."""
 import csv
 import os
+import math
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,6 +9,63 @@ import subprocess
 from site_switch import cpp, rust, root, exchange
 
 templates = Path("sample_inputs/compartment")
+
+
+def verify_crossing(folder, row):
+    """Classify the first discrepancy and verify every Rust center and restart."""
+    result, count, first, rng, native, imported, returned, cross, bond, *rs = row
+    assert count==rng=="-" and native==1 and rs==[cross,bond]
+    def frames(directory):
+        lines=(folder/directory/"trajectory.xyz").read_text().splitlines()
+        return [[line.split() for line in lines[i+2:i+18]] for i in range(0,len(lines),18)]
+    serial, native_frames = frames("DATA"),frames("rs")
+    for frame in native_frames:
+        for name,*coords in frame[::8]:
+            radius=math.hypot(*map(float,coords))
+            assert radius>=400-1e-6 if name=="clat" else radius<=400+1e-6
+    def error(a,b):
+        assert len(a)==len(b)
+        assert all(u[0]==v[0] for u,v in zip(a,b))
+        return max(abs(float(x)-float(y)) for u,v in zip(a,b) for x,y in zip(u[1:],v[1:]))
+    delta=max(error(a,b) for a,b in zip(serial,native_frames))
+    radii=["-","-"]
+    if delta<=1.000001e-6:
+        if delta:
+            row[0]="rounding"
+        assert imported==1
+        if returned!=1:
+            assert returned==0 and delta
+            actual=frames("back/DATA")
+            assert len(actual) in (7,8)
+            assert all(error(a,b)<=1.000001e-6 for a,b in zip(actual,native_frames[4:]))
+            assert error(actual[-1],native_frames[-1])<=1.000001e-6
+    else:
+        # #87. At first divergence the second bound center is inside
+        # the C++ sphere. Rust mirrors the rigid body as a whole.
+        assert folder.name in {f"held-exit-{i}" for i in (1,2,3)}
+        assert 0<cross<bond<first and returned==0
+        a,b=serial[first],native_frames[first]
+        assert a[8][0]==b[8][0]=="clat"
+        radii=[math.hypot(*map(float,f[8][1:])) for f in (a,b)]
+        assert radii[0]<400<radii[1] and abs(sum(radii)-800)<2e-6
+        shift=[float(y)-float(x) for x,y in zip(a[8][1:],b[8][1:])]
+        assert all(abs(float(y)-float(x)-d)<2.1e-6 for u,v in zip(a,b)
+                   for x,y,d in zip(u[1:],v[1:],shift))
+        if first==3:
+            assert imported==0 and "wrong compartment side" in (folder/"import.log").read_text()
+        else:
+            assert imported==1
+            assert (folder/"DATA/final_coords.xyz").read_bytes()==(folder/"back/DATA/final_coords.xyz").read_bytes()
+        row[0]="wall-87"
+    # Check the C++ return even when its coordinates depart from the Rust wall.
+    assert all((folder/f"back/RESTARTS/rng_state{i}").read_bytes()[:4996]==
+               (folder/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(4,11))
+    with (folder/"back/DATA/copy_numbers_time.dat").open() as f:
+        actual=[r[1:] for r in list(csv.reader(f))[1:]]
+    with (folder/"rs/copy_numbers_time.dat").open() as f:
+        expected=[r[1:] for r in list(csv.reader(f))[4:]]
+    assert actual==expected or actual==expected+[expected[-1]]
+    return [*row,f"{delta:.9g}",*radii]
 
 
 def compare(case, both, x, crossing=None):
@@ -73,15 +131,16 @@ if os.getenv("SUITE")=="crossing":
     bound = set()
     with (root/"crossing.tsv").open("w") as out:
         writer=csv.writer(out,delimiter="\t",lineterminator="\n")
-        writer.writerow("case direction gap result count xyz rng native from_cpp to_cpp cpp_cross cpp_bond rs_cross rs_bond".split())
+        writer.writerow("case direction gap result count xyz rng native from_cpp to_cpp cpp_cross cpp_bond rs_cross rs_bond max_delta cpp_radius rs_radius".split())
         for case in ("held","cycle"):
             for direction in ("enter","exit"):
                 for gap in (1,2,3,4,5,6):
                     row=compare(case,1,gap,direction)
+                    row=verify_crossing(root/f"{case}-{direction}-{gap}",row)
                     print(case,direction,gap,*row)
                     writer.writerow([case,direction,gap,*row])
                     out.flush()
-                    if row[0]=="same" and row[4:7]==[1,1,1] and row[7:9]==row[9:]:
+                    if row[0] in ("same","rounding","wall-87"):
                         matches += 1
                         if row[7]!="-" and row[8]!="-" and row[8]>row[7]:
                             bound.add((direction,case))
