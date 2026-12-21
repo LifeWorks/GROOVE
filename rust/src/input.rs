@@ -1086,10 +1086,58 @@ impl Model {
                 row.fields.remove("rxnlabel");
             }
         }
-        let rules = Rules::compile(switches, templates, dt, volume)?;
-        if !rules.sources.is_empty() || !rules.removal.is_empty() {
-            return Err("stateful bodies require a fixed population".into());
+        let mut birth = None;
+        let mut sink = None;
+        for row in &mut switches {
+            let Some((left, right)) = row.expression.split_once("->") else {
+                continue;
+            };
+            let null = |s: &str| s == "0" || s.eq_ignore_ascii_case("NULL");
+            let create = null(left);
+            if !create && !null(right) {
+                continue;
+            }
+            if templates.len() != 1 || templates[0].transitions.is_some() || !labels.is_empty() {
+                return Err("two-site population changes require one type without transition tables or release coupling".into());
+            }
+            let t = &templates[0];
+            let body = if create { right } else { left };
+            let sites = body
+                .strip_prefix(&t.name)
+                .and_then(|s| s.strip_prefix('('))
+                .and_then(|s| s.strip_suffix(')'))
+                .ok_or("expected whole two-site molecule")?;
+            let mut states = [None; 2];
+            let mut seen = [false; 2];
+            for site in sites.split(',') {
+                let pat =
+                    crate::reaction::Pattern::parse(&format!("{}({site})", t.name), templates)?;
+                if std::mem::replace(&mut seen[pat.site], true) {
+                    return Err("repeated population site".into());
+                }
+                states[pat.site] = pat.state;
+            }
+            if !seen.iter().all(|&v| v) {
+                return Err("list both free sites in a two-site population rule".into());
+            }
+            // Delegate rate parsing and volume conversion to the existing
+            // population compiler after recording both state patterns.
+            let point = format!("{}({})", t.name, t.sites[0].name);
+            if create {
+                if birth.replace(states.map(|s| s.unwrap_or(0))).is_some() {
+                    return Err("multiple two-site sources".into());
+                }
+                row.expression = format!("NULL->{point}");
+            } else {
+                if sink.replace(states).is_some() {
+                    return Err("multiple two-site removals".into());
+                }
+                row.expression = format!("{point}->NULL");
+            }
         }
+        let mut rules = Rules::compile(switches, templates, dt, volume)?;
+        rules.body_birth = birth;
+        rules.body_sink = sink;
         Ok(rules)
     }
 
@@ -1599,6 +1647,9 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
+        if spherical && (rules.body_birth.is_some() || rules.body_sink.is_some()) {
+            return Err("two-site population changes require a box".into());
+        }
         if spherical
             && rules
                 .pair

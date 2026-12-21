@@ -46,6 +46,9 @@ pub(crate) struct Rules {
     // Keep the original rates and declaration order for serial restart
     // export. Per-step probabilities cannot be inverted after saturation.
     pub population_rows: Vec<PopulationRow>,
+    // A two-site population row applies to one whole free body.
+    pub body_birth: Option<[usize; 2]>,
+    pub body_sink: Option<[Option<usize>; 2]>,
     pub pair: Option<PairRules>,
     pub sources: Vec<(Pattern, f64)>,
     pub removal: Vec<(Pattern, f64)>,

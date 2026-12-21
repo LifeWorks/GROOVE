@@ -9653,3 +9653,56 @@ fn free_switch_does_not_cancel_another_members_rigid_proposal() {
         );
     }
 }
+
+#[test]
+fn two_site_sources_and_state_selective_free_removal() {
+    let tmp = Temp::case("homoTrimer");
+    let file = tmp.0.join("A.mol");
+    fs::write(
+        &file,
+        fs::read_to_string(&file).unwrap() + "\nstate = c~U~P\nstate = q~U~P\n",
+    )
+    .unwrap();
+    let base = fs::read_to_string("tests/fixtures/sites/homoTrimer-cycle.inp")
+        .unwrap()
+        .replace("A : 2", "A : 2(c~U,q~U)")
+        .replace("A(c)", "A(c~U)")
+        .replace("A(c!1)", "A(c~U!1)")
+        .replace("A(q)", "A(q~U)")
+        .replace("A(q!1)", "A(q~U!1)");
+    for (changes,empty) in [
+        ("A(q~U,c~P) -> 0\n rate = 1e10\n A(c~U) -> A(c~P)\n rate = 1e10",true),
+        ("0 -> A(q~U,c~P)\n rate = 0.45\n A(c~U,q~U) -> 0\n rate = 1e10\n A(q~U) -> A(q~P)\n rate = 1e6",false),
+    ]{
+        fs::write(tmp.input(),base.replace("end reactions",&format!("{changes}\nend reactions"))).unwrap();
+        let model=Model::load(tmp.input()).unwrap();
+        let mut sim=Simulation::new(&model,123).unwrap();
+        for step in 1..=10{
+            sim.step().unwrap();
+            let snapshot=sim.snapshot();
+            fs::write(tmp.0.join("saved"),&snapshot).unwrap();
+            let mut copy=Simulation::restore(&model,tmp.0.join("saved")).unwrap();
+            assert_eq!(copy.snapshot(),snapshot);
+            if step<10{
+                let mut expected=sim.clone();
+                expected.step().unwrap();
+                copy.step().unwrap();
+                assert_eq!(copy.snapshot(),expected.snapshot());
+            }
+            if empty{assert_eq!(sim.population(),if step==1{2}else{0});}
+            else{assert!(sim.particle_ids().all(|id|id.0>=2));}
+        }
+        if !empty{assert!(sim.population()>2);}
+    }
+    for invalid in ["0 -> A(c~U)", "A(c~P,c~P) -> 0", "0 -> A(c~R,q~U)"] {
+        fs::write(
+            tmp.input(),
+            base.replace(
+                "end reactions",
+                &format!("{invalid}\nrate=1\nend reactions"),
+            ),
+        )
+        .unwrap();
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}

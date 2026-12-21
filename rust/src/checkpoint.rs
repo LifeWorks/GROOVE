@@ -378,7 +378,11 @@ impl<'a> Simulation<'a> {
             return Err("incompatible bulk population checkpoint".into());
         }
         let version = if model.bulk_population() {
-            "NERDSS-RS 7"
+            if model.wide_sites() {
+                "NERDSS-RS 7"
+            } else {
+                "NERDSS-RS 5"
+            }
         } else {
             version
         };

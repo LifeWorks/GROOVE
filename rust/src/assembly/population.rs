@@ -50,7 +50,13 @@ impl Simulation<'_> {
                 .iter()
                 .enumerate()
                 .filter(|(i, p)| {
-                    (!surface || !self.sites.attached[*i]) && !self.complexes.linked(p.id)
+                    (!surface || !self.sites.attached[*i])
+                        && !self.complexes.linked(p.id)
+                        && self.model.rules.body_sink.is_none_or(|states| {
+                            states.iter().zip(&p.states).all(|(expected, actual)| {
+                                expected.is_none_or(|value| value == *actual)
+                            })
+                        })
                 })
                 .map(|(i, _)| i)
                 .collect();
@@ -99,7 +105,10 @@ impl Simulation<'_> {
                     .ok_or("assembly particle ID exhaustion")?;
                 let mut placed = false;
                 for _ in 0..50 {
-                    let body = Particle::place(id, kind, self.model, &mut self.rng)?;
+                    let mut body = Particle::place(id, kind, self.model, &mut self.rng)?;
+                    if let Some(states) = self.model.rules.body_birth {
+                        body.states.copy_from_slice(&states);
+                    }
                     self.particles.push(body);
                     if !self.has_assembly_overlap(rule)? {
                         placed = true;
