@@ -1,0 +1,64 @@
+#!/bin/bash
+#PBS -N groove-scaling
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l place=scatter
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair rust/pbs/domain_scale.{pbs,py} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline -j4 --release --locked --bin nerdss-data
+for crate in mpi hybrid;do
+    cargo build --offline -j4 --release --locked --manifest-path "rust/$crate/Cargo.toml"
+done
+bin="$CARGO_TARGET_DIR/release"
+sort "$PBS_NODEFILE" |uniq -c |tee "$run/allocation"
+awk '$1!=4{exit 1}END{if(NR!=2)exit 1}' "$run/allocation"
+first=$(head -1 "$PBS_NODEFILE")
+mpiexec --hostfile "$PBS_NODEFILE" -np 2 --map-by ppr:1:node --bind-to none \
+    bash -c 'echo "$(hostname) $(lscpu |grep -m1 "Model name")"' |sort >"$run/hardware"
+cp rust/tests/fixtures/pair/A.mol "$run"
+python3 -B rust/pbs/domain_scale.py "$run" prepare
+export NERDSS_MPI_PROFILE=1
+for rep in 1 2 3;do
+    for offset in 0 1 2;do
+        ranks=$((1<<((rep+offset-1)%3)))
+        for threads in 1 2;do
+            export RAYON_NUM_THREADS=$threads
+            exe="$bin/nerdss-rs-mpi"
+            if [[ $threads == 2 ]];then exe="$bin/nerdss-rs-hybrid";fi
+            mapping=(--host "$first:4" --map-by "slot:PE=$threads")
+            if [[ $ranks == 4 ]];then mapping=(--hostfile "$PBS_NODEFILE" --map-by "ppr:2:node:PE=$threads");fi
+            mpi=(timeout 100s mpiexec "${mapping[@]}" --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader,tcp
+                -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -np "$ranks")
+            "${mpi[@]}" bash -c 'echo "$OMPI_COMM_WORLD_RANK $(hostname)"' 2>"$run/binding-$ranks-$threads" |sort -n |cut -d' ' -f2 >"$run/placement-$ranks-$threads"
+            for kind in strong weak;do
+                name="$kind-$rep-$ranks-$threads"
+                echo "$name"
+                "${mpi[@]}" --output-filename "$run/$name-logs" "$exe" -f "$run/$kind-$ranks.inp" -s 123 \
+                    --distributed "${ranks}x1x1" --out "$run/$name" >"$run/$name.log" 2>&1
+                "$bin/nerdss-data" domains --ranks "$ranks" "$run/$name" |sha256sum |cut -d' ' -f1 >"$run/$name.digest"
+            done
+        done
+    done
+done
+python3 -B rust/pbs/domain_scale.py "$run" check
+sha256sum --check --quiet "$run/manifest.sha256"
