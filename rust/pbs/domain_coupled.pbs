@@ -19,12 +19,21 @@ driver=${DRIVER:-$rev}
 [[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
 echo "Driver $driver"
+suite=domain_coupled
+case ${CONTACT:-0} in
+    0) ;;
+    1) suite=domain_contact ;;
+    *) echo "expected CONTACT=0 or 1"; exit 1 ;;
+esac
 hostname
 rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/point_types |
     tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/domain_coupled.{pbs,py} rust/pbs/domain_states.py |tar -xf - -C "$run/source"
+if [[ $suite == domain_contact ]]; then
+    git archive "$driver" rust/pbs/domain_contact.py |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for crate in mpi hybrid;do
@@ -34,7 +43,7 @@ cargo build --offline --locked -j2 --bin nerdss-data
 bin="$CARGO_TARGET_DIR/debug/nerdss-rs"
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
 base="$PWD/rust/tests/fixtures/point_types"
-python3 -B rust/pbs/domain_coupled.py prepare "$run" "$base"
+python3 -B "rust/pbs/$suite.py" prepare "$run" "$base"
 while read -r variant; do
     while read -r seed; do
         parent="$run/$variant/$seed"
@@ -55,6 +64,6 @@ while read -r variant; do
         done <"$run/input/layouts"
     done <"$run/input/seeds"
 done <"$run/input/variants"
-python3 -B rust/pbs/domain_coupled.py check "$run" "$CARGO_TARGET_DIR/debug/nerdss-data"
+python3 -B "rust/pbs/$suite.py" check "$run" "$CARGO_TARGET_DIR/debug/nerdss-data"
 sha256sum --check --quiet "$run/manifest.sha256"
 wc -l "$run"/*.tsv
