@@ -907,3 +907,76 @@ fn mpi_wire_routing_keeps_complete_groups_and_rejects_duplicate_producers() {
         .unwrap_err()
         .contains("duplicate"));
 }
+
+#[test]
+fn mpi_wire_reactions_consume_whole_inputs_once() {
+    use nerdss_rs::{
+        distributed::Exchange,
+        legacy_wire::{Message, Neighborhood, RankNeighborhood},
+    };
+    struct Loopback {
+        duplicate: bool,
+    }
+    impl Exchange for Loopback {
+        fn size(&self) -> usize {
+            2
+        }
+        fn rank(&self) -> usize {
+            0
+        }
+        fn gather(&mut self, _: &[u8]) -> Result<Vec<Vec<u8>>, String> {
+            unreachable!()
+        }
+        fn route(&mut self, mut outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {
+            if self.duplicate {
+                outgoing[1] = outgoing[0].clone();
+            }
+            Ok(outgoing)
+        }
+    }
+    let mut view = RankNeighborhood {
+        owned: Neighborhood::default(),
+        ghosts: Neighborhood::default(),
+    };
+    let pair = Message::decode(include_bytes!("fixtures/mpi_wire/wire-1-Left-20.bin")).unwrap();
+    view.owned.apply(&pair).unwrap();
+    view.owned.retain_complexes(|g| g.id == 0).unwrap();
+    let mut joined = view.owned.records().clone();
+    for m in &mut joined.molecules {
+        m.center[0] = -4.;
+    }
+    view.owned.apply(&joined).unwrap();
+    let mut split = joined.clone();
+    split.complexes.clear();
+    for m in &mut split.molecules {
+        m.complex_index = m.id;
+        m.sites[0].bound = false;
+        m.sites[0].partner_id = -1;
+        split.complexes.push(nerdss_rs::legacy_wire::Complex {
+            id: m.id,
+            members: vec![m.id],
+            ..Default::default()
+        });
+    }
+    let run = |v: &RankNeighborhood, events: &[Message], duplicate| {
+        v.react_and_redistribute(events, 16, 16., &mut Loopback { duplicate })
+    };
+    let mut partial = split.clone();
+    partial.molecules.pop();
+    partial.complexes.pop();
+    assert!(run(&view, &[partial], false)
+        .unwrap_err()
+        .contains("incomplete reaction"));
+    assert!(run(&view, &[split.clone(), split.clone()], false)
+        .unwrap_err()
+        .contains("competing reaction"));
+    assert!(run(&view, &[split.clone()], true)
+        .unwrap_err()
+        .contains("competing claims"));
+    let singles = run(&view, &[split], false).unwrap();
+    assert_eq!(singles.owned.complexes().len(), 2);
+    let back = run(&singles, &[joined], false).unwrap();
+    assert_eq!(back.owned.complexes(), view.owned.complexes());
+    assert_eq!(back.owned.molecules().len(), 2);
+    assert!(back.ghosts.molecules().is_empty());
+}

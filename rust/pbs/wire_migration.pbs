@@ -27,8 +27,11 @@ find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --locked --offline -j2 --manifest-path rust/mpi/Cargo.toml --example wire_migration
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
 printf 'ranks\tstep\trank\towned\tghosts\tarrivals\tdimer_owner\tdimer_ghost\tmolecules\n' >"$run/migration.tsv"
+printf 'ranks\tstep\trank\tproducer\tfree_owned\tfree_ghosts\tmolecules\n' >"$run/events.tsv"
 for n in 2 3 4; do
     "${launch[@]}" -np "$n" "$CARGO_TARGET_DIR/debug/examples/wire_migration" >"$run/$n.log"
     grep '^wire' "$run/$n.log" | cut -f2- >>"$run/migration.tsv"
+    grep '^event' "$run/$n.log" | cut -f2- >>"$run/events.tsv"
 done
+wc -l "$run/events.tsv"
 wc -l "$run/migration.tsv"

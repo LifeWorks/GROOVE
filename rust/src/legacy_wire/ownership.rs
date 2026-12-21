@@ -34,17 +34,7 @@ impl Neighborhood {
                 self.copy_group(group, &mut sends[destination]);
             }
         }
-        let packets = sends
-            .into_iter()
-            .map(|send| {
-                if send.complexes.is_empty() {
-                    Ok(Vec::new())
-                } else {
-                    send.encode()
-                }
-            })
-            .collect::<Result<_>>()?;
-        let received = world.route(packets)?;
+        let received = world.route(encode_sends(sends)?)?;
         if received.len() != world.size() {
             return Err("incomplete legacy exchange".into());
         }
@@ -119,4 +109,135 @@ impl Neighborhood {
             }
         }
     }
+}
+
+impl RankNeighborhood {
+    /// Commit already selected joins and splits, then refresh owners and halos.
+    /// Each event replaces complete groups without creating or deleting
+    /// molecules. Only the owner of the lowest input molecule submits it.
+    /// The caller assigns globally unique IDs to newly created groups.
+    /// Use a fresh redistribution for the same domain before calling this.
+    pub fn react_and_redistribute(
+        &self,
+        events: &[Message],
+        cells: usize,
+        width: f64,
+        world: &mut dyn Exchange,
+    ) -> Result<Self> {
+        use std::collections::HashMap;
+        let domain = Partition::new(cells, world.size())?;
+        let rank = world.rank();
+        if rank >= world.size() || !width.is_finite() || width <= 0.0 {
+            return Err("invalid legacy reaction domain".into());
+        }
+        let mut residents = HashMap::new();
+        for view in [&self.owned, &self.ghosts] {
+            for (i, mol) in view.molecules().iter().enumerate() {
+                if residents.insert(mol.id, (view, i)).is_some() {
+                    return Err("duplicate resident molecule".into());
+                }
+            }
+        }
+        let mut claims = vec![Message::default(); world.size()];
+        let mut touched = BTreeSet::new();
+        for event in events {
+            event.validate()?;
+            let topology = event.topology()?;
+            if topology
+                .members
+                .iter()
+                .flatten()
+                .any(|m| matches!(m, Member::External(_)))
+            {
+                return Err("incomplete reaction products".into());
+            }
+            let root = event
+                .molecules
+                .iter()
+                .map(|m| m.id)
+                .min()
+                .ok_or("empty reaction")?;
+            let mut input_count = 0;
+            let mut inputs = BTreeSet::new();
+            for mol in &event.molecules {
+                let &(view, i) = residents.get(&mol.id).ok_or("unknown reactant")?;
+                let old = &view.molecules()[i];
+                if old.kind != mol.kind || old.sites.len() != mol.sites.len() {
+                    return Err("changed reactant template".into());
+                }
+                let group = view.topology().complex_by_molecule[i];
+                let record = &view.complexes()[group];
+                if inputs.insert(record.id) {
+                    if !touched.insert(record.id) {
+                        return Err("competing reaction inputs".into());
+                    }
+                    let (owner, _) = view.placement(group, domain, width)?;
+                    // Only the smallest member of an input group can be the
+                    // smallest ID of the entire event, regardless of wire order.
+                    if record.members.contains(&root) && owner != rank {
+                        return Err("reaction submitted by another owner".into());
+                    }
+                    input_count += record.members.len();
+                    view.copy_group(group, &mut claims[owner]);
+                }
+            }
+            if input_count != event.molecules.len() {
+                return Err("incomplete reaction inputs".into());
+            }
+        }
+        // A claim carries the previous record, so the authoritative owner
+        // can detect both stale ghost data and competing remote decisions.
+        let incoming = world.route(encode_sends(claims)?)?;
+        if incoming.len() != world.size() {
+            return Err("incomplete legacy reaction exchange".into());
+        }
+        let owned: HashMap<_, _> = self
+            .owned
+            .complexes()
+            .iter()
+            .enumerate()
+            .map(|(i, g)| (g.id, i))
+            .collect();
+        let mut retired = BTreeSet::new();
+        for packet in incoming.iter().filter(|p| !p.is_empty()) {
+            let claim = Message::decode(packet)?;
+            let mut expected = Message::default();
+            for group in &claim.complexes {
+                let &i = owned.get(&group.id).ok_or("claim for unowned complex")?;
+                if !retired.insert(group.id) {
+                    return Err("competing claims for legacy complex".into());
+                }
+                self.owned.copy_group(i, &mut expected);
+            }
+            if expected != claim {
+                return Err("stale legacy reactant".into());
+            }
+        }
+        let mut records = Message::default();
+        for (i, g) in self.owned.complexes().iter().enumerate() {
+            if !retired.contains(&g.id) {
+                self.owned.copy_group(i, &mut records);
+            }
+        }
+        for event in events {
+            records.molecules.extend_from_slice(&event.molecules);
+            records.complexes.extend_from_slice(&event.complexes);
+        }
+        let mut updated = Neighborhood::default();
+        updated.commit(records)?;
+        updated.redistribute(cells, width, world)
+    }
+}
+
+fn encode_sends(sends: Vec<Message>) -> Result<Vec<Vec<u8>>> {
+    sends
+        .into_iter()
+        .map(|send| {
+            if send.complexes.is_empty() {
+                Ok(Vec::new())
+            } else {
+                send.encode()
+            }
+        })
+        .collect()
 }
