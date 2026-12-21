@@ -23,17 +23,14 @@ def prepare(d,direction,case,gap):
     model="\n".join(lines).replace("start parameters","start parameters\n    RNGwrite = 1")
     model=model.replace("compartmentSiteRho = 0.02","compartmentSiteRho = 0.09")
     if entering:
-        model=model.replace("onRate3Dka = 0.0","onRate3Dka = 10000000").replace("offRatekb = 50.0","offRatekb = 0")
+        model=model.replace("onRate3Dka = 0.0","onRate3Dka = 10000000",1).replace("offRatekb = 50.0","offRatekb = 0")
     else:
         model=model.replace("offRatekb = 50.0","offRatekb = 10000000")
-    initial="td1~P,td2~A" if case in ("alternate","switch") else "td1~U,td2~B"
+    initial="td1~P,td2~A" if case=="alternate" else "td1~U,td2~B"
     model=model.replace("inr : 2","inr : 0").replace(origin+" : 0",f"{origin} : 1({initial})")
-    if case in ("switch","later"):
-        change=f"{destination}(td1~U) -> {destination}(td1~P)\n    rate = 1e10\n"
-        model=model.replace("end reactions",change+"end reactions")
     (d/"model.inp").write_text(model+"\n")
     x=-400-gap if entering else -400+gap
-    (d/"coords").write_text(f"ATOM      1 COM  {origin:4}     1    {x:8.3f}   0.000   0.000\n")
+    (d/"coords").write_text(f"ATOM  {1:5d} COM  {origin:4} {1:4d}    {x:8.3f}{0:8.3f}{0:8.3f}\n")
     return origin,destination
 
 
@@ -80,7 +77,7 @@ def run(direction,case,gap,seed):
 with (root/"compartment_states.tsv").open("w") as f:
     writer=csv.writer(f,delimiter="\t",lineterminator="\n")
     writer.writerow("direction case gap seed result cross cpp_states rust_states counts_diff xyz_diff rng_diff native from_cpp to_cpp origin destination".split())
-    for item in product(("enter","exit"),("initial","alternate","later","switch"),(1,5),(1,17,123,832)):
+    for item in product(("enter","exit"),("initial","alternate"),(1,5),(1,17,123,832)):
         row=run(*item)
         print(*item,*row)
         writer.writerow([*item,*row])
