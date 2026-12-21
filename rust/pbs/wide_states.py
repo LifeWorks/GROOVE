@@ -87,14 +87,15 @@ def run(n,case,seed):
             hashlib.sha256((d/"rs/restart.rsdat").read_bytes()).hexdigest()]
 
 
-with (root/"wide_states.tsv").open("w") as f:
-    writer=csv.writer(f,delimiter="\t",lineterminator="\n")
-    writer.writerow("sites case seed result labels counts xyz rng native from_cpp to_cpp bonds activated restart_sha".split())
-    passed=0
-    for item in product((3,4,7),cases,(1,17,123,832)):
-        row=run(*item)
-        print(*item,*row[:-1])
-        writer.writerow([*item,*row])
-        f.flush()
-        passed+=row[0]=="same"
-    assert passed==108,passed
+if __name__=="__main__":
+    with (root/"wide_states.tsv").open("w") as f:
+        writer=csv.writer(f,delimiter="\t",lineterminator="\n")
+        writer.writerow("sites case seed result labels counts xyz rng native from_cpp to_cpp bonds activated restart_sha".split())
+        passed=0
+        for item in product((3,4,7),cases,(1,17,123,832)):
+            row=run(*item)
+            print(*item,*row[:-1])
+            writer.writerow([*item,*row])
+            f.flush()
+            passed+=row[0]=="same"
+        assert passed==108,passed
