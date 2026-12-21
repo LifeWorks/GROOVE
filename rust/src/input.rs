@@ -1083,10 +1083,9 @@ impl Model {
                         || t.planar
                         || !t.sites[0].states.is_empty()
                         || (t.fiber && t.d != [t.d[0], 0., 0.])
-                })
-                || (templates.iter().any(|t| !t.fiber) && templates.iter().any(|t| t.copies != 1)))
+                }))
         {
-            return Err("fiber support requires two populated stateless point types (one each for mixed bulk/fiber) and one reversible rule in a box".into());
+            return Err("fiber support requires two populated stateless point types and one reversible rule in a box".into());
         }
         let explicit =
             possible_plane && templates[0].planar && templates[0].sites[0].offset[2] > 0.;

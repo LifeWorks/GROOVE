@@ -156,3 +156,69 @@ fn fiber_many_splits() {
         }
     }
 }
+
+#[test]
+fn fiber_mixed_competition_restarts() {
+    let dir = Temp::new();
+    let root = Path::new("tests/fixtures/fiber");
+    let input = dir.0.join("mixed.inp");
+    let coords = dir.0.join("coords");
+    let native = dir.0.join("state.rsdat");
+    let positions = fs::read_to_string(root.join("contact.txt")).unwrap();
+    for first in ["A", "R"] {
+        let fixture = root.join(format!("bulk-{first}"));
+        for name in ["A.mol", "R.mol"] {
+            fs::copy(fixture.join(name), dir.0.join(name)).unwrap();
+        }
+        let template = fs::read_to_string(fixture.join("release.inp")).unwrap();
+        for (a, b) in [
+            (&[-2, 2][..], &[0][..]),
+            (&[0], &[-2, 2]),
+            (&[-3, 1], &[-1, 3]),
+            (&[-7, -3, 1, 5], &[-5, -1, 3, 7]),
+        ] {
+            let text = template
+                .replace("A : 1", &format!("A : {}", a.len()))
+                .replace("R : 1", &format!("R : {}", b.len()));
+            fs::write(&input, text).unwrap();
+            let mut rows = String::new();
+            for (line, group) in positions.lines().zip([a, b]) {
+                for x in group {
+                    rows.push_str(&format!(
+                        "{}{:8.3}{}\n",
+                        &line[..30],
+                        *x as f64,
+                        &line[38..]
+                    ));
+                }
+            }
+            fs::write(&coords, rows).unwrap();
+            let model = Model::load(&input).unwrap();
+            for seed in [1, 17, 123, 832] {
+                let mut sim = Simulation::with_coordinates(&model, seed, &coords).unwrap();
+                for step in 1..=64 {
+                    sim.step().unwrap();
+                    let saved = sim.snapshot();
+                    fs::write(&native, &saved).unwrap();
+                    // Restoring also rechecks the free geometry, history and bond graph.
+                    let mut resumed = Simulation::restore(&model, &native).unwrap_or_else(|e| {
+                        panic!("{first} {a:?} {b:?} seed={seed} step={step}: {e}")
+                    });
+                    assert_eq!(resumed.snapshot(), saved);
+                    if step < 64 {
+                        let mut direct = sim.clone();
+                        direct.step().unwrap();
+                        resumed.step().unwrap();
+                        assert_eq!(resumed.snapshot(), direct.snapshot());
+                    }
+                    if first == "A" && a.len() == 4 && seed == 17 && step == 2 {
+                        assert_eq!(sim.links().count(), 0, "precision shift canceled releases");
+                    }
+                    if first == "A" && a == [-2, 2] && seed == 17 && step == 2 {
+                        assert_eq!(sim.links().count(), 1, "conflicting release must roll back");
+                    }
+                }
+            }
+        }
+    }
+}

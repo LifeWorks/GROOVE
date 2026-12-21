@@ -22,6 +22,7 @@ mod gsl;
 mod implicit;
 mod input;
 mod legacy;
+pub mod legacy_wire;
 mod math;
 mod output;
 mod pair;

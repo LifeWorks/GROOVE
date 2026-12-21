@@ -605,3 +605,235 @@ fn eight_series_from_legacy_time_table() {
         "Time (s),MABM,AB,AM,BM,A,B,ABM,M\n0,11,12,13,14,15,16,17,18\n1,0,0,0,0,0,0,0,0\n"
     );
 }
+
+#[test]
+fn mpi_wire_captures_distinguish_local_and_external_bonds() {
+    let dir = Temp::new();
+    for (name, capture) in [
+        ("pair", "1-Left-20"),
+        ("partial", "0-Right-20"),
+        ("repeat", "0-Right-21"),
+        ("conflict", "0-Right-22"),
+    ] {
+        fs::copy(
+            format!("tests/fixtures/mpi_wire/wire-{capture}.bin"),
+            dir.0.join(name),
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        ok(&dir, &["mpi-wire", "--topology", "pair", "partial"]),
+        "bytes\tmolecules\tsites\tcomplexes\tmembers\tbonds\texternal_members\texternal_sites\tlipid_sites\tfile\n\
+         24879\t62\t62\t61\t62\t1\t0\t0\t0\tpair\n\
+         24320\t60\t60\t60\t61\t0\t1\t1\t0\tpartial\n"
+    );
+    assert_eq!(
+        ok(&dir, &["mpi-wire", "repeat", "conflict"]),
+        "bytes\tmolecules\tsites\tcomplexes\tmembers\tfile\n\
+         26345\t65\t65\t65\t66\trepeat\n25280\t63\t63\t62\t63\tconflict\n"
+    );
+    for (file, reason) in [
+        ("repeat", "repeated complex member 227"),
+        ("conflict", "inconsistent partner for molecule 203 site 0"),
+    ] {
+        let result = read(&dir, &["mpi-wire", "--topology", file]);
+        assert!(!result.status.success());
+        let error = String::from_utf8(result.stderr).unwrap();
+        assert!(error.contains(file) && error.contains(reason), "{error}");
+    }
+    bad(&dir, &["mpi-wire", "--topology"]);
+    bad(&dir, &["mpi-wire", "--merge", "partial"]);
+    let merged = ok(&dir, &["mpi-wire", "--merge", "pair", "partial"]);
+    assert!(merged.contains("\t62\t61\t1\tpair\n"));
+    assert!(merged.ends_with("\t63\t62\t1\tpartial\n"));
+}
+
+#[test]
+fn mpi_wire_resolves_sites_in_message_order() {
+    use nerdss_rs::legacy_wire::{Complex, Interface, Member, Message, Molecule, Partner};
+    let site = |partner_id, partner_site| Interface {
+        bound: partner_id != -1,
+        partner_id,
+        partner_site,
+        ..Default::default()
+    };
+    let mut message = Message {
+        molecules: vec![
+            Molecule {
+                id: 8,
+                complex_index: 70,
+                sites: vec![site(-1, -1), site(0, 0), site(-3, 0)],
+                ..Default::default()
+            },
+            Molecule {
+                id: 0,
+                complex_index: 70,
+                sites: vec![site(8, 1), site(101, 2)],
+                ..Default::default()
+            },
+        ],
+        complexes: vec![Complex {
+            id: 70,
+            members: vec![0, 101, 8],
+            ..Default::default()
+        }],
+    };
+    let before = message.encode().unwrap();
+    let graph = message.topology().unwrap();
+    assert_eq!(graph.complex_by_molecule, [0, 0]);
+    assert_eq!(
+        graph.members[0],
+        [
+            Member::Present(1),
+            Member::External(101),
+            Member::Present(0)
+        ]
+    );
+    assert_eq!(
+        graph.partners[0],
+        [
+            Partner::Free,
+            Partner::Explicit {
+                molecule: Member::Present(1),
+                site: 0
+            },
+            Partner::ImplicitLipid,
+        ]
+    );
+    assert_eq!(
+        graph.partners[1],
+        [
+            Partner::Explicit {
+                molecule: Member::Present(0),
+                site: 1
+            },
+            Partner::Explicit {
+                molecule: Member::External(101),
+                site: 2
+            },
+        ]
+    );
+    assert_eq!(message.encode().unwrap(), before);
+    message.molecules[1].sites[1] = site(-1, -1);
+    assert!(message
+        .topology()
+        .unwrap_err()
+        .contains("disconnected complex"));
+    message.molecules[1].sites[1] = site(101, 2);
+    message.molecules[0].sites[0] = site(101, 2);
+    assert!(message.topology().is_err());
+    message.molecules[0].sites[0] = site(-1, -1);
+    message.molecules[1].sites[0].partner_site = 0;
+    assert!(message.topology().is_err());
+    message.molecules[1].sites[0].partner_site = 1;
+    message.molecules[1].complex_index = 0;
+    assert!(message.topology().is_err());
+}
+
+#[test]
+fn mpi_wire_receiver_reconciles_partial_dimers_atomically() {
+    use nerdss_rs::legacy_wire::{Member, Message, Neighborhood, Partner};
+    let load = |name: &str| {
+        let path = format!("tests/fixtures/mpi_wire/wire-{name}.bin");
+        Message::decode(&fs::read(path).unwrap()).unwrap()
+    };
+    let pair = load("1-Left-20");
+    let partial = load("0-Right-20");
+    let mut view = Neighborhood::default();
+    assert!(view
+        .apply(&partial)
+        .unwrap_err()
+        .contains("missing resident molecule 0"));
+    assert!(view.molecules().is_empty());
+    view.apply(&pair).unwrap();
+    let slot = |id| view.molecules().iter().position(|m| m.id == id).unwrap();
+    let (zero, other) = (slot(0), slot(203));
+    view.apply(&partial).unwrap();
+    assert_eq!(view.molecules()[zero].id, 0);
+    assert_eq!(view.molecules()[other].id, 203);
+    assert_eq!(
+        view.topology().partners[other][0],
+        Partner::Explicit {
+            molecule: Member::Present(zero),
+            site: 0
+        }
+    );
+    let saved = view.clone();
+    for name in ["0-Right-21", "0-Right-22"] {
+        assert!(view.apply(&load(name)).is_err());
+        assert_eq!(view.topology(), saved.topology());
+        assert_eq!(view.molecules(), saved.molecules());
+    }
+    let mut inconsistent = partial.clone();
+    inconsistent
+        .molecules
+        .iter_mut()
+        .find(|m| m.id == 203)
+        .unwrap()
+        .sites[0]
+        .partner_site = 1;
+    assert!(inconsistent.topology().is_ok());
+    assert!(view.apply(&inconsistent).is_err());
+    assert_eq!(view.topology(), saved.topology());
+    view.retain_complexes(|group| group.id == 0).unwrap();
+    assert_eq!(view.molecules().len(), 2);
+    assert_eq!(view.topology().complex_by_molecule, [0, 0]);
+    view.apply(&Message::default()).unwrap();
+    assert_eq!(view.complexes().len(), 1);
+    view.retain_complexes(|_| false).unwrap();
+    assert!(view.molecules().is_empty());
+}
+
+#[test]
+fn mpi_wire_receiver_handles_join_split_and_slot_reuse() {
+    use nerdss_rs::legacy_wire::{Complex, Interface, Member, Message, Molecule, Neighborhood};
+    let singles = Message {
+        molecules: [20, 21, 22]
+            .map(|id| Molecule {
+                id,
+                complex_index: id,
+                sites: vec![Interface {
+                    partner_id: -1,
+                    ..Default::default()
+                }],
+                ..Default::default()
+            })
+            .to_vec(),
+        complexes: [20, 21, 22]
+            .map(|id| Complex {
+                id,
+                members: vec![id],
+                ..Default::default()
+            })
+            .to_vec(),
+    };
+    let mut join = singles.clone();
+    join.molecules.pop();
+    join.molecules.reverse();
+    for m in &mut join.molecules {
+        m.complex_index = 20;
+        m.sites[0].bound = true;
+        m.sites[0].partner_id = 41 - m.id;
+    }
+    join.complexes.truncate(1);
+    join.complexes[0].members.push(21);
+    let mut view = Neighborhood::default();
+    view.apply(&singles).unwrap();
+    view.apply(&join).unwrap();
+    view.apply(&join).unwrap();
+    assert_eq!(view.topology().complex_by_molecule, [0, 0, 1]);
+    assert_eq!(
+        view.topology().members[0],
+        [Member::Present(0), Member::Present(1)]
+    );
+    let mut truncated = singles.clone();
+    truncated.molecules.truncate(1);
+    truncated.complexes.truncate(1);
+    assert!(view.apply(&truncated).is_err());
+    assert_eq!(view.complexes().len(), 2);
+    view.apply(&singles).unwrap();
+    assert_eq!(view.topology().complex_by_molecule, [0, 2, 1]);
+    view.retain_complexes(|g| g.id != 20).unwrap();
+    assert_eq!(view.molecules()[0].id, 21);
+    assert_eq!(view.topology().members[1], [Member::Present(0)]);
+}

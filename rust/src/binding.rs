@@ -308,12 +308,17 @@ impl Simulation<'_> {
             // If the numerical nudge creates an overlap, leave this point
             // at contact. The sweep still rejects any genuine conflict.
             let sigma = rule.kernel.radius();
-            let blocked = matches!(rule.kernel, crate::pair::Kernel::Fiber(_))
+            let center = self.particles[a].center;
+            let shifted = [x + dx, center[1], center[2]];
+            let axial = [a, b]
+                .iter()
+                .any(|&k| self.model.templates[self.particles[k].kind].fiber);
+            let blocked = axial
                 && self.particles.iter().enumerate().any(|(other, p)| {
                     other != b
                         && p.kind == self.particles[b].kind
-                        && (x - p.center[0]).abs() >= sigma * (1. - 1e-10)
-                        && (x + dx - p.center[0]).abs() < sigma
+                        && distance(center, p.center) >= sigma * (1. - 1e-10)
+                        && distance(shifted, p.center) < sigma
                 });
             let point = &mut trial.particles[a];
             point.center[0] = if blocked {

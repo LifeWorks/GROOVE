@@ -1,0 +1,44 @@
+#!/bin/bash
+#PBS -N groove-replay
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+capture="$root/${CAPTURE_JOB:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+git rev-parse HEAD
+test "$(tail -1 "$capture/job.log")" = exit=0
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/mpi_wire_replay.pbs rust/tests/data.rs "$run/source"
+cp -R --parents rust/src rust/tests/common rust/tests/fixtures/mpi_wire "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo test -j2 --locked --offline --test data mpi_wire -- --test-threads=1
+sha256sum --quiet -c "$run/manifest.sha256"
+cd "$capture"
+reader="$run/cargo/debug/nerdss-data"
+for ranks in 2 4; do
+    for ((from=0;from<ranks;from++)); do
+        for side in Left Right; do
+            if [[ $side == Left && $from == 0 || $side == Right && $from == $((ranks-1)) ]]; then
+                continue
+            fi
+            files=(rank"$ranks"/wire-"$from"-"$side"-{0..39}.bin)
+            # Each stream starts empty. Repeat the last send to check idempotence.
+            "$reader" mpi-wire --merge "${files[@]}" "${files[39]}" >"$run/$ranks-$from-$side.tsv"
+        done
+    done
+done
+awk -F '\t' '
+FNR==1 {groups++; last=0; next}
+NF!=9 || $2!=$3 || $2!=$4 || $2!=$5 || $6!=$7 || $8!=0 || $6<last || $6<$2 || $6>last+$2 {exit 1}
+FNR==42 {if ($0!=prev) exit 1; print FILENAME,last; repeated++; next}
+{n++; total+=$2; last=$6; prev=$0}
+END {print groups,n,total,repeated; if (groups!=8 || repeated!=8 || n!=320 || total!=16752) exit 1}
+' "$run"/*.tsv

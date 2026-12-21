@@ -14,8 +14,12 @@ cases = {"double":([-81.,79.],[-79.,81.]), "triple":([-2.,2.],[0.]),
          "dense":([-7.,-3.,1.,5.],[-5.,-1.,3.,7.])}
 
 
-mixed=os.environ.get("MIXED")=="1"
-if mixed:
+mode=os.environ.get("MIXED","0")
+assert mode in ("0", "1", "many")
+mixed=mode!="0"
+if mode=="many":
+    cases={f"{kind}-{label}":coords for kind in ("A","R") for label,coords in cases.items()}
+elif mixed:
     cases={f"{type_}-{label}":(type_,xyz) for type_ in ("A","R") for label,xyz in [
         ("axis", (2.,0.,0.)), ("normal",(0.,0.,2.)), ("diagonal",(1.2,1.6,0.)),
         ("apart",(2.,2.,2.))]}
@@ -69,17 +73,19 @@ def validate_positions(directory,step,n):
 def compare(case,model,seed):
     d=root/f"{case}-{model}-{seed}"
     d.mkdir()
-    a,b=([0],[0]) if mixed else cases[case]
+    a,b=([0],[0]) if mode=="1" else cases[case]
     for file in ["A.mol","R.mol"]:
         shutil.copy(fixture/file,d)
     text = (fixture/(model+".inp")).read_text()
     text = text.replace("A : 1",f"A : {len(a)}").replace("R : 1",f"R : {len(b)}")
     (d/"model.inp").write_text(text)
     if mixed:
-        kind,xyz=cases[case]
+        kind=case[0]
         bulk="R" if kind=="A" else "A"
         mol=d/(bulk+".mol")
         mol.write_text(mol.read_text().replace("20.0,0.0,0.0","20.0,20.0,20.0").replace("isPromoter = true","isPromoter = false"))
+    if mode=="1":
+        _,xyz=cases[case]
         coords=[]
         for line in (fixture/"contact.txt").read_text().splitlines():
             p=xyz if line[17:21].strip()==bulk else (0.,0.,0.)
@@ -92,7 +98,7 @@ def compare(case,model,seed):
     for label,cmd in (("cpp",[cpp,*args]),("rust",[rust,*args,"--serial-neighbors","--out","rs"])):
         with (d/(label+".log")).open("w") as f:
             try:
-                result=subprocess.run(cmd,cwd=d,stdout=f,stderr=f,timeout=30)
+                result=subprocess.run(cmd,cwd=d,stdout=f,stderr=f,timeout=120)
             except subprocess.TimeoutExpired:
                 return [end,label+"-timeout","-","-","-","-"]
             if result.returncode:

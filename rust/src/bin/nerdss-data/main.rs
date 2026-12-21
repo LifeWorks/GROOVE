@@ -14,6 +14,7 @@ use std::{
 const HELP: &str = "nerdss-data counts [--column NAME]... FILE...
 nerdss-data histogram [--composition [LABEL:]TYPE=N[,TYPE=N...]]... FILE...
 nerdss-data clusters --type TYPE FILE...
+nerdss-data mpi-wire [--topology|--merge] CAPTURE.bin [MORE...]
 nerdss-data xyz TRAJECTORY
 nerdss-data xyz-pdb --model INPUT --step ITER TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
@@ -72,6 +73,7 @@ fn run() -> Result<()> {
     match mode.as_str() {
         "-h" | "--help" => writeln!(out, "{HELP}")?,
         "counts" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
+        "mpi-wire" => mpi_wire(args, &mut out)?,
         "join" => join::run(args, &mut out)?,
         "xyz" | "xyz-pdb" | "centers" | "merge-cif" => coordinates::run(mode, args, &mut out)?,
         _ => return Err(HELP.into()),
@@ -86,4 +88,89 @@ fn main() -> ExitCode {
     } else {
         ExitCode::SUCCESS
     }
+}
+
+fn mpi_wire(args: &[String], out: &mut impl Write) -> Result<()> {
+    use nerdss_rs::legacy_wire::{Member, Message, Neighborhood, Partner};
+    let mode = args.first().map(String::as_str);
+    let merge = mode == Some("--merge");
+    let topology = mode == Some("--topology");
+    let paths = &args[usize::from(topology || merge)..];
+    let mut resident = Neighborhood::default();
+    if paths.is_empty() {
+        return Err("missing C++ neighbor message".into());
+    }
+    write!(out, "bytes\tmolecules\tsites\tcomplexes\tmembers")?;
+    if merge {
+        write!(
+            out,
+            "\tresident_molecules\tresident_complexes\tresident_bonds"
+        )?;
+    } else if topology {
+        write!(
+            out,
+            "\tbonds\texternal_members\texternal_sites\tlipid_sites"
+        )?;
+    }
+    writeln!(out, "\tfile")?;
+    for path in paths {
+        let data = fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+        let message = Message::decode(&data).map_err(|e| format!("{path}: {e}"))?;
+        if message.encode()? != data {
+            return Err(format!("wire encoding differs: {path}").into());
+        }
+        let sites: usize = message.molecules.iter().map(|m| m.sites.len()).sum();
+        let members: usize = message.complexes.iter().map(|g| g.members.len()).sum();
+        let mut row = format!(
+            "{}\t{}\t{sites}\t{}\t{members}",
+            data.len(),
+            message.molecules.len(),
+            message.complexes.len()
+        );
+        if merge {
+            resident
+                .apply(&message)
+                .map_err(|e| format!("{path}: {e}"))?;
+            let endpoints = resident
+                .topology()
+                .partners
+                .iter()
+                .flatten()
+                .filter(|partner| matches!(partner, Partner::Explicit { .. }))
+                .count();
+            row.push_str(&format!(
+                "\t{}\t{}\t{}",
+                resident.molecules().len(),
+                resident.complexes().len(),
+                endpoints / 2
+            ));
+        } else if topology {
+            let graph = message.topology().map_err(|e| format!("{path}: {e}"))?;
+            let absent = graph
+                .members
+                .iter()
+                .flatten()
+                .filter(|m| matches!(m, Member::External(_)))
+                .count();
+            let (mut local, mut external, mut lipid) = (0usize, 0usize, 0usize);
+            for partner in graph.partners.iter().flatten() {
+                match partner {
+                    Partner::Free => (),
+                    Partner::ImplicitLipid => lipid += 1,
+                    Partner::Explicit {
+                        molecule: Member::External(_),
+                        ..
+                    } => external += 1,
+                    Partner::Explicit {
+                        molecule: Member::Present(_),
+                        ..
+                    } => local += 1,
+                }
+            }
+            // Each reciprocal bond has two transmitted endpoints.
+            row.push_str(&format!("\t{}\t{absent}\t{external}\t{lipid}", local / 2));
+        }
+        writeln!(out, "{row}\t{path}")?;
+    }
+    Ok(())
 }

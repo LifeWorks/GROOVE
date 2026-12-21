@@ -75,10 +75,16 @@ def compare(case):
     text = model.read_text()
     for p in model.parent.glob("*.mol"):
         shutil.copy(p, base)
-    if i in ("fiber-chain","fiber-dense","fiber-double"):
+    shape = i
+    if i.startswith("fiber-multi-"):
+        _, _, promoter, name = i.split("-")
+        shape = "fiber-" + name
+        bulk = base / ("R.mol" if promoter == "A" else "A.mol")
+        shutil.copy(model.parent / ("bulk-" + promoter) / bulk.name, bulk)
+    if shape in ("fiber-chain","fiber-dense","fiber-double"):
         x = {"fiber-chain":([-3,1],[-1,3]),
              "fiber-dense":([-7,-3,1,5],[-5,-1,3,7]),
-             "fiber-double":([-81,79],[-79,81])}[i]
+             "fiber-double":([-81,79],[-79,81])}[shape]
         text = text.replace("A : 1",f"A : {len(x[0])}").replace("R : 1",f"R : {len(x[1])}")
         positions = "".join(f"{line[:30]}{v:8.3f}{line[38:]}\n"
                             for line,group in zip(coords_file.read_text().splitlines(),x) for v in group)
@@ -180,6 +186,10 @@ def main():
         cases = [("fiber-"+name, "4", Path("rust/tests/fixtures/fiber/release.inp"),seed,t,64)
                  for name in ("double","chain","dense") for seed in (1,17,123,832)
                  for t in (1,2,7,9,32)]
+    if sys.argv[1]=="mixed-many":
+        cases = [(f"fiber-multi-{kind}-{name}", "4", Path("rust/tests/fixtures/fiber/988.19.inp"),seed,t,20)
+                 for kind in ("A","R") for name in ("double","chain","dense")
+                 for seed in (1,17,123,832) for t in (1,2,10)]
     with ThreadPoolExecutor(4) as pool, (root/"late.tsv").open("w") as out:
         table = csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow("model version seed split end live path status xyz rng axes changed max_nm ids".split())
@@ -191,14 +201,14 @@ def main():
             print(rows[0][:6], [r[6:10] for r in rows])
 
 
-    if len(results) != (160 if fiber else 128 if mixed else 240 if many else 108) or any(
+    if len(results) != 4 * len(cases) or any(
         r[7:10] != [0, 1, 1] or r[12] == "-" or r[12] > 1e-8
         or (r[1] == "18" and r[13] != 1) for r in results
     ):
         raise SystemExit("exchange mismatch, inspect late.tsv")
-    if not (fiber or mixed or many) and not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
+    if sys.argv[1] == "compare" and not any(r[0]=="empty" and r[5]==0 and r[10]>0 for r in results):
         raise SystemExit("missing repopulation control")
 
 
 if __name__ == "__main__":
-    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main,"many":main}[sys.argv[1]]()
+    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main, "many":main, "mixed-many":main}[sys.argv[1]]()
