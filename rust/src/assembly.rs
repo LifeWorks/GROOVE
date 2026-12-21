@@ -22,6 +22,8 @@ pub(crate) enum Association<'a> {
 }
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    // Sampling order for whole two-site monomers, independent of storage order.
+    pub monomers: Vec<ParticleId>,
     // Links originally closed without projection and still present after
     // a different edge of the ring was released.
     pub opened: BTreeSet<Key>,
@@ -483,6 +485,13 @@ impl Simulation<'_> {
             self.complexes = new;
             dissociated.extend([a.particle, b.particle]);
             let ordered = rule.order(self, [a, b]);
+            if self.model.rules.body_sink.is_some() {
+                for end in ordered {
+                    if !self.complexes.linked(end.particle) {
+                        self.sites.monomers.push(end.particle);
+                    }
+                }
+            }
             self.log_change(Action::Break, ordered);
             if let Some(change) = &rule.switch_on_release {
                 if self.rng.uniform() < change.chance {
@@ -961,6 +970,7 @@ impl Simulation<'_> {
             let mut next = self.clone();
             let old = next.update_population(rule)?;
             next.propagate_sites(rule, old, search)?;
+            next.sites.monomers.retain(|&id| !next.complexes.linked(id));
             *self = next;
             return Ok(());
         }
@@ -988,7 +998,8 @@ impl Simulation<'_> {
         // A switch consumes the motion proposal only. The new state can
         // bind immediately. Another member can still move the whole body.
         if !trial.model.rules.changes.is_empty() {
-            for i in 0..trial.population() {
+            // New bodies have already taken their placement step (#104).
+            for i in 0..existing {
                 let p = &trial.particles[i];
                 if dissociated.contains(&p.id) {
                     continue;

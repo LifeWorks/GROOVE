@@ -9706,3 +9706,49 @@ fn two_site_sources_and_state_selective_free_removal() {
         assert!(Model::load(tmp.input()).is_err());
     }
 }
+
+#[test]
+fn dimer_release_orders_the_two_site_removal_pool() {
+    let tmp = Temp::case("homoTrimer");
+    let mol = tmp.0.join("A.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = c~U~P\nstate = q~U~P\n",
+    )
+    .unwrap();
+    let input = fs::read_to_string("tests/fixtures/sites/homoTrimer-cycle.inp")
+        .unwrap()
+        .replace("A : 2", "A : 2(c~U,q~U)")
+        .replace("A(c)", "A(c~U)")
+        .replace("A(c!1)", "A(c~U!1)")
+        .replace("A(q)", "A(q~U)")
+        .replace("A(q!1)", "A(q~U!1)")
+        .replace(
+            "end reactions",
+            "A(c~U) -> A(c~P)\n rate = 0\n A(c~U,q~U) -> 0\n rate = 2e5\nend reactions",
+        );
+    fs::write(tmp.input(), input).unwrap();
+    let model = Model::load(tmp.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut run =
+        Simulation::with_coordinates(&model, 832, "tests/fixtures/sites/homoTrimer-cycle.txt")
+            .unwrap();
+    run.step().unwrap();
+    assert_eq!(run.complex_count(), 1);
+    run.step().unwrap();
+    let snapshot = run.snapshot();
+    assert!(snapshot.starts_with("NERDSS-RS 24 "));
+    assert!(snapshot.ends_with("2\n1\n0\n"));
+    fs::write(tmp.0.join("saved"), snapshot).unwrap();
+    let mut resumed = Simulation::restore(&model, tmp.0.join("saved")).unwrap();
+    for _ in 2..10 {
+        run.step().unwrap();
+        resumed.step().unwrap();
+        assert_eq!(resumed.snapshot(), run.snapshot());
+    }
+    let (_, center) = run.particle_centers().next().unwrap();
+    assert_eq!(run.population(), 1);
+    assert!((center[0] + 3.772534).abs() < 0.000001);
+}

@@ -235,6 +235,12 @@ impl<'a> Simulation<'a> {
             }
             if self.model.before_add.is_some() && self.model.reservoir().is_some() {
                 11
+            } else if self.model.rules.body_sink.is_some() {
+                writeln!(body, "{}", self.sites.monomers.len()).unwrap();
+                for id in &self.sites.monomers {
+                    writeln!(body, "{}", id.0).unwrap();
+                }
+                24
             } else if self.model.bulk_population() {
                 18
             } else if self.model.compartment.is_some() {
@@ -374,7 +380,11 @@ impl<'a> Simulation<'a> {
                 }
             }
         }
-        if (version == "NERDSS-RS 18") != model.bulk_population() {
+        let ordered_sink = version == "NERDSS-RS 24";
+        if ordered_sink && model.rules.body_sink.is_none() {
+            return Err("unexpected two-site removal pool".into());
+        }
+        if (ordered_sink || version == "NERDSS-RS 18") != model.bulk_population() {
             return Err("incompatible bulk population checkpoint".into());
         }
         let version = if model.bulk_population() {
@@ -901,6 +911,30 @@ impl<'a> Simulation<'a> {
                     if !sim.sites.opened.insert([a, b]) {
                         return Err("duplicate former ring edge".into());
                     }
+                }
+            }
+            if model.rules.body_sink.is_some() {
+                let mut expected: std::collections::BTreeSet<_> = sim
+                    .particles
+                    .iter()
+                    .filter(|p| iteration > 0 && !sim.complexes.linked(p.id))
+                    .map(|p| p.id)
+                    .collect();
+                if ordered_sink {
+                    let n: usize = tokens.get()?;
+                    if n != expected.len() {
+                        return Err("wrong monomer pool count".into());
+                    }
+                    for _ in 0..n {
+                        let id = ParticleId(tokens.get()?);
+                        if !expected.remove(&id) {
+                            return Err("unexpected monomer in removal pool".into());
+                        }
+                        sim.sites.monomers.push(id);
+                    }
+                } else {
+                    // Earlier v18 two-site runs sampled in storage order.
+                    sim.sites.monomers.extend(expected);
                 }
             }
             // Validate contact geometry once the component clocks are available.

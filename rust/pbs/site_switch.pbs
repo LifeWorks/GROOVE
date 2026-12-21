@@ -17,7 +17,16 @@ echo "Testing $rev"
 ref="$PWD/target/pbs/${REFERENCE_JOB:?supply a successful fiber_many job}"
 grep -qx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
-if [[ ${REBUILD_RELEASE:-0} == 1 ]]; then
+if [[ ${STATE_REFERENCE:-0} == 1 ]]; then
+    [[ "$SUITE" == state_population ]]
+    cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+    cp -a "$ref/reference" "$run/reference"
+    git show "$rev:rust/pbs/state_reference.py" >"$run/state_reference.py"
+    python3 -B "$run/state_reference.py" "$run/reference"
+    (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+    cp "$run/reference/bin/nerdss" "$run/cpp"
+    sha256sum "$run/reference/src/reactions/"{initialize_molecule_after_reaction,check_for_unimolecular_reactions_population}.cpp
+elif [[ ${REBUILD_RELEASE:-0} == 1 ]]; then
     unit=src/reactions/check_for_unimolecular_reactions_population.cpp
     grep -F "  $ref/reference/$unit" "$ref/job.log" | sha256sum -c -
     cmp "$ref/cpp" "$ref/reference/bin/nerdss"

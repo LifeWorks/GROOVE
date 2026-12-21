@@ -45,21 +45,32 @@ impl Simulation<'_> {
 
         let mut remove = BTreeSet::new();
         if let Some(&(_, probability)) = self.model.rules.removal.first() {
-            let pool: Vec<_> = self
-                .particles
-                .iter()
-                .enumerate()
-                .filter(|(i, p)| {
-                    (!surface || !self.sites.attached[*i])
-                        && !self.complexes.linked(p.id)
-                        && self.model.rules.body_sink.is_none_or(|states| {
-                            states.iter().zip(&p.states).all(|(expected, actual)| {
+            let pool: Vec<_> = if let Some(states) = self.model.rules.body_sink {
+                if self.iteration == 0 {
+                    self.sites.monomers = self.particles.iter().map(|p| p.id).collect();
+                }
+                self.sites
+                    .monomers
+                    .iter()
+                    .map(|&id| self.slot(id))
+                    .filter(|&i| {
+                        let p = &self.particles[i];
+                        !self.complexes.linked(p.id)
+                            && states.iter().zip(&p.states).all(|(expected, actual)| {
                                 expected.is_none_or(|value| value == *actual)
                             })
-                        })
-                })
-                .map(|(i, _)| i)
-                .collect();
+                    })
+                    .collect()
+            } else {
+                self.particles
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, p)| {
+                        (!surface || !self.sites.attached[*i]) && !self.complexes.linked(p.id)
+                    })
+                    .map(|(i, _)| i)
+                    .collect()
+            };
             let n = self.rng.binomial(pool.len(), probability);
             while remove.len() < n {
                 let slot = pool[(self.rng.uniform() * pool.len() as f64) as usize];
@@ -68,6 +79,7 @@ impl Simulation<'_> {
         }
         if !remove.is_empty() {
             let ids: BTreeSet<_> = remove.iter().map(|&i| self.particles[i].id).collect();
+            self.sites.monomers.retain(|id| !ids.contains(id));
             self.sites
                 .released
                 .retain(|pair, _| !pair.iter().any(|id| ids.contains(id)));
@@ -118,6 +130,9 @@ impl Simulation<'_> {
                 }
                 if !placed {
                     return Err("unable to place a new rigid body".into());
+                }
+                if self.model.rules.body_sink.is_some() {
+                    self.sites.monomers.push(id);
                 }
                 if self.model.reservoir().is_some() {
                     self.sites.attached.push(false);
