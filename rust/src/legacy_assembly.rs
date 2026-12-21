@@ -145,7 +145,7 @@ impl Model {
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
         let bulk =
             !a.local && self.wide_sites() && (!self.changing_assembly() || self.bulk_population());
-        let transmission = self.compartment.is_some() && layout == (2, 7);
+        let transmission = self.compartment.is_some() && layout.0 == 2;
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
             || (self.sphere_radius().is_some() && !self.rotating_sphere())

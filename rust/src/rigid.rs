@@ -113,6 +113,36 @@ pub(crate) fn move_component(
         }
         return Ok(());
     }
+    if let Some(c) = compartment.filter(|_| indices.len() > 1) {
+        // The outer box and inner sphere both constrain an exterior
+        // cluster. Reflect the deepest center and apply its translation
+        // to every member. Reject a pose that fails either boundary.
+        let mut group: Vec<_> = indices.iter().map(|&i| particles[i].clone()).collect();
+        let slots: Vec<_> = (0..group.len()).collect();
+        if !apply(&mut group, &slots, center, model.size, translation, angles)? {
+            return Ok(());
+        }
+        if let Some(inner) = group
+            .iter()
+            .map(|p| p.center)
+            .filter(|&x| !c.accepts(0, x))
+            .min_by(|a, b| crate::sphere::length(*a).total_cmp(&crate::sphere::length(*b)))
+        {
+            let Some(mirrored) = c.mirror(inner) else {
+                return Ok(());
+            };
+            for p in &mut group {
+                p.center = std::array::from_fn(|k| p.center[k] + (mirrored[k] - inner[k]));
+                if !c.accepts(0, p.center) || !p.inside(model.size) {
+                    return Ok(());
+                }
+            }
+        }
+        for (&i, p) in indices.iter().zip(group) {
+            particles[i] = p;
+        }
+        return Ok(());
+    }
     apply(particles, indices, center, model.size, translation, angles)?;
     if let Some(c) = compartment {
         let p = &mut particles[indices[0]];
@@ -183,6 +213,38 @@ pub(crate) fn apply(
 mod tests {
     use super::*;
     use crate::ParticleId;
+    #[test]
+    fn exterior_compartment_reflects_all_members_or_rejects_the_pose() {
+        let model = Model::load("../sample_inputs/compartment/clath_compartment.inp").unwrap();
+        let body = |id, x| Particle {
+            id: ParticleId(id),
+            kind: 0,
+            center: [x, 0., 0.],
+            offsets: model.templates[0].sites.iter().map(|s| s.offset).collect(),
+            states: vec![0; model.templates[0].sites.len()],
+        };
+        // The second member penetrates the sphere by 3 nm. Both centers
+        // must be shifted by 6 nm, preserving their relative placement.
+        for (outer, expected) in [(430., [431., 403.]), (475., [475., 402.])] {
+            let mut group = [body(0, outer), body(1, 402.)];
+            let original = group.clone();
+            move_component(
+                &model,
+                &mut group,
+                &[0, 1],
+                [(outer + 402.) / 2., 0., 0.],
+                [-5., 0., 0.],
+                [0.; 3],
+            )
+            .unwrap();
+            for (i, p) in group.iter().enumerate() {
+                assert_eq!(p.center, [expected[i], 0., 0.]);
+                assert_eq!(p.offsets, original[i].offsets);
+                assert!(p.inside(model.size));
+            }
+        }
+    }
+
     #[test]
     fn weighted_center_and_drag() {
         let body = Body::properties(

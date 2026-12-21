@@ -7771,6 +7771,55 @@ mod compartment {
         }
     }
     #[test]
+    fn exterior_pairs_bind_and_recover_on_their_own_side() {
+        let tmp = prepare("pair1_held");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let (header, rules) = text
+            .split_once("    ### Clathrin reactions inside")
+            .unwrap();
+        let header = header
+            .replace("clat : 0", "clat : 2")
+            .replace("inr : 2", "inr : 0");
+        let rules = rules
+            .split_once("end reactions")
+            .unwrap()
+            .0
+            .split_once('\n')
+            .unwrap()
+            .1;
+        let exterior = rules.replace("inr(", "clat(");
+        let coords = tmp.0.join("coords");
+        fs::write(&coords, "ATOM      1 COM  clat    1     440.000   0.000   0.000\nATOM      2 COM  clat    2     440.808  10.119  11.698\n").unwrap();
+        for (index, other) in ["", rules].into_iter().enumerate() {
+            fs::write(
+                tmp.input(),
+                format!("{header}{exterior}{other}end reactions\n"),
+            )
+            .unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+            let out = tmp.0.join(index.to_string());
+            sim.run_to_with_cpp(1, &out).unwrap();
+            assert_eq!(sim.links().count(), 1);
+            let mut native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+            let mut serial = Simulation::import_cpp_with_rng(
+                &model,
+                out.join("restart.dat"),
+                out.join("rng_state"),
+            )
+            .unwrap();
+            for _ in 1..10 {
+                sim.step().unwrap();
+                native.step().unwrap();
+                serial.step().unwrap();
+                assert_eq!(sim.links().count(), 1);
+                assert_eq!(serial.links().count(), 1);
+                assert_eq!(sim.snapshot(), native.snapshot());
+            }
+        }
+    }
+
+    #[test]
     fn reject_inconsistent_boundary_and_templates() {
         let tmp = prepare("inside");
         let original = fs::read_to_string(tmp.input()).unwrap();
@@ -7786,7 +7835,7 @@ mod compartment {
             ("offRatekb = 50.0", "unsupported = 1\n    offRatekb = 50.0"),
             (
                 "clatComp(cd1) + clatComp(cd1) <-> clatComp(cd1!1).clatComp(cd1!1)",
-                "clat(cd1) + clat(cd1) <-> clat(cd1!1).clat(cd1!1)",
+                "clat(cd1) + clatComp(cd1) <-> clat(cd1!1).clatComp(cd1!1)",
             ),
         ] {
             assert!(original.contains(from), "{from}");

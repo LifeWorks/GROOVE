@@ -1085,11 +1085,13 @@ impl Simulation<'_> {
             || (separation / radius - 1.).abs() > 1e-9
             || groups.iter().flat_map(|g| &g.members).any(|(_, p)| {
                 !p.inside(self.model.size)
-                    || self
-                        .model
-                        .compartment
-                        .as_ref()
-                        .is_some_and(|c| !crate::sphere::inside(p, c.radius))
+                    || self.model.compartment.as_ref().is_some_and(|c| {
+                        if p.kind == 0 {
+                            !c.accepts(p.kind, p.center)
+                        } else {
+                            !crate::sphere::inside(p, c.radius)
+                        }
+                    })
                     || self
                         .model
                         .sphere_radius()

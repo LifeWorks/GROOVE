@@ -1326,9 +1326,11 @@ impl Model {
         }
         if let Some(c) = &compartment {
             if assembly.as_ref().is_none_or(|a| {
-                a.radius >= c.radius * 2. || a.products.iter().any(|p| p.kinds != [1, 1])
+                a.radius >= c.radius * 2. || a.products.iter().any(|p| p.kinds[0] != p.kinds[1])
             }) {
-                return Err("only interior compartment bodies may form bonds".into());
+                return Err(
+                    "compartment bonds must remain on the same side of the boundary".into(),
+                );
             }
         }
         if flat_free && planar {

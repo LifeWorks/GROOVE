@@ -10,14 +10,14 @@ cpp = root/"cpp"
 rust = root/"cargo/debug/nerdss-rs"
 
 
-def exchange(d, seed):
+def exchange(d, seed, initial=()):
     """Compare a native split and both serial directions at iteration 3."""
     def simulate(where, log, cmd):
         with (where/(log+".log")).open("w") as f:
             return subprocess.run(cmd, cwd=where, stdout=f, stderr=f, timeout=45).returncode == 0
 
     base = [rust, "-f", "model.inp"]
-    if not simulate(d, "split", [*base, "-s", str(seed), "--until", "3", "--export-cpp", "--out", "split"]):
+    if not simulate(d, "split", [*base, "-s", str(seed), *initial, "--until", "3", "--export-cpp", "--out", "split"]):
         return ["failed"] * 3
     native = (simulate(d, "native", [*base, "-r", "split/restart.rsdat", "--out", "native"])
               and (d/"native/restart.rsdat").read_bytes() == (d/"rs/restart.rsdat").read_bytes())
@@ -84,16 +84,17 @@ def run_case(model, seed, n):
     return ["same" if count == xyz == rng == "-" else "different", count, xyz, rng, *exchange(d,seed)]
 
 
-with (root/"site.tsv").open("w") as out:
-    writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-    writer.writerow("model seed copies result count xyz rng native from_cpp to_cpp".split())
-    matched = 0
-    for model in ("order", "forward", "random", "guard", "guard-random"):
-        for seed in (1, 17, 123, 832):
-            for copies in (1, 8):
-                row = run_case(model,seed,copies)
-                matched += row[0] == "same" and row[-3:] == [1, 1, 1]
-                print(model,seed,copies,*row)
-                writer.writerow([model,seed,copies,*row])
-                out.flush()
-    assert matched == 40, matched
+if __name__ == "__main__":
+    with (root/"site.tsv").open("w") as out:
+        writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+        writer.writerow("model seed copies result count xyz rng native from_cpp to_cpp".split())
+        matched = 0
+        for model in ("order", "forward", "random", "guard", "guard-random"):
+            for seed in (1, 17, 123, 832):
+                for copies in (1, 8):
+                    row = run_case(model,seed,copies)
+                    matched += row[0] == "same" and row[-3:] == [1, 1, 1]
+                    print(model,seed,copies,*row)
+                    writer.writerow([model,seed,copies,*row])
+                    out.flush()
+        assert matched == 40, matched
