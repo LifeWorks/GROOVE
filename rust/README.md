@@ -94,12 +94,13 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat for schedules, point rates, bulk points and fixed bulk assembly additions. A surface model supports one rod addition with schedules. Validate with `--check`. |
+| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported bulk points and fixed rigid assemblies. A surface model supports one rod addition with schedules. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, v18 turnover with RX1, tested clock, stateful plane, two-source and spherical models, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
+| `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly. Count species and rate files applied before the save, starting at 0. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -774,6 +775,32 @@ The first restart reads the original v4 checkpoint. Existing bonds retain their 
 Parameter-only schedules leave the model identity unchanged. They can precede or follow a supported surface addition. A surface extension can occur once. Later parameters replace earlier values for the same key.
 
 For serial imports use the same `-a` together with `--import-cpp` and the matching `--cpp-rng`. The serialized reactions must agree as a set with the original or updated model. On PBS supply INPUT, ADD, IMPORT_CPP and CPP_RNG. The inventory identifies reactions-only files even when their original model is outside the supported runtime.
+
+## Change soluble rigid-body rates on restart
+
+Use the [same paired rate fields](#change-reversible-point-pair-rates-on-restart)
+and copy each complete reversible expression including conditions and
+endpoint order. The fixed soluble assembly can be in a reflecting box
+or sphere. Leave coordinates, angles, reaction geometry, state switches
+and sphere parameters in the original files. When two occupied
+alternatives overlap, change both together so their rates still agree.
+
+Supply `-a first -a second` in time order. Repeat the whole list on
+subsequent resumes. A zero on rate retires encounters for that condition
+immediately. Existing bonds keep their endpoints and use the new off
+rate. Reopening a channel does not restore its retired encounters.
+An immediate native save with pending encounters uses v39 to identify
+the original rates. The ordinary format returns at the next step.
+
+For an imported serial file, keep the BR1 record on Rust exports
+after a rate change. It records the writer and contact source. A
+C++ writer can drop these fields. If several matching reaction tables
+would retain different contacts, specify `--cpp-stage 0` for the original
+model, or the number of species and rate files already applied to the
+writer. Ignore files containing only schedules when counting. Use
+the matching model inputs, neighbor mode and stream. The
+[196 controls](reports/9ej/README.md) include an example where a
+stop followed by the original rate changes the next bond count.
 
 ## Add bulk point species on restart
 

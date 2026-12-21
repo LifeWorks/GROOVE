@@ -203,7 +203,10 @@ adds mixed-width rigid bodies with switches in two batches (#169).
 [9eh](reports/9eh/README.md) verifies 80 conditional rate cases and
 eight rejections (#170). [9ei](reports/9ei/README.md) checks surviving
 contacts at 120 competing joins and no-join controls (#171, #172).
-Next test repeated rigid-body rate changes across restart. Retain the
+[9ej](reports/9ej/README.md) verifies repeated rigid-body rate changes
+in 196 cases with selective retirement and serial provenance (#173, #174).
+Next interleave new rigid templates and rate changes across a join.
+Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
@@ -411,7 +414,8 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    pending survival and schedules around a surface addition. [9br](reports/9br/README.md) covers
    repeated bulk point additions, parent identity and serial exchange. [9bw](reports/9bw/README.md) includes
    existing births and removals. [9cb](reports/9cb/README.md) covers repeated additions to fixed two-site
-   assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. [9eg](reports/9eg/README.md) covers mixed widths in both geometries. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
+   assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. [9eg](reports/9eg/README.md) covers mixed widths in both geometries.
+   [9ej](reports/9ej/README.md) verifies native v39 and serial BR1 across two rate changes. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)

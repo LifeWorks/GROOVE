@@ -4394,3 +4394,33 @@ done
 python3 -B rust/reports/9ei/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ei rust/pbs/archive_checks.pbs
 ```
+
+## Rigid body rate changes
+
+[9ej](reports/9ej/README.md) covers 196 histories and 20 explicit
+ambiguity diagnostics. From the repository root, compare the queues
+before each submission and set Q to the chosen available queue.
+
+```bash
+rev=4f6a4162b1f80b361072a3ec4498fa33a5c5ccaf
+for suite in conditional_edits rigid_rates wide_add wide_sphere_add; do
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE="$suite" rust/pbs/site_switch.pbs
+done
+python3 -B rust/reports/9ej/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ej rust/pbs/archive_checks.pbs
+```
+
+To repeat the release-mode import with the checked-out solver,
+use the completed `conditional_edits` job. Replace the ID on a rerun.
+The list has one repository-relative path per line. Here the input
+file is from the original writer, so both edits follow the import.
+
+```bash
+d=target/pbs/317520.bcm11/box-two-123-repeat
+list=$(mktemp target/ordered-rates.XXXXXXXX)
+printf '%s\n' "$d/first" "$d/second" >"$list"
+qsub -q "$Q" -v INPUT="$d/model.inp",IMPORT_CPP="$d/RESTARTS/restart1.dat",CPP_RNG="$d/RESTARTS/rng_state1",CPP_STAGE=0,ADD_LIST="$list",UNTIL=2,EXPORT_CPP=1 rust/pbs/run.pbs
+```
+
+Keep the list until the job ends. Expect the bond counts to change from
+one to two and a BR1 record in `DATA/restart.dat`.

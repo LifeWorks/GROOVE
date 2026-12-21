@@ -31,3 +31,12 @@ fails before the redirect, check the PBS job history for diagnostics.
 
 Run `bash rust/pbs/check_output.sh` before submitting a new script. CI runs
 the same syntax and output checks on all `.pbs` files under this directory.
+
+## Ordered input changes
+
+With `rust/pbs/run.pbs`, use `ADD` for one file or `ADD_LIST` for a
+text file containing one path per line in chronological order. Keep
+the files available until PBS finishes. Resolve relative paths from
+the repository root. `CPP_STAGE` selects the actual rigid-body writer
+for a serial import with repeated reaction tables. See the
+[rate-change example](../TESTING.md#rigid-body-rate-changes).
