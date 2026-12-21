@@ -1854,7 +1854,7 @@ exercise all six declaration orders.
 
 ### Two-site sources and selective removal
 
-For one soluble two-site template in a box, combine reversible assembly
+For one soluble template with two or more sites in a box, combine reversible assembly
 and free state changes with one source, one sink, or both. For example,
 `0 -> A(c~P,q~U)` creates P,U bodies and `A(q~U,c~U) -> 0` removes
 free U,U bodies. Give each rule its own rate. List each free site once.
@@ -1868,9 +1868,12 @@ uses v24 to preserve free-molecule sampling order across dissociation.
 See the [reference differences](reports/9cn/README.md).
 
 The [serial bridge](reports/9cp/README.md) writes the state labels and
-the ordered free list for these two-site rules. A reduced live population
-requires RX1 for import. A legacy C++ file with only compacted slots
-cannot identify which particles survived. Keep the native checkpoint.
+the ordered free list. The [multi-site controls](reports/9ee/README.md)
+extend this to three, four and seven sites. A reduced live population
+requires RX1 for import. With a source and sink, replacements can also
+hide removals even when the current population has grown. Keep RX1 after
+any update with possible replacements or use the native checkpoint.
+See #163 for missing identities and #164 for motion after slot reuse.
 
 ### Observing independent switches
 

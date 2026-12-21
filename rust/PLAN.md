@@ -194,8 +194,10 @@ native sequences and 600 deterministic parallel segments (#160).
 deterministic segments and 460 spatial segments with reactivation (#161).
 [9ed](reports/9ed/README.md) checks 108 cases with up to five auxiliary
 conditions per endpoint, including free switches and catalytic release
-(#162). Next verify stateful body creation and selective removal with
-ordinary and diagnostic controls. Retain the
+(#162). [9ee](reports/9ee/README.md) verifies stateful creation and
+selective removal. Preserve the missing-ID diagnostics (#163) and
+the nine slot-order differences under #164. Next check compartment
+transmission of spectators and serial exchange (#165 and #166). Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

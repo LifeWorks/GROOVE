@@ -4316,3 +4316,23 @@ qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=wide_states rus
 python3 -B rust/reports/9ed/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ed rust/pbs/archive_checks.pbs
 ```
+
+### Order after whole-body removal
+
+[9ee](reports/9ee/README.md) uses the reference directory of 316507.
+The diagnostic reference is built in a separate job directory. After
+that job succeeds, pass its actual ID as the source for the paired runs.
+
+```bash
+rev=cf2d89b064179d1641c773c2bfa3d2c79510e6f5
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=state_population rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=state_population,STATE_REFERENCE=1 rust/pbs/site_switch.pbs
+rev=84cb4d0eece2d14b47688155d934410492d5540b
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=wide_population rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=wide_population,STATE_REFERENCE=1 rust/pbs/site_switch.pbs
+diagnostic=317429.bcm11
+rev=cf3dec73f69fc6c22661a054581c78345216dd10
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB="$diagnostic",SUITE=wide_origin rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ee/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ee rust/pbs/archive_checks.pbs
+```
