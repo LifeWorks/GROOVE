@@ -54,14 +54,19 @@ case "${SUITE:-sites}" in
     transfer) driver=fiber_transfer; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/fiber_transfer.py rust/reports/9bz/check.py);;
     independent) driver=fiber_many; export MIXED=independent; inputs=(rust/tests/fixtures/fiber rust/pbs/fiber_many.py);;
     body_add|wide_add) driver=body_add; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/body_add.py);;
-    state_competition|sphere_add|wide_sphere_add)
+    state_competition|sphere_add|wide_sphere_add|conditional_join)
         sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
         grep -qx 'exit=0' "$sphere/job.log"
         cp "$sphere/nerdss" "$run/sphere"
         sha256sum "$run/sphere"
         driver=state_competition
         if [[ $SUITE == *sphere_add ]]; then driver=body_add; fi
-        inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol "rust/pbs/$driver.py");;
+        if [[ $SUITE == conditional_join ]]; then
+            driver=conditional_join
+            inputs=(rust/tests/fixtures/trimers/conditional-join.{inp,txt} sample_inputs/VALIDATE_SUITE/trimer/{A,B,C}.mol rust/pbs/conditional_join.py)
+        else
+            inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol "rust/pbs/$driver.py")
+        fi;;
     state_population) driver=state_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_population.py);;
     wide_origin) driver=wide_origin; inputs=(rust/pbs/wide_origin.py);;
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
