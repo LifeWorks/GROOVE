@@ -1003,6 +1003,30 @@ fn independent_switches_keep_counts_when_their_particles_are_removed() {
                 .unwrap();
         assert_eq!(restored.snapshot(), sim.snapshot());
         assert_eq!(sim.population(), 0);
+        // An original C++ file omits the next ID when no particles survive.
+        let raw = fs::read_to_string(out.join("restart.dat")).unwrap();
+        let (base, ids) = raw.split_once(" RX1 ").unwrap();
+        let without_ids = format!("{base}\n{}", ids.split_once('\n').unwrap().1);
+        let legacy = out.join("legacy.dat");
+        fs::write(&legacy, without_ids).unwrap();
+        let imported =
+            Simulation::import_cpp_with_rng(&model, &legacy, out.join("rng_state")).unwrap();
+        assert_eq!(imported.population(), 0);
+        if style == "events" {
+            let raw = fs::read_to_string(&legacy).unwrap();
+            let excessive = raw.replacen("\nnet 12\n", "\nnet 25\n", 1);
+            assert_ne!(raw, excessive);
+            fs::write(&legacy, excessive).unwrap();
+            assert!(
+                Simulation::import_cpp_with_rng(&model, &legacy, out.join("rng_state")).is_err()
+            );
+        }
+        let native = out.join("imported.rsdat");
+        fs::write(&native, imported.snapshot()).unwrap();
+        assert_eq!(
+            Simulation::restore(&model, native).unwrap().snapshot(),
+            imported.snapshot()
+        );
         let rows = fs::read_to_string(out.join("observables_time.dat")).unwrap();
         let cells: Vec<_> = rows
             .lines()

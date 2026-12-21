@@ -30,6 +30,15 @@ impl Model {
         allocated: u64,
     ) -> Result<()> {
         let initial = self.initial_switches();
+        // Stock independent checkpoints restart their ID sequence at the
+        // live slot count. Removed points could already have contributed
+        // to every preceding sample, including when no points survive.
+        let initial_points = self.templates.iter().map(|t| t.copies as u64).sum::<u64>();
+        let capacity = if self.independent_serial_ids() {
+            allocated.max(initial_points)
+        } else {
+            allocated
+        };
         let mut total = 0i128;
         let mut separate = true;
         for (name, &value) in saved {
@@ -55,7 +64,7 @@ impl Model {
                 total += delta;
             } else if !changes
                 || delta < 0
-                || delta > i128::from(iteration.saturating_mul(allocated))
+                || delta > i128::from(iteration.saturating_mul(capacity))
             {
                 return Err("impossible state observable".into());
             }
@@ -70,15 +79,9 @@ impl Model {
                         .pair
                         .as_ref()
                         .map_or(0, |p| p.population.serial.len())
+            && total + i128::from(initial_points) != population as i128
         {
-            let start = self
-                .templates
-                .iter()
-                .map(|t| t.copies as i128)
-                .sum::<i128>();
-            if total + start != population as i128 {
-                return Err("population observable total mismatch".into());
-            }
+            return Err("population observable total mismatch".into());
         }
         Ok(())
     }
