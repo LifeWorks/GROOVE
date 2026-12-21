@@ -24,6 +24,8 @@ hostname
 echo "Testing $rev"
 mkdir -p "$run/$name/.cargo"
 git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,mpi,rayon,hybrid,README.md,TESTING.md} \
+    rust/tests/common/{sparse,space}_contract.rs \
+    rust/tests/fixtures/mpi_wire/wire-{0-Right,1-Left}-20.bin \
     rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} | tar -xf - -C "$run/$name"
 cp rust/pbs/thread_package.pbs "$run/"
 cd "$run/$name"
@@ -42,7 +44,7 @@ Build on a compute node.
     sha256sum --check --strict --quiet SHA256SUMS
     cargo build --locked --offline --release -j1 --bins
     cargo build --locked --offline --release -j1 --manifest-path rust/rayon/Cargo.toml --features rayon
-    cargo build --locked --offline --release -j1 --manifest-path rust/mpi/Cargo.toml
+    cargo build --locked --offline --release -j1 --manifest-path rust/mpi/Cargo.toml --bins --examples
     cargo build --locked --offline --release -j1 --manifest-path rust/hybrid/Cargo.toml
 
 Use rust/tests/fixtures/rigid/box.inp for a short test. Additional
@@ -61,7 +63,7 @@ test -z "$(ls -A "$CARGO_HOME")"
 args=(--locked --offline --release -j1)
 cargo build "${args[@]}" --bins
 cargo build "${args[@]}" --manifest-path rust/rayon/Cargo.toml --features rayon
-cargo build "${args[@]}" --manifest-path rust/mpi/Cargo.toml
+cargo build "${args[@]}" --manifest-path rust/mpi/Cargo.toml --bins --examples
 cargo build "${args[@]}" --manifest-path rust/hybrid/Cargo.toml
 bin="$CARGO_TARGET_DIR/release"
 args=(-f rust/tests/fixtures/rigid/box.inp -s 17 --until 10)
