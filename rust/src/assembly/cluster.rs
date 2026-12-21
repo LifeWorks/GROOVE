@@ -521,6 +521,61 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 
+    // The serial library can use different math implementations on
+    // different hosts. Compare each float to the original computed state.
+    // Everything else, including random words and visit order, stays exact.
+    fn compare_anchor_snapshot(step: u64, digest: &str, sim: &Simulation<'_>) {
+        let path = format!("tests/fixtures/long_anchor/replayed/{step}.rsdat");
+        let reference = Simulation::restore(sim.model, path).unwrap();
+        let expected = reference.snapshot();
+        assert_eq!(
+            expected.lines().next().unwrap(),
+            format!("NERDSS-RS 15 {digest}")
+        );
+        let actual = sim.snapshot();
+        if actual == expected {
+            eprintln!("anchor {step} exact");
+            return;
+        }
+        let mut measured = sim.clone();
+        let mut differences = 0;
+        let mut largest = 0_f64;
+        let mut compare = |a: f64, b: f64| {
+            let delta = (a - b).abs();
+            assert!(delta <= 1e-11, "anchor {step} expected {b}, got {a}");
+            if a.to_bits() != b.to_bits() {
+                differences += 1;
+                largest = largest.max(delta);
+            }
+        };
+        assert_eq!(measured.particles.len(), reference.particles.len());
+        for (a, b) in measured.particles.iter_mut().zip(&reference.particles) {
+            assert_eq!(a.offsets.len(), b.offsets.len());
+            let actual = a.center.iter_mut().chain(a.offsets.iter_mut().flatten());
+            let expected = b.center.iter().chain(b.offsets.iter().flatten());
+            for (v, &r) in actual.zip(expected) {
+                compare(*v, r);
+                *v = r;
+            }
+        }
+        for (key, entry) in &mut measured.sites.history {
+            let &(diffusion, event) = &reference.sites.history[key];
+            compare(entry.0, diffusion);
+            compare(entry.1.distance(), event.distance());
+            compare(entry.1.weight(), event.weight());
+            *entry = (diffusion, event);
+        }
+        assert!(
+            measured.snapshot() == expected,
+            "anchor {step} discrete state differs"
+        );
+        eprintln!("anchor {step} {differences} float differences, max {largest:e}");
+        assert!(
+            std::env::var_os("GROOVE_EXACT_REPLAY").is_none(),
+            "anchor {step} expected exact Kodiak replay"
+        );
+    }
+
     #[test]
     fn long_anchor_replays() {
         // Recreate the exact input bytes used by anchor_survival.pbs.
@@ -557,7 +612,7 @@ mod tests {
             (69817, "676805ecce4fdeb6"),
             (70743, "6da277e473e4ed91"),
             (71153, "3f8ece364134d600"),
-            (72929, ""),
+            (72929, "093382323dcd2472"),
         ] {
             let path = format!("tests/fixtures/long_anchor/{step}.rsdat");
             let mut sim = Simulation::restore(&model, &path).unwrap();
@@ -622,13 +677,8 @@ mod tests {
                     0,
                     "invalid first capture must be rejected"
                 );
-            } else {
-                assert_eq!(
-                    snapshot.lines().next().unwrap(),
-                    format!("NERDSS-RS 15 {digest}"),
-                    "step {step}"
-                );
             }
+            compare_anchor_snapshot(step, digest, &sim);
             let tmp = dir.join("step.rsdat");
             std::fs::write(&tmp, &snapshot).unwrap();
             let restored = Simulation::restore(&model, &tmp).unwrap();

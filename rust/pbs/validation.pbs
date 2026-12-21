@@ -5,6 +5,7 @@
 #PBS -j oe
 #PBS -R oe
 set -euo pipefail
+export GROOVE_EXACT_REPLAY=1
 cd "${PBS_O_WORKDIR:?}"
 run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run/tmp"

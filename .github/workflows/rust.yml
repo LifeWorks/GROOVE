@@ -12,6 +12,8 @@ jobs:
       - run: rustup component add rustfmt clippy
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --offline --all-targets -- -D warnings
+      - name: Measure anchor replay differences
+        run: cargo test --locked --offline --lib long_anchor_replays -- --nocapture
       - run: cargo test --locked --offline
       - run: cargo doc --locked --offline --no-deps
         env:
