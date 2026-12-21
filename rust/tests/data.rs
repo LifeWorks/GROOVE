@@ -1167,3 +1167,71 @@ fn legacy_xyz_restart_requires_an_explicit_count_at_the_split() {
     fs::write(dir.0.join("raw"), "0\niteration: 4\n").unwrap();
     bad(&dir, &args);
 }
+
+#[test]
+fn merge_spatial_changes_across_sparse_restarted_frames() {
+    let dir = Temp::new();
+    fs::create_dir(dir.0.join("DATA")).unwrap();
+    let args = ["changes", "--ranks", "2", "."];
+    let events = "step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers\n";
+    let particles = "step\tid\tkind\tx\ty\tz\tpartner\n";
+    let initial = "7\t0\t0\t0\t0\t0\t3\n7\t3\t1\t0\t0\t0\t0\n";
+    let file = |rank| dir.0.join(format!("DATA/assoc_dissoc_time_{rank}.dat"));
+    let poses = |rank| dir.0.join(format!("particles-{rank}.tsv"));
+    fs::write(
+        poses(0),
+        format!(
+            "{particles}{initial}9\t0\t0\t0\t0\t0\t-\n9\t1\t0\t0\t0\t0\t2\n9\t2\t1\t0\t0\t0\t1\n"
+        ),
+    )
+    .unwrap();
+    fs::write(
+        poses(1),
+        format!("{particles}7\t1\t0\t0\t0\t0\t-\n7\t2\t1\t0\t0\t0\t-\n9\t3\t1\t0\t0\t0\t-\n"),
+    )
+    .unwrap();
+    let counts = |rank| dir.0.join(format!("events-{rank}.tsv"));
+    let first = "7\t2\t1\t2\t0\t0\t0\t0\t0\n8\t3\t1\t1\t0\t0\t0\t1\t0\n9\t3\t1\t1\t0\t0\t0\t0\t0\n";
+    let other = "7\t2\t0\t2\t0\t0\t0\t0\t0\n8\t1\t0\t3\t1\t1\t0\t0\t1\n9\t1\t0\t3\t0\t0\t0\t0\t0\n";
+    fs::write(counts(0), format!("{events}{first}")).unwrap();
+    fs::write(counts(1), format!("{events}{other}")).unwrap();
+    let bond = "ITR:8,BOND,R,2,0,A,1,0\n";
+    let release = "ITR:8,BREAK,R,3,0,A,0,0\n";
+    fs::write(file(0), release).unwrap();
+    fs::write(file(1), bond).unwrap();
+    assert_eq!(ok(&dir, &args), format!("{bond}{release}"));
+    assert_eq!(
+        ok(&dir, &["domains", "--ranks", "2", "."]).lines().count(),
+        9
+    );
+    for row in [
+        "".to_owned(),
+        format!("{bond}{bond}"),
+        bond.replace("ITR:8", "ITR:9"),
+        bond.replace("BOND", "BREAK"),
+        bond.replace("R,2", "R,3"),
+        bond.replace("A,1,0", "A,1,1"),
+    ] {
+        fs::write(file(1), row).unwrap();
+        bad(&dir, &args);
+    }
+    fs::write(file(1), bond).unwrap();
+    for wrong in ["8\t3\t0", "8\t4\t1"] {
+        fs::write(
+            counts(0),
+            format!("{events}{}", first.replace("8\t3\t1", wrong)),
+        )
+        .unwrap();
+        bad(&dir, &args);
+    }
+    fs::write(counts(0), format!("{events}{first}")).unwrap();
+    fs::write(
+        poses(0),
+        format!(
+            "{particles}{initial}9\t0\t0\t0\t0\t0\t2\n9\t1\t0\t0\t0\t0\t-\n9\t2\t1\t0\t0\t0\t0\n"
+        ),
+    )
+    .unwrap();
+    bad(&dir, &args);
+    bad(&dir, &["changes", "--ranks", "1", "."]);
+}

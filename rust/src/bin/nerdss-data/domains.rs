@@ -1,11 +1,14 @@
 //! Merge one distributed output segment, retaining only one snapshot.
+mod changes;
 use super::{inputs, Result, Write};
 use std::collections::BTreeMap;
 const HEADER: &str = "step\tid\tkind\tx\ty\tz\tpartner";
 
-pub(super) fn run(args: &[String], out: &mut dyn Write) -> Result<()> {
+type Frame = BTreeMap<u64, (usize, Option<u64>, String)>;
+
+pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()> {
     let [option, count, folder] = args else {
-        return Err("use domains --ranks N DIR".into());
+        return Err(format!("use {mode} --ranks N DIR").into());
     };
     let n = count.parse::<usize>()?;
     if option != "--ranks" || n == 0 {
@@ -31,12 +34,18 @@ pub(super) fn run(args: &[String], out: &mut dyn Write) -> Result<()> {
         }
         next.push(p.next()?);
     }
-    writeln!(out, "{HEADER}")?;
+    let mut log = if mode == "changes" {
+        Some(changes::Changes::new(n, folder)?)
+    } else {
+        writeln!(out, "{HEADER}")?;
+        None
+    };
     let mut previous = None;
     let mut latest = None;
     loop {
         let mut step = None;
         let mut expected = vec![];
+        let mut summaries = vec![];
         for e in &mut events {
             if let Some(row) = e.next()? {
                 let mut fields = row.split('\t');
@@ -50,13 +59,16 @@ pub(super) fn run(args: &[String], out: &mut dyn Write) -> Result<()> {
                         .ok_or("missing particle count")?
                         .parse::<usize>()?,
                 );
+                if log.is_some() {
+                    summaries.push(changes::Counts::parse(fields)?);
+                }
             }
         }
         let Some(t) = step else { break };
         if expected.len() != n || previous.is_some_and(|last| Some(last) != t.checked_sub(1)) {
             return Err("incomplete rank event sequence".into());
         }
-        let mut frame = BTreeMap::new();
+        let mut frame = Frame::new();
         let mut counts = vec![0usize; n];
         for r in 0..n {
             while let Some(row) = &next[r] {
@@ -95,16 +107,24 @@ pub(super) fn run(args: &[String], out: &mut dyn Write) -> Result<()> {
                         return Err("missing reciprocal partner".into());
                     }
                 }
-                writeln!(out, "{row}")?;
+                if log.is_none() {
+                    writeln!(out, "{row}")?;
+                }
             }
             latest = Some(t);
         } else if previous.is_none() {
             return Err("missing initial frame".into());
         }
+        if let Some(changes) = &mut log {
+            changes.step(t, &expected, &summaries, &frame, out)?;
+        }
         previous = Some(t);
     }
     if previous.is_none() || latest != previous || next.iter().any(Option::is_some) {
         return Err("incomplete distributed output".into());
+    }
+    if let Some(changes) = log {
+        changes.finish()?;
     }
     Ok(())
 }

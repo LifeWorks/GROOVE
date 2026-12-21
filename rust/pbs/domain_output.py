@@ -17,9 +17,10 @@ variants = {
     'mixed': ('like', 'different', 'like'),
     'free': (),
 }
+sparse = os.getenv('SPARSE', '0') == '1'
 save_groups = os.getenv('SNAPSHOTS', '0') == '1'
 explicit = {'shared', 'mixed', 'canceled'}
-event_log = save_groups or os.getenv('EVENT_LOG', '0') == '1'
+event_log = sparse or save_groups or os.getenv('EVENT_LOG', '0') == '1'
 if event_log:
     variants['canceled'] = ()
 seeds = (17, 832)
@@ -66,7 +67,10 @@ def prepare(root, base):
             if name in explicit:
                 options += '    checkPoint = 6\n'
             header = header.replace('end parameters', options+'end parameters')
-        (folder/f'{name}.inp').write_text(header+'start reactions\n'+'\n\n'.join(lines)+'\nend reactions\n')
+        contents = header+'start reactions\n'+'\n\n'.join(lines)+'\nend reactions\n'
+        (folder/f'dense-{name}.inp').write_text(contents)
+        if sparse:
+            (folder/f'sparse-{name}.inp').write_text(contents.replace('trajWrite = 1', 'trajWrite = 7'))
     (folder/'layouts').write_text(''.join(' '.join(map(str, row))+'\n' for row in layouts))
     for name, items in [('variants', variants), ('seeds', seeds)]:
         (folder/name).write_text(''.join(f'{item}\n' for item in items))
@@ -303,6 +307,7 @@ def check(root, reader):
 
     out = ['variant\tseed\tcase\tranks\tstart\tend\ttables\tcifs\tempty_cifs\tchecksums\tframes_sha256\tfiles_sha256']
     logs = ['variant\tseed\tcase\tranks\tbonds\tbreaks\tcanceled\tempty\tsha256\tfiles_sha256']
+    compared = ['variant\tseed\tcase\tranks\tsteps\tsampled\tchanges\tunobserved_changes\tevents_sha256\tframes_sha256']
     groups_table = ['variant\tseed\tcase\tranks\tperiod\tarchives\tjson\tempty\tgroups\tbonds\tfiles_sha256']
     joins = ['variant\tseed\ttable\tobservations\tsha256']
     for variant in variants:
@@ -333,6 +338,24 @@ def check(root, reader):
                 if event_log:
                     events, result = check_events(folder, n, frames, variant, seed, label)
                     logs.append(result)
+                    merged_changes = read('changes', '--ranks', n, folder)
+                    assert (folder/'changes.dat').read_text() == merged_changes
+                    if sparse:
+                        alternate = root/'sparse'/variant/str(seed)/label
+                        selected = {t for t in frames if t % 7 == 0 or t in (first, last)}
+                        assert read('changes', '--ranks', n, alternate) == merged_changes
+                        for r in range(n):
+                            for filename in (f'events-{r}.tsv', f'DATA/assoc_dissoc_time_{r}.dat'):
+                                assert (folder/filename).read_bytes() == (alternate/filename).read_bytes()
+                        sampled = read('domains', '--ranks', n, alternate)
+                        expected_rows = [p for t in sorted(selected) for _, p in sorted(global_frames[t].items())]
+                        assert list(csv.DictReader(sampled.splitlines(), delimiter='\t')) == expected_rows
+                        (alternate/'merged.tsv').write_text(sampled)
+                        (alternate/'changes.dat').write_text(merged_changes)
+                        between = sum(int(row.split(',')[0].split(':')[1]) not in selected for row in events)
+                        compared.append('\t'.join(map(str, [variant, seed, label, n, len(frames),
+                                                           len(selected), len(events), between,
+                                                           sha(merged_changes.encode()), sha(sampled.encode())])))
                     if label == 'one':
                         reference_events = events
                     elif label == 'first':
@@ -414,6 +437,8 @@ def check(root, reader):
         (root/'events.tsv').write_text('\n'.join(logs)+'\n')
     if save_groups:
         (root/'snapshots.tsv').write_text('\n'.join(groups_table)+'\n')
+    if sparse:
+        (root/'sparse.tsv').write_text('\n'.join(compared)+'\n')
     (root/'output.tsv').write_text('\n'.join(out)+'\n')
     (root/'joined.tsv').write_text('\n'.join(joins)+'\n')
 

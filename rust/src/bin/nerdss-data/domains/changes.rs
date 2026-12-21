@@ -1,0 +1,167 @@
+//! Merge per-owner change logs using the event rows as the step clock.
+use super::{inputs, Frame, Result, Write};
+use crate::Input;
+use std::collections::{BTreeMap, BTreeSet};
+
+pub(super) struct Counts {
+    dimers: usize,
+    bonds: usize,
+    breaks: usize,
+}
+
+impl Counts {
+    pub(super) fn parse(fields: std::str::Split<'_, char>) -> Result<Self> {
+        let values = fields
+            .map(str::parse::<usize>)
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        let [dimers, _, proposals, bonds, cross, breaks, _] = values[..] else {
+            return Err("expected seven event counters".into());
+        };
+        if cross > bonds || bonds > proposals {
+            return Err("inconsistent event counts".into());
+        }
+        Ok(Self {
+            dimers,
+            bonds,
+            breaks,
+        })
+    }
+}
+
+pub(super) struct Changes {
+    files: Vec<Input>,
+    partners: BTreeMap<u64, u64>,
+    owners: BTreeMap<u64, usize>,
+    labels: BTreeMap<u64, String>,
+    population: Option<usize>,
+}
+
+impl Changes {
+    pub(super) fn new(n: usize, folder: &str) -> Result<Self> {
+        let paths = (0..n)
+            .map(|r| format!("{folder}/DATA/assoc_dissoc_time_{r}.dat"))
+            .collect::<Vec<_>>();
+        Ok(Self {
+            files: inputs(&paths)?,
+            partners: BTreeMap::new(),
+            owners: BTreeMap::new(),
+            labels: BTreeMap::new(),
+            population: None,
+        })
+    }
+
+    pub(super) fn step(
+        &mut self,
+        t: u64,
+        particles: &[usize],
+        counts: &[Counts],
+        frame: &Frame,
+        out: &mut dyn Write,
+    ) -> Result<()> {
+        if self.population.is_none() {
+            if counts.iter().any(|e| e.bonds != 0 || e.breaks != 0) {
+                return Err("the starting frame must have zero changes".into());
+            }
+            self.population = Some(frame.len());
+            for (&id, (_, other, _)) in frame {
+                if let Some(peer) = other {
+                    self.partners.insert(id, *peer);
+                }
+            }
+        }
+        let population = self.population.expect("initial frame");
+        if particles
+            .iter()
+            .copied()
+            .try_fold(0usize, usize::checked_add)
+            != Some(population)
+            || particles.iter().zip(counts).any(|(&n, e)| e.dimers > n / 2)
+        {
+            return Err("particle totals disagree with fixed point population".into());
+        }
+        let mut touched = BTreeSet::new();
+        let mut merged = BTreeMap::new();
+        let mut dimers = 0usize;
+        for (rank, (file, summary)) in self.files.iter_mut().zip(counts).enumerate() {
+            dimers = dimers
+                .checked_add(summary.dimers)
+                .ok_or("bad dimer count")?;
+            for (release, amount) in [(false, summary.bonds), (true, summary.breaks)] {
+                for _ in 0..amount {
+                    let row = file
+                        .next()?
+                        .ok_or_else(|| file.error("missing bond event"))?;
+                    let fields = row.split(',').collect::<Vec<_>>();
+                    let [step, action, left, a, "0", right, b, "0"] = fields[..] else {
+                        return Err(file.error("invalid point event").into());
+                    };
+                    let a = a.parse::<u64>()?;
+                    let b = b.parse::<u64>()?;
+                    if step != format!("ITR:{t}")
+                        || action != if release { "BREAK" } else { "BOND" }
+                    {
+                        return Err(file.error("event step or action mismatch").into());
+                    }
+                    for (id, name) in [(a, left), (b, right)] {
+                        if id >= population as u64
+                            || !touched.insert(id)
+                            || name.is_empty()
+                            || self.labels.entry(id).or_insert_with(|| name.to_string()) != name
+                        {
+                            return Err(file
+                                .error("inconsistent point identity or repeated change")
+                                .into());
+                        }
+                    }
+                    if self.owners.get(&a.min(b)).is_some_and(|&r| r != rank) {
+                        return Err(file.error("change on wrong owner").into());
+                    }
+                    for (x, y) in [(a, b), (b, a)] {
+                        let valid = if release {
+                            self.partners.remove(&x) == Some(y)
+                        } else {
+                            self.partners.insert(x, y).is_none()
+                        };
+                        if !valid {
+                            return Err(file.error("change conflicts with prior bonds").into());
+                        }
+                    }
+                    merged.insert((release, a.min(b)), row);
+                }
+            }
+        }
+        if dimers != self.partners.len() / 2 {
+            return Err("dimer count disagrees with changes".into());
+        }
+        self.owners.clear();
+        if !frame.is_empty() {
+            if frame.len() != population {
+                return Err("unexpected point population change".into());
+            }
+            let mut local = vec![0; counts.len()];
+            for (&id, (rank, other, _)) in frame {
+                if self.partners.get(&id) != other.as_ref() {
+                    return Err("trajectory disagrees with changes".into());
+                }
+                local[*rank] += usize::from(other.is_some_and(|p| id < p));
+                self.owners.insert(id, *rank);
+            }
+            if local.iter().zip(counts).any(|(&n, e)| n != e.dimers) {
+                return Err("rank dimer count disagrees with trajectory".into());
+            }
+        }
+        for row in merged.values() {
+            writeln!(out, "{row}")?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn finish(self) -> Result<()> {
+        for mut file in self.files {
+            if file.next()?.is_some() {
+                return Err(file.error("unreported bond event").into());
+            }
+        }
+        Ok(())
+    }
+}
