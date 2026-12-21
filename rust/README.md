@@ -10,7 +10,8 @@ same pool with Open MPI 4. Use PBS for all parallel runs and measurements.
 
 For the supported box point models, [distributed MPI](mpi/README.md#opt-in-distributed-point-runs)
 is a separate opt-in mode with independent random streams, rank-local
-output and sharded restarts. Use the deterministic runners for exact
+output and sharded restarts. Use [exchange timing](mpi/README.md#exchange-timing)
+for per-step costs on each rank. Use the deterministic runners for exact
 comparisons with serial MT19937 trajectories.
 
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
@@ -24,8 +25,8 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 ## Local release archives
 
 See the [current package results](reports/9cu/README.md) and the earlier
-[upgrade test](reports/8c938223ce1d/README.md). Compare both queues and
-set Q to the one with more available CPU slots before each submission.
+[upgrade test](reports/8c938223ce1d/README.md). Compare the [five PBS queues](TESTING.md#queue-selection) and set Q to
+the least busy eligible one before each submission.
 
 Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
 

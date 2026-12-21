@@ -2,6 +2,23 @@
 
 Run commands from the repository root. The default suite needs Rust, the repository's sample inputs and the small reference text files under rust/tests/fixtures. It runs without GSL, Python, network access, a C++ build or retained PBS output.
 
+## Queue selection
+
+For each new submission check all five preferred queues, including when
+repeating older examples with a queue name already filled in.
+
+```bash
+qstat -Q maggard craven capybara kevlishvili zeke
+pbsnodes -av -F json
+```
+
+Read the script's resource and placement directives. Only use an enabled,
+started queue with enough eligible nodes. Check the backlog and compare
+the available CPU slots on those nodes to their capacity. Set Q to the
+less busy queue. For a two-host run, count distinct eligible hosts.
+Keep the job ID including the server suffix and check the final line of
+`target/pbs/JOB/job.log` before using any results.
+
 ## P0 serial chain controls
 
 Run the release builds, comparisons and performance work through PBS.
@@ -3687,7 +3704,7 @@ application-level exchanges. Do not subtract these totals to infer wait time.
 grep -h '^collective_profile ' target/pbs/316862.bcm11/full-logs/1/rank.*/stderr
 ```
 
-For new runs compare both queues before each submission, then follow
+For new runs [compare all five queues](#queue-selection), then follow
 [P7](#point-labels-worker-updates-and-directed-mpi-rounds),
 [P8](#cartesian-ownership-and-contact-snapshots),
 [P9](#distributed-point-dynamics), [P10](#distributed-shard-continuation-and-balance)
@@ -3695,3 +3712,32 @@ and [P11](#distributed-ensemble-and-scaling) in order. Replace the historical
 revisions in those sections with the same full solver commit. Preserve the
 original results and record new timings, placements and deterministic
 regressions together.
+
+## Exchange timing controls
+
+The [P10 comparison](reports/9cv/EXCHANGE.md) uses solver 13921dc.
+The optional PBS directory enables an independent check of every step,
+paired rank and merged file, and both sets of collective logs.
+
+```bash
+cargo test --locked --offline -j1 --test space exchange_profile_covers_only_solver_steps -- --test-threads=1
+python3 -B rust/reports/9cv/exchange.py
+python3 -B rust/reports/9cv/exchange.py target/pbs
+```
+
+To repeat the measurements, [choose Q](#queue-selection) separately for
+each command. The jobs run both modes internally. Keep new measurement
+tables separate from the archived times.
+
+```bash
+rev=$(git rev-parse 13921dc)
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/neighbors.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/shards.pbs
+```
+
+Require the same 42 neighbor records as 317017, and the same traffic
+apart from durations as 317018. Verify all four continuations, the
+migration boundary and the clustered load split. Inspect idle.tsv,
+traffic.tsv, exchange.tsv and collectives.tsv. The solver uses the
+[exchange timing option](mpi/README.md#exchange-timing) only for the
+profiled variants. Run scaling without the option.

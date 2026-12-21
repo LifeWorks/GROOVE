@@ -56,7 +56,7 @@ workspace dependency-free if optional dependencies would require
 registry access. Never assume the login node's package cache is available
 on a compute node.
 
-Compare available nodes and backlogs in maggard and kevlishvili at submission time. Neither queue has fixed priority.
+At each submission compare maggard, craven, capybara, kevlishvili and zeke. Check free capacity on eligible nodes and queue backlogs. Choose the less busy queue that can supply the requested placement. See [queue selection](TESTING.md#queue-selection).
 
 Use PBS for every benchmark, full build, ensemble, MPI job and other
 heavy computation. Request sufficient CPU slots for the actual workers.
