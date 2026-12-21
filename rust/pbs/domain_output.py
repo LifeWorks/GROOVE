@@ -2,6 +2,7 @@
 from collections import Counter
 import csv
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,6 +15,9 @@ variants = {
     'mixed': ('like', 'different', 'like'),
     'free': (),
 }
+event_log = os.getenv('EVENT_LOG', '0') == '1'
+if event_log:
+    variants['canceled'] = ()
 seeds = (17, 832)
 layouts = (
     ('one', '1x1x1', 1, 1, '-', 0, 32, 0),
@@ -33,6 +37,12 @@ def prepare(root, base):
         shutil.copy(base/name, folder)
     text = (base/'distributed_many.inp').read_text()
     text = text.replace('timeWrite = 1', 'timeWrite = 3\n    pdbWrite = 5')
+    if event_log:
+        text = text.replace('timeWrite = 3', 'timeWrite = 3\n    assocDissocWrite = true')
+        coords = (base/'distributed_many.txt').read_text()
+        shifted = coords.replace('   1.900   3.500   0.000', '  -8.000  15.000   9.000')
+        assert shifted != coords
+        (folder/'canceled.txt').write_text(shifted)
     head, body = text.split('start reactions\n')
     rules = body.split('end reactions')[0].strip('\n').split('\n\n')
     assert len(rules) == 3
@@ -156,6 +166,55 @@ def check_tables(data, poses, variant, enabled=True):
                [(t, row[2]) for t, row in samples if t > 0 or len(labels) == 1])
 
 
+def check_events(folder, n, frames, variant, seed, label):
+    # The owner of the lower ID before the move decides capture or release.
+    # Compare all rows against the graph delta, without sampling by timeWrite.
+    by_rank = [[] for _ in range(n)]
+    totals = [table(folder/f'events-{r}.tsv') for r in range(n)]
+    canceled = 0
+    all_changes = []
+    bonds = breaks = 0
+    for step, (t, ranks) in enumerate(frames.items()):
+        current = {(i, int(p['partner'])): owner for owner, rank in enumerate(ranks)
+                   for i, p in rank.items() if p['partner'] != '-' and i < int(p['partner'])}
+        counts = Counter()
+        if step:
+            for action, delta in [('BOND', current.keys()-previous.keys()),
+                                  ('BREAK', previous.keys()-current.keys())]:
+                for a, b in sorted(delta):
+                    owner = owners[a]
+                    if action == 'BOND':
+                        bonds += 1
+                    else:
+                        breaks += 1
+                    counts[owner, action] += 1
+                    if a < 4 <= b:
+                        a, b = b, a
+                    row = f'ITR:{t},{action},{"AR"[a//4]},{a},0,{"AR"[b//4]},{b},0'
+                    by_rank[owner].append(row)
+                    all_changes.append(row)
+            # The R-R release probability rounds to 1 at this rate and dt.
+            # A retained R-R edge implies a canceled release. No same-step
+            # recapture is possible for an initially bound point.
+            canceled += sum(a >= 4 for a, b in current.keys() & previous.keys())
+            if variant == 'canceled' and seed == 17 and t == 2:
+                assert (6, 7) in current.keys() & previous.keys()
+        for r in range(n):
+            assert int(totals[r][step]['associations']) == counts[r, 'BOND']
+            assert int(totals[r][step]['releases']) == counts[r, 'BREAK']
+        owners = {i: r for r, rank in enumerate(ranks) for i in rank}
+        previous = current
+    digest = ''
+    for r, expected_rows in enumerate(by_rank):
+        path = folder/f'DATA/assoc_dissoc_time_{r}.dat'
+        assert path.read_text().splitlines() == expected_rows, (folder, r, expected_rows)
+        digest += sha(path.read_bytes())+' '+path.name+'\n'
+    merged = ''.join(row+'\n' for row in all_changes)
+    (folder/'changes.dat').write_text(merged)
+    return all_changes, '\t'.join(map(str, [variant, seed, label, n, bonds, breaks, canceled,
+                                          by_rank.count([]), sha(merged.encode()), sha(digest.encode())]))
+
+
 def check(root, reader):
     def read(*args):
         return subprocess.check_output([reader, *map(str, args)], text=True)
@@ -163,6 +222,7 @@ def check(root, reader):
         return 'histogram' if name == 'histogram_complexes' else 'counts'
 
     out = ['variant\tseed\tcase\tranks\tstart\tend\ttables\tcifs\tempty_cifs\tchecksums\tframes_sha256\tfiles_sha256']
+    logs = ['variant\tseed\tcase\tranks\tbonds\tbreaks\tcanceled\tempty\tsha256\tfiles_sha256']
     joins = ['variant\tseed\ttable\tobservations\tsha256']
     for variant in variants:
         for seed in seeds:
@@ -187,7 +247,22 @@ def check(root, reader):
                 paths = {name: [folder/f'DATA/{name}_time_{r}.dat' for r in range(n)] for name in names}
                 tables = {path for group in paths.values() for path in group}
                 cifs = {folder/f'PDB/{r}_{t}.cif' for r in range(n) for t in images}
-                assert tables == set((folder/'DATA').glob('*'))
+                changes = {folder/f'DATA/assoc_dissoc_time_{r}.dat' for r in range(n)} if event_log else set()
+                assert tables | changes == set((folder/'DATA').glob('*'))
+                if event_log:
+                    events, result = check_events(folder, n, frames, variant, seed, label)
+                    logs.append(result)
+                    if label == 'one':
+                        reference_events = events
+                    elif label == 'first':
+                        first_events = events
+                    elif label == 'last':
+                        assert first_events+events == reference_events
+                    else:
+                        assert reference_events == events
+                    if label == 'disabled':
+                        for path in changes:
+                            assert path.read_bytes() == (parent/'four/DATA'/path.name).read_bytes()
                 assert cifs == set((folder/'PDB').glob('*'))
                 empty = 0
                 for r in range(n):
@@ -225,7 +300,7 @@ def check(root, reader):
                     assert [[*row[:3], *(f'{float(x):.3f}' for x in row[3:])] for row in rows[1:]] == expected_centers
                 else:
                     assert not (folder/'PDB').exists()
-                    assert (folder/'DATA').exists() == bool(names)
+                    assert (folder/'DATA').exists() == bool(names or event_log)
                 checksums = 0
                 if label == 'disabled':
                     files = list(folder.glob('events-*'))+list(folder.glob('particles-*'))
@@ -248,6 +323,8 @@ def check(root, reader):
                 out.append('\t'.join(map(str, [variant, seed, label, n, first, last, len(tables), len(cifs),
                                                empty, checksums, sha(combined.encode()), sha(digest.encode())])))
                 print(variant, seed, label, 'ok', flush=True)
+    if event_log:
+        (root/'events.tsv').write_text('\n'.join(logs)+'\n')
     (root/'output.tsv').write_text('\n'.join(out)+'\n')
     (root/'joined.tsv').write_text('\n'.join(joins)+'\n')
 

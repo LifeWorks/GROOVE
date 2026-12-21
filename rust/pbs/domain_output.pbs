@@ -19,6 +19,8 @@ driver=${DRIVER:-$rev}
 [[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
 echo "Driver $driver"
+export EVENT_LOG=${EVENT_LOG:-0}
+echo "EVENT_LOG=$EVENT_LOG"
 hostname
 rustc -V
 mpicc --showme:version
@@ -39,6 +41,8 @@ while read -r variant; do
     while read -r seed; do
         parent="$run/$variant/$seed"
         input="$run/input/$variant.inp"
+        coords="$base/distributed_many.txt"
+        if [[ $variant == canceled ]]; then coords="$run/input/canceled.txt"; fi
         while read -r label grid ranks threads source start end rebalance; do
             echo "$variant $seed $label $grid $ranks $threads $source $start $end $rebalance"
             app=mpi
@@ -46,7 +50,7 @@ while read -r variant; do
             export RAYON_NUM_THREADS="$threads"
             opts=(--distributed "$grid" -f "$input" --until "$end" --out "$parent/$label")
             if [[ $source == '-' ]]; then
-                opts+=(-s "$seed" -c "$base/distributed_many.txt")
+                opts+=(-s "$seed" -c "$coords")
             else
                 opts+=(-r "$parent/$source/restart-$start/manifest")
             fi
