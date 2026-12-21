@@ -1783,3 +1783,18 @@ separate reversible rule for each compatible pair. When a rule has two
 axial reactants, all axial points must share a line parallel to x.
 The soluble competitor may be off that line. The [72 controls](reports/9bi/README.md)
 exercise all six declaration orders.
+
+### Two-site sources and selective removal
+
+For one soluble two-site template in a box, combine reversible assembly
+and free state changes with one source, one sink, or both. For example,
+`0 -> A(c~P,q~U)` creates P,U bodies and `A(q~U,c~U) -> 0` removes
+free U,U bodies. Give each rule its own rate. List each free site once.
+An omitted state selects the first template state on creation and accepts
+any state on removal. `NULL` and `0` are interchangeable here. Leave out
+transition tables and release coupling for these rules.
+
+Removal precedes dissociation and birth. New bodies start switching on the
+following step. Use native restart files. Source-only runs use v18. A sink
+uses v24 to preserve free-molecule sampling order across dissociation.
+See the [reference differences](reports/9cn/README.md).

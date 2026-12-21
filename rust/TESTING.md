@@ -3530,3 +3530,22 @@ switch_between_macroscopic`. Submit `rust/pbs/site_switch.pbs` with
 REVISION set to the full commit for 765c925, SUITE=macro_rates and
 REFERENCE_JOB=316507.bcm11. Repeat for dynamic_add. Compare the former
 to [9cm](reports/9cm/macro_rates.tsv) and the latter to 9bw.
+
+## Stateful populations and mixed MPI
+
+Choose Q afresh before each submission by comparing available cores and
+queued jobs for maggard and kevlishvili. The second population run applies
+#105 and #106 only in a private copy of the 316507 control.
+
+```bash
+rev=$(git rev-parse 6a78f46)
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=state_population rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=state_population,STATE_REFERENCE=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=$(git rev-parse 04cb026) rust/pbs/legacy_peer.pbs
+python3 -B rust/reports/9cn/check.py
+python3 -B rust/reports/9co/check.py
+```
+
+Compare state_population.tsv from each job with the 9cn files
+state_population.tsv and corrected.tsv respectively. Compare peer.tsv with
+9co. The scripts check the archived results and require no cluster access.

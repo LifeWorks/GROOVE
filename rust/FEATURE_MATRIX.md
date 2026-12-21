@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9cl。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9co。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 11 组，🟡 部分支持 22 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -10,8 +10,8 @@
 
 1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留 #80 的 15 个快速解离差异。[跨纤维再结合](reports/9bz/README.md)已通过 168 组对照。
 2. I05 [多次变速](TESTING.md#ordered-restart-changes)和[双位点追加](reports/9cd/README.md)。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。
-3. P01、P03 已验证[分布式竞争选择](reports/9cd/README.md)，已复核[消息量](reports/9cg/README.md)和[P7 邻居交换](reports/9ch/README.md)，另见[P8–P11 最终对照](reports/9cl/README.md)。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)与[进程间迁移](reports/9bp/README.md)。
-4. 参见[同版回归和显式膜重试](reports/9ce/README.md)、[多伙伴竞争](reports/9ca/README.md)及[隔室对照](reports/9cc/README.md)。保留 #87 的三例差异。
+3. P01、P03 已验证[分布式竞争选择](reports/9cd/README.md)，已复核[消息量](reports/9cg/README.md)和[P7 邻居交换](reports/9ch/README.md)，另见[P8–P11 最终对照](reports/9cl/README.md)。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)、[进程间迁移](reports/9bp/README.md)和[混合进程回传](reports/9co/README.md)。
+4. 参见[双位点种群更新](reports/9cn/README.md)、[交替变速](reports/9cm/README.md)、[同版回归和显式膜重试](reports/9ce/README.md)、[多伙伴竞争](reports/9ca/README.md)及[隔室对照](reports/9cc/README.md)。保留 #87 的三例差异。
 
 ## 按功能审查
 
@@ -20,8 +20,8 @@
 | I01 | 命令行、串行执行和调度 | 🟡 部分支持 | 4 | [cli](src/cli.rs)、[simulation](src/simulation.rs)、[output](src/output.rs) | [schedule.rs](tests/schedule.rs) | 继续核对旧开关、非法周期及输出顺序 |
 | I02 | 数组、布尔、注释和输入段 | ✅ 指定范围通过 | 3 | [input](src/input.rs) | [serial.rs](tests/serial.rs) | 保留错误分隔符拒绝测试 |
 | I03 | 模型、模板与 BNGL 语法 | 🟡 部分支持 | 11 | [input](src/input.rs)、[reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [inventory.rs](tests/inventory.rs) | 13 个默认例外已分为 5 个备份、6 个需要显式参数和 2 个有明确阻因的输入 |
-| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争对照通过 |
-| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加、盒内与球内双位点两轮追加共 48 组通过 |
+| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争、24 组状态相关种群原生续跑通过 |
+| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加、盒内与球内双位点两轮追加共 48 组通过，宏观与内禀速率交替更新 48 组通过 |
 | I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[reaction](src/reaction.rs)、[events](src/events.rs)、[output](src/output.rs) | [README.md](reports/9cf/README.md) | 点反应和多位点标签，24 组点反应对照通过，纯状态标签待验证 |
 | I07 | 初始化、形状、体积排除 | 🟡 部分支持 | 10 | [placement](src/placement.rs)、[coordinates](src/coordinates.rs)、[spatial](src/spatial.rs) | [serial.rs](tests/serial.rs) | 补充不同模板和排除半径的混合初始分布 |
 | M01 | GSL MT19937 序列和状态 | ✅ 指定范围通过 | 2 | [gsl](src/gsl.rs) | [gsl.rs](tests/gsl.rs) | GSL 文件本身无法验证迭代号，须配套保存 |
@@ -39,7 +39,7 @@
 | R04 | 多重接触、条件选择及环化 | 🟡 部分支持 | 9 | [selection](src/selection.rs)、[binding](src/binding.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [binding.rs](tests/binding.rs) | 覆盖竞争伙伴、多个候选和环化后同时解离 |
 | R05 | 结合几何和守恒检查 | 🟡 部分支持 | 30 | [angles](src/angles.rs)、[rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [assembly.rs](tests/assembly.rs) | 覆盖退化角度、几何拒绝与球面多体旋转 |
 | R06 | 显式解离与拓扑变化 | 🟢 待扩大验证 | 2 | [binding](src/binding.rs)、[topology](src/topology.rs)、[assembly](src/assembly.rs) | [complexes.rs](tests/complexes.rs) | 扩大多环自然断裂与恢复样本 |
-| R07 | 体相、膜及球面状态转变 | 🟡 部分支持 | 8 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [coupled.rs](tests/coupled.rs) | 双位点自由及催化切换、串行交换通过，盒内及球内同一步激活并结合 13 组通过 |
+| R07 | 体相、膜及球面状态转变 | 🟡 部分支持 | 8 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [coupled.rs](tests/coupled.rs) | 双位点自由及催化切换、串行交换通过，盒内及球内同一步激活并结合 13 组通过，双位点种群对照常规参考匹配 13/24，诊断副本 24/24 |
 | R08 | 有限隐式膜和可逆附着 | 🟡 部分支持 | 12 | [implicit](src/implicit.rs)、[reservoir](src/reservoir.rs)、[pair/surface](src/pair/surface.rs) | [surface.rs](tests/surface.rs) | 继续验证多类载体、长时解离、复杂曲面及几何限制 |
 | R09 | 源、汇、槽位压缩与再生成 | 🟢 待扩大验证 | 8 | [simulation/population](src/simulation/population.rs)、[assembly/population](src/assembly/population.rs)、[turnover](src/turnover.rs) | [turnover.rs](tests/turnover.rs) | 持续核验混合模板、新生姿态和抽样顺序 |
 | R10 | 结构重叠与立体排除 | 🟡 部分支持 | 6 | [assembly](src/assembly.rs)、[spatial](src/spatial.rs) | [README.md](reports/16a045d51067/README.md) | 扩充高密度多体和复合边界下的排除检查 |
@@ -50,7 +50,7 @@
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 继续验证真实 GUI、脚本和旧 PDB、PSF、JSON 消费者 |
 | O05 | 诊断输出和失败路径 | 🟡 部分支持 | 12 | [cli](src/cli.rs)、[output](src/output.rs)、[events](src/events.rs) | [serial.rs](tests/serial.rs) | 核对调试输出与错误处理，明确哪些诊断需要保留 |
 | P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs)、[distributed/space](src/distributed/space.rs)、[distributed/space/dynamics](src/distributed/space/dynamics.rs) | [README.md](mpi/README.md) | 多进程候选计算 36 组，动态种群更新 18 组通过，竞争裁决 448 次通过，162 轮种群传输复核，盒内三维分区和单条可逆点反应通过 P7–P11 |
-| P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs)、[legacy_wire/ownership](src/legacy_wire/ownership.rs) | [data.rs](tests/data.rs) | 小端 LP64 消息合并、实时迁移 33 轮和跨区拆分及成键各 12 次通过，未与运行中的 C++ 进程直连 |
+| P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs)、[legacy_wire/ownership](src/legacy_wire/ownership.rs) | [data.rs](tests/data.rs) | 小端 LP64 消息合并、实时迁移 33 轮和跨区拆分及成键各 12 次通过，混合 MPI 测试与运行中的 C++ 进程直接交换 24 次通过 |
 | P03 | 分区输出及合并 | 🟡 部分支持 | 5 | [output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs)、[bin/nerdss-data/domains](src/bin/nerdss-data/domains.rs) | [README.md](reports/9ck/README.md) | 分片跨进程数恢复和按编号合并通过，旧进程格式继续逐类核对 |
 | X01 | C++ 内部依赖与展示辅助 | ⚪ 无需复制实现 | 6 | — | [README.md](README.md) | 不移植第三方 JSON 库实现、宏、计时包装及终端装饰，功能输出由 O04 和 O05 核对 |
 

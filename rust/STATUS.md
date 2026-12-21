@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9cm**，先读[恢复点](#9cm-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9co**，先读[恢复点](#9co-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1274,3 +1274,11 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9cm 恢复点
 
 `765c925` 的 316683–316685 通过[宏观与内禀速率交替更新](reports/9cm/README.md)及 465 项功能测试。见[复测步骤](TESTING.md#changing-rate-conventions)。下一步双位点生成、移除、状态切换和续跑。
+
+## 9cn 恢复点
+
+`6a78f46` 的 316703–316707 通过 467 项功能测试、宏观速率及实时迁移复测。[双位点种群对照](reports/9cn/README.md)保留常规参考的 13/24 和诊断副本的 24/24，覆盖 #104–#109。原生 v24 记录可移除单体的抽样顺序。
+
+## 9co 恢复点
+
+`04cb026` 的 316710 复核 316709 的 [24 次混合 MPI 回传](reports/9co/README.md)，覆盖 #110、#111。见[两阶段命令](TESTING.md#stateful-populations-and-mixed-mpi)。下一步处理双位点种群变化的串行交换，保留不能恢复身份、顺序或接触历史的限制，之后做同版回归。

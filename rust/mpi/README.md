@@ -371,3 +371,13 @@ payload bytes, messages, rounds, one-byte convergence calls, before and
 after load and repartition time. Repartition and file I/O are outside
 step time. Set NERDSS_MPI_PROFILE=1 to include backend call counts in
 stderr. [P10 evidence](../reports/9ck/README.md) includes a migration split.
+
+### Mixed MPI peer test
+
+[The peer example](examples/legacy_peer.rs) runs alongside the original
+C++ record methods in a dedicated MPI test. For a message merged from
+different senders, call `Message::apply_cpp_class_fields` on a copy to
+predict the class-wide counters on reserialization. Normal neighborhood
+application retains the sender fields. The test uses the Rust transport
+schedule on both sides. It does not provide a shared time loop with the
+C++ executable. See [the 24 replies](../reports/9co/README.md).

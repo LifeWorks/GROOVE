@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9ce
+## Current execution order after 9co
 
 The agreed route is **Serial → Rayon → Deterministic MPI + Rayon → Distributed MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -295,22 +295,24 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    pending survival and schedules around a surface addition. [9br](reports/9br/README.md) covers
    repeated bulk point additions, parent identity and serial exchange. [9bw](reports/9bw/README.md) includes
    existing births and removals. [9cb](reports/9cb/README.md) covers repeated additions to fixed two-site
-   assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. Check additional rate changes.
+   assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)
    verifies competing stateful partners and immediate capture after switching in
-   boxes and spheres. Test additional interactions with population updates.
+   boxes and spheres. [9cn](reports/9cn/README.md) tests population changes and native v24. Extend serial exchange where the required history survives.
 4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. [9bv](reports/9bv/README.md) covers two competitors on each side. [9cc](reports/9cc/README.md) covers concurrent transfer and competition in distinct groups. [9bm](reports/9bm/README.md)
    covers explicit membrane and spherical cluster sweeps. [9bx](reports/9bx/README.md) covers dense
    explicit clusters and controlled fallback. [9ce](reports/9ce/README.md) adds nine natural fallback traces.
 5. P01. [9bo](reports/9bo/README.md) batches competing point candidates.
    [9by](reports/9by/README.md) distributes birth and removal decisions.
-   [9cd](reports/9cd/README.md) resolves competing draws on workers. Reduce the cost of each population handoff.
+   [9cd](reports/9cd/README.md) resolves competing draws on workers. [9cg](reports/9cg/README.md) measures compact population replies.
    P02 offline merge is covered by 316455 (four tests and 320 messages).
-   [9bp](reports/9bp/README.md) verifies ownership and migration on live Rust ranks with captured records. [9bu](reports/9bu/README.md) adds 12 cross-rank splits and 12 joins. Direct exchange with a running C++ rank remains unverified.
+   [9bp](reports/9bp/README.md) verifies ownership and migration on live Rust ranks with captured records. [9bu](reports/9bu/README.md) adds 12 cross-rank splits and 12 joins. [9co](reports/9co/README.md) adds 24 direct exchanges with live C++ test peers.
 6. [9ce](reports/9ce/README.md) records a 19-job same-version regression.
-   Repeat on the final release revision after further changes. Reuse P1–P4, cycle and collision, native v23, downstream
+   [9ch](reports/9ch/README.md), [9ci](reports/9ci/README.md), [9cj](reports/9cj/README.md),
+   [9ck](reports/9ck/README.md) and [9cl](reports/9cl/README.md) cover P7–P11
+   through a 28-job regression on the supported point models. Repeat on the final revision. Reuse P1–P4, cycle and collision, native v23, downstream
    stitching and input evidence. Of the 13 input exceptions, five are backups,
    six need explicit arguments and two have documented blockers. Preserve
    open-edge history on exchange or require a native file.
