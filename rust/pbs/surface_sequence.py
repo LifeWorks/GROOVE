@@ -49,9 +49,9 @@ def prepare(d, boundary, case, copies):
     return int(model.split("M : ")[1].split()[0])
 
 
-def run(d,label,command):
+def run(d,label,command,timeout=60):
     with (d/(label+".log")).open("w") as log:
-        status = subprocess.run(command,cwd=d,stdout=log,stderr=log,timeout=60).returncode
+        status = subprocess.run(command,cwd=d,stdout=log,stderr=log,timeout=timeout).returncode
     if status:
         raise RuntimeError(f"{d} {label} {status}")
 

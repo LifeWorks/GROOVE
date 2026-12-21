@@ -1,8 +1,11 @@
 """Two nearby rods capture independently before a change of their soluble rate."""
 import csv
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from itertools import product
+import os
 import shutil
+from subprocess import TimeoutExpired
 import traceback
 from site_switch import cpp, root, rust
 from surface_sequence import run
@@ -81,9 +84,9 @@ def examine(boundary,dx,seed):
         other.mkdir()
         for f in ("restart.dat","rng_state"):
             shutil.copy(d/label/f,other)
-        run(other,"cpp",[cpp,"-r","restart.dat","-s",str(seed)])
+        run(other,"cpp",[cpp,"-r","restart.dat","-s",str(seed)],timeout=180)
         return compare(d/control,other,sites,2,True)
-    run(d,"fresh",[cpp,"-f","model.inp",*initial])
+    run(d,"fresh",[cpp,"-f","model.inp",*initial],timeout=180)
     solve("control",initial,end=10)
     solve("parent",initial,end=2)
     baseline = compare(d/"control",d,sites,0,True)
@@ -114,19 +117,28 @@ def examine(boundary,dx,seed):
     return result
 
 
+def sample(key):
+    try:
+        return examine(*key)
+    except (RuntimeError,AssertionError,TimeoutExpired):
+        traceback.print_exc()
+        return ["failed"]*14
+
+
 if __name__=="__main__":
-    with (root/"surface_contacts.tsv").open("w") as out:
+    groups = list(product(("box","sphere"),(1.35,1.8)))
+    selected = int(os.environ.get("GROUP","0"))
+    if selected:
+        assert 1<=selected<=len(groups)
+        groups = [groups[selected-1]]
+    keys = [(b,dx,s) for b,dx in groups for s in (123,17,1,832,23,61,99,314)]
+    with ThreadPoolExecutor(max_workers=2) as pool, (root/"surface_contacts.tsv").open("w") as out:
         w = csv.writer(out,delimiter="\t",lineterminator="\n")
         w.writerow("boundary dx seed control fresh original reload keep series resumed returned keep_sha stop after reopened back stop_sha".split())
         ok = 0
-        for key in product(("box","sphere"),(1.35,1.8),(123,17,1,832,23,61,99,314)):
-            try:
-                row = examine(*key)
-            except (RuntimeError,AssertionError):
-                traceback.print_exc()
-                row = ["failed"]*14
+        for key,row in zip(keys,pool.map(sample,keys)):
             w.writerow([*key,*row])
             print(*key,*row[:4],*row[6:8],*row[11:13])
             out.flush()
             ok += all(row[i]=="ok" for i in (1,2,3,6,7,11,12))
-        assert ok==32,ok
+        assert ok==len(keys),ok
