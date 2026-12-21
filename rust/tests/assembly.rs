@@ -499,9 +499,15 @@ fn cooperative_variants_reject_ambiguity_and_missing_geometry() {
     let (base, variants) = initial
         .split_once("### MONOMER -- NON-MONOMER ###")
         .unwrap();
+    // One conditional row inside the serial 1% tolerance still shares
+    // the product's first population release rate (#170).
+    let close = variants.replacen("offRatekb = 1.00022", "offRatekb = 1.00023", 1);
+    assert_ne!(close, variants);
+    fs::write(tmp.input(), format!("{base}{close}")).unwrap();
+    Model::load(tmp.input()).unwrap();
     for changed in [
         variants.replacen("onRate3Dka = 0.00332", "onRate3Dka = 0.008", 1),
-        variants.replacen("offRatekb = 1.00022", "offRatekb = 1.00023", 1),
+        variants.replacen("offRatekb = 1.00022", "offRatekb = 1.01023", 1),
         variants.replacen("offRatekb = 1.00022", "offRatekb = 1.00022\n sigma = 1", 1),
         variants
             .replacen("clat(cd1,cd2!*)", "clat(cd1,cd3!*)", 1)
