@@ -159,6 +159,20 @@ impl Simulation<'_> {
         }
     }
 
+    // A free state change restores the original center of mass after
+    // moving the two sites to contact. For two soluble points the net
+    // displacement depends only on the mass of the opposite endpoint.
+    fn switch_position(&mut self, i: usize, j: usize, r: f64, radius: f64) {
+        let mass = |slot: usize| self.model.templates[self.particles[slot].kind].mass;
+        let (a, b) = (mass(i), mass(j));
+        let shift = (r - radius) / r;
+        for axis in 0..3 {
+            let delta = (self.particles[j].center[axis] - self.particles[i].center[axis]) * shift;
+            self.particles[i].center[axis] += delta * (b / (a + b));
+            self.particles[j].center[axis] -= delta * (a / (a + b));
+        }
+    }
+
     fn propose(&mut self, i: usize) -> Result<()> {
         self.particles[i].diffuse_bulk(self.model, &mut self.rng)
     }
@@ -686,8 +700,8 @@ impl Simulation<'_> {
             }
             if let Some((c, i, j, rule, event)) = scan.picked {
                 let radius = rule.kernel.radius();
-                trial.join(i, j, c.distance, radius);
                 if let Some(target) = rule.state_product {
+                    trial.switch_position(i, j, c.distance, radius);
                     let k = if trial.particles[i].kind == target.kind {
                         i
                     } else {
@@ -729,6 +743,7 @@ impl Simulation<'_> {
                     }
                     continue;
                 }
+                trial.join(i, j, c.distance, radius);
                 trial.associations.total = trial
                     .associations
                     .total

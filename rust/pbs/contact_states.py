@@ -12,7 +12,8 @@ base = Path.cwd()
 gui = base/'source/rust/tests/fixtures/gui'
 fixed = gui/'state'
 directions = ('reverse', 'back', 'zero-back', 'equal-back')
-variants = ('convert', *directions, 'swap', 'separated', 'unequal', 'swap-separated', 'rotate', 'stationary')
+separated = ('separated', 'unequal', 'swap-separated', 'weighted')
+variants = ('convert', *directions, 'swap', *separated, 'rotate', 'stationary')
 
 
 def prepare(folder, shape, kind):
@@ -33,7 +34,7 @@ def prepare(folder, shape, kind):
     if kind in ('swap', 'swap-separated'):
         text = text.replace('    A : 1\n    B : 1 (s~U)', '    B : 1 (s~U)\n    A : 1')
         coord = coord.replace('COM    A', 'COM    C').replace('COM    B', 'COM    A').replace('COM    C', 'COM    B')
-    if kind in ('separated', 'unequal', 'swap-separated'):
+    if kind in separated:
         coord = coord.replace('-1.000', '-1.250').replace(' 1.000', ' 1.250')
     if shape == 'sphere':
         text = re.sub(r'start boundaries.*?end boundaries',
@@ -42,6 +43,9 @@ def prepare(folder, shape, kind):
         content = (model/name).read_text()
         if kind == 'unequal' and name == 'B.mol':
             content = content.replace('D = [10,10,10]', 'D = [5,5,5]')
+        if kind == 'weighted':
+            mass = 3 if name == 'B.mol' else 1
+            content = content.replace('checkOverlap', f'mass = {mass}\ncheckOverlap')
         if kind == 'stationary':
             content = content.replace('Dr = [0.1,0.1,0.1]', 'Dr = [0,0,0]')
         (folder/name).write_text(content)
@@ -84,14 +88,14 @@ def compare(path, shape, kind, seed):
     versions = ['cpp', 'counted']
     if kind in directions:
         versions.append('explicit')
-    elif shape == 'sphere' and kind in ('separated', 'unequal', 'swap-separated'):
+    if shape == 'sphere' and (kind in separated or kind in directions):
         versions.append('geometry')
     for version in versions:
         run_dir = path/version
         run_dir.mkdir()
         for f in ('A.mol', 'B.mol', 'parms.inp', 'initial.txt'):
             shutil.copy(path/f, run_dir/f)
-        if version == 'explicit':
+        if version in ('explicit', 'geometry') and kind in directions:
             explicit_directions(run_dir/'parms.inp')
         rc = run(run_dir, base/(prefix+('counted' if version == 'explicit' else version)), args)
         if rc:
@@ -103,8 +107,14 @@ def compare(path, shape, kind, seed):
     original, labeled = counts(ref/cn), counts(corrected/cn)
     control = path/versions[-1]/'DATA'
     expected = counts(control/cn)
-    effect = 'same' if all((control/f).read_bytes() == (corrected/f).read_bytes()
-                           for f in (cn, 'trajectory.xyz')) else ('131' if versions[-1] == 'geometry' else '130')
+    effects = []
+    previous = corrected
+    for version in versions[2:]:
+        other = path/version/'DATA'
+        if any((other/f).read_bytes() != (previous/f).read_bytes() for f in (cn, 'trajectory.xyz')):
+            effects.append('131' if version == 'geometry' else '130')
+        previous = other
+    effect = '+'.join(effects) or 'same'
     times = '-'
     if 'B(s~P)' in expected:
         p, u = expected['B(s~P)'], expected['B(s~U)']

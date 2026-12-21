@@ -374,3 +374,40 @@ fn contact_changes_preserve_the_participants_and_select_a_single_site() {
     let counts = fs::read_to_string(dir.0.join("off/copy_numbers_time.dat")).unwrap();
     assert!(counts.lines().skip(1).all(|line| line.ends_with(",1,0,1")));
 }
+
+#[test]
+fn contact_switches_conserve_mass_center_with_unequal_mobilities() {
+    let dir = points("state/convert");
+    for (name, mass) in [("A.mol", 1), ("B.mol", 3)] {
+        dir.replace(
+            name,
+            "countTransition = True",
+            &format!("mass = {mass}\ncountTransition = False"),
+        );
+    }
+    dir.replace("B.mol", "D = [10,10,10]", "D = [5,5,5]");
+    let model = Model::load(dir.input()).unwrap();
+    let path = dir.0.join("separated.txt");
+    fs::write(
+        &path,
+        fs::read_to_string(Path::new(GUI).join("state/contact.txt"))
+            .unwrap()
+            .replace("1.000", "1.250"),
+    )
+    .unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 3, &path).unwrap();
+    sim.step().unwrap();
+    let pos = sim
+        .particle_centers()
+        .map(|(_, p)| p[0])
+        .collect::<Vec<_>>();
+    assert!((pos[1] - pos[0] - 2.).abs() < 1e-12);
+    assert!((pos[0] + 3. * pos[1] - 2.5).abs() < 1e-12);
+    assert!(sim.snapshot().starts_with("NERDSS-RS 28 "));
+    let state = dir.0.join("saved");
+    fs::write(&state, sim.snapshot()).unwrap();
+    let mut recovered = Simulation::restore(&model, &state).unwrap();
+    recovered.step().unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.snapshot(), recovered.snapshot());
+}
