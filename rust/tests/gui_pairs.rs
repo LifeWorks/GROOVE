@@ -516,3 +516,104 @@ fn serial_clocks_survive_a_bound_pair_rate_change_and_the_next_release() {
         .unwrap()
         .contains("component clock"));
 }
+
+#[test]
+fn observed_contact_switches_resume_before_and_after_the_first_reverse() {
+    for (recorded, initial_p, seed, expected) in [
+        (true, false, 3, [0, 1, 0]),
+        (false, false, 3, [0, 1, 0]),
+        (true, true, 4, [0, -1, -1]),
+        (false, true, 4, [0, -1, -1]),
+    ] {
+        let dir = points("state/reverse");
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "    observeLabel = net\nend reactions",
+        );
+        if initial_p {
+            dir.replace("short.inp", "B : 1 (s~U)", "B : 1 (s~P)");
+        }
+        if !recorded {
+            for name in ["A.mol", "B.mol"] {
+                dir.replace(name, "countTransition = True", "countTransition = False");
+            }
+        }
+        let model = Model::load(dir.input()).unwrap();
+        let mut full =
+            Simulation::with_coordinates(&model, seed, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let mut first = full.clone();
+        first.run_to(1, dir.0.join("first")).unwrap();
+        let version = if recorded { 31 } else { 30 };
+        let saved = first.snapshot();
+        assert!(saved.starts_with(&format!("NERDSS-RS {version} ")));
+        let path = dir.0.join("first/restart.rsdat");
+        let mut split = Simulation::restore(&model, &path).unwrap();
+        split.run_to(10, dir.0.join("last")).unwrap();
+        full.run_to(10, dir.0.join("full")).unwrap();
+        assert_eq!(split.snapshot(), full.snapshot());
+        assert_eq!(full.association_count(), 0);
+        assert_eq!(full.links().count(), 0);
+        let read = |segment: &str| {
+            fs::read_to_string(dir.0.join(segment).join("observables_time.dat")).unwrap()
+        };
+        let data = read("full");
+        let rows: Vec<_> = data.lines().collect();
+        assert_eq!(rows[0], "Time (s),net");
+        assert_eq!(rows.len(), 12);
+        assert_eq!(
+            &rows[1..4],
+            &[
+                format!("0,{}", expected[0]),
+                format!("1e-07,{}", expected[1]),
+                format!("2e-07,{}", expected[2])
+            ]
+        );
+        assert_eq!(read("last").lines().skip(1).collect::<Vec<_>>(), &rows[2..]);
+        fs::write(
+            &path,
+            saved.replacen(
+                &format!("NERDSS-RS {version} "),
+                &format!("NERDSS-RS {} ", version - 2),
+                1,
+            ),
+        )
+        .unwrap();
+        assert!(Simulation::restore(&model, &path)
+            .err()
+            .unwrap()
+            .contains("contact observable checkpoint"));
+    }
+}
+
+#[test]
+fn explicit_contact_arrows_increment_independently_and_can_share_a_label() {
+    for shared in [false, true] {
+        let dir = points("state/convert");
+        let input = fs::read_to_string(dir.input()).unwrap();
+        let (start, rule) = input.split_once("start reactions\n").unwrap();
+        let forward = rule.split_once("end reactions").unwrap().0;
+        let reverse = forward
+            .replace("B(s~U) -> A(s) + B(s~P)", "B(s~P) -> A(s) + B(s~U)")
+            .replace("988.19", "99.15");
+        let second = if shared { "forward" } else { "back" };
+        fs::write(dir.input(), format!("{start}start reactions\n{forward}    observeLabel = forward\n{reverse}    observeLabel = {second}\nend reactions\n")).unwrap();
+        let model = Model::load(dir.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 3, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        sim.run_to(2, dir.0.join("out")).unwrap();
+        let output = fs::read_to_string(dir.0.join("out/observables_time.dat")).unwrap();
+        assert_eq!(
+            output,
+            if shared {
+                "Time (s),forward\n0,0\n1e-07,1\n2e-07,2\n"
+            } else {
+                "Time (s),back,forward\n1e-07,0,1\n2e-07,1,1\n"
+            }
+        );
+        dir.replace("short.inp", "observeLabel = forward", "observeLabel = x,y");
+        assert!(Model::load(dir.input()).is_err());
+    }
+}

@@ -81,6 +81,16 @@ impl Model {
         self.selected_change(kind, states, rng, free).is_some()
     }
 
+    pub(crate) fn initial_contacts(&self) -> std::collections::BTreeMap<String, i64> {
+        self.rules
+            .pair
+            .iter()
+            .flat_map(|p| &p.entries)
+            .filter(|rule| rule.state_product.is_some())
+            .filter_map(|rule| Some((rule.observable.clone()?, 0)))
+            .collect()
+    }
+
     pub(crate) fn initial_switches(&self) -> std::collections::BTreeMap<String, usize> {
         let mut counts = std::collections::BTreeMap::new();
         for change in &self.rules.changes {
@@ -366,6 +376,7 @@ impl<'a> Simulation<'a> {
             sites: crate::assembly::SiteState {
                 carrier,
                 switches: model.initial_switches(),
+                contact_counts: model.initial_contacts(),
                 ..Default::default()
             },
             removal_order: Vec::new(),

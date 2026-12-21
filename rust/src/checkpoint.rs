@@ -236,15 +236,23 @@ impl<'a> Simulation<'a> {
                 )
                 .unwrap();
             }
+            let observed = !self.sites.contact_counts.is_empty();
+            for count in self.sites.contact_counts.values() {
+                writeln!(body, "{count}").unwrap();
+            }
             if self.model.point_transitions() {
                 self.write_transition_state(&mut body);
-                if switches {
+                if observed {
+                    31
+                } else if switches {
                     29
                 } else if self.model.before_rates.is_some() {
                     27
                 } else {
                     26
                 }
+            } else if observed {
+                30
             } else if switches {
                 28
             } else if self.model.before_rates.is_some() {
@@ -465,7 +473,13 @@ impl<'a> Simulation<'a> {
         // v26 and v27 append type-specific transition records to v4
         // and v13 respectively. Reuse their encounter and rate decoding.
         // v28/v29 identify the channel that produced each survival term.
-        let switches = matches!(version, "NERDSS-RS 28" | "NERDSS-RS 29");
+        // v30/v31 add one signed count per distinct contact label in name order.
+        let mut contacts = model.initial_contacts();
+        let observed = matches!(version, "NERDSS-RS 30" | "NERDSS-RS 31");
+        if observed == contacts.is_empty() {
+            return Err("contact observable checkpoint mismatch".into());
+        }
+        let switches = observed || matches!(version, "NERDSS-RS 28" | "NERDSS-RS 29");
         if switches
             != model
                 .rules
@@ -475,12 +489,17 @@ impl<'a> Simulation<'a> {
         {
             return Err("contact switch checkpoint mismatch".into());
         }
-        let point_tables = matches!(version, "NERDSS-RS 26" | "NERDSS-RS 27" | "NERDSS-RS 29");
+        let point_tables = matches!(
+            version,
+            "NERDSS-RS 26" | "NERDSS-RS 27" | "NERDSS-RS 29" | "NERDSS-RS 31"
+        );
         if point_tables != model.point_transitions() {
             return Err("point transition checkpoint mismatch".into());
         }
         let version = match version {
-            "NERDSS-RS 26" | "NERDSS-RS 28" | "NERDSS-RS 29" => "NERDSS-RS 4",
+            "NERDSS-RS 26" | "NERDSS-RS 28" | "NERDSS-RS 29" | "NERDSS-RS 30" | "NERDSS-RS 31" => {
+                "NERDSS-RS 4"
+            }
             "NERDSS-RS 27" => "NERDSS-RS 13",
             other => other,
         };
@@ -865,6 +884,16 @@ impl<'a> Simulation<'a> {
                 }
             }
             sim.validate_pairs()?;
+            // A switch consumes two free participants for the remainder
+            // of the step. Opposite directions can cancel in a label.
+            let mut budget = u128::from(iteration) * u128::from(next_id / 2);
+            for count in contacts.values_mut() {
+                *count = tokens.get()?;
+                budget = budget
+                    .checked_sub(u128::from(count.unsigned_abs()))
+                    .ok_or("invalid contact observable count")?;
+            }
+            sim.sites.contact_counts = contacts;
             if point_tables {
                 sim.read_transition_state(&mut tokens, body.len())?;
             }

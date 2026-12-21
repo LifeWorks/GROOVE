@@ -593,7 +593,7 @@ impl PairRules {
         for row in rows {
             PairRule::directions(row, &mut directions)?;
         }
-        for row in directions {
+        for (row, reverse_switch) in directions {
             let line = row.line;
             let change = row
                 .fields
@@ -604,7 +604,7 @@ impl PairRules {
                         .ok_or_else(|| format!("no matching state change or removal for {label}"))
                 })
                 .transpose()?;
-            let rule = PairRule::compile(row, change, templates, dt)
+            let rule = PairRule::compile(row, change, templates, dt, reverse_switch)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             if mixed {
                 let [a, b] = rule.reactants.map(|p| templates[p.kind].planar);
@@ -688,6 +688,9 @@ pub(crate) struct PairRule {
     // A contact switch places both free endpoints at sigma without
     // creating a product species or a persistent bond.
     pub state_product: Option<Pattern>,
+    // Only the generated reverse channel decrements an observable.
+    // Two separately declared arrows each increment their own label.
+    pub reverse_switch: bool,
     pub label: Option<String>,
     pub observable: Option<String>,
     pub reactants: [Pattern; 2],
@@ -705,13 +708,13 @@ pub(crate) struct PairRule {
 impl PairRule {
     // A reversible switch has two contact channels. A zero reverse rate
     // removes its channel so the inactive state has no encounter history.
-    fn directions(mut row: Reaction, out: &mut Vec<Reaction>) -> Result<()> {
+    fn directions(mut row: Reaction, out: &mut Vec<(Reaction, bool)>) -> Result<()> {
         let Some((left, right)) = row
             .expression
             .split_once("<->")
             .filter(|(_, p)| p.contains('+'))
         else {
-            out.push(row);
+            out.push((row, false));
             return Ok(());
         };
         let (on, off) = if row.fields.contains_key("onrate3dmacro") {
@@ -727,9 +730,9 @@ impl PairRule {
         reverse.expression = format!("{right}->{left}");
         reverse.fields.insert(on.into(), rate.clone());
         row.expression = format!("{left}->{right}");
-        out.push(row);
+        out.push((row, false));
         if nonnegative(&rate)? > 0. {
-            out.push(reverse);
+            out.push((reverse, true));
         }
         Ok(())
     }
@@ -739,6 +742,7 @@ impl PairRule {
         change: Option<Reaction>,
         templates: &[Template],
         dt: f64,
+        reverse_switch: bool,
     ) -> Result<Self> {
         let invalid = || format!("unsupported reaction {}", row.expression);
         let (left, product) = row
@@ -764,7 +768,6 @@ impl PairRule {
                     .iter()
                     .any(|&k| templates[k].planar || templates[k].fiber)
                 || change.is_some()
-                || row.fields.contains_key("observelabel")
             {
                 return Err(invalid());
             }
@@ -914,6 +917,7 @@ impl PairRule {
         remaining(&fields)?;
         Ok(Self {
             state_product,
+            reverse_switch,
             label,
             observable,
             reactants,

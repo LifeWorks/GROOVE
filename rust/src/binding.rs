@@ -511,7 +511,10 @@ impl Simulation<'_> {
             particles: self.particles.clone(),
             rng: self.rng.clone(),
             complexes: Complexes::default(),
-            sites: Default::default(),
+            sites: crate::assembly::SiteState {
+                contact_counts: self.sites.contact_counts.clone(),
+                ..Default::default()
+            },
             removal_order: Vec::new(),
             bond_changes: Vec::new(),
             history: History::new(),
@@ -726,6 +729,15 @@ impl Simulation<'_> {
                         for t in [i, j] {
                             trial.particles[t].center = self.particles[t].center;
                         }
+                    } else if let Some(label) = &rule.observable {
+                        let count = trial
+                            .sites
+                            .contact_counts
+                            .get_mut(label)
+                            .expect("known contact observable");
+                        *count = count
+                            .checked_add(if rule.reverse_switch { -1 } else { 1 })
+                            .ok_or("contact observable limit reached")?;
                     }
                     // Both visits end here. A compatible free channel can
                     // still use the previous survival on the next step.
