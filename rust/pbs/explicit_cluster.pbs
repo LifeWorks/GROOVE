@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N groove-ecluster
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+rev=${REVISION:?supply full revision}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+ref="$PWD/target/pbs/${REFERENCE_JOB:?supply a successful fiber_many job}"
+grep -qx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
+cp "$ref/cpp" "$run/cpp"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} rust/tests/fixtures/explicit_plane \
+    rust/pbs/explicit_cluster.{pbs,py} \
+    sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/{ap2.mol,pip2.mol,clat.mol,parms.inp,parms_clath_ap_pip.inp} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked -j2 --bin nerdss-rs
+python3 -Bu rust/pbs/explicit_cluster.py
+sha256sum --check --quiet "$run/manifest.sha256"

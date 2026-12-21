@@ -1195,9 +1195,10 @@ impl Simulation<'_> {
             }
         }
         if (self.model.cluster_overlap
-            && rule.reservoir.is_some()
+            && (rule.reservoir.is_some() || self.model.explicit_network())
             && !trial.sweep_clusters(self, rule, &lists, &frozen)?)
             || (self.model.explicit_network()
+                && !self.model.cluster_overlap
                 && self.model.serial_neighbors
                 && !trial.sweep_plane(self, rule, &lists, &frozen)?)
             || !trial.resolve_overlaps(self, rule, &frozen, &lists)?

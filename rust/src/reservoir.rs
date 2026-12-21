@@ -768,6 +768,20 @@ impl Simulation<'_> {
             for p in &mut proposed {
                 p.center[2] += mid;
             }
+        } else if let Some((dt, _)) = retry {
+            // Real membrane molecules contribute to the component's
+            // mobility. Sample all axes, including those fixed by the plane.
+            let body = crate::rigid::component(self.model, &proposed, &slots)?;
+            let step = self.rng.cluster_displacement(body.d, dt);
+            let angles = self.rng.cluster_displacement(body.dr, dt);
+            crate::rigid::move_component(
+                self.model,
+                &mut proposed,
+                &slots,
+                body.center,
+                step,
+                angles,
+            )?;
         } else {
             crate::rigid::propagate(self.model, &mut proposed, &slots, &mut self.rng)?;
         }

@@ -7306,6 +7306,57 @@ mod explicit_plane {
         }
     }
     #[test]
+    fn explicit_cluster_exchange_and_splits() {
+        for name in [
+            "small_chain_held",
+            "large_plane_cycle",
+            "small_survive",
+            "large_double",
+        ] {
+            let tmp = prepare(name);
+            tmp.replace(
+                "short.inp",
+                "start parameters",
+                "start parameters\n    clusterOverlapCheck = true",
+            );
+            for serial in [false, true] {
+                let base = Model::load(tmp.input()).unwrap();
+                let model = if serial {
+                    base.with_serial_neighbors().unwrap()
+                } else {
+                    base
+                };
+                let mut sim =
+                    Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+                let out = tmp.0.join(format!("prefix-{serial}"));
+                sim.run_to_with_cpp(3, &out).unwrap();
+                let mut native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+                let mut imported = Simulation::import_cpp_with_rng(
+                    &model,
+                    out.join("restart.dat"),
+                    out.join("rng_state"),
+                )
+                .unwrap();
+                let direct = out.join("direct");
+                let back = out.join("back");
+                sim.run_to_with_cpp(10, &direct).unwrap();
+                imported.run_to_with_cpp(10, &back).unwrap();
+                for _ in 3..10 {
+                    native.step().unwrap();
+                }
+                assert_eq!(sim.snapshot(), native.snapshot(), "{name} {serial}");
+                for file in ["rng_state", "copy_numbers_time.dat", "final_coords.xyz"] {
+                    assert_eq!(
+                        fs::read(direct.join(file)).unwrap(),
+                        fs::read(back.join(file)).unwrap(),
+                        "{name} {serial} {file}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn serial_explicit_plane_preserves_prior_bulk_survival() {
         for (name, bonds) in [
             ("small_chain_held", 2),

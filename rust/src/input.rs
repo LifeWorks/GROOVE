@@ -1154,8 +1154,15 @@ impl Model {
         let compartment = boundary
             .map(|b| b.compile(doc.reactions.remove(0), &templates, dt))
             .transpose()?;
-        // EXEs/nerdss.cpp dispatches to the cluster sweep only on the surface.
+        // The three-type explicit assembly has real planar molecules.
+        // Its bound components use the same connected sweep as anchors.
+        let explicit_clusters = explicit
+            && !spherical
+            && geometry.is_none()
+            && templates.len() == 3
+            && templates.iter().any(|t| t.sites.len() > 2);
         if cluster_overlap
+            && !explicit_clusters
             && templates.iter().any(|t| t.planar || t.implicit)
             && !(geometry.is_some() && !spherical && templates[0].implicit)
         {

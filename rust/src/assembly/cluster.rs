@@ -267,7 +267,9 @@ impl Simulation<'_> {
                 }
             }
             for k in visited {
-                done[k] = true;
+                for &i in &groups[k] {
+                    done[i] = true;
+                }
             }
             if !pairs.is_empty() {
                 clusters.push((first, pairs, carrier_visits));
@@ -286,7 +288,11 @@ impl Simulation<'_> {
                 }
             }
             let mut start = BTreeMap::new();
-            let shift = rule.reservoir.as_ref().unwrap().shift(self, &groups[first]);
+            // Only an implicit plane displaces the reflecting boundary.
+            let shift = rule
+                .reservoir
+                .as_ref()
+                .map_or(0., |r| r.shift(self, &groups[first]));
             for p in &pairs {
                 for &k in &p.owners {
                     for &i in &groups[k] {
@@ -312,6 +318,11 @@ impl Simulation<'_> {
                     committed[k] = true;
                 }
             }
+        }
+        // Unconnected soluble groups follow the ordinary ordered sweep.
+        // Do not give a component already in a cluster another set of draws.
+        if self.model.explicit_network() && self.model.serial_neighbors {
+            return self.sweep_plane(before, rule, lists, &done);
         }
         Ok(true)
     }
