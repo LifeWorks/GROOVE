@@ -344,7 +344,9 @@ rotation, one rule per unordered pair of type and site state, and no
 transition tables. See [state-dependent pair selection](../reports/9dq/README.md). The maximum cutoff sets the halo extent. Each
 type pair uses its own rate, contact radius and release probability.
 See [three competing rules](../reports/9dj/README.md) and the
-[four-point ensemble](../reports/9dk/README.md). Use the deterministic
+[four-point ensemble](../reports/9dk/README.md). The [contact ensemble](../reports/9dt/README.md)
+covers both initial states and a one-way change followed by binding.
+Use the deterministic
 modes for comparisons requiring the serial draw order.
 
 Initialization uses the serial input and placement routines once on rank

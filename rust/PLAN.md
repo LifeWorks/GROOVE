@@ -176,6 +176,10 @@ alongside binding in 192 segments, including reversions and shared labels.
 [9ds](reports/9ds/README.md) verifies 270 segments with state changes
 on contact, signed counts (#156) and early continuation. Keep the
 [P11 contact protocol](reports/9dt/protocol.md) frozen for the next runs.
+[9dt](reports/9dt/README.md) passed all 20 intervals in 317324 after
+the duration correction (#157). Next, implement owner-local population
+edits, stable distributed IDs and changed-grid continuation. Retain the
+earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

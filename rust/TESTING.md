@@ -4163,3 +4163,16 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ds rust/pbs/archive_che
 ```
 
 See [merging and joining signed observations](DOWNSTREAM.md#files-from-spatial-owners).
+
+### Contact state ensemble
+
+Use [9dt](reports/9dt/README.md) with the fixed
+[protocol](reports/9dt/protocol.md). Check for three identical raw tables,
+20 passing intervals and a complete 24,576-row table. Preserve all
+outputs if the comparison fails. Run the archive replay through PBS.
+
+```bash
+rev=180d75c3804be87cf1465e2c1d916c45f01f192c
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_contact.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dr+9ds+9dt rust/pbs/archive_checks.pbs
+```
