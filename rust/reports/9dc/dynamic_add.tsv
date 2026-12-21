@@ -1,0 +1,17 @@
+case	seed	order	children	native	in_counts	in_xyz	in_rng	out_counts	out_xyz	out_rng
+parent	1	rate-first	10	1	1	1	1	1	1	1
+parent	1	add-first	10	1	1	1	1	1	1	1
+parent	2	rate-first	10	1	1	1	1	1	1	1
+parent	2	add-first	10	1	1	1	1	1	1	1
+parent	7	rate-first	10	1	1	1	1	1	1	1
+parent	7	add-first	10	1	1	1	1	1	1	1
+parent	123	rate-first	10	1	1	1	1	1	1	1
+parent	123	add-first	10	1	1	1	1	1	1	1
+bound_parent	1	rate-first	9	1	1	1	1	1	1	1
+bound_parent	1	add-first	9	1	1	1	1	1	1	1
+bound_parent	2	rate-first	9	1	1	1	1	1	1	1
+bound_parent	2	add-first	9	1	1	1	1	1	1	1
+bound_parent	7	rate-first	9	1	1	1	1	1	1	1
+bound_parent	7	add-first	9	1	1	1	1	1	1	1
+bound_parent	123	rate-first	9	1	1	1	1	1	1	1
+bound_parent	123	add-first	9	1	1	1	1	1	1	1
