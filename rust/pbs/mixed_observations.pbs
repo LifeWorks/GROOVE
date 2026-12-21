@@ -35,6 +35,6 @@ cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --locked --offline -j2 --bin nerdss-rs
 cd "$run"
-python3 -Bu source/rust/pbs/mixed_observations.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "$src" "$adj" "${MODE:-check}"
+python3 -Bu source/rust/pbs/mixed_observations.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "$src" "$adj" "${MODE:-check}" "${EXCHANGE:-0}"
 (cd source; sha256sum --quiet -c "$run/manifest.sha256")
 wc -l *.tsv
