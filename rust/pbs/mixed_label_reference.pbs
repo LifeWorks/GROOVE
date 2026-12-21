@@ -24,6 +24,13 @@ for app in cpp peer; do
     grep -F "  $src/$app" "$src/job.log" |sha256sum -c -
     cp "$src/$app" "$run"
 done
+if [[ -n ${STATE_JOB:-} ]]; then
+    state="$root/$STATE_JOB"
+    echo "State $STATE_JOB"
+    grep -Fxq 'exit=0' "$state/job.log"
+    grep -F "  $state/cpp" "$state/job.log" |sha256sum -c -
+    cp "$state/cpp" "$run/cpp"
+fi
 git archive "$rev" rust/pbs/mixed_label_reference.{pbs,py} |tar -xf - -C "$run/source"
 cd "$run"
 sha256sum cpp peer source/rust/pbs/* >manifest.sha256
