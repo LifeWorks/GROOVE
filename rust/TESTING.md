@@ -4352,3 +4352,18 @@ qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB="$ref",SUITE=compartment_switch,TR
 python3 -B rust/reports/9ef/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ef rust/pbs/archive_checks.pbs
 ```
+
+### Mixed-width assembly additions
+
+[9eg](reports/9eg/README.md) retains the two-site controls and adds
+a state change on each new type. Select an available queue in Q. The
+sphere runs also need the serial sphere reference from 311745.
+
+```bash
+rev=032c3192d1a665c8d14b07f81d14e158ef3b6973
+for suite in body_add sphere_add wide_add wide_sphere_add; do
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE="$suite" rust/pbs/site_switch.pbs
+done
+python3 -B rust/reports/9eg/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eg rust/pbs/archive_checks.pbs
+```

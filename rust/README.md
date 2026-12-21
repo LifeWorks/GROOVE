@@ -94,7 +94,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat for schedules, point rates, bulk points and fixed two-site assembly additions. A surface model supports one rod addition with schedules. Validate with `--check`. |
+| `-a`, `--add FILE` | Repeat for schedules, point rates, bulk points and fixed bulk assembly additions. A surface model supports one rod addition with schedules. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
@@ -108,6 +108,7 @@ A successful comparison prints nothing. The default output is a new directory na
 
 Arrays accept matched square brackets or parentheses, including waterBox, D, Dr, norm1, norm2 and assocAngles. Use three entries for vectors and five for angles. `pi` and `M_PI` are case insensitive and denote π. Use `nan` only for an unconstrained angle where the model allows one. The Rust angle parser also retains `-M_PI`. The stock serial reader does not recognize this negative literal. Use a decimal value when sharing negative angles. Array constants do not apply to scalars or coordinate rows.
 
+- Keep all site coordinates together after COM in each `.mol` file. Put `bonds` and `state` declarations below the coordinates. The serial reader ignores additional sites after these declarations ([#169](https://github.com/LifeWorks/GROOVE/issues/169)).
 - Block and assignment keys are case insensitive. Names and state labels are case sensitive except for the initial single-letter fallback below. Comments start with `#`. CRLF and scientific notation such as `3e4` are supported. Use `start` and `end` around parameters, boundaries, molecules and optional reactions.
 - Supply positive nItr, timeStep, timeWrite, trajWrite and restartWrite. Optional checkPoint and pdbWrite control additional snapshots and PDB output. Use positive intervals or omit the option. A pdbWrite of -1 disables PDB. Set bondedComplexWrite to a positive interval to save [bonded groups](#bonded-complex-json).
 - For a box use a positive three-component waterBox in nm. For a sphere see [spherical confinement](#spherical-confinement). Explicit xBCtype, yBCtype and zBCtype accept reflect. The center is the origin. The solver constrains the center and all sites to the box. It rejects rotations that cannot fit. Only the dynamic point-pair model enforces a minimum distance between free sites that can react with each other.
@@ -782,14 +783,18 @@ Repeat `-a` in chronological order, including earlier changes. A native checkpoi
 
 A stateless parent may have ongoing particle births and removals. Keep these channels in the original file and use fixed counts for the added types. Particle IDs of surviving children and the gaps left by removed particles persist across native restarts. For a serial round trip with gaps, keep the RX1 metadata. The [population tests](reports/9bw/README.md) include free and bound parents.
 
-## Add soluble two-site bodies on restart
+## Add soluble rigid bodies on restart
 
-For a fixed two-site assembly in a reflecting box or [sphere](reports/9cd/README.md), supply one or more
+For a fixed bulk assembly in a reflecting box or [sphere](reports/9cd/README.md), supply one or more
 `-a` files in chronological order. Put each new template beside the file
 declaring it. Provide a positive count and reversible binding rules
 involving at least one new type. Keep existing switches and rates in the
 original model. A restart can use the parent or an already expanded
 prefix. Rust draws new positions from the resumed random stream.
+Each new template can have two to 64 sites under the usual bulk geometry
+rules. Added free state changes must refer to a newly declared type.
+[The mixed-width controls](reports/9eg/README.md) use a four-site
+competitor followed by a seven-site one, with a switch on each type.
 [The comparison](reports/9cb/README.md) includes changes of binding
 partner after activation and an existing bond across two additions.
 

@@ -198,8 +198,9 @@ conditions per endpoint, including free switches and catalytic release
 selective removal. Preserve the missing-ID diagnostics (#163) and
 the nine slot-order differences under #164. [9ef](reports/9ef/README.md)
 checks 64 compartment cases and 192 continuations (#165–168). Keep
-the standard and diagnostic references separate. Next check two additions
-of rigid bodies with state changes and mixed site counts. Retain the
+the standard and diagnostic references separate. [9eg](reports/9eg/README.md)
+adds mixed-width rigid bodies with switches in two batches (#169). Next
+verify selection and release with multiple rates for one product. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
@@ -407,7 +408,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    pending survival and schedules around a surface addition. [9br](reports/9br/README.md) covers
    repeated bulk point additions, parent identity and serial exchange. [9bw](reports/9bw/README.md) includes
    existing births and removals. [9cb](reports/9cb/README.md) covers repeated additions to fixed two-site
-   assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
+   assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. [9eg](reports/9eg/README.md) covers mixed widths in both geometries. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)

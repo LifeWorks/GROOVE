@@ -70,13 +70,13 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 16:31 CST，`rust-rewrite`，9ef 复核版本 e09441ac9f574c5b3a2d5abd5ee10372c7aac644 |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 16:33 CST，`rust-rewrite`，9eg 复核版本 032c3192d1a665c8d14b07f81d14e158ef3b6973 |
 | 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
 | 已完成任务及仍有差异的测试 | [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放、[9db](reports/9db/README.md) 接触计数、[9dc](reports/9dc/README.md) 变速、[9dd](reports/9dd/README.md) 独立生成移除和 [9de](reports/9de/README.md) 动态生成移除已复核。[9df](reports/9df/README.md) 联动状态及 [9dg](reports/9dg/README.md) 独立状态的 1,256 个并行段已通过。[9dh](reports/9dh/README.md) 和 [9di](reports/9di/README.md) 完成混合存档及末帧读取。[9dj](reports/9dj/README.md) 多规则归属及 [9dk](reports/9dk/README.md) 统计通过，保留 A–R 偏差。#105、#106、#126、#130、#131、#143 仍有参考差异。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317434、317437–452、317462 完成 [9ef](reports/9ef/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317454–461、317463–465、317467、317473 完成 [9eg](reports/9eg/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
 | 远端分支是否已核对、备份时间 | 12 月 21 日 16:03 CST 核对备份 4d8167f283e89b7212e2e6a65ec35ce9fb47f289，GitHub 50908752696 成功。后续提交需再次推送。 |
-| 维护后第一项任务及可直接重跑的命令 | I05 多位点刚体分批追加，见 [9ef 恢复点](STATUS.md#9ef-恢复点)。已有对照可运行 `python3 -B rust/reports/9ef/check.py`。 |
+| 维护后第一项任务及可直接重跑的命令 | I04、R07 多位点条件速率和解离，见 [9eg 恢复点](STATUS.md#9eg-恢复点)。已有对照可运行 `python3 -B rust/reports/9eg/check.py`。 |
 
 ## 维护前操作清单
 
