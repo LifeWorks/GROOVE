@@ -1,6 +1,7 @@
 //! Owner-computed point reactions. An edge needs both endpoint votes.
 //! A proposal is evaluated once, by the owner of the lower particle ID.
 mod balance;
+mod output;
 mod shards;
 use super::*;
 use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
@@ -135,13 +136,14 @@ impl<'a> Dynamics<'a> {
         }
         if rules.population.active()
             || !rules.free_changes.is_empty()
-            || rules.entries.iter().any(|entry| {
-                entry.state_product.is_some()
-                    || entry.coupling.is_some()
-                    || entry.observable.is_some()
-            })
+            || rules
+                .entries
+                .iter()
+                .any(|entry| entry.state_product.is_some() || entry.coupling.is_some())
         {
-            return Err("distributed mode requires reversible point rules without observations or release actions".into());
+            return Err(
+                "distributed mode requires reversible point rules without release actions".into(),
+            );
         }
         if !rules
             .entries
@@ -472,6 +474,7 @@ impl Dynamics<'_> {
         dir: &Path,
         rebalance: Option<u64>,
         profile_exchange: bool,
+        rank_output: bool,
     ) -> Result<()> {
         use std::{
             fs::{self, File},
@@ -503,9 +506,14 @@ impl Dynamics<'_> {
             Ok((poses, counts, trace, exchange))
         };
         let (mut poses, mut counts, mut trace, mut exchange) = io().map_err(|e| e.to_string())?;
+        let mut outputs = output::RankOutput::start(self.model, dir, team.rank(), rank_output)
+            .map_err(|e| e.to_string())?;
         let mut e = Events::default();
         loop {
             let t = self.step;
+            outputs
+                .record(self, dir, t == first, t == end)
+                .map_err(|e| e.to_string())?;
             let mut count = 0;
             let mut dimers = 0;
             for g in self.domain.owned() {
@@ -600,6 +608,7 @@ impl Dynamics<'_> {
             )
             .map_err(|e| e.to_string())?;
         }
+        outputs.flush().map_err(|e| e.to_string())?;
         if let Some(mut out) = exchange {
             out.flush().map_err(|e| e.to_string())?;
         }

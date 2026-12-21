@@ -82,9 +82,29 @@ impl Simulation<'_> {
     }
 
     fn write_rank_cif(&self, out: &mut impl Write, rank: usize, slots: &[usize]) -> io::Result<()> {
-        let tag = format!("{rank}_{}", self.iteration);
+        self.model.rank_cif(
+            out,
+            rank,
+            self.iteration,
+            slots.iter().map(|&slot| {
+                let p = &self.particles[slot];
+                (p.id.0, p.kind, p.center, p.offsets.as_slice())
+            }),
+        )
+    }
+}
+
+impl crate::Model {
+    pub(crate) fn rank_cif<'a>(
+        &self,
+        out: &mut impl Write,
+        rank: usize,
+        iteration: u64,
+        particles: impl Iterator<Item = (u64, usize, crate::input::Vec3, &'a [crate::input::Vec3])>,
+    ) -> io::Result<()> {
+        let tag = format!("{rank}_{iteration}");
         writeln!(out, "data_{tag}\n#")?;
-        for (axis, length) in ["a", "b", "c"].into_iter().zip(self.model.size) {
+        for (axis, length) in ["a", "b", "c"].into_iter().zip(self.size) {
             writeln!(out, "_cell.length_{axis} {}", decimal(length))?;
         }
         writeln!(out,"_cell.angle_alpha 90\n_cell.angle_beta 90\n_cell.angle_gamma 90\n_cell.entry_id {tag}\n#\nloop_")?;
@@ -105,25 +125,23 @@ impl Simulation<'_> {
             writeln!(out, "_atom_site.{field}")?;
         }
         let mut atom = 0usize;
-        for &i in slots {
-            let p = &self.particles[i];
-            let template = &self.model.templates[p.kind];
+        for (id, kind, center, offsets) in particles {
+            let template = &self.templates[kind];
             let kind: String = template.name.chars().take(3).collect();
             for (name, delta) in std::iter::once(("COM", [0.; 3])).chain(
                 template
                     .sites
                     .iter()
-                    .zip(&p.offsets)
+                    .zip(offsets)
                     .map(|(s, v)| (s.name.as_str(), *v)),
             ) {
                 atom += 1;
                 let label: String = name.chars().take(3).collect();
                 let [x, y, z]: [f64; 3] =
-                    std::array::from_fn(|k| p.center[k] + delta[k] + 0.5 * self.model.size[k]);
+                    std::array::from_fn(|k| center[k] + delta[k] + 0.5 * self.size[k]);
                 writeln!(
                     out,
-                    "ATOM {atom} CL {label} {kind} {} ? {x:.3} {y:.3} {z:.3} 0.00 0.00",
-                    p.id.0
+                    "ATOM {atom} CL {label} {kind} {id} ? {x:.3} {y:.3} {z:.3} 0.00 0.00"
                 )?;
             }
         }

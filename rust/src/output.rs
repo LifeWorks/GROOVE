@@ -30,7 +30,7 @@ pub(crate) fn decimal(x: f64) -> String {
 }
 
 impl crate::Model {
-    fn header(&self, out: &mut impl Write) -> io::Result<()> {
+    pub(crate) fn header(&self, out: &mut impl Write) -> io::Result<()> {
         write!(out, "Time (s)")?;
         for t in &self.templates {
             for s in &t.sites {

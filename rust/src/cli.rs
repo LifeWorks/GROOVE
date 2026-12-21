@@ -192,7 +192,6 @@ pub fn run_with_workers(
         && (inspect
             || check
             || local_workers
-            || rank_output
             || serial_neighbors
             || independent_fibers
             || contacts.is_some()
@@ -365,7 +364,7 @@ pub fn run_with_workers(
                 team,
             )?
         };
-        return dynamics.run(team, end, &dir, rebalance, profile_exchange);
+        return dynamics.run(team, end, &dir, rebalance, profile_exchange, rank_output);
     }
     if local_workers && !writer {
         Simulation::run_local_workers(

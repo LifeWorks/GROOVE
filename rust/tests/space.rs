@@ -1,3 +1,4 @@
+mod common;
 #[path = "common/space_contract.rs"]
 mod space_contract;
 use nerdss_rs::distributed::{space::Grid, Exchange};
@@ -16,7 +17,7 @@ impl Exchange for Team {
         self.send.len()
     }
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
-        assert!(matches!(local.len(), 0 | 1 | 8 | 12288));
+        assert!(local.starts_with(b"NRSA\x01") || matches!(local.len(), 0 | 1 | 8 | 12288));
         self.route(vec![local.to_vec(); self.size()])
     }
     fn route(&mut self, data: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {
@@ -349,4 +350,127 @@ fn exchange_profile_covers_only_solver_steps() {
         );
     }
     fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn local_output_counts_only_owned_points_including_empty_partitions() {
+    use nerdss_rs::cli;
+    use std::{fs, process::Command};
+
+    let dir = common::Temp::case("pair");
+    let coords = "tests/fixtures/pair/distributed_many.txt";
+    fs::copy("tests/fixtures/pair/distributed_many.inp", dir.input()).unwrap();
+    for (sigma, label) in [("1.0", "like"), ("2.0", "different"), ("3.5", "like")] {
+        let raw = format!("sigma = {sigma}");
+        dir.replace(
+            "short.inp",
+            &raw,
+            &format!("{raw}\n    observeLabel = {label}"),
+        );
+    }
+    dir.replace(
+        "short.inp",
+        "timeWrite = 1",
+        "timeWrite = 2\n    pdbWrite = 3",
+    );
+    let input = dir.input();
+    let result = dir
+        .cmd()
+        .args(["-f", "short.inp", "--until", "0", "--out", "control"])
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let run = |name: &str, n: usize, extra: bool| {
+        let out = dir.0.join(name);
+        let grid = format!("{n}x1x1");
+        let mut args = vec![
+            "--distributed",
+            &grid,
+            "-f",
+            input.to_str().unwrap(),
+            "-c",
+            coords,
+            "-s",
+            "17",
+            "--until",
+            "5",
+            "--out",
+            out.to_str().unwrap(),
+        ];
+        if extra {
+            args.push("--rank-output");
+        }
+        std::thread::scope(|s| {
+            for mut team in make_teams(n) {
+                let args = &args;
+                s.spawn(move || {
+                    cli::run(args.iter().map(|a| a.to_string()), Some(&mut team)).unwrap()
+                });
+            }
+        });
+    };
+    run("one", 1, true);
+    run("four", 4, true);
+    run("labels", 1, false);
+    let bytes = |path: &str| fs::read(dir.0.join(path)).unwrap();
+    let read = |path: &str| String::from_utf8(bytes(path)).unwrap();
+    for file in [
+        "particles-0.tsv",
+        "events-0.tsv",
+        "restart-5/rank-0.bin",
+        "DATA/observables_time_0.dat",
+    ] {
+        assert_eq!(
+            bytes(&format!("one/{file}")),
+            bytes(&format!("labels/{file}"))
+        );
+    }
+    assert!(!dir.0.join("labels/DATA/copy_numbers_time_0.dat").exists());
+    for (name, mode) in [
+        ("copy_numbers", "counts"),
+        ("histogram_complexes", "histogram"),
+        ("observables", "counts"),
+    ] {
+        let merged = |folder: &str, n| {
+            let result = Command::new(env!("CARGO_BIN_EXE_nerdss-data"))
+                .current_dir(&dir.0)
+                .arg(mode)
+                .args((0..n).map(|i| format!("{folder}/DATA/{name}_time_{i}.dat")))
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            result.stdout
+        };
+        assert_eq!(merged("one", 1), merged("four", 4));
+    }
+    let counts = read("one/DATA/copy_numbers_time_0.dat");
+    assert!(counts.starts_with(&read("control/copy_numbers_time.dat")));
+    let labels = read("one/DATA/observables_time_0.dat");
+    assert_eq!(labels.lines().next(), Some("Time (s),different,like"));
+    assert_eq!(labels.lines().count(), 4);
+    for (row, obs) in counts.lines().skip(2).zip(labels.lines().skip(1)) {
+        let f: Vec<_> = row.split(',').collect();
+        let like = f[3].parse::<usize>().unwrap() + f[5].parse::<usize>().unwrap();
+        assert_eq!(obs, format!("{},{},{like}", f[0], f[4]));
+    }
+    for t in [0, 3, 5] {
+        let atoms = (0..4)
+            .map(|r| {
+                read(&format!("four/PDB/{r}_{t}.cif"))
+                    .matches("ATOM ")
+                    .count()
+            })
+            .sum::<usize>();
+        assert_eq!(atoms, 16);
+    }
+    assert_eq!(read("four/PDB/0_0.cif").matches("ATOM ").count(), 0);
+    assert!(!dir.0.join("four/PDB/0_2.cif").exists());
 }

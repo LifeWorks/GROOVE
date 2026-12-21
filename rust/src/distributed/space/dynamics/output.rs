@@ -1,0 +1,178 @@
+//! Partitioned output from committed local groups. Ghosts never contribute.
+use super::{Dynamics, Model};
+use crate::output::decimal;
+use std::{
+    collections::BTreeMap,
+    fs::{self, File},
+    io::{self, BufWriter, Write},
+    path::Path,
+};
+
+type Writer = BufWriter<File>;
+
+pub(super) struct RankOutput<'a> {
+    tables: Option<(Writer, Writer)>,
+    labels: BTreeMap<&'a str, usize>,
+    observations: Option<Writer>,
+}
+
+impl<'a> RankOutput<'a> {
+    pub(super) fn start(
+        model: &'a Model,
+        dir: &Path,
+        rank: usize,
+        enabled: bool,
+    ) -> io::Result<Self> {
+        let labels: BTreeMap<_, _> = model
+            .rules
+            .pair
+            .iter()
+            .flat_map(|r| &r.entries)
+            .filter_map(|r| Some((r.observable.as_deref()?, 0)))
+            .collect();
+        if enabled || !labels.is_empty() {
+            fs::create_dir_all(dir.join("DATA"))?;
+        }
+        let open = |name: &str| {
+            File::create_new(dir.join(format!("DATA/{name}_time_{rank}.dat"))).map(BufWriter::new)
+        };
+        let tables = if enabled {
+            fs::create_dir_all(dir.join("PDB"))?;
+            let mut counts = open("copy_numbers")?;
+            model.header(&mut counts)?;
+            Some((counts, open("histogram_complexes")?))
+        } else {
+            None
+        };
+        let observations = if labels.is_empty() {
+            None
+        } else {
+            let mut out = open("observables")?;
+            write!(out, "Time (s)")?;
+            for name in labels.keys() {
+                write!(out, ",{name}")?;
+            }
+            writeln!(out)?;
+            Some(out)
+        };
+        Ok(Self {
+            tables,
+            labels,
+            observations,
+        })
+    }
+
+    pub(super) fn record(
+        &mut self,
+        run: &Dynamics<'a>,
+        dir: &Path,
+        first: bool,
+        last: bool,
+    ) -> io::Result<()> {
+        let t = run.step;
+        let domain = &run.domain;
+        let rank = domain.rank;
+        let m = run.model;
+        if self.tables.is_some()
+            && (first || m.pdb_write.is_some_and(|p| last || t.is_multiple_of(p)))
+        {
+            let mut points: Vec<_> = domain.owned().flat_map(|g| g.members()).collect();
+            points.sort_unstable_by_key(|p| p.id);
+            let mut out =
+                BufWriter::new(File::create_new(dir.join(format!("PDB/{rank}_{t}.cif")))?);
+            let offsets = [[0.; 3]];
+            m.rank_cif(
+                &mut out,
+                rank,
+                t,
+                points
+                    .into_iter()
+                    .map(|p| (p.id, p.kind, p.position, offsets.as_slice())),
+            )?;
+            out.flush()?;
+        }
+        if (self.tables.is_none() && self.observations.is_none())
+            || !(first || last || t.is_multiple_of(m.time_write))
+        {
+            return Ok(());
+        }
+        let time = decimal(t as f64 * m.dt * 1e-6);
+        let mut free = vec![0usize; m.templates.len()];
+        let mut products = vec![0usize; run.rules.map_or(0, |r| r.0.entries.len())];
+        for g in domain.owned() {
+            match g.members() {
+                [p] => free[p.kind] += 1,
+                [a, b] => {
+                    let i = run
+                        .rules
+                        .and_then(|r| r.0.state_index((a.kind, 0), (b.kind, 0)))
+                        .ok_or_else(|| io::Error::other("missing point product"))?;
+                    products[i] += 1;
+                }
+                _ => return Err(io::Error::other("unexpected distributed component")),
+            }
+        }
+        self.labels.values_mut().for_each(|n| *n = 0);
+        let mut dimers = BTreeMap::new();
+        if let Some(rules) = run.rules {
+            for (rule, &n) in rules.0.entries.iter().zip(&products) {
+                if n == 0 {
+                    continue;
+                }
+                if let Some(label) = &rule.observable {
+                    *self.labels.get_mut(label.as_str()).expect("compiled label") += n;
+                }
+                if self.tables.is_some() {
+                    let mut composition = BTreeMap::new();
+                    for p in rule.reactants {
+                        *composition.entry(p.kind).or_insert(0usize) += 1;
+                    }
+                    dimers.insert(composition, n);
+                }
+            }
+        }
+        if let Some(out) = self
+            .observations
+            .as_mut()
+            .filter(|_| t != 0 || self.labels.len() == 1)
+        {
+            write!(out, "{time}")?;
+            for n in self.labels.values() {
+                write!(out, ",{n}")?;
+            }
+            writeln!(out)?;
+        }
+        if let Some((counts, hist)) = &mut self.tables {
+            write!(counts, "{time}")?;
+            for n in free.iter().chain(&products) {
+                write!(counts, ",{n}")?;
+            }
+            writeln!(counts)?;
+            writeln!(hist, "Time (s): {time}")?;
+            for (kind, &n) in free.iter().enumerate() {
+                if n != 0 {
+                    writeln!(hist, "{n}\t{}: 1. ", m.templates[kind].name)?;
+                }
+            }
+            for (composition, n) in dimers {
+                write!(hist, "{n}\t")?;
+                for (kind, value) in composition {
+                    write!(hist, "{}: {value}. ", m.templates[kind].name)?;
+                }
+                writeln!(hist)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn flush(&mut self) -> io::Result<()> {
+        if let Some((counts, hist)) = &mut self.tables {
+            counts.flush()?;
+            hist.flush()?;
+        }
+        if let Some(out) = &mut self.observations {
+            out.flush()?;
+        }
+        Ok(())
+    }
+}
