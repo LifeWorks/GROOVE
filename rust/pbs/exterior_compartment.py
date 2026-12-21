@@ -1,5 +1,6 @@
 """Compare exterior binding at several distances from the inner sphere."""
 import csv
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,8 +10,8 @@ from site_switch import cpp, rust, root, exchange
 templates = Path("sample_inputs/compartment")
 
 
-def compare(case, both, x):
-    folder = root/f"{case}-{both}-{x}"
+def compare(case, both, x, crossing=None):
+    folder = root/f"{case}-{crossing or both}-{x}"
     folder.mkdir()
     shutil.copy(templates/"clat.mol", folder)
     second = (templates/"clatComp.mol").read_text().replace("clatComp","inr")
@@ -23,11 +24,23 @@ def compare(case, both, x):
     header, rules = "\n".join(lines).split("    ### Clathrin reactions inside")
     rules = rules.split("\n",1)[1].split("end reactions")[0]
     header = header.replace("start parameters","start parameters\n    RNGwrite = 1")
-    header = header.replace("clat : 0","clat : 2").replace("inr : 2","inr : 0")
+    if crossing:
+        header = header.replace("clat : 0","clat : 1").replace("inr : 2","inr : 1")
+        header = header.replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 2")
+        if crossing=="enter":
+            header = header.replace("onRate3Dka = 0.0", "onRate3Dka = 10000000").replace("offRatekb = 50.0", "offRatekb = 0")
+            points = (("clat",400+x,0,0),("inr",400-x-8,0,5))
+        else:
+            header = header.replace("offRatekb = 50.0", "offRatekb = 10000000")
+            points = (("clat",400+x+13,0,-3),("inr",400-x,0,0))
+    else:
+        header = header.replace("clat : 0","clat : 2").replace("inr : 2","inr : 0")
+        points = (("clat",x,0,0),("clat",x+0.808,10.119,11.698))
     text = header + rules.replace("inr(","clat(") + (rules if both else "") + "end reactions\n"
     (folder/"model.inp").write_text(text)
-    (folder/"coords").write_text(f"ATOM      1 COM  clat    1    {x:8.3f}   0.000   0.000\n"
-                                 f"ATOM      2 COM  clat    2    {x+0.808:8.3f}  10.119  11.698\n")
+    (folder/"coords").write_text("".join(
+        f"ATOM  {i:5d} COM  {name:4} {i:4d}    {a:8.3f}{b:8.3f}{c:8.3f}\n"
+        for i,(name,a,b,c) in enumerate(points,1)))
     args = ["-f","model.inp","-s","123","-c","coords"]
     for name,cmd in [("cpp",[cpp,*args]),("rust",[rust,*args,"--out","rs"])]:
         with (folder/(name+".log")).open("w") as out:
@@ -42,8 +55,31 @@ def compare(case, both, x):
     xyz = first("trajectory.xyz",18,0)
     rng = next((i for i in range(1,11) if (folder/f"RESTARTS/rng_state{i}").read_bytes()[:4996] !=
                 (folder/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
-    return ["same" if count==xyz==rng=="-" else "different", count,xyz,rng,*exchange(folder,123,("-c","coords"))]
+    events=[]
+    if crossing:
+        for d in ("DATA","rs"):
+            with (folder/d/"copy_numbers_time.dat").open() as f:
+                names,*rows=csv.reader(f)
+            side="inr" if crossing=="enter" else "clat"
+            free=names.index(side+"(td1)")
+            products=[i for i,label in enumerate(names) if label.startswith(side+"(") and "!" in label]
+            events.extend([next((i for i,r in enumerate(rows) if int(r[free])==2),"-"),
+                           next((i for i,r in enumerate(rows) if any(int(r[j]) for j in products)),"-")])
+    return ["same" if count==xyz==rng=="-" else "different", count,xyz,rng,*exchange(folder,123,("-c","coords")),*events]
 
+
+if os.getenv("SUITE")=="crossing":
+    with (root/"crossing.tsv").open("w") as out:
+        writer=csv.writer(out,delimiter="\t",lineterminator="\n")
+        writer.writerow("case direction gap result count xyz rng native from_cpp to_cpp cpp_cross cpp_bond rs_cross rs_bond".split())
+        for case in ("held","cycle"):
+            for direction in ("enter","exit"):
+                for gap in (1,2,3,4,5,6):
+                    row=compare(case,1,gap,direction)
+                    print(case,direction,gap,*row)
+                    writer.writerow([case,direction,gap,*row])
+                    out.flush()
+    raise SystemExit
 
 with (root/"exterior.tsv").open("w") as out:
     writer = csv.writer(out,delimiter="\t",lineterminator="\n")
