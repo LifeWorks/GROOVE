@@ -1,0 +1,500 @@
+//! Owner-computed point reactions. An edge needs both endpoint votes.
+//! A proposal is evaluated once, by the owner of the lower particle ID.
+use super::*;
+use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
+use std::path::Path;
+
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
+pub struct Events {
+    pub associations: u64,
+    pub releases: u64,
+    pub proposals: u64,
+    pub cross: u64,
+    pub migrated_dimers: u64,
+}
+
+// SplitMix64 substreams are indexed by physical identity, never rank.
+struct Stream(u64);
+impl Stream {
+    fn word(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9e3779b97f4a7c15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+        z ^ (z >> 31)
+    }
+    fn new(seed: u32, step: u64, a: u64, b: u64, channel: u64) -> Self {
+        let mut state = Self(seed.into());
+        for x in [step, a, b, channel] {
+            state = Self(state.word() ^ x);
+        }
+        state
+    }
+    fn uniform(&mut self) -> f64 {
+        (self.word() >> 11) as f64 / 9007199254740992.
+    }
+    fn displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
+        Rng::scale_normals(d, dt, || loop {
+            let x = 2. * self.uniform() - 1.;
+            let y = 2. * self.uniform() - 1.;
+            let r = x * x + y * y;
+            if r > 0. && r < 1. {
+                return Rng::normal((x, r));
+            }
+        })
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Reaction {
+    kinds: [usize; 2],
+    kernel: PairKernel3D,
+    off: f64,
+}
+impl Reaction {
+    fn accepts(self, a: Member, b: Member) -> bool {
+        self.kinds == [a.kind, b.kind] || self.kinds == [b.kind, a.kind]
+    }
+}
+
+pub struct Dynamics<'a> {
+    model: &'a Model,
+    domain: Domain,
+    rule: Option<Reaction>,
+    seed: u32,
+    step: u64,
+}
+
+type Choice = BTreeMap<u64, (u64, u64)>;
+fn offer(choices: &mut Choice, a: u64, b: u64, priority: u64) {
+    let v = (priority, b);
+    choices
+        .entry(a)
+        .and_modify(|old| *old = (*old).min(v))
+        .or_insert(v);
+}
+fn send(mail: &mut Mail, dst: usize, words: &[u64]) {
+    let out = mail.entry(dst).or_default();
+    for &v in words {
+        put(out, v)
+    }
+}
+
+impl<'a> Dynamics<'a> {
+    fn validate(model: &Model) -> Result<Option<Reaction>> {
+        if model.sphere_radius().is_some()
+            || model.compartment.is_some()
+            || model.implicit.is_some()
+            || model.assembly.is_some()
+            || model.before_add.is_some()
+            || model.before_rates.is_some()
+            || model.cluster_overlap
+            || !model.rules.changes.is_empty()
+            || !model.rules.sources.is_empty()
+            || !model.rules.removal.is_empty()
+            || model.templates.iter().any(|t| {
+                t.sites.len() != 1
+                    || t.sites[0].offset != [0.; 3]
+                    || !t.sites[0].states.is_empty()
+                    || t.planar
+                    || t.fiber
+                    || t.implicit
+                    || !t.bonds.is_empty()
+            })
+        {
+            return Err(
+                "distributed mode requires fixed-count stateless bulk points in a box".into(),
+            );
+        }
+        let Some(rules) = &model.rules.pair else {
+            return Ok(None);
+        };
+        if rules.entries.len() != 1
+            || rules.population.active()
+            || !rules.free_changes.is_empty()
+            || rules.entries[0].coupling.is_some()
+            || rules.entries[0].observable.is_some()
+        {
+            return Err("distributed mode accepts one reversible point rule without labels".into());
+        }
+        let entry = &rules.entries[0];
+        let Kernel::Bulk(kernel) = &entry.kernel else {
+            return Err("distributed mode requires a bulk kernel".into());
+        };
+        Ok(Some(Reaction {
+            kinds: entry.reactants.map(|p| p.kind),
+            kernel: *kernel,
+            off: entry.off,
+        }))
+    }
+    /// Use the serial initializer once. After the scatter no rank retains
+    /// the full initial population.
+    pub fn start(
+        model: &'a Model,
+        seed: u32,
+        coords: Option<&Path>,
+        shape: [usize; 3],
+        team: &mut dyn Exchange,
+    ) -> Result<Self> {
+        let rule = Self::validate(model)?;
+        let grid = Grid::new(model.size, shape)?;
+        if grid.ranks != team.size() {
+            return Err("grid product differs from team size".into());
+        }
+        let mut packets = vec![];
+        if team.rank() == 0 {
+            packets.resize_with(team.size(), Vec::new);
+            let original = if let Some(path) = coords {
+                Simulation::with_coordinates(model, seed, path)?
+            } else {
+                Simulation::new(model, seed)?
+            };
+            for p in original.particles {
+                Member {
+                    id: p.id.0,
+                    kind: p.kind,
+                    position: p.center,
+                }
+                .pack(&mut packets[grid.owner(p.center)]);
+            }
+        }
+        let local = team.scatter_work(packets)?;
+        let mut data = &local[..];
+        let mut groups = vec![];
+        while !data.is_empty() {
+            groups.push(Group::new(vec![Member::unpack(&mut data)?])?);
+        }
+        let mut domain = Domain::new(
+            grid,
+            team.rank(),
+            rule.map_or(1., |r| r.kernel.cutoff()),
+            groups,
+        )?;
+        domain.refresh(team)?;
+        Ok(Self {
+            model,
+            domain,
+            rule,
+            seed,
+            step: 0,
+        })
+    }
+    pub fn domain(&self) -> &Domain {
+        &self.domain
+    }
+    pub fn iteration(&self) -> u64 {
+        self.step
+    }
+
+    fn matches(
+        &mut self,
+        team: &mut dyn Exchange,
+        rule: Reaction,
+        events: &mut Events,
+    ) -> Result<BTreeMap<u64, u64>> {
+        let d = &mut self.domain;
+        let contacts = d.contacts(self.model.workers.as_deref())?;
+        let mut next = BTreeMap::new();
+        let mut choices = Choice::new();
+        let mut offers = Mail::new();
+        for c in contacts {
+            let (a, b) = (c.a.particle.0, c.b.particle.0);
+            let (left, right) = (d.sites[&a], d.sites[&b]);
+            if !left.free || !right.free || !rule.accepts(left.point, right.point) {
+                continue;
+            }
+            let old = d.owned[&a]
+                .1
+                .get(&b)
+                .map(|&[r, w]| rule.kernel.weighted(r, w))
+                .transpose()?;
+            let Some(event) = rule.kernel.encounter(c.distance, old)? else {
+                continue;
+            };
+            next.entry(a)
+                .or_insert_with(BTreeMap::new)
+                .insert(b, [event.distance(), event.weight()]);
+            let mut stream = Stream::new(self.seed, self.step, a, b, 0);
+            if stream.uniform() >= event.probability() {
+                continue;
+            }
+            let priority = stream.word();
+            events.proposals += 1;
+            offer(&mut choices, a, b, priority);
+            if right.rank == d.rank {
+                offer(&mut choices, b, a, priority);
+            } else {
+                send(&mut offers, right.rank, &[b, a, priority]);
+            }
+        }
+        for (&id, g) in &mut d.owned {
+            g.1 = next.remove(&id).unwrap_or_default();
+        }
+        for (src, packet) in team.neighbors(offers.into_iter().collect())? {
+            let mut data = &packet[..];
+            while !data.is_empty() {
+                let (to, from, p) = (take(&mut data)?, take(&mut data)?, take(&mut data)?);
+                if !d.owned.contains_key(&to)
+                    || !d.sites.get(&from).is_some_and(|s| s.rank == src && s.free)
+                {
+                    return Err("unrecognized proposal".into());
+                }
+                offer(&mut choices, to, from, p);
+            }
+        }
+        let mut votes = Mail::new();
+        let mut accepted = BTreeMap::new();
+        for (&a, &(_, b)) in &choices {
+            let peer = d.sites[&b].rank;
+            if peer == d.rank {
+                if choices.get(&b).is_some_and(|v| v.1 == a) {
+                    accepted.insert(a, b);
+                }
+            } else {
+                send(&mut votes, peer, &[b, a]);
+            }
+        }
+        for (src, packet) in team.neighbors(votes.into_iter().collect())? {
+            let mut data = &packet[..];
+            while !data.is_empty() {
+                let (to, from) = (take(&mut data)?, take(&mut data)?);
+                if choices.get(&to).is_some_and(|v| v.1 == from) && d.sites[&from].rank == src {
+                    accepted.insert(to, from);
+                }
+            }
+        }
+        Ok(accepted)
+    }
+
+    fn bind(model: &Model, mut a: Member, mut b: Member, sigma: f64) -> Result<Group> {
+        let r = spatial::distance(a.position, b.position);
+        if r < sigma * (1. - 1e-10) {
+            return Err("overlap before capture".into());
+        }
+        for i in 0..3 {
+            let da = model.templates[a.kind].d[i];
+            let db = model.templates[b.kind].d[i];
+            if da + db == 0. {
+                continue;
+            }
+            let delta = (b.position[i] - a.position[i]) * (1. - sigma / r);
+            a.position[i] += delta * (da / (da + db));
+            b.position[i] -= delta * (db / (da + db));
+        }
+        Group::new(vec![a, b])
+    }
+
+    fn diffuse(model: &Model, seed: u32, step: u64, group: &mut Group, retry: u64) -> Result<()> {
+        let mut stream = Stream::new(seed, step, group.id(), retry, 2);
+        let body = rigid::Body::properties(group.members().iter().map(|p| {
+            let t = &model.templates[p.kind];
+            (p.position, t.mass, t.d, t.dr)
+        }))?;
+        let delta = stream.displacement(body.d, model.dt);
+        let angles = stream.displacement(body.dr, model.dt);
+        group.transform(model.size, body.center, delta, angles)
+    }
+
+    /// Keep trial poses on their original owners until all free pairs
+    /// satisfy the contact constraint. A failed release is canceled at
+    /// its original owner, which still has both endpoints.
+    fn resolve(
+        &mut self,
+        team: &mut dyn Exchange,
+        rule: Reaction,
+        original: &BTreeMap<u64, Group>,
+        splits: &mut BTreeMap<u64, u64>,
+    ) -> Result<()> {
+        let d = &mut self.domain;
+        let mut restored = BTreeSet::new();
+        for retry in
+            1..=12 + team.size() + self.model.templates.iter().map(|t| t.copies).sum::<usize>()
+        {
+            d.halo(team)?;
+            let mut conflicts = BTreeSet::new();
+            let mut mail = Mail::new();
+            for c in d.contacts(self.model.workers.as_deref())? {
+                if c.distance >= rule.kernel.radius() * (1. - 1e-10) {
+                    continue;
+                }
+                let a = d.sites[&c.a.particle.0];
+                let b = d.sites[&c.b.particle.0];
+                if !a.free || !b.free || !rule.accepts(a.point, b.point) {
+                    continue;
+                }
+                for x in [a, b] {
+                    if x.rank == d.rank {
+                        conflicts.insert(x.point.id);
+                    } else {
+                        send(&mut mail, x.rank, &[x.point.id]);
+                    }
+                }
+            }
+            for (_, packet) in team.neighbors(mail.into_iter().collect())? {
+                let mut data = &packet[..];
+                while !data.is_empty() {
+                    conflicts.insert(take(&mut data)?);
+                }
+            }
+            // Only a one-byte termination flag crosses the whole team.
+            if team
+                .gather(&[u8::from(!conflicts.is_empty())])?
+                .iter()
+                .all(|v| v == &[0])
+            {
+                return Ok(());
+            }
+            for id in conflicts {
+                if let Some(&key) = splits.get(&id) {
+                    let g = &original[&key];
+                    for p in &g.0 {
+                        d.owned.remove(&p.id);
+                    }
+                    d.owned.insert(key, g.clone());
+                    restored.insert(key);
+                } else if !restored.contains(&id) {
+                    let mut g = original.get(&id).ok_or("missing proposal owner")?.clone();
+                    if retry <= 10 {
+                        Self::diffuse(self.model, self.seed, self.step, &mut g, retry as u64)?;
+                    } else {
+                        restored.insert(id);
+                    }
+                    d.owned.insert(id, g);
+                }
+            }
+            splits.retain(|_, key| !restored.contains(key));
+        }
+        Err("unresolved distributed point overlaps".into())
+    }
+
+    pub fn advance(&mut self, team: &mut dyn Exchange) -> Result<Events> {
+        if self.step >= self.model.last_iteration() {
+            return Err("distributed run reached its final step".into());
+        }
+        self.step += 1;
+        let mut events = Events::default();
+        let votes = match self.rule {
+            Some(rule) => self.matches(team, rule, &mut events)?,
+            None => BTreeMap::new(),
+        };
+        let d = &mut self.domain;
+        let original = std::mem::take(&mut d.owned);
+        let mut splits = BTreeMap::new();
+        let mut mobile = vec![];
+        for (&id, g) in &original {
+            if let Some(rule) = self.rule {
+                if let Some(&peer) = votes.get(&id) {
+                    if peer > id {
+                        let other = d.sites[&peer];
+                        let joined =
+                            Self::bind(self.model, g.0[0], other.point, rule.kernel.radius())?;
+                        d.owned.insert(id, joined);
+                        events.associations += 1;
+                        events.cross += u64::from(other.rank != d.rank);
+                    }
+                    continue;
+                }
+                if g.0.len() == 2
+                    && Stream::new(self.seed, self.step, id, g.0[1].id, 1).uniform() < rule.off
+                {
+                    for &p in &g.0 {
+                        d.owned.insert(p.id, Group::new(vec![p])?);
+                        splits.insert(p.id, id);
+                    }
+                    continue;
+                }
+            }
+            mobile.push(g.clone());
+        }
+        let work = |_: usize, groups: &mut [Group]| {
+            for g in groups {
+                Self::diffuse(self.model, self.seed, self.step, g, 0)?;
+            }
+            Ok(())
+        };
+        if let Some(pool) = self.model.workers.as_deref() {
+            crate::workers::chunks(pool, &mut mobile, work)?;
+        } else {
+            work(0, &mut mobile)?;
+        }
+        for g in mobile {
+            d.owned.insert(g.id(), g);
+        }
+        if let Some(rule) = self.rule {
+            self.resolve(team, rule, &original, &mut splits)?;
+        }
+        events.releases = (splits.len() / 2) as u64;
+        let d = &mut self.domain;
+        events.migrated_dimers = d
+            .owned()
+            .filter(|g| g.0.len() == 2 && d.grid.owner(g.anchor()) != d.rank)
+            .count() as u64;
+        d.refresh(team)?;
+        Ok(events)
+    }
+}
+
+impl Dynamics<'_> {
+    /// Write a rank-local trajectory with reciprocal partner IDs and a
+    /// separate event table, including empty steps. Refuse to overwrite.
+    pub(crate) fn run(&mut self, team: &mut dyn Exchange, end: u64, dir: &Path) -> Result<()> {
+        use std::{
+            fs::{self, File},
+            io::{BufWriter, Write},
+        };
+        let io = || -> std::io::Result<_> {
+            fs::create_dir_all(dir)?;
+            let file = |name: &str| {
+                File::create_new(dir.join(format!("{name}-{}.tsv", team.rank())))
+                    .map(BufWriter::new)
+            };
+            let mut poses = file("particles")?;
+            let mut counts = file("events")?;
+            writeln!(poses, "step\tid\tkind\tx\ty\tz\tpartner")?;
+            writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers")?;
+            Ok((poses, counts))
+        };
+        let (mut poses, mut counts) = io().map_err(|e| e.to_string())?;
+        let mut e = Events::default();
+        loop {
+            let t = self.step;
+            let mut count = 0;
+            let mut dimers = 0;
+            for g in self.domain.owned() {
+                count += g.0.len();
+                dimers += usize::from(g.0.len() == 2);
+                if t % self.model.traj_write != 0 && t != end && t != 0 {
+                    continue;
+                }
+                for p in &g.0 {
+                    let partner =
+                        g.0.iter()
+                            .find(|q| q.id != p.id)
+                            .map_or_else(|| "-".to_string(), |q| q.id.to_string());
+                    let [x, y, z] = p.position;
+                    writeln!(poses, "{t}\t{}\t{}\t{x}\t{y}\t{z}\t{partner}", p.id, p.kind)
+                        .map_err(|e| e.to_string())?;
+                }
+            }
+            writeln!(
+                counts,
+                "{t}\t{count}\t{dimers}\t{}\t{}\t{}\t{}\t{}\t{}",
+                self.domain.ghost_ids().count(),
+                e.proposals,
+                e.associations,
+                e.cross,
+                e.releases,
+                e.migrated_dimers
+            )
+            .map_err(|e| e.to_string())?;
+            if self.step == end {
+                break;
+            }
+            e = self.advance(team)?;
+        }
+        poses
+            .flush()
+            .and_then(|_| counts.flush())
+            .map_err(|e| e.to_string())
+    }
+}

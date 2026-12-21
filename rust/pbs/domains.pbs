@@ -1,0 +1,43 @@
+#!/bin/bash
+#PBS -N groove-domains
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair rust/pbs/domains.{pbs,py} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+for crate in mpi hybrid;do
+    cargo build --offline --locked -j2 --manifest-path "rust/$crate/Cargo.toml"
+done
+bin="$CARGO_TARGET_DIR/debug/nerdss-rs"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+base=rust/tests/fixtures/pair/distributed
+for seed in 1 17 123 832;do
+    for spec in '1 1x1x1 mpi 1' '2 2x1x1 mpi 1' '4 2x2x1 mpi 1' '2 2x1x1 hybrid 2';do
+        read -r ranks grid mode threads <<<"$spec"
+        export RAYON_NUM_THREADS="$threads"
+        dest="$run/$seed/$mode-$ranks"
+        timeout 60s "${launch[@]}" -np "$ranks" -x RAYON_NUM_THREADS "$bin-$mode" --distributed "$grid" \
+            -f "$base.inp" -c "$base.txt" -s "$seed" --out "$dest"
+    done
+done
+python3 -B rust/pbs/domains.py "$run"
+sha256sum --check --quiet "$run/manifest.sha256"

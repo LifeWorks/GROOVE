@@ -20,7 +20,7 @@ echo "Testing $rev"
 hostname
 rustc -V
 mpicc --showme:version
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/space.rs rust/tests/common/space_contract.rs rust/pbs/space.pbs |
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/space.rs rust/tests/fixtures/pair rust/tests/common/space_contract.rs rust/pbs/space.pbs |
     tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"

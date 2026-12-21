@@ -15,8 +15,9 @@ impl Exchange for Team {
     fn size(&self) -> usize {
         self.send.len()
     }
-    fn gather(&mut self, _: &[u8]) -> Result<Vec<Vec<u8>>, String> {
-        Err("unexpected gather".into())
+    fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
+        assert_eq!(local.len(), 1);
+        self.route(vec![local.to_vec(); self.size()])
     }
     fn route(&mut self, data: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {
         assert_eq!(data.len(), self.size());
@@ -32,26 +33,30 @@ impl Exchange for Team {
 #[test]
 fn contact_ownership_and_migration() {
     for n in [1, 2, 4, 8, 16] {
-        let mut teams: Vec<_> = (0..n)
-            .map(|rank| Team {
-                rank,
-                send: vec![],
-                receive: vec![],
-            })
-            .collect();
-        for i in 0..n {
-            for j in 0..n {
-                let (tx, rx) = channel();
-                teams[i].send.push(tx);
-                teams[j].receive.push(rx);
-            }
-        }
+        let teams = make_teams(n);
         std::thread::scope(|s| {
             for mut team in teams {
                 s.spawn(move || space_contract::contract(&mut team).unwrap());
             }
         });
     }
+}
+fn make_teams(n: usize) -> Vec<Team> {
+    let mut teams: Vec<_> = (0..n)
+        .map(|rank| Team {
+            rank,
+            send: vec![],
+            receive: vec![],
+        })
+        .collect();
+    for i in 0..n {
+        for j in 0..n {
+            let (tx, rx) = channel();
+            teams[i].send.push(tx);
+            teams[j].receive.push(rx);
+        }
+    }
+    teams
 }
 #[test]
 fn boundary_conventions() {
@@ -60,4 +65,59 @@ fn boundary_conventions() {
     assert_eq!(grid.owner([0.; 3]), 14);
     assert_eq!(grid.owner([10., 6., 3.]), 15);
     assert!(Grid::new([20.; 3], [0, 2, 2]).is_err());
+}
+fn run_owners(n: usize) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
+    use nerdss_rs::{distributed::space::Dynamics, Model};
+    let model = Model::load("tests/fixtures/pair/distributed.inp").unwrap();
+    let mut frames = vec![Vec::new(); 17];
+    std::thread::scope(|s| {
+        let jobs: Vec<_> = make_teams(n)
+            .into_iter()
+            .map(|mut team| {
+                let model = &model;
+                s.spawn(move || {
+                    let mut state = Dynamics::start(
+                        model,
+                        1,
+                        Some("tests/fixtures/pair/distributed.txt".as_ref()),
+                        [n, 1, 1],
+                        &mut team,
+                    )
+                    .unwrap();
+                    let mut rows = vec![];
+                    for step in 0..=16 {
+                        if step > 0 {
+                            state.advance(&mut team).unwrap();
+                        }
+                        rows.push(state.domain().owned().cloned().collect::<Vec<_>>());
+                    }
+                    rows
+                })
+            })
+            .collect();
+        for job in jobs {
+            for (step, local) in job.join().unwrap().into_iter().enumerate() {
+                frames[step].extend(local);
+            }
+        }
+    });
+    for frame in &mut frames {
+        frame.sort_by_key(|g| g.id());
+        let mut ids: Vec<_> = frame
+            .iter()
+            .flat_map(|g| g.members().iter().map(|p| p.id))
+            .collect();
+        ids.sort();
+        assert_eq!(ids, [0, 1, 2]);
+    }
+    frames
+}
+#[test]
+fn competing_owners_match_one_rank_with_histories() {
+    let reference = run_owners(1);
+    assert_eq!(reference[1].len(), 2);
+    assert!(reference[2..].iter().any(|f| f.len() == 3));
+    for n in [2, 4] {
+        assert_eq!(run_owners(n), reference);
+    }
 }

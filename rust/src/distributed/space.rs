@@ -1,11 +1,13 @@
 //! Rank-local, single-site point complexes in a reflecting rectangular box.
 //! Motion follows the lowest ID. Contact work follows the spatial cell of
 //! the smaller endpoint, even when a distant member belongs to a long body.
+mod dynamics;
 use super::{put, take, Exchange};
 use crate::{
     input::Vec3, rigid, simulation::Particle, spatial, workers::Workers, ComplexId, Contact,
     Endpoint, ParticleId, Result,
 };
+pub use dynamics::{Dynamics, Events};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Cartesian cells numbered with x changing fastest. Interior faces
@@ -81,14 +83,14 @@ impl Member {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Group(Vec<Member>);
+pub struct Group(Vec<Member>, BTreeMap<u64, [f64; 2]>);
 impl Group {
     pub fn new(mut members: Vec<Member>) -> Result<Self> {
         members.sort_by_key(|p| p.id);
         if members.is_empty() || members.windows(2).any(|w| w[0].id == w[1].id) {
             return Err("empty body or repeated member".into());
         }
-        Ok(Self(members))
+        Ok(Self(members, BTreeMap::new()))
     }
     pub fn members(&self) -> &[Member] {
         &self.0
@@ -131,6 +133,12 @@ impl Group {
         for p in &self.0 {
             p.pack(out)
         }
+        put(out, self.1.len() as u64);
+        for (&peer, &[distance, weight]) in &self.1 {
+            put(out, peer);
+            put(out, distance.to_bits());
+            put(out, weight.to_bits());
+        }
     }
     fn unpack(data: &mut &[u8]) -> Result<Self> {
         let n = take(data)?;
@@ -138,7 +146,18 @@ impl Group {
         for _ in 0..n {
             members.push(Member::unpack(data)?);
         }
-        Self::new(members)
+        let mut group = Self::new(members)?;
+        for _ in 0..take(data)? {
+            let peer = take(data)?;
+            let values = [f64::from_bits(take(data)?), f64::from_bits(take(data)?)];
+            if peer <= group.id()
+                || !values.iter().all(|v| v.is_finite() && *v > 0.)
+                || group.1.insert(peer, values).is_some()
+            {
+                return Err("invalid encounter record".into());
+            }
+        }
+        Ok(group)
     }
 }
 
@@ -146,6 +165,7 @@ type Mail = BTreeMap<usize, Vec<u8>>;
 #[derive(Clone, Copy)]
 struct Site {
     body: u64,
+    free: bool,
     rank: usize,
     point: Member,
 }
@@ -241,6 +261,10 @@ impl Domain {
                 self.insert(Group::unpack(&mut data)?)?;
             }
         }
+        self.halo(team)
+    }
+    fn halo(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        self.sites.clear();
         let mut mail = Mail::new();
         let mut ids = BTreeSet::new();
         for g in self.owned.values() {
@@ -254,6 +278,7 @@ impl Domain {
                             point.id,
                             Site {
                                 body: g.id(),
+                                free: g.0.len() == 1,
                                 rank: self.rank,
                                 point,
                             },
@@ -261,6 +286,7 @@ impl Domain {
                     } else {
                         let out = mail.entry(dst).or_default();
                         put(out, g.id());
+                        out.push(u8::from(g.0.len() == 1));
                         point.pack(out);
                     }
                 });
@@ -270,11 +296,22 @@ impl Domain {
             let mut data = &packet[..];
             while !data.is_empty() {
                 let body = take(&mut data)?;
+                let (&flag, tail) = data.split_first().ok_or("missing occupancy")?;
+                data = tail;
+                let free = flag == 1;
                 let point = Member::unpack(&mut data)?;
                 if ids.contains(&point.id)
                     || self
                         .sites
-                        .insert(point.id, Site { body, rank, point })
+                        .insert(
+                            point.id,
+                            Site {
+                                body,
+                                free,
+                                rank,
+                                point,
+                            },
+                        )
                         .is_some()
                 {
                     return Err("multiple owners for site".into());
