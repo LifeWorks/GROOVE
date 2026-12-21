@@ -21,6 +21,8 @@ types = ["bind", "source", "sink", "coupled", "child", "convert", "switch"]
 forms = []
 models = []
 comparisons = []
+frames = []
+close_pair = {"contact", "release", "homo", "convert", "reverse"}
 
 
 def field(tab, row, column=1):
@@ -62,9 +64,10 @@ def reaction(tab, kind, label="", geometry="points", macro=False):
         component(tab, 4, "B", "P")
     else:
         component(tab, 0, "A")
-        component(tab, 2, "B", "U" if kind in ("convert", "coupled", "reverse") else "")
+        component(tab, 2, "A" if case == "homo" else "B",
+                  "U" if kind in ("convert", "coupled", "reverse") else "")
         component(tab, 4, "A")
-        component(tab, 6, "B", "P" if kind in ("convert", "reverse") else "")
+        component(tab, 6, "A" if case == "homo" else "B", "P" if kind in ("convert", "reverse") else "")
     values = field(tab, 17)["values"]
     fill(tab, 17, values[7 if kind == "reverse" else types.index(kind)])
     points = {
@@ -76,10 +79,12 @@ def reaction(tab, kind, label="", geometry="points", macro=False):
     for (row, column), p in zip(((8, 1), (8, 3), (9, 1), (9, 3)), points):
         fill(tab, row, p, column)
     fill(tab, 10, "" if macro else "988.19")
-    fill(tab, 10, "" if macro or (kind == "convert" and len(values) > 7) else "99.15", 3)
+    off = "1000000000" if case == "release" else "99.15"
+    fill(tab, 10, "" if macro or (kind == "convert" and len(values) > 7) else off, 3)
     fill(tab, 11, "1" if macro else "")
     fill(tab, 11, "10" if macro else "", 3)
-    fill(tab, 12, {"source": "5", "switch": "1000000", "child": "100000"}.get(kind, "300000"))
+    birth_rate = "1000000" if case == "parent" else "100000"
+    fill(tab, 12, {"source": "5", "switch": "1000000", "child": birth_rate}.get(kind, "300000"))
     fill(tab, 14, label, 3)
     fill(tab, 15, "change" if kind == "coupled" else "")
     fill(tab, 15, "1000" if kind == "coupled" else "", 3)
@@ -121,7 +126,12 @@ def exercise(root):
             molecule(mol, "C", 10, ", U~P", "0.3 (s~U), 0.7 (s~P)")
             reaction(rxn, "switch")
     else:
-        if case == "contact":
+        if case == "homo":
+            molecule(mol, "A", 2)
+        elif case in ("convert", "reverse"):
+            molecule(mol, "A", 1)
+            molecule(mol, "B", 1, ", U~P", "1 (s~U)")
+        elif case in close_pair:
             molecule(mol, "A", 1)
             molecule(mol, "B", 1)
         elif case == "switch":
@@ -144,8 +154,12 @@ def exercise(root):
         elif case == "coupled":
             reaction(rxn, "coupled")
             reaction(rxn, "switch", "change")
-        elif case == "contact":
+        elif case in ("contact", "release", "homo"):
             reaction(rxn, "bind")
+        elif case == "parent":
+            reaction(rxn, "child")
+        elif case.startswith("labeled-"):
+            reaction(rxn, case.split("-")[1], "custom")
         elif case == "child":
             reaction(rxn, "bind")
             reaction(rxn, "child")
@@ -162,17 +176,53 @@ def table(name, header, data):
         out.writerows(data)
 
 
+def coordinates(data):
+    """Find frame markers independently of C++ legacy counts (#7)."""
+    lines = data.splitlines(keepends=True)
+    starts = [i-1 for i, line in enumerate(lines) if line.startswith(b"iteration: ")]
+    assert starts[0] == 0
+    return [(int(lines[a]), int(lines[a+1].split()[1]), lines[a+2:b], b"".join(lines[a:b]))
+            for a, b in zip(starts, starts[1:]+[len(lines)])]
+
+
+def compare_trajectory(case, original, rust):
+    expected, actual = coordinates(original), coordinates(rust)
+    if [x[1] for x in actual] != list(range(11)) or len(expected) != 12 or expected[-1] != expected[-2]:
+        return "different-schedule"
+    header, reordered, different = [], [], []
+    for (n, i, left, _), (m, j, right, _) in zip(expected, actual):
+        assert i == j and m == len(right)
+        if n != len(left):
+            header.append((i, n-len(left)))
+        if sorted(left) != sorted(right):
+            different.append(i)
+        elif left != right:
+            reordered.append(i)
+    pdb = subprocess.check_output([binary/"nerdss-data", "xyz-pdb", "--model", "parms.inp",
+                                   "--step", "10", "full/trajectory.xyz"], timeout=10)
+    atoms = sum(line.startswith(b"ATOM") for line in pdb.splitlines())
+    assert atoms == actual[-1][0]
+    fmt = lambda rows: ",".join(map(str, rows)) or "-"
+    frames.append([case, len(actual), fmt(header), fmt(reordered), fmt(different), atoms])
+    if case == "sink" and header == [(5, 2), (8, 2)] and reordered == [8] and not different:
+        return "legacy-7"
+    if original == rust+actual[-1][-1]:
+        return "repeat"
+    return "different"
+
+
 def compare_model(case, accepted):
     """Record each reference outcome separately from the native split."""
     args = ["-f", "parms.inp", "-s", "207"]
-    if case == "contact":
+    if case in close_pair:
         fixture = base / "source/rust/tests/fixtures/pair/contact.txt"
-        Path("initial.txt").write_text(fixture.read_text().replace("COM    R", "COM    B"))
+        partner = "A" if case == "homo" else "B"
+        Path("initial.txt").write_text(fixture.read_text().replace("COM    R", "COM    "+partner))
         args = ["-f", "parms.inp", "-s", "1", "-c", "initial.txt"]
     with open("cpp.log", "w") as f:
         cpp = subprocess.run([base/"cpp", *args], stdout=f, stderr=f, timeout=30)
     if not accepted:
-        comparisons.append([case, cpp.returncode, "unavailable", "-", "-", "-"])
+        comparisons.append([case, cpp.returncode, "unavailable", "-", "-", "-", "-"])
         return
     with open("rust.log", "w") as f:
         for label, options in [("full", args), ("first", args+["--until", "4"]),
@@ -180,32 +230,35 @@ def compare_model(case, accepted):
             result = subprocess.run([binary/"nerdss-rs", *options, "--out", label],
                                     stdout=f, stderr=f, timeout=30)
             if result.returncode:
-                comparisons.append([case, cpp.returncode, "failed-"+label, "-", "-", "-"])
+                comparisons.append([case, cpp.returncode, "failed-"+label, "-", "-", "-", "-"])
                 return
     for name in ("restart.rsdat", "final_coords.xyz"):
         assert (Path("full")/name).read_bytes() == (Path("last")/name).read_bytes()
     same = []
-    for name in ("copy_numbers_time.dat", "trajectory.xyz", "transition_matrix_time.dat"):
+    for name in ("copy_numbers_time.dat", "trajectory.xyz", "transition_matrix_time.dat", "final_coords.xyz"):
         expected = Path("DATA")/name
         if not expected.exists():
             same.append("missing")
             continue
         rust = (Path("full")/name).read_bytes()
         original = expected.read_bytes()
-        repeat = original[len(rust):]
         # C++ issue #8 adds one copy of the final observation.
-        if original == rust:
-            same.append("same")
-        elif original.startswith(rust) and repeat and rust.endswith(repeat):
-            same.append("repeat")
+        if name == "trajectory.xyz":
+            same.append(compare_trajectory(case, original, rust))
+        elif name == "final_coords.xyz":
+            same.append("same" if original == rust else "different")
         else:
-            same.append("different")
+            repeat = (rust[rust.rindex(b"time: "):] if name == "transition_matrix_time.dat"
+                      else rust.splitlines(keepends=True)[-1])
+            same.append("repeat" if original == rust+repeat else "different")
     comparisons.append([case, cpp.returncode, "same", *same])
 
 
 cases = ["selectors", "all", "source", "sink", "switch", "bind", "macro", "coupled", "child"]
 if mode != "baseline":
-    cases.append("contact")
+    cases.extend(["contact", "release", "homo", "parent"])
+if mode == "probe":
+    cases.extend(["labeled-bind", "labeled-child", "convert", "reverse"])
 for case in cases:
     folder = base / ("model-" + case)
     folder.mkdir()
@@ -247,14 +300,21 @@ for case in cases:
         continue
     run = subprocess.run([binary/"nerdss-rs", "-f", "parms.inp", "--check"], capture_output=True,
                          text=True, timeout=10)
-    models.append([case, run.returncode, run.stderr.strip().replace("\n", " ")[:220]])
+    models.append([case, run.returncode, run.stderr.strip().replace("\n", " ")[:220] or "-"])
     if mode != "baseline":
         compare_model(case, run.returncode == 0)
 
-table("forms.tsv", "case field actual expected", forms)
+table("forms.tsv", "case field actual expected pass", [r+[int(r[2] == r[3])] for r in forms])
 table("models.tsv", "case exit message", models)
-table("compare.tsv", "case cpp split counts trajectory transitions", comparisons)
+table("compare.tsv", "case cpp split counts trajectory transitions final", comparisons)
+table("frames.tsv", "case frames header_errors reordered different pdb_atoms", frames)
+if mode == "baseline":
+    assert sum(r[2] != r[3] for r in forms) == 28
+    assert len(models) == 7 and all(r[1] != 0 for r in models)
 if mode == "check":
     assert all(r[2] == r[3] for r in forms), [r for r in forms if r[2] != r[3]]
     assert all(r[1] == 0 for r in models), models
-    assert all(r[2] == "same" for r in comparisons), comparisons
+    assert len(frames) == len(comparisons) == len(models)
+    for name, *fields in comparisons:
+        trajectory = "legacy-7" if name == "sink" else "repeat"
+        assert fields == [0, "same", "repeat", trajectory, "repeat", "same"], (name, fields)
