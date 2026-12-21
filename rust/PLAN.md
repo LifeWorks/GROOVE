@@ -190,7 +190,11 @@ checks schedules and ordered distributed rate edits in 360 segments.
 [9ea](reports/9ea/README.md) checks 288 spatial continuations with
 multiple additions (#159). [9eb](reports/9eb/README.md) verifies 200
 native sequences and 600 deterministic parallel segments (#160).
-Next check retirement across a disable and re-enable pair (#161). Retain the
+[9ec](reports/9ec/README.md) extends these to 264 native cases, 792
+deterministic segments and 460 spatial segments with reactivation (#161).
+Next extend I04 and R07 to multiple auxiliary state constraints on bulk
+rigid bodies. Verify native and serial exchange with active states,
+independent switches and release coupling. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

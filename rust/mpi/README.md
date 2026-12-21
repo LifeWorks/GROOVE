@@ -448,7 +448,9 @@ by itself keeps the model identity. A reversible bulk point rate edit
 writes NRDM5 and NRDS v5. These carry the identity of the table used by
 the last completed update. Repeated edits without motion preserve its
 survival probabilities. Turning off a reverse contact direction retires
-its free encounters. See the [ordered checks](../reports/9dz/README.md).
+its free encounters, even if another file re-enables it before the
+next step. New contacts formed afterward use the re-enabled rule. See
+[ordered edits](../reports/9dz/README.md) and [reactivation](../reports/9ec/README.md).
 
 For [point additions](../reports/9ea/README.md), give the complete ordered
 list of earlier additions and rate edits before any new files. The

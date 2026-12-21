@@ -4285,3 +4285,19 @@ python3 -B rust/reports/9ea/check.py
 python3 -B rust/reports/9eb/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ea+9eb rust/pbs/archive_checks.pbs
 ```
+
+### Reactivating contact directions
+
+[9ec](reports/9ec/README.md) preserves the 9dz and 9eb controls. Repeat
+the native job first, then use its new ID for the parallel segments.
+The distributed suite runs independently.
+
+```bash
+rev=4726652b0cf37da32851014fb06a2eb5c310f609
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/contact_edits.pbs
+serial=317402.bcm11
+qsub -q "$Q" -v REVISION="$rev",SERIAL_JOB="$serial" rust/pbs/contact_edits.pbs
+qsub -q "$Q" -v REVISION="$rev",CONTINUATION=1 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9ec/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ec rust/pbs/archive_checks.pbs
+```
