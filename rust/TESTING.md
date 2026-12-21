@@ -4203,3 +4203,19 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",POPULATION=2 rust/pbs/domain_co
 python3 -B rust/reports/9dv/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dv rust/pbs/archive_checks.pbs
 ```
+
+### Parent placement with binding
+
+[9dw](reports/9dw/README.md) uses independent regeneration of all placement
+directions and a second pass over the shard histories. The controls repeat
+the independent models on the same solver. Choose an available queue in
+`Q` before each submission as described above.
+
+```bash
+rev=a2cae9fef9e538383ff876f5eaebd6e2ced0e747
+driver=ad409f046401aceb8451d295d05548efbdc158aa
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",POPULATION=3 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",POPULATION=1 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9dw/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9du+9dv+9dw rust/pbs/archive_checks.pbs
+```

@@ -402,6 +402,16 @@ uses the release draw on channel 4. It becomes final only after both
 endpoints pass conflict resolution. A restored dimer keeps both members.
 An accepted break can still name a point removed at the same instant.
 
+For [births with binding](../reports/9dw/README.md), sample the child
+around its free parent or the lower-ID member of the intact dimer
+before movement. The dimer can release or move later in that update.
+Keep new particles and their free parents fixed for that step. The
+deciding owner exchanges trial positions. A trial within the reaction
+radius of a free partner with a lower ID must retry, even if that
+partner is also retrying. A failed round after 1,024 attempts cancels
+the batch. Repartitioned v4 restarts query the distributed ID index for
+the kind of each remote encounter partner.
+
 Channels 5 and 6 use the particle ID and zero-based rule index within
 the removal or parent list. Channel 9 uses those parent keys to place
 the child at creationRadius and retry outside the box. To assign IDs

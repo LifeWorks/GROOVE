@@ -180,8 +180,11 @@ on contact, signed counts (#156) and early continuation. Keep the
 the duration correction (#157). [9du](reports/9du/README.md) verifies independent sources, parents and
 sinks on spatial owners (#158), including sparse IDs, coupled counts and
 changed-grid continuation. [9dv](reports/9dv/README.md) verifies removals before binding and at release
-with 531 rollback cases. Next, verify parent creation during binding,
-newborn placement and cross-domain encounter history. Retain the
+with 531 rollback cases. [9dw](reports/9dw/README.md) verifies 8,832
+births and 5,039 remote encounter entries involving children. Preserve
+the [dynamic population protocol](reports/9dx/protocol.md) frozen in
+981326f. Reduce the extra placement communication and extend distributed
+continuation to ordered changes of rates and populations. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
