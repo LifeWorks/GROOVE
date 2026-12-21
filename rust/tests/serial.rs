@@ -650,6 +650,35 @@ mod independent {
     }
 
     #[test]
+    fn independent_empty_exchange_does_not_reissue_the_last_retired_id() {
+        let tmp = setup("reuse");
+        tmp.replace("short.inp", "A:24", "A:1");
+        tmp.replace("short.inp", "Phos:1", "");
+        tmp.replace("short.inp", "0.024", "0.001");
+        tmp.replace("short.inp", "100000   # s-1", "1000000000   # s-1");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let out = tmp.0.join("out");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        assert_eq!(sim.population(), 0);
+        let mut resumed =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(sim.snapshot(), resumed.snapshot());
+        let mut born = false;
+        while sim.iteration() < model.last_iteration() {
+            sim.step().unwrap();
+            resumed.step().unwrap();
+            assert_eq!(sim.snapshot(), resumed.snapshot());
+            for (id, _) in sim.particle_centers() {
+                assert!(id.0 > 0);
+                born = true;
+            }
+        }
+        assert!(born);
+    }
+
+    #[test]
     fn independent_exchange_checks_order_against_the_removable_type_list() {
         let tmp = setup("reuse");
         let model = Model::load(tmp.input()).unwrap();

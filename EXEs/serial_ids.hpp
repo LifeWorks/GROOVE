@@ -2,11 +2,12 @@
 #include <algorithm>
 #include <cstdint>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <vector>
 
-// Optional RX1 metadata for one-template solution assemblies. Keep the
+// Optional RX1 data for soluble assemblies and independent point removals. Keep the
 // external identity separate from the dense molecule and complex indices.
 class SerialIds {
     using Id = std::uint64_t;
@@ -16,6 +17,8 @@ class SerialIds {
     std::vector<Link> pairs;
     std::vector<int> vacancies;
     bool enabled = false;
+    bool independent = false;
+    std::vector<std::size_t> order;
 
     static Id checksum(const std::string& s) {
         Id h = 0xcbf29ce484222325ULL;
@@ -26,7 +29,8 @@ class SerialIds {
         if (!ok) throw std::runtime_error("Inconsistent RX1 turnover metadata");
     }
 public:
-    void load(const std::string& file, long long step, const std::vector<Molecule>& mol) {
+    void load(const std::string& file, long long step, const std::vector<Molecule>& mol,
+              bool points = false) {
         std::ifstream input(file);
         std::string line;
         while (std::getline(input, line)) {
@@ -41,9 +45,11 @@ public:
             require(bool(std::getline(row, body)) && body.size() > 1 && checksum(body.substr(1)) == hash);
             std::istringstream fields(body.substr(1));
             require(bool(fields >> saved >> next >> count) && saved == step && count == mol.size());
+            std::set<Id> unique;
             for (const auto& m : mol) {
                 Id id;
-                require(bool(fields >> id) && id < next && (ids.empty() || ids.back() < id)
+                require(bool(fields >> id) && id < next
+                        && (points ? unique.insert(id).second : ids.empty() || ids.back() < id)
                         && !m.isEmpty && m.index == static_cast<int>(ids.size()));
                 ids.push_back(id);
             }
@@ -54,6 +60,23 @@ public:
                 pairs.push_back(e);
             }
             std::string extra;
+            if (points) {
+                require(releases == 0);
+                independent = true;
+                if (fields >> extra) {
+                    Id n;
+                    require(extra == "RO1" && bool(fields >> n) && n == count);
+                    std::vector<bool> seen(count);
+                    for (Id i = 0; i < n; ++i) {
+                        std::size_t slot;
+                        require(bool(fields >> slot) && slot < count && !seen[slot]);
+                        seen[slot] = true;
+                        order.push_back(slot);
+                    }
+                } else {
+                    for (std::size_t i = 0; i < count; ++i) order.push_back(i);
+                }
+            }
             require(!(fields >> extra));
             enabled = true;
             return;
@@ -61,7 +84,7 @@ public:
     }
 
     void before(const std::vector<Molecule>& mol) {
-        if (!enabled) return;
+        if (!enabled || independent) return;
         pairs.clear();
         for (const auto& m : mol) {
             if (m.bndlist.size() != 1) continue;
@@ -74,7 +97,32 @@ public:
     }
 
     void removed() {
-        if (enabled) vacancies = Molecule::emptyMolList;
+        if (!enabled) return;
+        vacancies = Molecule::emptyMolList;
+        if (independent && !vacancies.empty()) {
+            std::vector<bool> gone(ids.size());
+            for (int slot : vacancies) gone.at(slot) = true;
+            order.erase(std::remove_if(order.begin(), order.end(),
+                [&](std::size_t slot){ return gone.at(slot); }), order.end());
+        }
+    }
+
+    // The independent serial algorithm replaces each hole with the
+    // current tail. Mirror those moves without changing the serial order.
+    void removeTail(std::size_t slot) {
+        if (!independent) return;
+        if (slot + 1 != ids.size()) {
+            ids.at(slot) = ids.back();
+            order.push_back(slot);
+        }
+        ids.pop_back();
+    }
+
+    void compacted() {
+        if (!independent || vacancies.empty()) return;
+        order.erase(std::remove_if(order.begin(), order.end(),
+            [&](std::size_t slot){ return slot >= ids.size(); }), order.end());
+        require(order.size() == ids.size());
     }
 
     void finish(std::vector<Molecule>& mol, std::vector<Complex>& groups,
@@ -86,8 +134,15 @@ public:
             return next++;
         };
         for (auto i = vacancies.rbegin(); i != vacancies.rend(); ++i)
-            if (!mol.at(*i).isEmpty) ids.at(*i) = allocate();
-        while (ids.size() < mol.size()) ids.push_back(allocate());
+            if (!mol.at(*i).isEmpty) {
+                ids.at(*i) = allocate();
+                if (independent) order.push_back(*i);
+            }
+        while (ids.size() < mol.size()) {
+            if (independent) order.push_back(ids.size());
+            ids.push_back(allocate());
+        }
+        if (independent) return;
         if (!vacancies.empty()) {
             // RX1 uses ascending stable IDs. Repair all live references
             // before the next cell-list rebuild, including encounter peers.
@@ -139,6 +194,10 @@ public:
         for (Id id : ids) data << ' ' << id;
         data << ' ' << pairs.size();
         for (const auto& e : pairs) data << ' ' << e.a << ' ' << e.x << ' ' << e.b << ' ' << e.y;
+        if (independent && !std::is_sorted(order.begin(), order.end())) {
+            data << " RO1 " << order.size();
+            for (std::size_t slot : order) data << ' ' << slot;
+        }
         return " RX1 " + std::to_string(checksum(data.str())) + " " + data.str();
     }
 };

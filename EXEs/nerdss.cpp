@@ -453,6 +453,11 @@ int main(int argc, char *argv[]) {
     if (addFileNameInput.empty() && molTemplateList.size()==1 &&
         !molTemplateList.front().isImplicitLipid && molTemplateList.front().interfaceList.size()>2)
       serialIds.load(restartFileNameInput, simItr, moleculeList);
+    else if (addFileNameInput.empty() && forwardRxns.empty() && backRxns.empty()
+             && transmissionRxns.empty() && !createDestructRxns.empty()
+             && std::all_of(molTemplateList.begin(), molTemplateList.end(),
+                    [](const MolTemplate& t) { return !t.isImplicitLipid && t.interfaceList.size() == 1; }))
+      serialIds.load(restartFileNameInput, simItr, moleculeList, true);
 
     // The text reader restores the box width but omits the placement
     // interval. The serial domain spans the entire box (#4).
@@ -1610,6 +1615,7 @@ int main(int argc, char *argv[]) {
     // first remove the empty molecule in the tail
     while (!moleculeList.empty() && moleculeList.back().isEmpty) {
       int tempIndex{moleculeList.back().index}; // the removed molecule's index
+      serialIds.removeTail(moleculeList.size() - 1);
       moleculeList.pop_back();
       // update Molecule::emptyMolList
       for (auto &tempEmpty : Molecule::emptyMolList) {
@@ -1628,6 +1634,7 @@ int main(int argc, char *argv[]) {
 
       moleculeList[slotIndex] = moleculeList.back();
       moleculeList[slotIndex].index = slotIndex;
+      serialIds.removeTail(slotIndex);
       moleculeList.pop_back();
 
       // change the mol.index with previousIndex to slotIndex, include
@@ -1695,6 +1702,7 @@ int main(int argc, char *argv[]) {
       while (!moleculeList.empty() && moleculeList.back().isEmpty) {
         int tempIndex{
             moleculeList.back().index}; // the removed molecule's index
+        serialIds.removeTail(moleculeList.size() - 1);
         moleculeList.pop_back();
         // update Molecule::emptyMolList
         for (auto &tempEmpty : Molecule::emptyMolList) {
@@ -1706,6 +1714,7 @@ int main(int argc, char *argv[]) {
         }
       }
     }
+    serialIds.compacted();
     //------------------------------------------------------------------------------------
 
     // Destruction retires the center and every site. Allocation counts

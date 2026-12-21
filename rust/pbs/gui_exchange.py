@@ -10,6 +10,7 @@ exe, mode = sys.argv[1:]
 assert mode in ('probe', 'check')
 base = Path.cwd()
 cpp = base/'cpp'
+peer = base/'peer' if (base/'peer').exists() else cpp
 columns = 'case split path status xyz rng counts tables native'.split()
 rows = []
 
@@ -86,7 +87,7 @@ def run(folder):
         return
     rc = invoke(path, 'fresh', [cpp, '-f', 'parms.inp', *fresh])
     record(case, 0, 'fresh', rc, direct, path/'DATA', path/'RESTARTS/rng_state10', False)
-    for split in (1, 4):
+    for split in (1, 4, 8):
         if rc == 0:
             check('incoming', split, (path/f'RESTARTS/restart{split}.dat', path/f'RESTARTS/rng_state{split}'))
         first = path/('first-'+str(split))
@@ -99,7 +100,7 @@ def run(folder):
         resumed.mkdir()
         for file in ('restart.dat', 'rng_state'):
             shutil.copy(first/file, resumed)
-        status = invoke(resumed, 'cpp', [cpp, '-r', 'restart.dat', '-s', seed])
+        status = invoke(resumed, 'cpp', [peer, '-r', 'restart.dat', '-s', seed])
         rng = resumed/'RESTARTS/rng_state10'
         record(case, split, 'outgoing', status, direct, resumed/'DATA', rng, False)
         if not status:
@@ -116,4 +117,6 @@ with (base/'exchange.tsv').open('w') as output:
 if mode == 'check':
     for row in rows:
         assert row[3] == 0 and row[4:8] == ['same']*4, row
-    assert len(rows) == 17*9
+        if row[2] == 'reload':
+            assert row[8] == 'same', row
+    assert len(rows) == 17*13

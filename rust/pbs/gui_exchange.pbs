@@ -27,6 +27,14 @@ grep -Fqx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
 cmp "$ref/cpp" "$src/cpp"
 cp "$ref/cpp" "$run/"
+if [[ ${EXTENDED:-0} == 1 ]]; then
+    cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+    cp -a "$ref/reference" "$run/reference"
+    git archive "$rev" EXEs/{nerdss.cpp,serial_ids.hpp} |tar -xf - -C "$run/reference"
+    (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+    cp "$run/reference/bin/nerdss" "$run/peer"
+    sha256sum "$run"/{cpp,peer} "$run"/reference/EXEs/{nerdss.cpp,serial_ids.hpp}
+fi
 cp "$src/compare.tsv" "$run/inputs/"
 while read -r name; do
     path="$src/model-$name"
@@ -36,10 +44,15 @@ while read -r name; do
     if [[ -f $path/initial.txt ]]; then cp "$path/initial.txt" "$folder/"; fi
 done < <(awk -F'\t' 'NR>1 && $2=="0" && $3=="same" && $7=="same" {print $1}' "$src/compare.tsv")
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/gui_exchange.{py,pbs} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/gui_exchange.{py,pbs} rust/pbs/independent_exchange.py \
+    rust/tests/fixtures/independent/{reuse,growth,zero}.inp sample_inputs/VALIDATE_SUITE/create_destroy/{A,Phos}.mol |tar -xf - -C "$run/source"
 cd "$run"
 find source inputs cpp -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
 cargo build --offline --locked -j2 --manifest-path source/rust/Cargo.toml --bin nerdss-rs
 python3 -B source/rust/pbs/gui_exchange.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "${MODE:-check}"
+if [[ ${EXTENDED:-0} == 1 ]]; then
+    python3 -B source/rust/pbs/independent_exchange.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "${MODE:-check}"
+    wc -l independent.tsv
+fi
 sha256sum --check --quiet manifest.sha256
 wc -l exchange.tsv
