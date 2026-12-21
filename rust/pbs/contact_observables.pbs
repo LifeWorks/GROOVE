@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -N groove-signals
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+src="$root/${CONTACT_JOB:-317103.bcm11}"
+echo "Source ${src##*/}"
+hostname
+rustc -V
+python3 -V
+grep -Fxq 'exit=0' "$src/job.log"
+for app in cpp counted sphere-cpp sphere-counted sphere-geometry; do
+    grep -F "  $src/$app" "$src/job.log" |sha256sum -c -
+done
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/contact_observables.{py,pbs} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline -j2 --bin nerdss-rs
+cd "$run"
+python3 -B source/rust/pbs/contact_observables.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "$src" "${MODE:-check}"
+(cd source; sha256sum --quiet -c "$run/manifest.sha256")
+wc -l results.tsv
