@@ -194,7 +194,8 @@ impl<'a> Simulation<'a> {
             } else {
                 8
             }
-        } else if self.model.rules.pair.is_some() {
+        } else if let Some(active) = &self.model.rules.pair {
+            let switches = active.contact_switches();
             if let Some(prior) = &self.model.before_rates {
                 let current = self
                     .model
@@ -215,6 +216,16 @@ impl<'a> Simulation<'a> {
             }
             writeln!(body, "{}", self.history.len()).unwrap();
             for ((a, b), event) in &self.history {
+                if switches {
+                    let source = active
+                        .history_source(
+                            &self.particles[self.slot(*a)],
+                            &self.particles[self.slot(*b)],
+                            *event,
+                        )
+                        .expect("compatible contact history");
+                    write!(body, "{source} ").unwrap();
+                }
                 writeln!(
                     body,
                     "{} {} {} {}",
@@ -227,11 +238,15 @@ impl<'a> Simulation<'a> {
             }
             if self.model.point_transitions() {
                 self.write_transition_state(&mut body);
-                if self.model.before_rates.is_some() {
+                if switches {
+                    29
+                } else if self.model.before_rates.is_some() {
                     27
                 } else {
                     26
                 }
+            } else if switches {
+                28
             } else if self.model.before_rates.is_some() {
                 13
             } else {
@@ -449,12 +464,23 @@ impl<'a> Simulation<'a> {
         }
         // v26 and v27 append type-specific transition records to v4
         // and v13 respectively. Reuse their encounter and rate decoding.
-        let point_tables = matches!(version, "NERDSS-RS 26" | "NERDSS-RS 27");
+        // v28/v29 identify the channel that produced each survival term.
+        let switches = matches!(version, "NERDSS-RS 28" | "NERDSS-RS 29");
+        if switches
+            != model
+                .rules
+                .pair
+                .as_ref()
+                .is_some_and(|p| p.contact_switches())
+        {
+            return Err("contact switch checkpoint mismatch".into());
+        }
+        let point_tables = matches!(version, "NERDSS-RS 26" | "NERDSS-RS 27" | "NERDSS-RS 29");
         if point_tables != model.point_transitions() {
             return Err("point transition checkpoint mismatch".into());
         }
         let version = match version {
-            "NERDSS-RS 26" => "NERDSS-RS 4",
+            "NERDSS-RS 26" | "NERDSS-RS 28" | "NERDSS-RS 29" => "NERDSS-RS 4",
             "NERDSS-RS 27" => "NERDSS-RS 13",
             other => other,
         };
@@ -816,17 +842,24 @@ impl<'a> Simulation<'a> {
                 return Err("invalid history count".into());
             }
             for _ in 0..n {
+                let source = switches.then(|| tokens.get::<usize>()).transpose()?;
                 let key = (ParticleId(tokens.get()?), ParticleId(tokens.get()?));
                 let endpoint = |id: ParticleId| {
                     crate::turnover::point_slot(&sim.particles, id)
                         .and_then(|i| sim.particles.get(i))
                         .ok_or("unknown encounter endpoint")
                 };
-                let kernel = &rule
-                    .lookup(endpoint(key.0)?, endpoint(key.1)?)
-                    .ok_or("invalid dynamic pair history")?
-                    .kernel;
+                let (a, b) = (endpoint(key.0)?, endpoint(key.1)?);
+                let kernel = &match source {
+                    Some(i) => rule.entries.get(i),
+                    None => rule.lookup(a, b),
+                }
+                .ok_or("invalid dynamic pair history")?
+                .kernel;
                 let encounter = kernel.weighted(tokens.get()?, tokens.get()?)?;
+                if switches && rule.history_source(a, b, encounter) != source {
+                    return Err("incompatible contact history source".into());
+                }
                 if sim.history.insert(key, encounter).is_some() {
                     return Err("duplicate pair history".into());
                 }

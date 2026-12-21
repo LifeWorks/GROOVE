@@ -247,6 +247,15 @@ impl PairKernel3D {
         distance: f64,
         previous: Option<Encounter>,
     ) -> Result<Option<Encounter>> {
+        self.advance(distance, previous, false)
+    }
+
+    fn advance(
+        self,
+        distance: f64,
+        previous: Option<Encounter>,
+        switched: bool,
+    ) -> Result<Option<Encounter>> {
         if !distance.is_finite() || distance < 0. {
             return Err("invalid encounter distance".into());
         }
@@ -256,7 +265,11 @@ impl PairKernel3D {
         let distance = distance.max(self.radius);
         let weight = match previous {
             None => 1.,
-            Some(old) if old.kernel == Some(self) => {
+            Some(old)
+                if old.kernel.is_some_and(|k| {
+                    k == self || (switched && k.radius == self.radius && k.length == self.length)
+                }) =>
+            {
                 old.weight * self.density_ratio(old.distance, distance, old.survival())?
             }
             _ => return Err("incompatible encounter history".into()),
@@ -320,6 +333,9 @@ impl Kernel {
     ) -> Result<Option<Encounter>> {
         match self {
             Self::Surface(k) => k.selection_encounter(r, prev),
+            // Use the new channel's density and the old channel's
+            // survival when the same free pair changes state at contact.
+            Self::Bulk(k) => k.advance(r, prev, true),
             _ => self.encounter(r, prev),
         }
     }

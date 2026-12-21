@@ -52,10 +52,19 @@ for obj in "$src"/obj/*/*.o; do
         *) objects+=("$obj");;
     esac
 done
-g++ -std=c++0x -O0 -I"$src/include" $(gsl-config --cflags) \
-    "$main/nerdss.cpp" "$sphere/sweep.cpp" "$run/reference/$unit" "${objects[@]}" \
-    $(gsl-config --libs) -o "$run/sphere-counted" >"$run/sphere-build.log" 2>&1
-sha256sum "$run"/sphere-{cpp,counted}
+unit=src/reactions/perform_bimolecular_state_change_sphere.cpp
+cp "$run/reference/$unit" "$run/counted.cpp"
+# #131 affects the direction of translation for two soluble partners.
+sed -e '/transVec1\.[xyz] = -sigma/s/= -sigma/= sigma/' \
+    -e '/transVec2\.[xyz] = sigma/s/= sigma/= -sigma/' "$run/counted.cpp" >"$run/geometry.cpp"
+diff -u "$run/counted.cpp" "$run/geometry.cpp" >"$run/geometry.diff" || test $? = 1
+test "$(grep -c '^+ .*transVec' "$run/geometry.diff")" = 6
+for variant in counted geometry;do
+    g++ -std=c++0x -O0 -I"$src/include" $(gsl-config --cflags) \
+        "$main/nerdss.cpp" "$sphere/sweep.cpp" "$run/$variant.cpp" "${objects[@]}" \
+        $(gsl-config --libs) -o "$run/sphere-$variant" >"$run/sphere-$variant.log" 2>&1
+done
+sha256sum "$run"/sphere-{cpp,counted,geometry}
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 git archive "$driver" rust/tests/fixtures/gui rust/pbs/contact_states.{pbs,py} |tar -xf - -C "$run/source"
 cd "$run/source"

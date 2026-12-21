@@ -491,6 +491,41 @@ pub(crate) struct PairRules {
 }
 
 impl PairRules {
+    pub(crate) fn contact_switches(&self) -> bool {
+        self.entries.iter().any(|r| r.state_product.is_some())
+    }
+
+    // A free encounter can belong to the previous state when the pair
+    // just switched. The unchanged site identifies the facilitator.
+    pub(crate) fn history_source(
+        &self,
+        a: &Particle,
+        b: &Particle,
+        e: crate::Encounter,
+    ) -> Option<usize> {
+        let current = self.index(a, b)?;
+        let active = &self.entries[current];
+        let matches = |r: &PairRule| match r.kernel {
+            crate::pair::Kernel::Bulk(k) => e.kernel == Some(k),
+            _ => e.kernel.is_none(),
+        };
+        if matches(active) {
+            return Some(current);
+        }
+        self.entries.iter().position(|r| {
+            let Some(to) = r.state_product else {
+                return false;
+            };
+            let (changed, partner) = if a.kind == to.kind { (a, b) } else { (b, a) };
+            matches(r)
+                && r.kernel.radius() == active.kernel.radius()
+                && changed.matches(to)
+                && r.reactants
+                    .iter()
+                    .any(|p| partner.matches(*p) && p.kind != to.kind)
+        })
+    }
+
     pub(crate) fn compile(
         rows: Vec<Reaction>,
         others: Vec<Reaction>,

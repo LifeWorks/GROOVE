@@ -12,7 +12,7 @@ base = Path.cwd()
 gui = base/'source/rust/tests/fixtures/gui'
 fixed = gui/'state'
 directions = ('reverse', 'back', 'zero-back', 'equal-back')
-variants = ('convert', *directions, 'swap', 'separated', 'rotate', 'stationary')
+variants = ('convert', *directions, 'swap', 'separated', 'unequal', 'swap-separated', 'rotate', 'stationary')
 
 
 def prepare(folder, shape, kind):
@@ -30,16 +30,18 @@ def prepare(folder, shape, kind):
             text = text.replace('offRatekb = 99.15', 'offRatekb = 0')
         elif kind == 'equal-back':
             text = text.replace('offRatekb = 99.15', 'offRatekb = 988.19')
-    if kind == 'swap':
+    if kind in ('swap', 'swap-separated'):
         text = text.replace('    A : 1\n    B : 1 (s~U)', '    B : 1 (s~U)\n    A : 1')
         coord = coord.replace('COM    A', 'COM    C').replace('COM    B', 'COM    A').replace('COM    C', 'COM    B')
-    if kind == 'separated':
+    if kind in ('separated', 'unequal', 'swap-separated'):
         coord = coord.replace('-1.000', '-1.250').replace(' 1.000', ' 1.250')
     if shape == 'sphere':
         text = re.sub(r'start boundaries.*?end boundaries',
                       'start boundaries\n    isSphere = true\n    sphereR = 50\nend boundaries', text, flags=re.S)
     for name in ('A.mol', 'B.mol'):
         content = (model/name).read_text()
+        if kind == 'unequal' and name == 'B.mol':
+            content = content.replace('D = [10,10,10]', 'D = [5,5,5]')
         if kind == 'stationary':
             content = content.replace('Dr = [0.1,0.1,0.1]', 'Dr = [0,0,0]')
         (folder/name).write_text(content)
@@ -82,6 +84,8 @@ def compare(path, shape, kind, seed):
     versions = ['cpp', 'counted']
     if kind in directions:
         versions.append('explicit')
+    elif shape == 'sphere' and kind in ('separated', 'unequal', 'swap-separated'):
+        versions.append('geometry')
     for version in versions:
         run_dir = path/version
         run_dir.mkdir()
@@ -89,7 +93,7 @@ def compare(path, shape, kind, seed):
             shutil.copy(path/f, run_dir/f)
         if version == 'explicit':
             explicit_directions(run_dir/'parms.inp')
-        rc = run(run_dir, base/(prefix+('cpp' if version == 'cpp' else 'counted')), args)
+        rc = run(run_dir, base/(prefix+('counted' if version == 'explicit' else version)), args)
         if rc:
             return [shape, kind, seed, 'failed-'+version, rc]+['-']*9
     ref, corrected = (path/v/'DATA' for v in ('cpp', 'counted'))
@@ -100,7 +104,7 @@ def compare(path, shape, kind, seed):
     control = path/versions[-1]/'DATA'
     expected = counts(control/cn)
     effect = 'same' if all((control/f).read_bytes() == (corrected/f).read_bytes()
-                           for f in (cn, 'trajectory.xyz')) else '130'
+                           for f in (cn, 'trajectory.xyz')) else ('131' if versions[-1] == 'geometry' else '130')
     times = '-'
     if 'B(s~P)' in expected:
         p, u = expected['B(s~P)'], expected['B(s~U)']
@@ -134,7 +138,7 @@ def compare(path, shape, kind, seed):
 results = []
 with (base/'results.tsv').open('w') as f:
     writer = csv.writer(f, delimiter='\t', lineterminator='\n')
-    writer.writerow('shape case seed control correction direction changes split counts xyz tables pairs hist final'.split())
+    writer.writerow('shape case seed control correction adjustment changes split counts xyz tables pairs hist final'.split())
     for shape in ('box', 'sphere'):
         for kind in variants:
             for seed in range(1, 17 if kind in ('rotate', 'stationary') else 5):

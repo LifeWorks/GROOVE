@@ -26,8 +26,18 @@ rustc -V
 mpicc --showme:version
 grep -Fxq "Testing $rev" "$src/job.log"
 grep -Fxq 'exit=0' "$src/job.log"
-[[ -s "$src/compare.tsv" ]]
-awk -F '\t' 'NR>1 && ($2!="0" || $3!="same" || $7!="same") {exit 1} END {if (NR<2) exit 1}' "$src/compare.tsv"
+if [[ -s "$src/results.tsv" ]]; then
+    awk -F '\t' 'NR>1 {
+        if($4!="same") exit 1
+        for(i=8;i<=14;i++) if($i!="same") exit 1
+        print $1 "-" $2 "-" $3, $3
+    } END {if (NR<2) exit 1}' "$src/results.tsv" >"$run/cases"
+else
+    awk -F '\t' 'NR>1 {
+        if($2!="0" || $3!="same" || $7!="same") exit 1
+        print "model-" $1, 1
+    } END {if (NR<2) exit 1}' "$src/compare.tsv" >"$run/cases"
+fi
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/gui_parallel.pbs |tar -xf - -C "$run/source"
 cd "$run/source"
@@ -69,14 +79,14 @@ compare_segment() {
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$mode" "$segment" "$ranks" "$RAYON_NUM_THREADS" \
         "$(find "$output" -type f |wc -l)" "$(sha256sum "$output/restart.rsdat"|cut -d' ' -f1)" >>"$table"
 }
-while IFS=$'\t' read -r name _; do
-    [[ $name == case ]] && continue
-    dir="$src/model-$name"
+while read -r folder seed; do
+    name=${folder#model-}
+    dir="$src/$folder"
     mkdir "$run/model-$name"
     init=(-s 207)
-    if [[ -e "$dir/initial.txt" ]];then init=(-s 1 -c "$dir/initial.txt");fi
+    if [[ -e "$dir/initial.txt" ]];then init=(-s "$seed" -c "$dir/initial.txt");fi
     compare_segment full full 4
-    if grep -q ' <-> .*![0-9]' "$dir/parms.inp";then
+    if grep -q ' + .*->' "$dir/parms.inp";then
         modes=(contacts)
     else
         modes=(local spatial blocks)
@@ -85,6 +95,6 @@ while IFS=$'\t' read -r name _; do
         compare_segment "$mode" first 4
         compare_segment "$mode" last 2
     done
-done <"$src/compare.tsv"
+done <"$run/cases"
 sha256sum --check --quiet "$run/manifest.sha256"
 wc -l "$table"

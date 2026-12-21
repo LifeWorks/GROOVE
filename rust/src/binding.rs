@@ -538,6 +538,7 @@ impl Simulation<'_> {
         // The first endpoint of a candidate can be visited only before
         // either participant moves. If another contact wins, its unused
         // reply is discarded without consuming any additional draws.
+        let mut switched = Vec::new();
         let mut prepared = BTreeMap::new();
         let mut resolve = None;
         if let Some(batch) = decide {
@@ -553,6 +554,14 @@ impl Simulation<'_> {
                         .index(&trial.particles[i], &trial.particles[j])
                         .expect("candidate pair");
                     let prior = self.history.get(&(c.a.particle, c.b.particle)).copied();
+                    // The ordinary batch encodes the current kernel.
+                    // Evaluate a switch across rates here so even the
+                    // high-probability survival uses the previous kernel.
+                    if matches!(rules.entries[index].kernel, crate::pair::Kernel::Bulk(k)
+                        if prior.is_some_and(|e| e.kernel != Some(k)) && rules.contact_switches())
+                    {
+                        continue;
+                    }
                     if batch.competing
                         || (contacts.len() == 1
                             && candidates[j].len() == 1
@@ -655,7 +664,7 @@ impl Simulation<'_> {
                     continue;
                 };
                 let probability = event.probability();
-                let choice = (c, i, j, rule, kernel.radius());
+                let choice = (c, i, j, rule, event);
                 let stop = if let Some(winner) = remote {
                     if winner == Some(position) {
                         scan.picked = Some(choice);
@@ -675,7 +684,8 @@ impl Simulation<'_> {
                 }
                 trial.history.insert(key, event);
             }
-            if let Some((c, i, j, rule, radius)) = scan.picked {
+            if let Some((c, i, j, rule, event)) = scan.picked {
+                let radius = rule.kernel.radius();
                 trial.join(i, j, c.distance, radius);
                 if let Some(target) = rule.state_product {
                     let k = if trial.particles[i].kind == target.kind {
@@ -703,8 +713,16 @@ impl Simulation<'_> {
                             trial.particles[t].center = self.particles[t].center;
                         }
                     }
-                    // Both visits and their histories end here. Neither
-                    // endpoint enters the bond graph or the dimer count.
+                    // Both visits end here. A compatible free channel can
+                    // still use the previous survival on the next step.
+                    // Exclude both sites from other candidate histories.
+                    if event.probability() < 1.
+                        && rules
+                            .lookup(&trial.particles[i], &trial.particles[j])
+                            .is_some_and(|next| next.kernel.radius() == radius)
+                    {
+                        switched.push(((c.a.particle, c.b.particle), event));
+                    }
                     for t in [i, j] {
                         frozen[t] = true;
                         occupied[t] = true;
@@ -735,6 +753,7 @@ impl Simulation<'_> {
         trial
             .history
             .retain(|(a, b), _| !occupied[self.slot(*a)] && !occupied[self.slot(*b)]);
+        trial.history.extend(switched);
         trial.complexes = Complexes::build(self.model, &trial.particles, retained)?;
         trial.sweep(self, &candidates, &frozen, &mut removed)?;
         let tables = self.model.point_transitions();

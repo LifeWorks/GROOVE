@@ -309,6 +309,7 @@ fn contact_changes_state_without_adding_bonds_and_recovers_between_directions() 
         let mut first = full.clone();
         let initial = full.particle_centers().collect::<Vec<_>>();
         first.run_to(1, dir.0.join("first")).unwrap();
+        assert!(first.snapshot().starts_with("NERDSS-RS 29 "));
         assert_eq!(first.particle_centers().collect::<Vec<_>>(), initial);
         assert_eq!(first.links().count(), 0);
         assert_eq!(first.association_count(), 0);
@@ -329,6 +330,11 @@ fn contact_changes_state_without_adding_bonds_and_recovers_between_directions() 
                 second
             ]
         );
+        if case == "reverse" {
+            // Both sites are free at step two. Their prior survival
+            // distinguishes this from a fresh third capture (#132).
+            assert!(rows[3..].iter().all(|r| r.ends_with(",1,1,0")));
+        }
         for line in &rows[1..] {
             assert!(
                 line.ends_with(",1,1,0") || line.ends_with(",1,0,1"),
