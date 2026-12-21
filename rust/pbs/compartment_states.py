@@ -74,6 +74,13 @@ def run(direction,case,gap,seed):
         return "".join(str(row[f"{dest}({name})"]) for name in ("td1~U","td1~P","td2~B","td2~A"))
     rng=next((i for i in range(1,11) if (d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]!=
               (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
+    for i,values in enumerate(rs):
+        row=dict(zip(right[1:],values))
+        arrived=cross!="-" and i>=cross
+        live=dest if arrived else origin
+        assert xyz[i][0].split()[0]==live
+        assert row[f"{live}(td1~P)"]==int((switches and i>cross) if arrived else case=="alternate")
+        assert row[f"{live}(td2~A)"]==int(not arrived and case=="alternate")
     split=exchange(d,seed,("-c","coords"),step=3)
     return ["ok",cross,states(cc),states(rs),difference(cc,rs),difference(poses,xyz),rng,
             *split,origin,dest]
@@ -88,5 +95,5 @@ with (root/(os.environ["SUITE"]+".tsv")).open("w") as f:
         print(*item,*row)
         writer.writerow([*item,*row])
         f.flush()
-        complete+=row[0]=="ok"
+        complete+=row[0]=="ok" and row[2]==row[3] and row[4:10]==["-","-","-",1,1,1]
     assert complete==32,complete

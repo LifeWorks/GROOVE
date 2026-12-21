@@ -130,7 +130,7 @@ impl Rule<'_> {
                     model
                         .cpp_state_change(
                             &mut records,
-                            (n + bound + j, n + j, label),
+                            (transfers + n + bound + j, n + j, label),
                             model.assembly_offset(change.from.kind),
                             change.from,
                             change.to,

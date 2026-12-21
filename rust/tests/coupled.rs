@@ -7987,40 +7987,86 @@ mod compartment {
         }
     }
 
+    fn spectator_transfer(origin: &str, x: f64) -> Temp {
+        let tmp = prepare("pair1_held");
+        for name in ["clat", "inr"] {
+            let path = tmp.0.join(format!("{name}.mol"));
+            fs::write(
+                &path,
+                fs::read_to_string(&path).unwrap() + "\nstate = td1~U~P\nstate = td2~B~A\n",
+            )
+            .unwrap();
+        }
+        let (on, off) = if origin == "clat" {
+            (10000000, 0)
+        } else {
+            (0, 10000000)
+        };
+        let input = fs::read_to_string(tmp.input())
+            .unwrap()
+            .replace("inr : 2", "inr : 0")
+            .replace(
+                &format!("{origin} : 0"),
+                &format!("{origin} : 1(td1~P,td2~A)"),
+            )
+            .replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.09")
+            .replacen("onRate3Dka = 0.0", &format!("onRate3Dka = {on}"), 1)
+            .replacen("offRatekb = 50.0", &format!("offRatekb = {off}"), 1);
+        fs::write(tmp.input(), input).unwrap();
+        let coords = tmp.0.join("coords");
+        fs::write(
+            &coords,
+            format!("ATOM      1 COM  {origin:<4}    1    {x:8.3}   0.000   0.000\n"),
+        )
+        .unwrap();
+        tmp
+    }
+
+    #[test]
+    fn destination_switch_follows_both_transfer_directions_in_the_serial_order() {
+        for (origin, destination, x, crossing) in
+            [("clat", "inr", -405., 2), ("inr", "clat", -399., 1)]
+        {
+            let tmp = spectator_transfer(origin, x);
+            let text = fs::read_to_string(tmp.input()).unwrap();
+            let change = format!(
+                "{destination}(td1~U) -> {destination}(td1~P)\n    rate = 1e10\nend reactions"
+            );
+            fs::write(tmp.input(), text.replace("end reactions", &change)).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(&model, 832, tmp.0.join("coords")).unwrap();
+            let dir = tmp.0.join("destination");
+            sim.run_to_with_cpp(crossing, &dir).unwrap();
+            let restart = dir.join("restart.dat");
+            let raw = fs::read_to_string(&restart).unwrap();
+            assert!(raw.contains("\n16 7 nonspecified\n0 0 0 1\n"));
+            let mut other =
+                Simulation::import_cpp_with_rng(&model, &restart, dir.join("rng_state")).unwrap();
+            for run in [&mut sim, &mut other] {
+                let state = |run: &Simulation| {
+                    run.snapshot()
+                        .lines()
+                        .nth(3)
+                        .unwrap()
+                        .split_whitespace()
+                        .rev()
+                        .nth(3)
+                        .unwrap()
+                        .parse::<usize>()
+                        .unwrap()
+                };
+                assert_eq!(state(run), 0);
+                run.step().unwrap();
+                assert_eq!(state(run), 1);
+            }
+        }
+    }
+
     #[test]
     fn compartment_reinitializes_spectators_only_at_transmission() {
         for (origin, start, x, crossing) in [("clat", 0, -405., 2), ("inr", 1, -399., 1)] {
-            let tmp = prepare("pair1_held");
-            for name in ["clat", "inr"] {
-                let path = tmp.0.join(format!("{name}.mol"));
-                fs::write(
-                    &path,
-                    fs::read_to_string(&path).unwrap() + "\nstate = td1~U~P\nstate = td2~B~A\n",
-                )
-                .unwrap();
-            }
-            let (on, off) = if start == 0 {
-                (10000000, 0)
-            } else {
-                (0, 10000000)
-            };
-            let input = fs::read_to_string(tmp.input())
-                .unwrap()
-                .replace("inr : 2", "inr : 0")
-                .replace(
-                    &format!("{origin} : 0"),
-                    &format!("{origin} : 1(td1~P,td2~A)"),
-                )
-                .replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.09")
-                .replacen("onRate3Dka = 0.0", &format!("onRate3Dka = {on}"), 1)
-                .replacen("offRatekb = 50.0", &format!("offRatekb = {off}"), 1);
-            fs::write(tmp.input(), input).unwrap();
+            let tmp = spectator_transfer(origin, x);
             let coords = tmp.0.join("coords");
-            fs::write(
-                &coords,
-                format!("ATOM      1 COM  {origin:<4}    1    {x:8.3}   0.000   0.000\n"),
-            )
-            .unwrap();
             let model = Model::load(tmp.input()).unwrap();
             let mut sim = Simulation::with_coordinates(&model, 832, &coords).unwrap();
             for i in 0..=3 {
