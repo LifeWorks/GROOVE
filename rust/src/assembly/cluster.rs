@@ -12,11 +12,15 @@ struct Pair {
 
 impl Pair {
     fn overlaps(&self, sim: &Simulation<'_>) -> bool {
-        let [a, b] = self.key.map(|e| sim.position(e));
         // In a box both anchors share a plane. On a sphere native
         // contacts use the 3D chord. The serial comparison follows the
         // reference's xy projection for two attached partners.
         let xy = self.planar && (sim.model.sphere_radius().is_none() || sim.model.serial_neighbors);
+        self.within_radius(sim, xy)
+    }
+
+    fn within_radius(&self, sim: &Simulation<'_>, xy: bool) -> bool {
+        let [a, b] = self.key.map(|e| sim.position(e));
         let dz = if xy { 0. } else { a[2] - b[2] };
         (a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + dz * dz < self.radius * self.radius
     }
@@ -77,6 +81,41 @@ impl Sweep<'_> {
         order
     }
 
+    // After 100 cluster redraws the reference tries each mobile body
+    // separately, in first-encounter order. The sphere pair sweep always
+    // measures the chord, even when the cluster used the xy projection.
+    fn retry_pairs(&self, sim: &mut Simulation<'_>, dt: f64) -> Result<bool> {
+        let mut committed = BTreeSet::new();
+        let planar = sim.model.sphere_radius().is_none();
+        let clash = |p: &Pair, s: &Simulation<'_>| p.within_radius(s, planar && p.planar);
+        for k in self.pairs.iter().flat_map(|p| p.owners) {
+            if self.fixed[k] || !committed.insert(k) {
+                continue;
+            }
+            for _ in 0..10 {
+                let mut order = Vec::new();
+                for p in &self.pairs {
+                    let [a, b] = p.owners;
+                    if (k != a && k != b) || !clash(p, sim) {
+                        continue;
+                    }
+                    if order.is_empty() {
+                        order.push(k);
+                    }
+                    let other = if k == a { b } else { a };
+                    if !committed.contains(&other) {
+                        order.push(other);
+                    }
+                }
+                if order.is_empty() {
+                    break;
+                }
+                self.draw_groups(sim, order, dt)?;
+            }
+        }
+        Ok(!self.pairs.iter().any(|p| clash(p, sim)))
+    }
+
     fn run(&mut self, sim: &mut Simulation<'_>) -> Result<bool> {
         // Virtual carrier contacts count in the serial threshold, but
         // never constitute a body to move, collide with or draw RNG for.
@@ -105,7 +144,7 @@ impl Sweep<'_> {
             }
             let mut attempts = 0;
             while let Some(i) = self.pairs.iter().position(|p| p.overlaps(sim)) {
-                if attempts == 100 || self.pairs[i].owners.iter().all(|&k| self.fixed[k]) {
+                if self.pairs[i].owners.iter().all(|&k| self.fixed[k]) {
                     return Ok(false);
                 }
                 self.redraw(sim, i + 1, dt)?;
@@ -126,6 +165,12 @@ impl Sweep<'_> {
                     });
                 }
                 attempts += 1;
+                if attempts == 100 {
+                    if !self.retry_pairs(sim, dt)? {
+                        return Ok(false);
+                    }
+                    break;
+                }
             }
         }
         Ok(true)
@@ -1007,6 +1052,79 @@ mod tests {
         );
         assert!(sim.valid_anchor(attached));
         assert_eq!(expected.rng.next, sim.rng.next);
+    }
+
+    #[test]
+    fn cluster_pair_fallback_retries_only_uncommitted_groups() {
+        let model = Model::load("../sample_inputs/clathrin_pioneer/ap2cla/parms.inp").unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let mut expected = sim.clone();
+        let mut sweep = Sweep {
+            groups: &[vec![0], vec![1], vec![2]],
+            fixed: &[false, false, true],
+            carrier_visits: 0,
+            pairs: vec![encounter(1, 0), encounter(0, 1), encounter(1, 2)],
+            start: sim.particles.iter().take(3).cloned().enumerate().collect(),
+            shift: 0.,
+        };
+        // Conflicting duplicate visits share one proposal for each mobile
+        // group. A fixed neighbor never participates in the redraw.
+        for i in [0, 2] {
+            sim.particles[i].center = sim.particles[1].center;
+            sim.particles[i].offsets = sim.particles[1].offsets.clone();
+        }
+        expected.particles[2] = sim.particles[2].clone();
+        let dt = model.dt / 10.;
+        assert!(sweep.retry_pairs(&mut sim, dt).unwrap());
+        for i in [1, 0] {
+            expected.particles[i] = expected
+                .propose_sites(&[i], Some((dt, 0.)))
+                .unwrap()
+                .pop()
+                .unwrap();
+        }
+        assert_eq!(sim.snapshot(), expected.snapshot());
+
+        // An impossible radius reaches the actual 100-redraw threshold.
+        // Only group 1 can move. Consume ten more draws before rejection.
+        sweep.pairs = vec![encounter(1, 2)];
+        sweep.pairs[0].radius = 1e8;
+        assert!(!sweep.run(&mut sim).unwrap());
+        for _ in 0..110 {
+            expected.particles[1] = sweep.start[&1].clone();
+            expected.particles[1] = expected
+                .propose_sites(&[1], Some((model.dt, 0.)))
+                .unwrap()
+                .pop()
+                .unwrap();
+        }
+        assert_eq!(sim.snapshot(), expected.snapshot());
+    }
+
+    #[test]
+    fn cluster_pair_fallback_on_sphere_uses_chord() {
+        let model = Model::load("../sample_inputs/gagsphere/parms.inp")
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let mut pair = encounter(0, 1);
+        pair.planar = true;
+        sim.particles[1].center = sim.particles[0].center;
+        sim.particles[1].center[2] += 5.;
+        sim.particles[1].offsets = sim.particles[0].offsets.clone();
+        assert!(pair.overlaps(&sim));
+        let sweep = Sweep {
+            groups: &[vec![0], vec![1]],
+            fixed: &[false, false],
+            carrier_visits: 0,
+            pairs: vec![pair],
+            start: BTreeMap::new(),
+            shift: 0.,
+        };
+        let cursor = sim.rng.next;
+        assert!(sweep.retry_pairs(&mut sim, model.dt / 5.).unwrap());
+        assert_eq!(cursor, sim.rng.next);
     }
 
     #[test]
