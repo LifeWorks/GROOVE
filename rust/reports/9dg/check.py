@@ -104,6 +104,15 @@ def check():
     return stock, series, final, segments
 
 
+def particles(body):
+    # Independent centered points have one center and one site with the
+    # same coordinates. Keep each pair intact, including multiplicity.
+    assert len(body) % 2 == 0
+    pairs = list(zip(body[::2], body[1::2]))
+    assert all(center == site for center, site in pairs)
+    return Counter(pairs)
+
+
 def trajectory(folder, tally=None):
     lines = (folder / 'trajectory.xyz').read_bytes().splitlines(keepends=True)
     starts = [i for i, line in enumerate(lines) if line.startswith(b'iteration: ')]
@@ -116,8 +125,11 @@ def trajectory(folder, tally=None):
             assert tally is not None
             tally['incorrect lengths'] += 1
         frames.append((int(lines[index].split()[1]), body))
-    if tally is not None and frames[-2] == frames[-1]:
-        frames.pop()
+    if tally is not None and frames[-2][0] == frames[-1][0]:
+        end = frames.pop()
+        assert particles(end[1]) == particles(frames[-1][1])
+        if frames[-1] != end:
+            tally['reordered terminal duplicates'] += 1
         tally['terminal duplicates'] += 1
     return frames
 
@@ -181,7 +193,16 @@ def verify(root, stock, series, final, segments):
         assert (full / 'final_coords.xyz').read_bytes() == (adj / case / 'DATA/final_coords.xyz').read_bytes()
         frames = trajectory(full)
         assert [i for i, _ in frames] == list(range(11))
-        assert frames == trajectory(adj / case / 'DATA', tally), case
+        saved = trajectory(adj / case / 'DATA', tally)
+        assert len(saved) == len(frames)
+        for (step, current), (time, prior) in zip(frames, saved):
+            assert step == time and particles(current) == particles(prior), (case, step)
+            if current != prior:
+                # C++ writes before vacant slots are filled from the tail.
+                assert step > 0 and len(current) < len(frames[step - 1][1]), (case, step)
+                tally['order ' + case.split('-')[0]] += 1
+            else:
+                tally['ordered frames'] += 1
         assert frames[:5] == trajectory(first) and frames[4:] == trajectory(last)
         assert [len(body) for _, body in frames] == [34] + [
             sum(map(int, count.split(','))) * 2 for count, _ in series[case]]
