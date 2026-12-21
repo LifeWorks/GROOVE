@@ -1440,7 +1440,7 @@ The separate v15 retirement restriction still applies.
 Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
-- [Two-type v17 compartments](#spherical-compartment-inside-a-box) with seven interior products. The legacy reader needs additional model data as explained below.
+- [Two-type v17 compartments](#spherical-compartment-inside-a-box) with separate same-side products. The legacy reader needs additional model data as explained below.
 - [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
 - [Multi-anchor v15 models](#multi-anchor-serial-restarts) starting with one body, with matching cluster settings and no retired IDs.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
@@ -1521,7 +1521,7 @@ See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
 
 ### Spherical compartment inside a box
 
-`sample_inputs/compartment/clath_compartment.inp` uses two labels for the same rigid body. The exterior template comes first and the interior template second. The first reaction transfers a monomer at matching sites. Remaining reactions can form bonds in the interior. Motion of each interior complex reflects as a group. Exterior particles reflect at the box and their centers stay outside the compartment until an entry succeeds. The compartment radius must be smaller than every box half-width. The name field for supplied COM coordinates is four characters wide.
+`sample_inputs/compartment/clath_compartment.inp` uses two labels for the same rigid body. The exterior template comes first and the interior template second. The first reaction transfers a monomer at matching sites. Remaining reactions can form bonds between two interior or two exterior molecules. Cross-wall bonds are rejected. Exterior groups reflect together using the deepest center. If the resulting pose violates either boundary, the whole group keeps its previous pose. See the [exterior controls](reports/9bn/README.md). Motion of each interior complex reflects as a group. Exterior particles reflect at the box and their centers stay outside the compartment until an entry succeeds. The compartment radius must be smaller than every box half-width. The name field for supplied COM coordinates is four characters wide.
 
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate the label, center, total number of bodies and pose.
 
@@ -1546,8 +1546,8 @@ Pre-fix binaries crash even on their own compartment text
   stored templates. This extension leaves non-compartment output and
   Rust native formats unchanged.
 * Use `restart.rsdat` for Rust-only continuation. For a box with a
-  concentric spherical compartment, two matching rigid types and seven
-  interior products, Rust reads serial text with `--import-cpp` and
+  concentric spherical compartment, two matching rigid types and
+  same-side products, Rust reads serial text with `--import-cpp` and
   writes it with `--export-cpp`. Always supply the original input and
   templates. Rust validates TX1 against them and checks
   the radius of the compartment, type flags, both transmission rates,

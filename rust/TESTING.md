@@ -3342,3 +3342,21 @@ python3 -B rust/reports/9bm/check.py
 
 See the [report](reports/9bm/README.md) for the scope of the 51 reference
 trajectories and the separate 31-contact substep test.
+
+## Exterior compartment assembly
+
+For the small models run
+`cargo test --offline --locked -j1 --test coupled compartment:: -- --test-threads=1`.
+The full population test and two deterministic substep and reflection
+tests run in the functional job. Choose the less busy eligible queue
+before each submission.
+
+```bash
+rev=0dfd1045f042c0c2a593d5da59fd60315b8cc5b3
+qsub -q "$QUEUE" -v REVISION="$rev",REFERENCE_JOB=316466.bcm11,SUITE=compartment rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/functional.pbs
+python3 -B rust/reports/9bn/check.py
+```
+
+See the [report](reports/9bn/README.md) for the initial coordinates,
+two product layouts and limitations of the 16 comparisons.

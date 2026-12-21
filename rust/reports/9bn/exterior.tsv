@@ -1,0 +1,17 @@
+case	both	x	result	count	xyz	rng	native	from_cpp	to_cpp
+held	0	440	same	-	-	-	1	1	1
+held	0	420	same	-	-	-	1	1	1
+held	0	405	same	-	-	-	1	1	1
+held	0	402	same	-	-	-	1	1	1
+held	1	440	same	-	-	-	1	1	1
+held	1	420	same	-	-	-	1	1	1
+held	1	405	same	-	-	-	1	1	1
+held	1	402	same	-	-	-	1	1	1
+cycle	0	440	same	-	-	-	1	1	1
+cycle	0	420	same	-	-	-	1	1	1
+cycle	0	405	same	-	-	-	1	1	1
+cycle	0	402	same	-	-	-	1	1	1
+cycle	1	440	same	-	-	-	1	1	1
+cycle	1	420	same	-	-	-	1	1	1
+cycle	1	405	same	-	-	-	1	1	1
+cycle	1	402	same	-	-	-	1	1	1
