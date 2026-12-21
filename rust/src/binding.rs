@@ -45,13 +45,22 @@ impl Simulation<'_> {
             return Ok(());
         };
         self.validate_population(rule)?;
-        if self.model.templates.iter().all(|t| t.fiber)
-            && self
-                .particles
-                .windows(2)
-                .any(|p| p[0].center[1..] != p[1].center[1..])
+        // A bulk competitor can be off the axis. Only promoters use
+        // the signed x coordinate as the entire encounter geometry.
+        if rule
+            .entries
+            .iter()
+            .any(|r| matches!(r.kernel, crate::pair::Kernel::Fiber(_)))
         {
-            return Err("fiber partners must share a single x-axis line".into());
+            let mut axial = self
+                .particles
+                .iter()
+                .filter(|p| self.model.templates[p.kind].fiber);
+            if let Some(first) = axial.next() {
+                if axial.any(|p| p.center[1..] != first.center[1..]) {
+                    return Err("fiber partners must share a single x-axis line".into());
+                }
+            }
         }
         if self.particles.iter().any(|p| {
             self.model.templates[p.kind].planar && p.center[2] != -0.5 * self.model.size[2]
@@ -307,7 +316,6 @@ impl Simulation<'_> {
             // A neighboring dimer may release later in the same step.
             // If the numerical nudge creates an overlap, leave this point
             // at contact. The sweep still rejects any genuine conflict.
-            let sigma = rule.kernel.radius();
             let center = self.particles[a].center;
             let shifted = [x + dx, center[1], center[2]];
             let axial = [a, b]
@@ -315,10 +323,16 @@ impl Simulation<'_> {
                 .any(|&k| self.model.templates[self.particles[k].kind].fiber);
             let blocked = axial
                 && self.particles.iter().enumerate().any(|(other, p)| {
-                    other != b
-                        && p.kind == self.particles[b].kind
-                        && distance(center, p.center) >= sigma * (1. - 1e-10)
-                        && distance(shifted, p.center) < sigma
+                    if other == a || other == b {
+                        return false;
+                    }
+                    // Another product can use a different contact radius.
+                    let rules = self.model.rules.pair.as_ref().expect("pair model");
+                    rules.lookup(&self.particles[a], p).is_some_and(|neighbor| {
+                        let sigma = neighbor.kernel.radius();
+                        distance(center, p.center) >= sigma * (1. - 1e-10)
+                            && distance(shifted, p.center) < sigma
+                    })
                 });
             let point = &mut trial.particles[a];
             point.center[0] = if blocked {

@@ -1071,12 +1071,12 @@ impl Model {
             templates.push(t);
         }
         if templates.iter().any(|t| t.fiber)
-            && (templates.len() != 2
+            && (templates.len() < 2
                 || geometry.is_some()
                 || spherical
                 || boundary.is_some()
-                || doc.reactions.len() != 1
-                || !doc.reactions[0].expression.contains("<->")
+                || doc.reactions.is_empty()
+                || doc.reactions.iter().any(|r| !r.expression.contains("<->"))
                 || templates.iter().any(|t| {
                     t.copies == 0
                         || t.implicit
@@ -1085,7 +1085,7 @@ impl Model {
                         || (t.fiber && t.d != [t.d[0], 0., 0.])
                 }))
         {
-            return Err("fiber support requires two populated stateless point types and one reversible rule in a box".into());
+            return Err("fiber support requires populated stateless point types and reversible pair rules in a box".into());
         }
         let explicit =
             possible_plane && templates[0].planar && templates[0].sites[0].offset[2] > 0.;

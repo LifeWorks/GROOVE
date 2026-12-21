@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9bh**，先读[恢复点](#9bh-恢复点)、[本轮报告](reports/dbaf1815b0f3/README.md)、[MPI 消息说明](mpi/README.md#legacy-neighbor-messages)和[计划](PLAN.md#next-serial-checkpoint-tests)。上一阶段 9bf 的[低解离率统计](reports/37a2b3eaa688/README.md#低解离率统计)已归档。
+当前阶段 **9bi**，先读[恢复点](#9bi-恢复点)、[本轮报告](reports/9bi/README.md)、[MPI 消息说明](mpi/README.md#legacy-neighbor-messages)和[计划](PLAN.md#next-serial-checkpoint-tests)。上一阶段 9bf 的[低解离率统计](reports/37a2b3eaa688/README.md#低解离率统计)已归档。
 
 此前为 **9be**，参见[恢复点](#9be-恢复点)。
 
@@ -1134,3 +1134,7 @@ bash rust/reports/567d38852001/verify.sh --local
 
 - [本阶段报告](reports/dbaf1815b0f3/README.md)和[重跑命令](TESTING.md#mixed-fiber-competition-and-neighbor-replay)。316448、316454 分别 104/120、105/120。316449、316451、316456 核验几何和续跑。316452 有一组超时，已由 316454 取代。316450 模式分派已修复，316453 通过 288 项交换。316455 验证 320 条接收和 8 条重复消息。316457 的 32 项跨模式和 8 项回到串行均通过。上述作业已经结束。
 - 新登记 #78、#80、#81、#82。下一步跟踪 #80 的快速解离差异，继续 P0 维度转换及非启动子轴向运动约束。P02 已可离线合并和移除整簇，仍需验证带归属变化的真实进程更新。不要把通过单个模型的结果视为全部完成。
+
+## 9bi 恢复点
+
+2026-12-20。以 `4221d91` 为起点，316458 在 maggard 通过 72 组共 2,496 步的 1D 与 3D 竞争对照，316459 通过 112 项双向交换。执行 `python3 -B rust/reports/9bi/check.py` 核对[报告](reports/9bi/README.md)。下一步 I05 跟踪 #83，核对变速时的相遇历史和多轮续跑。R01 的非启动子禁止穿越只适用于两个已在纤维上的普通粒子，不能直接套给启动子。

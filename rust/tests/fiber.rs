@@ -222,3 +222,55 @@ fn fiber_mixed_competition_restarts() {
         }
     }
 }
+
+#[test]
+fn fiber_competes_with_bulk_at_one_site() {
+    use nerdss_rs::Endpoint;
+    let root = Path::new("tests/fixtures/fiber/competition");
+    let model = Model::load(root.join("release.inp"))
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let dir = Temp::new();
+    let xyz = root.join("contact.txt");
+    let mut sim = Simulation::with_coordinates(&model, 1, &xyz).unwrap();
+    let mut first = sim.clone();
+    let out = dir.0.join("serial");
+    first.run_to_with_cpp(3, &out).unwrap();
+    let mut imported =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    let native = dir.0.join("state.rsdat");
+    for step in 1..=64 {
+        sim.step().unwrap();
+        let partner = match step {
+            1 | 2 | 8 => Some(Endpoint::new(1, 0)),
+            16 | 17 => Some(Endpoint::new(2, 0)),
+            _ => None,
+        };
+        assert_eq!(sim.partner(Endpoint::new(0, 0)), partner, "step {step}");
+        assert_eq!(sim.links().count(), usize::from(partner.is_some()));
+        if step > 3 {
+            imported.step().unwrap();
+        }
+        if step >= 3 {
+            assert_eq!(
+                sim.snapshot(),
+                imported.snapshot(),
+                "serial split at step {step}"
+            );
+        }
+        fs::write(&native, sim.snapshot()).unwrap();
+        sim = Simulation::restore(&model, &native).unwrap();
+    }
+    // The bulk competitor can be displaced transversely, the other
+    // promoter must occupy the same line as its axial partner.
+    let coords = fs::read_to_string(&xyz).unwrap();
+    let off_axis = dir.0.join("offset.txt");
+    fs::write(
+        &off_axis,
+        coords.replace("2.000   0.000   0.000", "2.000   1.000   0.000"),
+    )
+    .unwrap();
+    assert!(Simulation::with_coordinates(&model, 1, &off_axis).is_err());
+}

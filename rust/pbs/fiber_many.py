@@ -1,5 +1,6 @@
 """Locate the first axial divergence using printed coordinates, occupancy and GSL."""
 import csv
+from itertools import permutations
 import os
 from pathlib import Path
 import shutil
@@ -15,9 +16,11 @@ cases = {"double":([-81.,79.],[-79.,81.]), "triple":([-2.,2.],[0.]),
 
 
 mode=os.environ.get("MIXED","0")
-assert mode in ("0", "1", "many")
+assert mode in ("0", "1", "many", "compete")
 mixed=mode!="0"
-if mode=="many":
+if mode=="compete":
+    cases = {"".join(order):None for order in permutations("ARB")}
+elif mode=="many":
     cases={f"{kind}-{label}":coords for kind in ("A","R") for label,coords in cases.items()}
 elif mixed:
     cases={f"{type_}-{label}":(type_,xyz) for type_ in ("A","R") for label,xyz in [
@@ -43,7 +46,12 @@ def frames(path,n):
 
 def copies(path):
     with path.open() as f:
-        rows=list(csv.reader(f))[1:]
+        header, *rows = csv.reader(f)
+        if mode == "compete":
+            assert len(header) == 6
+            counts = [tuple(map(int, row[1:])) for row in rows]
+            assert all(sum(r[-2:]) <= 1 and sum(r[:3])+2*sum(r[3:]) == 3 for r in counts)
+            return counts
         return [int(row[-1]) for row in rows]
 
 
@@ -73,26 +81,42 @@ def validate_positions(directory,step,n):
 def compare(case,model,seed):
     d=root/f"{case}-{model}-{seed}"
     d.mkdir()
-    a,b=([0],[0]) if mode=="1" else cases[case]
-    for file in ["A.mol","R.mol"]:
-        shutil.copy(fixture/file,d)
-    text = (fixture/(model+".inp")).read_text()
-    text = text.replace("A : 1",f"A : {len(a)}").replace("R : 1",f"R : {len(b)}")
-    (d/"model.inp").write_text(text)
-    if mixed:
-        kind=case[0]
-        bulk="R" if kind=="A" else "A"
-        mol=d/(bulk+".mol")
-        mol.write_text(mol.read_text().replace("20.0,0.0,0.0","20.0,20.0,20.0").replace("isPromoter = true","isPromoter = false"))
-    if mode=="1":
-        _,xyz=cases[case]
-        coords=[]
-        for line in (fixture/"contact.txt").read_text().splitlines():
-            p=xyz if line[17:21].strip()==bulk else (0.,0.,0.)
-            coords.append(line[:30]+"".join(f"{v:8.3f}" for v in p))
-        (d/"coords").write_text("\n".join(coords)+"\n")
+    if mode == "compete":
+        source = fixture/"competition"
+        for mol in source.glob("*.mol"):
+            shutil.copy(mol,d)
+        text = (source/"release.inp").read_text()
+        text = text.replace("    A : 1\n    R : 1\n    B : 1", "\n".join(f"    {k} : 1" for k in case))
+        if model != "release":
+            text = text.replace("nItr = 65", "nItr = 21").replace("offRatekb = 10000000", "offRatekb = 0")
+        if model == "model":
+            text = text.replace("onRate3Dka = 988.19", "onRate3Dka = 1")
+        (d/"model.inp").write_text(text)
+        rows = {line[17:21].strip():line for line in (source/"contact.txt").read_text().splitlines()}
+        (d/"coords").write_text("".join(rows[k]+"\n" for k in case))
+        n = 3
     else:
-        (d/"coords").write_text(positions((a,b)))
+        a,b=([0],[0]) if mode=="1" else cases[case]
+        for file in ["A.mol","R.mol"]:
+            shutil.copy(fixture/file,d)
+        text = (fixture/(model+".inp")).read_text()
+        text = text.replace("A : 1",f"A : {len(a)}").replace("R : 1",f"R : {len(b)}")
+        (d/"model.inp").write_text(text)
+        if mixed:
+            kind=case[0]
+            bulk="R" if kind=="A" else "A"
+            mol=d/(bulk+".mol")
+            mol.write_text(mol.read_text().replace("20.0,0.0,0.0","20.0,20.0,20.0").replace("isPromoter = true","isPromoter = false"))
+        if mode=="1":
+            _,xyz=cases[case]
+            coords=[]
+            for line in (fixture/"contact.txt").read_text().splitlines():
+                p=xyz if line[17:21].strip()==bulk else (0.,0.,0.)
+                coords.append(line[:30]+"".join(f"{v:8.3f}" for v in p))
+            (d/"coords").write_text("\n".join(coords)+"\n")
+        else:
+            (d/"coords").write_text(positions((a,b)))
+        n=len(a)+len(b)
     end=64 if model=="release" else 20
     args=["-f","model.inp","-s",str(seed),"-c","coords"]
     for label,cmd in (("cpp",[cpp,*args]),("rust",[rust,*args,"--serial-neighbors","--out","rs"])):
@@ -104,7 +128,6 @@ def compare(case,model,seed):
             if result.returncode:
                 return [end,label+"-failed","-","-","-","-"]
     ref,got=d/"DATA",d/"rs"
-    n=len(a)+len(b)
     x,y=(frames(folder/"trajectory.xyz",n) for folder in (ref,got))
     p,q=(copies(folder/"copy_numbers_time.dat") for folder in (ref,got))
     assert set(x)==set(y)==set(range(end+1))
@@ -116,7 +139,11 @@ def compare(case,model,seed):
     count=first(lambda i:p[i]!=q[i])
     rng=first(lambda i:(d/f"RESTARTS/rng_state{i}").read_bytes()[:4996] !=
                (got/f"RESTARTS/rng_state{i}").read_bytes()[:4996])
-    return [end,"different" if any((different,count,rng)) else "same",different,count,rng,max(p)]
+    peak = max(p)
+    if mode == "compete":
+        seen = {r[-2:] for r in q}
+        peak = int((1,0) in seen)+2*int((0,1) in seen)
+    return [end,"different" if any((different,count,rng)) else "same",different,count,rng,peak]
 
 
 with (root/"many.tsv").open("w") as file:

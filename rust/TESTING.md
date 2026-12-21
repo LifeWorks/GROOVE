@@ -3256,3 +3256,13 @@ failed or timed-out simulations. The strict comparison returns 1 on
 any difference. The geometry job separately requires every first
 divergence to coincide with a free-pair overlap in the C++ checkpoint.
 See the [report](reports/dbaf1815b0f3/README.md) for the remaining differences.
+
+## Competing 1D and 3D reactions
+
+Select the less busy eligible queue before each job as above.
+Run `qsub -q "$QUEUE" -v REFERENCE_JOB=316146.bcm11,REBUILD_RELEASE=1,MIXED=compete rust/pbs/fiber_many.pbs`
+for the six permutations and
+`qsub -q "$QUEUE" -v REFERENCE_JOB=316181.bcm11,EXCHANGE_MODE=compete rust/pbs/late_exchange.pbs`
+for the restart controls. The [report](reports/9bi/README.md) covers the
+one-site restriction, rates and observed product changes. To repeat the
+short serial control use `cargo test -j1 --locked --offline --test fiber fiber_competes`.

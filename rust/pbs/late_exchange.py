@@ -190,6 +190,9 @@ def main():
         cases = [(f"fiber-multi-{kind}-{name}", "4", Path("rust/tests/fixtures/fiber/988.19.inp"),seed,t,20)
                  for kind in ("A","R") for name in ("double","chain","dense")
                  for seed in (1,17,123,832) for t in (1,2,10)]
+    if sys.argv[1]=="compete":
+        cases = [("fiber-competition", "4", Path("rust/tests/fixtures/fiber/competition/release.inp"), seed,t,64)
+                 for seed in (1,17,123,832) for t in (1,3,8,15,16,18,32)]
     with ThreadPoolExecutor(4) as pool, (root/"late.tsv").open("w") as out:
         table = csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow("model version seed split end live path status xyz rng axes changed max_nm ids".split())
@@ -211,4 +214,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main, "many":main, "mixed-many":main}[sys.argv[1]]()
+    {"instrument":instrument, "compare":main, "fiber":main, "mixed":main, "many":main, "mixed-many":main, "compete":main}[sys.argv[1]]()

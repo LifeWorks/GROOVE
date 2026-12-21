@@ -1695,3 +1695,14 @@ and both molecule and complex fiber flags. For the
 matching GSL state. Older C++ executables can leave invalid axial
 separations after simultaneous releases. Use the corrections through
 `3ae528c` for these populations.
+
+### A site shared by 1D and 3D reactions
+
+The [three-type example](tests/fixtures/fiber/competition/release.inp)
+has an axial point A that can bind either the axial R or the soluble B.
+Supply [the three centers](tests/fixtures/fiber/competition/contact.txt)
+with `-c`. Each template has one centered stateless site. Declare a
+separate reversible rule for each compatible pair. When a rule has two
+axial reactants, all axial points must share a line parallel to x.
+The soluble competitor may be off that line. The [72 controls](reports/9bi/README.md)
+exercise all six declaration orders.
