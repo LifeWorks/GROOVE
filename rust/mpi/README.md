@@ -197,9 +197,11 @@ kernel is reevaluated only if its turn arrives. The profile reports
 
 Set `NERDSS_MPI_CONTACTS=3` with `--local-contacts` to rotate the
 population update among workers for point pairs with births or removals.
-Each step sends the current native snapshot to one worker. The worker
-selects removals and parents, places new particles, and returns the
-changes and advanced random stream. The other contact work follows mode 2.
+Each step sends live point IDs, types, states, positions, links and the
+random stream to one worker. Counters, histories and output clocks stay
+on the writer. The worker selects removals and parents, places new
+particles and returns the changes and cursor. It sends random words
+only after a refill. See the [payload measurements](../reports/9cg/README.md). The other contact work follows mode 2.
 Models without population channels use mode 2 directly. The profile line
 `population_edits STEP OWNER BIRTHS DEATHS` uses absolute step numbers
 across restarts. This experimental option adds one scatter and collection
@@ -290,3 +292,13 @@ Call `Neighborhood::redistribute(cells, width, world)` collectively on complete,
 The [MPI example](examples/wire_migration.rs) replays captured C++ data and applies controlled translations among Rust ranks. [9bp](../reports/9bp/README.md) records the results. This path runs separately from simulation checkpoints and the native MPI solver.
 
 For a round with selected joins or splits, call `RankNeighborhood::react_and_redistribute` on the previous result before moving its members. Use the same grid. The owner of the lowest molecule ID among the reactants submits a complete product message per event. Other ranks participate with an empty slice if they have no events. All input groups must be visible, and new group IDs must be globally unique. A split can reuse one old ID. Each old owner compares the claimed inputs with its authoritative records and rejects competing claims. The returned set includes all unaffected groups and refreshed ghosts. See [9bu](../reports/9bu/README.md) for the cross-rank test.
+
+### Directed neighbor rounds
+
+Every rank calls `Exchange::neighbors` once per round, including empty
+owners. Send at most one payload per remote rank. An empty payload is
+equivalent to omitting that edge. Receivers get nonempty messages in
+ascending source order. Self, duplicate and invalid destinations fail the
+round. Propagate any error out of the transport callback so the whole
+team stops. The Open MPI implementation currently reuses routed length
+and payload collectives. See the [P7 contract](../reports/9ch/README.md).

@@ -9,7 +9,7 @@ include/classes/class_MDTimer.hpp	8159fc9	X01	excluded	-	README.md
 include/classes/class_Membrane.hpp	8159fc9	R08	partial	src/implicit.rs,src/reservoir.rs,src/pair/surface.rs	tests/surface.rs
 include/classes/class_MolTemplate.hpp	8159fc9	I03	partial	src/input.rs,src/reaction.rs,src/site_rules.rs	tests/inventory.rs
 include/classes/class_Molecule_Complex.hpp	8159fc9	M03	verify	src/complex.rs,src/topology.rs	tests/complexes.rs
-include/classes/class_Observable.hpp	8159fc9	I06	partial	src/site_rules.rs,src/output.rs	tests/coupled.rs
+include/classes/class_Observable.hpp	8159fc9	I06	partial	src/site_rules.rs,src/reaction.rs,src/events.rs,src/output.rs	reports/9cf/README.md
 include/classes/class_Parameters.hpp	8159fc9	I01	partial	src/cli.rs,src/simulation.rs,src/output.rs	tests/schedule.rs
 include/classes/class_Quat.hpp	8159fc9	M02	verify	src/math.rs,src/angles.rs,src/rigid.rs,src/pair.rs	tests/assembly.rs
 include/classes/class_Rxns.hpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs
@@ -68,7 +68,7 @@ src/classes/class_Coord.cpp	8159fc9	M02	verify	src/math.rs,src/angles.rs,src/rig
 src/classes/class_MDTimer.cpp	8159fc9	X01	excluded	-	README.md
 src/classes/class_MolTemplate.cpp	8159fc9	I03	partial	src/input.rs,src/reaction.rs,src/site_rules.rs	tests/inventory.rs
 src/classes/class_Molecule_Complex.cpp	8159fc9	M03	verify	src/complex.rs,src/topology.rs	tests/complexes.rs
-src/classes/class_Observable.cpp	8159fc9	I06	partial	src/site_rules.rs,src/output.rs	tests/coupled.rs
+src/classes/class_Observable.cpp	8159fc9	I06	partial	src/site_rules.rs,src/reaction.rs,src/events.rs,src/output.rs	reports/9cf/README.md
 src/classes/class_Parameters.cpp	8159fc9	I01	partial	src/cli.rs,src/simulation.rs,src/output.rs	tests/schedule.rs
 src/classes/class_Quat.cpp	8159fc9	M02	verify	src/math.rs,src/angles.rs,src/rigid.rs,src/pair.rs	tests/assembly.rs
 src/classes/class_Rxns.cpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs
@@ -96,7 +96,7 @@ src/io/write_bonded_complex_json.cpp	8159fc9	O04	partial	src/output.rs,src/outpu
 src/io/write_complex_components.cpp	8159fc9	O02	verify	src/output.rs,src/bonded.rs	tests/bonded.rs
 src/io/write_complex_crds.cpp	8159fc9	O04	partial	src/output.rs,src/output/system.rs,src/bin/nerdss-data/coordinates.rs	DOWNSTREAM.md
 src/io/write_crds.cpp	8159fc9	O04	partial	src/output.rs,src/output/system.rs,src/bin/nerdss-data/coordinates.rs	DOWNSTREAM.md
-src/io/write_observables.cpp	8159fc9	I06	partial	src/site_rules.rs,src/output.rs	tests/coupled.rs
+src/io/write_observables.cpp	8159fc9	I06	partial	src/site_rules.rs,src/reaction.rs,src/events.rs,src/output.rs	reports/9cf/README.md
 src/io/write_pdb.cpp	8159fc9	O04	partial	src/output.rs,src/output/system.rs,src/bin/nerdss-data/coordinates.rs	DOWNSTREAM.md
 src/io/write_psf.cpp	8159fc9	O04	partial	src/output.rs,src/output/system.rs,src/bin/nerdss-data/coordinates.rs	DOWNSTREAM.md
 src/io/write_restart.cpp	8159fc9	O01	partial	src/checkpoint.rs,src/legacy.rs,src/legacy_assembly.rs,src/export.rs	reports/567d38852001/README.md
@@ -138,7 +138,7 @@ src/parser/parse_input_for_a_restart_simulation.cpp	8159fc9	I05	partial	src/chec
 src/parser/parse_input_for_add_file.cpp	8159fc9	I05	partial	src/checkpoint.rs,src/input.rs,src/reaction.rs	tests/rate_restart.rs
 src/parser/parse_molFile.cpp	8159fc9	I03	partial	src/input.rs,src/reaction.rs,src/site_rules.rs	tests/inventory.rs
 src/parser/parse_molecule_bngl.cpp	8159fc9	I03	partial	src/input.rs,src/reaction.rs,src/site_rules.rs	tests/inventory.rs
-src/parser/parse_observable.cpp	8159fc9	I06	partial	src/site_rules.rs,src/output.rs	tests/coupled.rs
+src/parser/parse_observable.cpp	8159fc9	I06	partial	src/site_rules.rs,src/reaction.rs,src/events.rs,src/output.rs	reports/9cf/README.md
 src/parser/parse_reaction.cpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs
 src/parser/parse_states.cpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs
 src/parser/populate_reaction_lists.cpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs

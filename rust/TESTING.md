@@ -3459,3 +3459,24 @@ Use `CROWDED_PLANE=1,REFERENCE_JOB=316507.bcm11` with a pinned
 `REVISION` in `rust/pbs/explicit_cluster.pbs`. The ordinary dense controls
 use `DENSE_PLANE=1` separately. Run `cargo test -j1 --offline --locked
 --test coupled crowded_plane` for the first frame. See [9ce](reports/9ce/README.md).
+
+## Point labels, worker updates and directed MPI rounds
+
+Use a full revision from `git rev-parse <commit>` for REVISION. Compare
+both queues with `qstat -Q maggard kevlishvili` and `pbsnodes -av -F json`
+before each submission. Set Q to the one with more free slots.
+
+```bash
+qsub -q "$Q" -v REVISION=$(git rev-parse 8dadbab),SUITE=point_observables,REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+for flags in POPULATION_EDITS=1 CONTESTS=1 POPULATION_EDITS=1,CONTESTS=1; do
+    qsub -q "$Q" -v REVISION=$(git rev-parse 621da3f),"$flags" rust/pbs/candidates.pbs
+done
+for job in neighbors serial_offline fiber_modes candidates functional; do
+    qsub -q "$Q" -v REVISION=$(git rev-parse 7ed6381) "rust/pbs/$job.pbs"
+done
+for report in 9cf 9cg 9ch; do python3 -B "rust/reports/$report/check.py"; done
+```
+
+Compare results.tsv to 9bt and the default candidates.tsv to 9bo.
+Use the [population packet sizes](reports/9cg/README.md) only for the
+two runs with POPULATION_EDITS enabled.

@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9ce**，先读[恢复点](#9ce-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9ch**，先读[恢复点](#9ch-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1242,3 +1242,15 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9ce 恢复点
 
 2026-12-20，`b8c56f1`。316600 复现 #100，修复后 316603 和 316606 的 12 组全部通过，9 组自然进入回退。316604 至 316608、316610、316611、316613 至 316624 共 19 项同版回归完成，456 项原有测试和一项新增测试通过，21 张表与归档相同。每次比较队列后均选用 maggard。运行 `python3 -B rust/reports/9ce/check.py target/pbs` 核验[报告](reports/9ce/README.md)。下一步 I06 点粒子共享标签和独立标签的串行续跑。
+
+## 9cf 恢复点
+
+`8dadbab` 的 316626–316629 通过[可观测量和双向续跑](reports/9cf/README.md)、458 项测试和两张原表。316625 的 C++ 追加比较已修正。
+
+## 9cg 恢复点
+
+`621da3f` 的 316630–316632 复核[轮换种群传输](reports/9cg/README.md)。162 轮回复共 14396 字节。保持确定性 MPI 的有序裁决。
+
+## 9ch 恢复点
+
+`7ed6381` 的 316633–316637 通过 [P7](reports/9ch/README.md)。见[命令](TESTING.md#point-labels-worker-updates-and-directed-mpi-rounds)。下一步按 #101 的 P8 验证三维分区和长复合物。P9–P11 及原有模型例外继续跟踪。
