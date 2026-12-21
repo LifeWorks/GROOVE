@@ -98,6 +98,7 @@ if os.getenv("CROWDED_PLANE")=="1":
     with (root/"crowded_plane.tsv").open("w") as out:
         table=csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow("points radius seed result xyz count rng native contacts attempts fallback".split())
+        exhausted = 0
         for n in (12,16,30):
             for radius in (1.0,1.05,1.15,1.3):
                 case,*row = compare(fixture/"large_plane_held.case",True,(n,radius,123))
@@ -109,6 +110,10 @@ if os.getenv("CROWDED_PLANE")=="1":
                 table.writerow([n,radius,123,*row,*metrics])
                 print(n,radius,123,*row,*metrics)
                 out.flush()
+                assert row == ["same","-","-","-",1] and metrics[0] == n, case
+                assert metrics[1] <= 100 and (metrics[1] == 100) == bool(metrics[2])
+                exhausted += bool(metrics[2])
+        assert exhausted == 9, exhausted
     raise SystemExit
 
 if os.getenv("DENSE_PLANE")=="1":

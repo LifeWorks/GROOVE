@@ -7413,6 +7413,42 @@ mod explicit_plane {
             &["pip2.mol", "ap2.mol", "clat.mol"],
         )
     }
+    #[test]
+    fn crowded_plane_falls_back_to_directed_partner_checks() {
+        // The 12 head sites surround the projected m2muh site. PBS 316603
+        // reaches the hundredth redraw naturally on the first time step.
+        let tmp = prepare("large_plane_held");
+        let mol = tmp.0.join("ap2.mol");
+        let slow = fs::read_to_string(&mol)
+            .unwrap()
+            .replace("[25.0,25.0,25.0]", "[0.01,0.01,0.01]")
+            .replace("[0.5,0.5,0.5]", "[0.0005,0.0005,0.0005]");
+        fs::write(mol, slow).unwrap();
+        let input = fs::read_to_string(tmp.input())
+            .unwrap()
+            .replace(
+                "start parameters",
+                "start parameters\n    clusterOverlapCheck = true",
+            )
+            .replace("pip2 : 1", "pip2 : 12")
+            .replace("onRate3Dka = 10000000", "onRate3Dka = 0.0001");
+        fs::write(tmp.input(), input).unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let coords = Path::new(DIR).join("crowded.txt");
+        let mut sim = Simulation::with_coordinates(&model, 123, coords).unwrap();
+        let out = tmp.0.join("sweep");
+        sim.run_to(1, &out).unwrap();
+        let trace = fs::read_to_string(out.join("trajectory.xyz")).unwrap();
+        assert_eq!(
+            trace.lines().skip(36).collect::<Vec<_>>(),
+            include_str!("fixtures/explicit_plane/crowded-step1.txt")
+                .lines()
+                .collect::<Vec<_>>()
+        );
+    }
     fn check(case: &str) {
         for tag in ["large", "small"] {
             let name = format!("{tag}_{case}");
