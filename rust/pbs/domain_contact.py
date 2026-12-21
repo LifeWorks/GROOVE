@@ -12,6 +12,12 @@ from domain_coupled import frames
 cases = ('forward', 'reverse', 'mirror', 'arrows', 'bond', 'blocked', 'many', 'separate', 'shared')
 dense = {'many', 'separate', 'shared'}
 mass = {'A': 2, 'B': 1}
+# Checkpoints at regular intervals can miss the step just after a switch.
+# Restart early to exercise the previous channel under a changed layout.
+layouts = layouts + (
+    ('touch','4x1x1',4,1,'-',0,2,0),
+    ('continue','1x1x2',2,2,'touch',2,24,4),
+)
 
 
 def setup(case):
