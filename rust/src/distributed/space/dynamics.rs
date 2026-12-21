@@ -2,11 +2,13 @@
 //! A proposal is evaluated once, by the owner of the lower particle ID.
 mod balance;
 mod output;
+mod population;
 mod shards;
 mod switches;
 use super::*;
 use crate::events::{Action, BondChange};
 use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
+use population::Population;
 use std::path::Path;
 use switches::Switches;
 
@@ -159,6 +161,7 @@ pub struct Dynamics<'a> {
     rules: Option<Reactions<'a>>,
     stateful: bool,
     switches: crate::simulation::population::Observations,
+    population: Option<Population>,
     seed: u32,
     step: u64,
 }
@@ -202,9 +205,6 @@ impl<'a> Dynamics<'a> {
             || model.before_add.is_some()
             || model.before_rates.is_some()
             || model.cluster_overlap
-            || !model.rules.sources.is_empty()
-            || model.rules.parents.active()
-            || !model.rules.removal.is_empty()
             || model.templates.iter().any(|t| {
                 t.sites.len() != 1
                     || t.sites[0].offset != [0.; 3]
@@ -213,9 +213,7 @@ impl<'a> Dynamics<'a> {
                     || t.implicit
             })
         {
-            return Err(
-                "distributed mode requires fixed-count single-site bulk points in a box".into(),
-            );
+            return Err("distributed mode requires single-site bulk points in a box".into());
         }
         let Some(rules) = &model.rules.pair else {
             return Ok(None);
@@ -303,6 +301,7 @@ impl<'a> Dynamics<'a> {
             rules,
             seed,
             step: 0,
+            population: Population::start(model),
             stateful,
             switches,
         })
@@ -532,6 +531,7 @@ impl<'a> Dynamics<'a> {
             return Err("distributed run reached its final step".into());
         }
         self.step += 1;
+        let frozen = self.edit_population(team)?;
         let mut events = Events::default();
         let mut switches = Switches::default();
         let votes = match self.rules {
@@ -546,6 +546,10 @@ impl<'a> Dynamics<'a> {
         let mut splits = BTreeMap::new();
         let mut mobile = vec![];
         for (&id, g) in &original {
+            if frozen.contains(&id) {
+                d.owned.insert(id, g.clone());
+                continue;
+            }
             if let Some(rules) = self.rules {
                 if switches.selected(id) {
                     let mut changed = g.clone();
@@ -690,7 +694,12 @@ impl Dynamics<'_> {
             let mut counts = file("events")?;
             let states = if self.stateful { "\tstate" } else { "" };
             writeln!(poses, "step\tid\tkind\tx\ty\tz\tpartner{states}")?;
-            writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers")?;
+            let edits = if self.population.is_some() {
+                "\tallocated\tcreated_ids\tremoved_ids"
+            } else {
+                ""
+            };
+            writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers{edits}")?;
             let mut trace = file("traffic")?;
             writeln!(trace,"step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns")?;
             let exchange = if profile_exchange {
@@ -736,13 +745,16 @@ impl Dynamics<'_> {
             }
             writeln!(
                 counts,
-                "{t}\t{count}\t{dimers}\t{}\t{}\t{}\t{}\t{}\t{}",
+                "{t}\t{count}\t{dimers}\t{}\t{}\t{}\t{}\t{}\t{}{}",
                 self.domain.ghost_ids().count(),
                 e.proposals,
                 e.associations,
                 e.cross,
                 e.releases,
-                e.migrated_dimers
+                e.migrated_dimers,
+                self.population
+                    .as_ref()
+                    .map_or_else(String::new, Population::row)
             )
             .map_err(|e| e.to_string())?;
             // The manifest and shards contain all keys for the next step.

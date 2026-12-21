@@ -1,5 +1,6 @@
 //! Merge one distributed output segment, retaining only one snapshot.
 mod changes;
+mod population;
 use super::{inputs, Result, Write};
 use std::collections::BTreeMap;
 const HEADER: &str = "step\tid\tkind\tx\ty\tz\tpartner";
@@ -25,6 +26,7 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
     let mut events = files("events")?;
     let mut next = vec![];
     let mut site_states = None;
+    let mut dynamic = None;
     let extended = format!("{HEADER}\tstate");
     for (p, e) in poses.iter_mut().zip(&mut events) {
         let state = match p.next()?.as_deref() {
@@ -32,12 +34,13 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
             Some(s) if s == extended => true,
             _ => return Err("invalid distributed particle header".into()),
         };
-        if site_states
-            .replace(state)
-            .is_some_and(|previous| previous != state)
-            || !e
-                .next()?
-                .is_some_and(|s| s.starts_with("step\tparticles\tdimers\t"))
+        let header = e.next()?.ok_or("missing distributed event header")?;
+        let edits = header.ends_with(population::SUFFIX);
+        if dynamic.replace(edits).is_some_and(|old| old != edits)
+            || site_states
+                .replace(state)
+                .is_some_and(|previous| previous != state)
+            || !header.starts_with("step\tparticles\tdimers\t")
         {
             return Err("invalid distributed table header".into());
         }
@@ -50,14 +53,21 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
         writeln!(out, "{}", if stateful { &extended } else { HEADER })?;
         None
     };
+    let mut live = dynamic.unwrap_or(false).then(population::Live::default);
     let mut previous = None;
     let mut latest = None;
     loop {
         let mut step = None;
         let mut expected = vec![];
         let mut summaries = vec![];
+        let mut edits = population::Edits::default();
         for e in &mut events {
             if let Some(row) = e.next()? {
+                let row = if live.is_some() {
+                    edits.read(&row)?
+                } else {
+                    &row
+                };
                 let mut fields = row.split('\t');
                 let t = fields.next().ok_or("missing event step")?.parse::<u64>()?;
                 if step.replace(t).is_some_and(|s| s != t) {
@@ -105,8 +115,13 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
                 next[r] = poses[r].next()?;
             }
         }
+        if let Some(current) = &mut live {
+            current.apply(&frame, &expected, edits)?;
+        }
         if !frame.is_empty() || expected.iter().all(|v| *v == 0) {
-            if counts != expected || !frame.keys().copied().eq(0..frame.len() as u64) {
+            if counts != expected
+                || (live.is_none() && !frame.keys().copied().eq(0..frame.len() as u64))
+            {
                 return Err("incomplete distributed snapshot".into());
             }
             for (&id, (rank, partner, row)) in &frame {
@@ -128,7 +143,7 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
             return Err("missing initial frame".into());
         }
         if let Some(changes) = &mut log {
-            changes.step(t, &expected, &summaries, &frame, out)?;
+            changes.step(t, &expected, &summaries, &frame, live.as_ref(), out)?;
         }
         previous = Some(t);
     }

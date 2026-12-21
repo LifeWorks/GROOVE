@@ -20,8 +20,10 @@ fn publish(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
         .map_err(|e| format!("{}: {e}", dest.display()))
 }
 impl<'a> Dynamics<'a> {
-    fn shard_version(stateful: bool, rules: Option<Reactions<'_>>) -> u8 {
-        if rules.is_some_and(|r| r.0.contact_switches()) {
+    fn shard_version(stateful: bool, rules: Option<Reactions<'_>>, dynamic: bool) -> u8 {
+        if dynamic {
+            4
+        } else if rules.is_some_and(|r| r.0.contact_switches()) {
             3
         } else if stateful {
             2
@@ -38,7 +40,7 @@ impl<'a> Dynamics<'a> {
             return Err("checkpoint requires a current domain".into());
         }
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        let version = Self::shard_version(self.stateful, self.rules);
+        let version = Self::shard_version(self.stateful, self.rules, self.population.is_some());
         let mut data = b"NRDS".to_vec();
         data.push(version);
         for value in [
@@ -50,7 +52,11 @@ impl<'a> Dynamics<'a> {
         ] {
             put(&mut data, value);
         }
-        if self.stateful {
+        if let Some(pop) = &self.population {
+            put(&mut data, pop.next);
+            put(&mut data, pop.live);
+        }
+        if version >= 2 {
             put(&mut data, self.switches.len() as u64);
             for &value in self.switches.values() {
                 put(&mut data, value as u64);
@@ -63,12 +69,16 @@ impl<'a> Dynamics<'a> {
         let hashes = team.gather(&checksum(&data).to_le_bytes())?;
         if team.rank() == 0 {
             let mut manifest = format!(
-                "NRDM{version} {} {} {} {}\n",
+                "NRDM{version} {} {} {} {}",
                 self.model.fingerprint,
                 self.step,
                 self.seed,
                 team.size()
             );
+            if let Some(pop) = &self.population {
+                manifest.push_str(&format!(" {} {}", pop.next, pop.live));
+            }
+            manifest.push('\n');
             for (rank, hash) in hashes.iter().enumerate() {
                 let sum = take(&mut &hash[..])?;
                 manifest.push_str(&format!("{rank} {sum}\n"));
@@ -94,7 +104,8 @@ impl<'a> Dynamics<'a> {
         let dir = path.parent().ok_or("missing checkpoint directory")?;
         let mut fields = text.split_whitespace();
         let stateful = Self::tracks_states(model);
-        let version = Self::shard_version(stateful, rules);
+        let mut active = Population::start(model);
+        let version = Self::shard_version(stateful, rules, active.is_some());
         let manifest = format!("NRDM{version}");
         let mut switches = Self::initial_counts(model);
         switches.values_mut().for_each(|c| *c = 0);
@@ -114,11 +125,22 @@ impl<'a> Dynamics<'a> {
         if fingerprint != model.fingerprint || step > model.last_iteration() || previous == 0 {
             return Err("incompatible distributed checkpoint".into());
         }
+        if let Some(pop) = &mut active {
+            let initial = pop.live;
+            pop.next = field()?;
+            pop.live = field()?;
+            if pop.next < initial
+                || pop.live > pop.next
+                || (step == 0 && (pop.live != initial || pop.next != initial))
+            {
+                return Err("inconsistent dynamic population".into());
+            }
+        }
         let mut mail = Mail::new();
         let mut groups = Vec::new();
         let mut checks = Mail::new();
         let mut local_ids = BTreeSet::new();
-        // The fixed population is numbered in template order. Cumulative
+        // The initial population is numbered in template order. Cumulative
         // counts recover the kind of a distant history partner without
         // looking up its current owner or gathering particle data.
         let mut population = 0u64;
@@ -157,7 +179,12 @@ impl<'a> Dynamics<'a> {
                     return Err("inconsistent shard header".into());
                 }
             }
-            if stateful {
+            if let Some(pop) = &active {
+                if take(&mut data)? != pop.next || take(&mut data)? != pop.live {
+                    return Err("inconsistent population shard".into());
+                }
+            }
+            if version >= 2 {
                 if take(&mut data)? != switches.len() as u64 {
                     return Err("inconsistent state counter count".into());
                 }
@@ -165,7 +192,7 @@ impl<'a> Dynamics<'a> {
                 // on its reader when ranks change. Future edits add locally.
                 for value in switches.values_mut() {
                     let bits = take(&mut data)?;
-                    let count = if version == 3 {
+                    let count = if version >= 3 {
                         bits as i64
                     } else {
                         i64::try_from(bits).map_err(|_| "bad state counter")?
@@ -191,7 +218,19 @@ impl<'a> Dynamics<'a> {
                     return Err("invalid checkpoint dimer".into());
                 }
                 for (i, p) in g.members.iter().enumerate() {
-                    if p.id >= population || p.kind != kind(p.id) {
+                    let valid = if p.id < population {
+                        p.kind == kind(p.id)
+                    } else {
+                        active.as_ref().is_some_and(|pop| p.id < pop.next)
+                            && (model.rules.sources.iter().any(|(to, _)| to.kind == p.kind)
+                                || model
+                                    .rules
+                                    .parents
+                                    .births
+                                    .iter()
+                                    .any(|b| b.child.kind == p.kind))
+                    };
+                    if !valid {
                         return Err("unknown particle in shard".into());
                     }
                     if g.state(i) >= model.templates[p.kind].sites[0].states.len().max(1) {
@@ -235,7 +274,19 @@ impl<'a> Dynamics<'a> {
                 }
             }
         }
-        if !local_ids
+        if let Some(pop) = &active {
+            // Duplicate detection is distributed by ID. A reduction of
+            // the resulting cardinalities also catches missing records.
+            let mut count = 0u64;
+            for bytes in team.gather(&(local_ids.len() as u64).to_le_bytes())? {
+                count = count
+                    .checked_add(take(&mut &bytes[..])?)
+                    .ok_or("invalid ID totals")?;
+            }
+            if count != pop.live {
+                return Err("missing population records".into());
+            }
+        } else if !local_ids
             .iter()
             .copied()
             .eq((team.rank() as u64..population).step_by(team.size()))
@@ -257,6 +308,7 @@ impl<'a> Dynamics<'a> {
             seed,
             step,
             stateful,
+            population: active,
             switches,
         })
     }

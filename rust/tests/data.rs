@@ -1266,3 +1266,26 @@ fn observations_allow_negative_rank_contributions_and_signed_restart_rows() {
         bad(&dir, &["observables", "left", "after"]);
     }
 }
+
+#[test]
+fn distributed_edit_lists_reconstruct_ids_through_unsampled_steps() {
+    let dir = Temp::new();
+    let input = ["domains", "--ranks", "1", "."];
+    fs::write(
+        dir.0.join("particles-0.tsv"),
+        "step\tid\tkind\tx\ty\tz\tpartner\n4\t2\t0\t0\t0\t0\t-\n6\t4\t0\t1\t1\t1\t-\n",
+    )
+    .unwrap();
+    let events = "step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers\tallocated\tcreated_ids\tremoved_ids
+4\t1\t0\t0\t0\t0\t0\t0\t0\t3\t-\t-
+5\t1\t0\t0\t0\t0\t0\t0\t0\t4\t3\t2
+6\t1\t0\t0\t0\t0\t0\t0\t0\t5\t4\t3
+";
+    let path = dir.0.join("events-0.tsv");
+    fs::write(&path, events).unwrap();
+    assert_eq!(ok(&dir, &input).lines().count(), 3);
+    for bad_edits in ["4\t-\t2", "4\t1\t2", "4\t3\t1", "4\t3,3\t2", "5\t3\t2"] {
+        fs::write(&path, events.replace("4\t3\t2", bad_edits)).unwrap();
+        bad(&dir, &input);
+    }
+}

@@ -118,10 +118,13 @@ impl Rng {
     }
     // The sum of independent Poisson variates is Poisson. Split large
     // means to keep the initial probability representable.
-    pub fn poisson(&mut self, mut mean: f64) -> usize {
+    pub fn poisson(&mut self, mean: f64) -> usize {
+        Self::poisson_with(mean, || self.uniform())
+    }
+    pub(crate) fn poisson_with(mut mean: f64, mut uniform: impl FnMut() -> f64) -> usize {
         if mean == 0. {
             // The serial zero-order source always draws its CDF variate.
-            self.uniform();
+            uniform();
             return 0;
         }
         let mut total = 0;
@@ -129,7 +132,7 @@ impl Rng {
             let lambda = mean.min(32.);
             mean -= lambda;
             let mut p = (-lambda).exp();
-            let mut u = self.uniform();
+            let mut u = uniform();
             let mut k = 0;
             while u > p && p > 0. {
                 u -= p;

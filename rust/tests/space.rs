@@ -883,3 +883,131 @@ fn contact_conflict_restores_both_positions_and_discards_the_label() {
     assert!(obs.starts_with("Time (s),net\n0,0\n1e-07,0\n"));
     assert!(state_table(&dir, "four", 4, "changes").is_empty());
 }
+
+fn population_case(copies: &str, rules: &str) -> common::Temp {
+    use std::fs;
+    let dir = common::Temp::new();
+    for name in ["A.mol", "B.mol"] {
+        fs::copy(
+            format!("tests/fixtures/point_types/{name}"),
+            dir.0.join(name),
+        )
+        .unwrap();
+    }
+    fs::write(
+        dir.input(),
+        format!(
+            "start parameters
+nItr=6
+timeStep=0.1
+timeWrite=1
+trajWrite=1
+restartWrite=1
+assocDissocWrite=true
+end parameters
+start boundaries
+WaterBox=[20,20,20]
+end boundaries
+start molecules
+{copies}
+end molecules
+start reactions
+{rules}
+end reactions
+"
+        ),
+    )
+    .unwrap();
+    dir
+}
+
+#[test]
+fn population_parent_ids_are_stable_after_removal_and_redistribution() {
+    let dir = population_case(
+        "A:4(x~L),4(x~H)\nB:12",
+        "A(x~H) -> NULL
+rate=1e10
+observeLabel=a
+B(x) -> NULL
+rate=1e10
+observeLabel=b
+A(x~L) -> A(x~L) + B(x)
+rate=1e10
+creationRadius=1.75
+observeLabel=b",
+    );
+    run_states(&dir, 4, "four", None);
+    run_states(&dir, 1, "one", None);
+    run_states(&dir, 2, "after", Some("four/restart-3/manifest"));
+    run_states(&dir, 3, "three", None);
+    run_states(&dir, 5, "five", None);
+    for column in ["domains", "copy_numbers", "observables"] {
+        let full = state_table(&dir, "four", 4, column);
+        assert_eq!(full, state_table(&dir, "three", 3, column));
+        assert_eq!(full, state_table(&dir, "five", 5, column));
+        assert_eq!(full, state_table(&dir, "one", 1, column));
+        let restart = state_table(&dir, "after", 2, column);
+        assert!(full.ends_with(restart.split_once('\n').unwrap().1));
+    }
+    let obs = state_table(&dir, "four", 4, "observables");
+    assert_eq!(obs.lines().next(), Some("Time (s),a,b"));
+    assert!(obs.lines().skip(1).all(|s| s.ends_with(",4,4")), "{obs}");
+    assert!(state_table(&dir, "four", 4, "changes").is_empty());
+    let poses = state_table(&dir, "four", 4, "domains");
+    for t in 1..=5 {
+        let mut frame = std::collections::BTreeMap::new();
+        for line in poses.lines().skip(1) {
+            let words: Vec<_> = line.split('\t').collect();
+            if words[0].parse::<u64>().unwrap() == t {
+                let xyz: Vec<_> = words[3..6]
+                    .iter()
+                    .map(|s| s.parse::<f64>().unwrap())
+                    .collect();
+                frame.insert(words[1].parse::<u64>().unwrap(), xyz);
+            }
+        }
+        assert_eq!(frame.len(), 8);
+        for id in 0..4 {
+            let d = frame[&id]
+                .iter()
+                .zip(&frame[&(16 + 4 * t + id)])
+                .map(|(x, y)| (x - y).powi(2))
+                .sum::<f64>()
+                .sqrt();
+            assert!((d - 1.75).abs() < 1e-10);
+        }
+    }
+    let manifest = std::fs::read_to_string(dir.0.join("four/restart-5/manifest")).unwrap();
+    assert!(manifest.starts_with("NRDM4 ") && manifest.lines().next().unwrap().ends_with(" 40 8"));
+}
+
+#[test]
+fn population_sparse_trajectories_allow_empty_owners_and_repeated_sources() {
+    for rate in [0, 5000] {
+        let dir=population_case("B:3",&format!("B(x) -> NULL\nrate=1e10\nobserveLabel=b\nNULL -> B(x)\nrate={rate}\nobserveLabel=b"));
+        dir.replace("short.inp", "trajWrite=1", "trajWrite=3");
+        run_states(&dir, 1, "one", None);
+        run_states(&dir, 4, "four", None);
+        run_states(&dir, 2, "after", Some("four/restart-3/manifest"));
+        for name in ["domains", "copy_numbers", "observables", "changes"] {
+            let full = state_table(&dir, "four", 4, name);
+            assert_eq!(full, state_table(&dir, "one", 1, name));
+            let last = state_table(&dir, "after", 2, name);
+            if name == "changes" {
+                assert!(full.is_empty() && last.is_empty());
+            } else {
+                assert!(full.ends_with(last.split_once('\n').unwrap().1));
+            }
+        }
+        let obs = state_table(&dir, "four", 4, "observables");
+        let counts = state_table(&dir, "four", 4, "copy_numbers");
+        assert_eq!(
+            obs.split_once('\n').unwrap().1,
+            counts.split_once('\n').unwrap().1
+        );
+        if rate == 0 {
+            assert!(obs.lines().skip(2).all(|s| s.ends_with(",0")));
+            assert_eq!(state_table(&dir, "four", 4, "domains").lines().count(), 4);
+        }
+    }
+}

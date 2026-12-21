@@ -34,6 +34,7 @@ impl<'a> RankOutput<'a> {
                 model
                     .rules
                     .state_observations()
+                    .chain(model.rules.population_observations())
                     .map(|(_, name, _, _)| (name, 0)),
             )
             .collect();

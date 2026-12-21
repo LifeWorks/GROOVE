@@ -56,6 +56,7 @@ impl Changes {
         particles: &[usize],
         counts: &[Counts],
         frame: &Frame,
+        live: Option<&super::population::Live>,
         out: &mut dyn Write,
     ) -> Result<()> {
         if self.population.is_none() {
@@ -69,7 +70,8 @@ impl Changes {
                 }
             }
         }
-        let population = self.population.expect("initial frame");
+        let population =
+            live.map_or_else(|| self.population.expect("initial frame"), |s| s.ids.len());
         if particles
             .iter()
             .copied()
@@ -77,7 +79,7 @@ impl Changes {
             != Some(population)
             || particles.iter().zip(counts).any(|(&n, e)| e.dimers > n / 2)
         {
-            return Err("particle totals disagree with fixed point population".into());
+            return Err("particle totals disagree with point population".into());
         }
         let mut touched = BTreeSet::new();
         let mut merged = BTreeMap::new();
@@ -103,7 +105,7 @@ impl Changes {
                         return Err(file.error("event step or action mismatch").into());
                     }
                     for (id, name) in [(a, left), (b, right)] {
-                        if id >= population as u64
+                        if !live.map_or(id < population as u64, |s| s.ids.contains(&id))
                             || !touched.insert(id)
                             || name.is_empty()
                             || self.labels.entry(id).or_insert_with(|| name.to_string()) != name

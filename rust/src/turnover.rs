@@ -30,6 +30,17 @@ impl Birth {
         rng: &mut crate::math::Rng,
         allowed: impl Fn(&Particle) -> bool,
     ) -> Result<Particle> {
+        self.place_with(model, id, center, || rng.uniform(), allowed)
+    }
+
+    pub(crate) fn place_with(
+        &self,
+        model: &crate::Model,
+        id: ParticleId,
+        center: [f64; 3],
+        mut uniform: impl FnMut() -> f64,
+        allowed: impl Fn(&Particle) -> bool,
+    ) -> Result<Particle> {
         let mut child = Particle {
             id,
             kind: self.child.kind,
@@ -38,8 +49,8 @@ impl Birth {
             states: vec![self.child.state.unwrap_or(0)],
         };
         for _ in 0..1024 {
-            let (sin, cos) = (rng.uniform() * std::f64::consts::TAU).sin_cos();
-            let (r, z) = (rng.uniform() * 2. - 1.).acos().sin_cos();
+            let (sin, cos) = (uniform() * std::f64::consts::TAU).sin_cos();
+            let (r, z) = (uniform() * 2. - 1.).acos().sin_cos();
             let direction = [cos * r, sin * r, z];
             child.center = std::array::from_fn(|i| center[i] + self.radius * direction[i]);
             if child.inside(model.size)
