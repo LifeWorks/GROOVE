@@ -25,12 +25,13 @@ impl Model {
     }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
-            (!rules.population.active()
-                || (rules.serial_changes().is_empty()
-                    && self
-                        .templates
-                        .iter()
-                        .all(|t| !t.planar && t.sites[0].states.is_empty())))
+            rules.entries.iter().all(|r| r.state_product.is_none())
+                && (!rules.population.active()
+                    || (rules.serial_changes().is_empty()
+                        && self
+                            .templates
+                            .iter()
+                            .all(|t| !t.planar && t.sites[0].states.is_empty())))
                 && rules.serial_pairs_first
                 && rules.entries.iter().all(|r| {
                     r.coupling.as_ref().is_none_or(|c| {

@@ -118,6 +118,7 @@ impl<'a> Dynamics<'a> {
         if rules.entries.len() != 1
             || rules.population.active()
             || !rules.free_changes.is_empty()
+            || rules.entries[0].state_product.is_some()
             || rules.entries[0].coupling.is_some()
             || rules.entries[0].observable.is_some()
         {

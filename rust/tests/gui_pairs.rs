@@ -296,3 +296,75 @@ fn standalone_creation_skips_used_parents_and_rejects_impossible_placement() {
     dir.replace("short.inp", "A(s) -> A(s) + B(s)", "A(s) -> B(s) + A(s)");
     assert!(Model::load(dir.input()).is_err());
 }
+
+#[test]
+fn contact_changes_state_without_adding_bonds_and_recovers_between_directions() {
+    // The explicit forward and reverse controls both react with seed 3.
+    for (case, seed, second) in [("convert", 1, "2e-07,1,0,1"), ("reverse", 3, "2e-07,1,1,0")] {
+        let dir = points(&format!("state/{case}"));
+        let model = Model::load(dir.input()).unwrap();
+        let mut full =
+            Simulation::with_coordinates(&model, seed, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let mut first = full.clone();
+        let initial = full.particle_centers().collect::<Vec<_>>();
+        first.run_to(1, dir.0.join("first")).unwrap();
+        assert_eq!(first.particle_centers().collect::<Vec<_>>(), initial);
+        assert_eq!(first.links().count(), 0);
+        assert_eq!(first.association_count(), 0);
+        let mut split = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();
+        split.run_to(10, dir.0.join("last")).unwrap();
+        full.run_to(10, dir.0.join("full")).unwrap();
+        assert_eq!(full.snapshot(), split.snapshot());
+        assert_eq!(full.links().count(), 0);
+        assert_eq!(full.association_count(), 0);
+        let data = fs::read_to_string(dir.0.join("full/copy_numbers_time.dat")).unwrap();
+        let rows: Vec<_> = data.lines().collect();
+        assert_eq!(
+            &rows[..4],
+            &[
+                "Time (s),A(s),B(s~U),B(s~P)",
+                "0,1,1,0",
+                "1e-07,1,0,1",
+                second
+            ]
+        );
+        for line in &rows[1..] {
+            assert!(
+                line.ends_with(",1,1,0") || line.ends_with(",1,0,1"),
+                "{line}"
+            );
+        }
+    }
+}
+
+#[test]
+fn contact_changes_preserve_the_participants_and_select_a_single_site() {
+    for (old, new) in [
+        ("B(s~P)", "B(s~U)"),
+        ("B(s~P)", "B(s)"),
+        ("B(s~P)", "A(s)"),
+        ("A(s) + B(s~P)", "B(s~P) + B(s~P)"),
+        (
+            "onRate3Dka = 988.19",
+            "onRate3Dka = 988.19\n    offRatekb = 10",
+        ),
+        (
+            "onRate3Dka = 988.19",
+            "onRate3Dka = 988.19\n    coupledRxnLabel = missing",
+        ),
+    ] {
+        let dir = points("state/convert");
+        dir.replace("short.inp", old, new);
+        assert!(Model::load(dir.input()).is_err(), "{new}");
+    }
+    let dir = points("state/reverse");
+    dir.replace("short.inp", "    offRatekb = 99.15", "    offRatekb = 0");
+    dir.replace("short.inp", "B : 1 (s~U)", "B : 1 (s~P)");
+    let model = Model::load(dir.input()).unwrap();
+    let mut full =
+        Simulation::with_coordinates(&model, 1, Path::new(GUI).join("state/contact.txt")).unwrap();
+    full.run_to(10, dir.0.join("off")).unwrap();
+    let counts = fs::read_to_string(dir.0.join("off/copy_numbers_time.dat")).unwrap();
+    assert!(counts.lines().skip(1).all(|line| line.ends_with(",1,0,1")));
+}

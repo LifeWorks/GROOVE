@@ -114,7 +114,8 @@ impl Simulation<'_> {
             let (i, j) = self.slots(a, b);
             let (p, q) = (&self.particles[i], &self.particles[j]);
             if rule.lookup(p, q).is_none_or(|r| {
-                (distance(p.center, q.center) / r.kernel.radius() - 1.).abs() > 1e-10
+                r.state_product.is_some()
+                    || (distance(p.center, q.center) / r.kernel.radius() - 1.).abs() > 1e-10
             }) {
                 return Err("invalid dynamic bond geometry".into());
             }
@@ -210,11 +211,12 @@ impl Simulation<'_> {
                     {
                         continue;
                     }
-                    let radius = rules
-                        .lookup(&self.particles[i], &self.particles[j])
-                        .expect("candidate pair")
-                        .kernel
-                        .radius();
+                    // An earlier contact can change a free partner's
+                    // state and remove the old encounter channel.
+                    let Some(rule) = rules.lookup(&self.particles[i], &self.particles[j]) else {
+                        continue;
+                    };
+                    let radius = rule.kernel.radius();
                     if distance(self.particles[i].center, self.particles[j].center) < radius {
                         overlaps.push(j);
                     }
@@ -675,6 +677,40 @@ impl Simulation<'_> {
             }
             if let Some((c, i, j, rule, radius)) = scan.picked {
                 trial.join(i, j, c.distance, radius);
+                if let Some(target) = rule.state_product {
+                    let k = if trial.particles[i].kind == target.kind {
+                        i
+                    } else {
+                        j
+                    };
+                    let old = trial.particles[k].states[0];
+                    trial.particles[k].states[0] = target.state.expect("compiled target state");
+                    // Switching can expose a new site to a third free
+                    // particle. Do not commit a conflicting geometry.
+                    let conflict = [i, j].iter().any(|&a| {
+                        let p = &trial.particles[a];
+                        trial.particles.iter().enumerate().any(|(b, q)| {
+                            a != b
+                                && !occupied[b]
+                                && rules.lookup(p, q).is_some_and(|r| {
+                                    distance(p.center, q.center) < r.kernel.radius() * (1. - 1e-10)
+                                })
+                        })
+                    });
+                    if conflict {
+                        trial.particles[k].states[0] = old;
+                        for t in [i, j] {
+                            trial.particles[t].center = self.particles[t].center;
+                        }
+                    }
+                    // Both visits and their histories end here. Neither
+                    // endpoint enters the bond graph or the dimer count.
+                    for t in [i, j] {
+                        frozen[t] = true;
+                        occupied[t] = true;
+                    }
+                    continue;
+                }
                 trial.associations.total = trial
                     .associations
                     .total

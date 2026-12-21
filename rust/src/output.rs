@@ -42,7 +42,11 @@ impl Simulation<'_> {
             }
         }
         if let Some(rules) = &self.model.rules.pair {
-            for rule in &rules.entries {
+            for rule in rules
+                .entries
+                .iter()
+                .filter(|rule| rule.state_product.is_none())
+            {
                 write!(out, ",{}", rule.product)?;
             }
         }
@@ -232,8 +236,10 @@ impl Simulation<'_> {
                     .expect("validated dynamic bond");
                 products[index] += 1;
             }
-            for n in products {
-                write!(out, ",{n}")?;
+            for (rule, n) in rules.entries.iter().zip(products) {
+                if rule.state_product.is_none() {
+                    write!(out, ",{n}")?;
+                }
             }
         }
         if let Some(rule) = &self.model.assembly {

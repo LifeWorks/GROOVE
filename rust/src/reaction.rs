@@ -184,13 +184,17 @@ impl Rules {
         volume: f64,
     ) -> Result<Self> {
         let mut rules = Self::default();
-        let reversible = |row: &Reaction| {
-            row.expression.contains("<->")
+        let contact = |row: &Reaction| {
+            row.expression
+                .split_once("->")
+                .is_some_and(|(left, right)| {
+                    left.ends_with('<') || (left.contains('+') && right.contains('+'))
+                })
                 && (row.fields.contains_key("onrate3dka")
                     || row.fields.contains_key("onrate3dmacro"))
         };
-        if rows.iter().any(reversible) {
-            let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(reversible);
+        if rows.iter().any(contact) {
+            let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(contact);
             rules.pair = Some(PairRules::compile(pairs, others, templates, dt)?);
             return Ok(rules);
         }
@@ -550,7 +554,11 @@ impl PairRules {
             max_radius: 0.,
             cutoff: 0.,
         };
+        let mut directions = Vec::new();
         for row in rows {
+            PairRule::directions(row, &mut directions)?;
+        }
+        for row in directions {
             let line = row.line;
             let change = row
                 .fields
@@ -595,7 +603,11 @@ impl PairRules {
         }
         for rule in &rules.population.births {
             if let Parent::Bound(key) = rule.parent {
-                if !rules.by_state.contains_key(&key) {
+                if rules
+                    .by_state
+                    .get(&key)
+                    .is_none_or(|&i| rules.entries[i].state_product.is_some())
+                {
                     return Err("unknown bound parent".into());
                 }
             }
@@ -638,6 +650,9 @@ impl PairRules {
 
 #[derive(Debug)]
 pub(crate) struct PairRule {
+    // A contact switch places both free endpoints at sigma without
+    // creating a product species or a persistent bond.
+    pub state_product: Option<Pattern>,
     pub label: Option<String>,
     pub observable: Option<String>,
     pub reactants: [Pattern; 2],
@@ -653,6 +668,37 @@ pub(crate) struct PairRule {
 }
 
 impl PairRule {
+    // A reversible switch has two contact channels. A zero reverse rate
+    // removes its channel so the inactive state has no encounter history.
+    fn directions(mut row: Reaction, out: &mut Vec<Reaction>) -> Result<()> {
+        let Some((left, right)) = row
+            .expression
+            .split_once("<->")
+            .filter(|(_, p)| p.contains('+'))
+        else {
+            out.push(row);
+            return Ok(());
+        };
+        let (on, off) = if row.fields.contains_key("onrate3dmacro") {
+            ("onrate3dmacro", "offratemacro")
+        } else {
+            ("onrate3dka", "offratekb")
+        };
+        let rate = row
+            .fields
+            .remove(off)
+            .ok_or_else(|| format!("reaction line {}: missing {off}", row.line))?;
+        let mut reverse = row.clone();
+        reverse.expression = format!("{right}->{left}");
+        reverse.fields.insert(on.into(), rate.clone());
+        row.expression = format!("{left}->{right}");
+        out.push(row);
+        if nonnegative(&rate)? > 0. {
+            out.push(reverse);
+        }
+        Ok(())
+    }
+
     fn compile(
         row: Reaction,
         change: Option<Reaction>,
@@ -660,7 +706,11 @@ impl PairRule {
         dt: f64,
     ) -> Result<Self> {
         let invalid = || format!("unsupported reaction {}", row.expression);
-        let (left, product) = row.expression.split_once("<->").ok_or_else(invalid)?;
+        let (left, product) = row
+            .expression
+            .split_once("<->")
+            .or_else(|| row.expression.split_once("->"))
+            .ok_or_else(invalid)?;
         let (a, b) = left.split_once('+').ok_or_else(invalid)?;
         let bound = |s: &str| s.replace(')', "!1)");
         let reactants = [Pattern::parse(a, templates)?, Pattern::parse(b, templates)?];
@@ -671,9 +721,33 @@ impl PairRule {
             }
         }
         let symmetric = reactants[0] == reactants[1];
-        if product != format!("{}.{}", bound(a), bound(b)) {
-            return Err(invalid());
-        }
+        let state_product = if let Some((c, d)) = product.split_once('+') {
+            let products = [Pattern::parse(c, templates)?, Pattern::parse(d, templates)?];
+            if kinds[0] == kinds[1]
+                || kinds != products.map(|p| p.kind)
+                || kinds
+                    .iter()
+                    .any(|&k| templates[k].planar || templates[k].fiber)
+                || change.is_some()
+                || row.fields.contains_key("observelabel")
+            {
+                return Err(invalid());
+            }
+            let mut changed = products
+                .into_iter()
+                .zip(reactants)
+                .filter_map(|(to, from)| (to != from).then_some(to));
+            let target = changed.next().ok_or_else(invalid)?;
+            if changed.next().is_some() || target.state.is_none() {
+                return Err(invalid());
+            }
+            Some(target)
+        } else {
+            if !row.expression.contains("<->") || product != format!("{}.{}", bound(a), bound(b)) {
+                return Err(invalid());
+            }
+            None
+        };
         let mut fields = row.fields;
         for key in ["norm1", "norm2"] {
             if let Some(value) = fields.remove(key) {
@@ -706,9 +780,20 @@ impl PairRule {
         let (rate, mut release) = if macro_rates {
             let on = number("onrate3dmacro")?;
             let effective = if on <= 1e-15 { 0. } else { on * factor };
-            intrinsic_rates(effective, number("offratemacro")?, sigma, diffusion)?
+            let off = if state_product.is_some() {
+                0.
+            } else {
+                number("offratemacro")?
+            };
+            intrinsic_rates(effective, off, sigma, diffusion)?
         } else {
-            (factor * number("onrate3dka")?, number("offratekb")?)
+            let rate = factor * number("onrate3dka")?;
+            let off = if state_product.is_some() {
+                0.
+            } else {
+                number("offratekb")?
+            };
+            (rate, off)
         };
         let coupling = match change {
             Some(_) if macro_rates => return Err("coupling requires intrinsic rates".into()),
@@ -793,6 +878,7 @@ impl PairRule {
         }
         remaining(&fields)?;
         Ok(Self {
+            state_product,
             label,
             observable,
             reactants,
