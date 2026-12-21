@@ -408,7 +408,15 @@ These examples request up to a billion iterations. Submit simulations through PB
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1uM.inp --check
 ```
 
-Each bulk template may have two sites or 3 to 64 stateless sites on a non-collinear 3D body, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric and distinct-site rules accept paired macroscopic rates. For identical sites, convert twice the macroscopic association rate and halve the result to obtain the per-orientation intrinsic rate. The bulk encounter kernel doubles this intrinsic rate. An explicit offRatekb stays in inverse seconds. A zero-rate center exclusion still requires an intrinsic rate. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
+Each bulk template may have two sites or 3 to 64 sites on a non-collinear 3D body, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric and distinct-site rules accept paired macroscopic rates. For identical sites, convert twice the macroscopic association rate and halve the result to obtain the per-orientation intrinsic rate. The bulk encounter kernel doubles this intrinsic rate. An explicit offRatekb stays in inverse seconds. A zero-rate center exclusion still requires an intrinsic rate. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
+
+For stateful bulk bodies, write the active state on both sides of the
+reaction. For example, `A(c~U,x~P,y~U) + A(q~U) <-> A(c~U!1,x~P,y~U).A(q~U!1)`
+checks the free spectator sites x and y on the first molecule. Every
+listed condition must match. An independent change on x can enable this
+reaction immediately. [9ed](reports/9ed/README.md) tests both endpoint
+orders, free changes and catalytic release. Binding to the same site on
+identical templates requires matching active states.
 
 A two-site rod and a seven-site body can share one model. The engine uses each endpoint's own template for site coordinates, mobility and orientation. The v7 checkpoint records a separate site permutation of the appropriate length for each body. A signed angle near −π is treated as equivalent to π when the difference is within 1e−8 radians of a full turn. This prevents a spurious shared rotation on rebinding. The clusterOverlapCheck switch selects a surface algorithm in C++. Bulk-only runs accept either value and use the same sweep. Enabled surface cluster checks remain unsupported.
 

@@ -4301,3 +4301,18 @@ qsub -q "$Q" -v REVISION="$rev",CONTINUATION=1 rust/pbs/domain_coupled.pbs
 python3 -B rust/reports/9ec/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ec rust/pbs/archive_checks.pbs
 ```
+
+### Rigid bodies with multiple state conditions
+
+[9ed](reports/9ed/README.md) checks three to seven sites. The 316507
+control already includes the endpoint correction from #88.
+
+```bash
+rev=632e036da58c672235edcb22fe84933479a0a470
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=state_binding rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=state_release rust/pbs/site_switch.pbs
+rev=69d9090970fe07886a3b6d823ba6c5a52dad6945
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=wide_states rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ed/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ed rust/pbs/archive_checks.pbs
+```

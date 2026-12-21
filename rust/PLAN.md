@@ -192,9 +192,10 @@ multiple additions (#159). [9eb](reports/9eb/README.md) verifies 200
 native sequences and 600 deterministic parallel segments (#160).
 [9ec](reports/9ec/README.md) extends these to 264 native cases, 792
 deterministic segments and 460 spatial segments with reactivation (#161).
-Next extend I04 and R07 to multiple auxiliary state constraints on bulk
-rigid bodies. Verify native and serial exchange with active states,
-independent switches and release coupling. Retain the
+[9ed](reports/9ed/README.md) checks 108 cases with up to five auxiliary
+conditions per endpoint, including free switches and catalytic release
+(#162). Next verify stateful body creation and selective removal with
+ordinary and diagnostic controls. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
