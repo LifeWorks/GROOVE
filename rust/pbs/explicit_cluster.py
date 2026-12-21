@@ -99,6 +99,8 @@ if os.getenv("DENSE_PLANE")=="1":
                     table.writerow([n,radius,seed,*row,*metrics])
                     print(n,radius,seed,*row,*metrics)
                     out.flush()
+                    assert row == ["same","-","-","-",1], (case,row)
+                    assert metrics[:2] == [n,10 if n>30 else 1], (case,metrics)
     raise SystemExit
 
 

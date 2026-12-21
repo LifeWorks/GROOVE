@@ -1198,3 +1198,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9bw 恢复点
 
 2026-12-20，`ada981f`。316540 的 16 次动态追加拆分和 32 次串行交换通过。316541 的定员对照与 9br 相同。316542 通过 451 项测试。三次均选择当时更空闲的 maggard，作业已结束。运行 `python3 -B rust/reports/9bw/check.py` 核验[报告](reports/9bw/README.md)。下一步 R11，核对簇重试耗尽后的逐对扫掠。
+
+## 9bx 恢复点
+
+2026-12-20，`c08abce`。316546 显式膜密集簇 32 组全部一致，#95 已在本地修正。316547 的 51 组回归与 9bm 相同，316548 的 453 项测试通过。均选择当时空闲资源较多的 maggard，作业已结束。运行 `python3 -B rust/reports/9bx/check.py` 核验[报告](reports/9bx/README.md)。下一步 P01 动态粒子种群的分布式反应处理。

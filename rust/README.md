@@ -502,9 +502,22 @@ With `--serial-neighbors`, two attached partners use the C++ xy projection.
 The [comparison](reports/9bm/README.md) includes fresh runs and native
 splits for both geometries.
 
-The box assembly engine supports `clusterOverlapCheck = true` for implicit surfaces. Contacts on two attached groups use xy distance. Other contacts use all three axes. At a conflict, retry each movable group through the conflicting pair in encounter order. Above 30 contacts, use ten shorter moves. If the search exhausts 100 retries, Rust rejects the physical step and retains the advanced random stream. A final check still enforces site exclusion. Spherical and explicit-membrane cluster sweeps remain unsupported.
+Set `clusterOverlapCheck = true` to enable the sweep. In a box two
+attached groups use xy distance. Other contacts use all three axes. At
+a conflict, retry movable groups through the conflicting pair in encounter
+order. After 100 cluster retries, visit the groups in pair order and allow
+up to ten local retries per mobile group. Each retry starts from the
+current substep's initial pose. Groups already propagated stay fixed.
+The sphere pair sweep uses the chord. An unresolved conflict still
+rejects the physical step while retaining the advanced random stream.
 
-The serial build compared an uninitialized local site index in `src/classes/class_Cluster.cpp`. In our three-body control, this kept both directions of 16 contacts and triggered substeps. Native mode counts the 16 physical pairs once. The comparison option `--serial-neighbors` deliberately counts 32 directed visits and reproduces the extra serial proposals. In this mode, the threshold also includes virtual surface visits and omits the outgoing lists of reacted partners. Virtual sites have no extra pose or random draw. The native key contains both real particle IDs and both sites. The [threshold study](reports/df3662f93c71/README.md) checks 516 sweeps plus a controlled three-member group at 29 through 32 entries. Other C++ builds may behave differently. Keep the neighbor mode and cluster flag unchanged on restart.
+The [dense explicit membrane comparison](reports/9bx/README.md)
+counts each physical site pair once and retains both directed lists for
+proposal order. The implicit three-body control behaves differently.
+With `--serial-neighbors` the reference records 32 visits for 16 contacts.
+This triggers the smaller substeps. The implicit comparison also includes
+virtual surface visits and omits outgoing lists of reacted partners.
+Virtual sites have no extra pose or random draw. The native key contains both real particle IDs and both sites. The [threshold study](reports/df3662f93c71/README.md) checks 516 sweeps plus a controlled three-member group at 29 through 32 entries. Other C++ builds may behave differently. Keep the neighbor mode and cluster flag unchanged on restart.
 
 The two-site models under `sample_inputs/clathrin_invitro_invivo/invivo` and the matching macro input under `sample_inputs/clathrin_pioneer/macro` use 251 explicit bodies. Use PBS for these runs and set an explicit stopping iteration.
 

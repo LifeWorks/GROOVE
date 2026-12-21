@@ -3409,3 +3409,7 @@ Submit `rust/pbs/site_switch.pbs` with a full `REVISION`, `REFERENCE_JOB=316507.
 ### Point additions with population changes
 
 Submit `rust/pbs/site_switch.pbs` with `SUITE=dynamic_add`, `REFERENCE_JOB=316507.bcm11` and a full `REVISION`. Repeat with `SUITE=point_add` to cover the fixed population. The [9bw report](reports/9bw/README.md) describes both controls. Use the focused test `additions_between_births_preserve_live_ids_and_rate_history` in `tests/turnover.rs` for two additions separated by births and deaths.
+
+### Dense explicit membrane clusters
+
+Submit `rust/pbs/explicit_cluster.pbs` at a full `REVISION` with `REFERENCE_JOB=316507.bcm11,DENSE_PLANE=1`. The job records per-run maxima for contact count, substeps and retries in a private source copy. Omit `DENSE_PLANE` for the original 51 cases. The two `cluster_pair_fallback` unit tests also run in `rust/pbs/functional.pbs`. See [9bx](reports/9bx/README.md).
