@@ -1,5 +1,7 @@
 """Match explicit membrane and rotating sphere clusters against the serial control."""
 import csv
+import math
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -16,10 +18,14 @@ def execute(folder, name, args):
         return subprocess.run(args, cwd=folder, stdout=out, stderr=out, timeout=45).returncode
 
 
-def compare(path, slow):
+def compare(path, slow, dense=None):
     sphere = path.parent.name == "rotate_sphere"
     templates = Path("sample_inputs/gagsphere") if sphere else plane_templates
     case = ("sphere-" if sphere else "") + path.stem + ("-retry" if slow else "")
+    seed=123
+    if dense:
+        n,radius,seed=dense
+        case=f"large-dense-{n}-{radius}-{seed}"
     work = root/case
     work.mkdir()
     for p in templates.glob("*.mol"):
@@ -33,12 +39,19 @@ def compare(path, slow):
             lines.insert(int(index[1:]), value)
         else:
             lines[int(index)] = value
+    if dense:
+        lines[19] = f"    pip2 : {n}"
+        points = [("pip2",radius*math.cos(2*math.pi*i/n),radius*math.sin(2*math.pi*i/n),-500)
+                  for i in range(n)]
+        points.extend([("ap2",0,0,-495.85),("clat",30,0,0)])
+        coordinates = "".join(f"ATOM  {j:5d} COM  {kind:4} {j:4d}    {x:8.3f}{y:8.3f}{z:8.3f}\n"
+                              for j,(kind,x,y,z) in enumerate(points,1))
     if slow:
         lines[27] = "    onRate3Dka = 0.0001"
     text = "\n".join(lines).replace("start parameters",
         "start parameters\n    clusterOverlapCheck = true\n    RNGwrite = 1") + "\n"
     (work/"model.inp").write_text(text)
-    args = ["-f","model.inp","-s","123"]
+    args = ["-f","model.inp","-s",str(seed)]
     if coordinates.strip():
         (work/"coords").write_text(coordinates)
         args += ["-c","coords"]
@@ -69,6 +82,24 @@ def compare(path, slow):
                                        "-r","prefix/restart.rsdat"])
     same = not split and (work/"suffix/restart.rsdat").read_bytes()==(actual/"restart.rsdat").read_bytes()
     return [case,"same" if xyz==count==rng=="-" and same else "different",xyz,count,rng,int(same)]
+
+
+if os.getenv("DENSE_PLANE")=="1":
+    with (root/"dense_plane.tsv").open("w") as out:
+        table=csv.writer(out,delimiter="\t",lineterminator="\n")
+        table.writerow("points radius seed result xyz count rng native contacts substeps attempts".split())
+        for n in (12,15,16,20,32,64):
+            for radius in (2,4):
+                for seed in (1,123):
+                    case,*row=compare(fixture/"large_plane_held.case",True,(n,radius,seed))
+                    log=root/case/"rust.log"
+                    stats=[tuple(map(int,line.split()[1:])) for line in log.read_text().splitlines()
+                           if line.startswith("sweep ")] if log.exists() else []
+                    metrics=[max(c) for c in zip(*stats)] if stats else [0,0,0]
+                    table.writerow([n,radius,seed,*row,*metrics])
+                    print(n,radius,seed,*row,*metrics)
+                    out.flush()
+    raise SystemExit
 
 
 with (root/"cluster.tsv").open("w") as out:
