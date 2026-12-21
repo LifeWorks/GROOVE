@@ -666,7 +666,10 @@ fn independent_states_keep_shared_observations_across_a_rank_change() {
         .skip(1)
         .map(|l| l.split('\t').collect::<Vec<_>>())
         .collect::<Vec<_>>();
-    for (t, frame) in rows.chunks_exact(12).enumerate() {
+    let (frames, trailing) = rows.as_chunks::<12>();
+    assert!(trailing.is_empty());
+    assert_eq!(frames.len(), 6);
+    for (t, frame) in frames.iter().enumerate() {
         for (i, p) in frame.iter().enumerate() {
             if p[2] != "1" {
                 assert_eq!(p[7], (t % 2).to_string());
