@@ -689,8 +689,7 @@ fn independent_states_keep_shared_observations_across_a_rank_change() {
         .starts_with("NRDM2 "));
 }
 
-#[test]
-fn same_type_different_states_keep_reactant_order_after_migration() {
+fn spatial_state_pair() -> common::Temp {
     use std::fs;
     let dir = common::Temp::new();
     fs::copy("tests/fixtures/point_types/A.mol", dir.0.join("A.mol")).unwrap();
@@ -728,6 +727,13 @@ ATOM      2 COM    A     2       0.500   0.000   0.000
 ",
     )
     .unwrap();
+    dir
+}
+
+#[test]
+fn same_type_different_states_keep_reactant_order_after_migration() {
+    use std::fs;
+    let dir = spatial_state_pair();
     run_states(&dir, 4, "four", None);
     run_states(&dir, 2, "last", Some("four/restart-1/manifest"));
     let log = state_table(&dir, "four", 4, "changes");
@@ -745,4 +751,60 @@ ATOM      2 COM    A     2       0.500   0.000   0.000
     let poses = state_table(&dir, "four", 4, "domains");
     let resumed = state_table(&dir, "last", 2, "domains");
     assert!(poses.ends_with(resumed.split_once('\n').unwrap().1));
+}
+
+#[test]
+fn free_and_release_coupled_switches_only_count_committed_changes() {
+    for free in [false, true] {
+        for canceled in [false, true] {
+            let dir = spatial_state_pair();
+            let rate = if free { "1e10" } else { "0" };
+            let block = if canceled {
+                "A(x~H) + A(x~H) <-> A(x~H!1).A(x~H!1)\nonRate3Dka=1e7\noffRatekb=0\nsigma=8\n"
+            } else {
+                ""
+            };
+            dir.replace(
+                "short.inp",
+                "offRatekb=1e10",
+                "offRatekb=0\nkcat=1e10\ncoupledRxnLabel=flip",
+            );
+            dir.replace("short.inp","end reactions",&format!(
+                "A(x~L) -> A(x~H)\nrate={rate}\nrxnLabel=flip\nobserveLabel=edits\n{block}end reactions"));
+            run_states(&dir, 4, "four", None);
+            run_states(&dir, 2, "last", Some("four/restart-1/manifest"));
+            let obs = state_table(&dir, "four", 4, "observables");
+            assert_eq!(obs, state_table(&dir, "last", 2, "observables"));
+            let mut expected = vec!["1,0"; 5];
+            if !free {
+                expected[0] = "0,1";
+            }
+            if canceled {
+                expected.fill(if free { "0,0" } else { "0,1" });
+            }
+            assert_eq!(obs.lines().next(), Some("Time (s),edits,pair"));
+            assert_eq!(
+                obs.lines()
+                    .skip(1)
+                    .map(|line| line.split_once(',').unwrap().1)
+                    .collect::<Vec<_>>(),
+                expected,
+                "free={free} canceled={canceled}"
+            );
+            let events = state_table(&dir, "four", 4, "changes");
+            assert_eq!(
+                events.lines().count(),
+                if free {
+                    0
+                } else if canceled {
+                    1
+                } else {
+                    2
+                }
+            );
+            let poses = state_table(&dir, "four", 4, "domains");
+            let resumed = state_table(&dir, "last", 2, "domains");
+            assert!(poses.ends_with(resumed.split_once('\n').unwrap().1));
+        }
+    }
 }

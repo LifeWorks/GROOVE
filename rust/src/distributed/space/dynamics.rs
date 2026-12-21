@@ -3,10 +3,12 @@
 mod balance;
 mod output;
 mod shards;
+mod switches;
 use super::*;
 use crate::events::{Action, BondChange};
 use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
 use std::path::Path;
+use switches::Switches;
 
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub struct Events {
@@ -181,15 +183,14 @@ impl<'a> Dynamics<'a> {
             return Err("distributed pairs require zero rotation and no transition tables".into());
         }
         if rules.population.active()
-            || !rules.free_changes.is_empty()
-            || rules
-                .entries
-                .iter()
-                .any(|entry| entry.state_product.is_some() || entry.coupling.is_some())
+            || rules.entries.iter().any(|entry| {
+                entry.state_product.is_some()
+                    || entry.coupling.as_ref().is_some_and(|change| {
+                        matches!(change.action, crate::reaction::ReleaseAction::Remove)
+                    })
+            })
         {
-            return Err(
-                "distributed mode requires reversible point rules without release actions".into(),
-            );
+            return Err("distributed mode requires fixed-count reversible point rules".into());
         }
         if !rules
             .entries
@@ -275,6 +276,7 @@ impl<'a> Dynamics<'a> {
         team: &mut dyn Exchange,
         rules: Reactions<'_>,
         events: &mut Events,
+        switches: &Switches<'_>,
     ) -> Result<BTreeMap<u64, u64>> {
         let d = &mut self.domain;
         let contacts = d.contacts(self.model.workers.as_deref())?;
@@ -284,7 +286,7 @@ impl<'a> Dynamics<'a> {
         for c in contacts {
             let (a, b) = (c.a.particle.0, c.b.particle.0);
             let (left, right) = (d.sites[&a], d.sites[&b]);
-            if !left.free || !right.free {
+            if !left.free || !right.free || switches.selected(a) || switches.selected(b) {
                 continue;
             }
             let Some(rule) = rules.get(left.key(), right.key()) else {
@@ -397,6 +399,7 @@ impl<'a> Dynamics<'a> {
         rules: Reactions<'_>,
         original: &BTreeMap<u64, Group>,
         splits: &mut BTreeMap<u64, u64>,
+        switches: &Switches<'_>,
     ) -> Result<()> {
         let d = &mut self.domain;
         let mut restored = BTreeSet::new();
@@ -450,7 +453,7 @@ impl<'a> Dynamics<'a> {
                     restored.insert(key);
                 } else if !restored.contains(&id) {
                     let mut g = original.get(&id).ok_or("missing proposal owner")?.clone();
-                    if retry <= 10 {
+                    if retry <= 10 && !switches.selected(id) {
                         Self::diffuse(self.model, self.seed, self.step, &mut g, retry as u64)?;
                     } else {
                         restored.insert(id);
@@ -477,8 +480,12 @@ impl<'a> Dynamics<'a> {
         }
         self.step += 1;
         let mut events = Events::default();
+        let mut switches = Switches::default();
         let votes = match self.rules {
-            Some(rules) => self.matches(team, rules, &mut events)?,
+            Some(rules) => {
+                switches.select(rules, &self.domain, self.seed, self.step)?;
+                self.matches(team, rules, &mut events, &switches)?
+            }
             None => BTreeMap::new(),
         };
         let d = &mut self.domain;
@@ -487,6 +494,12 @@ impl<'a> Dynamics<'a> {
         let mut mobile = vec![];
         for (&id, g) in &original {
             if let Some(rules) = self.rules {
+                if switches.selected(id) {
+                    let mut changed = g.clone();
+                    switches.apply(&mut changed);
+                    d.owned.insert(id, changed);
+                    continue;
+                }
                 if let Some(&peer) = votes.get(&id) {
                     if peer > id {
                         let other = d.sites[&peer];
@@ -508,17 +521,20 @@ impl<'a> Dynamics<'a> {
                     }
                     continue;
                 }
-                if g.members.len() == 2
-                    && Stream::new(self.seed, self.step, id, g.members[1].id, 1).uniform()
-                        < rules
-                            .dimer(g)
-                            .ok_or("missing distributed release rule")?
-                            .off
-                {
+                if g.members.len() == 2 {
+                    let rule = rules.dimer(g).ok_or("missing distributed release rule")?;
+                    if Stream::new(self.seed, self.step, id, g.members[1].id, 1).uniform()
+                        >= rule.off
+                    {
+                        mobile.push(g.clone());
+                        continue;
+                    }
+                    switches.release(rules, g, rule, self.seed, self.step)?;
                     for (i, &p) in g.members.iter().enumerate() {
                         let mut released = Group::new(vec![p])?;
                         if self.stateful {
                             released.states.push(g.state(i));
+                            switches.apply(&mut released);
                         }
                         d.owned.insert(p.id, released);
                         splits.insert(p.id, id);
@@ -560,7 +576,8 @@ impl<'a> Dynamics<'a> {
             d.owned.insert(g.id(), g);
         }
         if let Some(rules) = self.rules {
-            self.resolve(team, rules, &original, &mut splits)?;
+            self.resolve(team, rules, &original, &mut splits, &switches)?;
+            switches.commit(&self.domain, &mut self.switches)?;
             // After conflict resolution only committed splits remain. The lower
             // endpoint owns each new dimer until the next migration.
             if let Some(log) = log {
