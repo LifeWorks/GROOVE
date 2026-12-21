@@ -27,6 +27,7 @@ case "${CONTACT:-0},${POPULATION:-0},${CONTINUATION:-0}" in
     0,2,0) suite=domain_death ;;
     0,3,0) suite=domain_birth ;;
     0,0,1) suite=domain_rates ;;
+    0,0,2) suite=domain_additions ;;
     *) echo "select one domain verification suite"; exit 1 ;;
 esac
 hostname
