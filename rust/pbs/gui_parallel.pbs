@@ -1,0 +1,90 @@
+#!/bin/bash
+#PBS -N groove-formmpi
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?supply a solver revision}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+src="$PWD/target/pbs/${SOURCE_JOB:?supply a successful GUI job}"
+echo "Testing $rev"
+echo "Driver $driver"
+echo "GUI job $SOURCE_JOB"
+hostname
+rustc -V
+mpicc --showme:version
+grep -Fxq "Testing $rev" "$src/job.log"
+grep -Fxq 'exit=0' "$src/job.log"
+[[ -s "$src/compare.tsv" ]]
+awk -F '\t' 'NR>1 && ($2!="0" || $3!="same" || $7!="same") {exit 1} END {if (NR<2) exit 1}' "$src/compare.tsv"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/gui_parallel.pbs |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+for app in mpi hybrid; do
+    cargo build --offline --locked -j2 --manifest-path "rust/$app/Cargo.toml"
+done
+bin="$CARGO_TARGET_DIR/debug"
+launch=(timeout 60s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+export NERDSS_MPI_PROFILE=0 NERDSS_MPI_POLAR=0
+table="$run/parallel.tsv"
+printf 'case\tmode\tsegment\tranks\tthreads\tfiles\trestart_sha256\n' >"$table"
+compare_segment() {
+    local mode=$1 segment=$2 ranks=$3
+    local exe="$bin/nerdss-rs-mpi" output="$run/$name/$mode-$segment"
+    local options=(-f "$dir/parms.inp" --out "$output")
+    export NERDSS_MPI_CONTACTS=0 NERDSS_MPI_BLOCKS=0 RAYON_NUM_THREADS=1
+    if [[ $ranks == 2 ]]; then
+        exe="$bin/nerdss-rs-hybrid"
+        export RAYON_NUM_THREADS=2
+    fi
+    case "$mode" in
+        full) ;;
+        local) options+=(--local-motion) ;;
+        contacts) options+=(--local-contacts); export NERDSS_MPI_CONTACTS=4 ;;
+        spatial) options+=(--resident-motion) ;;
+        blocks) options+=(--resident-motion); export NERDSS_MPI_BLOCKS=1 ;;
+        *) return 1 ;;
+    esac
+    if [[ $segment == last ]]; then
+        options+=(-r "$run/$name/$mode-first/restart.rsdat")
+    else
+        options+=("${init[@]}")
+        if [[ $segment == first ]]; then options+=(--until 4);fi
+    fi
+    echo "$name $mode $segment $ranks"
+    "${launch[@]}" -np "$ranks" -x NERDSS_MPI_CONTACTS -x NERDSS_MPI_BLOCKS -x RAYON_NUM_THREADS "$exe" "${options[@]}" </dev/null
+    diff -qr "$dir/$segment" "$output"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$mode" "$segment" "$ranks" "$RAYON_NUM_THREADS" \
+        "$(find "$output" -type f |wc -l)" "$(sha256sum "$output/restart.rsdat"|cut -d' ' -f1)" >>"$table"
+}
+while IFS=$'\t' read -r name _; do
+    [[ $name == case ]] && continue
+    dir="$src/model-$name"
+    mkdir "$run/$name"
+    init=(-s 207)
+    if [[ -e "$dir/initial.txt" ]];then init=(-s 1 -c "$dir/initial.txt");fi
+    compare_segment full full 4
+    if grep -q ' <-> .*![0-9]' "$dir/parms.inp";then
+        modes=(contacts)
+    else
+        modes=(local spatial blocks)
+    fi
+    for mode in "${modes[@]}"; do
+        compare_segment "$mode" first 4
+        compare_segment "$mode" last 2
+    done
+done <"$src/compare.tsv"
+sha256sum --check --quiet "$run/manifest.sha256"
+wc -l "$table"
