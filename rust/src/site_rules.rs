@@ -41,7 +41,6 @@ pub(crate) struct Product {
     pub release: f64,
     pub switch_on_release: Option<ReleaseSwitch>,
     pub off: f64,
-    macro_off: Option<f64>,
     pub loop_cutoff: f64,
     pub correction: f64,
     cooperation: f64,
@@ -410,10 +409,6 @@ impl Product {
         } else {
             templates[kinds[0]].d[0] + templates[kinds[1]].d[0]
         };
-        let declared_off = fields
-            .get("offratemacro")
-            .map(|v| nonnegative(v))
-            .transpose()?;
         let (on, off) = if let Some(v) = fields.remove("onrate3dmacro") {
             // For interchangeable reactants and for capture from a half-space,
             // the serial solver doubles the macro rate before conversion.
@@ -505,7 +500,6 @@ impl Product {
             angles,
             surface_length,
             off,
-            macro_off: declared_off.filter(|_| local),
             release: -(-off * dt * 1e-6).exp_m1(),
             switch_on_release: None,
             loop_cutoff: inherited.map_or(range * radius, |p| p.loop_cutoff),
@@ -524,10 +518,10 @@ impl Product {
         }
         // C++ population release samples the first converted rate when
         // the remaining rates differ by at most 1% of that value.
+        // Compare to the first entry, including for intrinsic rates.
+        // Keep each converted value on the wire even when sampling one pool.
         let same_release = self.off == next.off
-            || (self.macro_off.is_some()
-                && self.macro_off == next.macro_off
-                && (self.off - next.off).abs() <= self.off * 0.01);
+            || (self.off > 0. && (self.off - next.off).abs() / self.off <= 0.01);
         // The serial product keeps the first geometry. A final zero-rate
         // default can never select an orientation of its own.
         let fallback = allow_fallback && rate.on == 0. && rate.unconditional();

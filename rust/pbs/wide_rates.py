@@ -63,9 +63,15 @@ def run(n, case, seed):
             if subprocess.run(cmd, cwd=d, stdout=log, stderr=log, timeout=45).returncode:
                 failed.append(name)
     if failed:
-        rejected = (case == "outside" and "rust" in failed
-                    and "inconsistent release rates" in (d/"rust.log").read_text())
-        return ["reject" if rejected else "+".join(failed)+"-failed", *["-"]*10]
+        if case=="outside" and "rust" in failed:
+            assert "inconsistent release rates" in (d/"rust.log").read_text()
+            # The serial population test only runs when a bond exists.
+            if "cpp" in failed:
+                assert "one off rate value" in (d/"cpp.log").read_text()
+            else:
+                assert all(v[-1]==0 for v in frames(d/"DATA",n)[1])
+            return ["reject", *["-"]*10]
+        return ["+".join(failed)+"-failed", *["-"]*10]
     if case == "outside":
         return ["accepted", *["-"]*10]
     left, cc, poses = frames(d/"DATA",n)

@@ -416,3 +416,59 @@ fn all_coordinates_belong_to_the_com_block_before_bonds_and_states() {
     .unwrap();
     Model::load(tmp.input()).unwrap();
 }
+
+#[test]
+fn conditional_release_uses_first_rate_and_keeps_each_reverse_record() {
+    let (tmp, text) = inputs();
+    let base = text
+        .replace("A : 2", "A : 2(c~U,q~U,x~P,y~U)")
+        .replace(PAIR, &pair(",x~U,y~U", ",y~U"))
+        .replace("onRate3Dka = 10000000.0", "onRate3Dka = 1000");
+    let with_rates = |first: &str, second: &str| {
+        let extra = format!(
+            "{}\n    onRate3Dka = 1e7\n    offRatekb = {second}\nend reactions",
+            pair(",y~U,x~P", ",y~U")
+        );
+        fs::write(
+            tmp.input(),
+            base.replace("1000000000.0", first)
+                .replace("end reactions", &extra),
+        )
+        .unwrap();
+        Model::load(tmp.input())
+    };
+    for (x, y) in [
+        ("0", "1"),
+        ("1", "0"),
+        ("2000000", "1979999.99"),
+        ("2000000", "2020000.01"),
+    ] {
+        assert!(with_rates(x, y)
+            .unwrap_err()
+            .contains("inconsistent release rates"));
+    }
+    let control = with_rates("2000000", "2000000").unwrap();
+    for second in ["1980000", "1990000", "2020000"] {
+        let model = with_rates("2000000", second).unwrap();
+        let mut active = Simulation::with_coordinates(&model, 17, COO).unwrap();
+        let mut original = Simulation::with_coordinates(&control, 17, COO).unwrap();
+        let d = tmp.0.join(second);
+        active.run_to_with_cpp(1, &d).unwrap();
+        assert_eq!(active.links().count(), 1);
+        let file = d.join("restart.dat");
+        let rng = d.join("rng_state");
+        assert!(Simulation::import_cpp_with_rng(&control, &file, &rng).is_err());
+        let mut imported = Simulation::import_cpp_with_rng(&model, &file, &rng).unwrap();
+        let final_dir = d.join("final");
+        let comparison = d.join("control");
+        let serial = d.join("import");
+        active.run_to_with_cpp(10, &final_dir).unwrap();
+        original.run_to_with_cpp(10, &comparison).unwrap();
+        imported.run_to_with_cpp(10, &serial).unwrap();
+        for path in ["final_coords.xyz", "rng_state"] {
+            let want = fs::read(comparison.join(path)).unwrap();
+            assert!(want == fs::read(final_dir.join(path)).unwrap());
+            assert!(want == fs::read(serial.join(path)).unwrap());
+        }
+    }
+}
