@@ -29,44 +29,56 @@ impl Model {
     pub(crate) fn append_population_records(&self, out: &mut String, first: usize) {
         let offsets = self.serial_state_offsets();
         for (id, row) in self.rules.population_rows.iter().enumerate() {
-            let kind = row.kind;
-            let template = &self.templates[kind];
-            let source = row.source_radius.is_some();
-            let class = if source { 3 } else { 4 };
-            let radius = row.source_radius.unwrap_or(1.);
-            writeln!(
-                out,
-                "{} {id}\n{class} 0\n{} {}\n{radius:.20e}\n0\n0",
-                first + id,
-                u8::from(row.observable.is_some()),
-                row.observable.as_deref().unwrap_or("")
-            )
-            .unwrap();
-            for product in [false, true] {
-                if product == source {
-                    writeln!(out, "1\n{kind} {} {}", template.name, template.sites.len()).unwrap();
-                    for (i, site) in template.sites.iter().enumerate() {
-                        // The population record stores the first species of the
-                        // site and the required label in separate fields.
-                        let state = if source {
-                            self.rules.body_birth.map(|states| states[i])
-                        } else {
-                            self.rules.body_sink.and_then(|states| states[i])
-                        };
-                        let label = state
-                            .and_then(|s| site.states.get(s))
-                            .map_or("\0", String::as_str);
-                        let base = template.serial_site_base(offsets[kind], i);
-                        writeln!(out, "{kind}\n{} {base} {i}\n{label} 0", site.name).unwrap();
-                    }
-                } else {
-                    out.push_str("0\n");
-                }
-            }
-            writeln!(out, "1\n{:.20e}", row.rate).unwrap();
-            // Each reactant has one empty auxiliary-interface list.
-            out.push_str(if source { "0\n" } else { "1\n0\n" });
+            self.append_population_record(out, &offsets, (first + id, id), row);
         }
+    }
+
+    pub(super) fn append_population_record(
+        &self,
+        out: &mut String,
+        offsets: &[usize],
+        (absolute, id): (usize, usize),
+        row: &crate::reaction::PopulationRow,
+    ) {
+        let kind = row.kind;
+        let template = &self.templates[kind];
+        let source = row.source_radius.is_some();
+        let class = if source { 3 } else { 4 };
+        let radius = row.source_radius.unwrap_or(1.);
+        writeln!(
+            out,
+            "{} {id}\n{class} 0\n{} {}\n{radius:.20e}\n0\n0",
+            absolute,
+            u8::from(row.observable.is_some()),
+            row.observable.as_deref().unwrap_or("")
+        )
+        .unwrap();
+        for product in [false, true] {
+            if product == source {
+                writeln!(out, "1\n{kind} {} {}", template.name, template.sites.len()).unwrap();
+                for (i, site) in template.sites.iter().enumerate() {
+                    // The population record stores the first species of the
+                    // site and the required label in separate fields.
+                    let state = if template.sites.len() == 1 {
+                        row.state
+                    } else if source {
+                        self.rules.body_birth.map(|states| states[i])
+                    } else {
+                        self.rules.body_sink.and_then(|states| states[i])
+                    };
+                    let label = state
+                        .and_then(|s| site.states.get(s))
+                        .map_or("\0", String::as_str);
+                    let base = template.serial_site_base(offsets[kind], i);
+                    writeln!(out, "{kind}\n{} {base} {i}\n{label} 0", site.name).unwrap();
+                }
+            } else {
+                out.push_str("0\n");
+            }
+        }
+        writeln!(out, "1\n{:.20e}", row.rate).unwrap();
+        // Each reactant has one empty auxiliary-interface list.
+        out.push_str(if source { "0\n" } else { "1\n0\n" });
     }
 }
 

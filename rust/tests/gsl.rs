@@ -469,9 +469,11 @@ fn population_export_uses_input_rates_even_after_probability_saturates() {
 }
 
 #[test]
-fn reject_incompatible_source_exports_before_starting() {
+fn reject_multi_character_state_source_exports_before_starting() {
     let tmp = Temp::case("unimolecular_reverse");
     let out = tmp.0.join("bad");
+    tmp.replace("A.mol", "ser~U~P", "ser~U~PP");
+    tmp.replace("short.inp", "ser~P", "ser~PP");
     tmp.replace(
         "short.inp",
         "start reactions",

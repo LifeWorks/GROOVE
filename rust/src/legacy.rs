@@ -30,13 +30,19 @@ impl Model {
     }
 
     pub(crate) fn check_serial_points(&self) -> Result<()> {
-        if self.rules.parents.active()
-            && (!self.rules.population_rows.is_empty()
-                || !self.rules.changes.is_empty()
-                || self.templates.iter().any(|t| !t.sites[0].states.is_empty()))
+        if !self.uses_assembly()
+            && self.implicit.is_none()
+            && (self.rules.parents.active() || !self.rules.population_rows.is_empty())
+            && (self.serial_bodies()
+                || self.templates.iter().any(|t| {
+                    t.sites[0]
+                        .states
+                        .iter()
+                        .any(|v| v.len() != 1 || !v.is_ascii())
+                }))
         {
             return Err(
-                "C++ parent creation requires stateless points without other population rules"
+                "C++ population exchange requires centered points with single-character states"
                     .into(),
             );
         }
@@ -141,6 +147,55 @@ fn removal_order(
 }
 
 impl Model {
+    // C++ groups state changes before population records in the file,
+    // but the absolute IDs still follow the original input declarations.
+    pub(crate) fn independent_records(&self, offsets: &[usize]) -> (Vec<usize>, String) {
+        use crate::reaction::{EditRecord, PopulationRow};
+        enum Row<'a> {
+            Change(usize),
+            Population(&'a PopulationRow),
+            Parent(&'a EditRecord),
+        }
+        let rules = &self.rules;
+        let mut rows = rules
+            .changes
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (c.line, Row::Change(i)))
+            .chain(
+                rules
+                    .population_rows
+                    .iter()
+                    .map(|r| (r.line, Row::Population(r))),
+            )
+            .chain(
+                rules
+                    .parents
+                    .serial
+                    .iter()
+                    .map(|r| (r.line, Row::Parent(r))),
+            )
+            .collect::<Vec<_>>();
+        rows.sort_by_key(|(line, _)| *line);
+        let mut changes = vec![0; rules.changes.len()];
+        let mut edits = String::new();
+        let mut rel = 0;
+        for (abs, (_, row)) in rows.into_iter().enumerate() {
+            match row {
+                Row::Change(i) => {
+                    changes[i] = abs;
+                    continue;
+                }
+                Row::Population(r) => {
+                    self.append_population_record(&mut edits, offsets, (abs, rel), r)
+                }
+                Row::Parent(r) => self.append_point_edit(&mut edits, offsets, (abs, rel), r),
+            }
+            rel += 1;
+        }
+        (changes, edits)
+    }
+
     pub(crate) fn serial_species_count(&self) -> usize {
         self.templates
             .iter()
@@ -606,48 +661,35 @@ impl<'a> Simulation<'a> {
             return Err("reaction class mismatch".into());
         }
         let mut switches = model.initial_switches();
-        if model.rules.parents.active() {
-            if index(total)? != model.rules.parents.serial.len()
-                || index(species)? != model.serial_species_count()
-            {
-                return Err("C++ parent reaction counts mismatch".into());
-            }
-            binary::check(reactions, &model.point_edits(&model.rules.parents, 0))?;
-        } else if model.rules.observes_population() {
-            if index(total)? != model.rules.population_rows.len()
-                || index(species)? != model.serial_species_count()
-                || !model.rules.changes.is_empty()
-                || model
-                    .templates
-                    .iter()
-                    .any(|t| !t.sites[0].states.is_empty())
-            {
-                return Err("C++ population reaction counts mismatch".into());
-            }
-            let mut records = String::new();
-            model.append_population_records(&mut records, 0);
-            binary::check(reactions, &records)?;
-        } else if bodies
+        if bodies
+            || model.rules.parents.active()
+            || model.rules.observes_population()
             || !switches.is_empty()
             || model.rules.changes.iter().any(|c| c.label.is_some())
+            || (!model.rules.population_rows.is_empty() && !model.rules.changes.is_empty())
         {
-            if index(total)? != model.rules.changes.len()
+            if index(total)? != model.rules.changes.len() + index(source)?
                 || index(species)? != model.serial_species_count()
             {
-                return Err("C++ rigid reaction counts mismatch".into());
+                return Err("C++ independent reaction counts mismatch".into());
             }
+            let (absolute, records) = model.independent_records(&offsets);
             for (i, change) in model.rules.changes.iter().enumerate() {
                 pairs::read_transition(
                     &mut reactions,
                     model,
-                    (i, i, change.label.as_deref().unwrap_or("nonspecified")),
+                    (
+                        absolute[i],
+                        i,
+                        change.label.as_deref().unwrap_or("nonspecified"),
+                    ),
                     offsets[change.from.kind],
                     change.from,
                     change.to,
                     change.rate,
                 )?;
             }
-            reactions.finish()?;
+            binary::check(reactions, &records)?;
         }
         let mut rows = section("All Molecules and coordinates")?;
         let [slots, active] = rows.fields()?;
@@ -764,9 +806,6 @@ impl<'a> Simulation<'a> {
                 .map_err(|_| "invalid serial state observable")?;
         }
         observed.finish()?;
-        model
-            .validate_observations(&switches, iteration, count, count as u64)
-            .map_err(|_| "invalid serial state observable")?;
         section("counterArrays.NLoops .nCancels")?;
         section("counterArrays.bindPairList")?.row()?;
         let mut sim = Self {
@@ -788,6 +827,9 @@ impl<'a> Simulation<'a> {
         if let Some(tail) = metadata {
             assembly::restore_ids(&mut sim, tail)?;
         }
+        model
+            .validate_observations(&sim.sites.switches, iteration, count, sim.next_id)
+            .map_err(|_| "invalid serial state observable")?;
         Ok(sim)
     }
 }

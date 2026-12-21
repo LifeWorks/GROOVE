@@ -959,68 +959,75 @@ impl Model {
     // Write free or bound parents twice for creation. The empty product
     // list represents destruction. C++ repeats bound sites as auxiliaries.
     pub(crate) fn pair_edits(&self, rules: &PairRules) -> String {
-        self.point_edits(&rules.population, 2 * rules.entries.len())
-    }
-
-    pub(crate) fn point_edits(
-        &self,
-        population: &crate::reaction::PopulationRules,
-        first: usize,
-    ) -> String {
-        use std::fmt::Write;
+        let offsets = self.serial_state_offsets();
         let mut out = String::new();
-        for (i, row) in population.serial.iter().enumerate() {
-            let bound = row.parents.len() == 2;
-            let class = if row.child.is_some() { 5 } else { 4 };
-            let observed = row
-                .observable
-                .as_ref()
-                .map_or_else(|| "0".to_owned(), |name| format!("1 {name}"));
-            writeln!(
-                out,
-                "{} {i}\n{class} 0\n{observed}\n{:.20e}\n0\n0",
-                first + i,
-                row.radius
-            )
-            .unwrap();
-            for product in [false, true] {
-                if product && row.child.is_none() {
-                    out.push_str("0\n");
-                    continue;
-                }
-                writeln!(out, "{}", row.parents.len() + usize::from(product)).unwrap();
-                for (k, &kind) in row
-                    .parents
-                    .iter()
-                    .chain(row.child.iter().filter(|_| product))
-                    .enumerate()
-                {
-                    let t = &self.templates[kind];
-                    writeln!(
-                        out,
-                        "{kind} {} 1\n{kind}\n{} {kind} 0\n\0 {}",
-                        t.name,
-                        t.sites[0].name,
-                        u8::from(bound && k < 2)
-                    )
-                    .unwrap();
-                }
-            }
-            writeln!(out, "1\n{:.20e}\n{}", row.rate, row.parents.len()).unwrap();
-            for &kind in &row.parents {
-                if bound {
-                    writeln!(
-                        out,
-                        "1\n{kind} {} {kind} 0 \0 1",
-                        self.templates[kind].sites[0].name
-                    )
-                    .unwrap();
-                } else {
-                    out.push_str("0\n");
-                }
-            }
+        for (i, row) in rules.population.serial.iter().enumerate() {
+            self.append_point_edit(&mut out, &offsets, (2 * rules.entries.len() + i, i), row);
         }
         out
+    }
+
+    pub(super) fn append_point_edit(
+        &self,
+        out: &mut String,
+        offsets: &[usize],
+        (absolute, i): (usize, usize),
+        row: &crate::reaction::EditRecord,
+    ) {
+        use std::fmt::Write;
+        let bound = row.parents.len() == 2;
+        let class = if row.child.is_some() { 5 } else { 4 };
+        let observed = row
+            .observable
+            .as_ref()
+            .map_or_else(|| "0".to_owned(), |name| format!("1 {name}"));
+        writeln!(
+            out,
+            "{} {i}\n{class} 0\n{observed}\n{:.20e}\n0\n0",
+            absolute, row.radius
+        )
+        .unwrap();
+        for product in [false, true] {
+            if product && row.child.is_none() {
+                out.push_str("0\n");
+                continue;
+            }
+            writeln!(out, "{}", row.parents.len() + usize::from(product)).unwrap();
+            for (k, pattern) in row
+                .parents
+                .iter()
+                .chain(row.child.iter().filter(|_| product))
+                .enumerate()
+            {
+                let kind = pattern.kind;
+                let t = &self.templates[kind];
+                let site = &t.sites[0];
+                let label = pattern.state.map_or("\0", |s| site.states[s].as_str());
+                writeln!(
+                    out,
+                    "{kind} {} 1\n{kind}\n{} {} 0\n{label} {}",
+                    t.name,
+                    site.name,
+                    offsets[kind],
+                    u8::from(bound && k < 2)
+                )
+                .unwrap();
+            }
+        }
+        writeln!(out, "1\n{:.20e}\n{}", row.rate, row.parents.len()).unwrap();
+        for parent in &row.parents {
+            let kind = parent.kind;
+            if bound {
+                writeln!(
+                    out,
+                    "1\n{kind} {} {kind} 0 \0 1",
+                    self.templates[kind].sites[0].name
+                )
+                .unwrap();
+            } else {
+                out.push_str("0\n");
+            }
+        }
     }
 }
 #[cfg(test)]

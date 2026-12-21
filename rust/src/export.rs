@@ -28,8 +28,8 @@ impl Simulation<'_> {
     /// single-template bulk growth and turnover with RX1 ID metadata,
     /// v15 multi-anchor populations with no retired IDs, two-site chains and rings in a box,
     /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
-    /// point or rigid populations with optional state changes or stateless
-    /// point populations with sources and sinks in a box or sphere. The original
+    /// point or rigid populations with optional state changes and centered
+    /// points with sources, sinks or parent creation in a box or sphere. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
     /// native checkpoints to maintain uniform source placement.
     /// The three-type explicit plane and two-type compartment are also
@@ -96,17 +96,8 @@ impl Simulation<'_> {
             }
         }
         if !m.rules.population_rows.is_empty() || m.rules.parents.active() {
-            if !m.rules.changes.is_empty()
-                || self.complexes.len() != 0
-                || m.templates.iter().any(|t| {
-                    t.sites.len() != 1
-                        || t.sites[0].offset != [0.; 3]
-                        || !t.sites[0].states.is_empty()
-                })
-            {
-                return Err(
-                    "C++ source/sink export requires independent stateless points in a box or sphere".into(),
-                );
+            if self.complexes.len() != 0 {
+                return Err("C++ population export requires independent points".into());
             }
             return Ok(());
         }
@@ -483,19 +474,6 @@ impl Simulation<'_> {
         writeln!(out)
     }
 
-    fn cpp_population_rules(&self, out: &mut impl Write) -> io::Result<()> {
-        let rules = &self.model.rules;
-        let n = rules.population_rows.len() + rules.parents.serial.len();
-        writeln!(
-            out,
-            "#Reactions\n{n} 0 0 {n} 0 {}",
-            self.model.serial_species_count()
-        )?;
-        let mut records = self.model.point_edits(&rules.parents, 0);
-        self.model.append_population_records(&mut records, 0);
-        out.write_all(records.as_bytes())
-    }
-
     fn cpp_reactions(&self, out: &mut impl Write) -> io::Result<()> {
         if let Some(rules) = &self.model.rules.pair {
             return self.cpp_pair_rules(out, rules);
@@ -512,22 +490,23 @@ impl Simulation<'_> {
                     .map_err(io::Error::other)?
             );
         }
-        if !self.model.rules.population_rows.is_empty() || self.model.rules.parents.active() {
-            return self.cpp_population_rules(out);
-        }
         let offsets = self.model.serial_state_offsets();
-        let changes = &self.model.rules.changes;
+        let (absolute, records) = self.model.independent_records(&offsets);
+        let rules = &self.model.rules;
+        let changes = &rules.changes;
         let n = changes.len();
+        let edits = rules.population_rows.len() + rules.parents.serial.len();
         writeln!(
             out,
-            "#Reactions\n{n} {n} 0 0 0 {}",
+            "#Reactions\n{} {n} 0 {edits} 0 {}",
+            n + edits,
             self.model.serial_species_count()
         )?;
         for (index, change) in changes.iter().enumerate() {
             self.model.cpp_state_change(
                 out,
                 (
-                    index,
+                    absolute[index],
                     index,
                     change.label.as_deref().unwrap_or("nonspecified"),
                 ),
@@ -537,7 +516,7 @@ impl Simulation<'_> {
                 change.rate,
             )?;
         }
-        Ok(())
+        out.write_all(records.as_bytes())
     }
     fn cpp_particles(&self, out: &mut impl Write) -> io::Result<()> {
         if let Some(rules) = &self.model.rules.pair {

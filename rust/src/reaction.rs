@@ -148,6 +148,7 @@ pub(crate) struct PopulationRow {
     pub line: usize,
     pub observable: Option<String>,
     pub kind: usize,
+    pub state: Option<usize>,
     pub rate: f64,
     pub source_radius: Option<f64>,
 }
@@ -248,7 +249,7 @@ impl Rules {
                         Some((
                             r.line,
                             r.observable.as_deref()?,
-                            r.child.unwrap_or(r.parents[0]),
+                            r.child.unwrap_or(r.parents[0]).kind,
                             r.child.is_some(),
                         ))
                     }),
@@ -333,6 +334,7 @@ impl Rules {
                 line: row.line,
                 observable,
                 kind: to.kind,
+                state: to.state,
                 rate,
                 source_radius: Some(radius),
             });
@@ -348,6 +350,7 @@ impl Rules {
                 line: row.line,
                 observable,
                 kind: from.kind,
+                state: from.state,
                 rate,
                 source_radius: None,
             });
@@ -458,8 +461,8 @@ pub(crate) struct Birth {
 pub(crate) struct EditRecord {
     pub line: usize,
     pub observable: Option<String>,
-    pub parents: Vec<usize>,
-    pub child: Option<usize>,
+    pub parents: Vec<Pattern>,
+    pub child: Option<Pattern>,
     pub radius: f64,
     pub rate: f64,
 }
@@ -512,7 +515,7 @@ impl PopulationRules {
             self.serial.push(EditRecord {
                 line: row.line,
                 observable,
-                parents: vec![pattern.kind],
+                parents: vec![pattern],
                 child: None,
                 radius: 1.,
                 rate,
@@ -541,13 +544,13 @@ impl PopulationRules {
             };
             let parents = left
                 .split('.')
-                .map(|s| point(&s.replace("!*", "")).map(|p| p.kind))
+                .map(|s| point(&s.replace("!*", "")))
                 .collect::<Result<Vec<_>>>()?;
             self.serial.push(EditRecord {
                 line: row.line,
                 observable,
                 parents,
-                child: Some(child.kind),
+                child: Some(child),
                 radius,
                 rate,
             });

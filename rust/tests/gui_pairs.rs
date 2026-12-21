@@ -997,7 +997,11 @@ fn independent_switches_keep_counts_when_their_particles_are_removed() {
         let model = Model::load(dir.input()).unwrap();
         let mut sim = Simulation::new(&model, 123).unwrap();
         let out = dir.0.join("first");
-        sim.run_to(2, &out).unwrap();
+        sim.run_to_with_cpp(2, &out).unwrap();
+        let restored =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(restored.snapshot(), sim.snapshot());
         assert_eq!(sim.population(), 0);
         let rows = fs::read_to_string(out.join("observables_time.dat")).unwrap();
         let cells: Vec<_> = rows
@@ -1019,5 +1023,66 @@ fn independent_switches_keep_counts_when_their_particles_are_removed() {
         sim.step().unwrap();
         next.step().unwrap();
         assert_eq!(sim.snapshot(), next.snapshot());
+    }
+}
+
+#[test]
+fn mixed_independent_rules_keep_absolute_ids_and_state_labels() {
+    let dir = points("state/switch");
+    for name in ["A.mol", "B.mol"] {
+        dir.replace(name, "countTransition = True", "countTransition = False");
+    }
+    let text = fs::read_to_string(dir.input()).unwrap();
+    let (head, _) = text.split_once("start reactions").unwrap();
+    let head = head.replace("B : 12", "A : 5\n    B : 12");
+    let rules = "\
+B(s~U) -> B(s~U) + A(s)
+rate = 1e6
+observeLabel = made
+B(s~U) -> B(s~P)
+rate = 1.5e6
+rxnLabel = turn
+observeLabel = changes
+NULL -> B(s~P)
+rate = 15
+observeLabel = made
+A(s) -> NULL
+rate = 2e6
+observeLabel = lost
+B(s~P) -> B(s~U)
+rate = 1e6
+observeLabel = changes";
+    fs::write(
+        dir.input(),
+        format!("{head}start reactions\n{rules}\nend reactions\n"),
+    )
+    .unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    let out = dir.0.join("exchange");
+    sim.run_to_with_cpp(4, &out).unwrap();
+    let file = out.join("restart.dat");
+    let rng = out.join("rng_state");
+    let raw = fs::read_to_string(&file).unwrap();
+    let records = raw.split_once("#Reactions\n").unwrap().1;
+    assert!(records.starts_with("5 2 0 3 0 3\n1 0 turn\n"));
+    assert!(records.contains("\n4 1 nonspecified\n"));
+    assert!(records.contains("\n0 0\n5 0\n1 made\n"));
+    assert!(records.contains("\n2 1\n3 0\n1 made\n"));
+    assert!(records.contains("\n3 2\n4 0\n1 lost\n"));
+    assert!(records.contains("1 B 1\n1\ns 1 0\nP 0\n"));
+    let mut resumed = Simulation::import_cpp_with_rng(&model, &file, &rng).unwrap();
+    assert_eq!(resumed.snapshot(), sim.snapshot());
+    for _ in 4..10 {
+        resumed.step().unwrap();
+        sim.step().unwrap();
+        assert_eq!(resumed.snapshot(), sim.snapshot());
+    }
+    for (before, after) in [
+        ("1 0 turn", "0 0 turn"),
+        ("1 B 1\n1\ns 1 0\nP 0\n", "1 B 1\n1\ns 1 0\nU 0\n"),
+    ] {
+        fs::write(&file, raw.replacen(before, after, 1)).unwrap();
+        assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
     }
 }
