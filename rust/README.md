@@ -323,7 +323,14 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 - Free removal `A(a) -> NULL` samples unbound matching sites before creation. A labeled removal can also be selected on release through `coupledRxnLabel` and `kcat`. Its independent rate still applies to free particles.
 - A free parent can create a point through `A(a) -> A(a) + B(b)`. For an intact pair, use `A(a!*).R(r!*) -> A(a!*).R(r!*) + B(b)`. Both parent expressions must stay identical across the arrow. A matching binding rule must exist. The lower-ID partner is the anchor.
 - Each creation samples a direction uniformly on a sphere with radius `creationRadius` in nm, default 1. Reject outside positions and overlaps of compatible free points. If 1,024 attempts fail the step returns an error and preserves the starting state. A newborn skips motion and further creation until the next step. Free parents skip motion on the birth step. An intact bound parent can still translate.
-- Native IDs increase with each birth. Compaction retains survivor order and can leave gaps in the IDs. The original C++ executable can reuse removed slots, so trajectories after removal and replacement may differ. The public contacts API and native snapshots report persistent IDs. Use a native restart to preserve the allocation cursor and the contact history. The v3 and v4 readers verify the original and newly created types and resolves both ends of each history by live ID.
+- For these edits, `observeLabel` adds one for a successful birth and
+  subtracts one for removal, including a coupled release. The first
+  declaration chooses the initial value. A pair rule starts at zero.
+  A creation starts at the initial number of children of that type,
+  including births from a bound pair. A removal starts at its original
+  type count. A shared label also counts the currently bound pairs.
+  See [serial differences and native v38](reports/9de/README.md).
+- Native IDs increase with each birth. Compaction retains survivor order and can leave gaps in the IDs. The original C++ executable can reuse removed slots, so trajectories after removal and replacement may differ. The public contacts API and native snapshots report persistent IDs. Use a native restart to preserve the allocation cursor and the contact history. The v3 and v4 readers verify the original and newly created types and resolve both ends of each history by live ID.
 
 ## Fixed groups and site distances
 

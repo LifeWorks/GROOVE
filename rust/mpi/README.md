@@ -215,7 +215,11 @@ Each step sends live point IDs, types, states, positions, links and the
 random stream to one worker. Counters, histories and output clocks stay
 on the writer. The worker selects removals and parents, places new
 particles and returns the changes and cursor. It sends random words
-only after a refill. See the [payload measurements](../reports/9cg/README.md). The other contact work follows mode 2.
+only after a refill. For observed edits NRPE version 3 adds signed deltas
+in label order. Unobserved updates keep version 2. The writer applies
+decrements from coupled releases after these updates. The
+[9de comparisons](../reports/9de/README.md) exercise the returned counts
+across a four-to-two rank continuation. See the [payload measurements](../reports/9cg/README.md). The other contact work follows mode 2.
 Models without population channels use mode 2 directly. The profile line
 `population_edits STEP OWNER BIRTHS DEATHS` uses absolute step numbers
 across restarts. This experimental option adds one scatter and collection

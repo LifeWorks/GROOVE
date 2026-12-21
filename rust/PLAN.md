@@ -149,8 +149,10 @@ continuations and 240 deterministic parallel segments for I04, I06 and
 R07. [Ordered contact continuations](reports/9dc/README.md) cover
 136 I05 sequences, including #139–141. [Independent population labels](reports/9dd/README.md)
 add 44 I06 controls, 132 exchange splits and 308 parallel segments.
-Next, test creation and removal labels in dynamic point models, including
-coupled releases and mixed state changes.
+[Dynamic point observations](reports/9de/README.md) cover free and bound
+parents, removal at release, stock and extended files and #143–145.
+Next, compare free and coupled state counters, then combine independent
+state changes with population sampling.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

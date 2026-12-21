@@ -3934,3 +3934,23 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",OBS_JOB=317199.bcm11 rust/pbs/p
 qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317206.bcm11 rust/pbs/gui_parallel.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dd rust/pbs/archive_checks.pbs
 ```
+
+### Dynamic population labels
+
+The [9de report](reports/9de/README.md) compares the unmodified C++
+executable with an independent build changing one initial count. Select
+an available queue Q before each submission. To run a new chain, wait
+for the first two jobs and use their IDs as OBS_JOB and ADJUSTED_JOB.
+Use the successful serial Rust job as SOURCE_JOB. The archive checker
+reads the original job directories.
+
+```bash
+python3 -B rust/reports/9de/check.py
+rev=dc40815d1b60cffeeadacda87a55337be0fd3800
+driver=7086f2783b07c105c1bc36a585b70d378ea03fae
+qsub -q "$Q" -v REVISION=d51f0d87ff265ed29c521e6d8b3a93099f670d41,EXCHANGE_JOB=317146.bcm11 rust/pbs/dynamic_observation_reference.pbs
+qsub -q "$Q" -v REVISION=598ea76dc7225a32ad75571e74074aab5596469f,EXCHANGE_JOB=317146.bcm11,FIX_PARENT=1,REFERENCE_JOB=316507.bcm11 rust/pbs/dynamic_observation_reference.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",OBS_JOB=317210.bcm11,ADJUSTED_JOB=317216.bcm11 rust/pbs/dynamic_observations.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317222.bcm11 rust/pbs/gui_parallel.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9de rust/pbs/archive_checks.pbs
+```
