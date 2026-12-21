@@ -9290,3 +9290,52 @@ fn two_site_catalytic_release_switches_only_the_reacting_endpoint() {
         assert!(Model::load(tmp.input()).is_err());
     }
 }
+
+#[test]
+fn free_switch_does_not_cancel_another_members_rigid_proposal() {
+    let tmp = Temp::case("homoTrimer");
+    let mol = tmp.0.join("A.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = c~U~P\nstate = q~U~P\n",
+    )
+    .unwrap();
+    let base = Path::new("tests/fixtures/sites/homoTrimer-cycle.inp");
+    let source = fs::read_to_string(base)
+        .unwrap()
+        .replace(
+            "A(c) + A(q) <-> A(c!1).A(q!1)",
+            "A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)",
+        )
+        .replace("offRatekb = 1000000000.0", "offRatekb = 0")
+        .replace("A : 2", "A : 2(c~U,q~U)");
+    for site in ["c", "q"] {
+        fs::write(
+            tmp.input(),
+            source.replace(
+                "end reactions",
+                &format!("A({site}~U) -> A({site}~P)\n    rate = 1e6\nend reactions"),
+            ),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, base.with_extension("txt")).unwrap();
+        let dir = tmp.0.join(site);
+        sim.run_to(5, &dir).unwrap();
+        assert_eq!(sim.links().count(), 1);
+        let xyz = fs::read_to_string(dir.join("trajectory.xyz")).unwrap();
+        // PBS 316506, both orientations change on the fifth step.
+        assert_eq!(
+            xyz.lines()
+                .nth(42)
+                .unwrap()
+                .split_whitespace()
+                .collect::<Vec<_>>(),
+            ["A", "-5.717403", "1.428742", "-1.093144"]
+        );
+    }
+}

@@ -971,8 +971,8 @@ impl Simulation<'_> {
         trial.sites.released.clear();
         let mut dissociated = trial.release_sites(rule, &mut frozen)?;
         // A free interface can switch while a different site is bound.
-        // Process in template order, at most once per molecule. Hold the
-        // complete body stationary until the next motion step.
+        // A switch consumes this molecule's visit, but another member can
+        // still sample one rigid transform for the entire component.
         if !trial.model.rules.changes.is_empty() {
             for i in 0..trial.population() {
                 let p = &trial.particles[i];
@@ -993,9 +993,7 @@ impl Simulation<'_> {
                     .change_free_state(p.kind, &mut p.states, &mut trial.rng, |s| free[s])
                 {
                     dissociated.insert(p.id);
-                    for j in trial.members(i) {
-                        frozen[j] = true;
-                    }
+                    frozen[i] = true;
                 }
             }
         }
@@ -1009,11 +1007,9 @@ impl Simulation<'_> {
         // longer chain the other end can join in the same update.
         let chains = self.model.two_site_box();
         let blocked = |i: usize, frozen: &[bool]| {
-            if chains {
-                dissociated.contains(&self.particles[i].id)
-            } else {
-                frozen[i]
-            }
+            (chains || !self.model.rules.changes.is_empty())
+                && dissociated.contains(&self.particles[i].id)
+                || (!chains && frozen[i])
         };
         trial.sites.history.clear();
         // The serial neighbor pass computes every encounter before any
@@ -1178,6 +1174,11 @@ impl Simulation<'_> {
                 let indices = trial.members(i);
                 for &slot in &indices {
                     visited[slot] = true;
+                    // The no-reaction visit makes the complete body mobile.
+                    // A later binding can still cancel its proposal.
+                    if !self.model.rules.changes.is_empty() {
+                        frozen[slot] = false;
+                    }
                 }
                 // Draw a rigid proposal in visit order. Apply it after all
                 // reactions so prior proposals cannot change a binding pose.
