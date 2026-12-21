@@ -167,7 +167,9 @@ Retain the positive A–R occupancy shift when extending coverage.
 including 26 joins after changing grid and worker count. [9dm](reports/9dm/README.md)
 retains accepted bond changes on their deciding ranks (#150). [9dn](reports/9dn/README.md)
 checks the native stream archives and bonded snapshots (#151–153).
-Next, merge the changes using the public reader and sparse trajectories.
+[9do](reports/9do/README.md) checks 96 paired full and sparse trajectories.
+Next, support independent single-site state changes on spatial owners,
+including counters, state-dependent output and changed-rank continuation.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

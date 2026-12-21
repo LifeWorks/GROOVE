@@ -254,3 +254,26 @@ in each segment. A single distinct label includes the initial sample.
 Several labels omit step zero. A segment containing only that omitted
 step has a header but no observation to join. The rank owning a given
 particle may change. Always combine all ranks before joining segments.
+
+## Merging bond changes
+
+For spatial point runs with `assocDissocWrite = true`, keep the trajectory,
+event table and log of each rank together. Use the rank count for each
+segment. Consecutive segments from the same checkpoint chain have no
+repeated change at the boundary.
+
+```bash
+reader=target/debug/nerdss-data
+"$reader" changes --ranks 4 first > first.dat &&
+"$reader" changes --ranks 2 last > last.dat &&
+cat first.dat last.dat > changes.dat
+```
+
+The command emits serial-format ITR rows ordered by absolute step,
+association before release, then lower endpoint ID. Within each row
+the two ends stay in reactant order. Initial bonds establish the starting
+state. The reader checks particle and dimer totals at every step, per-rank
+events, reciprocal links at sampled frames, and the deciding owner when
+the previous frame was saved. A missing intermediate trajectory cannot
+identify a particular rank's particles. Discard partial output if a
+command fails. See [9do](reports/9do/README.md) for the sparse comparison.

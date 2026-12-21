@@ -405,6 +405,8 @@ Each deciding owner records the [committed changes](../reports/9dm/README.md)
 at every step, including unsampled steps. The owner was the rank holding
 the lower ID at the start of the step. Its output uses reactant order.
 Empty logs are valid. A restarted segment begins without changes.
+Use [nerdss-data changes](../DOWNSTREAM.md#merging-bond-changes) to merge
+these logs even with a sparse trajectory.
 
 With `bondedComplexWrite = N`, each owner writes `COMPLEXES/R_STEP.json`
 for bonded groups at positive multiples of N after the starting step and

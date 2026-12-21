@@ -4092,3 +4092,15 @@ qsub -q "$Q" -v REVISION="$rev",EVENT_LOG=1,SNAPSHOTS=1 rust/pbs/domain_output.p
 python3 -B rust/reports/9dn/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dn rust/pbs/archive_checks.pbs
 ```
+
+### Sparse owner changes
+
+[9do](reports/9do/README.md) adds a second launch per layout to exercise
+all entry points at a seven-step trajectory interval.
+
+```bash
+rev=1941a88753a5ab8b9dac36446c03e0412413906c
+qsub -q "$Q" -v REVISION="$rev",EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1 rust/pbs/domain_output.pbs
+python3 -B rust/reports/9do/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9do rust/pbs/archive_checks.pbs
+```
