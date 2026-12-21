@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N groove-popobs
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+src="$root/${OBS_JOB:-317199.bcm11}"
+echo "Source ${src##*/}"
+hostname
+rustc -V
+python3 -V
+grep -Fxq 'exit=0' "$src/job.log"
+(cd "$src"; sha256sum --quiet -c manifest.sha256)
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/population_observations.{py,pbs} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline -j2 --bin nerdss-rs
+cd "$run"
+python3 -Bu source/rust/pbs/population_observations.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "$src" "${MODE:-check}"
+(cd source; sha256sum --quiet -c "$run/manifest.sha256")
+wc -l *.tsv
