@@ -1211,7 +1211,17 @@ impl Simulation<'_> {
                     .history
                     .get(&key)
                     .filter(|(old, _)| (old / d - 1.).abs() < 1e-10)
-                    .map(|(_, v)| k.weighted(v.distance(), v.weight()))
+                    .map(|(_, v)| {
+                        // For a planar rate change the old event carries
+                        // the measured survival of this very encounter.
+                        if self.sites.prior_rates.is_some()
+                            && matches!(k, crate::pair::Kernel::Surface(_))
+                        {
+                            Ok(*v)
+                        } else {
+                            k.weighted(v.distance(), v.weight())
+                        }
+                    })
                     .transpose()?;
                 // A threshold above one guarantees selection if visited.
                 // The retention pass below drops certain encounters even

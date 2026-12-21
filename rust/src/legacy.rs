@@ -337,8 +337,10 @@ impl<'a> Simulation<'a> {
     ) -> Result<Self> {
         let mut writer = None;
         if let Some(n) = stage {
-            if !model.fixed_bulk_assembly() {
-                return Err("--cpp-stage requires a fixed soluble rigid assembly".into());
+            if !model.fixed_bulk_assembly() && !model.rod_assembly() {
+                return Err(
+                    "--cpp-stage requires a fixed soluble assembly or implicit rods".into(),
+                );
             }
             // A schedule alone does not change model identity.
             let mut chain = std::iter::successors(Some(model), |m| m.before_add.as_deref());
@@ -374,9 +376,10 @@ impl<'a> Simulation<'a> {
             .parse::<u64>()
             .map_err(|_| "invalid currItr")?;
         let types = index(parameter("numMolTypes")?)?;
-        let marked = if model.fixed_bulk_assembly() {
-            parameter("implicitLipidsParams")?
-                .split_once(" BR1 ")
+        let marked = if model.fixed_bulk_assembly() || model.rod_assembly() {
+            let raw = parameter("implicitLipidsParams")?;
+            raw.split_once(" BR1 ")
+                .or_else(|| raw.split_once(" SA1 "))
                 .map(|(_, tail)| {
                     let [saved, _] = Rows(tail.lines()).fields()?;
                     saved
@@ -392,7 +395,7 @@ impl<'a> Simulation<'a> {
         }
         let writer = requested.or(marked);
         let earlier = writer.map_or(types < model.templates.len(), |id| id != model.fingerprint);
-        if model.rod_assembly() && types < model.templates.len() {
+        if model.rod_assembly() && earlier {
             let parent = model
                 .before_add
                 .as_ref()
@@ -448,7 +451,9 @@ impl<'a> Simulation<'a> {
             // Equivalent lists can occur on either side of a disabled stage.
             let mut alternatives = Vec::new();
             if let Some(parent) = model.before_add.as_deref().filter(|p| {
-                writer.is_none() && model.fixed_bulk_assembly() && p.templates.len() == types
+                writer.is_none()
+                    && (model.fixed_bulk_assembly() || model.rod_assembly())
+                    && p.templates.len() == types
             }) {
                 let matches = |m: &Model| -> Result<()> {
                     binary::check(Rows(data[1].0.clone()), &m.serial_assembly_rule()?)

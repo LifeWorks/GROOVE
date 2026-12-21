@@ -172,6 +172,21 @@ impl Simulation<'_> {
         fs::rename(tmp, dir.join(format!("restart{suffix}.dat")))
     }
 
+    fn write_rate_source(&self, out: &mut impl Write) -> io::Result<()> {
+        let m = self.model;
+        if m.body_rate_sources().next().is_some() {
+            // The writer and contact kernel can belong to different
+            // rate tables, even after a stop and reopen.
+            write!(
+                out,
+                " BR1 {} {}",
+                m.fingerprint,
+                self.sites.prior_rates.unwrap_or(m.fingerprint)
+            )?;
+        }
+        Ok(())
+    }
+
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
         // C++ leaves numComplexs at the original count even after births.
@@ -230,9 +245,10 @@ impl Simulation<'_> {
             )?;
             // C++ has no field for the v11 addition clock. Preserve it
             // alongside the writer identity in the unused geometry tail.
-            if m.rod_assembly() && m.before_add.is_some() {
+            if m.last_rod_parent().is_some() {
                 write!(out, " SA1 {} {}", m.fingerprint, self.sites.added_at)?;
             }
+            self.write_rate_source(out)?;
             writeln!(out)?;
             // Assembly execution supplies the cell width below.
             m.implicit.as_ref().map_or(0., |surface| {
@@ -271,16 +287,7 @@ impl Simulation<'_> {
                 }
                 write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
             }
-            if m.body_rate_sources().next().is_some() {
-                // A stop and a reopen can leave the reaction table unchanged.
-                // The serial reader ignores the extra bulk geometry fields.
-                write!(
-                    out,
-                    " BR1 {} {}",
-                    m.fingerprint,
-                    self.sites.prior_rates.unwrap_or(m.fingerprint)
-                )?;
-            }
+            self.write_rate_source(out)?;
             if let Some(c) = &m.compartment {
                 let site = &m.templates[0].sites[c.site].name;
                 write!(

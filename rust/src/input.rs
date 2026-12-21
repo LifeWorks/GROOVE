@@ -910,14 +910,46 @@ impl Model {
     // same number of templates. A contact can survive several edits and adds.
     pub(crate) fn body_rate_sources(&self) -> impl Iterator<Item = &Self> {
         std::iter::successors(Some(self), |m| m.before_add.as_deref()).filter_map(|m| {
-            m.before_add
-                .as_deref()
-                .filter(|p| p.templates.len() == m.templates.len() && m.fixed_bulk_assembly())
+            m.before_add.as_deref().filter(|p| {
+                p.templates.len() == m.templates.len()
+                    && (m.fixed_bulk_assembly() || m.rod_assembly())
+            })
         })
     }
 
     fn change_body_rates(self, rows: &mut [Reaction], extra: Document, raw: &str) -> Result<Self> {
         Self::replace_rates(rows, extra.reactions)?;
+        let (rules, assembly) = if self.rod_assembly() {
+            let compiled = crate::site_rules::Assembly::localization(
+                rows.to_vec(),
+                &self.templates,
+                self.dt,
+                self.size,
+                self.radius.is_some(),
+            )?;
+            (Rules::default(), compiled)
+        } else {
+            self.updated_bulk_bodies(rows)?
+        };
+        let mut bytes = b"nerdss-body-rates-v1".to_vec();
+        bytes.extend_from_slice(&self.fingerprint.to_le_bytes());
+        bytes.extend_from_slice(raw.as_bytes());
+        let n = self.n;
+        let templates = self.templates.clone();
+        let transition_write = self.transition_write;
+        let mut model = Self::extended(self, n, templates, rules, Some(assembly), checksum(&bytes));
+        model.transition_write = transition_write;
+        if extra.parameters.is_empty() {
+            Ok(model)
+        } else {
+            model.apply_schedule(extra.parameters)
+        }
+    }
+
+    fn updated_bulk_bodies(
+        &self,
+        rows: &[Reaction],
+    ) -> Result<(Rules, crate::site_rules::Assembly)> {
         let prior = self.assembly.as_ref().unwrap();
         let volume = match self.radius {
             Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
@@ -935,19 +967,7 @@ impl Model {
             prior.max_move,
             labels,
         )?;
-        let mut bytes = b"nerdss-body-rates-v1".to_vec();
-        bytes.extend_from_slice(&self.fingerprint.to_le_bytes());
-        bytes.extend_from_slice(raw.as_bytes());
-        let n = self.n;
-        let templates = self.templates.clone();
-        let transition_write = self.transition_write;
-        let mut model = Self::extended(self, n, templates, rules, Some(assembly), checksum(&bytes));
-        model.transition_write = transition_write;
-        if extra.parameters.is_empty() {
-            Ok(model)
-        } else {
-            model.apply_schedule(extra.parameters)
-        }
+        Ok((rules, assembly))
     }
 
     fn change_pair_rates(
@@ -1008,7 +1028,7 @@ impl Model {
                 }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
-            } else if model.fixed_bulk_assembly() {
+            } else if model.fixed_bulk_assembly() || model.rod_assembly() {
                 model.change_body_rates(&mut rows, extra, &raw)?
             } else {
                 model.change_pair_rates(&mut rows, extra, &raw)?
@@ -1899,6 +1919,15 @@ impl Model {
     pub(crate) fn fixed_two_site_bulk(&self) -> bool {
         self.fixed_bulk_assembly() && self.templates.iter().all(|t| t.sites.len() == 2)
     }
+    // Rate files keep the same number of templates. Only species
+    // additions reset the placement clock used by the serial diagnostic.
+    pub(crate) fn last_rod_parent(&self) -> Option<&Self> {
+        if !self.rod_assembly() {
+            return None;
+        }
+        std::iter::successors(self.before_add.as_deref(), |m| m.before_add.as_deref())
+            .find(|p| p.templates.len() < self.templates.len())
+    }
     pub(crate) fn rod_assembly(&self) -> bool {
         self.reservoir().is_some()
             && !self.two_sources()
@@ -2026,14 +2055,14 @@ impl Model {
     /// Reproduce serial restart placement (x=0 in boxes) and random draw reuse for
     /// comparison. Keep this disabled for ordinary simulations.
     pub fn with_serial_add(mut self) -> Result<Self> {
-        if self.before_add.is_none() || self.reservoir().is_none() {
+        if self.last_rod_parent().is_none() {
             return Err("--serial-add requires a surface species addition".into());
         }
         if !self.serial_add {
             if self
                 .before_add
                 .as_deref()
-                .is_some_and(|p| p.before_add.is_some())
+                .is_some_and(|p| p.last_rod_parent().is_some())
             {
                 self.before_add =
                     Some(Box::new(self.before_add.take().unwrap().with_serial_add()?));

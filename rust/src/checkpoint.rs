@@ -280,7 +280,7 @@ impl<'a> Simulation<'a> {
                 38
             }
         } else if self.model.uses_assembly() {
-            if self.model.before_add.is_some() && self.model.reservoir().is_some() {
+            if self.model.last_rod_parent().is_some() {
                 writeln!(body, "{}", self.sites.added_at).unwrap();
             }
             if self.model.bulk_population() {
@@ -340,8 +340,12 @@ impl<'a> Simulation<'a> {
             }
             self.write_transition_state(&mut body);
             if self.sites.prior_rates.is_some() {
-                39
-            } else if self.model.before_add.is_some() && self.model.reservoir().is_some() {
+                if self.model.rod_assembly() {
+                    40
+                } else {
+                    39
+                }
+            } else if self.model.last_rod_parent().is_some() {
                 11
             } else if self.model.rules.body_sink.is_some() {
                 writeln!(body, "{}", self.sites.monomers.len()).unwrap();
@@ -433,7 +437,7 @@ impl<'a> Simulation<'a> {
         let old = self.population();
         let writer = self.model.fingerprint;
         self.model = model;
-        if first == model.templates.len() && model.fixed_bulk_assembly() {
+        if first == model.templates.len() && (model.fixed_bulk_assembly() || model.rod_assembly()) {
             // A rate update neither places particles nor advances clocks.
             // Retire a disabled channel now, even if another file enables it.
             let rule = model.assembly.as_ref().unwrap();
@@ -527,7 +531,11 @@ impl<'a> Simulation<'a> {
             if model.reservoir().is_some()
                 && matches!(
                     version,
-                    "NERDSS-RS 8" | "NERDSS-RS 22" | "NERDSS-RS 10" | "NERDSS-RS 11"
+                    "NERDSS-RS 8"
+                        | "NERDSS-RS 22"
+                        | "NERDSS-RS 10"
+                        | "NERDSS-RS 11"
+                        | "NERDSS-RS 40"
                 )
                 && body.split_whitespace().next().and_then(|s| s.parse().ok())
                     != Some(model.fingerprint)
@@ -562,12 +570,20 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
-        let pending_body_rates = version == "NERDSS-RS 39";
+        let pending_body_rates = matches!(version, "NERDSS-RS 39" | "NERDSS-RS 40");
         let version = if pending_body_rates {
-            if model.body_rate_sources().next().is_none() {
-                return Err("missing rigid rate updates".into());
+            if model.body_rate_sources().next().is_none()
+                || (version == "NERDSS-RS 40") != model.rod_assembly()
+            {
+                return Err("missing or incompatible rigid rate updates".into());
             }
-            if model.wide_sites() {
+            if model.rod_assembly() {
+                if model.last_rod_parent().is_some() {
+                    "NERDSS-RS 11"
+                } else {
+                    "NERDSS-RS 10"
+                }
+            } else if model.wide_sites() {
                 "NERDSS-RS 7"
             } else if model.records_transitions() {
                 "NERDSS-RS 6"
@@ -682,9 +698,7 @@ impl<'a> Simulation<'a> {
         }
         let version = if updated { "NERDSS-RS 4" } else { version };
         // v11 extends the v10 payload with the iteration of the addition.
-        if (version == "NERDSS-RS 11")
-            != (model.before_add.is_some() && model.reservoir().is_some())
-        {
+        if (version == "NERDSS-RS 11") != model.last_rod_parent().is_some() {
             return Err("checkpoint and add file disagree".into());
         }
         let version = if version == "NERDSS-RS 11" {
@@ -1036,11 +1050,7 @@ impl<'a> Simulation<'a> {
             }
         }
         if let Some(rule) = &model.assembly {
-            if let Some(base) = model
-                .before_add
-                .as_ref()
-                .filter(|_| model.reservoir().is_some())
-            {
+            if let Some(base) = model.last_rod_parent() {
                 sim.sites.added_at = tokens.get()?;
                 if sim.sites.added_at > iteration || sim.sites.added_at > base.last_iteration() {
                     return Err("invalid addition iteration".into());

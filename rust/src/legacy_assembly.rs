@@ -1148,26 +1148,6 @@ pub(super) fn import<'a, 'b>(
     // numComplexs and the template declaration retain their initial
     // values after creation. Unit, slot and live template counts grow.
     let raw = parameter("implicitLipidsParams")?;
-    let (raw, added_at) = if let Some((geometry, tail)) = raw.split_once(" SA1 ") {
-        let parent = model
-            .before_add
-            .as_deref()
-            .filter(|_| model.rod_assembly())
-            .ok_or("unexpected SA1 addition clock")?;
-        let [writer, step] = Rows(tail.lines()).fields()?;
-        let at = step.parse::<u64>().map_err(|_| "invalid SA1 clock")?;
-        if writer.parse::<u64>().ok() != Some(model.fingerprint)
-            || at > iteration
-            || at > parent.last_iteration()
-        {
-            return Err("incompatible SA1 writer or addition step".into());
-        }
-        (geometry, at)
-    } else if model.rod_assembly() && model.before_add.is_some() {
-        return Err("surface addition requires SA1 metadata or the original parent".into());
-    } else {
-        (raw, 0)
-    };
     let (raw, contact_source) = if let Some((geometry, tail)) = raw.split_once(" BR1 ") {
         if model.body_rate_sources().next().is_none() {
             return Err("unexpected BR1 writer".into());
@@ -1183,6 +1163,24 @@ pub(super) fn import<'a, 'b>(
         )
     } else {
         (raw, None)
+    };
+    let (raw, added_at) = if let Some((geometry, tail)) = raw.split_once(" SA1 ") {
+        let parent = model
+            .last_rod_parent()
+            .ok_or("unexpected SA1 addition clock")?;
+        let [writer, step] = Rows(tail.lines()).fields()?;
+        let at = step.parse::<u64>().map_err(|_| "invalid SA1 clock")?;
+        if writer.parse::<u64>().ok() != Some(model.fingerprint)
+            || at > iteration
+            || at > parent.last_iteration()
+        {
+            return Err("incompatible SA1 writer or addition step".into());
+        }
+        (geometry, at)
+    } else if model.last_rod_parent().is_some() {
+        return Err("surface addition requires SA1 metadata or the original parent".into());
+    } else {
+        (raw, 0)
     };
     let (raw, metadata) = if let Some((geometry, tail)) = raw.split_once(" RX1 ") {
         if !model.bulk_population() {

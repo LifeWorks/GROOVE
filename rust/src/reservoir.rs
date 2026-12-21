@@ -111,7 +111,10 @@ impl Reservoir {
                     return Err("side anchor would leave the box".into());
                 }
             }
-            if (!side_anchor && !multi && shift < t[0].sites[0].offset[2])
+            // A disabled two-site anchor never attempts capture. A rod
+            // already held at the old height can still dissociate.
+            let inactive = rate == 0. && t[kind].sites.len() == 2;
+            if (!inactive && !side_anchor && !multi && shift < t[0].sites[0].offset[2])
                 || 2. * (shift + leg) >= size[2]
             {
                 return Err("insufficient clearance at implicit surface".into());
@@ -285,6 +288,9 @@ impl<'a> Simulation<'a> {
     pub(crate) fn extend_surface(mut self, model: &'a crate::Model) -> Result<Self> {
         if self.iteration > model.last_iteration() {
             return Err("add duration precedes checkpoint".into());
+        }
+        if model.templates.len() == self.model.templates.len() {
+            return self.extend_bulk(model);
         }
         let rules = model.assembly.as_ref().ok_or("missing added rules")?;
         let old = self.population();
@@ -832,11 +838,21 @@ impl Simulation<'_> {
             return (target - 1e-6..=target + 0.010001).contains(&height)
                 && distance(p.offsets[site], [0., 0., -length]) <= 1e-7;
         }
-        plane
-            .contacts
-            .iter()
-            .flatten()
-            .any(|c| valid_height(height, c.shift, offset))
+        // A rate change updates the next capture and release kernels
+        // without moving a previously attached rigid group.
+        let valid = |surface: &Reservoir| {
+            surface
+                .contacts
+                .iter()
+                .flatten()
+                .any(|c| c.rate > 0. && valid_height(height, c.shift, offset))
+        };
+        (valid(plane)
+            || self
+                .model
+                .body_rate_sources()
+                .filter_map(|m| m.reservoir())
+                .any(valid))
             && distance(
                 p.offsets[site],
                 self.model.templates[p.kind].sites[site].offset,
