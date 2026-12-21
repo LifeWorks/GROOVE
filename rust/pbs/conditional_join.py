@@ -107,7 +107,8 @@ with (root/(suite+".tsv")).open("w") as table:
     cases = list(product(("box","sphere"),widths,(123,17),("1","100","1e4","1e7"))) if history else list(product(("box","sphere"),widths,(123,17,1,832)))
     for key in cases:
         row = run(*key)
-        writer.writerow([*key,*row])
+        assert len(row) == (12 if history else 10)
+        writer.writerow([*key[:3],*row])
         print(*key,*row)
         table.flush()
         passed += row[0]=="same"

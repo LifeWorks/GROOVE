@@ -475,10 +475,41 @@ fn conditional_release_uses_first_rate_and_keeps_each_reverse_record() {
 
 #[test]
 fn conditional_joins_preserve_the_earlier_encounter_in_mixed_groups_and_spheres() {
+    check_survivors(include_str!("../fixtures/trimers/conditional-join.inp"));
+}
+
+#[test]
+fn unconditional_joins_retain_the_other_encounter_at_its_old_mobility() {
+    let initial = include_str!("../fixtures/trimers/conditional-join.inp");
+    let (prefix, _) = initial.split_once("#Trimer reactions").unwrap();
+    let mut formulas = [
+        "A(a1) + B(b2) <-> A(a1!1).B(b2!1)",
+        "A(a2) + C(c1) <-> A(a2!1).C(c1!1)",
+        "C(c2) + B(b1) <-> C(c2!1).B(b1!1)",
+    ]
+    .into_iter();
+    let mut text = prefix
+        .lines()
+        .map(|line| {
+            if line.contains("<->") {
+                formulas.next().unwrap()
+            } else {
+                line
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        .replacen("onRate3Dka = 1\n", "onRate3Dka = 1e4\n", 1);
+    assert_eq!(formulas.next(), None);
+    text.push_str("\nend reactions\n");
+    check_survivors(&text);
+}
+
+fn check_survivors(input: &str) {
     for sphere in [false, true] {
         for extra in ["", "A", "BC", "ABC"] {
             let tmp = Temp::case("trimer");
-            let mut text = include_str!("../fixtures/trimers/conditional-join.inp").to_owned();
+            let mut text = input.to_owned();
             if sphere {
                 text = text.replace(
                     "WaterBox = [118.41,118.41,118.41]",

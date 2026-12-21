@@ -257,9 +257,9 @@ impl Simulation<'_> {
 
     fn join_candidates(&self, key: Key) -> Option<Vec<(f64, f64)>> {
         let product = self.model.assembly.as_ref()?.lookup(self, key)?;
-        if !(self.model.two_site_box() || self.model.fixed_bulk_assembly() && product.conditional())
-            || key.iter().any(|&e| self.partner(e).is_some())
-        {
+        // Even an unconditional contact can survive a change of mobility
+        // after another product formed at a different site (#172).
+        if !self.model.fixed_bulk_assembly() || key.iter().any(|&e| self.partner(e).is_some()) {
             return None;
         }
         let graph = &self.complexes;
