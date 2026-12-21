@@ -30,6 +30,10 @@ pub(crate) fn decimal(x: f64) -> String {
 }
 
 impl crate::Model {
+    pub(crate) fn archive_due(&self, step: u64, start: u64) -> bool {
+        step > start && step.is_multiple_of(self.checkpoint.unwrap_or((self.n / 10).max(1)))
+    }
+
     pub(crate) fn header(&self, out: &mut impl Write) -> io::Result<()> {
         write!(out, "Time (s)")?;
         for t in &self.templates {
@@ -446,8 +450,7 @@ impl Simulation<'_> {
             {
                 self.write_bonded(&dir.join("COMPLEXES")).map_err(io_err)?;
             }
-            let archive = i > start
-                && i.is_multiple_of(self.model.checkpoint.unwrap_or((self.model.n / 10).max(1)));
+            let archive = self.model.archive_due(i, start);
             if archive && self.model.rng_write && !export_cpp {
                 self.rng
                     .save_gsl(&dir.join("RESTARTS"), &format!("rng_state{i}"))

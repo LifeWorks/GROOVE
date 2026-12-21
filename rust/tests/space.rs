@@ -506,3 +506,28 @@ fn local_output_counts_only_owned_points_including_empty_partitions() {
     assert_eq!(read("four/PDB/0_0.cif").matches("ATOM ").count(), 0);
     assert!(!dir.0.join("four/PDB/0_2.cif").exists());
 }
+
+#[test]
+fn local_output_archives_keyed_streams_on_the_default_schedule() {
+    use std::fs;
+    let dir = common::Temp::case("pair");
+    fs::copy("tests/fixtures/pair/distributed_many.inp", dir.input()).unwrap();
+    dir.replace(
+        "short.inp",
+        "timeWrite = 1",
+        "timeWrite = 4\n    RNGwrite = true",
+    );
+    run_owner_output(&dir, "keys", 4, false);
+    let folder = dir.0.join("keys");
+    for t in [3, 5] {
+        let path = folder.join(format!("restart-{t}/manifest"));
+        assert!(path.is_file(), "missing stream archive at step {t}");
+        let data = fs::read_to_string(path).unwrap();
+        assert!(data
+            .lines()
+            .next()
+            .unwrap()
+            .ends_with(&format!(" {t} 17 4")));
+        assert_eq!(data.lines().count(), 5);
+    }
+}

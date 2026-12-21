@@ -582,13 +582,12 @@ impl Dynamics<'_> {
                 e.migrated_dimers
             )
             .map_err(|e| e.to_string())?;
+            // The manifest and shards contain all keys for the next step.
+            // Coincident restart and stream schedules publish one checkpoint.
             if t == end
-                || (t > first
-                    && (t.is_multiple_of(self.model.restart_write)
-                        || self
-                            .model
-                            .checkpoint
-                            .is_some_and(|period| t.is_multiple_of(period))))
+                || (t > first && t.is_multiple_of(self.model.restart_write))
+                || ((self.model.rng_write || self.model.checkpoint.is_some())
+                    && self.model.archive_due(t, first))
             {
                 outputs
                     .flush()
