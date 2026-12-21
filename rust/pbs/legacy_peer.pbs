@@ -22,10 +22,10 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/legacy_peer.cpp rust/tests/fixtures/mpi_wire rust/pbs/legacy_peer.pbs |
     tar -xf - -C "$run/source"
-git archive 8159fc9 include |tar -xf - -C "$run/source"
+git archive 8159fc9 include src/classes/class_Coord.cpp |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-mpic++ -std=c++17 -O2 -Dmpi_ -Iinclude $(gsl-config --cflags) rust/tests/legacy_peer.cpp -o "$run/peer"
+mpic++ -std=c++17 -O2 -Dmpi_ -Iinclude $(gsl-config --cflags) rust/tests/legacy_peer.cpp src/classes/class_Coord.cpp -o "$run/peer"
 cargo build -j2 --offline --locked --manifest-path rust/mpi/Cargo.toml --example legacy_peer
 printf 'ranks\tpeer\tstep\tmolecules\tcomplexes\tbytes\n' >"$run/peer.tsv"
 for n in 1 2 3;do
