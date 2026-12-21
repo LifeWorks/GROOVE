@@ -187,8 +187,10 @@ the [dynamic population protocol](reports/9dx/protocol.md) frozen in
 and reproduced the 20 contact intervals. [9dy](reports/9dy/README.md)
 removed 29,670 messages in the population controls. [9dz](reports/9dz/README.md)
 checks schedules and ordered distributed rate edits in 360 segments.
-Next verify multiple point additions before and after rate changes
-and the inactive reverse direction in #159 and #160. Retain the
+[9ea](reports/9ea/README.md) checks 288 spatial continuations with
+multiple additions (#159). [9eb](reports/9eb/README.md) verifies 200
+native sequences and 600 deterministic parallel segments (#160).
+Next check retirement across a disable and re-enable pair (#161). Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

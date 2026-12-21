@@ -450,6 +450,16 @@ the last completed update. Repeated edits without motion preserve its
 survival probabilities. Turning off a reverse contact direction retires
 its free encounters. See the [ordered checks](../reports/9dz/README.md).
 
+For [point additions](../reports/9ea/README.md), give the complete ordered
+list of earlier additions and rate edits before any new files. The
+checkpoint must match a prefix of that list. NRDM6 and NRDS v6 include
+the history rate identity, the batch count and the first ID of each
+batch. A batch is placed at the saved step, in stable ID order for
+conflicts. The owners check simultaneous proposals and prior particles,
+including bound sites. Later births may leave gaps between batches. The
+new owner receives the final position, and new observation labels start
+at zero. A larger interaction range also changes the halo.
+
 Each scheduled checkpoint and final frame writes shards, including
 empty partitions. For fixed populations, stateless models retain NRDS
 v1 and NRDM1. A fixed population declaring site states uses NRDS v2 and

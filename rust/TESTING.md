@@ -4263,3 +4263,25 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",CONTINUATION=1 rust/pbs/domain_
 python3 -B rust/reports/9dz/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dz rust/pbs/archive_checks.pbs
 ```
+
+### Ordered additions and contact retirement
+
+[9ea](reports/9ea/README.md) validates point batches against existing
+groups, independently replays each draw and checks all output types.
+[9eb](reports/9eb/README.md) includes ordered disabling of the reverse
+direction with one or two added templates. Its first job uses 317146
+and 317163 from [9dc](reports/9dc/README.md). After it succeeds, use its
+full PBS ID in the second submission. Choose the queue at each submission.
+
+```bash
+rev=a255e9a386a2a29a5535e0659062f39a8d65ede0
+driver=510b9a02467d0960f452772d12e570cf8095241d
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",CONTINUATION=2 rust/pbs/domain_coupled.pbs
+rev=a1bed475c828570238b818ebeb93f1879f7051cb
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/contact_edits.pbs
+serial=317393.bcm11
+qsub -q "$Q" -v REVISION="$rev",SERIAL_JOB="$serial" rust/pbs/contact_edits.pbs
+python3 -B rust/reports/9ea/check.py
+python3 -B rust/reports/9eb/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ea+9eb rust/pbs/archive_checks.pbs
+```
