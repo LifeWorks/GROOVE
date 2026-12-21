@@ -207,7 +207,10 @@ contacts at 120 competing joins and no-join controls (#171, #172).
 in 196 cases with selective retirement and serial provenance (#173, #174).
 [9ek](reports/9ek/README.md) checks 48 interleaved changes with
 spectator binding, wall reflection and external exclusion (#175–177).
-Next add further rod types to a shared finite implicit surface.
+[9el](reports/9el/README.md) checks 72 sequences of three additions to
+a finite implicit surface and 24 fresh serial controls. Next verify
+serial imports from the original surface and intermediate additions
+and continuations of the expanded models in C++.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

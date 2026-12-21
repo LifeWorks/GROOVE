@@ -94,7 +94,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported bulk points and fixed rigid assemblies. A surface model supports one rod addition with schedules. Validate with `--check`. |
+| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported bulk points and fixed rigid assemblies. A finite implicit surface accepts one rod type per file and repeated files in chronological order. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
@@ -726,7 +726,7 @@ For the explicit surface, list two soluble types followed by the planar type. Ea
 
 A component with one or more planar members diffuses laterally. The number of anchored reactants selects the bulk, half-space or planar encounter kernel and the corresponding event class. Optional length3Dto2D is a positive conversion length in nm and defaults to twice sigma. Divide the volume rate by this length for planar encounters, including a second attachment to an implicit surface. Purely bulk motion is independent of the conversion length. At an undefined azimuth the projection uses the clockwise branch. Checkpoint v9 preserves site ranks of different widths, the graph, event totals and the surviving encounter weights. Compare short traces before using new geometries. The explicit family has short-run evidence for the three validation inputs and the equal-mobility case in `sample_inputs/membrane_rev_localization/SmallBox/SlowDsol`. The explicit surface may diffuse as fast as the soluble particles. The shared two-type implicit model requires a slower surface. Rare combinations of reorientation, boundary crossings and multiple competing contacts can diverge from serial C++.
 
-For the implicit form, declare the shared surface first, followed by the two soluble types. Declare one soluble pair and one attachment for each rod. Write the first soluble type on the left of the pair rule and the surface last in each attachment. The three rules may appear in any order. Either rod may list its downward-facing anchor first or last. The copy-number table follows the declared site and rule order, and the bond log uses the corresponding zero-based site indices. Only the rods appear in the trajectory. The first copy-number column after time gives free surface sites. Each attachment consumes one. An attached dimer can occupy two sites. The explicit graph stores the soluble bond. V10 additionally stores the occupancy flags and validates the contact pose and event counts on restore.
+For the implicit form, declare the shared surface first, followed by two or more soluble types. Each rod must have one attachment and at least one soluble partner. Use each distinct pair once and put the surface last in each attachment. The rules may appear in any order. Each rod may list its downward-facing anchor first or last. The copy-number table follows the declared site and rule order, and the bond log uses the corresponding zero-based site indices. Only the rods appear in the trajectory. The first copy-number column after time gives free surface sites. Each attachment consumes one. An attached dimer can occupy two sites. The explicit graph stores the soluble bond. V10 additionally stores the occupancy flags and validates the contact pose and event counts on restore.
 
 ```bash
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/parms.inp --check
@@ -772,7 +772,7 @@ exe=target/debug/nerdss-rs
 
 The first restart reads the original v4 checkpoint. Existing bonds retain their partners and use the new off rate. For surviving unbound encounters the first update uses the previous survival probability with the new rate. Supply rate files in chronological order. For example, resume the changed run above with `-a "$work/pair-release.add" -a "$work/second.add"`. Each file replaces only the listed reaction rates. Keep previous files unchanged and repeat the complete list on subsequent restarts. A v13 snapshot identifies the ordered inputs and the rates needed to reconstruct any pending encounter, even if several changes were saved at the same iteration. The original v4 or a v13 from a matching prefix is accepted with the same neighbor mode. The C++ format identifies complete reaction lists, without the native provenance.
 
-Parameter-only schedules leave the model identity unchanged. They can precede or follow a supported surface addition. A surface extension can occur once. Later parameters replace earlier values for the same key.
+Parameter-only schedules leave the model identity unchanged. They can precede, separate or follow surface additions. Later parameters replace earlier values for the same key.
 
 For serial imports use the same `-a` together with `--import-cpp` and the matching `--cpp-rng`. The serialized reactions must agree as a set with the original or updated model. On PBS supply INPUT, ADD, IMPORT_CPP and CPP_RNG. The inventory identifies reactions-only files even when their original model is outside the supported runtime.
 
@@ -832,9 +832,17 @@ the first new type move before adding the next. An intact partner
 can bind as another member dissociates. Wider templates use the same
 joint box reflection and external-site exclusion as two-site bodies.
 
-## Add one rod type on restart
+## Add rod types on restart
 
-Use a base model with an implicit membrane and one two-site rod type in a reflecting box or sphere. Both intrinsic rates and a paired onRate3DMacro and offRateMacro are supported for this two-site attachment. The add file supplies a new final nItr, one additional rod type and the soluble pair and new attachment rules in either order. Resolve each .mol beside the declaring input. The two rod types must have the same mobility, length and zero rotational diffusion. The existing product retains its output column before the new products. Arbitrary rule edits remain unsupported.
+Start with one or more two-site rod types and a shared implicit membrane
+in a reflecting box or sphere. Each addition supplies a new rod type,
+its attachment and at least one distinct soluble pairing with an existing
+type. Use equal contact radii, equal rod lengths and mobilities and zero
+rotational diffusion. Each .mol belongs beside the file introducing it.
+The upper tip can compete for several partners. The opposite tip binds
+one membrane site. Intrinsic rates and paired onRate3DMacro and offRateMacro
+are supported. Existing products keep their relative order. A schedule
+can change nItr or the output intervals in the same file.
 
 ```bash
 exe=target/debug/nerdss-rs
@@ -850,7 +858,18 @@ cp rust/tests/fixtures/add/occupied-after.inp "$work/add.inp"
 cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
 ```
 
-At the first addition, a v8 or v22 checkpoint supplies the original particles, occupancy, iteration, counters and stream. New particles receive fresh IDs and random positions throughout the container. The original particles stay fixed during placement. Subsequent v11 snapshots store the addition iteration alongside the v10 state. Repeat both input paths on continuation. The combined fingerprint prevents applying the addition twice or changing the files afterward. For PBS use ADD with INPUT, RESTART and UNTIL in run.pbs.
+A single-type parent supplies v8 or v22. A fresh multi-type parent
+supplies v10. Later v11 snapshots also record the latest addition step.
+New particles receive fresh IDs. Only new particles move during placement.
+Pass the same list of additions on continuation, followed by any new
+files. For PBS, set ADD_LIST to a text file containing one path per line.
+For example, add C to the B checkpoint above and let it compete for B.
+
+```bash
+sed 's/Name    = B/Name    = C/' "$work/B.mol" > "$work/C.mol"
+sed -e 's/B : 1/C : 1/' -e 's/B(/C(/g' -e 's/A(a/B(b/g' -e 's/nItr = 21/nItr = 31/' "$work/add.inp" > "$work/second.inp"
+"$exe" -f "$work/base.inp" -r "$work/middle/restart.rsdat" -a "$work/add.inp" -a "$work/second.inp" --out "$work/three"
+```
 
 Use `--serial-add` only to compare a short run to the serial C++ restart behavior. It resets the random stream after placement and emulates the observed extra draws. Only the box comparison places added centers at x = 0. This produces correlated placement and motion. Repeat the flag for continuation. The default stream advances through placement. The compatibility mode has limited evidence for other models and later interactions.
 

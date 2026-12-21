@@ -4440,3 +4440,22 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ek rust/pbs/archive_che
 Check both return columns and both checkpoint digests. The archive
 compares the saved runs before and after each correction, including
 the slot-4 site separation and the two step-9 cancellations.
+
+## Repeated surface additions
+
+Run the [9el grid](reports/9el/README.md) with the two serial reference
+jobs. The fresh control starts four types together. The native control
+compares three successive cuts with a direct addition at step 3, then
+checks the separate schedule with additions at steps 3, 5 and 7.
+
+```bash
+cargo test --offline --locked -j1 --test surface_add -- --test-threads=1
+rev=e73b2c8a39a42f13ac9d9543c216cdfea15bd9da
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=surface_sequence rust/pbs/site_switch.pbs
+python3 -B rust/reports/9el/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9el rust/pbs/archive_checks.pbs
+```
+
+Compare both surface tables and their checkpoint digests. Six of the
+eight near-surface starting conditions are bound at step 3. The two
+others remain useful free controls.
