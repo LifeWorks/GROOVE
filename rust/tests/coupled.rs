@@ -7988,6 +7988,82 @@ mod compartment {
     }
 
     #[test]
+    fn compartment_reinitializes_spectators_only_at_transmission() {
+        for (origin, start, x, crossing) in [("clat", 0, -405., 2), ("inr", 1, -399., 1)] {
+            let tmp = prepare("pair1_held");
+            for name in ["clat", "inr"] {
+                let path = tmp.0.join(format!("{name}.mol"));
+                fs::write(
+                    &path,
+                    fs::read_to_string(&path).unwrap() + "\nstate = td1~U~P\nstate = td2~B~A\n",
+                )
+                .unwrap();
+            }
+            let (on, off) = if start == 0 {
+                (10000000, 0)
+            } else {
+                (0, 10000000)
+            };
+            let input = fs::read_to_string(tmp.input())
+                .unwrap()
+                .replace("inr : 2", "inr : 0")
+                .replace(
+                    &format!("{origin} : 0"),
+                    &format!("{origin} : 1(td1~P,td2~A)"),
+                )
+                .replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.09")
+                .replacen("onRate3Dka = 0.0", &format!("onRate3Dka = {on}"), 1)
+                .replacen("offRatekb = 50.0", &format!("offRatekb = {off}"), 1);
+            fs::write(tmp.input(), input).unwrap();
+            let coords = tmp.0.join("coords");
+            fs::write(
+                &coords,
+                format!("ATOM      1 COM  {origin:<4}    1    {x:8.3}   0.000   0.000\n"),
+            )
+            .unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(&model, 832, &coords).unwrap();
+            for i in 0..=3 {
+                let dir = tmp.0.join(format!("frame-{i}"));
+                sim.run_to_with_cpp(i, &dir).unwrap();
+                let state = sim.snapshot();
+                let row = state
+                    .lines()
+                    .nth(3)
+                    .unwrap()
+                    .split_whitespace()
+                    .collect::<Vec<_>>();
+                assert_eq!(
+                    row[1].parse::<usize>().unwrap(),
+                    start ^ usize::from(i >= crossing)
+                );
+                let expected = if i < crossing { ["1", "1"] } else { ["0", "0"] };
+                assert_eq!(row[row.len() - 4..row.len() - 2], expected);
+                let serial = dir.join("restart.dat");
+                let text = fs::read_to_string(&serial).unwrap();
+                assert!(text.contains("td2 5 4\n") && text.contains("td2 14 4\n"));
+                let copy = Simulation::import_cpp_with_rng(&model, &serial, dir.join("rng_state"))
+                    .unwrap();
+                let imported = copy.snapshot();
+                let other = imported
+                    .lines()
+                    .nth(3)
+                    .unwrap()
+                    .split_whitespace()
+                    .collect::<Vec<_>>();
+                assert_eq!(other[1], row[1]);
+                assert_eq!(other[other.len() - 7..], row[row.len() - 7..]);
+                assert_eq!(
+                    Simulation::restore(&model, dir.join("restart.rsdat"))
+                        .unwrap()
+                        .snapshot(),
+                    state
+                );
+            }
+        }
+    }
+
+    #[test]
     fn transfer_and_restore_both_directions() {
         for (case, from) in [("outside3", 0), ("inside3", 1)] {
             let tmp = prepare(case);

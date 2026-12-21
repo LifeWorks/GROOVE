@@ -144,6 +144,9 @@ impl Simulation<'_> {
         };
         let mut next = p.clone();
         next.kind = 1 - p.kind;
+        // Transfer creates the destination species. An unqualified
+        // destination site starts at the first state of its own template.
+        next.states.fill(0);
         next.center = center;
         next.offsets = self.model.templates[next.kind]
             .sites

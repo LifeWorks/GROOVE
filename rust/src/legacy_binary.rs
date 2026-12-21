@@ -162,7 +162,7 @@ impl Rule<'_> {
                             out,
                             "{kind}\n{} {} {rel}\n\0 0",
                             s.name,
-                            model.assembly_offset(kind) + rel
+                            t.serial_site_base(model.assembly_offset(kind), rel)
                         )
                         .unwrap();
                     }
