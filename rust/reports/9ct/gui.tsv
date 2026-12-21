@@ -1,0 +1,4 @@
+case	molecules	step	pdb_atoms	split
+box	12	10	24	same
+sphere	12	10	24	same
+first	12	-	-	export-only

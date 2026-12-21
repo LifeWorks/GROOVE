@@ -8,8 +8,9 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Current execution order
 
-[9cr](reports/9cr/README.md) reruns the P7–P11 point controls together
-with the P0–P6 regressions on 6fcf1ea. Check [current coverage](FEATURE_MATRIX.md)
+[9ct](reports/9ct/README.md) reruns the P7–P11 point controls together
+with the P0–P6 regressions on f39e5a9. It adds GUI export and rotation checks
+after the [9cs rollback correction](reports/9cs/README.md). Check [current coverage](FEATURE_MATRIX.md)
 and the [resume record](STATUS.md) before extending a model. Retain
 the C++ defaults until the production review and release approval.
 
@@ -317,7 +318,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
 6. [9ce](reports/9ce/README.md) records a 19-job same-version regression.
    [9ch](reports/9ch/README.md), [9ci](reports/9ci/README.md), [9cj](reports/9cj/README.md),
    [9ck](reports/9ck/README.md) and [9cl](reports/9cl/README.md) cover P7–P11
-   through a 28-job regression on the supported point models. [9cr](reports/9cr/README.md) repeats these checks on 6fcf1ea with the later serial and MPI extensions. Reuse P1–P4, cycle and collision, native v23, downstream
+   through a 28-job regression on the supported point models. [9cr](reports/9cr/README.md), [9cs](reports/9cs/README.md) and [9ct](reports/9ct/README.md) repeat these checks through f39e5a9. Use the latter for free GUI exports and multi-anchor rollback. Reuse P1–P4, cycle and collision, native v23, downstream
    stitching and input evidence. Of the 13 input exceptions, five are backups,
    six need explicit arguments and two have documented blockers. Preserve
    open-edge history on exchange or require a native file.

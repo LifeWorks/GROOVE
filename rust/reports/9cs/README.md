@@ -1,6 +1,6 @@
 # 9cs · 密集簇回滚和混合半径初始化
 
-版本 `bfd3eab40e6094564267ca717044f747713ee386`。按可用 CPU 数选择 maggard 或 kevlishvili。当轮 maggard 较空闲。[36 个主作业](jobs.tsv)和[5 个补充作业](supplement.tsv)均成功。后续独立的 GUI 导出测试 316808 发现 #117，见下一阶段。
+版本 `bfd3eab40e6094564267ca717044f747713ee386`。按可用 CPU 数选择 maggard 或 kevlishvili。当轮 maggard 较空闲。[36 个主作业](jobs.tsv)和[5 个补充作业](supplement.tsv)均成功。后续独立的 GUI 导出测试 316808 发现 #117，见[9ct](../9ct/README.md)。
 
 ## #114 回滚回归
 

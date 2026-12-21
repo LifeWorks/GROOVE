@@ -64,14 +64,14 @@ def render():
         raise ValueError(f"unused assignments: {owners.keys()-used}")
     groups = Counter(v[0] for v in entries.values())
     md = ["# GROOVE 功能迁移矩阵", "",
-          "2026-12-21 · 9cr。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
+          "2026-12-21 · 9ct。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
           "同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。", "",
           f"共 {len(entries)} 个功能组。" + "，".join(f"{label} {groups[k]} 组" for k,label in LABELS.items()) + "。"
           "各组工作量差异很大，不按行数或文件数计算完成百分比。", "",
           "✅ 适用于清单所述测试范围。🟢 表示已有实现和对照，需扩展边界。🟡 仍有已知限制。🔴 需要实现或明确兼容性方案。"
           "⚪ 仅排除特定实现细节。🐛 问题独立跟踪，修复后保留原始记录。缺失项的链接是审查背景。", "",
           "## 验收记录", "",
-          "[9cr 同版复核](reports/9cr/README.md)覆盖 469 项测试、41 张表、两套离线包、输入清单和 75 组 Rayon 对照。下表保留每组的适用范围。", "",
+          "[9ct 同版复核](reports/9ct/README.md)覆盖 471 项常规测试、41 张表、两套离线包、输入清单、75 组 Rayon 对照和 GUI 导出。另有 69 项物理测试，与常规测试有重合。下表保留每组的适用范围。", "",
           "1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留 #80 的 15 个快速解离差异。[跨纤维再结合](reports/9bz/README.md)已通过 168 组对照。",
           "2. I05 [多次变速](TESTING.md#ordered-restart-changes)和[双位点追加](reports/9cd/README.md)。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。",
           "3. P01、P03 已验证[分布式竞争选择](reports/9cd/README.md)，已复核[消息量](reports/9cg/README.md)和[P7 邻居交换](reports/9ch/README.md)，另见[P8–P11 最终对照](reports/9cl/README.md)。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)、[进程间迁移](reports/9bp/README.md)和[混合进程回传](reports/9co/README.md)。",

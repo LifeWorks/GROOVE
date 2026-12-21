@@ -6,12 +6,19 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
-The [6fcf1ea regression](reports/9cr/README.md) covers 469 tests and
+The [f39e5a9 regression](reports/9ct/README.md) covers 471 tests and
 41 table comparisons, the primary and secondary input suites, both
 offline packages and a two-node scaling run. [P7–P11](PLAN.md#distributed-mpi-acceptance-criteria)
 apply to a defined point-model scope. The distributed option uses
 statistical comparisons and sharded restart files. Deterministic MPI
 continues to use the serial decision order.
+
+The [GUI export tests](DOWNSTREAM.md#gui-and-rotation-checks) cover
+free motion in boxes and spheres. With no reactions, contact settings
+do not enable assembly. A requested transition table contains zero
+entries and empty lifetime bins. Use native restart for this option.
+The box run matches the C++ reference up to its repeated final output.
+The sphere run has only a native split comparison.
 
 [Two-site population exchange](reports/9cp/README.md) requires stable
 particle identities after removal. For [independent state labels](reports/9cq/README.md)

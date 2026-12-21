@@ -381,3 +381,14 @@ predict the class-wide counters on reserialization. Normal neighborhood
 application retains the sender fields. The test uses the Rust transport
 schedule on both sides. It does not provide a shared time loop with the
 C++ executable. See [the 24 replies](../reports/9co/README.md).
+
+### Original rank restart files
+
+At `8159fc9`, src/io_mpi/write_output.cpp disables periodic rank
+restart output with `if (0)`. EXEs/nerdss_mpi.cpp writes the rank file
+during startup when loading an existing restart. The 320 neighbor messages
+from PBS 316182 exercise ownership exchange. They do not contain a complete
+periodic checkpoint for every rank. Use a Rust native checkpoint for
+deterministic MPI or the manifest and its complete shard set for
+`--distributed`. No conversion from a collection of original rank
+restart files has been validated.

@@ -33,12 +33,13 @@ pbs = run.pbs
 jobs = rows(here/"jobs.tsv")
 assert len(jobs) == len({r["job"] for r in jobs}) == 36
 assert not {r["job"] for r in jobs}.intersection(map(str,run.jobs.values()))
-if run.stage == "9cs":
-    controls = (here/"passed.txt").read_text().splitlines()
+if "physics_controls" in run.jobs:
+    physics = reports/"9cs"
+    controls = (physics/"passed.txt").read_text().splitlines()
     assert len(controls) == len(set(controls)) == 69
     dense = "assembly::cluster::tests::natural_turnover_during_rollback_and_double_cycle_release"
     assert dense in controls
-    placement = rows(here/"placement.tsv")
+    placement = rows(physics/"placement.tsv")
     assert [(r["order"],int(r["seed"])) for r in placement] == [
         (order,n) for order in ("small-A","small-R") for n in range(1,25)]
     assert all(r["same"] == "1" and r["rust_contacts"] == r["cpp_contacts"] == "0"
@@ -51,8 +52,38 @@ if run.stage == "9cs":
             d = pbs/(run.jobs[key]+".bcm11")
             log = (d/"job.log").read_text().splitlines()
             assert "Testing "+revision in log and log[-1]=="exit=0", key
-            assert (d/table).read_bytes() == (here/table).read_bytes(), key
+            assert (d/table).read_bytes() == (physics/table).read_bytes(), key
     print("69 named physics controls and 48 initial placements")
+if "consumers" in run.jobs:
+    gui = rows(here/"gui.tsv")
+    assert [(r["case"],r["molecules"],r["step"],r["pdb_atoms"],r["split"]) for r in gui] == [
+        ("box","12","10","24","same"), ("sphere","12","10","24","same"),
+        ("first","12","-","-","export-only")]
+    comparisons = rows(here/"comparison.tsv")
+    assert [r["file"] for r in comparisons] == [
+        "transition_matrix_time.dat", "copy_numbers_time.dat", "trajectory.xyz"]
+    for r, size, repeat in zip(comparisons, [159, 12, 286], [53, 1, 26]):
+        assert r["case"] == "box" and r["identical_before_repeat"] == "1"
+        assert int(r["rust_lines"]) == size and int(r["cpp_lines"]) == size + repeat
+        assert int(r["duplicate_rows"]) == repeat
+    rotation, = rows(here/"rotation.tsv")
+    assert rotation["vectors"] == "375" and 0 <= float(rotation["max_absolute_error"]) < 1e-12
+    if pbs:
+        d = pbs/(run.jobs["consumers"]+".bcm11")
+        log = (d/"job.log").read_text().splitlines()
+        assert "Testing "+revision in log and log[-1]=="exit=0"
+        assert "Driver 4d65041f3c78afa4a18e577e90f8c16650237e17" in log
+        for table in ("gui.tsv","comparison.tsv","rotation.tsv"):
+            assert (d/table).read_bytes() == (here/table).read_bytes()
+        for r in comparisons:
+            name = r["file"]
+            data = (d/"box/full"/name).read_bytes()
+            last = data.splitlines(keepends=True)[-int(r["duplicate_rows"]):]
+            assert (d/"box/DATA"/name).read_bytes() == data + b"".join(last)
+        for case in ("box","sphere"):
+            for name in ("restart.rsdat","final_coords.xyz"):
+                assert (d/case/"full"/name).read_bytes() == (d/case/"suffix"/name).read_bytes()
+    print("Two GUI continuations, template ordering, three box reference files and 375 vectors")
 if not pbs:
     sys.exit()
 root = {r["test"]: pbs/(r["job"]+".bcm11") for r in jobs}
@@ -62,7 +93,7 @@ for key,d in root.items():
     assert ("Testing "+revision in log or revision in log) and log[-1]=="exit=0",key
     if key=="functional":
         assert sum(int(line.split()[3]) for line in log if line.startswith("test result: ok."))==run.functional
-        if run.stage == "9cs":
+        if "physics_controls" in run.jobs:
             assert f"test {dense} ... ok" in log
     if key=="serial_offline":
         assert "Offline serial build and native continuation passed" in log

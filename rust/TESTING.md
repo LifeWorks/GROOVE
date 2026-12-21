@@ -3595,3 +3595,43 @@ Submit rayon.pbs at that revision. Use the suite and secondary drivers on a chec
 Compare the two inventory manifests before combining their evidence with
 archived runs. Preserve old results and record fresh timing tables and job
 IDs in a separate directory. The original clocks will not repeat.
+
+## Candidate f39e5a9
+
+Run from the checkout root. The first two commands recheck the
+[archived evidence](reports/9ct/README.md). Run the last two commands
+on the original filesystem to compare the retained PBS files as well.
+
+```bash
+python3 -B rust/reports/9cr/check.py --stage 9ct
+python3 -B rust/reports/9cr/inventory.py --stage 9ct
+python3 -B rust/tools/feature_matrix.py --check
+cargo test -j1 --offline --locked --test serial free_gui_models -- --test-threads=1
+python3 -B rust/reports/9cr/check.py --stage 9ct target/pbs
+python3 -B rust/reports/9cr/inventory.py --stage 9ct target/pbs
+```
+
+Use `--stage 9cs` to reproduce the archived bfd3eab checks. Omitting
+the stage selects 6fcf1ea. For new runs use the
+[previous workload list](#candidate-6fcf1ea) with the new solver revision.
+Check [job names](reports/9ct/jobs.tsv) and [supplemental jobs](reports/9ct/supplement.tsv).
+Compare both queues and available CPU slots before each qsub and set Q
+to the less loaded queue. Pin the input suites by checking their captured
+manifests against the selected Git tree. Recalculate timings and package
+digests for each new execution.
+
+```bash
+rev=$(git rev-parse f39e5a9)
+driver=$(git rev-parse 4d65041)
+qstat -Q maggard kevlishvili
+pbsnodes -av -F json
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/physics_controls.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11 rust/pbs/mixed_placement.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",PACKAGE_JOB=316809.bcm11,REFERENCE_JOB=316507.bcm11 rust/pbs/consumers.pbs
+```
+
+The last job requires a completed INCLUDE_MPI=1 package from the same
+solver commit, the serial reference, Xvfb, Tk, NumPy and GNU Octave.
+Substitute fresh successful job IDs if rebuilding. The GUI exports are
+run directly from a separate directory. Compare full and split native
+states, exact repeated C++ output in the box, and all 375 rotated vectors.

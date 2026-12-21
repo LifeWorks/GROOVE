@@ -17,7 +17,9 @@ Keep the original consumers available during migration. The serial Rust runner w
 | `MATLAB_functions` | Seven coordinate, rotation, time-step and plotting routines. No direct runtime file reader was identified. |
 | Nine tracked notebooks | The bimolecular and flat assembly notebooks name the global count file. The trimer and ODE examples read the histogram. Other notebooks include commands, analysis and input generation. The inventory examines code cells only. |
 
-The inventory does not establish end-to-end GUI, notebook or MATLAB compatibility. The original scripts have not been changed.
+See [GUI and rotation checks](#gui-and-rotation-checks) for the tested
+subset. The remaining GUI configurations, notebooks and MATLAB applications
+need separate validation.
 
 ## Rust data reader
 
@@ -155,3 +157,19 @@ segment field and all three shifted coordinates. It allows half a unit
 of the last printed decimal place plus 1e-9 for rounding. This validates
 the packaged commands with simulator outputs. The original notebooks,
 GUI and MATLAB routines have separate dependencies.
+
+## GUI and rotation checks
+
+The [packaged check](reports/9ct/README.md) uses the real Tk widgets in
+gui.py on a virtual display. The Dr field now defaults to three 0.1
+components. An implicit lipid must be added first. A rejected later
+addition leaves the list, selectors and exported files unchanged.
+
+[Two native runs](reports/9ct/gui.tsv) use the files as exported, one
+centered site per particle, 12 particles and no reaction. Both match
+continuous output after a native restart at step four. The final frame
+converts to 24 PDB atoms in each case. [Only the box](reports/9ct/comparison.tsv)
+has a completed C++ comparison. The implicit-first case checks file generation
+only. The Octave job checks rotations against the same Rust source as the
+package. Other GUI forms, graphics, notebooks and MATLAB itself remain
+outside this test. See [reproduction](TESTING.md#candidate-f39e5a9).
