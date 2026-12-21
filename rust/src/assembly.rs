@@ -837,7 +837,7 @@ impl Simulation<'_> {
         // reactive sites against the binding radius. Use pre-join
         // occupancy and the proposed coordinates for both tests.
         let radii =
-            (self.model.fixed_two_site_box() || self.model.compartment.is_some()).then(|| {
+            (self.model.fixed_two_site_bulk() || self.model.compartment.is_some()).then(|| {
                 self.model
                     .templates
                     .iter()
@@ -1265,7 +1265,7 @@ impl Simulation<'_> {
         // bound during this step. The new free-site search omits that
         // pair, so keep just those pre-reaction candidates for retries.
         let mut consumed = Vec::new();
-        if self.model.fixed_two_site_box() || self.model.compartment.is_some() {
+        if self.model.fixed_two_site_bulk() || self.model.compartment.is_some() {
             for (i, list) in lists.iter().enumerate() {
                 if !frozen[i] {
                     continue;

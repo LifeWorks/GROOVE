@@ -1586,6 +1586,9 @@ impl Model {
             && self.fixed_two_site_box()
     }
     pub(crate) fn fixed_two_site_box(&self) -> bool {
+        self.sphere_radius().is_none() && self.fixed_two_site_bulk()
+    }
+    pub(crate) fn fixed_two_site_bulk(&self) -> bool {
         self.templates
             .iter()
             .all(|t| t.sites.len() == 2 && !t.planar && !t.implicit)
@@ -1593,7 +1596,6 @@ impl Model {
                 .assembly
                 .as_ref()
                 .is_some_and(|a| !a.local && a.reservoir.is_none())
-            && self.sphere_radius().is_none()
             && self.compartment.is_none()
             && !self.changing_assembly()
     }

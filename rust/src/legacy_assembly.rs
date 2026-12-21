@@ -156,7 +156,9 @@ impl Model {
         let transmission = self.compartment.is_some() && layout.0 == 2;
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
-            || (self.sphere_radius().is_some() && !self.rotating_sphere())
+            || (self.sphere_radius().is_some()
+                && !self.rotating_sphere()
+                && !self.fixed_two_site_bulk())
             || (self.compartment.is_some() && !transmission)
             || self.before_add.is_some()
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
@@ -182,7 +184,7 @@ impl Model {
                     || (!self.state_plane()
                         && t.sites.iter().any(|s| {
                             !s.states.is_empty()
-                                && (!self.fixed_two_site_box()
+                                && (!self.fixed_two_site_bulk()
                                     || s.states.iter().any(|v| v.len() != 1 || !v.is_ascii()))
                         }))
             })
