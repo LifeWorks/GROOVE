@@ -168,8 +168,9 @@ including 26 joins after changing grid and worker count. [9dm](reports/9dm/READM
 retains accepted bond changes on their deciding ranks (#150). [9dn](reports/9dn/README.md)
 checks the native stream archives and bonded snapshots (#151–153).
 [9do](reports/9do/README.md) checks 96 paired full and sparse trajectories.
-Next, support independent single-site state changes on spatial owners,
-including counters, state-dependent output and changed-rank continuation.
+[9dp](reports/9dp/README.md) checks 120 independent single-site state runs,
+including counters and changed-rank continuation. Next, select distributed
+pair rules and restore encounter histories by endpoint state.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

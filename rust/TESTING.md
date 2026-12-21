@@ -4104,3 +4104,16 @@ qsub -q "$Q" -v REVISION="$rev",EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1 rust/pbs/domain
 python3 -B rust/reports/9do/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9do rust/pbs/archive_checks.pbs
 ```
+
+### Independent owner states
+
+[9dp](reports/9dp/README.md) covers mixed initial states, local
+observations, motion and state distributions at fixed population.
+
+```bash
+rev=3a2d359bf14c6903e50c23c17f5e3eeee407c77e
+driver=266f4095ea86384571cbcfa0e9319e18f7ab54af
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/domain_states.pbs
+python3 -B rust/reports/9dp/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dp rust/pbs/archive_checks.pbs
+```

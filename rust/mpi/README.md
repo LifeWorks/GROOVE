@@ -337,8 +337,9 @@ cover empty owners and groups wider than a cell.
 
 Use `--distributed 2x2x1` on four ranks. The three positive numbers
 specify the x, y and z grid dimensions. This mode accepts fixed counts
-of stateless single-site points in a reflecting box, with either free
-diffusion or multiple reversible bulk pair rules. For pairs use zero
+of centered single-site points in a reflecting box, with free diffusion,
+[independent state changes](../reports/9dp/README.md) or multiple
+reversible bulk pair rules. For pairs use zero
 rotation, one rule per unordered type pair and no transition tables or
 coupled state changes. The maximum cutoff sets the halo extent. Each
 type pair uses its own rate, contact radius and release probability.
@@ -360,7 +361,9 @@ The distributed SplitMix64 stream starts from the unsigned seed and folds
 in the absolute step, first ID, second ID and channel using one SplitMix64
 output XOR each field. Channel 0 samples capture and priority, 1 samples
 release and 2 samples motion with the retry index replacing the second ID.
-A body's first ID is its smallest member ID. Stream keys follow the IDs.
+Channel 3 samples independent state changes using zero for the second
+ID. A successful change consumes that point's step. A body's first ID
+is its smallest member ID. Stream keys follow the IDs.
 Previous encounter distances and weights travel with the smaller ID.
 The fixed template ranges of the two IDs recover the correct kernel
 even when a checkpoint partner is now outside the local halo.
@@ -375,13 +378,23 @@ across ranks. A cross-domain capture contributes one association. See the
 With `--distributed`, use `-r DIR/restart-STEP/manifest` to continue a
 segment. Give a fresh output directory and the original input. Omit seed
 and initial coordinates. Grid dimensions and worker counts may change.
-Each scheduled checkpoint and final frame writes NRDS v1 shards, including
-empty partitions. Rank zero publishes the NRDM1 manifest last. Keep all
+Each scheduled checkpoint and final frame writes shards, including
+empty partitions. Stateless models retain NRDS v1 and NRDM1. A model
+declaring site states uses NRDS v2 and NRDM2. Rank zero publishes the
+manifest last. Keep all
 shards with it. Ranks read distinct subsets, verify IDs and rebuild halos.
 
 ```bash
 nerdss-data domains --ranks 4 DIR > merged.tsv
 ```
+
+For stateful inputs, the per-rank trajectory and merged output include
+a final `state` column. It contains the zero-based index in the template,
+or zero for a type with no state list. States travel with particles.
+Cumulative labels instead count events at their deciding rank, plus the
+serial initial value on rank zero. On resume each old shard contributes
+its counters once on the rank that reads it. Sum the simultaneous files
+to compare histories across layouts.
 
 The merge command checks per-rank counts and reciprocal partner IDs,
 then orders by absolute step and particle ID. Continuation files include
