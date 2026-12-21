@@ -4424,3 +4424,19 @@ qsub -q "$Q" -v INPUT="$d/model.inp",IMPORT_CPP="$d/RESTARTS/restart1.dat",CPP_R
 
 Keep the list until the job ends. Expect the bond counts to change from
 one to two and a BR1 record in `DATA/restart.dat`.
+
+## Interleaved rigid body changes
+
+The [9ek comparison](reports/9ek/README.md) uses regular and spherical
+reference binaries. Select Q from the five eligible queues as above.
+
+```bash
+rev=1bdcbc7c7fadabda0d0f1c6e7240c03bac8c39f4
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=rigid_sequence rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ek/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ek rust/pbs/archive_checks.pbs
+```
+
+Check both return columns and both checkpoint digests. The archive
+compares the saved runs before and after each correction, including
+the slot-4 site separation and the two step-9 cancellations.

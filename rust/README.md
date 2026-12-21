@@ -825,6 +825,13 @@ competitor followed by a seven-site one, with a switch on each type.
 [The comparison](reports/9cb/README.md) includes changes of binding
 partner after activation and an existing bond across two additions.
 
+Alternate species files and rate files as needed. A newly added
+reaction can be edited by any subsequent rate file. The [five-file
+example](reports/9ek/README.md) applies changes immediately or lets
+the first new type move before adding the next. An intact partner
+can bind as another member dissociates. Wider templates use the same
+joint box reflection and external-site exclusion as two-site bodies.
+
 ## Add one rod type on restart
 
 Use a base model with an implicit membrane and one two-site rod type in a reflecting box or sphere. Both intrinsic rates and a paired onRate3DMacro and offRateMacro are supported for this two-site attachment. The add file supplies a new final nItr, one additional rod type and the soluble pair and new attachment rules in either order. Resolve each .mol beside the declaring input. The two rod types must have the same mobility, length and zero rotational diffusion. The existing product retains its output column before the new products. Arbitrary rule edits remain unsupported.

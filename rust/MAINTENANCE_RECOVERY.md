@@ -70,13 +70,13 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 17:08 CST，`rust-rewrite`，9ej 复核版本 4f6a4162b1f80b361072a3ec4498fa33a5c5ccaf |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 17:21 CST，`rust-rewrite`，9ek 复核版本 1bdcbc7c7fadabda0d0f1c6e7240c03bac8c39f4 |
 | 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
 | 已完成任务及仍有差异的测试 | [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放、[9db](reports/9db/README.md) 接触计数、[9dc](reports/9dc/README.md) 变速、[9dd](reports/9dd/README.md) 独立生成移除和 [9de](reports/9de/README.md) 动态生成移除已复核。[9df](reports/9df/README.md) 联动状态及 [9dg](reports/9dg/README.md) 独立状态的 1,256 个并行段已通过。[9dh](reports/9dh/README.md) 和 [9di](reports/9di/README.md) 完成混合存档及末帧读取。[9dj](reports/9dj/README.md) 多规则归属及 [9dk](reports/9dk/README.md) 统计通过，保留 A–R 偏差。#105、#106、#126、#130、#131、#143 仍有参考差异。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317504–517、317520–527 完成 [9ej](reports/9ej/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317528–538、317540–545、317549–557 完成 [9ek](reports/9ek/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 12 月 21 日 16:55 CST 核对备份 1c17a2d51fa214cebf4708e30de78b0ebb88ae2a，GitHub 50918349756 成功。后续提交需再次推送。 |
-| 维护后第一项任务及可直接重跑的命令 | I05 在竞争结合后交替追加刚体和变速，比较每个中间切点，见 [9ej 恢复点](STATUS.md#9ej-恢复点)。已有对照可运行 `python3 -B rust/reports/9ej/check.py`。 |
+| 远端分支是否已核对、备份时间 | 12 月 21 日 17:12 CST 核对备份 701ab120dbce1f3851198ee5113bf1214a781cef，GitHub 50921812950 成功。后续提交需再次推送。 |
+| 维护后第一项任务及可直接重跑的命令 | I05、R08 在有限隐式膜上连续追加杆状粒子，保留附着和运动历史，见 [9ek 恢复点](STATUS.md#9ek-恢复点)。已有对照可运行 `python3 -B rust/reports/9ek/check.py`。 |
 
 ## 维护前操作清单
 

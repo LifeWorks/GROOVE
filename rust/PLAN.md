@@ -205,9 +205,10 @@ eight rejections (#170). [9ei](reports/9ei/README.md) checks surviving
 contacts at 120 competing joins and no-join controls (#171, #172).
 [9ej](reports/9ej/README.md) verifies repeated rigid-body rate changes
 in 196 cases with selective retirement and serial provenance (#173, #174).
-Next interleave new rigid templates and rate changes across a join.
-Retain the
-earlier rotating-owner checks for deterministic MPI.
+[9ek](reports/9ek/README.md) checks 48 interleaved changes with
+spectator binding, wall reflection and external exclusion (#175–177).
+Next add further rod types to a shared finite implicit surface.
+Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 
