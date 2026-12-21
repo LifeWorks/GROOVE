@@ -344,3 +344,30 @@ Each rank writes particles-R.tsv with positions and reciprocal partner IDs
 and events-R.tsv with local counts. Sum association and release columns
 across ranks. A cross-domain capture contributes one association. See the
 [P9 checks](../reports/9cj/README.md) for the exact fixture and limitations.
+
+### Distributed checkpoints, output and load balancing
+
+With `--distributed`, use `-r DIR/restart-STEP/manifest` to continue a
+segment. Give a fresh output directory and the original input. Omit seed
+and initial coordinates. Grid dimensions and worker counts may change.
+Each scheduled checkpoint and final frame writes NRDS v1 shards, including
+empty partitions. Rank zero publishes the NRDM1 manifest last. Keep all
+shards with it. Ranks read distinct subsets, verify IDs and rebuild halos.
+
+```bash
+nerdss-data domains --ranks 4 DIR > merged.tsv
+```
+
+The merge command checks per-rank counts and reciprocal partner IDs,
+then orders by absolute step and particle ID. Continuation files include
+the saved frame with zero new events. Drop one copy of that frame when
+joining segments. To repartition every N steps use `--rebalance N`.
+Each rank contributes three 512-bin histograms of member-weighted anchor
+coordinates. New cuts approximate marginal quantiles. Empty owners remain
+valid. The grid starts uniform on every resume.
+
+traffic-R.tsv reports step time, blocking exchange time, outgoing neighbor
+payload bytes, messages, rounds, one-byte convergence calls, before and
+after load and repartition time. Repartition and file I/O are outside
+step time. Set NERDSS_MPI_PROFILE=1 to include backend call counts in
+stderr. [P10 evidence](../reports/9ck/README.md) includes a migration split.

@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9cj**，先读[恢复点](#9cj-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9ck**，先读[恢复点](#9ck-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1262,3 +1262,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9cj 恢复点
 
 `fb154b6` 的 316640–316645 通过 [P9 竞争与解离](reports/9cj/README.md)和确定性回归。见[命令](TESTING.md#distributed-point-dynamics)。P10 从种子 1 的 2 进程第 3 步迁移后拆分，同进程数及换进程数恢复，验证分片、负载和通信。P11 先记录判据再运行统计对照。
+
+## 9ck 恢复点
+
+`15126cb` 的 316646–316649 与 `67feda8` 的 316650–316652 见 [P10 和 #103](reports/9ck/README.md)及[命令](TESTING.md#distributed-shard-continuation-and-balance)。P11 判据已在 `d563d0b` 固定，316653 的 `f3eca3b` 首轮七项通过。继续用同版源码完成双节点扩展、统计和确定性回归。

@@ -3499,3 +3499,10 @@ Use the same revision with space, functional, neighbors, candidates and
 serial_offline PBS scripts. After the run, use `python3 -B rust/pbs/domains.py
 target/pbs/316640.bcm11` on the raw output or `python3 -B
 rust/reports/9cj/check.py` on the archived summary.
+
+## Distributed shard continuation and balance
+
+After selecting the queue, run `qsub -q "$Q" -v REVISION=$(git rev-parse
+67feda8) rust/pbs/shards.pbs`. Repeat for domains and neighbors.
+`python3 -B rust/reports/9ck/check.py` checks archived metrics. The raw
+comparison uses `rust/pbs/shards.py` and the Rust merge command.
