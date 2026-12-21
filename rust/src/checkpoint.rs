@@ -409,6 +409,16 @@ impl<'a> Simulation<'a> {
             checksum(body.as_bytes())
         )
     }
+    // The parent has already been validated. A subsequent rate edit can
+    // disable a reverse contact while other channels retain their history.
+    fn retire_disabled_contacts(&mut self, current: &crate::reaction::PairRules) {
+        let points = &self.particles;
+        self.history.retain(|&(a, b), _| {
+            let point = |id| &points[crate::turnover::point_slot(points, id).unwrap()];
+            current.lookup(point(a), point(b)).is_some()
+        });
+    }
+
     pub(crate) fn extend_bulk(mut self, model: &'a Model) -> Result<Self> {
         if self.iteration > model.last_iteration() {
             return Err("add duration precedes checkpoint".into());
@@ -463,6 +473,9 @@ impl<'a> Simulation<'a> {
             .as_ref()
             .ok_or("missing added pair rules")?;
         self.place_added_points(pair, old)?;
+        if model.before_rates.is_some() && pair.contact_switches() {
+            self.retire_disabled_contacts(pair);
+        }
         for (name, initial) in model.initial_switches() {
             self.sites.switches.entry(name).or_insert(initial);
         }
@@ -893,8 +906,8 @@ impl<'a> Simulation<'a> {
             }
             sim.complexes = crate::complex::Complexes::build(model, &sim.particles, edges)?;
         }
-        if let Some(rule) = &model.rules.pair {
-            let saved_rule = saved_rates.map_or(rule, |p| &p.rules);
+        if let Some(current) = &model.rules.pair {
+            let saved_rule = saved_rates.map_or(current, |p| &p.rules);
             let mut marked_old = false;
             let rule = if updated {
                 let prior = match saved_rates {
@@ -953,12 +966,7 @@ impl<'a> Simulation<'a> {
                 // Disabling a reverse channel ends its free encounters at
                 // the update. Keep unchanged channels and their old survival.
                 sim.validate_point_history(saved_rule)?;
-                let current = model.rules.pair.as_ref().unwrap();
-                let points = &sim.particles;
-                sim.history.retain(|&(a, b), _| {
-                    let point = |id| &points[crate::turnover::point_slot(points, id).unwrap()];
-                    current.lookup(point(a), point(b)).is_some()
-                });
+                sim.retire_disabled_contacts(current);
             }
             sim.validate_pairs()?;
             // A switch consumes two free participants for the remainder

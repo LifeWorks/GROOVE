@@ -1117,3 +1117,42 @@ observeLabel = changes";
         assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
     }
 }
+
+#[test]
+fn added_templates_and_disabled_contact_directions_compose_in_native_restarts() {
+    let dir = points("state/reverse");
+    dir.replace(
+        "short.inp",
+        "end reactions",
+        "observeLabel = net\nend reactions",
+    );
+    let model = Model::load(dir.input()).unwrap();
+    let mut base =
+        Simulation::with_coordinates(&model, 3, Path::new(GUI).join("state/contact.txt")).unwrap();
+    base.run_to(1, dir.0.join("start")).unwrap();
+    let path = dir.0.join("start/restart.rsdat");
+    let add = add_contact(&dir, "extra");
+    let disable = dir.0.join("disable.inp");
+    fs::write(&disable, contact_edit("B", "988.19", "0")).unwrap();
+    let first = Model::load_with_add(dir.input(), &add).unwrap();
+    let both = Model::load_with_additions(dir.input(), &[&add, &disable]).unwrap();
+    let parent = Simulation::restore(&first, &path).unwrap();
+    let pause = dir.0.join("pause");
+    fs::write(&pause, parent.snapshot()).unwrap();
+    let mut staged = Simulation::restore(&both, &pause).unwrap();
+    let mut direct = Simulation::restore(&both, &path).unwrap();
+    assert_eq!(direct.snapshot(), staged.snapshot());
+    staged.run_to(10, dir.0.join("staged")).unwrap();
+    direct.run_to(10, dir.0.join("direct")).unwrap();
+    assert_eq!(direct.snapshot(), staged.snapshot());
+    for name in [
+        "observables_time.dat",
+        "transition_matrix_time.dat",
+        "copy_numbers_time.dat",
+    ] {
+        assert_eq!(
+            fs::read(dir.0.join("direct").join(name)).unwrap(),
+            fs::read(dir.0.join("staged").join(name)).unwrap()
+        );
+    }
+}
