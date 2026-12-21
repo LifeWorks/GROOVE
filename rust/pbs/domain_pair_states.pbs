@@ -1,0 +1,65 @@
+#!/bin/bash
+#PBS -N groove-pairkeys
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+reference=${REFERENCE_JOB:?}
+[[ "$reference" =~ ^[0-9]+\.bcm11$ ]]
+echo "Reference $reference"
+control="$PWD/target/pbs/$reference"
+[[ $(head -n1 "$control/job.log") == "Testing $rev" && $(tail -n1 "$control/job.log") == "exit=0" ]]
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/domain_pair_states.{pbs,py} rust/pbs/domain_rules.py |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+for crate in mpi hybrid;do
+    cargo build --offline --locked -j2 --manifest-path "rust/$crate/Cargo.toml"
+done
+cargo build --offline --locked -j2 --bin nerdss-data
+bin="$CARGO_TARGET_DIR/debug/nerdss-rs"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+base="$PWD/rust/tests/fixtures/pair"
+python3 -B rust/pbs/domain_pair_states.py prepare "$run" "$base"
+while read -r variant; do
+    while read -r seed; do
+        parent="$run/$variant/$seed"
+        input="$run/input/$variant.inp"
+        while read -r label grid ranks threads source start end rebalance; do
+            echo "$variant $seed $label $grid $ranks $threads $source $start $end $rebalance"
+            app=mpi
+            if [[ $threads != 1 ]]; then app=hybrid; fi
+            export RAYON_NUM_THREADS="$threads"
+            opts=(--rank-output --distributed "$grid" -f "$input" --until "$end" --out "$parent/$label")
+            if [[ $source == '-' ]]; then
+                opts+=(-s "$seed" -c "$run/input/start.txt")
+            else
+                opts+=(-r "$parent/$source/restart-$start/manifest")
+            fi
+            if [[ $rebalance != 0 ]]; then opts+=(--rebalance "$rebalance"); fi
+            timeout 90s "${launch[@]}" -np "$ranks" -x RAYON_NUM_THREADS "$bin-$app" "${opts[@]}" </dev/null
+        done <"$run/input/layouts"
+    done <"$run/input/seeds"
+done <"$run/input/variants"
+python3 -B rust/pbs/domain_pair_states.py check "$run" "$CARGO_TARGET_DIR/debug/nerdss-data" "$control"
+sha256sum --check --quiet "$run/manifest.sha256"
+wc -l "$run"/*.tsv
