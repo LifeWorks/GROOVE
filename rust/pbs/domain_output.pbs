@@ -20,7 +20,8 @@ driver=${DRIVER:-$rev}
 echo "Testing $rev"
 echo "Driver $driver"
 export EVENT_LOG=${EVENT_LOG:-0}
-echo "EVENT_LOG=$EVENT_LOG"
+export SNAPSHOTS=${SNAPSHOTS:-0}
+echo "EVENT_LOG=$EVENT_LOG SNAPSHOTS=$SNAPSHOTS"
 hostname
 rustc -V
 mpicc --showme:version

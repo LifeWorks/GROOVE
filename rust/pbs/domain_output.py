@@ -2,6 +2,8 @@
 from collections import Counter
 import csv
 import hashlib
+import json
+import struct
 import os
 from pathlib import Path
 import shutil
@@ -15,7 +17,9 @@ variants = {
     'mixed': ('like', 'different', 'like'),
     'free': (),
 }
-event_log = os.getenv('EVENT_LOG', '0') == '1'
+save_groups = os.getenv('SNAPSHOTS', '0') == '1'
+explicit = {'shared', 'mixed', 'canceled'}
+event_log = save_groups or os.getenv('EVENT_LOG', '0') == '1'
 if event_log:
     variants['canceled'] = ()
 seeds = (17, 832)
@@ -28,6 +32,13 @@ layouts = (
     ('last', '2x1x1', 2, 2, 'first', 7, 32, 3),
 )
 products = ['A(a!1).A(a!1)', 'R(r!1).A(a!1)', 'R(r!1).R(r!1)']
+
+
+if save_groups:
+    layouts += (
+        ('resume', '1x1x2', 2, 2, 'four', 6, 32, 5),
+        ('still', '2x2x1', 4, 1, 'four', 6, 6, 0),
+    )
 
 
 def prepare(root, base):
@@ -49,7 +60,13 @@ def prepare(root, base):
     for name, labels in variants.items():
         entries = [rule+'\n    observeLabel = '+label for rule, label in zip(rules, labels)]
         lines = [] if name == 'free' else entries or rules
-        (folder/f'{name}.inp').write_text(head+'start reactions\n'+'\n\n'.join(lines)+'\nend reactions\n')
+        header = head
+        if save_groups:
+            options = '    bondedComplexWrite = 6\n    RNGwrite = true\n'
+            if name in explicit:
+                options += '    checkPoint = 6\n'
+            header = header.replace('end parameters', options+'end parameters')
+        (folder/f'{name}.inp').write_text(header+'start reactions\n'+'\n\n'.join(lines)+'\nend reactions\n')
     (folder/'layouts').write_text(''.join(' '.join(map(str, row))+'\n' for row in layouts))
     for name, items in [('variants', variants), ('seeds', seeds)]:
         (folder/name).write_text(''.join(f'{item}\n' for item in items))
@@ -215,6 +232,69 @@ def check_events(folder, n, frames, variant, seed, label):
                                           by_rank.count([]), sha(merged.encode()), sha(digest.encode())]))
 
 
+def groups(poses):
+    result = []
+    for i in sorted(poses):
+        row = poses[i]
+        partner = row['partner']
+        if partner == '-' or i > int(partner):
+            continue
+        ids = [i, int(partner)]
+        names = ['AR'[x//4] for x in ids]
+        coords = [[float(poses[x][key])+20 for key in 'xyz'] for x in ids]
+        types, bonds = {}, []
+        k = names.count('R')
+        name = products[k]
+        types[name] = dict(n1=[0, 0, 1], n2=[0, 0, 1], omega=None, phi1=None, phi2=None,
+                           sigma=(1, 2, 3.5)[k], theta1=None, theta2=None)
+        a, b = (1, 0) if k == 1 else (0, 1)
+        bonds.append(dict(molindex1=a, molindex2=b, site1=names[a].lower(),
+                          site2=names[b].lower(), type=name))
+        result.append(dict(bond_types=types, bonds=bonds, coords=coords, names=names,
+                           rotations=[[1, 0, 0, 0]]*len(ids)))
+    return result
+
+
+def snapshots(folder, n, frames, variant, seed, label):
+    start, end = min(frames), max(frames)
+    interval = 6 if variant in explicit else 3
+    archives = sorted({t for t in frames if t > start and (t % 8 == 0 or t % interval == 0)} | {end})
+    assert set(folder.glob('restart-*')) == {folder/f'restart-{t}' for t in archives}
+    files = []
+    for t in archives:
+        base = folder/f'restart-{t}'
+        manifest = base/'manifest'
+        text = manifest.read_text().splitlines()
+        assert len(text) == n+1
+        assert text[0].split()[0] == 'NRDM1' and list(map(int, text[0].split()[2:])) == [t, seed, n]
+        shards = [base/f'rank-{r}.bin' for r in range(n)]
+        assert set(base.iterdir()) == {manifest, *shards}
+        for i, path in enumerate(shards):
+            data = path.read_bytes()
+            assert data[:5] == b'NRDS\x01'
+            assert struct.unpack_from('<5Q', data, 5) == (int(text[0].split()[1]), t, seed, n, i)
+        files += [manifest]+shards
+    steps = sorted({t for t in frames if t > start and t % 6 == 0} | {end})
+    images = {folder/f'COMPLEXES/{r}_{t}.json' for t in steps for r in range(n)}
+    assert set((folder/'COMPLEXES').glob('*')) == images
+    empty = count = bonds = 0
+    for t in steps:
+        for r in range(n):
+            src = folder/f'COMPLEXES/{r}_{t}.json'
+            data = json.loads(src.read_text())
+            assert data == groups(frames[t][r]), src
+            empty += int(not data)
+            count += len(data)
+            bonds += sum(len(g['bonds']) for g in data)
+            if label == 'disabled':
+                assert src.read_bytes() == (folder.parent/'four/COMPLEXES'/src.name).read_bytes()
+    expected_bonds = sum(p['partner'] != '-' for t in steps for rank in frames[t] for p in rank.values()) // 2
+    assert count == bonds == expected_bonds
+    digest = ''.join(sha(f.read_bytes())+' '+str(f.relative_to(folder))+'\n' for f in sorted(files+list(images)))
+    return '\t'.join(map(str, [variant, seed, label, n, interval, len(archives), len(images), empty,
+                              count, bonds, sha(digest.encode())]))
+
+
 def check(root, reader):
     def read(*args):
         return subprocess.check_output([reader, *map(str, args)], text=True)
@@ -223,6 +303,7 @@ def check(root, reader):
 
     out = ['variant\tseed\tcase\tranks\tstart\tend\ttables\tcifs\tempty_cifs\tchecksums\tframes_sha256\tfiles_sha256']
     logs = ['variant\tseed\tcase\tranks\tbonds\tbreaks\tcanceled\tempty\tsha256\tfiles_sha256']
+    groups_table = ['variant\tseed\tcase\tranks\tperiod\tarchives\tjson\tempty\tgroups\tbonds\tfiles_sha256']
     joins = ['variant\tseed\ttable\tobservations\tsha256']
     for variant in variants:
         for seed in seeds:
@@ -258,12 +339,17 @@ def check(root, reader):
                         first_events = events
                     elif label == 'last':
                         assert first_events+events == reference_events
+                    elif label in ('resume', 'still'):
+                        assert events == [row for row in reference_events
+                                          if first < int(row.split(',')[0].split(':')[1]) <= last]
                     else:
                         assert reference_events == events
                     if label == 'disabled':
                         for path in changes:
                             assert path.read_bytes() == (parent/'four/DATA'/path.name).read_bytes()
                 assert cifs == set((folder/'PDB').glob('*'))
+                if save_groups:
+                    groups_table.append(snapshots(folder, n, frames, variant, seed, label))
                 empty = 0
                 for r in range(n):
                     check_tables({name: group[r].read_text() for name, group in paths.items()},
@@ -305,7 +391,8 @@ def check(root, reader):
                 if label == 'disabled':
                     files = list(folder.glob('events-*'))+list(folder.glob('particles-*'))
                     files += list(folder.glob('restart-*/*'))+list(tables)
-                    assert len(files) == 2*n+4*(n+1)+len(tables)
+                    checkpoints = len(list(folder.glob('restart-*'))) if save_groups else 4
+                    assert len(files) == 2*n+checkpoints*(n+1)+len(tables)
                     for path in files:
                         assert path.read_bytes() == (parent/'four'/path.relative_to(folder)).read_bytes()
                         checksums += 1
@@ -325,6 +412,8 @@ def check(root, reader):
                 print(variant, seed, label, 'ok', flush=True)
     if event_log:
         (root/'events.tsv').write_text('\n'.join(logs)+'\n')
+    if save_groups:
+        (root/'snapshots.tsv').write_text('\n'.join(groups_table)+'\n')
     (root/'output.tsv').write_text('\n'.join(out)+'\n')
     (root/'joined.tsv').write_text('\n'.join(joins)+'\n')
 

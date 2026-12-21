@@ -206,54 +206,41 @@ impl Dynamics<'_> {
     fn write_groups(&self, path: &Path) -> io::Result<()> {
         let mut out = BufWriter::new(File::create_new(path)?);
         write!(out, "[")?;
-        for (i, group) in self.domain.owned().enumerate() {
-            if i > 0 {
+        let mut first_group = true;
+        for group in self.domain.owned() {
+            let &[a, b] = group.members() else { continue };
+            if !first_group {
                 write!(out, ",")?;
             }
-            let points = group.members();
+            first_group = false;
+            let points = [a, b];
             let templates = &self.model.templates;
-            let names = points
-                .iter()
-                .map(|p| templates[p.kind].name.as_str())
-                .collect::<Vec<_>>();
-            let coords = points
-                .iter()
-                .map(|p| std::array::from_fn(|k| p.position[k] + 0.5 * self.model.size[k]))
-                .collect::<Vec<_>>();
-            let mut types = BTreeMap::new();
-            let mut edges = vec![];
-            if let [a, b] = points {
-                let rules = self
-                    .rules
-                    .ok_or_else(|| io::Error::other("dimer without point rules"))?;
-                let index = rules
-                    .0
-                    .state_index((a.kind, 0), (b.kind, 0))
-                    .ok_or_else(|| io::Error::other("missing point bond"))?;
-                let entry = &rules.0.entries[index];
-                let label = &entry.product;
-                types.insert(
-                    label.clone(),
-                    (entry.kernel.radius(), crate::AssociationAngles::default()),
-                );
-                let [first, second] = if entry.reactants[0].kind == a.kind {
-                    [0, 1]
-                } else {
-                    [1, 0]
-                };
-                let site = |i: usize| templates[points[i].kind].sites[0].name.as_str();
-                edges.push((first, second, site(first), site(second), label.clone()));
-            }
+            let names = points.map(|p| templates[p.kind].name.as_str());
+            let coords =
+                points.map(|p| std::array::from_fn(|k| p.position[k] + 0.5 * self.model.size[k]));
+            let rules = self
+                .rules
+                .ok_or_else(|| io::Error::other("dimer without point rules"))?;
+            let index = rules
+                .0
+                .state_index((a.kind, 0), (b.kind, 0))
+                .ok_or_else(|| io::Error::other("missing point bond"))?;
+            let entry = &rules.0.entries[index];
+            let label = &entry.product;
+            let types = BTreeMap::from([(
+                label.clone(),
+                (entry.kernel.radius(), crate::AssociationAngles::default()),
+            )]);
+            let [first, second] = if entry.reactants[0].kind == a.kind {
+                [0, 1]
+            } else {
+                [1, 0]
+            };
+            let site = |i: usize| templates[points[i].kind].sites[0].name.as_str();
+            let edges = vec![(first, second, site(first), site(second), label.clone())];
             // All sites in this solver coincide with their point centers.
             let rotations = [[1., 0., 0., 0.]; 2];
-            crate::bonded::write_component(
-                &mut out,
-                types,
-                edges,
-                &coords,
-                &names,
-                &rotations[..points.len()],
-            )?;
+            crate::bonded::write_component(&mut out, types, edges, &coords, &names, &rotations)?;
         }
         writeln!(out, "]")?;
         out.flush()

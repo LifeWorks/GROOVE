@@ -550,9 +550,23 @@ fn local_output_schedules_bonded_groups_without_rank_tables() {
         let groups = (0..4)
             .map(|r| fs::read_to_string(folder.join(format!("{r}_{t}.json"))).unwrap())
             .collect::<String>();
-        assert_eq!(groups.matches("\"bond_types\"").count(), 5);
+        assert_eq!(groups.matches("\"bond_types\"").count(), 3);
         assert_eq!(groups.matches("\"molindex1\"").count(), 3);
         assert!(groups.contains(r#""molindex1":1,"molindex2":0,"site1":"r","site2":"a""#));
         assert!(groups.contains("[]\n"));
+    }
+    let input = fs::read_to_string(dir.input()).unwrap();
+    let (before, _) = input.split_once("start reactions").unwrap();
+    fs::write(
+        dir.input(),
+        format!("{before}start reactions\nend reactions\n"),
+    )
+    .unwrap();
+    run_owner_output(&dir, "free", 1, false);
+    for t in [3, 5] {
+        assert_eq!(
+            fs::read_to_string(dir.0.join(format!("free/COMPLEXES/0_{t}.json"))).unwrap(),
+            "[]\n"
+        );
     }
 }
