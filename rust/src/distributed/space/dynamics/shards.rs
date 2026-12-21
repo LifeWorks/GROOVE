@@ -19,6 +19,41 @@ fn publish(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
         .and_then(|_| fs::rename(&tmp, &dest))
         .map_err(|e| format!("{}: {e}", dest.display()))
 }
+// New IDs can come from several templates. Ask only the ranks already
+// checking those IDs for uniqueness. A past peer can be outside the halo.
+fn peer_types(
+    team: &mut dyn Exchange,
+    index: &BTreeMap<u64, usize>,
+    peers: BTreeSet<u64>,
+) -> Result<BTreeMap<u64, usize>> {
+    let mut known = BTreeMap::new();
+    let mut requests = Mail::new();
+    for id in peers {
+        let rank = id as usize % team.size();
+        if rank == team.rank() {
+            known.insert(id, *index.get(&id).ok_or("missing local encounter peer")?);
+        } else {
+            send(&mut requests, rank, &[id]);
+        }
+    }
+    let mut replies = Mail::new();
+    for (src, packet) in team.neighbors(requests.into_iter().collect())? {
+        let mut bytes = &packet[..];
+        while !bytes.is_empty() {
+            let id = take(&mut bytes)?;
+            let kind = *index.get(&id).ok_or("missing remote encounter peer")?;
+            send(&mut replies, src, &[id, kind as u64]);
+        }
+    }
+    for (_, packet) in team.neighbors(replies.into_iter().collect())? {
+        let mut bytes = &packet[..];
+        while !bytes.is_empty() {
+            known.insert(take(&mut bytes)?, take(&mut bytes)? as usize);
+        }
+    }
+    Ok(known)
+}
+
 impl<'a> Dynamics<'a> {
     fn shard_version(stateful: bool, rules: Option<Reactions<'_>>, dynamic: bool) -> u8 {
         if dynamic {
@@ -139,7 +174,9 @@ impl<'a> Dynamics<'a> {
         let mut mail = Mail::new();
         let mut groups = Vec::new();
         let mut checks = Mail::new();
-        let mut local_ids = BTreeSet::new();
+        let mut local_ids = BTreeMap::new();
+        let mut pending = Vec::new();
+        let has_children = rules.is_some_and(|r| !r.0.population.births.is_empty());
         // The initial population is numbered in template order. Cumulative
         // counts recover the kind of a distant history partner without
         // looking up its current owner or gathering particle data.
@@ -228,6 +265,7 @@ impl<'a> Dynamics<'a> {
                                     .parents
                                     .births
                                     .iter()
+                                    .chain(rules.into_iter().flat_map(|r| &r.0.population.births))
                                     .any(|b| b.child.kind == p.kind))
                     };
                     if !valid {
@@ -238,16 +276,22 @@ impl<'a> Dynamics<'a> {
                     }
                     let check = p.id as usize % team.size();
                     if check == team.rank() {
-                        if !local_ids.insert(p.id) {
+                        if local_ids.insert(p.id, p.kind).is_some() {
                             return Err("repeated shard particle".into());
                         }
+                    } else if has_children {
+                        send(&mut checks, check, &[p.id, p.kind as u64]);
                     } else {
                         send(&mut checks, check, &[p.id]);
                     }
                 }
                 for (&peer, prior) in &g.history {
                     if peer >= population {
-                        return Err("invalid encounter partner".into());
+                        if !has_children || active.as_ref().is_none_or(|pop| peer >= pop.next) {
+                            return Err("invalid encounter partner".into());
+                        }
+                        pending.push((g.key(0), peer, *prior));
+                        continue;
                     }
                     let rules = rules.ok_or("unexpected encounter")?;
                     let a = g.key(0);
@@ -269,7 +313,13 @@ impl<'a> Dynamics<'a> {
         for (_, packet) in team.neighbors(checks.into_iter().collect())? {
             let mut data = &packet[..];
             while !data.is_empty() {
-                if !local_ids.insert(take(&mut data)?) {
+                let id = take(&mut data)?;
+                let peer_kind = if has_children {
+                    take(&mut data)? as usize
+                } else {
+                    0
+                };
+                if local_ids.insert(id, peer_kind).is_some() {
                     return Err("duplicate ID across shards".into());
                 }
             }
@@ -287,11 +337,27 @@ impl<'a> Dynamics<'a> {
                 return Err("missing population records".into());
             }
         } else if !local_ids
-            .iter()
+            .keys()
             .copied()
             .eq((team.rank() as u64..population).step_by(team.size()))
         {
             return Err("missing shard particles".into());
+        }
+        if has_children {
+            let types = peer_types(
+                team,
+                &local_ids,
+                pending.iter().map(|&(_, id, _)| id).collect(),
+            )?;
+            for (a, id, prior) in pending {
+                let rules = rules.ok_or("missing active pair rule")?;
+                let b = (
+                    *types.get(&id).ok_or("missing encounter partner type")?,
+                    prior.peer_state,
+                );
+                let rule = rules.get(a, b).ok_or("unexpected encounter")?;
+                rules.prior(a, b, rule, prior)?;
+            }
         }
         for (_, packet) in team.neighbors(mail.into_iter().collect())? {
             let mut data = &packet[..];

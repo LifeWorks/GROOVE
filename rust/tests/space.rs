@@ -1135,3 +1135,127 @@ sigma=8",
     let data = fs::read_to_string(dir.0.join("four/restart-2/manifest")).unwrap();
     assert!(data.lines().next().unwrap().ends_with(" 3 3"));
 }
+
+#[test]
+fn population_children_of_free_and_bound_parents_restore_their_encounters() {
+    for bound in [false, true] {
+        let parent = if bound { "B(x!*).A(x~L!*)" } else { "A(x~L)" };
+        let dir = spatial_contact(
+            'L',
+            &format!(
+                "B(x) + A(x~L) <-> B(x!1).A(x~L!1)
+onRate3Dka=1e7
+offRatekb=0
+sigma=1
+observeLabel=pairs
+
+A(x~H) + A(x~H) <-> A(x~H!1).A(x~H!1)
+onRate3Dka=0.0001
+offRatekb=0
+sigma=1
+
+{parent} -> {parent} + A(x~H)
+rate=1e10
+creationRadius=1.25
+observeLabel=children"
+            ),
+        );
+        run_states(&dir, 4, "four", None);
+        run_states(&dir, 1, "one", None);
+        run_states(&dir, 3, "after", Some("four/restart-4/manifest"));
+        for name in ["domains", "copy_numbers", "observables", "changes"] {
+            let full = state_table(&dir, "four", 4, name);
+            assert_eq!(full, state_table(&dir, "one", 1, name));
+            let suffix = state_table(&dir, "after", 3, name);
+            if name == "changes" {
+                assert_eq!(full.lines().count(), usize::from(bound));
+                assert!(suffix.is_empty());
+            } else {
+                assert!(full.ends_with(suffix.split_once('\n').unwrap().1));
+            }
+        }
+        let obs = state_table(&dir, "one", 1, "observables");
+        assert_eq!(obs.lines().next(), Some("Time (s),children,pairs"));
+        for (i, row) in obs.lines().skip(1).enumerate() {
+            assert!(
+                row.ends_with(&format!(
+                    ",{},{}",
+                    i + 2 - usize::from(bound),
+                    usize::from(bound)
+                )),
+                "{obs}"
+            );
+        }
+        let rows = state_table(&dir, "one", 1, "domains");
+        let mut frame = std::collections::BTreeMap::new();
+        for row in rows.lines().skip(1) {
+            let fields: Vec<_> = row.split('\t').collect();
+            let t = fields[0].parse::<usize>().unwrap();
+            let i = fields[1].parse::<usize>().unwrap();
+            let position = fields[3..6]
+                .iter()
+                .map(|x| x.parse::<f64>().unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(fields[7], if i >= 2 { "1" } else { "0" });
+            frame.insert((t, i), position);
+        }
+        assert_eq!(frame[&(0, 0)] == frame[&(5, 0)], !bound);
+        for t in 1 + usize::from(bound)..=5 {
+            let center = &frame[&(t - 1, 0)];
+            let point = &frame[&(t, t + 1 - usize::from(bound))];
+            let d = center
+                .iter()
+                .zip(point)
+                .map(|(a, b)| (a - b).powi(2))
+                .sum::<f64>()
+                .sqrt();
+            assert!((d - 1.25).abs() < 1e-10);
+        }
+    }
+}
+
+#[test]
+fn population_impossible_placement_preserves_removed_ids_and_step() {
+    use nerdss_rs::{distributed::space::Dynamics, Model};
+    for radius in [0.25, 100.] {
+        let dir = spatial_contact(
+            'L',
+            &format!(
+                "B(x) + A(x~L) <-> B(x!1).A(x~L!1)
+onRate3Dka=10
+offRatekb=0
+sigma=1
+
+B(x) -> NULL
+rate=1e10
+observeLabel=live
+
+A(x~L) -> A(x~L) + B(x)
+rate=1e10
+creationRadius={radius}
+observeLabel=live"
+            ),
+        );
+        let model = Model::load(dir.input()).unwrap();
+        let coords = dir.0.join("start.txt");
+        std::thread::scope(|scope| {
+            for mut team in make_teams(3) {
+                let model = &model;
+                let coords = &coords;
+                scope.spawn(move || {
+                    let mut sim =
+                        Dynamics::start(model, 17, Some(coords), [3, 1, 1], &mut team).unwrap();
+                    let initial = sim.domain().owned().cloned().collect::<Vec<_>>();
+                    for _ in 0..2 {
+                        assert!(sim
+                            .advance(&mut team)
+                            .unwrap_err()
+                            .contains("place a child"));
+                        assert_eq!(sim.iteration(), 0);
+                        assert_eq!(sim.domain().owned().cloned().collect::<Vec<_>>(), initial);
+                    }
+                });
+            }
+        });
+    }
+}

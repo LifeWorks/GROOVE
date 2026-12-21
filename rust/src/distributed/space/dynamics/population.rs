@@ -1,10 +1,12 @@
 //! Local source, sink and parent decisions. A child's ID depends on its
 //! parent ID and the accepted set, independent of the current partition.
+mod placement;
 use super::*;
 use crate::{
     reaction::{Parent, Pattern},
     simulation::population::{apply_delta, Observations},
 };
+use placement::{Placement, Trial};
 
 #[derive(Default)]
 pub(super) struct Population {
@@ -243,6 +245,16 @@ impl Dynamics<'_> {
                 )
                 .collect()
         };
+        let edits = rules
+            .pair
+            .as_ref()
+            .map_or(&rules.parents, |r| &r.population);
+        let labels = edits
+            .serial
+            .iter()
+            .filter(|r| r.child.is_some())
+            .map(|r| &r.observable)
+            .collect::<Vec<_>>();
         'point: for (&id, g) in &self.domain.owned {
             for (i, &(&(pattern, p), label)) in sinks.iter().enumerate() {
                 if matches(g, pattern) && stream(id, i, 5).uniform() < p {
@@ -251,30 +263,54 @@ impl Dynamics<'_> {
                     continue 'point;
                 }
             }
-            for (i, rule) in rules.parents.births.iter().enumerate() {
-                let Parent::Free(pattern) = rule.parent else {
-                    return Err("expected a free parent".into());
+            for (i, rule) in edits.births.iter().enumerate() {
+                let eligible = match rule.parent {
+                    Parent::Free(pattern) => matches(g, pattern),
+                    Parent::Bound(key) if g.members.len() == 2 => {
+                        let mut pair = [g.key(0), g.key(1)];
+                        pair.sort_unstable();
+                        pair == key
+                    }
+                    _ => false,
                 };
-                if matches(g, pattern) && stream(id, i, 6).uniform() < rule.probability {
+                if eligible && stream(id, i, 6).uniform() < rule.probability {
                     parents.insert(id, i);
                     break;
                 }
             }
         }
 
-        let assigned = stage.assign(team, &parents, rules.parents.active())?;
+        let assigned = stage.assign(team, &parents, !edits.births.is_empty())?;
         let mut children = Vec::new();
+        let mut trials = BTreeMap::new();
+        let mut failed = false;
         for (parent, id) in assigned {
             let index = parents[&parent];
-            let birth = &rules.parents.births[index];
+            let birth = &edits.births[index];
+            let origin = &self.domain.owned[&parent];
+            let child = (birth.child.kind, birth.child.state.unwrap_or(0));
+            // A free parent excludes its own reactive child. No draw
+            // can put a shorter creation shell outside that radius.
+            if origin.members.len() == 1
+                && self
+                    .rules
+                    .and_then(|r| r.get(origin.key(0), child))
+                    .is_some_and(|r| birth.radius < r.kernel.radius() * (1. - 1e-10))
+            {
+                failed = true;
+                break;
+            }
             let mut rng = stream(parent, index, 9);
-            let p = birth.place_with(
+            let Ok(p) = birth.place_with(
                 model,
                 ParticleId(id),
                 self.domain.owned[&parent].anchor(),
                 || rng.uniform(),
                 |_| true,
-            )?;
+            ) else {
+                failed = true;
+                break;
+            };
             children.push((
                 Member {
                     id,
@@ -283,12 +319,22 @@ impl Dynamics<'_> {
                 },
                 p.states[0],
             ));
-            frozen.insert(parent);
-            count(
-                &mut observations,
-                &rules.parents.serial[index].observable,
-                1,
-            )?;
+            if self.domain.owned[&parent].members.len() == 1 {
+                frozen.insert(parent);
+            }
+            if rules.pair.is_some() {
+                trials.insert(id, Trial { parent, index, rng });
+            }
+            count(&mut observations, labels[index], 1)?;
+        }
+
+        if stage.next > pop.next {
+            // Report impossible placements collectively before any owner
+            // applies an edit. The two-way scan also works on empty ranks.
+            let (_, _, errors) = scan(team, [0, u64::from(failed)])?;
+            if errors != 0 {
+                return Err("failed to place a child in the distributed domain".into());
+            }
         }
 
         // All ranks reproduce the same source count. Only one rank
@@ -317,9 +363,11 @@ impl Dynamics<'_> {
             }
         }
 
-        for id in &stage.removed {
-            self.domain.owned.remove(id);
-        }
+        let removed = stage
+            .removed
+            .iter()
+            .filter_map(|id| self.domain.owned.remove(id))
+            .collect::<Vec<_>>();
         for (point, state) in children {
             let mut child = Group::new(vec![point])?;
             if self.stateful {
@@ -329,8 +377,27 @@ impl Dynamics<'_> {
             frozen.insert(point.id);
             self.domain.owned.insert(point.id, child);
         }
-        if rules.pair.is_some() && stage.live != pop.live {
-            self.domain.halo(team)?;
+        if let Some(reactions) = self.rules {
+            if stage.next > pop.next {
+                let mut placement = Placement {
+                    model,
+                    domain: &mut self.domain,
+                    rules: reactions,
+                    first: pop.next,
+                    trials,
+                };
+                if let Err(error) = placement.resolve(team) {
+                    self.domain.owned.retain(|&id, _| id < pop.next);
+                    for g in removed {
+                        self.domain.owned.insert(g.id(), g);
+                    }
+                    self.domain.halo(team)?;
+                    return Err(error);
+                }
+                placement.freeze(team, &mut frozen)?;
+            } else if stage.live != pop.live {
+                self.domain.halo(team)?;
+            }
         }
         *pop = stage;
         self.switches = observations;

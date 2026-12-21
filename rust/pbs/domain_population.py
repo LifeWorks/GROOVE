@@ -266,7 +266,9 @@ def inspect(folder,reader,case,layout,control):
         traffic,exchange=rows('traffic'),rows('exchange')
         assert len(traffic)==len(exchange)==end-start
         for a,b in zip(traffic,exchange):
-            rounds=2+(n-1).bit_length()+2*int(case not in simple)
+            t=int(a['step'])
+            birth=control[t][2]['parent']>control[t-1][2]['parent']
+            rounds=2+(n-1).bit_length()*(1+int(birth))+2*int(case not in simple)
             assert a['step']==b['step'] and int(a['rounds'])==rounds
             assert a['flags']==b['allgather_calls']=='0'
             assert int(b['alltoall_calls'])==2*rounds

@@ -224,9 +224,6 @@ impl<'a> Dynamics<'a> {
         if model.point_transitions() || model.templates.iter().any(|t| t.dr != [0.; 3]) {
             return Err("distributed pairs require zero rotation and no transition tables".into());
         }
-        if !rules.population.births.is_empty() {
-            return Err("distributed pair models do not support parent creation".into());
-        }
         if !rules
             .entries
             .iter()
@@ -525,9 +522,14 @@ impl<'a> Dynamics<'a> {
             return Err("distributed run reached its final step".into());
         }
         self.step += 1;
-        let frozen = self.edit_population(team)?;
         let mut events = Events::default();
-        let mut switches = Switches::default();
+        let mut switches = match self.edit_population(team) {
+            Ok(frozen) => Switches::with_frozen(frozen),
+            Err(e) => {
+                self.step -= 1;
+                return Err(e);
+            }
+        };
         let votes = match self.rules {
             Some(rules) => {
                 switches.select(rules, &self.domain, self.seed, self.step)?;
@@ -540,7 +542,7 @@ impl<'a> Dynamics<'a> {
         let mut splits = BTreeMap::new();
         let mut mobile = vec![];
         for (&id, g) in &original {
-            if frozen.contains(&id) {
+            if switches.frozen(id) {
                 d.owned.insert(id, g.clone());
                 continue;
             }

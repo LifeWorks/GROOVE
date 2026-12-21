@@ -33,6 +33,7 @@ impl<'a> Switch<'a> {
 #[derive(Default)]
 pub(super) struct Switches<'a> {
     edits: BTreeMap<u64, Switch<'a>>,
+    frozen: BTreeSet<u64>,
     contacts: BTreeMap<u64, Contact>,
     pub(super) removals: BTreeMap<u64, Option<&'a str>>,
 }
@@ -76,6 +77,17 @@ pub(super) fn retire(
 }
 
 impl<'a> Switches<'a> {
+    pub(super) fn with_frozen(frozen: BTreeSet<u64>) -> Self {
+        Self {
+            frozen,
+            ..Self::default()
+        }
+    }
+
+    pub(super) fn frozen(&self, id: u64) -> bool {
+        self.frozen.contains(&id)
+    }
+
     pub(super) fn select(
         &mut self,
         rules: Reactions<'a>,
@@ -87,7 +99,7 @@ impl<'a> Switches<'a> {
             return Ok(());
         }
         for (&id, &site) in &domain.sites {
-            if !site.free {
+            if !site.free || self.frozen(id) {
                 continue;
             }
             if let Some(&i) = rules.0.free_changes.get(&site.key()) {
@@ -130,7 +142,7 @@ impl<'a> Switches<'a> {
     }
 
     pub(super) fn selected(&self, id: u64) -> bool {
-        self.edits.contains_key(&id)
+        self.frozen(id) || self.edits.contains_key(&id)
     }
 
     pub(super) fn apply(&self, free: &mut Group) {
