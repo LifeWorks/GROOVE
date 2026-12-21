@@ -301,8 +301,8 @@ impl Simulation<'_> {
                 }
             };
             let close = |i: usize, j: usize| {
-                (self.particles[i].center[0] - self.particles[j].center[0]).abs()
-                    < rule.kernel.radius() * (1. - 1e-10)
+                let (a, b) = (self.particles[i].center, self.particles[j].center);
+                a[1..] == b[1..] && (a[0] - b[0]).abs() < rule.kernel.radius() * (1. - 1e-10)
             };
             for _ in 0..n {
                 let k = pick(&mut trial.rng);

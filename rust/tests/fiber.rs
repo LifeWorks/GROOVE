@@ -324,3 +324,17 @@ fn parallel_fibers_keep_separate_histories_and_partners() {
         );
     }
 }
+
+#[test]
+fn simultaneous_releases_on_distinct_lines_are_independent() {
+    let base = Path::new("tests/fixtures/fiber");
+    let model = Model::load(base.join("chain.inp"))
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 17, base.join("parallel.txt")).unwrap();
+    for (i, expected) in [2, 1, 1, 2, 0].into_iter().enumerate() {
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), expected, "step {}", i + 1);
+    }
+}
