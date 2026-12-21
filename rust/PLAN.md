@@ -128,10 +128,11 @@ and its five boxes were unchecked at the 2026-12-21 review.
 | [P11 validation](reports/9cl/protocol.md) | 317028 repeats 4,096 seeds on three layouts with seven passing intervals. 317027 covers [scaling](reports/9cv/scaling.tsv) and [placement](reports/9cv/affinity.tsv). 317022 and 317032 cover functional and thread controls. | Preserve the ten-step scope and count the same seeds only once. Pre-register any new scientific case before sampling. |
 
 **Next engineering task.** Retain the [same-revision checks](TESTING.md#candidate-13921dc)
-for the supported point models. Proceed with O04, starting with reaction
-forms in the GUI. Read the exported files as written, check native
-continuation and verify the outputs against the serial controls where
-applicable. Keep unrelated open items in the [feature matrix](FEATURE_MATRIX.md).
+for the supported point models. O04 [GUI reactions](STATUS.md#9cw-恢复点)
+now covers the exported templates and ten direct runs through the
+step-four restart. Extend the comparison to active parent creation,
+labeled rules, contact state changes and changed MPI layouts. Track legacy readers and the
+remaining inputs separately in the [feature matrix](FEATURE_MATRIX.md).
 
 **Handoff.** Record the tested commit, PBS IDs, result links, limitations
 and next unfinished task in [STATUS.md](STATUS.md). Keep tests, the

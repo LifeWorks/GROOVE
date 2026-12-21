@@ -171,8 +171,16 @@ continuous output after a native restart at step four. The final frame
 converts to 24 PDB atoms in each case. [Only the box](reports/9ct/comparison.tsv)
 has a completed C++ comparison. The implicit-first case checks file generation
 only. The Octave job checks rotations against the same Rust source as the
-package. Other GUI forms, graphics, notebooks and MATLAB itself remain
-outside this test. See [reproduction](TESTING.md#candidate-f39e5a9).
+package. See [reproduction](TESTING.md#candidate-f39e5a9).
+
+The [reaction checks](pbs/gui_reactions.py) use the real widgets for all
+seven original templates and the separate reversible state change option.
+An exported reaction label uses `rxnLabel`. Site states follow the selected
+molecule and fractions are apportioned by largest remainder, with ties in
+declaration order. The [run record](STATUS.md#9cw-恢复点) distinguishes form
+checks from simulation support. Point reactions with transition counting
+require [native v26 or v27](CHECKPOINT_MATRIX.md) for resumption. Graphics,
+notebooks and MATLAB applications remain outside these tests.
 
 ## PSF title count and segment checks
 
