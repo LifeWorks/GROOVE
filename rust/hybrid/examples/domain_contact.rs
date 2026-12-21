@@ -5,20 +5,12 @@ use nerdss_rs::{
     distributed::{space::Dynamics, Exchange},
     Model, Simulation,
 };
-use std::{
-    io::{BufWriter, Write},
-    path::Path,
-};
-
-type Result<T> = std::result::Result<T, String>;
+mod paired;
+use paired::{displacement, experiment, Result};
+use std::path::Path;
 
 // State and dimer masks followed by the two squared displacements.
 type Sample = [u64; 4];
-
-fn displacement(id: u64, [x, y, z]: [f64; 3]) -> u64 {
-    let dx = x - if id == 0 { -0.5 } else { 0.5 };
-    (dx * dx + y * y + z * z).to_bits()
-}
 
 fn control(model: &Model, coords: &Path, seed: u32) -> Result<Sample> {
     let mut sim = Simulation::with_coordinates(model, seed, coords)?;
@@ -63,18 +55,7 @@ fn trial(
             }
         }
         if n == 4 && step == 4 {
-            let dir = scratch.join(format!("checkpoint-{seed}"));
-            sim.save(team, &dir)?;
-            sim = Dynamics::resume(model, &dir.join("manifest"), [2, 2, 1], team)?;
-            if team.rank() == 0 {
-                // Delete the files from this single-use local comparison only.
-                for i in 0..n {
-                    std::fs::remove_file(dir.join(format!("rank-{i}.bin")))
-                        .map_err(|e| e.to_string())?;
-                }
-                std::fs::remove_file(dir.join("manifest")).map_err(|e| e.to_string())?;
-                std::fs::remove_dir(dir).map_err(|e| e.to_string())?;
-            }
+            paired::repartition(&mut sim, team, model, scratch, seed)?;
         }
     }
     let bytes: Vec<_> = local.into_iter().flat_map(u64::to_le_bytes).collect();
@@ -97,41 +78,8 @@ fn trial(
     Ok([total[0], total[1], total[2], total[3]])
 }
 
-fn experiment(team: &mut dyn Exchange) -> Result<()> {
-    let args: Vec<_> = std::env::args().collect();
-    let input = Path::new(&args[1]);
-    let coords = input.join("coords.txt");
-    let scratch = Path::new(&args[2]);
-    let mut table = BufWriter::new(std::io::stdout().lock());
-    for name in ["L", "H", "Bond"] {
-        let file = input.join(format!("{name}.inp"));
-        let serial = Model::load(&file)?;
-        if serial.last_iteration() != 10 {
-            return Err(format!("{name} requires ten updates starting at zero"));
-        }
-        let mut distributed = Model::load(&file)?;
-        if team.size() == 2 {
-            distributed = distributed.with_workers(nerdss_rs_rayon::Pool::configured()?);
-        }
-        for seed in 10001..=18192 {
-            let sample = trial(team, &distributed, &coords, scratch, seed)
-                .map_err(|e| format!("{name} distributed seed {seed}: {e}"))?;
-            if team.rank() == 0 {
-                let reference = control(&serial, &coords, seed)
-                    .map_err(|e| format!("{name} serial seed {seed}: {e}"))?;
-                let fields = reference
-                    .into_iter()
-                    .chain(sample)
-                    .map(|x| x.to_string())
-                    .collect::<Vec<_>>()
-                    .join("\t");
-                writeln!(table, "{name}\t{seed}\t{fields}").map_err(|e| e.to_string())?;
-            }
-        }
-    }
-    table.flush().map_err(|e| e.to_string())
-}
-
 fn main() -> Result<()> {
-    transport::run(true, |team| experiment(team))
+    transport::run(true, |team| {
+        experiment(team, ["L", "H", "Bond"], 10001, control, trial)
+    })
 }
