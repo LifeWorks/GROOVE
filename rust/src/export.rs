@@ -42,12 +42,7 @@ impl Simulation<'_> {
 
     pub(crate) fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
-        if m.rules.parents.active() {
-            return Err("independent parent creation requires a native restart".into());
-        }
-        if !m.uses_assembly() && m.records_transitions() {
-            return Err("non-assembly transition tables require a native restart".into());
-        }
+        m.check_serial_points()?;
         if let Some(rules) = &m.rules.pair {
             if m.independent_fibers {
                 self.validate_fiber_lines(rules)
@@ -99,7 +94,7 @@ impl Simulation<'_> {
                 m.templates[p.kind].check_serial_shape(&p.offsets)?;
             }
         }
-        if !m.rules.population_rows.is_empty() {
+        if !m.rules.population_rows.is_empty() || m.rules.parents.active() {
             if !m.rules.changes.is_empty()
                 || self.complexes.len() != 0
                 || m.templates.iter().any(|t| {
@@ -329,7 +324,11 @@ impl Simulation<'_> {
         let mut counts = vec![0; m.templates.len()];
         let mut pools = vec![Vec::new(); m.templates.len()];
         let offsets = m.serial_state_offsets();
-        let mut keep = vec![m.rules.population_rows.is_empty(); m.templates.len()];
+        let mut keep = vec![
+            m.rules.population_rows.is_empty() && !m.rules.parents.active();
+            m.templates.len()
+        ];
+        let tables = self.transition_tables();
         for (pattern, _) in &m.rules.removal {
             keep[pattern.kind] = true;
         }
@@ -389,13 +388,9 @@ impl Simulation<'_> {
                 u8::from(t.implicit),
                 u8::from(rod),
                 u8::from(point),
-                u8::from(m.assembly.is_some() && t.check_overlap),
+                u8::from(t.check_overlap),
                 u8::from(t.transitions.is_some()),
-                if m.assembly.is_some() {
-                    t.serial_transition_size()
-                } else {
-                    500
-                },
+                t.serial_transition_size(),
                 m.serial_compartment_flags(kind)
             )?;
             vector(out, t.d)?;
@@ -451,7 +446,7 @@ impl Simulation<'_> {
                 write!(out, " {slot}")?;
             }
             writeln!(out)?;
-            if let Some(Some(table)) = self.sites.transitions.0.get(kind) {
+            if let Some(Some(table)) = tables.0.get(kind) {
                 assembly::write_table(out, table, m.dt)?;
             }
         }
@@ -459,14 +454,14 @@ impl Simulation<'_> {
     }
 
     fn cpp_population_rules(&self, out: &mut impl Write) -> io::Result<()> {
-        let rows = &self.model.rules.population_rows;
-        let n = rows.len();
+        let rules = &self.model.rules;
+        let n = rules.population_rows.len() + rules.parents.serial.len();
         writeln!(
             out,
             "#Reactions\n{n} 0 0 {n} 0 {}",
             self.model.serial_species_count()
         )?;
-        let mut records = String::new();
+        let mut records = self.model.point_edits(&rules.parents, 0);
         self.model.append_population_records(&mut records, 0);
         out.write_all(records.as_bytes())
     }
@@ -487,7 +482,7 @@ impl Simulation<'_> {
                     .map_err(io::Error::other)?
             );
         }
-        if !self.model.rules.population_rows.is_empty() {
+        if !self.model.rules.population_rows.is_empty() || self.model.rules.parents.active() {
             return self.cpp_population_rules(out);
         }
         let offsets = self.model.serial_state_offsets();

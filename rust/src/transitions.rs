@@ -171,20 +171,22 @@ impl Transitions {
 }
 
 impl Simulation<'_> {
-    pub(crate) fn write_transitions(&self, out: &mut impl Write) -> io::Result<()> {
+    pub(crate) fn transition_tables(&self) -> std::borrow::Cow<'_, Transitions> {
         // Independent particles have no join/split events. As in write_transition,
         // emit the requested zero matrices and empty lifetime bins at every
         // observation, including after a native restart. No clocks are needed.
-        let empty;
-        let tables = if !self.model.uses_assembly()
+        if !self.model.uses_assembly()
             && self.model.rules.pair.is_none()
             && self.model.records_transitions()
         {
-            empty = Transitions::new(self.model, 0);
-            &empty
+            std::borrow::Cow::Owned(Transitions::new(self.model, 0))
         } else {
-            &self.sites.transitions
-        };
+            std::borrow::Cow::Borrowed(&self.sites.transitions)
+        }
+    }
+
+    pub(crate) fn write_transitions(&self, out: &mut impl Write) -> io::Result<()> {
+        let tables = self.transition_tables();
         let seconds = |steps: u64| decimal(steps as f64 * self.model.dt * 1e-6);
         writeln!(out, "time: {}", seconds(self.iteration))?;
         writeln!(out, "transition matrix for each mol type: ")?;

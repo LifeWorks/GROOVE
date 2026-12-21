@@ -971,11 +971,13 @@ com s
         let model = Model::load(dir.input()).unwrap();
         assert!(!model.uses_assembly());
         let mut sim = Simulation::new(&model, 207).unwrap();
-        assert!(sim
-            .run_to_with_cpp(4, dir.0.join("cpp"))
-            .unwrap_err()
-            .contains("native restart"));
+        let cpp = dir.0.join("cpp");
+        sim.clone().run_to_with_cpp(4, &cpp).unwrap();
         sim.run_to(4, dir.0.join("prefix")).unwrap();
+        let imported =
+            Simulation::import_cpp_with_rng(&model, cpp.join("restart.dat"), cpp.join("rng_state"))
+                .unwrap();
+        assert_eq!(imported.snapshot(), sim.snapshot());
         let mut resumed = Simulation::restore(&model, dir.0.join("prefix/restart.rsdat")).unwrap();
         let out = dir.0.join("suffix");
         resumed.run_to(10, &out).unwrap();

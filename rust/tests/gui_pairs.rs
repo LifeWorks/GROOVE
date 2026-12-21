@@ -411,3 +411,54 @@ fn contact_switches_conserve_mass_center_with_unequal_mobilities() {
     sim.step().unwrap();
     assert_eq!(sim.snapshot(), recovered.snapshot());
 }
+
+#[test]
+fn parent_creation_exchanges_the_rule_and_empty_transition_tables() {
+    for recorded in [true, false] {
+        let dir = points("parent");
+        if !recorded {
+            for name in ["A.mol", "B.mol"] {
+                dir.replace(name, "countTransition = True", "countTransition = False");
+            }
+        }
+        let model = Model::load(dir.input()).unwrap();
+        let mut direct = Simulation::new(&model, 207).unwrap();
+        let folder = dir.0.join("cpp");
+        direct.run_to_with_cpp(4, &folder).unwrap();
+        let record = folder.join("restart.dat");
+        let load = || Simulation::import_cpp_with_rng(&model, &record, folder.join("rng_state"));
+        let mut split = load().unwrap();
+        assert_eq!(direct.snapshot(), split.snapshot());
+        direct.run_to(10, dir.0.join("direct")).unwrap();
+        split.run_to(10, dir.0.join("continued")).unwrap();
+        assert_eq!(direct.snapshot(), split.snapshot());
+        assert_eq!(split.population(), 29);
+        let data = fs::read_to_string(&record).unwrap();
+        assert!(data.contains("#Reactions\n1 0 0 1 0 2\n0 0\n5 0\n"));
+        let changed = data.replacen("5 0\n0\n1.", "5 0\n0\n2.", 1);
+        assert_ne!(data, changed);
+        fs::write(&record, changed).unwrap();
+        assert!(load().err().unwrap().contains("binary reaction mismatch"));
+        if recorded {
+            for (original, wrong, expected) in [
+                ("1 1 1 16 0 0 0 -1", "1 1 1 17 0 0 0 -1", "template options"),
+                (
+                    "2 0 0\n#MolTemplates",
+                    "2 0 1\n#MolTemplates",
+                    "transition times",
+                ),
+                (
+                    "2 0 0\n0\n#Observables",
+                    "2 1 0\n0\n#Observables",
+                    "component clock",
+                ),
+                ("\n\n 0 0 0 0", "\n\n 1 0 0 0", "transition count"),
+            ] {
+                let changed = data.replacen(original, wrong, 1);
+                assert_ne!(data, changed, "{original:?}");
+                fs::write(&record, changed).unwrap();
+                assert!(load().err().unwrap().contains(expected), "{original:?}");
+            }
+        }
+    }
+}

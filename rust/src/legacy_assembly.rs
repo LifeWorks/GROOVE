@@ -260,7 +260,12 @@ impl Model {
     }
 }
 
-fn read_table(rows: &mut Rows<'_>, table: &mut Table, dt: f64, copies: usize) -> Result<()> {
+pub(super) fn read_table(
+    rows: &mut Rows<'_>,
+    table: &mut Table,
+    dt: f64,
+    copies: usize,
+) -> Result<()> {
     let limit = table.last.saturating_mul(table.clocks.len() as u64);
     for (size, times) in table.lifetimes.iter_mut().enumerate() {
         let values = rows.list()?;

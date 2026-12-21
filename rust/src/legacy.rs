@@ -21,6 +21,28 @@ mod pairs;
 #[path = "legacy_surface.rs"]
 mod surface;
 
+impl Model {
+    pub(crate) fn check_serial_points(&self) -> Result<()> {
+        if self.rules.parents.active()
+            && (!self.rules.population_rows.is_empty()
+                || !self.rules.changes.is_empty()
+                || self.templates.iter().any(|t| !t.sites[0].states.is_empty()))
+        {
+            return Err(
+                "C++ parent creation requires stateless points without other population rules"
+                    .into(),
+            );
+        }
+        if !self.uses_assembly()
+            && self.records_transitions()
+            && (self.rules.pair.is_some() || self.serial_bodies() || self.implicit.is_some())
+        {
+            return Err("non-assembly transition tables require a native restart".into());
+        }
+        Ok(())
+    }
+}
+
 struct Rows<'a>(Lines<'a>);
 impl<'a> Rows<'a> {
     fn row(&mut self) -> Result<&'a str> {
@@ -202,12 +224,7 @@ impl<'a> Simulation<'a> {
         Self::import_text(model, &read(path)?, rng)
     }
     fn import_text(model: &'a Model, text: &str, rng: Rng) -> Result<Self> {
-        if model.rules.parents.active() {
-            return Err("independent parent creation requires a native restart".into());
-        }
-        if !model.uses_assembly() && model.records_transitions() {
-            return Err("non-assembly transition tables require a native restart".into());
-        }
+        model.check_serial_points()?;
         let flag = if model.serial_two_d() { "1" } else { "0" };
         if model.rules.pair.is_some() && !model.supports_serial_pairs() {
             return Err(
@@ -329,6 +346,19 @@ impl<'a> Simulation<'a> {
         }
         let offsets = model.serial_state_offsets();
         let mut pools = Vec::new();
+        // Independent points cannot join or split. Recorded tables and
+        // last-event times must therefore be empty, even after a birth.
+        let mut transitions = crate::transitions::Transitions::new(model, 0);
+        if model.records_transitions() {
+            let last = params
+                .0
+                .clone()
+                .last()
+                .ok_or("missing point transition times")?;
+            if Rows(last.lines()).indices()? != vec![0; model.templates.len()] {
+                return Err("invalid independent transition times".into());
+            }
+        }
         if bodies {
             if counts[1..]
                 .iter()
@@ -376,7 +406,10 @@ impl<'a> Simulation<'a> {
             }
             let flags = templates.fields::<11>()?;
             if flags[..2] != [if t.planar { "1" } else { "0" }, "0"]
-                || flags[4..6] != ["0", "0"]
+                || !(flags[4] == "0" || (flags[4] == "1" && t.check_overlap))
+                || index(flags[5])? != usize::from(t.transitions.is_some())
+                || (t.transitions.is_some()
+                    && index(flags[6])? as u64 != t.serial_transition_size())
                 || flags[7..10] != ["0", "0", "0"]
             {
                 return Err("unsupported C++ template options".into());
@@ -447,6 +480,9 @@ impl<'a> Simulation<'a> {
                 return Err("invalid C++ monomer list length".into());
             }
             pools.push(slots);
+            if let Some(table) = &mut transitions.0[i] {
+                assembly::read_table(&mut templates, table, model.dt, counts[i + 1])?;
+            }
         }
         if templates.0.any(|s| !s.trim().is_empty()) {
             return Err("extra template data".into());
@@ -480,14 +516,27 @@ impl<'a> Simulation<'a> {
         let mut reactions = section("Reactions")?;
         let [total, forward, back, source, transmission, species] = reactions.fields()?;
         if index(forward)? != model.rules.changes.len()
-            || index(source)? != model.rules.sources.len() + model.rules.removal.len()
+            || index(source)?
+                != model.rules.sources.len()
+                    + model.rules.removal.len()
+                    + model.rules.parents.serial.len()
             || back != "0"
             || transmission != "0"
         {
             return Err("reaction class mismatch".into());
         }
         let mut switches = model.initial_switches();
-        if bodies || !switches.is_empty() || model.rules.changes.iter().any(|c| c.label.is_some()) {
+        if model.rules.parents.active() {
+            if index(total)? != model.rules.parents.serial.len()
+                || index(species)? != model.serial_species_count()
+            {
+                return Err("C++ parent reaction counts mismatch".into());
+            }
+            binary::check(reactions, &model.point_edits(&model.rules.parents, 0))?;
+        } else if bodies
+            || !switches.is_empty()
+            || model.rules.changes.iter().any(|c| c.label.is_some())
+        {
             if index(total)? != model.rules.changes.len()
                 || index(species)? != model.serial_species_count()
             {
@@ -600,7 +649,13 @@ impl<'a> Simulation<'a> {
             }
             seen[id] = true;
             complexes.row()?;
-            complexes.row()?;
+            if model.records_transitions() {
+                if complexes.indices()? != vec![0; model.templates.len()] {
+                    return Err("invalid independent component clock".into());
+                }
+            } else {
+                complexes.row()?;
+            }
         }
         complexes.expect("0")?;
         let mut observed = section("Observables")?;

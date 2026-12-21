@@ -809,15 +809,23 @@ impl Model {
     // Write free or bound parents twice for creation. The empty product
     // list represents destruction. C++ repeats bound sites as auxiliaries.
     pub(crate) fn pair_edits(&self, rules: &PairRules) -> String {
+        self.point_edits(&rules.population, 2 * rules.entries.len())
+    }
+
+    pub(crate) fn point_edits(
+        &self,
+        population: &crate::reaction::PopulationRules,
+        first: usize,
+    ) -> String {
         use std::fmt::Write;
         let mut out = String::new();
-        for (i, row) in rules.population.serial.iter().enumerate() {
+        for (i, row) in population.serial.iter().enumerate() {
             let bound = row.parents.len() == 2;
             let class = if row.child.is_some() { 5 } else { 4 };
             writeln!(
                 out,
                 "{} {i}\n{class} 0\n0\n{:.20e}\n0\n0",
-                2 * rules.entries.len() + i,
+                first + i,
                 row.radius
             )
             .unwrap();
