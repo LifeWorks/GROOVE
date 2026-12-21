@@ -3417,3 +3417,10 @@ Submit `rust/pbs/explicit_cluster.pbs` at a full `REVISION` with `REFERENCE_JOB=
 ### Distributed point population updates
 
 Submit `rust/pbs/candidates.pbs` with `POPULATION_EDITS=1` and the full `REVISION` for mode 3. The driver compares full output trees and asserts the owner, births and removals at every step, including resumed steps. Omit the flag to retest mode 2. See [9by](reports/9by/README.md).
+
+## Soluble recapture across parallel tracks
+
+Use `SUITE=transfer,REFERENCE_JOB=316507.bcm11` with a full `REVISION` on
+`rust/pbs/site_switch.pbs`. Run `python3 -B rust/reports/9bz/check.py` for
+the archive or supply a new transfer.tsv as its argument. The focused
+integration test is `cargo test --offline --locked --test fiber released_bulk`.

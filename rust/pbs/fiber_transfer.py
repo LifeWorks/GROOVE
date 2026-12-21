@@ -77,3 +77,5 @@ with (root/"transfer.tsv").open("w") as f:
             print(*item,start_at,*row)
             w.writerow([*item,start_at,*row])
             f.flush()
+
+subprocess.run(["python3", "-B", "rust/reports/9bz/check.py", root/"transfer.tsv"], check=True)

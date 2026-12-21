@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9bi**，先读[恢复点](#9bi-恢复点)、[本轮报告](reports/9bi/README.md)、[MPI 消息说明](mpi/README.md#legacy-neighbor-messages)和[计划](PLAN.md#next-serial-checkpoint-tests)。上一阶段 9bf 的[低解离率统计](reports/37a2b3eaa688/README.md#低解离率统计)已归档。
+当前阶段 **9bz**，先读[恢复点](#9bz-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+
+此前为 **9bi**，先读[恢复点](#9bi-恢复点)、[本轮报告](reports/9bi/README.md)、[MPI 消息说明](mpi/README.md#legacy-neighbor-messages)和[计划](PLAN.md#next-serial-checkpoint-tests)。上一阶段 9bf 的[低解离率统计](reports/37a2b3eaa688/README.md#低解离率统计)已归档。
 
 此前为 **9be**，参见[恢复点](#9be-恢复点)。
 
@@ -1206,3 +1208,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9by 恢复点
 
 2026-12-20，`bee263b`。316549 验证 MPI 模式 3 的 18 组动态种群及 162 次分工。316550 与 9bo 的 36 组结果一致，316551 通过 453 项测试。均按当时空闲资源选 maggard，作业已结束。运行 `python3 -B rust/reports/9by/check.py` 核验[报告](reports/9by/README.md)。下一步 R01 可溶粒子在两条平行纤维之间解离和重新结合。
+
+## 9bz 恢复点
+
+2026-12-20，`73507f0`。316554 通过 168 条轨迹、168 次原生拆分和 336 次串行交换，有 8 条实际换轨。316555 通过 454 项测试，316556 至 316559 及 316561 的六张表与前版相同。各次均为 maggard 空闲资源更多，作业已结束。运行 `python3 -B rust/reports/9bz/check.py` 核验[报告](reports/9bz/README.md)。下一步 I04、R07 带状态位点的多伙伴竞争和球形边界。

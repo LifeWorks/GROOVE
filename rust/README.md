@@ -1750,7 +1750,9 @@ contacts, a release is canceled if the proposed free motion and its rollback
 both leave an overlap. The release shift is omitted if it alone would create
 an overlap at a neighboring site. See the [comparison](reports/dbaf1815b0f3/README.md)
 for 15 rapid-release differences from C++. Use native restarts for these cases.
-Rotation, transfers between fibers and zero-radius reactions remain unsupported.
+A soluble point can leave one track, diffuse in bulk and bind to another
+[parallel track](reports/9bz/README.md). Axial particles stay on their own
+tracks. Rotation and zero-radius reactions remain unsupported.
 
 Use native v4 for recovery. The serial reader also validates the area
 and both molecule and complex fiber flags. For the
