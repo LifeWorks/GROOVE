@@ -27,7 +27,17 @@ impl Simulation<'_> {
     pub(crate) fn validate_population(&self, rules: &PairRules) -> Result<()> {
         let mut live = self.particles.iter().peekable();
         let mut first = 0u64;
-        for (kind, t) in self.model.templates.iter().enumerate() {
+        // Births can precede an addition or fall between two additions.
+        // Each added block has fixed counts and consecutive fresh IDs.
+        let mut batches = Vec::new();
+        let mut original = self.model;
+        if !rules.population.births.is_empty() {
+            while let Some(parent) = original.before_add.as_deref() {
+                batches.push(parent.templates.len()..original.templates.len());
+                original = parent;
+            }
+        }
+        for (kind, t) in original.templates.iter().enumerate() {
             let end = first
                 .checked_add(t.copies as u64)
                 .ok_or("invalid population size")?;
@@ -47,19 +57,33 @@ impl Simulation<'_> {
             }
             first = end;
         }
+        let born = |kind| rules.population.births.iter().any(|b| b.child.kind == kind);
+        for batch in batches.into_iter().rev() {
+            while live.peek().is_some_and(|p| born(p.kind)) {
+                live.next();
+            }
+            let start = live.peek().ok_or("missing point addition")?.id.0;
+            if start < first || (start != first && self.iteration == 0) {
+                return Err("invalid point addition order".into());
+            }
+            first = start;
+            for kind in batch {
+                for _ in 0..self.model.templates[kind].copies {
+                    let p = live.next().ok_or("missing added point")?;
+                    if p.id.0 != first || p.kind != kind {
+                        return Err("invalid added point identity".into());
+                    }
+                    first = first.checked_add(1).ok_or("invalid population size")?;
+                }
+            }
+        }
         if self.next_id < first
             || (self.next_id != first
                 && (self.iteration == 0 || rules.population.births.is_empty()))
         {
             return Err("invalid dynamic population".into());
         }
-        if live.any(|p| {
-            !rules
-                .population
-                .births
-                .iter()
-                .any(|birth| birth.child.kind == p.kind)
-        }) {
+        if live.any(|p| !born(p.kind)) {
             return Err("unexpected dynamic particle type".into());
         }
         if self.particles.windows(2).any(|w| w[0].id >= w[1].id)

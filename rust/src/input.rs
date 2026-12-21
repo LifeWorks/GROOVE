@@ -811,23 +811,48 @@ impl Model {
         Ok(self)
     }
 
+    // Serial pair records precede population channels. Keep the relative
+    // order within both lists across additions from independent files.
+    fn updated_pairs(
+        rows: &[Reaction],
+        templates: &[Template],
+        dt: f64,
+    ) -> Result<crate::reaction::PairRules> {
+        let (mut pairs, mut other): (Vec<_>, Vec<_>) = rows
+            .iter()
+            .cloned()
+            .partition(|row| row.expression.contains("<->"));
+        if !other.is_empty() {
+            for (i, row) in pairs.iter_mut().chain(&mut other).enumerate() {
+                row.line = i + 1;
+            }
+        }
+        crate::reaction::PairRules::compile(pairs, other, templates, dt)
+    }
+
+    fn editable_points(&self, rows: &[Reaction]) -> bool {
+        self.supports_serial_pairs()
+            && self.rules.pair.as_ref().is_some_and(|pair| {
+                (rows.len() == pair.entries.len() || pair.population.active())
+                    && pair.entries.iter().all(|r| r.coupling.is_none())
+            })
+    }
+
     fn change_pair_rates(
         mut self,
         rows: &mut [Reaction],
         extra: Document,
         raw: &str,
     ) -> Result<Self> {
-        if !self.supports_serial_pairs()
-            || rows.len() != self.rules.pair.as_ref().unwrap().entries.len()
-        {
-            return Err("rate updates require fixed uncoupled point pairs".into());
+        if !self.editable_points(rows) {
+            return Err("rate updates require uncoupled point pairs".into());
         }
         let previous_rows = rows.to_vec();
         let mut seen = std::collections::BTreeSet::new();
         for change in extra.reactions {
             let row = rows
                 .iter_mut()
-                .find(|r| r.expression == change.expression)
+                .find(|r| r.expression.contains("<->") && r.expression == change.expression)
                 .ok_or_else(|| {
                     format!(
                         "line {}: expected the original reversible pair expression",
@@ -851,12 +876,7 @@ impl Model {
             row.fields.extend(change.fields);
             row.line = change.line;
         }
-        let next = crate::reaction::PairRules::compile(
-            rows.to_vec(),
-            Vec::new(),
-            &self.templates,
-            self.dt,
-        )?;
+        let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
             rows: previous_rows,
@@ -916,7 +936,7 @@ impl Model {
         Self::load_with_additions(path, &[addition])
     }
 
-    // Extend a fixed population without changing the meaning or numbering
+    // Extend a point population without changing the meaning or numbering
     // of any existing reaction, species, bond or encounter.
     fn extend_points(
         base: Self,
@@ -925,13 +945,19 @@ impl Model {
         extra: Document,
         raw: &str,
     ) -> Result<Self> {
-        if !base.supports_serial_pairs()
+        if !base.editable_points(rows)
             || base.sphere_radius().is_some()
             || base.templates.iter().any(|t| t.planar || t.fiber)
-            || rows.len() != base.rules.pair.as_ref().unwrap().entries.len()
+            || extra
+                .reactions
+                .iter()
+                .any(|row| !row.expression.contains("<->"))
         {
-            return Err("point additions require fixed bulk pairs".into());
+            return Err(
+                "point additions require uncoupled bulk pairs and reversible additions".into(),
+            );
         }
+        let parent = base.rules.pair.as_ref().unwrap();
         let mut templates = base.templates.clone();
         let mut bytes = b"nerdss-add-points-v1".to_vec();
         bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
@@ -950,6 +976,7 @@ impl Model {
             let t = Template::parse(name, &count, &text, false, false, None)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.copies == 0
+                || (parent.population.active() && t.sites.iter().any(|s| !s.states.is_empty()))
                 || t.fiber
                 || t.planar
                 || t.transitions.is_some()
@@ -961,9 +988,8 @@ impl Model {
         }
         let first_new = rows.len();
         rows.extend(extra.reactions);
-        let pair =
-            crate::reaction::PairRules::compile(rows.clone(), Vec::new(), &templates, base.dt)?;
-        if pair.entries[first_new..]
+        let pair = Self::updated_pairs(rows, &templates, base.dt)?;
+        if pair.entries[parent.entries.len()..]
             .iter()
             .any(|rule| rule.reactants.iter().all(|p| p.kind < base.templates.len()))
         {
@@ -981,12 +1007,7 @@ impl Model {
                 id.extend_from_slice(&fingerprint.to_le_bytes());
                 id.extend_from_slice(&old.fingerprint.to_le_bytes());
                 history = Some(Box::new(PreviousRates {
-                    rules: crate::reaction::PairRules::compile(
-                        historical.clone(),
-                        Vec::new(),
-                        &templates,
-                        base.dt,
-                    )?,
+                    rules: Self::updated_pairs(&historical, &templates, base.dt)?,
                     rows: historical,
                     fingerprint: checksum(&id),
                     history_only: true,

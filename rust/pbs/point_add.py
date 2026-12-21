@@ -1,23 +1,34 @@
 """Bulk point additions from native and C++ parents and a C++ return."""
 import csv
+import os
 from pathlib import Path
 import shutil
 import subprocess
 from site_switch import cpp, rust, root
 
 fixtures = Path("rust/tests/fixtures")
+dynamic = os.getenv("SUITE") == "dynamic_add"
 
 
 def run(case, seed, order):
     folder = root/f"{case}-{seed}-{order}"
     folder.mkdir()
-    for name in ("A.mol","R.mol","contact.txt"):
-        shutil.copy(fixtures/"pair"/name,folder)
+    if dynamic:
+        for name in ("A","R","RNA"):
+            shutil.copy(Path("sample_inputs/VALIDATE_SUITE/clock_model")/f"{name}.mol",folder)
+        shutil.copy(fixtures/f"turnover/{case}.txt",folder/"contact.txt")
+        base=(fixtures/f"turnover/{case}.inp").read_text().replace(
+            "start parameters","start parameters\n    RNGwrite = 1\n    checkPoint = 1")
+        (folder/"rates.inp").write_text("start reactions\nA(a) + R(r) <-> A(a!1).R(r!1)\n"
+                                        "onRate3Dka = 1e9\noffRatekb = 0\nend reactions\n")
+    else:
+        for name in ("A.mol","R.mol","contact.txt"):
+            shutil.copy(fixtures/"pair"/name,folder)
+        base=(fixtures/f"rate_restart/pair-{case}.inp").read_text().replace("939.993","32")
+        shutil.copy(fixtures/f"rate_restart/pair-{case}.add",folder/"rates.inp")
     for kind in ("C","D"):
         (folder/f"{kind}.mol").write_text((folder/"R.mol").read_text().replace("Name    = R",f"Name    = {kind}"))
-    base=(fixtures/f"rate_restart/pair-{case}.inp").read_text().replace("939.993","32")
     (folder/"model.inp").write_text(base)
-    shutil.copy(fixtures/f"rate_restart/pair-{case}.add",folder/"rates.inp")
     source=(fixtures/"rate_restart/pair-release.inp").read_text().split("start reactions")[1]
     extra=source.replace("A(a","C(r").replace("R(r","D(r")
     (folder/"extra.inp").write_text("start molecules\nC : 12\nD : 12\nend molecules\nstart reactions"+extra)
@@ -30,12 +41,14 @@ def run(case, seed, order):
         with (where/(name+".log")).open("w") as log:
             subprocess.run(command,cwd=where,stdout=log,stderr=log,check=True,timeout=45)
     invoke("cpp",[cpp,"-f","model.inp",*start])
-    invoke("original",[*args,*start,"--until","1","--out","original"])
+    parent = 3 if dynamic else 1
+    split = parent + 2
+    invoke("original",[*args,*start,"--until",str(parent),"--out","original"])
     args += ["-a",changes[0],"-a",changes[1]]
     native=["-r","original/restart.rsdat"]
     invoke("rs",[*args,*native,"--out","rs"])
-    invoke("from_cpp",[*args,"--import-cpp","RESTARTS/restart1.dat","--cpp-rng","RESTARTS/rng_state1","--out","from_cpp"])
-    invoke("split",[*args,*native,"--until","3","--export-cpp","--out","split"])
+    invoke("from_cpp",[*args,"--import-cpp",f"RESTARTS/restart{parent}.dat","--cpp-rng",f"RESTARTS/rng_state{parent}","--out","from_cpp"])
+    invoke("split",[*args,*native,"--until",str(split),"--export-cpp","--out","split"])
     invoke("resume",[*args,"-r","split/restart.rsdat","--out","resume"])
     back=folder/"back"
     back.mkdir()
@@ -45,34 +58,39 @@ def run(case, seed, order):
     def counts(d):
         with (folder/d/"copy_numbers_time.dat").open() as f:
             header,*rows=csv.reader(f)
-        assert len(header)==7 and header[-1]=="C(r!1).D(r!1)",header
+        assert len(header)==7+int(dynamic) and header[-1]=="C(r!1).D(r!1)",header
         data=[tuple(map(int,r[1:])) for r in rows]
-        for a,r,c,d,ar,cd in data:
+        for row in data:
+            a,r,*middle,c,d,ar,cd=row
             assert a+ar==r+ar==1 and c+cd==d+cd==12
+            if dynamic:
+                assert len(middle)==1 and middle[0]>0
         return data
     full=counts("rs")
     after=counts("back/DATA")
-    assert len(full)==10 and len(after) in (8,9)
-    if len(after)==9:
+    assert len(full)==11-parent and len(after) in (11-split,12-split)
+    if dynamic:
+        assert full[-1][2]>full[0][2]
+    if len(after)==12-split:
         assert after[-2]==after.pop()
     def compare(where,begin):
         def same(name):
             return (folder/"rs"/name).read_bytes()==(folder/where/name).read_bytes()
         rng=folder/("back" if where=="back/DATA" else where)/"RESTARTS"
-        return [int((after if where=="back/DATA" else counts(where))==full[begin-2:]),
+        return [int((after if where=="back/DATA" else counts(where))==full[begin-parent-1:]),
                 int(same("final_coords.xyz")),
                 int(all((folder/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]==
                         (rng/f"rng_state{i}").read_bytes()[:4996] for i in range(begin,11)))]
-    return [max(r[-1] for r in full),int((folder/"rs/restart.rsdat").read_bytes()==
+    return [max(r[2 if dynamic else -1] for r in full),int((folder/"rs/restart.rsdat").read_bytes()==
                                         (folder/"resume/restart.rsdat").read_bytes()),
-            *compare("from_cpp",2),*compare("back/DATA",4)]
+            *compare("from_cpp",parent+1),*compare("back/DATA",split+1)]
 
 
-with (root/"point_add.tsv").open("w") as out:
+with (root/("dynamic_add.tsv" if dynamic else "point_add.tsv")).open("w") as out:
     writer=csv.writer(out,delimiter="\t",lineterminator="\n")
-    writer.writerow("case seed order bonds native in_counts in_xyz in_rng out_counts out_xyz out_rng".split())
+    writer.writerow("case seed order bonds native in_counts in_xyz in_rng out_counts out_xyz out_rng".replace("bonds", "children" if dynamic else "bonds").split())
     passed=bonded=0
-    for case in ("history","release"):
+    for case in (("parent","bound_parent") if dynamic else ("history","release")):
         for seed in (1,2,7,123):
             for order in ("rate-first","add-first"):
                 values=run(case,seed,order)

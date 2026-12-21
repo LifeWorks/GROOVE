@@ -305,7 +305,10 @@ impl<'a> Simulation<'a> {
                 for _ in 0..*n {
                     let mut p =
                         Particle::place(ParticleId(self.next_id), kind, model, &mut self.rng)?;
-                    self.next_id += 1;
+                    self.next_id = self
+                        .next_id
+                        .checked_add(1)
+                        .ok_or("point ID limit reached")?;
                     p.states.copy_from_slice(states);
                     self.particles.push(p);
                 }

@@ -365,3 +365,70 @@ fn spherical_child_rejection_and_transactional_failure() {
     assert!(sim.step().unwrap_err().contains("place a child"));
     assert_eq!(sim.snapshot(), before);
 }
+
+fn extra_type(tmp: &Temp, kind: &str) -> std::path::PathBuf {
+    let template = fs::read_to_string(tmp.0.join("R.mol"))
+        .unwrap()
+        .replace("Name    = R", &format!("Name    = {kind}"));
+    fs::write(tmp.0.join(format!("{kind}.mol")), template).unwrap();
+    let path = tmp.0.join(format!("{kind}.inp"));
+    fs::write(&path,format!("start molecules\n{kind} : 2\nend molecules\nstart reactions\nA(a) + {kind}(r) <-> A(a!1).{kind}(r!1)\nonRate3Dka = 1e7\noffRatekb = 0\nsigma = 2\nnorm1 = [0,0,1]\nnorm2 = [0,0,1]\nassocAngles = [nan,nan,nan,nan,nan]\nend reactions\n")).unwrap();
+    path
+}
+
+#[test]
+fn additions_between_births_preserve_live_ids_and_rate_history() {
+    for remove in [false, true] {
+        let tmp = case("bound_parent");
+        if remove {
+            tmp.replace(
+                "short.inp",
+                "end reactions",
+                "RNA(a) -> NULL\nrate = 1e9\nend reactions",
+            );
+        }
+        let base = Model::load(tmp.input()).unwrap();
+        let mut parent =
+            Simulation::with_coordinates(&base, 123, Path::new(BASE).join("bound_parent.txt"))
+                .unwrap();
+        for _ in 0..4 {
+            parent.step().unwrap();
+        }
+        let path = tmp.0.join("saved");
+        fs::write(&path, parent.snapshot()).unwrap();
+        let c = extra_type(&tmp, "C");
+        let d = extra_type(&tmp, "D");
+        let rate = tmp.0.join("rate.inp");
+        fs::write(&rate,"start reactions\nA(a) + R(r) <-> A(a!1).R(r!1)\nonRate3Dka = 1e8\noffRatekb = 0\nend reactions\n").unwrap();
+        let first = Model::load_with_additions(tmp.input(), &[&rate, &c]).unwrap();
+        let mut s = Simulation::restore(&first, &path).unwrap();
+        let ids = |sim: &Simulation<'_>| sim.particle_ids().map(|p| p.0).collect::<Vec<_>>();
+        assert_eq!(ids(&s), [ids(&parent), vec![5, 6]].concat());
+        for _ in 0..2 {
+            s.step().unwrap();
+        }
+        fs::write(&path, s.snapshot()).unwrap();
+        let all = Model::load_with_additions(tmp.input(), &[&rate, &c, &d, &rate]).unwrap();
+        let mut expanded = Simulation::restore(&all, &path).unwrap();
+        assert_eq!(ids(&expanded), [ids(&s), vec![9, 10]].concat());
+        assert_eq!(expanded.links().count(), 1);
+        let out = tmp.0.join("export");
+        expanded.run_to_with_cpp(8, &out).unwrap();
+        fs::write(&path, expanded.snapshot()).unwrap();
+        let mut native = Simulation::restore(&all, &path).unwrap();
+        let mut serial =
+            Simulation::import_cpp_with_rng(&all, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        for _ in 0..2 {
+            expanded.step().unwrap();
+            native.step().unwrap();
+            serial.step().unwrap();
+            assert_eq!(expanded.snapshot(), native.snapshot());
+            assert_eq!(ids(&expanded), ids(&serial));
+            assert_eq!(
+                expanded.links().collect::<Vec<_>>(),
+                serial.links().collect::<Vec<_>>()
+            );
+        }
+    }
+}
