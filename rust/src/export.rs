@@ -345,6 +345,14 @@ impl Simulation<'_> {
                 pools[kind].push(slot + carrier_slots);
             }
         }
+        if m.rules.body_sink.is_some() && self.iteration > 0 {
+            pools[0] = self
+                .sites
+                .monomers
+                .iter()
+                .map(|&id| self.slot(id))
+                .collect();
+        }
         write!(out, "#MolTemplates\n{}", m.templates.len())?;
         for count in counts {
             write!(out, " {count}")?;

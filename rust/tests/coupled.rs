@@ -9741,11 +9741,39 @@ fn dimer_release_orders_the_two_site_removal_pool() {
     let snapshot = run.snapshot();
     assert!(snapshot.starts_with("NERDSS-RS 24 "));
     assert!(snapshot.ends_with("2\n1\n0\n"));
+    let exchange = tmp.0.join("ordered");
+    run.clone().run_to_with_cpp(2, &exchange).unwrap();
+    let mut serial = Simulation::import_cpp_with_rng(
+        &model,
+        exchange.join("restart.dat"),
+        exchange.join("rng_state"),
+    )
+    .unwrap();
+    assert!(serial.snapshot().ends_with("2\n1\n0\n"));
     fs::write(tmp.0.join("saved"), snapshot).unwrap();
     let mut resumed = Simulation::restore(&model, tmp.0.join("saved")).unwrap();
     for _ in 2..10 {
         run.step().unwrap();
         resumed.step().unwrap();
+        serial.step().unwrap();
+        let (a, b) = (serial.snapshot(), run.snapshot());
+        // Serial restart stores absolute site coordinates. Recovering an
+        // offset by subtraction can change its final decimal places.
+        assert!(a.lines().skip(1).take(2).eq(b.lines().skip(1).take(2)));
+        assert!(a.lines().skip(4).eq(b.lines().skip(4)));
+        assert_eq!(serial.population(), 1);
+        assert!(serial.particle_ids().eq(run.particle_ids()));
+        let particle = |s: &str| {
+            s.lines()
+                .nth(3)
+                .unwrap()
+                .split_whitespace()
+                .map(|t| t.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        let (x, y) = (particle(&a), particle(&b));
+        assert_eq!(x.len(), y.len());
+        assert!(x.iter().zip(y).all(|(x, y)| (x - y).abs() < 1e-12));
         assert_eq!(resumed.snapshot(), run.snapshot());
     }
     let (_, center) = run.particle_centers().next().unwrap();

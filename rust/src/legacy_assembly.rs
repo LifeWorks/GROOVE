@@ -151,8 +151,10 @@ impl Model {
         // The four-type switching variant has a different state format.
         let rods = self.serial_explicit_plane() && !self.wide_sites() && layout == (3, 3);
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
-        let bulk =
-            !a.local && self.wide_sites() && (!self.changing_assembly() || self.bulk_population());
+        let two_site_population = self.rules.body_birth.is_some() || self.rules.body_sink.is_some();
+        let bulk = !a.local
+            && (two_site_population
+                || self.wide_sites() && (!self.changing_assembly() || self.bulk_population()));
         let transmission = self.compartment.is_some() && layout.0 == 2;
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
@@ -184,7 +186,7 @@ impl Model {
                     || (!self.state_plane()
                         && t.sites.iter().any(|s| {
                             !s.states.is_empty()
-                                && (!self.fixed_two_site_bulk()
+                                && (!(self.fixed_two_site_bulk() || two_site_population)
                                     || s.states.iter().any(|v| v.len() != 1 || !v.is_ascii()))
                         }))
             })
@@ -292,7 +294,8 @@ fn template(
     model: &Model,
     slots: &[Slot],
     transitions: &mut Transitions,
-) -> Result<()> {
+) -> Result<Vec<usize>> {
+    let mut monomers = Vec::new();
     let count = model.serial_species_count();
     if rows
         .indices()?
@@ -375,6 +378,15 @@ fn template(
         let pool = rows.indices()?;
         let matches = if model.two_sources() {
             pool.is_empty()
+        } else if model.rules.body_sink.is_some() {
+            // Released members need not follow slot order. Validate membership
+            // separately and recover the saved sampling order after RX1.
+            let mut sorted = pool.clone();
+            sorted.sort_unstable();
+            monomers = pool;
+            sorted
+                .into_iter()
+                .eq((0..slots.len()).filter(|&i| slots[i].peers.iter().all(Option::is_none)))
         } else if model.bulk_population() {
             pool.into_iter().eq((0..slots.len()).filter(|&i| {
                 !model.rules.removal.is_empty() && slots[i].peers.iter().all(Option::is_none)
@@ -396,7 +408,8 @@ fn template(
         }
         start = end;
     }
-    rows.finish()
+    rows.finish()?;
+    Ok(monomers)
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -1186,7 +1199,7 @@ pub(super) fn import<'a, 'b>(
             return Err("unexpected assembly transition time".into());
         }
     }
-    template(templates, model, &slots, &mut transitions)?;
+    let monomers = template(templates, model, &slots, &mut transitions)?;
     let mut sites = SiteState {
         order: slots.iter().map(|s| s.order.clone()).collect(),
         sizes: vec![0; model.event_bins()],
@@ -1285,6 +1298,11 @@ pub(super) fn import<'a, 'b>(
     restore_history(&mut sim, old, &slots)?;
     if let Some(tail) = metadata {
         restore_ids(&mut sim, tail)?;
+    }
+    if iteration > 0 {
+        sim.sites.monomers = monomers.into_iter().map(|i| sim.particles[i].id).collect();
+    } else if !monomers.iter().copied().eq(0..monomers.len()) {
+        return Err("unexpected initial sampling order".into());
     }
     sim.validate_sites(a)?;
     Ok(sim)

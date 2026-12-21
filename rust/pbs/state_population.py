@@ -3,7 +3,7 @@ import csv
 from itertools import product
 from pathlib import Path
 import subprocess
-from site_switch import cpp, rust, root
+from site_switch import cpp, rust, root, exchange
 
 base=Path("rust/tests/fixtures/sites/homoTrimer-cycle.inp")
 template=Path("sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol").read_text()
@@ -41,6 +41,8 @@ def run(mode,seed,rate):
     summary=[1,populations[-1],rs[-1][1],sum(r[4] for r in rs)]
     if not invoke("cpp",[cpp,"-f","model.inp",*start]):
         return [*summary,"failed","-","-","-"]
+    split = exchange(d, seed, ("-c", "coords"), ("--serial-neighbors",))
+    transfers.writerow([mode, seed, rate, *split])
     b,cc=counts("DATA")
     def divergence(control,actual):
         return next((i for i,(v,w) in enumerate(zip(control,actual)) if v!=w),"-" if len(control)==len(actual) else min(len(control),len(actual)))
@@ -48,7 +50,9 @@ def run(mode,seed,rate):
         return [(d/where/f"RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(1,11)]
     return [*summary,int(a==b),divergence(cc,rs),divergence(rng("."),rng("rs")),int((d/"DATA/final_coords.xyz").read_bytes()==(d/"rs/final_coords.xyz").read_bytes())]
 
-with (root/"state_population.tsv").open("w") as file:
+with (root/"state_population.tsv").open("w") as file, (root/"state_exchange.tsv").open("w") as output:
+    transfers=csv.writer(output,delimiter="\t",lineterminator="\n")
+    transfers.writerow("mode seed rate native from_cpp to_cpp".split())
     w=csv.writer(file,delimiter="\t",lineterminator="\n")
     w.writerow("mode seed rate native final active bonds header counts_diff rng_index xyz".split())
     for case in product(changes,(1,17,123,832),("0","1e6")):

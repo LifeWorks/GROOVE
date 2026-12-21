@@ -44,8 +44,18 @@ impl Model {
                 if product == source {
                     writeln!(out, "1\n{kind} {} {}", template.name, template.sites.len()).unwrap();
                     for (i, site) in template.sites.iter().enumerate() {
-                        writeln!(out, "{kind}\n{} {} {i}\n\0 0", site.name, offsets[kind] + i)
-                            .unwrap();
+                        // The population record stores the first species of the
+                        // site and the required label in separate fields.
+                        let state = if source {
+                            self.rules.body_birth.map(|states| states[i])
+                        } else {
+                            self.rules.body_sink.and_then(|states| states[i])
+                        };
+                        let label = state
+                            .and_then(|s| site.states.get(s))
+                            .map_or("\0", String::as_str);
+                        let base = template.serial_site_base(offsets[kind], i);
+                        writeln!(out, "{kind}\n{} {base} {i}\n{label} 0", site.name).unwrap();
                     }
                 } else {
                     out.push_str("0\n");
@@ -117,7 +127,14 @@ impl Rule<'_> {
                 out.push_str(std::str::from_utf8(&records).expect("text records"));
             }
         }
-        model.append_population_records(&mut out, if model.two_sources() { 0 } else { n + bound });
+        model.append_population_records(
+            &mut out,
+            if model.two_sources() {
+                0
+            } else {
+                forward + bound
+            },
+        );
         if let Some(c) = &model.compartment {
             // The legacy writer stores all sites, not the selected one.
             // The TX1 extension or legacy paired input supplies omitted fields.
