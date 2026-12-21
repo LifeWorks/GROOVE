@@ -26,6 +26,13 @@ for job in "${GUI_JOB:-317144.bcm11}" "${CONTACT_JOB:-317103.bcm11}" "${EXCHANGE
     grep -Fqx 'exit=0' "$root/$job/job.log"
     sources+=("$root/$job")
 done
+if [[ -n ${MIXED_JOB:-} ]]; then
+    for job in "$MIXED_JOB" "${ORIGINAL_JOB:-317233.bcm11}" "${ADJUSTED_JOB:-317234.bcm11}"; do
+        echo "Mixed $job"
+        grep -Fqx 'exit=0' "$root/$job/job.log"
+        sources+=("$root/$job")
+    done
+fi
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/legacy_xyz.{py,pbs} rust/tests/fixtures/rigid/{A.mol,B.mol,short.inp} \
     rust/tests/fixtures/implicit/{contact.inp,contact.txt} sample_inputs/VALIDATE_SUITE/implicit_lipid/{IL,B}.mol \

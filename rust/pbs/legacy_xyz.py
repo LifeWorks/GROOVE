@@ -7,7 +7,9 @@ import subprocess
 import sys
 
 binary, gui, contact, exchange = map(Path, sys.argv[1:5])
-mode = sys.argv[5]
+mixed = list(map(Path, sys.argv[5:-1]))
+assert len(mixed) in (0, 3) and __debug__
+mode = sys.argv[-1]
 assert mode in ('probe', 'check')
 tool = binary/'nerdss-data'
 base = Path.cwd()
@@ -24,7 +26,7 @@ def command(folder, name, args):
         return subprocess.run(args, timeout=30, cwd=folder, stdout=out, stderr=log).returncode
 
 
-def normalize(raw):
+def normalize(raw, points):
     # Frame boundaries come from the iteration lines, independently of
     # the row counts, timestamps and model used by the Rust program.
     lines = raw.splitlines(keepends=True)
@@ -42,6 +44,16 @@ def normalize(raw):
             repairs.append((step, declared, len(body)))
         frames.append((step, lines[start+1], body))
     repeat = int(len(frames) > 1 and frames[-1] == frames[-2])
+    if points and not repeat and len(frames) > 1 and frames[-1][0] == frames[-2][0]:
+        # This suite consists of centered one-site points. An original
+        # terminal sample can follow the final slot compaction (#148).
+        first, last = frames[-2], frames[-1]
+        assert first[1] == last[1] and int(lines[positions[-2]]) > len(first[2])
+        def centers(body):
+            assert len(body) % 2 == 0 and body[::2] == body[1::2]
+            return sorted(body[::2])
+        assert centers(first[2]) == centers(last[2])
+        repeat = 1
     if repeat:
         frames.pop()
     assert all(a[0] < b[0] for a, b in zip(frames, frames[1:]))
@@ -54,7 +66,7 @@ def check(group, case, variant, model, data, split=None):
     folder = base/'outputs'/f'{group}-{case}-{variant}'
     folder.mkdir()
     file = data/'trajectory.xyz'
-    frames, expected, repairs, repeat = normalize(file.read_bytes())
+    frames, expected, repairs, repeat = normalize(file.read_bytes(), group == 'mixed')
     n = sum(len(f[2]) for f in frames)
     last = frames[-1]
     options = [] if split is None else ['--restart-step', str(split)]
@@ -114,7 +126,27 @@ with (base/'xyz.tsv').open('w') as results:
         check('independent', name, 'cpp-'+split, path/'model.inp', path/('cpp-'+split)/'DATA', split)
     for name in ('rigid', 'implicit'):
         standalone(name)
+    if mixed:
+        serial, original, adjusted = mixed
+        for name, *_ in table(serial/'population.tsv'):
+            model = serial/name/'parms.inp'
+            for variant, source in [('original', original), ('adjusted', adjusted)]:
+                assert model.read_bytes() == (source/name/'parms.inp').read_bytes()
+                check('mixed', name, variant, model, source/name/'DATA')
+            check('mixed', name, 'rust', model, serial/name/'full')
+        for name, split, *statuses in table(serial/'exchange.tsv'):
+            path = serial/name
+            model = path/'parms.inp'
+            for operation in ('peer', 'self'):
+                variant = operation+'-'+split
+                check('mixed', name, variant, model, path/variant/'DATA', split)
+            imports = ['incoming', 'reload']
+            if statuses[10] == '0':
+                imports.append('original')
+            for operation in imports:
+                variant = operation+'-'+split
+                check('mixed', name, variant, model, path/variant)
 if mode == 'check':
-    assert len(records) == 358
+    assert len(records) == (2622 if mixed else 358)
     for row in records:
         assert row[7:11] == [0, 'same', 'ok', 'ok'], row
