@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N groove-func
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH"
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1
+rev=${REVISION:?supply the full commit ID}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+cargo -V
+git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/functional.pbs \
+    rust/src rust/tests rust/examples \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo test --release -j 4 --locked --offline --no-fail-fast --test '*' -- --include-ignored
+cargo test --release -j 4 --locked --offline --doc
+sha256sum --check --quiet "$run/manifest.sha256"

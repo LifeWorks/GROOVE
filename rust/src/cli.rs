@@ -3,7 +3,7 @@ use crate::{distributed::Exchange, Document, Model, Simulation};
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE] | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
@@ -14,7 +14,7 @@ const HELP: &str =
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native restart.rsdat from the same input
-  -a, --add       Set restart schedule, change point pair rates or add one rod type
+  -a, --add       Repeat for schedules and point pair rates, or add one rod type once
   --serial-add  C++ comparison only, reuse placement draws, x=0 in boxes
   --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
@@ -62,7 +62,7 @@ pub fn run_with_workers(
     let mut input = None;
     let mut seed = None;
     let mut restart = None;
-    let mut addition = None;
+    let mut additions = Vec::new();
     let mut resolution = None;
     let mut serial_add = false;
     let mut coords = None;
@@ -123,7 +123,7 @@ pub fn run_with_workers(
             "--export-cpp" if !export => export = true,
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
             "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
-            "-a" | "--add" if addition.is_none() => addition = Some(value()?),
+            "-a" | "--add" => additions.push(value()?),
             "--serial-add" if !serial_add => serial_add = true,
             "-r" | "--restart" if restart.is_none() => restart = Some(value()?),
             "--contacts" if contacts.is_none() => {
@@ -163,10 +163,10 @@ pub fn run_with_workers(
     if cpp_rng.is_some() && (cpp.is_none() || seed.is_some()) {
         return Err("--cpp-rng requires --import-cpp and excludes --seed".into());
     }
-    if addition.is_some() && (inspect || (!check && restart.is_none() && cpp.is_none())) {
+    if !additions.is_empty() && (inspect || (!check && restart.is_none() && cpp.is_none())) {
         return Err("-a requires -r, --import-cpp or --check".into());
     }
-    if serial_add && (addition.is_none() || restart.is_none()) {
+    if serial_add && (additions.is_empty() || restart.is_none()) {
         return Err("--serial-add requires -r and -a".into());
     }
     if (inspect || check)
@@ -224,15 +224,11 @@ pub fn run_with_workers(
                 Model::load_legacy(&path, name, count)?
             }
         };
-        if let Some(extra) = addition {
-            model.with_schedule(extra)?
-        } else {
-            model
-        }
-    } else if let Some(extra) = addition {
-        Model::load_with_add(&path, extra)?
+        additions
+            .iter()
+            .try_fold(model, |base, extra| base.with_schedule(extra))?
     } else {
-        Model::load(&path)?
+        Model::load_with_additions(&path, &additions)?
     };
     let interacting = model.rules.pair.is_some() || model.assembly.is_some();
     if resident && (interacting || model.implicit.is_some()) {

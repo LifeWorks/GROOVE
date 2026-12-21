@@ -689,17 +689,15 @@ pub(super) fn import<'a>(
 ) -> Result<Simulation<'a>> {
     // A serial restart can precede the rate change or have been written
     // under the updated model. Require a complete matching reaction list.
-    let original = model.before_rates.as_ref().map(|base| &base.rules);
-    let current = match reactions(Rows(rxns.0.clone()), model, rules) {
-        Ok(()) => true,
-        Err(e) => {
-            let Some(before) = original else {
-                return Err(e);
-            };
-            reactions(rxns, model, before)?;
-            false
-        }
-    };
+    let mut earlier = model
+        .before_rates
+        .iter()
+        .flat_map(|p| p.iter())
+        .map(|p| &p.rules);
+    let mut written = rules;
+    while let Err(error) = reactions(Rows(rxns.0.clone()), model, written) {
+        written = earlier.next().ok_or(error)?;
+    }
     let points = Points::read(molecules, model, counts)?;
     points.groups(groups, model)?;
     observables.expect("0")?;
@@ -707,11 +705,14 @@ pub(super) fn import<'a>(
     let complexes = points.bonds(lists, model, rules)?;
     // An immediate export can contain the new rates and the preceding
     // step's survival data. All records must match one complete rate set.
-    let history = match original {
-        Some(before) if !current => points.history(before)?,
-        Some(before) => points.history(rules).or_else(|_| points.history(before))?,
-        None => points.history(rules)?,
-    };
+    let mut history = points.history(written);
+    for previous in earlier {
+        if history.is_ok() {
+            break;
+        }
+        history = points.history(previous);
+    }
+    let history = history?;
     let next_id = points.particles.len() as u64;
     let associations = counters(
         events,

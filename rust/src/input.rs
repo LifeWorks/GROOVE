@@ -67,6 +67,21 @@ pub struct Model {
 pub(crate) struct PreviousRates {
     pub fingerprint: u64,
     pub rules: crate::reaction::PairRules,
+    pub previous: Option<Box<PreviousRates>>,
+}
+
+impl PreviousRates {
+    pub fn iter(&self) -> impl Iterator<Item = &Self> {
+        std::iter::successors(Some(self), |r| r.previous.as_deref())
+    }
+
+    fn adjust_fingerprints(&mut self, mask: u64) {
+        let mut entry = Some(self);
+        while let Some(rates) = entry {
+            rates.fingerprint ^= mask;
+            entry = rates.previous.as_deref_mut();
+        }
+    }
 }
 
 #[derive(Default, Debug, Clone)]
@@ -793,7 +808,7 @@ impl Model {
 
     fn change_pair_rates(
         mut self,
-        mut rows: Vec<Reaction>,
+        rows: &mut [Reaction],
         extra: Document,
         raw: &str,
     ) -> Result<Self> {
@@ -830,11 +845,17 @@ impl Model {
             row.fields.extend(change.fields);
             row.line = change.line;
         }
-        let next = crate::reaction::PairRules::compile(rows, Vec::new(), &self.templates, self.dt)?;
+        let next = crate::reaction::PairRules::compile(
+            rows.to_vec(),
+            Vec::new(),
+            &self.templates,
+            self.dt,
+        )?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
             fingerprint: self.fingerprint,
             rules: old,
+            previous: self.before_rates.take(),
         }));
         let mut bytes = b"nerdss-rates-v1".to_vec();
         bytes.extend_from_slice(&self.fingerprint.to_le_bytes());
@@ -846,25 +867,50 @@ impl Model {
         Ok(self)
     }
 
-    /// Apply a schedule, replace intrinsic rates of reversible bulk point pairs
+    /// Apply schedules and point-pair rate updates in declaration order.
+    /// A rate file only replaces the reactions it names. Native snapshots
+    /// can be resumed with the same list or with further updates appended.
+    pub fn load_with_additions(
+        path: impl AsRef<Path>,
+        additions: &[impl AsRef<Path>],
+    ) -> Result<Self> {
+        let path = path.as_ref();
+        if additions.is_empty() {
+            return Self::load(path);
+        }
+        let text = read(path)?;
+        let doc = Document::parse(&text)?;
+        let mut rows = doc.reactions.clone();
+        let mut model = Self::compile(path, text, doc)?;
+        for file in additions {
+            let raw = read(file.as_ref())?;
+            let extra = Document::parse_add(&raw)?;
+            model = if !extra.molecules.is_empty() {
+                Self::extend_surface(model, file.as_ref(), rows.clone(), extra, &raw)?
+            } else if extra.reactions.is_empty() {
+                model.apply_schedule(extra.parameters)?
+            } else {
+                model.change_pair_rates(&mut rows, extra, &raw)?
+            };
+        }
+        Ok(model)
+    }
+
+    /// Apply a schedule, replace intrinsic rates of reversible point pairs
     /// or extend a two-site implicit surface with a second rod type and two rules.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
-        let path = path.as_ref();
-        let addition = addition.as_ref();
-        let text = read(path)?;
-        let doc = Document::parse(&text)?;
-        let mut reactions = doc.reactions.clone();
-        let base = Self::compile(path, text, doc)?;
-        let raw = read(addition)?;
-        let mut extra = Document::parse_add(&raw)?;
-        if extra.molecules.is_empty() {
-            if extra.reactions.is_empty() {
-                return base.apply_schedule(extra.parameters);
-            }
-            return base.change_pair_rates(reactions, extra, &raw);
-        }
+        Self::load_with_additions(path, &[addition])
+    }
+
+    fn extend_surface(
+        base: Self,
+        addition: &Path,
+        mut reactions: Vec<Reaction>,
+        mut extra: Document,
+        raw: &str,
+    ) -> Result<Self> {
         if base.implicit.is_none() || base.templates[1].sites.len() != 2 {
             return Err("addition requires a two-site implicit surface restart".into());
         }
@@ -1444,7 +1490,7 @@ impl Model {
         self.force_dissoc = dissoc;
         self.fingerprint ^= mask;
         if let Some(previous) = &mut self.before_rates {
-            previous.fingerprint ^= mask;
+            previous.adjust_fingerprints(mask);
         }
         if let Some(previous) = &mut self.before_add {
             previous.force_events(assoc, dissoc);
@@ -1472,7 +1518,7 @@ impl Model {
             self.serial_neighbors = true;
             self.fingerprint ^= checksum(b"serial-neighbors");
             if let Some(previous) = &mut self.before_rates {
-                previous.fingerprint ^= checksum(b"serial-neighbors");
+                previous.adjust_fingerprints(checksum(b"serial-neighbors"));
             }
         }
         Ok(self)

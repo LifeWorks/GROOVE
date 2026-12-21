@@ -411,3 +411,186 @@ fn labeled_rate_update_preserves_order_and_only_replaces_the_requested_product()
         assert!(Model::load_with_add(tmp.input(), rates).is_err());
     }
 }
+
+#[test]
+fn axial_rate_change_preserves_previous_survival_across_immediate_writes() {
+    let tmp = Temp::new();
+    let input = Path::new("tests/fixtures/fiber/model.inp");
+    let initial = Model::load(input).unwrap();
+    let mut base =
+        Simulation::with_coordinates(&initial, 123, "tests/fixtures/fiber/contact.txt").unwrap();
+    base.step().unwrap();
+    let state = tmp.0.join("state");
+    fs::write(&state, base.snapshot()).unwrap();
+    let update = Path::new(DIR).join("pair-history.add");
+    let changed = Model::load_with_add(input, update).unwrap();
+    let mut direct = Simulation::restore(&changed, &state).unwrap();
+    let pending = direct.snapshot();
+    fs::write(&state, &pending).unwrap();
+    let mut split = Simulation::restore(&changed, &state).unwrap();
+    assert_eq!(pending, split.snapshot());
+    direct.step().unwrap();
+    split.step().unwrap();
+    let weight: f64 = direct
+        .snapshot()
+        .split_whitespace()
+        .last()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!((weight - 0.8136811778352725).abs() < 1e-12);
+    assert_eq!(direct.snapshot(), split.snapshot());
+}
+
+#[test]
+fn ordered_rate_files_preserve_prefix_identity_and_pending_history() {
+    let tmp = case("pair", "history");
+    let first = tmp.0.join("rates.inp");
+    let second = tmp.0.join("second.inp");
+    let third = tmp.0.join("third.inp");
+    let text = fs::read_to_string(&first).unwrap();
+    fs::write(&second, text.replace("= 100", "= 25")).unwrap();
+    fs::write(&third, text.replace("= 100", "= 200")).unwrap();
+    let input = tmp.input();
+    let original = Model::load(&input)
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut base = Simulation::with_coordinates(&original, 123, tmp.0.join("contact.txt")).unwrap();
+    base.step().unwrap();
+    let saved = tmp.0.join("parent");
+    fs::write(&saved, base.snapshot()).unwrap();
+    let load = |files: &[&std::path::PathBuf]| {
+        Model::load_with_additions(&input, files)
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap()
+    };
+    let one = load(&[&first]);
+    let two = load(&[&first, &second]);
+    let three = load(&[&first, &second, &third]);
+    let a = Simulation::restore(&one, &saved).unwrap();
+    let mut direct = Simulation::restore(&three, &saved).unwrap();
+    fs::write(&saved, a.snapshot()).unwrap();
+    let mut b = Simulation::restore(&two, &saved).unwrap();
+    let serial = tmp.0.join("serial");
+    b.run_to_with_cpp(1, &serial).unwrap();
+    fs::write(&saved, b.snapshot()).unwrap();
+    assert!(Simulation::restore(&one, &saved).is_err());
+    assert!(Simulation::restore(&load(&[&second, &first, &third]), &saved).is_err());
+    let mut c = Simulation::restore(&three, &saved).unwrap();
+    let mut cpp = Simulation::import_cpp_with_rng(
+        &three,
+        serial.join("restart.dat"),
+        serial.join("rng_state"),
+    )
+    .unwrap();
+    for step in 1..=10 {
+        let now = c.snapshot();
+        assert_eq!(now, direct.snapshot(), "direct {step}");
+        assert_eq!(now, cpp.snapshot(), "serial {step}");
+        fs::write(&saved, &now).unwrap();
+        c = Simulation::restore(&three, &saved).unwrap();
+        if step < 10 {
+            c.step().unwrap();
+            cpp.step().unwrap();
+            direct.step().unwrap();
+        }
+    }
+}
+
+#[test]
+fn cli_repeats_add_after_a_completed_step() {
+    let tmp = case("pair", "history");
+    parent(&tmp);
+    let first = fs::read_to_string(tmp.0.join("rates.inp")).unwrap();
+    fs::write(tmp.0.join("second.inp"), first.replace("= 100", "= 50")).unwrap();
+    let run = |args: &[&str]| {
+        let result = tmp
+            .cmd()
+            .args(["-f", "short.inp", "-a", "rates.inp"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    };
+    run(&["-r", "parent", "--until", "3", "--out", "one"]);
+    run(&[
+        "-a",
+        "second.inp",
+        "-r",
+        "one/restart.rsdat",
+        "--out",
+        "direct",
+    ]);
+    run(&[
+        "--add",
+        "second.inp",
+        "-r",
+        "one/restart.rsdat",
+        "--until",
+        "3",
+        "--out",
+        "split",
+    ]);
+    run(&[
+        "-a",
+        "second.inp",
+        "-r",
+        "split/restart.rsdat",
+        "--out",
+        "resume",
+    ]);
+    assert_eq!(
+        fs::read(tmp.0.join("direct/restart.rsdat")).unwrap(),
+        fs::read(tmp.0.join("resume/restart.rsdat")).unwrap()
+    );
+}
+
+#[test]
+fn partial_rate_updates_compose_across_partner_families() {
+    let tmp = Temp::new();
+    let dir = Path::new("tests/fixtures/fiber/competition");
+    let input = dir.join("release.inp");
+    let original = Model::load(&input).unwrap();
+    let mut base = Simulation::with_coordinates(&original, 123, dir.join("contact.txt")).unwrap();
+    base.step().unwrap();
+    let parent = tmp.0.join("parent");
+    fs::write(&parent, base.snapshot()).unwrap();
+    let first = tmp.0.join("first");
+    let second = tmp.0.join("second");
+    let combined = tmp.0.join("combined");
+    let raw = fs::read_to_string(Path::new(DIR).join("pair-history.add")).unwrap();
+    let axial = raw
+        .split_once("start reactions")
+        .unwrap()
+        .1
+        .split_once("end reactions")
+        .unwrap()
+        .0;
+    let bulk = axial.replace("R(r", "B(b").replace("= 100", "= 25");
+    fs::write(&first, &raw).unwrap();
+    fs::write(&second, format!("start reactions{bulk}end reactions\n")).unwrap();
+    fs::write(
+        &combined,
+        format!("start reactions{axial}{bulk}end reactions\n"),
+    )
+    .unwrap();
+    let staged = Model::load_with_additions(&input, &[&first, &second]).unwrap();
+    let together = Model::load_with_add(&input, &combined).unwrap();
+    for (model, out) in [(&staged, "staged"), (&together, "together")] {
+        let mut sim = Simulation::restore(model, &parent).unwrap();
+        sim.run_to_with_cpp(5, tmp.0.join(out)).unwrap();
+    }
+    for file in ["restart.dat", "rng_state", "event_counters_time.dat"] {
+        assert_eq!(
+            fs::read(tmp.0.join("staged").join(file)).unwrap(),
+            fs::read(tmp.0.join("together").join(file)).unwrap(),
+            "{file}"
+        );
+    }
+}

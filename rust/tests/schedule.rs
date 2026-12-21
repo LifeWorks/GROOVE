@@ -142,3 +142,26 @@ fn output_only_override_keeps_original_duration_and_required_model_sections() {
         assert!(Model::load_with_add(tmp.input(), &path).is_err());
     }
 }
+
+#[test]
+fn schedules_around_a_surface_addition_do_not_repeat_placement() {
+    let tmp = Temp::case("testAdd/box");
+    fs::copy("tests/fixtures/add/occupied-before.inp", tmp.input()).unwrap();
+    let add = tmp.0.join("add.inp");
+    fs::copy("tests/fixtures/add/occupied-after.inp", &add).unwrap();
+    let base = Model::load(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&base, 123, "tests/fixtures/add/occupied-before.txt").unwrap();
+    sim.run_to(10, tmp.0.join("first")).unwrap();
+    schedule(&tmp, "nItr=26\ntrajWrite=2");
+    let params = tmp.0.join("schedule.inp");
+    let model = Model::load_with_additions(tmp.input(), &[&params, &add, &params]).unwrap();
+    assert_eq!(model.last_iteration(), 25);
+    let mut resumed = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
+    assert_eq!(resumed.population(), 2);
+    resumed.run_to(12, tmp.0.join("second")).unwrap();
+    let single = Model::load_with_add(tmp.input(), &add).unwrap();
+    let state = Simulation::restore(&single, tmp.0.join("second/restart.rsdat")).unwrap();
+    assert_eq!(state.snapshot(), resumed.snapshot());
+    assert!(Model::load_with_additions(tmp.input(), &[&add, &add]).is_err());
+}

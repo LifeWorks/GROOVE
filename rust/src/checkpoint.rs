@@ -33,20 +33,23 @@ impl Tokens<'_> {
     }
 }
 impl<'a> Simulation<'a> {
-    // All encounters are replaced together each step. Immediately after
-    // a rate switch a whole set can still require the previous kernel.
-    fn previous_rate_history(&self) -> bool {
-        let current = self
-            .model
-            .rules
-            .pair
-            .as_ref()
-            .expect("rate change on pair model");
-        self.history.iter().any(|(&(a, b), e)| {
-            let rule = current
+    // Every encounter was computed in the same iteration. Axial and
+    // planar encounters have no stored 3D kernel, so use their probability
+    // to identify the rates needed to reconstruct the next survival weight.
+    fn history_matches(&self, rules: &crate::reaction::PairRules) -> bool {
+        self.history.iter().all(|(&(a, b), event)| {
+            let rule = rules
                 .lookup(&self.particles[self.slot(a)], &self.particles[self.slot(b)])
                 .expect("validated pair");
-            matches!(rule.kernel, crate::pair::Kernel::Bulk(k) if e.kernel != Some(k))
+            match rule.kernel {
+                crate::pair::Kernel::Bulk(k) => event.kernel == Some(k),
+                _ => {
+                    rule.kernel
+                        .weighted(event.distance(), event.weight())
+                        .as_ref()
+                        == Ok(event)
+                }
+            }
         })
     }
 
@@ -117,8 +120,22 @@ impl<'a> Simulation<'a> {
             }
         } else if self.model.rules.pair.is_some() {
             if let Some(prior) = &self.model.before_rates {
-                let old = self.previous_rate_history();
-                writeln!(body, "{} {}", prior.fingerprint, u8::from(old)).unwrap();
+                let current = self
+                    .model
+                    .rules
+                    .pair
+                    .as_ref()
+                    .expect("rate change on pair model");
+                let old = !self.history_matches(current);
+                let source = if old {
+                    prior
+                        .iter()
+                        .find(|p| self.history_matches(&p.rules))
+                        .expect("history must match one supplied rate set")
+                } else {
+                    prior
+                };
+                writeln!(body, "{} {}", source.fingerprint, u8::from(old)).unwrap();
             }
             writeln!(body, "{}", self.history.len()).unwrap();
             for ((a, b), event) in &self.history {
@@ -402,14 +419,30 @@ impl<'a> Simulation<'a> {
             return Err("checkpoint checksum mismatch".into());
         }
         let mut tokens = Tokens(body.split_whitespace());
-        let fingerprint = if switching {
-            model.before_rates.as_ref().unwrap().fingerprint
+        let saved = tokens.get::<u64>()?;
+        // Only the exact base or a prefix of the supplied rate sequence
+        // can supply a checkpoint. A v4 file must precede every change.
+        let saved_rates = if switching {
+            let base = model.before_rates.as_ref().unwrap().iter().last().unwrap();
+            if saved != base.fingerprint {
+                return Err("checkpoint input mismatch".into());
+            }
+            Some(base)
+        } else if saved == model.fingerprint {
+            None
+        } else if updated {
+            Some(
+                model
+                    .before_rates
+                    .as_ref()
+                    .unwrap()
+                    .iter()
+                    .find(|p| p.fingerprint == saved && p.previous.is_some())
+                    .ok_or("checkpoint input mismatch")?,
+            )
         } else {
-            model.fingerprint
-        };
-        if tokens.get::<u64>()? != fingerprint {
             return Err("checkpoint input mismatch".into());
-        }
+        };
         let iteration = tokens.get::<u64>()?;
         let count = tokens.get::<usize>()?;
         let next = tokens.get::<usize>()?;
@@ -569,25 +602,30 @@ impl<'a> Simulation<'a> {
             sim.complexes = crate::complex::Complexes::build(model, &sim.particles, edges)?;
         }
         if let Some(rule) = &model.rules.pair {
+            let saved_rule = saved_rates.map_or(rule, |p| &p.rules);
             let mut marked_old = false;
-            let rule = if let Some(previous) = &model.before_rates {
-                if switching {
-                    &previous.rules
-                } else {
-                    if tokens.get::<u64>()? != previous.fingerprint {
-                        return Err("rate update base mismatch".into());
+            let rule = if updated {
+                let prior = match saved_rates {
+                    Some(p) => p.previous.as_deref(),
+                    None => model.before_rates.as_deref(),
+                }
+                .ok_or("missing rate update base")?;
+                let source = tokens.get::<u64>()?;
+                match tokens.get::<u8>()? {
+                    0 if source == prior.fingerprint => saved_rule,
+                    0 => return Err("rate update base mismatch".into()),
+                    1 => {
+                        marked_old = true;
+                        &prior
+                            .iter()
+                            .find(|p| p.fingerprint == source)
+                            .ok_or("rate update base mismatch")?
+                            .rules
                     }
-                    match tokens.get::<u8>()? {
-                        0 => rule,
-                        1 => {
-                            marked_old = true;
-                            &previous.rules
-                        }
-                        _ => return Err("invalid rate history flag".into()),
-                    }
+                    _ => return Err("invalid rate history flag".into()),
                 }
             } else {
-                rule
+                saved_rule
             };
             let n = tokens.get::<usize>()?;
             if n > body.len() / 8 {
@@ -610,7 +648,7 @@ impl<'a> Simulation<'a> {
                 }
             }
             sim.validate_pairs()?;
-            if marked_old && !sim.previous_rate_history() {
+            if marked_old && sim.history_matches(saved_rule) {
                 return Err("no encounter requires the previous rates".into());
             }
         }
