@@ -992,3 +992,46 @@ com s
         assert!(Model::load(dir.input()).is_err());
     }
 }
+
+#[test]
+fn independent_gui_rules_use_the_supplied_schedule_and_population() {
+    for case in ["source", "sink", "state/switch"] {
+        let model = Model::load(format!("tests/fixtures/gui/{case}.inp")).unwrap();
+        assert!(!model.uses_assembly() && !model.uses_dynamic_pairs());
+        let dir = Temp::new();
+        let mut full = Simulation::new(&model, 207).unwrap();
+        assert_eq!(full.population(), 12);
+        full.run_to(10, dir.0.join("full")).unwrap();
+        match case {
+            "source" => assert!(full.population() > 12),
+            "sink" => assert!(full.population() < 12),
+            _ => {
+                assert_eq!(full.population(), 12);
+                let counts = fs::read_to_string(dir.0.join("full/copy_numbers_time.dat")).unwrap();
+                assert_ne!(
+                    counts.lines().nth(1).unwrap().split_once(',').unwrap().1,
+                    counts.lines().last().unwrap().split_once(',').unwrap().1
+                );
+            }
+        }
+        let mut first = Simulation::new(&model, 207).unwrap();
+        first.run_to(4, dir.0.join("first")).unwrap();
+        let mut resume = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();
+        resume.run_to(10, dir.0.join("last")).unwrap();
+        assert_eq!(full.snapshot(), resume.snapshot());
+        for name in ["final_coords.xyz", "restart.rsdat"] {
+            assert_eq!(
+                fs::read(dir.0.join("full").join(name)).unwrap(),
+                fs::read(dir.0.join("last").join(name)).unwrap()
+            );
+        }
+        let matrix = fs::read_to_string(dir.0.join("full/transition_matrix_time.dat")).unwrap();
+        assert_eq!(
+            matrix
+                .matches("transition matrix for each mol type:")
+                .count(),
+            3
+        );
+        assert_eq!(matrix.matches("size of the cluster:").count(), 48);
+    }
+}

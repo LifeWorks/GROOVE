@@ -48,3 +48,4 @@ PYTHONPATH="$run/source" xvfb-run -a python3 -B source/rust/pbs/gui_reactions.py
 (cd source && sha256sum -c --quiet "$run/manifest.sha256")
 cat forms.tsv
 cat models.tsv
+cat compare.tsv

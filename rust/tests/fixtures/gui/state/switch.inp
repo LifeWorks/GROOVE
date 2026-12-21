@@ -1,0 +1,30 @@
+start parameters
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    pdbWrite = 100
+    transitionWrite = 5
+    restartWrite = 100
+    checkPoint = 100
+    scaleMaxDisplace = 100
+    overlapSepLimit = 0.1
+    clusterOverlapCheck = False
+end parameters
+
+start boundaries
+    WaterBox = [100,100,100]
+    xBCtype = reflect
+    yBCtype = reflect
+    zBCtype = reflect
+end boundaries
+
+start molecules
+    B : 12 (s~U)
+end molecules
+
+start reactions
+    B(s~U) -> B(s~P)
+    rate = 1000000
+
+end reactions

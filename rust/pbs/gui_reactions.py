@@ -20,6 +20,7 @@ messagebox.showinfo = lambda title, msg: events.append(title)
 types = ["bind", "source", "sink", "coupled", "child", "convert", "switch"]
 forms = []
 models = []
+comparisons = []
 
 
 def field(tab, row, column=1):
@@ -156,6 +157,43 @@ def table(name, header, data):
         out.writerows(data)
 
 
+def compare_model(case, accepted):
+    """Record each reference outcome separately from the native split."""
+    args = ["-f", "parms.inp", "-s", "207"]
+    with open("cpp.log", "w") as f:
+        cpp = subprocess.run([base/"cpp", *args], stdout=f, stderr=f, timeout=30)
+    if not accepted:
+        comparisons.append([case, cpp.returncode, "unavailable", "-", "-", "-"])
+        return
+    with open("rust.log", "w") as f:
+        for label, options in [("full", args), ("first", args+["--until", "4"]),
+                               ("last", ["-f", "parms.inp", "-r", "first/restart.rsdat"])]:
+            result = subprocess.run([binary/"nerdss-rs", *options, "--out", label],
+                                    stdout=f, stderr=f, timeout=30)
+            if result.returncode:
+                comparisons.append([case, cpp.returncode, "failed-"+label, "-", "-", "-"])
+                return
+    for name in ("restart.rsdat", "final_coords.xyz"):
+        assert (Path("full")/name).read_bytes() == (Path("last")/name).read_bytes()
+    same = []
+    for name in ("copy_numbers_time.dat", "trajectory.xyz", "transition_matrix_time.dat"):
+        expected = Path("DATA")/name
+        if not expected.exists():
+            same.append("missing")
+            continue
+        rust = (Path("full")/name).read_bytes()
+        original = expected.read_bytes()
+        repeat = original[len(rust):]
+        # C++ issue #8 adds one copy of the final observation.
+        if original == rust:
+            same.append("same")
+        elif original.startswith(rust) and repeat and rust.endswith(repeat):
+            same.append("repeat")
+        else:
+            same.append("different")
+    comparisons.append([case, cpp.returncode, "same", *same])
+
+
 for case in ("selectors", "all", "source", "sink", "switch", "bind", "macro", "coupled", "child"):
     folder = base / ("model-" + case)
     folder.mkdir()
@@ -198,9 +236,13 @@ for case in ("selectors", "all", "source", "sink", "switch", "bind", "macro", "c
     run = subprocess.run([binary/"nerdss-rs", "-f", "parms.inp", "--check"], capture_output=True,
                          text=True, timeout=10)
     models.append([case, run.returncode, run.stderr.strip().replace("\n", " ")[:220]])
+    if mode != "baseline":
+        compare_model(case, run.returncode == 0)
 
 table("forms.tsv", "case field actual expected", forms)
 table("models.tsv", "case exit message", models)
+table("compare.tsv", "case cpp split counts trajectory transitions", comparisons)
 if mode == "check":
     assert all(r[2] == r[3] for r in forms), [r for r in forms if r[2] != r[3]]
     assert all(r[1] == 0 for r in models), models
+    assert all(r[2] == "same" for r in comparisons), comparisons
