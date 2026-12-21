@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9cb**，先读[恢复点](#9cb-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9cc**，先读[恢复点](#9cc-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+
+此前为 **9cb**，先读[恢复点](#9cb-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9ca**，先读[恢复点](#9ca-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1224,3 +1226,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9cb 恢复点
 
 2026-12-20，求解器 `013ea5f`，对照脚本 `3b01094`。316576 核对两轮刚体追加的 24 组原生拆分和 48 次交换。316573 通过 456 项测试，316574、316575 与 9bw、9ca 的表相同。按当时空闲资源均选用 maggard，作业已结束。运行 `python3 -B rust/reports/9cb/check.py` 核验[报告](reports/9cb/README.md)。下一步 M09 同一运行内穿越隔室与竞争结合。
+
+## 9cc 恢复点
+
+2026-12-20，`a0d0a57`。316577 通过 32 组原生拆分、64 次串行交换，14 条轨迹在同一步有穿越和另一组粒子的首次结合。两组坐标差在 0.000001 nm 内。316578、316579 与 9bq、9bv 表相同。按空闲资源均选用 maggard，作业已结束。运行 `python3 -B rust/reports/9cc/check.py` 核验[报告](reports/9cc/README.md)。下一步 P01 跨进程选择竞争伙伴。

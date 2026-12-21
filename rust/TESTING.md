@@ -3437,3 +3437,10 @@ The sphere executable is the existing soluble sphere control. Run
 Submit `rust/pbs/site_switch.pbs` with `SUITE=body_add,REFERENCE_JOB=316507.bcm11`
 and a full `REVISION`. The comparison includes the restart frame in the count
 table. Run `python3 -B rust/reports/9cb/check.py` to verify the archive.
+
+## Concurrent transmission and competition
+
+Submit `rust/pbs/site_switch.pbs` at a pinned `REVISION` with
+`SUITE=concurrent,REFERENCE_JOB=316507.bcm11`. Use `SUITE=crossing` and
+`SUITE=competition` for the two earlier controls. Run
+`python3 -B rust/reports/9cc/check.py` to verify the archived results.
