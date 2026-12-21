@@ -38,6 +38,24 @@ done
 (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
 cp "$run/reference/bin/nerdss" "$run/counted"
 sha256sum "$run"/{cpp,counted}
+# Use the project's established soluble-sphere control. Relink its
+# original program with only the sphere count update changed.
+src="$PWD/target/pbs/${SPHERE_BUILD:-311340.bcm11}"
+main="$PWD/target/pbs/${SPHERE_MAIN:-311739.bcm11}"
+sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
+for job in "$src" "$main" "$sphere";do grep -Fqx 'exit=0' "$job/job.log";done
+cp "$sphere/nerdss" "$run/sphere-cpp"
+objects=()
+for obj in "$src"/obj/*/*.o; do
+    case "$obj" in
+        */sweep_separation_complex_rot_sphere.o|*/perform_bimolecular_state_change_sphere.o) ;;
+        *) objects+=("$obj");;
+    esac
+done
+g++ -std=c++0x -O0 -I"$src/include" $(gsl-config --cflags) \
+    "$main/nerdss.cpp" "$sphere/sweep.cpp" "$run/reference/$unit" "${objects[@]}" \
+    $(gsl-config --libs) -o "$run/sphere-counted" >"$run/sphere-build.log" 2>&1
+sha256sum "$run"/sphere-{cpp,counted}
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 git archive "$driver" rust/tests/fixtures/gui rust/pbs/contact_states.{pbs,py} |tar -xf - -C "$run/source"
 cd "$run/source"
