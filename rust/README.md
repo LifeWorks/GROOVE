@@ -1131,7 +1131,11 @@ Conditional products distinguish a missing auxiliary site from a
 site required to be free or occupied. Preserve rule order on both
 sides of the reaction. This example resumes just after A binds B.
 The previous A+C encounter used the free rate. Step 2 still needs
-that history even though the occupied rate now applies.
+that history even though the occupied rate now applies. This applies
+to boxes, spheres and mixed site counts. Even with unconditional rates,
+a competing join can change mobility without consuming an encounter.
+See [9ei](reports/9ei/README.md) for comparisons of the saved distance,
+weight and survival probability.
 
 ```bash
 work=$(mktemp -d)

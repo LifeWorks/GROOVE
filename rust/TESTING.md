@@ -4380,3 +4380,17 @@ qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=wide_rates rust
 python3 -B rust/reports/9eh/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eh rust/pbs/archive_checks.pbs
 ```
+
+### Encounters after a competing join
+
+[9ei](reports/9ei/README.md) compares against fresh runs as well as
+the restart suffix. Both jobs require the two reference executables.
+
+```bash
+rev=3e958356a992cd8650f1a5c4f965477206dd070e
+for suite in conditional_join join_history; do
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE="$suite" rust/pbs/site_switch.pbs
+done
+python3 -B rust/reports/9ei/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ei rust/pbs/archive_checks.pbs
+```
