@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N groove-contacts
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?supply a solver revision}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+python3 -V
+ref="$PWD/target/pbs/${REFERENCE_JOB:?}"
+grep -Fqx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+cp "$ref/cpp" "$run/"
+cp -a "$ref/reference" "$run/reference"
+# Change only the two species counter lookups in each geometry (#126).
+for shape in box sphere; do
+    unit="src/reactions/perform_bimolecular_state_change_$shape.cpp"
+    file="$run/reference/$unit"
+    git show "8159fc9:$unit" |cmp - "$file"
+    sed -i -e '/int oldStateIndex /s/\.stateIndex/\.index/' \
+           -e '/copyNumSpecies\[stateChangeMol/s/\.stateIndex/\.index/' "$file"
+    diff -u "$ref/reference/$unit" "$file" >"$run/$shape.diff" || test $? = 1
+    test "$(grep -c '^+ .*\.index' "$run/$shape.diff")" = 2
+done
+(cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+cp "$run/reference/bin/nerdss" "$run/counted"
+sha256sum "$run"/{cpp,counted}
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/tests/fixtures/gui rust/pbs/contact_states.{pbs,py} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked -j2 --bin nerdss-rs
+cd "$run"
+python3 -B source/rust/pbs/contact_states.py "$run/cargo/debug/nerdss-rs" "${MODE:-check}"
+(cd source && sha256sum -c --quiet "$run/manifest.sha256")
+wc -l results.tsv
