@@ -26,7 +26,12 @@ rustc -V
 mpicc --showme:version
 grep -Fxq "Testing $rev" "$src/job.log"
 grep -Fxq 'exit=0' "$src/job.log"
-if [[ -s "$src/results.tsv" ]]; then
+if [[ -s "$src/population.tsv" ]]; then
+    awk -F '\t' 'NR>1 {
+        for(i=5;i<=8;i++) if($i!="same") exit 1
+        print $1, $2
+    } END {if (NR<2) exit 1}' "$src/population.tsv" >"$run/cases"
+elif [[ -s "$src/results.tsv" ]]; then
     awk -F '\t' 'NR>1 {
         if($4!="same") exit 1
         for(i=8;i<=14;i++) if($i!="same") exit 1
@@ -84,6 +89,7 @@ while read -r folder seed; do
     dir="$src/$folder"
     mkdir "$run/model-$name"
     init=(-s 207)
+    if [[ -s "$src/population.tsv" ]]; then init=(-s "$seed"); fi
     if [[ -e "$dir/initial.txt" ]];then init=(-s "$seed" -c "$dir/initial.txt");fi
     compare_segment full full 4
     if grep -q ' + .*->' "$dir/parms.inp";then
