@@ -422,20 +422,22 @@ impl Simulation<'_> {
                     } else {
                         b
                     };
-                    match change.action {
+                    let delta = match change.action {
                         ReleaseAction::Change(target) => {
-                            trial.particles[index].states[change.source.site] = target
+                            trial.particles[index].states[change.source.site] = target;
+                            1
                         }
                         ReleaseAction::Remove => {
                             removed[index] = true;
-                            if let Some(label) = &change.observable {
-                                crate::simulation::population::apply_delta(
-                                    &mut trial.sites.switches,
-                                    label,
-                                    -1,
-                                )?;
-                            }
+                            -1
                         }
+                    };
+                    if let Some(label) = &change.observable {
+                        crate::simulation::population::apply_delta(
+                            &mut trial.sites.switches,
+                            label,
+                            delta,
+                        )?;
                     }
                 }
             }
@@ -555,11 +557,24 @@ impl Simulation<'_> {
                 if occupied[i] || frozen[i] {
                     continue;
                 }
-                if let Some(&(target, probability)) = rules.free_changes.get(&(p.kind, p.states[0]))
-                {
-                    if trial.rng.uniform() < probability {
+                if let Some(&index) = rules.free_changes.get(&(p.kind, p.states[0])) {
+                    let change = rules.entries[index]
+                        .coupling
+                        .as_ref()
+                        .expect("compiled free change");
+                    if trial.rng.uniform() < change.free_probability {
+                        let ReleaseAction::Change(target) = change.action else {
+                            return Err("expected a free state change".into());
+                        };
                         p.states[0] = target;
                         frozen[i] = true;
+                        if let Some(label) = &change.observable {
+                            crate::simulation::population::apply_delta(
+                                &mut trial.sites.switches,
+                                label,
+                                1,
+                            )?;
+                        }
                     }
                 }
             }

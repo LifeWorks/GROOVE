@@ -27,30 +27,41 @@ impl Model {
         saved: &Observations,
         iteration: u64,
         population: usize,
+        allocated: u64,
     ) -> Result<()> {
         let initial = self.initial_switches();
         let mut total = 0i128;
-        let variable = self.rules.observes_population();
+        let mut separate = true;
         for (name, &value) in saved {
             let delta = i128::from(value) - i128::from(initial[name]);
-            if variable {
-                // A removal label can become negative when particles born
-                // through a different channel subsequently disappear.
-                if delta != 0
-                    && (iteration == 0
-                        || !self
-                            .rules
-                            .population_observations()
-                            .any(|(_, l, _, birth)| l == name && birth == (delta > 0)))
-                {
+            let changes = self
+                .rules
+                .state_observations()
+                .any(|(_, label, _, _)| label == name);
+            let mut edits = self
+                .rules
+                .population_observations()
+                .filter(|(_, label, _, _)| label == name)
+                .peekable();
+            if edits.peek().is_some() {
+                // A removal label may be negative. A shared state and edit
+                // label does not isolate the change in particle count.
+                separate &= !changes;
+                let supported =
+                    (changes && delta > 0) || edits.any(|(_, _, _, birth)| birth == (delta > 0));
+                if delta != 0 && (iteration == 0 || !supported) {
                     return Err("impossible population observable".into());
                 }
                 total += delta;
-            } else if delta < 0 || delta > i128::from(iteration.saturating_mul(population as u64)) {
+            } else if !changes
+                || delta < 0
+                || delta > i128::from(iteration.saturating_mul(allocated))
+            {
                 return Err("impossible state observable".into());
             }
         }
-        if variable
+        if separate
+            && self.rules.observes_population()
             && self.rules.population_observations().count()
                 == self.rules.population_rows.len()
                     + self.rules.parents.serial.len()

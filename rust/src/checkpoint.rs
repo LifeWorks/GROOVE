@@ -513,7 +513,11 @@ impl<'a> Simulation<'a> {
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
         let point_counts = version == "NERDSS-RS 38";
-        if point_counts != (model.rules.pair.is_some() && model.rules.observes_population()) {
+        if point_counts
+            != (model.rules.pair.is_some()
+                && (model.rules.observes_population()
+                    || model.rules.state_observations().next().is_some()))
+        {
             return Err("point edit observable checkpoint mismatch".into());
         }
         let layout;
@@ -1124,7 +1128,7 @@ impl<'a> Simulation<'a> {
             for value in sim.sites.switches.values_mut() {
                 *value = tokens.get()?;
             }
-            model.validate_observations(&sim.sites.switches, iteration, count)?;
+            model.validate_observations(&sim.sites.switches, iteration, count, next_id)?;
         }
         if version == "NERDSS-RS 12" {
             if model.rules.removal.is_empty() || iteration == 0 {

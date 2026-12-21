@@ -640,11 +640,7 @@ impl crate::Model {
         let base = template.serial_site_base(base, source.site);
         let from = source.state.expect("compiled state change");
         // One-way unimolecular change, no binding geometry or coupling.
-        let observation = self
-            .rules
-            .changes
-            .get(rel)
-            .and_then(|c| c.observable.as_deref());
+        let observation = self.serial_change_observable(rel);
         let flag = u8::from(observation.is_some());
         let name = observation.unwrap_or("");
         writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n{flag} {name} oneStates")?;

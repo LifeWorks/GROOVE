@@ -59,6 +59,7 @@ pub(crate) struct Rules {
 }
 #[derive(Debug)]
 pub(crate) struct StateChange {
+    pub line: usize,
     pub label: Option<String>,
     pub observable: Option<String>,
     pub from: Pattern,
@@ -121,6 +122,7 @@ impl StateChange {
         let from = conditions.remove(index);
         Ok(Self {
             from,
+            line: 0,
             label: None,
             observable: None,
             conditions,
@@ -253,6 +255,21 @@ impl Rules {
             )
     }
 
+    // Coupled changes can also fire independently while their source
+    // is free. Both paths increment the same declaration's counter.
+    pub(crate) fn state_observations(&self) -> impl Iterator<Item = (usize, &str, usize, bool)> {
+        self.changes
+            .iter()
+            .filter_map(|c| Some((c.line, c.observable.as_deref()?, c.from.kind, c.to == 0)))
+            .chain(self.pair.iter().flat_map(|p| &p.entries).filter_map(|r| {
+                let c = r.coupling.as_ref()?;
+                let ReleaseAction::Change(to) = c.action else {
+                    return None;
+                };
+                Some((c.line, c.observable.as_deref()?, c.source.kind, to == 0))
+            }))
+    }
+
     pub(crate) fn observes_population(&self) -> bool {
         self.population_observations().next().is_some()
     }
@@ -327,6 +344,7 @@ impl Rules {
             });
         } else {
             let mut change = StateChange::compile(left, right, templates, rate, dt)?;
+            change.line = row.line;
             change.label = label;
             change.observable = observable;
             if self.changes.iter().any(|c| c.overlaps(&change)) {
@@ -553,7 +571,7 @@ pub(crate) struct PairRules {
     pub serial_pairs_first: bool,
     by_state: std::collections::BTreeMap<PairKey, usize>,
     // One site per point. Resolve a free change by (type, initial state).
-    pub free_changes: std::collections::BTreeMap<(usize, usize), (usize, f64)>,
+    pub free_changes: std::collections::BTreeMap<(usize, usize), usize>,
     pub max_radius: f64,
     pub cutoff: f64,
 }
@@ -689,12 +707,12 @@ impl PairRules {
                         .iter()
                         .find(|r| r.line == change.line)
                         .and_then(|r| r.observable.clone());
-                } else if let ReleaseAction::Change(target) = change.action {
+                } else {
                     let src = change.source;
                     let key = (src.kind, src.state.ok_or("missing source state")?);
                     if rules
                         .free_changes
-                        .insert(key, (target, change.free_probability))
+                        .insert(key, rules.entries.len())
                         .is_some()
                     {
                         return Err(format!("reaction line {line}: ambiguous free state change"));
@@ -912,14 +930,13 @@ impl PairRule {
         };
         let coupling = match change {
             Some(_) if macro_rates => return Err("coupling requires intrinsic rates".into()),
-            Some(row) => Some(Coupling::compile(
-                row,
-                &mut fields,
-                templates,
-                reactants,
-                &mut release,
-                dt,
-            )?),
+            Some(mut row) => {
+                let observable = take_observable(&mut row.fields, "coupled state")?;
+                let mut action =
+                    Coupling::compile(row, &mut fields, templates, reactants, &mut release, dt)?;
+                action.observable = observable;
+                Some(action)
+            }
             None => None,
         };
         let off = probability(release, dt);

@@ -849,3 +849,120 @@ fn population_labels_start_with_the_created_or_removed_type() {
         assert_eq!(read("last"), read("import"));
     }
 }
+
+fn observed_coupling(free: bool, shared: bool) -> Temp {
+    let dir = points("state/coupled");
+    for (before, after) in [
+        ("A : 12", "A : 1"),
+        ("B : 4", "B : 1"),
+        ("s~U", "s~Q"),
+        ("s~P", "s~U"),
+        ("s~Q", "s~P"),
+        ("onRate3Dka = 988.19", "onRate3Dka = 1e10"),
+        ("offRatekb = 99.15", "offRatekb = 0"),
+        ("kcat = 1000", "kcat = 1e10"),
+        (
+            "rate = 1000000",
+            if free { "rate = 1e10" } else { "rate = 0" },
+        ),
+        (
+            "rxnLabel = change",
+            "rxnLabel = change\n    observeLabel = events",
+        ),
+        (
+            "coupledRxnLabel",
+            if shared {
+                "observeLabel = events\n    coupledRxnLabel"
+            } else {
+                "observeLabel = bound\n    coupledRxnLabel"
+            },
+        ),
+    ] {
+        dir.replace("short.inp", before, after);
+    }
+    let coords = fs::read_to_string("tests/fixtures/pair/contact.txt")
+        .unwrap()
+        .replace("COM    R", "COM    B");
+    fs::write(dir.0.join("initial.txt"), coords).unwrap();
+    dir
+}
+
+#[test]
+fn observed_coupled_states_separate_release_free_and_bond_terms() {
+    for free in [false, true] {
+        for shared in [false, true] {
+            let dir = observed_coupling(free, shared);
+            let model = Model::load(dir.input()).unwrap();
+            let mut direct =
+                Simulation::with_coordinates(&model, 123, dir.0.join("initial.txt")).unwrap();
+            let path = dir.0.join("first");
+            direct.run_to_with_cpp(1, &path).unwrap();
+            let rows = fs::read_to_string(path.join("observables_time.dat")).unwrap();
+            let suffix = match (shared, free) {
+                (true, _) => ",1",
+                (false, true) => ",0,2",
+                (false, false) => ",1,1",
+            };
+            assert!(rows.lines().last().unwrap().ends_with(suffix), "{rows}");
+            assert!(direct.snapshot().starts_with("NERDSS-RS 38 "));
+            let mut native = Simulation::restore(&model, path.join("restart.rsdat")).unwrap();
+            let mut cpp = Simulation::import_cpp_with_rng(
+                &model,
+                path.join("restart.dat"),
+                path.join("rng_state"),
+            )
+            .unwrap();
+            for (name, sim) in [
+                ("direct", &mut direct),
+                ("native", &mut native),
+                ("cpp", &mut cpp),
+            ] {
+                let out = dir.0.join(name);
+                sim.run_to_with_cpp(4, &out).unwrap();
+                let rows = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+                for row in rows.lines().skip(2) {
+                    assert!(row.ends_with(if shared { ",1" } else { ",0,2" }), "{rows}");
+                }
+                let state = Simulation::import_cpp_with_rng(
+                    &model,
+                    out.join("restart.dat"),
+                    out.join("rng_state"),
+                )
+                .unwrap();
+                assert_eq!(sim.snapshot(), state.snapshot());
+            }
+            assert_eq!(direct.snapshot(), native.snapshot());
+            assert_eq!(direct.snapshot(), cpp.snapshot());
+        }
+    }
+}
+
+#[test]
+fn observed_coupled_state_declared_before_its_pair_keeps_initial_copies() {
+    let dir = observed_coupling(false, true);
+    let text = fs::read_to_string(dir.input()).unwrap();
+    let (head, rules) = text.split_once("start reactions\n").unwrap();
+    let (pair, state) = rules.split_once("    B(s~P) ->").unwrap();
+    fs::write(
+        dir.input(),
+        format!(
+            "{head}start reactions\n    B(s~P) ->{}{pair}end reactions\n",
+            state.split_once("end reactions").unwrap().0
+        ),
+    )
+    .unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 123, dir.0.join("initial.txt")).unwrap();
+    let out = dir.0.join("run");
+    sim.run_to(3, &out).unwrap();
+    let rows = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+    assert!(rows.lines().skip(2).all(|r| r.ends_with(",2")), "{rows}");
+    let state = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+    assert_eq!(sim.snapshot(), state.snapshot());
+    dir.replace(
+        "short.inp",
+        "observeLabel = events",
+        "observeLabel = one,two",
+    );
+    assert!(Model::load(dir.input()).is_err());
+}

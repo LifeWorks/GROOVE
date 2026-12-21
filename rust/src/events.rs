@@ -52,13 +52,16 @@ impl Simulation<'_> {
                     labels.insert(label, 0);
                 }
             }
-            for edit in &rules.population.serial {
-                if let Some(label) = edit.observable.as_deref() {
-                    labels.insert(
-                        label,
-                        i128::from(self.sites.switches.get(label).copied().unwrap_or(0)),
-                    );
-                }
+            let declarations = self
+                .model
+                .rules
+                .population_observations()
+                .chain(self.model.rules.state_observations());
+            for (_, label, _, _) in declarations {
+                labels.insert(
+                    label,
+                    i128::from(self.sites.switches.get(label).copied().unwrap_or(0)),
+                );
             }
         }
         if !labels.is_empty() {

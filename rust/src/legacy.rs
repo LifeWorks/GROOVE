@@ -149,6 +149,17 @@ impl Model {
             .sum()
     }
 
+    pub(crate) fn serial_change_observable(&self, relative: usize) -> Option<&str> {
+        match &self.rules.pair {
+            Some(rules) => rules
+                .serial_changes()
+                .get(relative.checked_sub(rules.entries.len())?)?
+                .observable
+                .as_deref(),
+            None => self.rules.changes.get(relative)?.observable.as_deref(),
+        }
+    }
+
     pub(crate) fn serial_site_change(
         &self,
         kind: usize,
@@ -754,7 +765,7 @@ impl<'a> Simulation<'a> {
         }
         observed.finish()?;
         model
-            .validate_observations(&switches, iteration, count)
+            .validate_observations(&switches, iteration, count, count as u64)
             .map_err(|_| "invalid serial state observable")?;
         section("counterArrays.NLoops .nCancels")?;
         section("counterArrays.bindPairList")?.row()?;

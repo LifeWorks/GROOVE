@@ -101,9 +101,14 @@ impl Model {
             }
         }
         let mut counts = std::collections::BTreeMap::new();
-        let mut observations = self.rules.population_observations().collect::<Vec<_>>();
+        let mut observations = self
+            .rules
+            .population_observations()
+            .map(|(line, name, kind, _)| (line, name, kind, true))
+            .chain(self.rules.state_observations())
+            .collect::<Vec<_>>();
         observations.sort_by_key(|r| r.0);
-        for (line, name, kind, _) in observations {
+        for (line, name, kind, initial_copies) in observations {
             // A bond or contact rule may have declared the label first.
             // Its contribution is accumulated separately from the edits.
             let pair_first = self.rules.pair.as_ref().is_some_and(|p| {
@@ -111,22 +116,15 @@ impl Model {
                     .iter()
                     .any(|rule| rule.line < line && rule.observable.as_deref() == Some(name))
             });
-            counts.entry(name.to_owned()).or_insert(if pair_first {
-                0
-            } else {
-                self.templates[kind].copies as i64
-            });
-        }
-        for change in &self.rules.changes {
-            if let Some(label) = &change.observable {
-                // The serial parser initializes a shared label only on its
-                // first declaration, using the first template state.
-                counts.entry(label.clone()).or_insert(if change.to == 0 {
-                    self.templates[change.from.kind].copies as i64
+            // The first declaration sets a shared counter. A return to
+            // state zero starts at the original type's copy count.
+            counts
+                .entry(name.to_owned())
+                .or_insert(if !pair_first && initial_copies {
+                    self.templates[kind].copies as i64
                 } else {
                     0
                 });
-            }
         }
         counts
     }

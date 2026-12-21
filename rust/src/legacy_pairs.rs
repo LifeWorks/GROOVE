@@ -276,12 +276,7 @@ pub(super) fn read_transition(
     let from = source.state.ok_or("missing transition state")?;
     rows.expect(&format!("{abs} {rel} {label}"))?;
     rows.expect("0 0 0 1")?;
-    if let Some(name) = model
-        .rules
-        .changes
-        .get(rel)
-        .and_then(|c| c.observable.as_deref())
-    {
+    if let Some(name) = model.serial_change_observable(rel) {
         if rows.fields()? != ["1", name, "oneStates"] {
             return Err("C++ state action label mismatch".into());
         }
@@ -928,7 +923,7 @@ pub(super) fn import<'a>(
         }
     }
     observables.finish()?;
-    model.validate_observations(&switches, iteration, sim.population())?;
+    model.validate_observations(&switches, iteration, sim.population(), sim.next_id)?;
     sim.sites.switches = switches;
     if metadata.is_none() && !restore_counted_product(&mut sim, rules)? {
         restore_initial_ids(&mut sim, rules)?;
