@@ -1043,11 +1043,13 @@ mod assembly {
     #[test]
     fn stateful_competition_tracks_the_correct_partner_in_a_sphere() {
         use nerdss_rs::Endpoint;
-        for (gate, expected) in [
-            (['U', 'U'], Some((1, 1))),
-            (['U', 'P'], Some((2, 0))),
-            (['P', 'U'], Some((1, 1))),
-            (['P', 'P'], None),
+        for (gate, activate, expected) in [
+            (['U', 'U'], false, Some((1, 1))),
+            (['U', 'P'], false, Some((2, 0))),
+            (['P', 'U'], false, Some((1, 1))),
+            (['P', 'P'], false, None),
+            (['P', 'U'], true, Some((2, 0))),
+            (['U', 'P'], true, Some((1, 1))),
         ] {
             let tmp = Temp::case("hetTrimer");
             let name = tmp.0.join("A.mol");
@@ -1063,6 +1065,14 @@ mod assembly {
                     "isSphere = true\n    sphereR = 100",
                 )
                 .replace("A : 1", "A : 1(a1~U,a2~U)");
+            let text = if activate {
+                text.replace(
+                    "end reactions",
+                    "A(a1~U) -> A(a1~P)\n    rate = 1e10\nend reactions",
+                )
+            } else {
+                text
+            };
             let (first, second) = text.split_once("    A(a1) + B").unwrap();
             let specify = |part: &str, label| {
                 part.replace("A(a1)", &format!("A(a1~{label})"))

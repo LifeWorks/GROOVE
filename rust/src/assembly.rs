@@ -970,10 +970,11 @@ impl Simulation<'_> {
             trial.rng.uniform();
         }
         trial.sites.released.clear();
-        let mut dissociated = trial.release_sites(rule, &mut frozen)?;
+        let dissociated = trial.release_sites(rule, &mut frozen)?;
+        let mut visited = vec![false; self.population()];
         // A free interface can switch while a different site is bound.
-        // A switch consumes this molecule's visit, but another member can
-        // still sample one rigid transform for the entire component.
+        // A switch consumes the motion proposal only. The new state can
+        // bind immediately. Another member can still move the whole body.
         if !trial.model.rules.changes.is_empty() {
             for i in 0..trial.population() {
                 let p = &trial.particles[i];
@@ -993,8 +994,7 @@ impl Simulation<'_> {
                     .model
                     .change_free_state(p.kind, &mut p.states, &mut trial.rng, |s| free[s])
                 {
-                    dissociated.insert(p.id);
-                    frozen[i] = true;
+                    visited[i] = true;
                 }
             }
         }
@@ -1073,7 +1073,6 @@ impl Simulation<'_> {
             }
         }
         let mut moves = Vec::new();
-        let mut visited = vec![false; self.population()];
         // Only a visit without a selected reaction clears the reverse
         // probabilities. A rejected pose leaves its partner eligible.
         let mut selected = vec![false; self.population()];
