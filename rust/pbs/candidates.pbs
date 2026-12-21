@@ -49,6 +49,9 @@ if [[ ${CONTESTS:-0} == 1 ]]; then
     contact_mode=4
     printf 'case\tseed\tmode\tranks\tstep\tslot\tcontacts\tworkers\twinner\n' >"$run/contests.tsv"
 fi
+if [[ $contact_mode -ge 3 ]]; then
+    printf 'case\tseed\tmode\tranks\tstep\trequest\treply\n' >"$run/bytes.tsv"
+fi
 for kind in "${cases[@]}"; do
     dir="$run/$kind"
     mkdir "$dir"
@@ -147,6 +150,15 @@ EOF
                     }
                     END {if(t!=11) exit 1}
                 ' "$profile" >>"$run/edits.tsv"
+                awk -v t="$start" -v k="$kind" -v s="$seed" -v mode="$mode" -v n="$ranks" '
+                    BEGIN {OFS="\t"}
+                    $1=="population_bytes" {
+                        if ($2!=t || $3<2549 || $4<38) exit 1
+                        print k,s,mode,n,$2,$3,$4
+                        t++
+                    }
+                    END {if(t!=11) exit 1}
+                ' "$profile" >>"$run/bytes.tsv"
             fi
             printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$kind" "$seed" "$mode" "$ranks" "$n" "$old" "$batches" \
                 "$(sha256sum "$d/$mode/restart.rsdat" |cut -d' ' -f1)" >>"$run/candidates.tsv"

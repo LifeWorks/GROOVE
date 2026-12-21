@@ -1,12 +1,137 @@
 //! Rotate responsibility for the ordered point population pass. Births,
 //! removal and placement share one RNG and cannot be sampled independently.
-use super::{
-    checksum, put, read_member, seal, take, write_particle, Exchange, Model, Result, Simulation,
+use super::{checksum, put, seal, take, Exchange, Model, Particle, ParticleId, Result, Simulation};
+use crate::{
+    complex::Complexes,
+    math::{Rng, WORDS},
+    Endpoint,
 };
-use crate::math::WORDS;
 
 fn owner(step: u64, size: usize) -> usize {
     1 + ((step - 1) % (size - 1) as u64) as usize
+}
+
+// The population pass reads the live points and their bonds. Encounter
+// weights, event counters and output state remain on the writer.
+fn write_point(out: &mut Vec<u8>, p: &Particle) {
+    for x in [p.id.0, p.kind as u64, p.states[0] as u64] {
+        put(out, x);
+    }
+    for x in p.center {
+        put(out, x.to_bits());
+    }
+}
+
+fn read_point(model: &Model, rows: &mut &[u8]) -> Result<Particle> {
+    let id = ParticleId(take(rows)?);
+    let kind = take(rows)? as usize;
+    let state = take(rows)? as usize;
+    let template = model.templates.get(kind).ok_or("unknown population type")?;
+    if template.sites.len() != 1 || state >= template.sites[0].states.len().max(1) {
+        return Err("invalid population state".into());
+    }
+    let mut center = [0.; 3];
+    for x in &mut center {
+        *x = f64::from_bits(take(rows)?);
+        if !x.is_finite() {
+            return Err("invalid population position".into());
+        }
+    }
+    Ok(Particle {
+        id,
+        kind,
+        center,
+        offsets: vec![[0.; 3]],
+        states: vec![state],
+    })
+}
+
+fn read_words(rows: &mut &[u8]) -> Result<[u32; WORDS]> {
+    let mut words = [0; WORDS];
+    for word in &mut words {
+        let (bytes, rest) = rows.split_first_chunk::<4>().ok_or("missing edit stream")?;
+        *word = u32::from_le_bytes(*bytes);
+        *rows = rest;
+    }
+    Ok(words)
+}
+
+fn request(s: &Simulation<'_>) -> Vec<u8> {
+    let mut out = b"NRPQ\x01".to_vec();
+    for x in [
+        s.model.fingerprint,
+        s.iteration,
+        s.next_id,
+        s.population() as u64,
+        s.rng.next as u64,
+    ] {
+        put(&mut out, x);
+    }
+    for word in s.rng.words {
+        out.extend_from_slice(&word.to_le_bytes());
+    }
+    for p in &s.particles {
+        write_point(&mut out, p);
+    }
+    for &(a, b) in &s.complexes.dynamic_bonds {
+        put(&mut out, a.particle.0);
+        put(&mut out, b.particle.0);
+    }
+    seal(&mut out);
+    out
+}
+
+fn staged<'a>(model: &'a Model, step: u64, packet: &[u8]) -> Result<Simulation<'a>> {
+    let (body, hash) = packet
+        .split_last_chunk::<8>()
+        .ok_or("missing population request")?;
+    if checksum(body) != u64::from_le_bytes(*hash) {
+        return Err("inconsistent population request".into());
+    }
+    let mut rows = body
+        .strip_prefix(b"NRPQ\x01")
+        .ok_or("wrong population request")?;
+    if take(&mut rows)? != model.fingerprint || take(&mut rows)?.checked_add(1) != Some(step) {
+        return Err("wrong population step or model".into());
+    }
+    let next_id = take(&mut rows)?;
+    let count = take(&mut rows)?;
+    let next = take(&mut rows)?;
+    if next > WORDS as u64 {
+        return Err("invalid population stream position".into());
+    }
+    let rng = Rng {
+        next: next as usize,
+        words: read_words(&mut rows)?,
+    };
+    let mut particles = Vec::new();
+    for _ in 0..count {
+        let p = read_point(model, &mut rows)?;
+        if p.id.0 >= next_id || particles.last().is_some_and(|q: &Particle| q.id >= p.id) {
+            return Err("invalid population order".into());
+        }
+        particles.push(p);
+    }
+    let mut bonds = Vec::new();
+    while !rows.is_empty() {
+        let a = Endpoint::new(take(&mut rows)?, 0);
+        let b = Endpoint::new(take(&mut rows)?, 0);
+        bonds.push((a, b));
+    }
+    let complexes = Complexes::build(model, &particles, bonds)?;
+    Ok(Simulation {
+        model,
+        iteration: step - 1,
+        rng,
+        next_id,
+        particles,
+        complexes,
+        associations: Default::default(),
+        sites: Default::default(),
+        history: Default::default(),
+        bond_changes: vec![],
+        removal_order: vec![],
+    })
 }
 
 fn answer(model: &Model, step: u64, request: &[u8]) -> Result<Vec<u8>> {
@@ -15,18 +140,22 @@ fn answer(model: &Model, step: u64, request: &[u8]) -> Result<Vec<u8>> {
         .pair
         .as_ref()
         .ok_or("population pass needs point rules")?;
-    let text = std::str::from_utf8(request).map_err(|_| "invalid point edit request")?;
-    let mut s = Simulation::decode(model, text)?;
-    if s.iteration.checked_add(1) != Some(step) || !rules.population.active() {
-        return Err("wrong population step".into());
+    if !rules.population.active() {
+        return Err("point population channels required".into());
     }
+    let mut s = staged(model, step, request)?;
+    let previous = s.rng.words;
     let original: Vec<_> = s.particle_ids().collect();
     let frozen = s.edit_points(rules)?;
-    let mut out = b"NRPE\x01".to_vec();
+    let mut out = b"NRPE\x02".to_vec();
     put(&mut out, checksum(request));
     put(&mut out, s.rng.next as u64);
-    for word in s.rng.words {
-        out.extend_from_slice(&word.to_le_bytes());
+    // With no refill the cursor alone describes the new stream.
+    out.push(u8::from(s.rng.words != previous));
+    if s.rng.words != previous {
+        for word in s.rng.words {
+            out.extend_from_slice(&word.to_le_bytes());
+        }
     }
     let mut kept = 0;
     for id in original {
@@ -39,8 +168,7 @@ fn answer(model: &Model, step: u64, request: &[u8]) -> Result<Vec<u8>> {
     }
     put(&mut out, (s.population() - kept) as u64);
     for p in &s.particles[kept..] {
-        write_particle(&mut out, p);
-        put(&mut out, p.states[0] as u64);
+        write_point(&mut out, p);
     }
     seal(&mut out);
     Ok(out)
@@ -54,7 +182,7 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
         return Err("inconsistent edit reply".into());
     }
     let mut rows = body
-        .strip_prefix(b"NRPE\x01")
+        .strip_prefix(b"NRPE\x02")
         .ok_or("wrong population packet")?;
     if take(&mut rows)? != request_hash {
         return Err("stale population reply".into());
@@ -63,12 +191,14 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
     if cursor > WORDS as u64 {
         return Err("invalid edit stream position".into());
     }
-    s.rng.next = cursor as usize;
-    for word in &mut s.rng.words {
-        let (bytes, rest) = rows.split_first_chunk::<4>().ok_or("missing edit stream")?;
-        *word = u32::from_le_bytes(*bytes);
-        rows = rest;
+    let (refilled, rest) = rows.split_first().ok_or("missing population stream flag")?;
+    rows = rest;
+    match refilled {
+        0 if cursor >= s.rng.next as u64 => (),
+        1 => s.rng.words = read_words(&mut rows)?,
+        _ => return Err("invalid population stream update".into()),
     }
+    s.rng.next = cursor as usize;
     let flags = rows
         .split_off(..s.population())
         .ok_or("missing edit decisions")?;
@@ -90,8 +220,7 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
     }
     let rules = s.model.rules.pair.as_ref().ok_or("expected point rules")?;
     for _ in 0..children {
-        let mut p = read_member(s.model, &mut rows)?;
-        p.states.push(take(&mut rows)? as usize);
+        let p = read_point(s.model, &mut rows)?;
         if p.id.0 != s.next_id
             || p.offsets != [[0.; 3]]
             || !p.inside(s.model.size)
@@ -116,7 +245,8 @@ pub(super) fn dispatch(s: &mut Simulation<'_>, team: &mut dyn Exchange) -> Resul
     let step = s.iteration + 1;
     let target = owner(step, team.size());
     let mut requests = vec![Vec::new(); team.size()];
-    requests[target] = s.snapshot().into_bytes();
+    requests[target] = request(s);
+    let bytes = requests[target].len();
     let hash = checksum(&requests[target]);
     if !team.scatter_work(requests)?.is_empty() {
         return Err("misrouted population request".into());
@@ -134,6 +264,7 @@ pub(super) fn dispatch(s: &mut Simulation<'_>, team: &mut dyn Exchange) -> Resul
     let frozen = apply(s, hash, &replies[target])?;
     if std::env::var("NERDSS_MPI_PROFILE").as_deref() == Ok("1") {
         let births = (s.next_id - next) as usize;
+        eprintln!("population_bytes {step} {bytes} {}", replies[target].len());
         eprintln!(
             "population_edits {step} {target} {births} {}",
             before + births - s.population()
@@ -178,9 +309,21 @@ mod tests {
                 .unwrap();
         let mut trial = reference.clone();
         for step in 1..=10 {
-            let request = trial.snapshot();
-            let bytes = request.as_bytes();
+            let packet = request(&trial);
+            let bytes = packet.as_slice();
+            assert!(bytes.len() < trial.snapshot().len());
             let reply = answer(&model, step, bytes).unwrap();
+            let mut refill = trial.clone();
+            refill.rng.next = WORDS;
+            let packet = request(&refill);
+            let full = answer(&model, step, &packet).unwrap();
+            let mut direct = refill.clone();
+            direct.edit_points(rules).unwrap();
+            apply(&mut refill, checksum(&packet), &full).unwrap();
+            assert_eq!(refill.snapshot(), direct.snapshot());
+            if step > 1 {
+                assert!(full.len() >= WORDS * 4);
+            }
             assert!(answer(&model, step + 1, bytes).is_err());
             assert!(apply(&mut trial.clone(), checksum(bytes) ^ 1, &reply).is_err());
             let frozen = apply(&mut trial, checksum(bytes), &reply).unwrap();
