@@ -34,7 +34,7 @@
 | M06 | 球面坐标、距离及传播 | 🟢 待扩大验证 | 5 | [sphere](src/sphere.rs)、[angles/rod](src/angles/rod.rs) | [passed.txt](reports/9cs/passed.txt) | 近极、倾斜捕获、球面成对输运和释放已通过。继续覆盖大型球面簇 |
 | M07 | 盒状边界与跨度检查 | 🟢 待扩大验证 | 13 | [rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [passed.txt](reports/9cs/passed.txt) | 多壁往返、上下壁附近的刚体结合、不可行转动回退通过。继续覆盖大跨度刚体 |
 | M08 | 球面反射 | 🟢 待扩大验证 | 6 | [sphere](src/sphere.rs)、[assembly](src/assembly.rs) | [complexes.rs](tests/complexes.rs) | 旋转多点刚体和多直径反射通过，半径 1 时位移 ±4000.25 均复核。继续覆盖不规则多体 |
-| M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 两侧成键和整体反射、14 例穿越后再结合已验证，双侧竞争 24 组已核验，保留 #87 三例差异，32 组并发对照有 14 组同一步竞争结合与穿越 |
+| M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 两侧成键和整体反射、14 例穿越后再结合已验证，双侧竞争 24 组已核验，保留 #87 三例差异，32 组并发对照有 14 组同一步竞争结合与穿越。9ef 的两组各 32 例覆盖辅助状态重置和穿越后切换，后者使用 #167 诊断参考 |
 | R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 三类型竞争 72 组、交换 112 项通过，保留混合快速解离 15 组差异，独立平行纤维 48 组及 80 项交换通过，近邻独立纤维 48 组通过，跨纤维再结合对照 168 组含 8 条换轨轨迹 |
 | R02 | 三维反应概率与历史权重 | 🟢 待扩大验证 | 4 | [pair](src/pair.rs)、[binding](src/binding.rs) | [pair.rs](tests/pair.rs) | 跨方向历史恢复及不同扩散系数质心对照通过，跟踪极高速率下的尾部误差 |
 | R03 | 二维反应积分、表和重加权 | 🟢 待扩大验证 | 14 | [plane](src/plane.rs)、[pair](src/pair.rs) | [pair.rs](tests/pair.rs) | 检验极端扩散率和历史归一值 |
@@ -46,7 +46,7 @@
 | R09 | 源、汇、槽位压缩与再生成 | 🟢 待扩大验证 | 8 | [simulation/population](src/simulation/population.rs)、[assembly/population](src/assembly/population.rs)、[turnover](src/turnover.rs) | [turnover.rs](tests/turnover.rs) | 独立亲本生成的 13 次事件和分块续跑通过。9du 追加验证 6,264 次分区亲本生成及 2,942 次边界重试。9dv 核对 390 次移除和 531 次解离撤回。9dw 复核 8,832 次生成及 129 次同时放置冲突。继续核验混合模板和抽样顺序 |
 | R10 | 结构重叠与立体排除 | 🟡 部分支持 | 6 | [assembly](src/assembly.rs)、[spatial](src/spatial.rs) | [README.md](reports/16a045d51067/README.md) | 扩充高密度多体和复合边界下的排除检查 |
 | R11 | 复合体碰撞扫掠和重试 | 🟢 待扩大验证 | 9 | [assembly/cluster](src/assembly/cluster.rs)、[rigid](src/rigid.rs) | [README.md](reports/9cs/README.md) | 显式膜和球面 51 组、密集簇 32 组、显式膜自然回退 9 组通过。#114 多锚点回滚和双环释放加入回归，待扩展球面自然回退 |
-| O01 | 串行存档与转换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | [README.md](reports/567d38852001/README.md) | v24 至 v38 已有原生恢复证据，9dh 的独立状态与种群规则混合交换 384 个切点通过调整对照，原版保留 #105 和 #106，9cy 的 221 行 GUI 对照、30 组独立移除续跑和 132 对编号与随机状态通过。9ee 确认生成可掩盖移除，缺少 RX1 时无法还原已删除粒子的身份，多锚点未闭合边历史需原生存档 |
+| O01 | 串行存档与转换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | [README.md](reports/567d38852001/README.md) | v24 至 v38 已有原生恢复证据，9dh 的独立状态与种群规则混合交换 384 个切点通过调整对照，原版保留 #105 和 #106，9cy 的 221 行 GUI 对照、30 组独立移除续跑和 132 对编号与随机状态通过。9ee 确认生成可掩盖移除，缺少 RX1 时无法还原已删除粒子的身份，9ef 的隔室辅助状态 192 次续跑通过，多锚点未闭合边历史需原生存档 |
 | O02 | 组分、二聚体和复合体统计 | 🟢 待扩大验证 | 8 | [output](src/output.rs)、[bonded](src/bonded.rs) | [bonded.rs](tests/bonded.rs) | 核对历史文件的计数列和空系统输出 |
 | O03 | 事件、键计数和转移矩阵 | 🟢 待扩大验证 | 8 | [events](src/events.rs)、[transitions](src/transitions.rs) | [bond_events.rs](tests/bond_events.rs) | 核对事件计数溢出、稀少转移和末帧时间 |
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | GUI 盒形和球形自由运动、50 项表单、17 组反应和 83 个并行段、PDB 转换、Octave 三个旋转函数、368 个分段 PSF 及 2,622 份轨迹导入通过。负观测值合并及续跑接缝通过 #156，继续验证反应事件与旧格式消费者 |

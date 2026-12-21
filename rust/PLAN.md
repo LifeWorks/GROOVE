@@ -196,8 +196,10 @@ deterministic segments and 460 spatial segments with reactivation (#161).
 conditions per endpoint, including free switches and catalytic release
 (#162). [9ee](reports/9ee/README.md) verifies stateful creation and
 selective removal. Preserve the missing-ID diagnostics (#163) and
-the nine slot-order differences under #164. Next check compartment
-transmission of spectators and serial exchange (#165 and #166). Retain the
+the nine slot-order differences under #164. [9ef](reports/9ef/README.md)
+checks 64 compartment cases and 192 continuations (#165–168). Keep
+the standard and diagnostic references separate. Next check two additions
+of rigid bodies with state changes and mixed site counts. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
@@ -411,7 +413,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)
    verifies competing stateful partners and immediate capture after switching in
    boxes and spheres. [9cn](reports/9cn/README.md) tests population changes and native v24. [9cp](reports/9cp/README.md) exchanges these models at steps 1 and 3. Keep the two missing-ID refusals. [9cq](reports/9cq/README.md) adds independent state labels and native v25.
-4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. [9bv](reports/9bv/README.md) covers two competitors on each side. [9cc](reports/9cc/README.md) covers concurrent transfer and competition in distinct groups. [9bm](reports/9bm/README.md)
+4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. [9bv](reports/9bv/README.md) covers two competitors on each side. [9cc](reports/9cc/README.md) covers concurrent transfer and competition in distinct groups. [9ef](reports/9ef/README.md) follows spectator states through entry and exit, including a switch on the next step. [9bm](reports/9bm/README.md)
    covers explicit membrane and spherical cluster sweeps. [9bx](reports/9bx/README.md) covers dense
    explicit clusters and controlled fallback. [9ce](reports/9ce/README.md) adds nine natural fallback traces.
 5. P01. [9bo](reports/9bo/README.md) batches competing point candidates.

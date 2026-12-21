@@ -4336,3 +4336,19 @@ qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB="$diagnostic",SUITE=wide_origin ru
 python3 -B rust/reports/9ee/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ee rust/pbs/archive_checks.pbs
 ```
+
+### Compartment state transfer
+
+[9ef](reports/9ef/README.md) uses the regular C++ reference for two
+spectators. For the extra switch, rebuild a private diagnostic copy
+using the same revision. Keep its digest separate from 316507. Select
+an available queue in Q after checking PBS availability.
+
+```bash
+rev=e09441ac9f574c5b3a2d5abd5ee10372c7aac644
+ref=316507.bcm11
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB="$ref",SUITE=compartment_states rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB="$ref",SUITE=compartment_switch,TRANSFER_REFERENCE=1 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ef/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ef rust/pbs/archive_checks.pbs
+```

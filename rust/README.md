@@ -1631,6 +1631,12 @@ See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
 
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate the label, center, total number of bodies and pose.
 
+When a transfer changes the template, the spectator sites start in the
+first states of the destination type. A destination switch can run on
+the following step. The [transfer controls](reports/9ef/README.md)
+include ordinary C++ records with blank state names after crossing (#167).
+For the extra switch, use the diagnostic reference described there.
+
 Rebuild the serial executable for the exterior monomer fix in [#13](https://github.com/LifeWorks/GROOVE/issues/13). In a reflecting box, an exterior monomer that does not transmit now reflects at the closed spherical wall. Earlier C++ archives with the center already on the wrong side remain invalid. The [four-seed check](reports/a8ac1ce55014/README.md) covers 500 steps each. The original population comparison covers ten steps. A separate historical forced-exit crash still needs independent coverage. Use PBS for a full run.
 
 **Rebuild the C++ serial executable before resuming a compartment.**
