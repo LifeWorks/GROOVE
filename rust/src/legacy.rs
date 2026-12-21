@@ -202,6 +202,9 @@ impl<'a> Simulation<'a> {
         Self::import_text(model, &read(path)?, rng)
     }
     fn import_text(model: &'a Model, text: &str, rng: Rng) -> Result<Self> {
+        if !model.uses_assembly() && model.records_transitions() {
+            return Err("independent transition tables require a native restart".into());
+        }
         let flag = if model.serial_two_d() { "1" } else { "0" };
         if model.rules.pair.is_some() && !model.supports_serial_pairs() {
             return Err(

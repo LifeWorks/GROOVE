@@ -10,10 +10,10 @@ description = "Optional worker pool for the native NERDSS solver"
 
 [features]
 default = []
-rayon = ["dep:rayon"]
+rayon = ["dep:rayon", "dep:nerdss-rs"]
 
 [dependencies]
-nerdss-rs = { path = ".." }
+nerdss-rs = { path = "..", optional = true }
 rayon = { version = "1.12", optional = true }
 
 [[bin]]

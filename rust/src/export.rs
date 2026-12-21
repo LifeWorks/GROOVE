@@ -42,6 +42,9 @@ impl Simulation<'_> {
 
     pub(crate) fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
+        if !m.uses_assembly() && m.records_transitions() {
+            return Err("independent transition tables require a native restart".into());
+        }
         if let Some(rules) = &m.rules.pair {
             if m.independent_fibers {
                 self.validate_fiber_lines(rules)

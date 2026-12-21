@@ -911,3 +911,73 @@ fn serial_multisite_and_rod_membrane_exchange() {
         }
     }
 }
+
+#[test]
+fn free_gui_models_keep_empty_transition_tables_across_native_restarts() {
+    for boundary in ["WaterBox = [100,100,100]", "isSphere = true\nsphereR = 100"] {
+        let dir = Temp::new();
+        fs::write(
+            dir.input(),
+            format!(
+                "start parameters
+nItr = 11
+timeStep = 0.1
+timeWrite = 1
+trajWrite = 1
+transitionWrite = 5
+restartWrite = 100
+scaleMaxDisplace = 100
+overlapSepLimit = 0.1
+clusterOverlapCheck = False
+end parameters
+start boundaries
+{boundary}
+end boundaries
+start molecules
+A : 12
+end molecules
+start reactions
+end reactions
+"
+            ),
+        )
+        .unwrap();
+        fs::write(
+            dir.0.join("A.mol"),
+            "Name = A
+checkOverlap = True
+countTransition = True
+transitionMatrixSize = 2
+D = [10,10,10]
+Dr = [0.1,0.1,0.1]
+COM 0 0 0
+s 0 0 0
+bonds = 1
+com s
+",
+        )
+        .unwrap();
+        let model = Model::load(dir.input()).unwrap();
+        assert!(!model.uses_assembly());
+        let mut sim = Simulation::new(&model, 207).unwrap();
+        assert!(sim
+            .run_to_with_cpp(4, dir.0.join("cpp"))
+            .unwrap_err()
+            .contains("native restart"));
+        sim.run_to(4, dir.0.join("prefix")).unwrap();
+        let mut resumed = Simulation::restore(&model, dir.0.join("prefix/restart.rsdat")).unwrap();
+        let out = dir.0.join("suffix");
+        resumed.run_to(10, &out).unwrap();
+        let mut full = Simulation::new(&model, 207).unwrap();
+        full.run_to(10, dir.0.join("full")).unwrap();
+        assert_eq!(full.snapshot(), resumed.snapshot());
+        let rows = fs::read_to_string(out.join("transition_matrix_time.dat")).unwrap();
+        let blocks: Vec<_> = rows.split("time: ").skip(1).collect();
+        assert_eq!(blocks.len(), 3);
+        for block in blocks {
+            assert_eq!(block.split_once('\n').unwrap().1,"transition matrix for each mol type: \nA\n 0 0\n 0 0\nlifetime for each mol type: \nA\nsize of the cluster:1\n\nsize of the cluster:2\n\n");
+        }
+        dir.replace("short.inp", "end reactions", "A(s) -> A(s)\nend reactions");
+        assert!(Model::load(dir.input()).is_err());
+    }
+}

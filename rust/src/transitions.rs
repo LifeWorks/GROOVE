@@ -153,10 +153,20 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn write_transitions(&self, out: &mut impl Write) -> io::Result<()> {
+        // Independent particles have no join/split events. As in write_transition,
+        // emit the requested zero matrices and empty lifetime bins at every
+        // observation, including after a native restart. No clocks are needed.
+        let empty;
+        let tables = if !self.model.uses_assembly() && self.model.records_transitions() {
+            empty = Transitions::new(self.model, 0);
+            &empty
+        } else {
+            &self.sites.transitions
+        };
         let seconds = |steps: u64| decimal(steps as f64 * self.model.dt * 1e-6);
         writeln!(out, "time: {}", seconds(self.iteration))?;
         writeln!(out, "transition matrix for each mol type: ")?;
-        for (template, table) in self.model.templates.iter().zip(&self.sites.transitions.0) {
+        for (template, table) in self.model.templates.iter().zip(&tables.0) {
             if let Some(table) = table {
                 writeln!(out, "{}", template.name)?;
                 for row in &table.matrix {
@@ -168,7 +178,7 @@ impl Simulation<'_> {
             }
         }
         writeln!(out, "lifetime for each mol type: ")?;
-        for (template, table) in self.model.templates.iter().zip(&self.sites.transitions.0) {
+        for (template, table) in self.model.templates.iter().zip(&tables.0) {
             if let Some(table) = table {
                 writeln!(out, "{}", template.name)?;
                 for (size, times) in table.lifetimes.iter().enumerate() {

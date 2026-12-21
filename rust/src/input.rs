@@ -1617,6 +1617,14 @@ impl Model {
                     false,
                 )?),
             )
+        } else if doc.reactions.is_empty()
+            && geometry.is_some_and(|(_, scale)| scale > 0.)
+            && !planar
+            && compartment.is_none()
+        {
+            // The GUI always emits contact parameters. Without any reaction
+            // there is no join to test or reversible rule to compile.
+            (Rules::default(), None)
         } else if let Some((limit, scale)) = geometry {
             let mut labels = BTreeMap::new();
             let population = if templates.iter().all(|t| t.sites.len() == 2)

@@ -507,7 +507,9 @@ impl<'a> Simulation<'a> {
             || (version == "NERDSS-RS 10") != model.reservoir().is_some()
             || (version == "NERDSS-RS 8") != model.implicit.is_some()
             || (version == "NERDSS-RS 7") != (model.wide_sites() && !model.uses_localization())
-            || (!model.wide_sites() && (version == "NERDSS-RS 6") != model.records_transitions())
+            || (!model.wide_sites()
+                && (version == "NERDSS-RS 6")
+                    != (model.uses_assembly() && model.records_transitions()))
         {
             return Err("incompatible pair checkpoint version".into());
         }
