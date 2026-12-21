@@ -398,12 +398,13 @@ impl Simulation<'_> {
             return Err("invalid rank or target iteration".into());
         }
         let domain = Partition::new(team.size(), team.size())?;
-        let delegate = m.rules.pair.is_some()
-            && team.size() > 1
-            && std::env::var("NERDSS_MPI_CONTACTS").as_deref() == Ok("1");
+        let mode = std::env::var("NERDSS_MPI_CONTACTS");
+        let competing = mode.as_deref() == Ok("2");
+        let delegate =
+            m.rules.pair.is_some() && team.size() > 1 && (competing || mode.as_deref() == Ok("1"));
         let mut request = b"NRSI\x01".to_vec();
         if delegate {
-            request[4] = 4;
+            request[4] = if competing { 6 } else { 5 };
         }
         put(&mut request, m.fingerprint);
         put(&mut request, end);
@@ -437,7 +438,7 @@ impl Simulation<'_> {
         } else if let Some(mut sim) = initial {
             sim.run_segment_by(end, dir, export, rank_output.then_some(domain.ranks), |s| {
                 if delegate {
-                    decisions::dispatch(s, team, domain)
+                    decisions::dispatch(s, team, domain, competing)
                 } else if contacts {
                     s.dispatch_search(team, domain)
                 } else if m.implicit.is_some() {

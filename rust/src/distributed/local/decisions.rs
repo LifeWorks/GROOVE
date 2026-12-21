@@ -1,7 +1,10 @@
-//! Compute independent bulk encounters in a single collective round per
+//! Compute point encounter probabilities in a single collective round per
 //! nonempty step. The writer interleaves selection and motion as in serial.
 use super::{put, seal, take, Exchange, Model, Partition, Result, Simulation};
-use crate::{binding::Job, checksum, pair::Kernel, Encounter};
+use crate::{
+    binding::{Batch, Evaluation, Job},
+    checksum, Encounter,
+};
 use std::cell::RefCell;
 
 fn checked(data: &[u8]) -> Result<&[u8]> {
@@ -14,7 +17,7 @@ fn checked(data: &[u8]) -> Result<&[u8]> {
     Ok(body)
 }
 fn header(model: &Model, step: u64, rank: usize) -> Vec<u8> {
-    let mut data = b"NRDC\x03".to_vec();
+    let mut data = b"NRDC\x04".to_vec();
     for n in [model.fingerprint, step, rank as u64] {
         put(&mut data, n);
     }
@@ -55,35 +58,37 @@ fn answer(model: &Model, step: u64, rank: usize, packet: &[u8]) -> Result<Vec<u8
         let b = take(&mut rows)?;
         let d = f64::from_bits(take(&mut rows)?);
         if a >= b || !d.is_finite() || d < 0. {
-            return Err("invalid isolated contact".into());
+            return Err("invalid point contact".into());
         }
-        let Some(Kernel::Bulk(k)) = model
+        let Some(k) = model
             .rules
             .pair
             .as_ref()
             .and_then(|r| r.entries.get(rule as usize))
             .map(|r| &r.kernel)
         else {
-            return Err("expected bulk kernel".into());
+            return Err("unknown point reaction".into());
         };
         let prior = match take(&mut rows)? {
             0 => None,
             1 => {
                 let mut read = || take(&mut rows).map(f64::from_bits);
-                let old = Encounter::transferred_bulk(*k, read()?, read()?, read()?)?;
+                let old = Encounter::transferred(k, read()?, read()?, read()?)?;
                 if old.probability() == 1. {
-                    return Err("invalid previous bulk encounter".into());
+                    return Err("invalid previous encounter".into());
                 }
                 Some(old)
             }
             _ => return Err("invalid history flag".into()),
         };
-        if let Some(event) = k.encounter(d, prior)? {
-            put(&mut reply, 1);
-            put(&mut reply, event.probability().to_bits());
-            put(&mut reply, event.weight().to_bits());
-        } else {
-            put(&mut reply, 0);
+        match k.selection_encounter(d, prior) {
+            Ok(Some(event)) => {
+                put(&mut reply, 1);
+                put(&mut reply, event.probability().to_bits());
+                put(&mut reply, event.weight().to_bits());
+            }
+            Ok(None) => put(&mut reply, 0),
+            Err(_) => put(&mut reply, 2),
         }
     }
     if !rows.is_empty() {
@@ -99,7 +104,7 @@ fn decode(
     reply: &[u8],
     request_hash: u64,
     jobs: &[Job],
-) -> Result<Vec<Option<Encounter>>> {
+) -> Result<Vec<Evaluation>> {
     let mut rows = checked(reply)?
         .strip_prefix(header(m, step, rank).as_slice())
         .ok_or("wrong batch sender")?;
@@ -108,17 +113,16 @@ fn decode(
     }
     let mut out = Vec::with_capacity(jobs.len());
     for &(rule, c, _) in jobs {
-        let Kernel::Bulk(k) = m.rules.pair.as_ref().unwrap().entries[rule].kernel else {
-            return Err("expected bulk reply".into());
-        };
+        let k = &m.rules.pair.as_ref().unwrap().entries[rule].kernel;
         out.push(match take(&mut rows)? {
-            0 => None,
-            1 => Some(Encounter::transferred_bulk(
+            0 => Evaluation::Ready(None),
+            1 => Evaluation::Ready(Some(Encounter::transferred(
                 k,
                 c.distance,
                 f64::from_bits(take(&mut rows)?),
                 f64::from_bits(take(&mut rows)?),
-            )?),
+            )?)),
+            2 => Evaluation::Deferred,
             _ => return Err("bad decision state".into()),
         });
     }
@@ -148,6 +152,7 @@ pub(super) fn dispatch(
     s: &mut Simulation<'_>,
     team: &mut dyn Exchange,
     domain: Partition,
+    competing: bool,
 ) -> Result<()> {
     let m = s.model;
     let pair = m.rules.pair.as_ref().ok_or("expected pair model")?;
@@ -194,7 +199,12 @@ pub(super) fn dispatch(
             )?);
         }
         if std::env::var("NERDSS_MPI_PROFILE").as_deref() == Ok("1") {
-            eprintln!("isolated_contacts {step} {}", jobs.len());
+            let metric = if competing {
+                "candidate_contacts"
+            } else {
+                "isolated_contacts"
+            };
+            eprintln!("{metric} {step} {}", jobs.len());
             eprintln!(
                 "reweighted_contacts {step} {}",
                 jobs.iter().filter(|j| j.2.is_some()).count()
@@ -206,7 +216,10 @@ pub(super) fn dispatch(
     trial.step_pair_by(
         pair,
         |state, cutoff| state.routed_contacts(cutoff, domain, *team.borrow_mut()),
-        Some(&mut decide),
+        Some(Batch {
+            competing,
+            evaluate: &mut decide,
+        }),
     )?;
     *s = trial;
     Ok(())
@@ -228,7 +241,9 @@ mod tests {
         let values = decode(&m, 7, 2, &reply, checksum(&req), &jobs).unwrap();
         for ((_, c, old), v) in jobs.into_iter().zip(values) {
             let expected = k.encounter(c.distance, old).unwrap().unwrap();
-            let v = v.unwrap();
+            let Evaluation::Ready(Some(v)) = v else {
+                panic!("missing probability")
+            };
             assert_eq!(
                 (v.weight(), v.probability()),
                 (expected.weight(), expected.probability())
@@ -247,5 +262,49 @@ mod tests {
         .is_err());
         reply.pop();
         assert!(decode(&m, 7, 2, &reply, checksum(&req), &jobs).is_err());
+    }
+
+    #[test]
+    fn competing_candidates_preserve_selection_and_releases() {
+        for (name, xyz, first) in [
+            ("chain", "chain", 4),
+            ("competition/release", "competition/contact", 2),
+        ] {
+            let m = Model::load(format!("tests/fixtures/fiber/{name}.inp")).unwrap();
+            let rules = m.rules.pair.as_ref().unwrap();
+            let mut serial =
+                Simulation::with_coordinates(&m, 1, format!("tests/fixtures/fiber/{xyz}.txt"))
+                    .unwrap();
+            let mut distributed = serial.clone();
+            for step in 1..=32 {
+                let mut evaluate = |jobs: &[Job]| {
+                    if step == 1 {
+                        assert_eq!(jobs.len(), first);
+                    }
+                    let req = task(&m, step, 1, jobs);
+                    let reply = answer(&m, step, 1, &req)?;
+                    let mut values = decode(&m, step, 1, &reply, checksum(&req), jobs)?;
+                    // Cover the writer fallback without changing the draws.
+                    if step % 3 == 0 {
+                        if let Some(slot) = values.first_mut() {
+                            *slot = Evaluation::Deferred;
+                        }
+                    }
+                    Ok(values)
+                };
+                distributed
+                    .step_pair_by(
+                        rules,
+                        Simulation::nearby_sites,
+                        Some(Batch {
+                            competing: true,
+                            evaluate: &mut evaluate,
+                        }),
+                    )
+                    .unwrap();
+                serial.step().unwrap();
+                assert_eq!(distributed.snapshot(), serial.snapshot(), "{name} {step}");
+            }
+        }
     }
 }

@@ -212,7 +212,7 @@ impl Simulation<'_> {
         &mut self,
         rules: &PairRules,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
-        decide: Option<&mut crate::binding::Decide<'_>>,
+        decide: Option<crate::binding::Batch<'_>>,
     ) -> Result<()> {
         if !rules.population.active() {
             return self.move_pairs(rules, vec![false; self.population()], search, decide);

@@ -67,8 +67,8 @@ pub struct Encounter {
 }
 
 impl Encounter {
-    pub(crate) fn transferred_bulk(
-        kernel: PairKernel3D,
+    pub(crate) fn transferred(
+        kernel: &Kernel,
         distance: f64,
         probability: f64,
         weight: f64,
@@ -83,7 +83,10 @@ impl Encounter {
             return Err("invalid transferred encounter".into());
         }
         Ok(Self {
-            kernel: Some(kernel),
+            kernel: match kernel {
+                Kernel::Bulk(k) => Some(*k),
+                _ => None,
+            },
             distance: distance.max(kernel.radius()),
             weight,
             probability,
@@ -308,6 +311,16 @@ impl Kernel {
             Self::Bulk(k) => k.weighted(r, w),
             Self::Fiber(k) => k.weighted(r, w),
             Self::Surface(k) => k.weighted(r, w),
+        }
+    }
+    pub(crate) fn selection_encounter(
+        &self,
+        r: f64,
+        prev: Option<Encounter>,
+    ) -> Result<Option<Encounter>> {
+        match self {
+            Self::Surface(k) => k.selection_encounter(r, prev),
+            _ => self.encounter(r, prev),
         }
     }
     pub fn encounter(&self, r: f64, prev: Option<Encounter>) -> Result<Option<Encounter>> {

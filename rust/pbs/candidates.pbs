@@ -1,0 +1,103 @@
+#!/bin/bash
+#PBS -N groove-candidates
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures rust/pbs/candidates.pbs \
+    ':(glob)sample_inputs/VALIDATE_SUITE/clock_model/*.mol' \
+    ':(glob)sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/*.mol' |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+build=(cargo build --locked --offline -j2)
+"${build[@]}" --bin nerdss-rs
+"${build[@]}" --manifest-path rust/mpi/Cargo.toml
+"${build[@]}" --manifest-path rust/hybrid/Cargo.toml
+serial="$CARGO_TARGET_DIR/debug/nerdss-rs"
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+cargo test --offline -j2 --locked --lib distributed::local::decisions::tests -- --test-threads=1
+export NERDSS_MPI_PROFILE=1
+fixtures=rust/tests/fixtures
+printf 'case\tseed\tmode\tranks\tcontacts\thistory\tbatches\tsha256\n' >"$run/candidates.tsv"
+for kind in competition chain mixed plane turnover rates; do
+    dir="$run/$kind"
+    mkdir "$dir"
+    case "$kind" in
+        competition) cp "$fixtures/fiber/competition/"{*.mol,contact.txt} "$dir"; input="$fixtures/fiber/competition/release.inp";;
+        chain|mixed)
+            cp "$fixtures/fiber/"{A,R}.mol "$dir"
+            if [[ $kind == mixed ]];then cp "$fixtures/fiber/bulk-A/R.mol" "$dir";fi
+            cp "$fixtures/fiber/chain.txt" "$dir/contact.txt"
+            input="$fixtures/fiber/chain.inp";;
+        plane)
+            cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/*.mol "$fixtures/plane/contact.txt" "$dir"
+            input="$fixtures/plane/contact.inp";;
+        turnover)
+            cp sample_inputs/VALIDATE_SUITE/clock_model/*.mol "$dir"
+            cp "$fixtures/turnover/bound_parent.txt" "$dir/contact.txt"
+            input="$fixtures/turnover/bound_parent.inp";;
+        rates)
+            cp "$fixtures/pair/"{A.mol,R.mol,contact.txt} "$dir"
+            input="$fixtures/rate_restart/pair-history.inp";;
+    esac
+    cp "$input" "$dir/model.inp"
+    for seed in 1 123; do
+        d="$dir/$seed"
+        mkdir "$d"
+        base=(-f "$dir/model.inp")
+        fresh=(-s "$seed" -c "$dir/contact.txt")
+        resume=(-r "$d/first/restart.rsdat")
+        split=3
+        if [[ $kind == rates ]];then
+            split=1
+            resume+=(-a "$fixtures/rate_restart/pair-history.add")
+        fi
+        "$serial" "${base[@]}" "${fresh[@]}" --out "$d/full"
+        "$serial" "${base[@]}" "${fresh[@]}" --until "$split" --out "$d/first"
+        "$serial" "${base[@]}" "${resume[@]}" --out "$d/last"
+        for mode in mpi hybrid restart; do
+            export NERDSS_MPI_CONTACTS=2 RAYON_NUM_THREADS=1
+            args=("${fresh[@]}")
+            expected="$d/full"
+            cmd="$serial-mpi"
+            ranks=4
+            if [[ $mode == hybrid ]];then
+                export RAYON_NUM_THREADS=2
+                ranks=2
+                cmd="$serial-hybrid"
+            elif [[ $mode == restart ]];then
+                args=("${resume[@]}")
+                expected="$d/last"
+                ranks=3
+            fi
+            timeout 90s "${launch[@]}" -np "$ranks" -x RAYON_NUM_THREADS -x NERDSS_MPI_CONTACTS -x NERDSS_MPI_PROFILE \
+                "$cmd" --local-contacts "${base[@]}" "${args[@]}" --out "$d/$mode" >"$d/$mode.log" 2>&1
+            diff -qr "$expected" "$d/$mode"
+            if [[ $mode != restart && $kind == competition ]];then grep -qx 'candidate_contacts 1 2' "$d/$mode.log";fi
+            if [[ $mode != restart && $kind == chain ]];then grep -qx 'candidate_contacts 1 4' "$d/$mode.log";fi
+            read -r n old batches < <(awk '$1=="candidate_contacts"{n+=$3}$1=="reweighted_contacts"{h+=$3}$1=="contact_batches"{b+=$3}END{print n+0,h+0,b+0}' "$d/$mode.log")
+            if [[ $mode != restart ]];then ((n>0));fi
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$kind" "$seed" "$mode" "$ranks" "$n" "$old" "$batches" \
+                "$(sha256sum "$d/$mode/restart.rsdat" |cut -d' ' -f1)" >>"$run/candidates.tsv"
+        done
+    done
+done
+[[ $(wc -l <"$run/candidates.tsv") == 37 ]]
+sha256sum --quiet -c "$run/manifest.sha256"

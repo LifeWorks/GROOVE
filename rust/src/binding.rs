@@ -9,9 +9,20 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-// Evaluate independent bulk kernels together. Draws remain in serial order.
+// Candidate probabilities depend on the frozen geometry and previous
+// history. Selection and motion still consume draws in serial order.
 pub(crate) type Job = (usize, Contact, Option<Encounter>);
-pub(crate) type Decide<'a> = dyn FnMut(&[Job]) -> Result<Vec<Option<Encounter>>> + 'a;
+pub(crate) enum Evaluation {
+    Ready(Option<Encounter>),
+    // An earlier binding may hide this candidate. Reevaluate errors
+    // in serial only if the candidate is actually visited.
+    Deferred,
+}
+
+pub(crate) struct Batch<'a> {
+    pub competing: bool,
+    pub evaluate: &'a mut dyn FnMut(&[Job]) -> Result<Vec<Evaluation>>,
+}
 
 pub(crate) type History = BTreeMap<(ParticleId, ParticleId), Encounter>;
 
@@ -472,7 +483,7 @@ impl Simulation<'_> {
         rules: &PairRules,
         mut frozen: Vec<bool>,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
-        decide: Option<&mut Decide<'_>>,
+        decide: Option<Batch<'_>>,
     ) -> Result<()> {
         // Stage all RNG draws and moves so a numerical error leaves a
         // checkpointable state with its original random stream.
@@ -521,33 +532,40 @@ impl Simulation<'_> {
         // dimers, while both released sites take part in zero-rate visits.
         let candidates = trial.candidates(&occupied, rules.cutoff, search)?;
 
-        // A single candidate on both free endpoints guarantees that no
-        // preceding visit can change the rule, distance or prior history.
+        // The first endpoint of a candidate can be visited only before
+        // either participant moves. If another contact wins, its unused
+        // reply is discarded without consuming any additional draws.
         let mut prepared = BTreeMap::new();
-        if let Some(worker) = decide {
+        if let Some(batch) = decide {
             let mut jobs = Vec::new();
             for (slot, contacts) in candidates.iter().enumerate() {
-                let [c] = contacts.as_slice() else { continue };
-                let (i, j) = self.slots(c.a, c.b);
-                if i != slot || candidates[j].len() != 1 || frozen[i] || frozen[j] {
-                    continue;
-                }
-                let index = rules
-                    .index(&trial.particles[i], &trial.particles[j])
-                    .expect("candidate pair");
-                let prior = self.history.get(&(c.a.particle, c.b.particle)).copied();
-                if matches!(&rules.entries[index].kernel,crate::pair::Kernel::Bulk(k)
-                    if prior.is_none_or(|e|e.kernel==Some(*k)))
-                {
-                    jobs.push((index, *c, prior));
+                for c in contacts {
+                    let (i, j) = self.slots(c.a, c.b);
+                    if i != slot || frozen[i] || frozen[j] {
+                        continue;
+                    }
+                    let index = rules
+                        .index(&trial.particles[i], &trial.particles[j])
+                        .expect("candidate pair");
+                    let prior = self.history.get(&(c.a.particle, c.b.particle)).copied();
+                    if batch.competing
+                        || (contacts.len() == 1
+                            && candidates[j].len() == 1
+                            && matches!(&rules.entries[index].kernel,crate::pair::Kernel::Bulk(k)
+                            if prior.is_none_or(|e|e.kernel==Some(*k))))
+                    {
+                        jobs.push((index, *c, prior));
+                    }
                 }
             }
-            let answers = worker(&jobs)?;
+            let answers = (batch.evaluate)(&jobs)?;
             if answers.len() != jobs.len() {
                 return Err("incomplete contact batch".into());
             }
             for ((_, c, _), answer) in jobs.into_iter().zip(answers) {
-                prepared.insert((c.a.particle, c.b.particle), answer);
+                if let Evaluation::Ready(value) = answer {
+                    prepared.insert((c.a.particle, c.b.particle), value);
+                }
             }
         }
 
@@ -596,10 +614,7 @@ impl Simulation<'_> {
                 let event = if let Some(event) = prepared.remove(&key) {
                     Ok(event)
                 } else {
-                    match kernel {
-                        crate::pair::Kernel::Surface(k) => k.selection_encounter(c.distance, prior),
-                        _ => kernel.encounter(c.distance, prior),
-                    }
+                    kernel.selection_encounter(c.distance, prior)
                 };
                 let Some(event) =
                     event.map_err(|e| format!("step {} pair {key:?}: {e}", self.iteration + 1))?
