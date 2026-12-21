@@ -117,7 +117,17 @@ def compare(case, both, x, crossing=None, seed=123, scene=None):
     rng = next((i for i in range(1,11) if (folder/f"RESTARTS/rng_state{i}").read_bytes()[:4996] !=
                 (folder/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
     events=[]
-    if scene:
+    if scene and x!="cal":
+        def distance(u,v):
+            return math.sqrt(sum((a-b)**2 for a,b in zip(u,v)))
+        for source in ("DATA","rs"):
+            records=(folder/source/"trajectory.xyz").read_text().splitlines()[2:50]
+            coords=[tuple(map(float,r.split()[1:])) for r in records]
+            for start in (0,24):
+                bodies=[coords[i+1:i+4] for i in range(start,start+24,8)]
+                assert any(all(any(abs(distance(u,v)-x)<0.002 for v in sites)
+                               for sites in bodies[1:]) for u in bodies[0])
+                assert min(distance(u,v) for u in bodies[1] for v in bodies[2])>=1
         with (folder/"rs/copy_numbers_time.dat").open() as f:
             names,*rows=csv.reader(f)
         for side in ("clat","inr"):
@@ -148,8 +158,9 @@ def competing(points, distance):
         offsets=[[minus(points[i+s],points[i]) for s in (1,2,3)] for i in range(first,first+24,8)]
         def candidates():
             for a,b,c in product(*offsets):
-                delta=tuple(x*distance/norm(a) for x in a)
-                p,q=[minus(shift(a,delta),v) for v in (b,c)]
+                # Approach along the respective partner arms. Equal
+                # displacements would put the two tips at the same point.
+                p,q=[minus(a,tuple(x*(1+distance/norm(v)) for x in v)) for v in (b,c)]
                 sep=min(norm(p),norm(q),norm(minus(p,q)))
                 if sep<7.5:
                     continue
