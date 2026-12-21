@@ -442,6 +442,14 @@ See [sparse output](../DOWNSTREAM.md#files-from-spatial-owners).
 With `--distributed`, use `-r DIR/restart-STEP/manifest` to continue a
 segment. Give a fresh output directory and the original input. Omit seed
 and initial coordinates. Grid dimensions and worker counts may change.
+Supply schedule and rate changes as ordered `-a FILE` options. Preserve
+the previous rate files in order when resuming an edited run. A schedule
+by itself keeps the model identity. A reversible bulk point rate edit
+writes NRDM5 and NRDS v5. These carry the identity of the table used by
+the last completed update. Repeated edits without motion preserve its
+survival probabilities. Turning off a reverse contact direction retires
+its free encounters. See the [ordered checks](../reports/9dz/README.md).
+
 Each scheduled checkpoint and final frame writes shards, including
 empty partitions. For fixed populations, stateless models retain NRDS
 v1 and NRDM1. A fixed population declaring site states uses NRDS v2 and

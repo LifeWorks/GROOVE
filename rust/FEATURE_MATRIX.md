@@ -23,7 +23,7 @@
 | I02 | 数组、布尔、注释和输入段 | ✅ 指定范围通过 | 3 | [input](src/input.rs) | [serial.rs](tests/serial.rs) | 保留错误分隔符拒绝测试 |
 | I03 | 模型、模板与 BNGL 语法 | 🟡 部分支持 | 11 | [input](src/input.rs)、[reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [inventory.rs](tests/inventory.rs) | 13 个默认例外已分为 5 个备份、6 个需要显式参数和 2 个有明确阻因的输入 |
 | I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 双位点状态选择、产物编号、催化解离及双向交换通过，96 组多伙伴竞争、24 组状态相关种群原生续跑通过，第一步诊断参考双向交换通过。新增游离点单向和可逆接触切换及方向计数 |
-| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加、盒内与球内双位点两轮追加共 48 组通过，宏观与内禀速率交替更新 48 组通过。9dc 的 136 组接触追加与变速、408 个并行段通过 |
+| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 体相点追加及变速已覆盖原有生成、移除通道，表面单次追加、盒内与球内双位点两轮追加共 48 组通过，宏观与内禀速率交替更新 48 组通过。9dc 的 136 组接触追加与变速、408 个并行段通过。9dz 复核分区变速的 360 段和 1,928 次权重更新 |
 | I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[reaction](src/reaction.rs)、[events](src/events.rs)、[output](src/output.rs) | [README.md](reports/9cf/README.md) | 点反应和多位点标签，24 组点反应对照通过，独立状态标签 32 组和并行续跑 18 组通过，GUI 声明标签及 80 组接触净计数通过，11 组原版差异见 9db。独立生成及移除标签 44 组、132 个交换点、308 个并行段见 9dd。动态点对 96 组和 288 个并行段见 9de。联动状态 120 组及独立状态与生成移除 128 组见 9df、9dg |
 | I07 | 初始化、形状、体积排除 | 🟢 待扩大验证 | 10 | [placement](src/placement.rs)、[coordinates](src/coordinates.rs)、[spatial](src/spatial.rs) | [README.md](reports/9cs/README.md) | 三类点和两种接触半径换序的 48 组初始化与 C++ 一致。继续覆盖混合形状 |
 | M01 | GSL MT19937 序列和状态 | ✅ 指定范围通过 | 2 | [gsl](src/gsl.rs) | [gsl.rs](tests/gsl.rs) | GSL 文件本身无法验证迭代号，须配套保存 |

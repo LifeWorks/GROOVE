@@ -4247,3 +4247,19 @@ qsub -q "$Q" -v REVISION="$rev",DYNAMIC=1 rust/pbs/domain_contact.pbs
 python3 -B rust/reports/9dy/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dy rust/pbs/archive_checks.pbs
 ```
+
+### Distributed schedule and rate edits
+
+[9dz](reports/9dz/README.md) checks the native direction, previous
+survival, signed observation and status of each periodic shard after
+an ordered edit. The second driver retains the first set and adds seed 5.
+
+```bash
+rev=705f627a1d1d35658026a2a68de5d4740c5d026d
+driver=e13483e4430c1a0bb376076e13a90acd6409651e
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",CONTINUATION=1 rust/pbs/domain_coupled.pbs
+driver=c9cbf87e46f960552150f8c26ab4fa6baf2cb837
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",CONTINUATION=1 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9dz/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dz rust/pbs/archive_checks.pbs
+```
