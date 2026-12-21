@@ -24,3 +24,13 @@ cp rust/pbs/downstream.{pbs,py} "$run/"
 python3 "$run/downstream.py" "$job" >"$run/results.tsv"
 test "$(wc -l <"$run/results.tsv")" -eq 93
 awk -F '\t' 'NR>1{a+=$6}END{print "cases="NR-1,"atoms="a}' "$run/results.tsv"
+if [[ -n ${BEFORE_JOB:-} ]];then
+    [[ "$BEFORE_JOB" =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
+    previous="$root/$BEFORE_JOB"
+    test "$(tail -1 "$previous/job.log")" = exit=0
+    grep '^Testing ' "$previous/job.log"
+    cp rust/pbs/psf_compare.py "$run/"
+    python3 -B "$run/psf_compare.py" "$job" "$previous" >"$run/psf.tsv"
+    test "$(wc -l <"$run/psf.tsv")" -eq 369
+    awk -F '\t' 'NR>1{a+=$6;b+=$7}END{print "segments="NR-1,"atoms="a,"bonds="b}' "$run/psf.tsv"
+fi
