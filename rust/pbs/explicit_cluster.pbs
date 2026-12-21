@@ -24,7 +24,7 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} rust/tests/fixtur
     sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/{ap2.mol,pip2.mol,clat.mol,parms.inp,parms_clath_ap_pip.inp} |
     tar -xf - -C "$run/source"
 cd "$run/source"
-if [[ ${DENSE_PLANE:-0} == 1 ]]; then
+if [[ ${DENSE_PLANE:-0} == 1 || ${CROWDED_PLANE:-0} == 1 ]]; then
     python3 - <<'PYTHON'
 from pathlib import Path
 path = Path("rust/src/assembly/cluster.rs")

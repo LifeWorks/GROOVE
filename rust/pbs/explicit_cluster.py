@@ -44,6 +44,16 @@ def compare(path, slow, dense=None):
         points = [("pip2",radius*math.cos(2*math.pi*i/n),radius*math.sin(2*math.pi*i/n),-500)
                   for i in range(n)]
         points.extend([("ap2",0,0,-495.85),("clat",30,0,0)])
+        if os.getenv("CROWDED_PLANE") == "1":
+            # Orientations for the supplied centers at seed 123, from
+            # the initial frames of the 9bx calibration runs.
+            x,y,dz = {12:(0.315177,-2.225519,-1.986889),
+                      16:(2.379110,-0.541582,-1.745429),
+                      30:(-2.773259,0.549317,-1.003636)}[n]
+            points[-2] = ("ap2", -x, -y, -499.75-dz)
+            adapter = work/"ap2.mol"
+            adapter.write_text(adapter.read_text().replace("[25.0,25.0,25.0]", "[0.01,0.01,0.01]")
+                               .replace("[0.5,0.5,0.5]", "[0.0005,0.0005,0.0005]"))
         coordinates = "".join(f"ATOM  {j:5d} COM  {kind:4} {j:4d}    {x:8.3f}{y:8.3f}{z:8.3f}\n"
                               for j,(kind,x,y,z) in enumerate(points,1))
     if slow:
@@ -83,6 +93,23 @@ def compare(path, slow, dense=None):
     same = not split and (work/"suffix/restart.rsdat").read_bytes()==(actual/"restart.rsdat").read_bytes()
     return [case,"same" if xyz==count==rng=="-" and same else "different",xyz,count,rng,int(same)]
 
+
+if os.getenv("CROWDED_PLANE")=="1":
+    with (root/"crowded_plane.tsv").open("w") as out:
+        table=csv.writer(out,delimiter="\t",lineterminator="\n")
+        table.writerow("points radius seed result xyz count rng native contacts attempts fallback".split())
+        for n in (12,16,30):
+            for radius in (1.0,1.05,1.15,1.3):
+                case,*row = compare(fixture/"large_plane_held.case",True,(n,radius,123))
+                log=root/case/"rust.log"
+                stats=[tuple(map(int,line.split()[1:])) for line in log.read_text().splitlines()
+                       if line.startswith("sweep ")] if log.exists() else []
+                metrics = [max((s[i] for s in stats),default=0) for i in (0,2)]
+                metrics.append(sum(s[2] == 100 for s in stats))
+                table.writerow([n,radius,123,*row,*metrics])
+                print(n,radius,123,*row,*metrics)
+                out.flush()
+    raise SystemExit
 
 if os.getenv("DENSE_PLANE")=="1":
     with (root/"dense_plane.tsv").open("w") as out:
