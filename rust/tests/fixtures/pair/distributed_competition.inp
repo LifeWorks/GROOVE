@@ -1,0 +1,28 @@
+start parameters
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 100
+end parameters
+start boundaries
+    WaterBox = [200,200,200]
+end boundaries
+start molecules
+    A : 2
+    R : 2
+end molecules
+start reactions
+    A(a) + A(a) <-> A(a!1).A(a!1)
+    onRate3Dka = 75
+    offRatekb = 1e6
+    sigma = 1
+    R(r) + A(a) <-> R(r!1).A(a!1)
+    onRate3Dka = 250
+    offRatekb = 2e6
+    sigma = 2
+    R(r) + R(r) <-> R(r!1).R(r!1)
+    onRate3Dka = 250
+    offRatekb = 3e6
+    sigma = 3.5
+end reactions
