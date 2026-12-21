@@ -113,11 +113,13 @@ EOF
                 ranks=3
             fi
             timeout 90s "${launch[@]}" -np "$ranks" -x RAYON_NUM_THREADS -x NERDSS_MPI_CONTACTS -x NERDSS_MPI_PROFILE \
-                "$cmd" --local-contacts "${base[@]}" "${args[@]}" --out "$d/$mode" >"$d/$mode.log" 2>&1
+                --output-filename "$d/$mode-logs" "$cmd" --local-contacts "${base[@]}" "${args[@]}" --out "$d/$mode" >"$d/$mode.log" 2>&1
             diff -qr "$expected" "$d/$mode"
-            if [[ $mode != restart && $kind == competition ]];then grep -qx 'candidate_contacts 1 2' "$d/$mode.log";fi
-            if [[ $mode != restart && $kind == chain ]];then grep -qx 'candidate_contacts 1 4' "$d/$mode.log";fi
-            read -r n old batches < <(awk '$1=="candidate_contacts"{n+=$3}$1=="reweighted_contacts"{h+=$3}$1=="contact_batches"{b+=$3}END{print n+0,h+0,b+0}' "$d/$mode.log")
+            profile="$d/$mode-logs/1/rank.0/stderr"
+            test -s "$profile"
+            if [[ $mode != restart && $kind == competition ]];then grep -qx 'candidate_contacts 1 2' "$profile";fi
+            if [[ $mode != restart && $kind == chain ]];then grep -qx 'candidate_contacts 1 4' "$profile";fi
+            read -r n old batches < <(awk '$1=="candidate_contacts"{n+=$3}$1=="reweighted_contacts"{h+=$3}$1=="contact_batches"{b+=$3}END{print n+0,h+0,b+0}' "$profile")
             if [[ $mode != restart && $kind != child ]];then ((n>0));fi
             if [[ $contact_mode == 4 ]];then
                 awk -v k="$kind" -v s="$seed" -v mode="$mode" -v n="$ranks" '
@@ -128,7 +130,7 @@ EOF
                         if ($2==1 && $3==0 && $4==4 && $5==n-1) fan=1
                     }
                     END {if (k=="fan" && mode!="restart" && !fan) exit 1}
-                ' "$d/$mode.log" >>"$run/contests.tsv"
+                ' "$profile" >>"$run/contests.tsv"
             fi
             if [[ $contact_mode == 3 || ($contact_mode == 4 && $kind =~ ^(turnover|loss|child)$) ]];then
                 if [[ ! -f $run/edits.tsv ]]; then
@@ -144,7 +146,7 @@ EOF
                         t++
                     }
                     END {if(t!=11) exit 1}
-                ' "$d/$mode.log" >>"$run/edits.tsv"
+                ' "$profile" >>"$run/edits.tsv"
             fi
             printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$kind" "$seed" "$mode" "$ranks" "$n" "$old" "$batches" \
                 "$(sha256sum "$d/$mode/restart.rsdat" |cut -d' ' -f1)" >>"$run/candidates.tsv"
