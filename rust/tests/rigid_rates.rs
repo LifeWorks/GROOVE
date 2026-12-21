@@ -479,9 +479,17 @@ fn edited_encounter_survives_new_wide_templates_and_rate_edits_at_every_prefix()
     }
 }
 
-fn crowded(seed: u32) -> (Temp, Model, PathBuf) {
+fn crowded(seed: u32, sphere: bool) -> (Temp, Model, PathBuf) {
     let tmp = competing(false);
-    tmp.replace("short.inp", "118.41,118.41,118.41", "45.0,45.0,45.0");
+    if sphere {
+        tmp.replace(
+            "short.inp",
+            "WaterBox = [118.41,118.41,118.41]",
+            "isSphere = true\n    sphereR = 25",
+        );
+    } else {
+        tmp.replace("short.inp", "118.41,118.41,118.41", "45.0,45.0,45.0");
+    }
     let base = load(&tmp, &[]);
     let mut sim = Simulation::with_coordinates(&base, seed, JOIN).unwrap();
     sim.step().unwrap();
@@ -503,7 +511,7 @@ fn crowded(seed: u32) -> (Temp, Model, PathBuf) {
 
 #[test]
 fn mixed_width_dimer_is_reflected_at_the_upper_wall() {
-    let (tmp, model, parent) = crowded(17);
+    let (tmp, model, parent) = crowded(17, false);
     let mut sim = Simulation::restore(&model, parent).unwrap();
     let out = tmp.0.join("step3");
     sim.run_to_with_cpp(3, &out).unwrap();
@@ -526,7 +534,7 @@ fn mixed_width_dimer_is_reflected_at_the_upper_wall() {
 
 #[test]
 fn spectator_can_bind_while_its_neighbor_releases_a_different_partner() {
-    let (tmp, model, file) = crowded(123);
+    let (tmp, model, file) = crowded(123, false);
     let mut run = Simulation::restore(&model, &file).unwrap();
     let start = tmp.0.join("start");
     run.run_to_with_cpp(5, &start).unwrap();
@@ -550,4 +558,32 @@ fn spectator_can_bind_while_its_neighbor_releases_a_different_partner() {
         assert_eq!(sim.links().count(), 3);
     }
     assert!(run.snapshot() == native.snapshot());
+}
+
+#[test]
+fn mixed_width_sphere_rejects_external_overlap_and_allows_next_clean_pose() {
+    let (tmp, model, parent) = crowded(123, true);
+    let mut sim = Simulation::restore(&model, parent).unwrap();
+    for _ in 1..8 {
+        sim.step().unwrap();
+    }
+    assert_eq!(sim.links().count(), 1);
+    let cut = tmp.0.join("nine");
+    sim.run_to_with_cpp(9, &cut).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let text = fs::read_to_string(cut.join("restart.dat")).unwrap();
+    let counters = text
+        .split_once("#counterArrays.NLoops .nCancels\n")
+        .unwrap()
+        .1;
+    assert_eq!(counters.lines().next().unwrap(), "0 0 2 0 0 0 0 2 20");
+    let native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+    let serial =
+        Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    for mut next in [sim, native, serial] {
+        next.step().unwrap();
+        assert_eq!(next.links().count(), 2);
+        assert_eq!(next.association_count(), 3);
+    }
 }
