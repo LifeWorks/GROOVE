@@ -130,7 +130,7 @@ and its five boxes were unchecked at the 2026-12-21 review.
 | --- | --- | --- |
 | [P7 transport](reports/9ch/README.md) | 317017 covers 42 rank rounds at 1, 2 and 4 ranks. 317021, 317064 and 317040 cover offline serial and deterministic restarts. | Keep the [test transport](tests/neighbors.rs) and Open MPI on the same contract. Sparse messages currently use collective routing. |
 | [P8 ownership](reports/9ci/README.md) | 317019 covers 93 rank frames, including long groups, rotations, multi-domain motion and empty owners. | Keep the independent [snapshot comparison](tests/common/space_contract.rs) for IDs, ghost removal and unique contacts. These checks use prescribed transforms. |
-| [P9 reactions](reports/9cj/README.md) | 317020 covers 16 runs including 12 with cross-domain capture, migration and release. | Preserve owner voting, reciprocal links, event totals and [stream recovery](mpi/README.md#opt-in-distributed-point-runs). The tested dynamics cover free points or one reversible bulk pair rule in a box. |
+| [P9 reactions](reports/9cj/README.md) | 317020 covers 16 runs including 12 with cross-domain capture, migration and release. | Preserve owner voting, reciprocal links, event totals and [stream recovery](mpi/README.md#opt-in-distributed-point-runs). The common run covered one reversible rule. [9dj](reports/9dj/README.md) adds competition across distinct rules and radii. |
 | [P10 communication and I/O](reports/9cv/EXCHANGE.md) | 317018 covers four continuations after migration, empty partitions, and load redistribution from 512 on one rank to 128, 128, 127, 129. | Keep 395 rank steps, 105 collective summaries and 79 matched file pairs as [timing controls](TESTING.md#exchange-timing-controls). |
 | [P11 validation](reports/9cl/protocol.md) | 317028 repeats 4,096 seeds on three layouts with seven passing intervals. 317027 covers [scaling](reports/9cv/scaling.tsv) and [placement](reports/9cv/affinity.tsv). 317022 and 317032 cover functional and thread controls. | Preserve the ten-step scope and count the same seeds only once. Pre-register any new scientific case before sampling. |
 
@@ -157,9 +157,14 @@ controls in both directions, 360 serial splits and 360 MPI segments.
 896 MPI segments, including the original differences in #105 and #106.
 [Mixed serial exchange](reports/9dh/README.md) covers 384 splits and
 #147. [Terminal XYZ order](reports/9di/README.md) covers #148 and
-2,622 imports, including all previous trajectory controls. Extend P9
-to competing reversible rules with distinct contact radii, then repeat
-the distributed restart and owner checks on those models.
+2,622 imports, including all previous trajectory controls.
+[9dj](reports/9dj/README.md) exercises three competing point rules,
+repartitioning and changed-rank continuation. Keep the original P11
+gate and the [additional four-point protocol](reports/9dk/protocol.md)
+on the next candidate. All 13 additional intervals passed in 317264.
+Retain the positive A–R occupancy shift when extending coverage.
+Next, write P10 rank tables and CIF frames from the actual spatial owners
+and verify them with existing downstream consumers.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

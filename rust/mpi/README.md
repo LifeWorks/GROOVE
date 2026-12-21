@@ -338,7 +338,12 @@ cover empty owners and groups wider than a cell.
 Use `--distributed 2x2x1` on four ranks. The three positive numbers
 specify the x, y and z grid dimensions. This mode accepts fixed counts
 of stateless single-site points in a reflecting box, with either free
-diffusion or one reversible bulk pair rule. Use the existing deterministic
+diffusion or multiple reversible bulk pair rules. For pairs use zero
+rotation, one rule per unordered type pair and no transition tables or
+coupled state changes. The maximum cutoff sets the halo extent. Each
+type pair uses its own rate, contact radius and release probability.
+See [three competing rules](../reports/9dj/README.md) and the
+[four-point ensemble](../reports/9dk/README.md). Use the deterministic
 modes for comparisons requiring the serial draw order.
 
 Initialization uses the serial input and placement routines once on rank
@@ -357,6 +362,8 @@ output XOR each field. Channel 0 samples capture and priority, 1 samples
 release and 2 samples motion with the retry index replacing the second ID.
 A body's first ID is its smallest member ID. Stream keys follow the IDs.
 Previous encounter distances and weights travel with the smaller ID.
+The fixed template ranges of the two IDs recover the correct kernel
+even when a checkpoint partner is now outside the local halo.
 
 Each rank writes particles-R.tsv with positions and reciprocal partner IDs
 and events-R.tsv with local counts. Sum association and release columns

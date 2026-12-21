@@ -4023,3 +4023,32 @@ driver=56ef0898ec2adc8683b522d543b6ea3bc4af5a1a
 qsub -q "$Q" -l walltime=00:35:00 -v REVISION="$rev",DRIVER="$driver",MIXED_JOB=317252.bcm11,ORIGINAL_JOB=317233.bcm11,ADJUSTED_JOB=317234.bcm11 rust/pbs/legacy_xyz.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9di rust/pbs/archive_checks.pbs
 ```
+
+### Distributed pair competition
+
+For [9dj](reports/9dj/README.md) use a currently available approved queue
+Q. Run the table check locally or the full pinned raw check under PBS.
+The multi-rule job includes all three order and eligibility variants,
+the eight-point fixture and four continuation schedules.
+
+```bash
+python3 -B rust/reports/9dj/check.py
+rev=f39b6366670d7920faa26f11d452d748bf3bca8b
+driver=cbd3886192b318caea5566b65e1f9e7230e52788
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/domains.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/domain_rules.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dj rust/pbs/archive_checks.pbs
+```
+
+### Distributed competition ensemble
+
+[9dk](reports/9dk/README.md) uses a distinct frozen input. Preserve both
+P11 gates when updating the solver. The second job retains the original
+diffusion, kinetics and final-size criteria.
+
+```bash
+rev=140a92e9dfab37fcc771cc323ebacfb349e0ed1c
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_competition.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_physics.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dk rust/pbs/archive_checks.pbs
+```
