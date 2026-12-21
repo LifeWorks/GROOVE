@@ -3377,3 +3377,7 @@ python3 -B rust/reports/9bo/check.py
 Compare the full output trees and require two candidates for the initial
 three-type competition and four for the axial chain. The [report](reports/9bo/README.md)
 distinguishes the rate-change suffix from an unmodified continuation.
+
+### Live migration of legacy records
+
+Submit `rust/pbs/wire_migration.pbs` with a full `REVISION` on whichever of maggard and kevlishvili currently has more usable slots. The 2/3/4-rank runs compare complete records with an independent geometric reference on every rank and emit `migration.tsv`. Run `python3 -B rust/reports/9bp/check.py` to check the archived counts. The focused test `mpi_wire_routing_keeps_complete_groups_and_rejects_duplicate_producers` covers nonadjacent members and duplicate senders.

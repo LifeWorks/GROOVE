@@ -264,3 +264,9 @@ append in arrival order. An explicit `retain_complexes` call drops whole
 groups and rebuilds the slots. The command has no ownership or departure
 information, so its counts accumulate across messages. They do not
 estimate the population on a live rank.
+
+### Migrating legacy neighborhoods
+
+Call `Neighborhood::redistribute(cells, width, world)` collectively on complete, disjoint authoritative records. Ranks must agree on the x grid and box width. The lowest molecule ID determines the owner of a group. A slab seeing any member in its one-cell halo or interior gets the entire group. Preserve only `RankNeighborhood::owned` as input for the next round. The ghosts are refreshed at each call. Legacy owner fields remain original sender metadata.
+
+The [MPI example](examples/wire_migration.rs) replays captured C++ data and applies controlled translations among Rust ranks. [9bp](../reports/9bp/README.md) records the results. This path runs separately from simulation checkpoints and the native MPI solver.

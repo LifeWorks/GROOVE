@@ -73,7 +73,7 @@ def render():
           "## 本轮优先事项", "",
           "1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留快速解离差异，继续核验维度转换。",
           "2. I05 [多次变速](TESTING.md#ordered-restart-changes)和追加。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。",
-          "3. P01、P03 保留原版 MPI 路径，按实际分区验证性能和下游读回。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)。",
+          "3. P01、P03 保留原版 MPI 路径，按实际分区验证性能和下游读回。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)与[进程间迁移](reports/9bp/README.md)。",
           "4. 🐛 [#62](https://github.com/LifeWorks/GROOVE/issues/62) 涉及空体系维度，[#63](https://github.com/LifeWorks/GROOVE/issues/63) 涉及球面虚拟载体，[#64](https://github.com/LifeWorks/GROOVE/issues/64) 涉及测试目录。", "",
           "## 按功能审查", "",
           "| 编号 | 范围 | 状态 | 基线文件数 | Rust 入口 | 测试或审查记录 | 后续验收 |",

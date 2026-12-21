@@ -1166,3 +1166,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9bo 恢复点
 
 2026-12-20，`ff4c836`。两个队列均无排队作业，maggard 空闲 CPU 更多。316480 的 36 组分布式候选计算及 2 项单元测试通过，316481 的 439 项测试和 316482 的 32 项跨模式及 8 项串行返回全部通过。作业已结束，执行 `python3 -B rust/reports/9bo/check.py` 复核[报告](reports/9bo/README.md)。后续 P02 测试传输中的归属与跨步迁移。P01 最终裁决、刚体候选和多节点性能仍待推进。
+
+## 9bp 恢复点
+
+2026-12-20，`4aa2d4a`。maggard 当时可用 670 核，kevlishvili 无空闲节点。316484 已结束，2、3、4 进程共 33 轮和 903 次归属变更通过。执行 `python3 -B rust/reports/9bp/check.py` 复核[报告](reports/9bp/README.md)。下一步 M09 穿越后结合。P02 已覆盖受控平移，仍需接入反应中的成键和拆分。
