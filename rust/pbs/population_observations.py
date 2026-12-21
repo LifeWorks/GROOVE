@@ -35,6 +35,48 @@ def fresh(folder, name):
     return rows[:-1]
 
 
+def variation(a, b):
+    # Original serial checkpoints have neither RX1 nor RO1. Compare
+    # slot contents, RNG words, cumulative labels and the order used by
+    # the sampler for each removable type, even if IDs were reassigned.
+    left, right = [(path/rst).read_text().splitlines() for path in (a,b)]
+    if left == right:
+        return ['exact','0']
+    x, y = left[1].split(), right[1].split()
+    assert x[:4]+x[5:] == y[:4]+y[5:] and left[2] == right[2]
+    n = int(x[2])
+    differences = set()
+    if x[4] != y[4]:
+        differences.add('ids')
+    err = 0.
+    kinds = []
+    for i in range(3,3+n):
+        p,q = left[i].split(),right[i].split()
+        assert p[1] == q[1] and p[5:] == q[5:]
+        kinds.append(p[1])
+        if p[0]!=q[0]:
+            differences.add('ids')
+        for v,w in zip(p[2:5],q[2:5]):
+            if v!=w:
+                differences.add('centers')
+                delta = abs(float(v)-float(w))
+                assert delta <= 1e-11, (a,b,i,v,w)
+                err = max(err,delta)
+    def state(rows):
+        if rows[0].startswith('NERDSS-RS 37 '):
+            return rows[3+n:-1],list(map(int,rows[-1].split()))
+        assert rows[0].startswith('NERDSS-RS 36 ')
+        return rows[3+n:], list(range(n))
+    (labels,order),(other,slots) = state(left),state(right)
+    assert labels == other
+    if order != slots:
+        for kind in set(kinds):
+            assert [i for i in order if kinds[i]==kind] == [i for i in slots if kinds[i]==kind]
+        differences.add('order')
+    assert differences
+    return ['+'.join(sorted(differences)), format(err,'.17g')]
+
+
 def compare(row):
     name, seed, end = row['case'], row['seed'], int(row['end'])
     src = ref/name
@@ -74,7 +116,7 @@ def compare(row):
             expected = observed[-(end-split):]
             back = [equal(actual,expected) if actual != expected+[expected[-1]] else 'same',
                     equal(stream(peer,end),stream(export,end)),
-                    equal(table(peer/'DATA',cn)[:end-split],counts[split+2:])]
+                    equal(fresh(peer/'DATA',cn),[counts[0],*counts[split+1:]])]
         paths = []
         for label, source in [('reload',export),('incoming',src)]:
             tag = f'{label}-{split}'
@@ -89,7 +131,8 @@ def compare(row):
                              equal(stream(data,end),stream(export,end)),
                              equal((data/rst).read_bytes(),(full/rst).read_bytes())]
             paths.extend(entry)
-        details = [name,split,end,*paths,code,*back]
+        changes = variation(full,case/f'incoming-{split}') if paths[5] == 0 else ['failed','-']
+        details = [name,split,end,*paths,code,*back,*changes]
         comparison.writerow(details)
         records.append(details)
     return [name,seed,end,signs,*serial, (first/rst).read_text().split()[1],
@@ -99,7 +142,7 @@ def compare(row):
 records = []
 with (ref/'reference.tsv').open() as src, Path('population.tsv').open('w') as out, Path('exchange.tsv').open('w') as data:
     comparison = csv.writer(data, delimiter='\t',lineterminator='\n')
-    comparison.writerow('case step end reload labels counts rng state incoming cpp_labels cpp_counts cpp_rng cpp_state return back_labels back_rng back_counts'.split())
+    comparison.writerow('case step end reload labels counts rng state incoming cpp_labels cpp_counts cpp_rng cpp_state return back_labels back_rng back_counts variation max_delta'.split())
     writer = csv.writer(out,delimiter='\t',lineterminator='\n')
     writer.writerow('case seed end negative labels counts xyz rng first last restart_sha256'.split())
     rows = []
@@ -114,4 +157,4 @@ if mode=='check':
     for row in rows:
         assert row[4:8]==['same']*4, row
     for row in records:
-        assert row[3:8]==[0]+['same']*4 and row[8:12]==[0]+['same']*3 and row[13:]==[0]+['same']*3, row
+        assert row[3:8]==[0]+['same']*4 and row[8:12]==[0]+['same']*3 and row[13:17]==[0]+['same']*3, row
