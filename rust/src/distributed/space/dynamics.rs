@@ -224,14 +224,8 @@ impl<'a> Dynamics<'a> {
         if model.point_transitions() || model.templates.iter().any(|t| t.dr != [0.; 3]) {
             return Err("distributed pairs require zero rotation and no transition tables".into());
         }
-        if rules.population.active()
-            || rules.entries.iter().any(|entry| {
-                entry.coupling.as_ref().is_some_and(|change| {
-                    matches!(change.action, crate::reaction::ReleaseAction::Remove)
-                })
-            })
-        {
-            return Err("distributed mode requires fixed-count point rules".into());
+        if !rules.population.births.is_empty() {
+            return Err("distributed pair models do not support parent creation".into());
         }
         if !rules
             .entries
@@ -591,13 +585,16 @@ impl<'a> Dynamics<'a> {
                     }
                     switches.release(rules, g, rule, self.seed, self.step)?;
                     for (i, &p) in g.members.iter().enumerate() {
+                        splits.insert(p.id, id);
+                        if switches.removals.contains_key(&p.id) {
+                            continue;
+                        }
                         let mut released = Group::new(vec![p])?;
                         if self.stateful {
                             released.states.push(g.state(i));
                             switches.apply(&mut released);
                         }
                         d.owned.insert(p.id, released);
-                        splits.insert(p.id, id);
                     }
                     continue;
                 }
@@ -637,6 +634,16 @@ impl<'a> Dynamics<'a> {
         }
         if let Some(rules) = self.rules {
             self.resolve(team, rules, &original, &mut splits, &switches)?;
+            if self.population.is_some()
+                && rules.0.entries.iter().any(|entry| {
+                    entry
+                        .coupling
+                        .as_ref()
+                        .is_some_and(|c| matches!(c.action, crate::reaction::ReleaseAction::Remove))
+                })
+            {
+                self.commit_removals(team, &splits, &switches.removals)?;
+            }
             switches.commit(&mut self.domain, rules, &mut self.switches)?;
             // After conflict resolution only committed splits remain. The lower
             // endpoint owns each new dimer until the next migration.

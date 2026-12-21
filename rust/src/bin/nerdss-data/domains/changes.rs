@@ -105,7 +105,12 @@ impl Changes {
                         return Err(file.error("event step or action mismatch").into());
                     }
                     for (id, name) in [(a, left), (b, right)] {
-                        if !live.map_or(id < population as u64, |s| s.ids.contains(&id))
+                        // An accepted release can remove its source in
+                        // this step. Its prior bond still identifies it.
+                        let present = live.map_or(id < population as u64, |s| {
+                            s.ids.contains(&id) || (release && self.partners.contains_key(&id))
+                        });
+                        if !present
                             || !touched.insert(id)
                             || name.is_empty()
                             || self.labels.entry(id).or_insert_with(|| name.to_string()) != name
@@ -134,6 +139,12 @@ impl Changes {
         }
         if dimers != self.partners.len() / 2 {
             return Err("dimer count disagrees with changes".into());
+        }
+        if let Some(live) = live {
+            if self.partners.keys().any(|id| !live.ids.contains(id)) {
+                return Err("removed point retained a bond".into());
+            }
+            self.labels.retain(|id, _| live.ids.contains(id));
         }
         self.owners.clear();
         if !frame.is_empty() {

@@ -71,7 +71,11 @@ fn scan(team: &mut dyn Exchange, local: [u64; 2]) -> Result<(u64, u64, u64)> {
 impl Population {
     pub(super) fn start(m: &Model) -> Option<Self> {
         let r = &m.rules;
-        if r.sources.is_empty() && r.removal.is_empty() && !r.parents.active() {
+        if r.sources.is_empty()
+            && r.removal.is_empty()
+            && !r.parents.active()
+            && !r.pair.as_ref().is_some_and(|p| p.population.active())
+        {
             return None;
         }
         let live = m.templates.iter().map(|t| t.copies as u64).sum();
@@ -165,6 +169,36 @@ impl Population {
 }
 
 impl Dynamics<'_> {
+    // A pending removal still counts as one endpoint of a split. If
+    // the other endpoint conflicts, resolve restores the entire dimer.
+    pub(super) fn commit_removals(
+        &mut self,
+        team: &mut dyn Exchange,
+        splits: &BTreeMap<u64, u64>,
+        pending: &BTreeMap<u64, Option<&str>>,
+    ) -> Result<()> {
+        let pop = self
+            .population
+            .as_mut()
+            .ok_or("missing dynamic point counters")?;
+        let mut n = 0;
+        for (&id, &label) in pending {
+            if splits.contains_key(&id) {
+                if let Some(label) = label {
+                    apply_delta(&mut self.switches, label, -1)?;
+                }
+                pop.removed.push(id);
+                n += 1;
+            }
+        }
+        let (_, _, total) = scan(team, [0, n])?;
+        pop.live = pop
+            .live
+            .checked_sub(total)
+            .ok_or("inconsistent coupled deaths")?;
+        Ok(())
+    }
+
     pub(super) fn edit_population(&mut self, team: &mut dyn Exchange) -> Result<BTreeSet<u64>> {
         let mut frozen = BTreeSet::new();
         let Some(pop) = &mut self.population else {
@@ -182,16 +216,38 @@ impl Dynamics<'_> {
         let stream = |id, index: usize, channel| {
             Stream::new(self.seed, self.step, id, index as u64, channel)
         };
-        let sinks = rules
-            .population_rows
-            .iter()
-            .filter(|r| r.source_radius.is_none())
-            .collect::<Vec<_>>();
+        let sinks: Vec<_> = if let Some(pairs) = &rules.pair {
+            pairs
+                .population
+                .deaths
+                .iter()
+                .zip(
+                    pairs
+                        .population
+                        .serial
+                        .iter()
+                        .filter(|r| r.child.is_none())
+                        .map(|r| &r.observable),
+                )
+                .collect()
+        } else {
+            rules
+                .removal
+                .iter()
+                .zip(
+                    rules
+                        .population_rows
+                        .iter()
+                        .filter(|r| r.source_radius.is_none())
+                        .map(|r| &r.observable),
+                )
+                .collect()
+        };
         'point: for (&id, g) in &self.domain.owned {
-            for (i, &(pattern, p)) in rules.removal.iter().enumerate() {
+            for (i, &(&(pattern, p), label)) in sinks.iter().enumerate() {
                 if matches(g, pattern) && stream(id, i, 5).uniform() < p {
                     stage.removed.push(id);
-                    count(&mut observations, &sinks[i].observable, -1)?;
+                    count(&mut observations, label, -1)?;
                     continue 'point;
                 }
             }
@@ -272,6 +328,9 @@ impl Dynamics<'_> {
             stage.created.push(point.id);
             frozen.insert(point.id);
             self.domain.owned.insert(point.id, child);
+        }
+        if rules.pair.is_some() && stage.live != pop.live {
+            self.domain.halo(team)?;
         }
         *pop = stage;
         self.switches = observations;

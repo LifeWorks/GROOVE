@@ -1011,3 +1011,127 @@ fn population_sparse_trajectories_allow_empty_owners_and_repeated_sources() {
         }
     }
 }
+
+#[test]
+fn population_free_and_coupled_deaths_preserve_the_other_endpoint() {
+    for remove in ["A(x~L)", "B(x)"] {
+        for sink in [true, false] {
+            let rate = if sink { 1e10 } else { 0. };
+            let rules = format!(
+                "B(x) + A(x~L) <-> B(x!1).A(x~L!1)
+onRate3Dka=1e7
+offRatekb=0
+kcat=1e10
+coupledRxnLabel=death
+sigma=1
+observeLabel=pairs
+
+{remove} -> NULL
+rate={rate}
+rxnLabel=death
+observeLabel=remaining"
+            );
+            let dir = spatial_contact('L', &rules);
+            run_states(&dir, 4, "four", None);
+            run_states(&dir, 1, "one", None);
+            run_states(&dir, 3, "last", Some("four/restart-1/manifest"));
+            run_states(&dir, 2, "after", Some("last/restart-2/manifest"));
+            for name in ["domains", "copy_numbers", "observables", "changes"] {
+                let full = state_table(&dir, "four", 4, name);
+                assert_eq!(full, state_table(&dir, "one", 1, name));
+                for (label, n) in [("last", 3), ("after", 2)] {
+                    let resumed = state_table(&dir, label, n, name);
+                    assert!(full.ends_with(if name == "changes" {
+                        &resumed
+                    } else {
+                        resumed.split_once('\n').unwrap().1
+                    }));
+                }
+            }
+            let obs = state_table(&dir, "one", 1, "observables");
+            assert_eq!(obs.lines().next(), Some("Time (s),pairs,remaining"));
+            let mut rows = obs.lines().skip(1);
+            assert!(rows
+                .next()
+                .unwrap()
+                .ends_with(if sink { ",0,0" } else { ",1,1" }));
+            assert!(rows.all(|row| row.ends_with(",0,0")));
+            let events = state_table(&dir, "four", 4, "changes");
+            if sink {
+                assert!(events.is_empty());
+            } else {
+                assert_eq!(events, "ITR:1,BOND,B,1,0,A,0,0\nITR:2,BREAK,B,1,0,A,0,0\n");
+            }
+            let result = state_table(&dir, "after", 2, "domains");
+            let survivor = if remove == "B(x)" { "0" } else { "1" };
+            assert_eq!(result.lines().count(), 5);
+            assert!(result
+                .lines()
+                .skip(1)
+                .all(|row| row.split('\t').nth(1) == Some(survivor)));
+        }
+    }
+}
+
+#[test]
+fn population_conflicting_release_restores_pending_removal_and_pair() {
+    use std::fs;
+    let dir = spatial_contact(
+        'L',
+        "B(x) + A(x~L) <-> B(x!1).A(x~L!1)
+onRate3Dka=1e7
+offRatekb=0
+kcat=1e10
+coupledRxnLabel=death
+sigma=1
+observeLabel=pairs
+
+A(x~L) -> NULL
+rate=0
+rxnLabel=death
+observeLabel=remaining
+
+C(x~P) + A(x~H) <-> C(x~P!1).A(x~H!1)
+onRate3Dka=200
+offRatekb=0
+kcat=1e10
+coupledRxnLabel=activate
+sigma=1
+
+C(x~P) -> C(x~Q)
+rate=1e10
+rxnLabel=activate
+
+B(x) + C(x~Q) <-> B(x!1).C(x~Q!1)
+onRate3Dka=20
+offRatekb=0
+sigma=8",
+    );
+    fs::copy("tests/fixtures/point_types/C.mol", dir.0.join("C.mol")).unwrap();
+    dir.replace(
+        "short.inp",
+        "B:1\nend molecules",
+        "B:1\nC:1(x~P)\nend molecules",
+    );
+    let path = dir.0.join("start.txt");
+    let mut text = fs::read_to_string(&path).unwrap();
+    text.push_str("ATOM      3 COM    C     3       0.750   0.000   0.000\n");
+    fs::write(path, text).unwrap();
+    run_states(&dir, 4, "four", None);
+    run_states(&dir, 3, "last", Some("four/restart-1/manifest"));
+    let full = state_table(&dir, "four", 4, "domains");
+    assert!(full.ends_with(
+        state_table(&dir, "last", 3, "domains")
+            .split_once('\n')
+            .unwrap()
+            .1
+    ));
+    let obs = state_table(&dir, "four", 4, "observables");
+    assert!(
+        obs.starts_with("Time (s),pairs,remaining\n1e-07,1,1\n2e-07,1,1\n"),
+        "{obs}"
+    );
+    assert!(!state_table(&dir, "four", 4, "changes").contains("ITR:2,BREAK"));
+    let data = fs::read_to_string(dir.0.join("four/restart-2/manifest")).unwrap();
+    assert!(data.lines().next().unwrap().ends_with(" 3 3"));
+}

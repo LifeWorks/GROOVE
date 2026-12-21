@@ -34,6 +34,7 @@ impl<'a> Switch<'a> {
 pub(super) struct Switches<'a> {
     edits: BTreeMap<u64, Switch<'a>>,
     contacts: BTreeMap<u64, Contact>,
+    pub(super) removals: BTreeMap<u64, Option<&'a str>>,
 }
 
 struct Contact {
@@ -114,14 +115,16 @@ impl<'a> Switches<'a> {
             return Ok(());
         };
         if Stream::new(seed, step, g.id(), g.members[1].id, 4).uniform() < change.chance {
-            let key = (
-                change.source.kind,
-                change.source.state.ok_or("missing release state")?,
-            );
+            let key = (change.source.kind, change.source.state.unwrap_or(0));
             let index = (0..2)
                 .find(|&i| g.key(i) == key)
                 .ok_or("missing state change source")?;
-            self.edits.insert(g.members[index].id, Switch::new(change)?);
+            let id = g.members[index].id;
+            if matches!(change.action, ReleaseAction::Remove) {
+                self.removals.insert(id, change.observable.as_deref());
+            } else {
+                self.edits.insert(id, Switch::new(change)?);
+            }
         }
         Ok(())
     }
