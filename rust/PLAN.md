@@ -208,9 +208,11 @@ in 196 cases with selective retirement and serial provenance (#173, #174).
 [9ek](reports/9ek/README.md) checks 48 interleaved changes with
 spectator binding, wall reflection and external exclusion (#175–177).
 [9el](reports/9el/README.md) checks 72 sequences of three additions to
-a finite implicit surface and 24 fresh serial controls. Next verify
-serial imports from the original surface and intermediate additions
-and continuations of the expanded models in C++.
+a finite implicit surface and 24 fresh serial controls.
+[9em](reports/9em/README.md) verifies 216 serial imports, 72 returns,
+and the projection correction (#178). Preserve the historical reader
+differences under #9. Next allow ordered rate edits on these surfaces
+and test contacts that span an edit and a new species.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
@@ -419,7 +421,9 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    repeated bulk point additions, parent identity and serial exchange. [9bw](reports/9bw/README.md) includes
    existing births and removals. [9cb](reports/9cb/README.md) covers repeated additions to fixed two-site
    assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. [9eg](reports/9eg/README.md) covers mixed widths in both geometries.
-   [9ej](reports/9ej/README.md) verifies native v39 and serial BR1 across two rate changes. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
+   [9ej](reports/9ej/README.md) verifies native v39 and serial BR1 across two rate changes.
+   [9el](reports/9el/README.md) and [9em](reports/9em/README.md) cover
+   three surface additions, v11 and serial SA1. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)

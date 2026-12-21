@@ -4459,3 +4459,20 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9el rust/pbs/archive_che
 Compare both surface tables and their checkpoint digests. Six of the
 eight near-surface starting conditions are bound at step 3. The two
 others remain useful free controls.
+
+## Serial surface additions
+
+[9em](reports/9em/README.md) keeps the corrected reader and a historical
+spherical reader separate. Compare the two legacy columns with each
+other and the four current columns with the uninterrupted trajectories.
+
+```bash
+rev=502eece93a3ba27ffa9b1c431b8fa22416b48f48
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=surface_exchange rust/pbs/site_switch.pbs
+python3 -B rust/reports/9em/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9em rust/pbs/archive_checks.pbs
+```
+
+The focused test `spherical_dummy_can_retain_its_pre_projection_center_after_capture`
+uses the original step-3 text and binary stream from 317563. To repeat
+its negative controls without PBS, run the surface_add test command above.

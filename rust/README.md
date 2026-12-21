@@ -752,7 +752,7 @@ cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng59.bin
 
 A schedule accepts nItr, timeWrite, trajWrite, restartWrite, checkPoint, pdbWrite, bondedComplexWrite, assocDissocWrite, RNGwrite and transitionWrite for models already writing transitions. Omitted values use the base model settings. The default random-state cadence follows the active nItr when no checkPoint is set. Set pdbWrite to -1 to disable PDB output. The base fingerprint and snapshot version stay unchanged. On subsequent restarts supply a schedule whose deadline includes the checkpoint. You can change it again without replaying earlier schedules. A timeStep change, a new geometry or additional reactions cannot be applied this way.
 
-The species extension below uses the same `-a` slot. A v11 restart still requires its original species addition file. For PBS use `ADD=relative/path/to/schedule.inp` alongside INPUT, RESTART and optional UNTIL with `rust/pbs/run.pbs`.
+The species extension below uses the same `-a` slot. A v11 restart requires the original ordered list of additions. For PBS use `ADD=relative/path/to/schedule.inp` alongside INPUT, RESTART and optional UNTIL with `rust/pbs/run.pbs`.
 
 ## Change reversible point pair rates on restart
 
@@ -870,6 +870,16 @@ sed 's/Name    = B/Name    = C/' "$work/B.mol" > "$work/C.mol"
 sed -e 's/B : 1/C : 1/' -e 's/B(/C(/g' -e 's/A(a/B(b/g' -e 's/nItr = 21/nItr = 31/' "$work/add.inp" > "$work/second.inp"
 "$exe" -f "$work/base.inp" -r "$work/middle/restart.rsdat" -a "$work/add.inp" -a "$work/second.inp" --out "$work/three"
 ```
+
+For a [serial continuation](reports/9em/README.md), replace `-r`
+with `--import-cpp STEP.dat --cpp-rng MATCHING_STATE` and repeat the
+full ordered list. The reader restores the original parent or a written
+prefix, then applies only the remaining files. Use `--export-cpp` to
+write the current model and stream. The SA1 extension stores the
+writer fingerprint and the most recent addition step at the end of
+implicitLipidsParams. Repeat the same neighbor and placement options.
+An external writer can drop SA1. Keep the native checkpoint or original
+parent and the addition files when returning to Rust.
 
 Use `--serial-add` only to compare a short run to the serial C++ restart behavior. It resets the random stream after placement and emulates the observed extra draws. Only the box comparison places added centers at x = 0. This produces correlated placement and motion. Repeat the flag for continuation. The default stream advances through placement. The compatibility mode has limited evidence for other models and later interactions.
 
@@ -1266,8 +1276,10 @@ change later events. See the [paired comparisons](TESTING.md#single-rule-implici
 
 ### Implicit dimer restarts
 
-In a reflecting box, the v10 model combines one reversible soluble
-dimer product with direct attachment to a shared implicit plane.
+The v10 model combines soluble dimer products with direct attachment
+to a shared finite implicit surface. For equal nonrotating rods the
+serial path supports both boxes and spheres. The earlier four-site
+example below uses a box.
 The serial reader and writer support fixed populations, stateless
 sites and at most one anchor per soluble particle. This includes the
 two rod types in `mem_localization/SmallBox/FastDsol/IL` and the
