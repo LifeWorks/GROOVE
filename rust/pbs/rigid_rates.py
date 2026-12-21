@@ -2,6 +2,7 @@
 import csv
 from hashlib import sha256
 from itertools import product
+import os
 import shutil
 import subprocess
 from site_switch import cpp, rust, root
@@ -105,7 +106,37 @@ def run(boundary, n, seed, case):
     return row
 
 
-if __name__=="__main__":
+def conditional(boundary, case, seed, mode):
+    from conditional_join import prepare, widths
+    d = root/f"{boundary}-{case}-{seed}-{mode}"
+    d.mkdir()
+    prepare(d,boundary,case,None)
+    formulas = [line.strip() for line in (d/"model.inp").read_text().splitlines() if "<->" in line]
+    assert len(formulas)==9
+    # The A+C and C+B records both predate the competing A+B join.
+    edits = {"stop":((1,"0"),(2,"0")), "keep":((1,"1e4"),(2,"100")),
+             "retune":((3,"100"),(4,"1e4")), "reopen":((1,"0"),(1,"1e4"))}[mode]
+    names = ("first","second")
+    for name,(index,on) in zip(names,edits):
+        (d/name).write_text(f"start reactions\n    {formulas[index]}\n    onRate3Dka = {on}\n    offRatekb = 0\nend reactions\n")
+    row = replay(d,cpp if boundary=="box" else root/"sphere",seed,5+sum(widths[case]),names)
+    row[3] = "".join(str(sum(map(int,c[-3:]))) for c in row[3])
+    return row
+
+
+if __name__=="__main__" and os.environ.get("SUITE")=="conditional_edits":
+    with (root/"conditional_edits.tsv").open("w") as table:
+        w = csv.writer(table,delimiter="\t",lineterminator="\n")
+        w.writerow("boundary sites seed case middle zero cut bonds sha256 staged resume foreign edited immediate later".split())
+        passed = 0
+        for key in product(("box","sphere"),("two","three","mixed","all","state"),(123,17),("stop","keep","retune","reopen")):
+            row = conditional(*key)
+            print(*key,*row[:4],*row[-6:])
+            w.writerow([*key,*row])
+            table.flush()
+            passed += row[-6:]==[1,1,"ok","ok","ok","ok"]
+        assert passed==80,passed
+elif __name__=="__main__":
     with (root/"rigid_rates.tsv").open("w") as table:
         w = csv.writer(table,delimiter="\t",lineterminator="\n")
         w.writerow("boundary sites seed case middle zero cut bonds sha256 staged resume foreign edited immediate later".split())

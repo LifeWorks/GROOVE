@@ -203,3 +203,61 @@ fn macro_and_intrinsic_edits_preserve_geometry_and_reject_unknown_or_duplicate_r
         assert!(Model::load_with_add(tmp.input(), &active).is_err(), "{bad}");
     }
 }
+
+const AC: &str = "A(a1,a2) + C(c1,c2) <-> A(a1,a2!1).C(c1!1,c2)";
+const CB: &str = "C(c1,c2) + B(b1,b2) <-> C(c1,c2!1).B(b1!1,b2)";
+const JOIN: &str = "tests/fixtures/trimers/conditional-join.txt";
+
+fn competing(wide: bool) -> Temp {
+    let tmp = Temp::case("trimer");
+    fs::copy("tests/fixtures/trimers/conditional-join.inp", tmp.input()).unwrap();
+    if wide {
+        tmp.replace(
+            "A.mol",
+            "# bonds",
+            "x 0.15 0.10 0.05\ny -0.1 0.2 -0.2\n# bonds",
+        );
+    }
+    tmp
+}
+
+#[test]
+fn stop_uses_the_conditions_that_made_the_survivor_before_the_competing_join() {
+    for wide in [false, true] {
+        let tmp = competing(wide);
+        let base = load(&tmp, &[]);
+        let mut sim = Simulation::with_coordinates(&base, 123, JOIN).unwrap();
+        let dir = tmp.0.join("parent");
+        sim.run_to_with_cpp(1, &dir).unwrap();
+        assert_eq!(sim.links().count(), 1);
+        let a = rate(&tmp, "stop-ac", AC, "0", "0");
+        let b = rate(&tmp, "stop-cb", CB, "0", "0");
+        let partial = load(&tmp, &[&a]);
+        let path = dir.join("restart.rsdat");
+        let mut first = Simulation::restore(&partial, &path).unwrap();
+        assert!(first.snapshot().starts_with("NERDSS-RS 39 "));
+        let save = tmp.0.join("partial");
+        first.run_to_with_cpp(1, &save).unwrap();
+        let model = load(&tmp, &[&a, &b]);
+        let direct = Simulation::restore(&model, &path).unwrap();
+        let expected = if wide { 7 } else { 6 };
+        assert!(
+            direct
+                .snapshot()
+                .starts_with(&format!("NERDSS-RS {expected} ")),
+            "{}",
+            direct.snapshot().lines().next().unwrap()
+        );
+        let staged = Simulation::restore(&model, save.join("restart.rsdat")).unwrap();
+        assert!(staged.snapshot() == direct.snapshot());
+        let from = Simulation::import_cpp_with_rng(
+            &model,
+            save.join("restart.dat"),
+            save.join("rng_state"),
+        )
+        .unwrap();
+        assert!(from
+            .snapshot()
+            .starts_with(&format!("NERDSS-RS {expected} ")));
+    }
+}

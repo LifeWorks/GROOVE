@@ -262,6 +262,7 @@ impl Simulation<'_> {
             .and_then(|product| self.join_candidates(product, key))
             .into_iter()
             .flatten()
+            .filter(|&(_, on)| on > 0.)
     }
 
     pub(crate) fn history_on(&self, product: &Product, key: Key, d: f64) -> Result<Option<f64>> {
@@ -277,7 +278,9 @@ impl Simulation<'_> {
                 .flatten()
                 .find(|(old, _)| (old / d - 1.).abs() < 1e-10)
             {
-                return Ok(Some(on));
+                // A zero belongs to the condition that actually produced
+                // this encounter. The occupied alternative may still bind.
+                return Ok((on > 0.).then_some(on));
             }
         }
         Ok(product.rate(self, key).map(|r| r.on).filter(|&on| on > 0.))
@@ -351,10 +354,7 @@ impl Simulation<'_> {
                 // when the old path contained another particle.
                 let occupied =
                     std::array::from_fn(|i| u64::from(paths[i].len() > 1) << (key[i].site ^ 1));
-                if let Some(on) = product
-                    .prior_bulk_on(self, key, occupied)
-                    .filter(|&on| on > 0.)
-                {
+                if let Some(on) = product.prior_bulk_on(self, key, occupied) {
                     candidates.push((d, on));
                 }
             }
@@ -415,10 +415,7 @@ impl Simulation<'_> {
                     sites.keys().fold(0u64, |mask, site| mask | 1 << site)
                 })
             });
-            if let Some(on) = product
-                .prior_bulk_on(self, key, occupied)
-                .filter(|&v| v > 0.)
-            {
+            if let Some(on) = product.prior_bulk_on(self, key, occupied) {
                 let mut d = 0.;
                 for (group, end) in groups.iter().zip(key) {
                     let slots: Vec<_> = group.iter().copied().collect();

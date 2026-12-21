@@ -1055,7 +1055,13 @@ fn recover_contacts(
         let (d, event) = rate
             .filter(|r| !same && r.on > 0.)
             .and_then(|r| recover((d, r.on)))
-            .or_else(|| prior.join_candidates(p, key)?.into_iter().find_map(recover))
+            .or_else(|| {
+                prior
+                    .join_candidates(p, key)?
+                    .into_iter()
+                    .filter(|&(_, on)| on > 0.)
+                    .find_map(recover)
+            })
             // The consumed plane contact may be absent on re-export.
             // Require the old bulk kernel to reproduce the stored survival.
             .or_else(|| recover((prior.prior_plane_mobility(key)?, rate?.on)))
