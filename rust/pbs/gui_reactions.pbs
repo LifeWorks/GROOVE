@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N groove-forms
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,unpack}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?supply the solver revision}
+driver=${DRIVER:-$rev}
+gui=${GUI_REVISION:-$driver}
+for commit in "$rev" "$driver" "$gui";do [[ "$commit" =~ ^[0-9a-f]{40}$ ]];done
+echo "Testing $rev"
+echo "Driver $driver"
+echo "GUI $gui"
+hostname
+rustc -V
+python3 -V
+ref="$PWD/target/pbs/${REFERENCE_JOB:?}"
+grep -Fqx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
+cp "$ref/cpp" "$run/"
+git archive "$gui" gui.py |tar -x -C "$run/source"
+git archive "$driver" rust/pbs/gui_reactions.{py,pbs} |tar -x -C "$run/source"
+if [[ -n ${PACKAGE_JOB:-} ]];then
+    pkg="$PWD/target/pbs/$PACKAGE_JOB"
+    grep -Fx "$rev" "$pkg/job.log" || grep -Fx "Testing $rev" "$pkg/job.log"
+    grep -Fqx 'exit=0' "$pkg/job.log"
+    (cd "$pkg" && sha256sum -c *.tar.gz.sha256)
+    tar -xzf "$pkg"/*.tar.gz -C "$run/unpack"
+    folders=("$run"/unpack/*/bin)
+    bin=${folders[0]}
+else
+    git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -x -C "$run/source"
+    (cd "$run/source" && cargo build --offline --locked -j2 --bins)
+    bin="$CARGO_TARGET_DIR/debug"
+fi
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cd "$run"
+PYTHONPATH="$run/source" xvfb-run -a python3 -B source/rust/pbs/gui_reactions.py "$bin" "${MODE:-check}"
+(cd source && sha256sum -c --quiet "$run/manifest.sha256")
+cat forms.tsv
+cat models.tsv
