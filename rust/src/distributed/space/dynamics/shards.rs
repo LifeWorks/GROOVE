@@ -165,14 +165,12 @@ impl<'a> Dynamics<'a> {
                 if g.members.len() > 2
                     || (g.members.len() == 2
                         && (!g.history.is_empty()
-                            || !rules
-                                .and_then(|r| r.get(g.members[0].kind, g.members[1].kind))
-                                .is_some_and(|r| {
-                                    (spatial::distance(g.anchor(), g.members[1].position)
-                                        - r.kernel.radius())
-                                    .abs()
-                                        < 1e-8
-                                })))
+                            || !rules.and_then(|r| r.dimer(&g)).is_some_and(|r| {
+                                (spatial::distance(g.anchor(), g.members[1].position)
+                                    - r.kernel.radius())
+                                .abs()
+                                    < 1e-8
+                            })))
                 {
                     return Err("invalid checkpoint dimer".into());
                 }
@@ -192,15 +190,15 @@ impl<'a> Dynamics<'a> {
                         send(&mut checks, check, &[p.id]);
                     }
                 }
-                for (&peer, &[r, w]) in &g.history {
+                for (&peer, prior) in &g.history {
                     if peer >= population {
                         return Err("invalid encounter partner".into());
                     }
                     rules
-                        .and_then(|rules| rules.get(g.members[0].kind, kind(peer)))
+                        .and_then(|rules| rules.get(g.key(0), (kind(peer), prior.peer_state)))
                         .ok_or("unexpected encounter")?
                         .kernel
-                        .weighted(r, w)?;
+                        .weighted(prior.distance, prior.weight)?;
                 }
                 let owner = grid.owner(g.anchor());
                 if owner == team.rank() {

@@ -134,12 +134,12 @@ impl<'a> RankOutput<'a> {
         for g in domain.owned() {
             match g.members() {
                 [p] => free[p.kind][g.state(0)] += 1,
-                [a, b] => {
-                    let i = run
+                [_, _] => {
+                    let rule = run
                         .rules
-                        .and_then(|r| r.0.state_index((a.kind, 0), (b.kind, 0)))
+                        .and_then(|r| r.dimer(g))
                         .ok_or_else(|| io::Error::other("missing point product"))?;
-                    products[i] += 1;
+                    products[rule.index] += 1;
                 }
                 _ => return Err(io::Error::other("unexpected distributed component")),
             }
@@ -234,21 +234,16 @@ impl Dynamics<'_> {
             let rules = self
                 .rules
                 .ok_or_else(|| io::Error::other("dimer without point rules"))?;
-            let index = rules
-                .0
-                .state_index((a.kind, 0), (b.kind, 0))
+            let rule = rules
+                .dimer(group)
                 .ok_or_else(|| io::Error::other("missing point bond"))?;
-            let entry = &rules.0.entries[index];
+            let entry = &rules.0.entries[rule.index];
             let label = &entry.product;
             let types = BTreeMap::from([(
                 label.clone(),
                 (entry.kernel.radius(), crate::AssociationAngles::default()),
             )]);
-            let [first, second] = if entry.reactants[0].kind == a.kind {
-                [0, 1]
-            } else {
-                [1, 0]
-            };
+            let [first, second] = rule.order;
             let site = |i: usize| templates[points[i].kind].sites[0].name.as_str();
             let edges = vec![(first, second, site(first), site(second), label.clone())];
             // All sites in this solver coincide with their point centers.

@@ -49,49 +49,69 @@ impl Stream {
     }
 }
 
+type SiteKey = (usize, usize);
+
+impl Group {
+    fn key(&self, index: usize) -> SiteKey {
+        (self.members[index].kind, self.state(index))
+    }
+}
+
+impl Site {
+    fn key(self) -> SiteKey {
+        (self.point.kind, self.state)
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Reaction {
+    index: usize,
+    order: [usize; 2],
     kernel: PairKernel3D,
     off: f64,
 }
 
-// Stateless type pairs uniquely select an entry in the serial rule table.
+// Unordered type and state pairs select an entry in the serial rule table.
 // A vote only needs the two endpoint IDs, even across different rules.
 #[derive(Clone, Copy)]
 struct Reactions<'a>(&'a crate::reaction::PairRules);
 
 impl Reactions<'_> {
-    fn get(self, a: usize, b: usize) -> Option<Reaction> {
-        let i = self.0.state_index((a, 0), (b, 0))?;
+    fn get(self, a: SiteKey, b: SiteKey) -> Option<Reaction> {
+        let i = self.0.state_index(a, b)?;
         let entry = &self.0.entries[i];
         let Kernel::Bulk(kernel) = &entry.kernel else {
             return None;
         };
+        let first = entry.reactants[0];
         Some(Reaction {
+            index: i,
+            order: if a == (first.kind, first.state.unwrap_or(0)) {
+                [0, 1]
+            } else {
+                [1, 0]
+            },
             kernel: *kernel,
             off: entry.off,
         })
     }
 
     fn change(self, action: Action, group: &Group) -> Result<BondChange> {
-        let &[a, b] = group.members() else {
-            return Err("point event requires a dimer".into());
-        };
-        let i = self
-            .0
-            .state_index((a.kind, 0), (b.kind, 0))
-            .ok_or("missing point event rule")?;
-        let ordered = if self.0.entries[i].reactants[0].kind == a.kind {
-            [a, b]
-        } else {
-            [b, a]
-        };
-        Ok(BondChange::point(action, ordered.map(|p| (p.kind, p.id))))
+        let reaction = self.dimer(group).ok_or("missing point event rule")?;
+        Ok(BondChange::point(
+            action,
+            reaction.order.map(|i| {
+                let p = group.members[i];
+                (p.kind, p.id)
+            }),
+        ))
     }
 
-    fn required(self, a: Member, b: Member) -> Result<Reaction> {
-        self.get(a.kind, b.kind)
-            .ok_or_else(|| "missing distributed pair rule".into())
+    fn dimer(self, g: &Group) -> Option<Reaction> {
+        if g.members.len() != 2 {
+            return None;
+        }
+        self.get(g.key(0), g.key(1))
     }
 }
 
@@ -154,8 +174,8 @@ impl<'a> Dynamics<'a> {
         let Some(rules) = &model.rules.pair else {
             return Ok(None);
         };
-        if Self::tracks_states(model) || !model.rules.changes.is_empty() {
-            return Err("distributed pair rules require stateless sites".into());
+        if !model.rules.changes.is_empty() {
+            return Err("separate point changes cannot accompany spatial pair rules".into());
         }
         if model.point_transitions() || model.templates.iter().any(|t| t.dr != [0.; 3]) {
             return Err("distributed pairs require zero rotation and no transition tables".into());
@@ -267,20 +287,26 @@ impl<'a> Dynamics<'a> {
             if !left.free || !right.free {
                 continue;
             }
-            let Some(rule) = rules.get(left.point.kind, right.point.kind) else {
+            let Some(rule) = rules.get(left.key(), right.key()) else {
                 continue;
             };
             let old = d.owned[&a]
                 .history
                 .get(&b)
-                .map(|&[r, w]| rule.kernel.weighted(r, w))
+                .filter(|prior| prior.peer_state == right.state)
+                .map(|prior| rule.kernel.weighted(prior.distance, prior.weight))
                 .transpose()?;
             let Some(event) = rule.kernel.encounter(c.distance, old)? else {
                 continue;
             };
-            next.entry(a)
-                .or_insert_with(BTreeMap::new)
-                .insert(b, [event.distance(), event.weight()]);
+            next.entry(a).or_insert_with(BTreeMap::new).insert(
+                b,
+                Previous {
+                    distance: event.distance(),
+                    weight: event.weight(),
+                    peer_state: right.state,
+                },
+            );
             let mut stream = Stream::new(self.seed, self.step, a, b, 0);
             if stream.uniform() >= event.probability() {
                 continue;
@@ -386,7 +412,7 @@ impl<'a> Dynamics<'a> {
                 if !a.free || !b.free {
                     continue;
                 }
-                let Some(rule) = rules.get(a.point.kind, b.point.kind) else {
+                let Some(rule) = rules.get(a.key(), b.key()) else {
                     continue;
                 };
                 if c.distance >= rule.kernel.radius() * (1. - 1e-10) {
@@ -464,13 +490,18 @@ impl<'a> Dynamics<'a> {
                 if let Some(&peer) = votes.get(&id) {
                     if peer > id {
                         let other = d.sites[&peer];
-                        let rule = rules.required(g.members[0], other.point)?;
-                        let joined = Self::bind(
+                        let rule = rules
+                            .get(g.key(0), other.key())
+                            .ok_or("missing distributed pair rule")?;
+                        let mut joined = Self::bind(
                             self.model,
                             g.members[0],
                             other.point,
                             rule.kernel.radius(),
                         )?;
+                        if self.stateful {
+                            joined.states = vec![g.state(0), other.state];
+                        }
                         d.owned.insert(id, joined);
                         events.associations += 1;
                         events.cross += u64::from(other.rank != d.rank);
@@ -479,10 +510,17 @@ impl<'a> Dynamics<'a> {
                 }
                 if g.members.len() == 2
                     && Stream::new(self.seed, self.step, id, g.members[1].id, 1).uniform()
-                        < rules.required(g.members[0], g.members[1])?.off
+                        < rules
+                            .dimer(g)
+                            .ok_or("missing distributed release rule")?
+                            .off
                 {
-                    for &p in &g.members {
-                        d.owned.insert(p.id, Group::new(vec![p])?);
+                    for (i, &p) in g.members.iter().enumerate() {
+                        let mut released = Group::new(vec![p])?;
+                        if self.stateful {
+                            released.states.push(g.state(i));
+                        }
+                        d.owned.insert(p.id, released);
                         splits.insert(p.id, id);
                     }
                     continue;

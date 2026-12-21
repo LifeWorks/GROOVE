@@ -82,10 +82,18 @@ impl Member {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Previous {
+    distance: f64,
+    weight: f64,
+    // A past partner may have left the halo before checkpointing.
+    peer_state: usize,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Group {
     members: Vec<Member>,
-    history: BTreeMap<u64, [f64; 2]>,
+    history: BTreeMap<u64, Previous>,
     // Empty in the original point protocol. Stateful groups have one
     // single-site index per member, in stable ID order.
     states: Vec<usize>,
@@ -159,10 +167,13 @@ impl Group {
             }
         }
         put(out, self.history.len() as u64);
-        for (&peer, &[distance, weight]) in &self.history {
+        for (&peer, prior) in &self.history {
             put(out, peer);
-            put(out, distance.to_bits());
-            put(out, weight.to_bits());
+            put(out, prior.distance.to_bits());
+            put(out, prior.weight.to_bits());
+            if !self.states.is_empty() {
+                put(out, prior.peer_state as u64);
+            }
         }
     }
     fn unpack(data: &mut &[u8]) -> Result<Self> {
@@ -184,9 +195,14 @@ impl Group {
         for _ in 0..take(data)? {
             let peer = take(data)?;
             let values = [f64::from_bits(take(data)?), f64::from_bits(take(data)?)];
+            let prior = Previous {
+                distance: values[0],
+                weight: values[1],
+                peer_state: if tag == 0 { take(data)? as usize } else { 0 },
+            };
             if peer <= group.id()
                 || !values.iter().all(|v| v.is_finite() && *v > 0.)
-                || group.history.insert(peer, values).is_some()
+                || group.history.insert(peer, prior).is_some()
             {
                 return Err("invalid encounter record".into());
             }

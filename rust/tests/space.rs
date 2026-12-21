@@ -571,9 +571,59 @@ fn local_output_schedules_bonded_groups_without_rank_tables() {
     }
 }
 
+fn run_states(dir: &common::Temp, n: usize, name: &str, start: Option<&str>) {
+    let mut args = vec![
+        "--distributed".to_owned(),
+        format!("{n}x1x1"),
+        "-f".into(),
+        dir.input().display().to_string(),
+        "--out".into(),
+        dir.0.join(name).display().to_string(),
+        "--rank-output".into(),
+        "--rebalance".into(),
+        "2".into(),
+        "--until".into(),
+        "5".into(),
+    ];
+    if let Some(source) = start {
+        args.extend(["-r".into(), dir.0.join(source).display().to_string()]);
+    } else {
+        args.extend(["-s".into(), "17".into()]);
+        let coords = dir.0.join("start.txt");
+        if coords.exists() {
+            args.extend(["-c".into(), coords.display().to_string()]);
+        }
+    }
+    std::thread::scope(|s| {
+        for mut team in make_teams(n) {
+            let args = &args;
+            s.spawn(move || nerdss_rs::cli::run(args.iter().cloned(), Some(&mut team)).unwrap());
+        }
+    });
+}
+
+fn state_table(dir: &common::Temp, name: &str, n: usize, table: &str) -> String {
+    use std::process::Command;
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_nerdss-data"));
+    cmd.current_dir(&dir.0);
+    if matches!(table, "domains" | "changes") {
+        cmd.args([table, "--ranks", &n.to_string(), name]);
+    } else {
+        cmd.arg("counts")
+            .args((0..n).map(|i| format!("{name}/DATA/{table}_time_{i}.dat")));
+    }
+    let result = cmd.output().unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    String::from_utf8(result.stdout).unwrap()
+}
+
 #[test]
 fn independent_states_keep_shared_observations_across_a_rank_change() {
-    use std::{fs, process::Command};
+    use std::fs;
     let dir = common::Temp::new();
     for file in ["A.mol", "B.mol", "C.mol"] {
         fs::copy(
@@ -593,54 +643,11 @@ fn independent_states_keep_shared_observations_across_a_rank_change() {
         }
     }
     fs::write(dir.input(), config).unwrap();
-    let run = |n, name: &str, start: Option<&str>| {
-        let mut args = vec![
-            "--distributed".to_owned(),
-            format!("{n}x1x1"),
-            "-f".into(),
-            dir.input().display().to_string(),
-            "--out".into(),
-            dir.0.join(name).display().to_string(),
-            "--rank-output".into(),
-            "--rebalance".into(),
-            "2".into(),
-            "--until".into(),
-            "5".into(),
-        ];
-        if let Some(source) = start {
-            args.extend(["-r".into(), dir.0.join(source).display().to_string()]);
-        } else {
-            args.extend(["-s".into(), "17".into()]);
-        }
-        std::thread::scope(|s| {
-            for mut team in make_teams(n) {
-                let args = &args;
-                s.spawn(move || {
-                    nerdss_rs::cli::run(args.iter().cloned(), Some(&mut team)).unwrap()
-                });
-            }
-        });
-    };
+    let run = |n, name, start| run_states(&dir, n, name, start);
     run(1, "one", None);
     run(4, "four", None);
     run(2, "last", Some("four/restart-3/manifest"));
-    let merge = |name: &str, n: usize, table: &str| {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_nerdss-data"));
-        cmd.current_dir(&dir.0);
-        if table == "domains" {
-            cmd.args(["domains", "--ranks", &n.to_string(), name]);
-        } else {
-            cmd.arg("counts")
-                .args((0..n).map(|i| format!("{name}/DATA/{table}_time_{i}.dat")));
-        }
-        let result = cmd.output().unwrap();
-        assert!(
-            result.status.success(),
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
-        String::from_utf8(result.stdout).unwrap()
-    };
+    let merge = |name, n, table| state_table(&dir, name, n, table);
     for table in ["copy_numbers", "observables", "domains"] {
         let all = merge("one", 1, table);
         assert_eq!(all, merge("four", 4, table));
@@ -680,4 +687,62 @@ fn independent_states_keep_shared_observations_across_a_rank_change() {
     assert!(fs::read_to_string(dir.0.join("four/restart-3/manifest"))
         .unwrap()
         .starts_with("NRDM2 "));
+}
+
+#[test]
+fn same_type_different_states_keep_reactant_order_after_migration() {
+    use std::fs;
+    let dir = common::Temp::new();
+    fs::copy("tests/fixtures/point_types/A.mol", dir.0.join("A.mol")).unwrap();
+    fs::write(
+        dir.input(),
+        "start parameters
+nItr=6
+timeStep=0.1
+timeWrite=1
+trajWrite=1
+restartWrite=1
+assocDissocWrite=true
+bondedComplexWrite=1
+end parameters
+start boundaries
+WaterBox=[20,20,20]
+end boundaries
+start molecules
+A:1(x~L),1(x~H)
+end molecules
+start reactions
+A(x~H) + A(x~L) <-> A(x~H!1).A(x~L!1)
+onRate3Dka=1e7
+offRatekb=1e10
+sigma=1
+observeLabel=pair
+end reactions
+",
+    )
+    .unwrap();
+    fs::write(
+        dir.0.join("start.txt"),
+        "ATOM      1 COM    A     1      -0.500   0.000   0.000
+ATOM      2 COM    A     2       0.500   0.000   0.000
+",
+    )
+    .unwrap();
+    run_states(&dir, 4, "four", None);
+    run_states(&dir, 2, "last", Some("four/restart-1/manifest"));
+    let log = state_table(&dir, "four", 4, "changes");
+    assert!(log.starts_with("ITR:1,BOND,A,1,0,A,0,0\nITR:2,BREAK,A,1,0,A,0,0\n"));
+    assert_eq!(
+        log.split_once('\n').unwrap().1,
+        state_table(&dir, "last", 2, "changes")
+    );
+    let rows = state_table(&dir, "four", 4, "copy_numbers");
+    assert!(rows.contains("\n0,1,1,0\n1e-07,0,0,1\n2e-07,1,1,0\n"));
+    let groups = (0..4)
+        .map(|i| fs::read_to_string(dir.0.join(format!("four/COMPLEXES/{i}_1.json"))).unwrap())
+        .collect::<String>();
+    assert!(groups.contains(r#""molindex1":1,"molindex2":0"#));
+    let poses = state_table(&dir, "four", 4, "domains");
+    let resumed = state_table(&dir, "last", 2, "domains");
+    assert!(poses.ends_with(resumed.split_once('\n').unwrap().1));
 }
