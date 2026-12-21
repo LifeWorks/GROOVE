@@ -3405,3 +3405,7 @@ Run `rust/pbs/wire_migration.pbs` at a full `REVISION` to reproduce [9bu](report
 ### Simultaneous compartment competition
 
 Submit `rust/pbs/site_switch.pbs` with a full `REVISION`, `REFERENCE_JOB=316507.bcm11` and `SUITE=competition`. Compare the two three-body groups over ten steps and both serial restart directions. The [9bv report](reports/9bv/README.md) retains exact comparison flags separately from coordinate errors.
+
+### Point additions with population changes
+
+Submit `rust/pbs/site_switch.pbs` with `SUITE=dynamic_add`, `REFERENCE_JOB=316507.bcm11` and a full `REVISION`. Repeat with `SUITE=point_add` to cover the fixed population. The [9bw report](reports/9bw/README.md) describes both controls. Use the focused test `additions_between_births_preserve_live_ids_and_rate_history` in `tests/turnover.rs` for two additions separated by births and deaths.

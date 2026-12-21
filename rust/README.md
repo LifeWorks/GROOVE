@@ -679,7 +679,7 @@ The species extension below uses the same `-a` slot. A v11 restart still require
 
 ## Change reversible point pair rates on restart
 
-In a box or sphere with fixed populations of uncoupled single-site points, use `-a` to replace the rates of one or more existing reversible reactions. Copy the original reaction expressions into a reactions block. Spacing may differ. Keep the exact state labels and endpoint order. Other products, including those involving a different state of the same type, keep their original rates. Supply both nonnegative intrinsic rates `onRate3Dka` and `offRatekb` for each replacement. Keep geometry and all other properties in the base file. A parameters block can also set the output schedule.
+In a box or sphere with uncoupled single-site point pairs, use `-a` to replace the rates of one or more existing reversible reactions. Copy the original reaction expressions into a reactions block. Spacing may differ. Keep the exact state labels and endpoint order. Other products, including those involving a different state of the same type, keep their original rates. Supply both nonnegative intrinsic rates `onRate3Dka` and `offRatekb` for each replacement. Keep geometry and all other properties in the base file. A parameters block can also set the output schedule.
 
 Run this short example from the repository root after a debug build.
 
@@ -701,9 +701,11 @@ For serial imports use the same `-a` together with `--import-cpp` and the matchi
 
 ## Add bulk point species on restart
 
-For fixed populations of single-site bulk point pairs in a reflecting box, put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
+For uncoupled single-site bulk point pairs in a reflecting box, put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
 
 Repeat `-a` in chronological order, including earlier changes. A native checkpoint can start at the original model or a saved prefix. No species is added twice. Existing coordinates, IDs, links and pending contacts survive. New particles draw from the resumed Rust stream. The serial bridge also accepts a matching C++ parent with fewer types and its paired RNG file. See [9br](reports/9br/README.md) for the comparison and limitations. The `--serial-add` placement diagnostic applies to surface additions only.
+
+A stateless parent may have ongoing particle births and removals. Keep these channels in the original file and use fixed counts for the added types. Particle IDs of surviving children and the gaps left by removed particles persist across native restarts. For a serial round trip with gaps, keep the RX1 metadata. The [population tests](reports/9bw/README.md) include free and bound parents.
 
 ## Add one rod type on restart
 
