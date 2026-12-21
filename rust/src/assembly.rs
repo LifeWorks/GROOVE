@@ -1264,7 +1264,7 @@ impl Simulation<'_> {
         // bound during this step. The new free-site search omits that
         // pair, so keep just those pre-reaction candidates for retries.
         let mut consumed = Vec::new();
-        if self.model.fixed_two_site_box() {
+        if self.model.fixed_two_site_box() || self.model.compartment.is_some() {
             for (i, list) in lists.iter().enumerate() {
                 if !frozen[i] {
                     continue;

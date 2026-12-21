@@ -7564,6 +7564,58 @@ mod compartment {
         }
     }
     #[test]
+    fn compartment_losing_partner_retries_after_capture() {
+        let tmp = prepare("pair1_held");
+        let input = fs::read_to_string(tmp.input())
+            .unwrap()
+            .replace("clat : 0", "clat : 3")
+            .replace("inr : 2", "inr : 3");
+        let (header, inside) = input
+            .split_once("    ### Clathrin reactions inside")
+            .unwrap();
+        let rules = inside
+            .split_once('\n')
+            .unwrap()
+            .1
+            .split_once("end reactions")
+            .unwrap()
+            .0;
+        fs::write(
+            tmp.input(),
+            format!(
+                "{header}{}{rules}end reactions\n",
+                rules.replace("inr(", "clat(")
+            ),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 1, Path::new(DIR).join("competition.txt"))
+                .unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 2);
+        // Serial step 1, held-1-1.05. The first proposal of particle 2
+        // clashes with the newly occupied exterior site.
+        let state = sim.snapshot();
+        let center = state
+            .lines()
+            .nth(5)
+            .unwrap()
+            .split_whitespace()
+            .skip(2)
+            .take(3);
+        for (actual, expected) in center.zip([433.647767, 3.539438, -4.631836]) {
+            assert!(
+                (actual.parse::<f64>().unwrap() - expected).abs() < 0.00000051,
+                "{actual} vs {expected}"
+            );
+        }
+        assert_eq!(
+            state.lines().nth(1).unwrap().split_whitespace().nth(3),
+            Some("151")
+        );
+    }
+    #[test]
     fn serial_interior_pairs() {
         for case in [
             "double",
