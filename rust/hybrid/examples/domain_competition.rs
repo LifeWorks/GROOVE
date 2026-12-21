@@ -62,8 +62,8 @@ fn trial(
         if packet.len() != bytes.len() {
             return Err("missing competition measurements".into());
         }
-        for (sum, field) in total.iter_mut().zip(packet.chunks_exact(8)) {
-            *sum += u64::from_le_bytes(field.try_into().unwrap());
+        for (sum, field) in total.iter_mut().zip(packet.as_chunks::<8>().0) {
+            *sum += u64::from_le_bytes(*field);
         }
     }
     Ok(total)

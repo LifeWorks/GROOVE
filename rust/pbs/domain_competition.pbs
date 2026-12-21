@@ -24,7 +24,7 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} 
     tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-cargo clippy --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_competition --no-deps -- -D warnings
+cargo clippy --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_competition --example domain_physics --no-deps -- -D warnings
 cargo build --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_competition
 scratch=$(mktemp -d /tmp/groove-p11rules.XXXXXXXX)
 for n in 1 2 4;do

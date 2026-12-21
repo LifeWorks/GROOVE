@@ -91,8 +91,8 @@ fn trial(
         if packet.len() != 40 {
             return Err("missing observables".into());
         }
-        for (sum, f) in total.iter_mut().zip(packet.chunks_exact(8)) {
-            *sum += f64::from_le_bytes(f.try_into().unwrap());
+        for (sum, f) in total.iter_mut().zip(packet.as_chunks::<8>().0) {
+            *sum += f64::from_le_bytes(*f);
         }
     }
     total[0] /= 240.;
