@@ -4219,3 +4219,16 @@ qsub -q "$Q" -v REVISION="$rev",POPULATION=1 rust/pbs/domain_coupled.pbs
 python3 -B rust/reports/9dw/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9du+9dv+9dw rust/pbs/archive_checks.pbs
 ```
+
+### Paired population statistics
+
+[9dx](reports/9dx/README.md) uses the prespecified ten-update comparison.
+The second submission repeats the contact controls. Choose an available
+queue for each job. Use PBS for the full statistical replay.
+
+```bash
+rev=a09ee0567b0c3cb330b5823f757330dc93313ad6
+qsub -q "$Q" -v REVISION="$rev",DYNAMIC=1 rust/pbs/domain_contact.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_contact.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dt+9dx rust/pbs/archive_checks.pbs
+```

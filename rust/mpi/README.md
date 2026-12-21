@@ -412,6 +412,11 @@ partner is also retrying. A failed round after 1,024 attempts cancels
 the batch. Repartitioned v4 restarts query the distributed ID index for
 the kind of each remote encounter partner.
 
+[P11 population samples](../reports/9dx/README.md) cover ten updates
+with one parent on three layouts and a changed-grid continuation.
+All 32 paired intervals passed the prespecified comparison. Multiple
+parents have separate deterministic placement tests.
+
 Channels 5 and 6 use the particle ID and zero-based rule index within
 the removal or parent list. Channel 9 uses those parent keys to place
 the child at creationRadius and retry outside the box. To assign IDs
