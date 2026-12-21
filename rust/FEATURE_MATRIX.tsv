@@ -106,11 +106,11 @@ src/io/write_transition.cpp	8159fc9	O03	verify	src/events.rs,src/transitions.rs	
 src/io/write_xyz.cpp	8159fc9	O04	partial	src/output.rs,src/output/system.rs,src/bin/nerdss-data/coordinates.rs	DOWNSTREAM.md
 src/io/write_xyz_assoc.cpp	8159fc9	O05	partial	src/cli.rs,src/output.rs,src/events.rs	tests/serial.rs
 src/io/write_xyz_assoc_cout.cpp	8159fc9	O05	partial	src/cli.rs,src/output.rs,src/events.rs	tests/serial.rs
-src/io_mpi/merge_outputs.cpp	8159fc9	P03	partial	src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
-src/io_mpi/print_complex_hist.cpp	8159fc9	P03	partial	src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
-src/io_mpi/write_all_species.cpp	8159fc9	P03	partial	src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
-src/io_mpi/write_output.cpp	8159fc9	P03	partial	src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
-src/io_mpi/write_pdb.cpp	8159fc9	P03	partial	src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
+src/io_mpi/merge_outputs.cpp	8159fc9	P03	partial	src/distributed/space/dynamics/output.rs,src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
+src/io_mpi/print_complex_hist.cpp	8159fc9	P03	partial	src/distributed/space/dynamics/output.rs,src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
+src/io_mpi/write_all_species.cpp	8159fc9	P03	partial	src/distributed/space/dynamics/output.rs,src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
+src/io_mpi/write_output.cpp	8159fc9	P03	partial	src/distributed/space/dynamics/output.rs,src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
+src/io_mpi/write_pdb.cpp	8159fc9	P03	partial	src/distributed/space/dynamics/output.rs,src/output/ranks.rs,src/bin/nerdss-data/join.rs,src/bin/nerdss-data/domains.rs	reports/9cv/EXCHANGE.md
 src/math/Faddeeva.cpp	8159fc9	M02	verify	src/math.rs,src/angles.rs,src/rigid.rs,src/pair.rs	tests/assembly.rs
 src/math/math_functions.cpp	8159fc9	M02	verify	src/math.rs,src/angles.rs,src/rigid.rs,src/pair.rs	tests/assembly.rs
 src/math/matrix_functions.cpp	8159fc9	M02	verify	src/math.rs,src/angles.rs,src/rigid.rs,src/pair.rs	tests/assembly.rs
