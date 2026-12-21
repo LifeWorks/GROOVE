@@ -9,14 +9,15 @@ from site_switch import cpp, rust, root, exchange
 fixture=Path("rust/tests/fixtures/fiber/competition")
 
 
-def run(axis, rate, seed):
-    d=root/f"{axis}-{rate}-{seed}"
+def run(axis, rate, gap, seed):
+    d=root/f"{axis}-{rate}-{gap}-{seed}"
     d.mkdir()
     for t in fixture.glob("*.mol"):
         shutil.copy(t,d)
     text=(fixture/"transfer.inp").read_text().replace("offRatekb = 10000000",f"offRatekb = {rate}")
     (d/"model.inp").write_text(text)
     points=(fixture/"transfer.txt").read_text().splitlines()
+    points=[line[:38]+f"{v:8.3f}"+line[46:] for line,v in zip(points,(-gap/2,gap/2,0))]
     if axis=="z":
         points=[line[:38]+line[46:54]+line[38:46] for line in points]
     (d/"coords").write_text("\n".join(points)+"\n")
@@ -53,13 +54,23 @@ def run(axis, rate, seed):
     xyz=first(lambda i:x[i]==y[i])
     rng=first(lambda i:(d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]==
               (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996])
-    return [old,new,xyz,rng,*exchange(d,seed,start,opts)]
+    changes=[]
+    prev=None
+    for i,c in enumerate(new):
+        if c!=".":
+            if prev is not None and c!=new[prev]:
+                assert i>prev+1
+                changes.append(abs(y[i][2]["xyz".index(axis)]-y[prev][2]["xyz".index(axis)]))
+            prev=i
+    if changes:
+        assert min(changes)>=gap-4-1e-6
+    return [old,new,xyz,rng,*exchange(d,seed,start,opts),len(changes),max(changes,default=0)]
 
 
 with (root/"transfer.tsv").open("w") as f:
     w=csv.writer(f,delimiter="\t",lineterminator="\n")
-    w.writerow("axis rate seed cpp rust xyz rng native from_cpp to_cpp".split())
-    for args in product("yz",("1e7","1e9"),(1,2,7,17,123,832)):
+    w.writerow("axis rate gap seed cpp rust xyz rng native from_cpp to_cpp switches shift".split())
+    for args in product("yz",("1e7","1e9"),(4,4.5,6),(1,2,7,17,123,832)):
         row=run(*args)
         print(*args,*row)
         w.writerow([*args,*row])
