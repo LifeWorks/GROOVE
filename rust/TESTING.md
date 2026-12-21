@@ -3549,3 +3549,11 @@ python3 -B rust/reports/9co/check.py
 Compare state_population.tsv from each job with the 9cn files
 state_population.tsv and corrected.tsv respectively. Compare peer.tsv with
 9co. The scripts check the archived results and require no cluster access.
+
+## Two-site population exchange
+
+Repeat both state_population jobs above at 8a03a61. Compare each fresh
+trajectory table with 9cn and state_exchange.tsv with the respective
+[9cp controls](reports/9cp/README.md). Run
+`python3 -B rust/reports/9cp/check.py` and
+`cargo test -j1 --locked --offline --test coupled dimer_release_orders`.

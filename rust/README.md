@@ -1798,3 +1798,8 @@ Removal precedes dissociation and birth. New bodies start switching on the
 following step. Use native restart files. Source-only runs use v18. A sink
 uses v24 to preserve free-molecule sampling order across dissociation.
 See the [reference differences](reports/9cn/README.md).
+
+The [serial bridge](reports/9cp/README.md) writes the state labels and
+the ordered free list for these two-site rules. A reduced live population
+requires RX1 for import. A legacy C++ file with only compacted slots
+cannot identify which particles survived. Keep the native checkpoint.
