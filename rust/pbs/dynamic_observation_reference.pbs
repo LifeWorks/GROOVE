@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N groove-edits-ref
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+src="$root/${EXCHANGE_JOB:-317146.bcm11}"
+echo "Source ${src##*/}"
+hostname
+python3 -V
+grep -Fxq 'exit=0' "$src/job.log"
+for app in cpp peer; do
+    grep -F "  $src/$app" "$src/job.log" |sha256sum -c -
+    cp "$src/$app" "$run"
+done
+git archive "$rev" rust/pbs/dynamic_observation_reference.{pbs,py} rust/tests/fixtures/pair/{A,R}.mol rust/tests/fixtures/turnover/{parent,bound_parent}.inp |tar -xf - -C "$run/source"
+cd "$run"
+find source -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
+sha256sum cpp peer >>manifest.sha256
+python3 -Bu source/rust/pbs/dynamic_observation_reference.py
+sha256sum --quiet -c manifest.sha256
+wc -l *.tsv
