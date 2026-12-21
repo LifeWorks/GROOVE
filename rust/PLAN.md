@@ -211,8 +211,11 @@ spectator binding, wall reflection and external exclusion (#175–177).
 a finite implicit surface and 24 fresh serial controls.
 [9em](reports/9em/README.md) verifies 216 serial imports, 72 returns,
 and the projection correction (#178). Preserve the historical reader
-differences under #9. Next allow ordered rate edits on these surfaces
-and test contacts that span an edit and a new species.
+differences under #9. [9en](reports/9en/README.md) covers 64 surface
+sequences with three rate edits and two additions. Retain the 14
+original differences under #179. Next check simultaneous near-surface
+contacts and binding on the plane and sphere, then rate edits on a
+single soluble type before the first addition.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

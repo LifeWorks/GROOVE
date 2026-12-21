@@ -4476,3 +4476,19 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9em rust/pbs/archive_che
 The focused test `spherical_dummy_can_retain_its_pre_projection_center_after_capture`
 uses the original step-3 text and binary stream from 317563. To repeat
 its negative controls without PBS, run the surface_add test command above.
+
+## Interleaved surface rate changes
+
+[9en](reports/9en/README.md) compares a reference and a separate build
+with the finite release limit for #179. The original exits 1 after
+writing all 64 rows. Require exactly 14 first-return differences at
+step 2, all for A already on the surface. The diagnostic must pass
+all 64 rows. The two Rust digest columns must match the original table.
+
+```bash
+rev=7d851e6bb72d017ce14f4f67a41b99363dfc667d
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_rates rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_rates,SURFACE_REFERENCE=1 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9en/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9en rust/pbs/archive_checks.pbs
+```

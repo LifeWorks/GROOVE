@@ -802,6 +802,31 @@ the matching model inputs, neighbor mode and stream. The
 [196 controls](reports/9ej/README.md) include an example where a
 stop followed by the original rate changes the next bond count.
 
+## Change rates for rods on a finite implicit surface
+
+Use the same complete expressions and rate pairs for models with at
+least two soluble rod types. Keep species additions in separate files.
+For example, between two additions, change a surface attachment by
+passing the following file as another `-a` argument.
+
+```text
+start reactions
+    A(m) + M(m) <-> A(m!1).M(m!1)
+    onRate3Dka = 0
+    offRatekb = 1000
+end reactions
+```
+
+A rate change keeps the current geometry and addition step. The next
+update uses the new rates. Zero capture still permits release of an
+attached rod. The earlier C++ formula can suppress release in this
+case ([#179](https://github.com/LifeWorks/GROOVE/issues/179)).
+For a pending encounter v40 preserves the previous rate table. After the
+first update the checkpoint returns to v10 or v11. For serial files keep
+BR1 for the encounter source and SA1 when the list contains new rods.
+The [five-file controls](reports/9en/README.md) include both immediate
+and deferred changes.
+
 ## Add bulk point species on restart
 
 For uncoupled single-site bulk point pairs in a reflecting box, put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
