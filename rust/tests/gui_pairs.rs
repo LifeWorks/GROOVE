@@ -966,3 +966,58 @@ fn observed_coupled_state_declared_before_its_pair_keeps_initial_copies() {
     );
     assert!(Model::load(dir.input()).is_err());
 }
+
+#[test]
+fn independent_switches_keep_counts_when_their_particles_are_removed() {
+    for style in ["events", "separate", "shared", "first"] {
+        let dir = points("state/switch");
+        let text = fs::read_to_string(dir.input()).unwrap();
+        let (head, _) = text.split_once("start reactions").unwrap();
+        dir.replace("B.mol", "countTransition = True", "countTransition = False");
+        let names = if style == "separate" {
+            ["changes", "lost"]
+        } else {
+            ["net", "net"]
+        };
+        let change = format!("B(s~U) -> B(s~P)\nrate=1e10\nobserveLabel={}\n", names[0]);
+        let mut loss = "B(s~P) -> NULL\nrate=1e10\n".to_owned();
+        if style != "events" {
+            loss.push_str(&format!("observeLabel={}\n", names[1]));
+        }
+        let rules = if style == "first" {
+            loss + &change
+        } else {
+            change + &loss
+        };
+        fs::write(
+            dir.input(),
+            format!("{head}start reactions\n{rules}end reactions\n"),
+        )
+        .unwrap();
+        let model = Model::load(dir.input()).unwrap();
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let out = dir.0.join("first");
+        sim.run_to(2, &out).unwrap();
+        assert_eq!(sim.population(), 0);
+        let rows = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+        let cells: Vec<_> = rows
+            .lines()
+            .rev()
+            .take(2)
+            .map(|r| r.split_once(',').unwrap().1)
+            .collect();
+        let expected = match style {
+            "events" => ["12", "12"],
+            "separate" => ["12,0", "12,12"],
+            "shared" => ["0", "12"],
+            "first" => ["12", "24"],
+            _ => unreachable!(),
+        };
+        assert_eq!(cells, expected, "{style}");
+        assert!(sim.snapshot().starts_with("NERDSS-RS 36 "));
+        let mut next = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        sim.step().unwrap();
+        next.step().unwrap();
+        assert_eq!(sim.snapshot(), next.snapshot());
+    }
+}

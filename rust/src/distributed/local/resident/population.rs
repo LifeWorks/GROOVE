@@ -161,7 +161,7 @@ impl Pool {
         rng: &mut Rng,
         center: impl FnMut(&Slot) -> Result<[f64; 3]>,
     ) -> Result<Update> {
-        Update::sample(
+        let mut update = Update::sample(
             m,
             &mut self.slots,
             self.next_id,
@@ -171,7 +171,13 @@ impl Pool {
                 slot.kind == pat.kind && pat.state.is_none_or(|s| s == slot.states[pat.site])
             },
             center,
-        )
+        )?;
+        // Keep identical sorted labels on all replicas, including changes
+        // that will be sampled on the surviving slots after the edit pass.
+        for (_, label, _, _) in m.rules.state_observations() {
+            update.observations.entry(label.to_owned()).or_default();
+        }
+        Ok(update)
     }
 
     // One worker samples the exact serial edit order, including any failed
@@ -320,7 +326,8 @@ impl Pool {
         };
         for (slot, skip) in self.slots.iter_mut().zip(&mut update.skip) {
             if !*skip {
-                *skip = m.change_state(slot.kind, &mut slot.states, rng);
+                *skip =
+                    m.counted_change(slot.kind, &mut slot.states, rng, &mut update.observations)?;
             }
         }
         let mut draws = if self.owners.is_some() {

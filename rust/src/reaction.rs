@@ -274,6 +274,15 @@ impl Rules {
         self.population_observations().next().is_some()
     }
 
+    // Independent birth and removal models can also observe a state
+    // transition without observing any population channel.
+    pub(crate) fn independent_variable_counts(&self) -> bool {
+        self.pair.is_none()
+            && (self.observes_population()
+                || ((!self.population_rows.is_empty() || self.parents.active())
+                    && self.state_observations().next().is_some()))
+    }
+
     fn add(
         &mut self,
         mut row: Reaction,

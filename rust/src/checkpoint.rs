@@ -396,7 +396,7 @@ impl<'a> Simulation<'a> {
                 }
                 body.push('\n');
             }
-            match (self.model.rules.observes_population(), ordered) {
+            match (self.model.rules.independent_variable_counts(), ordered) {
                 (true, true) => 37,
                 (true, false) => 36,
                 (false, true) => 12,
@@ -572,11 +572,13 @@ impl<'a> Simulation<'a> {
             other => other,
         };
         let population_counts = matches!(version, "NERDSS-RS 36" | "NERDSS-RS 37");
-        if population_counts != (model.rules.pair.is_none() && model.rules.observes_population()) {
+        if population_counts != model.rules.independent_variable_counts() {
             return Err("population observable checkpoint mismatch".into());
         }
         let counted = version == "NERDSS-RS 25";
-        if counted != model.rules.changes.iter().any(|c| c.observable.is_some()) {
+        if counted
+            != (!population_counts && model.rules.changes.iter().any(|c| c.observable.is_some()))
+        {
             return Err("state observable checkpoint mismatch".into());
         }
         let version = match version {
