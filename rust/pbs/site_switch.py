@@ -10,7 +10,7 @@ cpp = root/"cpp"
 rust = root/"cargo/debug/nerdss-rs"
 
 
-def exchange(d, seed, initial=(), options=()):
+def exchange(d, seed, initial=(), options=(), reference=cpp):
     """Compare a native split and both serial directions at iteration 3."""
     def simulate(where, log, cmd):
         with (where/(log+".log")).open("w") as f:
@@ -27,7 +27,7 @@ def exchange(d, seed, initial=(), options=()):
     back.mkdir()
     for name in ("restart.dat", "rng_state"):
         shutil.copy(d/"split"/name, back)
-    returned = simulate(back, "return", [cpp, "-r", "restart.dat", "-s", str(seed)])
+    returned = simulate(back, "return", [reference, "-r", "restart.dat", "-s", str(seed)])
 
     def suffix(folder, rng):
         with (folder/"copy_numbers_time.dat").open() as f:

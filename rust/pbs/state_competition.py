@@ -38,7 +38,8 @@ def run(shape, gate, mode, seed):
     start = ["-c", "coords"]
     opts = ["--serial-neighbors"]
     args = ["-f", "model.inp", "-s", str(seed), *start]
-    for name, cmd in (("cpp", [cpp, *args]), ("rust", [rust, *args, *opts, "--out", "rs"])):
+    reference = cpp if shape == "box" else root / "sphere"
+    for name, cmd in (("cpp", [reference, *args]), ("rust", [rust, *args, *opts, "--out", "rs"])):
         with (d / (name + ".log")).open("w") as out:
             if subprocess.run(cmd, cwd=d, stdout=out, stderr=out, timeout=45).returncode:
                 return [name + "-failed"] + ["-"] * 8
@@ -58,14 +59,17 @@ def run(shape, gate, mode, seed):
                 (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]), "-")
     trace = "".join({("0","0"): ".", ("1","0"): "C", ("0","1"): "B"}[tuple(v[-2:])] for v in values)
     return ["ok", int(labels == header), first_difference(counts, values), first_difference(xyz, positions),
-            rng, *exchange(d, seed, start, opts), trace]
+            rng, *exchange(d, seed, start, opts, reference), trace]
 
 
 with (root / "state_competition.tsv").open("w") as table:
     writer = csv.writer(table, delimiter="\t", lineterminator="\n")
     writer.writerow("shape gate mode seed run labels counts xyz rng native from_cpp to_cpp partners".split())
+    passed = 0
     for key in product(("box", "sphere", "wall"), ("UU", "UP", "PU", "PP"), ("held", "cycle"), (17, 123)):
         row = run(*key)
         print(*key, *row)
         writer.writerow([*key, *row])
         table.flush()
+        passed += row[:8] == ["ok", 1, "-", "-", "-", 1, 1, 1]
+    assert passed == 48, passed
