@@ -8,9 +8,10 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Current execution order
 
-[9ct](reports/9ct/README.md) reruns the P7–P11 point controls together
-with the P0–P6 regressions on f39e5a9. It adds GUI export and rotation checks
-after the [9cs rollback correction](reports/9cs/README.md). Check [current coverage](FEATURE_MATRIX.md)
+[9cu](reports/9cu/README.md) reruns the P7–P11 point controls together
+with the P0–P6 regressions on 5a6f546. It verifies PSF titles and 92 packaged
+continuations after the [GUI checks](reports/9ct/README.md) and the
+[rollback correction](reports/9cs/README.md). Check [current coverage](FEATURE_MATRIX.md)
 and the [resume record](STATUS.md) before extending a model. Retain
 the C++ defaults until the production review and release approval.
 

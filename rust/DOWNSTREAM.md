@@ -173,3 +173,18 @@ has a completed C++ comparison. The implicit-first case checks file generation
 only. The Octave job checks rotations against the same Rust source as the
 package. Other GUI forms, graphics, notebooks and MATLAB itself remain
 outside this test. See [reproduction](TESTING.md#candidate-f39e5a9).
+
+## PSF title count and segment checks
+
+Starting at 5a6f546, the writer derives NTITLE from the three emitted
+remarks. The original two-row declaration in C++ is retained in the
+historical fixtures. A PSF describes the particles at the **start**
+of each output segment. Pair it with initial_crds.xyz for that segment.
+A restarted run can already contain bonds absent in the original frame.
+
+[The comparison](reports/9cu/psf.tsv) reads 368 segment files in order,
+using the declared title length to locate the atom and bond records.
+It checks the atom order and names against each segment's XYZ file and
+compares every byte with the previous package except the title count.
+The [downstream runs](reports/9cu/downstream.tsv) also verify the joins
+and final PDB frames for all 23 primary models and four seeds each.

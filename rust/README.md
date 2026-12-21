@@ -1,6 +1,6 @@
 # Native NERDSS in Rust
 
-The [f39e5a9 regression](reports/9ct/README.md) covers serial, Rayon,
+The [5a6f546 regression](reports/9cu/README.md) covers serial, Rayon,
 deterministic MPI and hybrid execution. Start with the [feature matrix](FEATURE_MATRIX.md)
 and [checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
 known differences. The [execution plan](PLAN.md#current-execution-order)
@@ -23,14 +23,14 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 
 ## Local release archives
 
-See the [current package results](reports/9ct/README.md) and the earlier
+See the [current package results](reports/9cu/README.md) and the earlier
 [upgrade test](reports/8c938223ce1d/README.md). Compare both queues and
 set Q to the one with more available CPU slots before each submission.
 
 Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
 
 ```bash
-rev=$(git rev-parse f39e5a9)
+rev=$(git rev-parse 5a6f546)
 qsub -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1 rust/pbs/package.pbs
 qsub -q "$Q" -v REVISION="$rev" rust/pbs/thread_package.pbs
 ```

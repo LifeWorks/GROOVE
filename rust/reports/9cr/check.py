@@ -55,26 +55,28 @@ if "physics_controls" in run.jobs:
             assert (d/table).read_bytes() == (physics/table).read_bytes(), key
     print("69 named physics controls and 48 initial placements")
 if "consumers" in run.jobs:
-    gui = rows(here/"gui.tsv")
+    consumers = reports/"9ct"
+    gui = rows(consumers/"gui.tsv")
     assert [(r["case"],r["molecules"],r["step"],r["pdb_atoms"],r["split"]) for r in gui] == [
         ("box","12","10","24","same"), ("sphere","12","10","24","same"),
         ("first","12","-","-","export-only")]
-    comparisons = rows(here/"comparison.tsv")
+    comparisons = rows(consumers/"comparison.tsv")
     assert [r["file"] for r in comparisons] == [
         "transition_matrix_time.dat", "copy_numbers_time.dat", "trajectory.xyz"]
     for r, size, repeat in zip(comparisons, [159, 12, 286], [53, 1, 26]):
         assert r["case"] == "box" and r["identical_before_repeat"] == "1"
         assert int(r["rust_lines"]) == size and int(r["cpp_lines"]) == size + repeat
         assert int(r["duplicate_rows"]) == repeat
-    rotation, = rows(here/"rotation.tsv")
+    rotation, = rows(consumers/"rotation.tsv")
     assert rotation["vectors"] == "375" and 0 <= float(rotation["max_absolute_error"]) < 1e-12
     if pbs:
         d = pbs/(run.jobs["consumers"]+".bcm11")
         log = (d/"job.log").read_text().splitlines()
         assert "Testing "+revision in log and log[-1]=="exit=0"
-        assert "Driver 4d65041f3c78afa4a18e577e90f8c16650237e17" in log
+        driver = "4d65041f3c78afa4a18e577e90f8c16650237e17" if run.stage == "9ct" else revision
+        assert "Driver "+driver in log
         for table in ("gui.tsv","comparison.tsv","rotation.tsv"):
-            assert (d/table).read_bytes() == (here/table).read_bytes()
+            assert (d/table).read_bytes() == (consumers/table).read_bytes()
         for r in comparisons:
             name = r["file"]
             data = (d/"box/full"/name).read_bytes()
@@ -84,6 +86,11 @@ if "consumers" in run.jobs:
             for name in ("restart.rsdat","final_coords.xyz"):
                 assert (d/case/"full"/name).read_bytes() == (d/case/"suffix"/name).read_bytes()
     print("Two GUI continuations, template ordering, three box reference files and 375 vectors")
+if "downstream" in run.jobs:
+    cmd = [sys.executable, "-B", here/"outputs.py"]
+    if pbs:
+        cmd.append(pbs)
+    subprocess.run(cmd, check=True)
 if not pbs:
     sys.exit()
 root = {r["test"]: pbs/(r["job"]+".bcm11") for r in jobs}

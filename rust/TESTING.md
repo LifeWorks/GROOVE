@@ -3635,3 +3635,29 @@ solver commit, the serial reference, Xvfb, Tk, NumPy and GNU Octave.
 Substitute fresh successful job IDs if rebuilding. The GUI exports are
 run directly from a separate directory. Compare full and split native
 states, exact repeated C++ output in the box, and all 375 rotated vectors.
+
+## Candidate 5a6f546
+
+The [9cu report](reports/9cu/README.md) records the PSF fix and the
+same-version regression. Use the same workloads as
+[9ct](#candidate-f39e5a9) with both REVISION and DRIVER set to the full
+5a6f546 commit and PACKAGE_JOB set to 316854.bcm11.
+
+```bash
+cargo test --locked --offline -j1 --test serial cpp_ -- --test-threads=1
+python3 -B rust/reports/9cr/check.py --stage 9cu target/pbs
+python3 -B rust/reports/9cr/inventory.py --stage 9cu target/pbs
+python3 -B rust/tools/feature_matrix.py --check
+```
+
+Omit target/pbs for the archived comparisons alone. To repeat the
+200-step runs, select the queue with more available CPU slots before
+each submission. Wait for the first job to finish successfully and
+replace LONG_JOB with its ID. BEFORE_JOB must refer to the same set
+of runs from the previous package with the two-row declaration.
+Use the downstream driver at dc19810 or later.
+
+```bash
+qsub -q "$Q" -v SERIAL_PACKAGE=316854.bcm11 rust/pbs/continuation.pbs
+qsub -q "$Q" -v LONG_JOB=316874.bcm11,BEFORE_JOB=316853.bcm11 rust/pbs/downstream.pbs
+```

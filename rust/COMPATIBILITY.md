@@ -6,12 +6,16 @@ The two implementations can run side by side in separate output directories.
 To resume an interrupted migration, use the checkout's `rust/STATUS.md`
 and `rust/PLAN.md`.
 
-The [f39e5a9 regression](reports/9ct/README.md) covers 471 tests and
+The [5a6f546 regression](reports/9cu/README.md) covers 471 tests and
 41 table comparisons, the primary and secondary input suites, both
 offline packages and a two-node scaling run. [P7–P11](PLAN.md#distributed-mpi-acceptance-criteria)
 apply to a defined point-model scope. The distributed option uses
 statistical comparisons and sharded restart files. Deterministic MPI
 continues to use the serial decision order.
+
+The [PSF writer](src/topology.rs) now declares all three title rows.
+The original C++ writer declares two. In the [segment comparisons](reports/9cu/psf.tsv)
+the remaining bytes are unchanged for all 368 files.
 
 The [GUI export tests](DOWNSTREAM.md#gui-and-rotation-checks) cover
 free motion in boxes and spheres. With no reactions, contact settings
