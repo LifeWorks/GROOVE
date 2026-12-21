@@ -147,7 +147,7 @@ def table(name, header, data):
 
 
 for case in ("selectors", "all", "source", "sink", "switch", "bind", "macro", "coupled", "child"):
-    folder = base / case
+    folder = base / ("model-" + case)
     folder.mkdir()
     os.chdir(folder)
     events.clear()
