@@ -1123,7 +1123,11 @@ impl Model {
             if !create && !null(right) {
                 continue;
             }
-            if templates.len() != 1 || templates[0].transitions.is_some() || !labels.is_empty() {
+            if templates.len() != 1
+                || templates[0].sites.len() != 2
+                || templates[0].transitions.is_some()
+                || !labels.is_empty()
+            {
                 return Err("two-site population changes require one type without transition tables or release coupling".into());
             }
             let t = &templates[0];
@@ -1667,10 +1671,9 @@ impl Model {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         } else if let Some((limit, scale)) = geometry {
             let mut labels = BTreeMap::new();
-            let population = if templates.iter().all(|t| t.sites.len() == 2)
-                && templates
-                    .iter()
-                    .any(|t| t.sites.iter().any(|s| !s.states.is_empty()))
+            let population = if templates
+                .iter()
+                .any(|t| t.sites.iter().any(|s| !s.states.is_empty()))
             {
                 Self::body_switches(&mut doc.reactions, &templates, dt, volume, &mut labels)?
             } else if templates.len() == 1

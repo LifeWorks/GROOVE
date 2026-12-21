@@ -1,4 +1,6 @@
 mod common;
+#[path = "coupled/wide_states.rs"]
+mod wide_states;
 use common::Temp;
 use nerdss_rs::{Model, Simulation};
 use std::{fs, path::Path};

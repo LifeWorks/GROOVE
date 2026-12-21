@@ -78,7 +78,7 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
             .map_err(|e| format!("reaction line {line}: {e}"))?;
         p.converts = switch;
         if !p.can_bind()
-            || p.rates[0].required != [Default::default(); 2]
+            || !p.rates[0].unconditional()
             || products.iter().any(|q| q.matches(p.kinds, p.sites))
         {
             return Err("expected distinct active explicit surface reactions".into());

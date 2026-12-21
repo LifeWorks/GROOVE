@@ -186,7 +186,7 @@ impl Model {
                     || (!self.state_plane()
                         && t.sites.iter().any(|s| {
                             !s.states.is_empty()
-                                && (!(self.fixed_two_site_bulk() || two_site_population)
+                                && (!(self.fixed_two_site_bulk() || bulk)
                                     || s.states.iter().any(|v| v.len() != 1 || !v.is_ascii()))
                         }))
             })

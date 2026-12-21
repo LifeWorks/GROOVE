@@ -1025,22 +1025,17 @@ impl Simulation<'_> {
         if !trial.model.rules.changes.is_empty() {
             // New bodies have already taken their placement step (#104).
             for i in 0..existing {
-                let p = &trial.particles[i];
-                if dissociated.contains(&p.id) {
+                let p = &mut trial.particles[i];
+                let particle = p.id;
+                if dissociated.contains(&particle) {
                     continue;
                 }
-                let free = [0, 1].map(|site| {
-                    trial
-                        .partner(Endpoint {
-                            particle: p.id,
-                            site,
-                        })
-                        .is_none()
-                });
-                let p = &mut trial.particles[i];
+                let complexes = &trial.complexes;
                 if trial
                     .model
-                    .change_free_state(p.kind, &mut p.states, &mut trial.rng, |s| free[s])
+                    .change_free_state(p.kind, &mut p.states, &mut trial.rng, |site| {
+                        complexes.partner(Endpoint { particle, site }).is_none()
+                    })
                 {
                     visited[i] = true;
                 }

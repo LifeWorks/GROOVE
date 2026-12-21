@@ -50,6 +50,10 @@ pub(crate) struct Complexes {
 }
 
 impl Complexes {
+    pub(crate) fn partner(&self, endpoint: Endpoint) -> Option<Endpoint> {
+        self.partners.get(&endpoint).copied()
+    }
+
     pub fn owner(&self, id: ParticleId) -> ComplexId {
         self.owners
             .get(&id)
@@ -208,7 +212,7 @@ impl Simulation<'_> {
     }
     /// Return the reciprocal partner, if any.
     pub fn partner(&self, endpoint: Endpoint) -> Option<Endpoint> {
-        self.complexes.partners.get(&endpoint).copied()
+        self.complexes.partner(endpoint)
     }
     /// Atomically replace all fixed constraints at the current geometry.
     /// An empty set detaches all components. This does not consume randomness.

@@ -69,27 +69,44 @@ pub(crate) struct Rate {
     pub close: f64,
 }
 
+impl Rate {
+    fn unconditional(&self) -> bool {
+        self.required.iter().all(|c| c.checked == 0)
+    }
+}
+
 /// Bits are indexed by template site. Unmentioned sites are unconstrained.
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[derive(Debug, Default, Eq, PartialEq)]
 struct Condition {
     checked: u64,
     occupied: u64,
-    // Two-site bodies have at most one auxiliary site per endpoint.
-    state: Option<(usize, usize)>,
+    // Sorted by site so equivalent requirements compare equal even if
+    // the input lists them in a different order. Rate keeps the file order.
+    states: Vec<(usize, usize)>,
 }
 
 impl Condition {
-    fn overlaps(self, other: Self) -> bool {
+    fn state(&self, site: usize) -> Option<usize> {
+        self.states.iter().find(|(i, _)| *i == site).map(|v| v.1)
+    }
+
+    fn overlaps(&self, other: &Self) -> bool {
         (self.occupied ^ other.occupied) & self.checked & other.checked == 0
-            && !matches!((self.state,other.state),(Some((i,x)),Some((j,y))) if i==j && x!=y)
+            && self
+                .states
+                .iter()
+                .all(|&(i, x)| other.state(i).is_none_or(|y| y == x))
     }
 
-    fn state_matches(self, sim: &Simulation<'_>, endpoint: crate::Endpoint) -> bool {
-        self.state
-            .is_none_or(|(i, state)| sim.particles[sim.slot(endpoint.particle)].states[i] == state)
+    fn state_matches(&self, sim: &Simulation<'_>, endpoint: crate::Endpoint) -> bool {
+        if self.states.is_empty() {
+            return true;
+        }
+        let current = &sim.particles[sim.slot(endpoint.particle)].states;
+        self.states.iter().all(|&(i, state)| current[i] == state)
     }
 
-    fn matches(self, sim: &Simulation<'_>, mut endpoint: crate::Endpoint) -> bool {
+    fn matches(&self, sim: &Simulation<'_>, mut endpoint: crate::Endpoint) -> bool {
         if !self.state_matches(sim, endpoint) {
             return false;
         }
@@ -137,11 +154,11 @@ fn parse_end(
         } else {
             let id = site.strip_suffix("!*").unwrap_or(site);
             let aux = Pattern::parse(&format!("{name}({id})"), templates)?;
-            if aux.site >= 64 || (aux.state.is_some() && templates[aux.kind].sites.len() != 2) {
+            if aux.site >= 64 {
                 return Err("invalid auxiliary site".into());
             }
             if let Some(state) = aux.state {
-                other.state = Some((aux.site, state));
+                other.states.push((aux.site, state));
             }
             let bit = 1 << aux.site;
             if other.checked & bit != 0 {
@@ -155,12 +172,8 @@ fn parse_end(
         }
     }
     let (p, label) = target.ok_or("missing active site")?;
-    if (p.state.is_some()
-        && templates[p.kind].sites.len() != 2
-        && !(p.state == Some(0) && templates[p.kind].planar))
-        || p.site >= 64
-        || other.checked & (1 << p.site) != 0
-    {
+    other.states.sort_unstable();
+    if p.site >= 64 || other.checked & (1 << p.site) != 0 {
         return Err("invalid auxiliary site".into());
     }
     Ok((p, other, label, order))
@@ -205,7 +218,15 @@ impl Product {
         let (c, d) = product.split_once('.').ok_or("expected a bound pair")?;
         let (x, req1, label1, order1) = parse_end(a, c, templates)?;
         let (y, req2, label2, order2) = parse_end(b, d, templates)?;
-        for pat in [x, y] {
+        for (pat, condition) in [(x, &req1), (y, &req2)] {
+            let t = &templates[pat.kind];
+            if local
+                && t.sites.len() != 2
+                && (!condition.states.is_empty()
+                    || pat.state.is_some() && !(pat.state == Some(0) && t.planar))
+            {
+                return Err("unexpected state constraint on surface template".into());
+            }
             if !local
                 && !templates[pat.kind].sites[pat.site].states.is_empty()
                 && pat.state.is_none()
@@ -236,6 +257,9 @@ impl Product {
             return Err("auxiliary occupancy requires bulk templates".into());
         }
         let symmetric = sites[0] == sites[1] && kinds[0] == kinds[1];
+        if symmetric && states[0] != states[1] {
+            return Err("identical binding sites require matching active states".into());
+        }
         if symmetric && !wide && !local {
             return Err("expected complementary site indices".into());
         }
@@ -271,7 +295,7 @@ impl Product {
             Some(
                 prior
                     .iter()
-                    .find(|p| p.matches(kinds, sites))
+                    .find(|p| p.matches_states(kinds, sites, states))
                     .ok_or("rate-only variant needs an earlier product geometry")?,
             )
         } else {
@@ -506,8 +530,7 @@ impl Product {
                 && (self.off - next.off).abs() <= self.off * 0.01);
         // The serial product keeps the first geometry. A final zero-rate
         // default can never select an orientation of its own.
-        let fallback =
-            allow_fallback && rate.on == 0. && rate.required == [Condition::default(); 2];
+        let fallback = allow_fallback && rate.on == 0. && rate.unconditional();
         let inactive_adapter = fallback
             && self.kinds == [1, 2]
             && self.rates.len() == 1
@@ -528,14 +551,15 @@ impl Product {
         {
             return Err("inconsistent geometry for one product".into());
         }
-        let [a, b] = rate.required;
+        let [a, b] = rate.required.each_ref();
         let symmetric = self.symmetric();
         for prev in &self.rates {
-            let overlaps = |[x, y]: [Condition; 2]| {
+            let overlaps = |[x, y]: [&Condition; 2]| {
                 prev.required[0].overlaps(x) && prev.required[1].overlaps(y)
             };
             let overlap = overlaps([a, b]) || (symmetric && overlaps([b, a]));
-            let duplicate = prev.required == [a, b] || (symmetric && prev.required == [b, a]);
+            let duplicate =
+                prev.required == rate.required || (symmetric && prev.required.each_ref() == [b, a]);
             if duplicate
                 || (!fallback && overlap && (prev.on != rate.on || prev.close != rate.close))
             {
@@ -574,7 +598,7 @@ impl Product {
                         (
                             site,
                             rate.required[i].occupied & (1 << site) != 0,
-                            rate.required[i].state.map(|(_, s)| s),
+                            rate.required[i].state(site),
                         )
                     })
                     .collect()
@@ -584,9 +608,7 @@ impl Product {
     }
 
     pub(crate) fn conditional(&self) -> bool {
-        self.rates
-            .iter()
-            .any(|rate| rate.required.iter().any(|c| c.checked != 0))
+        self.rates.iter().any(|rate| !rate.unconditional())
     }
 
     pub(crate) fn prior_two_site_on(
@@ -602,7 +624,7 @@ impl Product {
         self.rates.iter().find_map(|rate| {
             (0..2)
                 .all(|i| {
-                    let c = rate.required[i];
+                    let c = &rate.required[i];
                     c.state_matches(sim, ordered[i])
                         && (c.checked == 0 || (c.occupied != 0) == occupied[i])
                 })
@@ -625,10 +647,21 @@ impl Product {
         let [a, b] = self.order(sim, key);
         let symmetric = self.symmetric();
         self.rates.iter().find(|r| {
-            let [x, y] = r.required;
+            let [x, y] = &r.required;
             (x.matches(sim, a) && y.matches(sim, b))
                 || (symmetric && x.matches(sim, b) && y.matches(sim, a))
         })
+    }
+    fn matches_states(
+        &self,
+        kinds: [usize; 2],
+        sites: [usize; 2],
+        mut states: [Option<usize>; 2],
+    ) -> bool {
+        if self.sites != sites || self.kinds != kinds {
+            states.reverse();
+        }
+        self.matches(kinds, sites) && self.states == states
     }
     fn matches(&self, kinds: [usize; 2], sites: [usize; 2]) -> bool {
         (self.kinds == kinds && self.sites == sites)
@@ -669,7 +702,7 @@ fn validate_adapter(
     let occupied = 1 << anchor.sites[0];
     let gate = Condition {
         checked: occupied,
-        state: None,
+        states: Vec::new(),
         occupied,
     };
     let mut targets = 0u64;
@@ -680,10 +713,11 @@ fn validate_adapter(
                 .replace(p.sites[0])
                 .is_some_and(|prev| prev != p.sites[0])
             || p.rates.len() != 2
-            || p.rates[0].required != [gate, Condition::default()]
+            || p.rates[0].required[0] != gate
+            || p.rates[0].required[1] != Condition::default()
             || p.rates[0].on == 0.
             || p.rates[1].on != 0.
-            || p.rates[1].required != [Condition::default(); 2]
+            || !p.rates[1].unconditional()
         {
             return Err("adapter requires an occupied anchor and an inactive fallback".into());
         }
@@ -711,13 +745,13 @@ fn validate_legs(
         }
         let empty = Condition {
             checked: targets,
-            state: None,
+            states: Vec::new(),
             occupied: 0,
         };
-        if p.rates[0].required != [empty; 2]
+        if p.rates[0].required.iter().any(|c| *c != empty)
             || p.rates.len() != if p.symmetric() { 4 } else { 7 }
             || p.rates.iter().skip(1).any(|rate| {
-                let [a, b] = rate.required;
+                let [a, b] = rate.required.each_ref();
                 let combined = a.occupied | b.occupied;
                 combined.count_ones() != 1
                     || combined & targets == 0
@@ -895,7 +929,7 @@ impl Assembly {
                     || p.angles != anchor.angles
                     || p.rates.len() != 1
                     || !p.can_bind()
-                    || p.rates[0].required != [Condition::default(); 2]
+                    || !p.rates[0].unconditional()
                     || p.observable.is_some()
                     || p.radius != anchor.radius
                     || p.surface_length != anchor.surface_length
@@ -1002,14 +1036,14 @@ impl Assembly {
                     != 5 + 2 * usize::from(axial.is_some()) + 10 * usize::from(extended)
                     || distinct.count_ones() != 4
                     || [anchor.sites[0], pair.sites[0]].contains(&bridge.sites[1])
-                    || symmetric.rates[0].required != [Condition::default(); 2]
+                    || !symmetric.rates[0].unconditional()
                     || gated.rates.len() != 2
                     || gated.rates[1].on != 0.
-                    || gated.rates[1].required != [Condition::default(); 2]
+                    || !gated.rates[1].unconditional()
                     || (0..2).any(|i| {
                         gated.rates[0].required[i]
                             != Condition {
-                                state: None,
+                                states: Vec::new(),
                                 occupied,
                                 checked: occupied | 1 << gated.sites[1 - i],
                             }
@@ -1092,7 +1126,7 @@ impl Assembly {
             let p = Product::compile(row, t, dt, true, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             if p.kinds != [1, usize::from(!products.is_empty())]
-                || p.rates[0].required != [Condition::default(); 2]
+                || !p.rates[0].unconditional()
                 || p.radius >= size[0]
                 || used[p.sites[0]]
                 || (p.kinds[1] == 1 && used[p.sites[1]])
@@ -1174,7 +1208,7 @@ impl Assembly {
             let p = Product::compile(row, t, dt, true, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             if p.kinds[0] == 0
-                || p.rates[0].required != [Condition::default(); 2]
+                || !p.rates[0].unconditional()
                 || products.iter().any(|other| other.matches(p.kinds, p.sites))
             {
                 return Err("duplicate or conditional two-source product".into());
@@ -1310,15 +1344,12 @@ impl Assembly {
             if t.planar
                 || t.mass <= 0.
                 || !(2..=64).contains(&t.sites.len())
-                || t.sites.iter().any(|s| {
-                    (!s.states.is_empty() && t.sites.len() != 2)
-                        || (t.sites.len() == 2 && s.offset == [0.; 3])
-                })
+                || (t.sites.len() == 2 && t.sites.iter().any(|s| s.offset == [0.; 3]))
                 || t.d[0] <= 0.
                 || t.d != [t.d[0]; 3]
                 || t.dr != [t.dr[0]; 3]
             {
-                return Err("expected isotropic 3D bodies with 2 to 64 sites and states only on two-site bodies".into());
+                return Err("expected isotropic 3D bodies with 2 to 64 sites".into());
             }
             if t.sites.len() > 2 {
                 crate::angles::validate_pose(
@@ -1373,14 +1404,10 @@ impl Assembly {
             }
             radius = radius.max(product.radius);
             loop_cutoff = loop_cutoff.max(product.loop_cutoff);
-            if let Some(p) = products.iter_mut().find(|p| {
-                let reversed = p.sites != product.sites || p.kinds != product.kinds;
-                let mut states = product.states;
-                if reversed {
-                    states.reverse();
-                }
-                p.matches(product.kinds, product.sites) && p.states == states
-            }) {
+            if let Some(p) = products
+                .iter_mut()
+                .find(|p| p.matches_states(product.kinds, product.sites, product.states))
+            {
                 if p.switch_on_release.is_some() || product.switch_on_release.is_some() {
                     return Err("coupled products require one binding rule per state".into());
                 }
@@ -1514,7 +1541,7 @@ mod tests {
             assert_eq!(p.loop_cutoff, 5.);
             let symmetric = p.symmetric();
             for r in &mut p.rates {
-                let [x, y] = r.required.map(|c| c.occupied != 0);
+                let [x, y] = r.required.each_ref().map(|c| c.occupied != 0);
                 r.on = match (x, y) {
                     (false, false) => 1.,
                     (true, false) if !symmetric => 2.,
