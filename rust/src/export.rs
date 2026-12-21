@@ -42,6 +42,9 @@ impl Simulation<'_> {
 
     pub(crate) fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
+        if m.rules.parents.active() {
+            return Err("independent parent creation requires a native restart".into());
+        }
         if !m.uses_assembly() && m.records_transitions() {
             return Err("non-assembly transition tables require a native restart".into());
         }

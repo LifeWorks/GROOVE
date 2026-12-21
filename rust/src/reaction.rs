@@ -50,6 +50,9 @@ pub(crate) struct Rules {
     pub body_birth: Option<[usize; 2]>,
     pub body_sink: Option<[Option<usize>; 2]>,
     pub pair: Option<PairRules>,
+    // Parent-dependent births do not require a contact channel. Their
+    // positions depend on the parent's pre-motion center.
+    pub parents: PopulationRules,
     pub sources: Vec<(Pattern, f64)>,
     pub removal: Vec<(Pattern, f64)>,
     pub changes: Vec<StateChange>,
@@ -201,6 +204,20 @@ impl Rules {
         Ok(rules)
     }
     fn add(&mut self, row: Reaction, templates: &[Template], dt: f64, volume: f64) -> Result<()> {
+        if let Some((left, right)) = row.expression.split_once("->") {
+            if right.contains('+') && !left.contains(['<', '!', '.', '+']) {
+                if templates.iter().any(|t| {
+                    t.sites.len() != 1
+                        || t.sites[0].offset != [0.; 3]
+                        || t.planar
+                        || t.fiber
+                        || t.implicit
+                }) {
+                    return Err("parent creation requires centered bulk points".into());
+                }
+                return self.parents.add(&row, templates, dt);
+            }
+        }
         let expr = row.expression;
         if expr.contains(['+', '!', '.', '<']) {
             return Err(format!("unsupported reaction {expr}"));

@@ -202,6 +202,9 @@ impl<'a> Simulation<'a> {
         Self::import_text(model, &read(path)?, rng)
     }
     fn import_text(model: &'a Model, text: &str, rng: Rng) -> Result<Self> {
+        if model.rules.parents.active() {
+            return Err("independent parent creation requires a native restart".into());
+        }
         if !model.uses_assembly() && model.records_transitions() {
             return Err("non-assembly transition tables require a native restart".into());
         }

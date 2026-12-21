@@ -103,6 +103,9 @@ impl Complexes {
             if model.independent_plane() {
                 return Err("independent planar points cannot carry fixed links".into());
             }
+            if model.rules.parents.active() {
+                return Err("independent parent creation requires unlinked particles".into());
+            }
             if model.uses_dynamic_pairs() {
                 graph.dynamic_bonds.push((a.min(b), a.max(b)));
             }

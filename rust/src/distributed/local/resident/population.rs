@@ -17,7 +17,48 @@ pub(super) struct Pool {
 }
 
 pub(super) fn variable(m: &Model) -> bool {
-    !m.rules.sources.is_empty() || !m.rules.removal.is_empty()
+    !m.rules.sources.is_empty() || !m.rules.removal.is_empty() || m.rules.parents.active()
+}
+
+// Every replica selects the same parent in slot order. Only its current
+// owner has the center required by the placement and boundary retries.
+fn parent_center(
+    id: ParticleId,
+    owned: &[Particle],
+    step: u64,
+    team: &mut dyn super::Exchange,
+) -> Result<[f64; 3]> {
+    let mut msg = b"NRPC\x01".to_vec();
+    put(&mut msg, step);
+    put(&mut msg, id.0);
+    let header = msg.len();
+    if let Ok(i) = owned.binary_search_by_key(&id, |p| p.id) {
+        for x in owned[i].center {
+            put(&mut msg, x.to_bits());
+        }
+    }
+    super::seal(&mut msg);
+    let reports = team.gather(&msg)?;
+    if reports.len() != team.size() {
+        return Err("missing parent center response".into());
+    }
+    let mut origin = None;
+    for report in reports {
+        let mut body = super::checked(&report)?
+            .strip_prefix(&msg[..header])
+            .ok_or("ranks disagree on selected parent")?;
+        if body.is_empty() {
+            continue;
+        }
+        let mut center = [0.; 3];
+        for x in &mut center {
+            *x = f64::from_bits(take(&mut body)?);
+        }
+        if !body.is_empty() || origin.replace(center).is_some() {
+            return Err("expected one parent center".into());
+        }
+    }
+    origin.ok_or_else(|| "missing parent owner".into())
 }
 
 pub(super) fn encode(s: &Simulation<'_>, data: &mut Vec<u8>) -> Result<()> {
@@ -111,7 +152,12 @@ impl Pool {
         })
     }
 
-    fn sample(&mut self, m: &Model, rng: &mut Rng) -> Result<Update> {
+    fn sample(
+        &mut self,
+        m: &Model,
+        rng: &mut Rng,
+        center: impl FnMut(&Slot) -> Result<[f64; 3]>,
+    ) -> Result<Update> {
         Update::sample(
             m,
             &mut self.slots,
@@ -121,6 +167,7 @@ impl Pool {
             |slot, pat| {
                 slot.kind == pat.kind && pat.state.is_none_or(|s| s == slot.states[pat.site])
             },
+            center,
         )
     }
 
@@ -148,7 +195,7 @@ impl Pool {
         let mut msg = Vec::new();
         if team.rank() == root {
             let mut stream = rng.clone();
-            let update = self.sample(m, &mut stream)?;
+            let update = self.sample(m, &mut stream, |_| Err("missing parent exchange".into()))?;
             msg = header.clone();
             put(&mut msg, stream.next as u64);
             for word in stream.words {
@@ -248,11 +295,14 @@ impl Pool {
         rank: usize,
         mut block_team: Option<(u64, &mut dyn super::Exchange)>,
     ) -> Result<()> {
-        let mut update = if self.owners.is_some() {
+        let mut update = if self.owners.is_some() && !m.rules.parents.active() {
             let (step, team) = block_team.as_mut().ok_or("missing edit exchange")?;
             self.shared_edits(m, rng, *step, *team)?
         } else {
-            self.sample(m, rng)?
+            self.sample(m, rng, |slot| {
+                let (step, team) = block_team.as_mut().ok_or("missing parent exchange")?;
+                parent_center(slot.id, owned, *step, *team)
+            })?
         };
         for (slot, skip) in self.slots.iter_mut().zip(&mut update.skip) {
             if !*skip {

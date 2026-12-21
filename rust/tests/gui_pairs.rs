@@ -235,3 +235,64 @@ fn duplicate_and_unresolved_labels_remain_errors() {
     );
     assert!(Model::load(dir.input()).is_err());
 }
+
+#[test]
+fn standalone_parent_creation_follows_the_observed_birth_sequence() {
+    let dir = points("parent");
+    let model = Model::load(dir.input()).unwrap();
+    assert!(!model.uses_dynamic_pairs());
+    let mut trial = Simulation::new(&model, 207).unwrap();
+    let initial = trial.particle_centers().collect::<Vec<_>>();
+    let saved = dir.0.join("saved");
+    let mut resumed = None::<Simulation>;
+    // Unmodified serial GUI reference. The first birth uses the fourth A.
+    for (step, count) in [17, 17, 18, 20, 20, 20, 23, 24, 26, 29]
+        .into_iter()
+        .enumerate()
+    {
+        trial.step().unwrap();
+        assert_eq!(trial.population(), count, "step {}", step + 1);
+        if step == 0 {
+            let after = trial.particle_centers().collect::<Vec<_>>();
+            assert_eq!(initial[3], after[3]);
+            assert_eq!(after[16].0 .0, 16);
+            let r2 = (0..3)
+                .map(|i| (after[3].1[i] - after[16].1[i]).powi(2))
+                .sum::<f64>();
+            assert!((r2 - 1.).abs() < 1e-12);
+        }
+        if let Some(recovery) = &mut resumed {
+            recovery.step().unwrap();
+            assert_eq!(trial.snapshot(), recovery.snapshot());
+        }
+        if step == 3 {
+            fs::write(&saved, trial.snapshot()).unwrap();
+            resumed = Some(Simulation::restore(&model, &saved).unwrap());
+        }
+    }
+}
+
+#[test]
+fn standalone_creation_skips_used_parents_and_rejects_impossible_placement() {
+    let dir = points("parent");
+    dir.replace("short.inp","rate = 1000000","rate = 1e9\n    creationRadius = 0\n    rxnLabel = first\n    A(s) -> A(s) + B(s)\n    rate = 1e9");
+    let model = Model::load(dir.input()).unwrap();
+    let mut trial = Simulation::new(&model, 7).unwrap();
+    trial.step().unwrap();
+    assert_eq!(trial.population(), 28);
+    let centers: Vec<_> = trial.particle_centers().map(|(_, p)| p).collect();
+    for p in &centers[..12] {
+        assert!(centers[16..].contains(p));
+    }
+    dir.replace("short.inp", "creationRadius = 0", "creationRadius = 200");
+    let model = Model::load(dir.input()).unwrap();
+    let mut trial = Simulation::new(&model, 7).unwrap();
+    let before = trial.snapshot();
+    assert!(trial
+        .step()
+        .unwrap_err()
+        .contains("failed to place a child"));
+    assert_eq!(trial.snapshot(), before);
+    dir.replace("short.inp", "A(s) -> A(s) + B(s)", "A(s) -> B(s) + A(s)");
+    assert!(Model::load(dir.input()).is_err());
+}

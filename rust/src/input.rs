@@ -1673,7 +1673,7 @@ impl Model {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
         if rules.changes.iter().any(|c| c.observable.is_some())
-            && (assembly.is_some() || !rules.population_rows.is_empty())
+            && (assembly.is_some() || !rules.population_rows.is_empty() || rules.parents.active())
         {
             return Err(
                 "state observables require independent molecules with fixed populations".into(),

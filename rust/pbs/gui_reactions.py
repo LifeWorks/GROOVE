@@ -205,7 +205,7 @@ def compare_trajectory(case, original, rust):
     assert atoms == actual[-1][0]
     fmt = lambda rows: ",".join(map(str, rows)) or "-"
     frames.append([case, len(actual), fmt(header), fmt(reordered), fmt(different), atoms])
-    if case == "sink" and header == [(5, 2), (8, 2)] and reordered == [8] and not different:
+    if case in ("sink", "labeled-sink") and header == [(5, 2), (8, 2)] and reordered == [8] and not different:
         return "legacy-7"
     if original == rust+actual[-1][-1]:
         return "repeat"
@@ -318,5 +318,5 @@ if mode == "check":
     assert all(r[1] == 0 for r in models), models
     assert len(frames) == len(comparisons) == len(models)
     for name, *fields in comparisons:
-        trajectory = "legacy-7" if name == "sink" else "repeat"
+        trajectory = "legacy-7" if name in ("sink", "labeled-sink") else "repeat"
         assert fields == [0, "same", "repeat", trajectory, "repeat", "same"], (name, fields)

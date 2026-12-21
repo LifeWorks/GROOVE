@@ -79,11 +79,15 @@ impl Update {
         order: &[usize],
         stream: &mut Rng,
         matches: impl Fn(&T, Pattern) -> bool,
+        mut center: impl FnMut(&T) -> Result<[f64; 3]>,
     ) -> Result<Self> {
         let mut skip = vec![false; particles.len()];
         let mut vacant = vec![];
         let mut births = vec![];
-        if !model.rules.sources.is_empty() || !model.rules.removal.is_empty() {
+        if !model.rules.sources.is_empty()
+            || !model.rules.removal.is_empty()
+            || model.rules.parents.active()
+        {
             // Stage the random stream and births so an impossible placement
             // cannot consume IDs, remove survivors or lose the sampling order.
             let mut rng = stream.clone();
@@ -99,6 +103,32 @@ impl Update {
                 );
             }
             let mut id = next_id;
+            for birth in &model.rules.parents.births {
+                let crate::reaction::Parent::Free(pattern) = birth.parent else {
+                    return Err("independent creation requires a free parent".into());
+                };
+                // The parent list follows live slot order, not the order
+                // used for a removal draw. Skip parents selected by prior
+                // channels, including a sink in this same step.
+                let pool: Vec<_> = particles
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, p)| (!skip[i] && matches(p, pattern)).then_some(i))
+                    .collect();
+                let mut n = rng.binomial(pool.len(), birth.probability);
+                births.try_reserve(n).map_err(|e| e.to_string())?;
+                while n > 0 {
+                    let i = pool[(rng.uniform() * pool.len() as f64) as usize];
+                    if skip[i] {
+                        continue;
+                    }
+                    let origin = center(&particles[i])?;
+                    births.push(birth.place(model, ParticleId(id), origin, &mut rng, |_| true)?);
+                    id = id.checked_add(1).ok_or("particle ID exhaustion")?;
+                    skip[i] = true;
+                    n -= 1;
+                }
+            }
             for &(pattern, mean) in &model.rules.sources {
                 let n = rng.poisson(mean);
                 births.try_reserve(n).map_err(|e| e.to_string())?;

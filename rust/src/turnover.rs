@@ -19,6 +19,42 @@ pub(crate) fn point_slot(points: &[Particle], id: ParticleId) -> Option<usize> {
     points.binary_search_by_key(&id, |p| p.id).ok()
 }
 
+impl Birth {
+    // The same placement stream is used with and without contact rules.
+    // A contact model also rejects sites inside another free partner's radius.
+    pub(crate) fn place(
+        &self,
+        model: &crate::Model,
+        id: ParticleId,
+        center: [f64; 3],
+        rng: &mut crate::math::Rng,
+        allowed: impl Fn(&Particle) -> bool,
+    ) -> Result<Particle> {
+        let mut child = Particle {
+            id,
+            kind: self.child.kind,
+            center: [0.; 3],
+            offsets: vec![[0.; 3]],
+            states: vec![self.child.state.unwrap_or(0)],
+        };
+        for _ in 0..1024 {
+            let (sin, cos) = (rng.uniform() * std::f64::consts::TAU).sin_cos();
+            let (r, z) = (rng.uniform() * 2. - 1.).acos().sin_cos();
+            let direction = [cos * r, sin * r, z];
+            child.center = std::array::from_fn(|i| center[i] + self.radius * direction[i]);
+            if child.inside(model.size)
+                && model
+                    .sphere_radius()
+                    .is_none_or(|r| crate::sphere::inside(&child, r))
+                && allowed(&child)
+            {
+                return Ok(child);
+            }
+        }
+        Err("failed to place a child after 1024 trials".into())
+    }
+}
+
 impl Simulation<'_> {
     pub(crate) fn slot(&self, id: ParticleId) -> usize {
         point_slot(&self.particles, id).expect("validated point endpoint")
@@ -139,44 +175,26 @@ impl Simulation<'_> {
     }
 
     fn place_child(&mut self, parent: usize, birth: &Birth, rules: &PairRules) -> Result<()> {
-        let mut child = Particle {
-            id: ParticleId(self.next_id),
-            kind: birth.child.kind,
-            center: [0.; 3],
-            offsets: vec![[0.; 3]],
-            states: vec![birth.child.state.unwrap_or(0)],
-        };
-        for _ in 0..1024 {
-            let (sin, cos) = (self.rng.uniform() * std::f64::consts::TAU).sin_cos();
-            let (r, z) = (self.rng.uniform() * 2. - 1.).acos().sin_cos();
-            let direction = [cos * r, sin * r, z];
-            child.center = std::array::from_fn(|i| {
-                self.particles[parent].center[i] + birth.radius * direction[i]
-            });
-            if !child.inside(self.model.size)
-                || self
-                    .model
-                    .sphere_radius()
-                    .is_some_and(|r| !crate::sphere::inside(&child, r))
-            {
-                continue;
-            }
-            if self.particles.iter().any(|p| {
-                !self.complexes.linked(p.id)
-                    && rules
-                        .lookup(&child, p)
-                        .is_some_and(|rule| distance(child.center, p.center) < rule.kernel.radius())
-            }) {
-                continue;
-            }
-            self.next_id = self
-                .next_id
-                .checked_add(1)
-                .ok_or("particle ID exhaustion")?;
-            self.particles.push(child);
-            return Ok(());
-        }
-        Err("failed to place a child after 1024 trials".into())
+        let child = birth.place(
+            self.model,
+            ParticleId(self.next_id),
+            self.particles[parent].center,
+            &mut self.rng,
+            |child| {
+                !self.particles.iter().any(|p| {
+                    !self.complexes.linked(p.id)
+                        && rules.lookup(child, p).is_some_and(|rule| {
+                            distance(child.center, p.center) < rule.kernel.radius()
+                        })
+                })
+            },
+        )?;
+        self.next_id = self
+            .next_id
+            .checked_add(1)
+            .ok_or("particle ID exhaustion")?;
+        self.particles.push(child);
+        Ok(())
     }
 
     fn birth_pool(&self, birth: &Birth, rules: &PairRules, used: &[bool]) -> Vec<usize> {

@@ -93,6 +93,7 @@ impl<'a> Dynamics<'a> {
             || model.cluster_overlap
             || !model.rules.changes.is_empty()
             || !model.rules.sources.is_empty()
+            || model.rules.parents.active()
             || !model.rules.removal.is_empty()
             || model.templates.iter().any(|t| {
                 t.sites.len() != 1

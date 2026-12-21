@@ -469,6 +469,7 @@ impl<'a> Simulation<'a> {
             &self.removal_order,
             &mut self.rng,
             Particle::matches,
+            |p| Ok(p.center),
         )?;
         let skip = &mut update.skip;
         // New particles do not change state or move in their creation step.
