@@ -128,10 +128,10 @@ and its five boxes were unchecked at the 2026-12-21 review.
 | [P11 validation](reports/9cl/protocol.md) | 317028 repeats 4,096 seeds on three layouts with seven passing intervals. 317027 covers [scaling](reports/9cv/scaling.tsv) and [placement](reports/9cv/affinity.tsv). 317022 and 317032 cover functional and thread controls. | Preserve the ten-step scope and count the same seeds only once. Pre-register any new scientific case before sampling. |
 
 **Next engineering task.** Retain the [same-revision checks](TESTING.md#candidate-13921dc)
-for the supported point models. O04 [GUI reactions](STATUS.md#9cw-恢复点)
-now covers the exported templates and ten direct runs through the
-step-four restart. Extend the comparison to active parent creation,
-labeled rules, contact state changes and changed MPI layouts. Track legacy readers and the
+for the supported point models. O04 [GUI reactions](reports/9cw/README.md)
+now covers 17 direct runs with native splits and 83 deterministic MPI
+segments. Next, verify contact-triggered state changes against the original
+trajectory, a separate count correction for #126 and changed MPI layouts. Track legacy readers and the
 remaining inputs separately in the [feature matrix](FEATURE_MATRIX.md).
 
 **Handoff.** Record the tested commit, PBS IDs, result links, limitations

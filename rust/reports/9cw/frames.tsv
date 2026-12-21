@@ -1,0 +1,18 @@
+case	frames	header_errors	reordered	different	pdb_atoms
+source	11	-	-	-	28
+sink	11	(5, 2),(8, 2)	8	-	20
+switch	11	-	-	-	24
+bind	11	-	-	-	32
+macro	11	-	-	-	32
+coupled	11	-	-	-	32
+child	11	-	-	-	32
+contact	11	-	-	-	4
+release	11	-	-	-	4
+homo	11	-	-	-	4
+parent	11	-	-	-	58
+labeled-bind	11	-	-	-	32
+labeled-source	11	-	-	-	28
+labeled-sink	11	(5, 2),(8, 2)	8	-	20
+labeled-coupled	11	-	-	-	32
+labeled-child	11	-	-	-	32
+labeled-switch	11	-	-	-	24

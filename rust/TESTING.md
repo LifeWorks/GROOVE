@@ -3771,3 +3771,35 @@ job and keep BEFORE_JOB=316853.bcm11 for the historical PSF comparison.
 Store new tables alongside the solver revision. The original [P11
 protocol](reports/9cl/protocol.md) applies unchanged. Run the [P10
 pair comparison](#exchange-timing-controls) separately from scaling.
+
+### GUI reaction controls
+
+Use the [9cw record](reports/9cw/README.md) for 50 Tk checks, 17 direct
+and split trajectories, and 83 deterministic MPI segments. Verify the
+archived tables alone or also read the PBS originals.
+
+```bash
+python3 -B rust/reports/9cw/check.py
+python3 -B rust/reports/9cw/check.py target/pbs
+```
+
+For a rerun, check [queue availability](#queue-selection) before each
+submission and set Q to an eligible queue. The first job uses a virtual
+display, Tk and the reference executable from 316507.bcm11. Run the
+second command after the first job ends with `exit=0`, using the returned
+job identifier with its suffix for SOURCE_JOB. The newer MPI driver
+fixes the directory collision while keeping the tested solver pinned.
+
+```bash
+rev=cf7da14c8eda80d88ddab3d74c0bd76261484077
+driver=afbc27c34f904a8311b02c4658d95609c248be3c
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,MODE=check rust/pbs/gui_reactions.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB="$SOURCE_JOB" rust/pbs/gui_parallel.pbs
+```
+
+Run the ordinary controls with `REVISION="$rev"` on functional.pbs,
+physics_controls.pbs and switch_modes.pbs. For the old input comparison
+use solver and GUI_REVISION 13921dc, PACKAGE_JOB=317026.bcm11,
+DRIVER=1e7096e and MODE=baseline. Expand both commits with
+`git rev-parse` before submitting. MODE=probe records unimplemented
+cases as well. Only MODE=check requires all serial comparisons to pass.

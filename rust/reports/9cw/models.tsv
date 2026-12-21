@@ -1,0 +1,18 @@
+case	exit	message
+source	0	-
+sink	0	-
+switch	0	-
+bind	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+macro	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+coupled	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+child	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+contact	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+release	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+homo	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+parent	0	-
+labeled-bind	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+labeled-source	0	-
+labeled-sink	0	-
+labeled-coupled	0	Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+labeled-child	0	-
+labeled-switch	0	-

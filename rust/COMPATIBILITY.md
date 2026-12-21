@@ -25,6 +25,15 @@ entries and empty lifetime bins. Use native restart for this option.
 The box run matches the C++ reference up to its repeated final output.
 The sphere run has only a native split comparison.
 
+The [17 GUI reaction cases](reports/9cw/README.md) add point association,
+release, state labels, independent parent creation and native continuation
+on cf7da14. Deterministic MPI and hybrid modes match the full serial
+directories across 83 segments. Keep native files for independent
+parent creation and recorded point transitions. Both sink cases preserve
+the documented C++ trajectory header and ordering differences in the
+comparison. Contact-triggered state changes have a separate
+[reference count discrepancy](https://github.com/LifeWorks/GROOVE/issues/126).
+
 [Two-site population exchange](reports/9cp/README.md) requires stable
 particle identities after removal. For [independent state labels](reports/9cq/README.md)
 the v25 counter records repeated transitions across a split.
