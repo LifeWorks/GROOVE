@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N groove-evidence
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?supply a revision with the reports}
+stages=${STAGES:-9cw+9cx}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$stages" =~ ^9[a-z]+(\+9[a-z]+)*$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+IFS=+ read -ra names <<<"$stages"
+paths=(rust/reports/9cs/passed.txt rust/reports/9cw rust/pbs/archive_checks.pbs)
+for name in "${names[@]}"; do
+    if [[ $name != 9cw ]]; then paths+=("rust/reports/$name"); fi
+done
+git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+for name in "${names[@]}"; do
+    echo "Checking $name"
+    python3 -B "rust/reports/$name/check.py" "$root"
+done
+sha256sum --quiet -c "$run/manifest.sha256"
