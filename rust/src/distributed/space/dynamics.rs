@@ -49,20 +49,38 @@ impl Stream {
 
 #[derive(Clone, Copy)]
 struct Reaction {
-    kinds: [usize; 2],
     kernel: PairKernel3D,
     off: f64,
 }
-impl Reaction {
-    fn accepts(self, a: Member, b: Member) -> bool {
-        self.kinds == [a.kind, b.kind] || self.kinds == [b.kind, a.kind]
+
+// Stateless type pairs uniquely select an entry in the serial rule table.
+// A vote only needs the two endpoint IDs, even across different rules.
+#[derive(Clone, Copy)]
+struct Reactions<'a>(&'a crate::reaction::PairRules);
+
+impl Reactions<'_> {
+    fn get(self, a: usize, b: usize) -> Option<Reaction> {
+        let i = self.0.state_index((a, 0), (b, 0))?;
+        let entry = &self.0.entries[i];
+        let Kernel::Bulk(kernel) = &entry.kernel else {
+            return None;
+        };
+        Some(Reaction {
+            kernel: *kernel,
+            off: entry.off,
+        })
+    }
+
+    fn required(self, a: Member, b: Member) -> Result<Reaction> {
+        self.get(a.kind, b.kind)
+            .ok_or_else(|| "missing distributed pair rule".into())
     }
 }
 
 pub struct Dynamics<'a> {
     model: &'a Model,
     domain: Domain,
-    rule: Option<Reaction>,
+    rules: Option<Reactions<'a>>,
     seed: u32,
     step: u64,
 }
@@ -83,7 +101,7 @@ fn send(mail: &mut Mail, dst: usize, words: &[u64]) {
 }
 
 impl<'a> Dynamics<'a> {
-    fn validate(model: &Model) -> Result<Option<Reaction>> {
+    fn validate(model: &'a Model) -> Result<Option<Reactions<'a>>> {
         if model.sphere_radius().is_some()
             || model.compartment.is_some()
             || model.implicit.is_some()
@@ -115,24 +133,24 @@ impl<'a> Dynamics<'a> {
         if model.point_transitions() || model.templates.iter().any(|t| t.dr != [0.; 3]) {
             return Err("distributed pairs require zero rotation and no transition tables".into());
         }
-        if rules.entries.len() != 1
-            || rules.population.active()
+        if rules.population.active()
             || !rules.free_changes.is_empty()
-            || rules.entries[0].state_product.is_some()
-            || rules.entries[0].coupling.is_some()
-            || rules.entries[0].observable.is_some()
+            || rules.entries.iter().any(|entry| {
+                entry.state_product.is_some()
+                    || entry.coupling.is_some()
+                    || entry.observable.is_some()
+            })
         {
-            return Err("distributed mode accepts one reversible point rule without labels".into());
+            return Err("distributed mode requires reversible point rules without observations or release actions".into());
         }
-        let entry = &rules.entries[0];
-        let Kernel::Bulk(kernel) = &entry.kernel else {
-            return Err("distributed mode requires a bulk kernel".into());
-        };
-        Ok(Some(Reaction {
-            kinds: entry.reactants.map(|p| p.kind),
-            kernel: *kernel,
-            off: entry.off,
-        }))
+        if !rules
+            .entries
+            .iter()
+            .all(|r| matches!(r.kernel, Kernel::Bulk(_)))
+        {
+            return Err("distributed mode requires bulk kernels".into());
+        }
+        Ok(Some(Reactions(rules)))
     }
     /// Use the serial initializer once. After the scatter no rank retains
     /// the full initial population.
@@ -143,7 +161,7 @@ impl<'a> Dynamics<'a> {
         shape: [usize; 3],
         team: &mut dyn Exchange,
     ) -> Result<Self> {
-        let rule = Self::validate(model)?;
+        let rules = Self::validate(model)?;
         let grid = Grid::new(model.size, shape)?;
         if grid.ranks != team.size() {
             return Err("grid product differs from team size".into());
@@ -171,17 +189,12 @@ impl<'a> Dynamics<'a> {
         while !data.is_empty() {
             groups.push(Group::new(vec![Member::unpack(&mut data)?])?);
         }
-        let mut domain = Domain::new(
-            grid,
-            team.rank(),
-            rule.map_or(1., |r| r.kernel.cutoff()),
-            groups,
-        )?;
+        let mut domain = Domain::new(grid, team.rank(), rules.map_or(1., |r| r.0.cutoff), groups)?;
         domain.refresh(team)?;
         Ok(Self {
             model,
             domain,
-            rule,
+            rules,
             seed,
             step: 0,
         })
@@ -196,7 +209,7 @@ impl<'a> Dynamics<'a> {
     fn matches(
         &mut self,
         team: &mut dyn Exchange,
-        rule: Reaction,
+        rules: Reactions<'_>,
         events: &mut Events,
     ) -> Result<BTreeMap<u64, u64>> {
         let d = &mut self.domain;
@@ -207,9 +220,12 @@ impl<'a> Dynamics<'a> {
         for c in contacts {
             let (a, b) = (c.a.particle.0, c.b.particle.0);
             let (left, right) = (d.sites[&a], d.sites[&b]);
-            if !left.free || !right.free || !rule.accepts(left.point, right.point) {
+            if !left.free || !right.free {
                 continue;
             }
+            let Some(rule) = rules.get(left.point.kind, right.point.kind) else {
+                continue;
+            };
             let old = d.owned[&a]
                 .1
                 .get(&b)
@@ -308,7 +324,7 @@ impl<'a> Dynamics<'a> {
     fn resolve(
         &mut self,
         team: &mut dyn Exchange,
-        rule: Reaction,
+        rules: Reactions<'_>,
         original: &BTreeMap<u64, Group>,
         splits: &mut BTreeMap<u64, u64>,
     ) -> Result<()> {
@@ -321,12 +337,15 @@ impl<'a> Dynamics<'a> {
             let mut conflicts = BTreeSet::new();
             let mut mail = Mail::new();
             for c in d.contacts(self.model.workers.as_deref())? {
-                if c.distance >= rule.kernel.radius() * (1. - 1e-10) {
-                    continue;
-                }
                 let a = d.sites[&c.a.particle.0];
                 let b = d.sites[&c.b.particle.0];
-                if !a.free || !b.free || !rule.accepts(a.point, b.point) {
+                if !a.free || !b.free {
+                    continue;
+                }
+                let Some(rule) = rules.get(a.point.kind, b.point.kind) else {
+                    continue;
+                };
+                if c.distance >= rule.kernel.radius() * (1. - 1e-10) {
                     continue;
                 }
                 for x in [a, b] {
@@ -380,8 +399,8 @@ impl<'a> Dynamics<'a> {
         }
         self.step += 1;
         let mut events = Events::default();
-        let votes = match self.rule {
-            Some(rule) => self.matches(team, rule, &mut events)?,
+        let votes = match self.rules {
+            Some(rules) => self.matches(team, rules, &mut events)?,
             None => BTreeMap::new(),
         };
         let d = &mut self.domain;
@@ -389,10 +408,11 @@ impl<'a> Dynamics<'a> {
         let mut splits = BTreeMap::new();
         let mut mobile = vec![];
         for (&id, g) in &original {
-            if let Some(rule) = self.rule {
+            if let Some(rules) = self.rules {
                 if let Some(&peer) = votes.get(&id) {
                     if peer > id {
                         let other = d.sites[&peer];
+                        let rule = rules.required(g.0[0], other.point)?;
                         let joined =
                             Self::bind(self.model, g.0[0], other.point, rule.kernel.radius())?;
                         d.owned.insert(id, joined);
@@ -402,7 +422,8 @@ impl<'a> Dynamics<'a> {
                     continue;
                 }
                 if g.0.len() == 2
-                    && Stream::new(self.seed, self.step, id, g.0[1].id, 1).uniform() < rule.off
+                    && Stream::new(self.seed, self.step, id, g.0[1].id, 1).uniform()
+                        < rules.required(g.0[0], g.0[1])?.off
                 {
                     for &p in &g.0 {
                         d.owned.insert(p.id, Group::new(vec![p])?);
@@ -427,8 +448,8 @@ impl<'a> Dynamics<'a> {
         for g in mobile {
             d.owned.insert(g.id(), g);
         }
-        if let Some(rule) = self.rule {
-            self.resolve(team, rule, &original, &mut splits)?;
+        if let Some(rules) = self.rules {
+            self.resolve(team, rules, &original, &mut splits)?;
         }
         events.releases = (splits.len() / 2) as u64;
         let d = &mut self.domain;

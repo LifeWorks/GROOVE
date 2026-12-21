@@ -67,7 +67,7 @@ impl<'a> Dynamics<'a> {
         shape: [usize; 3],
         team: &mut dyn Exchange,
     ) -> Result<Self> {
-        let rule = Self::validate(model)?;
+        let rules = Self::validate(model)?;
         let grid = Grid::new(model.size, shape)?;
         if grid.ranks != team.size() {
             return Err("grid product differs from team size".into());
@@ -95,7 +95,19 @@ impl<'a> Dynamics<'a> {
         let mut groups = Vec::new();
         let mut checks = Mail::new();
         let mut local_ids = BTreeSet::new();
-        let population = model.templates.iter().map(|t| t.copies).sum::<usize>();
+        // The fixed population is numbered in template order. Cumulative
+        // counts recover the kind of a distant history partner without
+        // looking up its current owner or gathering particle data.
+        let mut population = 0u64;
+        let ends: Vec<_> = model
+            .templates
+            .iter()
+            .map(|t| {
+                population += t.copies as u64;
+                population
+            })
+            .collect();
+        let kind = |id| ends.partition_point(|&end| end <= id);
         for rank in 0..previous {
             if field()? != rank as u64 {
                 return Err("unordered shard index".into());
@@ -127,18 +139,19 @@ impl<'a> Dynamics<'a> {
                 if g.0.len() > 2
                     || (g.0.len() == 2
                         && (!g.1.is_empty()
-                            || !rule.is_some_and(|r| {
-                                r.accepts(g.0[0], g.0[1])
-                                    && (spatial::distance(g.anchor(), g.0[1].position)
+                            || !rules
+                                .and_then(|r| r.get(g.0[0].kind, g.0[1].kind))
+                                .is_some_and(|r| {
+                                    (spatial::distance(g.anchor(), g.0[1].position)
                                         - r.kernel.radius())
                                     .abs()
                                         < 1e-8
-                            })))
+                                })))
                 {
                     return Err("invalid checkpoint dimer".into());
                 }
                 for p in &g.0 {
-                    if p.id >= population as u64 || p.kind >= model.templates.len() {
+                    if p.id >= population || p.kind != kind(p.id) {
                         return Err("unknown particle in shard".into());
                     }
                     let check = p.id as usize % team.size();
@@ -151,10 +164,14 @@ impl<'a> Dynamics<'a> {
                     }
                 }
                 for (&peer, &[r, w]) in &g.1 {
-                    if peer >= population as u64 {
+                    if peer >= population {
                         return Err("invalid encounter partner".into());
                     }
-                    rule.ok_or("unexpected encounter")?.kernel.weighted(r, w)?;
+                    rules
+                        .and_then(|rules| rules.get(g.0[0].kind, kind(peer)))
+                        .ok_or("unexpected encounter")?
+                        .kernel
+                        .weighted(r, w)?;
                 }
                 let owner = grid.owner(g.anchor());
                 if owner == team.rank() {
@@ -178,7 +195,7 @@ impl<'a> Dynamics<'a> {
         if !local_ids
             .iter()
             .copied()
-            .eq((team.rank() as u64..population as u64).step_by(team.size()))
+            .eq((team.rank() as u64..population).step_by(team.size()))
         {
             return Err("missing shard particles".into());
         }
@@ -188,17 +205,12 @@ impl<'a> Dynamics<'a> {
                 groups.push(Group::unpack(&mut data)?)
             }
         }
-        let mut domain = Domain::new(
-            grid,
-            team.rank(),
-            rule.map_or(1., |r| r.kernel.cutoff()),
-            groups,
-        )?;
+        let mut domain = Domain::new(grid, team.rank(), rules.map_or(1., |r| r.0.cutoff), groups)?;
         domain.refresh(team)?;
         Ok(Self {
             model,
             domain,
-            rule,
+            rules,
             seed,
             step,
         })

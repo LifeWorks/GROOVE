@@ -67,8 +67,17 @@ fn boundary_conventions() {
     assert!(Grid::new([20.; 3], [0, 2, 2]).is_err());
 }
 fn run_owners(n: usize) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
+    point_frames(n, "distributed", 1, 3)
+}
+
+fn point_frames(
+    n: usize,
+    case: &str,
+    seed: u32,
+    count: u64,
+) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
     use nerdss_rs::{distributed::space::Dynamics, Model};
-    let model = Model::load("tests/fixtures/pair/distributed.inp").unwrap();
+    let model = Model::load(format!("tests/fixtures/pair/{case}.inp")).unwrap();
     let mut frames = vec![Vec::new(); 17];
     std::thread::scope(|s| {
         let jobs: Vec<_> = make_teams(n)
@@ -78,8 +87,8 @@ fn run_owners(n: usize) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
                 s.spawn(move || {
                     let mut state = Dynamics::start(
                         model,
-                        1,
-                        Some("tests/fixtures/pair/distributed.txt".as_ref()),
+                        seed,
+                        Some(format!("tests/fixtures/pair/{case}.txt").as_ref()),
                         [n, 1, 1],
                         &mut team,
                     )
@@ -108,7 +117,7 @@ fn run_owners(n: usize) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
             .flat_map(|g| g.members().iter().map(|p| p.id))
             .collect();
         ids.sort();
-        assert_eq!(ids, [0, 1, 2]);
+        assert!(ids.into_iter().eq(0..count));
     }
     frames
 }
@@ -120,6 +129,51 @@ fn competing_owners_match_one_rank_with_histories() {
     for n in [2, 4] {
         assert_eq!(run_owners(n), reference);
     }
+}
+
+#[test]
+fn competing_rules_select_their_own_radii_and_release_rates() {
+    use std::collections::BTreeSet;
+    let mut products = BTreeSet::new();
+    for seed in [1, 17, 123, 832] {
+        let frames = point_frames(1, "distributed_many", seed, 8);
+        let mut retained = BTreeSet::new();
+        for frame in &frames {
+            let mut stable = BTreeSet::new();
+            for group in frame {
+                if let [a, b] = group.members() {
+                    let pair = (a.kind, b.kind);
+                    let radius = match pair {
+                        (0, 0) => {
+                            stable.insert((a.id, b.id));
+                            1.
+                        }
+                        (0, 1) => 2.,
+                        (1, 1) => 3.5,
+                        _ => unreachable!(),
+                    };
+                    products.insert(pair);
+                    let dsq: f64 = (0..3)
+                        .map(|i| (a.position[i] - b.position[i]).powi(2))
+                        .sum();
+                    assert!((dsq.sqrt() - radius).abs() < 1e-9);
+                }
+            }
+            assert!(retained.is_subset(&stable));
+            retained = stable;
+        }
+        // Isolated R-R contacts always release on the following step.
+        let bound = |step: usize| {
+            frames[step]
+                .iter()
+                .any(|g| g.id() == 6 && g.members().len() == 2)
+        };
+        assert!(bound(1) && !bound(2));
+        for n in [2, 4] {
+            assert_eq!(point_frames(n, "distributed_many", seed, 8), frames);
+        }
+    }
+    assert_eq!(products, BTreeSet::from([(0, 0), (0, 1), (1, 1)]));
 }
 
 #[test]

@@ -770,9 +770,12 @@ impl PairRules {
         matches!(parent, Parent::Bound(key) if self.by_state.get(key).copied()==self.index(a,b))
     }
 
+    pub(crate) fn state_index(&self, a: (usize, usize), b: (usize, usize)) -> Option<usize> {
+        self.by_state.get(&canonical([a, b])).copied()
+    }
+
     pub fn index(&self, a: &Particle, b: &Particle) -> Option<usize> {
-        let key = canonical([(a.kind, a.states[0]), (b.kind, b.states[0])]);
-        let i = *self.by_state.get(&key)?;
+        let i = self.state_index((a.kind, a.states[0]), (b.kind, b.states[0]))?;
         // Both axial endpoints retain their transverse coordinates. Their
         // x separation is meaningful only on a shared track. Apply this
         // rule to placement, contacts, release and imported bonds alike.
