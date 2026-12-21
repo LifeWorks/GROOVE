@@ -1148,3 +1148,9 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9bk 恢复点
 
 2026-12-20。多条独立平行纤维的首轮 316463、316464 复现 #84，`c445ee4` 已修复。根据当时空闲资源选用 maggard，316466 的 48 条轨迹和 316467 的 80 项交换全部通过。两项已结束。运行 `python3 -B rust/reports/9bk/check.py` 复核[两轮结果](reports/9bk/README.md)。R01 仍需处理近邻纤维和维度切换。继续 I04、R07，#85 的双位点单分子反应顺序应按模板判断，存档保留原始反应编号。
+
+## 9bl 恢复点
+
+2026-12-20，分支 `rust-rewrite`。#85 已修复，316469、316470 验证 `d7ba12f`。加入状态条件的串行读写后，以 `aad3dc8` 提交三项同版作业。两队列无等待任务，maggard 可用 CPU 更多。316472 通过 40 组轨迹、40 组原生拆分和 80 项交换。316473 的 433 项集成测试和 1 项文档测试通过，316474 的 32 组跨模式拆分和 8 组串行返回通过。均已结束。
+
+核验 `python3 -B rust/reports/9bl/check.py` 和 `python3 -B rust/tools/feature_matrix.py --check`。[测试步骤](TESTING.md#conditional-site-switches)。继续 R11 显式膜和球面簇扫掠、M09 隔室。I04、R07 仍有结合状态变化等未覆盖路径。

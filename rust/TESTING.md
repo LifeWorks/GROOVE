@@ -3307,3 +3307,22 @@ python3 -B rust/reports/9bk/check.py
 The [report](reports/9bk/README.md) retains both runs before and after #84.
 The comparison script checks the saved tables. For new jobs inspect
 `many.tsv` and `late.tsv` in the two respective PBS output directories.
+
+## Conditional site switches
+
+Use `cargo test --locked --offline -j1 --test site_switch -- --test-threads=1`
+for the small cases. Choose the less busy eligible queue before each job.
+The comparison uses the archived C++ executable from 316466, verified
+against its recorded digest. The same revision applies to all three runs.
+
+```bash
+rev=aad3dc8
+rev=$(git rev-parse "$rev")
+qsub -q "$QUEUE" -v REVISION="$rev",REFERENCE_JOB=316466.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/functional.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/fiber_modes.pbs
+python3 -B rust/reports/9bl/check.py
+```
+
+Check `site.tsv` for 40 complete rows. Each of the three continuation
+columns must be 1. See the [coverage notes](reports/9bl/README.md).

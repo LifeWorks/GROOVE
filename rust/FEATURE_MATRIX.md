@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9bk。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9bl。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 10 组，🟡 部分支持 23 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -20,7 +20,7 @@
 | I01 | 命令行、串行执行和调度 | 🟡 部分支持 | 4 | [cli](src/cli.rs)、[simulation](src/simulation.rs)、[output](src/output.rs) | [schedule.rs](tests/schedule.rs) | 继续核对旧开关、非法周期及输出顺序 |
 | I02 | 数组、布尔、注释和输入段 | ✅ 指定范围通过 | 3 | [input](src/input.rs) | [serial.rs](tests/serial.rs) | 保留错误分隔符拒绝测试 |
 | I03 | 模型、模板与 BNGL 语法 | 🟡 部分支持 | 11 | [input](src/input.rs)、[reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [inventory.rs](tests/inventory.rs) | 按缺失模板、备份和旧数量输入区分 13 个未通过默认检查的文件 |
-| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 继续对照复杂条件、结合后状态及多产物编号 |
+| I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 已核验独立状态条件，继续对照结合后状态及多产物编号 |
 | I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 已核验多次变速、父模型签名及追加前后调度，继续支持通用追加 |
 | I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[output](src/output.rs) | [coupled.rs](tests/coupled.rs) | 已支持反应标签，独立 BNGL 可观测量解析器在原版调用链中的作用需单独确认 |
 | I07 | 初始化、形状、体积排除 | 🟡 部分支持 | 10 | [placement](src/placement.rs)、[coordinates](src/coordinates.rs)、[spatial](src/spatial.rs) | [serial.rs](tests/serial.rs) | 补充不同模板和排除半径的混合初始分布 |
@@ -39,7 +39,7 @@
 | R04 | 多重接触、条件选择及环化 | 🟡 部分支持 | 9 | [selection](src/selection.rs)、[binding](src/binding.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [binding.rs](tests/binding.rs) | 覆盖竞争伙伴、多个候选和环化后同时解离 |
 | R05 | 结合几何和守恒检查 | 🟡 部分支持 | 30 | [angles](src/angles.rs)、[rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [assembly.rs](tests/assembly.rs) | 覆盖退化角度、几何拒绝与球面多体旋转 |
 | R06 | 显式解离与拓扑变化 | 🟢 待扩大验证 | 2 | [binding](src/binding.rs)、[topology](src/topology.rs)、[assembly](src/assembly.rs) | [complexes.rs](tests/complexes.rs) | 扩大多环自然断裂与恢复样本 |
-| R07 | 体相、膜及球面状态转变 | 🟡 部分支持 | 8 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [coupled.rs](tests/coupled.rs) | 审查隐式脂质状态、多个条件及球面反应组合 |
+| R07 | 体相、膜及球面状态转变 | 🟡 部分支持 | 8 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [coupled.rs](tests/coupled.rs) | 独立多位点状态和串行交换通过，继续审查结合后状态和球面组合 |
 | R08 | 有限隐式膜和可逆附着 | 🟡 部分支持 | 12 | [implicit](src/implicit.rs)、[reservoir](src/reservoir.rs)、[pair/surface](src/pair/surface.rs) | [surface.rs](tests/surface.rs) | 继续验证多类载体、长时解离、复杂曲面及几何限制 |
 | R09 | 源、汇、槽位压缩与再生成 | 🟢 待扩大验证 | 8 | [simulation/population](src/simulation/population.rs)、[assembly/population](src/assembly/population.rs)、[turnover](src/turnover.rs) | [turnover.rs](tests/turnover.rs) | 持续核验混合模板、新生姿态和抽样顺序 |
 | R10 | 结构重叠与立体排除 | 🟡 部分支持 | 6 | [assembly](src/assembly.rs)、[spatial](src/spatial.rs) | [README.md](reports/16a045d51067/README.md) | 扩充高密度多体和复合边界下的排除检查 |

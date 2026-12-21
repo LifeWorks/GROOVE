@@ -112,7 +112,7 @@ Arrays accept matched square brackets or parentheses, including waterBox, D, Dr,
 - Supply positive nItr, timeStep, timeWrite, trajWrite and restartWrite. Optional checkPoint and pdbWrite control additional snapshots and PDB output. Use positive intervals or omit the option. A pdbWrite of -1 disables PDB. Set bondedComplexWrite to a positive interval to save [bonded groups](#bonded-complex-json).
 - For a box use a positive three-component waterBox in nm. For a sphere see [spherical confinement](#spherical-confinement). Explicit xBCtype, yBCtype and zBCtype accept reflect. The center is the origin. The solver constrains the center and all sites to the box. It rejects rotations that cannot fit. Only the dynamic point-pair model enforces a minimum distance between free sites that can react with each other.
 - An entry such as `A:3(ser~P)4(ser~U)2` creates three particles in P, four in U and two in the first declared state. You can separate count groups with commas. For C++ compatibility write every state group explicitly, e.g. `A:3(ser~P),4(ser~U),2(ser~U)`. Rust accepts a trailing bare count, but the serial reader can crash on this form. An initial lowercase ASCII state letter can match an uppercase label when no exact match exists. The file A.mol must provide Name, translational D, rotational Dr, COM at the origin and at least one site. Optional state groups use `state = ser~U~P`. Visualization bonds follow a bonds count. Mass defaults to the maximum site radius with a minimum of 0.0001.
-- Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use one-site patterns and `->` with rate or onRate3Dka. NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
+- Step order is first-order removal, zero-order creation, internal state changes and Brownian motion. Use `->` with rate or onRate3Dka. Independent state changes can include [conditions on other sites](#conditional-state-changes-on-independent-molecules). NULL denotes a source or sink. A nonnegative source sigma is accepted as metadata. Use separate one-way rules for each direction of a state change. The first successful state change per particle ends its step. Newly created particles also skip motion. Multiple outgoing changes for the same site state are rejected.
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for container volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
 - The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces and add files beyond the parameter schedules, point pair rate changes and two-type extensions described below. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
@@ -1592,6 +1592,20 @@ A single stateless rigid type with three or more sites in a reflecting box can h
 Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
 
 Native v18 snapshots include the free-site order, next particle ID and endpoints of dimers that just separated. Two released bodies skip diffusion on that step. Their other sites can be closer than the contact radius until the next proposal. The exemption applies only to the released partners. Restore checks the former bond distance, endpoint order, release rule and absence of other bonds. The next proposal uses the ordinary overlap checks. Directly linked partners cannot add a second bond.
+
+### Conditional state changes on independent molecules
+
+Use [this two-site example](tests/fixtures/site_switch/conditional.inp)
+with its [template](tests/fixtures/site_switch/A.mol). In
+`A(y~U,x~P) -> A(y~P,x~P)`, y switches only when x is P. Both sides
+must name the same sites and change exactly one state. Only matching
+rules draw a random number. Sites are tried in template order and the
+first success ends the molecule's attempts for that step.
+
+Separate rows for the same starting site and state must have mutually
+exclusive conditions. This case requires a native checkpoint. With one
+rate per starting state, the serial rigid-body format also preserves
+the conditions. See the [exchange results](reports/9bl/README.md).
 
 ### State changes at an explicit plane
 
