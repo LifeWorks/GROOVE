@@ -57,7 +57,8 @@ impl Simulation<'_> {
                     let r = rule.kernel.radius();
                     writeln!(
                         out,
-                        "{id} {i} nonspecified\n1 {sym} 0 0\n{observed} {label} {}",
+                        "{id} {i} {}\n1 {sym} 0 0\n{observed} {label} {}",
+                        rule.label.as_deref().unwrap_or("nonspecified"),
                         rule.product
                     )?;
                     writeln!(out, "1 {i} 0 {} 1", rule.same_complex_radius)?;

@@ -1011,6 +1011,7 @@ mod tests {
         from.state = Some(2);
         m.rules.changes.push(extra);
         m.rules.changes.push(crate::reaction::StateChange {
+            label: None,
             observable: None,
             from,
             conditions: vec![],

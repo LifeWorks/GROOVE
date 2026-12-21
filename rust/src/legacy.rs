@@ -484,7 +484,7 @@ impl<'a> Simulation<'a> {
             return Err("reaction class mismatch".into());
         }
         let mut switches = model.initial_switches();
-        if bodies || !switches.is_empty() {
+        if bodies || !switches.is_empty() || model.rules.changes.iter().any(|c| c.label.is_some()) {
             if index(total)? != model.rules.changes.len()
                 || index(species)? != model.serial_species_count()
             {
@@ -494,7 +494,7 @@ impl<'a> Simulation<'a> {
                 pairs::read_transition(
                     &mut reactions,
                     model,
-                    (i, i, "nonspecified"),
+                    (i, i, change.label.as_deref().unwrap_or("nonspecified")),
                     offsets[change.from.kind],
                     change.from,
                     change.to,

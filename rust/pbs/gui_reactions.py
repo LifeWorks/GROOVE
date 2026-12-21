@@ -96,6 +96,7 @@ def exercise(root):
     tabs, = [w for w in root.winfo_children() if isinstance(w, ttk.Notebook)]
     parameters, boundaries, mol, rxn = [tabs.nametowidget(t) for t in tabs.tabs()]
     root.update_idletasks()
+    selected = case.removeprefix("labeled-")
     for row, value in [(0, 11), (2, 1), (3, 1), (5, 5)]:
         fill(parameters, row, value)
     if case == "selectors":
@@ -134,12 +135,12 @@ def exercise(root):
         elif case in close_pair:
             molecule(mol, "A", 1)
             molecule(mol, "B", 1)
-        elif case == "switch":
+        elif selected == "switch":
             molecule(mol, "B", 12, ", U~P", "1 (s~U)")
         else:
             molecule(mol, "A", 12)
-            if case not in ("sink", "source"):
-                if case in ("coupled", "all"):
+            if selected not in ("sink", "source"):
+                if selected in ("coupled", "all"):
                     molecule(mol, "B", 4, ", U~P", "1 (s~U)")
                 else:
                     molecule(mol, "B", 4)
@@ -151,15 +152,15 @@ def exercise(root):
                 reaction(rxn, "bind", geometry=tag)
             if len(field(rxn, 17)["values"]) > 7:
                 reaction(rxn, "reverse")
-        elif case == "coupled":
-            reaction(rxn, "coupled")
+        elif selected == "coupled":
+            reaction(rxn, "coupled", "custom" if case.startswith("labeled-") else "")
             reaction(rxn, "switch", "change")
         elif case in ("contact", "release", "homo"):
             reaction(rxn, "bind")
         elif case == "parent":
             reaction(rxn, "child")
         elif case.startswith("labeled-"):
-            reaction(rxn, case.split("-")[1], "custom")
+            reaction(rxn, selected, "custom")
         elif case == "child":
             reaction(rxn, "bind")
             reaction(rxn, "child")
@@ -257,8 +258,9 @@ def compare_model(case, accepted):
 cases = ["selectors", "all", "source", "sink", "switch", "bind", "macro", "coupled", "child"]
 if mode != "baseline":
     cases.extend(["contact", "release", "homo", "parent"])
+    cases.extend("labeled-"+kind for kind in types if kind != "convert")
 if mode == "probe":
-    cases.extend(["labeled-bind", "labeled-child", "convert", "reverse"])
+    cases.extend(["convert", "reverse"])
 for case in cases:
     folder = base / ("model-" + case)
     folder.mkdir()

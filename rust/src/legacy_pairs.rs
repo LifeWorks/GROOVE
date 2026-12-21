@@ -114,7 +114,10 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
             if back {
                 rows.expect(&format!("{} {i}", 2 * i + 1))?;
             } else {
-                let [abs, rel, _] = rows.fields()?;
+                let [abs, rel, name] = rows.fields()?;
+                if rule.label.as_ref().is_some_and(|l| l != name) {
+                    return Err("C++ pair reaction label mismatch".into());
+                }
                 if index(abs)? != 2 * i || index(rel)? != i {
                     return Err("C++ pair rule order mismatch".into());
                 }

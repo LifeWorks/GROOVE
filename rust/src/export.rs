@@ -498,7 +498,11 @@ impl Simulation<'_> {
         for (index, change) in changes.iter().enumerate() {
             self.model.cpp_state_change(
                 out,
-                (index, index, "nonspecified"),
+                (
+                    index,
+                    index,
+                    change.label.as_deref().unwrap_or("nonspecified"),
+                ),
                 offsets[change.from.kind],
                 change.from,
                 change.to,

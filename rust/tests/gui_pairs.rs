@@ -168,3 +168,70 @@ fn ordinary_and_recorded_point_versions_are_distinct() {
         assert_eq!(a.snapshot().lines().nth(2), b.snapshot().lines().nth(2));
     }
 }
+
+#[test]
+fn declaration_labels_survive_serial_exchange_without_an_observable() {
+    for case in ["bind", "state/switch"] {
+        let dir = points(case);
+        for file in ["A.mol", "B.mol"] {
+            dir.replace(file, "countTransition = True", "countTransition = False");
+        }
+        let plain = Model::load(dir.input()).unwrap();
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "    rxnLabel = custom\nend reactions",
+        );
+        let labeled = Model::load(dir.input()).unwrap();
+        let mut reference = Simulation::new(&plain, 207).unwrap();
+        let mut trial = Simulation::new(&labeled, 207).unwrap();
+        let out = dir.0.join("exchange");
+        trial.run_to_with_cpp(4, &out).unwrap();
+        let record = out.join("restart.dat");
+        let text = fs::read_to_string(&record).unwrap();
+        assert!(text.contains("\n0 0 custom\n"));
+        let mut imported =
+            Simulation::import_cpp_with_rng(&labeled, &record, out.join("rng_state")).unwrap();
+        fs::write(&record, text.replace("0 0 custom", "0 0 other")).unwrap();
+        assert!(Simulation::import_cpp(&labeled, &record, 207).is_err());
+        for _ in 0..4 {
+            reference.step().unwrap();
+        }
+        for _ in 4..10 {
+            reference.step().unwrap();
+            trial.step().unwrap();
+            imported.step().unwrap();
+            assert_eq!(trial.snapshot(), imported.snapshot(), "{case}");
+            assert_eq!(
+                trial.particle_centers().collect::<Vec<_>>(),
+                reference.particle_centers().collect::<Vec<_>>()
+            );
+            assert_eq!(
+                trial.snapshot().lines().nth(2),
+                reference.snapshot().lines().nth(2)
+            );
+        }
+    }
+}
+
+#[test]
+fn duplicate_and_unresolved_labels_remain_errors() {
+    let dir = points("state/coupled");
+    dir.replace("short.inp", "    kcat", "    rxnLabel = change\n    kcat");
+    assert!(Model::load(dir.input())
+        .err()
+        .unwrap()
+        .contains("duplicate reaction label"));
+    dir.replace(
+        "short.inp",
+        "    rxnLabel = change\n    kcat",
+        "    rxnLabel = bind\n    kcat",
+    );
+    Model::load(dir.input()).unwrap();
+    dir.replace(
+        "short.inp",
+        "coupledRxnLabel = change",
+        "coupledRxnLabel = bind",
+    );
+    assert!(Model::load(dir.input()).is_err());
+}

@@ -56,6 +56,7 @@ pub(crate) struct Rules {
 }
 #[derive(Debug)]
 pub(crate) struct StateChange {
+    pub label: Option<String>,
     pub observable: Option<String>,
     pub from: Pattern,
     pub conditions: Vec<Pattern>,
@@ -117,6 +118,7 @@ impl StateChange {
         let from = conditions.remove(index);
         Ok(Self {
             from,
+            label: None,
             observable: None,
             conditions,
             to: products[index].state.unwrap(),
@@ -147,6 +149,30 @@ fn probability(rate: f64, dt: f64) -> f64 {
     -(-rate * dt * 1e-6).exp_m1()
 }
 
+// rxnLabel names a declaration. Only coupledRxnLabel makes it an action
+// on release, and only observeLabel requests a counter.
+fn check_labels<'a>(rows: impl IntoIterator<Item = &'a Reaction>) -> Result<()> {
+    let mut seen = std::collections::BTreeSet::new();
+    for row in rows {
+        if let Some(label) = row.fields.get("rxnlabel") {
+            if label.is_empty() || label.contains(['#', ',']) || label.contains(char::is_whitespace)
+            {
+                return Err(format!(
+                    "reaction line {}: invalid reaction label",
+                    row.line
+                ));
+            }
+            if !seen.insert(label) {
+                return Err(format!(
+                    "reaction line {}: duplicate reaction label",
+                    row.line
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 impl Rules {
     pub fn compile(
         rows: Vec<Reaction>,
@@ -165,6 +191,7 @@ impl Rules {
             rules.pair = Some(PairRules::compile(pairs, others, templates, dt)?);
             return Ok(rules);
         }
+        check_labels(&rows)?;
         for row in rows {
             let line = row.line;
             rules
@@ -182,6 +209,7 @@ impl Rules {
             .split_once("->")
             .ok_or_else(|| format!("unsupported reaction {expr}"))?;
         let mut fields = row.fields;
+        let label = fields.remove("rxnlabel");
         let rate = nonnegative(
             &fields
                 .remove("rate")
@@ -216,6 +244,7 @@ impl Rules {
             });
         } else {
             let mut change = StateChange::compile(left, right, templates, rate, dt)?;
+            change.label = label;
             change.observable = fields.remove("observelabel");
             if change.observable.as_deref().is_some_and(|s| {
                 s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
@@ -360,8 +389,8 @@ impl PopulationRules {
             }
             Ok(pattern)
         };
+        fields.remove("rxnlabel");
         if right.eq_ignore_ascii_case("NULL") {
-            fields.remove("rxnlabel");
             let pattern = point(left)?;
             if self.deaths.iter().any(|(other, _)| *other == pattern) {
                 return Err("duplicate removal".into());
@@ -447,6 +476,7 @@ impl PairRules {
         templates: &[Template],
         dt: f64,
     ) -> Result<Self> {
+        check_labels(rows.iter().chain(&others))?;
         if templates.iter().any(|t| {
             t.sites.len() != 1
                 || t.sites[0].offset != [0.; 3]
@@ -471,7 +501,12 @@ impl PairRules {
         let mut labels = std::collections::BTreeMap::new();
         let mut population = PopulationRules::default();
         for row in others {
-            let label = row.fields.get("rxnlabel").cloned();
+            // A parent creation is not a release action.
+            let label = if row.expression.contains('+') {
+                None
+            } else {
+                row.fields.get("rxnlabel").cloned()
+            };
             let is_change = !row.expression.contains('+')
                 && !row.expression.to_ascii_lowercase().ends_with("->null");
             if !is_change {
@@ -482,9 +517,7 @@ impl PairRules {
                 return Err("unexpected independent reaction in a point model".into());
             }
             if let Some(label) = label {
-                if labels.insert(label, row).is_some() {
-                    return Err("duplicate reaction label".into());
-                }
+                labels.insert(label, row);
             }
         }
         // The C++ writer assigns the forward and reverse absolute IDs
@@ -588,6 +621,7 @@ impl PairRules {
 
 #[derive(Debug)]
 pub(crate) struct PairRule {
+    pub label: Option<String>,
     pub observable: Option<String>,
     pub reactants: [Pattern; 2],
     pub coupling: Option<Coupling>,
@@ -733,6 +767,7 @@ impl PairRule {
             }
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };
+        let label = fields.remove("rxnlabel");
         let observable = fields.remove("observelabel");
         if observable.as_deref().is_some_and(|s| {
             s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
@@ -741,6 +776,7 @@ impl PairRule {
         }
         remaining(&fields)?;
         Ok(Self {
+            label,
             observable,
             reactants,
             coupling,
