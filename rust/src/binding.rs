@@ -19,7 +19,9 @@ pub(crate) enum Evaluation {
     Deferred,
 }
 
+pub(crate) type Resolve<'a> = &'a mut dyn FnMut(usize, &[(f64, f64)]) -> Result<Option<usize>>;
 pub(crate) struct Batch<'a> {
+    pub resolve: Option<Resolve<'a>>,
     pub competing: bool,
     pub evaluate: &'a mut dyn FnMut(&[Job]) -> Result<Vec<Evaluation>>,
 }
@@ -533,7 +535,9 @@ impl Simulation<'_> {
         // either participant moves. If another contact wins, its unused
         // reply is discarded without consuming any additional draws.
         let mut prepared = BTreeMap::new();
+        let mut resolve = None;
         if let Some(batch) = decide {
+            resolve = batch.resolve;
             let mut jobs = Vec::new();
             for (slot, contacts) in candidates.iter().enumerate() {
                 for c in contacts {
@@ -585,8 +589,36 @@ impl Simulation<'_> {
                 }
                 continue;
             }
+            // Preview the same variates on a private stream. Only the
+            // visited prefix advances the live stream. Deferred kernels
+            // and the debug override still use the ordinary serial scan.
+            let mut remote = None;
+            if let Some(choose) = resolve
+                .as_mut()
+                .filter(|_| contacts.len() > 1 && !self.model.force_assoc)
+            {
+                let mut rng = trial.rng.clone();
+                let mut preview = crate::selection::Selection::<()>::new(false);
+                let mut active = 0;
+                let mut rows = Vec::with_capacity(contacts.len());
+                for c in contacts {
+                    let (i, j) = self.slots(c.a, c.b);
+                    let probability = if slot != i || frozen[i] || frozen[j] {
+                        0.
+                    } else if let Some(event) = prepared.get(&(c.a.particle, c.b.particle)) {
+                        active += usize::from(event.is_some());
+                        event.map_or(0., Encounter::probability)
+                    } else {
+                        break;
+                    };
+                    rows.push((probability, preview.draw(&mut rng)));
+                }
+                if active >= 2 && rows.len() == contacts.len() {
+                    remote = Some(choose(slot, &rows)?);
+                }
+            }
             let mut scan = crate::selection::Selection::new(self.model.force_assoc);
-            for c in contacts {
+            for (position, c) in contacts.iter().enumerate() {
                 let (i, j) = self.slots(c.a, c.b);
                 let draw = scan.draw(&mut trial.rng);
                 // A visited or freshly released site consumes a draw even
@@ -620,11 +652,20 @@ impl Simulation<'_> {
                 };
                 let probability = event.probability();
                 let choice = (c, i, j, rule, kernel.radius());
-                let stop = scan.consider(
-                    choice,
-                    probability,
-                    if probability == 1. { 0. } else { draw },
-                );
+                let stop = if let Some(winner) = remote {
+                    if winner == Some(position) {
+                        scan.picked = Some(choice);
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    scan.consider(
+                        choice,
+                        probability,
+                        if probability == 1. { 0. } else { draw },
+                    )
+                };
                 if stop {
                     break;
                 }

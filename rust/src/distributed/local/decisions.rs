@@ -6,6 +6,7 @@ use crate::{
     checksum, Encounter,
 };
 use std::cell::RefCell;
+pub(super) mod contests;
 
 fn checked(data: &[u8]) -> Result<&[u8]> {
     let (body, hash) = data
@@ -154,6 +155,7 @@ pub(super) fn dispatch(
     domain: Partition,
     competing: bool,
     edits: bool,
+    contests: bool,
 ) -> Result<()> {
     let m = s.model;
     let pair = m.rules.pair.as_ref().ok_or("expected pair model")?;
@@ -221,7 +223,10 @@ pub(super) fn dispatch(
     };
     let search =
         |state: &Simulation<'_>, cutoff| state.routed_contacts(cutoff, domain, *team.borrow_mut());
+    let mut resolve =
+        |slot, rows: &[(f64, f64)]| contests::dispatch(m, step, *team.borrow_mut(), slot, rows);
     let batch = Some(Batch {
+        resolve: if contests { Some(&mut resolve) } else { None },
         competing,
         evaluate: &mut decide,
     });
@@ -229,6 +234,14 @@ pub(super) fn dispatch(
         trial.move_pairs(pair, frozen, search, batch)?;
     } else {
         trial.step_pair_by(pair, search, batch)?;
+    }
+    if contests
+        && team
+            .borrow_mut()
+            .scatter_work(vec![vec![0]; domain.ranks])?
+            != [0]
+    {
+        return Err("bad contest terminator".into());
     }
     *s = trial;
     Ok(())
@@ -306,6 +319,7 @@ mod tests {
                         rules,
                         Simulation::nearby_sites,
                         Some(Batch {
+                            resolve: Some(&mut |_, rows| Ok(contests::winner(rows))),
                             competing: true,
                             evaluate: &mut evaluate,
                         }),

@@ -32,7 +32,7 @@ build=(cargo build --locked --offline -j2)
 "${build[@]}" --manifest-path rust/hybrid/Cargo.toml
 serial="$CARGO_TARGET_DIR/debug/nerdss-rs"
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
-cargo test --offline -j2 --locked --lib distributed::local::decisions::tests -- --test-threads=1
+cargo test --offline -j2 --locked --lib distributed::local::decisions -- --test-threads=1
 export NERDSS_MPI_PROFILE=1
 fixtures=rust/tests/fixtures
 printf 'case\tseed\tmode\tranks\tcontacts\thistory\tbatches\tsha256\n' >"$run/candidates.tsv"
@@ -44,11 +44,16 @@ if [[ ${POPULATION_EDITS:-0} == 1 ]]; then
     cargo test --offline -j2 --locked --lib distributed::local::population::tests -- --test-threads=1
     printf 'case\tseed\tmode\tranks\tstep\towner\tbirths\tdeaths\n' >"$run/edits.tsv"
 fi
+if [[ ${CONTESTS:-0} == 1 ]]; then
+    cases+=(fan)
+    contact_mode=4
+    printf 'case\tseed\tmode\tranks\tstep\tslot\tcontacts\tworkers\twinner\n' >"$run/contests.tsv"
+fi
 for kind in "${cases[@]}"; do
     dir="$run/$kind"
     mkdir "$dir"
     case "$kind" in
-        competition) cp "$fixtures/fiber/competition/"{*.mol,contact.txt} "$dir"; input="$fixtures/fiber/competition/release.inp";;
+        competition|fan) cp "$fixtures/fiber/competition/"{*.mol,contact.txt} "$dir"; input="$fixtures/fiber/competition/release.inp";;
         chain|mixed)
             cp "$fixtures/fiber/"{A,R}.mol "$dir"
             if [[ $kind == mixed ]];then cp "$fixtures/fiber/bulk-A/R.mol" "$dir";fi
@@ -68,6 +73,13 @@ for kind in "${cases[@]}"; do
             input="$fixtures/rate_restart/pair-history.inp";;
     esac
     cp "$input" "$dir/model.inp"
+    if [[ $kind == fan ]];then
+        sed -i 's/B : 1/B : 3/' "$dir/model.inp"
+        cat >>"$dir/contact.txt" <<'EOF'
+ATOM      4 COM    B     4       0.000   0.000  -2.000
+ATOM      5 COM    B     5       0.000   2.000   0.000
+EOF
+    fi
     if [[ $kind == loss ]];then
         sed -i '/end reactions/i RNA(a) -> NULL\nrate = 1e9' "$dir/model.inp"
     fi
@@ -107,7 +119,21 @@ for kind in "${cases[@]}"; do
             if [[ $mode != restart && $kind == chain ]];then grep -qx 'candidate_contacts 1 4' "$d/$mode.log";fi
             read -r n old batches < <(awk '$1=="candidate_contacts"{n+=$3}$1=="reweighted_contacts"{h+=$3}$1=="contact_batches"{b+=$3}END{print n+0,h+0,b+0}' "$d/$mode.log")
             if [[ $mode != restart && $kind != child ]];then ((n>0));fi
-            if [[ $contact_mode == 3 ]];then
+            if [[ $contact_mode == 4 ]];then
+                awk -v k="$kind" -v s="$seed" -v mode="$mode" -v n="$ranks" '
+                    BEGIN {OFS="\t"}
+                    $1=="contest" {
+                        if ($4<2 || $5<1 || $5>=n || $6<0 || $6>$4) exit 1
+                        print k,s,mode,n,$2,$3,$4,$5,$6
+                        if ($2==1 && $3==0 && $4==4 && $5==n-1) fan=1
+                    }
+                    END {if (k=="fan" && mode!="restart" && !fan) exit 1}
+                ' "$d/$mode.log" >>"$run/contests.tsv"
+            fi
+            if [[ $contact_mode == 3 || ($contact_mode == 4 && $kind =~ ^(turnover|loss|child)$) ]];then
+                if [[ ! -f $run/edits.tsv ]]; then
+                    printf 'case\tseed\tmode\tranks\tstep\towner\tbirths\tdeaths\n' >"$run/edits.tsv"
+                fi
                 start=1
                 if [[ $mode == restart ]]; then start=$((split+1));fi
                 awk -v t="$start" -v k="$kind" -v s="$seed" -v mode="$mode" -v n="$ranks" '
