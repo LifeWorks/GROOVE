@@ -94,7 +94,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Apply a schedule, supported point rate change or species addition with `-r`. Validate both inputs with `--check`. |
+| `-a`, `--add FILE` | Repeat in order for schedules and point rates, or combine schedules with one supported surface addition. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
@@ -684,7 +684,9 @@ exe=target/debug/nerdss-rs
 "$exe" -f "$work/pair-release.inp" -r "$work/changed/restart.rsdat" -a "$work/pair-release.add" --out "$work/rest"
 ```
 
-The first restart reads the original v4 checkpoint. Existing bonds retain their partners and use the new off rate. For surviving unbound encounters the first update uses the previous survival probability with the new rate. A v13 snapshot records the original fingerprint, the combined identity and whether the first update is pending. Supply the same two files and neighbor mode when continuing. Editing a rate file in place or stacking another change on v13 is unsupported.
+The first restart reads the original v4 checkpoint. Existing bonds retain their partners and use the new off rate. For surviving unbound encounters the first update uses the previous survival probability with the new rate. Supply rate files in chronological order. For example, resume the changed run above with `-a "$work/pair-release.add" -a "$work/second.add"`. Each file replaces only the listed reaction rates. Keep previous files unchanged and repeat the complete list on subsequent restarts. A v13 snapshot identifies the ordered inputs and the rates needed to reconstruct any pending encounter, even if several changes were saved at the same iteration. The original v4 or a v13 from a matching prefix is accepted with the same neighbor mode. The C++ format identifies complete reaction lists, without the native provenance.
+
+Parameter-only schedules leave the model identity unchanged. They can precede or follow a supported surface addition. Only one species extension is supported. Later parameters replace earlier values for the same key.
 
 For serial imports use the same `-a` together with `--import-cpp` and the matching `--cpp-rng`. The serialized reactions must agree as a set with the original or updated model. On PBS supply INPUT, ADD, IMPORT_CPP and CPP_RNG. The inventory identifies reactions-only files even when their original model is outside the supported runtime.
 

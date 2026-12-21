@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9bh。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9bj。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 10 组，🟡 部分支持 23 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -9,7 +9,7 @@
 ## 本轮优先事项
 
 1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留快速解离差异，继续核验维度转换。
-2. O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。
+2. I05 [多次变速](TESTING.md#ordered-restart-changes)和追加。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。
 3. P01、P03 保留原版 MPI 路径，按实际分区验证性能和下游读回。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)。
 4. 🐛 [#62](https://github.com/LifeWorks/GROOVE/issues/62) 涉及空体系维度，[#63](https://github.com/LifeWorks/GROOVE/issues/63) 涉及球面虚拟载体，[#64](https://github.com/LifeWorks/GROOVE/issues/64) 涉及测试目录。
 
@@ -21,7 +21,7 @@
 | I02 | 数组、布尔、注释和输入段 | ✅ 指定范围通过 | 3 | [input](src/input.rs) | [serial.rs](tests/serial.rs) | 保留错误分隔符拒绝测试 |
 | I03 | 模型、模板与 BNGL 语法 | 🟡 部分支持 | 11 | [input](src/input.rs)、[reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [inventory.rs](tests/inventory.rs) | 按缺失模板、备份和旧数量输入区分 13 个未通过默认检查的文件 |
 | I04 | 反应与状态编译 | 🟡 部分支持 | 11 | [reaction](src/reaction.rs)、[site_rules](src/site_rules.rs) | [coupled.rs](tests/coupled.rs) | 继续对照复杂条件、结合后状态及多产物编号 |
-| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 核验通用追加、多次覆盖和父模型签名 |
+| I05 | 续跑、追加和速率替换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[input](src/input.rs)、[reaction](src/reaction.rs) | [rate_restart.rs](tests/rate_restart.rs) | 已核验多次变速、父模型签名及追加前后调度，继续支持通用追加 |
 | I06 | 可观测量和反应标签 | 🟡 部分支持 | 4 | [site_rules](src/site_rules.rs)、[output](src/output.rs) | [coupled.rs](tests/coupled.rs) | 已支持反应标签，独立 BNGL 可观测量解析器在原版调用链中的作用需单独确认 |
 | I07 | 初始化、形状、体积排除 | 🟡 部分支持 | 10 | [placement](src/placement.rs)、[coordinates](src/coordinates.rs)、[spatial](src/spatial.rs) | [serial.rs](tests/serial.rs) | 补充不同模板和排除半径的混合初始分布 |
 | M01 | GSL MT19937 序列和状态 | ✅ 指定范围通过 | 2 | [gsl](src/gsl.rs) | [gsl.rs](tests/gsl.rs) | GSL 文件本身无法验证迭代号，须配套保存 |
@@ -33,7 +33,7 @@
 | M07 | 盒状边界与跨度检查 | 🟡 部分支持 | 13 | [rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [assembly.rs](tests/assembly.rs) | 核对跨多个壁面与超过盒宽时的行为 |
 | M08 | 球面反射 | 🟡 部分支持 | 6 | [sphere](src/sphere.rs)、[assembly](src/assembly.rs) | [surface.rs](tests/surface.rs) | 覆盖多点刚体同时越界 |
 | M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 扩充跨膜后相互作用和多边界组合 |
-| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 混合竞争原生续跑通过，15 组与 C++ 快速解离有差异，继续核对维度转换和多条纤维 |
+| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 三类型竞争 72 组、交换 112 项通过，保留混合快速解离 15 组差异，核对维度转换和多条纤维 |
 | R02 | 三维反应概率与历史权重 | 🟢 待扩大验证 | 4 | [pair](src/pair.rs)、[binding](src/binding.rs) | [pair.rs](tests/pair.rs) | 跟踪极高速率下的尾部误差 |
 | R03 | 二维反应积分、表和重加权 | 🟢 待扩大验证 | 14 | [plane](src/plane.rs)、[pair](src/pair.rs) | [pair.rs](tests/pair.rs) | 检验极端扩散率和历史归一值 |
 | R04 | 多重接触、条件选择及环化 | 🟡 部分支持 | 9 | [selection](src/selection.rs)、[binding](src/binding.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [binding.rs](tests/binding.rs) | 覆盖竞争伙伴、多个候选和环化后同时解离 |

@@ -64,7 +64,7 @@ def render():
         raise ValueError(f"unused assignments: {owners.keys()-used}")
     groups = Counter(v[0] for v in entries.values())
     md = ["# GROOVE 功能迁移矩阵", "",
-          "2026-12-20 · 9bh。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
+          "2026-12-20 · 9bj。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
           "同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。", "",
           f"共 {len(entries)} 个功能组。" + "，".join(f"{label} {groups[k]} 组" for k,label in LABELS.items()) + "。"
           "各组工作量差异很大，不按行数或文件数计算完成百分比。", "",
@@ -72,7 +72,7 @@ def render():
           "⚪ 仅排除特定实现细节。🐛 问题独立跟踪，修复后保留原始记录。缺失项的链接是审查背景。", "",
           "## 本轮优先事项", "",
           "1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留快速解离差异，继续核验维度转换。",
-          "2. O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。",
+          "2. I05 [多次变速](TESTING.md#ordered-restart-changes)和追加。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。",
           "3. P01、P03 保留原版 MPI 路径，按实际分区验证性能和下游读回。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)。",
           "4. 🐛 [#62](https://github.com/LifeWorks/GROOVE/issues/62) 涉及空体系维度，[#63](https://github.com/LifeWorks/GROOVE/issues/63) 涉及球面虚拟载体，[#64](https://github.com/LifeWorks/GROOVE/issues/64) 涉及测试目录。", "",
           "## 按功能审查", "",

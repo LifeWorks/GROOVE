@@ -1138,3 +1138,9 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9bi 恢复点
 
 2026-12-20。以 `4221d91` 为起点，316458 在 maggard 通过 72 组共 2,496 步的 1D 与 3D 竞争对照，316459 通过 112 项双向交换。执行 `python3 -B rust/reports/9bi/check.py` 核对[报告](reports/9bi/README.md)。下一步 I05 跟踪 #83，核对变速时的相遇历史和多轮续跑。R01 的非启动子禁止穿越只适用于两个已在纤维上的普通粒子，不能直接套给启动子。
+
+## 9bj 恢复点
+
+2026-12-20，求解器 `a470cf66014e8fa14304a43c15ed3e4d85b96953`。#83 的轴向变速即时存档已经修复。支持按顺序多次传入 `-a`、从原模型或变速序列前缀恢复，以及在一次表面物种追加前后更改调度。[复跑方法](TESTING.md#ordered-restart-changes)。短测试通过 14 项。按空闲 CPU 选择 maggard，316460 的 18 个集成测试程序合计 427 项和 1 项文档测试通过，316461 的 32 组跨模式拆分和 8 组串行返回通过。两份 job.log 末行均为 exit=0。
+
+恢复时先执行 `git status --short --branch`、`qstat -u fengs`、`python3 -B rust/tools/feature_matrix.py --check`。按 [PLAN](PLAN.md#acceptance-review-and-next-work) 继续 R01 多条纤维、I04 和 R07。侧聊的 14、14、7、1 是验收分组建议，矩阵逐项状态仍需证据。长期寿命研究独立进行。最终回归须使用届时的同一版源码。

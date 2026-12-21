@@ -3266,3 +3266,28 @@ for the six permutations and
 for the restart controls. The [report](reports/9bi/README.md) covers the
 one-site restriction, rates and observed product changes. To repeat the
 short serial control use `cargo test -j1 --locked --offline --test fiber fiber_competes`.
+
+## Ordered restart changes
+
+Run the short checks with
+`cargo test --locked --offline -j1 --test rate_restart --test schedule -- --test-threads=1`.
+For #83 the axial history at step 2 must have weight 0.8136811778352725
+within 1e-12, including a v13 write before advancing. Compare successive
+partial changes to a combined file using the serial reaction table, RNG
+and event counters. Schedules may bracket one surface extension.
+
+Inspect both queues before each submission. Use the less busy eligible
+queue and the same full revision for both jobs.
+
+```bash
+rev=a470cf66014e8fa14304a43c15ed3e4d85b96953
+qstat -Q maggard kevlishvili
+pbsnodes -av -F json
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/functional.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/fiber_modes.pbs
+```
+
+The first job runs release integration tests including the longer fixtures
+and documentation tests. The second compares split output, checkpoints
+and returns to serial for both choices of promoter. Check the final
+`exit=0` in each job log and count the data rows of `results.tsv`.

@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9bd
+## Current execution order after 9bj
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -212,22 +212,39 @@ models, competing contacts, simultaneous releases and C++ exchange.
 [Stage 9bf](reports/37a2b3eaa688/README.md) adds one mixed bulk/axial
 pair in either order and pins statistical runs to a source revision.
 
-1. [Stage 9bh](reports/dbaf1815b0f3/README.md) covers competing mixed
-   contacts and multi-particle exchange. Retain the 15 release differences
-   as controls. Extend to transitions between encounter dimensions and
-   no-passing constraints for non-promoters.
-2. Use the [completed 200,000-step cohort](reports/37a2b3eaa688/README.md#低解离率统计)
-   for seeds 193–224 as the next comparison. Keep
-   unobserved lifetimes censored. Exercise populations past the current
-   horizon and verify every completed lifetime using checkpoint replay.
-3. Close remaining serial gaps by feature group, including input variants,
-   product state changes, network geometry and observables. Preserve v23
-   open-edge history during exchange or require a native file. Validate
-   new conversions against both original and corrected readers.
-4. Profile the serial work between collectives, including the MT prefix
-   pass and membership updates. Compare matched-node allocations across
-   sizes and repetitions. Keep the existing MPI runner and optional
-   Rayon support, including offline serial regression and split checks.
+### Acceptance review and next work
+
+The review of `dbaf181` recommends treating 14 groups as accepted within
+their tested scope, 14 as implemented with targeted verification left,
+seven as requiring development and one as excluded. The 28 of 35 figure
+counts groups of unequal size. Do not use it to estimate effort or promote
+individual [matrix](FEATURE_MATRIX.md) entries without evidence.
+
+1. R01. [9bh](reports/dbaf1815b0f3/README.md) covers 288 exchanges without
+   release. At rapid release 105 of 120 traces match. All 15 first divergent
+   C++ frames have overlapping compatible free points (316456). Preserve
+   the Rust exclusion rule and keep the differences visible under #80.
+   [9bi](reports/9bi/README.md) adds 72 competing traces and 112 exchanges.
+   Next compare separate fibers and changes of encounter dimension.
+2. I05. [9bj](TESTING.md#ordered-restart-changes) covers ordered rate changes,
+   pending survival and schedules around a surface addition. Extend the
+   supported species and reaction additions with explicit parent identity.
+3. I04 and R07. Exercise conditional rules, product numbering, and changes
+   of state on distinct sites during association and release.
+4. M09 and R11. Check compartment transfer and spherical and explicit
+   membrane cluster sweeps, including nontrivial boundary contacts.
+5. P01. Extend distributed decisions for changing reaction populations.
+   P02 offline merge is covered by 316455 (four tests and 320 messages).
+   Verify live ownership and migration separately.
+6. Repeat functional, exchange and execution-mode regressions on one pinned
+   source revision. Reuse P1–P4, cycle and collision, native v23, downstream
+   stitching and input evidence. Of the 13 input exceptions, five are backups,
+   six need explicit arguments and two have documented blockers. Preserve
+   open-edge history on exchange or require a native file.
+
+Keep the [long-lifetime cohort](reports/37a2b3eaa688/README.md#低解离率统计)
+as an independent study. Keep unobserved lifetimes censored and verify
+completed lifetimes by checkpoint replay.
 
 Track each newly confirmed bug immediately in a separate LifeWorks/GROOVE
 issue. Check existing issues first. Include reproducer, expected and observed
