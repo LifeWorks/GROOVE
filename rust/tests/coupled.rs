@@ -7563,8 +7563,7 @@ mod compartment {
             check(case)
         }
     }
-    #[test]
-    fn compartment_losing_partner_retries_after_capture() {
+    fn competition_step(seed: u32, coordinates: &str) -> String {
         let tmp = prepare("pair1_held");
         let input = fs::read_to_string(tmp.input())
             .unwrap()
@@ -7590,13 +7589,49 @@ mod compartment {
         .unwrap();
         let model = Model::load(tmp.input()).unwrap();
         let mut sim =
-            Simulation::with_coordinates(&model, 1, Path::new(DIR).join("competition.txt"))
-                .unwrap();
+            Simulation::with_coordinates(&model, seed, Path::new(DIR).join(coordinates)).unwrap();
         sim.step().unwrap();
         assert_eq!(sim.links().count(), 2);
+        sim.snapshot()
+    }
+
+    #[test]
+    fn compartment_capture_checks_third_party_sites() {
+        let state = competition_step(17, "third_party.txt");
+        let first = state
+            .lines()
+            .nth(3)
+            .unwrap()
+            .split_whitespace()
+            .nth(2)
+            .unwrap();
+        assert!(
+            (first.parse::<f64>().unwrap() - 443.659473).abs() < 0.00000051,
+            "{first}"
+        );
+    }
+
+    #[test]
+    fn compartment_capture_preserves_nearly_collinear_theta() {
+        let state = competition_step(1, "collinear.txt");
+        let first = state
+            .lines()
+            .nth(6)
+            .unwrap()
+            .split_whitespace()
+            .nth(2)
+            .unwrap();
+        assert!(
+            (first.parse::<f64>().unwrap() + 1.770193).abs() < 0.00000051,
+            "{first}"
+        );
+    }
+
+    #[test]
+    fn compartment_losing_partner_retries_after_capture() {
+        let state = competition_step(1, "competition.txt");
         // Serial step 1, held-1-1.05. The first proposal of particle 2
         // clashes with the newly occupied exterior site.
-        let state = sim.snapshot();
         let center = state
             .lines()
             .nth(5)

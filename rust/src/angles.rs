@@ -106,9 +106,9 @@ pub(crate) fn validate_pose(t: &crate::input::Template, offsets: &[Vec3]) -> Res
     }
     Ok(())
 }
-// Serial omega_rotation keeps an already close angle at 0 or pi.
+// Serial theta_rotation and omega_rotation keep an already close angle at 0 or pi.
 // Checkpoint validation must admit exactly the same near-pole branch.
-fn keep_omega(target: f64, current: f64) -> bool {
+fn keep_pole_angle(target: f64, current: f64) -> bool {
     (target.abs() < 1e-4 || (target - PI).abs() < 1e-4) && (target - current).abs() < 1e-4
 }
 
@@ -136,7 +136,7 @@ pub(crate) fn validate_surface_dimer(
         let y = world_normal(&base, &b.offsets, angles.normals[1])?;
         let current = signed(axis.map(|v| -v), x, y)?;
         let delta = current - omega;
-        if !keep_omega(omega, current) && delta.sin().atan2(delta.cos()).abs() > 1e-7 {
+        if !keep_pole_angle(omega, current) && delta.sin().atan2(delta.cos()).abs() > 1e-7 {
             return Err(invalid.into());
         }
     }
@@ -481,6 +481,7 @@ impl AssociationAngles {
             (target.abs() - PI).abs() < 1e-4 && (actual.abs() - target.abs()).abs() < 1e-4
         };
         observe(g);
+        let mut effective_theta = self.theta;
         for (i, target) in self.theta.iter().enumerate() {
             if let Some(target) = target {
                 let origin = g[i].anchor();
@@ -499,7 +500,13 @@ impl AssociationAngles {
                         },
                     );
                 }
-                turn_pair(g, i, origin, rot, target - current)?;
+                if keep_pole_angle(*target, current) {
+                    // Subsequent turns must preserve the angle we actually
+                    // retained, even when the requested value was exactly pi.
+                    effective_theta[i] = Some(current);
+                } else {
+                    turn_pair(g, i, origin, rot, target - current)?;
+                }
             }
             observe(g);
         }
@@ -522,7 +529,7 @@ impl AssociationAngles {
                 let current = self.omega_now(g)?;
                 // omega_rotation uses areSameAngle at 0 and pi. Preserve
                 // the actual intermediate angle through both phi turns.
-                if keep_omega(target, current) {
+                if keep_pole_angle(target, current) {
                     effective_omega = Some(current);
                     0.
                 } else {
@@ -551,7 +558,7 @@ impl AssociationAngles {
         for i in 0..2 {
             let sigma = sub(g[i].anchor(), g[1 - i].anchor());
             let leg = g[i].leg();
-            if let Some(t) = self.theta[i] {
+            if let Some(t) = effective_theta[i] {
                 let (a, b) = (unit(sigma)?, unit(leg)?);
                 let theta = distance(cross(a, b), [0.; 3]).atan2(dot(a, b));
                 if !matches(theta, t) {

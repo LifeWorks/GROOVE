@@ -836,13 +836,14 @@ impl Simulation<'_> {
         // against a fixed 1 nm threshold and the second group's free
         // reactive sites against the binding radius. Use pre-join
         // occupancy and the proposed coordinates for both tests.
-        let radii = self.model.fixed_two_site_box().then(|| {
-            self.model
-                .templates
-                .iter()
-                .map(|t| t.serial_radius())
-                .collect::<Vec<_>>()
-        });
+        let radii =
+            (self.model.fixed_two_site_box() || self.model.compartment.is_some()).then(|| {
+                self.model
+                    .templates
+                    .iter()
+                    .map(|t| t.serial_radius())
+                    .collect::<Vec<_>>()
+            });
         for (side, group) in [&left, &right].into_iter().enumerate() {
             let m = self.mobility(group)?;
             let limit =
@@ -870,8 +871,8 @@ impl Simulation<'_> {
                         && radii
                             .as_ref()
                             .is_some_and(|r| separation < r[p.kind] + r[q.kind])
-                        && (0..2).any(|s| {
-                            (0..2).any(|t| {
+                        && (0..p.offsets.len()).any(|s| {
+                            (0..q.offsets.len()).any(|t| {
                                 let x = Endpoint {
                                     particle: p.id,
                                     site: s,
