@@ -980,3 +980,47 @@ fn mpi_wire_reactions_consume_whole_inputs_once() {
     assert_eq!(back.owned.molecules().len(), 2);
     assert!(back.ghosts.molecules().is_empty());
 }
+
+#[test]
+fn cpp_class_fields_follow_the_last_record_only_on_explicit_round_trip() {
+    use nerdss_rs::legacy_wire::{Message, Neighborhood};
+    let mut view = Neighborhood::default();
+    for bytes in [
+        &include_bytes!("fixtures/mpi_wire/wire-1-Left-20.bin")[..],
+        &include_bytes!("fixtures/mpi_wire/wire-0-Right-20.bin")[..],
+    ] {
+        view.apply(&Message::decode(bytes).unwrap()).unwrap();
+    }
+    let records = view.records();
+    let mut replay = Message::decode(&records.encode().unwrap()).unwrap();
+    assert_eq!(&replay, records);
+    assert_eq!(
+        records
+            .molecules
+            .iter()
+            .filter(|m| m.molecule_count == 100)
+            .count(),
+        3
+    );
+    replay.apply_cpp_class_fields();
+    assert!(replay.molecules.iter().all(|m| m.molecule_count == 99));
+    assert_ne!(&replay, records);
+    replay.molecules.last_mut().unwrap().molecule_count = 103;
+    let group = replay.complexes.last_mut().unwrap();
+    group.complex_count = 42;
+    group.molecule_types = 3;
+    group.complex_types = 2;
+    group.observations = vec![4, 7];
+    replay.apply_cpp_class_fields();
+    assert!(replay.molecules.iter().all(|m| m.molecule_count == 103));
+    assert!(replay
+        .complexes
+        .iter()
+        .all(
+            |g| (g.complex_count, g.molecule_types, g.complex_types) == (42, 3, 2)
+                && g.observations == [4, 7]
+        ));
+    let once = replay.clone();
+    replay.apply_cpp_class_fields();
+    assert_eq!(replay, once);
+}

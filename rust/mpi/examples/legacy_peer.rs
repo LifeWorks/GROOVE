@@ -33,35 +33,15 @@ fn run(team: &mut dyn Exchange) -> Result<(), String> {
                 records.complexes.retain(|g| g.id == 0);
             }
             outgoing.push((rank, records.encode()?));
-            // The original C++ reader updates class-wide counters as each
-            // record arrives. Its reply repeats the last values on every row.
-            let count = records.molecules.last().unwrap().molecule_count;
-            let last = records.complexes.last().unwrap().clone();
+            records.apply_cpp_class_fields();
             let dx = (rank * step) as f64 * 0.25;
             for m in &mut records.molecules {
-                if m.molecule_count != count {
-                    eprintln!(
-                        "molecule {} class count {} -> {count}",
-                        m.id, m.molecule_count
-                    );
-                }
-                m.molecule_count = count;
                 m.center[0] += dx;
                 for site in &mut m.sites {
                     site.position[0] += dx;
                 }
             }
             for g in &mut records.complexes {
-                if g.complex_count != last.complex_count {
-                    eprintln!(
-                        "complex {} class count {} -> {}",
-                        g.id, g.complex_count, last.complex_count
-                    );
-                }
-                g.complex_count = last.complex_count;
-                g.molecule_types = last.molecule_types;
-                g.complex_types = last.complex_types;
-                g.observations.clone_from(&last.observations);
                 g.center[0] += dx;
                 g.temporary_center[0] += dx;
                 g.owner = rank as i32;

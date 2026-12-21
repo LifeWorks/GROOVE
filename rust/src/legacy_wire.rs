@@ -161,6 +161,27 @@ pub struct Message {
 }
 
 impl Message {
+    /// Reproduce a C++ peer decoding this message and serializing it again.
+    /// The final record of each class sets its process-wide counters, even
+    /// when a combined neighborhood contains records from different senders.
+    /// Call only when modeling that round trip. Raw encode and receive keep
+    /// the individual sender fields and do not invoke this transformation.
+    pub fn apply_cpp_class_fields(&mut self) {
+        if let Some((last, earlier)) = self.molecules.split_last_mut() {
+            for molecule in earlier {
+                molecule.molecule_count = last.molecule_count;
+            }
+        }
+        if let Some((last, earlier)) = self.complexes.split_last_mut() {
+            for group in earlier {
+                group.complex_count = last.complex_count;
+                group.complex_types = last.complex_types;
+                group.molecule_types = last.molecule_types;
+                group.observations.clone_from(&last.observations);
+            }
+        }
+    }
+
     /// Decode exactly one complete send, without applying it to a rank.
     pub fn decode(mut input: &[u8]) -> Result<Self> {
         let molecules = Vec::read(&mut input)?;
