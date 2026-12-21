@@ -3522,3 +3522,11 @@ python3 -B rust/reports/9cl/regression.py target/pbs
 
 The final command uses retained job directories. The first two require
 only the repository. Additional release runs should record new job IDs.
+
+## Changing rate conventions
+
+Run `cargo test -j1 --locked --offline --test rate_restart
+switch_between_macroscopic`. Submit `rust/pbs/site_switch.pbs` with
+REVISION set to the full commit for 765c925, SUITE=macro_rates and
+REFERENCE_JOB=316507.bcm11. Repeat for dynamic_add. Compare the former
+to [9cm](reports/9cm/macro_rates.tsv) and the latter to 9bw.

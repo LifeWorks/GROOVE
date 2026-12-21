@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9cl**，先读[恢复点](#9cl-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9cm**，先读[恢复点](#9cm-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1270,3 +1270,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9cl 恢复点
 
 `a3235bc` 的 316654–316657 和 316659–316682 完成 [P11](reports/9cl/README.md)，共 28 个作业，464 项测试、33 项表格核对，七项预登记比较通过。见[复核命令](TESTING.md#distributed-ensemble-and-scaling)。范围限盒内自由点和单条可逆点反应。继续 I05 速率变更及 I04、R07 与种群更新的组合，后续改动需同版复核。
+
+## 9cm 恢复点
+
+`765c925` 的 316683–316685 通过[宏观与内禀速率交替更新](reports/9cm/README.md)及 465 项功能测试。见[复测步骤](TESTING.md#changing-rate-conventions)。下一步双位点生成、移除、状态切换和续跑。
