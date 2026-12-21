@@ -365,3 +365,116 @@ fn serial_parent_must_not_revive_a_stopped_condition_when_the_rate_returns_to_it
         .status
         .success());
 }
+
+const AD: &str = "A(a2) + D(b2,x~P,y~P) <-> A(a2!1).D(b2!1,x~P,y~P)";
+
+fn append_body(tmp: &Temp, kind: &str) -> PathBuf {
+    let template = fs::read_to_string(tmp.0.join("B.mol")).unwrap();
+    let extra = if kind == "D" {
+        ""
+    } else {
+        "z 0.3 0.3 0.3\nw 0.05 0.2 0.15\nv -0.4 -0.1 0.2\n"
+    };
+    let mol = template
+        .replace("Name = B", &format!("Name = {kind}"))
+        .replace(
+            "# bonds",
+            &format!("x 0.15 0.1 0.05\ny -0.1 0.2 -0.2\n{extra}# bonds"),
+        );
+    fs::write(
+        tmp.0.join(format!("{kind}.mol")),
+        mol + "\nstate = x~U~P\nstate = y~U~P\n",
+    )
+    .unwrap();
+    let input = tmp.0.join(format!("{kind}.add"));
+    let pair = AD.replace("D(", &format!("{kind}("));
+    fs::write(
+        &input,
+        format!(
+            "start molecules
+    {kind} : 3(x~U,y~P)
+end molecules
+start reactions
+    {pair}
+    onRate3Dka = 100
+    offRatekb = 0
+    norm1 = [0, 4.17774579, -6.75973469]
+    norm2 = [0, 4.17774579, -6.75973469]
+    sigma = 1.0
+    assocAngles = [2.58801829,2.58801829,0,0,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 1.0
+    {kind}(x~U) -> {kind}(x~P)
+    rate = 1e10
+end reactions\n"
+        ),
+    )
+    .unwrap();
+    input
+}
+
+#[test]
+fn edited_encounter_survives_new_wide_templates_and_rate_edits_at_every_prefix() {
+    for sphere in [false, true] {
+        let tmp = competing(false);
+        if sphere {
+            tmp.replace(
+                "short.inp",
+                "WaterBox = [118.41,118.41,118.41]",
+                "isSphere = true\n    sphereR = 100",
+            );
+        }
+        let base = load(&tmp, &[]);
+        let mut sim = Simulation::with_coordinates(&base, 123, JOIN).unwrap();
+        let directory = tmp.0.join("parent");
+        sim.run_to_with_cpp(1, &directory).unwrap();
+        let parent = directory.join("restart.rsdat");
+        let change = rate(&tmp, "ac", AC, "1e4", "0");
+        let d = append_body(&tmp, "D");
+        let ad = rate(&tmp, "ad", AD, "1e7", "1e8");
+        let e = append_body(&tmp, "E");
+        let b = rate(&tmp, "cb", CB, "0", "0");
+        let sequence: [&Path; 5] = [&change, &d, &ad, &e, &b];
+        let model = load(&tmp, &sequence);
+        let mut direct = Simulation::restore(&model, &parent).unwrap();
+        assert_eq!(direct.population(), 9);
+        assert_eq!(direct.links().count(), 1);
+        let expected = direct.snapshot();
+        assert!(expected.starts_with("NERDSS-RS 39 "));
+        let end = tmp.0.join("direct");
+        direct.run_to_with_cpp(10, &end).unwrap();
+        let mut checkpoint = parent;
+        for n in 1..=sequence.len() {
+            let prefix = load(&tmp, &sequence[..n]);
+            let mut stage = Simulation::restore(&prefix, checkpoint).unwrap();
+            let folder = tmp.0.join(format!("p{n}"));
+            stage.run_to_with_cpp(1, &folder).unwrap();
+            checkpoint = folder.join("restart.rsdat");
+            let mut native = Simulation::restore(&model, &checkpoint).unwrap();
+            assert!(expected == native.snapshot(), "native stage {n}");
+            native.run_to(10, tmp.0.join(format!("n{n}"))).unwrap();
+            assert!(native.snapshot() == direct.snapshot());
+            let mut imported = Simulation::import_cpp_with_rng(
+                &model,
+                folder.join("restart.dat"),
+                folder.join("rng_state"),
+            )
+            .unwrap();
+            let out = tmp.0.join(format!("cpp{n}"));
+            imported.run_to_with_cpp(10, &out).unwrap();
+            for name in [
+                "copy_numbers_time.dat",
+                "transition_matrix_time.dat",
+                "trajectory.xyz",
+                "rng_state",
+            ] {
+                assert!(
+                    fs::read(out.join(name)).unwrap() == fs::read(end.join(name)).unwrap(),
+                    "prefix {n} {name}"
+                );
+            }
+        }
+        let reordered = load(&tmp, &[&d, &change, &ad, &e, &b]);
+        assert!(Simulation::restore(&reordered, checkpoint).is_err());
+    }
+}
