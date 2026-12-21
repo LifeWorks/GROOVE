@@ -1,0 +1,55 @@
+#!/bin/bash
+#PBS -N groove-edit
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+python3 -V
+inputs=()
+if [[ -n ${SERIAL_JOB:-} ]]; then
+    mpicc --showme:version
+    inputs+=("$SERIAL_JOB")
+    grep -Fqx "Testing $rev" "$root/$SERIAL_JOB/job.log"
+else
+    inputs+=("${EXCHANGE_JOB:-317146.bcm11}" "${CONTACT_JOB:-317163.bcm11}")
+fi
+sources=()
+for job in "${inputs[@]}"; do
+    echo "Source $job"
+    grep -Fxq 'exit=0' "$root/$job/job.log"
+    sources+=("$root/$job")
+done
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi,hybrid,rayon} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/contact_edits.{py,pbs} rust/tests/fixtures/gui/state/B.mol |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+if [[ -n ${SERIAL_JOB:-} ]]; then
+    for app in mpi hybrid; do
+        cargo build --offline --locked -j3 --manifest-path "rust/$app/Cargo.toml"
+    done
+    export NERDSS_MPI_PROFILE=0 NERDSS_MPI_POLAR=0 NERDSS_MPI_BLOCKS=0
+else
+    cargo build --offline --locked -j3 --bin nerdss-rs
+fi
+cd "$run"
+python3 -Bu source/rust/pbs/contact_edits.py "$CARGO_TARGET_DIR/debug" "${sources[@]}"
+(cd source; sha256sum --quiet -c "$run/manifest.sha256")
+wc -l *.tsv
