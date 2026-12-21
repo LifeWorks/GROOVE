@@ -4232,3 +4232,18 @@ qsub -q "$Q" -v REVISION="$rev",DYNAMIC=1 rust/pbs/domain_contact.pbs
 qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_contact.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dt+9dx rust/pbs/archive_checks.pbs
 ```
+
+### Population exchange counts
+
+[9dy](reports/9dy/README.md) repeats all three population cases and the
+paired comparison. For each submission choose a currently available queue.
+
+```bash
+rev=3248d462cb788c8c3b84458f26c8bde51f46fa5f
+qsub -q "$Q" -v REVISION="$rev",POPULATION=1 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",POPULATION=2 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",POPULATION=3 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",DYNAMIC=1 rust/pbs/domain_contact.pbs
+python3 -B rust/reports/9dy/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dy rust/pbs/archive_checks.pbs
+```

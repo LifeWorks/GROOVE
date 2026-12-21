@@ -423,7 +423,9 @@ the child at creationRadius and retry outside the box. To assign IDs
 in ascending parent order, ranks exchange selected IDs by contiguous ID
 range. A two-way prefix scan exchanges one birth count and one removal
 count in each direction, doubling the stride each round. The resulting
-IDs return to the deciding owners. Channels 7 and 8 respectively draw
+IDs return to the deciding owners. A failed first placement propagates
+in the same [allocation scan](../reports/9dy/README.md), before any rank
+commits its edits. Channels 7 and 8 respectively draw
 a Poisson count using zero and a source index, then coordinates using
 the new ID and the source index. Every rank computes the same count.
 Only one rank draws each position. Migration follows the usual rule.

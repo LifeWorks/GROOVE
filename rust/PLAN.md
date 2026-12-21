@@ -184,7 +184,8 @@ with 531 rollback cases. [9dw](reports/9dw/README.md) verifies 8,832
 births and 5,039 remote encounter entries involving children. Preserve
 the [dynamic population protocol](reports/9dx/protocol.md) frozen in
 981326f. [9dx](reports/9dx/README.md) verified all 32 paired intervals
-and reproduced the 20 contact intervals. Reduce the extra placement communication and extend distributed
+and reproduced the 20 contact intervals. [9dy](reports/9dy/README.md)
+removed 29,670 messages in the population controls. Extend distributed
 continuation to ordered changes of rates and populations. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
