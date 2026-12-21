@@ -4,6 +4,7 @@ mod balance;
 mod output;
 mod shards;
 use super::*;
+use crate::events::{Action, BondChange};
 use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
 use std::path::Path;
 
@@ -70,6 +71,22 @@ impl Reactions<'_> {
             kernel: *kernel,
             off: entry.off,
         })
+    }
+
+    fn change(self, action: Action, group: &Group) -> Result<BondChange> {
+        let &[a, b] = group.members() else {
+            return Err("point event requires a dimer".into());
+        };
+        let i = self
+            .0
+            .state_index((a.kind, 0), (b.kind, 0))
+            .ok_or("missing point event rule")?;
+        let ordered = if self.0.entries[i].reactants[0].kind == a.kind {
+            [a, b]
+        } else {
+            [b, a]
+        };
+        Ok(BondChange::point(action, ordered.map(|p| (p.kind, p.id))))
     }
 
     fn required(self, a: Member, b: Member) -> Result<Reaction> {
@@ -396,6 +413,14 @@ impl<'a> Dynamics<'a> {
     }
 
     pub fn advance(&mut self, team: &mut dyn Exchange) -> Result<Events> {
+        self.advance_inner(team, None)
+    }
+
+    fn advance_inner(
+        &mut self,
+        team: &mut dyn Exchange,
+        log: Option<&mut Vec<BondChange>>,
+    ) -> Result<Events> {
         if self.step >= self.model.last_iteration() {
             return Err("distributed run reached its final step".into());
         }
@@ -452,6 +477,20 @@ impl<'a> Dynamics<'a> {
         }
         if let Some(rules) = self.rules {
             self.resolve(team, rules, &original, &mut splits)?;
+            // After conflict resolution only committed splits remain. The lower
+            // endpoint owns each new dimer until the next migration.
+            if let Some(log) = log {
+                for (&id, &peer) in &votes {
+                    if id < peer {
+                        log.push(rules.change(Action::Bond, &self.domain.owned[&id])?);
+                    }
+                }
+                for (&id, &anchor) in &splits {
+                    if id == anchor {
+                        log.push(rules.change(Action::Break, &original[&id])?);
+                    }
+                }
+            }
         }
         events.releases = (splits.len() / 2) as u64;
         let d = &mut self.domain;
@@ -551,8 +590,9 @@ impl Dynamics<'_> {
                             .checkpoint
                             .is_some_and(|period| t.is_multiple_of(period))))
             {
-                poses
+                outputs
                     .flush()
+                    .and_then(|_| poses.flush())
                     .and_then(|_| counts.flush())
                     .map_err(|e| e.to_string())?;
                 self.save(team, &dir.join(format!("restart-{t}")))?;
@@ -565,7 +605,7 @@ impl Dynamics<'_> {
             }
             let mut meter = balance::Trace::new(team);
             let started = std::time::Instant::now();
-            let next = self.advance(&mut meter);
+            let next = self.advance_inner(&mut meter, outputs.pending());
             let elapsed = started.elapsed().as_nanos();
             let timing = profile_exchange
                 .then(|| meter.team.finish_exchange_profile())

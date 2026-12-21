@@ -26,6 +26,38 @@ pub(crate) struct BondChange {
     ends: [End; 2],
 }
 
+impl BondChange {
+    pub(crate) fn point(action: Action, points: [(usize, u64); 2]) -> Self {
+        Self {
+            action,
+            ends: points.map(|(kind, index)| End {
+                kind,
+                index,
+                site: 0,
+            }),
+        }
+    }
+
+    pub(crate) fn write(
+        &self,
+        out: &mut impl Write,
+        model: &crate::Model,
+        step: u64,
+    ) -> io::Result<()> {
+        let action = match self.action {
+            Action::Bond => "BOND",
+            Action::Break => "BREAK",
+        };
+        let [a, b] = self.ends;
+        let t = &model.templates;
+        writeln!(
+            out,
+            "ITR:{step},{action},{},{},{},{},{},{}",
+            t[a.kind].name, a.index, a.site, t[b.kind].name, b.index, b.site
+        )
+    }
+}
+
 impl Simulation<'_> {
     // The point observable is the number of currently bound products.
     // Several distinct reactions may contribute to one label.
@@ -249,17 +281,7 @@ impl EventTables {
     pub fn record_changes(&mut self, sim: &Simulation<'_>) -> io::Result<()> {
         if let Some(out) = &mut self.changes {
             for change in &sim.bond_changes {
-                let action = match change.action {
-                    Action::Bond => "BOND",
-                    Action::Break => "BREAK",
-                };
-                let [a, b] = change.ends;
-                let t = &sim.model.templates;
-                writeln!(
-                    out,
-                    "ITR:{},{action},{},{},{},{},{},{}",
-                    sim.iteration, t[a.kind].name, a.index, a.site, t[b.kind].name, b.index, b.site
-                )?;
+                change.write(out, sim.model, sim.iteration)?;
             }
         }
         Ok(())

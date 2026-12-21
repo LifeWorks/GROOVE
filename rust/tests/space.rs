@@ -352,13 +352,74 @@ fn exchange_profile_covers_only_solver_steps() {
     fs::remove_dir_all(root).unwrap();
 }
 
+fn run_owner_output(dir: &common::Temp, name: &str, n: usize, extra: bool) {
+    use nerdss_rs::cli;
+    let coords = "tests/fixtures/pair/distributed_many.txt";
+    let input = dir.input();
+    let out = dir.0.join(name);
+    let grid = format!("{n}x1x1");
+    let mut args = vec![
+        "--distributed",
+        &grid,
+        "-f",
+        input.to_str().unwrap(),
+        "-c",
+        coords,
+        "-s",
+        "17",
+        "--until",
+        "5",
+        "--out",
+        out.to_str().unwrap(),
+    ];
+    if extra {
+        args.push("--rank-output");
+    }
+    std::thread::scope(|s| {
+        for mut team in make_teams(n) {
+            let args = &args;
+            s.spawn(move || cli::run(args.iter().map(|a| a.to_string()), Some(&mut team)).unwrap());
+        }
+    });
+}
+
+#[test]
+fn local_output_logs_only_committed_changes_in_reactant_order() {
+    use std::fs;
+    let dir = common::Temp::case("pair");
+    fs::copy("tests/fixtures/pair/distributed_many.inp", dir.input()).unwrap();
+    dir.replace(
+        "short.inp",
+        "timeWrite = 1",
+        "timeWrite = 4\n    assocDissocWrite = true",
+    );
+    run_owner_output(&dir, "logs", 4, false);
+    let mut changes = vec![];
+    for r in 0..4 {
+        let file = dir.0.join(format!("logs/DATA/assoc_dissoc_time_{r}.dat"));
+        assert!(file.is_file(), "missing log on rank {r}");
+        changes.extend(fs::read_to_string(file).unwrap().lines().map(str::to_owned));
+    }
+    changes.sort();
+    assert_eq!(
+        changes,
+        [
+            "ITR:1,BOND,A,2,0,A,3,0",
+            "ITR:1,BOND,R,4,0,A,0,0",
+            "ITR:1,BOND,R,6,0,R,7,0",
+            "ITR:2,BREAK,R,6,0,R,7,0",
+            "ITR:3,BOND,R,6,0,R,7,0",
+            "ITR:4,BREAK,R,6,0,R,7,0",
+            "ITR:5,BOND,R,6,0,R,7,0",
+        ]
+    );
+}
+
 #[test]
 fn local_output_counts_only_owned_points_including_empty_partitions() {
-    use nerdss_rs::cli;
     use std::{fs, process::Command};
 
     let dir = common::Temp::case("pair");
-    let coords = "tests/fixtures/pair/distributed_many.txt";
     fs::copy("tests/fixtures/pair/distributed_many.inp", dir.input()).unwrap();
     for (sigma, label) in [("1.0", "like"), ("2.0", "different"), ("3.5", "like")] {
         let raw = format!("sigma = {sigma}");
@@ -373,7 +434,6 @@ fn local_output_counts_only_owned_points_including_empty_partitions() {
         "timeWrite = 1",
         "timeWrite = 2\n    pdbWrite = 3",
     );
-    let input = dir.input();
     let result = dir
         .cmd()
         .args(["-f", "short.inp", "--until", "0", "--out", "control"])
@@ -384,35 +444,7 @@ fn local_output_counts_only_owned_points_including_empty_partitions() {
         "{}",
         String::from_utf8_lossy(&result.stderr)
     );
-    let run = |name: &str, n: usize, extra: bool| {
-        let out = dir.0.join(name);
-        let grid = format!("{n}x1x1");
-        let mut args = vec![
-            "--distributed",
-            &grid,
-            "-f",
-            input.to_str().unwrap(),
-            "-c",
-            coords,
-            "-s",
-            "17",
-            "--until",
-            "5",
-            "--out",
-            out.to_str().unwrap(),
-        ];
-        if extra {
-            args.push("--rank-output");
-        }
-        std::thread::scope(|s| {
-            for mut team in make_teams(n) {
-                let args = &args;
-                s.spawn(move || {
-                    cli::run(args.iter().map(|a| a.to_string()), Some(&mut team)).unwrap()
-                });
-            }
-        });
-    };
+    let run = |name, n, extra| run_owner_output(&dir, name, n, extra);
     run("one", 1, true);
     run("four", 4, true);
     run("labels", 1, false);

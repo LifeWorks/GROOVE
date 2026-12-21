@@ -1,5 +1,5 @@
 //! Partitioned output from committed local groups. Ghosts never contribute.
-use super::{Dynamics, Model};
+use super::{BondChange, Dynamics, Model};
 use crate::output::decimal;
 use std::{
     collections::BTreeMap,
@@ -14,6 +14,7 @@ pub(super) struct RankOutput<'a> {
     tables: Option<(Writer, Writer)>,
     labels: BTreeMap<&'a str, usize>,
     observations: Option<Writer>,
+    changes: Option<(Writer, Vec<BondChange>)>,
 }
 
 impl<'a> RankOutput<'a> {
@@ -30,7 +31,7 @@ impl<'a> RankOutput<'a> {
             .flat_map(|r| &r.entries)
             .filter_map(|r| Some((r.observable.as_deref()?, 0)))
             .collect();
-        if enabled || !labels.is_empty() {
+        if enabled || !labels.is_empty() || model.bond_log {
             fs::create_dir_all(dir.join("DATA"))?;
         }
         let open = |name: &str| {
@@ -55,11 +56,21 @@ impl<'a> RankOutput<'a> {
             writeln!(out)?;
             Some(out)
         };
+        let changes = if model.bond_log {
+            Some((open("assoc_dissoc")?, vec![]))
+        } else {
+            None
+        };
         Ok(Self {
             tables,
             labels,
             observations,
+            changes,
         })
+    }
+
+    pub(super) fn pending(&mut self) -> Option<&mut Vec<BondChange>> {
+        self.changes.as_mut().map(|(_, log)| log)
     }
 
     pub(super) fn record(
@@ -73,6 +84,11 @@ impl<'a> RankOutput<'a> {
         let domain = &run.domain;
         let rank = domain.rank;
         let m = run.model;
+        if let Some((out, changes)) = &mut self.changes {
+            for change in changes.drain(..) {
+                change.write(out, m, t)?;
+            }
+        }
         if self.tables.is_some()
             && (first || m.pdb_write.is_some_and(|p| last || t.is_multiple_of(p)))
         {
@@ -171,6 +187,9 @@ impl<'a> RankOutput<'a> {
             hist.flush()?;
         }
         if let Some(out) = &mut self.observations {
+            out.flush()?;
+        }
+        if let Some((out, _)) = &mut self.changes {
             out.flush()?;
         }
         Ok(())
