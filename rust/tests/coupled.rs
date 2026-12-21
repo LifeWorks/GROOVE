@@ -1130,7 +1130,7 @@ mod assembly {
             .unwrap()
             .with_serial_neighbors()
             .unwrap();
-        let mut start = Simulation::with_coordinates(&base, 123, &coords).unwrap();
+        let mut start = Simulation::with_coordinates(&base, 123, coords).unwrap();
         let dir = tmp.0.join("parent");
         start.run_to_with_cpp(1, &dir).unwrap();
         assert_eq!(start.links().count(), 1);
