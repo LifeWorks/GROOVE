@@ -19,6 +19,7 @@ def run(shape, gate, mode, seed):
             data += "\nstate = a1~U~P\nstate = a2~U~P\n"
         (d / name).write_text(data)
     text = (fixture / "shared-cycle.inp").read_text()
+    text = text.replace("start parameters", "start parameters\n    RNGwrite = 1")
     text = text.replace("A : 1", "A : 1(a1~U,a2~U)")
     if shape != "box":
         text = text.replace("WaterBox = [321.47, 321.47, 321.47]", "isSphere = true\n    sphereR = 100")
