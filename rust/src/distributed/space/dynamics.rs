@@ -490,7 +490,7 @@ impl Dynamics<'_> {
             for g in self.domain.owned() {
                 count += g.0.len();
                 dimers += usize::from(g.0.len() == 2);
-                if t % self.model.traj_write != 0 && t != end && t != first {
+                if !t.is_multiple_of(self.model.traj_write) && t != end && t != first {
                     continue;
                 }
                 for p in &g.0 {
@@ -516,8 +516,11 @@ impl Dynamics<'_> {
             .map_err(|e| e.to_string())?;
             if t == end
                 || (t > first
-                    && (t % self.model.restart_write == 0
-                        || self.model.checkpoint.is_some_and(|period| t % period == 0)))
+                    && (t.is_multiple_of(self.model.restart_write)
+                        || self
+                            .model
+                            .checkpoint
+                            .is_some_and(|period| t.is_multiple_of(period))))
             {
                 poses
                     .flush()
@@ -557,7 +560,7 @@ impl Dynamics<'_> {
             let load = |d: &Domain| d.owned().map(|g| g.0.len()).sum::<usize>();
             let before = load(&self.domain);
             let mut partition = 0;
-            if rebalance.is_some_and(|period| self.step % period == 0) {
+            if rebalance.is_some_and(|period| self.step.is_multiple_of(period)) {
                 let start = std::time::Instant::now();
                 self.rebalance(meter.team)?;
                 partition = start.elapsed().as_nanos();

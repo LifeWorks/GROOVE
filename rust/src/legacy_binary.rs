@@ -4,7 +4,7 @@ use std::fmt::Write;
 pub(super) struct Rate {
     pub values: [f64; 2],
     // Relative site index and required occupancy, in declaration order.
-    pub auxiliary: [Vec<(usize, bool, Option<usize>)>; 2],
+    pub auxiliary: crate::site_rules::SerialConditions,
 }
 
 pub(super) struct Rule<'a> {

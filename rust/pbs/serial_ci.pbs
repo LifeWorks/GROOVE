@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N groove-serialci
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=2
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+cargo -V
+git archive "$rev" Cargo.toml Cargo.lock .github/workflows/rust.yml rust/{Cargo.toml,src,tests,examples,pbs} \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+bash rust/pbs/check_output.sh
+cargo fmt --all --check
+cargo clippy --locked --offline --all-targets -- -D warnings
+cargo test --locked --offline
+RUSTDOCFLAGS='-D warnings' cargo doc --locked --offline --no-deps
+sha256sum --quiet -c "$run/manifest.sha256"

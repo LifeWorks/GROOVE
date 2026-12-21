@@ -12,6 +12,9 @@ use crate::{
 };
 use std::f64::consts::PI;
 
+// Per endpoint, preserve the serial site order, occupancy and required state.
+pub(crate) type SerialConditions = [Vec<(usize, bool, Option<usize>)>; 2];
+
 #[derive(Debug)]
 pub(crate) struct Assembly {
     pub local: bool,
@@ -556,9 +559,7 @@ impl Product {
             .then_some(self.cooperation)
     }
 
-    pub(crate) fn serial_rates(
-        &self,
-    ) -> impl Iterator<Item = ([f64; 2], [Vec<(usize, bool, Option<usize>)>; 2])> + '_ {
+    pub(crate) fn serial_rates(&self) -> impl Iterator<Item = ([f64; 2], SerialConditions)> + '_ {
         self.rates.iter().map(|rate| {
             // Identical ends are counted twice by the encounter kernel.
             let on = if self.symmetric() {
