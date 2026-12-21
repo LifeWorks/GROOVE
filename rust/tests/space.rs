@@ -16,7 +16,7 @@ impl Exchange for Team {
         self.send.len()
     }
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
-        assert_eq!(local.len(), 1);
+        assert!(matches!(local.len(), 0 | 1 | 8 | 12288));
         self.route(vec![local.to_vec(); self.size()])
     }
     fn route(&mut self, data: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {
@@ -120,4 +120,64 @@ fn competing_owners_match_one_rank_with_histories() {
     for n in [2, 4] {
         assert_eq!(run_owners(n), reference);
     }
+}
+
+#[test]
+fn migrated_dimer_shards_survive_repartition_and_empty_owners() {
+    use nerdss_rs::{distributed::space::Dynamics, Model};
+    let root = std::env::temp_dir().join(format!(
+        "groove-domains-{}-{:?}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let dir = &root;
+    let model = &Model::load("tests/fixtures/pair/distributed.inp").unwrap();
+    let reference = run_owners(1);
+    std::thread::scope(|s| {
+        for mut team in make_teams(2) {
+            s.spawn(move || {
+                let mut run = Dynamics::start(
+                    model,
+                    1,
+                    Some("tests/fixtures/pair/distributed.txt".as_ref()),
+                    [2, 1, 1],
+                    &mut team,
+                )
+                .unwrap();
+                for _ in 0..3 {
+                    run.advance(&mut team).unwrap();
+                }
+                run.save(&mut team, dir).unwrap();
+            });
+        }
+    });
+    for n in [1, 2, 4] {
+        let mut last = std::thread::scope(|s| {
+            let jobs: Vec<_> = make_teams(n)
+                .into_iter()
+                .map(|mut team| {
+                    s.spawn(move || {
+                        let mut run =
+                            Dynamics::resume(model, &dir.join("manifest"), [n, 1, 1], &mut team)
+                                .unwrap();
+                        assert_eq!(run.iteration(), 3);
+                        run.rebalance(&mut team).unwrap();
+                        for _ in 3..16 {
+                            run.advance(&mut team).unwrap();
+                        }
+                        run.domain().owned().cloned().collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            jobs.into_iter()
+                .flat_map(|j| j.join().unwrap())
+                .collect::<Vec<_>>()
+        });
+        last.sort_by_key(|g| g.id());
+        assert_eq!(last, reference[16]);
+    }
+    std::fs::remove_dir_all(dir).unwrap();
 }

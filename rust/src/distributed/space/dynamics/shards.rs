@@ -1,0 +1,206 @@
+//! Each old shard is read once, even when the team changes size.
+//! The manifest is published after all files have been closed.
+use super::*;
+use crate::checksum;
+use std::fs;
+
+fn read(path: &Path) -> Result<Vec<u8>> {
+    fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
+}
+fn publish(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
+    use std::io::Write;
+    let tmp = dir.join(format!("{name}.tmp"));
+    let dest = dir.join(name);
+    if dest.exists() {
+        return Err(format!("checkpoint exists: {}", dest.display()));
+    }
+    fs::File::create_new(&tmp)
+        .and_then(|mut f| f.write_all(data))
+        .and_then(|_| fs::rename(&tmp, &dest))
+        .map_err(|e| format!("{}: {e}", dest.display()))
+}
+impl<'a> Dynamics<'a> {
+    pub fn save(&self, team: &mut dyn Exchange, dir: &Path) -> Result<()> {
+        if team.rank() != self.domain.rank
+            || team.size() != self.domain.grid.ranks
+            || !self.domain.current
+        {
+            return Err("checkpoint requires a current domain".into());
+        }
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        let mut data = b"NRDS\x01".to_vec();
+        for value in [
+            self.model.fingerprint,
+            self.step,
+            u64::from(self.seed),
+            team.size() as u64,
+            team.rank() as u64,
+        ] {
+            put(&mut data, value);
+        }
+        for g in self.domain.owned() {
+            g.pack(&mut data)
+        }
+        publish(dir, &format!("rank-{}.bin", team.rank()), &data)?;
+        let hashes = team.gather(&checksum(&data).to_le_bytes())?;
+        if team.rank() == 0 {
+            let mut manifest = format!(
+                "NRDM1 {} {} {} {}\n",
+                self.model.fingerprint,
+                self.step,
+                self.seed,
+                team.size()
+            );
+            for (rank, hash) in hashes.iter().enumerate() {
+                let sum = take(&mut &hash[..])?;
+                manifest.push_str(&format!("{rank} {sum}\n"));
+            }
+            publish(dir, "manifest", manifest.as_bytes())?;
+        }
+        team.gather(&[])?;
+        Ok(())
+    }
+
+    pub fn resume(
+        model: &'a Model,
+        path: &Path,
+        shape: [usize; 3],
+        team: &mut dyn Exchange,
+    ) -> Result<Self> {
+        let rule = Self::validate(model)?;
+        let grid = Grid::new(model.size, shape)?;
+        if grid.ranks != team.size() {
+            return Err("grid product differs from team size".into());
+        }
+        let text = String::from_utf8(read(path)?).map_err(|e| e.to_string())?;
+        let dir = path.parent().ok_or("missing checkpoint directory")?;
+        let mut fields = text.split_whitespace();
+        if fields.next() != Some("NRDM1") {
+            return Err("expected distributed checkpoint manifest".into());
+        }
+        let mut field = || {
+            fields
+                .next()
+                .and_then(|s| s.parse::<u64>().ok())
+                .ok_or("invalid manifest field")
+        };
+        let fingerprint = field()?;
+        let step = field()?;
+        let seed = u32::try_from(field()?).map_err(|_| "invalid seed")?;
+        let previous = field()? as usize;
+        if fingerprint != model.fingerprint || step > model.last_iteration() || previous == 0 {
+            return Err("incompatible distributed checkpoint".into());
+        }
+        let mut mail = Mail::new();
+        let mut groups = Vec::new();
+        let mut checks = Mail::new();
+        let mut local_ids = BTreeSet::new();
+        let population = model.templates.iter().map(|t| t.copies).sum::<usize>();
+        for rank in 0..previous {
+            if field()? != rank as u64 {
+                return Err("unordered shard index".into());
+            }
+            let hash = field()?;
+            if rank % team.size() != team.rank() {
+                continue;
+            }
+            let bytes = read(&dir.join(format!("rank-{rank}.bin")))?;
+            if checksum(&bytes) != hash {
+                return Err("shard differs from manifest".into());
+            }
+            let mut data = bytes
+                .strip_prefix(b"NRDS\x01")
+                .ok_or("invalid domain shard")?;
+            for expected in [
+                fingerprint,
+                step,
+                u64::from(seed),
+                previous as u64,
+                rank as u64,
+            ] {
+                if take(&mut data)? != expected {
+                    return Err("inconsistent shard header".into());
+                }
+            }
+            while !data.is_empty() {
+                let g = Group::unpack(&mut data)?;
+                if g.0.len() > 2
+                    || (g.0.len() == 2
+                        && (!g.1.is_empty()
+                            || !rule.is_some_and(|r| {
+                                r.accepts(g.0[0], g.0[1])
+                                    && (spatial::distance(g.anchor(), g.0[1].position)
+                                        - r.kernel.radius())
+                                    .abs()
+                                        < 1e-8
+                            })))
+                {
+                    return Err("invalid checkpoint dimer".into());
+                }
+                for p in &g.0 {
+                    if p.id >= population as u64 || p.kind >= model.templates.len() {
+                        return Err("unknown particle in shard".into());
+                    }
+                    let check = p.id as usize % team.size();
+                    if check == team.rank() {
+                        if !local_ids.insert(p.id) {
+                            return Err("repeated shard particle".into());
+                        }
+                    } else {
+                        send(&mut checks, check, &[p.id]);
+                    }
+                }
+                for (&peer, &[r, w]) in &g.1 {
+                    if peer >= population as u64 {
+                        return Err("invalid encounter partner".into());
+                    }
+                    rule.ok_or("unexpected encounter")?.kernel.weighted(r, w)?;
+                }
+                let owner = grid.owner(g.anchor());
+                if owner == team.rank() {
+                    groups.push(g)
+                } else {
+                    g.pack(mail.entry(owner).or_default())
+                }
+            }
+        }
+        if fields.next().is_some() {
+            return Err("unexpected manifest entries".into());
+        }
+        for (_, packet) in team.neighbors(checks.into_iter().collect())? {
+            let mut data = &packet[..];
+            while !data.is_empty() {
+                if !local_ids.insert(take(&mut data)?) {
+                    return Err("duplicate ID across shards".into());
+                }
+            }
+        }
+        if !local_ids
+            .iter()
+            .copied()
+            .eq((team.rank() as u64..population as u64).step_by(team.size()))
+        {
+            return Err("missing shard particles".into());
+        }
+        for (_, packet) in team.neighbors(mail.into_iter().collect())? {
+            let mut data = &packet[..];
+            while !data.is_empty() {
+                groups.push(Group::unpack(&mut data)?)
+            }
+        }
+        let mut domain = Domain::new(
+            grid,
+            team.rank(),
+            rule.map_or(1., |r| r.kernel.cutoff()),
+            groups,
+        )?;
+        domain.refresh(team)?;
+        Ok(Self {
+            model,
+            domain,
+            rule,
+            seed,
+            step,
+        })
+    }
+}

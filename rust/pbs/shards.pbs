@@ -1,0 +1,61 @@
+#!/bin/bash
+#PBS -N groove-shards
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair rust/pbs/shards.{pbs,py} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --offline --locked --bin nerdss-data
+for crate in mpi hybrid;do
+    cargo build --offline --locked -j2 --manifest-path "rust/$crate/Cargo.toml"
+done
+bin="$CARGO_TARGET_DIR/debug"
+base=rust/tests/fixtures/pair/distributed
+export NERDSS_MPI_PROFILE=1
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+run_segment(){
+    local label=$1 mode=$2 n=$3 grid=$4
+    shift 4
+    export RAYON_NUM_THREADS=$((4/n))
+    timeout 90s "${launch[@]}" -np "$n" -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE --output-filename "$run/$label-logs" \
+        "$bin/nerdss-rs-$mode" --distributed "$grid" --out "$run/$label" "$@"
+    "$bin/nerdss-data" domains --ranks "$n" "$run/$label" >"$run/$label.tsv"
+}
+for mode in full first;do
+    args=()
+    if [[ "$mode" == first ]];then args=(--until 3);fi
+    run_segment "$mode" mpi 2 2x1x1 -f "$base.inp" -c "$base.txt" -s 1 "${args[@]}"
+done
+for spec in 'same mpi 2 2x1x1' 'up mpi 4 2x2x1' 'down mpi 1 1x1x1' 'hybrid hybrid 2 1x2x1';do
+    read -r label mode n shape <<<"$spec"
+    run_segment "$label" "$mode" "$n" "$shape" -f "$base.inp" -r "$run/first/restart-3/manifest"
+    { cat "$run/first.tsv"; tail -n +5 "$run/$label.tsv"; } | cmp - "$run/full.tsv"
+done
+python3 -B rust/pbs/shards.py "$run" prepare
+for mode in fixed balanced;do
+    args=()
+    if [[ "$mode" == balanced ]];then args=(--rebalance 4);fi
+    run_segment "$mode" mpi 4 4x1x1 -f "$run/cluster.inp" -c "$run/cluster.txt" -s 17 "${args[@]}"
+done
+cmp "$run/fixed.tsv" "$run/balanced.tsv"
+python3 -B rust/pbs/shards.py "$run" check
+sha256sum --check --quiet "$run/manifest.sha256"

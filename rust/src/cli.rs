@@ -82,6 +82,7 @@ pub fn run_with_workers(
     let mut inspect = false;
     let mut check = false;
     let mut distributed = None;
+    let mut rebalance = None;
     let mut resident = false;
     let mut local_motion = false;
     let mut local_contacts = false;
@@ -101,7 +102,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point domains with independent random streams\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point domains with independent random streams\n  --rebalance N  Repartition distributed points every N steps\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -139,6 +140,15 @@ pub fn run_with_workers(
             "--independent-fibers" if !independent_fibers => independent_fibers = true,
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
+            "--rebalance" if rebalance.is_none() && world.is_some() => {
+                rebalance = Some(
+                    value()?
+                        .parse::<u64>()
+                        .ok()
+                        .filter(|n| *n > 0)
+                        .ok_or("invalid repartition interval")?,
+                );
+            }
             "--distributed" if distributed.is_none() && world.is_some() => {
                 let shape = value()?
                     .split('x')
@@ -170,6 +180,9 @@ pub fn run_with_workers(
         return Err("choose only one MPI worker mode".into());
     }
     let local_workers = resident || local_motion || local_contacts;
+    if distributed.is_none() && rebalance.is_some() {
+        return Err("--rebalance requires --distributed".into());
+    }
     if distributed.is_some()
         && (inspect
             || check
@@ -184,7 +197,7 @@ pub fn run_with_workers(
             || system_info
             || links.is_some()
             || cpp.is_some()
-            || restart.is_some()
+            || (restart.is_some() && (seed.is_some() || coords.is_some()))
             || !additions.is_empty())
     {
         return Err("unsupported distributed mode combination".into());
@@ -331,14 +344,23 @@ pub fn run_with_workers(
         if writer {
             eprintln!("Experimental distributed trajectory with independent random streams and rank-local output.");
         }
-        let mut dynamics = crate::distributed::space::Dynamics::start(
-            &model,
-            seed.unwrap_or(1),
-            coords.as_deref().map(std::path::Path::new),
-            shape,
-            team,
-        )?;
-        return dynamics.run(team, end, &dir);
+        let mut dynamics = if let Some(path) = restart {
+            crate::distributed::space::Dynamics::resume(
+                &model,
+                std::path::Path::new(&path),
+                shape,
+                team,
+            )?
+        } else {
+            crate::distributed::space::Dynamics::start(
+                &model,
+                seed.unwrap_or(1),
+                coords.as_deref().map(std::path::Path::new),
+                shape,
+                team,
+            )?
+        };
+        return dynamics.run(team, end, &dir, rebalance);
     }
     if local_workers && !writer {
         Simulation::run_local_workers(

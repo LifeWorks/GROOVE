@@ -1,5 +1,7 @@
 //! Owner-computed point reactions. An edge needs both endpoint votes.
 //! A proposal is evaluated once, by the owner of the lower particle ID.
+mod balance;
+mod shards;
 use super::*;
 use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
 use std::path::Path;
@@ -437,11 +439,21 @@ impl<'a> Dynamics<'a> {
 impl Dynamics<'_> {
     /// Write a rank-local trajectory with reciprocal partner IDs and a
     /// separate event table, including empty steps. Refuse to overwrite.
-    pub(crate) fn run(&mut self, team: &mut dyn Exchange, end: u64, dir: &Path) -> Result<()> {
+    pub(crate) fn run(
+        &mut self,
+        team: &mut dyn Exchange,
+        end: u64,
+        dir: &Path,
+        rebalance: Option<u64>,
+    ) -> Result<()> {
         use std::{
             fs::{self, File},
             io::{BufWriter, Write},
         };
+        if end < self.step {
+            return Err("final step precedes distributed checkpoint".into());
+        }
+        let first = self.step;
         let io = || -> std::io::Result<_> {
             fs::create_dir_all(dir)?;
             let file = |name: &str| {
@@ -452,9 +464,11 @@ impl Dynamics<'_> {
             let mut counts = file("events")?;
             writeln!(poses, "step\tid\tkind\tx\ty\tz\tpartner")?;
             writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers")?;
-            Ok((poses, counts))
+            let mut trace = file("traffic")?;
+            writeln!(trace,"step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns")?;
+            Ok((poses, counts, trace))
         };
-        let (mut poses, mut counts) = io().map_err(|e| e.to_string())?;
+        let (mut poses, mut counts, mut trace) = io().map_err(|e| e.to_string())?;
         let mut e = Events::default();
         loop {
             let t = self.step;
@@ -463,7 +477,7 @@ impl Dynamics<'_> {
             for g in self.domain.owned() {
                 count += g.0.len();
                 dimers += usize::from(g.0.len() == 2);
-                if t % self.model.traj_write != 0 && t != end && t != 0 {
+                if t % self.model.traj_write != 0 && t != end && t != first {
                     continue;
                 }
                 for p in &g.0 {
@@ -487,14 +501,50 @@ impl Dynamics<'_> {
                 e.migrated_dimers
             )
             .map_err(|e| e.to_string())?;
+            if t == end
+                || (t > first
+                    && (t % self.model.restart_write == 0
+                        || self.model.checkpoint.is_some_and(|period| t % period == 0)))
+            {
+                poses
+                    .flush()
+                    .and_then(|_| counts.flush())
+                    .map_err(|e| e.to_string())?;
+                self.save(team, &dir.join(format!("restart-{t}")))?;
+            }
             if self.step == end {
                 break;
             }
-            e = self.advance(team)?;
+            let mut meter = balance::Trace::new(team);
+            let started = std::time::Instant::now();
+            e = self.advance(&mut meter)?;
+            let elapsed = started.elapsed().as_nanos();
+            let load = |d: &Domain| d.owned().map(|g| g.0.len()).sum::<usize>();
+            let before = load(&self.domain);
+            let mut partition = 0;
+            if rebalance.is_some_and(|period| self.step % period == 0) {
+                let start = std::time::Instant::now();
+                self.rebalance(meter.team)?;
+                partition = start.elapsed().as_nanos();
+            }
+            writeln!(
+                trace,
+                "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{before}\t{}\t{partition}",
+                self.step,
+                meter.rounds,
+                meter.messages,
+                meter.bytes,
+                meter.flags,
+                meter.nanos,
+                elapsed,
+                load(&self.domain)
+            )
+            .map_err(|e| e.to_string())?;
         }
         poses
             .flush()
             .and_then(|_| counts.flush())
+            .and_then(|_| trace.flush())
             .map_err(|e| e.to_string())
     }
 }
