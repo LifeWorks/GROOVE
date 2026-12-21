@@ -169,8 +169,9 @@ retains accepted bond changes on their deciding ranks (#150). [9dn](reports/9dn/
 checks the native stream archives and bonded snapshots (#151–153).
 [9do](reports/9do/README.md) checks 96 paired full and sparse trajectories.
 [9dp](reports/9dp/README.md) checks 120 independent single-site state runs,
-including counters and changed-rank continuation. Next, select distributed
-pair rules and restore encounter histories by endpoint state.
+including counters and changed-rank continuation. [9dq](reports/9dq/README.md)
+checks 132 equivalent state and type models with fixed site states.
+Next, exercise independent and release-coupled changes alongside binding.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

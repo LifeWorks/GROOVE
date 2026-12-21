@@ -340,8 +340,8 @@ specify the x, y and z grid dimensions. This mode accepts fixed counts
 of centered single-site points in a reflecting box, with free diffusion,
 [independent state changes](../reports/9dp/README.md) or multiple
 reversible bulk pair rules. For pairs use zero
-rotation, one rule per unordered type pair and no transition tables or
-coupled state changes. The maximum cutoff sets the halo extent. Each
+rotation, one rule per unordered pair of type and site state, and no
+transition tables. See [state-dependent pair selection](../reports/9dq/README.md). The maximum cutoff sets the halo extent. Each
 type pair uses its own rate, contact radius and release probability.
 See [three competing rules](../reports/9dj/README.md) and the
 [four-point ensemble](../reports/9dk/README.md). Use the deterministic
@@ -365,8 +365,9 @@ Channel 3 samples independent state changes using zero for the second
 ID. A successful change consumes that point's step. A body's first ID
 is its smallest member ID. Stream keys follow the IDs.
 Previous encounter distances and weights travel with the smaller ID.
-The fixed template ranges of the two IDs recover the correct kernel
-even when a checkpoint partner is now outside the local halo.
+The fixed template ranges of the IDs identify each type. NRDS v2 adds
+the peer state at encounter time, so the previous kernel can be
+reconstructed when the partner has left the halo.
 
 Each rank writes particles-R.tsv with positions and reciprocal partner IDs
 and events-R.tsv with local counts. Sum association and release columns

@@ -4117,3 +4117,19 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/domain_states.pbs
 python3 -B rust/reports/9dp/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dp rust/pbs/archive_checks.pbs
 ```
+
+### Owner pairs by state
+
+Use [9dq](reports/9dq/README.md) to compare two templates to two states
+of one template. The control must complete before the comparison. Check
+the control log for exit=0 and use its full PBS ID.
+
+```bash
+rev=21b8e04f7924b710eeb941ec81ed70043a49fc3a
+driver=1e30ffd307bfa2d649c2acdde3aa6a5cce257671
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_rules.pbs
+ref=317302.bcm11
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB="$ref" rust/pbs/domain_pair_states.pbs
+python3 -B rust/reports/9dq/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dq rust/pbs/archive_checks.pbs
+```
