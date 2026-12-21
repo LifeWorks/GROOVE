@@ -1,0 +1,170 @@
+//! Reaction controls exported by gui.py. Use the original templates and defaults.
+mod common;
+use common::Temp;
+use nerdss_rs::{Model, Simulation};
+use std::{fs, path::Path};
+
+const GUI: &str = "tests/fixtures/gui";
+
+fn points(case: &str) -> Temp {
+    let dir = Temp::new();
+    let file = Path::new(GUI).join(format!("{case}.inp"));
+    for name in ["A.mol", "B.mol"] {
+        fs::copy(file.parent().unwrap().join(name), dir.0.join(name)).unwrap();
+    }
+    fs::copy(file, dir.input()).unwrap();
+    dir
+}
+
+#[test]
+fn exported_point_models_recover_their_exact_state() {
+    for case in ["bind", "macro", "state/coupled", "child"] {
+        let dir = points(case);
+        let model = Model::load(dir.input()).unwrap();
+        assert!(model.uses_dynamic_pairs() && !model.uses_assembly());
+        let mut sim = Simulation::new(&model, 207).unwrap();
+        assert!(sim.snapshot().starts_with("NERDSS-RS 26 "));
+        assert!(sim
+            .run_to_with_cpp(1, dir.0.join("cpp"))
+            .unwrap_err()
+            .contains("native restart"));
+        let mut full = sim.clone();
+        full.run_to(10, dir.0.join("full")).unwrap();
+        sim.run_to(4, dir.0.join("first")).unwrap();
+        let mut last = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();
+        last.run_to(10, dir.0.join("last")).unwrap();
+        assert_eq!(full.snapshot(), last.snapshot(), "{case}");
+        let read = |part: &str| {
+            fs::read_to_string(dir.0.join(part).join("transition_matrix_time.dat")).unwrap()
+        };
+        for block in read("last").split("time: ").skip(2) {
+            assert!(read("full").contains(block), "{case}");
+        }
+    }
+}
+
+fn contact_pair() -> Temp {
+    let dir = points("bind");
+    dir.replace("short.inp", "A : 12", "A : 1");
+    dir.replace("short.inp", "B : 4", "B : 1");
+    let rows = fs::read_to_string("tests/fixtures/pair/contact.txt")
+        .unwrap()
+        .replace("COM    R", "COM    B");
+    fs::write(dir.0.join("contact.txt"), rows).unwrap();
+    dir
+}
+
+#[test]
+fn a_rotating_pair_keeps_clocks_through_a_rate_change_and_release() {
+    let dir = contact_pair();
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 1, dir.0.join("contact.txt")).unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let p = dir.0.join("bound");
+    fs::write(&p, sim.snapshot()).unwrap();
+    let mut recovered = Simulation::restore(&model, &p).unwrap();
+    sim.step().unwrap();
+    recovered.step().unwrap();
+    assert_eq!(sim.snapshot(), recovered.snapshot());
+    assert_eq!(sim.links().count(), 1);
+    let positions: Vec<_> = sim.particle_centers().map(|(_, p)| p).collect();
+    let length = (0..3)
+        .map(|d| (positions[1][d] - positions[0][d]).powi(2))
+        .sum::<f64>()
+        .sqrt();
+    assert!((length - 2.).abs() < 1e-12);
+    assert!((positions[0][1] - positions[1][1]).abs() > 1e-6);
+    let rates = dir.0.join("rates.inp");
+    fs::write(
+        &rates,
+        "start reactions\nA(s)+B(s)<->A(s!1).B(s!1)\nonRate3Dka = 988.19\noffRatekb = 1e9\nend reactions\n",
+    ).unwrap();
+    let updated = Model::load_with_add(dir.input(), rates).unwrap();
+    let mut split = Simulation::restore(&updated, &p).unwrap();
+    assert!(split.snapshot().starts_with("NERDSS-RS 27 "));
+    split.run_to(2, dir.0.join("release")).unwrap();
+    assert_eq!(split.links().count(), 0);
+    let mut resume = Simulation::restore(&updated, dir.0.join("release/restart.rsdat")).unwrap();
+    split.run_to(10, dir.0.join("after")).unwrap();
+    resume.run_to(10, dir.0.join("restart")).unwrap();
+    assert_eq!(split.snapshot(), resume.snapshot());
+    let read = |part: &str| {
+        fs::read_to_string(dir.0.join(part).join("transition_matrix_time.dat")).unwrap()
+    };
+    assert_eq!(read("after"), read("restart"));
+    assert!(read("release").contains("size of the cluster:1\n 1e-07 2e-07"));
+}
+
+#[test]
+fn point_defaults_do_not_enable_unsupported_geometry() {
+    for (key, old, new) in [
+        (
+            "short.inp",
+            "excludeVolumeBound = False",
+            "excludeVolumeBound = True",
+        ),
+        ("short.inp", "loopCoopFactor = 1", "loopCoopFactor = 2"),
+        ("short.inp", "length3Dto2D = 10", "length3Dto2D = 0"),
+        ("short.inp", "assocAngles = [nan", "assocAngles = [1"),
+        ("A.mol", "Dr = [0.1,0.1,0.1]", "Dr = [0.1,0.1,0.2]"),
+        ("A.mol", "s\t0\t0\t0", "s\t1\t0\t0"),
+    ] {
+        let dir = points("bind");
+        dir.replace(key, old, new);
+        assert!(Model::load(dir.input()).is_err(), "{new}");
+    }
+}
+
+#[test]
+fn ordinary_and_recorded_point_versions_are_distinct() {
+    let plain = Temp::case("pair");
+    let model = Model::load(plain.input()).unwrap();
+    let initial = Simulation::new(&model, 1).unwrap().snapshot();
+    assert!(initial.starts_with("NERDSS-RS 4 "));
+    let dir = contact_pair();
+    let recorded = Model::load(dir.input()).unwrap();
+    let initial_recorded = Simulation::new(&recorded, 1).unwrap().snapshot();
+    for (version, wrong, data, target) in [
+        ("4", "26", initial, &model),
+        ("26", "4", initial_recorded, &recorded),
+    ] {
+        let path = dir.0.join("different");
+        fs::write(
+            &path,
+            data.replacen(
+                &format!("NERDSS-RS {version} "),
+                &format!("NERDSS-RS {wrong} "),
+                1,
+            ),
+        )
+        .unwrap();
+        assert!(Simulation::restore(target, path)
+            .err()
+            .unwrap()
+            .contains("point transition"));
+    }
+    for name in ["A.mol", "B.mol"] {
+        dir.replace(name, "countTransition = True", "countTransition = False");
+    }
+    assert!(dir
+        .cmd()
+        .args(["-f", "short.inp", "--check"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+    let off = Model::load(dir.input()).unwrap();
+    let mut a = Simulation::with_coordinates(&recorded, 1, dir.0.join("contact.txt")).unwrap();
+    let mut b = Simulation::with_coordinates(&off, 1, dir.0.join("contact.txt")).unwrap();
+    for _ in 0..10 {
+        a.step().unwrap();
+        b.step().unwrap();
+        assert_eq!(
+            a.particle_centers().collect::<Vec<_>>(),
+            b.particle_centers().collect::<Vec<_>>()
+        );
+        assert_eq!(a.links().collect::<Vec<_>>(), b.links().collect::<Vec<_>>());
+        assert_eq!(a.snapshot().lines().nth(2), b.snapshot().lines().nth(2));
+    }
+}

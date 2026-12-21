@@ -53,6 +53,82 @@ impl<'a> Simulation<'a> {
         })
     }
 
+    fn write_transition_state(&self, body: &mut String) {
+        if self.model.records_transitions() {
+            for t in self.sites.transitions.0.iter().flatten() {
+                write!(body, "{}", t.last).unwrap();
+                for v in &t.clocks {
+                    write!(body, " {v}").unwrap();
+                }
+                body.push('\n');
+                for row in &t.matrix {
+                    for v in row {
+                        write!(body, "{v} ").unwrap();
+                    }
+                    body.pop();
+                    body.push('\n');
+                }
+                for life in &t.lifetimes {
+                    write!(body, "{}", life.len()).unwrap();
+                    for v in life {
+                        write!(body, " {v}").unwrap();
+                    }
+                    body.push('\n');
+                }
+            }
+        }
+    }
+
+    fn read_transition_state(
+        &mut self,
+        tokens: &mut Tokens<'_>,
+        payload_size: usize,
+    ) -> Result<()> {
+        let (model, count, iteration, next_id) =
+            (self.model, self.population(), self.iteration, self.next_id);
+        self.sites.transitions = crate::transitions::Transitions::new(model, count);
+        for table in self.sites.transitions.0.iter_mut().flatten() {
+            table.last = tokens.get()?;
+            if table.last > iteration {
+                return Err("future transition event".into());
+            }
+            for clock in &mut table.clocks {
+                *clock = tokens.get()?;
+                if *clock > iteration {
+                    return Err("future lifetime clock".into());
+                }
+            }
+            for group in &self.complexes.groups {
+                if group
+                    .iter()
+                    .any(|&i| table.clocks[i] != table.clocks[group[0]])
+                {
+                    return Err("inconsistent component clocks".into());
+                }
+            }
+            for v in table.matrix.iter_mut().flatten() {
+                *v = tokens.get()?;
+                if *v > iteration.saturating_mul(next_id).saturating_mul(3) {
+                    return Err("unreachable transition count".into());
+                }
+            }
+            for times in &mut table.lifetimes {
+                let n = tokens.get::<usize>()?;
+                if n > payload_size / 2 || n as u64 > iteration.saturating_mul(next_id) {
+                    return Err("invalid lifetime count".into());
+                }
+                for _ in 0..n {
+                    let duration = tokens.get()?;
+                    if duration > table.last {
+                        return Err("invalid lifetime".into());
+                    }
+                    times.push(duration);
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Encode all dynamic state including the index within the MT19937 block.
     pub fn snapshot(&self) -> String {
         let mut body = format!(
@@ -149,7 +225,14 @@ impl<'a> Simulation<'a> {
                 )
                 .unwrap();
             }
-            if self.model.before_rates.is_some() {
+            if self.model.point_transitions() {
+                self.write_transition_state(&mut body);
+                if self.model.before_rates.is_some() {
+                    27
+                } else {
+                    26
+                }
+            } else if self.model.before_rates.is_some() {
                 13
             } else {
                 4
@@ -210,29 +293,7 @@ impl<'a> Simulation<'a> {
                 )
                 .unwrap();
             }
-            if self.model.records_transitions() {
-                for t in self.sites.transitions.0.iter().flatten() {
-                    write!(body, "{}", t.last).unwrap();
-                    for v in &t.clocks {
-                        write!(body, " {v}").unwrap();
-                    }
-                    body.push('\n');
-                    for row in &t.matrix {
-                        for v in row {
-                            write!(body, "{v} ").unwrap();
-                        }
-                        body.pop();
-                        body.push('\n');
-                    }
-                    for life in &t.lifetimes {
-                        write!(body, "{}", life.len()).unwrap();
-                        for v in life {
-                            write!(body, " {v}").unwrap();
-                        }
-                        body.push('\n');
-                    }
-                }
-            }
+            self.write_transition_state(&mut body);
             if self.model.before_add.is_some() && self.model.reservoir().is_some() {
                 11
             } else if self.model.rules.body_sink.is_some() {
@@ -325,11 +386,9 @@ impl<'a> Simulation<'a> {
                 }
             }
         }
-        if let Some(rule) = &model.assembly {
-            // Keep the free-site order and every outstanding encounter of
-            // the parent. New type clocks start on this iteration.
-            let count = self.population();
-            self.sites.order.resize(count, vec![0, 1]);
+        let count = self.population();
+        if model.uses_assembly() || model.point_transitions() {
+            // Preserve the parent tables. New types start at this iteration.
             let mut tables = crate::transitions::Transitions::new(model, count);
             for table in tables.0.iter_mut().skip(first).flatten() {
                 table.last = self.iteration;
@@ -342,6 +401,9 @@ impl<'a> Simulation<'a> {
                 *dest = prior;
             }
             self.sites.transitions = tables;
+        }
+        if let Some(rule) = &model.assembly {
+            self.sites.order.resize(count, vec![0, 1]);
             let mut fixed = vec![false; count];
             fixed[..old].fill(true);
             self.separate_sites(rule, &fixed, old)?;
@@ -385,6 +447,17 @@ impl<'a> Simulation<'a> {
                 }
             }
         }
+        // v26 and v27 append type-specific transition records to v4
+        // and v13 respectively. Reuse their encounter and rate decoding.
+        let point_tables = matches!(version, "NERDSS-RS 26" | "NERDSS-RS 27");
+        if point_tables != model.point_transitions() {
+            return Err("point transition checkpoint mismatch".into());
+        }
+        let version = match version {
+            "NERDSS-RS 26" => "NERDSS-RS 4",
+            "NERDSS-RS 27" => "NERDSS-RS 13",
+            other => other,
+        };
         let counted = version == "NERDSS-RS 25";
         if counted != model.rules.changes.iter().any(|c| c.observable.is_some()) {
             return Err("state observable checkpoint mismatch".into());
@@ -759,6 +832,9 @@ impl<'a> Simulation<'a> {
                 }
             }
             sim.validate_pairs()?;
+            if point_tables {
+                sim.read_transition_state(&mut tokens, body.len())?;
+            }
             if marked_old && sim.history_matches(saved_rule) {
                 return Err("no encounter requires the previous rates".into());
             }
@@ -872,46 +948,7 @@ impl<'a> Simulation<'a> {
                     return Err("duplicate site history".into());
                 }
             }
-            sim.sites.transitions = crate::transitions::Transitions::new(model, count);
-            for table in sim.sites.transitions.0.iter_mut().flatten() {
-                table.last = tokens.get()?;
-                if table.last > iteration {
-                    return Err("future transition event".into());
-                }
-                for clock in &mut table.clocks {
-                    *clock = tokens.get()?;
-                    if *clock > iteration {
-                        return Err("future lifetime clock".into());
-                    }
-                }
-                for group in &sim.complexes.groups {
-                    if group
-                        .iter()
-                        .any(|&i| table.clocks[i] != table.clocks[group[0]])
-                    {
-                        return Err("inconsistent component clocks".into());
-                    }
-                }
-                for v in table.matrix.iter_mut().flatten() {
-                    *v = tokens.get()?;
-                    if *v > iteration.saturating_mul(next_id).saturating_mul(3) {
-                        return Err("unreachable transition count".into());
-                    }
-                }
-                for times in &mut table.lifetimes {
-                    let n = tokens.get::<usize>()?;
-                    if n > body.len() / 2 || n as u64 > iteration.saturating_mul(next_id) {
-                        return Err("invalid lifetime count".into());
-                    }
-                    for _ in 0..n {
-                        let duration = tokens.get()?;
-                        if duration > table.last {
-                            return Err("invalid lifetime".into());
-                        }
-                        times.push(duration);
-                    }
-                }
-            }
+            sim.read_transition_state(&mut tokens, body.len())?;
             if opened {
                 let n = tokens.get::<usize>()?;
                 if n == 0 || n > sim.complexes.dynamic_bonds.len() {

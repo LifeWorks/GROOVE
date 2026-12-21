@@ -111,6 +111,9 @@ impl<'a> Dynamics<'a> {
         let Some(rules) = &model.rules.pair else {
             return Ok(None);
         };
+        if model.point_transitions() || model.templates.iter().any(|t| t.dr != [0.; 3]) {
+            return Err("distributed pairs require zero rotation and no transition tables".into());
+        }
         if rules.entries.len() != 1
             || rules.population.active()
             || !rules.free_changes.is_empty()

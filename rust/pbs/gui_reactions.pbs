@@ -27,7 +27,7 @@ grep -Fqx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
 cp "$ref/cpp" "$run/"
 git archive "$gui" gui.py |tar -x -C "$run/source"
-git archive "$driver" rust/pbs/gui_reactions.{py,pbs} |tar -x -C "$run/source"
+git archive "$driver" rust/pbs/gui_reactions.{py,pbs} rust/tests/fixtures/pair/contact.txt |tar -x -C "$run/source"
 if [[ -n ${PACKAGE_JOB:-} ]];then
     pkg="$PWD/target/pbs/$PACKAGE_JOB"
     grep -Fx "$rev" "$pkg/job.log" || grep -Fx "Testing $rev" "$pkg/job.log"

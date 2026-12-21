@@ -121,7 +121,10 @@ def exercise(root):
             molecule(mol, "C", 10, ", U~P", "0.3 (s~U), 0.7 (s~P)")
             reaction(rxn, "switch")
     else:
-        if case == "switch":
+        if case == "contact":
+            molecule(mol, "A", 1)
+            molecule(mol, "B", 1)
+        elif case == "switch":
             molecule(mol, "B", 12, ", U~P", "1 (s~U)")
         else:
             molecule(mol, "A", 12)
@@ -141,6 +144,8 @@ def exercise(root):
         elif case == "coupled":
             reaction(rxn, "coupled")
             reaction(rxn, "switch", "change")
+        elif case == "contact":
+            reaction(rxn, "bind")
         elif case == "child":
             reaction(rxn, "bind")
             reaction(rxn, "child")
@@ -160,6 +165,10 @@ def table(name, header, data):
 def compare_model(case, accepted):
     """Record each reference outcome separately from the native split."""
     args = ["-f", "parms.inp", "-s", "207"]
+    if case == "contact":
+        fixture = base / "source/rust/tests/fixtures/pair/contact.txt"
+        Path("initial.txt").write_text(fixture.read_text().replace("COM    R", "COM    B"))
+        args = ["-f", "parms.inp", "-s", "1", "-c", "initial.txt"]
     with open("cpp.log", "w") as f:
         cpp = subprocess.run([base/"cpp", *args], stdout=f, stderr=f, timeout=30)
     if not accepted:
@@ -194,7 +203,10 @@ def compare_model(case, accepted):
     comparisons.append([case, cpp.returncode, "same", *same])
 
 
-for case in ("selectors", "all", "source", "sink", "switch", "bind", "macro", "coupled", "child"):
+cases = ["selectors", "all", "source", "sink", "switch", "bind", "macro", "coupled", "child"]
+if mode != "baseline":
+    cases.append("contact")
+for case in cases:
     folder = base / ("model-" + case)
     folder.mkdir()
     os.chdir(folder)

@@ -699,7 +699,18 @@ impl Simulation<'_> {
             .retain(|(a, b), _| !occupied[self.slot(*a)] && !occupied[self.slot(*b)]);
         trial.complexes = Complexes::build(self.model, &trial.particles, retained)?;
         trial.sweep(self, &candidates, &frozen, &mut removed)?;
+        let tables = self.model.point_transitions();
+        let unchanged = trial.bond_changes.is_empty() && !removed.contains(&true);
+        if tables && !unchanged {
+            trial.record_point_changes(self)?;
+        }
         trial.compact_points(&removed)?;
+        if tables && unchanged {
+            trial.sites.transitions = std::mem::take(&mut self.sites.transitions);
+            for table in trial.sites.transitions.0.iter_mut().flatten() {
+                table.clocks.resize(trial.particles.len(), trial.iteration);
+            }
+        }
         *self = trial;
         Ok(())
     }

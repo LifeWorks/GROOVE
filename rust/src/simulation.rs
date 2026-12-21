@@ -378,6 +378,10 @@ impl<'a> Simulation<'a> {
         }
         if let Some(rule) = &model.rules.pair {
             sim.place_points(rule, &[])?;
+            if model.point_transitions() {
+                sim.sites.transitions =
+                    crate::transitions::Transitions::new(model, sim.population());
+            }
         }
         if let Some(rule) = &model.assembly {
             sim.place_sites(rule, &[])?;

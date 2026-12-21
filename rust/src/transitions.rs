@@ -90,15 +90,32 @@ impl Simulation<'_> {
         right: &[usize],
         merge: bool,
     ) -> Result<()> {
-        let now = self.iteration;
-        for (kind, table) in self.sites.transitions.0.iter_mut().enumerate() {
+        self.sites.transitions.record(
+            &self.particles,
+            &self.complexes,
+            self.iteration,
+            (left, right),
+            merge,
+        )
+    }
+}
+
+impl Transitions {
+    // Point events within one step have disjoint endpoints. Only the
+    // first size change per type scans other groups. At that point every
+    // other group's size for this type still matches the pre-step graph.
+    pub(crate) fn record(
+        &mut self,
+        particles: &[crate::simulation::Particle],
+        complexes: &crate::complex::Complexes,
+        now: u64,
+        (left, right): (&[usize], &[usize]),
+        merge: bool,
+    ) -> Result<()> {
+        for (kind, table) in self.0.iter_mut().enumerate() {
             let Some(table) = table else { continue };
-            let count = |group: &[usize]| {
-                group
-                    .iter()
-                    .filter(|&&i| self.particles[i].kind == kind)
-                    .count()
-            };
+            let count =
+                |group: &[usize]| group.iter().filter(|&&i| particles[i].kind == kind).count();
             let (a, b) = (count(left), count(right));
             let sum = a + b;
             if sum > table.matrix.len() {
@@ -127,18 +144,18 @@ impl Simulation<'_> {
                     table.add(b, sum, 1)?;
                     table.departure(sum, elapsed)?;
                 }
-                let owners =
-                    [left[0], right[0]].map(|i| self.complexes.owner(self.particles[i].id));
-                for (i, p) in self.particles.iter().enumerate() {
-                    let owner = self.complexes.owner(p.id);
-                    if owner.0 != p.id || owners.contains(&owner) {
-                        continue;
+                if elapsed != 0 {
+                    let owners = [left[0], right[0]].map(|i| complexes.owner(particles[i].id));
+                    for (i, p) in particles.iter().enumerate() {
+                        let owner = complexes.owner(p.id);
+                        if owner.0 != p.id || owners.contains(&owner) {
+                            continue;
+                        }
+                        let size = complexes
+                            .members(p.id)
+                            .map_or(usize::from(particles[i].kind == kind), count);
+                        table.add(size, size, elapsed)?;
                     }
-                    let size = self
-                        .complexes
-                        .members(p.id)
-                        .map_or(usize::from(self.particles[i].kind == kind), count);
-                    table.add(size, size, elapsed)?;
                 }
                 table.last = now;
             }
@@ -151,13 +168,18 @@ impl Simulation<'_> {
         }
         Ok(())
     }
+}
 
+impl Simulation<'_> {
     pub(crate) fn write_transitions(&self, out: &mut impl Write) -> io::Result<()> {
         // Independent particles have no join/split events. As in write_transition,
         // emit the requested zero matrices and empty lifetime bins at every
         // observation, including after a native restart. No clocks are needed.
         let empty;
-        let tables = if !self.model.uses_assembly() && self.model.records_transitions() {
+        let tables = if !self.model.uses_assembly()
+            && self.model.rules.pair.is_none()
+            && self.model.records_transitions()
+        {
             empty = Transitions::new(self.model, 0);
             &empty
         } else {

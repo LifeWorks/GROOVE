@@ -98,6 +98,10 @@ impl Simulation<'_> {
         if !removed.contains(&true) {
             return Ok(());
         }
+        for table in self.sites.transitions.0.iter_mut().flatten() {
+            let mut flags = removed.iter();
+            table.clocks.retain(|_| !flags.next().unwrap());
+        }
         let mut flags = removed.iter();
         self.particles.retain(|_| !flags.next().unwrap());
         self.history.retain(|(a, b), _| {

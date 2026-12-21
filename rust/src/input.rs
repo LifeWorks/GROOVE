@@ -1525,7 +1525,7 @@ impl Model {
             .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let mut implicit = None;
         // The GUI writes contact parameters for every form. A centered
-        // single site with independent rules requires no rigid contacts.
+        // single site uses either independent rules or point contacts.
         // Keep all rule and template validation on the selected path.
         let bulk_points = geometry.is_some_and(|(_, scale)| scale > 0.)
             && compartment.is_none()
@@ -1637,12 +1637,7 @@ impl Model {
             // The GUI always emits contact parameters. Without any reaction
             // there is no join to test or reversible rule to compile.
             (Rules::default(), None)
-        } else if bulk_points
-            && doc
-                .reactions
-                .iter()
-                .all(|r| !r.expression.contains(['<', '+', '!', '.']))
-        {
+        } else if bulk_points {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         } else if let Some((limit, scale)) = geometry {
             let mut labels = BTreeMap::new();
@@ -1835,6 +1830,9 @@ impl Model {
         } else {
             20
         }
+    }
+    pub(crate) fn point_transitions(&self) -> bool {
+        self.rules.pair.is_some() && self.records_transitions()
     }
     pub(crate) fn records_transitions(&self) -> bool {
         self.templates.iter().any(|t| t.transitions.is_some())

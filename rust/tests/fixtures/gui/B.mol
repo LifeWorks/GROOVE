@@ -1,0 +1,11 @@
+Name = B
+checkOverlap = True
+countTransition = True
+transitionMatrixSize = 16
+D = [10,10,10]
+Dr = [0.1,0.1,0.1]
+COM    0.0000    0.0000    0.0000
+s	0	0	0
+
+bonds = 1
+com s

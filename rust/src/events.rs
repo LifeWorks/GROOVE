@@ -72,7 +72,7 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn log_change(&mut self, action: Action, ends: [crate::Endpoint; 2]) {
-        if self.model.bond_log {
+        if self.model.bond_log || self.model.point_transitions() {
             self.bond_changes.push(BondChange {
                 action,
                 ends: ends.map(|e| self.event_end(e)),
@@ -102,6 +102,27 @@ impl Simulation<'_> {
     }
 
     // The point solver can restore individual releases after an overlap.
+    // Only committed events contribute to point lifetime and size tables.
+    // Read IDs before compacting any particles removed on release.
+    pub(crate) fn record_point_changes(&mut self, before: &Self) -> crate::Result<()> {
+        let mut tables = before.sites.transitions.clone();
+        for table in tables.0.iter_mut().flatten() {
+            table.clocks.resize(self.population(), self.iteration);
+        }
+        for change in &self.bond_changes {
+            let [a, b] = change.ends.map(|e| self.slot(crate::ParticleId(e.index)));
+            tables.record(
+                &self.particles,
+                &before.complexes,
+                self.iteration,
+                (&[a], &[b]),
+                change.action == Action::Bond,
+            )?;
+        }
+        self.sites.transitions = tables;
+        Ok(())
+    }
+
     // Point models have no implicit carrier, so indices equal stable IDs.
     pub(crate) fn discard_canceled_breaks(&mut self) {
         self.bond_changes.retain(|change| {

@@ -452,10 +452,13 @@ impl PairRules {
                 || t.sites[0].offset != [0.; 3]
                 || t.d[0] <= 0.
                 || (!t.planar && !t.fiber && t.d != [t.d[0]; 3])
-                || t.dr != [0.; 3]
+                || t.dr != [t.dr[0]; 3]
+                || ((t.planar || t.fiber) && t.dr != [0.; 3])
                 || t.mass <= 0.
         }) {
-            return Err("expected isotropic single-site point types without rotation".into());
+            return Err(
+                "expected centered isotropic point types with rotation only in bulk".into(),
+            );
         }
         if templates.iter().any(|t| t.planar) && !others.is_empty() {
             return Err("planar points only support reversible pair rules".into());
@@ -713,6 +716,21 @@ impl PairRule {
                 crate::plane::Plane::new(sigma, d, dt, rate / conversion_length)?.into(),
             )
         } else {
+            // A single-site bulk point cannot close a loop or undergo a
+            // dimensional crossover. Validate the GUI's extra fields.
+            if let Some(value) = fields.remove("loopcoopfactor") {
+                if nonnegative(&value)? != 1. {
+                    return Err("bulk points require loopCoopFactor = 1".into());
+                }
+            }
+            if let Some(value) = fields.remove("excludevolumebound") {
+                if crate::input::output_flag("excludeVolumeBound", &value)? {
+                    return Err("bulk points do not support bound-site exclusion".into());
+                }
+            }
+            if fields.contains_key("length3dto2d") {
+                conversion_length = surface_length(&mut fields, sigma)?;
+            }
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };
         let observable = fields.remove("observelabel");
