@@ -388,3 +388,31 @@ fn append_wide_competitors_across_two_native_and_serial_restarts() {
         check_serial(&last, &resumed);
     }
 }
+
+#[test]
+fn all_coordinates_belong_to_the_com_block_before_bonds_and_states() {
+    let tmp = Temp::case("hetTrimer");
+    fs::write(
+        tmp.input(),
+        include_str!("../fixtures/trimers/shared-cycle.inp"),
+    )
+    .unwrap();
+    let path = tmp.0.join("C.mol");
+    let text = fs::read_to_string(&path).unwrap();
+    for body in [
+        text.clone(),
+        text.split_once("# bonds").unwrap().0.to_owned() + "state = c2~U~P\n",
+    ] {
+        fs::write(&path, body + "\nw 0.5 -0.25 1.0\n").unwrap();
+        match Model::load(tmp.input()) {
+            Err(e) => assert!(e.contains("put w in the COM block"), "{e}"),
+            Ok(_) => panic!("accepted a coordinate outside the COM block"),
+        }
+    }
+    fs::write(
+        &path,
+        text.replace("# bonds", "w 0.5 -0.25 1.0\n# bonds") + "\nstate = w~U~P\n",
+    )
+    .unwrap();
+    Model::load(tmp.input()).unwrap();
+}

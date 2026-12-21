@@ -394,11 +394,13 @@ impl Template {
         let mut fields = Fields::new();
         let mut sites: Vec<Site> = Vec::new();
         let mut com = false;
+        let mut coordinates_done = false;
         let mut has_bonds = false;
         let mut bonds = vec![];
         let mut rows = lines(text);
         while let Some((i, line)) = rows.next() {
             if line.contains('=') {
+                coordinates_done |= com;
                 let (k, v) = assignment(line)?;
                 match k.as_str() {
                     "bonds" => {
@@ -458,6 +460,13 @@ impl Template {
                 let [id, x, y, z] = tokens.as_slice() else {
                     return Err(format!("line {i}: expected name x y z"));
                 };
+                // The serial reader stops taking coordinates at a keyword.
+                // A later site would silently change the restart layout (#169).
+                if coordinates_done {
+                    return Err(format!(
+                        "line {i}: put {id} in the COM block before other fields"
+                    ));
+                }
                 let offset = [finite(x)?, finite(y)?, finite(z)?];
                 if id.eq_ignore_ascii_case("com") {
                     if com || offset != [0.; 3] {

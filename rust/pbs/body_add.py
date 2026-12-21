@@ -22,8 +22,8 @@ def run(mode, seed, copies):
     for name in "ABC":
         shutil.copy(templates / (name + ".mol"), d)
     if wide and mode == "cycle":
-        with (d / "C.mol").open("a") as out:
-            out.write("\nw 0.5 -0.25 1.0\n")
+        c = d / "C.mol"
+        c.write_text(c.read_text().replace("# bonds", "w 0.5 -0.25 1.0\n# bonds"))
     text = (fixture / "shared-cycle.inp").read_text()
     text = text.replace("start parameters", "start parameters\n    RNGwrite = 1")
     if spherical:
@@ -71,6 +71,9 @@ def run(mode, seed, copies):
     base = [rust, *model, "--serial-neighbors"]
     invoke("cpp", [reference, *model, *start])
     invoke("parent", [*base, *start, "--until", "1", "--out", "parent"])
+    for path in ("DATA", "parent"):
+        labels = (d/path/"copy_numbers_time.dat").read_text().splitlines()[0].split(",")
+        assert ("C(w)" in labels) == (wide and mode == "cycle")
     args = [*base, "-a", "D.inp", "-a", "E.inp"]
     native = ["-r", "parent/restart.rsdat"]
     invoke("rs", [*args, *native, "--out", "rs"])
