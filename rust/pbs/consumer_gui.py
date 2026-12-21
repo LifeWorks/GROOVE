@@ -32,6 +32,7 @@ def exercise(root):
     fill(parameters, 0, "11")
     fill(parameters, 2, "1")
     fill(parameters, 3, "1")
+    fill(parameters, 5, "5")
     fill(molecules, 0, "A")
     fill(molecules, 1, "12")
     fill(molecules, 5, "16")
@@ -63,6 +64,7 @@ def exercise(root):
 with (root_dir / "gui.tsv").open("w") as table:
     writer = csv.writer(table, delimiter="\t", lineterminator="\n")
     writer.writerow(["case", "molecules", "step", "pdb_atoms", "split"])
+    comparisons = []
     for case in ("box", "sphere", "first"):
         folder = root_dir / case
         folder.mkdir()
@@ -89,3 +91,19 @@ with (root_dir / "gui.tsv").open("w") as table:
         atoms = sum(line.startswith("ATOM") for line in result.splitlines())
         assert atoms == 24, atoms
         writer.writerow([case, 12, 10, atoms, "same"])
+        with open("cpp.log", "w") as log:
+            subprocess.run([root_dir/"cpp", "-f", "parms.inp", "-s", "207"],
+                           stdout=log, stderr=log, timeout=30, check=True)
+        for name in ("transition_matrix_time.dat", "copy_numbers_time.dat", "trajectory.xyz"):
+            rust = (Path("full")/name).read_text()
+            cpp = (Path("DATA")/name).read_text()
+            comparisons.append([case, name, len(rust.splitlines()), len(cpp.splitlines()),
+                                int(rust == cpp), int(rust.split() == cpp.split())])
+            if name == "transition_matrix_time.dat":
+                assert rust.count("transition matrix for each mol type:") == 3
+                assert rust.count("size of the cluster:") == 48
+
+with (root_dir/"comparison.tsv").open("w") as table:
+    writer = csv.writer(table, delimiter="\t", lineterminator="\n")
+    writer.writerow(["case", "file", "rust_lines", "cpp_lines", "bytes_equal", "tokens_equal"])
+    writer.writerows(comparisons)

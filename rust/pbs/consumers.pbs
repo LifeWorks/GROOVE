@@ -21,7 +21,11 @@ hostname
 rustc -V
 python3 -V
 grep -Fx "$rev" "$pkg/job.log" || grep -Fx "Testing $rev" "$pkg/job.log"
-grep -Fx 'exit=0' "$pkg/job.log"
+grep -Fqx 'exit=0' "$pkg/job.log"
+ref="$PWD/target/pbs/${REFERENCE_JOB:?}"
+grep -Fqx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
+cp "$ref/cpp" "$run/"
 (cd "$pkg" && sha256sum -c *.tar.gz.sha256)
 tar -xzf "$pkg"/*.tar.gz -C "$run/unpack"
 git archive "$rev" rust/src/math.rs MATLAB_functions |tar -x -C "$run/source"
