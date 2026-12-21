@@ -46,8 +46,8 @@ Use stdout for data and stderr for errors. The reader streams results and may al
 
 ### Legacy XYZ
 
-For a serial trajectory with stale lengths after removal (#7) or an
-identical repeated final frame (#8), use the exact input with its molecule
+For a serial trajectory with stale lengths after removal (#7) or
+a repeated final frame (#8), use the exact input with its molecule
 files and copy-number table. Keep the raw file and use the converted
 output only if the command succeeds.
 
@@ -69,9 +69,12 @@ both ends of each bond. Site totals for each type must agree. Four-character
 type labels must be unambiguous. After step zero the reader accepts an
 excess declaration only for multiples of a removable template's width.
 It preserves point order, titles and values and permits one repeated
-terminal frame if its normalized contents match. Errors go to stderr.
+terminal frame if its normalized contents match. If the scheduled frame
+had a stale length after removal, the shutdown frame can list the
+same complete particles in a different order. The comparison retains
+multiplicity and site order within each particle. Errors go to stderr.
 The strict `xyz`, `xyz-pdb` and `join xyz` commands retain their original
-rules. See [358 import checks](reports/9cz/README.md).
+rules. See [2,622 import checks](reports/9di/README.md).
 
 ## Extracting multiple series
 

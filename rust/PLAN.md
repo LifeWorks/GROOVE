@@ -155,8 +155,11 @@ parents, removal at release, stock and extended files and #143–145.
 controls in both directions, 360 serial splits and 360 MPI segments.
 [Mixed independent counters](reports/9dg/README.md) add 128 models and
 896 MPI segments, including the original differences in #105 and #106.
-Check mixed serial exchange, state history after removals and terminal
-XYZ order before extending the P9 distributed point controls.
+[Mixed serial exchange](reports/9dh/README.md) covers 384 splits and
+#147. [Terminal XYZ order](reports/9di/README.md) covers #148 and
+2,622 imports, including all previous trajectory controls. Extend P9
+to competing reversible rules with distinct contact radii, then repeat
+the distributed restart and owner checks on those models.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

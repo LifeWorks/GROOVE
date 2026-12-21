@@ -3992,3 +3992,34 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",OBS_JOB=317233.bcm11,ADJUSTED_J
 qsub -q "$Q" -l walltime=00:35:00 -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317236.bcm11 rust/pbs/gui_parallel.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dg rust/pbs/archive_checks.pbs
 ```
+
+### Mixed point exchange
+
+Use both references from [mixed independent labels](#mixed-independent-labels).
+The [9dh report](reports/9dh/README.md) distinguishes unmodified
+imports, diagnostic imports, C++ self-restarts and both directions of
+exchange. Select an available queue Q for each submission. The archive
+check runs against the original jobs.
+
+```bash
+python3 -B rust/reports/9dh/check.py
+rev=5895e8e032534d3d4277949e8ce52e82e3c778b4
+driver=0f47ec9fabb2b0a6c084326c7a87adc006ea3ce7
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",EXCHANGE=1,OBS_JOB=317233.bcm11,ADJUSTED_JOB=317234.bcm11 rust/pbs/mixed_observations.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dh rust/pbs/archive_checks.pbs
+```
+
+### Terminal XYZ compaction
+
+The [9di report](reports/9di/README.md) reruns the existing 358 trajectory
+controls and adds the files from [mixed point exchange](#mixed-point-exchange).
+For a new run use its successful result as MIXED_JOB. The two reference
+jobs must supply the corresponding model directories.
+
+```bash
+python3 -B rust/reports/9di/check.py
+rev=3f3ebadb23b6c202bcae728f9b3390f7b713ddc8
+driver=56ef0898ec2adc8683b522d543b6ea3bc4af5a1a
+qsub -q "$Q" -l walltime=00:35:00 -v REVISION="$rev",DRIVER="$driver",MIXED_JOB=317252.bcm11,ORIGINAL_JOB=317233.bcm11,ADJUSTED_JOB=317234.bcm11 rust/pbs/legacy_xyz.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9di rust/pbs/archive_checks.pbs
+```

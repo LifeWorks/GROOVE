@@ -70,13 +70,13 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 13:24 CST，`rust-rewrite`，9dg 复核的求解器 1af6463b38e5254da6e6d7bf74c05ccf2e9c04ea，下一组在测 5895e8e、3f3ebad |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 13:28 CST，`rust-rewrite`，9di 复核的版本 3f3ebadb23b6c202bcae728f9b3390f7b713ddc8 |
 | 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
-| 已完成任务及仍有差异的测试 | [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放、[9db](reports/9db/README.md) 接触计数、[9dc](reports/9dc/README.md) 变速、[9dd](reports/9dd/README.md) 独立生成移除和 [9de](reports/9de/README.md) 动态生成移除已复核。[9df](reports/9df/README.md) 联动状态及 [9dg](reports/9dg/README.md) 独立状态的 1,256 个并行段已通过。#105、#106、#126、#130、#131、#143 仍有参考差异。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317239、317251 完成原始文件复核。317252、317253 和 317255 在测，见 target/pbs/作业号.bcm11/job.log。收尾时再查 qstat。 |
+| 已完成任务及仍有差异的测试 | [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放、[9db](reports/9db/README.md) 接触计数、[9dc](reports/9dc/README.md) 变速、[9dd](reports/9dd/README.md) 独立生成移除和 [9de](reports/9de/README.md) 动态生成移除已复核。[9df](reports/9df/README.md) 联动状态及 [9dg](reports/9dg/README.md) 独立状态的 1,256 个并行段已通过。[9dh](reports/9dh/README.md) 和 [9di](reports/9di/README.md) 完成混合存档及末帧读取。#105、#106、#126、#130、#131、#143 仍有参考差异。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317239、317251 完成原始文件复核。317252、317253、317255、317256、317257 和 317258 已完成。收尾时再查 qstat。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 12 月 21 日 13:02 CST 备份 5a851e6fc443f1967ce1c8c9ff67015060171c1c，GitHub 50875821589 成功。后续提交需再次推送。 |
-| 维护后第一项任务及可直接重跑的命令 | O01 混合存档、#147 和 #148，见 [9dg 恢复点](STATUS.md#9dg-恢复点)。已有对照可运行 `python3 -B rust/reports/9dg/check.py`。 |
+| 远端分支是否已核对、备份时间 | 12 月 21 日 13:25 CST 备份 424f34643386d703d2f2e02fe4f175539bd58fb6，GitHub 50880088051 成功。后续提交需再次推送。 |
+| 维护后第一项任务及可直接重跑的命令 | P01 和 P9 的多规则分布式点反应，见 [9di 恢复点](STATUS.md#9di-恢复点)。已有对照可运行 `python3 -B rust/reports/9di/check.py`。 |
 
 ## 维护前操作清单
 
