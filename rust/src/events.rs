@@ -310,8 +310,15 @@ impl EventTables {
             .filter(|_| sim.iteration != 0 || self.labels.len() == 1)
         {
             write!(out, "{time}")?;
-            for n in self.labels.values() {
-                write!(out, ",{n}")?;
+            for &n in self.labels.values() {
+                // The serial header writes a literal zero for the single
+                // label, even if the initial switch count includes copies.
+                let value = if sim.iteration == 0 && !sim.sites.switches.is_empty() {
+                    0
+                } else {
+                    n
+                };
+                write!(out, ",{value}")?;
             }
             writeln!(out)?;
         }

@@ -1,0 +1,70 @@
+#!/bin/bash
+#PBS -N groove-labels
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/{site_switch,point_types} rust/pbs/switch_modes.pbs |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+build=(cargo build --locked --offline -j2)
+"${build[@]}" --bin nerdss-rs
+"${build[@]}" --manifest-path rust/mpi/Cargo.toml
+"${build[@]}" --manifest-path rust/hybrid/Cargo.toml
+bin="$CARGO_TARGET_DIR/debug"
+launch=(timeout 60s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+printf 'case\tmode\tranks\tthreads\tsha256\n' >"$run/switch_modes.tsv"
+for kind in point rigid; do
+    dir="$run/$kind"
+    mkdir "$dir"
+    if [[ "$kind" == point ]]; then
+        cp rust/tests/fixtures/point_types/*.mol "$dir"
+        sed -e 's/A : 4$/A : 4096/' -e '/A(x~L) ->/a\    observeLabel = up' -e '/A(x~H) ->/a\    observeLabel = down' rust/tests/fixtures/point_types/states.inp >"$dir/model.inp"
+    else
+        cp rust/tests/fixtures/site_switch/A.mol "$dir"
+        sed -e 's/A : 1$/A : 23/' -e 's/1e10/4e6/g' -e '/ -> /a\    observeLabel = total' rust/tests/fixtures/site_switch/order.inp >"$dir/model.inp"
+    fi
+    opts=(-f "$dir/model.inp")
+    "$bin/nerdss-rs" "${opts[@]}" -s 123 --out "$dir/full"
+    "$bin/nerdss-rs" "${opts[@]}" -s 123 --until 3 --out "$dir/first"
+    prev="$dir/first/restart.rsdat"
+    "$bin/nerdss-rs" "${opts[@]}" -r "$prev" --out "$dir/last"
+    cmp "$dir/full/restart.rsdat" "$dir/last/restart.rsdat"
+    grep -q 'NERDSS-RS 25 ' "$prev"
+    for mode in normal local resident; do
+        flags=()
+        if [[ "$mode" != normal ]]; then flags=("--$mode-motion"); fi
+        for layout in 4:1 2:2 1:4; do
+            r=${layout%:*}
+            t=${layout#*:}
+            export RAYON_NUM_THREADS=$t
+            exe="$bin/nerdss-rs-hybrid"
+            if [[ $t == 1 ]]; then exe="$bin/nerdss-rs-mpi"; fi
+            out="$dir/$mode-$r"
+            "${launch[@]}" -np "$r" "$exe" "${opts[@]}" "${flags[@]}" -r "$prev" --out "$out-last"
+            diff -qr "$dir/last" "$out-last"
+            "${launch[@]}" -np "$r" "$exe" "${opts[@]}" "${flags[@]}" -s 123 --until 3 --out "$out-first"
+            diff -qr "$dir/first" "$out-first"
+            prev="$out-first/restart.rsdat"
+            printf '%s\t%s\t%s\t%s\t%s\n' "$kind" "$mode" "$r" "$t" "$(sha256sum "$out-last/restart.rsdat"|cut -d' ' -f1)" >>"$run/switch_modes.tsv"
+        done
+    done
+done
+sha256sum --check --quiet "$run/manifest.sha256"

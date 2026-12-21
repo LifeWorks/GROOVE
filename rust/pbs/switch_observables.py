@@ -56,7 +56,7 @@ def run(shape, case, seed, rate):
             prev=state
             events+=1
         if step or len(wanted)==1:
-            rows.append([r[0],*(str(wanted[k]) for k in sorted(wanted))])
+            rows.append([r[0],*(str(wanted[k]) for k in sorted(wanted))] if step else ["0","0"])
     assert rows==read("rs")
     def same(path, step):
         actual=read(path)
