@@ -1668,9 +1668,12 @@ therefore keeps its normal dissociation law even with both switches.
 
 Use two populated point types with one centered stateless site each in
 a reflecting WaterBox. Each template declares `isPromoter = true`,
-`D = [Dx,0,0]` with positive Dx and `Dr = [0,0,0]`. The two types share
-one x-axis line. Random placement uses y = z = 0. Explicit coordinates
-must place all points at the same y and z. Specify a reversible rule with
+`D = [Dx,0,0]` with positive Dx and `Dr = [0,0,0]`. Random placement uses
+one line at y = z = 0. Explicit coordinates may place promoters on
+[separate parallel lines](tests/fixtures/fiber/parallel.txt). For each
+axial reaction, distinct lines carrying compatible partners must be more
+than σ + 3√(6 D Δt) apart in the yz plane, using the sum of their axial
+diffusivities. See the [comparison](reports/9bk/README.md). Specify a reversible rule with
 positive sigma, intrinsic onRate3Dka and nonnegative offRatekb. The axial
 rate is the intrinsic on-rate divided by area3Dto1D, defaulting to 4πσ².
 

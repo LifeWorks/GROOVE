@@ -3291,3 +3291,19 @@ The first job runs release integration tests including the longer fixtures
 and documentation tests. The second compares split output, checkpoints
 and returns to serial for both choices of promoter. Check the final
 `exit=0` in each job log and count the data rows of `results.tsv`.
+
+## Parallel promoter lines
+
+Check both queues and use the less busy eligible one at each submission.
+From the repository root at `c445ee4` use the retained reference jobs below.
+
+```bash
+cargo test --offline --locked -j1 --test fiber -- --test-threads=1
+qsub -q "$QUEUE" -v REFERENCE_JOB=316146.bcm11,REBUILD_RELEASE=1,MIXED=parallel rust/pbs/fiber_many.pbs
+qsub -q "$QUEUE" -v REFERENCE_JOB=316181.bcm11,EXCHANGE_MODE=parallel rust/pbs/late_exchange.pbs
+python3 -B rust/reports/9bk/check.py
+```
+
+The [report](reports/9bk/README.md) retains both runs before and after #84.
+The comparison script checks the saved tables. For new jobs inspect
+`many.tsv` and `late.tsv` in the two respective PBS output directories.

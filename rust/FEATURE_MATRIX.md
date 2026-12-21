@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9bj。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9bk。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 10 组，🟡 部分支持 23 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -33,7 +33,7 @@
 | M07 | 盒状边界与跨度检查 | 🟡 部分支持 | 13 | [rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [assembly.rs](tests/assembly.rs) | 核对跨多个壁面与超过盒宽时的行为 |
 | M08 | 球面反射 | 🟡 部分支持 | 6 | [sphere](src/sphere.rs)、[assembly](src/assembly.rs) | [surface.rs](tests/surface.rs) | 覆盖多点刚体同时越界 |
 | M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 扩充跨膜后相互作用和多边界组合 |
-| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 三类型竞争 72 组、交换 112 项通过，保留混合快速解离 15 组差异，核对维度转换和多条纤维 |
+| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 三类型竞争 72 组、交换 112 项通过，保留混合快速解离 15 组差异，独立平行纤维 48 组及 80 项交换通过，继续核对近邻纤维及维度转换 |
 | R02 | 三维反应概率与历史权重 | 🟢 待扩大验证 | 4 | [pair](src/pair.rs)、[binding](src/binding.rs) | [pair.rs](tests/pair.rs) | 跟踪极高速率下的尾部误差 |
 | R03 | 二维反应积分、表和重加权 | 🟢 待扩大验证 | 14 | [plane](src/plane.rs)、[pair](src/pair.rs) | [pair.rs](tests/pair.rs) | 检验极端扩散率和历史归一值 |
 | R04 | 多重接触、条件选择及环化 | 🟡 部分支持 | 9 | [selection](src/selection.rs)、[binding](src/binding.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [binding.rs](tests/binding.rs) | 覆盖竞争伙伴、多个候选和环化后同时解离 |

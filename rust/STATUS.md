@@ -1144,3 +1144,7 @@ bash rust/reports/567d38852001/verify.sh --local
 2026-12-20，求解器 `a470cf66014e8fa14304a43c15ed3e4d85b96953`。#83 的轴向变速即时存档已经修复。支持按顺序多次传入 `-a`、从原模型或变速序列前缀恢复，以及在一次表面物种追加前后更改调度。[复跑方法](TESTING.md#ordered-restart-changes)。短测试通过 14 项。按空闲 CPU 选择 maggard，316460 的 18 个集成测试程序合计 427 项和 1 项文档测试通过，316461 的 32 组跨模式拆分和 8 组串行返回通过。两份 job.log 末行均为 exit=0。
 
 恢复时先执行 `git status --short --branch`、`qstat -u fengs`、`python3 -B rust/tools/feature_matrix.py --check`。按 [PLAN](PLAN.md#acceptance-review-and-next-work) 继续 R01 多条纤维、I04 和 R07。侧聊的 14、14、7、1 是验收分组建议，矩阵逐项状态仍需证据。长期寿命研究独立进行。最终回归须使用届时的同一版源码。
+
+## 9bk 恢复点
+
+2026-12-20。多条独立平行纤维的首轮 316463、316464 复现 #84，`c445ee4` 已修复。根据当时空闲资源选用 maggard，316466 的 48 条轨迹和 316467 的 80 项交换全部通过。两项已结束。运行 `python3 -B rust/reports/9bk/check.py` 复核[两轮结果](reports/9bk/README.md)。R01 仍需处理近邻纤维和维度切换。继续 I04、R07，#85 的双位点单分子反应顺序应按模板判断，存档保留原始反应编号。
