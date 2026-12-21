@@ -1378,3 +1378,156 @@ fn distributed_schedule_edit_extends_duration_without_changing_identity() {
     assert_eq!(obs.lines().count(), 8);
     assert!(obs.lines().last().unwrap().starts_with("1.1e-06,"));
 }
+
+fn added_template(dir: &common::Temp, name: &str) {
+    let text = std::fs::read_to_string(dir.0.join("B.mol")).unwrap();
+    std::fs::write(
+        dir.0.join(format!("{name}.mol")),
+        text.replace("Name = B", &format!("Name = {name}")),
+    )
+    .unwrap();
+}
+
+#[test]
+fn distributed_additions_use_each_rate_prefix_and_inherit_observations() {
+    use std::fs;
+    let base = "A(x~L) + B(x) <-> A(x~H) + B(x)";
+    let extra = "C(x~P) + B(x) <-> C(x~Q) + B(x)";
+    let rates = |expression: &str, on: u32, off: u32| {
+        format!("{expression}\nonRate3Dka={on}\noffRatekb={off}\n")
+    };
+    let dir = spatial_contact(
+        'L',
+        &format!("{}sigma=1\nobserveLabel=net", rates(base, 988, 700)),
+    );
+    fs::copy("tests/fixtures/point_types/C.mol", dir.0.join("C.mol")).unwrap();
+    added_template(&dir, "D");
+    for (file, expr, on, off) in [
+        ("before", base, 25, 77),
+        ("middle", extra, 180, 23),
+        ("last", base, 200, 300),
+    ] {
+        fs::write(
+            dir.0.join(file),
+            format!("start reactions\n{}end reactions\n", rates(expr, on, off)),
+        )
+        .unwrap();
+    }
+    fs::write(dir.0.join("c"),format!("start molecules\nC:3(x~P),2(x~Q)\nend molecules\nstart reactions\n{}sigma=2\nobserveLabel=added\nend reactions\n",rates(extra,190,250))).unwrap();
+    fs::write(dir.0.join("d"),"start molecules\nD:4\nend molecules\nstart reactions\nC(x~P) + D(x) <-> C(x~P!1).D(x!1)\nonRate3Dka=200\noffRatekb=1e6\nsigma=1.25\nobserveLabel=pairs\nend reactions\n").unwrap();
+    run_states(&dir, 2, "base", None);
+    let edits = ["before", "c", "middle", "d", "last"];
+    let original = Some("base/restart-1/manifest");
+    run_edited(&dir, 1, "direct", original, 5, &edits);
+    let mut prefix = String::from("base/restart-1/manifest");
+    for (i, n) in [2, 4, 1, 3, 2].into_iter().enumerate() {
+        let name = format!("prefix{i}");
+        run_edited(&dir, n, &name, Some(&prefix), 1, &edits[..=i]);
+        prefix = format!("{name}/restart-1/manifest");
+    }
+    run_edited(&dir, 4, "staged", Some(&prefix), 5, &edits);
+    run_edited(
+        &dir,
+        3,
+        "again",
+        Some("staged/restart-3/manifest"),
+        5,
+        &edits,
+    );
+    let text = fs::read_to_string(dir.0.join(prefix)).unwrap();
+    assert!(text.starts_with("NRDM6 ") && text.lines().next().unwrap().ends_with(" 2 2 7"));
+    for table in ["domains", "copy_numbers", "observables", "changes"] {
+        let full = state_table(&dir, "direct", 1, table);
+        assert_eq!(full, state_table(&dir, "staged", 4, table));
+        if table != "changes" {
+            let last = state_table(&dir, "again", 3, table);
+            assert!(full.ends_with(last.split_once('\n').unwrap().1));
+        }
+    }
+    let obs = state_table(&dir, "direct", 1, "observables");
+    assert!(
+        obs.starts_with("Time (s),added,net,pairs\n1e-07,0,1,0\n"),
+        "{obs}"
+    );
+}
+
+#[test]
+fn distributed_additions_keep_creation_gaps_before_and_between_new_templates() {
+    use std::fs;
+    let dir = population_case(
+        "B:1\nD:1\nE:1",
+        "B(x) + D(x) <-> B(x!1).D(x!1)
+onRate3Dka=1e7
+offRatekb=0
+sigma=1
+observeLabel=pairs
+B(x!*).D(x!*) -> B(x!*).D(x!*) + E(x)
+rate=1e10
+creationRadius=1.75
+E(x) -> NULL
+rate=1e10",
+    );
+    for name in ["D", "E", "F", "G"] {
+        added_template(&dir, name);
+    }
+    fs::write(
+        dir.0.join("start.txt"),
+        "ATOM      1 COM    B     1      -0.500   0.000   0.000
+ATOM      2 COM    D     2       0.500   0.000   0.000
+ATOM      3 COM    E     3       7.000   0.000   0.000
+",
+    )
+    .unwrap();
+    for (name, n) in [("F", 3), ("G", 2)] {
+        fs::write(dir.0.join(name),format!("start parameters\nnItr=10\nend parameters\nstart molecules\n{name}:{n}\nend molecules\nstart reactions\n{name}(x) + E(x) <-> {name}(x!1).E(x!1)\nonRate3Dka=100\noffRatekb=1e6\nsigma=1.4\nend reactions\n")).unwrap();
+    }
+    run_states(&dir, 3, "base", None);
+    run_edited(&dir, 2, "first", Some("base/restart-3/manifest"), 5, &["F"]);
+    run_edited(
+        &dir,
+        4,
+        "next",
+        Some("first/restart-5/manifest"),
+        9,
+        &["F", "G"],
+    );
+    let text = fs::read_to_string(dir.0.join("next/restart-7/manifest")).unwrap();
+    assert!(
+        text.lines().next().unwrap().ends_with(" 2 5 10 14 8"),
+        "{text}"
+    );
+    run_edited(
+        &dir,
+        1,
+        "resume",
+        Some("next/restart-7/manifest"),
+        9,
+        &["F", "G"],
+    );
+    for table in ["domains", "copy_numbers", "observables"] {
+        let full = state_table(&dir, "next", 4, table);
+        let after = state_table(&dir, "resume", 1, table);
+        assert!(full.ends_with(after.split_once('\n').unwrap().1));
+    }
+}
+
+#[test]
+fn distributed_add_then_disable_reverse_preserves_only_active_histories() {
+    use std::fs;
+    let dir=spatial_contact('L',"B(x) + A(x~L) <-> B(x) + A(x~H)\nonRate3Dka=988.19\noffRatekb=700\nsigma=1\nobserveLabel=net");
+    added_template(&dir, "D");
+    fs::write(dir.0.join("more"),"start molecules\nD:1\nend molecules\nstart reactions\nD(x) + B(x) <-> D(x!1).B(x!1)\nonRate3Dka=20\noffRatekb=5\nsigma=1\nend reactions\n").unwrap();
+    fs::write(dir.0.join("zero"),"start reactions\nB(x) + A(x~L) <-> B(x) + A(x~H)\nonRate3Dka=988.19\noffRatekb=0\nend reactions\n").unwrap();
+    run_states(&dir, 1, "base", None);
+    let original = Some("base/restart-1/manifest");
+    let edits = ["more", "zero"];
+    run_edited(&dir, 1, "now", original, 1, &edits);
+    run_edited(&dir, 1, "again", Some("now/restart-1/manifest"), 5, &edits);
+    run_edited(&dir, 2, "direct", original, 5, &edits);
+    for table in ["domains", "observables", "copy_numbers"] {
+        assert_eq!(
+            state_table(&dir, "again", 1, table),
+            state_table(&dir, "direct", 2, table)
+        );
+    }
+}

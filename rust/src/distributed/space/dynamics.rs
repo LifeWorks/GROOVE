@@ -162,6 +162,7 @@ pub struct Dynamics<'a> {
     domain: Domain,
     rules: Option<Reactions<'a>>,
     history_rates: Rates<'a>,
+    additions: Vec<u64>,
     stateful: bool,
     switches: crate::simulation::population::Observations,
     population: Option<Population>,
@@ -205,7 +206,6 @@ impl<'a> Dynamics<'a> {
             || model.compartment.is_some()
             || model.implicit.is_some()
             || model.assembly.is_some()
-            || model.before_add.is_some()
             || model.cluster_overlap
             || model.templates.iter().any(|t| {
                 t.sites.len() != 1
@@ -298,6 +298,7 @@ impl<'a> Dynamics<'a> {
             seed,
             step: 0,
             history_rates: Rates::current(model),
+            additions: Vec::new(),
             population: Population::start(model),
             stateful,
             switches,

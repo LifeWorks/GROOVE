@@ -48,3 +48,113 @@ impl<'a> Rates<'a> {
         rules.prior(a, b, old, prior)
     }
 }
+
+impl<'a> Rates<'a> {
+    // New templates append channels without changing old rule indices.
+    // The input compiler reconstructs the old rate tables in the same
+    // order, after any real rate edits made since this addition.
+    pub(super) fn extend(self, parent: &Model, model: &'a Model) -> Result<Self> {
+        let current = Self::current(model);
+        let mut before = current
+            .previous
+            .into_iter()
+            .flat_map(PreviousRates::iter)
+            .peekable();
+        let mut original = current;
+        while before.peek().is_some_and(|p| !p.history_only) {
+            let rate = before.next().unwrap();
+            original = Self {
+                fingerprint: rate.fingerprint,
+                rules: Some(Reactions(&rate.rules)),
+                previous: rate.previous.as_deref(),
+            };
+        }
+        if self.fingerprint == parent.fingerprint {
+            return Ok(original);
+        }
+        let (old, extended) = parent
+            .before_rates
+            .as_deref()
+            .into_iter()
+            .flat_map(PreviousRates::iter)
+            .zip(before)
+            .find(|(old, _)| old.fingerprint == self.fingerprint)
+            .ok_or("missing extended rate history")?;
+        if !extended.history_only || extended.rules.entries.len() < old.rules.entries.len() {
+            return Err("inconsistent extended rate table".into());
+        }
+        Ok(Self {
+            fingerprint: extended.fingerprint,
+            rules: Some(Reactions(&extended.rules)),
+            previous: extended.previous.as_deref(),
+        })
+    }
+}
+
+// Each template has one fixed ID range. Dynamic births can occupy the
+// gaps before, between and after additions, even after those IDs retire.
+pub(super) struct Ranges {
+    ids: Vec<std::ops::Range<u64>>,
+    original: usize,
+}
+
+impl Ranges {
+    pub(super) fn read(model: &Model, starts: &[u64], gaps: bool) -> Result<Self> {
+        let mut batch = Vec::new();
+        let mut earlier = model;
+        while let Some(parent) = earlier.before_add.as_deref() {
+            batch.push(parent.templates.len());
+            earlier = parent;
+        }
+        if starts.len() != batch.len() {
+            return Err("wrong number of point additions".into());
+        }
+        let original = earlier.templates.len();
+        let mut batches = batch.into_iter().rev().zip(starts).peekable();
+        let mut next = 0u64;
+        let mut ids = Vec::new();
+        for (i, t) in model.templates.iter().enumerate() {
+            if let Some((_, &first)) = batches.next_if(|(kind, _)| *kind == i) {
+                if first < next || (!gaps && first != next) {
+                    return Err("inconsistent added point range".into());
+                }
+                next = first;
+            }
+            let end = next
+                .checked_add(t.copies as u64)
+                .ok_or("invalid point range")?;
+            ids.push(next..end);
+            next = end;
+        }
+        Ok(Self { ids, original })
+    }
+
+    pub(super) fn kind(&self, id: u64) -> Option<usize> {
+        let index = self.ids.partition_point(|r| r.end <= id);
+        self.ids
+            .get(index)
+            .filter(|r| r.contains(&id))
+            .map(|_| index)
+    }
+
+    pub(super) fn end(&self) -> u64 {
+        self.ids.last().map_or(0, |r| r.end)
+    }
+
+    pub(super) fn validate_added(
+        &self,
+        team: &dyn Exchange,
+        ids: &BTreeMap<u64, usize>,
+    ) -> Result<()> {
+        let n = team.size() as u64;
+        for range in &self.ids[self.original..] {
+            let offset = (team.rank() as u64 + n - range.start % n) % n;
+            for id in (range.start.saturating_add(offset)..range.end).step_by(team.size()) {
+                if !ids.contains_key(&id) {
+                    return Err("missing added point".into());
+                }
+            }
+        }
+        Ok(())
+    }
+}

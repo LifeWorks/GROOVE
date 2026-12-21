@@ -8,12 +8,17 @@ pub(super) struct Trial {
     pub(super) rng: Stream,
 }
 
+pub(super) enum Trials {
+    Birth(BTreeMap<u64, Trial>),
+    Addition(BTreeMap<u64, Stream>),
+}
+
 pub(super) struct Placement<'m, 'a> {
     pub(super) model: &'m Model,
     pub(super) domain: &'a mut Domain,
     pub(super) rules: Reactions<'m>,
     pub(super) first: u64,
-    pub(super) trials: BTreeMap<u64, Trial>,
+    pub(super) trials: Trials,
 }
 
 impl Placement<'_, '_> {
@@ -27,7 +32,10 @@ impl Placement<'_, '_> {
             let b = d.sites[&c.b.particle.0];
             // Every newborn ID follows every pre-existing ID. For two
             // concurrent trials the lower ID keeps this draw.
-            if b.point.id < self.first || !a.free || !b.free {
+            // Appended templates must also clear existing bound sites.
+            if b.point.id < self.first
+                || (matches!(self.trials, Trials::Birth(_)) && (!a.free || !b.free))
+            {
                 continue;
             }
             if self
@@ -51,6 +59,28 @@ impl Placement<'_, '_> {
         Ok(retry)
     }
 
+    fn retry(&mut self, id: u64) -> Result<Vec3> {
+        match &mut self.trials {
+            Trials::Addition(trials) => {
+                let rng = trials.get_mut(&id).ok_or("missing point addition")?;
+                Ok(self.model.size.map(|s| s * rng.uniform() - s / 2.))
+            }
+            Trials::Birth(trials) => {
+                let trial = trials.get_mut(&id).ok_or("missing child trial")?;
+                let rule = &self.rules.0.population.births[trial.index];
+                let center = self.domain.owned[&trial.parent].anchor();
+                rule.place_with(
+                    self.model,
+                    ParticleId(id),
+                    center,
+                    || trial.rng.uniform(),
+                    |_| true,
+                )
+                .map(|p| p.center)
+            }
+        }
+    }
+
     pub(super) fn resolve(&mut self, team: &mut dyn Exchange) -> Result<()> {
         for round in 1..=1024 {
             let retry = self.conflicts(team)?;
@@ -60,23 +90,14 @@ impl Placement<'_, '_> {
                     flag = 2;
                     break;
                 }
-                let trial = self.trials.get_mut(&id).ok_or("missing child trial")?;
-                let rule = &self.rules.0.population.births[trial.index];
-                let center = self.domain.owned[&trial.parent].anchor();
-                match rule.place_with(
-                    self.model,
-                    ParticleId(id),
-                    center,
-                    || trial.rng.uniform(),
-                    |_| true,
-                ) {
-                    Ok(p) => {
+                match self.retry(id) {
+                    Ok(center) => {
                         self.domain
                             .owned
                             .get_mut(&id)
-                            .ok_or("missing newborn")?
+                            .ok_or("missing new particle")?
                             .members[0]
-                            .position = p.center
+                            .position = center;
                     }
                     Err(_) => {
                         flag = 2;
@@ -86,7 +107,11 @@ impl Placement<'_, '_> {
             }
             let flags = team.gather(&[flag])?;
             if flags.iter().any(|v| v == &[2]) {
-                return Err("failed to place a distributed child after retries".into());
+                return Err(match self.trials {
+                    Trials::Birth(_) => "failed to place a distributed child after retries",
+                    Trials::Addition(_) => "failed to place added points after retries",
+                }
+                .into());
             }
             if flags.iter().all(|v| v == &[0]) {
                 return Ok(());

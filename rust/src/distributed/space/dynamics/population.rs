@@ -1,12 +1,13 @@
 //! Local source, sink and parent decisions. A child's ID depends on its
 //! parent ID and the accepted set, independent of the current partition.
+mod addition;
 mod placement;
 use super::*;
 use crate::{
     reaction::{Parent, Pattern},
     simulation::population::{apply_delta, Observations},
 };
-use placement::{Placement, Trial};
+use placement::{Placement, Trial, Trials};
 
 #[derive(Default)]
 pub(super) struct Population {
@@ -403,7 +404,7 @@ impl Dynamics<'_> {
                     domain: &mut self.domain,
                     rules: reactions,
                     first: pop.next,
-                    trials,
+                    trials: Trials::Birth(trials),
                 };
                 if let Err(error) = placement.resolve(team) {
                     self.domain.owned.retain(|&id, _| id < pop.next);

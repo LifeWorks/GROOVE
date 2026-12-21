@@ -55,8 +55,10 @@ fn peer_types(
 }
 
 impl<'a> Dynamics<'a> {
-    fn shard_version(stateful: bool, rates: Rates<'_>, dynamic: bool) -> u8 {
-        if rates.previous.is_some() {
+    fn shard_version(stateful: bool, rates: Rates<'_>, dynamic: bool, added: bool) -> u8 {
+        if added {
+            6
+        } else if rates.previous.is_some() {
             5
         } else if dynamic {
             4
@@ -81,6 +83,7 @@ impl<'a> Dynamics<'a> {
             self.stateful,
             Rates::current(self.model),
             self.population.is_some(),
+            !self.additions.is_empty(),
         );
         let mut data = b"NRDS".to_vec();
         data.push(version);
@@ -95,6 +98,12 @@ impl<'a> Dynamics<'a> {
         }
         if version >= 5 {
             put(&mut data, self.history_rates.fingerprint);
+        }
+        if version >= 6 {
+            put(&mut data, self.additions.len() as u64);
+            for &start in &self.additions {
+                put(&mut data, start);
+            }
         }
         if let Some(pop) = &self.population {
             put(&mut data, pop.next);
@@ -122,6 +131,12 @@ impl<'a> Dynamics<'a> {
             if version >= 5 {
                 manifest.push_str(&format!(" {}", self.history_rates.fingerprint));
             }
+            if version >= 6 {
+                manifest.push_str(&format!(" {}", self.additions.len()));
+                for start in &self.additions {
+                    manifest.push_str(&format!(" {start}"));
+                }
+            }
             if let Some(pop) = &self.population {
                 manifest.push_str(&format!(" {} {}", pop.next, pop.live));
             }
@@ -142,12 +157,46 @@ impl<'a> Dynamics<'a> {
         shape: [usize; 3],
         team: &mut dyn Exchange,
     ) -> Result<Self> {
+        let text = String::from_utf8(read(path)?).map_err(|e| e.to_string())?;
+        let fingerprint = text
+            .split_whitespace()
+            .nth(1)
+            .and_then(|s| s.parse::<u64>().ok())
+            .ok_or("expected distributed checkpoint manifest")?;
+        // The writer may have fewer templates, columns and site states.
+        // Decode that stage first. Then place the requested blocks in order.
+        let mut stages = Vec::new();
+        let mut base = model;
+        while let Some(parent) = base.before_add.as_deref() {
+            if Rates::current(base).prefix(fingerprint, false).is_ok() {
+                break;
+            }
+            stages.push(base);
+            base = parent;
+        }
+        let mut run = Self::read_shards(base, &stages, path, &text, shape, team)?;
+        for stage in stages.into_iter().rev() {
+            if run.step > stage.last_iteration() {
+                return Err("add duration precedes checkpoint".into());
+            }
+            run = run.extend(stage, team)?;
+        }
+        Ok(run)
+    }
+
+    fn read_shards(
+        model: &'a Model,
+        stages: &[&Model],
+        path: &Path,
+        text: &str,
+        shape: [usize; 3],
+        team: &mut dyn Exchange,
+    ) -> Result<Self> {
         let rules = Self::validate(model)?;
         let grid = Grid::new(model.size, shape)?;
         if grid.ranks != team.size() {
             return Err("grid product differs from team size".into());
         }
-        let text = String::from_utf8(read(path)?).map_err(|e| e.to_string())?;
         let dir = path.parent().ok_or("missing checkpoint directory")?;
         let mut fields = text.split_whitespace();
         let stateful = Self::tracks_states(model);
@@ -171,7 +220,12 @@ impl<'a> Dynamics<'a> {
             return Err("incompatible distributed checkpoint".into());
         }
         let saved = Rates::current(model).prefix(fingerprint, false)?;
-        let version = Self::shard_version(stateful, saved, active.is_some());
+        let version = Self::shard_version(
+            stateful,
+            saved,
+            active.is_some(),
+            model.before_add.is_some(),
+        );
         if manifest != format!("NRDM{version}") {
             return Err("expected distributed checkpoint manifest".into());
         }
@@ -180,11 +234,23 @@ impl<'a> Dynamics<'a> {
         } else {
             saved
         };
+        let mut additions = Vec::new();
+        if version >= 6 {
+            let n = field()?;
+            if n > model.templates.len() as u64 {
+                return Err("unexpected addition count".into());
+            }
+            for _ in 0..n {
+                additions.push(field()?);
+            }
+        }
+        let has_children = rules.is_some_and(|r| !r.0.population.births.is_empty());
+        let ranges = continuation::Ranges::read(model, &additions, has_children && step != 0)?;
         if let Some(pop) = &mut active {
             let initial = pop.live;
             pop.next = field()?;
             pop.live = field()?;
-            if pop.next < initial
+            if pop.next < ranges.end()
                 || pop.live > pop.next
                 || (step == 0 && (pop.live != initial || pop.next != initial))
             {
@@ -196,20 +262,6 @@ impl<'a> Dynamics<'a> {
         let mut checks = Mail::new();
         let mut local_ids = BTreeMap::new();
         let mut pending = BTreeSet::new();
-        let has_children = rules.is_some_and(|r| !r.0.population.births.is_empty());
-        // The initial population is numbered in template order. Cumulative
-        // counts recover the kind of a distant history partner without
-        // looking up its current owner or gathering particle data.
-        let mut population = 0u64;
-        let ends: Vec<_> = model
-            .templates
-            .iter()
-            .map(|t| {
-                population += t.copies as u64;
-                population
-            })
-            .collect();
-        let kind = |id| ends.partition_point(|&end| end <= id);
         for rank in 0..previous {
             if field()? != rank as u64 {
                 return Err("unordered shard index".into());
@@ -238,6 +290,16 @@ impl<'a> Dynamics<'a> {
             }
             if version >= 5 && take(&mut data)? != history_rates.fingerprint {
                 return Err("inconsistent encounter rates in shard".into());
+            }
+            if version >= 6 {
+                if take(&mut data)? != additions.len() as u64 {
+                    return Err("wrong shard addition count".into());
+                }
+                for &first in &additions {
+                    if take(&mut data)? != first {
+                        return Err("inconsistent shard addition IDs".into());
+                    }
+                }
             }
             if let Some(pop) = &active {
                 if take(&mut data)? != pop.next || take(&mut data)? != pop.live {
@@ -278,8 +340,8 @@ impl<'a> Dynamics<'a> {
                     return Err("invalid checkpoint dimer".into());
                 }
                 for (i, p) in g.members.iter().enumerate() {
-                    let valid = if p.id < population {
-                        p.kind == kind(p.id)
+                    let valid = if let Some(kind) = ranges.kind(p.id) {
+                        p.kind == kind
                     } else {
                         active.as_ref().is_some_and(|pop| p.id < pop.next)
                             && (model.rules.sources.iter().any(|(to, _)| to.kind == p.kind)
@@ -309,7 +371,7 @@ impl<'a> Dynamics<'a> {
                     }
                 }
                 for &peer in g.history.keys() {
-                    if peer >= population {
+                    if ranges.kind(peer).is_none() {
                         if !has_children || active.as_ref().is_none_or(|pop| peer >= pop.next) {
                             return Err("invalid encounter partner".into());
                         }
@@ -337,6 +399,7 @@ impl<'a> Dynamics<'a> {
             }
         }
         if let Some(pop) = &active {
+            ranges.validate_added(team, &local_ids)?;
             // Duplicate detection is distributed by ID. A reduction of
             // the resulting cardinalities also catches missing records.
             let mut count = 0u64;
@@ -351,7 +414,7 @@ impl<'a> Dynamics<'a> {
         } else if !local_ids
             .keys()
             .copied()
-            .eq((team.rank() as u64..population).step_by(team.size()))
+            .eq((team.rank() as u64..ranges.end()).step_by(team.size()))
         {
             return Err("missing shard particles".into());
         }
@@ -364,8 +427,8 @@ impl<'a> Dynamics<'a> {
             let a = g.key(0);
             let mut retired = Vec::new();
             for (&peer, &prior) in &g.history {
-                let other = if peer < population {
-                    kind(peer)
+                let other = if let Some(kind) = ranges.kind(peer) {
+                    kind
                 } else {
                     *types.get(&peer).ok_or("missing encounter partner type")?
                 };
@@ -374,8 +437,18 @@ impl<'a> Dynamics<'a> {
                 if saved.rules.and_then(|r| r.get(a, b)).is_none() {
                     return Err("inactive encounter in shard".into());
                 }
-                // Disabling the reverse direction ends that free encounter.
-                if rules.and_then(|r| r.get(a, b)).is_none() {
+                // The current prefix or any subsequent addition can turn
+                // off a reverse channel before the next update. The peer
+                // kind is known here even if it is outside the new halo.
+                if rules.and_then(|r| r.get(a, b)).is_none()
+                    || stages.iter().any(|m| {
+                        m.rules
+                            .pair
+                            .as_ref()
+                            .and_then(|p| p.state_index(a, b))
+                            .is_none()
+                    })
+                {
                     retired.push(peer);
                 }
             }
@@ -407,6 +480,7 @@ impl<'a> Dynamics<'a> {
             seed,
             step,
             history_rates,
+            additions,
             stateful,
             population: active,
             switches,
