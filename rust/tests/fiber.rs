@@ -338,3 +338,55 @@ fn simultaneous_releases_on_distinct_lines_are_independent() {
         assert_eq!(sim.links().count(), expected, "step {}", i + 1);
     }
 }
+
+#[test]
+fn nearby_independent_tracks_follow_separated_control_without_exchanging_partners() {
+    let tmp = Temp::new();
+    let base = Path::new("tests/fixtures/fiber");
+    let load = || {
+        Model::load(base.join("chain.inp"))
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap()
+    };
+    let ordinary = load();
+    let model = load().with_independent_fibers().unwrap();
+    let records = fs::read_to_string(base.join("parallel.txt")).unwrap();
+    let near = tmp.0.join("near");
+    fs::write(
+        &near,
+        records
+            .replace("-20.000", "  0.000")
+            .replace("20.000", " 0.125"),
+    )
+    .unwrap();
+    assert!(Simulation::with_coordinates(&ordinary, 17, &near).is_err());
+    let mut trial = Simulation::with_coordinates(&model, 17, &near).unwrap();
+    let mut control =
+        Simulation::with_coordinates(&ordinary, 17, base.join("parallel.txt")).unwrap();
+    assert!(trial
+        .run_to_with_cpp(0, tmp.0.join("out"))
+        .unwrap_err()
+        .contains("nearby independent"));
+    for step in 1..=16 {
+        trial.step().unwrap();
+        control.step().unwrap();
+        assert_eq!(
+            trial.links().collect::<Vec<_>>(),
+            control.links().collect::<Vec<_>>()
+        );
+        assert_eq!(
+            trial.snapshot().lines().nth(2),
+            control.snapshot().lines().nth(2)
+        );
+        assert!(trial
+            .links()
+            .all(|(a, b)| a.particle.0 % 2 == b.particle.0 % 2));
+        if step == 5 {
+            let file = tmp.0.join("checkpoint");
+            fs::write(&file, trial.snapshot()).unwrap();
+            assert!(Simulation::restore(&ordinary, &file).is_err());
+            trial = Simulation::restore(&model, &file).unwrap();
+        }
+    }
+}

@@ -59,6 +59,7 @@ pub struct Model {
     pub(crate) cluster_overlap: bool,
     pub(crate) fingerprint: u64,
     pub(crate) serial_add: bool,
+    pub(crate) independent_fibers: bool,
     pub(crate) before_add: Option<Box<Model>>,
     pub(crate) before_rates: Option<Box<PreviousRates>>,
 }
@@ -1099,6 +1100,7 @@ impl Model {
             cluster_overlap: base.cluster_overlap,
             fingerprint,
             serial_add: false,
+            independent_fibers: false,
             before_add: Some(Box::new(base)),
             before_rates: None,
         }
@@ -1506,6 +1508,7 @@ impl Model {
             cluster_overlap,
             fingerprint: checksum(&bytes),
             serial_add: false,
+            independent_fibers: false,
             before_add: None,
             before_rates: None,
         })
@@ -1632,6 +1635,28 @@ impl Model {
         if let Some(previous) = &mut self.before_add {
             previous.force_events(assoc, dissoc);
         }
+    }
+    /// Treat each distinct pair of fixed (y,z) coordinates as a separate
+    /// axial track, including when the legacy 3D search regions intersect.
+    /// A bulk partner still reacts by its full spatial distance.
+    pub fn with_independent_fibers(mut self) -> Result<Self> {
+        if !self.rules.pair.as_ref().is_some_and(|rules| {
+            rules
+                .entries
+                .iter()
+                .any(|entry| matches!(entry.kernel, crate::pair::Kernel::Fiber(_)))
+        }) {
+            return Err("--independent-fibers requires an axial pair rule".into());
+        }
+        if !self.independent_fibers {
+            self.independent_fibers = true;
+            let mask = checksum(b"independent-fibers-v1");
+            self.fingerprint ^= mask;
+            if let Some(previous) = &mut self.before_rates {
+                previous.adjust_fingerprints(mask);
+            }
+        }
+        Ok(self)
     }
     /// Reproduce serial restart placement (x=0 in boxes) and random draw reuse for
     /// comparison. Keep this disabled for ordinary simulations.

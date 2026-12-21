@@ -9,6 +9,7 @@ const HELP: &str =
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
   --template NAME=FILE  Supply one missing molecule file by path
   --template-dir DIR  Read all molecule files exclusively from DIR
+  --independent-fibers  Distinct fixed y,z coordinates identify independent axial tracks
   --serial-neighbors  C++ pair and assembly comparison only, may omit reachable contacts
   -s, --seed      Unsigned 32-bit seed for a new run (default 1)
   -c, --coordinate  Set initial COM positions from centered PDB records
@@ -77,6 +78,7 @@ pub fn run_with_workers(
     let mut until = None;
     let mut contacts = None;
     let mut serial_neighbors = false;
+    let mut independent_fibers = false;
     let mut inspect = false;
     let mut check = false;
     let mut resident = false;
@@ -133,6 +135,7 @@ pub fn run_with_workers(
                 until = Some(value()?.parse::<u64>().map_err(|_| "invalid iteration")?)
             }
             "--out" if out.is_none() => out = Some(PathBuf::from(value()?)),
+            "--independent-fibers" if !independent_fibers => independent_fibers = true,
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
             "--rank-output" if !rank_output && world.is_some() => rank_output = true,
@@ -170,7 +173,7 @@ pub fn run_with_workers(
         return Err("--serial-add requires -r and -a".into());
     }
     if (inspect || check)
-        && (inspect && (check || serial_neighbors || resolution.is_some())
+        && (inspect && (check || serial_neighbors || independent_fibers || resolution.is_some())
             || seed.is_some()
             || export
             || cpp.is_some()
@@ -255,6 +258,9 @@ pub fn run_with_workers(
         if writer {
             eprintln!("C++ add comparison reuses placement draws and sets x=0 in boxes.");
         }
+    }
+    if independent_fibers {
+        model = model.with_independent_fibers()?;
     }
     if serial_neighbors {
         model = model.with_serial_neighbors()?;

@@ -16,11 +16,11 @@ cases = {"double":([-81.,79.],[-79.,81.]), "triple":([-2.,2.],[0.]),
 
 
 mode=os.environ.get("MIXED","0")
-assert mode in ("0", "1", "many", "compete", "parallel")
-mixed=mode not in ("0", "parallel")
+assert mode in ("0", "1", "many", "compete", "parallel", "independent")
+mixed=mode not in ("0", "parallel", "independent")
 if mode=="compete":
     cases = {"".join(order):None for order in permutations("ARB")}
-elif mode=="parallel":
+elif mode in ("parallel","independent"):
     cases={"y": [(0,0), (40,0)], "z": [(0,0), (0,40)],
            "diagonal": [(0,0), (12,12), (-12,-12)], "close": [(0,0), (16.697,0)]}
 elif mode=="many":
@@ -84,7 +84,7 @@ def validate_positions(directory,step,n):
 def compare(case,model,seed):
     d=root/f"{case}-{model}-{seed}"
     d.mkdir()
-    if mode == "parallel":
+    if mode in ("parallel","independent"):
         lines = cases[case]
         for name in ("A.mol", "R.mol"):
             shutil.copy(fixture/name,d)
@@ -95,6 +95,13 @@ def compare(case,model,seed):
         source_rows = (fixture/"contact.txt").read_text().splitlines()
         (d/"coords").write_text("".join(f"{row[:38]}{y:8.3f}{z:8.3f}\n"
                                           for row in source_rows for y,z in lines))
+        if mode=="independent":
+            # C++ comparison tracks have disjoint capture zones. Project only
+            # their fixed transverse positions, leaving the axial motion intact.
+            nearby={"y":[(0,0),(.125,0)],"z":[(0,0),(0,.001)],
+                    "diagonal":[(0,0),(.5,.5),(-.5,-.5)],"close":[(0,0),(16.696,0)]}[case]
+            (d/"near").write_text("".join(f"{row[:38]}{y:8.3f}{z:8.3f}\n"
+                                          for row in source_rows for y,z in nearby))
         n = 2 * len(lines)
     elif mode == "compete":
         source = fixture/"competition"
@@ -134,7 +141,11 @@ def compare(case,model,seed):
         n=len(a)+len(b)
     end=64 if model=="release" else 20
     args=["-f","model.inp","-s",str(seed),"-c","coords"]
-    for label,cmd in (("cpp",[cpp,*args]),("rust",[rust,*args,"--serial-neighbors","--out","rs"])):
+    rust_args=[*args,"--serial-neighbors"]
+    if mode=="independent":
+        rust_args[5]="near"
+        rust_args.append("--independent-fibers")
+    for label,cmd in (("cpp",[cpp,*args]),("rust",[rust,*rust_args,"--out","rs"])):
         with (d/(label+".log")).open("w") as f:
             try:
                 result=subprocess.run(cmd,cwd=d,stdout=f,stderr=f,timeout=120)
@@ -146,9 +157,20 @@ def compare(case,model,seed):
     x,y=(frames(folder/"trajectory.xyz",n) for folder in (ref,got))
     p,q=(copies(folder/"copy_numbers_time.dat") for folder in (ref,got))
     assert set(x)==set(y)==set(range(end+1))
-    if mode == "parallel":
+    if mode in ("parallel","independent"):
         for step in range(1,end+1):
             assert [r[1:] for r in y[step]] == [r[1:] for r in y[0]]
+        if mode=="independent":
+            assert [p[1:] for p in y[0][::2]]==nearby*2
+            for step,frame in x.items():
+                assert [p[1:] for p in frame[::2]]==lines*2
+                x[step]=[(p[0],*nearby[(i//2)%len(nearby)]) for i,p in enumerate(frame)]
+            for name,cmd in [("prefix",[*rust_args,"--until","3"]),
+                             ("resume",["-f","model.inp","--serial-neighbors","--independent-fibers",
+                                        "-r","prefix/restart.rsdat"])]:
+                with (d/(name+".log")).open("w") as log:
+                    subprocess.run([rust,*cmd,"--out",name],cwd=d,stdout=log,stderr=log,check=True,timeout=45)
+            assert (d/"resume/restart.rsdat").read_bytes()==(got/"restart.rsdat").read_bytes()
     elif not mixed:
         for step in range(1,end+1):
             validate_positions(d,step,n)

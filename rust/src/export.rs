@@ -42,7 +42,11 @@ impl Simulation<'_> {
 
     pub(crate) fn check_cpp_export(&self) -> Result<()> {
         let m = self.model;
-        if m.rules.pair.is_some() {
+        if let Some(rules) = &m.rules.pair {
+            if m.independent_fibers {
+                self.validate_fiber_lines(rules)
+                    .map_err(|_| "C++ restart cannot distinguish nearby independent fibers")?;
+            }
             if !m.supports_serial_pairs() {
                 return Err(
                     "C++ export requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),

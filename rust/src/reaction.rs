@@ -555,7 +555,16 @@ impl PairRules {
 
     pub fn index(&self, a: &Particle, b: &Particle) -> Option<usize> {
         let key = canonical([(a.kind, a.states[0]), (b.kind, b.states[0])]);
-        self.by_state.get(&key).copied()
+        let i = *self.by_state.get(&key)?;
+        // Both axial endpoints retain their transverse coordinates. Their
+        // x separation is meaningful only on a shared track. Apply this
+        // rule to placement, contacts, release and imported bonds alike.
+        if matches!(self.entries[i].kernel, crate::pair::Kernel::Fiber(_))
+            && a.center[1..] != b.center[1..]
+        {
+            return None;
+        }
+        Some(i)
     }
 
     pub fn lookup(&self, a: &Particle, b: &Particle) -> Option<&PairRule> {

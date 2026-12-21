@@ -20,9 +20,8 @@ echo "Testing $rev"
 hostname
 rustc -V
 mpicc --showme:version
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/fiber |
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/fiber rust/pbs/fiber_modes.pbs |
     tar -xf - -C "$run/source"
-cp --parents rust/pbs/fiber_modes.pbs "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 build=(cargo build --locked --offline -j2)
@@ -34,12 +33,27 @@ serial="$CARGO_TARGET_DIR/debug/nerdss-rs"
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
 base=rust/tests/fixtures/fiber
 printf 'promoter\tseed\tmode\tsha256\n' >"$run/results.tsv"
-for kind in A R; do
+kinds=(A R)
+if [[ ${FIBER_LINES:-0} == 1 ]]; then
+    kinds=(y z)
+    export NERDSS_MPI_CONTACTS=2
+fi
+for kind in "${kinds[@]}"; do
     for seed in 1 17 123 832; do
         d="$run/$kind-$seed"
         mkdir "$d"
-        cp "$base/bulk-$kind/"{A,R}.mol "$base/chain.inp" "$base/chain.txt" "$d"
         opts=(-f "$d/chain.inp" --serial-neighbors)
+        if [[ ${FIBER_LINES:-0} == 1 ]]; then
+            cp "$base/"{A.mol,R.mol,chain.inp} "$d"
+            opts+=(--independent-fibers)
+            if [[ $kind == y ]]; then
+                sed 's/-20.000/  0.000/; s/20.000/ 0.125/' "$base/parallel.txt" >"$d/chain.txt"
+            else
+                sed 's/-20.000   0.000/  0.000   0.000/; s/20.000   0.000/ 0.000   0.001/' "$base/parallel.txt" >"$d/chain.txt"
+            fi
+        else
+            cp "$base/bulk-$kind/"{A,R}.mol "$base/chain.inp" "$base/chain.txt" "$d"
+        fi
         fresh=(-s "$seed" -c "$d/chain.txt")
         "$serial" "${opts[@]}" "${fresh[@]}" --out "$d/full"
         "$serial" "${opts[@]}" "${fresh[@]}" --until 2 --out "$d/first"

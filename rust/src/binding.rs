@@ -54,7 +54,7 @@ impl Simulation<'_> {
     // Promoters can move only along x. Compare each distinct line just
     // once per partner type. When the transverse separation exceeds the
     // reference 3D cutoff, no x displacement can yield a cross-line pair.
-    fn validate_fiber_lines(&self, rules: &PairRules) -> Result<()> {
+    pub(crate) fn validate_fiber_lines(&self, rules: &PairRules) -> Result<()> {
         let mut lines = vec![Vec::new(); self.model.templates.len()];
         for p in &self.particles {
             if self.model.templates[p.kind].fiber {
@@ -95,10 +95,11 @@ impl Simulation<'_> {
             return Ok(());
         };
         self.validate_population(rule)?;
-        if rule
-            .entries
-            .iter()
-            .any(|r| matches!(r.kernel, crate::pair::Kernel::Fiber(_)))
+        if !self.model.independent_fibers
+            && rule
+                .entries
+                .iter()
+                .any(|r| matches!(r.kernel, crate::pair::Kernel::Fiber(_)))
         {
             self.validate_fiber_lines(rule)?;
         }
@@ -123,11 +124,7 @@ impl Simulation<'_> {
                 || self.complexes.linked(b)
                 || rule
                     .lookup(&self.particles[self.slot(a)], &self.particles[self.slot(b)])
-                    .is_none_or(|r| {
-                        matches!(r.kernel, crate::pair::Kernel::Fiber(_))
-                            && self.particles[self.slot(a)].center[1..]
-                                != self.particles[self.slot(b)].center[1..]
-                    })
+                    .is_none()
                 || encounter.probability() >= 1.
                 || self.iteration == 0
             {
