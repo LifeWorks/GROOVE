@@ -118,13 +118,15 @@ def erfcx(x):
     return math.exp(x*x)*math.erfc(x)
 
 
-def encounter(r, state, prev):
+def encounter(r, state, prev, rate=None):
     # Relative diffusion 10, duration 0.1, sigma 1. Work directly
     # with erfc and the two radial densities at these moderate rates.
     if r >= 1+3*math.sqrt(6):
         return None
     r = max(1., r)
-    b = 1 + (190 if state else 250)/(40*math.pi)
+    if rate is None:
+        rate = 190 if state else 250
+    b = 1 + rate/(40*math.pi)
     y = (r-1)/2
     weight = 1.
     if prev is not None:

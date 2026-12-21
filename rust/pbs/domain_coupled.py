@@ -148,7 +148,7 @@ def frames(folder, reader, n, first, last):
     for r in csv.DictReader(raw.decode().splitlines(), delimiter='\t'):
         i, t = int(r['id']), int(r['step'])
         assert i not in result[t]
-        result[t][i] = (int(r['kind']), int(r['state']), tuple(float(r[k]) for k in 'xyz'),
+        result[t][i] = (int(r['kind']), int(r.get('state',0)), tuple(float(r[k]) for k in 'xyz'),
                         None if r['partner'] == '-' else int(r['partner']))
     return result, sha(raw)
 

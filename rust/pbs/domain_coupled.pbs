@@ -20,13 +20,14 @@ driver=${DRIVER:-$rev}
 echo "Testing $rev"
 echo "Driver $driver"
 suite=domain_coupled
-case "${CONTACT:-0},${POPULATION:-0}" in
-    0,0) ;;
-    1,0) suite=domain_contact ;;
-    0,1) suite=domain_population ;;
-    0,2) suite=domain_death ;;
-    0,3) suite=domain_birth ;;
-    *) echo "select at most one contact or population suite"; exit 1 ;;
+case "${CONTACT:-0},${POPULATION:-0},${CONTINUATION:-0}" in
+    0,0,0) ;;
+    1,0,0) suite=domain_contact ;;
+    0,1,0) suite=domain_population ;;
+    0,2,0) suite=domain_death ;;
+    0,3,0) suite=domain_birth ;;
+    0,0,1) suite=domain_rates ;;
+    *) echo "select one domain verification suite"; exit 1 ;;
 esac
 hostname
 rustc -V
@@ -34,6 +35,9 @@ mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/point_types |
     tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/domain_coupled.{pbs,py} rust/pbs/domain_states.py |tar -xf - -C "$run/source"
+if [[ $suite == domain_rates ]]; then
+    git archive "$driver" rust/pbs/domain_contact.py |tar -xf - -C "$run/source"
+fi
 if [[ $suite != domain_coupled ]]; then
     git archive "$driver" "rust/pbs/$suite.py" |tar -xf - -C "$run/source"
 fi
@@ -51,7 +55,7 @@ while read -r variant; do
     while read -r seed; do
         parent="$run/$variant/$seed"
         input="$run/input/$variant.inp"
-        while read -r label grid ranks threads source start end rebalance; do
+        while read -r label grid ranks threads source start end rebalance edits; do
             echo "$variant $seed $label $grid $ranks $threads $source $start $end $rebalance"
             app=mpi
             if [[ $threads != 1 ]]; then app=hybrid; fi
@@ -62,6 +66,10 @@ while read -r variant; do
                 opts+=(-s "$seed" -c "$run/input/$variant.txt")
             else
                 opts+=(-r "$parent/$source/restart-$start/manifest")
+            fi
+            if [[ -n "$edits" ]]; then
+                IFS=+ read -ra files <<<"$edits"
+                for file in "${files[@]}"; do opts+=(-a "$run/input/$variant-$file.inp"); done
             fi
             if [[ $rebalance != 0 ]]; then opts+=(--rebalance "$rebalance"); fi
             timeout 90s "${launch[@]}" -np "$ranks" -x RAYON_NUM_THREADS "$bin-$app" "${opts[@]}" </dev/null
