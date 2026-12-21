@@ -1,0 +1,79 @@
+#!/bin/bash
+#PBS -N groove-controls
+#PBS -l select=1:ncpus=2:mem=6gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo"
+export LC_ALL=C RUST_TEST_THREADS=1
+rev=${REVISION:?supply the full solver commit ID}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+cp rust/pbs/physics_controls.pbs "$run/"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests/fixtures} \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cases=(
+    walls rotations frozen_and_msd distributions rigid_translation_msd
+    weighted_center_and_drag cpp_fixed_motion impossible_rotation_leaves_entire_body_unchanged
+    poles_zero_motion_and_rotation_symmetry tilted_capture_transport_and_release
+    point_crosses_more_than_the_iteration_limit reflection_covers_multiple_diameters
+    multi_anchor_roll_uses_the_binding_legs_and_template_normals
+    typed_join_at_the_upper_wall_moves_both_partners
+    joining_two_rods_at_the_lower_wall_reflects_both_together
+    pose_reconstructs_every_site_including_degenerate_templates
+    short_partner_leg_resolves_the_sign_of_a_small_turn
+    rod_normal_keeps_the_first_turn_only_inside_the_component_tolerance
+    serial_rotations rotation_covariance_and_body_frame staged_link_preserves_existing_group_and_rng
+    invalid_projection_rolls_back rate_only_rows_use_serial_conversion_radius
+    historical_rate_classes_and_units every_auxiliary_configuration_in_both_orders
+    carrier_and_explicit_occupancy_in_both_orders
+    exhausted_sweep_restores_free_centers frozen_overlapping_releases_restore_previous_bonds
+    unequal_diffusivities_preserve_center_of_diffusion symmetric_contact_reference
+    contact_ensemble planar_ensemble mixed_projection_and_contact_probability
+    mixed_ensemble coupled_release_ensemble single_body_release_uses_rounded_complex_drag
+    custom_surface_length_scales_disk_capture_and_release
+    high_rate_anchor_flux_against_refined_quadrature disk_flux_and_release_against_serial_quadrature
+    serial_initial_placement_checks_matching_site_names_only_for_random_starts
+    opening_a_ring_skips_the_immediate_closure_draw
+    chain_end_recovers_the_rigid_group_before_two_dimers_joined
+    dimer_encounter_recovers_the_mobility_before_either_join
+    anchored_disk_adds_missing_visits_without_duplicating_sphere_hits
+    competing_join_rejects_external_overlap_at_an_inactive_site
+    competing_motion_retries_against_a_site_consumed_this_step_only
+    only_a_current_split_can_explain_small_contact_drift serial_neighbors_exclude_a_second_direct_bond
+    bound_volume_blocks_an_external_site_but_not_the_bond_itself
+    loop_geometry_and_release_correction ring_ensemble partner_occupancy_changes_on_rate_in_both_orders
+    mixed_macro_conversion mixed_contact_ensemble implicit_capture_ensemble
+    rotating_dimer_planar_displacement_and_spin rotating_dimer_preserves_anchors_in_each_binding_order
+    implicit_dimer_capture_in_both_orders_and_release surface_draw_between_incoming_and_outgoing_contacts
+    rotating_sphere_preserves_bound_group sphere_pair_binding_transport_and_release both_components_anchored
+    paired_serial_cluster_prefixes long_anchor_replays
+    natural_turnover_during_rollback_and_double_cycle_release restore_after_opening_each_ring_edge
+    projected_distance_and_immovable_groups fixed_partners_and_virtual_visits_at_trimer_threshold
+    thirty_one_contacts_use_ten_substeps
+)
+# Use exact names so an overlapping filter cannot silently substitute another test.
+cmd=(cargo test -j2 --locked --offline --release --lib --)
+"${cmd[@]}" --list >"$run/list"
+selected=()
+for name in "${cases[@]}"; do
+    path=$(awk -v end="::$name:" '$1 ~ (end "$") && $2=="test" {sub(/:$/,"",$1);print $1}' "$run/list")
+    [[ -n "$path" && "$path" != *$'\n'* ]] || { echo "Expected one test for $name";exit 1; }
+    selected+=("$path")
+done
+"${cmd[@]}" --include-ignored --exact "${selected[@]}" |tee "$run/results"
+awk '/^test .* \.\.\. ok$/{print $2}' "$run/results" |sort >"$run/passed.txt"
+printf '%s\n' "${selected[@]}" |sort |cmp - "$run/passed.txt"
+sha256sum --check --quiet "$run/manifest.sha256"
