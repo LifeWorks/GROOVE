@@ -195,7 +195,15 @@ impl Sweep<'_> {
                 }
                 attempts += 1;
                 if attempts == 100 {
-                    if !self.retry_pairs(sim, dt)? {
+                    // Multi-anchor turnover commits population edits but
+                    // rolls back an unresolved cluster as one unit. A pair
+                    // redraw would change its RNG stream and v15/v23 replay.
+                    let resolved = if sim.model.multi_anchor() {
+                        !self.pairs.iter().any(|p| p.overlaps(sim))
+                    } else {
+                        self.retry_pairs(sim, dt)?
+                    };
+                    if !resolved {
                         return Ok(false);
                     }
                     break;
