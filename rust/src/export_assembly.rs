@@ -219,7 +219,7 @@ impl Simulation<'_> {
             for (j, &partner) in products[i].iter().enumerate() {
                 let state = p.states[j];
                 let label = t.sites[j].states.get(state).map_or("\0", String::as_str);
-                let abs = partner.map_or(offsets[kind] + j + state, |id| {
+                let abs = partner.map_or(t.serial_site_base(offsets[kind], j) + state, |id| {
                     base + self.model.serial_product(id)
                 });
                 writeln!(

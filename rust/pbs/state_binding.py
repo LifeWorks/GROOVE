@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 import subprocess
 from itertools import product
-from site_switch import cpp, rust, root
+from site_switch import cpp, rust, root, exchange
 
 base=Path("rust/tests/fixtures/sites/homoTrimer-cycle.inp")
 template=Path("sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol").read_text()
@@ -56,9 +56,7 @@ def run(state, guard, order, mode, switch=None):
         return ["cpp-failed"]
     if not invoke("rust",[*args,*start,"--out","rs"]):
         return ["rust-failed"]
-    assert invoke("first",[*args,*start,"--until","3","--out","first"])
-    assert invoke("last",[*args,"-r","first/restart.rsdat","--out","last"])
-    assert (d/"last/restart.rsdat").read_bytes()==(d/"rs/restart.rsdat").read_bytes()
+    split=exchange(d,123,("-c","coords"),("--serial-neighbors",))
     def rows(name):
         with (d/name/"copy_numbers_time.dat").open() as f:
             labels,*values=csv.reader(f)
@@ -94,14 +92,14 @@ def run(state, guard, order, mode, switch=None):
             assert [int(label=="P") for label,_ in interfaces(2)]==expected
         changed=1 if site=="c" else 3
         first=lambda values:next((i for i,r in enumerate(values) if r[changed]),"-")
-        return ["same" if all(same) else "different",*same,1,first(p),first(q),max(r[-1] for r in q)]
-    return ["same" if all(same) else "different",*same,1,*q[1][4:]]
+        return ["same" if all(same) and split==[1,1,1] else "different",*same,*split,first(p),first(q),max(r[-1] for r in q)]
+    return ["same" if all(same) and split==[1,1,1] else "different",*same,*split,*q[1][4:]]
 
 
 if os.getenv("SUITE")=="state_release":
     with (root/"state_release.tsv").open("w") as f:
         w=csv.writer(f,delimiter="\t",lineterminator="\n")
-        w.writerow("site rate order mode result labels counts xyz rng native cpp_change rs_change peak".split())
+        w.writerow("site rate order mode result labels counts xyz rng native from_cpp to_cpp cpp_change rs_change peak".split())
         passed=0
         for item in product("cq",("0","1e6","1e10"),("forward","reverse"),("free","catalytic")):
             row=run(*item,item[:2])
@@ -114,7 +112,7 @@ if os.getenv("SUITE")=="state_release":
 
 with (root/"state_binding.tsv").open("w") as f:
     w=csv.writer(f,delimiter="\t",lineterminator="\n")
-    w.writerow("state guard order mode result labels counts xyz rng native first second".split())
+    w.writerow("state guard order mode result labels counts xyz rng native from_cpp to_cpp first second".split())
     passed=0
     for item in product("UP",("absent","U","P"),("UP","PU"),("held","cycle")):
         row=run(*item)

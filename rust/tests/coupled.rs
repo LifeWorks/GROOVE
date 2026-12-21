@@ -9265,6 +9265,13 @@ fn two_site_catalytic_release_switches_only_the_reacting_endpoint() {
         let path = tmp.0.join("bound");
         fs::write(&path, sim.snapshot()).unwrap();
         let mut copy = Simulation::restore(&model, &path).unwrap();
+        let dir = tmp.0.join(site);
+        sim.run_to_with_cpp(1, &dir).unwrap();
+        let mut exchanged =
+            Simulation::import_cpp_with_rng(&model, dir.join("restart.dat"), dir.join("rng_state"))
+                .unwrap();
+        exchanged.step().unwrap();
+        assert_eq!(exchanged.links().count(), 0);
         sim.step().unwrap();
         copy.step().unwrap();
         assert_eq!(sim.snapshot(), copy.snapshot());

@@ -38,13 +38,16 @@ impl Model {
         &self,
         kind: usize,
         site: usize,
+        state: usize,
     ) -> (Vec<usize>, Vec<usize>) {
         let mut partners = Vec::new();
         let mut indices = Vec::new();
         if let Some(a) = &self.assembly {
             for (id, p) in a.products.iter().enumerate() {
-                if let Some(side) = (0..2).find(|&k| (p.kinds[k], p.sites[k]) == (kind, site)) {
-                    partners.push(self.assembly_offset(p.kinds[side ^ 1]) + p.sites[side ^ 1]);
+                if let Some(side) = (0..2).find(|&k| {
+                    (p.kinds[k], p.sites[k], p.states[k].unwrap_or(0)) == (kind, site, state)
+                }) {
+                    partners.push(self.assembly_species(p, side ^ 1));
                     indices.push(id);
                 }
             }
@@ -53,6 +56,11 @@ impl Model {
         (partners, indices)
     }
 
+    pub(crate) fn assembly_species(&self, p: &crate::site_rules::Product, side: usize) -> usize {
+        let kind = p.kinds[side];
+        self.templates[kind].serial_site_base(self.assembly_offset(kind), p.sites[side])
+            + p.states[side].unwrap_or(0)
+    }
     pub(crate) fn assembly_offset(&self, kind: usize) -> usize {
         self.templates[..kind]
             .iter()
@@ -171,7 +179,12 @@ impl Model {
                         && !(extended && k == 4
                             || slab && k == 1
                             || indirect && layout == (3, 11) && k == 2))
-                    || (!self.state_plane() && t.sites.iter().any(|s| !s.states.is_empty()))
+                    || (!self.state_plane()
+                        && t.sites.iter().any(|s| {
+                            !s.states.is_empty()
+                                && (!self.fixed_two_site_box()
+                                    || s.states.iter().any(|v| v.len() != 1 || !v.is_ascii()))
+                        }))
             })
         {
             return Err(unsupported.into());
@@ -183,8 +196,21 @@ impl Model {
         {
             return Err("transition matrix width exceeds the C++ int range".into());
         }
+        if self.rules.changes.iter().enumerate().any(|(i, c)| {
+            self.rules.changes[..i]
+                .iter()
+                .any(|other| other.from == c.from)
+        }) {
+            return Err("alternative conditions on one state require native checkpoints".into());
+        }
         let mut rules = Vec::new();
         for p in &a.products {
+            if p.switch_on_release
+                .as_ref()
+                .is_some_and(|c| c.label.contains('#') || c.label.contains(char::is_whitespace))
+            {
+                return Err("invalid serial coupling label".into());
+            }
             if (!network && p.observable.is_some())
                 || (surface && !indirect && !multi && p.conditional())
                 || (p.converts && !self.state_plane())
@@ -203,11 +229,7 @@ impl Model {
                     } else {
                         slot
                     };
-                    (
-                        p.kinds[i],
-                        p.sites[i],
-                        self.assembly_offset(p.kinds[i]) + p.sites[i],
-                    )
+                    (p.kinds[i], p.sites[i], self.assembly_species(p, i))
                 }),
                 label: &p.label,
                 observable: p.observable.as_deref(),
@@ -547,7 +569,7 @@ fn particle(
         if index(local)? != s
             || index(kind)? != ty
             || flag != if is_bound { "1" } else { "0" }
-            || (!is_bound && abs != model.assembly_offset(ty) + s + state)
+            || (!is_bound && abs != t.serial_site_base(model.assembly_offset(ty), s) + state)
         {
             return Err("invalid assembly site record".into());
         }

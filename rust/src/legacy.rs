@@ -134,7 +134,12 @@ impl Model {
                 .iter()
                 .position(|c| matches(c.source))
                 .map(|i| rules.entries.len() + i),
-            None => self.rules.changes.iter().position(|c| matches(c.from)),
+            None => self
+                .rules
+                .changes
+                .iter()
+                .position(|c| matches(c.from))
+                .map(|i| i + self.serial_product_count()),
         }
     }
     pub(crate) fn serial_site_lists(

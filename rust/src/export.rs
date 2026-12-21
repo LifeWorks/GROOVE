@@ -417,11 +417,7 @@ impl Simulation<'_> {
                     {
                         (vec![other], vec![0])
                     } else if m.assembly.is_some() {
-                        if i == 0 {
-                            m.serial_assembly_site_lists(kind, j)
-                        } else {
-                            (vec![], vec![])
-                        }
+                        m.serial_assembly_site_lists(kind, j, i)
                     } else {
                         m.serial_site_lists(&offsets, kind, i)
                     };
@@ -489,7 +485,7 @@ impl Simulation<'_> {
             self.model.serial_species_count()
         )?;
         for (index, change) in changes.iter().enumerate() {
-            self.cpp_state_change(
+            self.model.cpp_state_change(
                 out,
                 (index, index, "nonspecified"),
                 offsets[change.from.kind],
@@ -500,45 +496,6 @@ impl Simulation<'_> {
         }
         Ok(())
     }
-    fn cpp_state_change(
-        &self,
-        out: &mut impl Write,
-        (abs, rel, label): (usize, usize, &str),
-        base: usize,
-        source: crate::reaction::Pattern,
-        to: usize,
-        rate: f64,
-    ) -> io::Result<()> {
-        let kind = source.kind;
-        let template = &self.model.templates[kind];
-        let site = &template.sites[source.site];
-        let conditions = self.model.serial_conditions(rel, base);
-        let base = template.serial_site_base(base, source.site);
-        let from = source.state.expect("compiled state change");
-        // One-way unimolecular change, no binding geometry or coupling.
-        writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n0  oneStates")?;
-        writeln!(
-            out,
-            "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
-        )?;
-        writeln!(out, "1 {}\n1 {}", base + from, base + to)?;
-        for state in [from, to] {
-            writeln!(
-                out,
-                "1\n{kind}\n{} {} {}\n{} 0",
-                site.name,
-                base + state,
-                source.site,
-                site.states[state]
-            )?;
-        }
-        writeln!(out, "1\n{:.20e}\n1\n{}", rate, conditions.len())?;
-        for condition in conditions {
-            writeln!(out, "{condition}")?;
-        }
-        Ok(())
-    }
-
     fn cpp_particles(&self, out: &mut impl Write) -> io::Result<()> {
         if let Some(rules) = &self.model.rules.pair {
             return self.cpp_pair_points(out, rules);
@@ -616,5 +573,46 @@ impl Simulation<'_> {
         let states = self.model.serial_species_count();
         writeln!(out, "#counterArrays.bindPairList\n{states}")?;
         write!(out, "{}", "0\n\n".repeat(states))
+    }
+}
+
+impl crate::Model {
+    pub(crate) fn cpp_state_change(
+        &self,
+        out: &mut impl Write,
+        (abs, rel, label): (usize, usize, &str),
+        base: usize,
+        source: crate::reaction::Pattern,
+        to: usize,
+        rate: f64,
+    ) -> io::Result<()> {
+        let kind = source.kind;
+        let template = &self.templates[kind];
+        let site = &template.sites[source.site];
+        let conditions = self.serial_conditions(rel - self.serial_product_count(), base);
+        let base = template.serial_site_base(base, source.site);
+        let from = source.state.expect("compiled state change");
+        // One-way unimolecular change, no binding geometry or coupling.
+        writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n0  oneStates")?;
+        writeln!(
+            out,
+            "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
+        )?;
+        writeln!(out, "1 {}\n1 {}", base + from, base + to)?;
+        for state in [from, to] {
+            writeln!(
+                out,
+                "1\n{kind}\n{} {} {}\n{} 0",
+                site.name,
+                base + state,
+                source.site,
+                site.states[state]
+            )?;
+        }
+        writeln!(out, "1\n{:.20e}\n1\n{}", rate, conditions.len())?;
+        for condition in conditions {
+            writeln!(out, "{condition}")?;
+        }
+        Ok(())
     }
 }

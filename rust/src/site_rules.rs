@@ -30,14 +30,13 @@ pub(crate) struct Product {
     pub observable: Option<String>,
     pub kinds: [usize; 2],
     pub sites: [usize; 2],
-    states: [Option<usize>; 2],
+    pub(crate) states: [Option<usize>; 2],
     pub exclude_bound: bool,
     pub radius: f64,
     pub angles: AssociationAngles,
     pub surface_length: f64,
     pub release: f64,
-    // Product endpoint, state after release and conditional probability.
-    pub switch_on_release: Option<(usize, usize, f64)>,
+    pub switch_on_release: Option<ReleaseSwitch>,
     pub off: f64,
     macro_off: Option<f64>,
     pub loop_cutoff: f64,
@@ -45,6 +44,14 @@ pub(crate) struct Product {
     cooperation: f64,
     rates: Vec<Rate>,
 }
+#[derive(Debug)]
+pub(crate) struct ReleaseSwitch {
+    pub side: usize,
+    pub target: usize,
+    pub chance: f64,
+    pub label: String,
+}
+
 #[derive(Debug)]
 pub(crate) struct Rate {
     required: [Condition; 2],
@@ -551,7 +558,7 @@ impl Product {
 
     pub(crate) fn serial_rates(
         &self,
-    ) -> impl Iterator<Item = ([f64; 2], [Vec<(usize, bool)>; 2])> + '_ {
+    ) -> impl Iterator<Item = ([f64; 2], [Vec<(usize, bool, Option<usize>)>; 2])> + '_ {
         self.rates.iter().map(|rate| {
             // Identical ends are counted twice by the encounter kernel.
             let on = if self.symmetric() {
@@ -562,7 +569,13 @@ impl Product {
             let sites = std::array::from_fn(|i| {
                 rate.site_order[i]
                     .iter()
-                    .map(|&site| (site, rate.required[i].occupied & (1 << site) != 0))
+                    .map(|&site| {
+                        (
+                            site,
+                            rate.required[i].occupied & (1 << site) != 0,
+                            rate.required[i].state.map(|(_, s)| s),
+                        )
+                    })
                     .collect()
             });
             ([on, rate.serial_off], sites)
@@ -1348,7 +1361,13 @@ impl Assembly {
                     return Err("expected coupled site change".into());
                 };
                 let side = usize::from(sites[1] == c.source);
-                product.switch_on_release = Some((side, target, c.chance));
+                product.switch_on_release = Some(ReleaseSwitch {
+                    side,
+                    target,
+                    chance: c.chance,
+                    label: c.label,
+                });
+                product.rates[0].serial_off = product.off;
                 product.release = -(-product.off * dt * 1e-6).exp_m1();
             }
             radius = radius.max(product.radius);

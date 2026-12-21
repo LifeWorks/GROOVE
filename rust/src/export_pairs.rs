@@ -115,7 +115,7 @@ impl Simulation<'_> {
                     let crate::reaction::ReleaseAction::Change(to) = c.action else {
                         return Err(io::Error::other("cannot export coupled removal"));
                     };
-                    self.cpp_state_change(
+                    self.model.cpp_state_change(
                         out,
                         (2 * n + i, n + i, &c.label),
                         offsets[c.source.kind],

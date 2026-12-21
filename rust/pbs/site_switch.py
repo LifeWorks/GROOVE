@@ -10,13 +10,13 @@ cpp = root/"cpp"
 rust = root/"cargo/debug/nerdss-rs"
 
 
-def exchange(d, seed, initial=()):
+def exchange(d, seed, initial=(), options=()):
     """Compare a native split and both serial directions at iteration 3."""
     def simulate(where, log, cmd):
         with (where/(log+".log")).open("w") as f:
             return subprocess.run(cmd, cwd=where, stdout=f, stderr=f, timeout=45).returncode == 0
 
-    base = [rust, "-f", "model.inp"]
+    base = [rust, "-f", "model.inp", *options]
     if not simulate(d, "split", [*base, "-s", str(seed), *initial, "--until", "3", "--export-cpp", "--out", "split"]):
         return ["failed"] * 3
     native = (simulate(d, "native", [*base, "-r", "split/restart.rsdat", "--out", "native"])

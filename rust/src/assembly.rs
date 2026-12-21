@@ -472,11 +472,11 @@ impl Simulation<'_> {
             dissociated.extend([a.particle, b.particle]);
             let ordered = rule.order(self, [a, b]);
             self.log_change(Action::Break, ordered);
-            if let Some((side, target, chance)) = rule.switch_on_release {
-                if self.rng.uniform() < chance {
-                    let end = ordered[side];
+            if let Some(change) = &rule.switch_on_release {
+                if self.rng.uniform() < change.chance {
+                    let end = ordered[change.side];
                     let slot = self.slot(end.particle);
-                    self.particles[slot].states[end.site] = target;
+                    self.particles[slot].states[end.site] = change.target;
                 }
             }
             for e in [a, b] {

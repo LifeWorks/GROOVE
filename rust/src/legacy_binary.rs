@@ -4,7 +4,7 @@ use std::fmt::Write;
 pub(super) struct Rate {
     pub values: [f64; 2],
     // Relative site index and required occupancy, in declaration order.
-    pub auxiliary: [Vec<(usize, bool)>; 2],
+    pub auxiliary: [Vec<(usize, bool, Option<usize>)>; 2],
 }
 
 pub(super) struct Rule<'a> {
@@ -65,13 +65,15 @@ impl Rule<'_> {
 
     pub(super) fn records(model: &Model, rules: &[Self]) -> String {
         let n = rules.len();
+        let changes = &model.rules.changes;
+        let forward = n + changes.len();
         let first = model.serial_species_count();
         let bound = rules.iter().filter(|r| !r.converts).count();
         let edits = model.rules.population_rows.len();
         let transfers = 2 * usize::from(model.compartment.is_some());
         let mut out = format!(
-            "{} {n} {bound} {edits} {transfers} {}\n",
-            transfers + n + bound + edits,
+            "{} {forward} {bound} {edits} {transfers} {}\n",
+            transfers + forward + bound + edits,
             first + bound
         );
         // Absolute IDs alternate, although all forward records precede
@@ -84,6 +86,35 @@ impl Rule<'_> {
                 }
                 rule.write_record(model, &mut out, product, i, back);
                 product += usize::from(!rule.converts);
+            }
+            if !back && !changes.is_empty() {
+                let mut records = Vec::new();
+                for (j, change) in changes.iter().enumerate() {
+                    let label = model
+                        .assembly
+                        .iter()
+                        .flat_map(|a| &a.products)
+                        .find_map(|p| {
+                            let c = p.switch_on_release.as_ref()?;
+                            let i = c.side;
+                            (p.kinds[i] == change.from.kind
+                                && p.sites[i] == change.from.site
+                                && p.states[i] == change.from.state)
+                                .then_some(c.label.as_str())
+                        })
+                        .unwrap_or("nonspecified");
+                    model
+                        .cpp_state_change(
+                            &mut records,
+                            (n + bound + j, n + j, label),
+                            model.assembly_offset(change.from.kind),
+                            change.from,
+                            change.to,
+                            change.rate,
+                        )
+                        .expect("write state records");
+                }
+                out.push_str(std::str::from_utf8(&records).expect("text records"));
             }
         }
         model.append_population_records(&mut out, if model.two_sources() { 0 } else { n + bound });
@@ -118,12 +149,28 @@ impl Rule<'_> {
         let absolute = offset + i + rev;
         let converts = self.converts;
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
+        let coupling = model
+            .assembly
+            .as_ref()
+            .and_then(|a| {
+                let p = &a.products[i];
+                let c = p.switch_on_release.as_ref()?;
+                let s = c.side;
+                let rel = model.serial_site_change(p.kinds[s], p.sites[s], p.states[s]?)?;
+                Some(format!(
+                    "1 {} {rel} 0 {} {:.20e}",
+                    a.products.len() + rel,
+                    c.label,
+                    c.chance
+                ))
+            })
+            .unwrap_or_else(|| "0".into());
         let observed = u8::from(self.observable.is_some());
         let name = self.observable.unwrap_or("");
         if back {
             writeln!(
                 out,
-                "{} {rev}\n1 {symmetric} 0 0\n{observed} {name}\n{i}\n0",
+                "{} {rev}\n1 {symmetric} 0 0\n{observed} {name}\n{i}\n{coupling}",
                 absolute + 1
             )
             .unwrap();
@@ -161,7 +208,7 @@ impl Rule<'_> {
             for [x, y, z] in self.normals {
                 write!(out, "\n{x:.20e} {y:.20e} {z:.20e}").unwrap();
             }
-            writeln!(out, "\n{}\n0", u8::from(self.exclude_bound)).unwrap();
+            writeln!(out, "\n{}\n{coupling}", u8::from(self.exclude_bound)).unwrap();
         }
         for bound in [back, !back] {
             if bound && converts {
@@ -177,9 +224,11 @@ impl Rule<'_> {
             for (kind, rel, absolute) in self.endpoints {
                 let name = &model.templates[kind].sites[rel].name;
                 let state = usize::from(converts && bound && kind == 0);
-                let label = model.templates[kind].sites[rel]
+                let template = &model.templates[kind];
+                let start = template.serial_site_base(model.assembly_offset(kind), rel);
+                let label = template.sites[rel]
                     .states
-                    .get(state)
+                    .get(absolute - start + state)
                     .map_or("\0", String::as_str);
                 let abs = if bound && !converts {
                     product
@@ -199,13 +248,15 @@ impl Rule<'_> {
             writeln!(out, "{:.20e}\n2", rate.values[usize::from(back)]).unwrap();
             for ((kind, _, _), conditions) in self.endpoints.into_iter().zip(&rate.auxiliary) {
                 writeln!(out, "{}", conditions.len()).unwrap();
-                for &(other, occupied) in conditions {
+                for &(other, occupied, state) in conditions {
                     // Auxiliary sites always use their free species ID.
-                    let name = &model.templates[kind].sites[other].name;
+                    let t = &model.templates[kind];
+                    let name = &t.sites[other].name;
+                    let label = state.map_or("\0", |s| t.sites[other].states[s].as_str());
                     writeln!(
                         out,
-                        "{kind} {name} {} {other} \0 {}",
-                        model.assembly_offset(kind) + other,
+                        "{kind} {name} {} {other} {label} {}",
+                        t.serial_site_base(model.assembly_offset(kind), other) + state.unwrap_or(0),
                         u8::from(occupied)
                     )
                     .unwrap();
