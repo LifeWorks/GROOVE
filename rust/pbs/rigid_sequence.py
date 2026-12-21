@@ -108,12 +108,26 @@ def run(boundary,case,copies,seed,mode):
         for name in ("restart.dat","rng_state"):
             shutil.copy(d/cut/name,folder)
         invoke("return",[ref,"-r","restart.dat","-s",str(seed)],folder)
-        suffix(d/want,folder,width,step,True)
+        try:
+            suffix(d/want,folder,width,step,True)
+        except AssertionError:
+            with (folder/"DATA/copy_numbers_time.dat").open() as f:
+                _,*actual = csv.reader(f)
+            with (d/want/"copy_numbers_time.dat").open() as f:
+                _,*data = csv.reader(f)
+            for i in range(step+1,11):
+                if data[i-11][1:]!=actual[i-step][1:]:
+                    return f"counts-{i}"
+                path = f"RESTARTS/rng_state{i}"
+                if (folder/path).read_bytes()[:4996]!=(d/want/path).read_bytes()[:4996]:
+                    return f"rng-{i}"
+            return "frames"
+        return "ok"
     def same(a,b):
         assert (d/a/"restart.rsdat").read_bytes()==(d/b/"restart.rsdat").read_bytes(),(a,b)
     invoke("cpp",[ref,*model,*start])
     solve("parent",0,start,1)
-    solve("direct",5,native("parent"))
+    solve("direct",5,native("parent"),10)
     solve("foreign",5,["--import-cpp","RESTARTS/restart1.dat","--cpp-rng","RESTARTS/rng_state1"])
     suffix(d/"direct",d/"foreign",width,1)
     previous = "parent"
@@ -127,10 +141,10 @@ def run(boundary,case,copies,seed,mode):
         solve(f"s{n}",5,serial(name))
         suffix(d/"direct",d/f"s{n}",width,1)
         previous = name
-    returned("immediate","p5","direct",1)
+    immediate = returned("immediate","p5","direct",1)
     # Switch D before applying the final three files.
     solve("wait",2,native("parent"),3)
-    solve("late",5,native("wait"))
+    solve("late",5,native("wait"),10)
     solve("late_in",5,serial("wait"))
     suffix(d/"late",d/"late_in",width,3)
     solve("ready",3,native("wait"),3)
@@ -139,18 +153,21 @@ def run(boundary,case,copies,seed,mode):
     solve("cut",5,native("complete"),6)
     solve("resume",5,native("cut"))
     same("late","resume")
-    returned("later","cut","late",6)
+    later = returned("later","cut","late",6)
     def digest(label):
         return sha256((d/label/"restart.rsdat").read_bytes()).hexdigest()
     return [",".join(versions),*counts(d/"direct",copies,1),*counts(d/"late",copies,3),
-            6,9,digest("direct"),digest("late")]
+            6,7,immediate,later,digest("direct"),digest("late")]
 
 
 with (root/"rigid_sequence.tsv").open("w") as f:
     w = csv.writer(f,delimiter="\t",lineterminator="\n")
-    w.writerow("boundary sites copies seed mode versions direct switches late late_switches native serial direct_sha late_sha".split())
+    w.writerow("boundary sites copies seed mode versions direct switches late late_switches native imports immediate later direct_sha late_sha".split())
+    matched = 0
     for key in product(("box","sphere"),("two","mixed","state"),(1,12),(123,17),("keep","reopen")):
         row = run(*key)
+        matched += row[-4:-2]==["ok","ok"]
         w.writerow([*key,*row])
         print(*key,*row[:-2])
         f.flush()
+    assert matched==48,matched
