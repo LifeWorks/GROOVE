@@ -32,7 +32,7 @@ def compare(case, both, x, crossing=None):
             points = (("clat",-400-x,0,0),("inr",-400+x+12,-7.7,3.2))
         else:
             header = header.replace("offRatekb = 50.0", "offRatekb = 10000000")
-            points = (("clat",-400-x-13,0,2.2),("inr",-400+x,0,0))
+            points = (("clat",-400-x-12.7,2.5,-0.24),("inr",-400+x,0,0))
     else:
         header = header.replace("clat : 0","clat : 2").replace("inr : 2","inr : 0")
         points = (("clat",x,0,0),("clat",x+0.808,10.119,11.698))
@@ -69,6 +69,8 @@ def compare(case, both, x, crossing=None):
 
 
 if os.getenv("SUITE")=="crossing":
+    matches = 0
+    bound = set()
     with (root/"crossing.tsv").open("w") as out:
         writer=csv.writer(out,delimiter="\t",lineterminator="\n")
         writer.writerow("case direction gap result count xyz rng native from_cpp to_cpp cpp_cross cpp_bond rs_cross rs_bond".split())
@@ -79,6 +81,12 @@ if os.getenv("SUITE")=="crossing":
                     print(case,direction,gap,*row)
                     writer.writerow([case,direction,gap,*row])
                     out.flush()
+                    if row[0]=="same" and row[4:7]==[1,1,1] and row[7:9]==row[9:]:
+                        matches += 1
+                        if row[7]!="-" and row[8]!="-" and row[8]>row[7]:
+                            bound.add((direction,case))
+    assert matches==24, matches
+    assert len(bound)==4, bound
     raise SystemExit
 
 with (root/"exterior.tsv").open("w") as out:

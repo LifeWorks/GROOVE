@@ -298,6 +298,10 @@ fn template(
         return Err("C++ assembly template counts".into());
     }
     let mut start = 0usize;
+    // In the absence of destruction, the serial writer keeps the initial
+    // monomer lists across transmission. Rust exports the current lists.
+    // All templates in an archive must agree on one convention.
+    let (mut initial_pools, mut current_pools) = (true, true);
     for (kind, t) in model.templates.iter().enumerate() {
         rows.expect(&format!("{kind} {}", t.name))?;
         let [n, mass, r] = rows.fields()?;
@@ -352,8 +356,11 @@ fn template(
                 !model.rules.removal.is_empty() && slots[i].peers.iter().all(Option::is_none)
             }))
         } else if model.compartment.is_some() {
-            pool.into_iter()
-                .eq((0..slots.len()).filter(|&s| slots[s].kind == kind))
+            initial_pools &= pool.iter().copied().eq(start..end);
+            current_pools &= pool
+                .into_iter()
+                .eq((0..slots.len()).filter(|&s| slots[s].kind == kind));
+            initial_pools || current_pools
         } else {
             pool.into_iter().eq(eligible)
         };

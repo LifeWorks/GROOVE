@@ -7757,6 +7757,29 @@ mod compartment {
                 )
                 .unwrap();
                 assert_eq!(converted.snapshot(), snapshot);
+                // C++ retains the pre-transfer lists for these templates.
+                // Swap both lists, then try a mixture of the two conventions.
+                let text = fs::read_to_string(dir.join("restart.dat")).unwrap();
+                let mut lines: Vec<_> = text.lines().collect();
+                let pool =
+                    |prefix: &str| lines.iter().position(|s| s.starts_with(prefix)).unwrap() - 1;
+                let a = pool(if from == 0 { "1 clatComp" } else { "1 inr" });
+                let b = pool("#Reactions");
+                assert_ne!(lines[a], lines[b]);
+                lines.swap(a, b);
+                let file = dir.join("serial.txt");
+                fs::write(&file, lines.join("\n") + "\n").unwrap();
+                let original_lists =
+                    Simulation::import_cpp_with_rng(&model, &file, dir.join("rng_state")).unwrap();
+                assert_eq!(original_lists.snapshot(), snapshot);
+                lines[a] = lines[b];
+                fs::write(&file, lines.join("\n") + "\n").unwrap();
+                assert!(
+                    Simulation::import_cpp_with_rng(&model, &file, dir.join("rng_state"))
+                        .err()
+                        .unwrap()
+                        .contains("sampling list")
+                );
                 for _ in 0..9 {
                     converted.step().unwrap();
                     sim.step().unwrap();
