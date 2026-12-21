@@ -431,6 +431,12 @@ impl<'a> Simulation<'a> {
         self.particles.iter().map(|p| (p.id, p.center))
     }
 
+    /// State indices in template site order, keyed by persistent particle ID.
+    /// An unlabelled site has index zero.
+    pub fn particle_states(&self) -> impl Iterator<Item = (ParticleId, &[usize])> + '_ {
+        self.particles.iter().map(|p| (p.id, p.states.as_slice()))
+    }
+
     /// Live particle count.
     pub fn population(&self) -> usize {
         self.particles.len()

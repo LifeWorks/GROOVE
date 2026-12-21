@@ -314,6 +314,13 @@ fn contact_changes_state_without_adding_bonds_and_recovers_between_directions() 
         first.run_to(1, dir.0.join("first")).unwrap();
         assert!(first.snapshot().starts_with("NERDSS-RS 29 "));
         assert_eq!(first.particle_centers().collect::<Vec<_>>(), initial);
+        assert_eq!(
+            first
+                .particle_states()
+                .map(|(id, s)| (id.0, s[0]))
+                .collect::<Vec<_>>(),
+            [(0, 0), (1, 1)]
+        );
         assert_eq!(first.links().count(), 0);
         assert_eq!(first.association_count(), 0);
         let mut split = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();

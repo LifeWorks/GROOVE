@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N groove-p11states
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/point_types rust/pbs/domain_contact.pbs rust/reports/9dt/{protocol.md,compare.py,inputs.py} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo clippy --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_contact --no-deps -- -D warnings
+cargo build --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_contact
+python3 -B rust/reports/9dt/inputs.py "$run/input"
+scratch=$(mktemp -d /tmp/groove-p11states.XXXXXXXX)
+for n in 1 2 4;do
+    export RAYON_NUM_THREADS=1
+    if [[ $n == 2 ]];then export RAYON_NUM_THREADS=2;fi
+    timeout 1000s mpiexec --host "$(hostname):4" --bind-to core --map-by "slot:PE=$RAYON_NUM_THREADS" \
+        --mca pml ob1 --mca btl self,vader -np "$n" -x RAYON_NUM_THREADS \
+        "$CARGO_TARGET_DIR/release/examples/domain_contact" "$run/input" "$scratch" >"$run/metrics-$n.tsv"
+    sha256sum "$run/metrics-$n.tsv"
+    cmp "$run/metrics-1.tsv" "$run/metrics-$n.tsv"
+done
+python3 -B rust/reports/9dt/compare.py "$run/metrics-1.tsv" |tee "$run/intervals.tsv"
+sha256sum --check --quiet "$run/manifest.sha256"
