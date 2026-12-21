@@ -120,6 +120,14 @@ impl Simulation<'_> {
                 return Err("invalid dynamic bond geometry".into());
             }
         }
+        self.validate_point_history(rule)?;
+        if !self.conflicts(&[])?.is_empty() {
+            return Err("overlapping free pair".into());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn validate_point_history(&self, rule: &PairRules) -> Result<()> {
         for (&(a, b), encounter) in &self.history {
             if a >= b
                 || b.0 >= self.next_id
@@ -133,9 +141,6 @@ impl Simulation<'_> {
             {
                 return Err("invalid dynamic pair history".into());
             }
-        }
-        if !self.conflicts(&[])?.is_empty() {
-            return Err("overlapping free pair".into());
         }
         Ok(())
     }
@@ -665,7 +670,7 @@ impl Simulation<'_> {
                 // On the first step after a rate update the serial solver
                 // uses the new density ratio with the old survival probability.
                 // The overlay cannot change diffusion, geometry or dt.
-                if self.model.before_rates.is_some() {
+                if self.model.before_rates.is_some() && !rules.contact_switches() {
                     if let (Some(e), crate::pair::Kernel::Bulk(k)) = (&mut prior, kernel) {
                         e.kernel = Some(*k);
                     }

@@ -818,10 +818,8 @@ impl Model {
         templates: &[Template],
         dt: f64,
     ) -> Result<crate::reaction::PairRules> {
-        let (mut pairs, mut other): (Vec<_>, Vec<_>) = rows
-            .iter()
-            .cloned()
-            .partition(|row| row.expression.contains("<->"));
+        let (mut pairs, mut other): (Vec<_>, Vec<_>) =
+            rows.iter().cloned().partition(Reaction::is_pair);
         if !other.is_empty() {
             for (i, row) in pairs.iter_mut().chain(&mut other).enumerate() {
                 row.line = i + 1;
@@ -831,11 +829,14 @@ impl Model {
     }
 
     fn editable_points(&self, rows: &[Reaction]) -> bool {
-        self.supports_serial_pairs()
-            && self.rules.pair.as_ref().is_some_and(|pair| {
-                (rows.len() == pair.entries.len() || pair.population.active())
-                    && pair.entries.iter().all(|r| r.coupling.is_none())
-            })
+        self.rules.pair.as_ref().is_some_and(|pair| {
+            // A reversible contact switch compiles to one or two channels.
+            // These rules can be edited on the native continuation path.
+            (pair.contact_switches()
+                || (self.supports_serial_pairs()
+                    && (rows.len() == pair.entries.len() || pair.population.active())))
+                && pair.entries.iter().all(|r| r.coupling.is_none())
+        })
     }
 
     fn change_pair_rates(
@@ -956,14 +957,9 @@ impl Model {
         if !base.editable_points(rows)
             || base.sphere_radius().is_some()
             || base.templates.iter().any(|t| t.planar || t.fiber)
-            || extra
-                .reactions
-                .iter()
-                .any(|row| !row.expression.contains("<->"))
+            || extra.reactions.iter().any(|row| !row.is_pair())
         {
-            return Err(
-                "point additions require uncoupled bulk pairs and reversible additions".into(),
-            );
+            return Err("point additions require uncoupled bulk pairs and pair reactions".into());
         }
         let parent = base.rules.pair.as_ref().unwrap();
         let mut templates = base.templates.clone();
@@ -981,14 +977,16 @@ impl Model {
             let file = addition.with_file_name(format!("{name}.mol"));
             let text = read(&file)?;
             identify(&text);
-            let t = Template::parse(name, &count, &text, false, false, None)
+            let t = Template::parse(name, &count, &text, true, false, None)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.copies == 0
                 || (parent.population.active() && t.sites.iter().any(|s| !s.states.is_empty()))
                 || t.fiber
                 || t.planar
-                || t.transitions.is_some()
-                || t.d.iter().any(|d| !(2. * base.dt * d).is_finite())
+                || t.d
+                    .iter()
+                    .chain(&t.dr)
+                    .any(|d| !(2. * base.dt * d).is_finite())
             {
                 return Err("expected a nonempty bulk point population".into());
             }
@@ -1024,6 +1022,12 @@ impl Model {
             }
         }
         let n = base.n;
+        let transition_write = base.transition_write.or_else(|| {
+            templates
+                .iter()
+                .any(|t| t.transitions.is_some())
+                .then(|| (n / 10).max(1))
+        });
         let mut model = Self::extended(
             base,
             n,
@@ -1036,6 +1040,7 @@ impl Model {
             fingerprint,
         );
         model.before_rates = history;
+        model.transition_write = transition_write;
         if extra.parameters.is_empty() {
             Ok(model)
         } else {

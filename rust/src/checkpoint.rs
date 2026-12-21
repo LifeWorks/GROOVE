@@ -37,10 +37,15 @@ impl<'a> Simulation<'a> {
     // planar encounters have no stored 3D kernel, so use their probability
     // to identify the rates needed to reconstruct the next survival weight.
     fn history_matches(&self, rules: &crate::reaction::PairRules) -> bool {
+        let switches = rules.contact_switches();
         self.history.iter().all(|(&(a, b), event)| {
-            let rule = rules
-                .lookup(&self.particles[self.slot(a)], &self.particles[self.slot(b)])
-                .expect("validated pair");
+            let (p, q) = (&self.particles[self.slot(a)], &self.particles[self.slot(b)]);
+            if switches {
+                return rules.history_source(p, q, *event).is_some();
+            }
+            let Some(rule) = rules.lookup(p, q) else {
+                return false;
+            };
             match rule.kernel {
                 crate::pair::Kernel::Bulk(k) => event.kernel == Some(k),
                 _ => {
@@ -196,14 +201,9 @@ impl<'a> Simulation<'a> {
             }
         } else if let Some(active) = &self.model.rules.pair {
             let switches = active.contact_switches();
+            let mut history_rules = active;
             if let Some(prior) = &self.model.before_rates {
-                let current = self
-                    .model
-                    .rules
-                    .pair
-                    .as_ref()
-                    .expect("rate change on pair model");
-                let old = !self.history_matches(current);
+                let old = !self.history_matches(active);
                 let source = if old {
                     prior
                         .iter()
@@ -212,12 +212,15 @@ impl<'a> Simulation<'a> {
                 } else {
                     prior
                 };
+                if old {
+                    history_rules = &source.rules;
+                }
                 writeln!(body, "{} {}", source.fingerprint, u8::from(old)).unwrap();
             }
             writeln!(body, "{}", self.history.len()).unwrap();
             for ((a, b), event) in &self.history {
                 if switches {
-                    let source = active
+                    let source = history_rules
                         .history_source(
                             &self.particles[self.slot(*a)],
                             &self.particles[self.slot(*b)],
@@ -240,25 +243,22 @@ impl<'a> Simulation<'a> {
             for count in self.sites.contact_counts.values() {
                 writeln!(body, "{count}").unwrap();
             }
-            if self.model.point_transitions() {
+            let tables = self.model.point_transitions();
+            if tables {
                 self.write_transition_state(&mut body);
-                if observed {
-                    31
-                } else if switches {
-                    29
-                } else if self.model.before_rates.is_some() {
-                    27
-                } else {
-                    26
-                }
-            } else if observed {
-                30
-            } else if switches {
-                28
-            } else if self.model.before_rates.is_some() {
-                13
+            }
+            let rates = self.model.before_rates.is_some();
+            if switches {
+                // v28-31 carry the contact source and optional tables/counts.
+                // v32-35 also record which rate set generated the encounters.
+                28 + i32::from(tables) + 2 * i32::from(observed) + 4 * i32::from(rates)
             } else {
-                4
+                match (tables, rates) {
+                    (true, true) => 27,
+                    (true, false) => 26,
+                    (false, true) => 13,
+                    (false, false) => 4,
+                }
             }
         } else if self.model.uses_assembly() {
             if self.model.before_add.is_some() && self.model.reservoir().is_some() {
@@ -439,6 +439,9 @@ impl<'a> Simulation<'a> {
             .as_ref()
             .ok_or("missing added pair rules")?;
         self.place_added_points(pair, old)?;
+        for name in model.initial_contacts().into_keys() {
+            self.sites.contact_counts.entry(name).or_default();
+        }
         self.validate_pairs()?;
         Ok(self)
     }
@@ -459,13 +462,23 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
-        if model.fixed_two_site_bulk() && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6") {
+        // Point additions can enable new contact channels, observable
+        // columns or transition tables. Decode the actual writer's layout
+        // before introducing the extra templates and their clocks.
+        if model.rules.pair.is_some()
+            || (model.fixed_two_site_bulk() && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6"))
+        {
             if let Some(parent) = &model.before_add {
                 let saved = body
                     .split_whitespace()
                     .next()
                     .and_then(|s| s.parse::<u64>().ok());
-                if saved != Some(model.fingerprint) {
+                if saved != Some(model.fingerprint)
+                    && !model
+                        .before_rates
+                        .as_ref()
+                        .is_some_and(|r| r.iter().any(|p| Some(p.fingerprint) == saved))
+                {
                     return Self::decode(parent, text)?.extend_bulk(model);
                 }
             }
@@ -474,6 +487,13 @@ impl<'a> Simulation<'a> {
         // and v13 respectively. Reuse their encounter and rate decoding.
         // v28/v29 identify the channel that produced each survival term.
         // v30/v31 add one signed count per distinct contact label in name order.
+        let (version, contact_rates) = match version {
+            "NERDSS-RS 32" => ("NERDSS-RS 28", true),
+            "NERDSS-RS 33" => ("NERDSS-RS 29", true),
+            "NERDSS-RS 34" => ("NERDSS-RS 30", true),
+            "NERDSS-RS 35" => ("NERDSS-RS 31", true),
+            other => (other, false),
+        };
         let mut contacts = model.initial_contacts();
         let observed = matches!(version, "NERDSS-RS 30" | "NERDSS-RS 31");
         if observed == contacts.is_empty() {
@@ -532,7 +552,7 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
-        let updated = version == "NERDSS-RS 13";
+        let updated = contact_rates || version == "NERDSS-RS 13";
         let switching = model.before_rates.is_some() && !updated;
         if (updated && model.before_rates.is_none()) || (switching && version != "NERDSS-RS 4") {
             return Err("rate update requires its original v4 or updated v13 checkpoint".into());
@@ -636,19 +656,6 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
-        // Each addition has a distinct fingerprint. A saved prefix acquires
-        // only the missing templates, in the same order as separate resumes.
-        if model.rules.pair.is_some()
-            && saved != model.fingerprint
-            && !model
-                .before_rates
-                .as_ref()
-                .is_some_and(|r| r.iter().any(|p| p.fingerprint == saved))
-        {
-            if let Some(parent) = &model.before_add {
-                return Self::decode(parent, text)?.extend_bulk(model);
-            }
-        }
         // Only the exact base or a prefix of the supplied rate sequence
         // can supply a checkpoint. A v4 file must precede every change.
         let saved_rates = if switching {
@@ -883,6 +890,20 @@ impl<'a> Simulation<'a> {
                     return Err("duplicate pair history".into());
                 }
             }
+            if marked_old && sim.history_matches(saved_rule) {
+                return Err("no encounter requires the previous rates".into());
+            }
+            if switches && saved_rates.is_some() {
+                // Disabling a reverse channel ends its free encounters at
+                // the update. Keep unchanged channels and their old survival.
+                sim.validate_point_history(saved_rule)?;
+                let current = model.rules.pair.as_ref().unwrap();
+                let points = &sim.particles;
+                sim.history.retain(|&(a, b), _| {
+                    let point = |id| &points[crate::turnover::point_slot(points, id).unwrap()];
+                    current.lookup(point(a), point(b)).is_some()
+                });
+            }
             sim.validate_pairs()?;
             // A switch consumes two free participants for the remainder
             // of the step. Opposite directions can cancel in a label.
@@ -896,9 +917,6 @@ impl<'a> Simulation<'a> {
             sim.sites.contact_counts = contacts;
             if point_tables {
                 sim.read_transition_state(&mut tokens, body.len())?;
-            }
-            if marked_old && sim.history_matches(saved_rule) {
-                return Err("no encounter requires the previous rates".into());
             }
         }
         if let Some(rule) = &model.assembly {

@@ -617,3 +617,193 @@ fn explicit_contact_arrows_increment_independently_and_can_share_a_label() {
         assert!(Model::load(dir.input()).is_err());
     }
 }
+
+fn extra_point(dir: &Temp, recorded: bool) {
+    let mut template = include_str!("fixtures/gui/state/B.mol").replace("Name = B", "Name = C");
+    if !recorded {
+        template = template.replace("countTransition = True", "countTransition = False");
+    }
+    fs::write(dir.0.join("C.mol"), template).unwrap();
+}
+
+fn contact_edit(kind: &str, on: &str, off: &str) -> String {
+    format!("start reactions\nA(s)+{kind}(s~U)<->A(s)+{kind}(s~P)\nonRate3Dka={on}\noffRatekb={off}\nend reactions\n")
+}
+
+fn add_contact(dir: &Temp, name: &str) -> std::path::PathBuf {
+    extra_point(dir, true);
+    let rule = contact_edit("C", "988.19", "99.15").replace(
+        "end reactions",
+        &format!("sigma=2\nobserveLabel={name}\nend reactions"),
+    );
+    let path = dir.0.join("add.inp");
+    fs::write(
+        &path,
+        format!("start molecules\nC : 1 (s~U)\nend molecules\n{rule}"),
+    )
+    .unwrap();
+    path
+}
+
+#[test]
+fn additional_points_inherit_or_replace_the_transition_interval() {
+    for (schedule, expected) in [
+        ("", vec!["4e-07", "5e-07", "1e-06"]),
+        (
+            "start parameters\ntransitionWrite=2\nend parameters\n",
+            vec!["4e-07", "6e-07", "8e-07", "1e-06"],
+        ),
+    ] {
+        let dir = points("bind");
+        extra_point(&dir, false);
+        let base = Model::load(dir.input()).unwrap();
+        let mut sim = Simulation::new(&base, 207).unwrap();
+        sim.run_to(4, dir.0.join("first")).unwrap();
+        let add = dir.0.join("add.inp");
+        fs::write(
+            &add,
+            format!("{schedule}start molecules\nC : 1 (s~U)\nend molecules\n"),
+        )
+        .unwrap();
+        let expanded = Model::load_with_add(dir.input(), add).unwrap();
+        let mut next = Simulation::restore(&expanded, dir.0.join("first/restart.rsdat")).unwrap();
+        assert_eq!(next.population(), 17);
+        next.run_to(10, dir.0.join("last")).unwrap();
+        let data = fs::read_to_string(dir.0.join("last/transition_matrix_time.dat")).unwrap();
+        assert_eq!(
+            data.lines()
+                .filter_map(|row| row.strip_prefix("time: "))
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert!(data.contains("\nA\n") && data.contains("\nB\n") && !data.contains("\nC\n"));
+    }
+}
+
+#[test]
+fn contact_addition_decodes_the_parent_before_adding_labels_and_clocks() {
+    for recorded in [true, false] {
+        let dir = points("bind");
+        if !recorded {
+            for name in ["A.mol", "B.mol"] {
+                dir.replace(name, "countTransition = True", "countTransition = False");
+            }
+        }
+        let base = Model::load(dir.input()).unwrap();
+        let mut initial = Simulation::new(&base, 207).unwrap();
+        initial.run_to(4, dir.0.join("first")).unwrap();
+        let add = add_contact(&dir, "switch");
+        let model = Model::load_with_add(dir.input(), &add).unwrap();
+        let mut next = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();
+        assert!(next
+            .particle_centers()
+            .take(16)
+            .eq(initial.particle_centers()));
+        assert_eq!(next.population(), 17);
+        assert!(next.snapshot().starts_with("NERDSS-RS 31 "));
+        let mut full = next.clone();
+        next.run_to(6, dir.0.join("next")).unwrap();
+        let data = fs::read_to_string(dir.0.join("next/transition_matrix_time.dat")).unwrap();
+        assert!(data.contains("\nC\n"));
+        assert_eq!(data.contains("\nA\n"), recorded);
+        assert_eq!(
+            fs::read_to_string(dir.0.join("next/observables_time.dat"))
+                .unwrap()
+                .lines()
+                .nth(1),
+            Some("4e-07,0")
+        );
+        let mut split = Simulation::restore(&model, dir.0.join("next/restart.rsdat")).unwrap();
+        split.run_to(10, dir.0.join("last")).unwrap();
+        full.run_to(10, dir.0.join("full")).unwrap();
+        assert_eq!(split.snapshot(), full.snapshot());
+        assert!(Simulation::restore(&base, dir.0.join("last/restart.rsdat")).is_err());
+    }
+}
+
+#[test]
+fn repeated_contact_rate_edits_preserve_the_pending_direction_and_signed_count() {
+    for (recorded, named, version) in [
+        (false, false, 32),
+        (true, false, 33),
+        (false, true, 34),
+        (true, true, 35),
+    ] {
+        let dir = points("state/reverse");
+        if !recorded {
+            for name in ["A.mol", "B.mol"] {
+                dir.replace(name, "countTransition = True", "countTransition = False");
+            }
+        }
+        if named {
+            dir.replace(
+                "short.inp",
+                "end reactions",
+                "observeLabel = net\nend reactions",
+            );
+        }
+        let first = dir.0.join("rates.inp");
+        let second = dir.0.join("next.inp");
+        fs::write(&first, contact_edit("B", "100", "199")).unwrap();
+        fs::write(&second, contact_edit("B", "988.19", "99.15")).unwrap();
+        let base = Model::load(dir.input()).unwrap();
+        let changed = Model::load_with_add(dir.input(), &first).unwrap();
+        let restored = Model::load_with_additions(dir.input(), &[&first, &second]).unwrap();
+        let mut original =
+            Simulation::with_coordinates(&base, 3, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        original.run_to(1, dir.0.join("start")).unwrap();
+        let start = dir.0.join("start/restart.rsdat");
+        let mut once = Simulation::restore(&changed, &start).unwrap();
+        assert!(once
+            .snapshot()
+            .starts_with(&format!("NERDSS-RS {version} ")));
+        let pending = dir.0.join("pending");
+        fs::write(&pending, once.snapshot()).unwrap();
+        let mut separate = Simulation::restore(&restored, &pending).unwrap();
+        let mut combined = Simulation::restore(&restored, &start).unwrap();
+        assert_eq!(combined.snapshot(), separate.snapshot());
+        for _ in 1..10 {
+            original.step().unwrap();
+            combined.step().unwrap();
+            separate.step().unwrap();
+            assert_eq!(combined.snapshot(), separate.snapshot());
+            // The original rates were reinstated without advancing time.
+            assert!(original.particle_centers().eq(combined.particle_centers()));
+        }
+        let mut again = Simulation::restore(&changed, &pending).unwrap();
+        once.run_to(10, dir.0.join("once")).unwrap();
+        again.run_to(10, dir.0.join("again")).unwrap();
+        assert_eq!(once.snapshot(), again.snapshot());
+        if named {
+            let values = fs::read_to_string(dir.0.join("again/observables_time.dat")).unwrap();
+            assert!(values.starts_with("Time (s),net\n1e-07,1\n"));
+        }
+    }
+}
+
+#[test]
+fn disabling_the_reverse_channel_retires_its_history() {
+    let dir = points("state/reverse");
+    dir.replace(
+        "short.inp",
+        "end reactions",
+        "observeLabel = net\nend reactions",
+    );
+    let base = Model::load(dir.input()).unwrap();
+    let change = dir.0.join("zero.inp");
+    fs::write(&change, contact_edit("B", "988.19", "0")).unwrap();
+    let model = Model::load_with_add(dir.input(), change).unwrap();
+    let mut original =
+        Simulation::with_coordinates(&base, 3, Path::new(GUI).join("state/contact.txt")).unwrap();
+    original.run_to(1, dir.0.join("first")).unwrap();
+    let mut next = Simulation::restore(&model, dir.0.join("first/restart.rsdat")).unwrap();
+    let saved = dir.0.join("saved");
+    fs::write(&saved, next.snapshot()).unwrap();
+    let mut split = Simulation::restore(&model, saved).unwrap();
+    next.run_to(10, dir.0.join("full")).unwrap();
+    split.run_to(10, dir.0.join("last")).unwrap();
+    assert_eq!(next.snapshot(), split.snapshot());
+    let data = fs::read_to_string(dir.0.join("last/observables_time.dat")).unwrap();
+    assert!(data.lines().skip(1).all(|r| r.ends_with(",1")));
+}

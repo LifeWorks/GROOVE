@@ -176,6 +176,17 @@ fn check_labels<'a>(rows: impl IntoIterator<Item = &'a Reaction>) -> Result<()> 
     Ok(())
 }
 
+impl Reaction {
+    pub(crate) fn is_pair(&self) -> bool {
+        self.expression
+            .split_once("->")
+            .is_some_and(|(left, right)| {
+                left.ends_with('<') || (left.contains('+') && right.contains('+'))
+            })
+            && (self.fields.contains_key("onrate3dka") || self.fields.contains_key("onrate3dmacro"))
+    }
+}
+
 impl Rules {
     pub fn compile(
         rows: Vec<Reaction>,
@@ -184,17 +195,8 @@ impl Rules {
         volume: f64,
     ) -> Result<Self> {
         let mut rules = Self::default();
-        let contact = |row: &Reaction| {
-            row.expression
-                .split_once("->")
-                .is_some_and(|(left, right)| {
-                    left.ends_with('<') || (left.contains('+') && right.contains('+'))
-                })
-                && (row.fields.contains_key("onrate3dka")
-                    || row.fields.contains_key("onrate3dmacro"))
-        };
-        if rows.iter().any(contact) {
-            let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(contact);
+        if rows.iter().any(Reaction::is_pair) {
+            let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(Reaction::is_pair);
             rules.pair = Some(PairRules::compile(pairs, others, templates, dt)?);
             return Ok(rules);
         }
