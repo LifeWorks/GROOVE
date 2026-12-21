@@ -278,7 +278,7 @@ impl Simulation<'_> {
             vector(out, body.dr)?;
             list(out, members)?;
             list(out, &counts)?;
-            writeln!(out, "{types}{}", " 0".repeat(types))?;
+            self.cpp_component_clocks(out, members[0])?;
         }
         let total = self.associations.total;
         let observed = self.point_observables();

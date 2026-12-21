@@ -265,8 +265,9 @@ pub(super) fn read_table(
     table: &mut Table,
     dt: f64,
     copies: usize,
+    population: usize,
 ) -> Result<()> {
-    let limit = table.last.saturating_mul(table.clocks.len() as u64);
+    let limit = table.last.saturating_mul(population as u64);
     for (size, times) in table.lifetimes.iter_mut().enumerate() {
         let values = rows.list()?;
         if values.len() as u64 > limit || (size >= copies && !values.is_empty()) {
@@ -409,7 +410,7 @@ fn template(
             return Err("C++ assembly sampling list".into());
         }
         if let Some(table) = &mut transitions.0[kind] {
-            read_table(&mut rows, table, model.dt, t.copies)?;
+            read_table(&mut rows, table, model.dt, t.copies, table.clocks.len())?;
         }
         start = end;
     }

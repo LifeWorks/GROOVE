@@ -35,9 +35,15 @@ impl Model {
         }
         if !self.uses_assembly()
             && self.records_transitions()
-            && (self.rules.pair.is_some() || self.serial_bodies() || self.implicit.is_some())
+            && (self.serial_bodies()
+                || self.implicit.is_some()
+                || self
+                    .rules
+                    .pair
+                    .as_ref()
+                    .is_some_and(|p| !p.population.deaths.is_empty()))
         {
-            return Err("non-assembly transition tables require a native restart".into());
+            return Err("these transition tables require a native restart".into());
         }
         Ok(())
     }
@@ -344,6 +350,10 @@ impl<'a> Simulation<'a> {
         {
             return Err("wrong planar population".into());
         }
+        let population = counts[1..]
+            .iter()
+            .try_fold(0usize, |sum, &n| sum.checked_add(n))
+            .ok_or("invalid C++ point population")?;
         let offsets = model.serial_state_offsets();
         let mut pools = Vec::new();
         // Independent points cannot join or split. Recorded tables and
@@ -355,8 +365,19 @@ impl<'a> Simulation<'a> {
                 .clone()
                 .last()
                 .ok_or("missing point transition times")?;
-            if Rows(last.lines()).indices()? != vec![0; model.templates.len()] {
-                return Err("invalid independent transition times".into());
+            let times = Rows(last.lines()).indices()?;
+            if times.len() != transitions.0.len() {
+                return Err("wrong number of point transition times".into());
+            }
+            for (entry, time) in transitions.0.iter_mut().zip(times) {
+                if time as u64 > iteration
+                    || (time != 0 && (model.rules.pair.is_none() || entry.is_none()))
+                {
+                    return Err("invalid point transition times".into());
+                }
+                if let Some(table) = entry {
+                    table.last = time as u64;
+                }
             }
         }
         if bodies {
@@ -481,7 +502,7 @@ impl<'a> Simulation<'a> {
             }
             pools.push(slots);
             if let Some(table) = &mut transitions.0[i] {
-                assembly::read_table(&mut templates, table, model.dt, counts[i + 1])?;
+                assembly::read_table(&mut templates, table, model.dt, counts[i + 1], population)?;
             }
         }
         if templates.0.any(|s| !s.trim().is_empty()) {
@@ -511,7 +532,15 @@ impl<'a> Simulation<'a> {
             if sections.next().is_some() {
                 return Err("extra C++ restart sections".into());
             }
-            return pairs::import(model, rules, iteration, rng, &counts[1..], rows, metadata);
+            return pairs::import(
+                model,
+                rules,
+                iteration,
+                rng,
+                (&counts[1..], transitions),
+                rows,
+                metadata,
+            );
         }
         let mut reactions = section("Reactions")?;
         let [total, forward, back, source, transmission, species] = reactions.fields()?;

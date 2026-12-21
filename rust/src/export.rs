@@ -62,6 +62,7 @@ impl Simulation<'_> {
                         .into(),
                 );
             }
+            self.check_serial_tables()?;
             return self.validate_pairs();
         }
         if let Some(plane) = &m.implicit {
@@ -156,6 +157,8 @@ impl Simulation<'_> {
         }
         if self.model.assembly.is_some() {
             self.check_serial_assembly().map_err(io::Error::other)?;
+        } else if self.model.point_transitions() {
+            self.check_serial_tables().map_err(io::Error::other)?;
         }
         let (dir, suffix) = if numbered {
             let archive = dir.join("RESTARTS");
@@ -451,6 +454,22 @@ impl Simulation<'_> {
             }
         }
         Ok(())
+    }
+
+    fn cpp_component_clocks(&self, out: &mut impl Write, member: usize) -> io::Result<()> {
+        let types = self.model.templates.len();
+        write!(out, "{types}")?;
+        for kind in 0..types {
+            let value = self
+                .sites
+                .transitions
+                .0
+                .get(kind)
+                .and_then(Option::as_ref)
+                .map_or(0, |t| t.clocks[member]);
+            write!(out, " {value}")?;
+        }
+        writeln!(out)
     }
 
     fn cpp_population_rules(&self, out: &mut impl Write) -> io::Result<()> {

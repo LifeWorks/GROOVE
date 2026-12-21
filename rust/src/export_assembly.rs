@@ -81,6 +81,10 @@ impl Simulation<'_> {
         {
             return Err("C++ export requires complete, representable event counts".into());
         }
+        self.check_serial_tables()
+    }
+
+    pub(super) fn check_serial_tables(&self) -> Result<()> {
         for table in self.sites.transitions.0.iter().flatten() {
             if table.matrix.iter().flatten().any(|&v| v > i64::MAX as u64)
                 || table
@@ -302,12 +306,7 @@ impl Simulation<'_> {
                 &members.iter().map(|&v| v + offset).collect::<Vec<_>>(),
             )?;
             list(out, &counts)?;
-            write!(out, "{types}")?;
-            for table in &self.sites.transitions.0 {
-                let clock = table.as_ref().map_or(0, |t| t.clocks[members[0]]);
-                write!(out, " {clock}")?;
-            }
-            writeln!(out)?;
+            self.cpp_component_clocks(out, members[0])?;
         }
         let total = self.associations.total;
         let loops = self.complexes.len() + count - slots;

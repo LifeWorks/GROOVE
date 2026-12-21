@@ -24,10 +24,13 @@ fn exported_point_models_recover_their_exact_state() {
         assert!(model.uses_dynamic_pairs() && !model.uses_assembly());
         let mut sim = Simulation::new(&model, 207).unwrap();
         assert!(sim.snapshot().starts_with("NERDSS-RS 26 "));
-        assert!(sim
-            .run_to_with_cpp(1, dir.0.join("cpp"))
-            .unwrap_err()
-            .contains("native restart"));
+        let cpp = dir.0.join("cpp");
+        let mut outgoing = sim.clone();
+        outgoing.run_to_with_cpp(4, &cpp).unwrap();
+        let imported =
+            Simulation::import_cpp_with_rng(&model, cpp.join("restart.dat"), cpp.join("rng_state"))
+                .unwrap();
+        assert_eq!(outgoing.snapshot(), imported.snapshot(), "{case}");
         let mut full = sim.clone();
         full.run_to(10, dir.0.join("full")).unwrap();
         sim.run_to(4, dir.0.join("first")).unwrap();
@@ -461,4 +464,55 @@ fn parent_creation_exchanges_the_rule_and_empty_transition_tables() {
             }
         }
     }
+}
+
+#[test]
+fn serial_clocks_survive_a_bound_pair_rate_change_and_the_next_release() {
+    let dir = contact_pair();
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 1, dir.0.join("contact.txt")).unwrap();
+    let first = dir.0.join("first");
+    sim.run_to_with_cpp(1, &first).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let from = |m, f: &Path| {
+        Simulation::import_cpp_with_rng(m, f.join("restart.dat"), f.join("rng_state")).unwrap()
+    };
+    assert_eq!(from(&model, &first).snapshot(), sim.snapshot());
+    let rates = dir.0.join("rates.inp");
+    fs::write(
+        &rates,
+        "start reactions\nA(s)+B(s)<->A(s!1).B(s!1)\nonRate3Dka = 988.19\noffRatekb = 1e9\nend reactions\n",
+    ).unwrap();
+    let changed = Model::load_with_add(dir.input(), rates).unwrap();
+    let mut direct = Simulation::restore(&changed, first.join("restart.rsdat")).unwrap();
+    let mut imported = from(&changed, &first);
+    assert_eq!(direct.snapshot(), imported.snapshot());
+    let free = dir.0.join("free");
+    imported.run_to_with_cpp(2, &free).unwrap();
+    assert_eq!(imported.links().count(), 0);
+    let mut resumed = from(&changed, &free);
+    assert_eq!(imported.snapshot(), resumed.snapshot());
+    direct.run_to(10, dir.0.join("direct")).unwrap();
+    resumed.run_to(10, dir.0.join("resumed")).unwrap();
+    assert_eq!(direct.snapshot(), resumed.snapshot());
+    let record = free.join("restart.dat");
+    let text = fs::read_to_string(&record).unwrap();
+    let (prefix, groups) = text.split_once("#All Complexes").unwrap();
+    let (records, rest) = groups.split_once("#Observables").unwrap();
+    let mut lines: Vec<_> = records.lines().collect();
+    assert_eq!(lines[10], "2 0 2");
+    assert_eq!(lines[19], "2 2 2");
+    lines[10] = "2 0 3";
+    fs::write(
+        &record,
+        format!(
+            "{prefix}#All Complexes{}\n#Observables{rest}",
+            lines.join("\n")
+        ),
+    )
+    .unwrap();
+    assert!(Simulation::import_cpp(&changed, record, 1)
+        .err()
+        .unwrap()
+        .contains("component clock"));
 }

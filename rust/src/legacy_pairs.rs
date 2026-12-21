@@ -2,7 +2,7 @@
 use super::{finite, index, Model, Particle, Result, Rng, Rows, Simulation};
 use crate::{
     binding::History, complex::Complexes, events::Associations, input::nonnegative,
-    reaction::PairRules, Endpoint, ParticleId,
+    reaction::PairRules, transitions::Transitions, Endpoint, ParticleId,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -468,8 +468,17 @@ impl Points {
         Ok(points)
     }
 
-    fn groups(&self, mut rows: Rows<'_>, model: &Model) -> Result<()> {
+    fn groups(
+        &self,
+        mut rows: Rows<'_>,
+        model: &Model,
+        iteration: u64,
+        transitions: &mut Transitions,
+    ) -> Result<()> {
         let types = model.templates.len();
+        for table in transitions.0.iter_mut().flatten() {
+            table.clocks.resize(self.particles.len(), 0);
+        }
         let [slots, active] = rows.fields()?;
         if slots != active {
             return Err("empty C++ complex slots".into());
@@ -528,8 +537,24 @@ impl Points {
                     return Err("C++ constrained pair center or mobility mismatch".into());
                 }
             }
-            if rows.indices()? != actual || rows.indices()?.len() != types {
+            if rows.indices()? != actual {
                 return Err("C++ complex composition mismatch".into());
+            }
+            let times = rows.indices()?;
+            if times.len() != types || times.iter().any(|&step| step as u64 > iteration) {
+                return Err("invalid C++ point component clock".into());
+            }
+            // A birth or a split can start a clock even for a type
+            // absent from the component. Keep it for a later join.
+            for (kind, (entry, time)) in transitions.0.iter_mut().zip(times).enumerate() {
+                if let Some(table) = entry {
+                    if actual[kind] > table.matrix.len() {
+                        return Err("point component exceeds transition matrix".into());
+                    }
+                    for &i in &members {
+                        table.clocks[i] = time as u64;
+                    }
+                }
             }
         }
         rows.expect("0")?;
@@ -715,7 +740,7 @@ pub(super) fn import<'a>(
     rules: &PairRules,
     iteration: u64,
     rng: Rng,
-    counts: &[usize],
+    (counts, mut transitions): (&[usize], Transitions),
     [rxns, molecules, groups, mut observables, events, lists]: [Rows<'_>; 6],
     metadata: Option<&str>,
 ) -> Result<Simulation<'a>> {
@@ -731,7 +756,7 @@ pub(super) fn import<'a>(
         written = earlier.next().ok_or(error)?;
     }
     let points = Points::read(molecules, model, counts)?;
-    points.groups(groups, model)?;
+    points.groups(groups, model, iteration, &mut transitions)?;
     let complexes = points.bonds(lists, model, rules)?;
     // An immediate export can contain the new rates and the preceding
     // step's survival data. All records must match one complete rate set.
@@ -765,7 +790,10 @@ pub(super) fn import<'a>(
         complexes,
         history,
         associations,
-        sites: Default::default(),
+        sites: crate::assembly::SiteState {
+            transitions,
+            ..Default::default()
+        },
         bond_changes: Vec::new(),
         removal_order: Vec::new(),
     };
