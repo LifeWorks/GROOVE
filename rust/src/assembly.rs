@@ -969,22 +969,29 @@ impl Simulation<'_> {
         if self.model.changing_assembly() {
             let mut next = self.clone();
             next.remove_bodies()?;
-            next.propagate_sites(rule, search)?;
+            let existing = next.population();
+            // Keep the established placement stream for surface anchors
+            // and legacy wide assemblies, including v15 and v23 replay.
+            if self.model.rules.body_birth.is_none() {
+                next.create_bodies(rule)?;
+            }
+            next.propagate_sites(rule, existing, search)?;
             next.sites.monomers.retain(|&id| !next.complexes.linked(id));
             *self = next;
             return Ok(());
         }
-        self.propagate_sites(rule, search)
+        self.propagate_sites(rule, self.population(), search)
     }
     fn propagate_sites(
         &mut self,
         rule: &Assembly,
+        existing: usize,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
     ) -> Result<()> {
         let mut trial = self.clone();
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
-        let existing = self.population();
+        frozen[existing..].fill(true);
         // The serial add traces consume an additional uniform variate
         // before the first propagation of each step, even with no links.
         if self.model.serial_add {
@@ -994,7 +1001,7 @@ impl Simulation<'_> {
         let dissociated = trial.release_sites(rule, &mut frozen)?;
         // The population pass samples destruction and bond release before
         // zeroth-order creation. Keep births in the fallback pose as well.
-        if self.model.changing_assembly() {
+        if self.model.rules.body_birth.is_some() {
             trial.create_bodies(rule)?;
             frozen.resize(trial.population(), true);
             self.next_id = trial.next_id;
@@ -1007,14 +1014,6 @@ impl Simulation<'_> {
                 self.sites
                     .monomers
                     .extend(trial.particles[existing..].iter().map(|p| p.id));
-            }
-            if self.model.reservoir().is_some() {
-                self.sites.attached.resize(trial.population(), false);
-            }
-            if self.model.multi_anchor() {
-                self.sites
-                    .anchor_sites
-                    .resize_with(trial.population(), Vec::new);
             }
         }
         let mut visited = vec![false; self.population()];
