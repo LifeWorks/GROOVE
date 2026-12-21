@@ -605,7 +605,11 @@ void check_for_unimolecular_reactions_population(long long int simItr, Parameter
 										}
 										for (auto& tmpIface : moleculeList[molIndexB].interfaceList) {
 										  //std::cout <<" mol: "<<molIndexB<<" ifaceIndex: "<<tmpIface.index<<"\t";
-										  if (tmpIface.index == coupledRxn.reactantListNew[0].absIfaceIndex) {
+										  // Both copies of a homodimer can carry the same free
+										  // species. Prefer the just-released interface over an
+										  // unrelated copy. Keep the original tie order otherwise.
+										  if (tmpIface.index == coupledRxn.reactantListNew[0].absIfaceIndex
+										      && (relIndex != ifaceIndexA || tmpIface.relIndex == ifaceIndexB)) {
 											stateChangeProIndex = molIndexB; // Is it A or B?
 											relIndex = tmpIface.relIndex;
 										  }

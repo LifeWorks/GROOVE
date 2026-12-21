@@ -1,6 +1,7 @@
 """Compare binding on stateful two-site bodies and check product ordering."""
 import csv
 import os
+import re
 from pathlib import Path
 import subprocess
 from itertools import product
@@ -76,6 +77,21 @@ def run(state, guard, order, mode, switch=None):
         (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]==(d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]
         for i in range(1,11)))]
     if switch:
+        if mode=="catalytic" and rate=="0":
+            def interfaces(step):
+                text=(d/f"RESTARTS/restart{step}.dat").read_text()
+                part=text.split("#All Molecules and coordinates")[1].split("#All Complexes")[0]
+                rows=re.findall(r"^\d+ [01] 0 [01] ([UP]) ([01])\s*$",part,re.MULTILINE)
+                assert len(rows)==4
+                return rows
+            # The selected molecule must be the one that used this site.
+            # A total of one modified molecule cannot distinguish the two.
+            expected=[int(bound=="1" and "cq"[i%2]==site) for i,(_,bound) in enumerate(interfaces(1))]
+            assert sum(expected)==1
+            assert invoke("released",[*args,*start,"--until","2","--out","released"])
+            native=(d/"released/restart.rsdat").read_text().splitlines()[3:5]
+            assert [int(x) for line in native for x in line.split()[-2:]]==expected
+            assert [int(label=="P") for label,_ in interfaces(2)]==expected
         changed=1 if site=="c" else 3
         first=lambda values:next((i for i,r in enumerate(values) if r[changed]),"-")
         return ["same" if all(same) else "different",*same,1,first(p),first(q),max(r[-1] for r in q)]

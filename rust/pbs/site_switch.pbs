@@ -17,7 +17,19 @@ echo "Testing $rev"
 ref="$PWD/target/pbs/${REFERENCE_JOB:?supply a successful fiber_many job}"
 grep -qx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
-cp "$ref/cpp" "$run/cpp"
+if [[ ${REBUILD_RELEASE:-0} == 1 ]]; then
+    unit=src/reactions/check_for_unimolecular_reactions_population.cpp
+    grep -F "  $ref/reference/$unit" "$ref/job.log" | sha256sum -c -
+    cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+    cp -a "$ref/reference" "$run/reference"
+    git show "$rev:$unit" >"$run/reference/$unit"
+    (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+    cp "$run/reference/bin/nerdss" "$run/cpp"
+    sha256sum "$run/reference/$unit"
+else
+    cp "$ref/cpp" "$run/cpp"
+fi
+sha256sum "$run/cpp"
 case "${SUITE:-sites}" in
     sites) driver=site_switch; inputs=(rust/tests/fixtures/site_switch);;
     independent) driver=fiber_many; export MIXED=independent; inputs=(rust/tests/fixtures/fiber rust/pbs/fiber_many.py);;
