@@ -55,6 +55,7 @@ case "${SUITE:-sites}" in
         if [[ $SUITE == sphere_add ]]; then driver=body_add; fi
         inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol "rust/pbs/$driver.py");;
     state_population) driver=state_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_population.py);;
+    wide_states) driver=wide_states; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/wide_states.py);;
     state_binding|state_release) driver=state_binding; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_binding.py);;
     dynamic_add) driver=point_add; inputs=(rust/tests/fixtures/{turnover,rate_restart} rust/pbs/point_add.py sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol);;
     macro_rates) driver=macro_rates; inputs=(rust/tests/fixtures/{pair,symmetric,rate_restart} rust/pbs/macro_rates.py);;
