@@ -69,14 +69,24 @@ pub(crate) fn sample_motion(t: &Template, dt: f64, rng: &mut Rng) -> (Vec3, Vec3
 
 impl Model {
     pub(crate) fn change_state(&self, kind: usize, states: &mut [usize], rng: &mut Rng) -> bool {
-        for change in &self.rules.changes {
-            let from = change.from;
-            if kind == from.kind
-                && from.state.is_none_or(|s| s == states[from.site])
-                && rng.uniform() < change.probability
-            {
-                states[from.site] = change.to;
-                return true;
+        // The serial solver tries stateful interfaces in template order
+        // and stops after one success. Keep the reaction table in input
+        // order for C++ reaction IDs and draw only for a matching rule.
+        for site in 0..states.len() {
+            for change in &self.rules.changes {
+                let from = change.from;
+                if kind == from.kind
+                    && site == from.site
+                    && from.state == Some(states[site])
+                    && change
+                        .conditions
+                        .iter()
+                        .all(|p| p.state == Some(states[p.site]))
+                    && rng.uniform() < change.probability
+                {
+                    states[site] = change.to;
+                    return true;
+                }
             }
         }
         false

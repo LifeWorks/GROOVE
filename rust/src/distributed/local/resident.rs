@@ -1003,6 +1003,7 @@ mod tests {
         m.rules.changes.push(extra);
         m.rules.changes.push(crate::reaction::StateChange {
             from,
+            conditions: vec![],
             to: 0,
             rate: 1.,
             probability: 0.5,

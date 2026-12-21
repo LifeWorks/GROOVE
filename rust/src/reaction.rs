@@ -54,10 +54,83 @@ pub(crate) struct Rules {
 #[derive(Debug)]
 pub(crate) struct StateChange {
     pub from: Pattern,
+    pub conditions: Vec<Pattern>,
     pub to: usize,
     pub rate: f64,
     pub probability: f64,
 }
+
+impl StateChange {
+    // A rule can mention unchanged sites as conditions. Resolve the site
+    // names on each side separately so product order has no significance.
+    fn compile(
+        left: &str,
+        right: &str,
+        templates: &[Template],
+        rate: f64,
+        dt: f64,
+    ) -> Result<Self> {
+        let parse = |text: &str| -> Result<Vec<Pattern>> {
+            let (name, body) = text
+                .strip_suffix(')')
+                .and_then(|t| t.split_once('('))
+                .ok_or("expected a molecule with explicit site states")?;
+            let mut sites = body
+                .split(',')
+                .map(|s| {
+                    let p = Pattern::parse(&format!("{name}({s})"), templates)?;
+                    if p.state.is_none() {
+                        return Err("missing state in state change".into());
+                    }
+                    Ok(p)
+                })
+                .collect::<Result<Vec<_>>>()?;
+            sites.sort_unstable_by_key(|p| p.site);
+            if sites.windows(2).any(|p| p[0].site == p[1].site) {
+                return Err("duplicate site in state change".into());
+            }
+            Ok(sites)
+        };
+        let mut conditions = parse(left)?;
+        let products = parse(right)?;
+        if conditions.len() != products.len()
+            || conditions
+                .iter()
+                .zip(&products)
+                .any(|(a, b)| (a.kind, a.site) != (b.kind, b.site))
+        {
+            return Err("state change must preserve molecule type and sites".into());
+        }
+        let mut changed = conditions
+            .iter()
+            .zip(&products)
+            .enumerate()
+            .filter_map(|(i, (a, b))| (a != b).then_some(i));
+        let index = changed.next().ok_or("expected a state change")?;
+        if changed.next().is_some() {
+            return Err("expected exactly one changed site".into());
+        }
+        let from = conditions.remove(index);
+        Ok(Self {
+            from,
+            conditions,
+            to: products[index].state.unwrap(),
+            rate,
+            probability: probability(rate, dt),
+        })
+    }
+
+    fn overlaps(&self, other: &Self) -> bool {
+        self.from == other.from
+            && !self.conditions.iter().any(|a| {
+                other
+                    .conditions
+                    .iter()
+                    .any(|b| a.site == b.site && a.state != b.state)
+            })
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct PopulationRow {
     pub kind: usize,
@@ -97,7 +170,7 @@ impl Rules {
     }
     fn add(&mut self, row: Reaction, templates: &[Template], dt: f64, volume: f64) -> Result<()> {
         let expr = row.expression;
-        if expr.contains(['+', '!', '.', ',', '<']) {
+        if expr.contains(['+', '!', '.', '<']) {
             return Err(format!("unsupported reaction {expr}"));
         }
         let (left, right) = expr
@@ -128,34 +201,20 @@ impl Rules {
                 return Err("excessive source intensity per step".into());
             }
             self.sources.push((to, mean));
-        } else {
+        } else if right.eq_ignore_ascii_case("NULL") {
             let from = Pattern::parse(left, templates)?;
-            if right.eq_ignore_ascii_case("NULL") {
-                self.removal.push((from, p));
-                self.population_rows.push(PopulationRow {
-                    kind: from.kind,
-                    rate,
-                    source_radius: None,
-                });
-            } else {
-                let to = Pattern::parse(right, templates)?;
-                if from.kind != to.kind
-                    || from.site != to.site
-                    || from.state.is_none()
-                    || from == to
-                {
-                    return Err(format!("expected a state change, got {expr}"));
-                }
-                if self.changes.iter().any(|c| c.from == from) {
-                    return Err(format!("competing state changes for {left}"));
-                }
-                self.changes.push(StateChange {
-                    from,
-                    to: to.state.ok_or("missing product state")?,
-                    rate,
-                    probability: p,
-                });
+            self.removal.push((from, p));
+            self.population_rows.push(PopulationRow {
+                kind: from.kind,
+                rate,
+                source_radius: None,
+            });
+        } else {
+            let change = StateChange::compile(left, right, templates, rate, dt)?;
+            if self.changes.iter().any(|c| c.overlaps(&change)) {
+                return Err(format!("competing state changes for {left}"));
             }
+            self.changes.push(change);
         }
         remaining(&fields)
     }

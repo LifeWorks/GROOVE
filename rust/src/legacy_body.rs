@@ -13,6 +13,9 @@ impl Model {
     }
 
     pub(crate) fn check_serial_bodies(&self) -> Result<()> {
+        if self.rules.changes.iter().any(|c| !c.conditions.is_empty()) {
+            return Err("conditional state changes require native checkpoints".into());
+        }
         if self.uses_dynamic_pairs()
             || !self.rules.population_rows.is_empty()
             || self.templates.iter().any(|t| {

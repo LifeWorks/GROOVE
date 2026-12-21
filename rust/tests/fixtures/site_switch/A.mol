@@ -1,0 +1,11 @@
+Name = A
+D = [20,20,20]
+Dr = [0,0,0]
+COM   0.0   0.0   0.0
+x    -1.0   0.0   0.0
+y     1.0   0.0   0.0
+bonds = 2
+COM x
+COM y
+state = x~U~P
+state = y~U~P
