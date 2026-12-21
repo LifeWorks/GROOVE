@@ -141,8 +141,10 @@ segments. [Contact changes](reports/9cx/README.md) add 144 native splits
 and 432 deterministic MPI segments on 40a29b6 with explicitly separated
 reference effects. [O01 serial exchange](reports/9cy/README.md) covers
 independent parent creation, recorded point transitions and identity after
-removal on e72f9ea. Next, give O04 an explicit import path for the known
-legacy XYZ lengths and repeated last frame, with matched counts.
+removal on e72f9ea. [Legacy XYZ](reports/9cz/README.md) adds a
+model-checked importer for #7 and #8 with 358 trajectory checks.
+Next, extend I04, I06 and R07 to signed contact-switch observables,
+including native continuations and deterministic parallel output.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

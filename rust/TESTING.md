@@ -3853,3 +3853,18 @@ bytes. It also checks every other field of the native snapshot separately
 from coordinates, permitting the two documented legacy renumberings after
 removal. The independent runs exercise all positive nonfinal split steps.
 Use probe mode to archive differences. Only check mode enforces agreement.
+
+### Legacy XYZ matrix
+
+The [9cz report](reports/9cz/README.md) uses GUI, contact and serial
+exchange runs listed there. The first command checks the committed
+matrix. Set Q to an available queue before submitting either PBS check.
+The archive check requires the original job directories.
+
+```bash
+python3 -B rust/reports/9cz/check.py
+rev=96e9f283921364b99e9f644c4287fa4331c89db0
+driver=31e5e6ba265d9e673b87e700d06fd677a52f5d9a
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",GUI_JOB=317144.bcm11,CONTACT_JOB=317103.bcm11,EXCHANGE_JOB=317146.bcm11 rust/pbs/legacy_xyz.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9cz rust/pbs/archive_checks.pbs
+```

@@ -44,6 +44,35 @@ run=DATA
 
 Use stdout for data and stderr for errors. The reader streams results and may already have emitted earlier rows when a later one fails. Check the exit status before publishing redirected output. Use PBS for large data sets.
 
+### Legacy XYZ
+
+For a serial trajectory with stale lengths after removal (#7) or an
+identical repeated final frame (#8), use the exact input with its molecule
+files and copy-number table. Keep the raw file and use the converted
+output only if the command succeeds.
+
+```bash
+reader=target/debug/nerdss-data
+"$reader" legacy-xyz --model parms.inp --counts DATA/copy_numbers_time.dat \
+  DATA/trajectory.xyz > clean.xyz &&
+"$reader" xyz clean.xyz > coordinates.csv
+```
+
+If the first counts row represents a checkpoint and the trajectory starts
+later, insert `--restart-step N` before the filename, with the checkpoint
+iteration as N. Every trajectory step needs a matching row. Intermediate
+counts on the configured schedule are checked too. Use the original
+`Time (s)` or `Itr` header with the complete model column order.
+
+The reader counts explicit centers and sites from free populations and
+both ends of each bond. Site totals for each type must agree. Four-character
+type labels must be unambiguous. After step zero the reader accepts an
+excess declaration only for multiples of a removable template's width.
+It preserves point order, titles and values and permits one repeated
+terminal frame if its normalized contents match. Errors go to stderr.
+The strict `xyz`, `xyz-pdb` and `join xyz` commands retain their original
+rules. See [358 import checks](reports/9cz/README.md).
+
 ## Extracting multiple series
 
 Repeat `--column` to select count fields in a particular order. Repeat
