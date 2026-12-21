@@ -479,12 +479,11 @@ fn edited_encounter_survives_new_wide_templates_and_rate_edits_at_every_prefix()
     }
 }
 
-#[test]
-fn spectator_can_bind_while_its_neighbor_releases_a_different_partner() {
+fn crowded(seed: u32) -> (Temp, Model, PathBuf) {
     let tmp = competing(false);
     tmp.replace("short.inp", "118.41,118.41,118.41", "45.0,45.0,45.0");
     let base = load(&tmp, &[]);
-    let mut sim = Simulation::with_coordinates(&base, 123, JOIN).unwrap();
+    let mut sim = Simulation::with_coordinates(&base, seed, JOIN).unwrap();
     sim.step().unwrap();
     let file = tmp.0.join("parent");
     fs::write(&file, sim.snapshot()).unwrap();
@@ -499,6 +498,35 @@ fn spectator_can_bind_while_its_neighbor_releases_a_different_partner() {
     tmp.replace("E.add", "onRate3Dka = 100", "onRate3Dka = 1e7");
     tmp.replace("E.add", "rate = 1e10", "rate = 1e6");
     let model = load(&tmp, &[&ac, &d, &ad, &e, &b]);
+    (tmp, model, file)
+}
+
+#[test]
+fn mixed_width_dimer_is_reflected_at_the_upper_wall() {
+    let (tmp, model, parent) = crowded(17);
+    let mut sim = Simulation::restore(&model, parent).unwrap();
+    let out = tmp.0.join("step3");
+    sim.run_to_with_cpp(3, &out).unwrap();
+    let links: Vec<_> = sim
+        .links()
+        .map(|(a, b)| (a.particle.0, b.particle.0))
+        .collect();
+    assert_eq!(links, [(0, 12)]);
+    // Independent C++ step 3 after the original slot-12 selection.
+    let xyz = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+    for row in [
+        "A    -0.120473    20.287607    -0.197657",
+        "A    -2.205024    22.175042     3.086312",
+        "D     2.078688    15.938641     6.589421",
+        "D    -0.849544    16.706603     3.502690",
+    ] {
+        assert!(xyz.contains(row), "{row}");
+    }
+}
+
+#[test]
+fn spectator_can_bind_while_its_neighbor_releases_a_different_partner() {
+    let (tmp, model, file) = crowded(123);
     let mut run = Simulation::restore(&model, &file).unwrap();
     let start = tmp.0.join("start");
     run.run_to_with_cpp(5, &start).unwrap();

@@ -1082,7 +1082,8 @@ impl Simulation<'_> {
                 }
             }
         } else if state_change
-            || (self.model.surface_network() || self.model.fixed_two_site_box())
+            || (self.model.surface_network()
+                || (self.model.fixed_bulk_assembly() && self.model.sphere_radius().is_none()))
                 && !anchored.contains(&true)
         {
             reflect_join(&mut groups, self.model.size)?;
