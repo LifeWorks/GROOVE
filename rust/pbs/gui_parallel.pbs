@@ -42,7 +42,7 @@ table="$run/parallel.tsv"
 printf 'case\tmode\tsegment\tranks\tthreads\tfiles\trestart_sha256\n' >"$table"
 compare_segment() {
     local mode=$1 segment=$2 ranks=$3
-    local exe="$bin/nerdss-rs-mpi" output="$run/$name/$mode-$segment"
+    local exe="$bin/nerdss-rs-mpi" output="$run/model-$name/$mode-$segment"
     local options=(-f "$dir/parms.inp" --out "$output")
     export NERDSS_MPI_CONTACTS=0 NERDSS_MPI_BLOCKS=0 RAYON_NUM_THREADS=1
     if [[ $ranks == 2 ]]; then
@@ -58,7 +58,7 @@ compare_segment() {
         *) return 1 ;;
     esac
     if [[ $segment == last ]]; then
-        options+=(-r "$run/$name/$mode-first/restart.rsdat")
+        options+=(-r "$run/model-$name/$mode-first/restart.rsdat")
     else
         options+=("${init[@]}")
         if [[ $segment == first ]]; then options+=(--until 4);fi
@@ -72,7 +72,7 @@ compare_segment() {
 while IFS=$'\t' read -r name _; do
     [[ $name == case ]] && continue
     dir="$src/model-$name"
-    mkdir "$run/$name"
+    mkdir "$run/model-$name"
     init=(-s 207)
     if [[ -e "$dir/initial.txt" ]];then init=(-s 1 -c "$dir/initial.txt");fi
     compare_segment full full 4
