@@ -30,6 +30,7 @@ pub(crate) struct Product {
     pub observable: Option<String>,
     pub kinds: [usize; 2],
     pub sites: [usize; 2],
+    states: [Option<usize>; 2],
     pub exclude_bound: bool,
     pub radius: f64,
     pub angles: AssociationAngles,
@@ -61,14 +62,25 @@ pub(crate) struct Rate {
 struct Condition {
     checked: u64,
     occupied: u64,
+    // Two-site bodies have at most one auxiliary site per endpoint.
+    state: Option<(usize, usize)>,
 }
 
 impl Condition {
     fn overlaps(self, other: Self) -> bool {
         (self.occupied ^ other.occupied) & self.checked & other.checked == 0
+            && !matches!((self.state,other.state),(Some((i,x)),Some((j,y))) if i==j && x!=y)
+    }
+
+    fn state_matches(self, sim: &Simulation<'_>, endpoint: crate::Endpoint) -> bool {
+        self.state
+            .is_none_or(|(i, state)| sim.particles[sim.slot(endpoint.particle)].states[i] == state)
     }
 
     fn matches(self, sim: &Simulation<'_>, mut endpoint: crate::Endpoint) -> bool {
+        if !self.state_matches(sim, endpoint) {
+            return false;
+        }
         let mut bits = self.checked;
         while bits != 0 {
             endpoint.site = bits.trailing_zeros() as usize;
@@ -113,8 +125,11 @@ fn parse_end(
         } else {
             let id = site.strip_suffix("!*").unwrap_or(site);
             let aux = Pattern::parse(&format!("{name}({id})"), templates)?;
-            if aux.state.is_some() || aux.site >= 64 {
+            if aux.site >= 64 || (aux.state.is_some() && templates[aux.kind].sites.len() != 2) {
                 return Err("invalid auxiliary site".into());
+            }
+            if let Some(state) = aux.state {
+                other.state = Some((aux.site, state));
             }
             let bit = 1 << aux.site;
             if other.checked & bit != 0 {
@@ -128,7 +143,9 @@ fn parse_end(
         }
     }
     let (p, label) = target.ok_or("missing active site")?;
-    if (p.state.is_some() && !(p.state == Some(0) && templates[p.kind].planar))
+    if (p.state.is_some()
+        && templates[p.kind].sites.len() != 2
+        && !(p.state == Some(0) && templates[p.kind].planar))
         || p.site >= 64
         || other.checked & (1 << p.site) != 0
     {
@@ -177,6 +194,12 @@ impl Product {
         let (x, req1, label1, order1) = parse_end(a, c, templates)?;
         let (y, req2, label2, order2) = parse_end(b, d, templates)?;
         for pat in [x, y] {
+            if !local
+                && !templates[pat.kind].sites[pat.site].states.is_empty()
+                && pat.state.is_none()
+            {
+                return Err("a stateful binding site requires an explicit reactant state".into());
+            }
             if templates[pat.kind].planar
                 && !templates[pat.kind].sites[pat.site].states.is_empty()
                 && pat.state != Some(0)
@@ -188,6 +211,7 @@ impl Product {
         let (x, y) = if reversed { (y, x) } else { (x, y) };
         let sites = [x.site, y.site];
         let kinds = [x.kind, y.kind];
+        let states = [x.state, y.state];
         let wide = kinds.iter().any(|&k| templates[k].sites.len() > 2);
         let conditional = req1.checked | req2.checked != 0;
         let multi =
@@ -438,6 +462,7 @@ impl Product {
             converts: false,
             kinds,
             sites,
+            states,
             exclude_bound: exclude_bound
                 .unwrap_or_else(|| inherited.is_some_and(|p| p.exclude_bound)),
             radius,
@@ -541,16 +566,6 @@ impl Product {
         })
     }
 
-    // For two-site templates only, each endpoint has at most one
-    // auxiliary site. Merge already put the conditions in product order.
-    pub(crate) fn two_site_rates(&self) -> impl Iterator<Item = (f64, [Option<bool>; 2])> + '_ {
-        self.rates.iter().map(|r| {
-            let other = r
-                .required
-                .map(|c| (c.checked != 0).then_some(c.occupied != 0));
-            (r.on, other)
-        })
-    }
     pub(crate) fn conditional(&self) -> bool {
         self.rates
             .iter()
@@ -566,12 +581,15 @@ impl Product {
         if self.order(sim, key) != key {
             occupied.reverse();
         }
-        self.two_site_rates().find_map(|(on, conditions)| {
-            conditions
-                .into_iter()
-                .zip(occupied)
-                .all(|(condition, bound)| condition.is_none_or(|v| v == bound))
-                .then_some(on)
+        let ordered = self.order(sim, key);
+        self.rates.iter().find_map(|rate| {
+            (0..2)
+                .all(|i| {
+                    let c = rate.required[i];
+                    c.state_matches(sim, ordered[i])
+                        && (c.checked == 0 || (c.occupied != 0) == occupied[i])
+                })
+                .then_some(rate.on)
         })
     }
 
@@ -634,6 +652,7 @@ fn validate_adapter(
     let occupied = 1 << anchor.sites[0];
     let gate = Condition {
         checked: occupied,
+        state: None,
         occupied,
     };
     let mut targets = 0u64;
@@ -675,6 +694,7 @@ fn validate_legs(
         }
         let empty = Condition {
             checked: targets,
+            state: None,
             occupied: 0,
         };
         if p.rates[0].required != [empty; 2]
@@ -972,6 +992,7 @@ impl Assembly {
                     || (0..2).any(|i| {
                         gated.rates[0].required[i]
                             != Condition {
+                                state: None,
                                 occupied,
                                 checked: occupied | 1 << gated.sites[1 - i],
                             }
@@ -1271,14 +1292,15 @@ impl Assembly {
             if t.planar
                 || t.mass <= 0.
                 || !(2..=64).contains(&t.sites.len())
-                || t.sites
-                    .iter()
-                    .any(|s| !s.states.is_empty() || (t.sites.len() == 2 && s.offset == [0.; 3]))
+                || t.sites.iter().any(|s| {
+                    (!s.states.is_empty() && t.sites.len() != 2)
+                        || (t.sites.len() == 2 && s.offset == [0.; 3])
+                })
                 || t.d[0] <= 0.
                 || t.d != [t.d[0]; 3]
                 || t.dr != [t.dr[0]; 3]
             {
-                return Err("expected isotropic 3D bodies with 2 to 64 stateless sites".into());
+                return Err("expected isotropic 3D bodies with 2 to 64 sites and states only on two-site bodies".into());
             }
             if t.sites.len() > 2 {
                 crate::angles::validate_pose(
@@ -1295,10 +1317,14 @@ impl Assembly {
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             radius = radius.max(product.radius);
             loop_cutoff = loop_cutoff.max(product.loop_cutoff);
-            if let Some(p) = products
-                .iter_mut()
-                .find(|p| p.matches(product.kinds, product.sites))
-            {
+            if let Some(p) = products.iter_mut().find(|p| {
+                let reversed = p.sites != product.sites || p.kinds != product.kinds;
+                let mut states = product.states;
+                if reversed {
+                    states.reverse();
+                }
+                p.matches(product.kinds, product.sites) && p.states == states
+            }) {
                 let reverse = p.sites != product.sites || p.kinds != product.kinds;
                 p.merge(product, reverse, false)?;
             } else {
@@ -1323,13 +1349,15 @@ impl Assembly {
             if p.kind == 0 && sim.model.state_plane() && p.states[0] != 0 {
                 return None;
             }
-            Some((p.kind, e.site))
+            Some((p.kind, e.site, *p.states.get(e.site)?))
         };
         let a = end(key[0])?;
         let b = end(key[1])?;
         self.products.iter().position(|p| {
-            let pair = [(p.kinds[0], p.sites[0]), (p.kinds[1], p.sites[1])];
-            pair == [a, b] || pair == [b, a]
+            let matches = |i: usize, (kind, site, state)| {
+                p.kinds[i] == kind && p.sites[i] == site && p.states[i].is_none_or(|v| v == state)
+            };
+            (matches(0, a) && matches(1, b)) || (matches(0, b) && matches(1, a))
         })
     }
     pub fn lookup(&self, sim: &Simulation<'_>, key: Key) -> Option<&Product> {

@@ -369,12 +369,14 @@ impl Simulation<'_> {
                 if fixed[idx] {
                     return Err("overlapping free sites in supplied coordinates".into());
                 }
-                self.particles[idx] = crate::simulation::Particle::place(
+                let mut replacement = crate::simulation::Particle::place(
                     self.particles[idx].id,
                     self.particles[idx].kind,
                     self.model,
                     &mut self.rng,
                 )?;
+                replacement.states.clone_from(&self.particles[idx].states);
+                self.particles[idx] = replacement;
                 moved = true;
             }
             if !moved {

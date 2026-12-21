@@ -1,0 +1,73 @@
+"""Compare binding on stateful two-site bodies and check product ordering."""
+import csv
+from pathlib import Path
+import subprocess
+from itertools import product
+from site_switch import cpp, rust, root
+
+base=Path("rust/tests/fixtures/sites/homoTrimer-cycle.inp")
+template=Path("sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol").read_text()
+header,reactions=base.read_text().split("start reactions")
+header=header.replace("start parameters","start parameters\n    RNGwrite = 1")
+body=reactions.split("end reactions")[0]
+
+
+def binding(state, guard):
+    aux="" if guard=="absent" else ",q~"+guard
+    return (body.replace("A(c)",f"A(c~{state}{aux})").replace("A(c!1)",f"A(c~{state}!1{aux})")
+            .replace("A(q)","A(q~U)").replace("A(q!1)","A(q~U!1)"))
+
+
+def run(state, guard, order, mode):
+    d=root/f"{state}-{guard}-{order}-{mode}"
+    d.mkdir()
+    (d/"A.mol").write_text(template+"\nstate = c~U~P\nstate = q~U~P\n")
+    text=header.replace("A : 2",f"A : 2(c~{state},q~U)")+"start reactions\n"
+    text+="\n".join(binding(s,guard) for s in order)+"\nend reactions\n"
+    if mode=="held":
+        text=text.replace("offRatekb = 1000000000.0","offRatekb = 0")
+    (d/"model.inp").write_text(text)
+    (d/"coords").write_text(base.with_suffix(".txt").read_text())
+    def invoke(name, command):
+        with (d/(name+".log")).open("w") as log:
+            return subprocess.run(command,cwd=d,stdout=log,stderr=log,timeout=45).returncode==0
+    start=["-s","123","-c","coords"]
+    options=["-f","model.inp"]
+    args=[rust,*options,"--serial-neighbors"]
+    if not invoke("cpp",[cpp,*options,*start]):
+        return ["cpp-failed"]
+    if not invoke("rust",[*args,*start,"--out","rs"]):
+        return ["rust-failed"]
+    assert invoke("first",[*args,*start,"--until","3","--out","first"])
+    assert invoke("last",[*args,"-r","first/restart.rsdat","--out","last"])
+    assert (d/"last/restart.rsdat").read_bytes()==(d/"rs/restart.rsdat").read_bytes()
+    def rows(name):
+        with (d/name/"copy_numbers_time.dat").open() as f:
+            labels,*values=csv.reader(f)
+        return labels,[list(map(int,r[1:])) for r in values[:11]]
+    a,p=rows("DATA")
+    b,q=rows("rs")
+    assert len(q)==11 and len(b)==7
+    assert all(sum(r[:2])+sum(r[4:])==sum(r[2:4])+sum(r[4:])==2 for r in q)
+    assert q[1][4:]==[int(s==state and guard!="P") for s in order]
+    def frame(name):
+        return (d/name/"trajectory.xyz").read_bytes().splitlines()[:88]
+    x,y=frame("DATA"),frame("rs")
+    assert len(x)==len(y)==88
+    same=[int(a==b),int(p==q),int(x==y),int(all(
+        (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]==(d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]
+        for i in range(1,11)))]
+    return ["same" if all(same) else "different",*same,1,*q[1][4:]]
+
+
+with (root/"state_binding.tsv").open("w") as f:
+    w=csv.writer(f,delimiter="\t",lineterminator="\n")
+    w.writerow("state guard order mode result labels counts xyz rng native first second".split())
+    passed=0
+    for item in product("UP",("absent","U","P"),("UP","PU"),("held","cycle")):
+        row=run(*item)
+        print(*item,*row)
+        w.writerow([*item,*row])
+        f.flush()
+        passed+=row[0]=="same"
+    assert passed==24,passed

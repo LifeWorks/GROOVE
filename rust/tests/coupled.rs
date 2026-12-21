@@ -9178,3 +9178,53 @@ fn reject_corrupt_coupled_transition_indices_labels_rates_and_probability() {
         assert!(text.contains(key), "{key}");
     }
 }
+
+#[test]
+fn two_site_states_select_products_and_guard_binding() {
+    let tmp = Temp::case("homoTrimer");
+    let mol = tmp.0.join("A.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = c~U~P\nstate = q~U~P\n",
+    )
+    .unwrap();
+    let base = Path::new("tests/fixtures/sites/homoTrimer-cycle.inp");
+    let source = fs::read_to_string(base).unwrap();
+    let (head, reactions) = source.split_once("start reactions").unwrap();
+    let rule = reactions.split_once("end reactions").unwrap().0;
+    let make = |state: &str, guard: &str| {
+        rule.replace("A(c)", &format!("A(c~{state},q~{guard})"))
+            .replace("A(c!1)", &format!("A(c~{state}!1,q~{guard})"))
+            .replace("A(q)", "A(q~U)")
+            .replace("A(q!1)", "A(q~U!1)")
+    };
+    for (state, guard, winner) in [("U", "U", Some(0)), ("P", "U", Some(1)), ("P", "P", None)] {
+        let header = head.replace("A : 2", &format!("A : 2(c~{state},q~U)"));
+        let text = format!(
+            "{header}start reactions\n{}\n{}\nend reactions\n",
+            make("U", guard),
+            make("P", guard)
+        );
+        fs::write(tmp.input(), &text).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, base.with_extension("txt")).unwrap();
+        let out = tmp.0.join(format!("{state}-{guard}"));
+        sim.run_to(1, &out).unwrap();
+        let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+        let row: Vec<_> = counts.lines().last().unwrap().split(',').collect();
+        assert_eq!(row.len(), 7);
+        for i in 0..2 {
+            assert_eq!(row[5 + i], if winner == Some(i) { "1" } else { "0" });
+        }
+        assert_eq!(sim.links().count(), usize::from(winner.is_some()));
+        let mut restored = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        for _ in 0..5 {
+            restored.step().unwrap();
+            sim.step().unwrap();
+            assert_eq!(restored.snapshot(), sim.snapshot());
+        }
+        fs::write(tmp.input(), text.replace("c~P", "c")).unwrap();
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}
