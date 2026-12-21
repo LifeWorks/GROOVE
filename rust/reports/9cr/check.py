@@ -87,7 +87,31 @@ if "consumers" in run.jobs:
                 assert (d/case/"full"/name).read_bytes() == (d/case/"suffix"/name).read_bytes()
     print("Two GUI continuations, template ordering, three box reference files and 375 vectors")
 if "downstream" in run.jobs:
-    cmd = [sys.executable, "-B", here/"outputs.py"]
+    cmd = [sys.executable, "-B", reports/"9cu"/"outputs.py", "--stage", run.stage]
+    if pbs:
+        cmd.append(pbs)
+    subprocess.run(cmd, check=True)
+if run.stage == "9cv":
+    all_jobs = jobs + rows(here/"supplement.tsv")
+    ids = {r["test"]: r["job"]+".bcm11" for r in all_jobs}
+    assert len(ids) == 44
+    for record in all_jobs:
+        test = record["test"]
+        assert record["queue"] in ("maggard", "craven", "capybara")
+        assert record["script"].startswith("rust/pbs/") and record["script"].endswith(".pbs")
+        options = dict(item.split("=", 1) for item in record["variables"].split(","))
+        if test == "continuation":
+            assert options == {"SERIAL_PACKAGE": ids["package"]}
+        elif test == "downstream":
+            assert options == {"LONG_JOB": ids["continuation"], "BEFORE_JOB": "316853.bcm11"}
+        else:
+            assert options["REVISION"] == revision
+        if test == "consumers":
+            assert options["DRIVER"] == revision and options["PACKAGE_JOB"] == ids["package"]
+        if "REFERENCE_JOB" in options:
+            assert options["REFERENCE_JOB"] == "316507.bcm11"
+        assert ("STATE_REFERENCE" in options) == (test == "state_control")
+    cmd = [sys.executable, "-B", here/"exchange.py"]
     if pbs:
         cmd.append(pbs)
     subprocess.run(cmd, check=True)

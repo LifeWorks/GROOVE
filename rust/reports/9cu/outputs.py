@@ -6,10 +6,11 @@ from pathlib import Path
 
 import affinity
 
-if not __debug__:
-    raise RuntimeError("Do not run with -O")
-here = Path(__file__).resolve().parent
-pbs = Path(sys.argv[1]) if len(sys.argv) == 2 else None
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "9cr"))
+from candidate import select
+
+run = select(default="9cu")
+here, pbs = run.here, run.pbs
 
 
 def rows(path):
@@ -44,7 +45,7 @@ if pbs:
     before = pbs / "316853.bcm11"
     for folder, rev, package in (
         (before, "f39e5a9548cbc227038b489cb3a0a1a497856b57", "316809.bcm11"),
-        (jobs["continuation"], "5a6f5469f20291b8dca08da0e80180004e78878f", jobs["package"].name),
+        (jobs["continuation"], run.revision, jobs["package"].name),
     ):
         line = f"Testing {rev} from {package}"
         log = (folder/"job.log").read_text().splitlines()
@@ -60,5 +61,5 @@ if pbs:
                                     ("downstream", "psf", "psf")):
         assert (jobs[stage]/(source+".tsv")).read_bytes() == (here/(archived+".tsv")).read_bytes()
 assert [sum(int(r[k]) for r in sections) for k in ("atoms", "bonds")] == [1000318, 349440]
-affinity.check(jobs["domain_scale"] if pbs else None)
+affinity.check(jobs["domain_scale"] if pbs else None, base=here)
 print("92 continuous/split runs, 253028 PDB atoms and 368 PSFs with 1000318 atoms and 349440 bonds")

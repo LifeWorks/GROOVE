@@ -8,8 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Current execution order
 
-[9cu](reports/9cu/README.md) reruns the P7–P11 point controls together
-with the P0–P6 regressions on 5a6f546. It verifies PSF titles and 92 packaged
+[9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
+with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged
 continuations after the [GUI checks](reports/9ct/README.md) and the
 [rollback correction](reports/9cs/README.md). Check [current coverage](FEATURE_MATRIX.md)
 and the [resume record](STATUS.md) before extending a model. Retain
@@ -116,25 +116,22 @@ alongside exact deterministic regressions on the same revision.
 The [GitHub checklist](https://github.com/LifeWorks/GROOVE/issues/101)
 tracks five required stages in order. Review the evidence below against
 each criterion above before marking a stage complete. All five have local
-results on `5a6f546` from [9cu](reports/9cu/README.md). The issue is open
+results on `13921dc` from [9cv](reports/9cv/README.md). The issue was open
 and its five boxes were unchecked at the 2026-12-21 review.
 
 | Stage | Evidence on the common revision | What to retain or finish |
 | --- | --- | --- |
-| [P7 transport](reports/9ch/README.md) | 316865 covers 42 rank rounds at 1, 2 and 4 ranks. 316866–316868 cover offline serial and deterministic restarts. | Keep the [test transport](tests/neighbors.rs) and Open MPI on the same contract. Sparse messages currently use collective routing. |
-| [P8 ownership](reports/9ci/README.md) | 316864 covers 93 rank frames, including long groups, rotations, multi-domain motion and empty owners. | Keep the independent [snapshot comparison](tests/common/space_contract.rs) for IDs, ghost removal and unique contacts. These checks use prescribed transforms. |
-| [P9 reactions](reports/9cj/README.md) | 316863 covers 16 runs including 12 with cross-domain capture, migration and release. | Preserve owner voting, reciprocal links, event totals and [stream recovery](mpi/README.md#opt-in-distributed-point-runs). The tested dynamics cover free points or one reversible bulk pair rule in a box. |
-| [P10 communication and I/O](reports/9ck/README.md) | 316862 covers four continuations after migration, empty partitions and [rebalancing](reports/9cu/traffic.tsv) from 512 on one rank to 128, 128, 127, 129. | Finish the timing breakdown described below. Retain the collective counts and compare merged outputs after changing rank counts. |
-| [P11 validation](reports/9cl/protocol.md) | 316861 repeats 4,096 seeds on three layouts with seven passing intervals. 316860 covers [scaling](reports/9cu/scaling.tsv) and [placement](reports/9cu/affinity.tsv). 316855 and 316872 cover functional and thread controls. | Repeat on the P10 revision with exact deterministic regressions. Preserve the ten-step scope and count the same seeds only once. Pre-register any new scientific case before sampling. |
+| [P7 transport](reports/9ch/README.md) | 317017 covers 42 rank rounds at 1, 2 and 4 ranks. 317021, 317064 and 317040 cover offline serial and deterministic restarts. | Keep the [test transport](tests/neighbors.rs) and Open MPI on the same contract. Sparse messages currently use collective routing. |
+| [P8 ownership](reports/9ci/README.md) | 317019 covers 93 rank frames, including long groups, rotations, multi-domain motion and empty owners. | Keep the independent [snapshot comparison](tests/common/space_contract.rs) for IDs, ghost removal and unique contacts. These checks use prescribed transforms. |
+| [P9 reactions](reports/9cj/README.md) | 317020 covers 16 runs including 12 with cross-domain capture, migration and release. | Preserve owner voting, reciprocal links, event totals and [stream recovery](mpi/README.md#opt-in-distributed-point-runs). The tested dynamics cover free points or one reversible bulk pair rule in a box. |
+| [P10 communication and I/O](reports/9cv/EXCHANGE.md) | 317018 covers four continuations after migration, empty partitions, and load redistribution from 512 on one rank to 128, 128, 127, 129. | Keep 395 rank steps, 105 collective summaries and 79 matched file pairs as [timing controls](TESTING.md#exchange-timing-controls). |
+| [P11 validation](reports/9cl/protocol.md) | 317028 repeats 4,096 seeds on three layouts with seven passing intervals. 317027 covers [scaling](reports/9cv/scaling.tsv) and [placement](reports/9cv/affinity.tsv). 317022 and 317032 cover functional and thread controls. | Preserve the ten-step scope and count the same seeds only once. Pre-register any new scientific case before sampling. |
 
-**Next engineering task after P7–P9 review.** For P10, distinguish time
-waiting for exchange completion from packing, unpacking and total blocking
-call time. The existing `communication_ns` includes waiting and serialization.
-Archive per-rank call counts and timing alongside the traffic table. Check
-an empty exchange, a clustered run and the migration split with profiling
-on and off. Require identical events, merged output and restored state.
-Then repeat P11 on that same revision using the
-[reproduction steps](TESTING.md#issue-101-review).
+**Next engineering task.** Retain the [same-revision checks](TESTING.md#candidate-13921dc)
+for the supported point models. Proceed with O04, starting with reaction
+forms in the GUI. Read the exported files as written, check native
+continuation and verify the outputs against the serial controls where
+applicable. Keep unrelated open items in the [feature matrix](FEATURE_MATRIX.md).
 
 **Handoff.** Record the tested commit, PBS IDs, result links, limitations
 and next unfinished task in [STATUS.md](STATUS.md). Keep tests, the

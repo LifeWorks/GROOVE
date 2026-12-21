@@ -1,0 +1,9 @@
+job	test	queue	script	variables
+317033	physics_controls	maggard	rust/pbs/physics_controls.pbs	REVISION=13921dc776d31ab8311ad64e7c1109415c39494c
+317034	mixed_placement	maggard	rust/pbs/mixed_placement.pbs	REVISION=13921dc776d31ab8311ad64e7c1109415c39494c,REFERENCE_JOB=316507.bcm11
+317029	suite	maggard	rust/pbs/suite.pbs	REVISION=13921dc776d31ab8311ad64e7c1109415c39494c
+317030	secondary	maggard	rust/pbs/secondary.pbs	REVISION=13921dc776d31ab8311ad64e7c1109415c39494c
+317032	rayon	maggard	rust/pbs/rayon.pbs	REVISION=13921dc776d31ab8311ad64e7c1109415c39494c
+317038	consumers	craven	rust/pbs/consumers.pbs	REVISION=13921dc776d31ab8311ad64e7c1109415c39494c,DRIVER=13921dc776d31ab8311ad64e7c1109415c39494c,PACKAGE_JOB=317026.bcm11,REFERENCE_JOB=316507.bcm11
+317037	continuation	capybara	rust/pbs/continuation.pbs	SERIAL_PACKAGE=317026.bcm11
+317054	downstream	craven	rust/pbs/downstream.pbs	LONG_JOB=317037.bcm11,BEFORE_JOB=316853.bcm11

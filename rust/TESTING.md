@@ -3741,3 +3741,33 @@ migration boundary and the clustered load split. Inspect idle.tsv,
 traffic.tsv, exchange.tsv and collectives.tsv. The solver uses the
 [exchange timing option](mpi/README.md#exchange-timing) only for the
 profiled variants. Run scaling without the option.
+
+## Candidate 13921dc
+
+The [9cv report](reports/9cv/README.md) combines P10 and P11 on one
+solver revision. From the root, recheck all committed tables. Supply
+`target/pbs` as shown to also check retained data, logs, placements
+and archives. Omit it for the portable checks.
+
+```bash
+python3 -B rust/reports/9cr/check.py --stage 9cv target/pbs
+python3 -B rust/reports/9cr/inventory.py --stage 9cv target/pbs
+python3 -B rust/tools/feature_matrix.py --check
+```
+
+For a new set of runs, the [main](reports/9cv/jobs.tsv) and
+[supplementary](reports/9cv/supplement.tsv) manifests include the
+actual script and variable list for each job. Use
+`qsub -q "$Q" -v "$variables" "$script"` after [checking the queues](#queue-selection).
+Pin one full solver revision and the matching GUI driver. Run the
+suite and secondary scripts from that checkout and check their source
+manifests. The reference job was 316507.bcm11. STATE_REFERENCE=1
+applies the two historical fixes only in a disposable reference copy.
+
+Run package.pbs with INCLUDE_MPI=1 before consumers.pbs and
+continuation.pbs. Set PACKAGE_JOB and SERIAL_PACKAGE respectively to its
+full job ID. Set LONG_JOB for downstream.pbs to the successful continuation
+job and keep BEFORE_JOB=316853.bcm11 for the historical PSF comparison.
+Store new tables alongside the solver revision. The original [P11
+protocol](reports/9cl/protocol.md) applies unchanged. Run the [P10
+pair comparison](#exchange-timing-controls) separately from scaling.

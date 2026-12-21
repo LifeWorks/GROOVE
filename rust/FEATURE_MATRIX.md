@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-21 · 9cu。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-21 · 9cv。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 17 组，🟡 部分支持 16 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -8,11 +8,11 @@
 
 ## 验收记录
 
-[9cu 同版复核](reports/9cu/README.md)覆盖 471 项常规测试、41 张表、两套离线包、输入清单、75 组 Rayon 对照、GUI 导出和 92 组 200 步续跑。另有 69 项物理测试，与常规测试有重合。下表保留每组的适用范围。
+[9cv 同版复核](reports/9cv/README.md)覆盖 472 项常规测试、41 张表、两套离线包、输入清单、75 组 Rayon 对照、GUI 导出和 92 组 200 步续跑。另有 69 项物理测试，与常规测试有重合。下表保留每组的适用范围。
 
 1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留 #80 的 15 个快速解离差异。[跨纤维再结合](reports/9bz/README.md)已通过 168 组对照。
 2. I05 [多次变速](TESTING.md#ordered-restart-changes)和[双位点追加](reports/9cd/README.md)。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。
-3. P01、P03 已验证[分布式竞争选择](reports/9cd/README.md)，已复核[消息量](reports/9cg/README.md)和[P7 邻居交换](reports/9ch/README.md)，另见[P8–P11 最终对照](reports/9cl/README.md)。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)、[进程间迁移](reports/9bp/README.md)和[混合进程回传](reports/9co/README.md)。
+3. P01、P03 已验证[分布式竞争选择](reports/9cd/README.md)，已复核[消息量](reports/9cg/README.md)和[P7 邻居交换](reports/9ch/README.md)，另见[分项计时](reports/9cv/EXCHANGE.md)及[P8–P11 同版对照](reports/9cv/README.md)。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)、[进程间迁移](reports/9bp/README.md)和[混合进程回传](reports/9co/README.md)。
 4. 参见[独立状态标签](reports/9cq/README.md)、[种群串行交换](reports/9cp/README.md)、[双位点种群更新](reports/9cn/README.md)、[交替变速](reports/9cm/README.md)、[同版回归和显式膜重试](reports/9ce/README.md)、[多伙伴竞争](reports/9ca/README.md)及[隔室对照](reports/9cc/README.md)。保留 #87 的三例差异。
 
 ## 按功能审查
@@ -53,7 +53,7 @@
 | O05 | 诊断输出和失败路径 | 🟡 部分支持 | 12 | [cli](src/cli.rs)、[output](src/output.rs)、[events](src/events.rs) | [serial.rs](tests/serial.rs) | 系统报告、强制事件与失败路径有对照，保留旧版无效果的详细程度参数 |
 | P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs)、[distributed/space](src/distributed/space.rs)、[distributed/space/dynamics](src/distributed/space/dynamics.rs) | [README.md](mpi/README.md) | 多进程候选计算 36 组，动态种群更新 18 组通过，竞争裁决 448 次通过，162 轮种群传输复核，盒内三维分区和单条可逆点反应通过 P7–P11 |
 | P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs)、[legacy_wire/ownership](src/legacy_wire/ownership.rs) | [data.rs](tests/data.rs) | 小端 LP64 消息合并、实时迁移 33 轮和跨区拆分及成键各 12 次通过，混合 MPI 测试与运行中的 C++ 进程直接交换 24 次通过 |
-| P03 | 分区输出及合并 | 🟡 部分支持 | 5 | [output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs)、[bin/nerdss-data/domains](src/bin/nerdss-data/domains.rs) | [README.md](reports/9ck/README.md) | 分片跨进程数恢复和按编号合并通过，旧进程格式继续逐类核对 |
+| P03 | 分区输出及合并 | 🟡 部分支持 | 5 | [output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs)、[bin/nerdss-data/domains](src/bin/nerdss-data/domains.rs) | [EXCHANGE.md](reports/9cv/EXCHANGE.md) | 分片跨进程数恢复和按编号合并通过，交换计时开关前后 79 对文件一致。旧进程格式继续逐类核对 |
 | X01 | C++ 内部依赖与展示辅助 | ⚪ 无需复制实现 | 6 | — | [README.md](README.md) | 不移植第三方 JSON 库实现、宏、计时包装及终端装饰，功能输出由 O04 和 O05 核对 |
 
 ## 维护方式

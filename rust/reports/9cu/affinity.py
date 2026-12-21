@@ -21,11 +21,11 @@ KEYS = ("case", "ranks", "threads", "repeat", "rank", "host")
 BASE = Path(__file__).resolve().parent
 
 
-def check(job=None, capture=False):
-    with (BASE / "timings.tsv").open() as f:
+def check(job=None, capture=False, base=BASE):
+    with (base / "timings.tsv").open() as f:
         times = list(csv.DictReader(f, delimiter="\t"))
     assert len(times) == 84
-    table = BASE / "affinity.tsv"
+    table = base / "affinity.tsv"
     if capture:
         assert job is not None
         with table.open("x") as f:
