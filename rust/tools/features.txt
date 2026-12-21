@@ -3,7 +3,7 @@ I01|partial|命令行、串行执行和调度|cli simulation output|tests/schedu
 I02|ready|数组、布尔、注释和输入段|input|tests/serial.rs|保留错误分隔符拒绝测试|parse_input_array read_boolean remove_comment
 I03|partial|模型、模板与 BNGL 语法|input reaction site_rules|tests/inventory.rs|按缺失模板、备份和旧数量输入区分 13 个未通过默认检查的文件|parse_input parse_input_for_a_new_simulation parser_functions parse_molFile parse_molecule_bngl class_bngl_parser class_bngl_parser_functions class_MolTemplate read_bonds read_internal_coordinates
 I04|partial|反应与状态编译|reaction site_rules|tests/coupled.rs|已核验独立状态条件，继续对照结合后状态及多产物编号|class_Rxns parse_states parse_reaction areSameExceptState check_for_state_change check_for_valid_states create_conjugate_reaction_itrs determine_bound_iface_index determine_iface_indices populate_reaction_lists
-I05|partial|续跑、追加和速率替换|checkpoint input reaction|tests/rate_restart.rs|已核验多次变速、父模型签名及追加前后调度，继续支持通用追加|parse_input_for_a_restart_simulation parse_input_for_add_file generate_coordinates_for_restart
+I05|partial|续跑、追加和速率替换|checkpoint input reaction|tests/rate_restart.rs|支持反复追加定员体相点类型及变速、表面单次追加，待扩展至变动种群与多位点组装|parse_input_for_a_restart_simulation parse_input_for_add_file generate_coordinates_for_restart
 I06|partial|可观测量和反应标签|site_rules output|tests/coupled.rs|已支持反应标签，独立 BNGL 可观测量解析器在原版调用链中的作用需单独确认|parse_observable class_Observable write_observables
 I07|partial|初始化、形状、体积排除|placement coordinates spatial|tests/serial.rs|补充不同模板和排除半径的混合初始分布|system_setup areInVicinity are_molecules_in_vicinity determine_shape_molecule generate_coordinates initialize_complex initialize_molecule initialize_states set_exclude_volume_bound set_rMaxLimit
 M01|ready|GSL MT19937 序列和状态|gsl|tests/gsl.rs|GSL 文件本身无法验证迭代号，须配套保存|rand_gsl

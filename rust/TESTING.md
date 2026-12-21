@@ -3385,3 +3385,7 @@ Submit `rust/pbs/wire_migration.pbs` with a full `REVISION` on whichever of magg
 ### Compartment transmission followed by binding
 
 Use `SUITE=crossing` with `rust/pbs/site_switch.pbs`, a full `REVISION` and `REFERENCE_JOB=316466.bcm11`. See [9bq](reports/9bq/README.md). The script verifies event order in both directions, native restart identity and serial exchange. For #87 it checks the two radii sum to 800 nm at first divergence and every site shares the same translation. The report distinguishes exact coordinates from release differences at the last printed digit.
+
+### Bulk point additions
+
+Submit `rust/pbs/site_switch.pbs` with `SUITE=point_add`, `REFERENCE_JOB=316466.bcm11` and a full `REVISION`. The driver checks both orders of a rate change and a two-species addition. It compares an imported C++ parent, a native parent and split, and a return to C++. See [9br](reports/9br/README.md). Focused Rust tests in `tests/rate_restart.rs` also compare direct and staged changes from separate directories.

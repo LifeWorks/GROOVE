@@ -94,7 +94,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat in order for schedules and point rates, or combine schedules with one supported surface addition. Validate with `--check`. |
+| `-a`, `--add FILE` | Repeat for schedules, point rates and bulk point additions. A surface model supports one rod addition with schedules. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
@@ -695,11 +695,17 @@ exe=target/debug/nerdss-rs
 
 The first restart reads the original v4 checkpoint. Existing bonds retain their partners and use the new off rate. For surviving unbound encounters the first update uses the previous survival probability with the new rate. Supply rate files in chronological order. For example, resume the changed run above with `-a "$work/pair-release.add" -a "$work/second.add"`. Each file replaces only the listed reaction rates. Keep previous files unchanged and repeat the complete list on subsequent restarts. A v13 snapshot identifies the ordered inputs and the rates needed to reconstruct any pending encounter, even if several changes were saved at the same iteration. The original v4 or a v13 from a matching prefix is accepted with the same neighbor mode. The C++ format identifies complete reaction lists, without the native provenance.
 
-Parameter-only schedules leave the model identity unchanged. They can precede or follow a supported surface addition. Only one species extension is supported. Later parameters replace earlier values for the same key.
+Parameter-only schedules leave the model identity unchanged. They can precede or follow a supported surface addition. A surface extension can occur once. Later parameters replace earlier values for the same key.
 
 For serial imports use the same `-a` together with `--import-cpp` and the matching `--cpp-rng`. The serialized reactions must agree as a set with the original or updated model. On PBS supply INPUT, ADD, IMPORT_CPP and CPP_RNG. The inventory identifies reactions-only files even when their original model is outside the supported runtime.
 
-## Add one type on restart
+## Add bulk point species on restart
+
+For fixed populations of single-site bulk point pairs in a reflecting box, put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
+
+Repeat `-a` in chronological order, including earlier changes. A native checkpoint can start at the original model or a saved prefix. No species is added twice. Existing coordinates, IDs, links and pending contacts survive. New particles draw from the resumed Rust stream. The serial bridge also accepts a matching C++ parent with fewer types and its paired RNG file. See [9br](reports/9br/README.md) for the comparison and limitations. The `--serial-add` placement diagnostic applies to surface additions only.
+
+## Add one rod type on restart
 
 Use a base model with an implicit membrane and one two-site rod type in a reflecting box or sphere. Both intrinsic rates and a paired onRate3DMacro and offRateMacro are supported for this two-site attachment. The add file supplies a new final nItr, one additional rod type and the soluble pair and new attachment rules in either order. Resolve each .mol beside the declaring input. The two rod types must have the same mobility, length and zero rotational diffusion. The existing product retains its output column before the new products. Arbitrary rule edits remain unsupported.
 

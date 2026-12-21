@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9bq
+## Current execution order after 9br
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -227,8 +227,9 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    [9bi](reports/9bi/README.md) adds 72 competing traces and 112 exchanges.
    [9bk](reports/9bk/README.md) verifies independent parallel lines. Continue with nearby lines and changes of encounter dimension.
 2. I05. [9bj](TESTING.md#ordered-restart-changes) covers ordered rate changes,
-   pending survival and schedules around a surface addition. Extend the
-   supported species and reaction additions with explicit parent identity.
+   pending survival and schedules around a surface addition. [9br](reports/9br/README.md) covers
+   repeated bulk point additions, parent identity and serial exchange. Extend
+   to changing populations and more general assembly additions.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. Exercise product numbering and changes
    of state on distinct sites during association and release.
