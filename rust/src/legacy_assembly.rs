@@ -1323,6 +1323,14 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
     if hash.parse::<u64>().ok() != Some(crate::checksum(body.as_bytes())) {
         return Err(bad.into());
     }
+    let (body, order) = if let Some((ids, order)) = body.split_once(" RO1 ") {
+        if !sim.model.independent_serial_ids() {
+            return Err(bad.into());
+        }
+        (ids, Some(order))
+    } else {
+        (body, None)
+    };
     let mut fields = body.split_whitespace();
     let mut next = || fields.next().and_then(|s| s.parse::<u64>().ok()).ok_or(bad);
     if next()? != sim.iteration {
@@ -1336,8 +1344,9 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
         .map(|t| t.copies as u64)
         .sum::<u64>();
     let pop = sim.model.rules.pair.as_ref().map(|r| &r.population);
+    let independent = sim.model.independent_serial_ids();
     if next()? != sim.population() as u64
-        || sim.next_id < initial
+        || (sim.next_id < initial && (!independent || sim.iteration == 0))
         || (sim.next_id > sim.population() as u64
             && (sim.iteration == 0
                 || (sim.model.rules.removal.is_empty() && pop.is_none_or(|p| p.deaths.is_empty()))))
@@ -1346,6 +1355,25 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
                 || (sim.model.rules.sources.is_empty() && pop.is_none_or(|p| p.births.is_empty()))))
     {
         return Err(bad.into());
+    }
+    if independent {
+        // Swap-removal preserves survivor identities in arbitrary slot order.
+        // A legacy import may have started a new ID sequence at a lower count.
+        let mut seen = std::collections::BTreeSet::new();
+        for p in &mut sim.particles {
+            let id = next()?;
+            if id >= sim.next_id || !seen.insert(id) {
+                return Err(bad.into());
+            }
+            p.id = ParticleId(id);
+        }
+        if next()? != 0 || fields.next().is_some() {
+            return Err(bad.into());
+        }
+        if let Some(order) = order {
+            sim.restore_removal_order(Rows(order.lines()).indices()?)?;
+        }
+        return Ok(());
     }
     let mut last = None;
     for p in &mut sim.particles {

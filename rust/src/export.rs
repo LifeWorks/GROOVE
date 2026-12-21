@@ -250,7 +250,10 @@ impl Simulation<'_> {
                 u8::from(m.compartment.is_some()),
                 m.compartment.as_ref().map_or(0., |c| c.radius)
             )?;
-            if m.bulk_population() || m.rules.pair.as_ref().is_some_and(|r| r.population.active()) {
+            if m.bulk_population()
+                || m.independent_serial_ids()
+                || m.rules.pair.as_ref().is_some_and(|r| r.population.active())
+            {
                 // C++ indexes live slots. Keep the original ID domain and
                 // one-step release exceptions in the ignored geometry tail.
                 let mut row = format!("{} {} {}", self.iteration, self.next_id, self.population());
@@ -260,6 +263,14 @@ impl Simulation<'_> {
                 row.push_str(&format!(" {}", self.sites.released.len()));
                 for ([a, b], [x, y]) in &self.sites.released {
                     row.push_str(&format!(" {} {x} {} {y}", a.0, b.0));
+                }
+                // A C++ monomer list stores only the order within a type.
+                // v12 also preserves how different types are interleaved.
+                if m.independent_serial_ids() && !self.removal_order.is_empty() {
+                    row.push_str(&format!(" RO1 {}", self.removal_order.len()));
+                    for slot in &self.removal_order {
+                        row.push_str(&format!(" {slot}"));
+                    }
                 }
                 write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
             }

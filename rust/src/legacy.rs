@@ -22,6 +22,13 @@ mod pairs;
 mod surface;
 
 impl Model {
+    pub(crate) fn independent_serial_ids(&self) -> bool {
+        self.rules.pair.is_none()
+            && !self.uses_assembly()
+            && !self.serial_bodies()
+            && !self.rules.removal.is_empty()
+    }
+
     pub(crate) fn check_serial_points(&self) -> Result<()> {
         if self.rules.parents.active()
             && (!self.rules.population_rows.is_empty()
@@ -208,6 +215,36 @@ impl Model {
 }
 
 impl<'a> Simulation<'a> {
+    fn restore_removal_order(&mut self, order: Vec<usize>) -> Result<()> {
+        let n = self.population();
+        if order.len() != n || order.is_sorted() {
+            return Err("invalid RO1 removal order".into());
+        }
+        let mut seen = vec![false; n];
+        let mut rank = vec![0; n];
+        for i in 0..n {
+            rank[self.removal_order.get(i).copied().unwrap_or(i)] = i;
+        }
+        let mut removable = vec![false; self.model.templates.len()];
+        for (pattern, _) in &self.model.rules.removal {
+            removable[pattern.kind] = true;
+        }
+        let mut last = vec![None; removable.len()];
+        for &i in &order {
+            if i >= n || seen[i] {
+                return Err("invalid RO1 slot permutation".into());
+            }
+            seen[i] = true;
+            let k = self.particles[i].kind;
+            if removable[k] && last[k].is_some_and(|prior| prior >= rank[i]) {
+                return Err("RO1 order conflicts with the monomer list".into());
+            }
+            last[k] = Some(rank[i]);
+        }
+        self.removal_order = order;
+        Ok(())
+    }
+
     /// Import supported serial points, independent bodies, assemblies, surfaces or compartments.
     /// Compartment archives require the original model to recover the selected
     /// site, contact radius, density and diffusion missing from the text.
@@ -312,11 +349,12 @@ impl<'a> Simulation<'a> {
         }
         let raw = parameter("implicitLipidsParams")?;
         let (geometry, metadata) = if let Some((geometry, tail)) = raw.split_once(" RX1 ") {
-            if !model
-                .rules
-                .pair
-                .as_ref()
-                .is_some_and(|r| r.population.active())
+            if !model.independent_serial_ids()
+                && !model
+                    .rules
+                    .pair
+                    .as_ref()
+                    .is_some_and(|r| r.population.active())
             {
                 return Err("unexpected RX1 extension".into());
             }
@@ -703,7 +741,7 @@ impl<'a> Simulation<'a> {
         observed.finish()?;
         section("counterArrays.NLoops .nCancels")?;
         section("counterArrays.bindPairList")?.row()?;
-        Ok(Self {
+        let mut sim = Self {
             model,
             iteration,
             next_id: count as u64,
@@ -718,6 +756,10 @@ impl<'a> Simulation<'a> {
             associations: Default::default(),
             particles,
             rng,
-        })
+        };
+        if let Some(tail) = metadata {
+            assembly::restore_ids(&mut sim, tail)?;
+        }
+        Ok(sim)
     }
 }

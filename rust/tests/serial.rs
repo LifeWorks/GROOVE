@@ -625,6 +625,64 @@ mod independent {
     }
 
     #[test]
+    fn independent_serial_exchange_preserves_retired_ids_and_future_births() {
+        for name in ["reuse", "growth", "zero"] {
+            let tmp = setup(name);
+            let model = Model::load(tmp.input()).unwrap();
+            let mut full = Simulation::new(&model, 123).unwrap();
+            let end = model.last_iteration();
+            let dir = tmp.0.join("direct");
+            full.run_to_with_cpp(end, &dir).unwrap();
+            for step in 1..=end {
+                let out = dir.join("RESTARTS");
+                let mut decoded = Simulation::import_cpp_with_rng(
+                    &model,
+                    out.join(format!("restart{step}.dat")),
+                    out.join(format!("rng_state{step}")),
+                )
+                .unwrap();
+                while decoded.iteration() < end {
+                    decoded.step().unwrap();
+                }
+                assert_eq!(decoded.snapshot(), full.snapshot(), "{name} step {step}");
+            }
+        }
+    }
+
+    #[test]
+    fn independent_exchange_checks_order_against_the_removable_type_list() {
+        let tmp = setup("reuse");
+        let model = Model::load(tmp.input()).unwrap();
+        let dir = tmp.0.join("out");
+        let mut trial = Simulation::new(&model, 123).unwrap();
+        trial.run_to_with_cpp(3, &dir).unwrap();
+        let record = dir.join("restart.dat");
+        let text = fs::read_to_string(&record).unwrap();
+        let raw = text.split_once(" RX1 ").unwrap().1.lines().next().unwrap();
+        let (_, body) = raw.split_once(' ').unwrap();
+        let (ids, order) = body.split_once(" RO1 ").unwrap();
+        let verify = |data: &str, expected: &str| {
+            let sum = u64::from_str_radix(&hash(data.as_bytes()), 16).unwrap();
+            fs::write(&record, text.replace(raw, &format!("{sum} {data}"))).unwrap();
+            let error = Simulation::import_cpp(&model, &record, 123).err().unwrap();
+            assert!(error.contains(expected), "{error}");
+        };
+        let mut sequence: Vec<_> = order.split_whitespace().collect();
+        sequence.swap(1, 2);
+        verify(&format!("{ids} RO1 {}", sequence.join(" ")), "RO1 order");
+        sequence[2] = sequence[1];
+        verify(&format!("{ids} RO1 {}", sequence.join(" ")), "RO1 slot");
+        let mut live: Vec<_> = ids.split_whitespace().collect();
+        live[4] = live[3];
+        verify(&live.join(" "), "RX1 live ID");
+        // Older data with IDs but no global interleaving remains readable.
+        let sum = u64::from_str_radix(&hash(ids.as_bytes()), 16).unwrap();
+        fs::write(&record, text.replace(raw, &format!("{sum} {ids}"))).unwrap();
+        let loaded = Simulation::import_cpp(&model, &record, 123).unwrap();
+        assert!(trial.particle_centers().eq(loaded.particle_centers()));
+    }
+
+    #[test]
     fn serial_removal_pools_resume_through_a_second_native_split() {
         for (name, start) in [("reuse", 3), ("growth", 1), ("zero", 2)] {
             let tmp = setup(name);
