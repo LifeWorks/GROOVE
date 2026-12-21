@@ -735,6 +735,47 @@ pub(super) fn counters(
     Ok(Associations { since: 0, total })
 }
 
+// A stock file stores dense slots. After a deletion, using their count
+// as the next ID can reissue an initial ID or assign it to the wrong type.
+// Recover a unique mapping for single-copy survivors. A step-one creation
+// cannot have disappeared yet because new points skip the rest of the step.
+fn restore_initial_ids(sim: &mut Simulation<'_>, rules: &PairRules) -> Result<()> {
+    if sim.iteration == 0 || rules.population.deaths.is_empty() || sim.model.before_add.is_some() {
+        return Ok(());
+    }
+    let mut next = 0u64;
+    let mut first = Vec::new();
+    for t in &sim.model.templates {
+        first.push(next);
+        next = next
+            .checked_add(t.copies as u64)
+            .ok_or("invalid original population")?;
+    }
+    if sim.next_id >= next {
+        return Ok(());
+    }
+    if !rules.population.births.is_empty()
+        && (sim.iteration != 1
+            || rules
+                .population
+                .births
+                .iter()
+                .any(|b| sim.particles.iter().any(|p| p.kind == b.child.kind)))
+    {
+        return Err("dynamic point birth history requires RX1".into());
+    }
+    let mut previous = None;
+    for p in &mut sim.particles {
+        if sim.model.templates[p.kind].copies != 1 || previous.is_some_and(|k| p.kind <= k) {
+            return Err("ambiguous dynamic point identities require RX1".into());
+        }
+        previous = Some(p.kind);
+        p.id = ParticleId(first[p.kind]);
+    }
+    sim.next_id = next;
+    super::assembly::remap_endpoints(sim)
+}
+
 pub(super) fn import<'a>(
     model: &'a Model,
     rules: &PairRules,
@@ -799,6 +840,8 @@ pub(super) fn import<'a>(
     };
     if let Some(tail) = metadata {
         super::assembly::restore_ids(&mut sim, tail)?;
+    } else {
+        restore_initial_ids(&mut sim, rules)?;
     }
     sim.validate_pairs()?;
     let observed = sim.point_observables();

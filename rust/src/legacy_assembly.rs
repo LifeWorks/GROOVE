@@ -1317,6 +1317,40 @@ pub(super) fn import<'a, 'b>(
     Ok(sim)
 }
 
+// Both RX1 and unambiguous legacy point imports start with slot-based
+// endpoints. Rebuild bonds and both encounter tables after assigning IDs.
+pub(super) fn remap_endpoints(sim: &mut Simulation<'_>) -> Result<()> {
+    let remap = |e: Endpoint| Endpoint {
+        particle: sim.particles[e.particle.0 as usize].id,
+        site: e.site,
+    };
+    sim.complexes = Complexes::build(
+        sim.model,
+        &sim.particles,
+        sim.complexes
+            .dynamic_bonds
+            .iter()
+            .map(|&(a, b)| (remap(a), remap(b))),
+    )?;
+    sim.sites.history = std::mem::take(&mut sim.sites.history)
+        .into_iter()
+        .map(|(k, v)| (k.map(remap), v))
+        .collect();
+    sim.history = std::mem::take(&mut sim.history)
+        .into_iter()
+        .map(|((a, b), v)| {
+            (
+                (
+                    sim.particles[a.0 as usize].id,
+                    sim.particles[b.0 as usize].id,
+                ),
+                v,
+            )
+        })
+        .collect();
+    Ok(())
+}
+
 pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
     let bad = "invalid RX1 live ID or release metadata";
     let (hash, body) = tail.split_once(' ').ok_or(bad)?;
@@ -1384,34 +1418,7 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
         last = Some(id);
         p.id = ParticleId(id);
     }
-    let remap = |e: Endpoint| Endpoint {
-        particle: sim.particles[e.particle.0 as usize].id,
-        site: e.site,
-    };
-    sim.complexes = Complexes::build(
-        sim.model,
-        &sim.particles,
-        sim.complexes
-            .dynamic_bonds
-            .iter()
-            .map(|&(a, b)| (remap(a), remap(b))),
-    )?;
-    sim.sites.history = std::mem::take(&mut sim.sites.history)
-        .into_iter()
-        .map(|(k, v)| (k.map(remap), v))
-        .collect();
-    sim.history = std::mem::take(&mut sim.history)
-        .into_iter()
-        .map(|((a, b), v)| {
-            (
-                (
-                    sim.particles[a.0 as usize].id,
-                    sim.particles[b.0 as usize].id,
-                ),
-                v,
-            )
-        })
-        .collect();
+    remap_endpoints(sim)?;
     let count = next()?;
     if (pop.is_some() && count > 0) || count > sim.population() as u64 / 2 {
         return Err(bad.into());

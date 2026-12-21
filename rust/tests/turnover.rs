@@ -523,3 +523,75 @@ fn observed_coupled_release_subtracts_one_bond_and_one_point() {
         assert_eq!(native.snapshot(), peer.snapshot());
     }
 }
+
+fn strip_rx1(out: &Path) -> std::path::PathBuf {
+    let text = fs::read_to_string(out.join("restart.dat")).unwrap();
+    let (start, tail) = text.split_once(" RX1 ").unwrap();
+    let file = out.join("stock.dat");
+    fs::write(
+        &file,
+        format!("{start}\n{}", tail.split_once('\n').unwrap().1),
+    )
+    .unwrap();
+    file
+}
+
+#[test]
+fn stock_deletion_rebuilds_singletons_bonds_and_encounter_ids() {
+    for rate in ["1", "1e10"] {
+        let dir = case("bound_parent");
+        dir.replace(
+            "short.inp",
+            "    A : 1\n    R : 1\n    RNA : 0",
+            "    RNA : 1\n    A : 1\n    R : 1",
+        );
+        dir.replace(
+            "short.inp",
+            "A(a!*).R(r!*) -> A(a!*).R(r!*) + RNA(a)",
+            "RNA(a) -> NULL\n    observeLabel = lost",
+        );
+        dir.replace(
+            "short.inp",
+            "onRate3Dka = 1e10",
+            &format!("onRate3Dka = {rate}"),
+        );
+        let model = Model::load(dir.input()).unwrap();
+        let mut direct =
+            Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+                .unwrap();
+        let out = dir.0.join("export");
+        direct.run_to_with_cpp(1, &out).unwrap();
+        let mut imported =
+            Simulation::import_cpp_with_rng(&model, strip_rx1(&out), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(
+            imported.particle_ids().collect::<Vec<_>>(),
+            [ParticleId(1), ParticleId(2)]
+        );
+        assert_eq!(direct.snapshot(), imported.snapshot());
+        direct.step().unwrap();
+        imported.step().unwrap();
+        assert_eq!(direct.snapshot(), imported.snapshot());
+    }
+}
+
+#[test]
+fn stock_deletion_requires_metadata_for_ambiguous_survivors() {
+    let dir = case("parent");
+    dir.replace("short.inp", "A : 1", "A : 2");
+    dir.replace("short.inp", "A(a) -> A(a) + RNA(a)", "R(r) -> NULL");
+    let model = Model::load(dir.input()).unwrap();
+    let mut direct = Simulation::new(&model, 123).unwrap();
+    let out = dir.0.join("export");
+    direct.run_to_with_cpp(1, &out).unwrap();
+    assert!(
+        Simulation::import_cpp_with_rng(&model, strip_rx1(&out), out.join("rng_state"))
+            .err()
+            .unwrap()
+            .contains("require RX1")
+    );
+    let imported =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    assert_eq!(direct.snapshot(), imported.snapshot());
+}
