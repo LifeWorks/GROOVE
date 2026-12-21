@@ -126,7 +126,13 @@ syntax:
 $(MAKECMDGOALS): $(EXEC)
 	@echo "Finished making (re-)building $(MAKECMDGOALS) version, $(EXEC)."
 
-$(EXEC): $(OBJS)
+# The driver is compiled in the final link command.
+DRIVER_DEPS = $(EDIR)/$(_EXEC).cpp
+ifeq ($(_EXEC),nerdss)
+DRIVER_DEPS += $(EDIR)/serial_ids.hpp
+endif
+
+$(EXEC): $(OBJS) $(DRIVER_DEPS)
 	@echo "Compiling $(EDIR)/$(@F).cpp"
 	$(CC) $(CFLAGS) $(CXXFLAGS) $(INCS) $(PROF) -o $@ $(EDIR)/$(@F).cpp $(OBJS) $(LIBS) $(PLANG)
 	@echo "------------"

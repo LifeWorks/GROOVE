@@ -30,9 +30,22 @@ cp "$ref/cpp" "$run/"
 if [[ ${EXTENDED:-0} == 1 ]]; then
     cmp "$ref/cpp" "$ref/reference/bin/nerdss"
     cp -a "$ref/reference" "$run/reference"
-    git archive "$rev" EXEs/{nerdss.cpp,serial_ids.hpp} |tar -xf - -C "$run/reference"
+    git archive "$rev" Makefile EXEs/{nerdss.cpp,serial_ids.hpp} |tar -xf - -C "$run/reference"
     (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+    grep -Fqx 'Compiling EXEs/nerdss.cpp' "$run/build.log"
     cp "$run/reference/bin/nerdss" "$run/peer"
+    if cmp -s "$run/cpp" "$run/peer"; then echo "Expected an updated peer"; exit 1; fi
+    (
+        cd "$run/reference"
+        make -n serial >"$run/unchanged.log"
+        if grep -Fq 'Compiling EXEs/nerdss.cpp' "$run/unchanged.log"; then exit 1; fi
+        for file in EXEs/nerdss.cpp EXEs/serial_ids.hpp; do
+            make -n -W "$file" serial >"$run/${file##*/}.log"
+            grep -Fq 'Compiling EXEs/nerdss.cpp' "$run/${file##*/}.log"
+        done
+        make -n mpi >"$run/mpi-build.log"
+        grep -Fq 'Compiling EXEs/nerdss_mpi.cpp' "$run/mpi-build.log"
+    )
     sha256sum "$run"/{cpp,peer} "$run"/reference/EXEs/{nerdss.cpp,serial_ids.hpp}
 fi
 cp "$src/compare.tsv" "$run/inputs/"
