@@ -3901,3 +3901,19 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",CONTACT_JOB=317103.bcm11 rust/p
 qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SOURCE_JOB=317163.bcm11 rust/pbs/gui_parallel.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9db rust/pbs/archive_checks.pbs
 ```
+
+### Contact rate and template continuations
+
+The [9dc matrix](reports/9dc/README.md) uses the unmodified C++ parents
+and the labeled contact inputs from the indicated directories. Use Q for
+an available PBS queue. Set SERIAL_JOB to a successful new serial job to
+verify a rerun. The archive check reads the original directories.
+
+```bash
+python3 -B rust/reports/9dc/check.py
+rev=ecf2d487e98bd29e95424485e39898579409cac0
+driver=52e175cfb2b8c08c4b51851dd08116528859c6cc
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",EXCHANGE_JOB=317146.bcm11,CONTACT_JOB=317163.bcm11 rust/pbs/contact_edits.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",SERIAL_JOB=317196.bcm11 rust/pbs/contact_edits.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dc rust/pbs/archive_checks.pbs
+```

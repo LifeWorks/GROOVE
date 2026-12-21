@@ -146,8 +146,9 @@ model-checked importer for #7 and #8 with 358 trajectory checks.
 Retain [serial CI and exact PBS replays](reports/9da/README.md) for #137 and #138.
 [Signed contact observables](reports/9db/README.md) cover 80 native
 continuations and 240 deterministic parallel segments for I04, I06 and
-R07. Next, fix I05 parent restoration after a contact addition (#139),
-exercise repeated rate changes and extend I06 population labels.
+R07. [Ordered contact continuations](reports/9dc/README.md) cover
+136 I05 sequences, including #139–141. Next, extend I06 population
+labels, test serial exchange and compare distributed output modes.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

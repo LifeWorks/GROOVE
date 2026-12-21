@@ -116,6 +116,23 @@ Arrays accept matched square brackets or parentheses, including waterBox, D, Dr,
 - Time steps are in µs. Each active Cartesian axis has displacement variance `2 D dt`. A first-order event with rate k per second has probability `1 - exp(-k dt 1e-6)`. Sources use Poisson mean `0.6022 V k dt 1e-6` for container volume V in nm³ and rate in M/s. The current implementation rejects means above ten million events per step. Large Poisson means are sampled in independent pieces and can change the sequence relative to GSL. Binomial draws use inversion below `n min(p, 1-p) = 14` and BTPE rejection sampling at and above that threshold.
 - The present engine rejects unsupported options, general multisite binding, checkOverlap outside the rigid assembly models, general spherical and compartment input models, general implicit surfaces and add files beyond the parameter schedules, point pair rate changes and two-type extensions described below. Structural inspection alone never establishes execution support. The short reference cases provide limited evidence for other inputs or long runs.
 
+### Continuing a point model with contact rules
+
+Use `-r parent/restart.rsdat` followed by one `-a FILE` per edit, in the
+original order. Subsequent resumes need the same prefix of edit files.
+For a supported C++ parent, `--import-cpp restart.dat --cpp-rng rng_state`
+can precede the same edits. The parent must qualify for serial exchange.
+Once a contact switch is active, preserve the native checkpoint.
+
+An addition can introduce new bulk point types and contact rules involving
+a new type. Put the template beside the file that adds it. Existing
+transition tables keep their clocks. A newly recorded type starts at
+the addition step. The parent transition output interval continues unless
+a schedule supplies `transitionWrite`. For an uncoupled reversible rule,
+repeat the exact expression with a new on/off rate pair. A zero reverse
+rate disables the channel and retires its pending encounters. See the
+[136 sequences](reports/9dc/README.md) for ordering and numerical limits.
+
 ## Experimental reversible point pairs
 
 The example below uses two points initially at contact. It exercises native v4 restart. The original rev_3D validation input has 2,000 points and 700,000 iterations. Use PBS for that input.
