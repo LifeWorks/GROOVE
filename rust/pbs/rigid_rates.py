@@ -118,33 +118,34 @@ def conditional(boundary, case, seed, mode):
              "retune":((3,"100"),(4,"1e4")), "reopen":((1,"0"),(1,"1e4"))}[mode]
     names = ("first","second")
     for name,(index,on) in zip(names,edits):
-        (d/name).write_text(f"start reactions\n    {formulas[index]}\n    onRate3Dka = {on}\n    offRatekb = 0\nend reactions\n")
+        # Two occupied alternatives can apply at the same time. Change
+        # both rows of a product together so their rates still agree.
+        indices = {3:(3,7),4:(4,5)}.get(index,(index,))
+        rules = "".join(f"    {formulas[i]}\n    onRate3Dka = {on}\n    offRatekb = 0\n" for i in indices)
+        (d/name).write_text("start reactions\n"+rules+"end reactions\n")
     row = replay(d,cpp if boundary=="box" else root/"sphere",seed,5+sum(widths[case]),names)
     row[3] = "".join(str(sum(map(int,c[-3:]))) for c in row[3])
     return row
 
 
-if __name__=="__main__" and os.environ.get("SUITE")=="conditional_edits":
-    with (root/"conditional_edits.tsv").open("w") as table:
+if __name__=="__main__":
+    suite = os.environ["SUITE"]
+    if suite=="conditional_edits":
+        grid = (("two","three","mixed","all","state"),(123,17),("stop","keep","retune","reopen"))
+        execute = conditional
+    else:
+        assert suite=="rigid_rates"
+        grid = ((2,4,7),(123,17,1,832),("fast","macro","reopen","release"))
+        execute = run
+    with (root/(suite+".tsv")).open("w") as table:
         w = csv.writer(table,delimiter="\t",lineterminator="\n")
         w.writerow("boundary sites seed case middle zero cut bonds sha256 staged resume foreign edited immediate later".split())
         passed = 0
-        for key in product(("box","sphere"),("two","three","mixed","all","state"),(123,17),("stop","keep","retune","reopen")):
-            row = conditional(*key)
+        cases = list(product(("box","sphere"),*grid))
+        for key in cases:
+            row = execute(*key)
             print(*key,*row[:4],*row[-6:])
             w.writerow([*key,*row])
             table.flush()
             passed += row[-6:]==[1,1,"ok","ok","ok","ok"]
-        assert passed==80,passed
-elif __name__=="__main__":
-    with (root/"rigid_rates.tsv").open("w") as table:
-        w = csv.writer(table,delimiter="\t",lineterminator="\n")
-        w.writerow("boundary sites seed case middle zero cut bonds sha256 staged resume foreign edited immediate later".split())
-        passed = 0
-        for key in product(("box","sphere"),(2,4,7),(123,17,1,832),("fast","macro","reopen","release")):
-            row = run(*key)
-            print(*key,*row[:4],*row[-6:])
-            w.writerow([*key,*row])
-            table.flush()
-            passed += row[-6:]==[1,1,"ok","ok","ok","ok"]
-        assert passed==96,passed
+        assert passed==len(cases),passed
