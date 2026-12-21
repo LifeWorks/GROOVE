@@ -92,6 +92,14 @@ impl Model {
     }
 
     pub(crate) fn initial_switches(&self) -> std::collections::BTreeMap<String, i64> {
+        // Point additions introduce only pair rules. Their serial records
+        // precede population edits, but they cannot change which declaration
+        // initialized an existing counter.
+        if self.rules.pair.is_some() {
+            if let Some(parent) = &self.before_add {
+                return parent.initial_switches();
+            }
+        }
         let mut counts = std::collections::BTreeMap::new();
         let mut observations = self.rules.population_observations().collect::<Vec<_>>();
         observations.sort_by_key(|r| r.0);

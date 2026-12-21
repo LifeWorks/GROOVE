@@ -595,3 +595,49 @@ fn stock_deletion_requires_metadata_for_ambiguous_survivors() {
             .unwrap();
     assert_eq!(direct.snapshot(), imported.snapshot());
 }
+
+#[test]
+fn observed_addition_preserves_the_first_declaration_across_serial_rule_order() {
+    let dir = case("parent");
+    dir.replace("short.inp", "RNA : 0", "RNA : 1");
+    dir.replace(
+        "short.inp",
+        "end reactions",
+        "observeLabel = net\nend reactions",
+    );
+    let base = Model::load(dir.input()).unwrap();
+    let mut start = Simulation::new(&base, 123).unwrap();
+    let out = dir.0.join("base");
+    start.run_to_with_cpp(3, &out).unwrap();
+    let added = extra_type(&dir, "C");
+    dir.replace(
+        "C.inp",
+        "end reactions",
+        "observeLabel = net\nend reactions",
+    );
+    let rate = dir.0.join("rate.inp");
+    fs::write(&rate,"start reactions\nA(a) + R(r) <-> A(a!1).R(r!1)\nonRate3Dka = 1e8\noffRatekb = 0\nend reactions\n").unwrap();
+    let all = Model::load_with_additions(dir.input(), &[&rate, &added, &rate]).unwrap();
+    let mut native = Simulation::restore(&all, out.join("restart.rsdat")).unwrap();
+    let mut serial =
+        Simulation::import_cpp_with_rng(&all, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    for (name, branch) in [("native", &mut native), ("cpp", &mut serial)] {
+        let folder = dir.0.join(name);
+        branch.run_to_with_cpp(6, &folder).unwrap();
+        let data = fs::read_to_string(folder.join("observables_time.dat")).unwrap();
+        assert_eq!(data.lines().last().unwrap().split_once(',').unwrap().1, "7");
+        let mut next = Simulation::restore(&all, folder.join("restart.rsdat")).unwrap();
+        let mut peer = Simulation::import_cpp_with_rng(
+            &all,
+            folder.join("restart.dat"),
+            folder.join("rng_state"),
+        )
+        .unwrap();
+        branch.step().unwrap();
+        next.step().unwrap();
+        peer.step().unwrap();
+        assert_eq!(branch.snapshot(), next.snapshot());
+        assert_eq!(branch.snapshot(), peer.snapshot());
+    }
+}
