@@ -96,13 +96,24 @@ impl Sweep<'_> {
                 let mut order = Vec::new();
                 for p in &self.pairs {
                     let [a, b] = p.owners;
-                    if (k != a && k != b) || !clash(p, sim) {
+                    if k != a && k != b {
+                        continue;
+                    }
+                    let other = if k == a { b } else { a };
+                    // The box fallback checks whether the partner is
+                    // on the plane. The reverse visit can therefore use
+                    // a different metric for a soluble adapter.
+                    let xy = if sim.model.serial_neighbors && sim.model.explicit_network() {
+                        sim.anchors(&self.groups[other]) > 0
+                    } else {
+                        planar && p.planar
+                    };
+                    if !p.within_radius(sim, xy) {
                         continue;
                     }
                     if order.is_empty() {
                         order.push(k);
                     }
-                    let other = if k == a { b } else { a };
                     if !committed.contains(&other) {
                         order.push(other);
                     }
