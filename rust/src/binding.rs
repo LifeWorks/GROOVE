@@ -169,7 +169,9 @@ impl Simulation<'_> {
         // The fiber sweep draws both immobile axes and all rotations.
         if t.fiber {
             self.rng.discard_fiber_retry_axes();
-        } else {
+        } else if t.dr == [0.; 3] {
+            // An isotropically rotating point already drew all three
+            // angular components in propose. A retry uses six draws total.
             self.rng.discard_retry_axes(t.planar);
         }
         Ok(())
@@ -737,6 +739,32 @@ mod tests {
         sim.particles[0].center = [-1., 0., z];
         sim.particles[1].center = [1., 0., z];
         sim
+    }
+
+    #[test]
+    fn point_retries_use_six_normals_even_with_rotation() {
+        let mut m = Model::load("tests/fixtures/pair/short.inp").unwrap();
+        for dr in [0., 0.1] {
+            for t in &mut m.templates {
+                t.dr = [dr; 3];
+            }
+            let original = contact(&m, 207);
+            let mut trial = original.clone();
+            let mut stream = original.rng.clone();
+            for i in [0, 1, 1, 0, 1] {
+                let d = m.templates[trial.particles[i].kind].d;
+                let delta = stream.displacement(d, m.dt);
+                stream.displacement([1.; 3], m.dt);
+                trial.retry_point(&original, i).unwrap();
+                assert_eq!(trial.rng.next, stream.next);
+                assert_eq!(trial.rng.words, stream.words);
+                let start = original.particles[i].center;
+                assert_eq!(
+                    trial.particles[i].center,
+                    std::array::from_fn(|j| start[j] + delta[j])
+                );
+            }
+        }
     }
 
     #[test]
