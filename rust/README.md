@@ -344,7 +344,7 @@ target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp --
 
 These examples request up to a billion iterations. Submit simulations through PBS. The measured comparisons cover ten steps.
 
-- Use isotropic 3D types with two stateless sites away from COM and positive mass. A rule within one such type requires complementary site indices. Different types can use different site offsets, site indices and diffusion coefficients. Supply onRate3Dka with offRatekb, or onRate3DMacro with offRateMacro or offRatekb. Use positive sigma, two normals and five angles. The optional loopCoopFactor defaults to 1. The parser accepts M_PI and nan. Set overlapSepLimit explicitly. The default scaleMaxDisplace is 100. The optional bindRadSameCom defaults to 1.1.
+- Use isotropic 3D types with two sites away from COM and positive mass. A rule within one such type requires complementary site indices. Different types can use different site offsets, site indices and diffusion coefficients. Supply onRate3Dka with offRatekb, or onRate3DMacro with offRateMacro or offRatekb. Use positive sigma, two normals and five angles. The optional loopCoopFactor defaults to 1. The parser accepts M_PI and nan. Set overlapSepLimit explicitly. The default scaleMaxDisplace is 100. The optional bindRadSameCom defaults to 1.1.
 - The active product sites carry !1. Listing the other site requires it to be free, adding !* requires it to be occupied, and omitting it imposes no condition. Conditional rules for the same unordered endpoints share a product count, geometry and release probability. Overlapping conditions require identical forward and closure rates. Loop release uses the smallest correction for this product.
 - Set countTransition = true and transitionMatrixSize (1 to 1024) per tracked type. The transition file contains cumulative matrices and lifetimes in seconds. Rows represent destination sizes and columns represent source sizes. Updates follow serial merge and split events. The transitionWrite interval defaults to max(1, floor(nItr / 10)). Each segment also writes its initial and final state. Size overflow stops the step.
 - For comparison only, pass `--serial-neighbors` to restrict encounters to adjacent C++ center cells. These cells can be too thin to cover every possible encounter. The default retains all reachable candidates. Use the same option when resuming a comparison run. The option changes the model fingerprint. In single-product two-site boxes it also enables the original random placement check against all destination sites, including same-named sites that cannot react. Supplied coordinates retain the reactive-site overlap check.
@@ -955,7 +955,12 @@ or linked bodies. See [test coverage](TESTING.md#independent-rigid-restarts).
 ### Two-site assembly restarts
 
 Use a fixed population of soluble types in a reflecting box. Each
-type needs two stateless sites. A reactive site can have several
+type needs two sites. For [stateful models](reports/9bt/README.md), use
+single-character state labels and specify the state on the binding site.
+The other site can select the rate by state or occupancy. Free sites
+can switch while the other site remains bound. A catalytic release can
+change the released site via a labeled reaction. Use one binding rule per
+state combination for coupled products. A reactive site can have several
 possible partners and bind one at a time. Each reversible product
 must connect two distinct (type, site) pairs. A product can have
 several association rates selected by the other sites. Keep a common
@@ -1449,7 +1454,7 @@ Use `--export-cpp` for any of these models.
 - [Two-type v17 compartments](#spherical-compartment-inside-a-box) with separate same-side products. The legacy reader needs additional model data as explained below.
 - [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
 - [Multi-anchor v15 models](#multi-anchor-serial-restarts) starting with one body, with matching cluster settings and no retired IDs.
-- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two stateless sites per type in a box, including competing partners and conditional association rates.
+- [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
 - [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
 - Stateless independent point sources and sinks in a box or sphere.

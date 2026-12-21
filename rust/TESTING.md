@@ -3393,3 +3393,7 @@ Submit `rust/pbs/site_switch.pbs` with `SUITE=point_add`, `REFERENCE_JOB=316466.
 ### Independent nearby fibers
 
 Run `rust/pbs/site_switch.pbs` with `SUITE=independent`, `REFERENCE_JOB=316466.bcm11` and a full `REVISION`. Follow with `rust/pbs/fiber_modes.pbs` using `FIBER_LINES=1` and the same revision. The latter enables competing MPI candidates. The [9bs report](reports/9bs/README.md) defines the projected reference and the native checkpoint comparisons.
+
+### Stateful two-site assembly exchange
+
+Submit `rust/pbs/site_switch.pbs` twice at a full `REVISION`, with `SUITE=state_binding` and `SUITE=state_release`. Use `REFERENCE_JOB=316507.bcm11` for both. To rebuild the corrected reference, use `REBUILD_RELEASE=1,REFERENCE_JOB=316466.bcm11` on the release job, then use that new job as the reference. The [9bt report](reports/9bt/README.md) separates the original C++ comparisons from the corrected controls.
