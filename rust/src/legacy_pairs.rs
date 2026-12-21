@@ -735,6 +735,74 @@ pub(super) fn counters(
     Ok(Associations { since: 0, total })
 }
 
+// If every old copy of a nonbinding product is removed before creation,
+// a sole surviving product must be the last birth. Separate creation
+// counters then identify both its ID and the next allocation, even after
+// repeated reuse of the same slot by the original serial writer.
+fn restore_counted_product(sim: &mut Simulation<'_>, rules: &PairRules) -> Result<bool> {
+    let pop = &rules.population;
+    let [(sink, 1.0)] = pop.deaths.as_slice() else {
+        return Ok(false);
+    };
+    let child = sink.kind;
+    if sim.iteration == 0
+        || sim.model.before_add.is_some()
+        || pop.births.is_empty()
+        || pop.births.iter().any(|b| b.child.kind != child)
+        || rules
+            .entries
+            .iter()
+            .any(|r| r.reactants.iter().any(|p| p.kind == child))
+    {
+        return Ok(false);
+    }
+    let live = sim.particles.iter().filter(|p| p.kind == child).count();
+    if live > 1 || (live == 1 && sim.particles.last().unwrap().kind != child) {
+        return Ok(false);
+    }
+    let mut labels = BTreeSet::new();
+    for edit in pop.serial.iter().filter(|r| r.child.is_some()) {
+        let Some(name) = &edit.observable else {
+            return Ok(false);
+        };
+        labels.insert(name);
+    }
+    if pop
+        .serial
+        .iter()
+        .any(|r| r.child.is_none() && r.observable.as_ref().is_some_and(|n| labels.contains(n)))
+    {
+        return Ok(false);
+    }
+    let base = sim.model.initial_switches();
+    let made = labels
+        .into_iter()
+        .map(|n| i128::from(sim.sites.switches[n]) - i128::from(base[n]))
+        .sum::<i128>();
+    let initial = sim
+        .model
+        .templates
+        .iter()
+        .map(|t| t.copies as i128)
+        .sum::<i128>();
+    let retained = initial - sim.model.templates[child].copies as i128;
+    if made < live as i128 || made > retained * i128::from(sim.iteration) {
+        return Err("inconsistent cumulative point births".into());
+    }
+    sim.next_id = u64::try_from(initial + made).map_err(|_| "invalid point birth count")?;
+    // Every other type kept its initial range, even when the removed
+    // block was declared before those types.
+    for point in &mut sim.particles {
+        if point.kind == child {
+            point.id = ParticleId(sim.next_id - 1);
+        } else if point.kind > child {
+            point.id.0 += sim.model.templates[child].copies as u64;
+        }
+    }
+    super::assembly::remap_endpoints(sim)?;
+    Ok(true)
+}
+
 // A stock file stores dense slots. After a deletion, using their count
 // as the next ID can reissue an initial ID or assign it to the wrong type.
 // Recover a unique mapping for single-copy survivors. A step-one creation
@@ -840,10 +908,7 @@ pub(super) fn import<'a>(
     };
     if let Some(tail) = metadata {
         super::assembly::restore_ids(&mut sim, tail)?;
-    } else {
-        restore_initial_ids(&mut sim, rules)?;
     }
-    sim.validate_pairs()?;
     let observed = sim.point_observables();
     let mut switches = model.initial_switches();
     observables.expect(&observed.len().to_string())?;
@@ -865,6 +930,10 @@ pub(super) fn import<'a>(
     observables.finish()?;
     model.validate_observations(&switches, iteration, sim.population())?;
     sim.sites.switches = switches;
+    if metadata.is_none() && !restore_counted_product(&mut sim, rules)? {
+        restore_initial_ids(&mut sim, rules)?;
+    }
+    sim.validate_pairs()?;
     Ok(sim)
 }
 

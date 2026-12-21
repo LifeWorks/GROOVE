@@ -641,3 +641,36 @@ fn observed_addition_preserves_the_first_declaration_across_serial_rule_order() 
         assert_eq!(branch.snapshot(), peer.snapshot());
     }
 }
+
+#[test]
+fn stock_deletion_uses_separate_birth_records_for_a_replaced_product() {
+    for product_first in [false, true] {
+        let dir = case("parent");
+        if product_first {
+            dir.replace(
+                "short.inp",
+                "    A : 1\n    R : 1\n    RNA : 0",
+                "    RNA : 1\n    A : 1\n    R : 1",
+            );
+        } else {
+            dir.replace("short.inp", "RNA : 0", "RNA : 1");
+        }
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "observeLabel = made\nRNA(a) -> NULL\nrate = 1e9\nobserveLabel = lost\nend reactions",
+        );
+        let model = Model::load(dir.input()).unwrap();
+        let mut direct = Simulation::new(&model, 123).unwrap();
+        let out = dir.0.join("export");
+        direct.run_to_with_cpp(4, &out).unwrap();
+        let mut imported =
+            Simulation::import_cpp_with_rng(&model, strip_rx1(&out), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(imported.particle_ids().last(), Some(ParticleId(6)));
+        assert_eq!(imported.snapshot(), direct.snapshot());
+        direct.step().unwrap();
+        imported.step().unwrap();
+        assert_eq!(imported.snapshot(), direct.snapshot());
+    }
+}
