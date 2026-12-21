@@ -3413,3 +3413,7 @@ Submit `rust/pbs/site_switch.pbs` with `SUITE=dynamic_add`, `REFERENCE_JOB=31650
 ### Dense explicit membrane clusters
 
 Submit `rust/pbs/explicit_cluster.pbs` at a full `REVISION` with `REFERENCE_JOB=316507.bcm11,DENSE_PLANE=1`. The job records per-run maxima for contact count, substeps and retries in a private source copy. Omit `DENSE_PLANE` for the original 51 cases. The two `cluster_pair_fallback` unit tests also run in `rust/pbs/functional.pbs`. See [9bx](reports/9bx/README.md).
+
+### Distributed point population updates
+
+Submit `rust/pbs/candidates.pbs` with `POPULATION_EDITS=1` and the full `REVISION` for mode 3. The driver compares full output trees and asserts the owner, births and removals at every step, including resumed steps. Omit the flag to retest mode 2. See [9by](reports/9by/README.md).

@@ -1202,3 +1202,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9bx 恢复点
 
 2026-12-20，`c08abce`。316546 显式膜密集簇 32 组全部一致，#95 已在本地修正。316547 的 51 组回归与 9bm 相同，316548 的 453 项测试通过。均选择当时空闲资源较多的 maggard，作业已结束。运行 `python3 -B rust/reports/9bx/check.py` 核验[报告](reports/9bx/README.md)。下一步 P01 动态粒子种群的分布式反应处理。
+
+## 9by 恢复点
+
+2026-12-20，`bee263b`。316549 验证 MPI 模式 3 的 18 组动态种群及 162 次分工。316550 与 9bo 的 36 组结果一致，316551 通过 453 项测试。均按当时空闲资源选 maggard，作业已结束。运行 `python3 -B rust/reports/9by/check.py` 核验[报告](reports/9by/README.md)。下一步 R01 可溶粒子在两条平行纤维之间解离和重新结合。

@@ -195,6 +195,16 @@ candidate that loses a partner before its turn is discarded. A deferred
 kernel is reevaluated only if its turn arrives. The profile reports
 `candidate_contacts` for this mode. See the [six model comparisons](../reports/9bo/README.md).
 
+Set `NERDSS_MPI_CONTACTS=3` with `--local-contacts` to rotate the
+population update among workers for point pairs with births or removals.
+Each step sends the current native snapshot to one worker. The worker
+selects removals and parents, places new particles, and returns the
+changes and advanced random stream. The other contact work follows mode 2.
+Models without population channels use mode 2 directly. The profile line
+`population_edits STEP OWNER BIRTHS DEATHS` uses absolute step numbers
+across restarts. This experimental option adds one scatter and collection
+per active step. See [9by](../reports/9by/README.md).
+
 With `NERDSS_MPI_PROFILE=1`, sum `isolated_contacts`, `reweighted_contacts`
 and `contact_batches` separately. For the 512-step case, 10,062 contacts
 use 512 rounds. The [9bc timings](../reports/567d38852001/README.md)
