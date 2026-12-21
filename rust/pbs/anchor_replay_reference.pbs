@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N groove-anchorref
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,expected}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+getconf GNU_LIBC_VERSION
+fixtures=rust/tests/fixtures
+templates=sample_inputs/clathrin_invitro_invivo/invitro
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} "$fixtures/anchor_turnover/model.inp" \
+    ':(glob)rust/tests/fixtures/long_anchor/*.rsdat' "$templates"/{IL,clat}.mol |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/anchor_replay_reference.pbs |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cp "$templates"/{IL,clat}.mol "$run/"
+sed -e "s/nItr = 4097/nItr = 80001/" -e "s/offRatekb = 0/offRatekb = 1000/g" "$fixtures/anchor_turnover/model.inp" >"$run/model.inp"
+cargo build --locked --offline -j2 --bin nerdss-rs
+cd "$run"
+for step in 37792 49258 39269 70465 51289 65640 75000 43391 44650 67266 67267 52558 69817 70743 71153 72929; do
+    "$CARGO_TARGET_DIR/debug/nerdss-rs" -f model.inp -r "source/$fixtures/long_anchor/$step.rsdat" \
+        --serial-neighbors --until "$step" --out "$step" >"$step.log" 2>&1
+    cp "$step/restart.rsdat" "expected/$step.rsdat"
+    echo "$step $(head -n 1 "$step/restart.rsdat")"
+done
+sha256sum expected/*.rsdat >reference.sha256
+(cd source; sha256sum --quiet -c "$run/manifest.sha256")
