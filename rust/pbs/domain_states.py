@@ -79,7 +79,7 @@ start reactions
         (folder/key).write_text(''.join(f'{item}\n' for item in items))
 
 
-def stream(seed, t, i, channel):
+def stream(seed, t, i, channel, index=0):
     mask = (1 << 64)-1
 
     def word(x):
@@ -88,7 +88,7 @@ def stream(seed, t, i, channel):
         z = ((z ^ (z >> 27))*0x94d049bb133111eb) & mask
         return v, z ^ (z >> 31)
     s = seed
-    for field in (t, i, 0, channel):
+    for field in (t, i, index, channel):
         s = word(s)[1] ^ field
     while True:
         s, v = word(s)
