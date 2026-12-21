@@ -4147,3 +4147,19 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/domain_coupled.pbs
 python3 -B rust/reports/9dr/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dr rust/pbs/archive_checks.pbs
 ```
+
+### Owner contacts
+
+[9ds](reports/9ds/README.md) checks proposals, signed observations,
+previous-channel histories and early continuations. For the earlier
+216 segments only, substitute driver d639a8a25558c3852ac67162688265987da734e1.
+
+```bash
+rev=841f6eda9237d28ffb16eff5c82433f93589d4fd
+driver=15cbbe2d74d39dac3a90a2ff08c9eda7b7903a91
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",CONTACT=1 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9ds/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ds rust/pbs/archive_checks.pbs
+```
+
+See [merging and joining signed observations](DOWNSTREAM.md#files-from-spatial-owners).

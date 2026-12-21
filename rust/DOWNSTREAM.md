@@ -37,7 +37,8 @@ run=DATA
 "$reader" xyz "$run/trajectory.xyz"
 ```
 
-- `counts` sums integer columns by row. Headers must agree. A requested label must occur exactly once. `histogram` combines identical compositions irrespective of type order. It sorts the resulting keys. Use `--composition A=1,B=2` for an exact match. A missing composition contributes zero.
+- `observables` sums signed observation columns by row. Use it for reversible contact changes and removal labels. It accepts the same `--column NAME` selections as `counts`.
+- `counts` sums nonnegative integer columns by row. Headers must agree. A requested label must occur exactly once. `histogram` combines identical compositions irrespective of type order. It sorts the resulting keys. Use `--composition A=1,B=2` for an exact match. A missing composition contributes zero.
 - `clusters` counts complexes containing a type, including monomers, and reports the largest copy count of that type in a single complex. Times are in seconds. All table inputs must be simultaneous observations with the same printed times and row count. Repeated times caused by decimal rounding stay separate. A repeated path or symlink to the same file is rejected. Do not combine a global table with its component ranks.
 - `xyz` reads the native trajectory with iteration headers and whitespace-padded coordinates. The CSV row number starts at zero within each frame. One particle can have several rows, and a row can change identity over time. Zero-particle frames have no coordinate rows. Coordinates stay centered.
 - `centers` reads the NERDSS MPI CIF layout, with one `RANK_ITER.cif` file per rank per frame. It verifies rank coverage, header identity, cell dimensions and unique particle IDs and emits coordinates in the original positive box convention. It orders iterations and IDs numerically. Omit `--id` for all centers. A particle contributes no row when absent. General CIF structures and other XYZ dialects are outside the supported input formats.
@@ -249,8 +250,18 @@ done
 "$reader" centers --ranks 2 last/PDB > last-centers.csv
 ```
 
-For labeled inputs, use `counts` with the `observables_time_*.dat` files
-in each segment. A single distinct label includes the initial sample.
+For labeled inputs, combine signed observations separately in each
+segment. A reverse change can give one rank a negative contribution,
+even with a positive total. See [#156](https://github.com/LifeWorks/GROOVE/issues/156).
+
+```bash
+for part in first last; do
+    "$reader" observables "$part"/DATA/observables_time_*.dat > "$part/observations.dat"
+done
+"$reader" join observables first/observations.dat last/observations.dat > observations.dat
+```
+
+A single distinct label includes the initial sample.
 Several labels omit step zero. A segment containing only that omitted
 step has a header but no observation to join. The rank owning a given
 particle may change. Always combine all ranks before joining segments.

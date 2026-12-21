@@ -351,7 +351,13 @@ Initialization uses the serial input and placement routines once on rank
 zero. The resulting groups are scattered. Each ordinary step evaluates
 the existing 3D encounter kernel on the lower-ID endpoint's owner. Each
 successful proposal has a random priority. Endpoints vote for the lowest
-priority, breaking ties by partner ID. Only mutual votes bind. A dimer's
+priority, breaking ties by partner ID. Only mutual votes produce a bond or a contact change.
+For a [state change on contact](../reports/9ds/README.md), both sites
+stay free and move to contact while conserving the pair's mass center.
+The target owner applies the new state. A conflict at either end
+cancels both moves and the state change, including across domains.
+The event contributes to proposals and signed observables, with no
+entry in the bond log. A dimer's
 owner samples release and moves retained dimers as rigid bodies. New
 bonds and released endpoints skip motion. Overlapping free sites retry
 motion up to ten times, then revert if needed. A conflicting release
@@ -385,9 +391,13 @@ segment. Give a fresh output directory and the original input. Omit seed
 and initial coordinates. Grid dimensions and worker counts may change.
 Each scheduled checkpoint and final frame writes shards, including
 empty partitions. Stateless models retain NRDS v1 and NRDM1. A model
-declaring site states uses NRDS v2 and NRDM2. Rank zero publishes the
-manifest last. Keep all
-shards with it. Ranks read distinct subsets, verify IDs and rebuild halos.
+declaring site states uses NRDS v2 and NRDM2 unless it includes a contact
+switch. Contact switches use v3 with signed cumulative counters. If a
+switch preserves a compatible encounter, the lower endpoint carries the
+previous rule for the next survival calculation. A second zero before
+the group size marks histories carrying one-based source rule indices.
+Zero in that field uses the current rule. Rank zero publishes the
+manifest last. Keep all shards with it. Ranks read distinct subsets, verify IDs and rebuild halos.
 
 ```bash
 nerdss-data domains --ranks 4 DIR > merged.tsv
@@ -399,7 +409,7 @@ or zero for a type with no state list. States travel with particles.
 Cumulative labels instead count events at their deciding rank, plus the
 serial initial value on rank zero. On resume each old shard contributes
 its counters once on the rank that reads it. Sum the simultaneous files
-to compare histories across layouts.
+with `nerdss-data observables` to compare histories across layouts.
 
 The merge command checks per-rank counts and reciprocal partner IDs,
 then orders by absolute step and particle ID. Continuation files include

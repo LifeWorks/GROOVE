@@ -173,7 +173,9 @@ including counters and changed-rank continuation. [9dq](reports/9dq/README.md)
 checks 132 equivalent state and type models with fixed site states.
 [9dr](reports/9dr/README.md) checks free and release-coupled changes
 alongside binding in 192 segments, including reversions and shared labels.
-Next, handle state changes on contact, signed counts and continuation.
+[9ds](reports/9ds/README.md) verifies 270 segments with state changes
+on contact, signed counts (#156) and early continuation. Keep the
+[P11 contact protocol](reports/9dt/protocol.md) frozen for the next runs.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 
