@@ -91,19 +91,27 @@ with (root_dir / "gui.tsv").open("w") as table:
         atoms = sum(line.startswith("ATOM") for line in result.splitlines())
         assert atoms == 24, atoms
         writer.writerow([case, 12, 10, atoms, "same"])
+        table = Path("full/transition_matrix_time.dat").read_text()
+        assert table.count("transition matrix for each mol type:") == 3
+        assert table.count("size of the cluster:") == 48
+        # Only the box has a completed reference run for these GUI settings.
+        if case != "box":
+            continue
         with open("cpp.log", "w") as log:
             subprocess.run([root_dir/"cpp", "-f", "parms.inp", "-s", "207"],
                            stdout=log, stderr=log, timeout=30, check=True)
         for name in ("transition_matrix_time.dat", "copy_numbers_time.dat", "trajectory.xyz"):
             rust = (Path("full")/name).read_text()
             cpp = (Path("DATA")/name).read_text()
+            # Issue #8. Verify the exact extra observation, including blank rows.
+            width = {"transition_matrix_time.dat": 53, "copy_numbers_time.dat": 1,
+                     "trajectory.xyz": 26}[name]
+            last = "".join(rust.splitlines(keepends=True)[-width:])
+            assert cpp == rust + last, name
             comparisons.append([case, name, len(rust.splitlines()), len(cpp.splitlines()),
-                                int(rust == cpp), int(rust.split() == cpp.split())])
-            if name == "transition_matrix_time.dat":
-                assert rust.count("transition matrix for each mol type:") == 3
-                assert rust.count("size of the cluster:") == 48
+                                width, int(cpp[:-len(last)] == rust)])
 
 with (root_dir/"comparison.tsv").open("w") as table:
     writer = csv.writer(table, delimiter="\t", lineterminator="\n")
-    writer.writerow(["case", "file", "rust_lines", "cpp_lines", "bytes_equal", "tokens_equal"])
+    writer.writerow(["case", "file", "rust_lines", "cpp_lines", "duplicate_rows", "identical_before_repeat"])
     writer.writerows(comparisons)
