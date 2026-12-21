@@ -199,8 +199,10 @@ selective removal. Preserve the missing-ID diagnostics (#163) and
 the nine slot-order differences under #164. [9ef](reports/9ef/README.md)
 checks 64 compartment cases and 192 continuations (#165–168). Keep
 the standard and diagnostic references separate. [9eg](reports/9eg/README.md)
-adds mixed-width rigid bodies with switches in two batches (#169). Next
-verify selection and release with multiple rates for one product. Retain the
+adds mixed-width rigid bodies with switches in two batches (#169).
+[9eh](reports/9eh/README.md) verifies 80 conditional rate cases and
+eight rejections (#170). Next follow surviving contacts after a join
+in a sphere or a group with different site counts (#171). Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

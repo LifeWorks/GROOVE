@@ -4367,3 +4367,16 @@ done
 python3 -B rust/reports/9eg/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eg rust/pbs/archive_checks.pbs
 ```
+
+### Conditional rigid product rates
+
+The [shared rates](reports/9eh/README.md) use the 316507 reference
+without a diagnostic patch. A result of `reject` applies to the eight
+cases above the allowed relative difference.
+
+```bash
+rev=594013f2484185b89ada6b444f5db05030d4f72a
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=wide_rates rust/pbs/site_switch.pbs
+python3 -B rust/reports/9eh/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eh rust/pbs/archive_checks.pbs
+```
