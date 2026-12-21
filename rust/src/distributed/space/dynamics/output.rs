@@ -178,8 +178,15 @@ impl<'a> RankOutput<'a> {
         }
         if let Some((counts, hist)) = &mut self.tables {
             write!(counts, "{time}")?;
-            for n in free.iter().flatten().chain(&products) {
+            for n in free.iter().flatten() {
                 write!(counts, ",{n}")?;
+            }
+            if let Some(rules) = run.rules {
+                for (rule, n) in rules.0.entries.iter().zip(&products) {
+                    if rule.state_product.is_none() {
+                        write!(counts, ",{n}")?;
+                    }
+                }
             }
             writeln!(counts)?;
             writeln!(hist, "Time (s): {time}")?;

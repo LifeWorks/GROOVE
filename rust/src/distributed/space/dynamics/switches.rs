@@ -1,16 +1,20 @@
 //! Decisions use absolute keys. A ghost only needs the same eligibility
 //! bit as its owner, and never commits a change or publishes a counter.
-use super::{Domain, Group, Reaction, Reactions, Result, Stream};
+use super::{
+    send, spatial, take, Domain, Exchange, Group, Mail, Model, Reaction, Reactions, Result, Site,
+    Stream,
+};
 use crate::{
     reaction::{Coupling, ReleaseAction},
     simulation::population::{apply_delta, Observations},
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy)]
 struct Switch<'a> {
     target: usize,
     label: Option<&'a str>,
+    delta: i64,
 }
 
 impl<'a> Switch<'a> {
@@ -21,12 +25,54 @@ impl<'a> Switch<'a> {
         Ok(Self {
             target,
             label: change.observable.as_deref(),
+            delta: 1,
         })
     }
 }
 
 #[derive(Default)]
-pub(super) struct Switches<'a>(BTreeMap<u64, Switch<'a>>);
+pub(super) struct Switches<'a> {
+    edits: BTreeMap<u64, Switch<'a>>,
+    contacts: BTreeMap<u64, Contact>,
+}
+
+struct Contact {
+    peer: u64,
+    rank: usize,
+    source: usize,
+}
+
+// A participant in an accepted pair cannot carry survival from any
+// third point. Notify the same neighbors as the pre-move halo.
+pub(super) fn retire(
+    d: &mut Domain,
+    team: &mut dyn Exchange,
+    accepted: &BTreeMap<u64, u64>,
+) -> Result<()> {
+    let mut occupied = BTreeSet::new();
+    let mut mail = Mail::new();
+    for &id in accepted.keys() {
+        occupied.insert(id);
+        d.grid.visit(d.sites[&id].point.position, d.radius, |dst| {
+            if dst != d.rank {
+                send(&mut mail, dst, &[id]);
+            }
+        });
+    }
+    for (_, packet) in team.neighbors(mail.into_iter().collect())? {
+        let mut data = &packet[..];
+        while !data.is_empty() {
+            occupied.insert(take(&mut data)?);
+        }
+    }
+    for (id, g) in &mut d.owned {
+        g.history.retain(|peer, _| match accepted.get(id) {
+            Some(chosen) => chosen == peer,
+            None => !occupied.contains(peer),
+        });
+    }
+    Ok(())
+}
 
 impl<'a> Switches<'a> {
     pub(super) fn select(
@@ -49,7 +95,7 @@ impl<'a> Switches<'a> {
                     .as_ref()
                     .ok_or("missing free state rule")?;
                 if Stream::new(seed, step, id, 0, 3).uniform() < change.free_probability {
-                    self.0.insert(id, Switch::new(change)?);
+                    self.edits.insert(id, Switch::new(change)?);
                 }
             }
         }
@@ -75,31 +121,138 @@ impl<'a> Switches<'a> {
             let index = (0..2)
                 .find(|&i| g.key(i) == key)
                 .ok_or("missing state change source")?;
-            self.0.insert(g.members[index].id, Switch::new(change)?);
+            self.edits.insert(g.members[index].id, Switch::new(change)?);
         }
         Ok(())
     }
 
     pub(super) fn selected(&self, id: u64) -> bool {
-        self.0.contains_key(&id)
+        self.edits.contains_key(&id)
     }
 
     pub(super) fn apply(&self, free: &mut Group) {
-        if let Some(change) = self.0.get(&free.id()) {
+        if let Some(change) = self.edits.get(&free.id()) {
             free.states[0] = change.target;
         }
     }
 
-    pub(super) fn commit(self, domain: &Domain, counters: &mut Observations) -> Result<()> {
+    pub(super) fn contact(
+        &mut self,
+        model: &Model,
+        rules: Reactions<'a>,
+        g: &Group,
+        other: Site,
+        rule: Reaction,
+    ) -> Result<Group> {
+        let entry = &rules.0.entries[rule.index];
+        let product = entry.state_product.ok_or("missing contact product")?;
+        let mut trial = g.clone();
+        let a = &mut trial.members[0];
+        let b = other.point;
+        let r = spatial::distance(a.position, b.position);
+        let ma = model.templates[a.kind].mass;
+        let mb = model.templates[b.kind].mass;
+        let shift = (r - rule.kernel.radius()) / r;
+        for axis in 0..3 {
+            let delta = (b.position[axis] - a.position[axis]) * shift;
+            a.position[axis] += delta * (mb / (ma + mb));
+        }
+        self.contacts.insert(
+            a.id,
+            Contact {
+                peer: b.id,
+                rank: other.rank,
+                source: rule.index,
+            },
+        );
+        if a.kind == product.kind {
+            self.edits.insert(
+                a.id,
+                Switch {
+                    target: product.state.ok_or("missing contact target state")?,
+                    label: entry.observable.as_deref(),
+                    delta: if entry.reverse_switch { -1 } else { 1 },
+                },
+            );
+            self.apply(&mut trial);
+        }
+        Ok(trial)
+    }
+
+    pub(super) fn touched(&self, id: u64) -> bool {
+        self.contacts.contains_key(&id)
+    }
+
+    // Neither endpoint migrates before resolution. Mutual choices are
+    // disjoint, so one exchange suffices to undo a pair across ranks.
+    pub(super) fn cancel_contacts(
+        &self,
+        team: &mut dyn Exchange,
+        conflicts: &mut BTreeSet<u64>,
+    ) -> Result<()> {
+        let mut more = Vec::new();
+        let mut mail = Mail::new();
+        for id in conflicts.iter() {
+            if let Some(c) = self.contacts.get(id) {
+                if c.rank == team.rank() {
+                    more.push(c.peer);
+                } else {
+                    send(&mut mail, c.rank, &[c.peer]);
+                }
+            }
+        }
+        for (_, packet) in team.neighbors(mail.into_iter().collect())? {
+            let mut data = &packet[..];
+            while !data.is_empty() {
+                more.push(take(&mut data)?);
+            }
+        }
+        conflicts.extend(more);
+        Ok(())
+    }
+
+    pub(super) fn commit(
+        self,
+        domain: &mut Domain,
+        rules: Reactions<'a>,
+        counters: &mut Observations,
+    ) -> Result<()> {
+        // The lower-ID owner stored the encounter before selection. At
+        // convergence the halo contains the actual state of both sites.
+        for (&id, c) in &self.contacts {
+            if id > c.peer {
+                continue;
+            }
+            let g = domain
+                .owned
+                .get_mut(&id)
+                .ok_or("missing contact participant")?;
+            let other = domain.sites.get(&c.peer).ok_or("missing contact partner")?;
+            let a = g.key(0);
+            let old = &rules.0.entries[c.source].kernel;
+            let next = rules.get(a, other.key());
+            let prior = g
+                .history
+                .get_mut(&c.peer)
+                .ok_or("missing contact history")?;
+            if let Some(rule) = next.filter(|r| r.kernel.radius() == old.radius()) {
+                if old.weighted(prior.distance, prior.weight)?.probability() < 1. {
+                    prior.peer_state = other.state;
+                    prior.source = (rule.index != c.source).then_some(c.source);
+                    continue;
+                }
+            }
+            g.history.remove(&c.peer);
+        }
         // Before migration a successful edit is still a singleton on its
         // original owner. A restored dimer and a canceled switch contribute zero.
-        for (id, change) in self.0 {
+        for (id, change) in self.edits {
             let Some(group) = domain.owned.get(&id) else {
                 continue;
             };
             if group.members.len() == 1 && group.state(0) == change.target {
                 if let Some(label) = change.label {
-                    apply_delta(counters, label, 1)?;
+                    apply_delta(counters, label, change.delta)?;
                 }
             }
         }

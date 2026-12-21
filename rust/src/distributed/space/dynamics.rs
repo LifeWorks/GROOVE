@@ -114,6 +114,42 @@ impl Reactions<'_> {
             return None;
         }
         self.get(g.key(0), g.key(1))
+            .filter(|r| self.0.entries[r.index].state_product.is_none())
+    }
+
+    fn prior(
+        self,
+        a: SiteKey,
+        b: SiteKey,
+        rule: Reaction,
+        previous: Previous,
+    ) -> Result<crate::Encounter> {
+        let Some(index) = previous.source else {
+            return rule.kernel.weighted(previous.distance, previous.weight);
+        };
+        let entry = self
+            .0
+            .entries
+            .get(index)
+            .ok_or("missing previous contact channel")?;
+        let product = entry
+            .state_product
+            .ok_or("unexpected previous bond channel")?;
+        let (changed, partner) = if a.0 == product.kind { (a, b) } else { (b, a) };
+        if changed
+            != (
+                product.kind,
+                product.state.ok_or("missing contact product")?,
+            )
+            || !entry
+                .reactants
+                .iter()
+                .any(|p| p.kind != product.kind && (p.kind, p.state.unwrap_or(0)) == partner)
+            || entry.kernel.radius() != rule.kernel.radius()
+        {
+            return Err("incompatible previous contact channel".into());
+        }
+        entry.kernel.weighted(previous.distance, previous.weight)
     }
 }
 
@@ -150,6 +186,14 @@ impl<'a> Dynamics<'a> {
             .any(|t| !t.sites[0].states.is_empty())
     }
 
+    fn initial_counts(model: &Model) -> crate::simulation::population::Observations {
+        let mut counts = model.initial_switches();
+        for name in model.initial_contacts().into_keys() {
+            counts.entry(name).or_default();
+        }
+        counts
+    }
+
     fn validate(model: &'a Model) -> Result<Option<Reactions<'a>>> {
         if model.sphere_radius().is_some()
             || model.compartment.is_some()
@@ -184,13 +228,12 @@ impl<'a> Dynamics<'a> {
         }
         if rules.population.active()
             || rules.entries.iter().any(|entry| {
-                entry.state_product.is_some()
-                    || entry.coupling.as_ref().is_some_and(|change| {
-                        matches!(change.action, crate::reaction::ReleaseAction::Remove)
-                    })
+                entry.coupling.as_ref().is_some_and(|change| {
+                    matches!(change.action, crate::reaction::ReleaseAction::Remove)
+                })
             })
         {
-            return Err("distributed mode requires fixed-count reversible point rules".into());
+            return Err("distributed mode requires fixed-count point rules".into());
         }
         if !rules
             .entries
@@ -216,7 +259,7 @@ impl<'a> Dynamics<'a> {
             return Err("grid product differs from team size".into());
         }
         let stateful = Self::tracks_states(model);
-        let mut switches = model.initial_switches();
+        let mut switches = Self::initial_counts(model);
         // A shared baseline contributes once, regardless of initial placement.
         if team.rank() != 0 {
             switches.values_mut().for_each(|c| *c = 0);
@@ -296,9 +339,12 @@ impl<'a> Dynamics<'a> {
                 .history
                 .get(&b)
                 .filter(|prior| prior.peer_state == right.state)
-                .map(|prior| rule.kernel.weighted(prior.distance, prior.weight))
+                .map(|prior| rules.prior(left.key(), right.key(), rule, *prior))
                 .transpose()?;
-            let Some(event) = rule.kernel.encounter(c.distance, old)? else {
+            let Some(event) = rules.0.entries[rule.index]
+                .kernel
+                .selection_encounter(c.distance, old)?
+            else {
                 continue;
             };
             next.entry(a).or_insert_with(BTreeMap::new).insert(
@@ -307,6 +353,7 @@ impl<'a> Dynamics<'a> {
                     distance: event.distance(),
                     weight: event.weight(),
                     peer_state: right.state,
+                    source: None,
                 },
             );
             let mut stream = Stream::new(self.seed, self.step, a, b, 0);
@@ -357,6 +404,9 @@ impl<'a> Dynamics<'a> {
                     accepted.insert(to, from);
                 }
             }
+        }
+        if rules.0.contact_switches() {
+            switches::retire(d, team, &accepted)?;
         }
         Ok(accepted)
     }
@@ -443,6 +493,9 @@ impl<'a> Dynamics<'a> {
             {
                 return Ok(());
             }
+            if rules.0.contact_switches() {
+                switches.cancel_contacts(team, &mut conflicts)?;
+            }
             for id in conflicts {
                 if let Some(&key) = splits.get(&id) {
                     let g = &original[&key];
@@ -453,7 +506,7 @@ impl<'a> Dynamics<'a> {
                     restored.insert(key);
                 } else if !restored.contains(&id) {
                     let mut g = original.get(&id).ok_or("missing proposal owner")?.clone();
-                    if retry <= 10 && !switches.selected(id) {
+                    if retry <= 10 && !switches.selected(id) && !switches.touched(id) {
                         Self::diffuse(self.model, self.seed, self.step, &mut g, retry as u64)?;
                     } else {
                         restored.insert(id);
@@ -501,11 +554,14 @@ impl<'a> Dynamics<'a> {
                     continue;
                 }
                 if let Some(&peer) = votes.get(&id) {
-                    if peer > id {
-                        let other = d.sites[&peer];
-                        let rule = rules
-                            .get(g.key(0), other.key())
-                            .ok_or("missing distributed pair rule")?;
+                    let other = d.sites[&peer];
+                    let rule = rules
+                        .get(g.key(0), other.key())
+                        .ok_or("missing distributed pair rule")?;
+                    if rules.0.entries[rule.index].state_product.is_some() {
+                        let moved = switches.contact(self.model, rules, g, other, rule)?;
+                        d.owned.insert(id, moved);
+                    } else if peer > id {
                         let mut joined = Self::bind(
                             self.model,
                             g.members[0],
@@ -577,12 +633,12 @@ impl<'a> Dynamics<'a> {
         }
         if let Some(rules) = self.rules {
             self.resolve(team, rules, &original, &mut splits, &switches)?;
-            switches.commit(&self.domain, &mut self.switches)?;
+            switches.commit(&mut self.domain, rules, &mut self.switches)?;
             // After conflict resolution only committed splits remain. The lower
             // endpoint owns each new dimer until the next migration.
             if let Some(log) = log {
                 for (&id, &peer) in &votes {
-                    if id < peer {
+                    if id < peer && self.domain.owned[&id].members.len() == 2 {
                         log.push(rules.change(Action::Bond, &self.domain.owned[&id])?);
                     }
                 }

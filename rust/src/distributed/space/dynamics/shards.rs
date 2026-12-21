@@ -20,6 +20,16 @@ fn publish(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
         .map_err(|e| format!("{}: {e}", dest.display()))
 }
 impl<'a> Dynamics<'a> {
+    fn shard_version(stateful: bool, rules: Option<Reactions<'_>>) -> u8 {
+        if rules.is_some_and(|r| r.0.contact_switches()) {
+            3
+        } else if stateful {
+            2
+        } else {
+            1
+        }
+    }
+
     pub fn save(&self, team: &mut dyn Exchange, dir: &Path) -> Result<()> {
         if team.rank() != self.domain.rank
             || team.size() != self.domain.grid.ranks
@@ -28,7 +38,7 @@ impl<'a> Dynamics<'a> {
             return Err("checkpoint requires a current domain".into());
         }
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-        let version = if self.stateful { 2 } else { 1 };
+        let version = Self::shard_version(self.stateful, self.rules);
         let mut data = b"NRDS".to_vec();
         data.push(version);
         for value in [
@@ -84,10 +94,11 @@ impl<'a> Dynamics<'a> {
         let dir = path.parent().ok_or("missing checkpoint directory")?;
         let mut fields = text.split_whitespace();
         let stateful = Self::tracks_states(model);
-        let manifest = if stateful { "NRDM2" } else { "NRDM1" };
-        let mut switches = model.initial_switches();
+        let version = Self::shard_version(stateful, rules);
+        let manifest = format!("NRDM{version}");
+        let mut switches = Self::initial_counts(model);
         switches.values_mut().for_each(|c| *c = 0);
-        if fields.next() != Some(manifest) {
+        if fields.next() != Some(manifest.as_str()) {
             return Err("expected distributed checkpoint manifest".into());
         }
         let mut field = || {
@@ -133,7 +144,7 @@ impl<'a> Dynamics<'a> {
                 return Err("shard differs from manifest".into());
             }
             let mut data = bytes
-                .strip_prefix(if stateful { b"NRDS\x02" } else { b"NRDS\x01" })
+                .strip_prefix(&[b'N', b'R', b'D', b'S', version])
                 .ok_or("invalid domain shard")?;
             for expected in [
                 fingerprint,
@@ -153,7 +164,12 @@ impl<'a> Dynamics<'a> {
                 // Each previous shard is read once. Keep the contribution
                 // on its reader when ranks change. Future edits add locally.
                 for value in switches.values_mut() {
-                    let count = i64::try_from(take(&mut data)?).map_err(|_| "bad state counter")?;
+                    let bits = take(&mut data)?;
+                    let count = if version == 3 {
+                        bits as i64
+                    } else {
+                        i64::try_from(bits).map_err(|_| "bad state counter")?
+                    };
                     *value = value.checked_add(count).ok_or("bad state counter sum")?;
                 }
             }
@@ -194,11 +210,11 @@ impl<'a> Dynamics<'a> {
                     if peer >= population {
                         return Err("invalid encounter partner".into());
                     }
-                    rules
-                        .and_then(|rules| rules.get(g.key(0), (kind(peer), prior.peer_state)))
-                        .ok_or("unexpected encounter")?
-                        .kernel
-                        .weighted(prior.distance, prior.weight)?;
+                    let rules = rules.ok_or("unexpected encounter")?;
+                    let a = g.key(0);
+                    let b = (kind(peer), prior.peer_state);
+                    let rule = rules.get(a, b).ok_or("unexpected encounter")?;
+                    rules.prior(a, b, rule, *prior)?;
                 }
                 let owner = grid.owner(g.anchor());
                 if owner == team.rank() {

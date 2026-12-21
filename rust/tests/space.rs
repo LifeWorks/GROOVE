@@ -609,8 +609,12 @@ fn state_table(dir: &common::Temp, name: &str, n: usize, table: &str) -> String 
     if matches!(table, "domains" | "changes") {
         cmd.args([table, "--ranks", &n.to_string(), name]);
     } else {
-        cmd.arg("counts")
-            .args((0..n).map(|i| format!("{name}/DATA/{table}_time_{i}.dat")));
+        cmd.arg(if table == "observables" {
+            "observables"
+        } else {
+            "counts"
+        })
+        .args((0..n).map(|i| format!("{name}/DATA/{table}_time_{i}.dat")));
     }
     let result = cmd.output().unwrap();
     assert!(
@@ -807,4 +811,75 @@ fn free_and_release_coupled_switches_only_count_committed_changes() {
             assert!(poses.ends_with(resumed.split_once('\n').unwrap().1));
         }
     }
+}
+
+fn spatial_contact(initial: char, expression: &str) -> common::Temp {
+    use std::fs;
+    let dir = spatial_state_pair();
+    fs::copy("tests/fixtures/point_types/B.mol", dir.0.join("B.mol")).unwrap();
+    dir.replace("A.mol", "Name = A", "Name = A\nmass=2");
+    dir.replace("B.mol", "Name = B", "Name = B\nmass=1");
+    dir.replace(
+        "short.inp",
+        "A:1(x~L),1(x~H)",
+        &format!("A:1(x~{initial})\nB:1"),
+    );
+    dir.replace("short.inp","A(x~H) + A(x~L) <-> A(x~H!1).A(x~L!1)\nonRate3Dka=1e7\noffRatekb=1e10\nsigma=1\nobserveLabel=pair", expression);
+    dir.replace("start.txt", "COM    A     2", "COM    B     2");
+    dir
+}
+
+#[test]
+fn contact_directions_and_signed_history_resume_on_different_owners() {
+    for initial in ['H', 'L'] {
+        let dir = spatial_contact(initial, "B(x) + A(x~L) <-> B(x) + A(x~H)\nonRate3Dka=988.19\noffRatekb=700\nsigma=1\nobserveLabel=net");
+        run_states(&dir, 4, "four", None);
+        run_states(&dir, 1, "one", None);
+        run_states(&dir, 2, "last", Some("four/restart-1/manifest"));
+        let obs = state_table(&dir, "four", 4, "observables");
+        let delta = if initial == 'H' { -1 } else { 1 };
+        assert!(
+            obs.starts_with(&format!("Time (s),net\n0,0\n1e-07,{delta}\n")),
+            "{obs}"
+        );
+        let counts = state_table(&dir, "four", 4, "copy_numbers");
+        assert!(counts.starts_with("Time (s),A(x~L),A(x~H),B(x)\n"));
+        for (row, total) in counts.lines().skip(1).zip(obs.lines().skip(1)) {
+            let n = total.split_once(',').unwrap().1.parse::<i64>().unwrap();
+            let high = n + i64::from(initial == 'H');
+            assert_eq!(
+                row.split_once(',').unwrap().1,
+                format!("{},{high},1", 1 - high)
+            );
+        }
+        assert!(state_table(&dir, "four", 4, "changes").is_empty());
+        assert!(
+            std::fs::read_to_string(dir.0.join("four/restart-1/manifest"))
+                .unwrap()
+                .starts_with("NRDM3 ")
+        );
+        for name in ["domains", "observables", "copy_numbers"] {
+            let full = state_table(&dir, "four", 4, name);
+            assert_eq!(full, state_table(&dir, "one", 1, name));
+            let last = state_table(&dir, "last", 2, name);
+            assert!(full.ends_with(last.split_once('\n').unwrap().1));
+        }
+    }
+}
+
+#[test]
+fn contact_conflict_restores_both_positions_and_discards_the_label() {
+    let dir=spatial_contact('L',"A(x~L) + B(x) -> A(x~H) + B(x)\nonRate3Dka=1e6\nsigma=1\nobserveLabel=net\nA(x~H) + B(x) <-> A(x~H!1).B(x!1)\nonRate3Dka=1e5\noffRatekb=0\nsigma=2");
+    dir.replace("start.txt", "0.500", "0.505");
+    run_states(&dir, 4, "four", None);
+    let obs = state_table(&dir, "four", 4, "observables");
+    let positions = state_table(&dir, "four", 4, "domains");
+    let rows: Vec<_> = positions
+        .lines()
+        .skip(1)
+        .map(|r| r.split_once('\t').unwrap().1)
+        .collect();
+    assert_eq!(rows[..2], rows[2..4], "{positions}");
+    assert!(obs.starts_with("Time (s),net\n0,0\n1e-07,0\n"));
+    assert!(state_table(&dir, "four", 4, "changes").is_empty());
 }

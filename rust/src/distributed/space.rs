@@ -88,6 +88,8 @@ struct Previous {
     weight: f64,
     // A past partner may have left the halo before checkpointing.
     peer_state: usize,
+    // After a contact transition, use the previous channel for survival.
+    source: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -156,8 +158,13 @@ impl Group {
     fn pack(&self, out: &mut Vec<u8>) {
         // A group always contains at least one point. A zero prefix
         // introduces a stateful group on the wire and in v2 shards.
+        let sourced = self.history.values().any(|p| p.source.is_some());
         if !self.states.is_empty() {
             put(out, 0);
+            if sourced {
+                // A second zero marks histories with a source rule in v3.
+                put(out, 0);
+            }
         }
         put(out, self.members.len() as u64);
         for (i, p) in self.members.iter().enumerate() {
@@ -173,12 +180,17 @@ impl Group {
             put(out, prior.weight.to_bits());
             if !self.states.is_empty() {
                 put(out, prior.peer_state as u64);
+                if sourced {
+                    put(out, prior.source.map_or(0, |index| index as u64 + 1));
+                }
             }
         }
     }
     fn unpack(data: &mut &[u8]) -> Result<Self> {
         let tag = take(data)?;
         let n = if tag == 0 { take(data)? } else { tag };
+        let sourced = n == 0;
+        let n = if sourced { take(data)? } else { n };
         let mut members = Vec::new();
         let mut states = Vec::new();
         for _ in 0..n {
@@ -199,6 +211,11 @@ impl Group {
                 distance: values[0],
                 weight: values[1],
                 peer_state: if tag == 0 { take(data)? as usize } else { 0 },
+                source: if sourced {
+                    (take(data)? as usize).checked_sub(1)
+                } else {
+                    None
+                },
             };
             if peer <= group.id()
                 || !values.iter().all(|v| v.is_finite() && *v > 0.)
