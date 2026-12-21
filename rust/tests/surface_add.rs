@@ -404,3 +404,40 @@ fn serial_surface_prefixes_retain_addition_step_and_mode() {
         }
     }
 }
+
+#[test]
+fn spherical_dummy_can_retain_its_pre_projection_center_after_capture() {
+    let (tmp, _) = prepare(true);
+    let data = PathBuf::from("tests/fixtures/surface_add");
+    fs::copy(data.join("held.inp"), tmp.input()).unwrap();
+    let model = Model::load(tmp.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let original = data.join("held3.bin");
+    let mut imported =
+        Simulation::import_cpp_with_rng(&model, &original, data.join("rng3.bin")).unwrap();
+    assert_eq!(imported.surface_bound(), 1);
+    let mut fresh = Simulation::new(&model, 17).unwrap();
+    for (name, sim) in [("original", &mut imported), ("fresh", &mut fresh)] {
+        sim.run_to(10, tmp.0.join(name)).unwrap();
+    }
+    for name in ["rng_state", "final_coords.xyz"] {
+        assert_eq!(
+            fs::read(tmp.0.join("original").join(name)).unwrap(),
+            fs::read(tmp.0.join("fresh").join(name)).unwrap()
+        );
+    }
+    let text = fs::read_to_string(original).unwrap();
+    let center = "24.20442485032419810409 -61.07153244445427020537 21.10450932072356522440";
+    assert_eq!(text.matches(center).count(), 1);
+    for wrong in [
+        "24.21 -61.07153244445427020537 21.10450932072356522440",
+        "0 0 0",
+        "12.102212425162099 -30.535766222227135 10.552254660361783",
+    ] {
+        let path = tmp.0.join("invalid");
+        fs::write(&path, text.replace(center, wrong)).unwrap();
+        assert!(Simulation::import_cpp(&model, path, 17).is_err());
+    }
+}

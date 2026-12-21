@@ -837,6 +837,29 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
     Ok(center)
 }
 
+// On the first spherical propagation a captured dummy starts outside
+// the wall at R + sigma + arm. The molecular projection can restore R
+// while the component keeps its reflected center on the same ray (#178).
+fn carrier_center_matches(sim: &Simulation<'_>, center: [f64; 3], group: [f64; 3]) -> bool {
+    if distance(group, center) <= 1e-8 {
+        return true;
+    }
+    let model = sim.model;
+    let Some(radius) = model.sphere_radius() else {
+        return false;
+    };
+    if !model.rod_assembly() || sim.iteration == 0 || sim.association_count() == 0 {
+        return false;
+    }
+    let arm = crate::sphere::length(model.templates[0].sites[0].offset);
+    let sigma = model.assembly.as_ref().unwrap().radius;
+    let r = crate::sphere::length(group);
+    (crate::sphere::length(center) - radius).abs() <= 1e-8
+        && r > 0.
+        && (radius - sigma - arm - 1e-8..=radius - 1e-4 + 1e-8).contains(&r)
+        && distance(center, group.map(|v| v * radius / r)) <= 1e-8
+}
+
 fn groups(
     mut rows: Rows<'_>,
     sim: &mut Simulation<'_>,
@@ -856,7 +879,7 @@ fn groups(
             // Even a single particle can lose a few ulps of the box coordinate.
             || (finite(r)? - t.serial_radius()).abs() > 1e-10
             || !close(finite(m)?, t.mass)
-            || distance(rows.vector()?, center) > 1e-8
+            || !carrier_center_matches(sim, center, rows.vector()?)
             || rows
                 .vector()?
                 .into_iter()

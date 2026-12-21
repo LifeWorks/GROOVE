@@ -72,12 +72,16 @@ def check(boundary,case,copies,seed):
         if end is not None:
             args.extend(["--until",str(end),"--export-cpp"])
         run(d,name,[*args,*state])
-    def returned(label,cut,control,step):
+    def returned(label,cut,control,step,reader=cpp):
         folder = d/label
         folder.mkdir()
-        for name in ("restart.dat","rng_state"):
-            shutil.copy(d/cut/name,folder)
-        run(folder,"return",[ref,"-r","restart.dat","-s",str(seed)])
+        if cut=="fresh":
+            shutil.copy(d/cut/f"RESTARTS/restart{step}.dat",folder/"restart.dat")
+            shutil.copy(d/cut/f"RESTARTS/rng_state{step}",folder/"rng_state")
+        else:
+            for name in ("restart.dat","rng_state"):
+                shutil.copy(d/cut/name,folder)
+        run(folder,"return",[reader,"-r","restart.dat","-s",str(seed)])
         return compare(d/control,folder,step,sites,copies,True)
     def imported(name,n,source,want,step,reuse=False):
         solve(name,n,source,None,reuse)
@@ -119,19 +123,26 @@ def check(boundary,case,copies,seed):
     imported("full_in",-1,serial("fresh/",3),"full",3)
     solve("merged_cut",-1,args,3)
     merged = returned("merged","merged_cut","full",3)
-    return [9,first,later,merged,digest("direct"),digest("late"),digest("full")]
+    # The historical sphere reader redraws the initial carrier proposal (#9).
+    # Pair its self-reload with the fixed reader on exactly the same files.
+    current = returned("self","fresh","full",3)
+    old = old_back = "-"
+    if boundary=="sphere":
+        old = returned("old","fresh","full",3,ref)
+        old_back = returned("old_back","merged_cut","full",3,ref)
+    return [9,first,later,merged,current,old,old_back,digest("direct"),digest("late"),digest("full")]
 
 
 if __name__=="__main__":
     with (root/"surface_exchange.tsv").open("w") as out:
         w = csv.writer(out,delimiter="\t",lineterminator="\n")
-        w.writerow("boundary case copies seed imports immediate later merged direct_sha late_sha full_sha".split())
+        w.writerow("boundary case copies seed imports immediate later merged current old old_back direct_sha late_sha full_sha".split())
         ok = 0
         for boundary,(case,copies),seed in product(("box","sphere"),(("held",1),("free",8),("tips",1)),(123,17,1,832)):
             key = boundary,case,copies,seed
             row = check(*key)
             w.writerow([*key,*row])
-            print(*key,*row[:4])
+            print(*key,*row[:7])
             out.flush()
-            ok += row[1:4]==["ok"]*3
+            ok += row[1:5]==["ok"]*4 and row[5]==row[6]
         assert ok==24,ok
