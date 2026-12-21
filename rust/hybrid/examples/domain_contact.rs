@@ -106,6 +106,9 @@ fn experiment(team: &mut dyn Exchange) -> Result<()> {
     for name in ["L", "H", "Bond"] {
         let file = input.join(format!("{name}.inp"));
         let serial = Model::load(&file)?;
+        if serial.last_iteration() != 10 {
+            return Err(format!("{name} requires ten updates starting at zero"));
+        }
         let mut distributed = Model::load(&file)?;
         if team.size() == 2 {
             distributed = distributed.with_workers(nerdss_rs_rayon::Pool::configured()?);

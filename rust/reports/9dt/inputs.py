@@ -12,7 +12,7 @@ ATOM      2 COM    B     2       0.500   0.000   0.000
 ''')
 for name in ('L','H','Bond'):
     text = f'''start parameters
-nItr=10
+nItr=11
 timeStep=0.1
 timeWrite=1
 trajWrite=1
