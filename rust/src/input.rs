@@ -919,7 +919,16 @@ impl Model {
 
     fn change_body_rates(self, rows: &mut [Reaction], extra: Document, raw: &str) -> Result<Self> {
         Self::replace_rates(rows, extra.reactions)?;
-        let (rules, assembly) = if self.rod_assembly() {
+        let (rules, assembly, implicit) = if self.implicit.is_some() {
+            let surface = crate::implicit::Surface::compile(
+                &self.templates,
+                rows.to_vec(),
+                self.dt,
+                self.size,
+                self.radius.is_some(),
+            )?;
+            (Rules::default(), None, Some(surface))
+        } else if self.rod_assembly() {
             let compiled = crate::site_rules::Assembly::localization(
                 rows.to_vec(),
                 &self.templates,
@@ -927,9 +936,10 @@ impl Model {
                 self.size,
                 self.radius.is_some(),
             )?;
-            (Rules::default(), compiled)
+            (Rules::default(), Some(compiled), None)
         } else {
-            self.updated_bulk_bodies(rows)?
+            let (rules, assembly) = self.updated_bulk_bodies(rows)?;
+            (rules, Some(assembly), None)
         };
         let mut bytes = b"nerdss-body-rates-v1".to_vec();
         bytes.extend_from_slice(&self.fingerprint.to_le_bytes());
@@ -937,7 +947,8 @@ impl Model {
         let n = self.n;
         let templates = self.templates.clone();
         let transition_write = self.transition_write;
-        let mut model = Self::extended(self, n, templates, rules, Some(assembly), checksum(&bytes));
+        let mut model = Self::extended(self, n, templates, rules, assembly, checksum(&bytes));
+        model.implicit = implicit;
         model.transition_write = transition_write;
         if extra.parameters.is_empty() {
             Ok(model)
@@ -1028,7 +1039,10 @@ impl Model {
                 }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
-            } else if model.fixed_bulk_assembly() || model.rod_assembly() {
+            } else if model.fixed_bulk_assembly()
+                || model.rod_assembly()
+                || model.implicit.is_some()
+            {
                 model.change_body_rates(&mut rows, extra, &raw)?
             } else {
                 model.change_pair_rates(&mut rows, extra, &raw)?

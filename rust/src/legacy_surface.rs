@@ -259,8 +259,16 @@ pub(super) fn import<'a, 'b>(
     let species = model.serial_species_count() + 1;
     let [carrier, capacity, states, free, proteins, area] =
         Rows(parameter("membrane")?.lines()).fields()?;
-    let [enabled, flat, boxed, sphere, r, compartment, cr] =
-        Rows(parameter("implicitLipidsParams")?.lines()).fields()?;
+    let mut geometry = parameter("implicitLipidsParams")?;
+    if let Some((fields, marker)) = geometry.split_once(" BR1 ") {
+        let [writer, source] = Rows(marker.lines()).fields()?;
+        if model.before_add.is_none() || writer != model.fingerprint.to_string() || source != writer
+        {
+            return Err("invalid implicit BR1 source".into());
+        }
+        geometry = fields;
+    }
+    let [enabled, flat, boxed, sphere, r, compartment, cr] = Rows(geometry.lines()).fields()?;
     if index(parameter("numComplexs")?)? != n
         || index(parameter("numTotalUnits")?)? != units
         || index(parameter("numTotalSpecies")?)? != species
@@ -308,12 +316,15 @@ pub(super) fn import<'a, 'b>(
         group(&mut groups, model, plane, slot, &p, bound)?;
         // The serial bend leaves a sub-micro-nm residual on the
         // flat wall. Verify the stored group before canonicalizing it.
-        if bound
-            && plane.sphere.is_none()
-            && plane.staged.is_none()
-            && (p.center[2] - plane.height).abs() <= 1e-7
-        {
-            p.center[2] = plane.height;
+        if bound && plane.sphere.is_none() && plane.staged.is_none() {
+            let error = |s: &Surface| (p.center[2] - s.height).abs();
+            if let Some(saved) = model
+                .single_surfaces()
+                .filter(|s| s.serial_rates[0] > 0. && error(s) <= 1e-7)
+                .min_by(|a, b| error(a).total_cmp(&error(b)))
+            {
+                p.center[2] = saved.height;
+            }
         }
         particles.push(p);
         sites.attached.push(bound);

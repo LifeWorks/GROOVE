@@ -337,7 +337,7 @@ impl<'a> Simulation<'a> {
     ) -> Result<Self> {
         let mut writer = None;
         if let Some(n) = stage {
-            if !model.fixed_bulk_assembly() && !model.rod_assembly() {
+            if !model.fixed_bulk_assembly() && !model.rod_assembly() && model.implicit.is_none() {
                 return Err(
                     "--cpp-stage requires a fixed soluble assembly or implicit rods".into(),
                 );
@@ -376,26 +376,27 @@ impl<'a> Simulation<'a> {
             .parse::<u64>()
             .map_err(|_| "invalid currItr")?;
         let types = index(parameter("numMolTypes")?)?;
-        let marked = if model.fixed_bulk_assembly() || model.rod_assembly() {
-            let raw = parameter("implicitLipidsParams")?;
-            raw.split_once(" BR1 ")
-                .or_else(|| raw.split_once(" SA1 "))
-                .map(|(_, tail)| {
-                    let [saved, _] = Rows(tail.lines()).fields()?;
-                    saved
-                        .parse::<u64>()
-                        .map_err(|_| "invalid BR1 writer".to_string())
-                })
-                .transpose()?
-        } else {
-            None
-        };
+        let marked =
+            if model.fixed_bulk_assembly() || model.rod_assembly() || model.implicit.is_some() {
+                let raw = parameter("implicitLipidsParams")?;
+                raw.split_once(" BR1 ")
+                    .or_else(|| raw.split_once(" SA1 "))
+                    .map(|(_, tail)| {
+                        let [saved, _] = Rows(tail.lines()).fields()?;
+                        saved
+                            .parse::<u64>()
+                            .map_err(|_| "invalid BR1 writer".to_string())
+                    })
+                    .transpose()?
+            } else {
+                None
+            };
         if requested.is_some() && marked.is_some() && requested != marked {
             return Err("--cpp-stage disagrees with BR1 writer".into());
         }
         let writer = requested.or(marked);
         let earlier = writer.map_or(types < model.templates.len(), |id| id != model.fingerprint);
-        if model.rod_assembly() && earlier {
+        if (model.rod_assembly() || model.implicit.is_some()) && earlier {
             let parent = model
                 .before_add
                 .as_ref()
@@ -445,6 +446,14 @@ impl<'a> Simulation<'a> {
                 return Err("extra C++ restart sections".into());
             }
             if let Some(plane) = &model.implicit {
+                // An original file has no writer marker. Select its table
+                // before applying the next rate change. Implicit encounters
+                // carry no soluble contact history across steps.
+                if let Some(parent) = model.before_add.as_deref().filter(|_| writer.is_none()) {
+                    if binary::check(Rows(data[1].0.clone()), &plane.serial_rules(model)).is_err() {
+                        return Self::import_text(parent, text, rng, None)?.extend_surface(model);
+                    }
+                }
                 return surface::import(model, plane, iteration, rng, parameter, data);
             }
             // Original C++ files only identify the complete reaction list.

@@ -207,7 +207,7 @@ impl Surface {
         if diffusion <= 0.
             || !area.is_finite()
             || area <= 0.
-            || (!single && shift < lipid)
+            || (!single && shift < lipid && (on > 0. || wide))
             || (spherical && size[0] * 0.5 <= shift + half + radius)
             || (!spherical && height + half > 0.5 * size[2])
             || size[0].min(size[1]) <= 2. * half
@@ -272,6 +272,30 @@ impl Surface {
 }
 
 impl crate::Model {
+    // An attached body retains its original height across rate changes,
+    // including before a second soluble type joins the model.
+    pub(crate) fn single_surfaces(&self) -> impl Iterator<Item = &Surface> {
+        std::iter::successors(Some(self), |m| m.before_add.as_deref())
+            .filter_map(|m| m.implicit.as_ref())
+    }
+
+    pub(crate) fn matches_surface_height(&self, p: &Particle) -> bool {
+        self.single_surfaces().any(|s| {
+            if s.serial_rates[0] == 0. && !self.force_assoc {
+                return false;
+            }
+            if s.staged.is_some() {
+                crate::reservoir::valid_height(
+                    p.center[2] + p.offsets[s.site][2] + self.size[2] / 2.,
+                    s.floor + self.size[2] / 2.,
+                    self.templates[0].sites[0].offset[2],
+                )
+            } else {
+                p.center[2] == s.height
+            }
+        })
+    }
+
     pub(crate) fn spherical_rod(&self) -> Option<&crate::sphere::Sphere> {
         self.implicit
             .as_ref()?
@@ -513,7 +537,12 @@ impl Simulation<'_> {
         let bound = self.surface_bound();
         if bound > plane.capacity
             || bound as u64 > self.association_count()
-            || (plane.release == 0. && bound as u64 != self.association_count())
+            || (bound as u64 != self.association_count()
+                && !self.model.force_dissoc
+                && !self.model.single_surfaces().any(|s| s.release > 0.))
+            || (bound > 0
+                && !self.model.force_assoc
+                && !self.model.single_surfaces().any(|s| s.serial_rates[0] > 0.))
         {
             return Err("impossible implicit binding counters".into());
         }
@@ -529,15 +558,6 @@ impl Simulation<'_> {
             let half = crate::sphere::length(self.model.templates[1].sites[plane.site].offset);
             let leg = p.offsets[plane.site];
             let distance = crate::spatial::distance;
-            let valid_height = if plane.staged.is_some() {
-                crate::reservoir::valid_height(
-                    p.center[2] + leg[2] + self.model.size[2] / 2.,
-                    plane.floor + self.model.size[2] / 2.,
-                    self.model.templates[0].sites[0].offset[2],
-                )
-            } else {
-                p.center[2] == plane.height
-            };
             if p.offsets.len() > 2 {
                 crate::angles::validate_pose(&self.model.templates[1], &p.offsets)?;
             }
@@ -545,7 +565,8 @@ impl Simulation<'_> {
                 || (p.offsets.len() == 2
                     && distance(p.offsets[plane.site ^ 1], leg.map(|v| -v)) > 1e-8 * half)
                 || (self.sites.attached[i]
-                    && (!valid_height || distance(leg, [0., 0., -half]) > 1e-8 * half))
+                    && (!self.model.matches_surface_height(p)
+                        || distance(leg, [0., 0., -half]) > 1e-8 * half))
             {
                 return Err("corrupt implicit surface geometry".into());
             }

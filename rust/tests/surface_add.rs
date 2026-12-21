@@ -332,7 +332,10 @@ fn new_competitors_preserve_an_existing_soluble_pair() {
 fn compare_serial(actual: &str, expected: &str, population: usize) {
     let lines: Vec<_> = actual.lines().collect();
     assert_eq!(lines.len(), expected.lines().count());
-    assert_eq!(lines[0].split_whitespace().nth(1), Some("11"));
+    assert_eq!(
+        lines[0].split_whitespace().nth(1),
+        expected.split_whitespace().nth(1)
+    );
     for (i, (a, b)) in lines.into_iter().zip(expected.lines()).enumerate().skip(1) {
         if (3..3 + population).contains(&i) {
             assert_eq!(a.split_whitespace().count(), b.split_whitespace().count());
@@ -450,6 +453,207 @@ fn rate_file(tmp: &Temp, name: &str, expression: &str, on: &str, off: &str) -> P
     let file = tmp.0.join(name);
     fs::write(&file,format!("start reactions\n    {expression}\n    onRate3Dka = {on}\n    offRatekb = {off}\nend reactions\n")).unwrap();
     file
+}
+
+#[test]
+fn edit_before_first_addition_keeps_the_carrier_and_old_anchor() {
+    for sphere in [false, true] {
+        let (tmp, additions) = prepare(sphere);
+        let parent = start(&tmp);
+        let stop = rate_file(&tmp, "stop", AM, "0", "0");
+        tmp.replace(
+            "stop",
+            "start reactions",
+            "start parameters\n nItr = 21\nend parameters\nstart reactions",
+        );
+        let pulse = rate_file(&tmp, "pulse", AM, "0", "1e12");
+        let resume = rate_file(&tmp, "again", AM, "1e7", "0");
+        let edits = [
+            stop,
+            pulse,
+            resume,
+            additions[0].clone(),
+            additions[1].clone(),
+        ];
+        let held = prefix(&tmp, &edits[..1], false, false);
+        assert_eq!(held.last_iteration(), 20);
+        assert!(Simulation::new(&held, 123).is_err());
+        let mut cut = Simulation::restore(&held, &parent).unwrap();
+        let saved = fs::read_to_string(&parent).unwrap();
+        let version = if sphere { "22" } else { "8" };
+        assert_eq!(cut.snapshot().split_whitespace().nth(1), Some(version));
+        assert!(cut.snapshot().lines().skip(2).eq(saved.lines().skip(2)));
+        let path = tmp.0.join("held");
+        cut.run_to_with_cpp(11, &path).unwrap();
+        assert_eq!((cut.surface_bound(), cut.association_count()), (1, 1));
+        for serial in [false, true] {
+            let mut files = vec![edits[0].clone()];
+            files.extend_from_slice(&additions[..2]);
+            let grown = prefix(&tmp, &files, serial, true);
+            let direct = Simulation::restore(&grown, path.join("restart.rsdat")).unwrap();
+            let imported = Simulation::import_cpp_with_rng(
+                &grown,
+                path.join("restart.dat"),
+                path.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!((direct.population(), direct.surface_bound()), (4, 1));
+            compare_serial(&imported.snapshot(), &direct.snapshot(), 4);
+        }
+        let release = prefix(&tmp, &edits[..2], false, false);
+        let mut next = Simulation::restore(&release, path.join("restart.rsdat")).unwrap();
+        let mut serial = Simulation::import_cpp_with_rng(
+            &release,
+            path.join("restart.dat"),
+            path.join("rng_state"),
+        )
+        .unwrap();
+        let after = tmp.0.join("after");
+        next.run_to_with_cpp(12, &after).unwrap();
+        serial.step().unwrap();
+        assert_eq!((next.surface_bound(), next.association_count()), (0, 1));
+        compare_serial(&serial.snapshot(), &next.snapshot(), 1);
+        let active = prefix(&tmp, &edits[..3], false, false);
+        let mut ready = Simulation::restore(&active, after.join("restart.rsdat")).unwrap();
+        assert_eq!((ready.surface_bound(), ready.association_count()), (0, 1));
+        let again = tmp.0.join("again-cut");
+        ready.run_to_with_cpp(12, &again).unwrap();
+        let grown = prefix(&tmp, &edits, true, true);
+        let mut direct = Simulation::restore(&grown, after.join("restart.rsdat")).unwrap();
+        let mut split = Simulation::restore(&grown, again.join("restart.rsdat")).unwrap();
+        let mut imported = Simulation::import_cpp_with_rng(
+            &grown,
+            again.join("restart.dat"),
+            again.join("rng_state"),
+        )
+        .unwrap();
+        assert_eq!(direct.snapshot(), split.snapshot());
+        advance(&mut direct, 16);
+        advance(&mut split, 16);
+        advance(&mut imported, 16);
+        assert_eq!(direct.snapshot(), split.snapshot());
+        compare_serial(&imported.snapshot(), &direct.snapshot(), 4);
+    }
+}
+
+#[test]
+fn unmarked_initial_surface_uses_the_full_rate_table_and_marked_files_require_their_writer() {
+    for sphere in [false, true] {
+        let (tmp, _) = prepare(sphere);
+        let base = Model::load(tmp.input()).unwrap();
+        let mut first = Simulation::with_coordinates(&base, 123, tmp.0.join("start.txt")).unwrap();
+        let cut = tmp.0.join("initial");
+        first.run_to_with_cpp(1, &cut).unwrap();
+        let edit = rate_file(&tmp, "edit", AM, "2.0", "1");
+        tmp.replace("edit", "onRate3Dka", "onRate3DMacro");
+        tmp.replace("edit", "offRatekb", "offRateMacro");
+        let changed = Model::load_with_add(tmp.input(), &edit).unwrap();
+        let mut direct = Simulation::restore(&changed, cut.join("restart.rsdat")).unwrap();
+        let restored = Simulation::import_cpp_with_rng(
+            &changed,
+            cut.join("restart.dat"),
+            cut.join("rng_state"),
+        )
+        .unwrap();
+        compare_serial(&restored.snapshot(), &direct.snapshot(), 1);
+        assert_eq!(direct.surface_bound(), 1);
+        let out = tmp.0.join("edited");
+        direct.run_to_with_cpp(2, &out).unwrap();
+        let text = fs::read_to_string(out.join("restart.dat")).unwrap();
+        let fp = direct
+            .snapshot()
+            .split_whitespace()
+            .nth(3)
+            .unwrap()
+            .to_owned();
+        let marker = format!(" BR1 {fp} {fp}");
+        assert!(text.contains(&marker));
+        for replacement in [format!(" BR1 0 {fp}"), format!(" BR1 {fp} 0")] {
+            let file = tmp.0.join("bad");
+            fs::write(&file, text.replace(&marker, &replacement)).unwrap();
+            assert!(
+                Simulation::import_cpp_with_rng(&changed, file, out.join("rng_state")).is_err()
+            );
+        }
+        assert!(Simulation::restore(&base, out.join("restart.rsdat")).is_err());
+        assert!(Simulation::import_cpp_with_rng(
+            &base,
+            out.join("restart.dat"),
+            out.join("rng_state")
+        )
+        .is_err());
+        let wrong = rate_file(&tmp, "wrong", AB, "0", "1");
+        assert!(Model::load_with_add(tmp.input(), wrong).is_err());
+        tmp.replace(
+            "edit",
+            "start reactions",
+            "start parameters\n nItr = 1\nend parameters\nstart reactions",
+        );
+        let short = Model::load_with_add(tmp.input(), edit).unwrap();
+        assert!(Simulation::restore(&short, cut.join("restart.rsdat")).is_err());
+    }
+}
+
+#[test]
+fn held_v8_bodies_resume_at_their_original_height_after_a_rate_change() {
+    for (fixture, case, expr) in [
+        (
+            "implicit",
+            "implicit_lipid",
+            "B(m) + IL(m) <-> B(m!1).IL(m!1)",
+        ),
+        ("sphere", "sphere", "A(a) + IL(m) <-> A(a!1).IL(m!1)"),
+        ("surface_body", "", AM),
+    ] {
+        let base = PathBuf::from("tests/fixtures").join(fixture);
+        let (tmp, source) = if case.is_empty() {
+            let tmp = Temp::new();
+            fs::copy(base.join("M.mol"), tmp.0.join("M.mol")).unwrap();
+            fs::copy(base.join("rotating-2.mol"), tmp.0.join("A.mol")).unwrap();
+            (tmp, base.join("capture"))
+        } else {
+            (Temp::case(case), base.join("cycle"))
+        };
+        fs::copy(source.with_extension("inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut start =
+            Simulation::with_coordinates(&model, 123, source.with_extension("txt")).unwrap();
+        start.step().unwrap();
+        assert_eq!(start.surface_bound(), 1);
+        let parent = tmp.0.join("parent");
+        fs::write(&parent, start.snapshot()).unwrap();
+        let edits = [
+            rate_file(&tmp, "keep", expr, "10", "0"),
+            rate_file(&tmp, "release", expr, "10", "1e12"),
+        ];
+        let held = prefix(&tmp, &edits[..1], false, false);
+        let mut sim = Simulation::restore(&held, &parent).unwrap();
+        advance(&mut sim, 4);
+        assert!(sim.snapshot().starts_with("NERDSS-RS 8 "));
+        assert_eq!(sim.surface_bound(), 1);
+        let cut = tmp.0.join("cut");
+        fs::write(&cut, sim.snapshot()).unwrap();
+        assert_eq!(
+            Simulation::restore(&held, &cut).unwrap().snapshot(),
+            sim.snapshot()
+        );
+        let release = prefix(&tmp, &edits, false, false);
+        let mut next = Simulation::restore(&release, &cut).unwrap();
+        next.step().unwrap();
+        assert_eq!((next.surface_bound(), next.association_count()), (0, 1));
+        if !case.is_empty() {
+            let out = tmp.0.join("exchange");
+            sim.run_to_with_cpp(4, &out).unwrap();
+            let mut imported = Simulation::import_cpp_with_rng(
+                &release,
+                out.join("restart.dat"),
+                out.join("rng_state"),
+            )
+            .unwrap();
+            imported.step().unwrap();
+            compare_serial(&imported.snapshot(), &next.snapshot(), 1);
+        }
+    }
 }
 
 #[test]

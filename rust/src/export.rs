@@ -174,7 +174,9 @@ impl Simulation<'_> {
 
     fn write_rate_source(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
-        if m.body_rate_sources().next().is_some() {
+        if m.body_rate_sources().next().is_some()
+            || (m.implicit.is_some() && m.before_add.is_some())
+        {
             // The writer and contact kernel can belong to different
             // rate tables, even after a stop and reopen.
             write!(

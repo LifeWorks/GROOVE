@@ -528,7 +528,7 @@ impl<'a> Simulation<'a> {
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
         if let Some(parent) = &model.before_add {
-            if model.reservoir().is_some()
+            if model.uses_implicit_surface()
                 && matches!(
                     version,
                     "NERDSS-RS 8"

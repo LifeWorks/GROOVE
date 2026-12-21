@@ -290,6 +290,11 @@ impl<'a> Simulation<'a> {
             return Err("add duration precedes checkpoint".into());
         }
         if model.templates.len() == self.model.templates.len() {
+            if let Some(surface) = &model.implicit {
+                self.model = model;
+                self.validate_implicit(surface)?;
+                return Ok(self);
+            }
             return self.extend_bulk(model);
         }
         let rules = model.assembly.as_ref().ok_or("missing added rules")?;
@@ -848,6 +853,7 @@ impl Simulation<'_> {
                 .any(|c| c.rate > 0. && valid_height(height, c.shift, offset))
         };
         (valid(plane)
+            || (p.kind == 1 && self.model.matches_surface_height(p))
             || self
                 .model
                 .body_rate_sources()
