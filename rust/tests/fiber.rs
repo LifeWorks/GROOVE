@@ -390,3 +390,35 @@ fn nearby_independent_tracks_follow_separated_control_without_exchanging_partner
         }
     }
 }
+
+#[test]
+fn released_bulk_particle_can_bind_on_another_fiber() {
+    use nerdss_rs::Endpoint;
+    let root = Path::new("tests/fixtures/fiber/competition");
+    let model = Model::load(root.join("transfer.inp"))
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 17, root.join("transfer.txt")).unwrap();
+    let b = Endpoint::new(2, 0);
+    let out = Temp::new();
+    let first = out.0.join("first");
+    sim.run_to_with_cpp(1, &first).unwrap();
+    assert_eq!(sim.partner(b), Some(Endpoint::new(0, 0)));
+    let mut serial =
+        Simulation::import_cpp_with_rng(&model, first.join("restart.dat"), first.join("rng_state"))
+            .unwrap();
+    for step in 2..=10 {
+        serial.step().unwrap();
+        sim.step().unwrap();
+        assert_eq!(serial.snapshot(), sim.snapshot());
+        let partner = match step {
+            3 | 7 => Some(Endpoint::new(1, 0)),
+            _ => None,
+        };
+        assert_eq!(sim.partner(b), partner, "step {step}");
+        let file = out.0.join("saved");
+        fs::write(&file, sim.snapshot()).unwrap();
+        sim = Simulation::restore(&model, file).unwrap();
+    }
+}

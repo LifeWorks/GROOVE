@@ -9,15 +9,16 @@ from site_switch import cpp, rust, root, exchange
 fixture=Path("rust/tests/fixtures/fiber/competition")
 
 
-def run(axis, rate, gap, seed):
-    d=root/f"{axis}-{rate}-{gap}-{seed}"
+def run(axis, rate, gap, seed, start_at):
+    d=root/f"{axis}-{rate}-{gap}-{seed}-{start_at}"
     d.mkdir()
     for t in fixture.glob("*.mol"):
         shutil.copy(t,d)
     text=(fixture/"transfer.inp").read_text().replace("offRatekb = 10000000",f"offRatekb = {rate}")
     (d/"model.inp").write_text(text)
     points=(fixture/"transfer.txt").read_text().splitlines()
-    points=[line[:38]+f"{v:8.3f}"+line[46:] for line,v in zip(points,(-gap/2,gap/2,0))]
+    origin={"middle":0,"A":2-gap/2,"R":gap/2-2}[start_at]
+    points=[line[:38]+f"{v:8.3f}"+line[46:] for line,v in zip(points,(-gap/2,gap/2,origin))]
     if axis=="z":
         points=[line[:38]+line[46:54]+line[38:46] for line in points]
     (d/"coords").write_text("\n".join(points)+"\n")
@@ -69,9 +70,10 @@ def run(axis, rate, gap, seed):
 
 with (root/"transfer.tsv").open("w") as f:
     w=csv.writer(f,delimiter="\t",lineterminator="\n")
-    w.writerow("axis rate gap seed cpp rust xyz rng native from_cpp to_cpp switches shift".split())
-    for args in product("yz",("1e7","1e9"),(4,4.5,6),(1,2,7,17,123,832)):
-        row=run(*args)
-        print(*args,*row)
-        w.writerow([*args,*row])
-        f.flush()
+    w.writerow("axis rate gap seed start cpp rust xyz rng native from_cpp to_cpp switches shift".split())
+    for item in product("yz",("1e7","1e9"),(4,4.5,6),(1,2,7,17,123,832)):
+        for start_at in (("middle",) if item[2]==4 else ("middle","A","R")):
+            row=run(*item,start_at)
+            print(*item,start_at,*row)
+            w.writerow([*item,start_at,*row])
+            f.flush()
