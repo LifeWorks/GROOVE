@@ -179,8 +179,9 @@ on contact, signed counts (#156) and early continuation. Keep the
 [9dt](reports/9dt/README.md) passed all 20 intervals in 317324 after
 the duration correction (#157). [9du](reports/9du/README.md) verifies independent sources, parents and
 sinks on spatial owners (#158), including sparse IDs, coupled counts and
-changed-grid continuation. Next, cover removals and child placement with
-point binding and release. Retain the
+changed-grid continuation. [9dv](reports/9dv/README.md) verifies removals before binding and at release
+with 531 rollback cases. Next, verify parent creation during binding,
+newborn placement and cross-domain encounter history. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

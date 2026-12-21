@@ -4190,3 +4190,16 @@ qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",POPULATION=1 rust/pbs/domain_co
 python3 -B rust/reports/9du/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9du rust/pbs/archive_checks.pbs
 ```
+
+### Owner removal during release
+
+[9dv](reports/9dv/README.md) checks free removals, both possible removed
+endpoints, cross-domain rollback and sparse event logs.
+
+```bash
+rev=a8ec3a84bef3be446d81a979fb08927debe88ceb
+driver=13b26fe8e2827732ee1203087a2c9cf838cb1503
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",POPULATION=2 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9dv/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dv rust/pbs/archive_checks.pbs
+```

@@ -396,6 +396,12 @@ source adds its own points after parent placement. Observations include
 the model's initial contribution once, then the signed events on each
 rank. The initial IDs follow template order. Never reuse a removed ID.
 
+[Pair removal](../reports/9dv/README.md) also draws the free sink first.
+All ranks refresh their halos after free removals. A coupled removal
+uses the release draw on channel 4. It becomes final only after both
+endpoints pass conflict resolution. A restored dimer keeps both members.
+An accepted break can still name a point removed at the same instant.
+
 Channels 5 and 6 use the particle ID and zero-based rule index within
 the removal or parent list. Channel 9 uses those parent keys to place
 the child at creationRadius and retry outside the box. To assign IDs
