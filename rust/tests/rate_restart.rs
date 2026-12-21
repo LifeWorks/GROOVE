@@ -728,3 +728,73 @@ fn append_after_rate_change_keeps_pending_history_and_imports_serial_parent() {
         }
     }
 }
+
+#[test]
+fn switch_between_macroscopic_and_intrinsic_rate_files() {
+    for (kind, factor) in [("pair", 1.), ("symmetric", 2.)] {
+        for mode in ["release", "history"] {
+            let tmp = case(kind, mode);
+            parent(&tmp);
+            let input = tmp.input();
+            let add = tmp.0.join("rates.inp");
+            let expr = fs::read_to_string(&add)
+                .unwrap()
+                .lines()
+                .nth(1)
+                .unwrap()
+                .to_string();
+            let macro_file = tmp.0.join("macro.add");
+            let intrinsic = tmp.0.join("intrinsic.add");
+            let pair = |key: &str, value: f64, off: &str, k: f64| {
+                format!("start reactions\n{expr}\n{key} = {value}\n{off} = {k}\nend reactions\n")
+            };
+            fs::write(
+                &macro_file,
+                pair("onRate3DMacro", 300. / factor, "offRateMacro", 50.),
+            )
+            .unwrap();
+            fs::write(
+                &intrinsic,
+                pair(
+                    "onRate3Dka",
+                    987.4964590634643 / factor,
+                    "offRatekb",
+                    99.11414829515753,
+                ),
+            )
+            .unwrap();
+            for second in [false, true] {
+                let load = |first: &std::path::PathBuf| {
+                    let mut files = vec![first];
+                    if second {
+                        files.push(&add);
+                    }
+                    Model::load_with_additions(&input, &files).unwrap()
+                };
+                let left = load(&macro_file);
+                let right = load(&intrinsic);
+                let mut a = Simulation::restore(&left, tmp.0.join("parent")).unwrap();
+                let mut b = Simulation::restore(&right, tmp.0.join("parent")).unwrap();
+                for step in 2..=10 {
+                    let saved = tmp.0.join("prefix");
+                    fs::write(&saved, a.snapshot()).unwrap();
+                    a = Simulation::restore(&left, &saved).unwrap();
+                    a.step().unwrap();
+                    b.step().unwrap();
+                    assert_eq!(
+                        a.particle_centers().collect::<Vec<_>>(),
+                        b.particle_centers().collect::<Vec<_>>(),
+                        "{kind} {mode} {step}"
+                    );
+                    assert_eq!(a.complex_count(), b.complex_count());
+                }
+            }
+            fs::write(
+                &macro_file,
+                pair("onRate3DMacro", 606. / factor, "offRateMacro", 50.),
+            )
+            .unwrap();
+            assert!(Model::load_with_add(&input, &macro_file).is_err());
+        }
+    }
+}

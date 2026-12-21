@@ -862,17 +862,23 @@ impl Model {
             if !seen.insert(change.expression) {
                 return Err(format!("line {}: duplicate rate update", change.line));
             }
+            let intrinsic = ["onrate3dka", "offratekb"];
+            let macroscopic = ["onrate3dmacro", "offratemacro"];
             if change.fields.len() != 2
-                || !change.fields.contains_key("onrate3dka")
-                || !change.fields.contains_key("offratekb")
+                || ![intrinsic, macroscopic]
+                    .iter()
+                    .any(|keys| keys.iter().all(|key| change.fields.contains_key(*key)))
             {
                 return Err(format!(
-                    "line {}: supply only onRate3Dka and offRatekb",
+                    "line {}: supply an intrinsic or macroscopic on/off rate pair",
                     change.line
                 ));
             }
-            row.fields.remove("onrate3dmacro");
-            row.fields.remove("offratemacro");
+            // The pair compiler converts macroscopic rates using the retained
+            // geometry, diffusion and reactant symmetry of this product.
+            for field in intrinsic.into_iter().chain(macroscopic) {
+                row.fields.remove(field);
+            }
             row.fields.extend(change.fields);
             row.line = change.line;
         }
@@ -930,7 +936,7 @@ impl Model {
         Ok(model)
     }
 
-    /// Apply a schedule, replace intrinsic rates of reversible point pairs
+    /// Apply a schedule, replace rates of reversible point pairs
     /// or add bulk points, soluble two-site bodies or a second surface rod type.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
