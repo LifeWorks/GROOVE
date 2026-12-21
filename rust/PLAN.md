@@ -177,8 +177,10 @@ alongside binding in 192 segments, including reversions and shared labels.
 on contact, signed counts (#156) and early continuation. Keep the
 [P11 contact protocol](reports/9dt/protocol.md) frozen for the next runs.
 [9dt](reports/9dt/README.md) passed all 20 intervals in 317324 after
-the duration correction (#157). Next, implement owner-local population
-edits, stable distributed IDs and changed-grid continuation. Retain the
+the duration correction (#157). [9du](reports/9du/README.md) verifies independent sources, parents and
+sinks on spatial owners (#158), including sparse IDs, coupled counts and
+changed-grid continuation. Next, cover removals and child placement with
+point binding and release. Retain the
 earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

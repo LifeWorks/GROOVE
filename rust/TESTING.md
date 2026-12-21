@@ -4176,3 +4176,17 @@ rev=180d75c3804be87cf1465e2c1d916c45f01f192c
 qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_contact.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dr+9ds+9dt rust/pbs/archive_checks.pbs
 ```
+
+### Owner population edits
+
+[9du](reports/9du/README.md) checks independent sources, parent creation,
+removals, state changes, observation labels and changing rank counts.
+Use the following revision pair to reproduce the archived table.
+
+```bash
+rev=b2824c016937077b05e1b4885e713fba12289ac2
+driver=9ff80ec1dfb21975502269aae58766ba58cc63db
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",POPULATION=1 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9du/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9du rust/pbs/archive_checks.pbs
+```

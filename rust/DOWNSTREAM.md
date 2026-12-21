@@ -266,6 +266,14 @@ Several labels omit step zero. A segment containing only that omitted
 step has a header but no observation to join. The rank owning a given
 particle may change. Always combine all ranks before joining segments.
 
+For [variable populations](reports/9du/README.md) the event table adds
+`allocated`, `created_ids` and `removed_ids`. The first is the common
+next ID. The other two are local comma-separated lists with a dash
+for none. Keep all rank event files together. The `domains` reader
+tracks live IDs between trajectory samples, including entirely empty
+steps. Use the ID column to join particles across frames. Old IDs can
+leave gaps after a removal.
+
 ## Merging bond changes
 
 For spatial point runs with `assocDissocWrite = true`, keep the trajectory,

@@ -336,8 +336,9 @@ cover empty owners and groups wider than a cell.
 ### Opt-in distributed point runs
 
 Use `--distributed 2x2x1` on four ranks. The three positive numbers
-specify the x, y and z grid dimensions. This mode accepts fixed counts
-of centered single-site points in a reflecting box, with free diffusion,
+specify the x, y and z grid dimensions. This mode accepts centered
+single-site points in a reflecting box, with free diffusion,
+[population edits](#distributed-population),
 [independent state changes](../reports/9dp/README.md), multiple
 reversible bulk pair rules and [release-coupled changes](../reports/9dr/README.md). For pairs use zero
 rotation, one rule per unordered pair of type and site state, and no
@@ -377,7 +378,7 @@ Channel 3 samples independent state changes using zero for the second
 ID. A successful change consumes that point's step. A body's first ID
 is its smallest member ID. Stream keys follow the IDs.
 Previous encounter distances and weights travel with the smaller ID.
-The fixed template ranges of the IDs identify each type. NRDS v2 adds
+Initial ID ranges identify each original type. NRDS v2 adds
 the peer state at encounter time, so the previous kernel can be
 reconstructed when the partner has left the halo.
 
@@ -386,15 +387,42 @@ and events-R.tsv with local counts. Sum association and release columns
 across ranks. A cross-domain capture contributes one association. See the
 [P9 checks](../reports/9cj/README.md) for the exact fixture and limitations.
 
+### Distributed population
+
+For [independent point models](../reports/9du/README.md), a rank draws
+removals first, then at most one child per remaining parent. A successful
+parent and its child skip motion and switching in that step. A free
+source adds its own points after parent placement. Observations include
+the model's initial contribution once, then the signed events on each
+rank. The initial IDs follow template order. Never reuse a removed ID.
+
+Channels 5 and 6 use the particle ID and zero-based rule index within
+the removal or parent list. Channel 9 uses those parent keys to place
+the child at creationRadius and retry outside the box. To assign IDs
+in ascending parent order, ranks exchange selected IDs by contiguous ID
+range. A two-way prefix scan exchanges one birth count and one removal
+count in each direction, doubling the stride each round. The resulting
+IDs return to the deciding owners. Channels 7 and 8 respectively draw
+a Poisson count using zero and a source index, then coordinates using
+the new ID and the source index. Every rank computes the same count.
+Only one rank draws each position. Migration follows the usual rule.
+
+Population models use NRDS v4 and NRDM4. The manifest and shards store
+the next ID and current live count. They also preserve signed local
+counters for models without named site states. The resume operation
+redistributes live IDs for duplicate detection and checks the total
+before constructing the new domain. A fully empty population may resume.
+See [sparse output](../DOWNSTREAM.md#files-from-spatial-owners).
+
 ### Distributed checkpoints, output and load balancing
 
 With `--distributed`, use `-r DIR/restart-STEP/manifest` to continue a
 segment. Give a fresh output directory and the original input. Omit seed
 and initial coordinates. Grid dimensions and worker counts may change.
 Each scheduled checkpoint and final frame writes shards, including
-empty partitions. Stateless models retain NRDS v1 and NRDM1. A model
-declaring site states uses NRDS v2 and NRDM2 unless it includes a contact
-switch. Contact switches use v3 with signed cumulative counters. If a
+empty partitions. For fixed populations, stateless models retain NRDS
+v1 and NRDM1. A fixed population declaring site states uses NRDS v2 and
+NRDM2 unless it includes a contact switch. Contact switches use v3 with signed cumulative counters. If a
 switch preserves a compatible encounter, the lower endpoint carries the
 previous rule for the next survival calculation. A second zero before
 the group size marks histories carrying one-based source rule indices.
