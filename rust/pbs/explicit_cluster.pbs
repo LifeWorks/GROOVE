@@ -31,10 +31,10 @@ path = Path("rust/src/assembly/cluster.rs")
 text = path.read_text()
 key = "                attempts += 1;\n                if attempts == 100"
 assert text.count(key)==1
-text = text.replace(key, '                attempts += 1;\n                eprintln!("sweep {} {} {}", self.pairs.len(), steps, attempts);\n                if attempts == 100')
+text = text.replace(key, '                attempts += 1;\n                eprintln!("sweep {} {} {}", self.contact_count(sim), steps, attempts);\n                if attempts == 100')
 key = "        let dt = sim.model.dt / steps as f64;"
 assert text.count(key)==1
-path.write_text(text.replace(key,key+'\n        eprintln!("sweep {} {} 0", self.pairs.len(), steps);'))
+path.write_text(text.replace(key,key+'\n        eprintln!("sweep {} {} 0", self.contact_count(sim), steps);'))
 PYTHON
 fi
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"

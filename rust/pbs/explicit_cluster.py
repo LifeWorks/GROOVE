@@ -88,7 +88,7 @@ if os.getenv("DENSE_PLANE")=="1":
     with (root/"dense_plane.tsv").open("w") as out:
         table=csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow("points radius seed result xyz count rng native contacts substeps attempts".split())
-        for n in (12,15,16,20,32,64):
+        for n in (12,15,16,20,30,31,32,64):
             for radius in (2,4):
                 for seed in (1,123):
                     case,*row=compare(fixture/"large_plane_held.case",True,(n,radius,seed))

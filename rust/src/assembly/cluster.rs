@@ -116,10 +116,28 @@ impl Sweep<'_> {
         Ok(!self.pairs.iter().any(|p| clash(p, sim)))
     }
 
+    // The explicit network keeps both directed lists for partner draw
+    // order. A site pair contributes only once to the substep threshold.
+    fn contact_count(&self, sim: &Simulation<'_>) -> usize {
+        if sim.model.serial_neighbors && sim.model.explicit_network() {
+            self.pairs
+                .iter()
+                .map(|p| {
+                    let mut key = p.key;
+                    key.sort_unstable();
+                    key
+                })
+                .collect::<BTreeSet<_>>()
+                .len()
+        } else {
+            self.pairs.len() + self.carrier_visits
+        }
+    }
+
     fn run(&mut self, sim: &mut Simulation<'_>) -> Result<bool> {
         // Virtual carrier contacts count in the serial threshold, but
         // never constitute a body to move, collide with or draw RNG for.
-        let steps = if self.pairs.len() + self.carrier_visits > 30 {
+        let steps = if self.contact_count(sim) > 30 {
             if sim.model.sphere_radius().is_some() {
                 5
             } else {
