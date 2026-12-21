@@ -227,8 +227,8 @@ pub fn run_with_workers(
     if !additions.is_empty() && (inspect || (!check && restart.is_none() && cpp.is_none())) {
         return Err("-a requires -r, --import-cpp or --check".into());
     }
-    if serial_add && (additions.is_empty() || restart.is_none()) {
-        return Err("--serial-add requires -r and -a".into());
+    if serial_add && (additions.is_empty() || (restart.is_none() && cpp.is_none())) {
+        return Err("--serial-add requires -a with -r or --import-cpp".into());
     }
     if (inspect || check)
         && (inspect && (check || serial_neighbors || independent_fibers || resolution.is_some())

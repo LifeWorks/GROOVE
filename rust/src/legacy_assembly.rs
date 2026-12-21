@@ -137,7 +137,9 @@ impl Model {
             && (dual || extended || matches!(layout, (3, 5 | 11) | (4, 7)))
             && !self.side_anchor()
             && !self.multi_anchor();
-        let surface = self.rotating_sphere()
+        let implicit_rods = self.rod_assembly();
+        let surface = implicit_rods
+            || self.rotating_sphere()
             || self.two_sources()
             || a.reservoir.is_some()
                 && a.local
@@ -160,9 +162,10 @@ impl Model {
         if (!network && (a.local || a.reservoir.is_some()))
             || (self.sphere_radius().is_some()
                 && !self.rotating_sphere()
+                && !implicit_rods
                 && !self.fixed_bulk_assembly())
             || (self.compartment.is_some() && !transmission)
-            || (self.before_add.is_some() && !self.fixed_bulk_assembly())
+            || (self.before_add.is_some() && !implicit_rods && !self.fixed_bulk_assembly())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap
                 && !(multi || indirect || bulk || explicit || self.rotating_sphere()))
@@ -803,11 +806,10 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
         rows.expect(line)?;
     }
     let pos = rows.vector()?;
-    if if model.rotating_sphere() {
+    if if let Some(r) = model.sphere_radius() {
         // Slot zero is a virtual lipid. C++ create_position_implicit_lipid
         // moves its site outside the shell by the binding radius and
         // places its center a further site length out along the same ray.
-        let r = model.sphere_radius().ok_or("missing carrier sphere")?;
         let norm = crate::sphere::length(center);
         let arm = crate::sphere::length(t.sites[0].offset);
         let initial = (norm - r).abs() <= 1e-8;
@@ -1123,6 +1125,26 @@ pub(super) fn import<'a, 'b>(
     // numComplexs and the template declaration retain their initial
     // values after creation. Unit, slot and live template counts grow.
     let raw = parameter("implicitLipidsParams")?;
+    let (raw, added_at) = if let Some((geometry, tail)) = raw.split_once(" SA1 ") {
+        let parent = model
+            .before_add
+            .as_deref()
+            .filter(|_| model.rod_assembly())
+            .ok_or("unexpected SA1 addition clock")?;
+        let [writer, step] = Rows(tail.lines()).fields()?;
+        let at = step.parse::<u64>().map_err(|_| "invalid SA1 clock")?;
+        if writer.parse::<u64>().ok() != Some(model.fingerprint)
+            || at > iteration
+            || at > parent.last_iteration()
+        {
+            return Err("incompatible SA1 writer or addition step".into());
+        }
+        (geometry, at)
+    } else if model.rod_assembly() && model.before_add.is_some() {
+        return Err("surface addition requires SA1 metadata or the original parent".into());
+    } else {
+        (raw, 0)
+    };
     let (raw, contact_source) = if let Some((geometry, tail)) = raw.split_once(" BR1 ") {
         if model.body_rate_sources().next().is_none() {
             return Err("unexpected BR1 writer".into());
@@ -1298,6 +1320,7 @@ pub(super) fn import<'a, 'b>(
     }
     let monomers = template(templates, model, &slots, &mut transitions)?;
     let mut sites = SiteState {
+        added_at,
         order: slots.iter().map(|s| s.order.clone()).collect(),
         sizes: vec![0; model.event_bins()],
         transitions,

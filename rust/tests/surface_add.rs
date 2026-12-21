@@ -325,3 +325,82 @@ fn new_competitors_preserve_an_existing_soluble_pair() {
         );
     }
 }
+
+// Serial files store absolute site coordinates. Subtraction on import
+// can perturb a short arm by a few units in the last decimal places.
+fn compare_serial(actual: &str, expected: &str, population: usize) {
+    let lines: Vec<_> = actual.lines().collect();
+    assert_eq!(lines.len(), expected.lines().count());
+    assert_eq!(lines[0].split_whitespace().nth(1), Some("11"));
+    for (i, (a, b)) in lines.into_iter().zip(expected.lines()).enumerate().skip(1) {
+        if (3..3 + population).contains(&i) {
+            assert_eq!(a.split_whitespace().count(), b.split_whitespace().count());
+            for (j, (x, y)) in a.split_whitespace().zip(b.split_whitespace()).enumerate() {
+                if j < 2 {
+                    assert_eq!(x, y);
+                } else {
+                    assert!(
+                        (x.parse::<f64>().unwrap() - y.parse::<f64>().unwrap()).abs() < 1e-10,
+                        "{x} {y}"
+                    );
+                }
+            }
+        } else {
+            assert_eq!(a, b);
+        }
+    }
+}
+
+#[test]
+fn serial_surface_prefixes_retain_addition_step_and_mode() {
+    for sphere in [false, true] {
+        let (tmp, additions) = prepare(sphere);
+        let parent = start(&tmp);
+        let base = Model::load(tmp.input()).unwrap();
+        let mut before = Simulation::restore(&base, &parent).unwrap();
+        let initial = tmp.0.join("serial-parent");
+        before.run_to_with_cpp(10, &initial).unwrap();
+        for serial in [false, true] {
+            let all = prefix(&tmp, &additions, serial, true);
+            let import = |label: &std::path::Path| {
+                Simulation::import_cpp_with_rng(
+                    &all,
+                    label.join("restart.dat"),
+                    label.join("rng_state"),
+                )
+                .unwrap()
+            };
+            let mut direct = Simulation::restore(&all, &parent).unwrap();
+            let mut initial_after = import(&initial);
+            advance(&mut direct, 17);
+            advance(&mut initial_after, 17);
+            let expected = direct.snapshot();
+            compare_serial(&initial_after.snapshot(), &expected, 7);
+            for i in 1..=3 {
+                let model = prefix(&tmp, &additions[..i], serial, true);
+                let dir = tmp.0.join(format!("prefix-{serial}-{i}"));
+                let mut sim = Simulation::restore(&model, &parent).unwrap();
+                sim.run_to_with_cpp(10, &dir).unwrap();
+                let mut expanded = import(&dir);
+                advance(&mut expanded, 17);
+                compare_serial(&expanded.snapshot(), &expected, 7);
+                let path = dir.join("restart.dat");
+                let original = fs::read_to_string(&path).unwrap();
+                let tag = original
+                    .lines()
+                    .find_map(|s| s.split_once(" SA1 "))
+                    .unwrap()
+                    .1;
+                assert_eq!(tag.split_whitespace().nth(1), Some("10"));
+                for replace in [
+                    String::new(),
+                    " SA1 0 10".into(),
+                    format!(" SA1 {} 11", tag.split_whitespace().next().unwrap()),
+                ] {
+                    fs::write(&path, original.replace(&format!(" SA1 {tag}"), &replace)).unwrap();
+                    assert!(Simulation::import_cpp(&all, &path, 1).is_err());
+                }
+            }
+        }
+    }
+}

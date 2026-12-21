@@ -1899,6 +1899,11 @@ impl Model {
     pub(crate) fn fixed_two_site_bulk(&self) -> bool {
         self.fixed_bulk_assembly() && self.templates.iter().all(|t| t.sites.len() == 2)
     }
+    pub(crate) fn rod_assembly(&self) -> bool {
+        self.reservoir().is_some()
+            && !self.two_sources()
+            && self.templates.iter().skip(1).all(|t| t.sites.len() == 2)
+    }
     pub(crate) fn fixed_bulk_assembly(&self) -> bool {
         self.templates.iter().all(|t| !t.planar && !t.implicit)
             && self

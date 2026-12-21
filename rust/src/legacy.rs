@@ -392,6 +392,13 @@ impl<'a> Simulation<'a> {
         }
         let writer = requested.or(marked);
         let earlier = writer.map_or(types < model.templates.len(), |id| id != model.fingerprint);
+        if model.rod_assembly() && types < model.templates.len() {
+            let parent = model
+                .before_add
+                .as_ref()
+                .ok_or("missing surface addition prefix")?;
+            return Self::import_text(parent, text, rng, requested)?.extend_surface(model);
+        }
         if (model.rules.pair.is_some() || model.fixed_bulk_assembly()) && earlier {
             let parent = model
                 .before_add

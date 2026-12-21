@@ -224,10 +224,16 @@ impl Simulation<'_> {
                 "membrane = 0 {} 1 0 0 {area:.20}",
                 m.templates[0].copies
             )?;
-            writeln!(
+            write!(
                 out,
                 "implicitLipidStates = {free}\nimplicitLipidsParams = 1 0 {geometry} 0 0"
             )?;
+            // C++ has no field for the v11 addition clock. Preserve it
+            // alongside the writer identity in the unused geometry tail.
+            if m.rod_assembly() && m.before_add.is_some() {
+                write!(out, " SA1 {} {}", m.fingerprint, self.sites.added_at)?;
+            }
+            writeln!(out)?;
             // Assembly execution supplies the cell width below.
             m.implicit.as_ref().map_or(0., |surface| {
                 surface.limit + crate::sphere::length(m.templates[1].sites[surface.site].offset)
