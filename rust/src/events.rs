@@ -42,12 +42,22 @@ impl Simulation<'_> {
             .as_deref()
     }
 
-    pub(crate) fn point_observables(&self) -> BTreeMap<&str, usize> {
+    // Serial checkpoints combine all contributions for a name. During
+    // import the edit counters are still empty, giving just the bond term.
+    pub(crate) fn point_observables(&self) -> BTreeMap<&str, i128> {
         let mut labels = BTreeMap::new();
         if let Some(rules) = &self.model.rules.pair {
             for rule in &rules.entries {
                 if let Some(label) = rule.observable.as_deref() {
                     labels.insert(label, 0);
+                }
+            }
+            for edit in &rules.population.serial {
+                if let Some(label) = edit.observable.as_deref() {
+                    labels.insert(
+                        label,
+                        i128::from(self.sites.switches.get(label).copied().unwrap_or(0)),
+                    );
                 }
             }
         }

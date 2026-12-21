@@ -154,6 +154,17 @@ fn probability(rate: f64, dt: f64) -> f64 {
     -(-rate * dt * 1e-6).exp_m1()
 }
 
+fn take_observable(fields: &mut Fields, kind: &str) -> Result<Option<String>> {
+    let value = fields.remove("observelabel");
+    if value
+        .as_deref()
+        .is_some_and(|s| s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace))
+    {
+        return Err(format!("invalid {kind} observable label"));
+    }
+    Ok(value)
+}
+
 // rxnLabel names a declaration. Only coupledRxnLabel makes it an action
 // on release, and only observeLabel requests a counter.
 fn check_labels<'a>(rows: impl IntoIterator<Item = &'a Reaction>) -> Result<()> {
@@ -230,7 +241,15 @@ impl Rules {
                 self.parents
                     .serial
                     .iter()
-                    .filter_map(|r| Some((r.line, r.observable.as_deref()?, r.child?, true))),
+                    .chain(self.pair.iter().flat_map(|p| &p.population.serial))
+                    .filter_map(|r| {
+                        Some((
+                            r.line,
+                            r.observable.as_deref()?,
+                            r.child.unwrap_or(r.parents[0]),
+                            r.child.is_some(),
+                        ))
+                    }),
             )
     }
 
@@ -245,12 +264,7 @@ impl Rules {
         dt: f64,
         volume: f64,
     ) -> Result<()> {
-        let observable = row.fields.remove("observelabel");
-        if observable.as_deref().is_some_and(|s| {
-            s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
-        }) {
-            return Err("invalid state observable label".into());
-        }
+        let observable = take_observable(&mut row.fields, "state")?;
         if let Some((left, right)) = row.expression.split_once("->") {
             if right.contains('+') && !left.contains(['<', '!', '.', '+']) {
                 if templates.iter().any(|t| {
@@ -262,8 +276,7 @@ impl Rules {
                 }) {
                     return Err("parent creation requires centered bulk points".into());
                 }
-                self.parents.add(&row, templates, dt)?;
-                self.parents.serial.last_mut().unwrap().observable = observable;
+                self.parents.add(&row, templates, dt, observable)?;
                 return Ok(());
             }
         }
@@ -335,6 +348,7 @@ pub(crate) enum ReleaseAction {
 #[derive(Debug)]
 pub(crate) struct Coupling {
     pub label: String,
+    pub observable: Option<String>,
     pub line: usize,
     pub free_rate: f64,
     pub source: Pattern,
@@ -389,6 +403,7 @@ impl Coupling {
         Ok(Self {
             line: row.line,
             label,
+            observable: None,
             free_rate: independent,
             source,
             action,
@@ -436,7 +451,13 @@ impl PopulationRules {
         !self.births.is_empty() || !self.deaths.is_empty()
     }
 
-    fn add(&mut self, row: &Reaction, templates: &[Template], dt: f64) -> Result<()> {
+    fn add(
+        &mut self,
+        row: &Reaction,
+        templates: &[Template],
+        dt: f64,
+        observable: Option<String>,
+    ) -> Result<()> {
         let (left, right) = row
             .expression
             .split_once("->")
@@ -463,7 +484,7 @@ impl PopulationRules {
             }
             self.serial.push(EditRecord {
                 line: row.line,
-                observable: None,
+                observable,
                 parents: vec![pattern.kind],
                 child: None,
                 radius: 1.,
@@ -497,7 +518,7 @@ impl PopulationRules {
                 .collect::<Result<Vec<_>>>()?;
             self.serial.push(EditRecord {
                 line: row.line,
-                observable: None,
+                observable,
                 parents,
                 child: Some(child.kind),
                 radius,
@@ -603,7 +624,7 @@ impl PairRules {
         }
         let mut labels = std::collections::BTreeMap::new();
         let mut population = PopulationRules::default();
-        for row in others {
+        for mut row in others {
             // A parent creation is not a release action.
             let label = if row.expression.contains('+') {
                 None
@@ -613,8 +634,9 @@ impl PairRules {
             let is_change = !row.expression.contains('+')
                 && !row.expression.to_ascii_lowercase().ends_with("->null");
             if !is_change {
+                let observable = take_observable(&mut row.fields, "population")?;
                 population
-                    .add(&row, templates, dt)
+                    .add(&row, templates, dt, observable)
                     .map_err(|e| format!("reaction line {}: {e}", row.line))?;
             } else if label.is_none() {
                 return Err("unexpected independent reaction in a point model".into());
@@ -651,7 +673,7 @@ impl PairRules {
                         .ok_or_else(|| format!("no matching state change or removal for {label}"))
                 })
                 .transpose()?;
-            let rule = PairRule::compile(row, change, templates, dt, reverse_switch)
+            let mut rule = PairRule::compile(row, change, templates, dt, reverse_switch)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             if mixed {
                 let [a, b] = rule.reactants.map(|p| templates[p.kind].planar);
@@ -659,8 +681,15 @@ impl PairRules {
                     return Err("mixed dimensions require one membrane partner per rule".into());
                 }
             }
-            if let Some(change) = &rule.coupling {
-                if let ReleaseAction::Change(target) = change.action {
+            if let Some(change) = &mut rule.coupling {
+                if let ReleaseAction::Remove = change.action {
+                    change.observable = rules
+                        .population
+                        .serial
+                        .iter()
+                        .find(|r| r.line == change.line)
+                        .and_then(|r| r.observable.clone());
+                } else if let ReleaseAction::Change(target) = change.action {
                     let src = change.source;
                     let key = (src.kind, src.state.ok_or("missing source state")?);
                     if rules
@@ -732,6 +761,7 @@ impl PairRules {
 
 #[derive(Debug)]
 pub(crate) struct PairRule {
+    pub line: usize,
     // A contact switch places both free endpoints at sigma without
     // creating a product species or a persistent bond.
     pub state_product: Option<Pattern>,
@@ -955,14 +985,10 @@ impl PairRule {
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };
         let label = fields.remove("rxnlabel");
-        let observable = fields.remove("observelabel");
-        if observable.as_deref().is_some_and(|s| {
-            s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
-        }) {
-            return Err("invalid point observable label".into());
-        }
+        let observable = take_observable(&mut fields, "point")?;
         remaining(&fields)?;
         Ok(Self {
+            line: row.line,
             state_product,
             reverse_switch,
             label,

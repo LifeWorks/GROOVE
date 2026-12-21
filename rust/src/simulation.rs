@@ -95,10 +95,19 @@ impl Model {
         let mut counts = std::collections::BTreeMap::new();
         let mut observations = self.rules.population_observations().collect::<Vec<_>>();
         observations.sort_by_key(|r| r.0);
-        for (_, name, kind, _) in observations {
-            counts
-                .entry(name.to_owned())
-                .or_insert(self.templates[kind].copies as i64);
+        for (line, name, kind, _) in observations {
+            // A bond or contact rule may have declared the label first.
+            // Its contribution is accumulated separately from the edits.
+            let pair_first = self.rules.pair.as_ref().is_some_and(|p| {
+                p.entries
+                    .iter()
+                    .any(|rule| rule.line < line && rule.observable.as_deref() == Some(name))
+            });
+            counts.entry(name.to_owned()).or_insert(if pair_first {
+                0
+            } else {
+                self.templates[kind].copies as i64
+            });
         }
         for change in &self.rules.changes {
             if let Some(label) = &change.observable {

@@ -3,7 +3,7 @@
 use crate::{
     complex::Complexes,
     reaction::{Birth, PairRules, Parent},
-    simulation::Particle,
+    simulation::{population::apply_delta, Particle},
     spatial::distance,
     Endpoint, ParticleId, Result, Simulation,
 };
@@ -153,7 +153,8 @@ impl Simulation<'_> {
 
     fn remove_free(&mut self, rules: &PairRules) -> Result<()> {
         let mut removed = vec![false; self.population()];
-        for &(pattern, p) in &rules.population.deaths {
+        let edits = rules.population.serial.iter().filter(|r| r.child.is_none());
+        for (&(pattern, p), edit) in rules.population.deaths.iter().zip(edits) {
             let pool: Vec<_> = self
                 .particles
                 .iter()
@@ -163,6 +164,9 @@ impl Simulation<'_> {
                 })
                 .collect();
             let mut n = self.rng.binomial(pool.len(), p);
+            if let Some(label) = &edit.observable {
+                apply_delta(&mut self.sites.switches, label, -(n as i64))?;
+            }
             while n > 0 {
                 let i = pool[(self.rng.uniform() * pool.len() as f64) as usize];
                 if !removed[i] {
@@ -223,9 +227,13 @@ impl Simulation<'_> {
 
     fn create_children(&mut self, rules: &PairRules) -> Result<Vec<bool>> {
         let mut used = vec![false; self.population()];
-        for birth in &rules.population.births {
+        let edits = rules.population.serial.iter().filter(|r| r.child.is_some());
+        for (birth, edit) in rules.population.births.iter().zip(edits) {
             let pool = self.birth_pool(birth, rules, &used);
             let mut n = self.rng.binomial(pool.len(), birth.probability);
+            if let Some(label) = &edit.observable {
+                apply_delta(&mut self.sites.switches, label, n as i64)?;
+            }
             self.particles.try_reserve(n).map_err(|e| e.to_string())?;
             while n > 0 {
                 let i = pool[(self.rng.uniform() * pool.len() as f64) as usize];

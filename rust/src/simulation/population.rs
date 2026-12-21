@@ -6,13 +6,18 @@ pub(crate) type Observations = std::collections::BTreeMap<String, i64>;
 
 pub(crate) fn apply_observations(counts: &mut Observations, changes: &Observations) -> Result<()> {
     for (name, &delta) in changes {
-        let value = counts
-            .get_mut(name)
-            .ok_or("missing population observable")?;
-        *value = value
-            .checked_add(delta)
-            .ok_or("population observable limit reached")?;
+        apply_delta(counts, name, delta)?;
     }
+    Ok(())
+}
+
+pub(crate) fn apply_delta(counts: &mut Observations, name: &str, delta: i64) -> Result<()> {
+    let value = counts
+        .get_mut(name)
+        .ok_or("missing population observable")?;
+    *value = value
+        .checked_add(delta)
+        .ok_or("population observable limit reached")?;
     Ok(())
 }
 
@@ -47,7 +52,13 @@ impl Model {
         }
         if variable
             && self.rules.population_observations().count()
-                == self.rules.population_rows.len() + self.rules.parents.serial.len()
+                == self.rules.population_rows.len()
+                    + self.rules.parents.serial.len()
+                    + self
+                        .rules
+                        .pair
+                        .as_ref()
+                        .map_or(0, |p| p.population.serial.len())
         {
             let start = self
                 .templates

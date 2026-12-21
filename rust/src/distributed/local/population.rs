@@ -144,10 +144,16 @@ fn answer(model: &Model, step: u64, request: &[u8]) -> Result<Vec<u8>> {
         return Err("point population channels required".into());
     }
     let mut s = staged(model, step, request)?;
+    // The owner returns deltas in label order. Cumulative counts stay
+    // on the writer, including coupled events from earlier steps.
+    s.sites.switches = model.initial_switches();
+    for value in s.sites.switches.values_mut() {
+        *value = 0;
+    }
     let previous = s.rng.words;
     let original: Vec<_> = s.particle_ids().collect();
     let frozen = s.edit_points(rules)?;
-    let mut out = b"NRPE\x02".to_vec();
+    let mut out = edit_tag(&s).to_vec();
     put(&mut out, checksum(request));
     put(&mut out, s.rng.next as u64);
     // With no refill the cursor alone describes the new stream.
@@ -170,8 +176,19 @@ fn answer(model: &Model, step: u64, request: &[u8]) -> Result<Vec<u8>> {
     for p in &s.particles[kept..] {
         write_point(&mut out, p);
     }
+    for &delta in s.sites.switches.values() {
+        put(&mut out, delta as u64);
+    }
     seal(&mut out);
     Ok(out)
+}
+
+fn edit_tag(s: &Simulation<'_>) -> &'static [u8] {
+    if s.sites.switches.is_empty() {
+        b"NRPE\x02"
+    } else {
+        b"NRPE\x03"
+    }
 }
 
 // Apply only to the writer's staged simulation. Existing coordinates,
@@ -182,7 +199,7 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
         return Err("inconsistent edit reply".into());
     }
     let mut rows = body
-        .strip_prefix(b"NRPE\x02")
+        .strip_prefix(edit_tag(s))
         .ok_or("wrong population packet")?;
     if take(&mut rows)? != request_hash {
         return Err("stale population reply".into());
@@ -234,6 +251,11 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
             .ok_or("particle ID limit reached")?;
         s.particles.push(p);
         frozen.push(true);
+    }
+    for value in s.sites.switches.values_mut() {
+        *value = value
+            .checked_add(take(&mut rows)? as i64)
+            .ok_or("population observable limit reached")?;
     }
     if !rows.is_empty() {
         return Err("trailing population reply".into());

@@ -134,17 +134,43 @@ impl<'a> Simulation<'a> {
         Ok(())
     }
 
+    fn point_layout(&self, rules: &crate::reaction::PairRules) -> i32 {
+        let tables = self.model.point_transitions();
+        let rates = self.model.before_rates.is_some();
+        if rules.contact_switches() {
+            // v28-31 carry the contact source and optional tables/counts.
+            // v32-35 also record which rate set generated the encounters.
+            let observed = !self.sites.contact_counts.is_empty();
+            28 + i32::from(tables) + 2 * i32::from(observed) + 4 * i32::from(rates)
+        } else {
+            match (tables, rates) {
+                (true, true) => 27,
+                (true, false) => 26,
+                (false, true) => 13,
+                (false, false) => 4,
+            }
+        }
+    }
+
     /// Encode all dynamic state including the index within the MT19937 block.
     pub fn snapshot(&self) -> String {
-        let mut body = format!(
-            "{} {} {} {} {} {}",
-            self.model.fingerprint,
+        let mut body = self.model.fingerprint.to_string();
+        if let Some(pair) = &self.model.rules.pair {
+            if !self.sites.switches.is_empty() {
+                // v38 wraps a point layout and appends signed edit counters.
+                write!(body, " {}", self.point_layout(pair)).unwrap();
+            }
+        }
+        write!(
+            body,
+            " {} {} {} {} {}",
             self.iteration,
             self.particles.len(),
             self.rng.next,
             self.next_id,
             self.complexes.len()
-        );
+        )
+        .unwrap();
         if self.model.uses_dynamic_pairs() {
             write!(
                 body,
@@ -239,26 +265,19 @@ impl<'a> Simulation<'a> {
                 )
                 .unwrap();
             }
-            let observed = !self.sites.contact_counts.is_empty();
             for count in self.sites.contact_counts.values() {
                 writeln!(body, "{count}").unwrap();
             }
-            let tables = self.model.point_transitions();
-            if tables {
+            if self.model.point_transitions() {
                 self.write_transition_state(&mut body);
             }
-            let rates = self.model.before_rates.is_some();
-            if switches {
-                // v28-31 carry the contact source and optional tables/counts.
-                // v32-35 also record which rate set generated the encounters.
-                28 + i32::from(tables) + 2 * i32::from(observed) + 4 * i32::from(rates)
+            if self.sites.switches.is_empty() {
+                self.point_layout(active)
             } else {
-                match (tables, rates) {
-                    (true, true) => 27,
-                    (true, false) => 26,
-                    (false, true) => 13,
-                    (false, false) => 4,
+                for value in self.sites.switches.values() {
+                    writeln!(body, "{value}").unwrap();
                 }
+                38
             }
         } else if self.model.uses_assembly() {
             if self.model.before_add.is_some() && self.model.reservoir().is_some() {
@@ -444,6 +463,9 @@ impl<'a> Simulation<'a> {
             .as_ref()
             .ok_or("missing added pair rules")?;
         self.place_added_points(pair, old)?;
+        for (name, initial) in model.initial_switches() {
+            self.sites.switches.entry(name).or_insert(initial);
+        }
         for name in model.initial_contacts().into_keys() {
             self.sites.contact_counts.entry(name).or_default();
         }
@@ -488,6 +510,23 @@ impl<'a> Simulation<'a> {
                 }
             }
         }
+        let mut tokens = Tokens(body.split_whitespace());
+        let saved = tokens.get::<u64>()?;
+        let point_counts = version == "NERDSS-RS 38";
+        if point_counts != (model.rules.pair.is_some() && model.rules.observes_population()) {
+            return Err("point edit observable checkpoint mismatch".into());
+        }
+        let layout;
+        let version = if point_counts {
+            let base = tokens.get::<u8>()?;
+            if !matches!(base, 4 | 13 | 26..=35) {
+                return Err("unsupported observed point layout".into());
+            }
+            layout = format!("NERDSS-RS {base}");
+            layout.as_str()
+        } else {
+            version
+        };
         // v26 and v27 append type-specific transition records to v4
         // and v13 respectively. Reuse their encounter and rate decoding.
         // v28/v29 identify the channel that produced each survival term.
@@ -529,7 +568,7 @@ impl<'a> Simulation<'a> {
             other => other,
         };
         let population_counts = matches!(version, "NERDSS-RS 36" | "NERDSS-RS 37");
-        if population_counts != model.rules.observes_population() {
+        if population_counts != (model.rules.pair.is_none() && model.rules.observes_population()) {
             return Err("population observable checkpoint mismatch".into());
         }
         let counted = version == "NERDSS-RS 25";
@@ -667,8 +706,6 @@ impl<'a> Simulation<'a> {
         if digest != format!("{:016x}", checksum(body.as_bytes())) {
             return Err("checkpoint checksum mismatch".into());
         }
-        let mut tokens = Tokens(body.split_whitespace());
-        let saved = tokens.get::<u64>()?;
         // Only the exact base or a prefix of the supplied rate sequence
         // can supply a checkpoint. A v4 file must precede every change.
         let saved_rates = if switching {
@@ -1082,7 +1119,7 @@ impl<'a> Simulation<'a> {
             // Validate contact geometry once the component clocks are available.
             sim.validate_sites(rule)?;
         }
-        if counted || population_counts {
+        if counted || population_counts || point_counts {
             sim.sites.switches = model.initial_switches();
             for value in sim.sites.switches.values_mut() {
                 *value = tokens.get()?;

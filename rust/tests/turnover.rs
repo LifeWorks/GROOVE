@@ -432,3 +432,94 @@ fn additions_between_births_preserve_live_ids_and_rate_history() {
         }
     }
 }
+
+#[test]
+fn observed_bound_parent_counts_new_type_and_tracks_separate_removals() {
+    let dir = case("bound_parent");
+    dir.replace(
+        "short.inp",
+        "end reactions",
+        "observeLabel = made\nRNA(a) -> NULL\nrate = 1e9\nobserveLabel = lost\nend reactions",
+    );
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+            .unwrap();
+    let out = dir.0.join("export");
+    sim.run_to_with_cpp(4, &out).unwrap();
+    let first = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+    assert_eq!(
+        first,
+        "Time (s),lost,made\n1e-05,0,0\n2e-05,0,1\n3e-05,-1,2\n4e-05,-2,3\n"
+    );
+    let native = out.join("restart.rsdat");
+    assert!(sim.snapshot().starts_with("NERDSS-RS 38 "));
+    let mut resumed = Simulation::restore(&model, &native).unwrap();
+    let mut imported =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    for (path, branch) in [
+        ("direct", &mut sim),
+        ("native", &mut resumed),
+        ("cpp", &mut imported),
+    ] {
+        let folder = dir.0.join(path);
+        branch.run_to(10, &folder).unwrap();
+        let lines = fs::read_to_string(folder.join("observables_time.dat")).unwrap();
+        assert_eq!(
+            lines.lines().last().unwrap().split_once(',').unwrap().1,
+            "-8,9"
+        );
+    }
+    assert_eq!(sim.snapshot(), resumed.snapshot());
+    dir.replace("export/restart.dat", "lost -2", "lost -3");
+    assert!(Simulation::import_cpp_with_rng(
+        &model,
+        out.join("restart.dat"),
+        out.join("rng_state")
+    )
+    .is_err());
+    dir.replace(
+        "short.inp",
+        "observeLabel = made",
+        "observeLabel = made,bad",
+    );
+    assert!(Model::load(dir.input()).is_err());
+}
+
+#[test]
+fn observed_coupled_release_subtracts_one_bond_and_one_point() {
+    let dir = case("bound_parent");
+    let text = fs::read_to_string(dir.input()).unwrap();
+    let prefix = text.split_once("    A(a!*)").unwrap().0;
+    fs::write(dir.input(),format!("{prefix}    observeLabel = net\n    coupledRxnLabel = gone\n    kcat = 1e9\n    A(a) -> NULL\n    rate = 0\n    rxnLabel = gone\n    observeLabel = net\nend reactions\n")).unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+            .unwrap();
+    let out = dir.0.join("first");
+    sim.run_to_with_cpp(1, &out).unwrap();
+    assert_eq!(
+        fs::read_to_string(out.join("observables_time.dat")).unwrap(),
+        "Time (s),net\n0,0\n1e-05,1\n"
+    );
+    let mut incoming =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    for (path, branch) in [("last", &mut sim), ("cpp", &mut incoming)] {
+        let folder = dir.0.join(path);
+        branch.run_to_with_cpp(3, &folder).unwrap();
+        let samples = fs::read_to_string(folder.join("observables_time.dat")).unwrap();
+        assert_eq!(samples, "Time (s),net\n1e-05,1\n2e-05,-1\n3e-05,-1\n");
+        let mut native = Simulation::restore(&model, folder.join("restart.rsdat")).unwrap();
+        let mut peer = Simulation::import_cpp_with_rng(
+            &model,
+            folder.join("restart.dat"),
+            folder.join("rng_state"),
+        )
+        .unwrap();
+        native.step().unwrap();
+        peer.step().unwrap();
+        assert_eq!(native.snapshot(), peer.snapshot());
+    }
+}

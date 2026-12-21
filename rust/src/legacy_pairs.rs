@@ -802,11 +802,26 @@ pub(super) fn import<'a>(
     }
     sim.validate_pairs()?;
     let observed = sim.point_observables();
+    let mut switches = model.initial_switches();
     observables.expect(&observed.len().to_string())?;
-    for (name, count) in observed {
-        observables.expect(&format!("{name} {count}"))?;
+    for (name, bonds) in observed {
+        if let Some(value) = switches.get_mut(name) {
+            let [label, saved] = observables.fields()?;
+            if name != label {
+                return Err("C++ point edit label mismatch".into());
+            }
+            let combined = saved
+                .parse::<i64>()
+                .map_err(|_| "invalid point observable")?;
+            *value = i64::try_from(i128::from(combined) - bonds)
+                .map_err(|_| "invalid point observable")?;
+        } else {
+            observables.expect(&format!("{name} {bonds}"))?;
+        }
     }
     observables.finish()?;
+    model.validate_observations(&switches, iteration, sim.population())?;
+    sim.sites.switches = switches;
     Ok(sim)
 }
 

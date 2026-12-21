@@ -303,10 +303,10 @@ impl Simulation<'_> {
         occupied: &mut [bool],
         frozen: &mut [bool],
         removed: &mut [bool],
-    ) {
+    ) -> Result<()> {
         let n = trial.rng.binomial(edges.len(), rule.off);
         if n == 0 {
-            return;
+            return Ok(());
         }
         // The serial sampler draws from the original list and retries
         // duplicate picks. Do not reorder surviving bonds.
@@ -426,7 +426,16 @@ impl Simulation<'_> {
                         ReleaseAction::Change(target) => {
                             trial.particles[index].states[change.source.site] = target
                         }
-                        ReleaseAction::Remove => removed[index] = true,
+                        ReleaseAction::Remove => {
+                            removed[index] = true;
+                            if let Some(label) = &change.observable {
+                                crate::simulation::population::apply_delta(
+                                    &mut trial.sites.switches,
+                                    label,
+                                    -1,
+                                )?;
+                            }
+                        }
                     }
                 }
             }
@@ -435,6 +444,7 @@ impl Simulation<'_> {
             frozen[i] = true;
             frozen[j] = true;
         }
+        Ok(())
     }
 
     // Each reverse rule samples its own population in declaration order.
@@ -446,7 +456,7 @@ impl Simulation<'_> {
         occupied: &mut [bool],
         frozen: &mut [bool],
         removed: &mut [bool],
-    ) -> Vec<(Endpoint, Endpoint)> {
+    ) -> Result<Vec<(Endpoint, Endpoint)>> {
         let edges = &self.complexes.dynamic_bonds;
         let mut groups = vec![Vec::new(); rules.entries.len()];
         for &(a, b) in edges {
@@ -458,14 +468,14 @@ impl Simulation<'_> {
         }
         for (rule, group) in rules.entries.iter().zip(groups) {
             if !group.is_empty() {
-                self.release(trial, rule, &group, occupied, frozen, removed);
+                self.release(trial, rule, &group, occupied, frozen, removed)?;
             }
         }
-        edges
+        Ok(edges
             .iter()
             .copied()
             .filter(|(a, _)| occupied[self.slot(a.particle)])
-            .collect()
+            .collect())
     }
 
     fn candidates(
@@ -517,6 +527,7 @@ impl Simulation<'_> {
             rng: self.rng.clone(),
             complexes: Complexes::default(),
             sites: crate::assembly::SiteState {
+                switches: self.sites.switches.clone(),
                 contact_counts: self.sites.contact_counts.clone(),
                 ..Default::default()
             },
@@ -532,7 +543,7 @@ impl Simulation<'_> {
             .collect();
         let mut removed = vec![false; self.population()];
         let mut retained =
-            self.release_groups(&mut trial, rules, &mut occupied, &mut frozen, &mut removed);
+            self.release_groups(&mut trial, rules, &mut occupied, &mut frozen, &mut removed)?;
         for (busy, dead) in occupied.iter_mut().zip(&removed) {
             *busy |= *dead;
         }
