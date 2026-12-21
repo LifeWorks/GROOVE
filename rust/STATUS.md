@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9ch**，先读[恢复点](#9ch-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9ci**，先读[恢复点](#9ci-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1254,3 +1254,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9ch 恢复点
 
 `7ed6381` 的 316633–316637 通过 [P7](reports/9ch/README.md)。见[命令](TESTING.md#point-labels-worker-updates-and-directed-mpi-rounds)。下一步按 #101 的 P8 验证三维分区和长复合物。P9–P11 及原有模型例外继续跟踪。
+
+## 9ci 恢复点
+
+`ec16ed5` 的 316638 通过 [P8 三维分区](reports/9ci/README.md)，316639 通过 462 项测试。见[复现命令](TESTING.md#cartesian-ownership-and-contact-snapshots)。下一步 P9 用单个位点可逆点反应在归属进程间协调，连续验证竞争、结合、迁移和解离。保留 P10、P11 和其余模型验证。

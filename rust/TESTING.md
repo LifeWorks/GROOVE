@@ -3480,3 +3480,13 @@ for report in 9cf 9cg 9ch; do python3 -B "rust/reports/$report/check.py"; done
 Compare results.tsv to 9bt and the default candidates.tsv to 9bo.
 Use the [population packet sizes](reports/9cg/README.md) only for the
 two runs with POPULATION_EDITS enabled.
+
+## Cartesian ownership and contact snapshots
+
+Run `cargo test -j1 --offline --locked --test space -- --test-threads=1`.
+Use `qsub -q "$Q" -v REVISION=$(git rev-parse ec16ed5) rust/pbs/space.pbs`
+and repeat for `rust/pbs/functional.pbs` after comparing the queues.
+Compare space.tsv with [9ci](reports/9ci/space.tsv) and run
+`python3 -B rust/reports/9ci/check.py`. Each MPI process checks exact
+member records and identities against its own serial oracle before the
+diagnostic table is collected.

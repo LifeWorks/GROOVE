@@ -302,3 +302,15 @@ ascending source order. Self, duplicate and invalid destinations fail the
 round. Propagate any error out of the transport callback so the whole
 team stops. The Open MPI implementation currently reuses routed length
 and payload collectives. See the [P7 contract](../reports/9ch/README.md).
+
+### Three-dimensional point domains
+
+Build a `distributed::space::Grid` from box widths and rank counts along
+x, y and z. Interior faces go to the positive cell. Rank numbers advance
+along x first. Supply each `Domain` with only the groups whose lowest-ID
+member is in its cell. Call `refresh` collectively before the first query.
+`advance` applies the local motion callback once per owned group and then
+routes complete bodies directly to their new owners. Each site supplies
+its own search halo. A contact belongs to the spatial cell of its
+lower-ID endpoint. [P8 snapshot checks](../reports/9ci/README.md)
+cover empty owners and groups wider than a cell.
