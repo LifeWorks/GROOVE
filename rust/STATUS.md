@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9ci**，先读[恢复点](#9ci-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9cj**，先读[恢复点](#9cj-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1258,3 +1258,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9ci 恢复点
 
 `ec16ed5` 的 316638 通过 [P8 三维分区](reports/9ci/README.md)，316639 通过 462 项测试。见[复现命令](TESTING.md#cartesian-ownership-and-contact-snapshots)。下一步 P9 用单个位点可逆点反应在归属进程间协调，连续验证竞争、结合、迁移和解离。保留 P10、P11 和其余模型验证。
+
+## 9cj 恢复点
+
+`fb154b6` 的 316640–316645 通过 [P9 竞争与解离](reports/9cj/README.md)和确定性回归。见[命令](TESTING.md#distributed-point-dynamics)。P10 从种子 1 的 2 进程第 3 步迁移后拆分，同进程数及换进程数恢复，验证分片、负载和通信。P11 先记录判据再运行统计对照。

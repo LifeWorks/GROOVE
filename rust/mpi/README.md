@@ -314,3 +314,33 @@ routes complete bodies directly to their new owners. Each site supplies
 its own search halo. A contact belongs to the spatial cell of its
 lower-ID endpoint. [P8 snapshot checks](../reports/9ci/README.md)
 cover empty owners and groups wider than a cell.
+
+### Opt-in distributed point runs
+
+Use `--distributed 2x2x1` on four ranks. The three positive numbers
+specify the x, y and z grid dimensions. This mode accepts fixed counts
+of stateless single-site points in a reflecting box, with either free
+diffusion or one reversible bulk pair rule. Use the existing deterministic
+modes for comparisons requiring the serial draw order.
+
+Initialization uses the serial input and placement routines once on rank
+zero. The resulting groups are scattered. Each ordinary step evaluates
+the existing 3D encounter kernel on the lower-ID endpoint's owner. Each
+successful proposal has a random priority. Endpoints vote for the lowest
+priority, breaking ties by partner ID. Only mutual votes bind. A dimer's
+owner samples release and moves retained dimers as rigid bodies. New
+bonds and released endpoints skip motion. Overlapping free sites retry
+motion up to ten times, then revert if needed. A conflicting release
+is canceled. Each rejection round shares a one-byte convergence flag.
+
+The distributed SplitMix64 stream starts from the unsigned seed and folds
+in the absolute step, first ID, second ID and channel using one SplitMix64
+output XOR each field. Channel 0 samples capture and priority, 1 samples
+release and 2 samples motion with the retry index replacing the second ID.
+A body's first ID is its smallest member ID. Stream keys follow the IDs.
+Previous encounter distances and weights travel with the smaller ID.
+
+Each rank writes particles-R.tsv with positions and reciprocal partner IDs
+and events-R.tsv with local counts. Sum association and release columns
+across ranks. A cross-domain capture contributes one association. See the
+[P9 checks](../reports/9cj/README.md) for the exact fixture and limitations.

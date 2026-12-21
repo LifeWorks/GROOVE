@@ -3490,3 +3490,12 @@ Compare space.tsv with [9ci](reports/9ci/space.tsv) and run
 `python3 -B rust/reports/9ci/check.py`. Each MPI process checks exact
 member records and identities against its own serial oracle before the
 diagnostic table is collected.
+
+## Distributed point dynamics
+
+Run `cargo test --locked --offline -j1 --test space -- --test-threads=1`
+and `qsub -q "$Q" -v REVISION=$(git rev-parse fb154b6) rust/pbs/domains.pbs`.
+Use the same revision with space, functional, neighbors, candidates and
+serial_offline PBS scripts. After the run, use `python3 -B rust/pbs/domains.py
+target/pbs/316640.bcm11` on the raw output or `python3 -B
+rust/reports/9cj/check.py` on the archived summary.
