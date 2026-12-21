@@ -1700,9 +1700,18 @@ a reflecting WaterBox. Each template declares `isPromoter = true`,
 `D = [Dx,0,0]` with positive Dx and `Dr = [0,0,0]`. Random placement uses
 one line at y = z = 0. Explicit coordinates may place promoters on
 [separate parallel lines](tests/fixtures/fiber/parallel.txt). For each
-axial reaction, distinct lines carrying compatible partners must be more
+axial reaction, the default requires distinct lines carrying compatible partners to be more
 than σ + 3√(6 D Δt) apart in the yz plane, using the sum of their axial
-diffusivities. See the [comparison](reports/9bk/README.md). Specify a reversible rule with
+diffusivities. See the [comparison](reports/9bk/README.md).
+
+For nearby, physically independent tracks use `--independent-fibers` or
+`Model::with_independent_fibers()`. Exact equality of both fixed y and z
+coordinates then defines a shared track for axial pairs. A bulk partner
+still uses its 3D distance. Repeat the option on native resume. Close
+tracks require native checkpoints because the legacy solver infers track
+identity from distance. See the [separated controls](reports/9bs/README.md).
+
+Specify a reversible rule with
 positive sigma, intrinsic onRate3Dka and nonnegative offRatekb. The axial
 rate is the intrinsic on-rate divided by area3Dto1D, defaulting to 4πσ².
 

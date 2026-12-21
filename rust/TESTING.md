@@ -3389,3 +3389,7 @@ Use `SUITE=crossing` with `rust/pbs/site_switch.pbs`, a full `REVISION` and `REF
 ### Bulk point additions
 
 Submit `rust/pbs/site_switch.pbs` with `SUITE=point_add`, `REFERENCE_JOB=316466.bcm11` and a full `REVISION`. The driver checks both orders of a rate change and a two-species addition. It compares an imported C++ parent, a native parent and split, and a return to C++. See [9br](reports/9br/README.md). Focused Rust tests in `tests/rate_restart.rs` also compare direct and staged changes from separate directories.
+
+### Independent nearby fibers
+
+Run `rust/pbs/site_switch.pbs` with `SUITE=independent`, `REFERENCE_JOB=316466.bcm11` and a full `REVISION`. Follow with `rust/pbs/fiber_modes.pbs` using `FIBER_LINES=1` and the same revision. The latter enables competing MPI candidates. The [9bs report](reports/9bs/README.md) defines the projected reference and the native checkpoint comparisons.

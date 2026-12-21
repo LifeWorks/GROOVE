@@ -33,7 +33,7 @@
 | M07 | 盒状边界与跨度检查 | 🟡 部分支持 | 13 | [rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [assembly.rs](tests/assembly.rs) | 核对跨多个壁面与超过盒宽时的行为 |
 | M08 | 球面反射 | 🟡 部分支持 | 6 | [sphere](src/sphere.rs)、[assembly](src/assembly.rs) | [surface.rs](tests/surface.rs) | 覆盖多点刚体同时越界 |
 | M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 两侧成键和整体反射、14 例穿越后再结合已验证，保留 #87 三例差异，多粒子竞争待验证 |
-| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 三类型竞争 72 组、交换 112 项通过，保留混合快速解离 15 组差异，独立平行纤维 48 组及 80 项交换通过，继续核对近邻纤维及维度转换 |
+| R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 三类型竞争 72 组、交换 112 项通过，保留混合快速解离 15 组差异，独立平行纤维 48 组及 80 项交换通过，近邻独立纤维 48 组通过，继续核对维度转换 |
 | R02 | 三维反应概率与历史权重 | 🟢 待扩大验证 | 4 | [pair](src/pair.rs)、[binding](src/binding.rs) | [pair.rs](tests/pair.rs) | 跟踪极高速率下的尾部误差 |
 | R03 | 二维反应积分、表和重加权 | 🟢 待扩大验证 | 14 | [plane](src/plane.rs)、[pair](src/pair.rs) | [pair.rs](tests/pair.rs) | 检验极端扩散率和历史归一值 |
 | R04 | 多重接触、条件选择及环化 | 🟡 部分支持 | 9 | [selection](src/selection.rs)、[binding](src/binding.rs)、[site_rules](src/site_rules.rs)、[assembly](src/assembly.rs) | [binding.rs](tests/binding.rs) | 覆盖竞争伙伴、多个候选和环化后同时解离 |
