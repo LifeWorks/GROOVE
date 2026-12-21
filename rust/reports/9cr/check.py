@@ -3,11 +3,13 @@ import csv
 import hashlib
 import subprocess
 import sys
-from pathlib import Path
 
-here = Path(__file__).resolve().parent
+from candidate import select
+
+run = select()
+here = run.here
 reports = here.parent
-revision = "6fcf1eae26aa579d2e187cc67bf67f0c1319fdf8"
+revision = run.revision
 
 def rows(path):
     with path.open() as f:
@@ -27,19 +29,41 @@ for script, table, expected in (("scaling", here/"timings.tsv", here/"scaling.ts
 for stage in ("9cn","9co","9cp","9cq"):
     subprocess.run([sys.executable,"-B",reports/stage/"check.py"],check=True)
 print("Repeated timing summaries and ensemble tests match the archived inputs")
-if len(sys.argv)==1:
-    sys.exit()
-
-pbs = Path(sys.argv[1])
+pbs = run.pbs
 jobs = rows(here/"jobs.tsv")
 assert len(jobs) == len({r["job"] for r in jobs}) == 36
+assert not {r["job"] for r in jobs}.intersection(map(str,run.jobs.values()))
+if run.stage == "9cs":
+    controls = (here/"passed.txt").read_text().splitlines()
+    assert len(controls) == len(set(controls)) == 69
+    dense = "assembly::cluster::tests::natural_turnover_during_rollback_and_double_cycle_release"
+    assert dense in controls
+    placement = rows(here/"placement.tsv")
+    assert [(r["order"],int(r["seed"])) for r in placement] == [
+        (order,n) for order in ("small-A","small-R") for n in range(1,25)]
+    assert all(r["same"] == "1" and r["rust_contacts"] == r["cpp_contacts"] == "0"
+               and r["rust_moved"] == r["cpp_moved"] for r in placement)
+    assert sum(int(r["raw_contacts"]) > 0 for r in placement) == 16
+    assert sum(int(r["raw_contacts"]) for r in placement) == 19
+    assert sum(int(r["rust_moved"]) for r in placement) == 20
+    if pbs:
+        for key, table in (("physics_controls","passed.txt"), ("mixed_placement","placement.tsv")):
+            d = pbs/(run.jobs[key]+".bcm11")
+            log = (d/"job.log").read_text().splitlines()
+            assert "Testing "+revision in log and log[-1]=="exit=0", key
+            assert (d/table).read_bytes() == (here/table).read_bytes(), key
+    print("69 named physics controls and 48 initial placements")
+if not pbs:
+    sys.exit()
 root = {r["test"]: pbs/(r["job"]+".bcm11") for r in jobs}
 assert len(root) == len(jobs)
 for key,d in root.items():
     log = (d/"job.log").read_text().splitlines()
     assert ("Testing "+revision in log or revision in log) and log[-1]=="exit=0",key
     if key=="functional":
-        assert sum(int(line.split()[3]) for line in log if line.startswith("test result: ok."))==469
+        assert sum(int(line.split()[3]) for line in log if line.startswith("test result: ok."))==run.functional
+        if run.stage == "9cs":
+            assert f"test {dense} ... ok" in log
     if key=="serial_offline":
         assert "Offline serial build and native continuation passed" in log
     if key in ("thread_package","package"):
@@ -52,9 +76,9 @@ for key,d in root.items():
         assert f"{result.hexdigest()}  {archive.name}" in (here/"packages.sha256").read_text().splitlines()
 
 pairs = [
-    ("domain_scale","timings.tsv","9cr/timings.tsv"),
+    ("domain_scale","timings.tsv",f"{here.name}/timings.tsv"),
     ("domain_physics","intervals.tsv","9cl/intervals.tsv"),
-    ("shards","traffic.tsv","9cr/traffic.tsv"),
+    ("shards","traffic.tsv",f"{here.name}/traffic.tsv"),
     ("domains","domains.tsv","9cj/domains.tsv"),
     ("space","space.tsv","9ci/space.tsv"),
     ("neighbors","neighbors.tsv","9ch/neighbors.tsv"),
@@ -83,4 +107,4 @@ pairs.extend((key,old["table"],old["archive"]) for key,old in zip(keys,previous)
 assert set(root) == {r[0] for r in pairs} | {"package","thread_package","functional","serial_offline"}
 for name,table,archive in pairs:
     assert (root[name]/table).read_bytes()==(reports/archive).read_bytes(),(name,table,archive)
-print(f"{len(jobs)} PBS jobs, 469 functional tests, {len(pairs)} table comparisons")
+print(f"{len(jobs)} PBS jobs, {run.functional} functional tests, {len(pairs)} table comparisons")
