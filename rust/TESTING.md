@@ -3401,3 +3401,7 @@ Submit `rust/pbs/site_switch.pbs` twice at a full `REVISION`, with `SUITE=state_
 ### Legacy reaction ownership
 
 Run `rust/pbs/wire_migration.pbs` at a full `REVISION` to reproduce [9bu](reports/9bu/README.md). Compare `migration.tsv` with 9bp and `events.tsv` with 9bu. The focused `mpi_wire_reactions_consume_whole_inputs_once` test exercises conflicting claims and partial updates.
+
+### Simultaneous compartment competition
+
+Submit `rust/pbs/site_switch.pbs` with a full `REVISION`, `REFERENCE_JOB=316507.bcm11` and `SUITE=competition`. Compare the two three-body groups over ten steps and both serial restart directions. The [9bv report](reports/9bv/README.md) retains exact comparison flags separately from coordinate errors.

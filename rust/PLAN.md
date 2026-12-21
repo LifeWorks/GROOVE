@@ -6,7 +6,7 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9bu
+## Current execution order after 9bv
 
 The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
@@ -234,7 +234,7 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. Extend
    to competing stateful partners and spherical assemblies.
-4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. Check multiple competitors on each side. [9bm](reports/9bm/README.md)
+4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. [9bv](reports/9bv/README.md) covers two competitors on each side. Extend to simultaneous transfer and competition. [9bm](reports/9bm/README.md)
    covers explicit membrane and spherical cluster sweeps. Extend to dense
    natural clusters and the reference fallback after repeated contacts.
 5. P01. [9bo](reports/9bo/README.md) batches competing point candidates.
