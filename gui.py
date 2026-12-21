@@ -99,10 +99,7 @@ def gui():
         check_overlap = checkOverlap_entry.get().lower() == "true"
         count_transition = countTransition_entry.get().lower() == "true"
         transition_matrix_size = int(transitionMatrixSize_entry.get())
-        is_implicit_lipid = isImplicitLipid_entry.get().lower() == "true"
-        if is_implicit_lipid and not added_molecules:
-            messagebox.showerror("Error", "Please add the implicit lipid before other mols.")
-            return
+        is_implicit_lipid = isImplicitLipid_entry.get().strip().lower() == "true"
         is_lipid = isLipid_entry.get().lower() == "true"
         D = D_entry.get()
         Dr = Dr_entry.get()
@@ -921,6 +918,10 @@ def gui():
             messagebox.showerror("Error", "Please enter a molecule name.")
             return
 
+        if isImplicitLipid_entry.get().strip().lower() == "true" and added_molecules:
+            messagebox.showerror("Error", "Please add the implicit lipid before other mols.")
+            return
+
         if not copy_num and not concentration:
             messagebox.showerror("Error", "Please enter either copy number or concentration.")
             return
@@ -1076,7 +1077,7 @@ def gui():
     isImplicitLipid_entry = create_labeled_entry_with_hint(molecules_tab, "Enter if it is isImplicitLipid (bool):", "False", 6, 0)
     isLipid_entry = create_labeled_entry_with_hint(molecules_tab, "Enter if it is lipid (bool):", "False", 7, 0)
     D_entry = create_labeled_entry_with_hint(molecules_tab, "Enter translational diffusion constants ([Dx,Dy,Dz] (um2/s)):", "[10,10,10]", 8, 0)
-    Dr_entry = create_labeled_entry_with_hint(molecules_tab, "Enter rotational diffusion constants ([Drx,Dry,Drz] (rad2/us)):", "[0.1,0,1,0.1]", 9, 0)
+    Dr_entry = create_labeled_entry_with_hint(molecules_tab, "Enter rotational diffusion constants ([Drx,Dry,Drz] (rad2/us)):", "[0.1,0.1,0.1]", 9, 0)
     coords_entry = create_labeled_entry_with_hint(molecules_tab, "Enter coords and states of all binding sites, states (one upper letter) are optional (c1: 1 1 1, U~P;c2: 2 2 2; c3: 3 3 3) (nm):", "", 10, 0)
     bonds_entry = create_labeled_entry_with_hint(molecules_tab, "Enter bonds between sites (com c1;com c2;com c3):", "", 11, 0)
     states_entry = create_labeled_entry_with_hint(molecules_tab, "Enter percentage of different initial states (0.8 (sitename~statename1), 0.2 (sitename~statename2)):", "", 12, 0)

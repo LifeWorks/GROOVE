@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-consume
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,unpack}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+rev=${REVISION:?supply the solver revision}
+driver=${DRIVER:?supply the GUI and test revision}
+pkg="$PWD/target/pbs/${PACKAGE_JOB:?}"
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+python3 -V
+grep -Fx "$rev" "$pkg/job.log" || grep -Fx "Testing $rev" "$pkg/job.log"
+grep -Fx 'exit=0' "$pkg/job.log"
+(cd "$pkg" && sha256sum -c *.tar.gz.sha256)
+tar -xzf "$pkg"/*.tar.gz -C "$run/unpack"
+git archive "$rev" rust/src/math.rs MATLAB_functions |tar -x -C "$run/source"
+git archive "$driver" gui.py rust/pbs/consumer{_gui.py,_rotation.m,_rotation.rs,s.pbs} |tar -x -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+octave-cli --version |sed -n "1p"
+octave-cli -qf rust/pbs/consumer_rotation.m >"$run/octave.log"
+rustc --edition 2021 rust/pbs/consumer_rotation.rs -o "$run/compare"
+"$run/compare" <vectors.txt | tee "$run/rotation.tsv"
+cd "$run"
+PYTHONPATH="$run/source" xvfb-run -a python3 -B source/rust/pbs/consumer_gui.py "$run"/unpack/*/bin
+cat gui.tsv
+(cd source && sha256sum -c --quiet "$run/manifest.sha256")
