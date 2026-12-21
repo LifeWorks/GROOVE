@@ -163,8 +163,9 @@ repartitioning and changed-rank continuation. Keep the original P11
 gate and the [additional four-point protocol](reports/9dk/protocol.md)
 on the next candidate. All 13 additional intervals passed in 317264.
 Retain the positive A–R occupancy shift when extending coverage.
-Next, write P10 rank tables and CIF frames from the actual spatial owners
-and verify them with existing downstream consumers.
+[9dl](reports/9dl/README.md) adds P10 output from the spatial owners,
+including 26 joins after changing grid and worker count. Next, retain
+accepted bond changes on their deciding ranks (#150).
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
 

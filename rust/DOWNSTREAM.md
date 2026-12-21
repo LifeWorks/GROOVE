@@ -228,3 +228,29 @@ It checks the atom order and names against each segment's XYZ file and
 compares every byte with the previous package except the title count.
 The [downstream runs](reports/9cu/downstream.tsv) also verify the joins
 and final PDB frames for all 23 primary models and four seeds each.
+
+## Files from spatial owners
+
+For MPI or hybrid `--distributed` runs, enable `--rank-output` for
+partitioned tables and CIFs. Observation labels enable their own tables
+independently. [9dl](reports/9dl/README.md) covers all these commands,
+including empty ranks and a change in grid and worker count.
+
+```bash
+reader=target/debug/nerdss-data
+for part in first last; do
+    "$reader" counts "$part"/DATA/copy_numbers_time_*.dat > "$part/counts.dat"
+    "$reader" histogram "$part"/DATA/histogram_complexes_time_*.dat > "$part/hist.dat"
+done
+"$reader" join counts first/counts.dat last/counts.dat > counts.dat
+"$reader" join histogram first/hist.dat last/hist.dat > hist.dat
+"$reader" domains --ranks 4 first > first.tsv
+"$reader" domains --ranks 2 last > last.tsv
+"$reader" centers --ranks 2 last/PDB > last-centers.csv
+```
+
+For labeled inputs, use `counts` with the `observables_time_*.dat` files
+in each segment. A single distinct label includes the initial sample.
+Several labels omit step zero. A segment containing only that omitted
+step has a header but no observation to join. The rank owning a given
+particle may change. Always combine all ranks before joining segments.

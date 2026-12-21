@@ -4052,3 +4052,17 @@ qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_competition.pbs
 qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_physics.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dk rust/pbs/archive_checks.pbs
 ```
+
+### Spatial owner output
+
+[9dl](reports/9dl/README.md) checks files written by the actual owners.
+Use the pinned revisions for the original control. Set both variables to
+the new commit for a fresh candidate with its own test driver.
+
+```bash
+rev=84bbb84a25e3b42817bba4b5a74179d1b00beea3
+driver=f9a80a23f6cb1c566ff76fe2868c077d2f722089
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/domain_output.pbs
+python3 -B rust/reports/9dl/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9dl rust/pbs/archive_checks.pbs
+```

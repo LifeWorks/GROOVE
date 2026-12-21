@@ -391,6 +391,15 @@ Each rank contributes three 512-bin histograms of member-weighted anchor
 coordinates. New cuts approximate marginal quantiles. Empty owners remain
 valid. The grid starts uniform on every resume.
 
+Use `--rank-output` to write `DATA/copy_numbers_time_R.dat` and
+`DATA/histogram_complexes_time_R.dat` at the segment boundaries and
+every timeWrite steps. Each rank writes its own `PDB/R_STEP.cif` at the
+start. With pdbWrite enabled, it also writes scheduled and final frames.
+Only owned particles contribute. Requested labels automatically enable
+`DATA/observables_time_R.dat` even without this flag. Labels are sorted,
+and multiple distinct labels omit step zero. See the [merge and join
+commands](../DOWNSTREAM.md#files-from-spatial-owners).
+
 `traffic-R.tsv` reports step time, total exchange time, outgoing neighbor
 payload bytes, messages, rounds, one-byte convergence calls, before and
 after load and repartition time. Repartition and file I/O are outside
