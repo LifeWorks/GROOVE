@@ -130,12 +130,15 @@ impl Partition {
             extra + (cell - prefix) / base
         })
     }
-    fn at(self, x: f64, width: f64) -> Result<usize> {
-        if !x.is_finite() || x.abs() > width * 0.5 {
+    pub(crate) fn cell_at(self, x: f64, width: f64) -> Result<usize> {
+        if !width.is_finite() || width <= 0.0 || !x.is_finite() || x.abs() > width * 0.5 {
             return Err("distributed particle outside x domain".into());
         }
         let cell = ((x / width + 0.5) * self.cells as f64) as usize;
-        self.owner(cell.min(self.cells - 1))
+        Ok(cell.min(self.cells - 1))
+    }
+    fn at(self, x: f64, width: f64) -> Result<usize> {
+        self.owner(self.cell_at(x, width)?)
             .ok_or_else(|| "missing domain owner".into())
     }
 }

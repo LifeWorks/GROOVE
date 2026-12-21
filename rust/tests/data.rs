@@ -837,3 +837,73 @@ fn mpi_wire_receiver_handles_join_split_and_slot_reuse() {
     assert_eq!(view.molecules()[0].id, 21);
     assert_eq!(view.topology().members[1], [Member::Present(0)]);
 }
+
+#[test]
+fn mpi_wire_routing_keeps_complete_groups_and_rejects_duplicate_producers() {
+    use nerdss_rs::{
+        distributed::Exchange,
+        legacy_wire::{Message, Neighborhood},
+    };
+    struct Routes {
+        rank: usize,
+        incoming: Vec<Vec<u8>>,
+        sent: Vec<Vec<u8>>,
+    }
+    impl Exchange for Routes {
+        fn size(&self) -> usize {
+            3
+        }
+        fn rank(&self) -> usize {
+            self.rank
+        }
+        fn gather(&mut self, _: &[u8]) -> Result<Vec<Vec<u8>>, String> {
+            unreachable!()
+        }
+        fn route(&mut self, outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {
+            self.sent = outgoing;
+            Ok(self.incoming.clone())
+        }
+    }
+    let pair = Message::decode(include_bytes!("fixtures/mpi_wire/wire-1-Left-20.bin")).unwrap();
+    let mut view = Neighborhood::default();
+    view.apply(&pair).unwrap();
+    view.retain_complexes(|group| group.id == 0).unwrap();
+    let mut moved = view.records().clone();
+    moved.complexes[0].members.reverse();
+    for mol in &mut moved.molecules {
+        mol.center[0] = if mol.id == 0 { 5.5 } else { -5.5 };
+    }
+    view.apply(&moved).unwrap();
+    let mut world = Routes {
+        rank: 1,
+        incoming: vec![vec![]; 3],
+        sent: vec![],
+    };
+    let departed = view.redistribute(12, 12., &mut world).unwrap();
+    assert!(departed.owned.molecules().is_empty() && departed.ghosts.molecules().is_empty());
+    assert_eq!(world.sent[0], world.sent[2]);
+    assert!(world.sent[1].is_empty());
+    world.incoming[1] = world.sent[0].clone();
+    for rank in [0, 2] {
+        world.rank = rank;
+        let fresh = Neighborhood::default()
+            .redistribute(12, 12., &mut world)
+            .unwrap();
+        assert_eq!(fresh.owned.molecules().len(), if rank == 2 { 2 } else { 0 });
+        assert_eq!(
+            fresh.ghosts.molecules().len(),
+            if rank == 0 { 2 } else { 0 }
+        );
+    }
+    world.rank = 1;
+    assert!(view
+        .redistribute(12, 12., &mut world)
+        .unwrap_err()
+        .contains("unrelated slab"));
+    world.rank = 0;
+    world.incoming[2] = world.incoming[1].clone();
+    assert!(view
+        .redistribute(12, 12., &mut world)
+        .unwrap_err()
+        .contains("duplicate"));
+}

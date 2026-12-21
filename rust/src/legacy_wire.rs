@@ -3,6 +3,8 @@
 //! They do not contain RNG, model identity, or complete encounter history.
 //! Never substitute a message for a restart or a versioned Rust MPI record.
 use crate::Result;
+mod ownership;
+pub use ownership::RankNeighborhood;
 mod receiver;
 pub use receiver::Neighborhood;
 mod topology;

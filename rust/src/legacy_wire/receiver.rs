@@ -11,6 +11,10 @@ pub struct Neighborhood {
 }
 
 impl Neighborhood {
+    pub fn records(&self) -> &Message {
+        &self.records
+    }
+
     pub fn molecules(&self) -> &[Molecule] {
         &self.records.molecules
     }
@@ -85,7 +89,7 @@ impl Neighborhood {
         self.commit(next)
     }
 
-    fn commit(&mut self, records: Message) -> Result<()> {
+    pub(super) fn commit(&mut self, records: Message) -> Result<()> {
         let topology = records.topology()?;
         for member in topology.members.iter().flatten() {
             if let Member::External(id) = member {
