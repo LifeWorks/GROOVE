@@ -34,6 +34,9 @@ impl<'a> RankOutput<'a> {
         if enabled || !labels.is_empty() || model.bond_log {
             fs::create_dir_all(dir.join("DATA"))?;
         }
+        if model.bonded_write.is_some() {
+            fs::create_dir_all(dir.join("COMPLEXES"))?;
+        }
         let open = |name: &str| {
             File::create_new(dir.join(format!("DATA/{name}_time_{rank}.dat"))).map(BufWriter::new)
         };
@@ -88,6 +91,9 @@ impl<'a> RankOutput<'a> {
             for change in changes.drain(..) {
                 change.write(out, m, t)?;
             }
+        }
+        if m.bonded_due(t, first, last) {
+            run.write_groups(&dir.join(format!("COMPLEXES/{rank}_{t}.json")))?;
         }
         if self.tables.is_some()
             && (first || m.pdb_write.is_some_and(|p| last || t.is_multiple_of(p)))
@@ -193,5 +199,63 @@ impl<'a> RankOutput<'a> {
             out.flush()?;
         }
         Ok(())
+    }
+}
+
+impl Dynamics<'_> {
+    fn write_groups(&self, path: &Path) -> io::Result<()> {
+        let mut out = BufWriter::new(File::create_new(path)?);
+        write!(out, "[")?;
+        for (i, group) in self.domain.owned().enumerate() {
+            if i > 0 {
+                write!(out, ",")?;
+            }
+            let points = group.members();
+            let templates = &self.model.templates;
+            let names = points
+                .iter()
+                .map(|p| templates[p.kind].name.as_str())
+                .collect::<Vec<_>>();
+            let coords = points
+                .iter()
+                .map(|p| std::array::from_fn(|k| p.position[k] + 0.5 * self.model.size[k]))
+                .collect::<Vec<_>>();
+            let mut types = BTreeMap::new();
+            let mut edges = vec![];
+            if let [a, b] = points {
+                let rules = self
+                    .rules
+                    .ok_or_else(|| io::Error::other("dimer without point rules"))?;
+                let index = rules
+                    .0
+                    .state_index((a.kind, 0), (b.kind, 0))
+                    .ok_or_else(|| io::Error::other("missing point bond"))?;
+                let entry = &rules.0.entries[index];
+                let label = &entry.product;
+                types.insert(
+                    label.clone(),
+                    (entry.kernel.radius(), crate::AssociationAngles::default()),
+                );
+                let [first, second] = if entry.reactants[0].kind == a.kind {
+                    [0, 1]
+                } else {
+                    [1, 0]
+                };
+                let site = |i: usize| templates[points[i].kind].sites[0].name.as_str();
+                edges.push((first, second, site(first), site(second), label.clone()));
+            }
+            // All sites in this solver coincide with their point centers.
+            let rotations = [[1., 0., 0., 0.]; 2];
+            crate::bonded::write_component(
+                &mut out,
+                types,
+                edges,
+                &coords,
+                &names,
+                &rotations[..points.len()],
+            )?;
+        }
+        writeln!(out, "]")?;
+        out.flush()
     }
 }

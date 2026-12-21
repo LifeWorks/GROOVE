@@ -531,3 +531,28 @@ fn local_output_archives_keyed_streams_on_the_default_schedule() {
         assert_eq!(data.lines().count(), 5);
     }
 }
+
+#[test]
+fn local_output_schedules_bonded_groups_without_rank_tables() {
+    use std::fs;
+    let dir = common::Temp::case("pair");
+    fs::copy("tests/fixtures/pair/distributed_many.inp", dir.input()).unwrap();
+    dir.replace(
+        "short.inp",
+        "timeWrite = 1",
+        "timeWrite = 4\n    bondedComplexWrite = 3",
+    );
+    run_owner_output(&dir, "groups", 4, false);
+    let folder = dir.0.join("groups/COMPLEXES");
+    assert!(folder.is_dir(), "no requested bonded groups");
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 8);
+    for t in [3, 5] {
+        let groups = (0..4)
+            .map(|r| fs::read_to_string(folder.join(format!("{r}_{t}.json"))).unwrap())
+            .collect::<String>();
+        assert_eq!(groups.matches("\"bond_types\"").count(), 5);
+        assert_eq!(groups.matches("\"molindex1\"").count(), 3);
+        assert!(groups.contains(r#""molindex1":1,"molindex2":0,"site1":"r","site2":"a""#));
+        assert!(groups.contains("[]\n"));
+    }
+}

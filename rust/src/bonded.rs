@@ -37,7 +37,7 @@ impl Simulation<'_> {
         let templates = &self.model.templates;
         let point = |i: usize| &self.particles[group[i]];
         let mut types = BTreeMap::new();
-        let mut edges = Vec::new();
+        let mut edges: Vec<Edge<'_>> = Vec::new();
         let mut names = Vec::with_capacity(group.len());
         let mut coords = Vec::with_capacity(group.len());
         let mut rotations = Vec::with_capacity(group.len());
@@ -116,35 +116,48 @@ impl Simulation<'_> {
                 });
             }
         }
-        write!(out, "{{\"bond_types\":{{")?;
-        for (n, (label, (sigma, a))) in types.into_iter().enumerate() {
-            if n > 0 {
-                write!(out, ",")?;
-            }
-            let [n1, n2] = a.normals;
-            write!(
-                out,
-                r#"{label:?}:{{"n1":{n1:?},"n2":{n2:?},"omega":{},"phi1":{},"phi2":{},"sigma":{sigma:?},"theta1":{},"theta2":{}}}"#,
-                angle(a.omega),
-                angle(a.phi[0]),
-                angle(a.phi[1]),
-                angle(a.theta[0]),
-                angle(a.theta[1])
-            )?;
+        write_component(out, types, edges, &coords, &names, &rotations)
+    }
+}
+
+type Edge<'a> = (usize, usize, &'a str, &'a str, String);
+
+pub(crate) fn write_component(
+    out: &mut impl Write,
+    types: BTreeMap<String, (f64, AssociationAngles)>,
+    edges: Vec<Edge<'_>>,
+    coords: &[[f64; 3]],
+    names: &[&str],
+    rotations: &[[f64; 4]],
+) -> io::Result<()> {
+    write!(out, "{{\"bond_types\":{{")?;
+    for (n, (label, (sigma, a))) in types.into_iter().enumerate() {
+        if n > 0 {
+            write!(out, ",")?;
         }
-        write!(out, "}},\"bonds\":[")?;
-        for (n, (i, j, site1, site2, label)) in edges.into_iter().enumerate() {
-            if n > 0 {
-                write!(out, ",")?;
-            }
-            write!(
-                out,
-                r#"{{"molindex1":{i},"molindex2":{j},"site1":{site1:?},"site2":{site2:?},"type":{label:?}}}"#
-            )?;
+        let [n1, n2] = a.normals;
+        write!(
+            out,
+            r#"{label:?}:{{"n1":{n1:?},"n2":{n2:?},"omega":{},"phi1":{},"phi2":{},"sigma":{sigma:?},"theta1":{},"theta2":{}}}"#,
+            angle(a.omega),
+            angle(a.phi[0]),
+            angle(a.phi[1]),
+            angle(a.theta[0]),
+            angle(a.theta[1])
+        )?;
+    }
+    write!(out, "}},\"bonds\":[")?;
+    for (n, (i, j, site1, site2, label)) in edges.into_iter().enumerate() {
+        if n > 0 {
+            write!(out, ",")?;
         }
         write!(
             out,
-            r#"],"coords":{coords:?},"names":{names:?},"rotations":{rotations:?}}}"#
-        )
+            r#"{{"molindex1":{i},"molindex2":{j},"site1":{site1:?},"site2":{site2:?},"type":{label:?}}}"#
+        )?;
     }
+    write!(
+        out,
+        r#"],"coords":{coords:?},"names":{names:?},"rotations":{rotations:?}}}"#
+    )
 }

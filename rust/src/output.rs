@@ -30,6 +30,11 @@ pub(crate) fn decimal(x: f64) -> String {
 }
 
 impl crate::Model {
+    pub(crate) fn bonded_due(&self, step: u64, first: bool, last: bool) -> bool {
+        self.bonded_write
+            .is_some_and(|period| last || (!first && step.is_multiple_of(period)))
+    }
+
     pub(crate) fn archive_due(&self, step: u64, start: u64) -> bool {
         step > start && step.is_multiple_of(self.checkpoint.unwrap_or((self.n / 10).max(1)))
     }
@@ -443,11 +448,7 @@ impl Simulation<'_> {
                 self.pdb(&mut pdb).map_err(io_err)?;
                 pdb.flush().map_err(io_err)?;
             }
-            if self
-                .model
-                .bonded_write
-                .is_some_and(|period| i == end || (i > start && i.is_multiple_of(period)))
-            {
+            if self.model.bonded_due(i, i == start, i == end) {
                 self.write_bonded(&dir.join("COMPLEXES")).map_err(io_err)?;
             }
             let archive = self.model.archive_due(i, start);
