@@ -26,13 +26,13 @@ def compare(case, both, x, crossing=None):
     header = header.replace("start parameters","start parameters\n    RNGwrite = 1")
     if crossing:
         header = header.replace("clat : 0","clat : 1").replace("inr : 2","inr : 1")
-        header = header.replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 2")
+        header = header.replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.09")
         if crossing=="enter":
             header = header.replace("onRate3Dka = 0.0", "onRate3Dka = 10000000").replace("offRatekb = 50.0", "offRatekb = 0")
-            points = (("clat",400+x,0,0),("inr",400-x-8,0,5))
+            points = (("clat",-400-x,0,0),("inr",-400+x+12,-7.7,3.2))
         else:
             header = header.replace("offRatekb = 50.0", "offRatekb = 10000000")
-            points = (("clat",400+x+13,0,-3),("inr",400-x,0,0))
+            points = (("clat",-400-x-13,0,2.2),("inr",-400+x,0,0))
     else:
         header = header.replace("clat : 0","clat : 2").replace("inr : 2","inr : 0")
         points = (("clat",x,0,0),("clat",x+0.808,10.119,11.698))

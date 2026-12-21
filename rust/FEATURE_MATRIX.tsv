@@ -117,11 +117,11 @@ src/math/matrix_functions.cpp	8159fc9	M02	verify	src/math.rs,src/angles.rs,src/r
 src/math/rand_gsl.cpp	8159fc9	M01	ready	src/gsl.rs	tests/gsl.rs
 src/mpi/check_molecule_coordinates.cpp	8159fc9	P01	partial	src/distributed.rs,src/distributed/local.rs,src/distributed/local/resident.rs	mpi/README.md
 src/mpi/delete_disappeared.cpp	8159fc9	P01	partial	src/distributed.rs,src/distributed/local.rs,src/distributed/local/resident.rs	mpi/README.md
-src/mpi/deserialize.cpp	8159fc9	P02	partial	src/legacy_wire.rs,src/legacy_wire/topology.rs,src/legacy_wire/receiver.rs	tests/data.rs
+src/mpi/deserialize.cpp	8159fc9	P02	partial	src/legacy_wire.rs,src/legacy_wire/topology.rs,src/legacy_wire/receiver.rs,src/legacy_wire/ownership.rs	tests/data.rs
 src/mpi/id_index.cpp	8159fc9	P01	partial	src/distributed.rs,src/distributed/local.rs,src/distributed/local/resident.rs	mpi/README.md
 src/mpi/prepare.cpp	8159fc9	P01	partial	src/distributed.rs,src/distributed/local.rs,src/distributed/local/resident.rs	mpi/README.md
 src/mpi/send_receive.cpp	8159fc9	P01	partial	src/distributed.rs,src/distributed/local.rs,src/distributed/local/resident.rs	mpi/README.md
-src/mpi/serialize.cpp	8159fc9	P02	partial	src/legacy_wire.rs,src/legacy_wire/topology.rs,src/legacy_wire/receiver.rs	tests/data.rs
+src/mpi/serialize.cpp	8159fc9	P02	partial	src/legacy_wire.rs,src/legacy_wire/topology.rs,src/legacy_wire/receiver.rs,src/legacy_wire/ownership.rs	tests/data.rs
 src/parser/areSameExceptState.cpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs
 src/parser/check_for_state_change.cpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs
 src/parser/check_for_valid_states.cpp	8159fc9	I04	partial	src/reaction.rs,src/site_rules.rs	tests/coupled.rs
