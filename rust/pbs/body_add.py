@@ -77,7 +77,8 @@ def run(mode, seed, copies):
     assert len(expected) == 10
     def compare(path, first):
         values = counts(path)
-        if len(values) == 12 - first:
+        # Assemblies include the restart frame. C++ also repeats the final sample.
+        if len(values) == 13 - first:
             assert values[-2] == values.pop()
         rng = back if path == "back/DATA" else d / path
         return [int(values == expected[first-2:]),
