@@ -1079,7 +1079,7 @@ impl<'a> Simulation<'a> {
                 // The recorded mobility can precede a join which also
                 // changed the occupancy-dependent rate at a free end.
                 let prior = if product.conditional()
-                    && model.fixed_two_site_box()
+                    && model.fixed_bulk_assembly()
                     && (sim.encounter_mobility(key)? / d - 1.).abs() >= 1e-10
                 {
                     sim.prior_join_kernels(key)

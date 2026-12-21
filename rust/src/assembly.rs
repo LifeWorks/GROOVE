@@ -257,7 +257,7 @@ impl Simulation<'_> {
 
     fn join_candidates(&self, key: Key) -> Option<Vec<(f64, f64)>> {
         let product = self.model.assembly.as_ref()?.lookup(self, key)?;
-        if !(self.model.two_site_box() || self.model.fixed_two_site_box() && product.conditional())
+        if !(self.model.two_site_box() || self.model.fixed_bulk_assembly() && product.conditional())
             || key.iter().any(|&e| self.partner(e).is_some())
         {
             return None;
@@ -265,6 +265,9 @@ impl Simulation<'_> {
         let graph = &self.complexes;
         if !key.iter().any(|e| graph.linked(e.particle)) {
             return None;
+        }
+        if self.model.wide_sites() {
+            return self.prior_group_kernels(product, key);
         }
         let owners = key.map(|e| graph.owner(e.particle));
         let path = |mut tip: Endpoint| {
@@ -304,13 +307,83 @@ impl Simulation<'_> {
                 }
                 // A two-site tip had its auxiliary site bound exactly
                 // when the old path contained another particle.
-                let occupied = paths.each_ref().map(|path| path.len() > 1);
+                let occupied =
+                    std::array::from_fn(|i| u64::from(paths[i].len() > 1) << (key[i].site ^ 1));
                 if let Some(on) = product
-                    .prior_two_site_on(self, key, occupied)
+                    .prior_bulk_on(self, key, occupied)
                     .filter(|&on| on > 0.)
                 {
                     candidates.push((d, on));
                 }
+            }
+        }
+        Some(candidates)
+    }
+
+    // With more than two sites the same component may have branches or
+    // parallel links. Keep the actual occupied site indices on each end.
+    fn prior_group_kernels(&self, product: &Product, key: Key) -> Option<Vec<(f64, f64)>> {
+        let graph = &self.complexes;
+        let owners = key.map(|e| graph.owner(e.particle));
+        let edges: Vec<_> = graph
+            .dynamic_bonds
+            .iter()
+            .copied()
+            .filter(|(a, _)| owners.contains(&graph.owner(a.particle)))
+            .collect();
+        let mut links = BTreeMap::<ParticleId, BTreeMap<usize, ParticleId>>::new();
+        for &(a, b) in &edges {
+            links
+                .entry(a.particle)
+                .or_default()
+                .insert(a.site, b.particle);
+            links
+                .entry(b.particle)
+                .or_default()
+                .insert(b.site, a.particle);
+        }
+        let mut candidates = vec![];
+        let mut groups = key.map(|e| BTreeSet::from_iter(self.members(self.slot(e.particle))));
+        for (a, b) in edges.into_iter().rev() {
+            links.get_mut(&a.particle)?.remove(&a.site)?;
+            links.get_mut(&b.particle)?.remove(&b.site)?;
+            if !groups.iter().any(|g| g.contains(&self.slot(a.particle))) {
+                continue;
+            }
+            for (group, end) in groups.iter_mut().zip(key) {
+                if !group.contains(&self.slot(a.particle)) {
+                    continue;
+                }
+                group.clear();
+                let mut pending = vec![end.particle];
+                while let Some(id) = pending.pop() {
+                    if group.insert(self.slot(id)) {
+                        if let Some(sites) = links.get(&id) {
+                            pending.extend(sites.values().copied());
+                        }
+                    }
+                }
+            }
+            // A closure within one group was never a diffusive encounter.
+            if groups[0].contains(&self.slot(key[1].particle)) {
+                continue;
+            }
+            let occupied = key.map(|e| {
+                links.get(&e.particle).map_or(0, |sites| {
+                    sites.keys().fold(0u64, |mask, site| mask | 1 << site)
+                })
+            });
+            if let Some(on) = product
+                .prior_bulk_on(self, key, occupied)
+                .filter(|&v| v > 0.)
+            {
+                let mut d = 0.;
+                for (group, end) in groups.iter().zip(key) {
+                    let slots: Vec<_> = group.iter().copied().collect();
+                    let m = self.mobility(&slots).ok()?;
+                    d += m.diffuse(distance(m.center, self.position(end)), self.model.dt);
+                }
+                candidates.push((d, on));
             }
         }
         Some(candidates)

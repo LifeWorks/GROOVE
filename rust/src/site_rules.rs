@@ -605,24 +605,24 @@ impl Product {
         self.rates.iter().any(|rate| !rate.unconditional())
     }
 
-    pub(crate) fn prior_two_site_on(
+    pub(crate) fn prior_bulk_on(
         &self,
         sim: &Simulation<'_>,
         key: Key,
-        mut occupied: [bool; 2],
+        mut occupied: [u64; 2],
     ) -> Option<f64> {
-        if self.order(sim, key) != key {
+        let ordered = self.order(sim, key);
+        if ordered != key {
             occupied.reverse();
         }
-        let ordered = self.order(sim, key);
         self.rates.iter().find_map(|rate| {
-            (0..2)
-                .all(|i| {
-                    let c = &rate.required[i];
-                    c.state_matches(sim, ordered[i])
-                        && (c.checked == 0 || (c.occupied != 0) == occupied[i])
-                })
-                .then_some(rate.on)
+            let matches = |i: usize, side: usize| {
+                let c = &rate.required[i];
+                c.state_matches(sim, ordered[side]) && occupied[side] & c.checked == c.occupied
+            };
+            ((matches(0, 0) && matches(1, 1))
+                || (self.symmetric() && matches(0, 1) && matches(1, 0)))
+            .then_some(rate.on)
         })
     }
 
@@ -1558,11 +1558,23 @@ mod tests {
                 }
             }
             for mask in 0..16 {
-                let edges = aux
+                let edges: Vec<_> = aux
                     .iter()
                     .enumerate()
                     .filter(|(i, _)| mask & (1 << i) != 0)
-                    .map(|(i, &end)| (end, Endpoint::new(2 + i as u64, 0)));
+                    .map(|(i, &end)| (end, Endpoint::new(2 + i as u64, 0)))
+                    .collect();
+                // Compare the history of both oriented endpoints to the
+                // actual component at each prefix of the four joins.
+                let mut history = vec![];
+                for i in 0..edges.len() {
+                    sim.complexes =
+                        Complexes::build(&model, &sim.particles, edges[..i].iter().copied())
+                            .unwrap();
+                    let d = sim.encounter_mobility([a, b]).unwrap();
+                    history.push((d, p.rate(&sim, [a, b]).unwrap().on));
+                }
+                history.reverse();
                 sim.complexes = Complexes::build(&model, &sim.particles, edges).unwrap();
                 let expected = match mask {
                     0 => 1.,
@@ -1571,6 +1583,11 @@ mod tests {
                     _ => 4.,
                 };
                 for key in [[a, b], [b, a]] {
+                    assert_eq!(
+                        sim.prior_join_kernels(key).collect::<Vec<_>>(),
+                        history,
+                        "{key:?} mask {mask}"
+                    );
                     assert_eq!(
                         p.rate(&sim, key).unwrap().on,
                         expected,

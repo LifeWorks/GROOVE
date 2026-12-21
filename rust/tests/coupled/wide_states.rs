@@ -472,3 +472,55 @@ fn conditional_release_uses_first_rate_and_keeps_each_reverse_record() {
         }
     }
 }
+
+#[test]
+fn conditional_joins_preserve_the_earlier_encounter_in_mixed_groups_and_spheres() {
+    for sphere in [false, true] {
+        for extra in ["", "A", "BC", "ABC"] {
+            let tmp = Temp::case("trimer");
+            let mut text = include_str!("../fixtures/trimers/conditional-join.inp").to_owned();
+            if sphere {
+                text = text.replace(
+                    "WaterBox = [118.41,118.41,118.41]",
+                    "isSphere = true\n    sphereR = 100",
+                );
+            }
+            fs::write(tmp.input(), text).unwrap();
+            for name in extra.chars() {
+                let path = tmp.0.join(format!("{name}.mol"));
+                let input = fs::read_to_string(&path)
+                    .unwrap()
+                    .replace("# bonds", "x 0.15 0.1 0.05\ny -0.1 0.2 -0.2\n# bonds");
+                fs::write(path, input).unwrap();
+            }
+            let m = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let mut direct = Simulation::with_coordinates(
+                &m,
+                123,
+                "tests/fixtures/trimers/conditional-join.txt",
+            )
+            .unwrap();
+            let out = tmp.0.join("first");
+            direct.run_to_with_cpp(1, &out).unwrap();
+            assert_eq!(direct.links().count(), 1);
+            let mut resumed = Simulation::restore(&m, out.join("restart.rsdat")).unwrap();
+            let mut imported =
+                Simulation::import_cpp_with_rng(&m, out.join("restart.dat"), out.join("rng_state"))
+                    .unwrap();
+            for _ in 1..10 {
+                direct.step().unwrap();
+                resumed.step().unwrap();
+                imported.step().unwrap();
+                assert_eq!(direct.links().count(), 1, "{sphere} {extra}");
+                assert!(direct.snapshot() == resumed.snapshot());
+                assert_eq!(
+                    imported.links().collect::<Vec<_>>(),
+                    direct.links().collect::<Vec<_>>()
+                );
+            }
+        }
+    }
+}
