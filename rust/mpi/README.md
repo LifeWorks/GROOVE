@@ -406,6 +406,19 @@ at every step, including unsampled steps. The owner was the rank holding
 the lower ID at the start of the step. Its output uses reactant order.
 Empty logs are valid. A restarted segment begins without changes.
 
+With `bondedComplexWrite = N`, each owner writes `COMPLEXES/R_STEP.json`
+for bonded groups at positive multiples of N after the starting step and
+at the final step. A rank with no bonds writes an empty array. This works
+independently of `--rank-output`. The [serial format](../README.md#bonded-complex-json)
+defines group membership and coordinate conventions.
+
+For `RNGwrite = true`, the distributed stream state is saved in complete
+native checkpoints. This can generate additional shards. The default
+archive period is `max(1, nItr / 10)` with integer division. Set
+`checkPoint` to select an explicit period. Restart, archive and final
+writes at the same step share one manifest. Resume from the manifest
+as above. See the [schedule tests](../reports/9dn/README.md).
+
 `traffic-R.tsv` reports step time, total exchange time, outgoing neighbor
 payload bytes, messages, rounds, one-byte convergence calls, before and
 after load and repartition time. Repartition and file I/O are outside

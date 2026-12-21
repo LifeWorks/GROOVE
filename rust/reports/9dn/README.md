@@ -32,3 +32,8 @@ and separately on a four-rank grid ending immediately. A step-7 restart
 still checks an extra endpoint between scheduled outputs. [All frames](output.tsv)
 match the single-rank trajectory. The original [event rows](events.tsv)
 and [join hashes](joined.tsv) match 9dm. See [commands](../../TESTING.md#spatial-snapshots-and-streams).
+
+The corrected revision passed 606 serial checks in 317284 and 517
+overlapping functional checks in 317286. PBS 317287 at `8fbfb61` verified
+the original files against the archived digests and both pairs of
+test logs.
