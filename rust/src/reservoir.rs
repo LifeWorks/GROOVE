@@ -280,15 +280,17 @@ impl Contact {
 }
 
 impl<'a> Simulation<'a> {
-    // The parent uses a single attachment flag per rod and has no explicit
-    // graph, site order or encounter history. All its events are mixed dimers.
+    // The first addition upgrades single-rod flags to a full assembly.
+    // Further additions append slots without replaying past events.
     pub(crate) fn extend_surface(mut self, model: &'a crate::Model) -> Result<Self> {
         if self.iteration > model.last_iteration() {
             return Err("add duration precedes checkpoint".into());
         }
         let rules = model.assembly.as_ref().ok_or("missing added rules")?;
         let old = self.population();
-        let template = &model.templates[2];
+        let first = self.model.implicit.is_some();
+        let kind = self.model.templates.len();
+        let template = &model.templates[kind];
         let saved_rng = self.rng.clone();
         self.model = model;
         self.particles
@@ -300,11 +302,13 @@ impl<'a> Simulation<'a> {
             .map_err(|e| e.to_string())?;
         self.sites.carrier = None;
         self.sites.added_at = self.iteration;
-        self.sites.sizes.resize(model.event_bins(), 0);
-        self.sites.sizes[3] = self.association_count();
+        if first {
+            self.sites.sizes.resize(model.event_bins(), 0);
+            self.sites.sizes[3] = self.association_count();
+        }
         for _ in 0..template.copies {
             let id = crate::ParticleId(self.next_id);
-            let mut p = Particle::place(id, 2, model, &mut self.rng)?;
+            let mut p = Particle::place(id, kind, model, &mut self.rng)?;
             // read_restart restores x but leaves xLeft and xRight at zero.
             if model.serial_add && model.sphere_radius().is_none() {
                 p.center[0] = 0.;
@@ -314,7 +318,16 @@ impl<'a> Simulation<'a> {
             self.sites.attached.push(false);
         }
         // Rejection sampling may only replace a new particle.
-        self.place_sites(rules, &(0..old).collect::<Vec<_>>())?;
+        if first {
+            self.place_sites(rules, &(0..old).collect::<Vec<_>>())?;
+        } else {
+            self.sites
+                .order
+                .extend((old..self.population()).map(|_| vec![0, 1]));
+            let mut fixed = vec![false; self.population()];
+            fixed[..old].fill(true);
+            self.separate_sites(rules, &fixed, old)?;
+        }
         self.validate_sites(rules)?;
         if model.serial_add {
             self.rng = saved_rng;

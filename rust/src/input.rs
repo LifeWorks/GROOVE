@@ -1004,7 +1004,7 @@ impl Model {
                 } else if model.fixed_bulk_assembly() {
                     Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else {
-                    Self::extend_surface(model, file.as_ref(), rows.clone(), extra, &raw)?
+                    Self::extend_surface(model, file.as_ref(), &mut rows, extra, &raw)?
                 }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
@@ -1018,7 +1018,7 @@ impl Model {
     }
 
     /// Apply a schedule, replace reversible point or rigid-body rates
-    /// or add bulk points, soluble multi-site bodies or a second surface rod type.
+    /// or add bulk points, soluble multi-site bodies or additional surface rod types.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
@@ -1327,17 +1327,27 @@ impl Model {
     fn extend_surface(
         base: Self,
         addition: &Path,
-        mut reactions: Vec<Reaction>,
+        reactions: &mut Vec<Reaction>,
         mut extra: Document,
         raw: &str,
     ) -> Result<Self> {
-        if base.implicit.is_none() || base.templates[1].sites.len() != 2 {
+        if !base.uses_implicit_surface()
+            || base.two_sources()
+            || base.templates.iter().skip(1).any(|t| t.sites.len() != 2)
+        {
             return Err("addition requires a two-site implicit surface restart".into());
         }
-        let n = interval(&take(&mut extra.parameters, "nitr")?)?;
-        remaining(&extra.parameters)?;
-        if extra.molecules.len() != 1 || extra.reactions.len() != 2 {
-            return Err("expected one new rod type and two reactions".into());
+        let n = extra
+            .parameters
+            .remove("nitr")
+            .as_deref()
+            .map(interval)
+            .transpose()?
+            .unwrap_or(base.n);
+        if extra.molecules.len() != 1 || extra.reactions.len() < 2 {
+            return Err(
+                "expected one new rod type, a surface attachment and a soluble partner".into(),
+            );
         }
         let (name, count) = extra.molecules.pop().unwrap();
         if base.templates.iter().any(|t| t.name == name) {
@@ -1352,27 +1362,39 @@ impl Model {
         }
         let mut templates = base.templates.clone();
         templates.push(new);
+        let prior = reactions.len();
         reactions.extend(extra.reactions);
         let assembly = crate::site_rules::Assembly::localization(
-            reactions,
+            reactions.clone(),
             &templates,
             base.dt,
             base.size,
             base.sphere_radius().is_some(),
         )?;
+        if assembly.products[prior..]
+            .iter()
+            .any(|p| !p.kinds.contains(&base.templates.len()))
+        {
+            return Err("added reactions must involve the new rod type".into());
+        }
         let mut bytes = b"nerdss-add-v1".to_vec();
         bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
         bytes.extend_from_slice(&(raw.len() as u64).to_le_bytes());
         bytes.extend_from_slice(raw.as_bytes());
         bytes.extend_from_slice(template.as_bytes());
-        Ok(Self::extended(
+        let model = Self::extended(
             base,
             n,
             templates,
             Rules::default(),
             Some(assembly),
             checksum(&bytes),
-        ))
+        );
+        if extra.parameters.is_empty() {
+            Ok(model)
+        } else {
+            model.apply_schedule(extra.parameters)
+        }
     }
 
     fn extended(
@@ -1630,12 +1652,12 @@ impl Model {
                     && t.sites.len() == 1
                     && t.sites[0].offset == [0.; 3]
             });
-        let (rules, assembly) = if templates.len() == 3
+        let (rules, assembly) = if templates.len() >= 3
             && templates[0].implicit
             && geometry.is_none()
         {
-            if spherical || planar {
-                return Err("expected a single implicit plane in a box".into());
+            if planar {
+                return Err("expected one implicit surface and soluble rods".into());
             }
             (
                 Rules::default(),
@@ -1644,7 +1666,7 @@ impl Model {
                     &templates,
                     dt,
                     size,
-                    false,
+                    spherical,
                 )?),
             )
         } else if let Some((limit, scale)) = geometry.filter(|_| {
@@ -1845,7 +1867,7 @@ impl Model {
             before_rates: None,
         })
     }
-    /// Mixed-dimensional rod and membrane model with three products.
+    /// Mixed-dimensional model with membrane and soluble products.
     pub fn uses_localization(&self) -> bool {
         self.assembly.as_ref().is_some_and(|a| a.local)
     }
@@ -2003,6 +2025,14 @@ impl Model {
             return Err("--serial-add requires a surface species addition".into());
         }
         if !self.serial_add {
+            if self
+                .before_add
+                .as_deref()
+                .is_some_and(|p| p.before_add.is_some())
+            {
+                self.before_add =
+                    Some(Box::new(self.before_add.take().unwrap().with_serial_add()?));
+            }
             self.serial_add = true;
             self.fingerprint ^= checksum(b"serial-add");
         }
@@ -2015,7 +2045,11 @@ impl Model {
             return Err("--serial-neighbors requires point pairs or a rigid assembly".into());
         }
         if !self.serial_neighbors {
-            if self.rules.pair.is_some() || self.fixed_bulk_assembly() {
+            if self
+                .before_add
+                .as_deref()
+                .is_some_and(|p| p.rules.pair.is_some() || p.uses_assembly())
+            {
                 if let Some(parent) = self.before_add.take() {
                     self.before_add = Some(Box::new(parent.with_serial_neighbors()?));
                 }

@@ -519,17 +519,22 @@ impl<'a> Simulation<'a> {
         Self::decode(model, &read(path.as_ref())?)
     }
     pub(crate) fn decode(model: &'a Model, text: &str) -> Result<Self> {
-        if let Some(original) = &model.before_add {
-            if model.reservoir().is_some()
-                && (text.starts_with("NERDSS-RS 8 ") || text.starts_with("NERDSS-RS 22 "))
-            {
-                return Self::decode(original, text)?.extend_surface(model);
-            }
-        }
         let (header, body) = text.split_once('\n').ok_or("missing checkpoint header")?;
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
+        if let Some(parent) = &model.before_add {
+            if model.reservoir().is_some()
+                && matches!(
+                    version,
+                    "NERDSS-RS 8" | "NERDSS-RS 22" | "NERDSS-RS 10" | "NERDSS-RS 11"
+                )
+                && body.split_whitespace().next().and_then(|s| s.parse().ok())
+                    != Some(model.fingerprint)
+            {
+                return Self::decode(parent, text)?.extend_surface(model);
+            }
+        }
         // An added type may introduce wider bodies, new contact channels,
         // observable columns or transition tables. Decode the writer's
         // layout before introducing new templates and their clocks.

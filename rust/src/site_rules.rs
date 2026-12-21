@@ -1245,21 +1245,21 @@ impl Assembly {
         if matches!(templates.len(), 3 | 4) && templates[0].planar && !spherical {
             return explicit::compile(rows, templates, dt);
         }
-        let [first, second, third] = templates else {
-            return Err("membrane localization requires two rods and one surface".into());
-        };
-        let (a, b, m, ia, ib, im) = if first.implicit {
-            (second, third, first, 1, 2, 0)
-        } else {
-            (first, second, third, 0, 1, 2)
-        };
-        if a.d != b.d
-            || a.d != [a.d[0]; 3]
-            || a.d[0] < m.d[0]
-            || (m.implicit && a.d[0] == m.d[0])
-            || a.implicit
-            || b.implicit
-            || !(m.planar || m.implicit)
+        // The implicit surface comes first. The older explicit layout
+        // lists two rods followed by the plane.
+        if templates.len() < 3 || (!templates[0].implicit && templates.len() != 3) {
+            return Err("membrane localization requires at least two rods and one surface".into());
+        }
+        let plane = if templates[0].implicit { 0 } else { 2 };
+        let m = &templates[plane];
+        let rods = (0..templates.len()).filter(|&k| k != plane);
+        let reference = &templates[usize::from(plane == 0)];
+        let leg = reference
+            .sites
+            .iter()
+            .map(|s| s.offset[2])
+            .fold(0., f64::max);
+        if !(m.planar || m.implicit)
             || m.sites.len() != 1
             || !m.sites[0].states.is_empty()
             || m.sites[0].offset[2] <= 0.
@@ -1267,15 +1267,21 @@ impl Assembly {
             || m.d[0] <= 0.
             || m.d != [m.d[0], m.d[0], 0.]
             || m.dr != [0.; 3]
-            || rows.len() != 3
-            || [a, b].iter().any(|t| {
-                t.sites.len() != 2
+            || m.mass <= 0.
+            || reference.d != [reference.d[0]; 3]
+            || reference.d[0] < m.d[0]
+            || (m.implicit && reference.d[0] == m.d[0])
+            || leg <= 0.
+            || rods.clone().any(|kind| {
+                let t = &templates[kind];
+                t.d != reference.d
                     || t.dr != [0.; 3]
                     || t.planar
+                    || t.implicit
                     || t.mass <= 0.
+                    || t.sites.len() != 2
                     || t.sites.iter().any(|s| !s.states.is_empty())
             })
-            || m.mass <= 0.
         {
             return Err(
                 "expected identical nonrotating rods and compatible surface mobility".into(),
@@ -1285,26 +1291,33 @@ impl Assembly {
             .into_iter()
             .map(|row| Product::compile(row, templates, dt, true, &[]))
             .collect::<Result<Vec<_>>>()?;
-        // The reaction list defines the output columns. Resolve the
-        // physical endpoints without changing the order of that list.
-        let radius = products[0].radius;
-        let product = |kinds| {
-            products
-                .iter()
-                .find(|p| p.kinds == kinds)
-                .ok_or("expected one rod pair and one attachment per rod")
-        };
-        let pair = product([ia, ib])?;
-        let leg = a.sites[pair.sites[0]].offset[2];
-        if leg <= 0. || products.iter().any(|p| p.radius != radius) {
-            return Err("expected equal contact radii and upward soluble legs".into());
-        }
-        for (rod, kind, site) in [(a, ia, pair.sites[0]), (b, ib, pair.sites[1])] {
-            let anchor = product([kind, im])?.sites[0];
-            if rod.sites[site].offset != [0., 0., leg] || rod.sites[anchor].offset != [0., 0., -leg]
-            {
-                return Err("expected opposed soluble and surface sites on equal rods".into());
+        let radius = products.first().ok_or("missing membrane reactions")?.radius;
+        // Keep input column order, with a single lower anchor per kind
+        // and a shared upper tip for any number of competing partners.
+        let mut pairs = std::collections::BTreeSet::new();
+        let mut attachments = vec![false; templates.len()];
+        let mut connected = vec![false; templates.len()];
+        for p in &products {
+            let [x, y] = p.kinds;
+            if x == plane || x == y || p.radius != radius || !pairs.insert((x.min(y), x.max(y))) {
+                return Err("expected distinct rod pairs and equal contact radii".into());
             }
+            let offset = |side: usize| templates[p.kinds[side]].sites[p.sites[side]].offset;
+            if y == plane {
+                attachments[x] = true;
+                if offset(0) != [0., 0., -leg] {
+                    return Err("expected a downward rod attachment".into());
+                }
+            } else {
+                connected[x] = true;
+                connected[y] = true;
+                if offset(0) != [0., 0., leg] || offset(1) != [0., 0., leg] {
+                    return Err("expected opposed soluble and surface sites on equal rods".into());
+                }
+            }
+        }
+        if rods.clone().any(|k| !attachments[k] || !connected[k]) {
+            return Err("expected one attachment and a soluble partner per rod".into());
         }
         Ok(Self {
             local: true,
