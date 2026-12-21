@@ -1154,3 +1154,7 @@ bash rust/reports/567d38852001/verify.sh --local
 2026-12-20，分支 `rust-rewrite`。#85 已修复，316469、316470 验证 `d7ba12f`。加入状态条件的串行读写后，以 `aad3dc8` 提交三项同版作业。两队列无等待任务，maggard 可用 CPU 更多。316472 通过 40 组轨迹、40 组原生拆分和 80 项交换。316473 的 433 项集成测试和 1 项文档测试通过，316474 的 32 组跨模式拆分和 8 组串行返回通过。均已结束。
 
 核验 `python3 -B rust/reports/9bl/check.py` 和 `python3 -B rust/tools/feature_matrix.py --check`。[测试步骤](TESTING.md#conditional-site-switches)。继续 R11 显式膜和球面簇扫掠、M09 隔室。I04、R07 仍有结合状态变化等未覆盖路径。
+
+## 9bm 恢复点
+
+2026-12-20。按空闲资源选用 maggard。316475 在 `20febe5` 验证 42 条显式膜轨迹，316476、316477 在 `ba2cf6e` 验证 51 条显式膜及球面轨迹和原生拆分、435 项集成、1 项文档及 1 项球面子步测试，全部通过。执行 `python3 -B rust/reports/9bm/check.py` 核对[报告](reports/9bm/README.md)。下一步 M09 隔室内外两侧分别结合及刚体反射。R11 保留自然大簇、多种球面几何和回退行为的验证任务。

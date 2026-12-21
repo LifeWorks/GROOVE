@@ -3326,3 +3326,19 @@ python3 -B rust/reports/9bl/check.py
 
 Check `site.tsv` for 40 complete rows. Each of the three continuation
 columns must be 1. See the [coverage notes](reports/9bl/README.md).
+
+## Explicit and spherical cluster sweeps
+
+Run the two small split checks with
+`cargo test --locked --offline -j1 --test coupled cluster_exchange_and_splits -- --test-threads=1`.
+Choose the less busy eligible queue separately for each submission.
+
+```bash
+rev=ba2cf6ecf64edf8b3731c6ccbac039795f7a7c4c
+qsub -q "$QUEUE" -v REVISION="$rev",REFERENCE_JOB=316466.bcm11 rust/pbs/explicit_cluster.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/functional.pbs
+python3 -B rust/reports/9bm/check.py
+```
+
+See the [report](reports/9bm/README.md) for the scope of the 51 reference
+trajectories and the separate 31-contact substep test.

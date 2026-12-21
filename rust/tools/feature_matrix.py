@@ -64,7 +64,7 @@ def render():
         raise ValueError(f"unused assignments: {owners.keys()-used}")
     groups = Counter(v[0] for v in entries.values())
     md = ["# GROOVE 功能迁移矩阵", "",
-          "2026-12-20 · 9bl。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
+          "2026-12-20 · 9bm。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
           "同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。", "",
           f"共 {len(entries)} 个功能组。" + "，".join(f"{label} {groups[k]} 组" for k,label in LABELS.items()) + "。"
           "各组工作量差异很大，不按行数或文件数计算完成百分比。", "",

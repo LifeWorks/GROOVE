@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-20 · 9bl。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-20 · 9bm。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 10 组，🟡 部分支持 23 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -43,7 +43,7 @@
 | R08 | 有限隐式膜和可逆附着 | 🟡 部分支持 | 12 | [implicit](src/implicit.rs)、[reservoir](src/reservoir.rs)、[pair/surface](src/pair/surface.rs) | [surface.rs](tests/surface.rs) | 继续验证多类载体、长时解离、复杂曲面及几何限制 |
 | R09 | 源、汇、槽位压缩与再生成 | 🟢 待扩大验证 | 8 | [simulation/population](src/simulation/population.rs)、[assembly/population](src/assembly/population.rs)、[turnover](src/turnover.rs) | [turnover.rs](tests/turnover.rs) | 持续核验混合模板、新生姿态和抽样顺序 |
 | R10 | 结构重叠与立体排除 | 🟡 部分支持 | 6 | [assembly](src/assembly.rs)、[spatial](src/spatial.rs) | [README.md](reports/16a045d51067/README.md) | 扩充高密度多体和复合边界下的排除检查 |
-| R11 | 复合体碰撞扫掠和重试 | 🟡 部分支持 | 9 | [assembly/cluster](src/assembly/cluster.rs)、[rigid](src/rigid.rs) | [README.md](reports/ea5cc6e5f4f2/README.md) | 扩充临界宽度、刚体、稀有冲突和回滚 |
+| R11 | 复合体碰撞扫掠和重试 | 🟡 部分支持 | 9 | [assembly/cluster](src/assembly/cluster.rs)、[rigid](src/rigid.rs) | [README.md](reports/ea5cc6e5f4f2/README.md) | 三类型显式膜和旋转球面共 51 组通过，扩充密集簇及重试回退 |
 | O01 | 串行存档与转换 | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | [README.md](reports/567d38852001/README.md) | 分版本审查旧格式、历史缺失、添加与长时间交换 |
 | O02 | 组分、二聚体和复合体统计 | 🟢 待扩大验证 | 8 | [output](src/output.rs)、[bonded](src/bonded.rs) | [bonded.rs](tests/bonded.rs) | 核对历史文件的计数列和空系统输出 |
 | O03 | 事件、键计数和转移矩阵 | 🟢 待扩大验证 | 8 | [events](src/events.rs)、[transitions](src/transitions.rs) | [bond_events.rs](tests/bond_events.rs) | 核对事件计数溢出、稀少转移和末帧时间 |

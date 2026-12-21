@@ -493,6 +493,15 @@ Restore with the same input and neighbor mode. Use the supplied ten-step control
 
 ### Surface cluster retries
 
+The cluster switch also supports the three-type explicit membrane with
+a multisite scaffold, and the five-site rotating body on an implicit
+sphere. Explicit membrane molecules move as real rigid-group members.
+Above 30 contacts the box sweep uses ten substeps and the sphere uses
+five. Native spherical overlap decisions use the chord between sites.
+With `--serial-neighbors`, two attached partners use the C++ xy projection.
+The [comparison](reports/9bm/README.md) includes fresh runs and native
+splits for both geometries.
+
 The box assembly engine supports `clusterOverlapCheck = true` for implicit surfaces. Contacts on two attached groups use xy distance. Other contacts use all three axes. At a conflict, retry each movable group through the conflicting pair in encounter order. Above 30 contacts, use ten shorter moves. If the search exhausts 100 retries, Rust rejects the physical step and retains the advanced random stream. A final check still enforces site exclusion. Spherical and explicit-membrane cluster sweeps remain unsupported.
 
 The serial build compared an uninitialized local site index in `src/classes/class_Cluster.cpp`. In our three-body control, this kept both directions of 16 contacts and triggered substeps. Native mode counts the 16 physical pairs once. The comparison option `--serial-neighbors` deliberately counts 32 directed visits and reproduces the extra serial proposals. In this mode, the threshold also includes virtual surface visits and omits the outgoing lists of reacted partners. Virtual sites have no extra pose or random draw. The native key contains both real particle IDs and both sites. The [threshold study](reports/df3662f93c71/README.md) checks 516 sweeps plus a controlled three-member group at 29 through 32 entries. Other C++ builds may behave differently. Keep the neighbor mode and cluster flag unchanged on restart.
