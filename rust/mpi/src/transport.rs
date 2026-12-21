@@ -412,6 +412,11 @@ impl Exchange for World {
             })
         })?;
         let (sizes, offsets, total) = layout(&lengths)?;
+        // Every rank already completed the same length exchange. Open MPI
+        // 4.1 rejects the redundant all-empty payload collective (#103).
+        if total == 0 {
+            return Ok(vec![Vec::new(); self.size]);
+        }
         let count = sizes[self.rank];
         if count as usize != local.len() {
             return Err("MPI rank length disagreement".into());

@@ -7,6 +7,9 @@ use nerdss_rs::distributed::Exchange;
 
 fn main() -> std::process::ExitCode {
     let result = transport::run(false, |team| {
+        if team.gather(&[])? != vec![Vec::<u8>::new(); team.size()] {
+            return Err("inconsistent empty gather".into());
+        }
         let rounds = sparse_contract::contract(team)?;
         let mut table = String::new();
         for (step, (count, bytes)) in rounds.into_iter().enumerate() {
