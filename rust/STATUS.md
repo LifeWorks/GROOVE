@@ -2,7 +2,7 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9ck**，先读[恢复点](#9ck-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9cl**，先读[恢复点](#9cl-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1266,3 +1266,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9ck 恢复点
 
 `15126cb` 的 316646–316649 与 `67feda8` 的 316650–316652 见 [P10 和 #103](reports/9ck/README.md)及[命令](TESTING.md#distributed-shard-continuation-and-balance)。P11 判据已在 `d563d0b` 固定，316653 的 `f3eca3b` 首轮七项通过。继续用同版源码完成双节点扩展、统计和确定性回归。
+
+## 9cl 恢复点
+
+`a3235bc` 的 316654–316657 和 316659–316682 完成 [P11](reports/9cl/README.md)，共 28 个作业，464 项测试、33 项表格核对，七项预登记比较通过。见[复核命令](TESTING.md#distributed-ensemble-and-scaling)。范围限盒内自由点和单条可逆点反应。继续 I05 速率变更及 I04、R07 与种群更新的组合，后续改动需同版复核。

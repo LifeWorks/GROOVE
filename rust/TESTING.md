@@ -3506,3 +3506,19 @@ After selecting the queue, run `qsub -q "$Q" -v REVISION=$(git rev-parse
 67feda8) rust/pbs/shards.pbs`. Repeat for domains and neighbors.
 `python3 -B rust/reports/9ck/check.py` checks archived metrics. The raw
 comparison uses `rust/pbs/shards.py` and the Rust merge command.
+
+## Distributed ensemble and scaling
+
+Read [the frozen protocol](reports/9cl/protocol.md) before running.
+Use `qsub -q "$Q" -v REVISION=$(git rev-parse a3235bc) rust/pbs/domain_physics.pbs`
+and repeat for domain_scale.pbs on two available nodes. Recheck available
+slots before each job. See the [results](reports/9cl/README.md).
+
+```bash
+python3 -B rust/reports/9cl/check.py | cmp - rust/reports/9cl/intervals.tsv
+python3 -B rust/reports/9cl/scaling.py | cmp - rust/reports/9cl/scaling.tsv
+python3 -B rust/reports/9cl/regression.py target/pbs
+```
+
+The final command uses retained job directories. The first two require
+only the repository. Additional release runs should record new job IDs.
