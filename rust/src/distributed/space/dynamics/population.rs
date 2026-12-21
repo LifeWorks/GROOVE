@@ -39,7 +39,10 @@ fn matches(g: &Group, pattern: Pattern) -> bool {
 // Exclusive birth prefix and global birth/removal totals by recursive
 // doubling. Each round covers the next disjoint ranges on both sides.
 // No rank collects the per-rank list or a global set of selected IDs.
-fn scan(team: &mut dyn Exchange, local: [u64; 2]) -> Result<(u64, u64, u64)> {
+// An impossible first placement cancels the whole update. Forward a
+// one-byte failure in place of both counts for the rest of the scan.
+// After each stride all ranks within that distance have the failure.
+fn scan(team: &mut dyn Exchange, local: [u64; 2], mut failed: bool) -> Result<(u64, u64, u64)> {
     let (rank, n) = (team.rank(), team.size());
     let mut left = local;
     let mut right = local;
@@ -52,7 +55,16 @@ fn scan(team: &mut dyn Exchange, local: [u64; 2]) -> Result<(u64, u64, u64)> {
         if rank >= stride {
             send(&mut mail, rank - stride, &right);
         }
+        if failed {
+            for packet in mail.values_mut() {
+                *packet = vec![1];
+            }
+        }
         for (source, packet) in team.neighbors(mail.into_iter().collect())? {
+            if packet == [1] {
+                failed = true;
+                continue;
+            }
             let side = if source < rank { &mut left } else { &mut right };
             let mut data = &packet[..];
             for count in side {
@@ -62,6 +74,9 @@ fn scan(team: &mut dyn Exchange, local: [u64; 2]) -> Result<(u64, u64, u64)> {
             }
         }
         stride *= 2;
+    }
+    if failed {
+        return Err("failed to place a child in the distributed domain".into());
     }
     Ok((
         left[0] - local[0],
@@ -112,6 +127,7 @@ impl Population {
         team: &mut dyn Exchange,
         parents: &BTreeMap<u64, usize>,
         enabled: bool,
+        failed: bool,
     ) -> Result<BTreeMap<u64, u64>> {
         let mut sorted = BTreeMap::new();
         if enabled {
@@ -134,8 +150,11 @@ impl Population {
                 }
             }
         }
-        let (prefix, births, deaths) =
-            scan(team, [sorted.len() as u64, self.removed.len() as u64])?;
+        let (prefix, births, deaths) = scan(
+            team,
+            [sorted.len() as u64, self.removed.len() as u64],
+            failed,
+        )?;
         self.live = self
             .live
             .checked_sub(deaths)
@@ -193,7 +212,7 @@ impl Dynamics<'_> {
                 n += 1;
             }
         }
-        let (_, _, total) = scan(team, [0, n])?;
+        let (_, _, total) = scan(team, [0, n], false)?;
         pop.live = pop
             .live
             .checked_sub(total)
@@ -280,12 +299,12 @@ impl Dynamics<'_> {
             }
         }
 
-        let assigned = stage.assign(team, &parents, !edits.births.is_empty())?;
-        let mut children = Vec::new();
-        let mut trials = BTreeMap::new();
+        // Trial directions depend on the parent and rule only. Draw them
+        // before allocation so even a remote failure uses the existing
+        // prefix scan. Commit the assigned IDs after every owner succeeds.
+        let mut planned = Vec::with_capacity(parents.len());
         let mut failed = false;
-        for (parent, id) in assigned {
-            let index = parents[&parent];
+        for (&parent, &index) in &parents {
             let birth = &edits.births[index];
             let origin = &self.domain.owned[&parent];
             let child = (birth.child.kind, birth.child.state.unwrap_or(0));
@@ -303,37 +322,37 @@ impl Dynamics<'_> {
             let mut rng = stream(parent, index, 9);
             let Ok(p) = birth.place_with(
                 model,
-                ParticleId(id),
-                self.domain.owned[&parent].anchor(),
+                ParticleId(pop.next),
+                origin.anchor(),
                 || rng.uniform(),
                 |_| true,
             ) else {
                 failed = true;
                 break;
             };
+            if origin.members.len() == 1 {
+                frozen.insert(parent);
+            }
+            planned.push((Trial { parent, index, rng }, p.center));
+        }
+
+        let assigned = stage.assign(team, &parents, !edits.births.is_empty(), failed)?;
+        let mut children = Vec::with_capacity(planned.len());
+        let mut trials = BTreeMap::new();
+        for (trial, position) in planned {
+            let id = assigned[&trial.parent];
+            let child = &edits.births[trial.index].child;
             children.push((
                 Member {
                     id,
-                    kind: p.kind,
-                    position: p.center,
+                    kind: child.kind,
+                    position,
                 },
-                p.states[0],
+                child.state.unwrap_or(0),
             ));
-            if self.domain.owned[&parent].members.len() == 1 {
-                frozen.insert(parent);
-            }
+            count(&mut observations, labels[trial.index], 1)?;
             if rules.pair.is_some() {
-                trials.insert(id, Trial { parent, index, rng });
-            }
-            count(&mut observations, labels[index], 1)?;
-        }
-
-        if stage.next > pop.next {
-            // Report impossible placements collectively before any owner
-            // applies an edit. The two-way scan also works on empty ranks.
-            let (_, _, errors) = scan(team, [0, u64::from(failed)])?;
-            if errors != 0 {
-                return Err("failed to place a child in the distributed domain".into());
+                trials.insert(id, trial);
             }
         }
 

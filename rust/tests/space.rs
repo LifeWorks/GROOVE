@@ -1217,7 +1217,14 @@ observeLabel=children"
 #[test]
 fn population_impossible_placement_preserves_removed_ids_and_step() {
     use nerdss_rs::{distributed::space::Dynamics, Model};
-    for radius in [0.25, 100.] {
+    for (radius, n, x) in [
+        (0.25, 1, "-0.500"),
+        (0.25, 3, "-0.500"),
+        (100., 3, "-0.500"),
+        (0.25, 5, "-9.500"),
+        (100., 8, " 9.500"),
+        (100., 9, "-9.500"),
+    ] {
         let dir = spatial_contact(
             'L',
             &format!(
@@ -1236,15 +1243,16 @@ creationRadius={radius}
 observeLabel=live"
             ),
         );
+        dir.replace("start.txt", "-0.500", x);
         let model = Model::load(dir.input()).unwrap();
         let coords = dir.0.join("start.txt");
         std::thread::scope(|scope| {
-            for mut team in make_teams(3) {
+            for mut team in make_teams(n) {
                 let model = &model;
                 let coords = &coords;
                 scope.spawn(move || {
                     let mut sim =
-                        Dynamics::start(model, 17, Some(coords), [3, 1, 1], &mut team).unwrap();
+                        Dynamics::start(model, 17, Some(coords), [n, 1, 1], &mut team).unwrap();
                     let initial = sim.domain().owned().cloned().collect::<Vec<_>>();
                     for _ in 0..2 {
                         assert!(sim
