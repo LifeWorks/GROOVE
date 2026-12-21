@@ -64,17 +64,17 @@ def render():
         raise ValueError(f"unused assignments: {owners.keys()-used}")
     groups = Counter(v[0] for v in entries.values())
     md = ["# GROOVE 功能迁移矩阵", "",
-          "2026-12-20 · 9bo。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
+          "2026-12-20 · 9ce。按功能边界审查。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
           "同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。", "",
           f"共 {len(entries)} 个功能组。" + "，".join(f"{label} {groups[k]} 组" for k,label in LABELS.items()) + "。"
           "各组工作量差异很大，不按行数或文件数计算完成百分比。", "",
           "✅ 适用于清单所述测试范围。🟢 表示已有实现和对照，需扩展边界。🟡 仍有已知限制。🔴 需要实现或明确兼容性方案。"
           "⚪ 仅排除特定实现细节。🐛 问题独立跟踪，修复后保留原始记录。缺失项的链接是审查背景。", "",
           "## 本轮优先事项", "",
-          "1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留快速解离差异，继续核验维度转换。",
-          "2. I05 [多次变速](TESTING.md#ordered-restart-changes)和追加。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。",
-          "3. P01、P03 保留原版 MPI 路径，按实际分区验证性能和下游读回。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)与[进程间迁移](reports/9bp/README.md)。",
-          "4. 🐛 [#62](https://github.com/LifeWorks/GROOVE/issues/62) 涉及空体系维度，[#63](https://github.com/LifeWorks/GROOVE/issues/63) 涉及球面虚拟载体，[#64](https://github.com/LifeWorks/GROOVE/issues/64) 涉及测试目录。", "",
+          "1. R01 [多体竞争](reports/dbaf1815b0f3/README.md)保留 #80 的 15 个快速解离差异。[跨纤维再结合](reports/9bz/README.md)已通过 168 组对照。",
+          "2. I05 [多次变速](TESTING.md#ordered-restart-changes)和[双位点追加](reports/9cd/README.md)。O01 分开验证原生、串行和进程消息。查阅[存档审查](ARCHIVE_AUDIT_2026-12-19.md)和[版本对照](CHECKPOINT_MATRIX.md)。",
+          "3. P01、P03 已验证[分布式竞争选择](reports/9cd/README.md)，继续评估每轮通信成本。P02 已实现[离线接收合并](mpi/README.md#applying-a-sequence-of-sends)与[进程间迁移](reports/9bp/README.md)。",
+          "4. 参见[同版回归和显式膜重试](reports/9ce/README.md)、[多伙伴竞争](reports/9ca/README.md)及[隔室对照](reports/9cc/README.md)。保留 #87 的三例差异。", "",
           "## 按功能审查", "",
           "| 编号 | 范围 | 状态 | 基线文件数 | Rust 入口 | 测试或审查记录 | 后续验收 |",
           "|---|---|---|---:|---|---|---|"]

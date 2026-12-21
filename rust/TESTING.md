@@ -3452,3 +3452,10 @@ Run again with `POPULATION_EDITS=1,CONTESTS=1` for the birth and removal
 controls. For sphere additions use `rust/pbs/site_switch.pbs` with
 `SUITE=sphere_add,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11`.
 Run `python3 -B rust/reports/9cd/check.py` for the archived tables.
+
+## Natural explicit-membrane fallback
+
+Use `CROWDED_PLANE=1,REFERENCE_JOB=316507.bcm11` with a pinned
+`REVISION` in `rust/pbs/explicit_cluster.pbs`. The ordinary dense controls
+use `DENSE_PLANE=1` separately. Run `cargo test -j1 --offline --locked
+--test coupled crowded_plane` for the first frame. See [9ce](reports/9ce/README.md).

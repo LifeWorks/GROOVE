@@ -6,9 +6,9 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order after 9cd
+## Current execution order after 9ce
 
-The agreed route is **Serial → Rayon → MPI + Rayon**. The numbered
+The agreed route is **Serial → Rayon → Deterministic MPI + Rayon → Distributed MPI + Rayon**. The numbered
 migration history below describes work already performed. Use the
 priorities here for new work, including any further MPI changes.
 Keep the existing MPI runner operational and regression-tested throughout.
@@ -22,8 +22,14 @@ Keep the existing MPI runner operational and regression-tested throughout.
 | P4 | PBS scaling measurements | Test 1–64 threads on appropriately allocated compute nodes. Report serial and single-thread baselines, wall time, speedup, efficiency, memory, work size and output checksums. |
 | P5 | Distributed MPI coverage | Extend ownership, migration, ghost exchange and distributed decisions. Test conservation, rank-count changes, legacy MPI modes, empty owners and output reconstruction. |
 | P6 | MPI with Rayon per rank | Reuse the P2 computations within ranks. Check process and thread placement, rank × thread budgets per node, output identity, recovery and scaling at fixed total cores. |
+| P7 | Extend the existing MPI transport interface | Exercise the same exchange contract with test transports and Open MPI. Recheck deterministic MPI and hybrid results. |
+| P8 | Three-dimensional domain decomposition | Verify rank-local motion and search, unique ownership, migration and ghost updates against serial controls. |
+| P9 | Distributed reaction execution | Verify local and cross-domain association, dissociation, conflict resolution and migration of changing complexes. |
+| P10 | Neighbor communication, dynamic load balancing and distributed I/O | Trace communication, measure imbalance and reconstruct output and checkpoints across rank counts. |
+| P11 | Scientific validation and scaling | Pass predefined ensemble comparisons and report strong and weak scaling for distributed MPI and MPI + Rayon. |
 
-Use the same decision order and MT19937 draw sequence as serial. Initially
+For serial, Rayon and deterministic MPI, preserve the serial decision
+order and MT19937 draw sequence throughout the rewrite. Initially
 prepare random proposals in serial order, compute independent transforms
 or distances into indexed slots, then commit in the original order.
 Keep variable-length retries and conflict decisions ordered. Avoid
@@ -46,6 +52,59 @@ heavy computation. Request sufficient CPU slots for the actual workers.
 Keep lightweight checks single-job on the login node. For each stage
 update tests, user documentation, TESTING.md and STATUS.md with the
 tested revision, PBS IDs, remaining exceptions and exact resume commands.
+
+### Distributed MPI acceptance criteria
+
+P7–P11 are required for rewrite completion. Keep Open MPI as the backend
+through P11. Expose distributed execution as an explicit opt-in mode and
+retain deterministic MPI for exact comparisons. Document model coverage
+and reject unsupported combinations explicitly. Only the distributed mode
+may use independent random streams and statistical trajectory comparisons.
+
+**P7.** Extend [`Exchange`](src/distributed.rs) for sparse neighbor
+exchange, reusing existing routing and collective operations where suitable.
+Define message ordering, empty participation and error handling. Keep MPI
+calls in the [Open MPI backend](mpi/src/transport.rs). Run contract tests
+with a test transport and with 1, 2 and 4 MPI ranks, including empty owners.
+Verify unchanged deterministic outputs, restarts and serial-only builds.
+
+**P8.** Partition space in three dimensions. Each rank retains its owned
+particles and complexes plus the ghosts needed for interactions. Perform
+translation, rotation and neighbor search locally. Test face, edge and
+corner crossings, long complexes, moves spanning several domains and
+stale ghost removal. Compare owned IDs and contact pairs to a serial
+reference on identical snapshots. Count each physical pair once.
+
+**P9.** Evaluate probabilities and commit local events on the owners.
+Coordinate competing cross-domain events among the affected ranks.
+Specify how random streams are seeded, migrated and restored. Exercise
+a reversible model that binds across a boundary, migrates as a complex,
+splits and refreshes ghosts in one continuous run. Check reciprocal bonds,
+unique ownership, event accounting and conservation after each transition.
+Ordinary steps must work without a complete graph or event arbiter on rank zero.
+
+**P10.** Use neighbor exchanges for routine halo updates and boundary
+events. Trace message volume, collective calls and waiting time. Verify
+ordinary steps avoid gathering or broadcasting the full population.
+Measure load before and after dynamic repartitioning on a clustered case.
+Write rank-local output and checkpoint shards with a shared manifest.
+Verify merged output and continuation on the same and changed rank counts,
+including empty partitions and a restart immediately after migration.
+
+**P11.** Before running ensembles, record observables, seed counts,
+equivalence bounds and the statistical decision rule. Compare diffusion,
+reaction kinetics and complex-size distributions against validated serial
+controls. Repeat with different rank and thread counts and after restart.
+Run PBS strong scaling at fixed total work and weak scaling at fixed work
+per rank, including multi-node runs. Report hardware, placement, timings,
+efficiency, communication cost and load imbalance. Publish the evidence
+alongside exact deterministic regressions on the same revision.
+
+**After the rewrite.** Track the optional `rsmpi` backend in
+[#98](https://github.com/LifeWorks/GROOVE/issues/98). Implement it behind
+the same interface, repeat the contract, scientific and scaling tests,
+then compare portability, maintenance cost and performance before choosing
+a default backend.
 
 ### P0 serial reference
 
@@ -214,6 +273,12 @@ pair in either order and pins statistical runs to a source revision.
 
 ### Acceptance review and next work
 
+**Handoff for the next run.** Resume the current P0–P6 work from
+[STATUS.md](STATUS.md). After P6, continue directly through
+[P7–P11](#distributed-mpi-acceptance-criteria) in order. Record evidence
+and the next unfinished task at each checkpoint. Keep #98 for after the
+rewrite. The historical review below covers only the earlier scope.
+
 The review of `dbaf181` recommends treating 14 groups as accepted within
 their tested scope, 14 as implemented with targeted verification left,
 seven as requiring development and one as excluded. The 28 of 35 figure
@@ -238,14 +303,14 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    boxes and spheres. Test additional interactions with population updates.
 4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. [9bv](reports/9bv/README.md) covers two competitors on each side. [9cc](reports/9cc/README.md) covers concurrent transfer and competition in distinct groups. [9bm](reports/9bm/README.md)
    covers explicit membrane and spherical cluster sweeps. [9bx](reports/9bx/README.md) covers dense
-   explicit clusters and controlled fallback. Seek a natural fallback trace for independent comparison.
+   explicit clusters and controlled fallback. [9ce](reports/9ce/README.md) adds nine natural fallback traces.
 5. P01. [9bo](reports/9bo/README.md) batches competing point candidates.
    [9by](reports/9by/README.md) distributes birth and removal decisions.
    [9cd](reports/9cd/README.md) resolves competing draws on workers. Reduce the cost of each population handoff.
    P02 offline merge is covered by 316455 (four tests and 320 messages).
    [9bp](reports/9bp/README.md) verifies ownership and migration on live Rust ranks with captured records. [9bu](reports/9bu/README.md) adds 12 cross-rank splits and 12 joins. Direct exchange with a running C++ rank remains unverified.
-6. Repeat functional, exchange and execution-mode regressions on one pinned
-   source revision. Reuse P1–P4, cycle and collision, native v23, downstream
+6. [9ce](reports/9ce/README.md) records a 19-job same-version regression.
+   Repeat on the final release revision after further changes. Reuse P1–P4, cycle and collision, native v23, downstream
    stitching and input evidence. Of the 13 input exceptions, five are backups,
    six need explicit arguments and two have documented blockers. Preserve
    open-edge history on exchange or require a native file.

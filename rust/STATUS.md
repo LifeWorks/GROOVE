@@ -2,7 +2,9 @@
 
 查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
 
-当前阶段 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+当前阶段 **9ce**，先读[恢复点](#9ce-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
+
+此前为 **9cd**，先读[恢复点](#9cd-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
 此前为 **9cc**，先读[恢复点](#9cc-恢复点)和[计划](PLAN.md#acceptance-review-and-next-work)。
 
@@ -1236,3 +1238,7 @@ bash rust/reports/567d38852001/verify.sh --local
 ## 9cd 恢复点
 
 2026-12-20，`543853c` 和日志修正 `725803e`。316601、316602 的模式 4 覆盖 60 个不同的整目录对照，包含 448 次竞争和 162 次种群更新。#97 和 #99 已修正。316592 的 24 组球内追加通过。316590 通过 456 项测试，相关作业均已结束，当时 maggard 的空闲资源更多。运行 `python3 -B rust/reports/9cd/check.py` 核验[报告](reports/9cd/README.md)。下一步 R11 自然达到显式膜簇回退的独立对照。
+
+## 9ce 恢复点
+
+2026-12-20，`b8c56f1`。316600 复现 #100，修复后 316603 和 316606 的 12 组全部通过，9 组自然进入回退。316604 至 316608、316610、316611、316613 至 316624 共 19 项同版回归完成，456 项原有测试和一项新增测试通过，21 张表与归档相同。每次比较队列后均选用 maggard。运行 `python3 -B rust/reports/9ce/check.py target/pbs` 核验[报告](reports/9ce/README.md)。下一步 I06 点粒子共享标签和独立标签的串行续跑。
