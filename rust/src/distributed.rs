@@ -77,6 +77,38 @@ pub trait Exchange {
             Vec::new()
         })
     }
+    /// Exchange directed neighbor messages. Every rank participates once
+    /// per round, including ranks with no sends or no neighbors. A peer
+    /// may occur once in any order. Empty payloads mean no message.
+    /// Returns nonempty payloads in increasing source order. Adjacency
+    /// need not be symmetric. Local work stays on the caller.
+    ///
+    /// The default uses the transport's existing all-to-all routing. A
+    /// backend can specialize this method without changing the order.
+    /// An error ends the round and must be propagated to the transport.
+    fn neighbors(&mut self, outgoing: Vec<(usize, Vec<u8>)>) -> Result<Vec<(usize, Vec<u8>)>> {
+        let (rank, n) = (self.rank(), self.size());
+        if rank >= n {
+            return Err("invalid neighbor rank".into());
+        }
+        let mut sends = vec![None; n];
+        for (peer, payload) in outgoing {
+            if peer == rank || peer >= n || sends[peer].is_some() {
+                return Err("invalid or repeated neighbor".into());
+            }
+            sends[peer] = Some(payload);
+        }
+        let messages = self.route(sends.into_iter().map(Option::unwrap_or_default).collect())?;
+        if messages.len() != n || !messages[rank].is_empty() {
+            return Err("inconsistent neighbor response".into());
+        }
+        Ok(messages
+            .into_iter()
+            .enumerate()
+            .filter(|(_, bytes)| !bytes.is_empty())
+            .collect())
+    }
+
     /// Send one buffer per destination, returning one buffer per source.
     /// Required for local motion or routed contact work.
     fn route(&mut self, _outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {

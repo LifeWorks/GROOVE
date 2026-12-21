@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N groove-neighbors
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/neighbors.rs rust/tests/common/sparse_contract.rs rust/pbs/neighbors.pbs |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo test --locked --offline -j2 --test neighbors -- --test-threads=1
+cargo build --locked --offline -j2 --manifest-path rust/mpi/Cargo.toml --example neighbors
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+printf 'ranks\trank\tround\tmessages\tbytes\n' >"$run/neighbors.tsv"
+for n in 1 2 4; do
+    timeout 60s "${launch[@]}" -np "$n" "$CARGO_TARGET_DIR/debug/examples/neighbors" >>"$run/neighbors.tsv"
+done
+test "$(wc -l <"$run/neighbors.tsv")" -eq 43
+sha256sum --check --quiet "$run/manifest.sha256"
