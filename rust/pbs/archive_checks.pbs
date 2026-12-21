@@ -22,6 +22,7 @@ IFS=+ read -ra names <<<"$stages"
 paths=(rust/reports/9cs/passed.txt rust/reports/9cw rust/pbs/archive_checks.pbs)
 for name in "${names[@]}"; do
     if [[ $name != 9cw ]]; then paths+=("rust/reports/$name"); fi
+    if [[ $name == 9ec && "+$stages+" != *+9eb+* ]]; then paths+=(rust/reports/9eb/check.py); fi
     if [[ $name == 9da ]]; then paths+=(rust/tests/fixtures/long_anchor/replayed); fi
 done
 git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
