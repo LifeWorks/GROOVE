@@ -6414,9 +6414,15 @@ mod cross {
             err.contains("reaction line 110: unknown site ap2(ae)"),
             "{err}"
         );
+        let close = prepare("far");
+        let text = fs::read_to_string(close.input()).unwrap();
+        let changed = text.replacen("offRateMacro = 0.03", "offRateMacro = 0.03001", 1);
+        assert_ne!(text, changed);
+        fs::write(close.input(), changed).unwrap();
+        Model::load(close.input()).unwrap();
         for (from, to) in [
             ("onRate3DMacro = 1.818", "onRate3DMacro = 20"),
-            ("offRateMacro = 0.03", "offRateMacro = 0.03001"),
+            ("offRateMacro = 0.03", "offRateMacro = 0.031"),
             ("ap2(b2clat,m2muh!*)", "ap2(ae,m2muh!*)"),
         ] {
             let tmp = prepare("far");
