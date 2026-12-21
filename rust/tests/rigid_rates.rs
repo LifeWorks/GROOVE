@@ -1,0 +1,205 @@
+//! Rate replacement on a running rigid assembly.
+mod common;
+use common::Temp;
+use nerdss_rs::{Model, Simulation};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+const CONTACT: &str = "A(c) + A(q) <-> A(c!1).A(q!1)";
+const COORDS: &str = "tests/fixtures/sites/homoTrimer-cycle.txt";
+
+fn rate(tmp: &Temp, name: &str, expr: &str, on: &str, off: &str) -> PathBuf {
+    let p = tmp.0.join(name);
+    fs::write(&p,format!("start reactions\n    {expr}\n    onRate3Dka = {on}\n    offRatekb = {off}\nend reactions\n")).unwrap();
+    p
+}
+
+fn load(tmp: &Temp, changes: &[&Path]) -> Model {
+    Model::load_with_additions(tmp.input(), changes)
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap()
+}
+
+fn case(wide: bool, sphere: bool, on: &str) -> Temp {
+    let tmp = Temp::case("homoTrimer");
+    let mut text = include_str!("fixtures/sites/homoTrimer-cycle.inp")
+        .replace("10000000.0", on)
+        .replace("1000000000.0", "0");
+    if wide {
+        let mol = tmp.0.join("A.mol");
+        fs::write(
+            &mol,
+            fs::read_to_string(&mol).unwrap() + "\nx 0.15 0.10 0.05\ny -0.1 0.2 -0.2\n",
+        )
+        .unwrap();
+    }
+    if sphere {
+        text = text.replace(
+            "WaterBox = [321.47, 321.47, 321.47]",
+            "isSphere = true\n    sphereR = 100",
+        );
+    }
+    fs::write(tmp.input(), text).unwrap();
+    tmp
+}
+
+#[test]
+fn pending_survival_survives_multiple_updates_without_an_intervening_step() {
+    for wide in [true, false] {
+        for sphere in [false, true] {
+            let tmp = case(wide, sphere, "1");
+            let parent = load(&tmp, &[]);
+            let mut sim = Simulation::with_coordinates(&parent, 123, COORDS).unwrap();
+            let first = tmp.0.join("parent");
+            sim.run_to_with_cpp(1, &first).unwrap();
+            assert_eq!(sim.links().count(), 0);
+            let a = rate(&tmp, "middle", CONTACT, "100", "0");
+            let b = rate(&tmp, "active", CONTACT, "1e7", "1e9");
+            let once = load(&tmp, &[&a]);
+            let twice = load(&tmp, &[&a, &b]);
+            let file = first.join("restart.rsdat");
+            let mut changed = Simulation::restore(&once, &file).unwrap();
+            assert!(changed.snapshot().starts_with("NERDSS-RS 39 "));
+            let middle = tmp.0.join("cut");
+            changed.run_to_with_cpp(1, &middle).unwrap();
+            let mut direct = Simulation::restore(&twice, &file).unwrap();
+            let mut staged = Simulation::restore(&twice, middle.join("restart.rsdat")).unwrap();
+            assert!(direct.snapshot() == staged.snapshot());
+            assert!(Simulation::restore(&parent, middle.join("restart.rsdat")).is_err());
+            let mut imported = Simulation::import_cpp_with_rng(
+                &twice,
+                first.join("restart.dat"),
+                first.join("rng_state"),
+            )
+            .unwrap();
+            let mut intervening = Simulation::import_cpp_with_rng(
+                &twice,
+                middle.join("restart.dat"),
+                middle.join("rng_state"),
+            )
+            .unwrap();
+            for _ in 1..10 {
+                direct.step().unwrap();
+                staged.step().unwrap();
+                imported.step().unwrap();
+                intervening.step().unwrap();
+                assert!(!direct.snapshot().starts_with("NERDSS-RS 39 "));
+                assert!(direct.snapshot() == staged.snapshot());
+                for other in [&imported, &intervening] {
+                    assert_eq!(
+                        other.links().collect::<Vec<_>>(),
+                        direct.links().collect::<Vec<_>>()
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn disabling_a_product_keeps_old_bonds_until_the_new_reverse_rate_releases_them() {
+    let tmp = case(true, false, "1e7");
+    let base = load(&tmp, &[]);
+    let mut sim = Simulation::with_coordinates(&base, 123, COORDS).unwrap();
+    let first = tmp.0.join("parent");
+    sim.run_to_with_cpp(1, &first).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let inactive = rate(&tmp, "stop", CONTACT, "0", "0");
+    let release = rate(&tmp, "release", CONTACT, "0", "1e9");
+    let hold = load(&tmp, &[&inactive]);
+    let mut held = Simulation::restore(&hold, first.join("restart.rsdat")).unwrap();
+    let second = tmp.0.join("second");
+    held.run_to_with_cpp(3, &second).unwrap();
+    assert_eq!(held.links().count(), 1);
+    let active = load(&tmp, &[&inactive, &release]);
+    let mut split = Simulation::restore(&active, second.join("restart.rsdat")).unwrap();
+    let mut from = Simulation::import_cpp_with_rng(
+        &active,
+        second.join("restart.dat"),
+        second.join("rng_state"),
+    )
+    .unwrap();
+    for _ in 3..10 {
+        split.step().unwrap();
+        from.step().unwrap();
+        assert_eq!(split.links().count(), 0);
+        assert_eq!(from.links().count(), 0);
+    }
+    let end = tmp.0.join("after");
+    split.run_to_with_cpp(10, &end).unwrap();
+    Simulation::import_cpp_with_rng(&active, end.join("restart.dat"), end.join("rng_state"))
+        .unwrap();
+}
+
+#[test]
+fn disable_then_enable_drops_the_old_encounter_even_without_a_step() {
+    let tmp = case(false, false, "1");
+    let parent = load(&tmp, &[]);
+    let mut sim = Simulation::with_coordinates(&parent, 123, COORDS).unwrap();
+    let first = tmp.0.join("parent");
+    sim.run_to_with_cpp(1, &first).unwrap();
+    let stop = rate(&tmp, "stop", CONTACT, "0", "0");
+    let active = rate(&tmp, "reactivate", CONTACT, "1e7", "0");
+    let path = first.join("restart.rsdat");
+    let no_stop = load(&tmp, &[&active]);
+    let untouched = Simulation::restore(&no_stop, &path).unwrap();
+    assert!(untouched.snapshot().starts_with("NERDSS-RS 39 "));
+    let disabled = load(&tmp, &[&stop]);
+    let intermediate = Simulation::restore(&disabled, &path).unwrap();
+    let stopped = tmp.0.join("stopped");
+    fs::write(&stopped, intermediate.snapshot()).unwrap();
+    let back = load(&tmp, &[&stop, &active]);
+    let mut direct = Simulation::restore(&back, &path).unwrap();
+    let mut staged = Simulation::restore(&back, &stopped).unwrap();
+    assert!(direct.snapshot().starts_with("NERDSS-RS 5 "));
+    assert!(direct.snapshot() == staged.snapshot());
+    for _ in 1..10 {
+        direct.step().unwrap();
+        staged.step().unwrap();
+        assert!(direct.snapshot() == staged.snapshot());
+    }
+}
+
+#[test]
+fn macro_and_intrinsic_edits_preserve_geometry_and_reject_unknown_or_duplicate_rows() {
+    let tmp = case(true, true, "1");
+    let macro_rate = rate(&tmp, "macro", CONTACT, "100", "1e6");
+    tmp.replace("macro", "onRate3Dka", "onRate3DMacro");
+    tmp.replace("macro", "offRatekb", "offRateMacro");
+    let active = rate(&tmp, "intrinsic", CONTACT, "1e7", "0");
+    load(&tmp, &[&active, &macro_rate]);
+    let ok = tmp
+        .cmd()
+        .args([
+            "-f",
+            "short.inp",
+            "-a",
+            "macro",
+            "-a",
+            "intrinsic",
+            "--check",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    let row = fs::read_to_string(&active).unwrap();
+    for bad in [
+        row.replace("A(c", "A(x"),
+        row.replace("offRatekb", "offRateMacro"),
+        row.replace("end reactions", "sigma = 1\nend reactions"),
+        row.replace(
+            "end reactions",
+            &format!("{CONTACT}\nonRate3Dka=1\noffRatekb=0\nend reactions"),
+        ),
+    ] {
+        fs::write(&active, &bad).unwrap();
+        assert!(Model::load_with_add(tmp.input(), &active).is_err(), "{bad}");
+    }
+}

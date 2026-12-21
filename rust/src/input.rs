@@ -869,18 +869,9 @@ impl Model {
         })
     }
 
-    fn change_pair_rates(
-        mut self,
-        rows: &mut [Reaction],
-        extra: Document,
-        raw: &str,
-    ) -> Result<Self> {
-        if !self.editable_points(rows) {
-            return Err("rate updates require uncoupled point pairs".into());
-        }
-        let previous_rows = rows.to_vec();
+    fn replace_rates(rows: &mut [Reaction], changes: Vec<Reaction>) -> Result<()> {
         let mut seen = std::collections::BTreeSet::new();
-        for change in extra.reactions {
+        for change in changes {
             let row = rows
                 .iter_mut()
                 .find(|r| r.expression.contains("<->") && r.expression == change.expression)
@@ -905,14 +896,71 @@ impl Model {
                     change.line
                 ));
             }
-            // The pair compiler converts macroscopic rates using the retained
-            // geometry, diffusion and reactant symmetry of this product.
+            // Recompile from the complete declaration to keep the geometry.
             for field in intrinsic.into_iter().chain(macroscopic) {
                 row.fields.remove(field);
             }
             row.fields.extend(change.fields);
             row.line = change.line;
         }
+        Ok(())
+    }
+
+    // The parent chain is shared with additions. A rate-only stage keeps the
+    // same number of templates. A contact can survive several edits and adds.
+    pub(crate) fn body_rate_sources(&self) -> impl Iterator<Item = &Self> {
+        std::iter::successors(Some(self), |m| m.before_add.as_deref()).filter_map(|m| {
+            m.before_add
+                .as_deref()
+                .filter(|p| p.templates.len() == m.templates.len() && m.fixed_bulk_assembly())
+        })
+    }
+
+    fn change_body_rates(self, rows: &mut [Reaction], extra: Document, raw: &str) -> Result<Self> {
+        Self::replace_rates(rows, extra.reactions)?;
+        let prior = self.assembly.as_ref().unwrap();
+        let volume = match self.radius {
+            Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
+            None => self.size.iter().product(),
+        };
+        let mut products = rows.to_vec();
+        let mut labels = BTreeMap::new();
+        let rules =
+            Self::body_switches(&mut products, &self.templates, self.dt, volume, &mut labels)?;
+        let assembly = crate::site_rules::Assembly::compile(
+            products,
+            &self.templates,
+            self.dt,
+            prior.separation,
+            prior.max_move,
+            labels,
+        )?;
+        let mut bytes = b"nerdss-body-rates-v1".to_vec();
+        bytes.extend_from_slice(&self.fingerprint.to_le_bytes());
+        bytes.extend_from_slice(raw.as_bytes());
+        let n = self.n;
+        let templates = self.templates.clone();
+        let transition_write = self.transition_write;
+        let mut model = Self::extended(self, n, templates, rules, Some(assembly), checksum(&bytes));
+        model.transition_write = transition_write;
+        if extra.parameters.is_empty() {
+            Ok(model)
+        } else {
+            model.apply_schedule(extra.parameters)
+        }
+    }
+
+    fn change_pair_rates(
+        mut self,
+        rows: &mut [Reaction],
+        extra: Document,
+        raw: &str,
+    ) -> Result<Self> {
+        if !self.editable_points(rows) {
+            return Err("rate updates require uncoupled point pairs".into());
+        }
+        let previous_rows = rows.to_vec();
+        Self::replace_rates(rows, extra.reactions)?;
         let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
@@ -932,7 +980,7 @@ impl Model {
         Ok(self)
     }
 
-    /// Apply schedules and point-pair rate updates in declaration order.
+    /// Apply schedules and point-pair or rigid-body rate updates in declaration order.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
     pub fn load_with_additions(
@@ -960,6 +1008,8 @@ impl Model {
                 }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
+            } else if model.fixed_bulk_assembly() {
+                model.change_body_rates(&mut rows, extra, &raw)?
             } else {
                 model.change_pair_rates(&mut rows, extra, &raw)?
             };
@@ -967,7 +1017,7 @@ impl Model {
         Ok(model)
     }
 
-    /// Apply a schedule, replace rates of reversible point pairs
+    /// Apply a schedule, replace reversible point or rigid-body rates
     /// or add bulk points, soluble multi-site bodies or a second surface rod type.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.

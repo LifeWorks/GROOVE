@@ -38,6 +38,9 @@ pub(crate) struct SiteState {
     pub added_at: u64,
     pub transitions: crate::transitions::Transitions,
     pub history: BTreeMap<Key, (f64, Encounter)>,
+    // All pending contacts came from the same step. Preserve its original
+    // rule table across edits until the next step consumes the survival.
+    pub prior_rates: Option<u64>,
     pub order: Vec<Vec<usize>>,
     pub sizes: Vec<u64>,
     pub rejected: [u64; 4],
@@ -252,11 +255,50 @@ impl Simulation<'_> {
     // Each cut shortens at least one path, so two ends of a newly joined
     // chain can retain a diffusive encounter until the next update.
     pub(crate) fn prior_join_kernels(&self, key: Key) -> impl Iterator<Item = (f64, f64)> {
-        self.join_candidates(key).into_iter().flatten()
+        self.model
+            .assembly
+            .as_ref()
+            .and_then(|rule| rule.lookup(self, key))
+            .and_then(|product| self.join_candidates(product, key))
+            .into_iter()
+            .flatten()
     }
 
-    fn join_candidates(&self, key: Key) -> Option<Vec<(f64, f64)>> {
-        let product = self.model.assembly.as_ref()?.lookup(self, key)?;
+    pub(crate) fn history_on(&self, product: &Product, key: Key, d: f64) -> Result<Option<f64>> {
+        // A competing join can have changed both mobility and auxiliary
+        // occupancy. Use the product from the step that computed the contact.
+        if product.conditional()
+            && self.model.fixed_bulk_assembly()
+            && (self.encounter_mobility(key)? / d - 1.).abs() >= 1e-10
+        {
+            if let Some((_, on)) = self
+                .join_candidates(product, key)
+                .into_iter()
+                .flatten()
+                .find(|(old, _)| (old / d - 1.).abs() < 1e-10)
+            {
+                return Ok(Some(on));
+            }
+        }
+        Ok(product.rate(self, key).map(|r| r.on).filter(|&on| on > 0.))
+    }
+
+    pub(crate) fn check_rigid_channel(&self, source: u64, key: Key, d: f64) -> Result<()> {
+        for stage in std::iter::successors(Some(self.model), |m| m.before_add.as_deref())
+            .take_while(|m| m.fingerprint != source)
+        {
+            let current = stage
+                .assembly
+                .as_ref()
+                .and_then(|a| a.lookup(self, key))
+                .ok_or("missing rigid history product")?;
+            self.history_on(current, key, d)?
+                .ok_or("disabled rigid history channel")?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn join_candidates(&self, product: &Product, key: Key) -> Option<Vec<(f64, f64)>> {
         // Even an unconditional contact can survive a change of mobility
         // after another product formed at a different site (#172).
         if !self.model.fixed_bulk_assembly() || key.iter().any(|&e| self.partner(e).is_some()) {
@@ -1129,6 +1171,7 @@ impl Simulation<'_> {
                 || (!chains && frozen[i])
         };
         trial.sites.history.clear();
+        trial.sites.prior_rates = None;
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts
         // beyond the first selected site. The two visits share one value.
@@ -1154,9 +1197,10 @@ impl Simulation<'_> {
                 if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, prev))) =
                     (&k, self.sites.history.get(&key))
                 {
-                    if (old / d - 1.).abs() >= 1e-10
-                        && r < kernel.cutoff()
-                        && (chains || self.before_capture(key, old))
+                    let changed_mobility = (old / d - 1.).abs() >= 1e-10;
+                    if r < kernel.cutoff()
+                        && (self.sites.prior_rates.is_some()
+                            || (changed_mobility && (chains || self.before_capture(key, old))))
                     {
                         let r = r.max(kernel.radius());
                         let w = prev.weight()
@@ -1364,6 +1408,7 @@ impl Simulation<'_> {
             self.rng = trial.rng;
             self.iteration = trial.iteration;
             self.sites.history.clear();
+            self.sites.prior_rates = None;
             return Ok(());
         }
         *self = trial;
@@ -1736,7 +1781,13 @@ impl Simulation<'_> {
             let span = distance(self.position(a), self.position(b));
             if p.converts
                 || (closing && span <= 0.)
-                || !p.can_bind()
+                || (!p.can_bind()
+                    && !self.model.body_rate_sources().any(|m| {
+                        m.assembly
+                            .as_ref()
+                            .and_then(|rules| rules.lookup(self, [a, b]))
+                            .is_some_and(Product::can_bind)
+                    }))
                 || (rule.local
                     && (!self.model.surface_network() || dimer)
                     && (span / p.radius - 1.).abs() > 1e-7)

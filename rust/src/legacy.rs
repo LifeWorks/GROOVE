@@ -401,6 +401,17 @@ impl<'a> Simulation<'a> {
             if let Some(plane) = &model.implicit {
                 return surface::import(model, plane, iteration, rng, parameter, data);
             }
+            // There is no fingerprint in a serial restart. Match complete
+            // reaction records before choosing a rate prefix of equal width.
+            if let Some(parent) = model
+                .before_add
+                .as_deref()
+                .filter(|p| model.fixed_bulk_assembly() && p.templates.len() == types)
+            {
+                if binary::check(Rows(data[1].0.clone()), &model.serial_assembly_rule()?).is_err() {
+                    return Self::import_text(parent, text, rng)?.extend_bulk(model);
+                }
+            }
             let last = params
                 .0
                 .clone()

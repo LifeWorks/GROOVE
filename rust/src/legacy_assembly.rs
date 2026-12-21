@@ -958,6 +958,27 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
     if old.is_empty() {
         return Ok(());
     }
+    let model = sim.model;
+    let result = recover_contacts(sim, &old, slots, model);
+    // Before the first step after an edit the serial rules can be newer
+    // than the stored survival terms. Require one table for all contacts.
+    if result.is_err() {
+        for source in model.body_rate_sources() {
+            if recover_contacts(sim, &old, slots, source).is_ok() {
+                return Ok(());
+            }
+        }
+    }
+    result
+}
+
+fn recover_contacts(
+    sim: &mut Simulation<'_>,
+    old: &History,
+    slots: &[Slot],
+    source: &Model,
+) -> Result<()> {
+    let mut recovered = BTreeMap::new();
     let mut prior = sim.clone();
     let mut frozen = vec![false; sim.population()];
     for (i, slot) in slots.iter().enumerate() {
@@ -979,7 +1000,7 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
         }
     }
     prior.complexes = Complexes::build(sim.model, &sim.particles, keep)?;
-    for (key @ [a, b], [r, w, survival]) in old {
+    for (&key @ [a, b], &[r, w, survival]) in old {
         if sim.iteration == 0
             || r < 0.
             || w <= 0.
@@ -995,8 +1016,7 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
         {
             return Err("invalid assembly contact values".into());
         }
-        let p = sim
-            .model
+        let p = source
             .assembly
             .as_ref()
             .unwrap()
@@ -1035,7 +1055,7 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
         let (d, event) = rate
             .filter(|r| !same && r.on > 0.)
             .and_then(|r| recover((d, r.on)))
-            .or_else(|| prior.prior_join_kernels(key).find_map(recover))
+            .or_else(|| prior.join_candidates(p, key)?.into_iter().find_map(recover))
             // The consumed plane contact may be absent on re-export.
             // Require the old bulk kernel to reproduce the stored survival.
             .or_else(|| recover((prior.prior_plane_mobility(key)?, rate?.on)))
@@ -1044,9 +1064,13 @@ fn restore_history(sim: &mut Simulation<'_>, old: History, slots: &[Slot]) -> Re
             || sim.before_join(key, d)
             || sim.before_plane_capture(key, d)
         {
-            sim.sites.history.insert(key, (d, event));
+            sim.check_rigid_channel(source.fingerprint, key, d)?;
+            recovered.insert(key, (d, event));
         }
     }
+    sim.sites.prior_rates = (!recovered.is_empty() && source.fingerprint != sim.model.fingerprint)
+        .then_some(source.fingerprint);
+    sim.sites.history = recovered;
     Ok(())
 }
 
@@ -1304,7 +1328,13 @@ pub(super) fn import<'a, 'b>(
     if associations.total > i32::MAX as u64
         || (a.products.iter().all(|p| p.off == 0.)
             && associations.total != (joins + anchors) as u64)
-        || (!a.products.iter().any(|p| p.can_bind()) && associations.total > 0)
+        || (associations.total > 0
+            && !a.products.iter().any(|p| p.can_bind())
+            && !model.body_rate_sources().any(|m| {
+                m.assembly
+                    .as_ref()
+                    .is_some_and(|a| a.products.iter().any(|p| p.can_bind()))
+            }))
     {
         return Err("impossible cumulative assembly count".into());
     }

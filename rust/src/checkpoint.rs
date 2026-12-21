@@ -307,6 +307,9 @@ impl<'a> Simulation<'a> {
                 write!(body, "{v} ").unwrap();
             }
             writeln!(body, "{}", self.sites.history.len()).unwrap();
+            if let Some(source) = self.sites.prior_rates {
+                writeln!(body, "{source}").unwrap();
+            }
             if self.model.wide_sites() || self.model.uses_localization() {
                 for order in &self.sites.order {
                     for rank in order {
@@ -336,7 +339,9 @@ impl<'a> Simulation<'a> {
                 .unwrap();
             }
             self.write_transition_state(&mut body);
-            if self.model.before_add.is_some() && self.model.reservoir().is_some() {
+            if self.sites.prior_rates.is_some() {
+                39
+            } else if self.model.before_add.is_some() && self.model.reservoir().is_some() {
                 11
             } else if self.model.rules.body_sink.is_some() {
                 writeln!(body, "{}", self.sites.monomers.len()).unwrap();
@@ -426,7 +431,25 @@ impl<'a> Simulation<'a> {
         }
         let first = self.model.templates.len();
         let old = self.population();
+        let writer = self.model.fingerprint;
         self.model = model;
+        if first == model.templates.len() && model.fixed_bulk_assembly() {
+            // A rate update neither places particles nor advances clocks.
+            // Retire a disabled channel now, even if another file enables it.
+            let rule = model.assembly.as_ref().unwrap();
+            for (key, (d, event)) in std::mem::take(&mut self.sites.history) {
+                let product = rule
+                    .lookup(&self, key)
+                    .ok_or("missing updated rigid product")?;
+                if self.history_on(product, key, d)?.is_some() {
+                    self.sites.history.insert(key, (d, event));
+                }
+            }
+            self.sites.prior_rates = (!self.sites.history.is_empty())
+                .then_some(self.sites.prior_rates.unwrap_or(writer));
+            self.validate_sites(rule)?;
+            return Ok(self);
+        }
         for (kind, t) in model.templates.iter().enumerate().skip(first) {
             self.particles
                 .try_reserve(t.copies)
@@ -512,7 +535,10 @@ impl<'a> Simulation<'a> {
         // layout before introducing new templates and their clocks.
         if model.rules.pair.is_some()
             || (model.fixed_bulk_assembly()
-                && matches!(version, "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7"))
+                && matches!(
+                    version,
+                    "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 39"
+                ))
         {
             if let Some(parent) = &model.before_add {
                 let saved = body
@@ -531,6 +557,21 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        let pending_body_rates = version == "NERDSS-RS 39";
+        let version = if pending_body_rates {
+            if model.body_rate_sources().next().is_none() {
+                return Err("missing rigid rate updates".into());
+            }
+            if model.wide_sites() {
+                "NERDSS-RS 7"
+            } else if model.records_transitions() {
+                "NERDSS-RS 6"
+            } else {
+                "NERDSS-RS 5"
+            }
+        } else {
+            version
+        };
         let point_counts = version == "NERDSS-RS 38";
         if point_counts
             != (model.rules.pair.is_some()
@@ -1046,6 +1087,20 @@ impl<'a> Simulation<'a> {
             if histories > body.len() / 14 {
                 return Err("invalid site history length".into());
             }
+            let history_rules = if pending_body_rates {
+                let source = tokens.get::<u64>()?;
+                if histories == 0 {
+                    return Err("empty rigid rate history".into());
+                }
+                let writer = model
+                    .body_rate_sources()
+                    .find(|m| m.fingerprint == source)
+                    .ok_or("unknown rigid history source")?;
+                sim.sites.prior_rates = Some(source);
+                writer.assembly.as_ref().unwrap()
+            } else {
+                rule
+            };
             if model.wide_sites() || model.uses_localization() {
                 for p in &sim.particles {
                     let width = p.offsets.len();
@@ -1075,23 +1130,15 @@ impl<'a> Simulation<'a> {
                     Endpoint::new(tokens.get()?, tokens.get()?),
                 ];
                 let d = tokens.get::<f64>()?;
-                let product = rule.lookup(&sim, key).ok_or("invalid survivor product")?;
-                // The recorded mobility can precede a join which also
-                // changed the occupancy-dependent rate at a free end.
-                let prior = if product.conditional()
-                    && model.fixed_bulk_assembly()
-                    && (sim.encounter_mobility(key)? / d - 1.).abs() >= 1e-10
-                {
-                    sim.prior_join_kernels(key)
-                        .find(|(old, _)| (old / d - 1.).abs() < 1e-10)
-                        .map(|(_, on)| on)
-                } else {
-                    None
-                };
-                let on = prior
-                    .or_else(|| product.rate(&sim, key).map(|r| r.on))
-                    .filter(|&on| on > 0.)
+                let product = history_rules
+                    .lookup(&sim, key)
+                    .ok_or("invalid survivor product")?;
+                let on = sim
+                    .history_on(product, key, d)?
                     .ok_or("invalid survivor condition")?;
+                if let Some(source) = sim.sites.prior_rates {
+                    sim.check_rigid_channel(source, key, d)?;
+                }
                 let k = sim.history_kernel(product, key, d, on)?;
                 let event = k.weighted(tokens.get()?, tokens.get()?)?;
                 if sim.sites.history.insert(key, (d, event)).is_some() {
