@@ -328,7 +328,7 @@ impl<'a> Simulation<'a> {
     pub fn restore(model: &'a Model, path: impl AsRef<Path>) -> Result<Self> {
         Self::decode(model, &read(path.as_ref())?)
     }
-    fn decode(model: &'a Model, text: &str) -> Result<Self> {
+    pub(crate) fn decode(model: &'a Model, text: &str) -> Result<Self> {
         if let Some(original) = &model.before_add {
             if text.starts_with("NERDSS-RS 8 ") || text.starts_with("NERDSS-RS 22 ") {
                 return Self::decode(original, text)?.extend_surface(model);

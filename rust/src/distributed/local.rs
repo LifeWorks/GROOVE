@@ -5,6 +5,7 @@ use crate::{checksum, input::Vec3, simulation::Particle, Model, ParticleId, Resu
 use std::path::Path;
 
 mod decisions;
+mod population;
 mod resident;
 
 pub(crate) struct WorkerOptions {
@@ -399,12 +400,20 @@ impl Simulation<'_> {
         }
         let domain = Partition::new(team.size(), team.size())?;
         let mode = std::env::var("NERDSS_MPI_CONTACTS");
-        let competing = mode.as_deref() == Ok("2");
+        let competing = matches!(mode.as_deref(), Ok("2" | "3"));
+        let edits = mode.as_deref() == Ok("3")
+            && m.rules.pair.as_ref().is_some_and(|r| r.population.active());
         let delegate =
             m.rules.pair.is_some() && team.size() > 1 && (competing || mode.as_deref() == Ok("1"));
         let mut request = b"NRSI\x01".to_vec();
         if delegate {
-            request[4] = if competing { 6 } else { 5 };
+            request[4] = if edits {
+                7
+            } else if competing {
+                6
+            } else {
+                5
+            };
         }
         put(&mut request, m.fingerprint);
         put(&mut request, end);
@@ -438,7 +447,7 @@ impl Simulation<'_> {
         } else if let Some(mut sim) = initial {
             sim.run_segment_by(end, dir, export, rank_output.then_some(domain.ranks), |s| {
                 if delegate {
-                    decisions::dispatch(s, team, domain, competing)
+                    decisions::dispatch(s, team, domain, competing, edits)
                 } else if contacts {
                     s.dispatch_search(team, domain)
                 } else if m.implicit.is_some() {
@@ -450,6 +459,9 @@ impl Simulation<'_> {
             sim.population()
         } else {
             for step in start..end {
+                if delegate && edits {
+                    population::serve(m, step + 1, team)?;
+                }
                 route_work(m, step + u64::from(contacts), domain, team, Vec::new())?;
                 if delegate {
                     decisions::serve(m, step + 1, team)?;

@@ -225,6 +225,13 @@ impl Simulation<'_> {
         Ok(used)
     }
 
+    // Run only on a staged copy. Free removals precede child placement
+    // and each birth consumes the same stream as the subsequent motion.
+    pub(crate) fn edit_points(&mut self, rules: &PairRules) -> Result<Vec<bool>> {
+        self.remove_free(rules)?;
+        self.create_children(rules)
+    }
+
     pub(crate) fn step_pair(
         &mut self,
         rules: &PairRules,
@@ -242,8 +249,7 @@ impl Simulation<'_> {
             return self.move_pairs(rules, vec![false; self.population()], search, decide);
         }
         let mut stage = self.clone();
-        stage.remove_free(rules)?;
-        let frozen = stage.create_children(rules)?;
+        let frozen = stage.edit_points(rules)?;
         stage.move_pairs(rules, frozen, search, decide)?;
         *self = stage;
         Ok(())

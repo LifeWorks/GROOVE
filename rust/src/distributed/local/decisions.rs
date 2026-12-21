@@ -153,11 +153,17 @@ pub(super) fn dispatch(
     team: &mut dyn Exchange,
     domain: Partition,
     competing: bool,
+    edits: bool,
 ) -> Result<()> {
     let m = s.model;
     let pair = m.rules.pair.as_ref().ok_or("expected pair model")?;
     let step = s.iteration + 1;
     let mut trial = s.clone();
+    let frozen = if edits {
+        Some(super::population::dispatch(&mut trial, team)?)
+    } else {
+        None
+    };
     let team = RefCell::new(team);
     let mut decide = |jobs: &[Job]| {
         let mut world = team.borrow_mut();
@@ -213,14 +219,17 @@ pub(super) fn dispatch(
         }
         Ok(values)
     };
-    trial.step_pair_by(
-        pair,
-        |state, cutoff| state.routed_contacts(cutoff, domain, *team.borrow_mut()),
-        Some(Batch {
-            competing,
-            evaluate: &mut decide,
-        }),
-    )?;
+    let search =
+        |state: &Simulation<'_>, cutoff| state.routed_contacts(cutoff, domain, *team.borrow_mut());
+    let batch = Some(Batch {
+        competing,
+        evaluate: &mut decide,
+    });
+    if let Some(frozen) = frozen {
+        trial.move_pairs(pair, frozen, search, batch)?;
+    } else {
+        trial.step_pair_by(pair, search, batch)?;
+    }
     *s = trial;
     Ok(())
 }

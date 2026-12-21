@@ -36,7 +36,15 @@ cargo test --offline -j2 --locked --lib distributed::local::decisions::tests -- 
 export NERDSS_MPI_PROFILE=1
 fixtures=rust/tests/fixtures
 printf 'case\tseed\tmode\tranks\tcontacts\thistory\tbatches\tsha256\n' >"$run/candidates.tsv"
-for kind in competition chain mixed plane turnover rates; do
+cases=(competition chain mixed plane turnover rates)
+contact_mode=2
+if [[ ${POPULATION_EDITS:-0} == 1 ]]; then
+    cases=(turnover loss child)
+    contact_mode=3
+    cargo test --offline -j2 --locked --lib distributed::local::population::tests -- --test-threads=1
+    printf 'case\tseed\tmode\tranks\tstep\towner\tbirths\tdeaths\n' >"$run/edits.tsv"
+fi
+for kind in "${cases[@]}"; do
     dir="$run/$kind"
     mkdir "$dir"
     case "$kind" in
@@ -49,15 +57,20 @@ for kind in competition chain mixed plane turnover rates; do
         plane)
             cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/*.mol "$fixtures/plane/contact.txt" "$dir"
             input="$fixtures/plane/contact.inp";;
-        turnover)
+        turnover|loss|child)
             cp sample_inputs/VALIDATE_SUITE/clock_model/*.mol "$dir"
-            cp "$fixtures/turnover/bound_parent.txt" "$dir/contact.txt"
-            input="$fixtures/turnover/bound_parent.inp";;
+            parent=bound_parent
+            if [[ $kind == child ]];then parent=parent;fi
+            cp "$fixtures/turnover/$parent.txt" "$dir/contact.txt"
+            input="$fixtures/turnover/$parent.inp";;
         rates)
             cp "$fixtures/pair/"{A.mol,R.mol,contact.txt} "$dir"
             input="$fixtures/rate_restart/pair-history.inp";;
     esac
     cp "$input" "$dir/model.inp"
+    if [[ $kind == loss ]];then
+        sed -i '/end reactions/i RNA(a) -> NULL\nrate = 1e9' "$dir/model.inp"
+    fi
     for seed in 1 123; do
         d="$dir/$seed"
         mkdir "$d"
@@ -73,7 +86,7 @@ for kind in competition chain mixed plane turnover rates; do
         "$serial" "${base[@]}" "${fresh[@]}" --until "$split" --out "$d/first"
         "$serial" "${base[@]}" "${resume[@]}" --out "$d/last"
         for mode in mpi hybrid restart; do
-            export NERDSS_MPI_CONTACTS=2 RAYON_NUM_THREADS=1
+            export NERDSS_MPI_CONTACTS="$contact_mode" RAYON_NUM_THREADS=1
             args=("${fresh[@]}")
             expected="$d/full"
             cmd="$serial-mpi"
@@ -93,11 +106,24 @@ for kind in competition chain mixed plane turnover rates; do
             if [[ $mode != restart && $kind == competition ]];then grep -qx 'candidate_contacts 1 2' "$d/$mode.log";fi
             if [[ $mode != restart && $kind == chain ]];then grep -qx 'candidate_contacts 1 4' "$d/$mode.log";fi
             read -r n old batches < <(awk '$1=="candidate_contacts"{n+=$3}$1=="reweighted_contacts"{h+=$3}$1=="contact_batches"{b+=$3}END{print n+0,h+0,b+0}' "$d/$mode.log")
-            if [[ $mode != restart ]];then ((n>0));fi
+            if [[ $mode != restart && $kind != child ]];then ((n>0));fi
+            if [[ $contact_mode == 3 ]];then
+                start=1
+                if [[ $mode == restart ]]; then start=$((split+1));fi
+                awk -v t="$start" -v k="$kind" -v s="$seed" -v mode="$mode" -v n="$ranks" '
+                    BEGIN {OFS="\t"}
+                    $1=="population_edits" {
+                        if ($2!=t || $3!=1+((t-1)%(n-1)) || $4!=(k=="child" || t>1) || $5!=(k=="loss" && t>2)) exit 1
+                        print k,s,mode,n,$2,$3,$4,$5
+                        t++
+                    }
+                    END {if(t!=11) exit 1}
+                ' "$d/$mode.log" >>"$run/edits.tsv"
+            fi
             printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$kind" "$seed" "$mode" "$ranks" "$n" "$old" "$batches" \
                 "$(sha256sum "$d/$mode/restart.rsdat" |cut -d' ' -f1)" >>"$run/candidates.tsv"
         done
     done
 done
-[[ $(wc -l <"$run/candidates.tsv") == 37 ]]
+[[ $(wc -l <"$run/candidates.tsv") == $((1+6*${#cases[@]})) ]]
 sha256sum --quiet -c "$run/manifest.sha256"
