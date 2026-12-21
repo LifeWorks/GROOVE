@@ -1,5 +1,6 @@
 """Check spectator labels during active transmission through the spherical interface."""
 import csv
+import os
 from itertools import product
 from pathlib import Path
 import subprocess
@@ -7,6 +8,7 @@ from site_switch import cpp,rust,root,exchange
 
 templates=Path("sample_inputs/compartment")
 src=templates/"clath_compartment.inp"
+switches=os.environ["SUITE"]=="compartment_switch"
 
 
 def prepare(d,direction,case,gap):
@@ -28,6 +30,9 @@ def prepare(d,direction,case,gap):
         model=model.replace("offRatekb = 50.0","offRatekb = 10000000")
     initial="td1~P,td2~A" if case=="alternate" else "td1~U,td2~B"
     model=model.replace("inr : 2","inr : 0").replace(origin+" : 0",f"{origin} : 1({initial})")
+    if switches:
+        change=f"{destination}(td1~U) -> {destination}(td1~P)\n    rate = 1e10\n"
+        model=model.replace("end reactions",change+"end reactions")
     (d/"model.inp").write_text(model+"\n")
     x=-400-gap if entering else -400+gap
     (d/"coords").write_text(f"ATOM  {1:5d} COM  {origin:4} {1:4d}    {x:8.3f}{0:8.3f}{0:8.3f}\n")
@@ -74,11 +79,14 @@ def run(direction,case,gap,seed):
             *split,origin,dest]
 
 
-with (root/"compartment_states.tsv").open("w") as f:
+with (root/(os.environ["SUITE"]+".tsv")).open("w") as f:
     writer=csv.writer(f,delimiter="\t",lineterminator="\n")
     writer.writerow("direction case gap seed result cross cpp_states rust_states counts_diff xyz_diff rng_diff native from_cpp to_cpp origin destination".split())
+    complete=0
     for item in product(("enter","exit"),("initial","alternate"),(1,5),(1,17,123,832)):
         row=run(*item)
         print(*item,*row)
         writer.writerow([*item,*row])
         f.flush()
+        complete+=row[0]=="ok"
+    assert complete==32,complete
