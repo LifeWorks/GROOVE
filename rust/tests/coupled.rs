@@ -9270,6 +9270,28 @@ fn two_site_catalytic_release_switches_only_the_reacting_endpoint() {
         let mut exchanged =
             Simulation::import_cpp_with_rng(&model, dir.join("restart.dat"), dir.join("rng_state"))
                 .unwrap();
+        let archive = fs::read_to_string(dir.join("restart.dat")).unwrap();
+        let marker = "0 -1 0 1.1 1.0\n-1.0";
+        assert!(archive.contains(marker));
+        let alternate = dir.join("fixed.dat");
+        fs::write(
+            &alternate,
+            archive.replace(
+                marker,
+                "0 -1 0 1.10000000000000008882 1.00000000000000000000\n-1.00000000000000000000",
+            ),
+        )
+        .unwrap();
+        assert_eq!(
+            Simulation::import_cpp_with_rng(&model, &alternate, dir.join("rng_state"))
+                .unwrap()
+                .snapshot(),
+            exchanged.snapshot()
+        );
+        fs::write(&alternate, archive.replace(marker, "0 -1 0 1.1 1.01\n-1.0")).unwrap();
+        assert!(
+            Simulation::import_cpp_with_rng(&model, &alternate, dir.join("rng_state")).is_err()
+        );
         exchanged.step().unwrap();
         assert_eq!(exchanged.links().count(), 0);
         sim.step().unwrap();

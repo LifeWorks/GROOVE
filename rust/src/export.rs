@@ -594,10 +594,16 @@ impl crate::Model {
         let from = source.state.expect("compiled state change");
         // One-way unimolecular change, no binding geometry or coupling.
         writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n0  oneStates")?;
-        writeln!(
-            out,
-            "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
-        )?;
+        // The assembly bridge uses the decimal point to distinguish
+        // physical quantities from structural integer fields (#90).
+        if self.uses_assembly() {
+            writeln!(out, "0 -1 0 1.1 1.0\n-1.0\n-1.0\n1.0 nan nan nan nan nan\n0.0 0.0 1.0\n0.0 0.0 1.0\n0\n0")?;
+        } else {
+            writeln!(
+                out,
+                "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
+            )?;
+        }
         writeln!(out, "1 {}\n1 {}", base + from, base + to)?;
         for state in [from, to] {
             writeln!(
