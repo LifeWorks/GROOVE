@@ -50,7 +50,7 @@
 | O04 | 坐标、轨迹、结构和下游工具 | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 继续验证真实 GUI、脚本和旧 PDB、PSF、JSON 消费者 |
 | O05 | 诊断输出和失败路径 | 🟡 部分支持 | 12 | [cli](src/cli.rs)、[output](src/output.rs)、[events](src/events.rs) | [serial.rs](tests/serial.rs) | 核对调试输出与错误处理，明确哪些诊断需要保留 |
 | P01 | 进程分区、迁移和所有权 | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs) | [README.md](mpi/README.md) | 多进程竞争候选计算已通过 36 组，继续分发复杂反应决策和减少通信等待 |
-| P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs)、[legacy_wire/ownership](src/legacy_wire/ownership.rs) | [data.rs](tests/data.rs) | 小端 LP64 消息合并与实时 MPI 迁移通过 33 轮，待核验动态成键与拆分 |
+| P02 | 直接读写旧 C++ MPI 进程消息 | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs)、[legacy_wire/ownership](src/legacy_wire/ownership.rs) | [data.rs](tests/data.rs) | 小端 LP64 消息合并、实时迁移 33 轮和跨区拆分及成键各 12 次通过，未与运行中的 C++ 进程直连 |
 | P03 | 分区输出及合并 | 🟡 部分支持 | 5 | [output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs) | [DOWNSTREAM.md](DOWNSTREAM.md) | 逐类对照旧进程输出和合并顺序 |
 | X01 | C++ 内部依赖与展示辅助 | ⚪ 无需复制实现 | 6 | — | [README.md](README.md) | 不移植第三方 JSON 库实现、宏、计时包装及终端装饰，功能输出由 O04 和 O05 核对 |
 

@@ -3397,3 +3397,7 @@ Run `rust/pbs/site_switch.pbs` with `SUITE=independent`, `REFERENCE_JOB=316466.b
 ### Stateful two-site assembly exchange
 
 Submit `rust/pbs/site_switch.pbs` twice at a full `REVISION`, with `SUITE=state_binding` and `SUITE=state_release`. Use `REFERENCE_JOB=316507.bcm11` for both. To rebuild the corrected reference, use `REBUILD_RELEASE=1,REFERENCE_JOB=316466.bcm11` on the release job, then use that new job as the reference. The [9bt report](reports/9bt/README.md) separates the original C++ comparisons from the corrected controls.
+
+### Legacy reaction ownership
+
+Run `rust/pbs/wire_migration.pbs` at a full `REVISION` to reproduce [9bu](reports/9bu/README.md). Compare `migration.tsv` with 9bp and `events.tsv` with 9bu. The focused `mpi_wire_reactions_consume_whole_inputs_once` test exercises conflicting claims and partial updates.
