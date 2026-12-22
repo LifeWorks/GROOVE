@@ -10,6 +10,8 @@ import sys
 jobs = {
     317661:"2bed265a820952981144312d6c0f4ec3ce87f330",
     317663:"adda68e105385cfb6122d51a844992811b3a78c9",
+    317669:"b5557babfdfa1c00bc6ce916b0ac0adec05c7043",
+    317670:"730ff3181dc3d4aa4206fc268f8c0299dff9685b",
     317666:"67199dba27912b09b24f810737f68f68a609837d",
 }
 
@@ -140,6 +142,28 @@ def verify(d,row):
     assert int(row["cuts"])==3 and int(row["exact"])==exact
 
 
+def controls(d,rows):
+    previous = d.parents[1]/"317661.bcm11"/d.name
+    shape,copies,_,_ = d.name.split("-")
+    n = int(copies)
+    rust = read(previous/"full",shape,n)
+    original = read(d,shape,n,foreign=True)
+    metadata = table(d/"control.tsv")
+    assert len(metadata)==3
+    for row,meta in zip(rows,metadata):
+        at = row[1]
+        prefix = f"step{at}"
+        legacy = d/(prefix+"-v10")
+        assert digest(legacy/"restart.rsdat")==meta["v10"]==digest(previous/"full/restart.rsdat")
+        assert compare(rust,read(legacy,shape,n,at))==("-",0.,0.)
+        self_read = read(d/(prefix+"-control"),shape,n,at,True)
+        solo = compare(original,self_read)
+        cross = compare(self_read,read(d/(prefix+"-back"),shape,n,at,True))
+        assert list(meta.values())==[str(at),meta["v10"],solo[0],"-",cross[0],"-"]
+        version = (d/prefix/"restart.rsdat").read_bytes().split()[1].decode()
+        yield [*row,version,*solo,*cross,meta["v10"]]
+
+
 def collect(root,job):
     path = root/f"{job}.bcm11"
     log = (path/"job.log").read_text().splitlines()
@@ -149,13 +173,14 @@ def collect(root,job):
     assert len(cases)==48
     out = StringIO()
     writer = csv.writer(out,delimiter="\t",lineterminator="\n")
-    writer.writerow("case step captures releases rebindings cpp_events xyz error dummy own own_error own_dummy incoming in_error in_dummy returned out_error out_dummy final".split())
+    extra = " layout cpp_self self_error self_dummy compared compared_error compared_dummy old_final" if job==317670 else ""
+    writer.writerow(("case step captures releases rebindings cpp_events xyz error dummy own own_error own_dummy incoming in_error in_dummy returned out_error out_dummy final"+extra).split())
     matches = 0
     for params,row in zip(product(("box","sphere"),("1","4"),("rapid","mixed","held"),("123","61","17","23")),cases):
         assert tuple(list(row.values())[:4])==params
         d = path/"-".join(params)
         try:
-            writer.writerows(verify(d,row))
+            writer.writerows(controls(d,verify(d,row)) if job==317670 else verify(d,row))
         except AssertionError as e:
             raise AssertionError(d) from e
         matches += row["xyz"]=="-" and row["exact"]=="3"
