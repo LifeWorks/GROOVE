@@ -52,14 +52,16 @@ def key(a, b):
     return int(a >= 4)+int(b >= 4)
 
 
+def word(s):
+    mask = (1 << 64)-1
+    s = (s+0x9e3779b97f4a7c15) & mask
+    x = ((s ^ (s >> 30))*0xbf58476d1ce4e5b9) & mask
+    x = ((x ^ (x >> 27))*0x94d049bb133111eb) & mask
+    return s, x ^ (x >> 31)
+
+
 def priority(seed, a, b):
     # Independent evaluation of the first-step probability and owner vote.
-    def word(s):
-        mask = (1 << 64)-1
-        s = (s+0x9e3779b97f4a7c15) & mask
-        x = ((s ^ (s >> 30))*0xbf58476d1ce4e5b9) & mask
-        x = ((x ^ (x >> 27))*0x94d049bb133111eb) & mask
-        return s, x ^ (x >> 31)
     state = seed
     for field in (1, a, b, 0):
         state = word(state)[1] ^ field

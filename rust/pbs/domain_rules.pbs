@@ -24,7 +24,19 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair |
     tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/domain_rules.{pbs,py} |tar -xf - -C "$run/source"
+checker=rust/pbs/domain_rules.py
+scripts=(rust/pbs/domain_rules.{pbs,py})
+case ${ROTATE:-none} in
+    none) ;;
+    both|one)
+        checker=rust/pbs/domain_rotation.py
+        scripts+=("$checker")
+        export ROTATE
+        echo "Rotating $ROTATE"
+        ;;
+    *) exit 2 ;;
+esac
+git archive "$driver" "${scripts[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for crate in mpi hybrid;do
@@ -33,7 +45,7 @@ done
 bin="$CARGO_TARGET_DIR/debug/nerdss-rs"
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
 base="$PWD/rust/tests/fixtures/pair"
-python3 -B rust/pbs/domain_rules.py prepare "$run" "$base"
+python3 -B "$checker" prepare "$run" "$base"
 while read -r variant; do
     while read -r seed; do
         parent="$run/$variant/$seed"
@@ -54,6 +66,6 @@ while read -r variant; do
         done <"$run/input/layouts"
     done <"$run/input/seeds"
 done <"$run/input/variants"
-python3 -B rust/pbs/domain_rules.py check "$run" "$base"
+python3 -B "$checker" check "$run" "$base"
 sha256sum --check --quiet "$run/manifest.sha256"
 wc -l "$run"/*.tsv
