@@ -758,7 +758,13 @@ impl Simulation<'_> {
                 members: vec![(0, virtual_partner)],
                 site: 0,
                 normal: [0.; 3],
-                d: t[0].d,
+                // Single-rule rods share the rotation with the rounded
+                // carrier complex, just like rods in an assembly.
+                d: if self.model.implicit.is_some() && p.offsets.len() == 2 {
+                    rod::carrier_diffusion(&t[0])
+                } else {
+                    t[0].d
+                },
                 dr: 0.,
             },
         ];
