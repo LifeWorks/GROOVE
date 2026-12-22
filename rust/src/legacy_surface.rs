@@ -194,6 +194,14 @@ fn particle(
     Ok((p, attached))
 }
 
+// Earlier Rust writers copied the template mobility into the carrier
+// complex. C++ rounds both lateral axes together when updating it.
+pub(super) fn carrier_mobility(t: &Template, actual: Vec3) -> bool {
+    [t.d, crate::angles::rod::carrier_diffusion(t)]
+        .iter()
+        .any(|expected| actual.into_iter().zip(*expected).all(|(a, b)| close(a, b)))
+}
+
 fn group(
     rows: &mut Rows<'_>,
     model: &Model,
@@ -228,15 +236,20 @@ fn group(
     } else {
         (t.d, t.dr)
     };
-    for expected in [d, dr] {
-        if rows
+    let actual = rows.vector()?;
+    let valid = if slot == 0 {
+        carrier_mobility(t, actual)
+    } else {
+        actual.into_iter().zip(d).all(|(a, b)| close(a, b))
+    };
+    if !valid
+        || rows
             .vector()?
             .into_iter()
-            .zip(expected)
+            .zip(dr)
             .any(|(a, b)| !close(a, b))
-        {
-            return Err("implicit group mobility mismatch".into());
-        }
+    {
+        return Err("implicit group mobility mismatch".into());
     }
     rows.expect(&format!("1 {slot}"))?;
     rows.expect(if slot == 0 { "2 1 0" } else { "2 0 1" })?;

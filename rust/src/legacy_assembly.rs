@@ -885,11 +885,11 @@ fn groups(
             || (finite(r)? - t.serial_radius()).abs() > 1e-10
             || !close(finite(m)?, t.mass)
             || !carrier_center_matches(sim, center, rows.vector()?)
+            || !super::surface::carrier_mobility(t, rows.vector()?)
             || rows
                 .vector()?
                 .into_iter()
-                .zip(t.d)
-                .chain(rows.vector()?.into_iter().zip(t.dr))
+                .zip(t.dr)
                 .any(|(x, y)| !close(x, y))
         {
             return Err("invalid carrier component".into());

@@ -272,7 +272,7 @@ impl Simulation<'_> {
                 carrier.mass
             )?;
             vector(out, center)?;
-            vector(out, carrier.d)?;
+            vector(out, crate::angles::rod::carrier_diffusion(carrier))?;
             vector(out, carrier.dr)?;
             writeln!(
                 out,

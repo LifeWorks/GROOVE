@@ -84,7 +84,9 @@ impl Simulation<'_> {
                 u8::from(i == 0 || bound)
             )?;
             vector(out, center)?;
-            let (d, dr) = if bound {
+            let (d, dr) = if i == 0 {
+                (crate::angles::rod::carrier_diffusion(t), t.dr)
+            } else if bound {
                 plane.mobility(templates)
             } else {
                 (t.d, t.dr)
