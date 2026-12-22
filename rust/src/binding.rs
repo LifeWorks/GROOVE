@@ -955,11 +955,32 @@ mod tests {
         let model = Model::load("tests/fixtures/pair/short.inp").unwrap();
         let mut sim = contact(&model, 123);
         let kernel = &model.rules.pair.as_ref().unwrap().entries[0].kernel;
-        let old = kernel.weighted(2., 2.7).unwrap();
+        // A previous event with zero survival cannot be reweighted.
+        let old = Encounter::transferred(kernel, 2., 1., 2.7).unwrap();
         sim.history.insert((ParticleId(0), ParticleId(1)), old);
         let before = sim.snapshot();
-        assert!(sim.step().unwrap_err().contains("weighted probability"));
+        assert!(sim
+            .step()
+            .unwrap_err()
+            .contains("invalid survival probability"));
         assert_eq!(sim.snapshot(), before);
+    }
+
+    #[test]
+    fn certain_contact_consumes_a_draw_and_retires_the_history() {
+        let model = Model::load("tests/fixtures/pair/short.inp").unwrap();
+        let mut sim = contact(&model, 123);
+        let kernel = &model.rules.pair.as_ref().unwrap().entries[0].kernel;
+        let old = kernel.weighted(2., 2.7).unwrap();
+        assert!(old.probability() < 1.);
+        assert!(kernel.encounter(2., Some(old)).is_err());
+        sim.history.insert((ParticleId(0), ParticleId(1)), old);
+        let mut expected = sim.rng.clone();
+        crate::selection::Selection::<()>::new(false).draw(&mut expected);
+        sim.step().unwrap();
+        assert_eq!(sim.association_count(), 1);
+        assert!(sim.history.is_empty());
+        assert_eq!(sim.rng.uniform(), expected.uniform());
     }
 
     #[test]
