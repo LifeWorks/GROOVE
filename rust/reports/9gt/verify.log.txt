@@ -1,0 +1,7 @@
+Testing ab60d88f95c3977b3bcd6f0f22045d542d122cc9
+n048
+Python 3.9.25
+17 historical jobs and 57 files, retaining exit 1 for 317661
+9cv and 9gb share all 62 baseline tables plus downstream and PSF outputs
+257 references from 159 planned tests
+exit=0

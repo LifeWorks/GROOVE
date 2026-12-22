@@ -69,12 +69,12 @@ def jobs(root,out):
     return rev,paths
 
 
-def collect(root,out):
+def collect(root,out,old_root=None):
     rev,paths=jobs(root,out)
     print('Testing',rev)
     old=[r for f in ['jobs','supplement'] for r in read(reports/'9cv'/(f+'.tsv'))]
     assert len(old)==44
-    initial={r['test']:root/(r['job']+'.bcm11') for r in old}
+    initial={r['test']:(old_root or root)/(r['job']+'.bcm11') for r in old}
     controls=[]
     for n in [*initial,'serial_ci']:
         actual='space_retry' if n=='space' and 'space_retry' in paths else n
@@ -142,11 +142,13 @@ def collect(root,out):
             tables.append([name,path.name,a,b,int(a==b)])
             if a!=b:
                 print('Review table',name,path.name)
+    if old_root:
+        assert len(tables)==62
     save(out/'baseline.tsv','test file previous current same',tables)
     print('Common tables',len(tables),'byte-identical',sum(r[-1] for r in tables))
 
 
 if __name__=='__main__':
-    if not __debug__ or len(sys.argv)!=3:
-        raise SystemExit('use measure.py target/pbs OUTPUT')
+    if not __debug__ or len(sys.argv) not in (3,4):
+        raise SystemExit('use measure.py target/pbs OUTPUT [RESTORED_9CV]')
     collect(*map(Path,sys.argv[1:]))

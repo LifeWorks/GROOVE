@@ -27,10 +27,20 @@ paths=(rust/pbs/overnight.pbs rust/reports/9ga/measure.py "rust/reports/$stage/q
 if [[ ${DETAIL:-0} == 1 ]]; then
     paths+=("rust/reports/$stage/receipts.tsv" rust/reports/9ga/detail.py)
 fi
+baseline=()
+if [[ ${BASELINE_ARCHIVE:-0} == 1 ]]; then
+    paths+=(rust/reports/9gt/{inputs.py,baseline.tsv} rust/reports/9ga/{candidate,pack}.py
+            rust/reports/9cv/{psf,downstream}.tsv
+            rust/reports/9gb/{queue.tsv,outcomes.tsv,tables.tsv,baseline.tsv,raw.zip})
+    baseline=("$run/old-tables")
+fi
 git archive "$driver" "${paths[@]}" |tar -xf - -C "$run/source"
 (cd "$run/source"; find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256")
 cp "$run/source/rust/reports/$stage/queue.tsv" "$run/results/"
-python3 -Bu "$run/source/rust/reports/9ga/measure.py" "$root" "$run/results"
+if (( ${#baseline[@]} )); then
+    python3 -B "$run/source/rust/reports/9gt/inputs.py" --restore-baseline "${baseline[0]}"
+fi
+python3 -Bu "$run/source/rust/reports/9ga/measure.py" "$root" "$run/results" "${baseline[@]}"
 if [[ ${DETAIL:-0} == 1 ]]; then
     cp "$run/source/rust/reports/$stage/receipts.tsv" "$run/results/"
     python3 -Bu "$run/source/rust/reports/9ga/detail.py" "$root" "$run/results"

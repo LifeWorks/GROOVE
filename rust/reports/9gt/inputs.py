@@ -92,7 +92,7 @@ def describe(archive, ids):
             "sources.tsv": tsv("job tested_or_head driver_or_head log_exit files", summaries)}
 
 
-def baseline(root):
+def baseline(root, restore=None):
     """Reproduce each historical table from the equivalent byte stream already in Git."""
     legacy = {}
     for stem in ("jobs","supplement"):
@@ -112,6 +112,8 @@ def baseline(root):
                              ("psf.tsv","history_compare_join","psf.tsv")):
         pairs.append(("downstream", file, test, digest((reports/"9cv"/name).read_bytes())))
     output = []
+    if restore:
+        restore.mkdir()
     with ZipFile(stage/"raw.zip") as raw:
         for before, file, after, expected in pairs:
             key = index[jobs[after], after, file]
@@ -120,6 +122,11 @@ def baseline(root):
             assert digest(data) == key
             if root:
                 assert (root/(legacy[before]+".bcm11")/file).read_bytes() == data
+            if restore:
+                folder = restore/(legacy[before]+".bcm11")
+                folder.mkdir(exist_ok=True)
+                with (folder/file).open("xb") as saved:
+                    saved.write(data)
             output.append((legacy[before], before, file, jobs[after], after, len(data), key))
     print("9cv and 9gb share all 62 baseline tables plus downstream and PSF outputs")
     return tsv("original_job original_test file archived_job archived_test bytes sha256", output)
@@ -151,10 +158,16 @@ if __name__ == "__main__":
     parser.add_argument("--capture", type=Path, help="read these original PBS results")
     parser.add_argument("--dest", type=Path, default=here)
     parser.add_argument("--show", nargs=2, metavar=("JOB", "FILE"))
+    parser.add_argument("--restore-baseline", type=Path,
+                        help="write the 64 original tables under a new scratch directory")
     args = parser.parse_args()
     if not __debug__:
         raise SystemExit("use python3 -B with assertions enabled")
-    if args.show:
+    if args.restore_baseline:
+        if args.capture or args.show:
+            parser.error("restore requires only archived tables")
+        assert baseline(None, args.restore_baseline) == (args.dest/"baseline.tsv").read_text()
+    elif args.show:
         job, file = args.show
         row, = [r for r in pack.read(args.dest/"files.tsv") if r["job"]==job and r["file"]==file]
         with ZipFile(args.dest/"historical.zip") as source:
