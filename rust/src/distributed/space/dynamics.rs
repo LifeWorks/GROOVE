@@ -209,8 +209,7 @@ impl<'a> Dynamics<'a> {
     }
 
     fn validate(model: &'a Model) -> Result<Option<Reactions<'a>>> {
-        if model.sphere_radius().is_some()
-            || model.compartment.is_some()
+        if model.compartment.is_some()
             || model.implicit.is_some()
             || model.assembly.is_some()
             || model.cluster_overlap
@@ -219,7 +218,9 @@ impl<'a> Dynamics<'a> {
                 .iter()
                 .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3] || t.implicit)
         {
-            return Err("distributed mode requires centered single-site points in a box".into());
+            return Err(
+                "distributed mode requires centered single-site points in a box or sphere".into(),
+            );
         }
         let Some(rules) = &model.rules.pair else {
             return Ok(None);
@@ -456,7 +457,13 @@ impl<'a> Dynamics<'a> {
         }
         let delta = stream.displacement(body.d, model.dt);
         let angles = stream.displacement(body.dr, model.dt);
-        group.transform(model.size, body.center, delta, angles)
+        group.transform_in(
+            model.size,
+            model.sphere_radius(),
+            body.center,
+            delta,
+            angles,
+        )
     }
 
     /// Keep trial poses on their original owners until all free pairs

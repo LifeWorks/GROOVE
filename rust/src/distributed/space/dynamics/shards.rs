@@ -356,6 +356,12 @@ impl<'a> Dynamics<'a> {
                     if !valid {
                         return Err("unknown particle in shard".into());
                     }
+                    if model
+                        .sphere_radius()
+                        .is_some_and(|r| crate::sphere::length(p.position) > r)
+                    {
+                        return Err("checkpoint point outside the sphere".into());
+                    }
                     if model.templates[p.kind].planar && p.position[2] != -0.5 * model.size[2] {
                         return Err("checkpoint particle outside the lower membrane plane".into());
                     }

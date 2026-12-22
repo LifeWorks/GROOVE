@@ -1,4 +1,4 @@
-//! Rank-local, single-site point complexes in a reflecting rectangular box.
+//! Rank-local single-site points in reflecting boxes and spherical containers.
 //! Motion follows the lowest ID. Contact work follows the spatial cell of
 //! the smaller endpoint, even when a distant member belongs to a long body.
 mod dynamics;
@@ -136,6 +136,17 @@ impl Group {
         translation: Vec3,
         angles: Vec3,
     ) -> Result<()> {
+        self.transform_in(size, None, pivot, translation, angles)
+    }
+
+    fn transform_in(
+        &mut self,
+        size: Vec3,
+        radius: Option<f64>,
+        pivot: Vec3,
+        translation: Vec3,
+        angles: Vec3,
+    ) -> Result<()> {
         let mut points: Vec<_> = self
             .members
             .iter()
@@ -147,11 +158,17 @@ impl Group {
                 states: vec![],
             })
             .collect();
-        let slots: Vec<_> = (0..points.len()).collect();
-        if rigid::apply(&mut points, &slots, pivot, size, translation, angles)? {
-            for (p, q) in self.members.iter_mut().zip(points) {
-                p.position = q.center;
+        if let Some(r) = radius {
+            crate::sphere::rotate_group(&mut points, pivot, angles);
+            crate::sphere::reflect_group(&mut points, translation, r)?;
+        } else {
+            let slots: Vec<_> = (0..points.len()).collect();
+            if !rigid::apply(&mut points, &slots, pivot, size, translation, angles)? {
+                return Ok(());
             }
+        }
+        for (p, q) in self.members.iter_mut().zip(points) {
+            p.position = q.center;
         }
         Ok(())
     }

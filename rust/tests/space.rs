@@ -1889,3 +1889,66 @@ fn axial_live_selection_survives_a_restart_before_a_certain_capture() {
         assert_eq!(point_frames_file(ranks, &model, &path, 30110, 2), expected);
     }
 }
+
+#[test]
+fn spherical_points_keep_rotating_dimers_within_the_wall_and_change_grid() {
+    use nerdss_rs::Model;
+    let dir = common::Temp::case("pair");
+    let base = std::path::Path::new("tests/fixtures/sphere_pair");
+    std::fs::copy(base.join("edge.inp"), dir.input()).unwrap();
+    for name in ["A.mol", "R.mol"] {
+        dir.replace(name, "Dr      = [0.0,0.0,0.0]", "Dr = [1,1,1]");
+    }
+    let model = Model::load(dir.input()).unwrap();
+    let path = base.join("edge.txt");
+    let one = point_frames_file(1, &model, &path, 17, 2);
+    for n in [2, 4] {
+        assert_eq!(one, point_frames_file(n, &model, &path, 17, 2));
+    }
+    assert_eq!(one[1].len(), 1);
+    let mut rotated = false;
+    for frame in &one[1..] {
+        let [a, b] = frame[0].members() else {
+            panic!("expected retained dimer")
+        };
+        for p in [a, b] {
+            assert!(p.position[0].hypot(p.position[1]).hypot(p.position[2]) <= 25. + 1e-12);
+        }
+        let [x, y, z]: [f64; 3] = std::array::from_fn(|i| a.position[i] - b.position[i]);
+        assert!((x.hypot(y).hypot(z) - 2.).abs() < 1e-11);
+        rotated |= z.abs() > 0.05;
+    }
+    assert!(rotated);
+    std::fs::copy(path, dir.0.join("start.txt")).unwrap();
+    run_states(&dir, 4, "full", None);
+    run_states(&dir, 2, "restarted", Some("full/restart-3/manifest"));
+    let full = state_table(&dir, "full", 4, "domains");
+    let tail = state_table(&dir, "restarted", 2, "domains");
+    assert!(full.ends_with(tail.split_once('\n').unwrap().1));
+}
+
+#[test]
+fn spherical_sources_use_the_inscribed_volume_on_each_owner() {
+    let dir = population_case(
+        "B:3",
+        "B(x) -> NULL\nrate=1e10\nobserveLabel=b\nNULL -> B(x)\nrate=50000\nobserveLabel=b",
+    );
+    dir.replace(
+        "short.inp",
+        "WaterBox=[20,20,20]",
+        "isSphere=true\nsphereR=10",
+    );
+    run_states(&dir, 1, "one", None);
+    run_states(&dir, 4, "four", None);
+    run_states(&dir, 2, "after", Some("four/restart-3/manifest"));
+    let full = state_table(&dir, "one", 1, "domains");
+    assert_eq!(full, state_table(&dir, "four", 4, "domains"));
+    let tail = state_table(&dir, "after", 2, "domains");
+    assert!(full.ends_with(tail.split_once('\n').unwrap().1));
+    assert!(full.lines().count() > 30);
+    for row in full.lines().skip(1) {
+        let mut fields = row.split('\t').skip(3).map(|x| x.parse::<f64>().unwrap());
+        let [x, y, z] = std::array::from_fn(|_| fields.next().unwrap());
+        assert!(x.hypot(y).hypot(z) <= 10. + 1e-12);
+    }
+}

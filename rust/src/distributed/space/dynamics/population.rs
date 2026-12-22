@@ -370,7 +370,17 @@ impl Dynamics<'_> {
             for i in (team.rank()..n).step_by(team.size()) {
                 let id = first + i as u64;
                 let mut rng = stream(id, index, 8);
-                let position = model.size.map(|s| s * rng.uniform() - s / 2.);
+                // The cube encloses a spherical container. Rejection draws
+                // stay in this source ID's own stream on every layout.
+                let position = loop {
+                    let p = model.size.map(|s| s * rng.uniform() - s / 2.);
+                    if model
+                        .sphere_radius()
+                        .is_none_or(|r| crate::sphere::length(p) <= r)
+                    {
+                        break p;
+                    }
+                };
                 children.push((
                     Member {
                         id,
