@@ -908,28 +908,35 @@ impl Model {
         })
     }
 
-    fn replace_rates(rows: &mut [Reaction], changes: Vec<Reaction>, rigid: bool) -> Result<()> {
+    fn replace_rates(
+        rows: &mut [Reaction],
+        changes: Vec<Reaction>,
+        independent: bool,
+    ) -> Result<()> {
         let mut seen = std::collections::BTreeSet::new();
         for change in changes {
-            let row = rows
+            let mut matching = rows
                 .iter_mut()
-                .find(|r| r.expression == change.expression)
-                .ok_or_else(|| {
-                    format!(
-                        "line {}: expected the original reaction expression",
-                        change.line
-                    )
-                })?;
+                .filter(|r| r.expression == change.expression);
+            let row = matching.next().ok_or_else(|| {
+                format!(
+                    "line {}: expected the original reaction expression",
+                    change.line
+                )
+            })?;
+            if !row.expression.contains("<->") && matching.next().is_some() {
+                return Err(format!("line {}: ambiguous rate update", change.line));
+            }
             if !seen.insert(change.expression) {
                 return Err(format!("line {}: duplicate rate update", change.line));
             }
             if !row.expression.contains("<->") {
-                // Rigid assemblies compile free switches and whole-body
-                // channels from the same declarations. Retain labels and
-                // any link to a catalytic release. Its kcat is independent.
-                if !rigid || row.expression.contains('+') || change.fields.len() != 1 {
+                // Parent-dependent creation has a '+' only on the right.
+                // A one-way contact has two participants on both sides.
+                // Preserve the creation radius, labels and any rigid kcat.
+                if !independent || row.is_pair() || change.fields.len() != 1 {
                     return Err(format!(
-                        "line {}: expected one rate for an existing rigid state or population rule",
+                        "line {}: expected one rate for an existing state or population rule",
                         change.line
                     ));
                 }
@@ -1075,7 +1082,8 @@ impl Model {
             return Err("rate updates require uncoupled point pairs".into());
         }
         let previous_rows = rows.to_vec();
-        Self::replace_rates(rows, extra.reactions, false)?;
+        let population = self.rules.pair.as_ref().unwrap().population.active();
+        Self::replace_rates(rows, extra.reactions, population)?;
         let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
@@ -1098,6 +1106,8 @@ impl Model {
     /// Apply schedules and point-pair or rigid-body rate updates in declaration order.
     /// In a bulk rigid assembly an existing free switch, whole-body source
     /// or removal accepts a replacement `rate`, preserving its original labels.
+    /// Uncoupled point pairs accept the same field for parent-dependent
+    /// creation and removal, including creation from a bound parent.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
     pub fn load_with_additions(

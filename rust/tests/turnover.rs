@@ -674,3 +674,138 @@ fn stock_deletion_uses_separate_birth_records_for_a_replaced_product() {
         assert_eq!(imported.snapshot(), direct.snapshot());
     }
 }
+
+#[test]
+fn successive_point_rates_clear_then_restore_free_and_bound_parent_births() {
+    for (name, parent, born) in [
+        ("parent", "A(a)", 3u64),
+        ("bound_parent", "A(a!*).R(r!*)", 2),
+    ] {
+        let dir = case(name);
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "creationRadius = 2.5\nobserveLabel = made\nRNA(a) -> NULL\nrate = 0\nobserveLabel = lost\nend reactions",
+        );
+        let input = dir.input();
+        let source = format!("{parent} -> {parent} + RNA(a)");
+        let stop = dir.0.join("stop.inp");
+        let resume = dir.0.join("resume.inp");
+        fs::write(
+            &stop,
+            format!(
+                "start reactions\n{source}\nrate = 0\nRNA(a) -> NULL\nrate = 1e9\nend reactions\n"
+            ),
+        )
+        .unwrap();
+        fs::write(
+            &resume,
+            format!(
+                "start reactions\nRNA(a) -> NULL\nrate = 0\n{source}\nrate = 1e9\nend reactions\n"
+            ),
+        )
+        .unwrap();
+        let base = Model::load(&input).unwrap();
+        let paused = Model::load_with_add(&input, &stop).unwrap();
+        let active = Model::load_with_additions(&input, &[&stop, &resume]).unwrap();
+        let mut start =
+            Simulation::with_coordinates(&base, 123, Path::new(BASE).join(format!("{name}.txt")))
+                .unwrap();
+        let initial = dir.0.join("initial");
+        start.run_to_with_cpp(3, &initial).unwrap();
+        assert_eq!(start.population() as u64, 2 + born);
+        let mut next = Simulation::restore(&paused, initial.join("restart.rsdat")).unwrap();
+        let mut imported = Simulation::import_cpp_with_rng(
+            &paused,
+            initial.join("restart.dat"),
+            initial.join("rng_state"),
+        )
+        .unwrap();
+        let middle = dir.0.join("middle");
+        next.run_to_with_cpp(5, &middle).unwrap();
+        imported.run_to(5, dir.0.join("imported")).unwrap();
+        assert_eq!(next.snapshot(), imported.snapshot());
+        assert_eq!(next.population(), 2);
+        assert!(next.snapshot().starts_with("NERDSS-RS 38 "));
+        let text = fs::read_to_string(middle.join("observables_time.dat")).unwrap();
+        assert!(text
+            .lines()
+            .last()
+            .unwrap()
+            .ends_with(&format!(",-{born},{born}")));
+        let mut final_run = Simulation::restore(&active, middle.join("restart.rsdat")).unwrap();
+        let mut read = Simulation::import_cpp_with_rng(
+            &active,
+            middle.join("restart.dat"),
+            middle.join("rng_state"),
+        )
+        .unwrap();
+        let error =
+            Simulation::import_cpp_with_rng(&active, strip_rx1(&middle), middle.join("rng_state"))
+                .err()
+                .unwrap();
+        assert!(error.contains("RX1"), "{error}");
+        for i in 1..=3 {
+            final_run.step().unwrap();
+            read.step().unwrap();
+            assert_eq!(final_run.population(), 2 + i);
+            assert_eq!(final_run.snapshot(), read.snapshot());
+        }
+        assert_eq!(
+            final_run.particle_ids().collect::<Vec<_>>(),
+            [0, 1, born + 2, born + 3, born + 4].map(ParticleId)
+        );
+        // A replacement is effective only when the solver steps.
+        let mut both = Simulation::restore(&active, initial.join("restart.rsdat")).unwrap();
+        let cut = dir.0.join("no_steps");
+        let mut one = Simulation::restore(&paused, initial.join("restart.rsdat")).unwrap();
+        one.run_to_with_cpp(3, &cut).unwrap();
+        let mut via = Simulation::restore(&active, cut.join("restart.rsdat")).unwrap();
+        for _ in 0..3 {
+            both.step().unwrap();
+            via.step().unwrap();
+            start.step().unwrap();
+            assert_eq!(both.snapshot(), via.snapshot());
+            assert_eq!(
+                both.particle_centers().collect::<Vec<_>>(),
+                start.particle_centers().collect::<Vec<_>>()
+            );
+        }
+    }
+}
+
+#[test]
+fn point_population_replacements_require_one_original_rate() {
+    let dir = case("parent");
+    let change = dir.0.join("edit.inp");
+    let source = "A(a) -> A(a) + RNA(a)";
+    for invalid in [
+        format!("{source}\nrate = -1"),
+        format!("{source}\nrate = 1\ncreationRadius = 3"),
+        format!("{source}\nonRate3Dka = 1"),
+        format!("{source}\nrate = 1\n{source}\nrate = 2"),
+        "A(a) -> A(a) + R(r)\nrate = 1".to_string(),
+        "RNA(a) -> NULL\nrate = 0".to_string(),
+    ] {
+        fs::write(
+            &change,
+            format!("start reactions\n{invalid}\nend reactions\n"),
+        )
+        .unwrap();
+        assert!(
+            Model::load_with_add(dir.input(), &change).is_err(),
+            "{invalid}"
+        );
+    }
+    dir.replace(
+        "short.inp",
+        "end reactions",
+        &format!("{source}\nrate = 0\ncreationRadius = 2\nend reactions"),
+    );
+    fs::write(
+        &change,
+        format!("start reactions\n{source}\nrate = 1\nend reactions\n"),
+    )
+    .unwrap();
+    assert!(Model::load_with_add(dir.input(), &change).is_err());
+}

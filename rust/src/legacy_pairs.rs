@@ -925,8 +925,25 @@ pub(super) fn import<'a>(
     observables.finish()?;
     model.validate_observations(&switches, iteration, sim.population(), sim.next_id)?;
     sim.sites.switches = switches;
-    if metadata.is_none() && !restore_counted_product(&mut sim, rules)? {
-        restore_initial_ids(&mut sim, rules)?;
+    if metadata.is_none() {
+        // Editing the removal probability at this step does not tell us
+        // which earlier births survived. A new unit sink cannot make an
+        // older, unmarked file identify its last surviving product.
+        let pop = &rules.population;
+        if iteration > 1
+            && !pop.births.is_empty()
+            && !pop.deaths.is_empty()
+            && model
+                .before_rates
+                .iter()
+                .flat_map(|p| p.iter())
+                .any(|p| p.rules.population.deaths != pop.deaths)
+        {
+            return Err("changing point removal history requires RX1".into());
+        }
+        if !restore_counted_product(&mut sim, rules)? {
+            restore_initial_ids(&mut sim, rules)?;
+        }
     }
     sim.validate_pairs()?;
     Ok(sim)
