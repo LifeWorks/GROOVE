@@ -534,6 +534,72 @@ fn implicit_cluster_switch_and_resume_use_the_same_surface_policy() {
     }
 }
 
+fn spherical_ring(n: usize) -> Temp {
+    let tmp = spherical_neighbors();
+    tmp.replace(
+        "short.inp",
+        "start parameters",
+        "start parameters\n clusterOverlapCheck = true",
+    );
+    tmp.replace("short.inp", "B : 1", &format!("B : {n}"));
+    tmp.replace("short.inp", "M : 3300", "M : 3800");
+    tmp.replace("short.inp", "onRate3DMacro = 0.05", "onRate3Dka = 0");
+    tmp.replace("short.inp", "offRateMacro = 1 #", "offRatekb = 0 #");
+    fs::copy(
+        format!("tests/fixtures/surface_add/ring{n}.txt"),
+        tmp.0.join("start.txt"),
+    )
+    .unwrap();
+    tmp
+}
+
+#[test]
+fn spherical_cluster_keeps_pair_count_and_soluble_draw_order() {
+    // PBS 317622. #186 has all rods attached at step 2. #188 still
+    // has two soluble rods which participate in the cluster retries.
+    for (n, seed, bound, cursors) in [
+        (16, 61, [16, 17, 17, 17], [302, 542, 213, 570]),
+        (20, 99, [18, 19, 20, 20], [387, 215, 434, 412]),
+    ] {
+        let tmp = spherical_ring(n);
+        let model = prefix(&tmp, &[], false, true);
+        let mut sim = Simulation::with_coordinates(&model, seed, tmp.0.join("start.txt")).unwrap();
+        for (k, step) in [1, 2, 3, 10].into_iter().enumerate() {
+            let out = tmp.0.join(step.to_string());
+            sim.run_to_with_cpp(step, &out).unwrap();
+            assert_eq!(sim.surface_bound(), bound[k]);
+            assert_eq!(sim.links().count(), 0);
+            let state = fs::read(out.join("rng_state")).unwrap();
+            assert_eq!(
+                u32::from_le_bytes(state[4992..4996].try_into().unwrap()),
+                cursors[k]
+            );
+        }
+        let mut restored = Simulation::restore(&model, tmp.0.join("1/restart.rsdat")).unwrap();
+        advance(&mut restored, 10);
+        assert_eq!(restored.snapshot(), sim.snapshot());
+    }
+}
+
+#[test]
+fn spherical_cluster_reverts_capture_after_failed_pair_fallback() {
+    // #187 commits a 0.184 nm free-tip separation in the reference.
+    // Preserve the valid positions and the fifteen prior captures.
+    let tmp = spherical_ring(15);
+    let model = prefix(&tmp, &[], false, true);
+    let mut sim = Simulation::with_coordinates(&model, 23, tmp.0.join("start.txt")).unwrap();
+    sim.step().unwrap();
+    let before: Vec<_> = sim.particle_centers().collect();
+    let out = tmp.0.join("two");
+    sim.run_to_with_cpp(2, &out).unwrap();
+    assert_eq!(sim.surface_bound(), 15);
+    assert_eq!(sim.association_count(), 15);
+    assert_eq!(sim.particle_centers().collect::<Vec<_>>(), before);
+    let mut resumed = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+    resumed.step().unwrap();
+    assert_eq!(resumed.surface_bound(), 16);
+}
+
 #[test]
 fn spherical_retry_draws_one_rotation_per_bound_body() {
     let tmp = spherical_neighbors();
