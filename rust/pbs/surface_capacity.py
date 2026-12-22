@@ -12,6 +12,54 @@ import traceback
 from site_switch import root, cpp, rust
 from surface_sequence import run
 from surface_cycles import inputs, stream, balance, delta, events
+from surface_exchange import frames
+
+single = os.getenv("CAPACITY_SINGLE")=="1"
+search = [] if single else ["--serial-neighbors"]
+
+
+def history(d,sites,begin=0,foreign=False):
+    if not single:
+        return stream(d,sites,4,begin,10,foreign)
+    out = d/"DATA" if foreign else d
+    with (out/"copy_numbers_time.dat").open() as f:
+        header,*rows = csv.reader(f)
+    counts = {}
+    for time,*fields in rows:
+        i = round(float(time)*1e7)
+        free,a,m,ma = map(int,fields)
+        assert free+ma==sites and m+ma==a==16 and 0<=free<=sites
+        assert counts.setdefault(i,[free,a,m,ma])==[free,a,m,ma]
+    assert list(counts)==list(range(begin,11))
+    poses = frames(out)
+    assert sorted(poses)==list(range(begin+int(foreign and begin>0),11))
+    mt = {i:(d/f"RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(begin+1,11)}
+    assert all(len(v)==4996 for v in mt.values())
+    return header,counts,poses,mt
+
+
+def single_balance(d,data):
+    active,seen = set(),set()
+    changes = events(d)
+    binds = releases = 0
+    for i,values in data[1].items():
+        for tag,action,k,idx,site,m,j,ms in changes:
+            if tag!=f"ITR:{i}":
+                continue
+            assert (k,site,m,j,ms)==("A","1","M","0","0")
+            assert 1<=int(idx)<=16
+            if action=="BOND":
+                assert idx not in active
+                active.add(idx)
+                seen.add(idx)
+                binds += 1
+            else:
+                assert action=="BREAK"
+                active.remove(idx)
+                releases += 1
+        assert len(active)==values[-1]
+    assert binds+releases==len(changes)
+    return binds,releases,binds-len(seen)
 
 
 def setup(d,shape,sites,policy):
@@ -28,6 +76,11 @@ def setup(d,shape,sites,policy):
         text = text.replace("offRatekb = 1e12","offRatekb = 1e15")
         text = text.replace("offRatekb = 1e11","offRatekb = 1e14")
         text = text.replace("offRatekb = 5e10","offRatekb = 5e13")
+    if single:
+        header = text.split("    A : 4")[0]
+        rule = text.split("start reactions")[1].split("### A+B")[0]
+        assert rule.count("<->")==1
+        text = header+"    A : 16\nend molecules\nstart reactions"+rule.rstrip()+"\nend reactions\n"
     model.write_text(text)
     carrier = d/"M.mol"
     mol = carrier.read_text()
@@ -50,7 +103,8 @@ def setup(d,shape,sites,policy):
                 z = .58*(1 if i//2 else -1)
                 r = (3.9**2-z*z-side*side)**.5
             x,y = r*cos(a)-side*sin(a),r*sin(a)+side*cos(a)
-            coords.append(f"ATOM  {index:5d} COM    {label} {index:5d}    {x:8.3f}{y:8.3f}{z:8.3f}\n")
+            kind = "A" if single else label
+            coords.append(f"ATOM  {index:5d} COM    {kind} {index:5d}    {x:8.3f}{y:8.3f}{z:8.3f}\n")
     (d/"start.txt").write_text("".join(coords))
 
 
@@ -65,7 +119,7 @@ def exchange(d,args,sites,expected,stock,free):
             break
     full = d/"full"
     def solve(label,source,end):
-        run(d,label,[rust,"-f","model.inp","--serial-neighbors",*source,
+        run(d,label,[rust,"-f","model.inp",*search,*source,
                      "--until",str(end),"--export-cpp","--out",label])
         return d/label
     def contents(path):
@@ -76,7 +130,7 @@ def exchange(d,args,sites,expected,stock,free):
         shutil.copy(dat,target/"restart.dat")
         shutil.copy(mt,target/"rng_state")
         run(target,"cpp",[cpp,"-r","restart.dat",*args[-2:]],timeout=120)
-        return stream(target,sites,4,at,10,True)
+        return history(target,sites,at,True)
     with (d/"cuts.tsv").open("w") as out:
         w = csv.writer(out,delimiter="\t",lineterminator="\n")
         w.writerow("step free layout native own old returned self cross sha".split())
@@ -87,11 +141,11 @@ def exchange(d,args,sites,expected,stock,free):
             assert events(saved)+events(native)==events(full)
             before = d/f"RESTARTS/restart{i}.dat",d/f"RESTARTS/rng_state{i}"
             marked = saved/"restart.dat",saved/"rng_state"
-            results = [delta(expected,stream(native,sites,4,i,10))]
+            results = [delta(expected,history(native,sites,i))]
             for label,source in [("own",marked),("old",before)]:
                 folder = solve(f"{label}{i}",["--import-cpp",source[0],"--cpp-rng",source[1]],10)
                 assert events(folder)==events(native)
-                results.append(delta(expected,stream(folder,sites,4,i,10)))
+                results.append(delta(expected,history(folder,sites,i)))
             back = resumed(f"back{i}",*marked,i)
             direct = resumed(f"self{i}",*before,i)
             results.extend([delta(expected,back),delta(stock,direct),delta(direct,back)])
@@ -107,13 +161,13 @@ def check(key):
     setup(d,shape,sites,policy)
     args = ["-f","model.inp","-c","start.txt","-s",str(seed)]
     full = d/"full"
-    run(d,"rust",[rust,*args,"--serial-neighbors","--export-cpp","--out",full])
-    data = stream(full,sites,4,0,10)
-    counts = balance(full,data,4)
+    run(d,"rust",[rust,*args,*search,"--export-cpp","--out",full])
+    data = history(full,sites)
+    counts = single_balance(full,data) if single else balance(full,data,4)
     free = [row[0] for row in data[1].values()]
     assert all(0<=v<=sites for v in free)
     run(d,"cpp",[cpp,*args],timeout=120)
-    original = stream(d,sites,4,0,10,True)
+    original = history(d,sites,foreign=True)
     first = delta(data,original)
     if os.getenv("CAPACITY_EXCHANGE")=="1":
         assert first==["-"]*3
