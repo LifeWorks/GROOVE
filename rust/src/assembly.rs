@@ -1405,7 +1405,9 @@ impl Simulation<'_> {
                 || (self.model.serial_add && self.iteration == self.sites.added_at))
         {
             let lipid = &self.model.templates[0];
-            let step = trial.rng.displacement(lipid.d, self.model.dt);
+            let step = trial
+                .rng
+                .displacement(crate::angles::rod::carrier_diffusion(lipid), self.model.dt);
             if let Some(c) = &mut trial.sites.carrier {
                 if let Some(radius) = self.model.sphere_radius() {
                     c.advance(radius, lipid.mass, step)?;

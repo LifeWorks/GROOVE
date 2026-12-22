@@ -107,7 +107,7 @@ pub(crate) fn attach(
     }
     let step = sep.map(|v| -(n - rule.radius - shift) / n * v);
     let mut g = [a.shift(step), b];
-    let d = [rod, surface].map(|t| t.d.iter().sum::<f64>() / 3.);
+    let d = super::rotation_weights(rod, surface);
     orient(&mut g, [x, y], d, Some(b.leg()))?;
     let mut change = sub(center(a, b), center(g[0], g[1]));
     let h = g[1].center[2];

@@ -520,7 +520,9 @@ impl Simulation<'_> {
         }
         if self.iteration == 0 {
             // The implicit carrier itself draws a proposal only on step one.
-            let delta = self.rng.displacement(model.templates[0].d, model.dt);
+            let delta = self
+                .rng
+                .displacement(rod::carrier_diffusion(&model.templates[0]), model.dt);
             if let (Some(sphere), Some(carrier)) = (&plane.sphere, &mut self.sites.carrier) {
                 carrier.advance(sphere.radius, model.templates[0].mass, delta)?;
             }

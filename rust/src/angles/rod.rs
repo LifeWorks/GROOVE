@@ -78,6 +78,17 @@ pub(crate) struct Carrier {
     pub site: Vec3,
 }
 
+// The serial surface complex rounds its in-plane mobility before
+// motion and angle sharing. The reaction kernel still uses the template.
+pub(crate) fn carrier_diffusion(t: &Template) -> Vec3 {
+    let d = crate::plane::quantize(t.d[0].recip().recip());
+    [d, d, 0.]
+}
+
+fn rotation_weights(rod: &Template, carrier: &Template) -> [f64; 2] {
+    [rod.d, carrier_diffusion(carrier)].map(|d| d.iter().sum::<f64>() / 3.)
+}
+
 impl Carrier {
     pub(crate) fn new(point: Vec3, s: &Sphere) -> Result<Self> {
         let center = unit_radius(point, s.radius)?;
@@ -324,7 +335,7 @@ pub(crate) fn attach(
             other: site,
         },
     ];
-    let d = [&t[p.kind], &t[0]].map(|t| t.d.iter().sum::<f64>() / 3.);
+    let d = rotation_weights(&t[p.kind], &t[0]);
     let [Some(x), Some(y)] = s.staged.ok_or("missing rod angles")?.theta else {
         return Err("missing bend angles".into());
     };
