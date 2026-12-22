@@ -13,6 +13,11 @@ from domain_states import clock, sha, stream, tables
 
 sphere=os.getenv("SPHERE", "0")=="1"
 cases=('plain','contact','disabled','dynamic')
+shape=None
+if os.getenv('CONSTRAINT'):
+    assert not sphere
+    import domain_constraints as shape
+    cases=shape.variants
 seeds=(1,17,832,5)
 prefix='rate+add+change'
 complete=prefix+'+more+last'
@@ -45,6 +50,8 @@ def contact(case):
 
 
 def names(case,batches):
+    if shape:
+        return ('BD','BDUG','BDUGE')[batches]
     start='BDF' if case=='dynamic' else ('AB' if contact(case) else 'BD')
     first='UG' if case=='dynamic' else 'CG'
     return start+first*int(batches>=1)+'E'*int(batches>=2)
@@ -53,6 +60,16 @@ def names(case,batches):
 def prepare(root,base):
     folder=root/'input'
     folder.mkdir()
+    if shape:
+        shape.prepare(folder,base)
+    else:
+        prepare_bulk(folder,base)
+    for key,values in [('variants',cases),('seeds',seeds)]:
+        (folder/key).write_text(''.join(f'{v}\n' for v in values))
+    (folder/'layouts').write_text(''.join(' '.join(map(str,row)).rstrip()+'\n' for row in layouts))
+
+
+def prepare_bulk(folder,base):
     for name in 'ABC':
         shutil.copy(base/f'{name}.mol',folder)
     for name in 'DEFGU':
@@ -125,9 +142,6 @@ rate=1e10
         write('more',second,'start molecules\nE:12\nend molecules\n')
         off={'dynamic':0,'plain':3e6,'contact':70,'disabled':0}[case]
         write('last',old(250,off))
-    for key,values in [('variants',cases),('seeds',seeds)]:
-        (folder/key).write_text(''.join(f'{v}\n' for v in values))
-    (folder/'layouts').write_text(''.join(' '.join(map(str,row)).rstrip()+'\n' for row in layouts))
 
 
 def key(name,p):
@@ -135,6 +149,8 @@ def key(name,p):
 
 
 def rules(case,batches,disabled):
+    if shape:
+        return shape.rules(batches)
     old=[('A0','B0',1,True)] if contact(case) else [('B0','D0',1,False)]
     if contact(case) and not disabled:
         old.append(('A1','B0',1,True))
@@ -162,6 +178,8 @@ def place(frame,limit,case,seed,t,batch,stats):
     spec=([('U',0,16)] if case=='dynamic' else [('C',0,8),('C',1,8)])+[('G',0,3)]
     if batch==2:
         spec=[('E',0,12)]
+    if shape:
+        spec=shape.specs[batch-1]
     plans={}
     for letter,state,size in spec:
         kind=order.index(letter)
@@ -174,6 +192,9 @@ def place(frame,limit,case,seed,t,batch,stats):
     while pending:
         for i in pending:
             k,s,rng=plans[i]
+            if shape:
+                positions[i]=k,s,shape.draw(order[k],rng),None
+                continue
             while True:
                 point=tuple(12*next(rng)-6 for _ in range(3))
                 if not sphere or math.hypot(*point)<=6:
@@ -312,6 +333,8 @@ def expected(frame,table,order):
 keys='added retries prior bound simultaneous births deaths switches bonds breaks shards history new_peer sourced old_rates'.split()
 if sphere:
     keys+=['wall_first','wall_retry']
+if shape:
+    keys+=['bound_frames']
 
 
 def inspect(root,reader,case,seed,layout,traces,ids):
@@ -344,6 +367,8 @@ def inspect(root,reader,case,seed,layout,traces,ids):
     log=[]
     assert len(rows)==len(data)+1
     for t,frame in data.items():
+        if shape:
+            shape.check(frame,order,stats)
         if sphere:
             assert all(math.hypot(*p[2])<=6+1e-12 for p in frame.values()),(case,seed,name,t)
         if t>start:
@@ -393,6 +418,9 @@ def check(root,reader):
         writer.writerow(['variant','seed','case','ranks','first','last',*keys,
                          'frames_sha256','counts_sha256','observations_sha256','changes_sha256'])
         writer.writerows(rows)
+    if shape:
+        for key in ('prior','bound','simultaneous','bound_frames','sourced','new_peer'):
+            assert sum(row[6+keys.index(key)] for row in rows)>0,key
     if sphere:
         for key in ('prior','bound','simultaneous','wall_first','wall_retry'):
             assert sum(row[6+keys.index(key)] for row in rows)>0,key
