@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+319284	prepare	maggard	rust/pbs/plane_inputs.pbs	REVISION=e4f71b4221c447bfd8e2cd18dc523e897a785488

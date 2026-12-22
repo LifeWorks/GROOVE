@@ -1,0 +1,24 @@
+Recovery e4f71b4221c447bfd8e2cd18dc523e897a785488
+Reference 8159fc90acb159941f596a2b47c04492925f24e6
+Driver 8cb8205912e81cf8db6cc6a3fd887e3af8d7b285
+n100
+11
+2.6
+k=247.0475 passed 348/352, missing 0, max error and index (5.901480956456309e-05, 215), failed [165, 210, 215, 290]
+k=250000 passed 4/4, missing 348, max error and index (1.2920498173695904e-08, 241), failed []
+k=2500000 passed 220/220, missing 132, max error and index (2.8723950939862908e-06, 122), failed []
+plane-grid.tsv: OK
+progress.tsv: OK
+comparison.tsv: OK
+reference.log.txt: OK
+reference.sha256: OK
+physics.log.txt: OK
+Testing 8cb8205912e81cf8db6cc6a3fd887e3af8d7b285
+Input rate 10000000
+rust/pbs/plane_rows.pbs: OK
+rust/pbs/plane_rows.cpp: OK
+rust/reports/9fp/rate_988.tsv: OK
+integrator.o: OK
+survival_function.o: OK
+Recovered two reference objects and 220 rows from Git. No integration executed.
+exit=0

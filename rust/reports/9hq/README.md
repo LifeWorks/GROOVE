@@ -26,3 +26,18 @@
 重读 318478 和 318929 的落盘文件，以及 9hr 的四个原始对照。
 [复核日志](review/job.log.txt)与[调度终态](review/receipts.tsv)均为 0。
 六项结束状态测试也通过。318478 原始退出码和缺失项保持不变。
+
+## 仅用 Git 重建所需输入
+
+04:25 CST，PBS [319284](recovery/receipts.tsv) 以
+`e4f71b4221c447bfd8e2cd18dc523e897a785488` 执行
+[恢复验证](../../pbs/plane_inputs.pbs)。从 `8159fc9` 取两个参考源文件和头文件，
+按照 316146 的编译参数在新的 PBS 目录中重建。两份目标文件与 316507 中相同，
+见[对象摘要](recovery/prepare-objects.sha256)。原驱动 `8cb8205` 的
+[三项清单](recovery/prepare.sha256)和 318478 的 220 行进度均按字节核对。
+保留[58 份输入的摘要](recovery/prepare-inputs.sha256)、[测试日志](recovery/prepare.log.txt)
+和[提交参数](recovery/queue.tsv)。使用 GCC 11 和 GSL 2.6，正确完成链接。
+本次只恢复输入，没有执行新的积分或重建整个 316507 对照程序。
+
+维护后按[恢复步骤](../../TESTING.md#rebuilding-the-plane-inputs)复核。
+重建的目标文件与可执行文件留在 PBS 作业目录，Git 保存源码、编译参数和验证证据。

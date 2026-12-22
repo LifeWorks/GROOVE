@@ -95,6 +95,10 @@ After 318478 timed out, [318966](reports/9hq/review/job.log.txt) verified
 the 220 available rows, 132 omissions and all independent integrals.
 Use the PBS receipt for the original -29 verdict. The driver correction
 for #245 passed all six completion checks.
+[319284](reports/9hq/recovery/prepare.log.txt) rebuilt both original
+objects and restored all 220 saved rows from Git alone. The
+[input recovery procedure](TESTING.md#rebuilding-the-plane-inputs)
+performs no integration. Do not add its 220 rows to the original count.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged

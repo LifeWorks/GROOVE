@@ -5752,3 +5752,58 @@ To inspect a single file from an interrupted job, follow the
 [overnight evidence](#offline-overnight-evidence) includes each
 comparison once. The additional attempts have a separate archive.
 Keep its receipts separate when counting tests.
+
+### Rebuilding the plane inputs
+
+[319284](reports/9hq/recovery/prepare.log.txt) tested recovery of the
+two original integration objects, rate, input grid and partial progress
+from Git. The rehearsal uses only the three revisions in the log. No
+prior `target/pbs` paths are required. The original 318478 result remains
+220 rows of 352 with PBS status −29. The following lightweight comparisons
+work in the repository even if its PBS directories have been removed.
+
+```bash
+(cd rust/reports/9hq && sha256sum --quiet -c tables.sha256)
+(cd rust/reports/9hq/recovery && sha256sum --quiet -c evidence.sha256)
+git cat-file -e 8159fc90acb159941f596a2b47c04492925f24e6^{commit}
+git cat-file -e 8cb8205912e81cf8db6cc6a3fd887e3af8d7b285^{commit}
+cmp rust/reports/9hq/{reference,recovery/prepare}.sha256
+python3 -B rust/reports/9hq/check.py
+```
+
+After maintenance, if inputs need rebuilding, refresh queue availability
+and set `Q` before submitting the five-minute preparation job. Record
+its new ID. This job builds the reference routines with the original
+flags, checks their hashes and links the archived driver. It stops
+before the first integration.
+
+```bash
+rev=e4f71b4221c447bfd8e2cd18dc523e897a785488
+qsub -q "${Q:?select an available queue}" -v REVISION="$rev" rust/pbs/plane_inputs.pbs
+```
+
+Use the returned job ID in place of `319284.bcm11` when checking a
+fresh preparation. Wait for PBS state F and exit 0 before using it.
+
+```bash
+prep=319284.bcm11
+qstat -xf "$prep"
+work="target/pbs/$prep"
+tail -n 4 "$work/job.log"
+cmp "$work/manifest.sha256" rust/reports/9hq/reference.sha256
+cmp "$work/progress.tsv" rust/reports/9hq/progress.tsv
+cmp "$work/objects.sha256" rust/reports/9hq/recovery/prepare-objects.sha256
+(cd "$work/reference/obj/reactions" && sha256sum -c ../../../objects.sha256)
+```
+
+For a later continuation use `prior=318478.bcm11` when the original
+directory still matches, or the verified `prep` ID if it is missing.
+Use the original `RATE=10000000` and `REVISION=8cb8205912e81cf8db6cc6a3fd887e3af8d7b285`,
+with `PRIOR_JOB="$prior"`. The input check in
+[plane_rows.pbs](pbs/plane_rows.pbs) requires exactly these two objects.
+If 316507 is missing, set the reference directory in a separate job
+script to `"$root/$prep/reference"` using the actual preparation ID.
+Keep the object and manifest checks intact. Use a fresh allocation for
+the remaining rows after the cluster has returned to service. This
+partial recovery covers the integral routine only. For the complete
+serial executable see [historical inputs](reports/9gt/README.md).
