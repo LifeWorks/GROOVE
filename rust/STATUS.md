@@ -4,12 +4,37 @@
 
 [Kodiak 停机交接和恢复](MAINTENANCE_RECOVERY.md)。芝加哥时间 12 月 22 日 07:00 开始收尾，08:00 前备份并暂停。
 
+## 9gb 维护前第二轮同版回归
+
+芝加哥时间 12 月 22 日 01:30 启动，固定 `e3ef77584b45738c9e1bd97c50298064e72bfbf0`，最后修改求解器的是 `cef77aa34aa4ab20982f94020d8bfd64d5db1add`。从 318587 开始，按[本轮清单](reports/9gb/queue.tsv)在 `target/pbs/<作业号>.bcm11` 查日志和输出。沿用 9ga 的回归范围，分拆膜接触，使用 9hb 归档平面对照，另外核对 9ha–9hg。完整运行参数、依赖和实际队列见清单。保留 #208、#222 和 #237 的原始判定。04:00 CST 再冻结最终候选版。
+
+<!-- 9gb-begin -->
+
+12-22 01:32 CST，已登记 65 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
+
+- `有日志` 318587 domain_scale、318590 serial_ci、318593 functional、318598 package、318600 thread_package、318605 candidates、318610 suite。
+- `有日志` 318618 secondary、318620 body_anchor_distinct、318623 rayon、318624 domain_rules、318631 transfer、318632 domain_coupled、318633 body_anchor_shared。
+- `有日志` 318634 dual_middle_distinct、318635 domain_fiber、318636 body_add、318637 domain_competition、318638 dual_middle_shared、318639 body_dual_plain、318640 domain_coupled_sphere3。
+- `有日志` 318641 state_competition、318642 domain_coupled_contact、318643 body_bulk_plain、318644 domain_coupled_resume1、318645 sphere_add。
+- `未见日志` 318646 dual_middle_plain、318647 body_anchor_plain、318648 domain_coupled_pop1、318649 state_binding、318650 domain_fibers、318651 dual_after_distinct。
+- `exit=0` 318588 domain_physics、318589 crowded_plane、318591 point_observables、318592 serial_offline、318594 plane_replay、318595 legacy_peer、318596 dense_plane。
+- `exit=0` 318597 sphere_population_distinct、318599 state_population、318601 sphere_population_plain、318602 neighbors、318603 state_control、318604 sphere_population_shared、318606 fiber_lines。
+- `exit=0` 318607 macro_rates、318608 sphere_population_overlap、318609 space、318611 switch_modes、318612 body_dual_distinct、318613 sphere_population_all、318614 wire_migration。
+- `exit=0` 318615 switch_observables、318616 body_bulk_distinct、318617 sphere_population_birth、318619 physics_controls、318621 explicit_cluster、318622 dual_reverse_distinct、318625 body_dual_shared。
+- `exit=0` 318626 dual_reverse_shared、318627 state_release、318628 mixed_placement、318629 body_bulk_shared、318630 dual_reverse_plain。
+
+<!-- 9gb-end -->
+
+## 9hg 刚体变速的并行续跑
+
+- `a93e77343f0f847f53c796c02ddfa7c66a1caa6e` 上的 318582、318583、318584 分别验证种群变动、隔室内成键、进出隔室。六种执行配置共 [1,080 个运行段](reports/9hg/README.md)，660 个与串行对照逐文件相同，60 条历史在整段运行和中途切换配置后都和 9hd、9hf 的末步存档一致。
+- 318585 从原目录复算 19,872 个文件，318586 用 e3ef775 复核通过。[复现](TESTING.md#rigid-rate-changes-across-workers)。这些对照针对确定性运行，独立保留分布式验收和 #237。
+
 ## 9hf 隔室穿越与同侧成键变速
 
 - 求解器 `cef77aa34aa4ab20982f94020d8bfd64d5db1add`，允许同一步两次变速，旧相遇速率存入 v46。318567、318568 以及修复后的 318575、318576 通过 727 项串行和 628 项功能检查，范围重叠。318570 和 318571 暴露的 [#236](https://github.com/LifeWorks/GROOVE/issues/236) 已修复，保留 TX1 行末格式。
 - 318572 的 120 条穿越历史有 50 次进入、37 次离开。318574 的 48 条同侧反应历史中 24 条用到 v46。[全部 168 条](reports/9hf/README.md) 有 336 次原生续跑，336 次标记回读和 168 次原版导入。返回 C++ 的计数与随机数状态全部一致，末帧 167/168 完全一致。
 - 318574 退出 1。保留 [#237](https://github.com/LifeWorks/GROOVE/issues/237) 的逐帧失败，1,272 帧中有 1 帧的一个坐标舍入不同。318577 复算、318579 复核通过。[命令](TESTING.md#compartment-rate-edits)。
-- 9hg 在 `a93e77343f0f847f53c796c02ddfa7c66a1caa6e` 上运行 318582、318583、318584，分别切换刚体种群、同侧反应和穿越的确定性执行模式。结果目录为 `target/pbs/<作业号>.bcm11`。
 
 ## 9he 整分子位点排序和输入清单
 
@@ -103,7 +128,7 @@
 
 <!-- 9ga-end -->
 
-当前开发阶段为 **9hg**，见[隔室变速](#9hf-隔室穿越与同侧成键变速)、[位点顺序](#9he-整分子位点排序和输入清单)、[种群变速](#9hd-刚体增减期间多次变速)、[双来源声明顺序](#9hc-双来源声明顺序)、[平面重放](#9hb-归档平面重放)、[球内刚体增减](#9ha-球内刚体增减)、[刚体来源及锚点](#9fz-恢复点)、[纯平面串行验证](#9fp-纯平面串行验证)、[阶段清单](PLAN.md#issue-101-work-list)。最近一次同版回归见 [9ga](reports/9ga/README.md)。
+当前开发阶段为 **9gb**，见[第二轮回归](#9gb-维护前第二轮同版回归)、[并行变速](#9hg-刚体变速的并行续跑)、[隔室变速](#9hf-隔室穿越与同侧成键变速)、[位点顺序](#9he-整分子位点排序和输入清单)、[种群变速](#9hd-刚体增减期间多次变速)、[双来源声明顺序](#9hc-双来源声明顺序)、[平面重放](#9hb-归档平面重放)、[球内刚体增减](#9ha-球内刚体增减)、[刚体来源及锚点](#9fz-恢复点)、[纯平面串行验证](#9fp-纯平面串行验证)、[阶段清单](PLAN.md#issue-101-work-list)。最近一次同版回归见 [9ga](reports/9ga/README.md)。
 
 ## 9cv 后的恢复点索引
 

@@ -5282,3 +5282,22 @@ job must still report a failure when it sees the #237 difference in the
 return to C++. Compare `compartment_rates.tsv` from both jobs with
 [rates.tsv](reports/9hf/rates.tsv). The same-side pair test includes an
 existing bond and two different grids of pending encounters.
+
+### Rigid rate changes across workers
+
+[9hg](reports/9hg/README.md) takes two successive edits through
+serial, Rayon, MPI and hybrid runners. Each of the three jobs builds
+the binaries and selects 9hd or 9hf controls from its commit.
+
+```bash
+rev=a93e77343f0f847f53c796c02ddfa7c66a1caa6e
+for group in turnover pair transfer; do
+  qsub -q "$Q" -v REVISION="$rev",POINT_SET=rigid_rates_"$group" rust/pbs/point_workers.pbs
+done
+python3 -B rust/reports/9hg/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hg rust/pbs/archive_checks.pbs
+```
+
+The local check uses only committed files. The final PBS check also
+reads the original directories of 318582–318584. Each fresh job
+produces its own `rate_workers.tsv` under `target/pbs/<job>.bcm11`.

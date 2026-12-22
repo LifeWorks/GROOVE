@@ -144,7 +144,10 @@ def comparisons(folder):
         blocked = row['model']=='both' or (folder.name=='9ga' and row['model']=='birth')
         assert row['from_cpp']==str(int(not blocked))
     contacts = data('contacts')
-    assert contacts == read(reports/'9ez/contacts.tsv')
+    def by_contact(row):
+        return row['boundary'], row['dx'], row['seed']
+    assert len({by_contact(r) for r in contacts}) == 32
+    assert sorted(contacts, key=by_contact) == sorted(read(reports/'9ez/contacts.tsv'), key=by_contact)
     def matched(group, fields, success='ok'):
         return sum(all(r[k]==success for k in fields.split()) for r in group)
     assert matched(contacts,'fresh original reload resumed returned reopened back')==29
@@ -171,6 +174,21 @@ def comparisons(folder):
     print('Rigid imports',matched(rows,'from_cpp','1'),'/ 384, 29/32 surface histories, reference differences retained')
 
 
+def extensions(folder):
+    controls = read(reports/'9ga/controls/extended.tsv')
+    assert len(controls) == len({r['test'] for r in controls}) == 31
+    tables = {(r['test'], r['file']): r for r in read(folder/'tables.tsv')}
+    outcomes = {r['test']: r for r in read(folder/'outcomes.tsv')}
+    for previous in controls:
+        test = previous['test']
+        current = tables[test, previous['file']]
+        assert current['job'] == outcomes[test]['job']
+        assert outcomes[test]['scheduler'] == previous['exit'], test
+        assert current['lines'] == previous['lines'], test
+        assert current['sha256'] == previous['sha256'], (test, previous['job'], current['job'])
+    print(len(controls), 'extended tables match the targeted jobs, including the #237 failure')
+
+
 def check(folder):
     checksums(folder)
     rev, paths = jobs(Path('.'),folder)
@@ -179,6 +197,8 @@ def check(folder):
     parallel(folder)
     accounting(folder)
     comparisons(folder)
+    if folder.name in ('9gb', '9gc'):
+        extensions(folder)
 
 
 if __name__=='__main__':
