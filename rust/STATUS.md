@@ -4,14 +4,36 @@
 
 [Kodiak 停机交接和恢复](MAINTENANCE_RECOVERY.md)。芝加哥时间 12 月 22 日 07:00 开始收尾，08:00 前备份并暂停。
 
-**2026-12-22 05:03 CST · 求解器已冻结，回归和恢复演练完成。** 维护前只处理证据及交接。
-[同版报告](reports/9gc/README.md)和[阶段索引](PRIORITIES.tsv)使用
-`a83097922c79c07b24170c99dc6419d4c9f94691`。265 个主作业中 253 个退出 0，
-[12 个退出 1](reports/9gc/README.md#12-项未通过)。7 个补充作业均退出 0。
-[严格比较](reports/9gc/offset/strict.txt)仍退出 1，三张表的变化均有独立对照。
-P11 原判据 185/186。维护后先复核 [#222 的 220 行进度](TESTING.md#resuming-the-high-rate-reference)，
-再接续 132 个缺失半径。等待 PBS 时按[计划](PLAN.md#current-execution-order)推进 I04、R07。
-#101 保留 P7–P11 及 P0–P6 对照，#98 和 #102 延后。
+## 06:00 维护前结果汇总
+
+**实际验证版本为 `a83097922c79c07b24170c99dc6419d4c9f94691`。**
+[9gc](reports/9gc/README.md) 的 272 项比较均已获得完整输出。
+[调度终态](reports/9gc/receipts.tsv)和[原始日志](reports/9gc/raw.zip)中，
+265 个主作业分别有 253 个退出 0 和 12 个退出 1。另 7 个补充作业均退出 0。
+下列各组会复用同一批输入或作业，统计项、作业数和功能组分开报告。
+
+| 类别 | 核对结果 | 证据和限制 |
+|---|---|---|
+| 通过 | 319069 串行 737 项，319075 发行构建 637 项，319038 物理 69 项、平面 6 项。 | [作业结果](reports/9gc/outcomes.tsv)有重叠。另核对 57 张专项结果表。 |
+| 通过 | [主输入](reports/9gc/suite.tsv) 23/23，打包后四个种子 [92/92 直跑与续跑](reports/9gc/continuation.tsv)一致。 | 319242 成功读取 92 份输出，319245 核对 368 段。#172 的 [10 个旧版断点](reports/9gc/pivots.tsv)另跟踪至 400 步。 |
+| 通过 | 线程切换 14 次、连续重启 48 段、混合重启 21 次、纯 MPI 返回 7 次、跨节点续跑 3 次。 | [线程](reports/9gc/threads/results.tsv)、[连续段](reports/9gc/chains/chain.tsv)、[混合布局](reports/9gc/hybrid/summary.tsv)与[双节点扩展](reports/9gc/scaling.tsv)分开计时。 |
+| 未通过 | [12 个作业](reports/9gc/README.md#12-项未通过)中，10 个属于表面模型，1 个为原版隔室，1 个为平面统计。 | 已逐项保留原判定，诊断版结果另列。319003 的 #208 原始 27/28，独立 319233 为 21/21。总计 [185/186](reports/9gc/statistics.tsv)。 |
+| 已解释的变化 | [376 张表](reports/9gc/tables.tsv)中 367 张逐字节匹配，6 张按预定规则匹配，3 张有变化。 | 严格比较仍退出 1。[六个相邻版本对照](reports/9gc/offset/README.md)把 8 行坐标修正定位到 #237。 |
+| 输入受阻 | [次级输入](reports/9gc/secondary.tsv) 66/68。 | `sample_inputs/clathrin_pioneer/parmsMacroRate.inp` 第 184 行速率冲突。`sample_inputs/gagLatticeRemodeling/4-runRemodelingSim/newRates.inp` 需要匹配的基础模型。 |
+| 兼容性有限 | [刚体导入](reports/9gc/bodies.tsv) 300/384，另 84 条需 RX1。坐标 381/384。 | 保留 #80、#87 及表面差异。P9 限于已验证的点模型，需扩大多位点刚体和组合规则。 |
+| 缺少原版计算 | [9hq](reports/9hq/README.md) 的 k = 2,500,000 已有 220/352，k = 250,000 已有 4/352。 | k = 247.0475 为 348/352，保留 #229、#243。独立积分 [1,056/1,056](reports/9hr/README.md)，#222 原版轨迹仍未完成。 |
+
+**恢复顺序。** 先按[维护指南](MAINTENANCE_RECOVERY.md#维护后首项工作)核对工作树和队列。
+用[精确命令](TESTING.md#resuming-the-high-rate-reference)从原始或重建目录接续 #222 的 132 个缺失半径。
+等待时推进 I04 和 R07，继续[全部计划](PLAN.md#current-execution-order)及 #101。
+#98 和 #102 留到重写结束之后。功能矩阵仍为 2 组指定范围通过、17 组需扩大验证、
+16 组部分支持和 1 组排除。现有证据不足以宣布全仓库重写完成。
+
+**核对记录。** 06:00 CST 复查，未见本次重写作业处于运行或等待状态。
+[50 项交接 Issue](reports/9gc/recovery/issue-status.tsv)状态与更新时间均未变，#101 五项未勾选。
+[GitHub 串行检查](https://github.com/LifeWorks/GROOVE/actions/runs/51041635990)
+通过 `49113ce0dbe65755f29908d8ad6dee1af8c40227`。该提交与 GitHub 对应的
+5,209 项重写文件路径、模式及对象编号一致。冻结后未修改求解器。
 
 ## 9gc 维护前最终同版回归
 

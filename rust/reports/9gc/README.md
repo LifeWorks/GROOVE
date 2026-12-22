@@ -36,7 +36,7 @@
   的[原始失败](../9gb/README.md)。
 - 319251 检查 896 条 GUI 混合记录，319259 检查 792 条 MPI 编辑记录。
   [刚体重启](bodies.tsv)中 384 条的计数、随机数、观测、原生重启和返回 C++ 均匹配，
-  300 条能从 C++ 导入，余下 84 条需要 RX1。坐标另保留 both/replace 种子 123 的差异。
+  300 条能从 C++ 导入，余下 84 条需要 RX1。坐标 381/384，另 3 条来自 both/replace 种子 123。
 - [#222 平面原版比较](../9hq/README.md)在冻结前单独运行，高速率仍缺 132 行。
   319038 的网格复核和[独立积分](../9hr/README.md)分别列出。
 
@@ -48,22 +48,36 @@
 | 作业 | 原始比较 | 通过 | 问题 |
 |---|---|---:|---|
 | 319003 | [平面与混合点模型](domain_planes.tsv) | 27/28 | [#208](https://github.com/LifeWorks/GROOVE/issues/208) |
-| 319203 | 隔室原版 | 22/32 | [#167](https://github.com/LifeWorks/GROOVE/issues/167) |
-| 319121 | 表面变速 | 50/64 | [#179](https://github.com/LifeWorks/GROOVE/issues/179)、[#194](https://github.com/LifeWorks/GROOVE/issues/194) |
+| 319203 | [隔室原版](compartment_switch_distinct_pair_2_stock.tsv) | 22/32 | [#167](https://github.com/LifeWorks/GROOVE/issues/167) |
+| 319121 | [表面变速](surface_rates.tsv) | 50/64 | [#179](https://github.com/LifeWorks/GROOVE/issues/179)、[#194](https://github.com/LifeWorks/GROOVE/issues/194) |
 | 319128 | 表面接触首组 | 7/8 | [#181](https://github.com/LifeWorks/GROOVE/issues/181)、[#183](https://github.com/LifeWorks/GROOVE/issues/183) |
 | 319132 | 表面接触首组重放 | 7/8 | [#181](https://github.com/LifeWorks/GROOVE/issues/181)、[#183](https://github.com/LifeWorks/GROOVE/issues/183) |
 | 319144 | 表面接触第四组 | 6/8 | [#181](https://github.com/LifeWorks/GROOVE/issues/181)、[#183](https://github.com/LifeWorks/GROOVE/issues/183) |
-| 319147 | 表面前缀 | 22/32 | [#179](https://github.com/LifeWorks/GROOVE/issues/179) |
-| 319156 | 球面簇 | 0/24 | [#185](https://github.com/LifeWorks/GROOVE/issues/185) |
-| 319168 | 表面循环 | 47/48 | [#194](https://github.com/LifeWorks/GROOVE/issues/194) |
-| 319171 | 表面时间序列原版 | 46/64 | [#179](https://github.com/LifeWorks/GROOVE/issues/179)、[#194](https://github.com/LifeWorks/GROOVE/issues/194) |
-| 319176 | 表面时间序列 surface | 62/64 | [#194](https://github.com/LifeWorks/GROOVE/issues/194) |
-| 319181 | 表面时间序列 center | 48/64 | [#179](https://github.com/LifeWorks/GROOVE/issues/179) |
+| 319147 | [表面前缀](surface_prefix.tsv) | 22/32 | [#179](https://github.com/LifeWorks/GROOVE/issues/179) |
+| 319156 | [球面簇](surface_cluster_plain.tsv) | 0/24 | [#185](https://github.com/LifeWorks/GROOVE/issues/185) |
+| 319168 | [表面循环](surface_cycles_threshold.tsv) | 47/48 | [#194](https://github.com/LifeWorks/GROOVE/issues/194) |
+| 319171 | [表面时间序列原版](surface_timeline.tsv) | 46/64 | [#179](https://github.com/LifeWorks/GROOVE/issues/179)、[#194](https://github.com/LifeWorks/GROOVE/issues/194) |
+| 319176 | [表面时间序列 surface](surface_timeline_surface.tsv) | 62/64 | [#194](https://github.com/LifeWorks/GROOVE/issues/194) |
+| 319181 | [表面时间序列 center](surface_timeline_center.tsv) | 48/64 | [#179](https://github.com/LifeWorks/GROOVE/issues/179) |
 
 319132、319136、319139、319144 的[四组接触](contacts.tsv)合并为 29/32。
-319128 复用首组输入，单独记录。隔室修订对照 319155 为 32/32。
-319124、319152、319161 复核表面变速、前缀、球面簇的诊断结果。
-319185 的双项诊断为 64/64。前三组时间序列与它使用同一批 64 个输入。
+319128 复用首组输入，单独记录。三份接触表可分别通过作业号读取。
+诊断条件下的通过数与上表原判定分开保存。
+
+| 作业 | 诊断组 | 通过 | 对应原作业 |
+|---|---|---:|---|
+| 319155 | [隔室修订版](compartment_switch_distinct_pair_2.tsv) | 32/32 | 319203 |
+| 319124 | [表面变速](surface_rates_reference.tsv) | 64/64 | 319121 |
+| 319152 | [表面前缀](surface_prefix_reference.tsv) | 32/32 | 319147 |
+| 319161 | [球面簇](surface_cluster_reference.tsv) | 24/24 | 319156 |
+| 319185 | [表面时间序列双项诊断](surface_timeline_both.tsv) | 64/64 | 与 319171、319176、319181 共用 64 个输入 |
+
+```bash
+for job in 319128 319132 319144
+do
+    python3 -B rust/reports/9ga/pack.py 9gc --show "$job" surface_contacts.tsv
+done
+```
 
 ## 线程和混合并行
 

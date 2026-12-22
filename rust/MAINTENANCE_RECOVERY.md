@@ -26,6 +26,10 @@
 
 参考 [9cv 回归步骤](TESTING.md#candidate-13921dc)，使用本轮选定的提交并补充后续新增的验证。不同版本的结果分开记录。保留 #208 原始 27/28 判定和独立诊断结果。若排队或运行时间不足，记录未完成项并留待维护后继续，按时收尾。
 
+[06:00 结果汇总](STATUS.md#0600-维护前结果汇总)列出通过、失败和未完成项。
+04:00 冻结后未修改求解器。最终同版回归及独立 Git 重放已完成。
+[停机前交接表](#停机前交接表)记录实际提交、证据和维护后第一项工作。
+
 ## 维护后先做这三件事
 
 ### 1. 登录 Kodiak，核对本地工作
@@ -122,7 +126,7 @@ rust/PLAN.md、rust/FEATURE_MATRIX.md 和相关的 rust/TESTING.md 章节。
 
 ## 停机前交接表
 
-**12 月 22 日 05:04 CST 阶段记录。** 07:00 起再次核对现场与远端。
+**12 月 22 日 06:00 CST 汇总。** 已核对三轮主清单共 724 个作业号、测试名和终态。07:00 起再次核对现场与远端。
 求解器冻结后只补充回归证据、重放测试和文档。维护后仍需继续整个重写目标。
 
 ```bash
@@ -141,7 +145,8 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 | 并行实测 | [线程](reports/9gc/threads/results.tsv)覆盖 1–64。319231 改变线程数 32 次，488 份文件一致。319236、319261、319262 核对混合重启和跨节点恢复。319298 在 n048、n049 测强弱扩展各 18 次。[阶段索引](PRIORITIES.tsv)对应 47 个作业。 |
 | 作业和归档 | 按[终态表](reports/9gc/receipts.tsv)中的作业号查找 `target/pbs/<作业号>.bcm11/`。319309 汇总，319310 打包，319311 核验 903 项原始记录。319313 核对 42 对复跑。319314、319315 复核统计。319317 在 `4ce005138506549eaa9eddeec9789c7c4fae8b3b` 通过独立检出演练。 |
 | 未完成的计算 | 318192、318490、318478 均已停止。318478 的 PBS 终态为 −29，[220 行原版返回](reports/9hq/progress.tsv)可继续使用，缺 132 行。318490 另有 4 个返回，缺 348 行。旧轨迹对照仍见 #222。 |
-| 文件和远端备份 | [交接证据](reports/9gc/recovery/README.md)包括 3 份非空超时通知。05:00 CST 核对 GitHub 的 `rust-rewrite` 与本地同为 `e7a090360a2e3451ee978aeb5e759d8e3c263c80`。最终备份待 07:00 收尾核对。 |
+| 队列状态 | 06:00 CST 执行 `qstat -u fengs`，本次重写没有运行或排队作业。其他项目作业保持原状。 |
+| 文件和远端备份 | [交接证据](reports/9gc/recovery/README.md)包括 3 份非空超时通知。已完成[远端清单核对](#核对-github-备份内容)。07:00 收尾时还需核对最终文档提交。 |
 | 维护后起点 | [先恢复 #222](#维护后首项工作)，保留 I04、I05、M09、R01、R07、R11、P01 和其余功能矩阵缺口。按 [PLAN.md](PLAN.md#current-execution-order) 保持 P0–P11 和 #101。 |
 
 ### 维护后首项工作
@@ -163,9 +168,35 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
    每项修改先做针对性对照，每个阶段做专项回归。开发中每隔 2–3 小时或完成主要模块后
    做同版综合回归，复用同版本、同参数、同依赖的已有结果。
 
+### 核对 GitHub 备份内容
+
+先比较 `git rev-parse HEAD` 和 `git ls-remote --heads origin refs/heads/rust-rewrite`。
+再从 GitHub 读取该提交的文件清单。以下两份排序后的清单按文件模式、对象种类、
+对象编号和路径比较，范围为 `rust/` 及五个根工作区相关文件。
+在已登录 GitHub CLI 的仓库根目录运行。两条命令都应成功，输出的摘要应相同。
+只从 GitHub 读取元数据。
+
+```bash
+set -o pipefail
+rev=$(git rev-parse HEAD)
+git -c core.quotePath=false ls-tree -r "$rev" -- rust Cargo.toml Cargo.lock README.md .github/workflows/rust.yml .gitignore |
+    LC_ALL=C sort | sha256sum
+gh api "repos/LifeWorks/GROOVE/git/trees/$rev?recursive=1" --jq '
+    if .truncated then error("truncated") else .tree[] |
+    select(.type=="blob" and ((.path|startswith("rust/")) or
+        .path=="Cargo.lock" or .path=="Cargo.toml" or
+        .path==".github/workflows/rust.yml" or .path=="README.md" or .path==".gitignore")) |
+    .mode+" "+.type+" "+.sha+"\t"+.path end' | LC_ALL=C sort | sha256sum
+```
+
+05:07 CST 对 `49113ce0dbe65755f29908d8ad6dee1af8c40227` 的 5,209 条记录实测，
+两份摘要均为 `47cd618f0aca2954f208cf1427e4fc6f35548c23324acb11c8747fe591cf32e4`。
+该提交的 [GitHub 串行检查](https://github.com/LifeWorks/GROOVE/actions/runs/51041635990)
+通过。后续文档提交会改变摘要，核对时需使用同一个提交。
+
 ## GitHub 问题与验收范围
 
-2026-12-22 04:47 CST 核对 GitHub 时有 247 条开放记录。04:58 再读 #101，五项仍未勾选。
+2026-12-22 06:00 CST 在 GitHub 查到 247 条开放记录。再次核对 #101，五项仍未勾选。
 [50 项交接记录](reports/9gc/recovery/issue-status.tsv)包含启动前的
 [47 项](reports/9gu/issue-status.tsv)和本轮新建的 3 项。GitHub 上的状态和已验证的修正分列。
 

@@ -31,7 +31,9 @@ The [final candidate](STATUS.md#9gc-维护前最终同版回归) is
 change is `59ecc369003abc0f2a907ec321ad5c788426f3d7`. Commit 05504b5
 adds a test-only grid export. The [main manifest](reports/9gc/queue.tsv)
 and [seven supplemental jobs](reports/9ga/controls/final_supplement.tsv)
-account for 272 comparisons. Keep all 12 original nonzero exits visible.
+account for 272 comparisons. The [06:00 summary](STATUS.md#0600-维护前结果汇总)
+separates successful comparisons, failures and missing reference data.
+Keep all 12 original nonzero exits visible.
 Even a successful diagnostic can retain differences from the stock program.
 
 - The [pre-launch criteria](reports/9gu/README.md) on b76d8dd fix
@@ -101,8 +103,8 @@ limits on serial exchange and species additions.
 
 The [issue handoff](MAINTENANCE_RECOVERY.md#github-问题与验收范围) distinguishes
 unresolved evidence from version-specific corrections and deferred work.
-Keep the results of all three
-planar grids separate from the sampled integral tests and from #208.
+Keep the three planar grids separate from the sampled integral tests
+and from #208.
 The [direct grid](reports/9hq/README.md) retains #229, #243 and
 incomplete original data for #222. Job 318478 returned 220 of 352
 values before its four-hour limit. Keep all 132 missing values explicit. The [independent integral](reports/9hr/README.md)
