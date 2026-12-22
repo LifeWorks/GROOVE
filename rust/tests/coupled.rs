@@ -8258,6 +8258,53 @@ mod compartment {
     }
 
     #[test]
+    fn observed_destination_switches_resume_between_the_two_changes() {
+        for (origin, dest, x, crossing) in [("clat", "inr", -405., 2), ("inr", "clat", -399., 1)] {
+            let tmp = spectator_transfer(origin, x);
+            let input = fs::read_to_string(tmp.input()).unwrap();
+            for (first, second, want) in [
+                ("one", "two", ["0,1,0", "0,1,1"]),
+                ("total", "total", ["0,1", "0,2"]),
+                ("leg", "leg", ["1", "2"]),
+            ] {
+                // Declare the second site first. Site order still decides
+                // which counter is already present at the cut.
+                let changes=format!("{dest}(td2~B) -> {dest}(td2~A)\n    rate = 1e10\n    observeLabel = {second}\n{dest}(td1~U) -> {dest}(td1~P)\n    rate = 1e10\n    observeLabel = {first}\nend reactions");
+                fs::write(tmp.input(), input.replace("end reactions", &changes)).unwrap();
+                let model = Model::load(tmp.input()).unwrap();
+                let mut direct =
+                    Simulation::with_coordinates(&model, 832, tmp.0.join("coords")).unwrap();
+                let cut = tmp.0.join(first);
+                direct.run_to_with_cpp(crossing + 1, &cut).unwrap();
+                assert!(direct.snapshot().starts_with("NERDSS-RS 44 "));
+                let mut local = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+                let mut foreign = Simulation::import_cpp_with_rng(
+                    &model,
+                    cut.join("restart.dat"),
+                    cut.join("rng_state"),
+                )
+                .unwrap();
+                for (a, tag) in [
+                    (&mut direct, "direct"),
+                    (&mut local, "native"),
+                    (&mut foreign, "import"),
+                ] {
+                    let dir = cut.join(tag);
+                    a.run_to_with_cpp(crossing + 2, &dir).unwrap();
+                    let values = fs::read_to_string(dir.join("observables_time.dat")).unwrap();
+                    let counts = values
+                        .lines()
+                        .skip(1)
+                        .map(|row| row.split_once(',').unwrap().1)
+                        .collect::<Vec<_>>();
+                    assert_eq!(counts, want);
+                }
+                assert_eq!(direct.snapshot(), local.snapshot());
+            }
+        }
+    }
+
+    #[test]
     fn compartment_reinitializes_spectators_only_at_transmission() {
         for (origin, start, x, crossing) in [("clat", 0, -405., 2), ("inr", 1, -399., 1)] {
             let tmp = spectator_transfer(origin, x);
