@@ -36,6 +36,39 @@ def checkpoint(paths, out):
     save(out/'rayon_history.tsv','input seed step point revision binary snapshot observed',sequence)
 
 
+def reference_tables(paths, out):
+    """Preserve original and diagnostic decisions for every known nonzero test."""
+    selected = [
+        'surface_rates','surface_rates_reference','surface_prefix','surface_prefix_reference',
+        'surface_cycles_threshold','surface_cluster_plain','surface_cluster_reference',
+        'surface_timeline','surface_timeline_surface','surface_timeline_center','surface_timeline_both',
+        'compartment_switch_distinct_pair_2','compartment_switch_distinct_pair_2_stock',
+    ]
+    for name in selected:
+        p, = paths['site_switch_'+name].glob('*.tsv')
+        shutil.copyfile(p, out/(name+'.tsv'))
+    # An incomplete full replay contributes only complete cases. A complete
+    # overlap with a group job must agree on every column, including digests.
+    contacts = {}
+    for test, folder in paths.items():
+        if test.startswith('site_switch_surface_contacts_'):
+            for row in read(folder/'surface_contacts.tsv'):
+                key = tuple(row[k] for k in ('boundary','dx','seed'))
+                assert contacts.setdefault(key,row)==row, (key,test)
+    assert len(contacts)==32
+    keys = ' '.join(next(iter(contacts.values())))
+    save(out/'contacts.tsv', keys, [r.values() for r in contacts.values()])
+    bodies = []
+    for group in ('bulk','dual','anchor'):
+        for style in ('distinct','shared','plain'):
+            name = 'body_'+group+'_'+style
+            folder = paths.get(name+'_retry',paths[name])
+            for row in read(folder/'body.tsv'):
+                assert row['style']==style
+                bodies.append([folder.name,*row.values()])
+    save(out/'bodies.tsv', 'job '+' '.join(row), bodies)
+
+
 def capture(root, out):
     rev, paths = jobs(root, out)
     queue, receipts = [read(out/name) for name in ['queue.tsv','receipts.tsv']]
@@ -71,6 +104,7 @@ def capture(root, out):
     for key in ['domain_planes','domain_lateral','domain_physics']:
         shutil.copyfile(paths[key]/'intervals.tsv',out/(key+'.tsv'))
     print('Jobs',Counter(r[2] for r in status),'tables',len(tables),'interval files',len(stats))
+    reference_tables(paths,out)
     checkpoint(paths,out)
 
 

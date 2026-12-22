@@ -1,4 +1,5 @@
 """Read only accounting and completion fields for the jobs in one regression manifest."""
+import argparse
 import csv
 from pathlib import Path
 import re
@@ -14,7 +15,7 @@ def query(numbers):
     rows = {}
     for i in range(0, len(numbers), 30):
         keys = [n + ".bcm11" for n in numbers[i:i+30]]
-        result = subprocess.run(["qstat", "-xf", *keys], text=True, capture_output=True, check=True)
+        result = subprocess.run(["qstat", "-xf", *keys], text=True, stdout=subprocess.PIPE, check=True)
         for line in result.stdout.splitlines():
             if line.startswith("Job Id: "):
                 label = line.split()[-1]
@@ -27,22 +28,41 @@ def query(numbers):
     return [rows[n+".bcm11"] for n in numbers]
 
 
-def main(path):
+def main(path, previous=None):
     with path.open() as f:
         jobs = list(csv.DictReader(f, delimiter="\t"))
     numbers = [j["job"] for j in jobs]
     assert numbers and len(set(numbers)) == len(numbers)
     assert all(re.fullmatch("[0-9]+", n) for n in numbers)
-    rows = query(numbers)
     keys = ["job", "test", "state", "queue", "exit", "limit", "elapsed", "cores", "started", "ended"]
+    # Job history on Kodiak expires while a large suite is still running.
+    # Retain complete records for this manifest and refresh the rest.
+    cache = {}
+    if previous is not None:
+        with previous.open() as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            assert reader.fieldnames == keys
+            prior = list(reader)
+        assert len(prior) <= len(jobs)
+        for entry, row in zip(jobs, prior):
+            assert all(entry[field] == row[field] for field in ("job", "test", "queue"))
+            if row["state"] == "F" and row["ended"] != "-" and re.fullmatch(r"-?\d+", row["exit"]):
+                cache[row["job"]] = row
+    pending = [n for n in numbers if n not in cache]
+    cache.update(zip(pending, query(pending)))
     w = csv.DictWriter(sys.stdout, fieldnames=keys, delimiter="\t", lineterminator="\n")
     w.writeheader()
-    for j, r in zip(jobs, rows):
+    for j in jobs:
+        r = cache[j["job"]]
         assert j["queue"] == r["queue"] and r["state"] != "-", (j["job"], r)
         w.writerow({"job": j["job"], "test": j["test"], **r})
 
 
 if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) != 2:
-        raise SystemExit("Usage: python3 -B rust/tools/pbs_receipts.py rust/reports/STAGE/queue.tsv")
-    main(Path(sys.argv[1]))
+    if not __debug__:
+        raise SystemExit("Run without -O")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--previous", type=Path, help="prior output for the same tasks in the same order")
+    args = parser.parse_args()
+    main(args.manifest, args.previous)
