@@ -57,9 +57,10 @@ def prepare(root, directory):
     (inputs/"layouts").write_text("".join(" ".join(map(str, row)).rstrip()+"\n" for row in layouts))
 
 
-def check(root, reader):
+def check(root, reader, stream=None):
+    from contextlib import nullcontext
     comparison = {}
-    with (root/"catalytic.tsv").open("w") as f:
+    with ((root/"catalytic.tsv").open("w") if stream is None else nullcontext(stream)) as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
         writer.writerow("variant seed case ranks first last free coupled reverted restored bonds breaks history frames_sha256 changes_sha256 counts_sha256 observations_sha256".split())
         for variant in groups:
@@ -90,7 +91,8 @@ def check(root, reader):
                     assert comparison.setdefault((seed, label),row[1:-1]) == row[1:-1]
                     writer.writerow(row)
                     f.flush()
-                print(variant, seed, "ok", flush=True)
+                if reader is not None:
+                    print(variant, seed, "ok", flush=True)
 
 
 if __name__ == "__main__":

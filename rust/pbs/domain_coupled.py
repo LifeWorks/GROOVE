@@ -184,6 +184,9 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
     expected = []
 
     def counts(stem):
+        if reader is None:
+            name = "counts" if stem == "copy_numbers" else "observables"
+            return (folder/(name+".dat")).read_bytes()
         return subprocess.check_output([reader, 'counts',
                                         *(folder/f'DATA/{stem}_time_{r}.dat' for r in range(n))])
     numbers = counts('copy_numbers')
@@ -262,11 +265,13 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
     assert edited-series[first] == totals['free']+totals['coupled']
     obs = counts('observables')
     assert tables(obs.decode()) == observations
-    events = subprocess.check_output([reader, 'changes', '--ranks', str(n), folder])
+    events = ((folder/"changes.dat").read_bytes() if reader is None else
+              subprocess.check_output([reader, 'changes', '--ranks', str(n), folder]))
     assert events.decode().splitlines() == expected
     assert len(expected) == totals['bonds']+totals['breaks']
-    for dest, content in [('changes.dat', events), ('counts.dat', numbers), ('observables.dat', obs)]:
-        (folder/dest).write_bytes(content)
+    if reader is not None:
+        for dest, content in [('changes.dat', events), ('counts.dat', numbers), ('observables.dat', obs)]:
+            (folder/dest).write_bytes(content)
     if label == 'one' and variant == 'conflict':
         assert totals['reverted'] > 0
     return [variant, seed, label, n, first, last,

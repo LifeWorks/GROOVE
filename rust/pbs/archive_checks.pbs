@@ -102,13 +102,9 @@ for name in "${names[@]}"; do
         if [[ "+$stages+" != *+9hg+* ]]; then paths+=(rust/pbs/point_{inputs,workers}.py rust/reports/9hg/measure.py); fi
         if [[ "+$stages+" != *+9hi+* ]]; then paths+=(rust/reports/9hi/rates.tsv); fi
     fi
-    if [[ $name == 9hk || $name == 9hl ]]; then
-        if [[ $name == 9hk ]]; then
-            paths+=(rust/pbs/point_{inputs,workers}.py)
-        else
-            paths+=(rust/pbs/domain_{rates,coupled,contact,states}.py)
-        fi
-    fi
+    if [[ $name == 9hk ]]; then paths+=(rust/pbs/point_{inputs,workers}.py); fi
+    if [[ $name == 9hl ]]; then paths+=(rust/pbs/domain_{rates,coupled,contact,states}.py); fi
+    if [[ $name == 9hn ]]; then paths+=(rust/pbs/domain_{catalytic,coupled,states}.py); fi
     if [[ $name == 9hh ]]; then
         if [[ "+$stages+" != *+9hf+* ]]; then paths+=(rust/reports/9hf/{measure.py,rates.tsv,precision.tsv}); fi
         if [[ "+$stages+" != *+9hg+* ]]; then paths+=(rust/reports/9hg/segments.tsv rust/pbs/point_{inputs,workers}.py); fi
@@ -121,7 +117,7 @@ find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for name in "${names[@]}"; do
     echo "Checking $name"
     if [[ ${PACKED:-0} == 1 ]]; then
-        [[ "$name" == 9hl && ${COLLECT:-0} == 0 ]]
+        [[ ( "$name" == 9hl || "$name" == 9hn ) && ${COLLECT:-0} == 0 ]]
         python3 -B "rust/reports/$name/check.py" --packed
     elif [[ ${COLLECT:-0} == 1 ]]; then
         mkdir "$run/$name"

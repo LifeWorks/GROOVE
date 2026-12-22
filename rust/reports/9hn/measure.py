@@ -1,0 +1,63 @@
+"""Rebuild both rank grids from standalone merged trajectories and rank records."""
+import csv
+from io import StringIO
+from pathlib import Path
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parents[1]/"pbs"))
+import domain_catalytic as model
+
+solver = "59ecc369003abc0f2a907ec321ad5c788426f3d7"
+driver = "4aab26a886136029242df7a5e4edbacedfcd4e6f"
+jobs = {"box": 318900, "sphere": 318901}
+
+
+def files(folder, rows):
+    yield from ("job.log", "manifest.sha256", "catalytic.tsv")
+    for name in sorted((folder/"input").iterdir()):
+        yield "input/"+name.name
+    for r in rows:
+        rel = f'{r["variant"]}/{r["seed"]}/{r["case"]}/'
+        for name in ("merged.tsv", "counts.dat", "observables.dat", "changes.dat"):
+            yield rel+name
+        first, last, n = [int(r[k]) for k in ("first", "last", "ranks")]
+        for step in range(min(first+1, last), last+1):
+            prefix = rel+f"restart-{step}/"
+            yield prefix+"manifest"
+            for i in range(n):
+                yield prefix+f"rank-{i}.bin"
+
+
+def replay(root, archive=None):
+    result = StringIO()
+    out = csv.writer(result, delimiter="\t", lineterminator="\n")
+    for shape, job in jobs.items():
+        folder = root/f"{job}.bcm11"
+        log = (folder/"job.log").read_text().splitlines()
+        assert log[:2] == ["Testing "+solver, "Driver "+driver] and log[-1] == "exit=0"
+        assert (log[2]=="Spherical population domain_catalytic") == (shape=="sphere")
+        raw = StringIO()
+        model.check(folder, None, raw)
+        assert raw.getvalue() == (folder/"catalytic.tsv").read_text()
+        rows = list(csv.DictReader(raw.getvalue().splitlines(), delimiter="\t"))
+        assert len(rows) == 128
+        if archive:
+            for name in files(folder, rows):
+                archive.writestr(ZipInfo(f"{job}.bcm11/{name}"), (folder/name).read_bytes(),
+                                 compress_type=ZIP_DEFLATED)
+        if shape == "box":
+            out.writerow(["job","shape",*rows[0]])
+        for r in rows:
+            out.writerow([job, shape, *r.values()])
+    return result.getvalue()
+
+
+if __name__ == "__main__":
+    if not __debug__ or len(sys.argv)!=3:
+        raise SystemExit("measure.py PBS_ROOT OUTPUT")
+    dest = Path(sys.argv[2])
+    with ZipFile(dest/"rank-files.zip","w") as archive:
+        (dest/"rates.tsv").write_text(replay(Path(sys.argv[1]), archive))
+    print("Saved", len(archive.namelist()), "files")
