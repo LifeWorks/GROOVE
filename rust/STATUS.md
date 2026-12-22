@@ -6,6 +6,8 @@
 
 [维护交接问题清单](MAINTENANCE_RECOVERY.md#github-问题与验收范围)区分未完成对照、原版差异、已复验修正和延期项目。链接到[46 个相关 Issue 的记录](reports/9gu/issue-status.tsv)。
 
+调度复核覆盖[首轮 214/217](reports/9ga/scheduling/decisions.tsv)和[第二轮 249/249](reports/9gb/scheduling/decisions.tsv)的求解器作业。每次按提交时五个队列的积压和符合要求的可用节点核对。318394、318396、318398 仅保留实际队列和终态，[复查说明](TESTING.md#queue-selection)。
+
 ## 9gu 逐项回归判据
 
 03:40 CST 在 `b76d8ddb7674120141ddf61cc7532b61f31369ca` 固定[历史对照](reports/9gu/README.md)。318961 从 265 个历史作业核对 376 张原始表，370 张逐字节比较，6 张仅在跨版本复核时单列计时及节点名。四项比较测试通过。保留 12 个原始退出 1，不能把符合历史预期的差异算成通过。[最终复验](TESTING.md#full-table-comparison)需有 9gc 实际作业和归档。

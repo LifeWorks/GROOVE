@@ -19,6 +19,24 @@ less busy queue. For a two-host run, count distinct eligible hosts.
 Keep the job ID including the server suffix and check the final line of
 `target/pbs/JOB/job.log` before using any results.
 
+[First-round](reports/9ga/scheduling/decisions.tsv) and
+[second-round](reports/9gb/scheduling/decisions.tsv) scheduling records
+include available nodes, CPU slots, the eligible pool, waiting and
+running jobs. For each script we filtered by the requested CPU and
+per-node resource allocations. A queue had to supply the requested
+number of hosts. Among eligible queues compare the number waiting,
+then the free fraction, free CPUs, available nodes and running count.
+The single zeke node had prior job start failures without a later
+successful use at the time of this review. Recheck its status before
+future submissions. The initial 318394, 318396 and 318398 records have
+the assigned queue and receipt only. Per-queue measurements for these
+three submissions cannot be reconstructed.
+
+```bash
+python3 -B rust/tools/check_scheduling.py 9ga
+python3 -B rust/tools/check_scheduling.py 9gb
+```
+
 ## P0 serial chain controls
 
 Run the release builds, comparisons and performance work through PBS.
