@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+318942	hybrid	maggard	rust/pbs/hybrid.pbs	REVISION=e3ef77584b45738c9e1bd97c50298064e72bfbf0,DRIVER=3d540910db095eb44c1f049e04281e61fe3da4e6
+318945	hybrid_nodes	maggard	rust/pbs/hybrid_nodes.pbs	REVISION=e3ef77584b45738c9e1bd97c50298064e72bfbf0,DRIVER=d47b2eac5981b82b5b9601d20624213f00472ecb,HYBRID_JOB=318942.bcm11
+318946	hybrid_scale	capybara	rust/pbs/hybrid_scale.pbs	REVISION=e3ef77584b45738c9e1bd97c50298064e72bfbf0,DRIVER=d47b2eac5981b82b5b9601d20624213f00472ecb,HYBRID_JOB=318942.bcm11

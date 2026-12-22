@@ -20,7 +20,7 @@ echo "Stage $stage"
 hostname
 python3 -V
 paths=(rust/reports/"$stage" rust/pbs/{thread_chain.py,priority_checks.pbs}
-       rust/reports/9ga/{candidate.py,check.py,measure.py,pack.py,controls} rust/reports/9gs/replay.py
+       rust/reports/9ga/{candidate.py,check.py,measure.py,pack.py,controls} rust/reports/9gs/{hybrid,replay}.py
        rust/reports/8c938223ce1d/check_threads.py rust/reports/9hq/plane-grid.tsv
        rust/reports/9cr/{rayon,suite,secondary}.tsv rust/reports/9ez/contacts.tsv
        rust/reports/9cv/exchange.py rust/reports/9cu/{affinity.py,traffic.tsv}
@@ -32,6 +32,7 @@ cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 python3 -B rust/reports/9ga/check.py "rust/reports/$stage"
 python3 -B rust/reports/9ga/pack.py "$stage"
+python3 -B rust/reports/9gs/hybrid.py "$stage"
 if [[ ${CAPTURE:-0} == 1 ]]; then
     python3 -B rust/reports/9gs/replay.py "$stage" --capture "$run/ensembles.tsv" --pbs "$root"
 else

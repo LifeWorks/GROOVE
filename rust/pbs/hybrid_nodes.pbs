@@ -21,14 +21,19 @@ ulimit -c 0
 [[ ${HYBRID_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
 ref="$root/$HYBRID_JOB"
 test "$(tail -1 "$ref/job.log")" = exit=0
-rev=${REVISION:-$(awk '/^Testing /{print $2;exit}' "$ref/job.log")}
+parent=$(awk '/^Testing / {print $2;exit} /^[a-f0-9]+$/ && length($0)==40 {print;exit}' "$ref/job.log")
+rev=${REVISION:-$parent}
 driver=${DRIVER:-$(git rev-parse HEAD)}
 [[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
-grep -Fxq "Testing $rev" "$ref/job.log"
+[[ $rev == "$parent" ]]
 echo "Testing $rev"
 echo "Driver $driver"
 echo "Input $HYBRID_JOB"
-(cd "$ref/cargo/release" && sha256sum --check --strict "$ref/binaries.sha256")
+if grep -Fxq "Testing $rev" "$ref/job.log"; then
+    (cd "$ref/cargo/release" && sha256sum --check --strict "$ref/binaries.sha256")
+else
+    echo 'Using a historical build with a source-only manifest'
+fi
 (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
 git show "$driver:rust/pbs/hybrid_nodes.pbs" >"$run/hybrid_nodes.pbs"
 git show "$driver:rust/pbs/hybrid_placement.sh" >"$run/placement.sh"
