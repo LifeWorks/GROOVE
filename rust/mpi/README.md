@@ -233,6 +233,11 @@ a one-based winner position, or zero when none wins. Forced selections
 and deferred probabilities stay on the writer. Each contest introduces
 another collective round. See [9cd](../reports/9cd/README.md).
 
+[Repeated point edits](../reports/9fq/README.md) exercise mode 4 on
+four ranks and two hybrid ranks. A serial prefix can pass to a
+worker with a different thread count. Keep the same ordered list of
+edits and the same neighbor and fiber options after each change.
+
 With `NERDSS_MPI_PROFILE=1`, sum `isolated_contacts`, `reweighted_contacts`
 and `contact_batches` separately. For the 512-step case, 10,062 contacts
 use 512 rounds. The [9bc timings](../reports/567d38852001/README.md)

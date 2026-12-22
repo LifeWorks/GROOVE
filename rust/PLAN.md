@@ -273,8 +273,11 @@ including 128 prefixes, 448 generator state comparisons (#211) and
 288 spatial segments. [9fn](reports/9fn/README.md) verifies 432
 planar and mixed segments and 16 mixed serial returns (#212 and
 #213). [9fo](reports/9fo/README.md) adds 576 axial segments and
-48 serial returns (#214–216). Finish the pure planar serial controls
-and extend deterministic worker checks across repeated edits.
+48 serial returns (#214–216). [9fq](reports/9fq/README.md) checks
+1,872 paired worker segments with repeated edits. [9fr](reports/9fr/README.md)
+adds 288 compartment trajectories, including transmission as the
+only reaction and reordered serial IDs (#217). Finish 9fp
+pure plane controls and the small-template transfer comparisons.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

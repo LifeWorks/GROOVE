@@ -4914,3 +4914,42 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fo rust/pbs/archive_che
 
 The archive also rechecks the 9fg matrix, the narrow box failures,
 the first return differences and the corrected same-parent comparisons.
+
+### Point edit worker replay
+
+Select the least busy eligible queue for each submission. The [four
+worker sets](reports/9fq/README.md) each need four cores. Use the
+following revision for the archived matrix. Repeat the loop with the
+candidate hash to compare new output. The table has 22 rows per
+scenario, 1,056 rows for axial and 704 for each other set.
+
+```bash
+rev=f10c0272eb38c99e760ae2bb759486a76328a064
+for group in plane axial sphere offset; do
+    qsub -q "$Q" -v REVISION="$rev",POINT_SET="$group" rust/pbs/point_workers.pbs
+done
+python3 -B rust/reports/9fq/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fq rust/pbs/archive_checks.pbs
+```
+
+### Compartment transfer position
+
+Use the reference in 316507 and the [9ef diagnostic](#compartment-state-transfer)
+only for the destination switch. Each [9fr](reports/9fr/README.md)
+job records 32 scenarios. For the two failing last-position imports
+substitute 38934f907b695309af145d036b7cacf06eb98d53.
+
+```bash
+rev=429a0cd34a1214e6ec4f5b2b388a8b67aa73dc16
+for layout in first middle last only; do
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=compartment_states,COMPARTMENT_LAYOUT="$layout" rust/pbs/site_switch.pbs
+done
+for layout in first middle last only after_switch; do
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=compartment_switch,COMPARTMENT_LAYOUT="$layout",TRANSFER_REFERENCE=1 rust/pbs/site_switch.pbs
+done
+python3 -B rust/reports/9fr/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fr rust/pbs/archive_checks.pbs
+```
+
+The archive commands validate the original job IDs. Compare a new run
+with the expected forward and transmission IDs in positions.tsv.
