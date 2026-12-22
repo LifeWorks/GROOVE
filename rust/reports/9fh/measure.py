@@ -18,17 +18,16 @@ def uniform(seed, t, channel):
     return (word(state)[1] >> 11)/2**53
 
 
-def forward(mixed, r, old):
+def forward(mixed, r, old, *, diffusion=None, rate=988.19):
     # The 1D density is restricted to the allowed half-line. The
     # radial integral uses the outside of a ball instead.
-    d = 20+20/3 if mixed else 40
+    d = diffusion if diffusion is not None else (20+20/3 if mixed else 40)
     s = sqrt(.4*d)
     cutoff = 2+(1.5*sqrt(6)*s if mixed else 4*sqrt(.2*d))
     if r > cutoff:
         return None
     r = max(2., r)
     kd = 8*pi*d
-    rate = 988.19
     b = (1+rate/kd)*s/4 if mixed else rate/(16*pi)*sqrt(.1/d)
     factor = rate/(rate+kd)*2/r if mixed else 1
     x = (r-2)/s
