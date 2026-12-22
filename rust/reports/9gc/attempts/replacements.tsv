@@ -39,3 +39,4 @@ from_job	to_job	test	queue	issue
 319081	319281	site_switch_wide_rates	maggard	247
 319086	319282	site_switch_point_add_combined	maggard	247
 319098	319283	site_switch_point_add_axial_bulk	maggard	247
+318968	319298	domain_scale	capybara	247

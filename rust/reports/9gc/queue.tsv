@@ -1,5 +1,5 @@
 job	test	queue	script	variables
-318968	domain_scale	capybara	rust/pbs/domain_scale.pbs	REVISION=a83097922c79c07b24170c99dc6419d4c9f94691
+319298	domain_scale	capybara	rust/pbs/domain_scale.pbs	REVISION=a83097922c79c07b24170c99dc6419d4c9f94691
 318970	neighbors	capybara	rust/pbs/neighbors.pbs	REVISION=a83097922c79c07b24170c99dc6419d4c9f94691
 318971	package	capybara	rust/pbs/package.pbs	REVISION=a83097922c79c07b24170c99dc6419d4c9f94691,INCLUDE_MPI=1
 318972	state_competition	capybara	rust/pbs/site_switch.pbs	REVISION=a83097922c79c07b24170c99dc6419d4c9f94691,REFERENCE_JOB=316507.bcm11,SUITE=state_competition
