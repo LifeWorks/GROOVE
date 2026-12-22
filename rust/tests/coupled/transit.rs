@@ -96,6 +96,26 @@ fn transit_of_points_arms_and_rods_through_both_sides() {
 }
 
 #[test]
+fn transit_point_uses_template_radius_and_reads_earlier_geometric_values() {
+    let tmp = model("x 0 0 0");
+    let m = Model::load(tmp.input()).unwrap();
+    let mut s = Simulation::new(&m, 1).unwrap();
+    let out = tmp.0.join("serial");
+    s.run_to_with_cpp(1, &out).unwrap();
+    let saved = out.join("restart.dat");
+    let tx = fs::read_to_string(&saved).unwrap();
+    let marker = "#All Complexes and their components";
+    let (prefix, body) = tx.split_once(marker).unwrap();
+    let radius = "\n0 0 0.00010000000000000000 ";
+    assert!(body.contains(radius), "{body}");
+    for (value, valid) in [("0.0001", true), ("0", true), ("0.2", false)] {
+        let part = body.replacen(radius, &format!("\n0 0 {value} "), 1);
+        fs::write(&saved, format!("{prefix}{marker}{part}")).unwrap();
+        assert_eq!(Simulation::import_cpp(&m, &saved, 1).is_ok(), valid);
+    }
+}
+
+#[test]
 fn transit_requires_matching_positions_and_retains_the_selected_site() {
     let tmp = model("x 0 0 0\ny 2 0 0");
     let raw = fs::read_to_string(tmp.input()).unwrap();

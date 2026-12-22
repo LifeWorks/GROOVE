@@ -742,6 +742,15 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
 }
 
 impl Simulation<'_> {
+    pub(crate) fn serial_component_radius(&self, members: &[usize], center: [f64; 3]) -> f64 {
+        if members.len() == 1 && self.model.compartment.is_some() {
+            // C++ copies the template radius (including its 0.0001 floor) on transfer.
+            self.model.templates[self.particles[members[0]].kind].serial_radius()
+        } else {
+            self.component_radius(members, center)
+        }
+    }
+
     pub(crate) fn serial_assembly_diffusion(&self, members: &[usize], bulk: [f64; 3]) -> [f64; 3] {
         let n = self.anchors(members);
         if n == 0 {
@@ -935,6 +944,13 @@ fn groups(
         members.sort_unstable();
         let body = sim.component_body(&members)?;
         let anchors = sim.anchors(&members);
+        let radius = finite(radius)?;
+        // Earlier Rust point checkpoints wrote the geometric radius of zero.
+        let valid_radius = (radius - sim.serial_component_radius(&members, body.center)).abs()
+            <= 1e-7
+            || (members.len() == 1
+                && sim.model.compartment.is_some()
+                && (radius - sim.component_radius(&members, body.center)).abs() <= 1e-7);
         if index(bound)?
             != if sim.model.serial_explicit_plane() {
                 0
@@ -946,7 +962,7 @@ fn groups(
             || members != sim.members(members[0])
             || !close(finite(mass)?, total)
             || distance(center, body.center) > 1e-8
-            || (finite(radius)? - sim.component_radius(&members, body.center)).abs() > 1e-7
+            || !valid_radius
             || d.into_iter()
                 .zip(sim.serial_assembly_diffusion(&members, body.d))
                 .chain(dr.into_iter().zip(body.dr))

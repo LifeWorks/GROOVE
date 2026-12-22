@@ -283,7 +283,7 @@ impl Simulation<'_> {
         }
         for (i, members) in groups.iter().enumerate() {
             let body = self.component_body(members).map_err(io::Error::other)?;
-            let radius = self.component_radius(members, body.center);
+            let radius = self.serial_component_radius(members, body.center);
             let mut counts = vec![0; types];
             let mut mass = 0.;
             for &slot in members {
