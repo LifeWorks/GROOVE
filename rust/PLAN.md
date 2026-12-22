@@ -21,6 +21,16 @@ a pinned solver commit before midnight Chicago time. Follow the
 December 22 shutdown. Record the commit and job IDs in STATUS.md as soon
 as submitted. Reuse any matching jobs already in progress.
 
+The [final run](STATUS.md#9gc-维护前最终同版回归) started at 04:00 CST
+on `a83097922c79c07b24170c99dc6419d4c9f94691`. Keep the solver and
+the test drivers frozen. The four-rank launch of 318998 returned 1
+after all 8,192 rows. Preserve this and other interrupted Open MPI
+launches under [#246](https://github.com/LifeWorks/GROOVE/issues/246).
+For a launcher interruption, keep the original receipt and logs,
+repeat the same inputs and resource limits, and record both job IDs.
+Do not replace a completed statistical result. In particular, 319003
+returned the original 27/28 for #208.
+
 The [first overnight regression](reports/9ga/README.md) started at
 23:30 CST on f9b5e3c. All 217 receipts are archived. The original #208
 interval still fails, accounting for one of 186 statistical checks.

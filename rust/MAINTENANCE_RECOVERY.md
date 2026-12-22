@@ -89,6 +89,12 @@ rust/PLAN.md、rust/FEATURE_MATRIX.md 和相关的 rust/TESTING.md 章节。
 
 以下为 12 月 22 日的阶段记录，尚未执行最终收尾。停机时更新此表。核对最终文档提交请执行下列命令。第一行和第二行输出的完整哈希应一致，第三行列出最后一次修改求解器的提交。
 
+04:00 CST 冻结 `a83097922c79c07b24170c99dc6419d4c9f94691`。
+见[9gc 实时记录](STATUS.md#9gc-维护前最终同版回归)和[作业与输入](reports/9gc/queue.tsv)。
+318968 双节点，318969 混合，318971 发行包，318974 Rayon，318983 线程构建。
+319003 保留 #208 的原始 27/28。[#246](https://github.com/LifeWorks/GROOVE/issues/246)
+记录 Open MPI 退出异常。保留中断作业，按相同版本和参数复测并逐个关联。
+
 ```bash
 git rev-parse HEAD
 git ls-remote --heads origin refs/heads/rust-rewrite

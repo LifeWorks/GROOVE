@@ -1,0 +1,89 @@
+Testing a83097922c79c07b24170c99dc6419d4c9f94691
+Driver a83097922c79c07b24170c99dc6419d4c9f94691
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/318983.bcm11/cargo/release/examples/scaling: OK
+n099
+318974.bcm11 318983.bcm11
+available CPUs 64
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-full
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last-1
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split-1
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last-2
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split-2
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last-4
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split-4
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last-8
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split-8
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last-16
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split-16
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last-32
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split-32
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-last-64
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output growth-split-64
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output growth-back
+iteration 12, 65536 particles, output large-full
+iteration 4, 65536 particles, output large-split
+iteration 12, 65536 particles, output large-last
+iteration 12, 65536 particles, output large-last-1
+iteration 4, 65536 particles, output large-split-1
+iteration 12, 65536 particles, output large-last-2
+iteration 4, 65536 particles, output large-split-2
+iteration 12, 65536 particles, output large-last-4
+iteration 4, 65536 particles, output large-split-4
+iteration 12, 65536 particles, output large-last-8
+iteration 4, 65536 particles, output large-split-8
+iteration 12, 65536 particles, output large-last-16
+iteration 4, 65536 particles, output large-split-16
+iteration 12, 65536 particles, output large-last-32
+iteration 4, 65536 particles, output large-split-32
+iteration 12, 65536 particles, output large-last-64
+iteration 4, 65536 particles, output large-split-64
+iteration 12, 65536 particles, output large-back
+Restart comparisons passed
+mode	peak_kib	motion_s	motion_speedup	motion_efficiency	search_s	search_speedup	search_efficiency
+serial	24332	0.072464	1.0	1.0	0.186454	1.0	1.0
+1	28848	0.133822	0.541493	0.541493	0.228471	0.816097	0.816097
+2	29952	0.095112	0.761877	0.380938	0.155477	1.19924	0.59962
+4	28260	0.085151	0.851005	0.212751	0.095467	1.953081	0.48827
+8	24220	0.076743	0.944235	0.118029	0.058912	3.164942	0.395618
+16	24436	0.074749	0.96943	0.060589	0.038279	4.870902	0.304431
+32	24424	0.071841	1.008671	0.031521	0.028375	6.571096	0.205347
+64	25216	0.075204	0.963559	0.015056	0.0244	7.641674	0.119401
+exit=0
