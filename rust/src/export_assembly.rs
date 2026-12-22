@@ -165,13 +165,18 @@ impl Simulation<'_> {
         let dims = crate::serial_order::dimensions(self.model.size, self.assembly_cell_width(a), n);
         writeln!(out, "#All Molecules and coordinates\n{slots} {slots}")?;
         let carrier = &self.model.templates[0];
-        let center = [0., 0., -self.model.size[2] / 2.];
+        let center = self
+            .sites
+            .carrier
+            .map_or([0., 0., -self.model.size[2] / 2.], |c| c.center);
         if offset == 1 {
             writeln!(out, "0 0 0 0 -1\n{:.20} 1 1 0 0 0", carrier.mass)?;
             vector(out, center)?;
             writeln!(out, "1 0\n0\n0\n1\n0 0 0 0 \0 0")?;
             let site = carrier.sites[0].offset;
-            let pos = if self.model.rotating_sphere() {
+            let pos = if let Some(c) = self.sites.carrier {
+                c.site
+            } else if self.model.rotating_sphere() {
                 [0., 0., center[2] + crate::sphere::length(site)]
             } else {
                 std::array::from_fn(|i| center[i] + site[i])

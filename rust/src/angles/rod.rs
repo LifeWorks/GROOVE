@@ -314,7 +314,7 @@ pub(crate) fn attach(
             other: site,
         },
     ];
-    let d = [&t[1], &t[0]].map(|t| t.d.iter().sum::<f64>() / 3.);
+    let d = [&t[p.kind], &t[0]].map(|t| t.d.iter().sum::<f64>() / 3.);
     let [Some(x), Some(y)] = s.staged.ok_or("missing rod angles")?.theta else {
         return Err("missing bend angles".into());
     };

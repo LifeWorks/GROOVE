@@ -1,6 +1,6 @@
 //! Finite surface coupled to explicit rigid bodies. A virtual contact
 //! contributes drag and occupancy without allocating a particle or an ID.
-use crate::{assembly::rotational_diffusion, events::Action, spatial::distance};
+use crate::{angles::rod, assembly::rotational_diffusion, events::Action, spatial::distance};
 use crate::{
     input::{Template, Vec3},
     plane::quantize,
@@ -282,6 +282,35 @@ impl Contact {
     }
 }
 
+impl crate::Model {
+    // Only the serial cell comparison for two-site, nonspinning rods
+    // needs the old virtual leg for the next absolute bend (#192).
+    pub(crate) fn assembly_rod_sphere(&self) -> Option<&crate::sphere::Sphere> {
+        if !self.serial_neighbors || !self.rod_assembly() {
+            return None;
+        }
+        let plane = self.reservoir()?;
+        let first = plane.sphere(1)?;
+        for (i, t) in self.templates.iter().enumerate().skip(1) {
+            let s = plane.sphere(i)?;
+            let a = s.staged?;
+            if t.dr != [0.; 3]
+                || s.contact != first.contact
+                || a.omega != Some(PI)
+                || a.phi != [None; 2]
+                || a.theta.iter().any(Option::is_none)
+            {
+                return None;
+            }
+        }
+        Some(first)
+    }
+
+    pub(crate) fn initial_rod_sphere(&self) -> Option<&crate::sphere::Sphere> {
+        self.spherical_rod().or_else(|| self.assembly_rod_sphere())
+    }
+}
+
 impl<'a> Simulation<'a> {
     // The first addition upgrades single-rod flags to a full assembly.
     // Further additions append slots without replaying past events.
@@ -311,7 +340,9 @@ impl<'a> Simulation<'a> {
             .attached
             .try_reserve(template.copies)
             .map_err(|e| e.to_string())?;
-        self.sites.carrier = None;
+        if model.assembly_rod_sphere().is_none() {
+            self.sites.carrier = None;
+        }
         self.sites.added_at = self.iteration;
         if first {
             self.sites.sizes.resize(model.event_bins(), 0);
@@ -452,7 +483,11 @@ impl Simulation<'_> {
                     if let Some(sphere) = &contact.sphere {
                         if n == 1 {
                             let before = self.particles[i].center;
-                            sphere.release(&mut self.particles[i])?;
+                            if self.sites.carrier.is_some() && members.len() == 1 {
+                                rod::release(&mut self.particles[i], sphere)?;
+                            } else {
+                                sphere.release(&mut self.particles[i])?;
+                            }
                             let after = self.particles[i].center;
                             for &j in &members {
                                 if j != i {
@@ -663,7 +698,17 @@ impl Simulation<'_> {
                         self.particles[j] = p;
                     }
                 } else if group.len() == 1 {
-                    sphere.attach(&mut self.particles[i], &self.model.templates)?;
+                    if let Some(carrier) = &mut self.sites.carrier {
+                        rod::attach(
+                            &mut self.particles[i],
+                            sphere,
+                            &self.model.templates,
+                            carrier,
+                            true,
+                        )?;
+                    } else {
+                        sphere.attach(&mut self.particles[i], &self.model.templates)?;
+                    }
                 } else {
                     sphere.align_pair(&mut self.particles, group[0], group[1], plane)?;
                 }
@@ -748,7 +793,21 @@ impl Simulation<'_> {
             let d = self.reservoir_diffusion(indices, n);
             if let Some(sphere) = plane.sphere(proposed[0].kind) {
                 let dt = retry.map_or(plane.dt, |(dt, _)| dt);
-                if n == 0 {
+                if self.sites.carrier.is_some() && proposed.len() == 1 {
+                    let p = &mut proposed[0];
+                    let mass = self.model.templates[p.kind].mass;
+                    if n == 0 {
+                        let step = self.rng.displacement([d; 3], dt);
+                        if retry.is_some() {
+                            self.rng.discard_retry_axes(false);
+                        }
+                        rod::diffuse(p, sphere, mass, step)?;
+                    } else {
+                        let step = self.rng.displacement([d, d, 0.], dt);
+                        self.rng.discard_retry_axes(false);
+                        rod::bound(p, sphere, mass, step)?;
+                    }
+                } else if n == 0 {
                     let step = self.rng.displacement([d; 3], dt);
                     if self.model.rotating_sphere() {
                         let body = self.component_body(indices)?;

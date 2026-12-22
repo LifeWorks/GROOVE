@@ -233,7 +233,7 @@ impl Particle {
             {
                 continue;
             }
-            let offsets = if model.spherical_rod().is_some() {
+            let offsets = if model.initial_rod_sphere().is_some() {
                 crate::angles::rod::initial_offsets(center, t, rng)
             } else {
                 let q = rng.orientation();
@@ -369,7 +369,7 @@ impl<'a> Simulation<'a> {
             if t.implicit {
                 if let Some(r) = model.sphere_radius() {
                     let point = crate::sphere::carrier(r, &mut rng)?;
-                    if let Some(s) = model.spherical_rod() {
+                    if let Some(s) = model.initial_rod_sphere() {
                         carrier = Some(crate::angles::rod::Carrier::new(point, s)?);
                     }
                     continue;

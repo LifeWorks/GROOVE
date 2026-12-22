@@ -155,6 +155,18 @@ impl<'a> Simulation<'a> {
     /// Encode all dynamic state including the index within the MT19937 block.
     pub fn snapshot(&self) -> String {
         let mut body = self.model.fingerprint.to_string();
+        let assembly_carrier = self.sites.carrier.filter(|_| self.model.uses_assembly());
+        if assembly_carrier.is_some() {
+            // v41 wraps the original rod layout and preserves the carrier.
+            let layout = if self.sites.prior_rates.is_some() {
+                40
+            } else if self.model.last_rod_parent().is_some() {
+                11
+            } else {
+                10
+            };
+            write!(body, " {layout}").unwrap();
+        }
         if let Some(pair) = &self.model.rules.pair {
             if !self.sites.switches.is_empty() {
                 // v38 wraps a point layout and appends signed edit counters.
@@ -339,7 +351,12 @@ impl<'a> Simulation<'a> {
                 .unwrap();
             }
             self.write_transition_state(&mut body);
-            if self.sites.prior_rates.is_some() {
+            if let Some(carrier) = assembly_carrier {
+                for [x, y, z] in [carrier.center, carrier.site] {
+                    writeln!(body, "{x} {y} {z}").unwrap();
+                }
+                41
+            } else if self.sites.prior_rates.is_some() {
                 if self.model.rod_assembly() {
                     40
                 } else {
@@ -536,6 +553,7 @@ impl<'a> Simulation<'a> {
                         | "NERDSS-RS 10"
                         | "NERDSS-RS 11"
                         | "NERDSS-RS 40"
+                        | "NERDSS-RS 41"
                 )
                 && body.split_whitespace().next().and_then(|s| s.parse().ok())
                     != Some(model.fingerprint)
@@ -570,6 +588,20 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        let assembly_carrier = version == "NERDSS-RS 41";
+        let version = if assembly_carrier {
+            if model.assembly_rod_sphere().is_none() {
+                return Err("unexpected spherical assembly carrier".into());
+            }
+            match tokens.get::<usize>()? {
+                10 => "NERDSS-RS 10",
+                11 => "NERDSS-RS 11",
+                40 => "NERDSS-RS 40",
+                _ => return Err("invalid spherical assembly layout".into()),
+            }
+        } else {
+            version
+        };
         let pending_body_rates = matches!(version, "NERDSS-RS 39" | "NERDSS-RS 40");
         let version = if pending_body_rates {
             if model.body_rate_sources().next().is_none()
@@ -1197,6 +1229,14 @@ impl<'a> Simulation<'a> {
                     // Earlier v18 two-site runs sampled in storage order.
                     sim.sites.monomers.extend(expected);
                 }
+            }
+            if assembly_carrier {
+                let carrier = crate::angles::rod::Carrier {
+                    center: tokens.vector()?,
+                    site: tokens.vector()?,
+                };
+                carrier.validate(model.assembly_rod_sphere().unwrap(), iteration == 0)?;
+                sim.sites.carrier = Some(carrier);
             }
             // Validate contact geometry once the component clocks are available.
             sim.validate_sites(rule)?;

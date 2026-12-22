@@ -794,7 +794,7 @@ impl Simulation<'_> {
 
 // Slot zero belongs to the reusable surface carrier, not to the
 // explicit bond graph. Check both records before shifting any IDs.
-fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
+fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<crate::angles::rod::Carrier> {
     let t = &model.templates[0];
     let [a, b, c, d, cell] = rows.fields()?;
     let [mass, l, implicit, x, y, z] = rows.fields()?;
@@ -839,7 +839,7 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<[f64; 3]> {
     for _ in 0..6 {
         rows.expect("0")?;
     }
-    Ok(center)
+    Ok(crate::angles::rod::Carrier { center, site: pos })
 }
 
 // On the first spherical propagation a captured dummy starts outside
@@ -1457,7 +1457,11 @@ pub(super) fn import<'a, 'b>(
         observations.expect(&format!("{label} {count}"))?;
     }
     observations.finish()?;
-    groups(components, &mut sim, &slots, dummy)?;
+    groups(components, &mut sim, &slots, dummy.map(|p| p.center))?;
+    if let (Some(c), Some(s)) = (dummy, model.assembly_rod_sphere()) {
+        c.validate(s, iteration == 0)?;
+        sim.sites.carrier = Some(c);
+    }
     if model.rod_assembly() && model.sphere_radius().is_none() && contact_source.is_none() {
         correct_planar_spans(&mut sim)?;
     }

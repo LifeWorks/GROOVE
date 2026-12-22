@@ -92,7 +92,11 @@ fn box_and_sphere_restore_every_occupied_prefix_once() {
                     (7, 1, 1)
                 );
                 let expected = direct.snapshot();
-                assert!(expected.starts_with("NERDSS-RS 11 "));
+                assert!(expected.starts_with(if sphere && cells {
+                    "NERDSS-RS 41 "
+                } else {
+                    "NERDSS-RS 11 "
+                }));
                 advance(&mut direct, 14);
                 for n in 1..=3 {
                     let model = prefix(&tmp, &additions[..n], serial, cells);
@@ -181,7 +185,11 @@ fn fresh_multi_rod_parent_can_add_another_competitor() {
         let mut sim = Simulation::new(&model, 123).unwrap();
         advance(&mut sim, 3);
         let base = sim.snapshot();
-        assert!(base.starts_with("NERDSS-RS 10 "));
+        assert!(base.starts_with(if sphere {
+            "NERDSS-RS 41 "
+        } else {
+            "NERDSS-RS 10 "
+        }));
         let file = tmp.0.join("combined");
         fs::write(&file, &base).unwrap();
         let full = prefix(&tmp, &additions[2..], false, true);
@@ -1143,7 +1151,8 @@ fn surface_contact_carries_its_old_kernel_across_an_edit_and_addition() {
             .with_serial_add()
             .is_err());
         let mut updated = Simulation::restore(&one, first.join("restart.rsdat")).unwrap();
-        assert_eq!(updated.snapshot().split_whitespace().nth(1), Some(version));
+        assert!(updated.snapshot().starts_with("NERDSS-RS 41 "));
+        assert_eq!(updated.snapshot().split_whitespace().nth(4), Some(version));
         let out = tmp.0.join(name);
         updated.run_to_with_cpp(1, &out).unwrap();
         let full = prefix(&tmp, &list, false, true);
@@ -1160,7 +1169,7 @@ fn surface_contact_carries_its_old_kernel_across_an_edit_and_addition() {
         .unwrap();
         assert_eq!(direct.snapshot(), cut.snapshot());
         assert_eq!(
-            direct.snapshot().split_whitespace().nth(1),
+            direct.snapshot().split_whitespace().nth(4),
             Some(if version == "40" { "40" } else { "11" })
         );
         let all = tmp.0.join(format!("{name}-all"));

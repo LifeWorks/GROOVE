@@ -1398,9 +1398,12 @@ impl Simulation<'_> {
             && (self.iteration == 0
                 || (self.model.serial_add && self.iteration == self.sites.added_at))
         {
-            trial
-                .rng
-                .displacement(self.model.templates[0].d, self.model.dt);
+            let lipid = &self.model.templates[0];
+            let step = trial.rng.displacement(lipid.d, self.model.dt);
+            if let (Some(c), Some(radius)) = (&mut trial.sites.carrier, self.model.sphere_radius())
+            {
+                c.advance(radius, lipid.mass, step)?;
+            }
             trial
                 .rng
                 .displacement(self.model.templates[0].dr, self.model.dt);
