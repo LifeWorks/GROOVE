@@ -283,8 +283,10 @@ and switch imports plus 96 free and catalytic comparisons (#220).
 [9fu](reports/9fu/README.md) checks 768 observed rigid switches
 and 2,304 continuations. [9fv](reports/9fv/README.md) verifies
 counters through five rigid edits in 144 cases with both immediate
-and deferred additions. Finish 9fp pure plane controls and verify
-observables across changing workers.
+and deferred additions. [9fw](reports/9fw/README.md) verifies
+1,062 rigid-body worker segments against the serial path across
+102 inputs. Finish 9fp pure plane controls and check cumulative
+counts through transmission and whole-body population changes.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

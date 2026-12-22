@@ -237,6 +237,9 @@ another collective round. See [9cd](../reports/9cd/README.md).
 four ranks and two hybrid ranks. A serial prefix can pass to a
 worker with a different thread count. Keep the same ordered list of
 edits and the same neighbor and fiber options after each change.
+[Rigid-body continuations](../reports/9fw/README.md) cover five
+edits, two-site label counters and compartment transfers. They
+compare serial, Rayon, MPI and hybrid results on each input path.
 
 With `NERDSS_MPI_PROFILE=1`, sum `isolated_contacts`, `reweighted_contacts`
 and `contact_batches` separately. For the 512-step case, 10,062 contacts

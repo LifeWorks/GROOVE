@@ -70,13 +70,13 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 23:07 CST，`rust-rewrite`，9fv 复核版本 30c54967b9a2c81c0630cc99cca87b9749972fac |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 23:20 CST，`rust-rewrite`，9fw 复核版本 a46e7aa814eeb338212d8526e5ab522c6943031b |
 | 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
 | 已完成任务及仍有差异的测试 | 9cv 后的进度见下方索引。9fd 的 #208 保留 27/28，另有独立统计 9ff。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 318186–318188、318193、318194 完成 [9fv](reports/9fv/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 318195–318200、318202–318205、318219、318228 完成 [9fw](reports/9fw/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
 | 远端分支是否已核对、备份时间 | 12 月 21 日 21:36 CST 核对备份 bf981dad194ad6192f55e9c963b919cd0f11f736，GitHub 50964648557 成功。后续提交需再次推送。 |
-| 维护后第一项任务及可直接重跑的命令 | 按各执行模式核对多次编辑、计数及隔室切换，见 [9fv 恢复点](STATUS.md#9fv-恢复点)。已有对照可运行 `python3 -B rust/reports/9fv/check.py`。 |
+| 维护后第一项任务及可直接重跑的命令 | 核对隔室两次切换间的累计值和刚体增减计数，见 [9fw 恢复点](STATUS.md#9fw-恢复点)。已有对照可运行 `python3 -B rust/reports/9fw/check.py`。 |
 
 ## 9cv 之后的进度索引
 

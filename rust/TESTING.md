@@ -5023,3 +5023,18 @@ done
 python3 -B rust/reports/9fv/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fv rust/pbs/archive_checks.pbs
 ```
+
+### Rigid worker replay
+
+[9fw](reports/9fw/README.md) exercises checkpoints through worker
+changes. The same launcher repeats the axial point suite in 318200.
+Use 84e0d5d or later for the separate two-site release comparisons.
+
+```bash
+rev=b8b0c72e1b58d65a0a3da1613d46bc8046c03ed4
+for group in rigid_release rigid_edits rigid_transfer rigid_transit axial; do
+    qsub -q "$Q" -v REVISION="$rev",POINT_SET="$group" rust/pbs/point_workers.pbs
+done
+python3 -B rust/reports/9fw/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fw rust/pbs/archive_checks.pbs
+```
