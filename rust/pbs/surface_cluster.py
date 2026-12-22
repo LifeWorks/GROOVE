@@ -1,8 +1,7 @@
 """Natural surface cluster retries with a center and surrounding unlinked rods."""
 import csv
-from hashlib import sha256
 from itertools import product
-from math import cos, dist, pi, sin
+from math import cos, pi, sin
 import os
 from pathlib import Path
 from subprocess import TimeoutExpired
@@ -107,6 +106,11 @@ def check(region,n,r,seed,capacity):
 
 def main():
     grid = product(("equator","pole"),(1,8,15,16,31),(1.35,1.8),(123,),(3800,))
+    if os.getenv("RING_PILOT")=="1":
+        assert os.getenv("PILOT_ONLY")=="1"
+        grid = product(("equator",),(1,8,12,15,16,20,31),
+                       (1.35,1.8,2.,2.2,2.4),(123,1,17,61,99,23),(3800,))
+    grid = list(grid)
     with (root/"surface_cluster.tsv").open("w") as out:
         w = csv.writer(out,delimiter="\t",lineterminator="\n")
         w.writerow("region n r seed sites serial visits steps attempts falls physical pairs divisions retries fallback cpp count xyz rng".split())
@@ -121,7 +125,7 @@ def main():
             out.flush()
             print(*params,*row)
             matched += row[-3:]==["-"]*3
-        assert matched==20,matched
+        assert matched==len(grid),matched
 
 
 if __name__=="__main__":
