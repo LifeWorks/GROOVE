@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+319231	thread_chain	capybara	rust/pbs/thread_chain.pbs	REVISION=a83097922c79c07b24170c99dc6419d4c9f94691,DRIVER=a83097922c79c07b24170c99dc6419d4c9f94691,RAYON_JOB=318974.bcm11,THREAD_JOB=319177.bcm11

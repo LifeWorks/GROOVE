@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N groove-interrupt
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'code=$?; echo "exit=$code"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ $rev =~ ^[a-f0-9]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+paths=(rust/reports/9gc/attempts rust/pbs/interrupted.pbs rust/reports/9ga/pack.py
+       rust/tools/check_scheduling.py)
+if [[ ${VERIFY:-0} == 1 ]]; then
+    for d in rust/reports/9gc{,/hybrid,/threads,/chains}; do
+        paths+=("$d/queue.tsv" "$d/receipts.tsv")
+    done
+fi
+git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+if [[ ${VERIFY:-0} == 1 ]]; then
+    python3 -B rust/reports/9gc/attempts/check.py
+else
+    python3 -B rust/reports/9gc/attempts/check.py --capture "$root" "$run"
+fi
+sha256sum --quiet -c "$run/manifest.sha256"
