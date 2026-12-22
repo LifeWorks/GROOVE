@@ -163,7 +163,11 @@ impl Pose {
         let n = length(point);
         (n > r).then(|| point.map(|x| factor * (r - n) / n * x))
     }
-    fn reflect(mut self, r: f64) -> Result<Self> {
+    fn reflect(self, r: f64) -> Result<Self> {
+        let mut center = self.center;
+        self.reflect_with_center(r, &mut center)
+    }
+    fn reflect_with_center(mut self, r: f64, group: &mut Vec3) -> Result<Self> {
         for _ in 0..100 {
             let Some(d) = self.correction(r, 2.) else {
                 if [self.center, self.site, self.other]
@@ -175,6 +179,7 @@ impl Pose {
                 return Err("invalid spherical rod coordinates".into());
             };
             self = self.shift(d);
+            *group = add(*group, d);
         }
         Err("spherical rod reflection did not converge".into())
     }
@@ -291,14 +296,14 @@ pub(crate) fn attach(
     t: &[Template],
     carrier: &mut Carrier,
     owner: bool,
-) -> Result<()> {
+) -> Result<Vec3> {
     let lipid = length(sub(carrier.site, carrier.center));
     let center = unit_radius(p.center, s.radius + lipid + s.contact)?;
     let site = unit_radius(p.center, s.radius + s.contact)?;
     // Every rank needs the new shared position for the following capture.
     *carrier = Carrier { center, site };
     if !owner {
-        return Ok(());
+        return Ok(p.center);
     }
     let a = Pose::read(p, s.site);
     let sep = sub(a.site, site);
@@ -332,8 +337,12 @@ pub(crate) fn attach(
     if let Some(d) = posed.correction(s.radius, 1.) {
         posed = posed.shift(d)
     }
-    posed.reflect(s.radius)?.store(p, s.site);
-    Ok(())
+    let mass = t[p.kind].mass;
+    let mut group = posed.center.map(|x| x * mass / mass);
+    posed
+        .reflect_with_center(s.radius, &mut group)?
+        .store(p, s.site);
+    Ok(group)
 }
 // Project the center, move north by the arc length, then turn the
 // displacement to the sampled direction in the tangent plane.
@@ -378,7 +387,7 @@ fn surface_step(center: Vec3, r: f64, [dx, dy, _]: Vec3) -> Result<Vec3> {
 }
 
 pub(crate) fn bound(p: &mut Particle, s: &Sphere, mass: f64, delta: Vec3) -> Result<()> {
-    move_bound(p, s, mass, delta, false)
+    move_bound(p, s, mass, delta, None).map(|_| ())
 }
 
 pub(crate) fn move_bound(
@@ -386,23 +395,27 @@ pub(crate) fn move_bound(
     s: &Sphere,
     mass: f64,
     delta: Vec3,
-    serial: bool,
-) -> Result<()> {
-    let center = p.center.map(|x| x * mass / mass);
+    serial_center: Option<Vec3>,
+) -> Result<Vec3> {
+    let center = serial_center.unwrap_or_else(|| p.center.map(|x| x * mass / mass));
     let next = surface_step(center, s.radius, delta)?;
     if length(sub(next, center)) < 1e-8 {
-        return Ok(());
+        return Ok(center);
     }
     let q = crate::sphere::transport(center, next)?;
     let before = Pose::read(p, s.site);
-    let mut pose = if serial {
+    let mut pose = if serial_center.is_some() {
         before.map(transport::motion(center, next, q))
     } else {
         before.map(|x| add(next, apply(q, sub(x, center))))
     };
     pose.center = next;
-    pose.reflect(s.radius)?.store(p, s.site);
-    Ok(())
+    // The serial body updates its mass center before wall correction.
+    // Apply the identical displacement to both rounded coordinates.
+    let mut group = next.map(|x| x * mass / mass);
+    pose.reflect_with_center(s.radius, &mut group)?
+        .store(p, s.site);
+    Ok(group)
 }
 
 // The carrier starts outside the sphere if the first step included

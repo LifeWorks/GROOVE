@@ -34,6 +34,9 @@ pub(crate) struct SiteState {
     pub released: BTreeMap<[ParticleId; 2], [usize; 2]>,
     pub attached: Vec<bool>,
     pub carrier: Option<crate::angles::rod::Carrier>,
+    // Each retry can replace a proposal or return to a substep's start.
+    // Key the rounded component center by the exact molecular pose.
+    pub rod_centers: BTreeMap<(usize, [u64; 3]), Vec3>,
     pub anchor_sites: Vec<Vec<usize>>,
     pub added_at: u64,
     pub transitions: crate::transitions::Transitions,
@@ -1432,6 +1435,14 @@ impl Simulation<'_> {
             self.sites.history.clear();
             self.sites.prior_rates = None;
             return Ok(());
+        }
+        if !trial.sites.rod_centers.is_empty() {
+            trial.sites.rod_centers.retain(|&(slot, pose), _| {
+                let p = &trial.particles[slot];
+                trial.sites.attached[slot]
+                    && !trial.complexes.linked(p.id)
+                    && p.center.map(f64::to_bits) == pose
+            });
         }
         *self = trial;
         Ok(())

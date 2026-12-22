@@ -355,7 +355,15 @@ impl<'a> Simulation<'a> {
                 for [x, y, z] in [carrier.center, carrier.site] {
                     writeln!(body, "{x} {y} {z}").unwrap();
                 }
-                41
+                if self.sites.rod_centers.is_empty() {
+                    41
+                } else {
+                    writeln!(body, "{}", self.sites.rod_centers.len()).unwrap();
+                    for (&(i, _), [x, y, z]) in &self.sites.rod_centers {
+                        writeln!(body, "{i} {x} {y} {z}").unwrap();
+                    }
+                    42
+                }
             } else if self.sites.prior_rates.is_some() {
                 if self.model.rod_assembly() {
                     40
@@ -554,6 +562,7 @@ impl<'a> Simulation<'a> {
                         | "NERDSS-RS 11"
                         | "NERDSS-RS 40"
                         | "NERDSS-RS 41"
+                        | "NERDSS-RS 42"
                 )
                 && body.split_whitespace().next().and_then(|s| s.parse().ok())
                     != Some(model.fingerprint)
@@ -588,7 +597,8 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
-        let assembly_carrier = version == "NERDSS-RS 41";
+        let stored_centers = version == "NERDSS-RS 42";
+        let assembly_carrier = stored_centers || version == "NERDSS-RS 41";
         let version = if assembly_carrier {
             if model.assembly_rod_sphere().is_none() {
                 return Err("unexpected spherical assembly carrier".into());
@@ -1237,6 +1247,25 @@ impl<'a> Simulation<'a> {
                 };
                 carrier.validate(model.assembly_rod_sphere().unwrap(), iteration == 0)?;
                 sim.sites.carrier = Some(carrier);
+            }
+            if stored_centers {
+                let n = tokens.get::<usize>()?;
+                if n == 0 || n > sim.surface_bound() {
+                    return Err("invalid surface center count".into());
+                }
+                for _ in 0..n {
+                    let i = tokens.get::<usize>()?;
+                    if i >= count
+                        || !sim.sites.attached[i]
+                        || sim.complexes.linked(sim.particles[i].id)
+                    {
+                        return Err("incompatible spherical rod center".into());
+                    }
+                    sim.record_rod_center(i, sim.particles[i].center, tokens.vector()?)?;
+                }
+                if n != sim.sites.rod_centers.len() {
+                    return Err("duplicate or redundant surface center".into());
+                }
             }
             // Validate contact geometry once the component clocks are available.
             sim.validate_sites(rule)?;

@@ -312,6 +312,35 @@ impl crate::Model {
 }
 
 impl<'a> Simulation<'a> {
+    pub(crate) fn rod_center(&self, slot: usize, mass: f64) -> Vec3 {
+        let center = self.particles[slot].center;
+        self.sites
+            .rod_centers
+            .get(&(slot, center.map(f64::to_bits)))
+            .copied()
+            .unwrap_or_else(|| center.map(|x| x * mass / mass))
+    }
+
+    pub(crate) fn record_rod_center(
+        &mut self,
+        slot: usize,
+        point: Vec3,
+        center: Vec3,
+    ) -> Result<()> {
+        let mass = self.model.templates[self.particles[slot].kind].mass;
+        let expected = point.map(|x| x * mass / mass);
+        if distance(center, expected) > 128. * f64::EPSILON * self.model.size[0] {
+            return Err("inconsistent spherical rod center".into());
+        }
+        let key = (slot, point.map(f64::to_bits));
+        if center == expected {
+            self.sites.rod_centers.remove(&key);
+        } else {
+            self.sites.rod_centers.insert(key, center);
+        }
+        Ok(())
+    }
+
     // The first addition upgrades single-rod flags to a full assembly.
     // Further additions append slots without replaying past events.
     pub(crate) fn extend_surface(mut self, model: &'a crate::Model) -> Result<Self> {
@@ -342,6 +371,7 @@ impl<'a> Simulation<'a> {
             .map_err(|e| e.to_string())?;
         if model.assembly_rod_sphere().is_none() {
             self.sites.carrier = None;
+            self.sites.rod_centers.clear();
         }
         self.sites.added_at = self.iteration;
         if first {
@@ -699,13 +729,14 @@ impl Simulation<'_> {
                     }
                 } else if group.len() == 1 {
                     if let Some(carrier) = &mut self.sites.carrier {
-                        rod::attach(
+                        let center = rod::attach(
                             &mut self.particles[i],
                             sphere,
                             &self.model.templates,
                             carrier,
                             true,
                         )?;
+                        self.record_rod_center(i, self.particles[i].center, center)?;
                     } else {
                         sphere.attach(&mut self.particles[i], &self.model.templates)?;
                     }
@@ -805,7 +836,9 @@ impl Simulation<'_> {
                     } else {
                         let step = self.rng.displacement([d, d, 0.], dt);
                         self.rng.discard_retry_axes(false);
-                        rod::move_bound(p, sphere, mass, step, true)?;
+                        let current = self.rod_center(indices[0], mass);
+                        let next = rod::move_bound(p, sphere, mass, step, Some(current))?;
+                        self.record_rod_center(indices[0], p.center, next)?;
                     }
                 } else if n == 0 {
                     let step = self.rng.displacement([d; 3], dt);

@@ -954,6 +954,10 @@ fn groups(
         {
             return Err("inconsistent assembly component properties".into());
         }
+        if sim.sites.carrier.is_some() && len == 1 && anchors == 1 {
+            let i = members[0];
+            sim.record_rod_center(i, sim.particles[i].center, center)?;
+        }
         if rows.indices()? != counts {
             return Err("assembly component composition mismatch".into());
         }
@@ -1457,11 +1461,11 @@ pub(super) fn import<'a, 'b>(
         observations.expect(&format!("{label} {count}"))?;
     }
     observations.finish()?;
-    groups(components, &mut sim, &slots, dummy.map(|p| p.center))?;
     if let (Some(c), Some(s)) = (dummy, model.assembly_rod_sphere()) {
         c.validate(s, iteration == 0)?;
         sim.sites.carrier = Some(c);
     }
+    groups(components, &mut sim, &slots, dummy.map(|p| p.center))?;
     if model.rod_assembly() && model.sphere_radius().is_none() && contact_source.is_none() {
         correct_planar_spans(&mut sim)?;
     }

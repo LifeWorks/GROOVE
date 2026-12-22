@@ -303,7 +303,12 @@ impl Simulation<'_> {
                 },
                 u8::from(anchors > 0)
             )?;
-            vector(out, body.center)?;
+            let center = if self.sites.carrier.is_some() && members.len() == 1 && anchors == 1 {
+                self.rod_center(members[0], mass)
+            } else {
+                body.center
+            };
+            vector(out, center)?;
             vector(out, self.serial_assembly_diffusion(members, body.d))?;
             vector(out, body.dr)?;
             list(
