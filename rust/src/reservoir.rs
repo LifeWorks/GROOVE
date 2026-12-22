@@ -754,6 +754,12 @@ impl Simulation<'_> {
                         let body = self.component_body(indices)?;
                         let angles = self.rng.displacement(body.dr, dt);
                         crate::sphere::rotate_group(&mut proposed, body.center, angles);
+                    } else if retry.is_some() {
+                        // A soluble partner in a spherical cluster consumes
+                        // three angular draws even when Dr is zero. Bound
+                        // groups already draw their angles in move_bound
+                        // or move_group, and ordinary diffusion skips them.
+                        self.rng.discard_retry_axes(false);
                     }
                     crate::sphere::reflect_group(
                         &mut proposed,

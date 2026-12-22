@@ -132,7 +132,7 @@ def check(region,n,r,seed,capacity):
     run(d,"cpp",[cpp,*base,*args],timeout=60)
     falls = (d/"cpp.log").read_text(errors="replace").count("Now try pairs")
     comparison = compare(d/"serial",d,n,capacity,0,True)
-    if os.getenv("RING_SPLITS")=="1" and 1 not in comparison:
+    if os.getenv("RING_SPLITS")=="1" and 1 not in comparison[::2]:
         run(d,"original",[rust,*base,"--serial-neighbors","--out","original","--export-cpp",
                           "--import-cpp","RESTARTS/restart1.dat","--cpp-rng","RESTARTS/rng_state1"])
         imported = compare(d/"serial",d/"original",n,capacity,1,False)
