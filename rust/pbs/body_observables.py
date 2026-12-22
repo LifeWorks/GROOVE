@@ -84,15 +84,44 @@ def rows(path):
         return list(csv.reader(f))
 
 
+def set_contact(d,tag,case,seed):
+    """Repeat the two_sources and bulk_population construction at this orientation."""
+    if case not in ('equal','distinct','held','cycle'):
+        return
+    frame=(root/f'{tag}-far-{seed}/DATA/trajectory.xyz').read_text().splitlines()
+    width=8 if tag=='birth' else 6
+    assert int(frame[0])==2*width
+    xyz=[list(map(float,r.split()[1:])) for r in frame[2:2+2*width]]
+    if tag=='dual':
+        a,b,sigma=(2,8,2.213754) if case=='equal' else (4,9,0.417715)
+        delta=tuple(x-y+c for x,y,c in zip(xyz[a],xyz[b],(40.,0.,0.)))
+        length=sum(v*v for v in delta)**0.5
+        near=tuple(v*(1+(sigma+0.002)/length) for v in delta)
+    else:
+        dx=-(1.+0.005) if tag=='both' else 0.850608+0.005
+        near=tuple(a-b+c for a,b,c in zip(xyz[1],xyz[width+1],(40.+dx,0.,0.)))
+    path=d/'coords'
+    first,second=path.read_text().splitlines()
+    replacement=second[:-24]+''.join(f'{x:8.3f}' for x in near)
+    if seed==123:
+        assert replacement==second,(d,replacement,second)
+    path.write_text(first+'\n'+replacement+'\n')
+
+
 def run(tag,case,seed,style,cut):
     d=root/f'{tag}-{case}-{seed}'
     coordinates=prepare(d,tag,case,style)
+    set_contact(d,tag,case,seed)
     start=['-s',str(seed),*coordinates]
     def invoke(name,command):
         with (d/(name+'.log')).open('w') as f:
             return subprocess.run(command,stdout=f,stderr=f,cwd=d,timeout=90).returncode==0
     args=['-f','model.inp']
-    assert invoke('rust',[rust,*args,*start,'--out','rs'])
+    if not invoke('rust',[rust,*args,*start,'--out','rs']):
+        assert seed!=123 and case in ('equal','distinct','held','cycle'),d
+        assert (d/'rust.log').read_text().splitlines()[-1]==(
+            'nerdss-rs: overlapping free sites in supplied coordinates'),d
+        return ['overlap']+['-']*7
     assert invoke('cpp',[cpp,*args,*start])
     result=exchange(d,seed,coordinates,step=cut)
     native=(d/'rs/restart.rsdat').read_text().splitlines()

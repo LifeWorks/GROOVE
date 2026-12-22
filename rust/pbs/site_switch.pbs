@@ -12,8 +12,10 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
 rev=${REVISION:?supply full revision}
-[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+driver_rev=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver_rev" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
+if [[ "$driver_rev" != "$rev" ]]; then echo "Driver $driver_rev"; fi
 ref="$PWD/target/pbs/${REFERENCE_JOB:?supply a successful fiber_many job}"
 grep -qx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
@@ -146,7 +148,8 @@ if [[ ${SPHERE:-0} == 1 && $driver == point_add ]]; then
     sha256sum "$run/sphere"
     echo "Spherical $SUITE from $sphere"
 fi
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} "${inputs[@]}" rust/pbs/site_switch.{pbs,py} |
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} | tar -xf - -C "$run/source"
+git archive "$driver_rev" "${inputs[@]}" rust/pbs/site_switch.{pbs,py} |
     tar -xf - -C "$run/source"
 cd "$run/source"
 if [[ ${TRACE_CLUSTER:-0} == 1 ]]; then
