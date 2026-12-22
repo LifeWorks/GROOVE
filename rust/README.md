@@ -801,10 +801,30 @@ Use the [same paired rate fields](#change-reversible-point-pair-rates-on-restart
 and copy each complete reversible expression including conditions and
 endpoint order. This works for fixed soluble assemblies and for a single
 soluble template with whole-body creation or removal in a reflecting box
-or sphere. Leave coordinates, angles, reaction geometry, state switches,
-creation and removal rates and sphere parameters in the original files.
-When two occupied
+or sphere. Keep coordinates, angles, reaction geometry, labels and sphere
+parameters in the original files. When two occupied
 alternatives overlap, change both together so their rates still agree.
+
+For a free state change, a whole-body source or a sink, repeat the
+existing one-way reaction expression and supply only `rate`. Use M/s
+for a source and inverse seconds for a sink or a state change. For
+example, if the input already defines both of these reactions, the
+following file pauses creation and resumes switching.
+
+```text
+start reactions
+    0 -> A(c~U,q~U,x~U)
+    rate = 0
+    A(x~U) -> A(x~P)
+    rate = 1e6
+end reactions
+```
+
+You can include reversible updates in the same file. A zero rate
+keeps the declaration available for a later change. Keep RX1 even if
+creation and removal were active in different stages or a population
+temporarily reached zero. The [two-stage controls](reports/9hi/README.md)
+also cover two free sites on a soluble compartment model.
 
 Supply `-a first -a second` in time order. Repeat the whole list on
 subsequent resumes. A zero on rate retires encounters for that condition

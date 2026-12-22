@@ -41,10 +41,13 @@ on 3bb953a and verifies all 1,272 return frames. Repeat the adjusted
 pair and worker controls on the final candidate. Include the [9hg
 worker checks](reports/9hg/README.md) on both rate changes. The
 [second round](reports/9gb/queue.tsv) started on e3ef775 at 01:30 CST.
-Verify the 31 additional controls against the [earlier jobs](reports/9ga/controls/extended.tsv).
-Use the driver corrected for #238. Include the [1–64 worker sweep](reports/9gb/threads/results.tsv)
-on the pinned solver. Verify replacements of free state, source and sink
-rates on active rigid models. Freeze the final candidate at 04:00 CST.
+The [second report](reports/9gb/README.md) preserves 242 receipts, all
+31 additional comparisons, the #238 driver correction and a separate
+[1–64 worker sweep](reports/9gb/threads/results.tsv). Repeat these on
+the final solver. Include [9hi](reports/9hi/README.md) for successive
+edits to free state, source and sink rates, with #239 and #240 fixed.
+Compare serial and parallel returns through both edits. Freeze the
+final candidate at 04:00 CST.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged

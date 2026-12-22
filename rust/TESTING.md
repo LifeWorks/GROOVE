@@ -5345,3 +5345,40 @@ PBS. Keep `REVISION` equal to the solver used for `rayon.pbs`. The
 [saved timings](reports/9gb/threads/timings.tsv) contain all five timed
 blocks of both kernels and the [restart checks](reports/9gb/threads/restarts.tsv)
 cover growth and free diffusion in a box.
+
+### Second overnight regression
+
+[9gb](reports/9gb/README.md) ran on e3ef775. The [queue](reports/9gb/queue.tsv)
+lists solver and driver separately. The offline check includes the separate
+1–64 thread sweep and compares 31 additional tables against earlier PBS runs.
+Use the saved raw archive for the original driver error in 318702 and the
+replacement transfer results from 318808.
+
+```bash
+python3 -B rust/reports/9ga/check.py rust/reports/9gb
+python3 -B rust/reports/9ga/pack.py 9gb --show 318702 job.log
+python3 -B rust/reports/9ga/pack.py 9gb --show 318808 compartment_rates.tsv
+python3 -B rust/reports/9ga/pack.py 9gb --show domain_planes intervals.tsv
+```
+
+### Unary rate replay
+
+[9hi](reports/9hi/README.md) covers creation, removal and independent
+state changes with successive rate declarations. Choose Q anew before
+each submission. Use the original serial reference or replace its job ID
+with a fresh build of the same executable. Repeat the bulk command for
+`sphere` and both compartment commands for `switch_reverse`. Omit
+`TRANSFER_REFERENCE` for stock C++. The archive checks below reopen the
+original PBS jobs and need their output directories. Use the offline
+checks without a PBS root on a fresh checkout.
+
+```bash
+rev=1818eb7e405cb87ac7cfc953ac3e589beb7ee008
+driver=022859672f2efa99d8333f2a1e40659744498641
+args="REVISION=$rev,DRIVER=$driver,REFERENCE_JOB=316507.bcm11"
+qsub -q "$Q" -l walltime=00:20:00 -v "$args",SUITE=rigid_unary,UNARY_GROUP=box rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:20:00 -v "$args",SUITE=compartment_unary,UNARY_GROUP=switch_pair,TRANSFER_REFERENCE=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:20:00 -v "$args",SUITE=compartment_unary,UNARY_GROUP=switch_pair rust/pbs/site_switch.pbs
+python3 -B rust/reports/9hi/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hi rust/pbs/archive_checks.pbs
+```

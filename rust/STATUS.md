@@ -6,7 +6,10 @@
 
 ## 9hi 刚体单向反应变速
 
-`7ef279391dba573ef816f92ea9ff35ae4951970f` 为刚体状态切换、整分子创建和移除增加 `rate` 替换。318850、318851 在 PBS 上验证，结果目录为 `target/pbs/<作业号>.bcm11`。下一步验证多条变速与种群变化组合，保留原有双向比较。
+`7ef279391dba573ef816f92ea9ff35ae4951970f` 为刚体状态切换、整分子创建和移除增加 `rate` 替换。318850、318851 在 PBS 上通过 731 项串行、631 项发布构建测试。两组范围重叠。
+
+- 318854、318856 复现 [#239](https://github.com/LifeWorks/GROOVE/issues/239)，早期创建的粒子在当前阶段关闭创建后仍须读回。修复 `1818eb7e405cb87ac7cfc953ac3e589beb7ee008`，318859、318860 重跑同样 731、631 项通过。318855、318857 的计数比较范围 [#240](https://github.com/LifeWorks/GROOVE/issues/240) 在驱动 `022859672f2efa99d8333f2a1e40659744498641` 修正。
+- 318861–318866 的 [192 条历史](reports/9hi/README.md)包括 384 次原生重启比较、960 次串行文本导入比较，原版与诊断 C++ 隔室返回各 96 条。318868 从原始输出制表，318874 在 f2169d1 重新核对全部通过。[复现](TESTING.md#unary-rate-replay)。318869–318872 正在验证跨执行模式的重启。
 
 ## 9hh 隔室解离位移
 
@@ -20,9 +23,11 @@
 
 [P3、P4 补充](reports/9gb/threads/queue.tsv) 用 318623 的串行及 Rayon 版本，318847 构建、318848 以 64 核执行、318849 复核。两组 1 至 64 线程的 14 个跨配置重启通过。另见[结果](reports/9gb/threads/results.tsv)和[复现](TESTING.md#pinned-thread-sweep)。[新增 31 张表](reports/9ga/controls/extended.tsv)与各自专项记录一致。318702 在提取输入函数后漏传方向，单列 [#238](https://github.com/LifeWorks/GROOVE/issues/238)。保持求解器不变，改用 0daffad 驱动，318808、318811 和 318814 分别复核穿越和两组并行输入。
 
+[第二轮报告](reports/9gb/README.md)收录 242 个作业，228 个退出 0，14 个退出 1，最晚 02:04 CST 结束。318867 汇总，同版 185/186 项统计通过。#208 保留原始失败，#237 和 #238 在本轮旧版本上分别有记录。318873 归档 [833 份原始证据](reports/9gb/raw.zip)，318875 在 9e12aa0 读回并逐份复验。
+
 <!-- 9gb-begin -->
 
-12-22 02:05 CST，已登记 242 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
+12-22 02:05 CST，已核对全部 [242 个 PBS 终态](reports/9gb/receipts.tsv)。验收另核对输出表。
 
 - `exit=0` 318587 domain_scale、318588 domain_physics、318589 crowded_plane、318590 serial_ci、318591 point_observables、318592 serial_offline、318593 functional。
 - `exit=0` 318594 plane_replay、318595 legacy_peer、318596 dense_plane、318597 sphere_population_distinct、318598 package、318599 state_population、318600 thread_package。
