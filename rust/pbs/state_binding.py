@@ -15,7 +15,10 @@ body=reactions.split("end reactions")[0]
 before=os.getenv("SWITCH_BEFORE_PAIR")=="1"
 checkpoint=int(os.getenv("RELEASE_SPLIT","3"))
 assert checkpoint in (1,3)
-assert os.getenv("SUITE")=="state_release" or (not before and checkpoint==3)
+observe=os.getenv("SUITE")=="assembly_observables"
+returning=os.getenv("SWITCH_TO_FIRST")=="1"
+assert not returning or observe
+assert observe or os.getenv("SUITE")=="state_release" or (not before and checkpoint==3)
 
 
 def binding(state, guard):
@@ -24,8 +27,43 @@ def binding(state, guard):
             .replace("A(q)","A(q~U)").replace("A(q!1)","A(q~U!1)"))
 
 
-def run(state, guard, order, mode, switch=None):
-    d=root/f"{state}-{guard}-{order}-{mode}"
+def sample(d,scheme,site):
+    def rows(folder):
+        path=d/folder/"observables_time.dat"
+        if not path.is_file():
+            return []
+        with path.open() as f:
+            return list(csv.reader(f))
+    with (d/"rs/copy_numbers_time.dat").open() as f:
+        _,*counts=csv.reader(f)
+    switch=2*int(returning and (scheme!="shared" or before))
+    columns={"bond":["bound"],"single":["changed"],"shared":["changed"],
+             "distinct":["bound","changed"]}[scheme]
+    expected=[["Time (s)",*columns]]
+    for step,line in enumerate(counts):
+        if step==0:
+            if len(columns)==1:
+                expected.append([line[0],"0"])
+            continue
+        bound=int(line[-1])
+        changed=int(line[1+2*int(site=="q")+int(not returning)])+switch
+        values={"bound":bound,"changed":changed+bound*int(scheme=="shared")}
+        expected.append([line[0],*(str(values[k]) for k in columns)])
+    def same(folder):
+        actual=rows(folder)
+        if folder in ("rs","DATA"):
+            target=expected
+        else:
+            start=checkpoint+int(len(columns)==1)
+            target=[expected[0],*expected[start:]]
+            if folder=="back/DATA":
+                target=target[2:]
+        return int(actual==target or actual==target+[target[-1]])
+    return [same(name) for name in ("rs","DATA","native","import","back/DATA")]
+
+
+def run(state, guard, order, mode, switch=None,scheme=""):
+    d=root/f"{scheme+'-' if scheme else ''}{state}-{guard}-{order}-{mode}"
     d.mkdir()
     (d/"A.mol").write_text(template+"\nstate = c~U~P\nstate = q~U~P\n")
     text=header.replace("A : 2",f"A : 2(c~{state},q~U)")+"start reactions\n"
@@ -47,6 +85,15 @@ def run(state, guard, order, mode, switch=None):
         change=f"\n    A({site}~U) -> A({site}~P)\n    rate = {rate}\n"
         if mode!="free":
             change+="    rxnLabel = activate\n"
+        if observe:
+            if returning:
+                text=text.replace("~U","~P")
+                pair=pair.replace("~U","~P")
+                change=change.replace("~U) -> A("+site+"~P)", "~P) -> A("+site+"~U)")
+            if scheme!="single":
+                pair+="    observeLabel = "+("changed" if scheme=="shared" else "bound")+"\n"
+            if scheme!="bond":
+                change+="    observeLabel = changed\n"
         text+=change+pair if before else pair+change
         text+="end reactions\n"
     (d/"model.inp").write_text(text)
@@ -93,13 +140,30 @@ def run(state, guard, order, mode, switch=None):
             assert sum(expected)==1
             assert invoke("released",[*args,*start,"--until","2","--out","released"])
             native=(d/"released/restart.rsdat").read_text().splitlines()[3:5]
-            assert [int(x) for line in native for x in line.split()[-2:]]==expected
-            assert [int(label=="P") for label,_ in interfaces(2)]==expected
-        changed=1 if site=="c" else 3
+            assert [int(int(x)!=int(returning)) for line in native for x in line.split()[-2:]]==expected
+            assert [int(label==("U" if returning else "P")) for label,_ in interfaces(2)]==expected
+        changed=(1 if site=="c" else 3)-int(returning)
         first=lambda values:next((i for i,r in enumerate(values) if r[changed]),"-")
-        return ["same" if all(same) and split==[1,1,1] else "different",*same,*split,first(p),first(q),max(r[-1] for r in q)]
+        obs=sample(d,scheme,site) if observe else []
+        return ["same" if all(same+obs) and split==[1,1,1] else "different",*same,*split,first(p),first(q),max(r[-1] for r in q),*obs]
     return ["same" if all(same) and split==[1,1,1] else "different",*same,*split,*q[1][4:]]
 
+
+if observe:
+    with (root/"assembly_observables.tsv").open("w") as f:
+        w=csv.writer(f,delimiter="\t",lineterminator="\n")
+        w.writerow(("scheme site rate order mode result labels counts xyz rng native from_cpp to_cpp "
+                    "cpp_change rs_change peak rs_obs cpp_obs native_obs import_obs return_obs").split())
+        passed=0
+        for scheme,*item in product(("single","distinct","shared","bond"),"cq",("0","1e6","1e10"),
+                                    ("forward","reverse"),("free","catalytic")):
+            row=run(*item,item[:2],scheme)
+            print(scheme,*item,*row,flush=True)
+            w.writerow([scheme,*item,*row])
+            f.flush()
+            passed+=row[0]=="same"
+        assert passed==96,passed
+    raise SystemExit
 
 if os.getenv("SUITE")=="state_release":
     with (root/"state_release.tsv").open("w") as f:

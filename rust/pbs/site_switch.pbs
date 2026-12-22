@@ -119,7 +119,7 @@ case "${SUITE:-sites}" in
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
     wide_rates) driver=wide_rates; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_rates}.py);;
     wide_states) driver=wide_states; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/wide_states.py);;
-    state_binding|state_release) driver=state_binding; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_binding.py);;
+    state_binding|state_release|assembly_observables) driver=state_binding; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_binding.py);;
     dynamic_add) driver=point_add; inputs=(rust/tests/fixtures/{turnover,rate_restart} rust/pbs/point_{add,inputs}.py sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol);;
     macro_rates) driver=macro_rates; inputs=(rust/tests/fixtures/{pair,symmetric,rate_restart} rust/pbs/macro_rates.py);;
     point_add) driver=point_add; inputs=(rust/tests/fixtures/{pair,rate_restart} rust/pbs/point_{add,inputs}.py);;

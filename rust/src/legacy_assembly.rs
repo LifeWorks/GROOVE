@@ -254,8 +254,7 @@ impl Model {
             {
                 return Err("invalid serial coupling label".into());
             }
-            if (!network && p.observable.is_some())
-                || (surface && !indirect && !multi && p.conditional())
+            if (surface && !indirect && !multi && p.conditional())
                 || (p.converts && !self.state_plane())
                 || (!network && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
@@ -794,7 +793,7 @@ impl Simulation<'_> {
             [d, d, 0.]
         }
     }
-    pub(crate) fn serial_assembly_observables(&self) -> BTreeMap<&str, usize> {
+    pub(crate) fn serial_assembly_observables(&self) -> BTreeMap<&str, i128> {
         let mut out = BTreeMap::new();
         let Some(a) = &self.model.assembly else {
             return out;
@@ -807,12 +806,18 @@ impl Simulation<'_> {
                         self.particles
                             .iter()
                             .filter(|p| p.kind == 0 && p.states[0] == 1)
-                            .count()
+                            .count() as i128
                     } else {
                         0
                     },
                 );
             }
+        }
+        // Imported sites are initially empty. In that case only the
+        // structural contribution is known until we read #Observables.
+        for (_, label, _, _) in self.model.rules.state_observations() {
+            *out.entry(label).or_default() =
+                i128::from(self.sites.switches.get(label).copied().unwrap_or(0));
         }
         for &(x, y) in &self.complexes.dynamic_bonds {
             if let Some(name) = a.lookup(self, [x, y]).and_then(|p| p.observable.as_deref()) {
@@ -1508,10 +1513,22 @@ pub(super) fn import<'a, 'b>(
     };
     let observed = sim.serial_assembly_observables();
     observations.expect(&observed.len().to_string())?;
+    let mut switches = model.initial_switches();
     for (label, count) in observed {
-        observations.expect(&format!("{label} {count}"))?;
+        let [saved, value] = observations.fields()?;
+        if saved != label {
+            return Err("mismatched assembly observable label".into());
+        }
+        if let Some(switch) = switches.get_mut(label) {
+            // A shared name also includes currently live bonds.
+            *switch = i64::try_from(index(value)? as i128 - count)
+                .map_err(|_| "invalid assembly switch count")?;
+        } else if index(value)? as i128 != count {
+            return Err("mismatched assembly observable count".into());
+        }
     }
     observations.finish()?;
+    sim.sites.switches = switches;
     if let Some(c) =
         dummy.filter(|_| model.assembly_rod_sphere().is_some() || model.planar_rod_carrier())
     {
@@ -1530,6 +1547,9 @@ pub(super) fn import<'a, 'b>(
         sim.sites.monomers = monomers.into_iter().map(|i| sim.particles[i].id).collect();
     } else if !monomers.iter().copied().eq(0..monomers.len()) {
         return Err("unexpected initial sampling order".into());
+    }
+    if !sim.sites.switches.is_empty() {
+        model.validate_observations(&sim.sites.switches, iteration, n, sim.next_id)?;
     }
     sim.validate_sites(a)?;
     Ok(sim)

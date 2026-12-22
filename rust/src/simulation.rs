@@ -131,15 +131,20 @@ impl Model {
                     .iter()
                     .any(|rule| rule.line < line && rule.observable.as_deref() == Some(name))
             });
+            let product_first = self.assembly.as_ref().is_some_and(|a| {
+                a.products
+                    .iter()
+                    .any(|rule| rule.line < line && rule.observable.as_deref() == Some(name))
+            });
             // The first declaration sets a shared counter. A return to
             // state zero starts at the original type's copy count.
-            counts
-                .entry(name.to_owned())
-                .or_insert(if !pair_first && initial_copies {
+            counts.entry(name.to_owned()).or_insert(
+                if !pair_first && !product_first && initial_copies {
                     self.templates[kind].copies as i64
                 } else {
                     0
-                });
+                },
+            );
         }
         counts
     }

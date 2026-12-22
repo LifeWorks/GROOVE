@@ -615,6 +615,13 @@ impl Simulation<'_> {
                     let end = ordered[change.side];
                     let slot = self.slot(end.particle);
                     self.particles[slot].states[end.site] = change.target;
+                    if let Some(label) = &change.observable {
+                        crate::simulation::population::apply_delta(
+                            &mut self.sites.switches,
+                            label,
+                            1,
+                        )?;
+                    }
                 }
             }
             for e in [a, b] {
@@ -1160,12 +1167,19 @@ impl Simulation<'_> {
                     continue;
                 }
                 let complexes = &trial.complexes;
-                if trial
-                    .model
-                    .change_free_state(p.kind, &mut p.states, &mut trial.rng, |site| {
-                        complexes.partner(Endpoint { particle, site }).is_none()
-                    })
-                {
+                if let Some(change) = trial.model.selected_change(
+                    p.kind,
+                    &mut p.states,
+                    || trial.rng.uniform(),
+                    |site| complexes.partner(Endpoint { particle, site }).is_none(),
+                ) {
+                    if let Some(label) = &change.observable {
+                        crate::simulation::population::apply_delta(
+                            &mut trial.sites.switches,
+                            label,
+                            1,
+                        )?;
+                    }
                     visited[i] = true;
                 }
             }

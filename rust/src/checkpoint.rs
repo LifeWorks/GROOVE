@@ -450,6 +450,18 @@ impl<'a> Simulation<'a> {
                 _ => 2,
             }
         };
+        // v44 retains the underlying rigid layout and appends switch
+        // counts by label. Bonds can be reconstructed independently.
+        let version = if self.model.uses_assembly() && !self.sites.switches.is_empty() {
+            let end = body.find(' ').expect("checkpoint fingerprint");
+            body.insert_str(end, &format!(" {version}"));
+            for value in self.sites.switches.values() {
+                writeln!(body, "{value}").unwrap();
+            }
+            44
+        } else {
+            version
+        };
         format!(
             "NERDSS-RS {version} {:016x}\n{body}",
             checksum(body.as_bytes())
@@ -525,6 +537,9 @@ impl<'a> Simulation<'a> {
             self.sites.transitions = tables;
         }
         if let Some(rule) = &model.assembly {
+            for (label, initial) in model.initial_switches() {
+                self.sites.switches.entry(label).or_insert(initial);
+            }
             self.sites.order.extend(
                 self.particles[old..]
                     .iter()
@@ -590,7 +605,7 @@ impl<'a> Simulation<'a> {
             || (model.fixed_bulk_assembly()
                 && matches!(
                     version,
-                    "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 39"
+                    "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 39" | "NERDSS-RS 44"
                 ))
         {
             if let Some(parent) = &model.before_add {
@@ -610,6 +625,22 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        let assembly_counts = version == "NERDSS-RS 44";
+        let state_labels = model.rules.changes.iter().any(|c| c.observable.is_some());
+        if assembly_counts != (model.uses_assembly() && state_labels) {
+            return Err("rigid switch observable checkpoint mismatch".into());
+        }
+        let rigid_layout;
+        let version = if assembly_counts {
+            let layout = tokens.get::<u8>()?;
+            if !matches!(layout, 5..=7 | 17 | 18 | 24 | 39) {
+                return Err("unsupported observed assembly layout".into());
+            }
+            rigid_layout = format!("NERDSS-RS {layout}");
+            rigid_layout.as_str()
+        } else {
+            version
+        };
         let stored_centers = version == "NERDSS-RS 42";
         let assembly_carrier = stored_centers || version == "NERDSS-RS 41";
         let version = if assembly_carrier {
@@ -710,13 +741,13 @@ impl<'a> Simulation<'a> {
             other => other,
         };
         let population_counts = matches!(version, "NERDSS-RS 36" | "NERDSS-RS 37");
-        if population_counts != model.rules.independent_variable_counts() {
+        if population_counts
+            != (!model.uses_assembly() && model.rules.independent_variable_counts())
+        {
             return Err("population observable checkpoint mismatch".into());
         }
         let counted = version == "NERDSS-RS 25";
-        if counted
-            != (!population_counts && model.rules.changes.iter().any(|c| c.observable.is_some()))
-        {
+        if counted != (!population_counts && !assembly_counts && state_labels) {
             return Err("state observable checkpoint mismatch".into());
         }
         let version = match version {
@@ -1291,7 +1322,7 @@ impl<'a> Simulation<'a> {
             // Validate contact geometry once the component clocks are available.
             sim.validate_sites(rule)?;
         }
-        if counted || population_counts || point_counts {
+        if counted || population_counts || point_counts || assembly_counts {
             sim.sites.switches = model.initial_switches();
             for value in sim.sites.switches.values_mut() {
                 *value = tokens.get()?;

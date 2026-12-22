@@ -50,6 +50,7 @@ pub(crate) struct Product {
 }
 #[derive(Debug)]
 pub(crate) struct ReleaseSwitch {
+    pub observable: Option<String>,
     pub side: usize,
     pub target: usize,
     pub chance: f64,
@@ -1394,7 +1395,9 @@ impl Assembly {
             };
             let mut product = Product::compile(row, templates, dt, false, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
-            if let Some((change, mut fields)) = coupling {
+            if let Some((mut change, mut fields)) = coupling {
+                // The same declaration was validated as a free switch.
+                let observable = change.fields.remove("observelabel");
                 let sites = std::array::from_fn(|i| Pattern {
                     kind: product.kinds[i],
                     site: product.sites[i],
@@ -1413,6 +1416,7 @@ impl Assembly {
                 };
                 let side = usize::from(sites[1] == c.source);
                 product.switch_on_release = Some(ReleaseSwitch {
+                    observable,
                     side,
                     target,
                     chance: c.chance,

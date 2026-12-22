@@ -1,3 +1,5 @@
+#[path = "coupled/assembly_counts.rs"]
+mod assembly_counts;
 mod common;
 #[path = "coupled/transit.rs"]
 mod transit;
