@@ -46,3 +46,11 @@ PY
 完整核验通过 [interrupted.pbs](../../../pbs/interrupted.pbs) 读取 Git 归档。
 按[恢复步骤](../../../TESTING.md#interrupted-regression-jobs)选择可用队列，
 使用 `VERIFY=1` 并指定含所有终态的提交。
+
+## 汇总时发现的另一项缺失
+
+[319217](../absent/README.md) 的退出码为 0，未找到日志和表，因此单独保留。
+319301 只核对上面的 41 项。319313 从 Git 读取 41 次中断和这次缺失，
+[复核全部 42 对记录](../archive/verify_attempts.log.txt)。
+加上[最终采用的 272 次运行](../README.md)，冻结版本累计提交 314 次。
+归档、历史版本专项比较和统计复核见[辅助作业记录](../scheduling/support.tsv)。

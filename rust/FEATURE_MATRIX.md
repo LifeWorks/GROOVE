@@ -1,6 +1,6 @@
 # GROOVE 功能迁移矩阵
 
-2026-12-22 · 同版验收 9gb。下方功能组另列专项结果，版本见对应记录。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
+2026-12-22 · 同版验收 9gc。下方功能组另列专项结果，版本见对应记录。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
 
 共 36 个功能组。✅ 指定范围通过 2 组，🟢 待扩大验证 17 组，🟡 部分支持 16 组，🔴 未实现 0 组，⚪ 无需复制实现 1 组。各组工作量差异很大，不按行数或文件数计算完成百分比。
 
@@ -8,28 +8,30 @@
 
 ## P0–P11 验收
 
-共同求解器 [`e3ef77584b45738c9e1bd97c50298064e72bfbf0`](reports/9gb/README.md)，[242 个主作业](reports/9gb/queue.tsv)中，228 个退出 0，14 个退出 1。另有 [3 个线程作业](reports/9gb/threads/queue.tsv)、[1 个连续重启作业](reports/9gb/chains/queue.tsv)、[3 个混合作业](reports/9gb/hybrid/queue.tsv)和 [2 个归档复核作业](reports/9gb/review/queue.tsv)。
+共同求解器 [`a83097922c79c07b24170c99dc6419d4c9f94691`](reports/9gc/README.md)，[265 个主作业](reports/9gc/queue.tsv)中，253 个退出 0，12 个退出 1。另有 [3 个线程作业](reports/9gc/threads/queue.tsv)、[1 个连续重启作业](reports/9gc/chains/queue.tsv)、[3 个混合作业](reports/9gc/hybrid/queue.tsv)和 [2 个归档复核作业](reports/9gc/review/queue.tsv)。
+
+冻结版本累计提交 314 次。保留 [41 次中断](reports/9gc/attempts/README.md)和 [1 次输出缺失](reports/9gc/absent/README.md)，完成 272 项比较。376 张表中 367 张逐字节匹配，6 张按预定规则匹配。[严格比较](reports/9gc/offset/strict.txt)仍退出 1，另 3 张表的 [8 行变化](reports/9gc/offset/README.md)由 [#237](https://github.com/LifeWorks/GROOVE/issues/237) 修正前后对照复现。
 
 P0–P11 是验收阶段。下方 P01、P02、P03 是源文件分组。同一个作业可以支撑多项验收。查阅[阶段与作业对应表](PRIORITIES.tsv)可找到提交、驱动、队列、退出码和原始表名。
 
-P0 的 318691 核对 GUI、格式和旋转。318818 读取 [92 条输出](reports/9gb/downstream.tsv)。318822 核对 [368 个分段](reports/9gb/segments.tsv)、[PSF](reports/9gb/psf.tsv) 和 [10 个历史断点](reports/9gb/pivots.tsv)。
+P0 的 319119 核对 GUI、格式和旋转。319242 读取 [92 条输出](reports/9gc/downstream.tsv)。319245 核对 [368 个分段](reports/9gc/segments.tsv)、[PSF](reports/9gc/psf.tsv) 和 [10 个历史断点](reports/9gc/pivots.tsv)。
 
-P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。2026-12-22 核对时五项均未勾选。表中结论限定于所列模型，保留所有原版差异。详见[独立重放](reports/9gs/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。
+P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。2026-12-22 核对时五项均未勾选。表中结论限定于所列模型，保留所有原版差异。详见[独立重放](reports/9gc/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。
 
 | 阶段 | 判定 | 已验证内容 | 适用范围与缺口 |
 |---|---|---|---|
-| [P0 串行和兼容性](reports/9gb/core.tsv) | 保留差异 | 主输入 23/23，次级 66/68 可运行。四个种子的 92 条打包续跑等同直跑，368 个输出段已复核。旧版分叉另有十个对照断点。 | 两个输入仍受阻。保留 [#80](https://github.com/LifeWorks/GROOVE/issues/80)、[#167](https://github.com/LifeWorks/GROOVE/issues/167)、[#179](https://github.com/LifeWorks/GROOVE/issues/179)、[#181](https://github.com/LifeWorks/GROOVE/issues/181)、[#183](https://github.com/LifeWorks/GROOVE/issues/183)、[#194](https://github.com/LifeWorks/GROOVE/issues/194)、[#222](https://github.com/LifeWorks/GROOVE/issues/222) 和额外标记限制。历史摘要差别见 [#172](https://github.com/LifeWorks/GROOVE/issues/172)。 |
-| [P1 可选 Rayon 构建](reports/9gb/packages.sha256) | 范围内通过 | 空 Cargo 缓存离线构建和续跑。解包后用锁定依赖重建串行、Rayon、MPI 与混合程序，四种输出一致。 | 串行根工作区不依赖注册表。可选包的重建需归档依赖及对应工具链。 |
-| [P2 共享搜索、距离和运动](reports/9gb/baseline.tsv) | 范围内通过 | 穷举核对网格，含稀疏点、等距和截断值。逆序分块核对随机数和存档，36 组确定性候选与原对照一致。 | 重试、反应选择、小规模直接搜索保留串行顺序。新搜索路径须先核对顺序。 |
-| [P3 跨线程数重现](reports/9gb/chains/chain.tsv) | 范围内通过 | 25 个模型各跑 1、2、4 线程。两模型在 1 到 64 线程间做 14 次重启，再按升序、降序连续保存，48 段中 32 段换执行方式。 | 全宽度只覆盖增长与大规模自由运动，另有空块、稀疏网格、距离相等和拒绝重试专项。 |
-| [P4 单节点扩展性](reports/9gb/threads/results.tsv) | 已实测 | 65,536 个粒子，串行和七种线程数各五个计时块。核对时间、加速比、效率、资源峰值和输出摘要。 | 仅测独立运动和搜索。结果随节点和调度变化，不外推到整条反应轨迹。 |
-| [P5 分区归属与迁移](reports/9gb/traffic.tsv) | 部分支持 | 保留确定性候选、跨区裁决、动态迁移、旧消息互通、空归属区和改进程数的重启对照。 | 确定性执行仍有全局协调。旧进程消息只覆盖已验证布局，实时归属仍需扩大。 |
-| [P6 每进程使用 Rayon](reports/9gb/hybrid/summary.tsv) | 范围内通过 | 固定四核对照 1×4、2×2、4×1，21 个重启及 7 次回到纯 MPI。双节点每进程两线程，3 个跨节点续跑。 | 分开报告含启动与输出的耗时和 P11 步内计时。扩展模型时继续验证进程绑定及每节点核数。 |
-| [P7 稀疏邻居交换](reports/9gb/idle.tsv) | 范围内通过 | 测试传输与 Open MPI 共用接口。1、2、4 进程的六种模式共 42 轮，含单向、空发送和空参与者。检查来源顺序及错误处理。 | 消息接口稀疏，底层沿用集体路由。另计长度交换和等待时间。 |
-| [P8 三维空间分解](reports/9gb/baseline.tsv) | 范围内通过 | 1–16 进程共 93 条进程帧、15 张全局快照、65 个唯一接触。穿面、棱、角，长复合体旋转及多区移动后清除旧副本。 | 几何对照使用预定变换。随机运动及真实反应分别由 P9、P11 覆盖。 |
-| [P9 分布式反应决策](reports/9gb/baseline.tsv) | 限定模型通过 | 四个种子的 16 条连续运行，12 条多进程路径均发生跨区成键、同一复合体迁移和解离。逐帧核对双方记录、邻域、归属和守恒。 | 局部提案及投票已覆盖点模型。一般多位点刚体图、任意规则组合仍需扩展，确定性模式另行处理。 |
-| [P10 通信、负载与分区输出](reports/9gb/exchange.tsv) | 范围内通过 | 395 个进程步、105 条集体通信汇总、79 对文件。512 个粒子由单区重新分成 128、128、127、129。检查迁移后续跑、空分区和重建。 | 初始化和重启另有全局步骤。负载均衡按边际直方图切分，轴间强相关仍可能偏斜。 |
-| [P11 科学验证及扩展性](reports/9gb/review/ensembles.tsv) | 有一项未通过 | 9 份预定方案、11 张输入表，在三种布局下逐行复核。原始判据 185/186，另有两节点强、弱扩展各 18 次。 | 平面组 27/28。[#208](https://github.com/LifeWorks/GROOVE/issues/208) 的混合平面 free_R 仍超限。独立 21/21 保留单独结论。扩展计时限于自由扩散与迁移。 |
+| [P0 串行和兼容性](reports/9gc/core.tsv) | 保留差异 | 主输入 23/23，次级 66/68 可运行。四个种子的 92 条打包续跑等同直跑，368 个输出段已复核。旧版分叉另有十个对照断点。 | 两个输入仍受阻。保留 [#80](https://github.com/LifeWorks/GROOVE/issues/80)、[#167](https://github.com/LifeWorks/GROOVE/issues/167)、[#179](https://github.com/LifeWorks/GROOVE/issues/179)、[#181](https://github.com/LifeWorks/GROOVE/issues/181)、[#183](https://github.com/LifeWorks/GROOVE/issues/183)、[#194](https://github.com/LifeWorks/GROOVE/issues/194)、[#222](https://github.com/LifeWorks/GROOVE/issues/222) 和额外标记限制。历史摘要差别见 [#172](https://github.com/LifeWorks/GROOVE/issues/172)。 |
+| [P1 可选 Rayon 构建](reports/9gc/packages.sha256) | 范围内通过 | 空 Cargo 缓存离线构建和续跑。解包后用锁定依赖重建串行、Rayon、MPI 与混合程序，四种输出一致。 | 串行根工作区不依赖注册表。可选包的重建需归档依赖及对应工具链。 |
+| [P2 共享搜索、距离和运动](reports/9gc/baseline.tsv) | 范围内通过 | 穷举核对网格，含稀疏点、等距和截断值。逆序分块核对随机数和存档，36 组确定性候选与原对照一致。 | 重试、反应选择、小规模直接搜索保留串行顺序。新搜索路径须先核对顺序。 |
+| [P3 跨线程数重现](reports/9gc/chains/chain.tsv) | 范围内通过 | 25 个模型各跑 1、2、4 线程。两模型在 1 到 64 线程间做 14 次重启，再按升序、降序连续保存，48 段中 32 段换执行方式。 | 全宽度只覆盖增长与大规模自由运动，另有空块、稀疏网格、距离相等和拒绝重试专项。 |
+| [P4 单节点扩展性](reports/9gc/threads/results.tsv) | 已实测 | 65,536 个粒子，串行和七种线程数各五个计时块。核对时间、加速比、效率、资源峰值和输出摘要。 | 仅测独立运动和搜索。结果随节点和调度变化，不外推到整条反应轨迹。 |
+| [P5 分区归属与迁移](reports/9gc/traffic.tsv) | 部分支持 | 保留确定性候选、跨区裁决、动态迁移、旧消息互通、空归属区和改进程数的重启对照。 | 确定性执行仍有全局协调。旧进程消息只覆盖已验证布局，实时归属仍需扩大。 |
+| [P6 每进程使用 Rayon](reports/9gc/hybrid/summary.tsv) | 范围内通过 | 固定四核对照 1×4、2×2、4×1，21 个重启及 7 次回到纯 MPI。双节点每进程两线程，3 个跨节点续跑。 | 分开报告含启动与输出的耗时和 P11 步内计时。扩展模型时继续验证进程绑定及每节点核数。 |
+| [P7 稀疏邻居交换](reports/9gc/idle.tsv) | 范围内通过 | 测试传输与 Open MPI 共用接口。1、2、4 进程的六种模式共 42 轮，含单向、空发送和空参与者。检查来源顺序及错误处理。 | 消息接口稀疏，底层沿用集体路由。另计长度交换和等待时间。 |
+| [P8 三维空间分解](reports/9gc/baseline.tsv) | 范围内通过 | 1–16 进程共 93 条进程帧、15 张全局快照、65 个唯一接触。穿面、棱、角，长复合体旋转及多区移动后清除旧副本。 | 几何对照使用预定变换。随机运动及真实反应分别由 P9、P11 覆盖。 |
+| [P9 分布式反应决策](reports/9gc/baseline.tsv) | 限定模型通过 | 四个种子的 16 条连续运行，12 条多进程路径均发生跨区成键、同一复合体迁移和解离。逐帧核对双方记录、邻域、归属和守恒。 | 局部提案及投票已覆盖点模型。一般多位点刚体图、任意规则组合仍需扩展，确定性模式另行处理。 |
+| [P10 通信、负载与分区输出](reports/9gc/exchange.tsv) | 范围内通过 | 395 个进程步、105 条集体通信汇总、79 对文件。512 个粒子由单区重新分成 128、128、127、129。检查迁移后续跑、空分区和重建。 | 初始化和重启另有全局步骤。负载均衡按边际直方图切分，轴间强相关仍可能偏斜。 |
+| [P11 科学验证及扩展性](reports/9gc/review/ensembles.tsv) | 有一项未通过 | 9 份预定方案、11 张输入表，在三种布局下逐行复核。原始判据 185/186，另有两节点强、弱扩展各 18 次。 | 平面组 27/28。[#208](https://github.com/LifeWorks/GROOVE/issues/208) 的混合平面 free_R 仍超限。独立 21/21 保留单独结论。扩展计时限于自由扩散与迁移。 |
 
 ## 历史验收记录
 
@@ -57,7 +59,7 @@ P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。2026-12
 | M02 | [向量、矩阵、旋转及特殊函数](tests/assembly.rs) | 🟢 待扩大验证 | 13 | [math](src/math.rs)、[angles](src/angles.rs)、[rigid](src/rigid.rs)、[pair](src/pair.rs) | 方向、投影、旋转和精度对照 | 扩大特殊函数极值及旧数学接口的对照 |
 | M03 | [复合体、连接图与循环](tests/complexes.rs) | 🟢 待扩大验证 | 6 | [complex](src/complex.rs)、[topology](src/topology.rs) | 多环、平行边、拆分和压缩后的连接 | 扩大大簇多环的反复开闭 |
 | M04 | [空间分区与邻居次序](reports/8c938223ce1d/README.md) | 🟢 待扩大验证 | 4 | [spatial](src/spatial.rs)、[serial_order](src/serial_order.rs) | 网格与穷举顺序、跨区候选核对 | 扩展非均匀分区和长复合体候选顺序 |
-| M05 | [三维运动、刚体和平移旋转](tests/serial.rs) | 🟢 待扩大验证 | 4 | [simulation](src/simulation.rs)、[rigid](src/rigid.rs)、[workers](src/workers.rs) | 带旋转和零旋转点重试各 32 组。[9gs](reports/9gs/README.md) 增加 64 线程连续重启 | 扩大不规则刚体和大步长反射 |
+| M05 | [三维运动、刚体和平移旋转](tests/serial.rs) | 🟢 待扩大验证 | 4 | [simulation](src/simulation.rs)、[rigid](src/rigid.rs)、[workers](src/workers.rs) | 带旋转和零旋转点重试各 32 组。[9gc](reports/9gc/README.md) 复核 64 线程连续重启 | 扩大不规则刚体和大步长反射 |
 | M06 | [球面坐标、距离及传播](reports/9cs/passed.txt) | 🟢 待扩大验证 | 5 | [sphere](src/sphere.rs)、[angles/rod](src/angles/rod.rs) | 近极、倾斜捕获、球面输运和释放 | 扩大大型球面簇覆盖 |
 | M07 | [盒状边界与跨度检查](reports/9cs/passed.txt) | 🟢 待扩大验证 | 13 | [rigid](src/rigid.rs)、[assembly](src/assembly.rs) | 多壁往返、上下壁成键和转动回退。[9ek](reports/9ek/README.md) 核对混合位点 6 例 | 继续检查大跨度刚体 |
 | M08 | [球面反射](tests/complexes.rs) | 🟢 待扩大验证 | 6 | [sphere](src/sphere.rs)、[assembly](src/assembly.rs) | 旋转多点刚体和多直径反射，含半径 1 时的 ±4000.25 位移 | 扩大不规则多体 |
@@ -76,11 +78,11 @@ P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。2026-12
 | O01 | [串行存档与转换](CHECKPOINT_MATRIX.md) | 🟡 部分支持 | 3 | [checkpoint](src/checkpoint.rs)、[legacy](src/legacy.rs)、[legacy_assembly](src/legacy_assembly.rs)、[export](src/export.rs) | 原生存档到 v44，[9hi](reports/9hi/README.md)、[9hm](reports/9hm/README.md) 核对重复导入及 C++ 返回。[9hn](reports/9hn/README.md)、[9hp](reports/9hp/README.md) 重放 13,664 份分区文件 | 保留 RX1、TX1 等额外标记要求。多锚点未闭合边历史需原生存档 |
 | O02 | [组分、二聚体和复合体统计](tests/bonded.rs) | 🟢 待扩大验证 | 8 | [output](src/output.rs)、[bonded](src/bonded.rs) | 快照调度、并行边、局部编号和原版逐帧读取 | 继续复核历史计数列及空系统输出 |
 | O03 | [事件、键计数和转移矩阵](tests/bond_events.rs) | 🟢 待扩大验证 | 8 | [events](src/events.rs)、[transitions](src/transitions.rs) | 同时事件、反向位点、共享载体变化及绝对调度 | 扩大稀少转移与末帧时间对照 |
-| O04 | [坐标、轨迹、结构和下游工具](DOWNSTREAM.md) | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | GUI、PDB、Octave、分段 PSF 和 2,622 份轨迹导入。[9gs](reports/9gs/README.md) 复核 368 段输出 | 扩大反应事件与旧格式下游工具的联测 |
+| O04 | [坐标、轨迹、结构和下游工具](DOWNSTREAM.md) | 🟡 部分支持 | 9 | [output](src/output.rs)、[output/system](src/output/system.rs)、[bin/nerdss-data/coordinates](src/bin/nerdss-data/coordinates.rs) | GUI、PDB、Octave、分段 PSF 和 2,622 份轨迹导入。[9gc](reports/9gc/README.md) 复核 368 段输出 | 扩大反应事件与旧格式下游工具的联测 |
 | O05 | [诊断输出和失败路径](tests/serial.rs) | 🟡 部分支持 | 12 | [cli](src/cli.rs)、[output](src/output.rs)、[events](src/events.rs) | 系统报告、强制事件和失败路径 | 保留原版无效果的详细程度选项，扩展错误输出对比 |
-| P01 | [进程分区、迁移和所有权](reports/9gs/README.md) | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs)、[distributed/space](src/distributed/space.rs)、[distributed/space/dynamics](src/distributed/space/dynamics.rs) | [9gs](reports/9gs/README.md) 复核 P7–P11。[9hn](reports/9hn/README.md)、[9hp](reports/9hp/README.md) 交错反应变速与移除各 256 段，涉及归属和历史恢复 | 一般多位点刚体与任意反应组合待扩展，保留 [#208](https://github.com/LifeWorks/GROOVE/issues/208) |
+| P01 | [进程分区、迁移和所有权](reports/9gc/README.md) | 🟡 部分支持 | 10 | [distributed](src/distributed.rs)、[distributed/local](src/distributed/local.rs)、[distributed/local/resident](src/distributed/local/resident.rs)、[distributed/space](src/distributed/space.rs)、[distributed/space/dynamics](src/distributed/space/dynamics.rs) | [9gc](reports/9gc/README.md) 复核 P7–P11。[9hn](reports/9hn/README.md)、[9hp](reports/9hp/README.md) 交错反应变速与移除各 256 段，涉及归属和历史恢复 | 一般多位点刚体与任意反应组合待扩展，保留 [#208](https://github.com/LifeWorks/GROOVE/issues/208) |
 | P02 | [直接读写旧 C++ MPI 进程消息](reports/9co/README.md) | 🟡 部分支持 | 2 | [legacy_wire](src/legacy_wire.rs)、[legacy_wire/topology](src/legacy_wire/topology.rs)、[legacy_wire/receiver](src/legacy_wire/receiver.rs)、[legacy_wire/ownership](src/legacy_wire/ownership.rs) | 离线接收合并，实时迁移 33 轮，跨区拆分和成键各 12 次，混合进程直接交换 24 次 | 限小端 LP64 和已知布局。扩大运行时归属与跨语言连续求解 |
-| P03 | [分区输出及合并](reports/9gs/README.md) | 🟡 部分支持 | 5 | [distributed/space/dynamics/output](src/distributed/space/dynamics/output.rs)、[output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs)、[bin/nerdss-data/domains](src/bin/nerdss-data/domains.rs)、[bin/nerdss-data/domains/changes](src/bin/nerdss-data/domains/changes.rs) | P10 核对分区、空归属、迁移后更换进程数及 79 对计时文件。[9ez](reports/9ez/README.md)、[9fi](reports/9fi/README.md)、[9fj](reports/9fj/README.md) 核对轨迹合并 | 继续核对旧进程格式，以及强相关分布重新分区后的负载 |
+| P03 | [分区输出及合并](reports/9gc/README.md) | 🟡 部分支持 | 5 | [distributed/space/dynamics/output](src/distributed/space/dynamics/output.rs)、[output/ranks](src/output/ranks.rs)、[bin/nerdss-data/join](src/bin/nerdss-data/join.rs)、[bin/nerdss-data/domains](src/bin/nerdss-data/domains.rs)、[bin/nerdss-data/domains/changes](src/bin/nerdss-data/domains/changes.rs) | P10 核对分区、空归属、迁移后更换进程数及 79 对计时文件。[9ez](reports/9ez/README.md)、[9fi](reports/9fi/README.md)、[9fj](reports/9fj/README.md) 核对轨迹合并 | 继续核对旧进程格式，以及强相关分布重新分区后的负载 |
 | X01 | [C++ 内部依赖与展示辅助](README.md) | ⚪ 无需复制实现 | 6 | — | 第三方 JSON 实现、宏、计时包装及终端装饰不照搬 | 功能输出仍由 O04、O05 核对 |
 
 ## 分组历史对照

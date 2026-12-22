@@ -120,6 +120,36 @@ def verify_ensembles(stage, jobs):
             "incorrect layout row count")
 
 
+def final_report(stage, jobs):
+    """Check the counts quoted in the 9gc handoff against the two saved reviews."""
+    selected = {job["job"]: receipt for sub, job, receipt, _ in jobs.values() if sub != "review"}
+    require(len(selected) == 272, "incomplete candidate")
+    attempts = set()
+    repeats = set()
+    for folder, expected in (("attempts", 41), ("absent", 1)):
+        original = {r["job"]: r for r in read(stage/folder/"receipts.tsv")}
+        links = read(stage/folder/"replacements.tsv")
+        require(len(original) == len(links) == expected, f"missing {folder} records")
+        for pair in links:
+            old, new = pair["from_job"], pair["to_job"]
+            require(old in original and old not in attempts and old not in selected
+                    and new in selected and new not in repeats, "invalid replacement pair")
+            require(original[old]["test"] == pair["test"] == selected[new]["test"]
+                    and selected[new]["exit"] == "0", "wrong replacement result")
+            attempts.add(old)
+            repeats.add(new)
+    changes = read(stage/"offset/changes.tsv")
+    require(Counter(row["test"] for row in changes) ==
+            {"competition": 1, "concurrent": 2, "crossing": 5}, "wrong release review")
+    strict = (stage/"offset/strict.txt").read_text()
+    for name in ("capture", "verify"):
+        log = (stage/"review"/(name+".log.txt")).read_text()
+        require(strict.endswith("exit=1\n") and strict in log and
+                "367 byte matches, 6 normalized matches and 3 changed tables" in log and
+                "all 80 rows on each side, with 8 coordinate corrections" in log,
+                f"missing strict comparison in {name}")
+
+
 def render(rust, name):
     stage = rust/"reports"/name
     expected = confirm_round_tables(stage)
@@ -184,11 +214,22 @@ def render(rust, name):
         "",
         "P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。"
         "2026-12-22 核对时五项均未勾选。表中结论限定于所列模型，保留所有原版差异。"
-        "详见[独立重放](reports/9gs/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。",
+        f"详见[独立重放]({urls}/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。",
         "",
         "| 阶段 | 判定 | 已验证内容 | 适用范围与缺口 |",
         "|---|---|---|---|",
     ]
+    if name == "9gc":
+        final_report(stage, jobs)
+        md[4:4] = [
+            f"冻结版本累计提交 314 次。保留 [41 次中断]({urls}/attempts/README.md)"
+            f"和 [1 次输出缺失]({urls}/absent/README.md)，完成 272 项比较。"
+            f"376 张表中 367 张逐字节匹配，6 张按预定规则匹配。"
+            f"[严格比较]({urls}/offset/strict.txt)仍退出 1，"
+            f"另 3 张表的 [8 行变化]({urls}/offset/README.md)由 "
+            "[#237](https://github.com/LifeWorks/GROOVE/issues/237) 修正前后对照复现。",
+            "",
+        ]
     table = StringIO()
     out = csv.writer(table,delimiter="\t",lineterminator="\n")
     out.writerow("priority scope test job queue exit solver driver manifest evidence raw_tables".split())

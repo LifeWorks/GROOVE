@@ -10,7 +10,7 @@ import priority_evidence
 
 RUST = Path(__file__).resolve().parents[1]
 BASE = "8159fc9"
-ROUND = "9gb"
+ROUND = "9gc"
 LABELS = {"ready": "✅ 指定范围通过", "verify": "🟢 待扩大验证", "partial": "🟡 部分支持",
           "missing": "🔴 未实现", "excluded": "⚪ 无需复制实现"}
 ADDED = {"EXEs/serial_ids.hpp": "O01", "src/io/compartment_restart.hpp": "O01"}

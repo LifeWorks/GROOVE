@@ -87,6 +87,20 @@ class ReviewIndex(TestCase):
         self.reject("review/ensembles.tsv", lambda rows: rows[0].update(protocol_sha256="0"*64),
                     "review 9cl/protocol.md")
 
+    @patch.object(feature_matrix, "ROUND", "9gc")
+    def test_9gc_replacement_accounting(self):
+        self.reject("absent/replacements.tsv", lambda rows: rows.clear(), "missing absent records")
+        self.reject("attempts/replacements.tsv",
+                    lambda rows: rows[1].update(to_job=rows[0]["to_job"]), "invalid replacement pair")
+        self.reject("attempts/replacements.tsv",
+                    lambda rows: rows[1].update(test="domain_planes"), "wrong replacement result")
+
+    @patch.object(feature_matrix, "ROUND", "9gc")
+    def test_9gc_table_review(self):
+        self.reject("offset/changes.tsv", lambda rows: rows.pop(), "wrong release review")
+        self.reject("offset/changes.tsv", lambda rows: rows[0].update(test="concurrent"),
+                    "wrong release review")
+
 
 if __name__ == "__main__":
     main()

@@ -3,7 +3,7 @@
 Start with the [feature matrix](FEATURE_MATRIX.md) and
 [checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
 known differences. The [P0–P11 index](PRIORITIES.tsv) links tests to the
-actual solver and PBS jobs. See the [review](reports/9gs/README.md)
+actual solver and PBS jobs. See the [review](reports/9gc/README.md)
 for the limits of the 64-worker, hybrid and distributed comparisons. The [execution plan](PLAN.md#current-execution-order)
 keeps the serial build dependency-free. The [Rayon adapter](rayon/README.md)
 uses a private pool. The [hybrid runner](hybrid/README.md) combines the

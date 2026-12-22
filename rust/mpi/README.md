@@ -2,7 +2,7 @@
 
 `nerdss-rs-mpi` distributes the motion of independent particles and fixed groups in reflecting boxes and spheres. It also supports the isolated planar and spherical surface models. It divides the main contact search for point pairs and rigid assemblies among the ranks. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
 
-See the [P5–P11 review](../reports/9gs/README.md) for the tested models,
+See the [P5–P11 review](../reports/9gc/README.md) for the tested models,
 remaining differences, processor placement and scaling. The
 [replay instructions](../TESTING.md#priority-evidence) cover a change in
 rank count, a cross-node restart and fixed four-core comparisons.

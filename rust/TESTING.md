@@ -5534,7 +5534,9 @@ on the same revision and retain its three receipts separately.
 
 ### Priority evidence
 
-The [P0–P11 review](reports/9gs/README.md) records the second round. The
+The [second review](reports/9gs/README.md) covers 9gb. The
+[final review](reports/9gc/README.md) covers 9gc and has its own
+[Git-only instructions](#final-candidate-replay). The
 [current index](PRIORITIES.tsv) maps each priority to the actual solver
 and driver, PBS ID, queue, exit code, source manifest and result. Run
 these lightweight checks in the full Git checkout, from its root.
@@ -5714,6 +5716,9 @@ python3 -B rust/tools/regression_command.py --check-recorded
 python3 -B rust/reports/9gu/compare.py 9gc
 ```
 
+For 9gc the last command must still report exactly three changed tables
+and exit 1. Compare the [original output](reports/9gc/offset/strict.txt)
+and run the [separate review](reports/9gc/offset/README.md).
 The twelve reference differences remain recorded as exit 1 even when
 they reproduce exactly. For any changed file, locate its expected source
 in [tables.tsv](reports/9gu/tables.tsv), then inspect the new job with
@@ -5726,6 +5731,9 @@ decision.
 The [9gc interruption record](reports/9gc/attempts/README.md) retains
 the original PBS receipts for [#246](https://github.com/LifeWorks/GROOVE/issues/246)
 and [#247](https://github.com/LifeWorks/GROOVE/issues/247).
+The [missing output](reports/9gc/absent/README.md) for 319217 was
+discovered during collection. The final replay verifies this additional
+pair (#248, 319217 to 319302) alongside the 41 interrupted attempts.
 The [mapping](reports/9gc/attempts/replacements.tsv) links each to a new
 job with the same inputs. Keep the original decisions for completed
 comparisons, including failures. Inspect the terminal state, exact log
@@ -5807,3 +5815,87 @@ Keep the object and manifest checks intact. Use a fresh allocation for
 the remaining rows after the cluster has returned to service. This
 partial recovery covers the integral routine only. For the complete
 serial executable see [historical inputs](reports/9gt/README.md).
+
+### Final candidate replay
+
+[9gc](reports/9gc/README.md) froze the solver and test drivers at
+`a83097922c79c07b24170c99dc6419d4c9f94691`. Use a full Git checkout
+of `rust-rewrite` with the later evidence commits. Run Python without
+optimization so the assertions run. These lightweight checks work even
+when the old PBS directories have been removed.
+
+```bash
+python3 -B rust/tools/feature_matrix.py --check
+python3 -B -m unittest discover -s rust/tools
+python3 -B rust/tools/regression_command.py --check-recorded
+python3 -B rust/tools/check_scheduling.py 9gc
+python3 -B rust/reports/9gu/test_compare.py
+python3 -B rust/reports/9gc/offset/release_review.py
+python3 -B rust/reports/9gc/offset/test_review.py
+python3 -B rust/reports/9gc/attempts/test_attempts.py
+python3 -B rust/reports/9hq/test_completion.py
+(cd rust/reports/9gc/review && sha256sum --quiet -c evidence.sha256)
+(cd rust/reports/9gc/archive && sha256sum --quiet -c evidence.sha256)
+```
+
+The [strict comparison](#full-table-comparison) still exits 1 on 9gc.
+`release_review.py` requires its exact output and the [three historical
+pairs](reports/9gc/offset/README.md) across the #237 fix. It checks
+the before and after files against both sets of saved digests. The
+coordinate and associated verdict changes must be the eight recorded
+rows. A successful replay preserves all 12 original nonzero exits
+and the failed interval for #208.
+
+After maintenance, use PBS for the full archives. Choose the available
+queue `Q` independently for each submission. The first repeats 319315
+with Git alone, the second repeats 319313. Leave `CAPTURE` unset.
+Both write to new directories and need no original solver runs.
+
+```bash
+qstat -Q maggard craven capybara kevlishvili zeke
+pbsnodes -av
+proof=$(git rev-parse HEAD)
+review=$(qsub -q "${Q:?select an available queue}" -v REVISION="$proof",STAGE=9gc rust/pbs/priority_checks.pbs)
+printf '%s\n' "$review"
+qstat -Q maggard craven capybara kevlishvili zeke
+pbsnodes -av
+attempts=$(qsub -q "${Q:?select an available queue}" -v REVISION="$proof",VERIFY=1 rust/pbs/interrupted.pbs)
+printf '%s\n' "$attempts"
+```
+
+Record both IDs. After both jobs finish, compare their receipts and logs
+to [319315](reports/9gc/review/verify.log.txt) and
+[319313](reports/9gc/archive/verify_attempts.log.txt).
+
+```bash
+for job in "$review" "$attempts"
+do
+    qstat -xf "$job" | grep -E 'job_state|Exit_status|resources_used.walltime'
+    tail -n 8 "target/pbs/$job/job.log"
+    test "$(tail -n 1 "target/pbs/$job/job.log")" = 'exit=0' || break
+done
+```
+
+Expect F and exit 0 for both jobs. The first log contains the original
+strict exit 1 before the final exit 0. It checks 903 files, 376 tables,
+185/186 intervals, 272 job commands and 1,360 queue observations. The
+interruption review checks 42 pairs including 319217 and 319302.
+Each job manifest refers to its own `REVISION`. Later documentation
+commits can change its file list.
+
+To repeat one of the six historical comparisons, check [input
+availability](#recovering-inputs-and-commands) and the [offset job
+manifest](reports/9gc/offset/queue.tsv). For example, to repeat 319303
+with the original executable, use the following commands after
+selecting an available queue.
+
+```bash
+driver=a83097922c79c07b24170c99dc6419d4c9f94691
+git diff --exit-code "$driver" -- rust/pbs/site_switch.pbs &&
+test -x target/pbs/316507.bcm11/cpp &&
+qsub -q "${Q:?select an available queue}" -v REVISION=ba2eccee31ee90d0bb25162891cff50b035375de,DRIVER="$driver",REFERENCE_JOB=316507.bcm11,SUITE=concurrent rust/pbs/site_switch.pbs
+```
+
+Compare the resulting `concurrent.tsv` with the
+[saved table](reports/9gc/offset/before_concurrent.tsv).
+Keep original and repeat receipts separate.
