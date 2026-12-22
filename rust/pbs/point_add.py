@@ -22,8 +22,9 @@ if os.getenv("POINT_SEED"):
     seeds = (selected,)
 isolated = bool(os.getenv("POINT_CASE") or os.getenv("POINT_ORDER"))
 moderate = os.getenv("PLANE_RATES") == "moderate"
+parallel_table = bool(os.getenv("GROOVE_SURV_DIR"))
 if os.getenv("PLANE_RATES"):
-    assert moderate and isolated and constraint=="flat"
+    assert moderate and (isolated or parallel_table) and constraint=="flat"
 if isolated:
     case = os.environ["POINT_CASE"]
     order = os.environ["POINT_ORDER"]
@@ -51,7 +52,7 @@ def run(case, seed, order):
             # Building the reference plane integral tables can take minutes.
             timeout=45
             if constraint=="flat" and command[0]==reference:
-                timeout=3600 if isolated and not moderate else 720
+                timeout=3600 if (isolated or parallel_table) and not moderate else 720
             subprocess.run(command,cwd=where,stdout=log,stderr=log,check=True,timeout=timeout)
     invoke("cpp",[reference,"-f","model.inp",*start])
     parent = 3 if dynamic else 1
