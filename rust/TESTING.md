@@ -4839,3 +4839,28 @@ Archive checks use the original job IDs. For new runs compare [motion
 and output](reports/9fj/README.md), [near-wall statistics](reports/9fk/README.md)
 and [population changes](reports/9fl/README.md) using the new job logs
 and tables. Keep the 9fd result in #208 when comparing shared drivers.
+
+### Spherical point additions
+
+Choose `Q` per job as in [the spherical point controls](#distributed-spherical-points).
+The two serial exchanges use the existing 311745 sphere reference.
+Use the solver revision for the two regular checks and the driver
+revisions for the expanded suites.
+
+```bash
+rev=d849d1b034cc2ccc4848e44c104b647daf1afba4
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/functional.pbs
+rev=5c6cabb4521d6b6b270acf0ae75b1ab9990d6901
+qsub -q "$Q" -v REVISION="$rev",CONTINUATION=2,SPHERE=1 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",CONTINUATION=2 rust/pbs/domain_coupled.pbs
+rev=00a83c01e0a96d08c0458f0aa78510a39983dba4
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SPHERE=1,SUITE=point_add rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SPHERE=1,SUITE=dynamic_add rust/pbs/site_switch.pbs
+python3 -B rust/reports/9fm/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fm rust/pbs/archive_checks.pbs
+```
+
+The last command checks the original files. For new job IDs compare
+the new tables to [9fm](reports/9fm/README.md). Include both the
+MT19937 cursor and the words when checking native states.

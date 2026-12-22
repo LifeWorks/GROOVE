@@ -268,8 +268,10 @@ inside a reflecting sphere. [9fk](reports/9fk/README.md) passed 20
 near-wall intervals on 16,384 paired seeds with independent replay.
 [9fl](reports/9fl/README.md) checks creation and removal over 408
 segments, including 5,467 remote encounter histories with offspring.
-Next extend I05 multi-batch point additions and rate edits to spherical
-restarts. Check serial, legacy and distributed continuation separately.
+[9fm](reports/9fm/README.md) covers I05 spherical point additions,
+including 128 prefixes, 448 generator state comparisons (#211) and
+288 spatial segments. Next check planar and mixed point edits on
+both serial and distributed paths, followed by axial additions.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

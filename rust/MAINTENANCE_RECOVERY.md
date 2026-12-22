@@ -70,13 +70,13 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 21:36 CST，`rust-rewrite`，9fl 复核版本 cd99f4f4aa156a82f47f77c9b2a1b3c05e983060，求解器 1bac506dfe41bb17f1cffee820580400d083d027 |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 21:54 CST，`rust-rewrite`，9fm 复核版本 baf8a2515a36115aaa469d30a4cac40a9b372b4b，求解器 1a50cacb758b9067127b24f437f3a1c6c7af47cd |
 | 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
 | 已完成任务及仍有差异的测试 | 9cv 后的进度见下方索引。9fd 的 #208 保留 27/28，另有独立统计 9ff。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317949、317950 和 317954 完成 [9fl](reports/9fl/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 318021–318024 为纯平面逐种子作业。318026、318027 为分区复跑。318029–318031 验证 #212。317963–317966、317968 和 317969 完成 [9fm](reports/9fm/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 12 月 21 日 21:25 CST 核对备份 edfbfefa3636e70c8f9f3f66cd945a3974400c8e，GitHub 50962890424 成功。后续提交需再次推送。 |
-| 维护后第一项任务及可直接重跑的命令 | 继续 I05 球内点分批追加与多次变速，见 [9fl 恢复点](STATUS.md#9fl-恢复点)。已有对照可运行 `python3 -B rust/reports/9fl/check.py`。 |
+| 远端分支是否已核对、备份时间 | 12 月 21 日 21:36 CST 核对备份 bf981dad194ad6192f55e9c963b919cd0f11f736，GitHub 50964648557 成功。后续提交需再次推送。 |
+| 维护后第一项任务及可直接重跑的命令 | 复核 #212、#213 的复跑和 318021–318024，再做轴向追加，见 [9fm 恢复点](STATUS.md#9fm-恢复点)。已有对照可运行 `python3 -B rust/reports/9fm/check.py`。 |
 
 ## 9cv 之后的进度索引
 
@@ -102,6 +102,7 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 - 保留 #164、#167、#179、#181、#183、#185、#187、#191、#194 等参考差异。
 - [9fg](reports/9fg/README.md)、[9fh](reports/9fh/README.md) 和 [9fi](reports/9fi/README.md) 覆盖轴向点、换轨、统计和输出。#209、#210 均已修正。
 - [9fj](reports/9fj/README.md)、[9fk](reports/9fk/README.md) 和 [9fl](reports/9fl/README.md) 覆盖球内运动、输出、近壁统计和动态粒子。317935、317936 未触发重试，317941、317942 增加低速率组后达到覆盖要求。
+- [9fm](reports/9fm/README.md) 覆盖球形容器重启追加，#211 修正复核脚本。
 
 ## 维护前操作清单
 

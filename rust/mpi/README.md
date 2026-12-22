@@ -496,6 +496,9 @@ conflicts. The owners check simultaneous proposals and prior particles,
 including bound sites. Later births may leave gaps between batches. The
 new owner receives the final position, and new observation labels start
 at zero. A larger interaction range also changes the halo.
+In a [spherical container](../reports/9fm/README.md), every trial is
+inside the sphere before conflict resolution. A rejected proposal
+continues with the next draws for that ID.
 
 Each scheduled checkpoint and final frame writes shards, including
 empty partitions. For fixed populations, stateless models retain NRDS

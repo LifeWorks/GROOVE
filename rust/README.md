@@ -90,11 +90,11 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--check` | Compile the supported model and exit before initializing particles or creating output. |
 | `-s`, `--seed` | Unsigned 32-bit seed. Fresh runs default to 1. Zero selects the GSL MT19937 convention. |
 | `-c`, `--coordinate` | Supply centered COM positions for a fresh run. |
-| `--serial-neighbors` | Restrict point and rigid assembly candidates to neighboring serial cells for comparisons. This can omit reachable contacts. |
+| `--serial-neighbors` | Restrict point and rigid assembly candidates to neighboring serial cells for comparisons. This can omit reachable contacts. Also reproduce the projected mixed-pair sweep described below. |
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported bulk points and fixed rigid assemblies. A finite implicit surface accepts one rod type per file and repeated files in chronological order. Validate with `--check`. |
+| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported centered points and fixed rigid assemblies. A finite implicit surface accepts one rod type per file and repeated files in chronological order. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
@@ -126,7 +126,7 @@ For a supported C++ parent, `--import-cpp restart.dat --cpp-rng rng_state`
 can precede the same edits. The parent must qualify for serial exchange.
 Once a contact switch is active, preserve the native checkpoint.
 
-An addition can introduce new bulk point types and contact rules involving
+An addition can introduce new centered point types and contact rules involving
 a new type. Put the template beside the file that adds it. Existing
 transition tables keep their clocks. A newly recorded type starts at
 the addition step. The parent transition output interval continues unless
@@ -886,7 +886,16 @@ the cluster flag but omits the neighbor policy.
 
 ## Add bulk point species on restart
 
-For uncoupled single-site bulk point pairs in a reflecting box, put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
+For a planar or mixed model, added lower-face points start at
+`z = -Lz/2` on every trial. For each mixed reaction specify one
+planar and one soluble partner. A soluble partner can join an
+existing surface point after a third point has recorded it as a
+candidate. During the subsequent retry sweep `--serial-neighbors`
+uses the projected distance from a mobile planar point to that
+newly bound partner, matching [#212](https://github.com/LifeWorks/GROOVE/issues/212).
+Ordinary runs keep the full three-dimensional distance.
+
+For uncoupled single-site bulk point pairs in a reflecting box or [sphere](reports/9fm/README.md), put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
 
 Repeat `-a` in chronological order, including earlier changes. A native checkpoint can start at the original model or a saved prefix. No species is added twice. Existing coordinates, IDs, links and pending contacts survive. New particles draw from the resumed Rust stream. The serial bridge also accepts a matching C++ parent with fewer types and its paired RNG file. See [9br](reports/9br/README.md) for the comparison and limitations. The `--serial-add` placement diagnostic applies to surface additions only.
 
