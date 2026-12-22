@@ -139,21 +139,21 @@ rate=2e6
     (folder/'layouts').write_text(''.join(' '.join(map(str,row)).rstrip()+'\n' for row in layouts))
 
 
-def update(seed,t,old,frame,case,rateset,history,total):
+def update(seed,t,old,frame,case,rateset,history,total,source=parent):
     on,off=rates(rateset,case)
     switching=case in switches
     pairs=old[0][3] is not None
     state=old[0][1]
     if case=='dynamic':
-        birth,death=population[rateset if parent else '']
+        birth,death=population[rateset if source else '']
         created=len(frame.keys()-old.keys())
-        eligible=pairs==(parent!='free')
+        eligible=pairs==(source!='free')
         assert created==int(eligible and next(stream(seed,t,0,6))<-math.expm1(-birth*1e-7))
         removed={i for i in old if i>=2 and next(stream(seed,t,i,5))<-math.expm1(-death*1e-7)}
         assert removed==old.keys()-frame.keys()
         total['births']+=created
         total['deaths']+=len(removed)
-        if created and parent:
+        if created and source:
             child,=frame.keys()-old.keys()
             assert frame[child][0]==2 and frame[child][3] is None
             assert math.isclose(math.dist(frame[child][2],old[0][2]),1.75,abs_tol=1e-12)
@@ -259,7 +259,7 @@ def decode(path,t,n,frame,limit,case,seed,history,total,ids,active,prior):
 keys='bonds breaks switches births deaths shards history weighted sourced previous retired error'.split()
 
 
-def inspect(root,reader,case,seed,layout,traces,ids):
+def inspect(root,reader,case,seed,layout,traces,ids,source_kind=parent):
     label,_,n,_,source,first,last,_,edits=layout
     path=root/label
     data,digest=frames(path,reader,n,first,last)
@@ -284,9 +284,12 @@ def inspect(root,reader,case,seed,layout,traces,ids):
         mode='counts' if name=='copy_numbers' else 'observables'
         return subprocess.check_output([reader,mode,
                                        *(path/f'DATA/{name}_time_{r}.dat' for r in range(n))])
-    counts=merge('copy_numbers')
-    obs=merge('observables')
-    changes=subprocess.check_output([reader,'changes','--ranks',str(n),path])
+    if reader is None:
+        counts,obs,changes=[(path/(name+'.dat')).read_bytes() for name in ('counts','observables','changes')]
+    else:
+        counts=merge('copy_numbers')
+        obs=merge('observables')
+        changes=subprocess.check_output([reader,'changes','--ranks',str(n),path])
     rows=tables(counts.decode())
     observations=[['Time (s)','net']]
     events=[]
@@ -295,7 +298,7 @@ def inspect(root,reader,case,seed,layout,traces,ids):
         assert frame[0][0]==0 and frame[1][:2]==(1,0)
         assert frame[1][3]==(0 if frame[0][3]==1 else None)
         if t>first:
-            history=update(seed,t,previous,frame,case,selected,history,total)
+            history=update(seed,t,previous,frame,case,selected,history,total,source_kind)
             created=frame.keys()-previous.keys()
             assert created==set(range(limit,limit+len(created)))
             limit+=len(created)
@@ -322,8 +325,9 @@ def inspect(root,reader,case,seed,layout,traces,ids):
         previous=frame
     assert observations==tables(obs.decode())
     assert events==changes.decode().splitlines()
-    for name,raw in [('counts.dat',counts),('observables.dat',obs),('changes.dat',changes)]:
-        (path/name).write_bytes(raw)
+    if reader is not None:
+        for name,raw in [('counts.dat',counts),('observables.dat',obs),('changes.dat',changes)]:
+            (path/name).write_bytes(raw)
     traces[label]=trace
     return [case,seed,label,n,first,last,*(total[k] for k in keys),digest,sha(counts),sha(obs),sha(changes)]
 

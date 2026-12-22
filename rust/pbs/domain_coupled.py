@@ -142,8 +142,11 @@ def decode(base, step, n, records, expected):
 
 
 def frames(folder, reader, n, first, last):
-    raw = subprocess.check_output([reader, 'domains', '--ranks', str(n), folder])
-    (folder/'merged.tsv').write_bytes(raw)
+    if reader is None:
+        raw = (folder/'merged.tsv').read_bytes()
+    else:
+        raw = subprocess.check_output([reader, 'domains', '--ranks', str(n), folder])
+        (folder/'merged.tsv').write_bytes(raw)
     result = {t: {} for t in range(first, last+1)}
     for r in csv.DictReader(raw.decode().splitlines(), delimiter='\t'):
         i, t = int(r['id']), int(r['step'])
