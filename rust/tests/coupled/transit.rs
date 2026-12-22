@@ -134,3 +134,130 @@ fn transit_requires_matching_positions_and_retains_the_selected_site() {
     fs::write(&b, fs::read_to_string(&b).unwrap().replace("y 2", "y 3")).unwrap();
     assert!(Model::load(tmp.input()).is_err());
 }
+
+#[test]
+fn transmission_rates_change_without_moving_the_existing_population() {
+    for sites in ["x 0 0 0", "x 2 0 0\ny -2 0 0"] {
+        let tmp = model(sites);
+        let edit = |file: &str, k: &str| {
+            let p = tmp.0.join(file);
+            fs::write(&p, format!("start reactions\n    A(x) + compartment() <-> B(x) + compartment()\n    onRate3Dka = {k}\n    offRatekb = {k}\nend reactions\n")).unwrap();
+            p
+        };
+        let close = edit("close", "0");
+        let open = edit("open", "1e7");
+        let initial = Model::load(tmp.input()).unwrap();
+        let stopped = Model::load_with_add(tmp.input(), &close).unwrap();
+        let active = Model::load_with_additions(tmp.input(), &[&close, &open]).unwrap();
+        let mut changed = false;
+        for seed in [1, 17, 123, 832] {
+            let first = tmp.0.join(format!("parent-{seed}"));
+            let middle = tmp.0.join(format!("stop-{seed}"));
+            let mut full =
+                Simulation::with_coordinates(&initial, seed, Path::new(BASE).join("initial.txt"))
+                    .unwrap();
+            full.run_to_with_cpp(1, &first).unwrap();
+            let mut off = Simulation::restore(&stopped, first.join("restart.rsdat")).unwrap();
+            let fixed = check_sides(&off);
+            assert_eq!(fixed, check_sides(&full));
+            off.run_to_with_cpp(1, &middle).unwrap();
+            let text = fs::read_to_string(middle.join("restart.dat")).unwrap();
+            assert!(text.split_once(" TX1 ").unwrap().1.contains(" BR1 "));
+            let mut direct = Simulation::restore(&active, first.join("restart.rsdat")).unwrap();
+            let mut staged = Simulation::restore(&active, middle.join("restart.rsdat")).unwrap();
+            let mut serial = Simulation::import_cpp_with_rng(
+                &active,
+                middle.join("restart.dat"),
+                middle.join("rng_state"),
+            )
+            .unwrap();
+            for _ in 1..10 {
+                full.step().unwrap();
+                off.step().unwrap();
+                direct.step().unwrap();
+                staged.step().unwrap();
+                serial.step().unwrap();
+                assert_eq!(check_sides(&off), fixed);
+                changed |= check_sides(&full) != fixed;
+                assert_eq!(check_sides(&direct), check_sides(&serial));
+                assert!(direct.snapshot() == staged.snapshot());
+                assert!(full
+                    .snapshot()
+                    .split_whitespace()
+                    .skip(4)
+                    .eq(direct.snapshot().split_whitespace().skip(4)));
+                assert_eq!(
+                    direct.snapshot().lines().nth(2),
+                    serial.snapshot().lines().nth(2)
+                );
+            }
+        }
+        assert!(changed);
+        let rates = fs::read_to_string(&open).unwrap();
+        for wrong in [
+            rates.replace("(x)", "(y)"),
+            rates
+                .replace("onRate3Dka", "onRate3DMacro")
+                .replace("offRatekb", "offRateMacro"),
+            rates.replace("end reactions", "    sigma = 2\nend reactions"),
+        ] {
+            fs::write(&open, wrong).unwrap();
+            assert!(Model::load_with_add(tmp.input(), &open).is_err());
+        }
+    }
+}
+
+#[test]
+fn a_pending_compartment_contact_keeps_the_pre_edit_rates() {
+    let tmp = line_edit_case(
+        "tests/fixtures/compartment",
+        "pair1_held",
+        "../sample_inputs/compartment/clath_compartment.inp",
+        &["clat.mol", "clatComp.mol"],
+    );
+    let inside = fs::read_to_string(tmp.0.join("clatComp.mol")).unwrap();
+    fs::write(tmp.0.join("inr.mol"), inside.replace("clatComp", "inr")).unwrap();
+    let text = fs::read_to_string(tmp.input())
+        .unwrap()
+        .replace("10000000", "1");
+    fs::write(tmp.input(), &text).unwrap();
+    let mut rows = String::from("start reactions\n");
+    for line in text
+        .lines()
+        .map(str::trim)
+        .filter(|s| s.contains("<->") && s.starts_with("inr(cd"))
+    {
+        rows.push_str(&format!(
+            "    {line}\n    onRate3Dka = 1e7\n    offRatekb = 0\n"
+        ));
+    }
+    rows.push_str("end reactions\n");
+    let path = tmp.0.join("fast");
+    fs::write(&path, rows).unwrap();
+    let initial = Model::load(tmp.input()).unwrap();
+    let fast = Model::load_with_add(tmp.input(), path).unwrap();
+    let before = tmp.0.join("before");
+    let now = tmp.0.join("now");
+    let mut start = Simulation::with_coordinates(&initial, 123, tmp.0.join("coords")).unwrap();
+    start.run_to_with_cpp(1, &before).unwrap();
+    assert_eq!(start.links().count(), 0);
+    let mut direct = Simulation::restore(&fast, before.join("restart.rsdat")).unwrap();
+    assert!(direct.snapshot().starts_with("NERDSS-RS 46 "));
+    direct.run_to_with_cpp(1, &now).unwrap();
+    let mut native = Simulation::restore(&fast, now.join("restart.rsdat")).unwrap();
+    let mut serial =
+        Simulation::import_cpp_with_rng(&fast, now.join("restart.dat"), now.join("rng_state"))
+            .unwrap();
+    for _ in 1..10 {
+        direct.step().unwrap();
+        native.step().unwrap();
+        serial.step().unwrap();
+        assert!(native.snapshot().starts_with("NERDSS-RS 17 "));
+        assert!(native.snapshot() == direct.snapshot());
+        assert!(native.links().eq(serial.links()));
+        assert_eq!(
+            native.snapshot().lines().nth(2),
+            serial.snapshot().lines().nth(2)
+        );
+    }
+}

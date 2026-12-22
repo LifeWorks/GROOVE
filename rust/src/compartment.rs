@@ -116,6 +116,22 @@ impl Boundary {
 }
 
 impl Compartment {
+    /// Keep the boundary geometry while rebuilding both transfer kernels
+    /// from the edited rows and recovering the transfer's declaration order.
+    pub(crate) fn recompile(
+        &self,
+        rows: &mut Vec<Reaction>,
+        templates: &[Template],
+        dt: f64,
+    ) -> Result<Self> {
+        Boundary {
+            radius: self.radius,
+            diffusion: self.diffusion,
+            density: self.density,
+        }
+        .compile(rows, templates, dt)
+    }
+
     pub fn accepts(&self, kind: usize, center: Vec3) -> bool {
         let r = length(center);
         match kind {

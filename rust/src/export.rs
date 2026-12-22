@@ -289,7 +289,6 @@ impl Simulation<'_> {
                 }
                 write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
             }
-            self.write_rate_source(out)?;
             if let Some(c) = &m.compartment {
                 let site = &m.templates[0].sites[c.site].name;
                 write!(
@@ -298,6 +297,7 @@ impl Simulation<'_> {
                     c.diffusion, c.density, c.contact, c.contact
                 )?;
             }
+            self.write_rate_source(out)?;
             writeln!(out)?;
             m.rules.pair.as_ref().map_or_else(
                 || if m.rules.changes.is_empty() { 40. } else { 0. },

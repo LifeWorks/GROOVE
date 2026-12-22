@@ -958,6 +958,7 @@ impl Model {
 
     fn change_body_rates(self, rows: &mut [Reaction], extra: Document, raw: &str) -> Result<Self> {
         Self::replace_rates(rows, extra.reactions)?;
+        let mut compartment = None;
         let (rules, assembly, implicit) = if self.implicit.is_some() {
             let surface = crate::implicit::Surface::compile(
                 &self.templates,
@@ -977,7 +978,11 @@ impl Model {
             )?;
             (Rules::default(), Some(compiled), None)
         } else {
-            let (rules, assembly) = self.updated_bulk_bodies(rows)?;
+            let mut products = Self::merged_body_rows(rows);
+            if let Some(c) = &self.compartment {
+                compartment = Some(c.recompile(&mut products, &self.templates, self.dt)?);
+            }
+            let (rules, assembly) = self.updated_bulk_bodies(products)?;
             (rules, Some(assembly), None)
         };
         let mut bytes = b"nerdss-body-rates-v1".to_vec();
@@ -988,6 +993,7 @@ impl Model {
         let transition_write = self.transition_write;
         let mut model = Self::extended(self, n, templates, rules, assembly, checksum(&bytes));
         model.implicit = implicit;
+        model.compartment = compartment;
         model.transition_write = transition_write;
         if extra.parameters.is_empty() {
             Ok(model)
@@ -1008,14 +1014,13 @@ impl Model {
 
     fn updated_bulk_bodies(
         &self,
-        rows: &[Reaction],
+        mut products: Vec<Reaction>,
     ) -> Result<(Rules, crate::site_rules::Assembly)> {
         let prior = self.assembly.as_ref().unwrap();
         let volume = match self.radius {
             Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
             None => self.size.iter().product(),
         };
-        let mut products = Self::merged_body_rows(rows);
         let mut labels = BTreeMap::new();
         let rules = if self.bulk_population()
             && self.templates[0].sites.iter().all(|s| s.states.is_empty())
@@ -1035,7 +1040,7 @@ impl Model {
             prior.separation,
             prior.max_move,
             labels,
-            false,
+            self.compartment.is_some(),
         )?;
         Ok((rules, assembly))
     }
@@ -1993,11 +1998,10 @@ impl Model {
                 .assembly
                 .as_ref()
                 .is_some_and(|a| !a.local && a.reservoir.is_none())
-            && self.compartment.is_none()
             && (!self.changing_assembly() || self.bulk_population())
     }
     pub(crate) fn fixed_bulk_assembly(&self) -> bool {
-        self.editable_bulk_assembly() && !self.bulk_population()
+        self.editable_bulk_assembly() && self.compartment.is_none() && !self.bulk_population()
     }
     pub(crate) fn changing_assembly(&self) -> bool {
         self.multi_anchor() || self.bulk_population() || self.two_sources()

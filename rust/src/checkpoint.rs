@@ -379,6 +379,9 @@ impl<'a> Simulation<'a> {
             } else if self.sites.prior_rates.is_some() && !self.model.bulk_population() {
                 if self.model.rod_assembly() {
                     40
+                } else if self.model.compartment.is_some() {
+                    // v46 carries the encounter source in a v17 assembly.
+                    46
                 } else {
                     39
                 }
@@ -619,11 +622,13 @@ impl<'a> Simulation<'a> {
                     "NERDSS-RS 5"
                         | "NERDSS-RS 6"
                         | "NERDSS-RS 7"
+                        | "NERDSS-RS 17"
                         | "NERDSS-RS 18"
                         | "NERDSS-RS 24"
                         | "NERDSS-RS 39"
                         | "NERDSS-RS 44"
                         | "NERDSS-RS 45"
+                        | "NERDSS-RS 46"
                 ))
         {
             if let Some(parent) = &model.before_add {
@@ -653,7 +658,7 @@ impl<'a> Simulation<'a> {
         let rigid_layout;
         let version = if assembly_counts {
             let layout = tokens.get::<u8>()?;
-            if !matches!(layout, 5..=7 | 15 | 17 | 18 | 20 | 23 | 24 | 39 | 45) {
+            if !matches!(layout, 5..=7 | 15 | 17 | 18 | 20 | 23 | 24 | 39 | 45 | 46) {
                 return Err("unsupported observed assembly layout".into());
             }
             rigid_layout = format!("NERDSS-RS {layout}");
@@ -678,12 +683,15 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
-        let pending_body_rates =
-            matches!(version, "NERDSS-RS 39" | "NERDSS-RS 40" | "NERDSS-RS 45");
+        let pending_body_rates = matches!(
+            version,
+            "NERDSS-RS 39" | "NERDSS-RS 40" | "NERDSS-RS 45" | "NERDSS-RS 46"
+        );
         let version = if pending_body_rates {
             if model.body_rate_sources().next().is_none()
                 || (version == "NERDSS-RS 40") != model.rod_assembly()
                 || (version == "NERDSS-RS 45") != model.bulk_population()
+                || (version == "NERDSS-RS 46") != model.compartment.is_some()
             {
                 return Err("missing or incompatible rigid rate updates".into());
             }
@@ -693,6 +701,8 @@ impl<'a> Simulation<'a> {
                 } else {
                     "NERDSS-RS 10"
                 }
+            } else if model.compartment.is_some() {
+                "NERDSS-RS 17"
             } else if model.bulk_population() {
                 if model.rules.body_sink.is_some() {
                     "NERDSS-RS 24"
