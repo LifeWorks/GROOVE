@@ -131,6 +131,7 @@ def run(state, guard, order, mode, switch=None,scheme=""):
         (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]==(d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]
         for i in range(1,11)))]
     if switch:
+        site,rate=switch
         if mode=="catalytic" and rate=="0":
             def interfaces(step):
                 text=(d/f"RESTARTS/restart{step}.dat").read_text()
