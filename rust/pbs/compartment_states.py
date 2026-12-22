@@ -10,8 +10,9 @@ templates=Path("sample_inputs/compartment")
 src=templates/"clath_compartment.inp"
 switches=os.environ["SUITE"]=="compartment_switch"
 layout=os.getenv("COMPARTMENT_LAYOUT","first")
-assert layout in ("first","only","middle","last","after_switch")
-assert layout!="after_switch" or switches
+reordered=("switch_first","switch_after_transfer","switch_middle","switch_pair")
+assert layout in ("first","only","middle","last","after_switch",*reordered)
+assert layout not in ("after_switch",*reordered) or switches
 
 
 def prepare(d,direction,case,gap):
@@ -48,6 +49,20 @@ def prepare(d,direction,case,gap):
         change=f"{destination}(td1~U) -> {destination}(td1~P)\n    rate = 1e10\n"
         if layout=="after_switch":
             model=header+"start reactions"+products+change+transfer+"end reactions"
+        elif layout in reordered:
+            change="\n"+change
+            if layout=="switch_first":
+                rows=change+transfer+products
+            elif layout=="switch_after_transfer":
+                rows=transfer+change+products
+            else:
+                first=products.index("    inr(cd3) + inr(cd3)")
+                last=products.index("    inr(cd1) + inr(cd3)")
+                rows=products[:first]+change+products[first:last]+transfer+products[last:]
+                if layout=="switch_pair":
+                    rows=rows.replace("    inr(ref) + inr(ref)",
+                        f"\n{destination}(td2~B) -> {destination}(td2~A)\n    rate = 1e10\n    inr(ref) + inr(ref)")
+            model=header+"start reactions"+rows+"\nend reactions"
         else:
             model=model.replace("end reactions",change+"end reactions")
     (d/"model.inp").write_text(model+"\n")
@@ -97,7 +112,7 @@ def run(direction,case,gap,seed):
         live=dest if arrived else origin
         assert xyz[i][0].split()[0]==live
         assert row[f"{live}(td1~P)"]==int((switches and i>cross) if arrived else case=="alternate")
-        assert row[f"{live}(td2~A)"]==int(not arrived and case=="alternate")
+        assert row[f"{live}(td2~A)"]==int((layout=="switch_pair" and i>cross) if arrived else case=="alternate")
     split=exchange(d,seed,("-c","coords"),step=3)
     return ["ok",cross,states(cc),states(rs),difference(cc,rs),difference(poses,xyz),rng,
             *split,origin,dest]
