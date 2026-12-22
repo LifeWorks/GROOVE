@@ -8,6 +8,8 @@ from site_switch import cpp, rust, root
 
 fixtures = Path("rust/tests/fixtures")
 dynamic = os.getenv("SUITE") == "dynamic_add"
+sphere = os.getenv("SPHERE") == "1"
+reference = root/"sphere" if sphere else cpp
 
 
 def run(case, seed, order):
@@ -26,6 +28,10 @@ def run(case, seed, order):
             shutil.copy(fixtures/"pair"/name,folder)
         base=(fixtures/f"rate_restart/pair-{case}.inp").read_text().replace("939.993","32")
         shutil.copy(fixtures/f"rate_restart/pair-{case}.add",folder/"rates.inp")
+    if sphere:
+        box = "waterBox = [1612,1612,1612]" if dynamic else "WaterBox = [32,32,32]"
+        assert box in base
+        base=base.replace(box,f"isSphere = true\n    sphereR = {806 if dynamic else 16}")
     for kind in ("C","D"):
         (folder/f"{kind}.mol").write_text((folder/"R.mol").read_text().replace("Name    = R",f"Name    = {kind}"))
     (folder/"model.inp").write_text(base)
@@ -35,26 +41,43 @@ def run(case, seed, order):
     changes=["rates.inp","extra.inp"]
     if order=="add-first":
         changes.reverse()
+    if sphere:
+        (folder/"c.inp").write_text("start molecules\nC : 12\nend molecules\n")
+        (folder/"d.inp").write_text("start molecules\nD : 12\nend molecules\nstart reactions"+extra)
+        (folder/"cd.inp").write_text("start reactions\nC(r) + D(r) <-> C(r!1).D(r!1)\n"
+                                     "onRate3Dka = 1e6\noffRatekb = 0\nend reactions\n")
+        idx=changes.index("extra.inp")
+        changes[idx:idx+1]=["c.inp","d.inp"]
+        changes.append("cd.inp")
     args=[rust,"-f","model.inp","--serial-neighbors"]
     start=["-s",str(seed),"-c","contact.txt"]
     def invoke(name, command, where=folder):
         with (where/(name+".log")).open("w") as log:
             subprocess.run(command,cwd=where,stdout=log,stderr=log,check=True,timeout=45)
-    invoke("cpp",[cpp,"-f","model.inp",*start])
+    invoke("cpp",[reference,"-f","model.inp",*start])
     parent = 3 if dynamic else 1
     split = parent + 2
     invoke("original",[*args,*start,"--until",str(parent),"--out","original"])
-    args += ["-a",changes[0],"-a",changes[1]]
     native=["-r","original/restart.rsdat"]
+    prior=native
+    for i,edit in enumerate(changes):
+        args+=["-a",edit]
+        if sphere:
+            name=f"edit{i}"
+            invoke(name,[*args,*prior,"--until",str(parent),"--out",name])
+            prior=["-r",f"{name}/restart.rsdat"]
     invoke("rs",[*args,*native,"--out","rs"])
     invoke("from_cpp",[*args,"--import-cpp",f"RESTARTS/restart{parent}.dat","--cpp-rng",f"RESTARTS/rng_state{parent}","--out","from_cpp"])
     invoke("split",[*args,*native,"--until",str(split),"--export-cpp","--out","split"])
     invoke("resume",[*args,"-r","split/restart.rsdat","--out","resume"])
+    if sphere:
+        invoke("staged",[*args,*prior,"--out","staged"])
+        assert (folder/"rs/restart.rsdat").read_bytes()==(folder/"staged/restart.rsdat").read_bytes()
     back=folder/"back"
     back.mkdir()
     for name in ("restart.dat","rng_state"):
         shutil.copy(folder/"split"/name,back)
-    invoke("return",[cpp,"-r","restart.dat","-s",str(seed)],back)
+    invoke("return",[reference,"-r","restart.dat","-s",str(seed)],back)
     def counts(d):
         with (folder/d/"copy_numbers_time.dat").open() as f:
             header,*rows=csv.reader(f)

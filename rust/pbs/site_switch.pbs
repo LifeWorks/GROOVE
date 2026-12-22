@@ -130,6 +130,13 @@ case "${SUITE:-sites}" in
         sample_inputs/compartment/clath_compartment.inp);;
     *) exit 2;;
 esac
+if [[ ${SPHERE:-0} == 1 && $driver == point_add ]]; then
+    sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
+    grep -qx 'exit=0' "$sphere/job.log"
+    cp "$sphere/nerdss" "$run/sphere"
+    sha256sum "$run/sphere"
+    echo "Spherical $SUITE from $sphere"
+fi
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} "${inputs[@]}" rust/pbs/site_switch.{pbs,py} |
     tar -xf - -C "$run/source"
 cd "$run/source"
