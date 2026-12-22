@@ -36,6 +36,17 @@ case ${ROTATE:-none} in
         ;;
     *) exit 2 ;;
 esac
+case ${PLANES:-none} in
+    none) ;;
+    flat|combined)
+        [[ ${ROTATE:-none} == none ]]
+        checker=rust/pbs/domain_planes.py
+        scripts+=("$checker" rust/pbs/domain_rotation.py)
+        export PLANES
+        echo "Planes $PLANES"
+        ;;
+    *) exit 2 ;;
+esac
 git archive "$driver" "${scripts[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
@@ -46,6 +57,8 @@ bin="$CARGO_TARGET_DIR/debug/nerdss-rs"
 launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
 base="$PWD/rust/tests/fixtures/pair"
 python3 -B "$checker" prepare "$run" "$base"
+coords="$base/distributed_many.txt"
+if [[ ${PLANES:-none} != none ]]; then coords="$base/distributed_$PLANES.txt"; fi
 while read -r variant; do
     while read -r seed; do
         parent="$run/$variant/$seed"
@@ -57,7 +70,7 @@ while read -r variant; do
             export RAYON_NUM_THREADS="$threads"
             opts=(--distributed "$grid" -f "$input" --until "$end" --out "$parent/$label")
             if [[ $source == '-' ]]; then
-                opts+=(-s "$seed" -c "$base/distributed_many.txt")
+                opts+=(-s "$seed" -c "$coords")
             else
                 opts+=(-r "$parent/$source/restart-$start/manifest")
             fi

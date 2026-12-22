@@ -101,7 +101,7 @@ def first_votes(initial, seed, radii):
     return proposals, bonds
 
 
-def shard(root, step, seed, ranks, owners, positions, bonds, radii):
+def shard(root, step, seed, ranks, owners, positions, bonds, radii, cutoffs):
     folder = root/f'restart-{step}'
     lines = (folder/'manifest').read_text().splitlines()
     tag, fingerprint, *spec = lines[0].split()
@@ -136,7 +136,7 @@ def shard(root, step, seed, ranks, owners, positions, bonds, radii):
                 b, distance, weight = get('Qdd')
                 assert a < b < 8 and (a, b) not in history
                 radius = radii[key(a, b)]
-                assert radius <= distance < radius+1.5*math.sqrt(6)*4
+                assert radius <= distance < cutoffs[key(a, b)]
                 assert math.isfinite(weight) and weight > 0
                 history[a, b] = (distance, weight)
         assert offset == len(data)
@@ -148,13 +148,19 @@ def digest(items):
     return hashlib.sha256(repr(items).encode()).hexdigest()
 
 
-def inspect(root, variant, seed, layout):
+def inspect(root, variant, seed, layout, geometry=None):
     tag, grid, ranks, threads, source, start, end, rebalance = layout
     folder = root/variant/str(seed)/tag
     dims = list(map(int, grid.split('x')))
     assert math.prod(dims) == ranks
-    radii = [1., 2.] if variant == 'sparse' else [1., 2., 3.5]
-    cutoff = max(radii) + 1.5*math.sqrt(6)*4
+    if geometry is None:
+        radii = {0: 1., 1: 2.}
+        if variant != 'sparse':
+            radii[2] = 3.5
+        cutoffs = {k: r+1.5*math.sqrt(6)*4 for k, r in radii.items()}
+    else:
+        radii, cutoffs = geometry
+    cutoff = max(cutoffs.values())
     frames = {t: {} for t in range(start, end+1)}
     events = []
     traffic = []
@@ -195,7 +201,7 @@ def inspect(root, variant, seed, layout):
                         ghost[dst] += 1
         for a, b in combinations(range(8), 2):
             rule = key(a, b)
-            if rule < len(radii) and frame[a][2] == frame[b][2] == '-':
+            if rule in radii and frame[a][2] == frame[b][2] == '-':
                 assert math.dist(positions[a], positions[b]) >= radii[rule]-1e-9
         def values(k):
             return [int(e[t-start][k]) for e in events]
@@ -212,7 +218,7 @@ def inspect(root, variant, seed, layout):
             assert (on, off) == (len(formed), len(released)) and on <= props
             assert cross == sum(last[i] != last[j] for i, j in formed)
             assert all(key(a, b) != 0 for a, b in released)
-            if t == 1:
+            if t == 1 and geometry is None:
                 assert (props, bonds) == first_votes({i:r[1] for i,r in frames[0].items()}, seed, radii)
             if not rebalance or t % rebalance != 0:
                 assert moved == sum(last[i] != owners[i] for i, _ in bonds)
@@ -226,24 +232,24 @@ def inspect(root, variant, seed, layout):
             totals.update(proposals=props, cross=cross, releases=off, migrations=moved)
         states[t] = [(i, frame[i][1], frame[i][2]) for i in range(8)]
         if t == end or (t > start and t%8 == 0):
-            histories[t] = shard(folder, t, seed, ranks, owners, positions, bonds, radii)
+            histories[t] = shard(folder, t, seed, ranks, owners, positions, bonds, radii, cutoffs)
         previous, last = bonds, owners
     totals['histories'] = sum(map(len, histories.values()))
     return states, counts, histories, totals
 
 
-def matrix(root):
+def matrix(root, cases=variants, geometry=None):
     keys = 'proposals AA AR RR cross releases migrations histories'.split()
     baselines = {}
-    for variant in variants:
+    for variant in cases:
         for seed in seeds:
             for layout in layouts:
                 label, grid, ranks, threads, _, first, end, _ = layout
-                data = inspect(root, variant, seed, layout)
+                data = inspect(root, variant, seed, layout, geometry)
                 states, events, histories, totals = data
                 if label == 'one':
                     if variant == 'reversed':
-                        assert data == baselines['three', seed]
+                        assert data == baselines[cases[0], seed]
                     baselines[variant, seed] = data
                 full = baselines[variant, seed]
                 for actual, expected in zip(data[:3], full[:3]):
@@ -256,11 +262,11 @@ def matrix(root):
                        *(totals[k] for k in keys), digest(states), digest(events), digest(histories)]
 
 
-def write_matrix(root, file):
+def write_matrix(root, file, cases=variants, geometry=None):
     with file.open('w') as out:
         writer = csv.writer(out, delimiter='\t', lineterminator='\n')
         writer.writerow('model seed layout grid ranks threads first last proposals AA AR RR cross releases migrations histories frames_sha256 events_sha256 histories_sha256'.split())
-        for row in matrix(root):
+        for row in matrix(root, cases, geometry):
             writer.writerow(row)
             out.flush()
 

@@ -19,9 +19,9 @@ def prepare(root, fixtures, mode):
         path.write_text(text.replace(old, f'mass = {mass}\nDr = [{dr},{dr},{dr}]'))
 
 
-def normal_draws(seed, t, a):
+def normal_draws(seed, t, a, retry=0):
     state = seed
-    for field in (t, a, 0, 2):
+    for field in (t, a, retry, 2):
         state = word(state)[1] ^ field
     while True:
         state, u = word(state)
