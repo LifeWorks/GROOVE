@@ -17,7 +17,14 @@ export LC_ALL=C
 [[ ${MAX_THREADS:?} =~ ^(4|8|16|32|64)$ ]]
 src="$root/$THREAD_JOB"
 test "$(tail -1 "$src/job.log")" = exit=0
-cp rust/pbs/thread_results.pbs rust/reports/8c938223ce1d/check_threads.py "$run/"
+rev=${REVISION:-$(awk '/^Testing /{print $2;exit}' "$src/job.log")}
+driver=${DRIVER:-$(git rev-parse HEAD)}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+grep -Fxq "Testing $rev" "$src/job.log"
+git show "$driver:rust/pbs/thread_results.pbs" >"$run/thread_results.pbs"
+git show "$driver:rust/reports/8c938223ce1d/check_threads.py" >"$run/check_threads.py"
 echo "Input $THREAD_JOB"
 (cd "$src" && sha256sum --strict --check digests.sha256)
 dest="$run/threads$MAX_THREADS"

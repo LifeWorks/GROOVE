@@ -19,14 +19,22 @@ for id in "${RAYON_JOB:?}" "${BUILD_JOB:?}";do
 done
 base="$root/$RAYON_JOB"
 bench="$root/$BUILD_JOB"
+rev=${REVISION:-$(awk '/^Testing /{print $2;exit}' "$base/job.log")}
+driver=${DRIVER:-$(git rev-parse HEAD)}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+for src in "$base" "$bench"; do
+    grep -Fxq "Testing $rev" "$src/job.log"
+    (cd "$src/source" && sha256sum --strict --quiet --check "$src/manifest.sha256")
+done
 diff -qr "$base/source/rust/src" "$bench/source/rust/src"
 diff -qr "$base/source/rust/rayon/src" "$bench/source/rust/rayon/src"
 cmp "$base/source/rust/rayon/Cargo.lock" "$bench/source/rust/rayon/Cargo.lock"
 sha256sum --strict --check "$bench/solver.sha256"
 hostname
-git rev-parse HEAD
 echo "$RAYON_JOB $BUILD_JOB"
-cp rust/pbs/threads.pbs "$run/"
+git show "$driver:rust/pbs/threads.pbs" >"$run/threads.pbs"
 cd "$run"
 lscpu >cpu.txt
 grep Cpus_allowed_list /proc/self/status >>cpu.txt

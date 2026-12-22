@@ -13,10 +13,13 @@ trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
 export CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true
 hostname
-git rev-parse HEAD
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/thread_build.pbs "$run/source/"
-cp -R rust/src "$run/source/rust/"
-cp --parents rust/rayon/{Cargo.lock,Cargo.toml,src/*.rs,examples/scaling.rs} "$run/source/"
+rev=${REVISION:-$(git rev-parse HEAD)}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/thread_build.pbs |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --offline --locked --release -j1 --manifest-path rust/rayon/Cargo.toml --features rayon --example scaling
