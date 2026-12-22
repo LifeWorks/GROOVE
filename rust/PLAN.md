@@ -221,9 +221,12 @@ and after adding species, including earlier releases (#184).
 [9eq](reports/9eq/README.md) verifies dense spherical clusters,
 the 30-contact threshold and 284 natural pair fallbacks across 34
 cases. Retain #32, #185 and #187 separately from the solver changes
-for #186, #188, #189 and #190. Next exercise repeated capture and
-release of multiple rod types with interleaved rate edits. Check
-occupancy, release order, shared capacity and restart in both geometries.
+for #186, #188, #189 and #190. [9er](reports/9er/README.md) checks
+1,438 captures and 1,166 releases, 144 v10 suffixes and 144 new cuts.
+The shared spherical carrier and reflected component center fix #192.
+All 55 admissible rings agree with the #185 diagnostic. Keep #191 and
+#194 separate. Next resolve #193 on the plane, then interleave rate
+edits with release and recapture in both geometries.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

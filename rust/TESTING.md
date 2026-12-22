@@ -4557,3 +4557,25 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eq rust/pbs/archive_che
 Omit `TRACE_CLUSTER`, `RING_SPLITS` and `SURFACE_REFERENCE` to reproduce
 the uninstrumented runs at 3888297. The reported zero counters in
 that configuration mean no tracing was requested.
+
+## Four-type surface turnover
+
+[9er](reports/9er/README.md) uses three release profiles and four seeds in
+the box and on the sphere. The optional CYCLE_SOURCE directory adds a
+v10 replay and a C++ self restart at each cut. Keep the older job with
+its original model, starts, numbered restarts, events and MT files.
+Without that directory omit CYCLE_SOURCE to rerun just the independent
+simulations and native and cross-language cuts. The historical strict
+driver exits 1 on #193 and #194. The archive check tests those expected
+differences explicitly. Select an available queue for each PBS run.
+
+```bash
+python3 -B rust/reports/9er/check.py
+REV=730ff3181dc3d4aa4206fc268f8c0299dff9685b
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$REV",REFERENCE_JOB=316507.bcm11,SUITE=surface_cycles,CYCLE_SOURCE=317661.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9er rust/pbs/archive_checks.pbs
+```
+
+Setting COLLECT=1 on the 9er archive job writes the reconstructed
+tables to its own 9er directory for comparison. The default compares
+them with the recorded table hashes in the repository.
