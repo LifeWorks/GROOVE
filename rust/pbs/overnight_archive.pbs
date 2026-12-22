@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N groove-packdata
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+stage=${STAGE:?}
+[[ $rev =~ ^[0-9a-f]{40}$ && $stage =~ ^9g[abc]$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+paths=(rust/pbs/overnight_archive.pbs rust/reports/9ga/pack.py
+       "rust/reports/$stage"/{queue,receipts,tables,outcomes}.tsv)
+if [[ ${VERIFY:-0} == 1 ]]; then
+    paths+=("rust/reports/$stage/raw.zip")
+fi
+git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+if [[ ${VERIFY:-0} == 1 ]]; then
+    python3 -B rust/reports/9ga/pack.py "$stage"
+    python3 -B rust/reports/9ga/pack.py "$stage" --show domain_planes intervals.tsv >"$run/plane-intervals.tsv"
+    git -C "$PBS_O_WORKDIR" show "$rev:rust/reports/$stage/domain_planes.tsv" |cmp - "$run/plane-intervals.tsv"
+else
+    python3 -B rust/reports/9ga/pack.py "$stage" --build "$root" --archive "$run/raw.zip"
+    (cd "$run" && sha256sum raw.zip >raw.zip.sha256)
+fi
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
