@@ -21,7 +21,11 @@ a pinned solver commit before midnight Chicago time. Follow the
 December 22 shutdown. Record the commit and job IDs in STATUS.md as soon
 as submitted. Reuse any matching jobs already in progress.
 
-The first overnight regression started at 23:30 CST on f9b5e3c.
+The [first overnight regression](reports/9ga/README.md) started at
+23:30 CST on f9b5e3c. All 217 receipts are archived. The original #208
+interval still fails, accounting for one of 186 statistical checks.
+[9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
+sphere. Keep the independent reference differences in the acceptance record.
 The [9ga manifest](reports/9ga/queue.tsv) records the solver, dependencies
 and any later test driver for each job. See the [running log](STATUS.md#9ga-维护前首轮同版回归)
 for #224, #225, #226, #227 and the historical checkpoint comparison.

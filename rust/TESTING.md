@@ -5105,3 +5105,51 @@ qsub -q "$Q" -v "$common,BODY_SET=bulk,BODY_LABELS=distinct,BODY_SPLIT=3" rust/p
 python3 -B rust/reports/9fz/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fz rust/pbs/archive_checks.pbs
 ```
+
+## Overnight regressions
+
+[9ga](reports/9ga/README.md) pins the solver before the Kodiak shutdown.
+For each stage, preserve the submitted job, test, queue, script and actual
+variables in `rust/reports/$stage/queue.tsv`. Check `qstat -Q` and
+`pbsnodes -av -F json` between submissions. Reuse matching inputs and
+previously finished jobs on the same revision. The [receipts](reports/9ga/receipts.tsv)
+give the actual walltime limit for every job. Use the full SHA of the
+candidate as REVISION and keep DRIVER separate when testing a new harness.
+The historical task inputs in the manifest identify the precise older
+reference jobs. For a new run, replace dependencies created in this round
+with the corresponding newly completed jobs. Verify the required files
+and status before starting their consumers.
+
+Capture accounting early and refresh while jobs run. Kodiak can retire
+older entries before the last job ends. Retain the completed rows from
+the previous output. Use a different filename for the new output and
+verify it before updating the stored copy.
+
+```bash
+stage=9ga
+folder="rust/reports/$stage"
+python3 -B rust/reports/9ga/check.py "$folder"
+python3 -B rust/tools/pbs_receipts.py "$folder/queue.tsv" --previous "$folder/receipts.tsv" | diff -u "$folder/receipts.tsv" -
+```
+
+For an active run, start the first accounting query without `--previous`.
+Pass the previous output on each later query. After every job has reached
+state F, save the completed table as `receipts.tsv`. To reproduce the raw
+comparison on Kodiak, submit from a commit that includes the stage queue,
+receipts and driver files. Stage 9ga used cde9343 for this check.
+
+```bash
+audit=$(qsub -q "$Q" -v DRIVER="$(git rev-parse HEAD)",STAGE="$stage",DETAIL=1 rust/pbs/overnight.pbs)
+qstat -xf "$audit"
+```
+
+Wait for the job to finish. Compare these files with the recorded run.
+No solver binaries are rebuilt by this collector. It reads the original
+tables and replays the stored pair of historical binaries for the short
+trimer case. The raw reference folders on Kodiak are required for that step.
+
+```bash
+tail -n 10 "target/pbs/$audit/job.log"
+(cd "target/pbs/$audit/results" && sha256sum --quiet -c evidence.sha256)
+cmp "target/pbs/$audit/results/evidence.sha256" "$folder/evidence.sha256"
+```
