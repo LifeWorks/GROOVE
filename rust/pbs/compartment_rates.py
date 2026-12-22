@@ -69,12 +69,12 @@ def prepare(d, mode, shape, case):
     assert len(pairs)==(6 if mode=="pair" else 0)
     write_rates(d/"first",transfer,pairs,first,middle_rates)
     write_rates(d/"second",transfer,pairs,last,last_rates)
-    return cut
+    return cut, first, last
 
 
 def run(shape, case, seed):
     d = root/f"{shape}-{case}-{seed}"
-    cut = prepare(d, mode, shape, case)
+    cut, first, last = prepare(d, mode, shape, case)
     args = ["-f","model.inp"]
     start = ["-s",str(seed),"-c","initial.txt"]
     edits = ["-a","first"]

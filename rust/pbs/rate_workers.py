@@ -35,7 +35,7 @@ def prepare(folder, group, scenario):
         match = dict(geometry=shape,mode=mode,seed=seed,schedule=schedule,
                      width=width,ordered=ordered,labels="all")
     else:
-        cut = compartment_rates.prepare(folder,group,shape,mode)
+        cut, _, _ = compartment_rates.prepare(folder,group,shape,mode)
         start = 1
         edits = ("first","second")
         flags = []
