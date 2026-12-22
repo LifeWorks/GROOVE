@@ -12,6 +12,10 @@ template=Path("sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol").read_text()
 header,reactions=base.read_text().split("start reactions")
 header=header.replace("start parameters","start parameters\n    RNGwrite = 1")
 body=reactions.split("end reactions")[0]
+before=os.getenv("SWITCH_BEFORE_PAIR")=="1"
+checkpoint=int(os.getenv("RELEASE_SPLIT","3"))
+assert checkpoint in (1,3)
+assert os.getenv("SUITE")=="state_release" or (not before and checkpoint==3)
 
 
 def binding(state, guard):
@@ -40,9 +44,10 @@ def run(state, guard, order, mode, switch=None):
             pair=pair.replace("offRatekb = 1000000000.0","offRatekb = 0")
         else:
             pair=pair.replace("offRatekb = 1000000000.0","offRatekb = 0\n    kcat = 1e10\n    coupledRxnLabel = activate")
-        text+=pair+f"\n    A({site}~U) -> A({site}~P)\n    rate = {rate}\n"
+        change=f"\n    A({site}~U) -> A({site}~P)\n    rate = {rate}\n"
         if mode!="free":
-            text+="    rxnLabel = activate\n"
+            change+="    rxnLabel = activate\n"
+        text+=change+pair if before else pair+change
         text+="end reactions\n"
     (d/"model.inp").write_text(text)
     (d/"coords").write_text(base.with_suffix(".txt").read_text())
@@ -56,7 +61,7 @@ def run(state, guard, order, mode, switch=None):
         return ["cpp-failed"]
     if not invoke("rust",[*args,*start,"--out","rs"]):
         return ["rust-failed"]
-    split=exchange(d,123,("-c","coords"),("--serial-neighbors",))
+    split=exchange(d,123,("-c","coords"),("--serial-neighbors",),step=checkpoint)
     def rows(name):
         with (d/name/"copy_numbers_time.dat").open() as f:
             labels,*values=csv.reader(f)
