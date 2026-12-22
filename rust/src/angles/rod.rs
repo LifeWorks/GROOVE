@@ -2,6 +2,7 @@
 //! thousands of times shorter than the separation between the two sites.
 //! Work in world coordinates until the final pose has been accepted. An
 //! extra subtraction followed by addition can change the next bend axis.
+mod transport;
 use super::{add, cross, dot, sub, Result, Vec3, PI};
 use crate::{input::Template, math::Rng, simulation::Particle, sphere::Sphere};
 fn length(v: Vec3) -> f64 {
@@ -368,25 +369,7 @@ fn surface_step(center: Vec3, r: f64, [dx, dy, _]: Vec3) -> Result<Vec3> {
     let i = unit(projected)?;
     let j = unit(unit(cross([0., 0., 1.], i)).unwrap_or([0., 1., 0.]))?;
     let k = unit(unit(cross(i, j))?)?;
-    let step = sub(north, projected);
-    let along = i.map(|x| x * dot(step, i));
-    let tangent = sub(step, along);
-    let h = length(tangent);
-    let mut a = if h < 1e-8 {
-        0.
-    } else {
-        (dot(tangent, j) / h).clamp(-1., 1.).acos()
-    };
-    if dot(tangent, k) < 0. {
-        a = 2. * PI - a
-    }
-    a += direction - PI / 2.;
-    let spun = add(j.map(|x| x * (h * a.cos())), k.map(|x| x * (h * a.sin())));
-    let target = if h < 1e-8 || (length(along) - 1.).abs() < 1e-8 {
-        north
-    } else {
-        add(add(along, spun), projected)
-    };
+    let target = transport::spin(north, projected, [i, j, k], direction - PI / 2.);
     let next = add(center, sub(target, projected));
     if !length(next).is_finite() {
         return Err("invalid spherical displacement".into());
@@ -395,13 +378,28 @@ fn surface_step(center: Vec3, r: f64, [dx, dy, _]: Vec3) -> Result<Vec3> {
 }
 
 pub(crate) fn bound(p: &mut Particle, s: &Sphere, mass: f64, delta: Vec3) -> Result<()> {
+    move_bound(p, s, mass, delta, false)
+}
+
+pub(crate) fn move_bound(
+    p: &mut Particle,
+    s: &Sphere,
+    mass: f64,
+    delta: Vec3,
+    serial: bool,
+) -> Result<()> {
     let center = p.center.map(|x| x * mass / mass);
     let next = surface_step(center, s.radius, delta)?;
     if length(sub(next, center)) < 1e-8 {
         return Ok(());
     }
     let q = crate::sphere::transport(center, next)?;
-    let mut pose = Pose::read(p, s.site).map(|x| add(next, apply(q, sub(x, center))));
+    let before = Pose::read(p, s.site);
+    let mut pose = if serial {
+        before.map(transport::motion(center, next, q))
+    } else {
+        before.map(|x| add(next, apply(q, sub(x, center))))
+    };
     pose.center = next;
     pose.reflect(s.radius)?.store(p, s.site);
     Ok(())

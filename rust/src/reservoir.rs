@@ -805,7 +805,7 @@ impl Simulation<'_> {
                     } else {
                         let step = self.rng.displacement([d, d, 0.], dt);
                         self.rng.discard_retry_axes(false);
-                        rod::bound(p, sphere, mass, step)?;
+                        rod::move_bound(p, sphere, mass, step, true)?;
                     }
                 } else if n == 0 {
                     let step = self.rng.displacement([d; 3], dt);
