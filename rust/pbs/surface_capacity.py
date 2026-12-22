@@ -5,12 +5,13 @@ from hashlib import sha256
 from itertools import product
 from math import cos, sin, pi
 import os
+import shutil
 from subprocess import TimeoutExpired
 import traceback
 
 from site_switch import root, cpp, rust
 from surface_sequence import run
-from surface_cycles import inputs, stream, balance, delta
+from surface_cycles import inputs, stream, balance, delta, events
 
 
 def setup(d,shape,sites,policy):
@@ -53,6 +54,53 @@ def setup(d,shape,sites,policy):
     (d/"start.txt").write_text("".join(coords))
 
 
+def exchange(d,args,sites,expected,stock,free):
+    # Save the first maximally occupied frame with work left to do.
+    # If a site subsequently reopens, also save the first such frame.
+    at = min(range(1,10),key=free.__getitem__)
+    steps = [at]
+    for t in range(at+1,10):
+        if free[t]>free[at]:
+            steps.append(t)
+            break
+    full = d/"full"
+    def solve(label,source,end):
+        run(d,label,[rust,"-f","model.inp","--serial-neighbors",*source,
+                     "--until",str(end),"--export-cpp","--out",label])
+        return d/label
+    def contents(path):
+        return (path/"restart.rsdat").read_bytes()
+    def resumed(label,dat,mt,at):
+        target = d/label
+        target.mkdir()
+        shutil.copy(dat,target/"restart.dat")
+        shutil.copy(mt,target/"rng_state")
+        run(target,"cpp",[cpp,"-r","restart.dat",*args[-2:]],timeout=120)
+        return stream(target,sites,4,at,10,True)
+    with (d/"cuts.tsv").open("w") as out:
+        w = csv.writer(out,delimiter="\t",lineterminator="\n")
+        w.writerow("step free layout native own old returned self cross sha".split())
+        for i in steps:
+            saved = solve(f"cut{i}",args[2:],i)
+            native = solve(f"native{i}",["-r",saved/"restart.rsdat"],10)
+            assert contents(native)==contents(full)
+            assert events(saved)+events(native)==events(full)
+            before = d/f"RESTARTS/restart{i}.dat",d/f"RESTARTS/rng_state{i}"
+            marked = saved/"restart.dat",saved/"rng_state"
+            results = [delta(expected,stream(native,sites,4,i,10))]
+            for label,source in [("own",marked),("old",before)]:
+                folder = solve(f"{label}{i}",["--import-cpp",source[0],"--cpp-rng",source[1]],10)
+                assert events(folder)==events(native)
+                results.append(delta(expected,stream(folder,sites,4,i,10)))
+            back = resumed(f"back{i}",*marked,i)
+            direct = resumed(f"self{i}",*before,i)
+            results.extend([delta(expected,back),delta(stock,direct),delta(direct,back)])
+            assert all(r[0]==r[2]=="-" for r in results),results
+            w.writerow([i,free[i],contents(saved).split()[1].decode(),*[r[1] for r in results],
+                        sha256(contents(saved)).hexdigest()])
+            assert all(r[1]=="-" for r in results),results
+
+
 def check(key):
     shape,sites,policy,seed = key
     d = root/f"{shape}-{sites}-{policy}-{seed}"
@@ -67,6 +115,9 @@ def check(key):
     run(d,"cpp",[cpp,*args],timeout=120)
     original = stream(d,sites,4,0,10,True)
     first = delta(data,original)
+    if os.getenv("CAPACITY_EXCHANGE")=="1":
+        assert first==["-"]*3
+        exchange(d,args,sites,data,original,free)
     return [*counts,",".join(map(str,free)),",".join(str(r[0]) for r in original[1].values()),
             *first,sha256((full/"restart.rsdat").read_bytes()).hexdigest()]
 

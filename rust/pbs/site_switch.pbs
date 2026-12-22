@@ -18,7 +18,7 @@ ref="$PWD/target/pbs/${REFERENCE_JOB:?supply a successful fiber_many job}"
 grep -qx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
 if [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
-    [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ( $SUITE == surface_cycles || $SUITE == surface_timeline ) ]]
+    [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ( $SUITE == surface_cycles || $SUITE == surface_timeline || $SUITE == surface_capacity ) ]]
 fi
 if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 || ${CENTER_REFERENCE:-0} == 1 ]]; then
     source_dir=src/reactions
