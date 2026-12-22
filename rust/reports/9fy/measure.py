@@ -108,7 +108,9 @@ def measure(root):
                 assert digest(direct/file)==digest(reference/name/'rs'/file),(path,file)
             names,rows,changes=expected(path,r,style)
             header=['Time (s)',*names]
-            initial=rows if len(names)==1 else rows[1:]
+            # The serial header includes a single literal zero at step
+            # zero. The stored counter already includes initial copies.
+            initial=([['0','0']] if len(names)==1 else [])+rows[1:]
             assert data(direct/'observables_time.dat')==[header,*initial],path
             values=[int(x) for row in initial for x in row[1:]]
             fresh=equal(path/'DATA',[header,*initial])
