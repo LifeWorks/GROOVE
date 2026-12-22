@@ -1,6 +1,8 @@
 #[path = "surface_add/capacity.rs"]
 mod capacity;
 mod common;
+#[path = "surface_add/single.rs"]
+mod single;
 use common::Temp;
 use nerdss_rs::{Model, Simulation};
 use std::{fs, path::PathBuf};
