@@ -88,3 +88,72 @@ fn occupied_planar_surface_reads_legacy_native_and_unmarked_serial_files() {
         check(&out, "box-17");
     }
 }
+
+fn carrier(snapshot: &str) -> [[f64; 3]; 2] {
+    assert!(snapshot.starts_with("NERDSS-RS 43 "));
+    let mut lines = snapshot.lines().rev();
+    let mut vector = || {
+        lines
+            .next()
+            .unwrap()
+            .split_whitespace()
+            .map(|v| v.parse().unwrap())
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap()
+    };
+    let tip = vector();
+    [vector(), tip]
+}
+
+#[test]
+fn planar_carrier_moves_once_then_relocates_on_capture_and_survives_exchange() {
+    let (tmp, model) = setup("box");
+    let mut sim = Simulation::with_coordinates(&model, 17, data().join("box.txt")).unwrap();
+    let before = carrier(&sim.snapshot());
+    let init = tmp.0.join("initial");
+    fs::write(&init, sim.snapshot()).unwrap();
+    let mut split = Simulation::restore(&model, &init).unwrap();
+    sim.step().unwrap();
+    split.step().unwrap();
+    assert_eq!(sim.snapshot(), split.snapshot());
+    assert_ne!(carrier(&sim.snapshot()), before);
+    assert_eq!(sim.surface_bound(), 0);
+    // The first bound A is the 15th explicit molecule on step two.
+    let center = sim.particle_centers().nth(14).unwrap().1;
+    let projected = [center[0] + 0.1, center[1] - 0.1, -12.];
+    let cut = tmp.0.join("two");
+    sim.run_to_with_cpp(2, &cut).unwrap();
+    let actual = carrier(&sim.snapshot());
+    assert_eq!(actual, [projected, [projected[0], projected[1], -11.9999]]);
+    let original = Simulation::import_cpp_with_rng(
+        &model,
+        data().join("box-17-cpp2.bin"),
+        data().join("box-17-mt2.bin"),
+    )
+    .unwrap();
+    assert_eq!(actual, carrier(&original.snapshot()));
+    let mut marked =
+        Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    assert_eq!(actual, carrier(&marked.snapshot()));
+    for _ in 2..10 {
+        marked.step().unwrap();
+        assert_eq!(actual, carrier(&marked.snapshot()));
+    }
+}
+
+#[test]
+fn planar_and_radial_single_rule_layouts_are_distinct() {
+    for (shape, old, new) in [("box", "43", "22"), ("sphere", "22", "43")] {
+        let (tmp, model) = setup(shape);
+        let sim = Simulation::new(&model, 24).unwrap();
+        let original = sim.snapshot();
+        let header = format!("NERDSS-RS {old} ");
+        assert!(original.starts_with(&header));
+        let other = original.replacen(&header, &format!("NERDSS-RS {new} "), 1);
+        let path = tmp.0.join("other");
+        fs::write(&path, other).unwrap();
+        assert!(Simulation::restore(&model, &path).is_err());
+    }
+}
