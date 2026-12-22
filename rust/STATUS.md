@@ -1,8 +1,24 @@
 # 断点恢复记录
 
-查看[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)，了解从 C++ 基线到 9aw 的时间线、验证范围、主要差异和剩余工作。
+## 维护暂停
 
-[Kodiak 停机交接和恢复](MAINTENANCE_RECOVERY.md)。芝加哥时间 12 月 22 日 07:00 开始收尾，08:00 前备份并暂停。
+**2026-12-22 07:00 CST 开始收尾，已保存进度并暂停。**
+[停机交接表](MAINTENANCE_RECOVERY.md#停机前交接表)给出最终提交定位命令、
+本地保留文件及[恢复步骤](MAINTENANCE_RECOVERY.md#维护后首项工作)。
+GitHub 备份仅更新 `rust-rewrite`。保留整个重写目标，维护结束后由用户重新启动 Codex。
+
+- 07:00:05 CST，`qstat -u fengs` 正常返回空。五个队列均有响应，无需停止本次重写作业。
+  维护前不再提交新的计算。07:00 复核 [50 项 Issue](reports/9gc/recovery/issue-status.tsv)，均无状态变化。
+- [汇总版本 f23a608](https://github.com/LifeWorks/GROOVE/commit/f23a608e201cf61365eb4c316053c1a9f4bd4b79)
+  与 GitHub 远端文件清单一致，[串行 CI](https://github.com/LifeWorks/GROOVE/actions/runs/51052545043)
+  通过。CI 对 `actions/checkout@v4` 有一条运行环境弃用提示。另有 37 项工具及报告检查通过。
+- 维护前最后一次功能提交为 `59ecc369003abc0f2a907ec321ad5c788426f3d7`。
+  后续 `05504b5` 仅增加测试导出。实际同版求解器、原始判定和缺口见下表。
+  [Git 独立恢复](reports/9gc/recovery/README.md)由 PBS 319317 验证。
+- 维护结束时间预计为 2026-12-23 17:00 CST。确认服务恢复后先核对 #222，
+  继续 I04、R07 及[全仓库计划](PLAN.md#current-execution-order)。保留 P0–P11 和 #101，延期 #98、#102。
+
+前期背景见[2026-12-19 整体进展回顾](reports/2026-12-19-progress.md)。
 
 ## 06:00 维护前结果汇总
 

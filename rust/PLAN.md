@@ -8,17 +8,17 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Current execution order
 
-Read [maintenance recovery](MAINTENANCE_RECOVERY.md) before resuming on
-Kodiak. On 2026-12-22 Chicago time, begin shutdown at 07:00, save and
-pause by 08:00, and keep jobs out of the maintenance period from 09:00
-until 2026-12-23 17:00. Back up only `rust-rewrite`. Keep P0–P11 and
-[#101](#issue-101-work-list) in scope. Defer #98 and #102 until after
-the rewrite.
+**Paused for Kodiak maintenance.** Wrap-up started on December 22, 2026
+at 07:00 CST. The PBS user queue was empty. The [handoff](MAINTENANCE_RECOVERY.md#停机前交接表)
+identifies the final backup commit and the [first unfinished comparison](MAINTENANCE_RECOVERY.md#维护后首项工作).
+Only `rust-rewrite` was backed up. Keep the default branch unchanged.
+Resume after the user restarts Codex and Kodiak has returned to service,
+expected December 23 at 17:00 CST. Keep P0–P11 and [#101](#issue-101-work-list)
+in scope. Defer #98 and #102 until after the full rewrite.
 
 The [overnight schedule](MAINTENANCE_RECOVERY.md#维护前回归排期) produced
-three pinned regressions. Keep the solver and test drivers frozen until
-the maintenance pause. Continue with the remaining checks only after
-Kodiak returns to service.
+three pinned regressions. The 04:00 candidate remains frozen as the
+reference for later work. Pin new development and tests separately.
 
 | Start in Chicago | Solver | Main results | Evidence |
 |---|---|---|---|

@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+**已按 2026-12-22 的维护安排暂停。** 重写目标、P0–P11 和
+[#101](https://github.com/LifeWorks/GROOVE/issues/101) 均保留。
+07:00 CST 核对时，本次重写没有运行或排队的 PBS 作业。
+维护结束且 Kodiak 恢复服务后，由用户重新启动 Codex，再按
+[交接表](#停机前交接表)与[首项工作](#维护后首项工作)接续。
+分支只备份到 [GitHub 上的 rust-rewrite](https://github.com/LifeWorks/GROOVE/tree/rust-rewrite)，
+未合并到默认分支。#98 和 #102 延至整个重写结束后。
+
 适用于 GROOVE 仓库的 `rust-rewrite` 分支。时间均为美国中部时间（America/Chicago，CST）。
 
 | 时间 | 安排 |
@@ -126,15 +134,27 @@ rust/PLAN.md、rust/FEATURE_MATRIX.md 和相关的 rust/TESTING.md 章节。
 
 ## 停机前交接表
 
-**12 月 22 日 06:00 CST 汇总。** 已核对三轮主清单共 724 个作业号、测试名和终态。07:00 起再次核对现场与远端。
-求解器冻结后只补充回归证据、重放测试和文档。维护后仍需继续整个重写目标。
+**2026-12-22 07:00 CST 开始收尾。** 本次重写已暂停。
+三轮主清单共 724 个作业号、测试名和终态逐项一致。
+冻结后只补充回归证据、重放测试和文档。没有在维护窗口内安排续算或自动恢复。
+
+[最后一次回归汇总](https://github.com/LifeWorks/GROOVE/commit/f23a608e201cf61365eb4c316053c1a9f4bd4b79)
+为 `f23a608e201cf61365eb4c316053c1a9f4bd4b79`。
+其后的停机交接提交只改 `rust/PLAN.md`、`rust/STATUS.md` 和本指南。
+在仓库根目录用以下命令读取该交接提交的完整编号，即使后续已有新提交仍可定位。
 
 ```bash
+handoff=$(git log -1 --format=%H --fixed-strings --grep='Pause the GROOVE Rust rewrite for Kodiak maintenance on 2026-12-22' refs/heads/rust-rewrite)
+test -n "$handoff" && git show -s --format='%H%n%P%n%s' "$handoff"
 git rev-parse HEAD
 git ls-remote --heads origin refs/heads/rust-rewrite
-git log -1 --format=%H -- rust/MAINTENANCE_RECOVERY.md
 git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 ```
+
+`git show` 的第一行是最终交接提交，第二行是上述 `f23a608` 的完整编号，第三行是唯一的交接标题。
+刚恢复且无人继续提交时，第一行应与 `HEAD` 和 GitHub 同名分支一致。
+若已有新的提交，用 `git log --oneline "$handoff"..HEAD` 查看后续工作，保留现场。
+末条命令输出的 `05504b5` 对应测试导出，正式功能改动另列。
 
 | 项目 | 记录 |
 |---|---|
@@ -145,9 +165,25 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 | 并行实测 | [线程](reports/9gc/threads/results.tsv)覆盖 1–64。319231 改变线程数 32 次，488 份文件一致。319236、319261、319262 核对混合重启和跨节点恢复。319298 在 n048、n049 测强弱扩展各 18 次。[阶段索引](PRIORITIES.tsv)对应 47 个作业。 |
 | 作业和归档 | 按[终态表](reports/9gc/receipts.tsv)中的作业号查找 `target/pbs/<作业号>.bcm11/`。319309 汇总，319310 打包，319311 核验 903 项原始记录。319313 核对 42 对复跑。319314、319315 复核统计。319317 在 `4ce005138506549eaa9eddeec9789c7c4fae8b3b` 通过独立检出演练。 |
 | 未完成的计算 | 318192、318490、318478 均已停止。318478 的 PBS 终态为 −29，[220 行原版返回](reports/9hq/progress.tsv)可继续使用，缺 132 行。318490 另有 4 个返回，缺 348 行。旧轨迹对照仍见 #222。 |
-| 队列状态 | 06:00 CST 执行 `qstat -u fengs`，本次重写没有运行或排队作业。其他项目作业保持原状。 |
-| 文件和远端备份 | [交接证据](reports/9gc/recovery/README.md)包括 3 份非空超时通知。已完成[远端清单核对](#核对-github-备份内容)。07:00 收尾时还需核对最终文档提交。 |
+| 队列状态 | 07:00:05 CST 执行 `qstat -u fengs` 正常返回空。没有需等待、停止或重新排队的本轮作业。 |
+| 文件和远端备份 | [交接证据](reports/9gc/recovery/README.md)保留 3 份超时通知。07:00 对 `f23a608` 的[远端清单](#核对-github-备份内容)复核一致。后续交接提交的完整编号由上方 `git show` 命令读取。 |
 | 维护后起点 | [先恢复 #222](#维护后首项工作)，保留 I04、I05、M09、R01、R07、R11、P01 和其余功能矩阵缺口。按 [PLAN.md](PLAN.md#current-execution-order) 保持 P0–P11 和 #101。 |
+
+### 工作区与备份范围
+
+- 维护前已提交本轮重写的源码、测试、驱动、结果表、可重放的原始归档及恢复说明。
+  [319317](reports/9gc/recovery/README.md) 的独立检出不依赖原作业目录。
+  构建目录、程序包及单次模拟的全部临时产物仍在集群工作区。
+  从头计算前按[历史输入说明](reports/9gt/README.md)准备相应的参考程序和存档。
+- 07:00 核对时，下列 6 个文件属于此前的独立改动，保留在原工作区，未纳入本轮提交。
+  已跟踪的修改为 `.github/workflows/c-cpp.yml`、`src/io_mpi/write_all_species.cpp`、
+  `src/mpi/id_index.cpp`。另有未跟踪的 `rust/pbs/mpi_wire.pbs`、
+  `rust/pbs/mpi_wire_check.pbs` 和 `rust/pbs/mpi_wire_pairs.pbs`。
+  维护后先核对这些文件，避免批量清理或提交。
+  另一个脚本 `rust/pbs/mpi_wire_replay.pbs` 已在 Git 中。
+- 仓库根目录 317 份 `groove-*.o*` 调度输出中 314 份为空。
+  其余三份分别对应 318379、318452、318478，已按原文及摘要归入
+  [超时记录](reports/9gc/recovery/scheduler/notices.tsv)。根目录原件未改动。
 
 ### 维护后首项工作
 
@@ -192,11 +228,14 @@ gh api "repos/LifeWorks/GROOVE/git/trees/$rev?recursive=1" --jq '
 05:07 CST 对 `49113ce0dbe65755f29908d8ad6dee1af8c40227` 的 5,209 条记录实测，
 两份摘要均为 `47cd618f0aca2954f208cf1427e4fc6f35548c23324acb11c8747fe591cf32e4`。
 该提交的 [GitHub 串行检查](https://github.com/LifeWorks/GROOVE/actions/runs/51041635990)
-通过。后续文档提交会改变摘要，核对时需使用同一个提交。
+通过。07:00 再次核对 `f23a608e201cf61365eb4c316053c1a9f4bd4b79`，
+5,209 项的摘要均为 `b96dff43abd2789e7271145f4ebc9acf898664d3c23e6e37f3c67dacfd759459`。
+[对应 CI](https://github.com/LifeWorks/GROOVE/actions/runs/51052545043)通过。
+后续文档提交会改变摘要，核对时需使用同一个提交。
 
 ## GitHub 问题与验收范围
 
-2026-12-22 06:00 CST 在 GitHub 查到 247 条开放记录。再次核对 #101，五项仍未勾选。
+2026-12-22 07:00 CST 在 GitHub 查到 247 条开放记录。再次核对 #101，五项仍未勾选。
 [50 项交接记录](reports/9gc/recovery/issue-status.tsv)包含启动前的
 [47 项](reports/9gu/issue-status.tsv)和本轮新建的 3 项。GitHub 上的状态和已验证的修正分列。
 
@@ -275,12 +314,12 @@ gh issue list --repo LifeWorks/GROOVE --state all --limit 500 --json number,stat
 ## 维护前操作清单
 
 - [x] 提前把维护时间告知正在工作的主会话。提交前考虑排队、最长运行时间和保存结果所需时间，避免新作业跨过维护开始时间。
-- [ ] 07:00 起用 `qstat -u fengs` 核对运行和排队中的任务。确认每个作业的归属，只处理本次重写的任务。对无法按时完成的任务先保存可恢复结果，再按集群指引停止或暂停。记录需要重跑的任务。
-- [ ] 保存输入、日志、结果表和校验记录。不要假设临时目录或正在运行的进程会在重启后保留。
-- [ ] 更新 [STATUS.md](STATUS.md)、[PLAN.md](PLAN.md) 和上方交接表，记录未解决问题、精确提交、作业号及恢复命令。
-- [ ] 检查 Git 差异和未跟踪文件，按授权提交本次重写相关的代码、文档与测试。将重要的未跟踪数据单独备份，不要把整批临时输出加入 Git。
-- [ ] 若已授权推送，核对 `origin`，仅备份 `rust-rewrite` 分支。用 `git rev-parse HEAD` 与远端提交核对。保留默认分支，不强制推送。
-- [ ] 08:00 前再次核对队列、交接记录及备份。将本指南和最终提交号另存一份到集群外，方便停机期间查阅。
+- [x] 07:00 CST 开始收尾。`qstat -u fengs` 正常返回空，`qstat -Q` 确认五个队列有响应。无本轮作业需要停止。
+- [x] 保存输入、原始日志、表、调度终态、重放证据及恢复命令。三轮归档和 18 组专项已通过独立 Git 检出复核。
+- [x] 更新 [STATUS.md](STATUS.md)、[PLAN.md](PLAN.md) 和[交接表](#停机前交接表)。标明验收范围、未完成项和已知问题。
+- [x] 检查 Git 差异与未跟踪文件，单独保留此前的工作。回归汇总 `f23a608` 已在 GitHub 备份并复核。
+- [x] 核对 `origin` 为 `LifeWorks/GROOVE`，只推送 `rust-rewrite`，保持默认分支不变。最终文档提交由[唯一标题](#停机前交接表)定位。
+- [x] 08:00 前核对队列和远端备份，暂停本次工作。GitHub 保存[恢复指南](https://github.com/LifeWorks/GROOVE/blob/rust-rewrite/rust/MAINTENANCE_RECOVERY.md)与[交接提交历史](https://github.com/LifeWorks/GROOVE/commits/rust-rewrite/rust/MAINTENANCE_RECOVERY.md)。
 
 ## 如需恢复一条模拟
 
