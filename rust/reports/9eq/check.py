@@ -65,6 +65,29 @@ def load():
 
 def replay(root,tables):
     assert measure(root)==(here/"geometry.tsv").read_bytes()
+    for r in read_table(here/"regression.tsv"):
+        base = root/(r["job"]+".bcm11")
+        log = (base/"job.log").read_text().splitlines()
+        assert log[0]=="Testing 3888297bcbeb0abdd7ff74af729a210ee648e602"
+        assert log[-1]==("exit=1" if r["job"]=="317640" else "exit=0")
+        assert sha256((base/(r["table"]+".tsv")).read_bytes()).hexdigest()==r["sha256"]
+    before,after = (root/f"{i}.bcm11" for i in (317599,317640))
+    old,new = [read_table(base/"surface_contacts.tsv") for base in (before,after)]
+    assert len(old)==len(new)==32
+    changes = []
+    for u,v in zip(old,new):
+        diff = [k for k in u if u[k]!=v[k]]
+        if not diff:
+            continue
+        assert u["boundary"]=="sphere" and diff==["keep_sha","stop_sha"]
+        case = "-".join([u["boundary"],u["dx"],u["seed"]])
+        changes.append(case)
+        for name in ("change_direct","stop_direct"):
+            r,s = [(base/case/name/"restart.rsdat").read_text().splitlines() for base in (before,after)]
+            assert r[1:-1]==s[1:-1] and r[0].split()[:2]==s[0].split()[:2]
+            assert r[-1].split()[:5]==s[-1].split()[:5]
+            assert float(r[-1].split()[5])<float(s[-1].split()[5])
+    assert changes==["sphere-1.35-123","sphere-1.35-832","sphere-1.35-23","sphere-1.8-123"]
     for k,(j,_,name) in enumerate(jobs):
         production = root/f"{317645+k}.bcm11"
         log = (production/"job.log").read_text().splitlines()
