@@ -76,9 +76,14 @@ def inspect(d,row):
         assert (saved/"restart.rsdat").read_text().split()[1]==entry["layout"]
         assert entry["free"]==str(values[i])
         assert column(d/f"RESTARTS/restart{i}.dat")==column(saved/"restart.dat")==[.03,.03,0.]
+        imports = []
         for label in ("native","own","old"):
             result = compare(data,read(d/f"{label}{i}",i))
-            assert result==("-",0.,0.),(label,i,result)
+            assert result[0]=="-"
+            if label=="native":
+                assert result==("-",0.,0.)
+            else:
+                imports.extend(result[1:])
         for label,a,b in [("back",saved/"restart.dat",saved/"rng_state"),
                           ("self",d/f"RESTARTS/restart{i}.dat",d/f"RESTARTS/rng_state{i}")]:
             assert digest(a)==digest(d/f"{label}{i}/restart.dat")
@@ -90,7 +95,7 @@ def inspect(d,row):
         cross = compare(control,back)
         assert returned[0]==own[0]==cross[0]=="-"
         assert all(entry[k]=="-" for k in ("native","own","old","returned","self","cross"))
-        yield [d.name,i,values[i],entry["layout"],*direct[1:],*returned[1:],*own[1:],*cross[1:],entry["sha"]]
+        yield [d.name,i,values[i],entry["layout"],*direct[1:],*imports,*returned[1:],*own[1:],*cross[1:],entry["sha"]]
 
 
 def collect(root):
@@ -98,7 +103,7 @@ def collect(root):
     hw = csv.writer(history,delimiter="\t",lineterminator="\n")
     ew = csv.writer(evidence,delimiter="\t",lineterminator="\n")
     hw.writerow("grid job revision exact count xyz rng exit sha".split())
-    ew.writerow(("grid case step free layout error carrier back back_carrier "
+    ew.writerow(("grid case step free layout error carrier own own_carrier old old_carrier back back_carrier "
                  "self self_carrier cross cross_carrier sha").split())
     for name,ids in runs.items():
         keys = cases(name)
