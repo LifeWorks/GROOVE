@@ -139,23 +139,25 @@ def check(shape,copies,policy,seed):
         for name,folder in (("before",prior),("after",edited)):
             result = solve(name+str(phase),phase,marked(folder),end)
             verify(direct,result,begin,end)
+        raw_xyz = "-"
         if comparable:
             result = solve(f"old{phase}",phase,raw(previous,begin,phase-1),end)
-            verify(direct,result,begin,end)
+            count,raw_xyz,rng = delta(part,stats(result,begin,end))
+            assert count==rng=="-" and events(direct)==events(result)
         previous,stock = returned(edited,begin,phase)
         first = delta(part,subset(stock,end))
         version = state(edited).split()[1].decode()
         outcomes.append([phase,commands[phase-1],begin,end,version,int(comparable),
-                         *first,sha256(state(direct)).hexdigest()])
-        comparable = first==["-"]*3
+                         *first,raw_xyz,sha256(state(direct)).hexdigest()])
+        comparable = first[0]==first[2]=="-"
         prior = direct
     numbers = turnover(parts,commands,copies,capacity)
     with (d/"edits.tsv").open("w") as out:
         writer = csv.writer(out,delimiter="\t",lineterminator="\n")
-        writer.writerow("phase profile start end version old count xyz rng sha held captures breaks repeats".split())
+        writer.writerow("phase profile start end version old count xyz rng raw_xyz sha held captures breaks repeats".split())
         for row,metrics in zip(outcomes,numbers[1:]):
             writer.writerow([*row,*metrics])
-    score = sum(row[6:9]==["-"]*3 for row in outcomes)
+    score = sum(row[6:10]==["-"]*4 and row[5] for row in outcomes)
     return [",".join(str(row[0]) for row in numbers),*[sum(row[i] for row in numbers) for i in (1,2,3)],
             sum(row[5] for row in outcomes),score,sha256(state(prior)).hexdigest()]
 

@@ -17,7 +17,10 @@ echo "Testing $rev"
 ref="$PWD/target/pbs/${REFERENCE_JOB:?supply a successful fiber_many job}"
 grep -qx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
-if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 ]]; then
+if [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
+    [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ( $SUITE == surface_cycles || $SUITE == surface_timeline ) ]]
+fi
+if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 || ${CENTER_REFERENCE:-0} == 1 ]]; then
     source_dir=src/reactions
     if [[ ${SURFACE_REFERENCE:-0} == 1 && $SUITE == surface_cluster ]]; then
         [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 ]]
@@ -28,6 +31,10 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
         [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ( $SUITE == surface_rates || $SUITE == surface_prefix || $SUITE == surface_timeline ) ]]
         patch=surface_reference.py
         units=(functions_implicitlipid.cpp)
+    elif [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
+        patch=center_reference.py
+        source_dir=EXEs
+        units=(nerdss.cpp)
     elif [[ ${TRANSFER_REFERENCE:-0} == 1 ]]; then
         [[ ${STATE_REFERENCE:-0} == 0 && $SUITE == compartment_* ]]
         patch=transfer_reference.py
@@ -41,6 +48,11 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
     cp -a "$ref/reference" "$run/reference"
     git show "$rev:rust/pbs/$patch" >"$run/$patch"
     python3 -B "$run/$patch" "$run/reference"
+    if [[ ${CENTER_REFERENCE:-0} == 1 && $patch != center_reference.py ]]; then
+        git show "$rev:rust/pbs/center_reference.py" >"$run/center_reference.py"
+        python3 -B "$run/center_reference.py" "$run/reference"
+        sha256sum "$run/reference/EXEs/nerdss.cpp"
+    fi
     (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
     cp "$run/reference/bin/nerdss" "$run/cpp"
     for unit in "${units[@]}"; do sha256sum "$run/reference/$source_dir/$unit"; done
