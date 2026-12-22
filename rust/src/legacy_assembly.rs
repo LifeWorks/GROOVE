@@ -46,21 +46,36 @@ impl Model {
             .count()
     }
 
-    pub(crate) fn serial_forward_change(&self, id: usize) -> (usize, usize) {
-        let line = self.rules.changes[id].line;
-        let mut relative = id;
-        let mut reverse = 0;
-        for p in self
+    // The file groups records by category. C++ assigns the absolute IDs
+    // before grouping, including any intervening source or sink (#225).
+    pub(crate) fn serial_assembly_absolute(&self, line: usize) -> usize {
+        let products = self
             .assembly
             .iter()
             .flat_map(|a| &a.products)
             .filter(|p| p.line < line)
-        {
-            relative += 1;
-            reverse += usize::from(!p.converts);
-        }
-        let transfer = usize::from(self.compartment.as_ref().is_some_and(|c| c.line < line));
-        (relative + reverse + 2 * transfer, relative)
+            .map(|p| 1 + usize::from(!p.converts))
+            .sum::<usize>();
+        products
+            + self.rules.changes.iter().filter(|s| s.line < line).count()
+            + self
+                .rules
+                .population_rows
+                .iter()
+                .filter(|p| p.line < line)
+                .count()
+            + 2 * usize::from(self.compartment.as_ref().is_some_and(|c| c.line < line))
+    }
+
+    pub(crate) fn serial_forward_change(&self, id: usize) -> (usize, usize) {
+        let line = self.rules.changes[id].line;
+        let products = self
+            .assembly
+            .iter()
+            .flat_map(|a| &a.products)
+            .filter(|p| p.line < line)
+            .count();
+        (self.serial_assembly_absolute(line), id + products)
     }
 
     // C++ sorts the partner species IDs but keeps the product indices

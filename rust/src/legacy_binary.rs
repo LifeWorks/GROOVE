@@ -24,12 +24,12 @@ pub(super) struct Rule<'a> {
 }
 
 impl Model {
-    // Population reactions follow all binary records. Their absolute
-    // reaction IDs continue the sequence, but their local IDs start at 0.
-    pub(crate) fn append_population_records(&self, out: &mut String, first: usize) {
+    // Population records follow the binary records and have their own local IDs.
+    fn append_population_records(&self, out: &mut String) {
         let offsets = self.serial_state_offsets();
         for (id, row) in self.rules.population_rows.iter().enumerate() {
-            self.append_population_record(out, &offsets, (first + id, id), row);
+            let absolute = self.serial_assembly_absolute(row.line);
+            self.append_population_record(out, &offsets, (absolute, id), row);
         }
     }
 
@@ -95,21 +95,6 @@ impl Rule<'_> {
         let bound = rules.iter().filter(|r| !r.converts).count();
         let edits = model.rules.population_rows.len();
         let transfers = 2 * usize::from(model.compartment.is_some());
-        // C++ keeps the two transmission records at the end of the file
-        // but assigns their absolute IDs at the point of declaration.
-        let transfer_id = model.compartment.as_ref().map(|c| {
-            let sites = model
-                .assembly
-                .iter()
-                .flat_map(|a| &a.products)
-                .take_while(|p| p.line < c.line)
-                .map(|p| 1 + usize::from(!p.converts))
-                .sum::<usize>();
-            sites + changes.iter().take_while(|s| s.line < c.line).count()
-        });
-        let absolute = |slot: usize| {
-            slot + 2 * usize::from(transfer_id.is_some_and(|id| id <= slot) || model.two_sources())
-        };
         let mut out = format!(
             "{} {forward} {bound} {edits} {transfers} {}\n",
             transfers + forward + bound + edits,
@@ -122,7 +107,9 @@ impl Rule<'_> {
         let mut product = first;
         for (i, rule) in rules.iter().enumerate() {
             let rel = model.serial_forward_product(i);
-            let abs = absolute(rel + product - first);
+            let abs = model.assembly.as_ref().map_or(rel + product - first, |a| {
+                model.serial_assembly_absolute(a.products[i].line)
+            });
             rule.write_record(model, &mut entries[rel], product, (i, rel), false, abs);
             if !rule.converts {
                 rule.write_record(model, &mut reverse, product, (i, rel), true, abs);
@@ -161,15 +148,9 @@ impl Rule<'_> {
             out.push_str(&entry);
         }
         out.push_str(&reverse);
-        model.append_population_records(
-            &mut out,
-            if model.two_sources() {
-                0
-            } else {
-                forward + bound
-            },
-        );
-        if let (Some(c), Some(base)) = (&model.compartment, transfer_id) {
+        model.append_population_records(&mut out);
+        if let Some(c) = &model.compartment {
+            let base = model.serial_assembly_absolute(c.line);
             // The legacy writer stores all sites, not the selected one.
             // The TX1 extension or legacy paired input supplies omitted fields.
             for (from, k) in c.rates.into_iter().enumerate() {

@@ -129,3 +129,49 @@ fn refuse_inconsistent_switch_counts_and_layouts() {
     .unwrap();
     assert!(Simulation::restore(&model, &saved).is_err());
 }
+
+#[test]
+fn source_position_changes_only_absolute_serial_reaction_numbers() {
+    let tmp = line_edit_case(
+        "tests/fixtures/bulk_population",
+        "birth_held",
+        "../sample_inputs/RefinedGagSphere/R65/parm_R65.inp",
+        &["A_R65.mol"],
+    );
+    let input = fs::read_to_string(tmp.input()).unwrap();
+    let (prefix, rest) = input.split_once("0 -> A").unwrap();
+    let (source, pairs) = rest.split_once("A(b) + A(b)").unwrap();
+    let pairs = format!("A(b) + A(b){pairs}");
+    // Stock C++ writes 1/3/5 for the original order (PBS 318243).
+    for (anchor, id, expected) in [
+        ("A(b) + A(b)", 0, [1, 3, 5]),
+        ("A(c) + A(q)", 2, [0, 3, 5]),
+        ("A(d) + A(p)", 4, [0, 2, 5]),
+        ("end reactions", 6, [0, 2, 4]),
+    ] {
+        let (before, after) = pairs.split_once(anchor).unwrap();
+        let text = format!("{prefix}{before}0 -> A{source}{anchor}{after}");
+        fs::write(tmp.input(), text).unwrap();
+        let model = Model::load_with_template(tmp.input(), "A", tmp.0.join("A_R65.mol")).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        let out = tmp.0.join(id.to_string());
+        sim.run_to_with_cpp(3, &out).unwrap();
+        let file = out.join("restart.dat");
+        let saved = fs::read_to_string(&file).unwrap();
+        let records = saved.split_once("#Reactions").unwrap().1;
+        for (local, absolute) in expected.into_iter().enumerate() {
+            assert!(records.contains(&format!("\n{absolute} {local} nonspecified\n")));
+            assert!(records.contains(&format!("\n{} {local}\n1 ", absolute + 1)));
+        }
+        assert!(records.contains(&format!("\n{id} 0\n3 0\n")));
+        let rng = out.join("rng_state");
+        Simulation::import_cpp_with_rng(&model, &file, &rng).unwrap();
+        let wrong = saved.replacen(
+            &format!("{} 0 nonspecified", expected[0]),
+            "7 0 nonspecified",
+            1,
+        );
+        fs::write(&file, wrong).unwrap();
+        assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
+    }
+}
