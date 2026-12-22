@@ -120,7 +120,10 @@ cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for name in "${names[@]}"; do
     echo "Checking $name"
-    if [[ ${COLLECT:-0} == 1 ]]; then
+    if [[ ${PACKED:-0} == 1 ]]; then
+        [[ "$name" == 9hl && ${COLLECT:-0} == 0 ]]
+        python3 -B "rust/reports/$name/check.py" --packed
+    elif [[ ${COLLECT:-0} == 1 ]]; then
         mkdir "$run/$name"
         python3 -B "rust/reports/$name/measure.py" "$root" "$run/$name"
     else
