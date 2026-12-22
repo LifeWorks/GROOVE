@@ -50,6 +50,9 @@ for name in "${names[@]}"; do
         if [[ "+$stages+" != *+9fm+* ]]; then paths+=(rust/reports/9fm/measure.py); fi
         if [[ "+$stages+" != *+9fn+* ]]; then paths+=(rust/reports/9fn/{measure,batches}.py); fi
     fi
+    if [[ $name == 9fr && "+$stages+" != *+9ef+* ]]; then
+        paths+=(rust/reports/9ef/{check.py,states.tsv,switch_before.tsv})
+    fi
     if [[ $name == 9fq ]]; then
         paths+=(rust/pbs/point_{inputs,workers}.py)
         if [[ "+$stages+" != *+9fm+* ]]; then paths+=(rust/reports/9fm/{point_add,dynamic_add,prefixes}.tsv); fi
