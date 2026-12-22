@@ -5658,3 +5658,36 @@ If the recent run directories are also gone, follow the
 [Git-only priority checks](#priority-evidence) instead. The original
 tables, logs, available manifests and decisions remain reviewable.
 The historical archives omit executables and per-step scratch files.
+
+### Full table comparison
+
+[9gu](reports/9gu/README.md) records the historical producers of the
+planned 265 outcomes and 376 tables. The first commands below run
+small checks on committed metadata. The PBS job repeats 318961 by
+reading the prior raw directories. It uses the original log exits
+and leaves all prior PBS receipts unchanged.
+
+```bash
+python3 -B rust/reports/9gu/test_compare.py
+python3 -B rust/reports/9gu/compare.py
+controls=b76d8ddb7674120141ddf61cc7532b61f31369ca
+qsub -q "$Q" -v REVISION="$controls" rust/pbs/round_controls.pbs
+```
+
+Once the new round is archived, review the actual scheduler and shell
+status, counts, table inventory and content for each test. The following
+two commands read the saved metadata and the six small timing tables.
+The [priority replay](#priority-evidence) also reads the entire raw ZIP
+on PBS to verify the original bytes and recalculates the intervals.
+
+```bash
+python3 -B rust/tools/regression_command.py --check-recorded
+python3 -B rust/reports/9gu/compare.py 9gc
+```
+
+The twelve reference differences remain recorded as exit 1 even when
+they reproduce exactly. For any changed file, locate its expected source
+in [tables.tsv](reports/9gu/tables.tsv), then inspect the new job with
+`python3 -B rust/reports/9ga/pack.py 9gc --show TEST FILE`. Keep the old
+and new results and document the cause before updating an acceptance
+decision.

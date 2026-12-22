@@ -130,7 +130,7 @@ def compare(folder):
             continue
         trial = current[key]
         ref = controls[key]
-        if trial["job"] != actual[key[:1]]["job"]:
+        if trial["job"] != actual.get(key[:1], {}).get("job"):
             failures.append((key, "wrong producer"))
         if trial["lines"] != ref["lines"]:
             failures.append((key, "line count", ref["lines"], trial["lines"]))
@@ -152,6 +152,27 @@ def check(write=False):
                 out.write(content)
         assert (here/name).read_text()==content, name
     print("Controls fixed for 265 cases, 376 tables and 12 retained exceptions")
+
+
+def check_producers():
+    jobs = keyed(here, "jobs.tsv", ["test"])
+    logs = keyed(here, "producers.tsv", ["test"])
+    tables = keyed(here, "tables.tsv", ["test","file"])
+    raw = keyed(here, "originals.tsv", ["test","file"])
+    assert jobs.keys()==logs.keys() and tables.keys()==raw.keys()
+    prior = keyed(reports/"9gb", "outcomes.tsv", ["test"])
+    for key, required in jobs.items():
+        log = logs[key]
+        assert all(log[a]==required[b] for a,b in (("job","reference_job"), ("log_exit","exit"),
+                                                   ("tests","tests"), ("tables","tables"))), key
+        assert re.fullmatch("[a-f0-9]{64}", log["log_sha256"])
+        if key in prior and prior[key]["job"] == log["job"]:
+            assert prior[key]["log_sha256"] == log["log_sha256"], key
+    for key, row in tables.items():
+        assert row["reference_job"]==raw[key]["job"]==logs[key[:1]]["job"], key
+        assert row["lines"]==raw[key]["lines"], key
+        assert row["comparison_sha256"]==comparable(reports/"9gb",key,raw[key]["sha256"]), key
+    print("All original producers and raw table digests agree with the proposed controls")
 
 
 def original_jobs(root, dest):
@@ -196,5 +217,7 @@ if __name__ == "__main__":
     check(sys.argv[1:]==["--write"])
     if sources:
         original_jobs(*map(Path, sys.argv[2:]))
-    elif sys.argv[1:]==["9gc"]:
-        compare(reports/"9gc")
+    elif sys.argv[1:]!=["--write"]:
+        check_producers()
+        if sys.argv[1:]==["9gc"]:
+            compare(reports/"9gc")

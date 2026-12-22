@@ -27,6 +27,10 @@ paths=(rust/reports/"$stage" rust/pbs/{thread_chain.py,priority_checks.pbs}
        rust/reports/9ch/{check.py,neighbors.tsv} rust/reports/9ci/{check.py,space.tsv}
        rust/reports/9cj/{check.py,domains.tsv} rust/reports/9cl/{protocol.md,check.py,scaling.py}
        rust/reports/{9dk,9dt,9dx,9fb,9fd,9ff,9fh,9fk}/{protocol.md,compare.py})
+if [[ $stage == 9gc ]]; then
+    paths+=(rust/tools/regression_command.py rust/reports/9gu
+           rust/reports/9gb/{collectives,exchange,traffic,timings,idle,continuation,outcomes,tables}.tsv)
+fi
 git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
@@ -37,5 +41,9 @@ if [[ ${CAPTURE:-0} == 1 ]]; then
     python3 -B rust/reports/9gs/replay.py "$stage" --capture "$run/ensembles.tsv" --pbs "$root"
 else
     python3 -B rust/reports/9gs/replay.py "$stage"
+fi
+if [[ $stage == 9gc ]]; then
+    python3 -B rust/tools/regression_command.py --check-recorded
+    python3 -B rust/reports/9gu/compare.py "$stage"
 fi
 sha256sum --quiet -c "$run/manifest.sha256"

@@ -65,7 +65,10 @@ For recovery see the [historical input guide](reports/9gt/README.md)
 and [commands](TESTING.md#recovering-inputs-and-commands).
 Check all 265 main and [seven supplemental jobs](reports/9ga/controls/final_supplement.tsv)
 with `python3 -B rust/tools/regression_command.py --check-recorded` after
-all solver receipts are in place.
+all solver receipts are in place. The [9gu pre-launch controls](reports/9gu/README.md)
+freeze 265 outcomes and 376 table comparisons on b76d8dd. Preserve each
+nonzero exit even if the original difference is reproducible. Run
+the [full table check](TESTING.md#full-table-comparison) after collection.
 Keep the results of all three
 planar grids separate from the sampled integral tests and from #208.
 The [direct grid](reports/9hq/README.md) retains #229, #243 and

@@ -102,11 +102,12 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 | 已完成任务及仍有差异的测试 | [9gs](reports/9gs/README.md) 已复核第二轮 P0–P11 与 #101。318947 通过 Git 独立复核，9hr 的 318937 复核 1,056/1,056。9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
 | 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 于 23:50:38 CST 启动，限制 4 小时。[9hq](reports/9hq/README.md) 保存部分结果，需在作业终态时再核对。新增 #243，另用 318930、318932–318934 独立比较未结合概率。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 03:26 CST 核对 `6234e0fc6f35941aa74424c69787ff38c1b30a1b` 与远端同名分支一致。后续提交和最终远端结果在收尾时再次核对。 |
+| 远端分支是否已核对、备份时间 | 03:37 CST 核对 `8ab46cb5a3990f2651e3a6478aeafaf8ea70c2df` 与远端同名分支一致。后续提交和最终远端结果在收尾时再次核对。 |
 | 维护后第一项任务及可直接重跑的命令 | 先核对交接表最后的求解器和回归版本。运行 `qstat -u fengs` 和 `head -n 55 rust/STATUS.md`，按最新恢复点复核未完成项。 |
 
 ## 9cv 之后的进度索引
 
+[9gu](reports/9gu/README.md) 在 b76d8dd 固定 265 项对照与 376 张表，318961 已核验历史来源。
 [9gt](reports/9gt/README.md) 保存了历史输入和恢复演练。#244 的报告来源已修正。
 [9gs](reports/9gs/README.md) 复核第二轮的 P0–P11。先查[功能矩阵](FEATURE_MATRIX.md)
 和[各阶段的实际作业号](PRIORITIES.tsv)，再按[复核命令](TESTING.md#priority-evidence)

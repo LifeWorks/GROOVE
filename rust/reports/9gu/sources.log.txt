@@ -1,0 +1,9 @@
+Testing b76d8ddb7674120141ddf61cc7532b61f31369ca
+n100
+Python 3.9.25
+Controls fixed for 265 cases, 376 tables and 12 retained exceptions
+Pre-launch rehearsal with prior log exits, not new PBS receipts
+Actual exits {'0': 253, '1': 12}
+265 outcomes and test counts reproduced, including 12 original nonzero exits
+370 tables match byte for byte, six match on all non-timing fields except host
+exit=0
