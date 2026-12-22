@@ -354,6 +354,16 @@ covers both initial states and a one-way change followed by binding.
 Use the deterministic
 modes for comparisons requiring the serial draw order.
 
+[Explicit lower-face points](../reports/9fc/README.md) support planar
+and mixed pairs in a reflecting box. Use centered stateless sites,
+intrinsic rates and zero rotation for each planar partner. In mixed
+models every pair rule has one soluble and one surface participant.
+The owner preserves the exact lower z coordinate and rounds only bound
+surface mobility. Rank output and changed-grid restarts use the existing
+[point formats](../reports/9fe/README.md). The [9fd comparison](../reports/9fd/README.md)
+passed 27 of 28 intervals. The mixed free R paired displacement
+comparison remains unresolved under #208.
+
 Initialization uses the serial input and placement routines once on rank
 zero. The resulting groups are scattered. Each ordinary step evaluates
 the existing 3D encounter kernel on the lower-ID endpoint's owner. Each

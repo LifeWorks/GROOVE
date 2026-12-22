@@ -238,8 +238,11 @@ For a live explicit planar point pair, Rust consumes the ordinary random
 draw and selects the contact with certainty, as in the serial scan.
 Such a contact cannot remain in the next step's survival history.
 The native reader rejects impossible survivors. Nonfinite thresholds
-and invalid weights still fail. This rule is specific to planar point
-selection, where no orientation can veto a selected contact.
+and invalid weights still fail. This also applies to live 3D point selection, including mixed
+encounters ([#207](reports/9fd/README.md)). The standalone probability
+API remains strict. Two supplied point coordinates use the same
+relative contact tolerance of 1e−10 as released pairs. Randomly sampled
+placements retain the strict comparison ([#206](reports/9fd/README.md)).
 See the [step 95 comparison](TESTING.md#planar-point-selection-and-longer-continuation).
 
 ### Explicit solution-to-plane pairs

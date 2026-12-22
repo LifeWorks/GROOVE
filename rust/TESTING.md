@@ -4723,3 +4723,30 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fa+9fb rust/pbs/archive
 The last job replays the original PBS results. For a checkout without
 the PBS tree, both reports include independent checks of their archived
 tables. Omit the path argument to each `check.py`.
+
+### Distributed planar and mixed point pairs
+
+Select a currently available queue in `Q`. For a new candidate use its
+full revision throughout. These commands reference the original jobs.
+
+```bash
+for mode in flat combined; do
+    qsub -q "$Q" -v REVISION=1d5f977cd0acf3321d18b929a279647f96b59916,PLANES="$mode" rust/pbs/domain_rules.pbs
+done
+qsub -q "$Q" -v REVISION=08c718736106346d1d86aca01cd5404bf439dcbd rust/pbs/domain_planes.pbs
+for kind in combined flat rotation bulk; do
+    qsub -q "$Q" -v REVISION=8c31e49c55accf602c9e8e0858795d970b59e803,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1,POINTS="$kind" rust/pbs/domain_output.pbs
+done
+for stage in 9fc 9fd 9fe; do
+    python3 -B "rust/reports/$stage/check.py"
+done
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fc+9fd+9fe rust/pbs/archive_checks.pbs
+```
+
+The [trajectory checks](reports/9fc/README.md) and
+[output comparisons](reports/9fe/README.md) passed. The [9fd ensemble](reports/9fd/README.md)
+exits with status 1 after writing all observations. The mixed free R
+interval crosses the lower limit. Examine the final log and all 28
+rows in `intervals.tsv`. Preserve this failed decision under #208.
+The archive job rechecks the recorded decision and all raw particle
+measurements. Its own status describes reproduction of the evidence.

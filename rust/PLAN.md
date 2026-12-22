@@ -247,8 +247,15 @@ across 190 segments with 77 merged frames on the dense schedule.
 owners with 13,858 retained dimer moves. [9fb](reports/9fb/README.md)
 checks 8,192 paired seeds and 17 prespecified intervals including
 rotational diffusion and changed-grid restarts.
-Next extend distributed reaction coverage to centered planar points
-and changed-grid recovery under #101. Keep the point protocols fixed and register new ensembles
+[9fc](reports/9fc/README.md) verifies 264 flat and mixed point segments
+including 810 encounter histories and changed-grid restarts.
+[9fd](reports/9fd/README.md) corrects supplied contact and certain
+selection (#206 and #207). Preserve the 27/28 statistical outcome.
+The mixed free R paired interval crosses the margin under
+[#208](https://github.com/LifeWorks/GROOVE/issues/208).
+[9fe](reports/9fe/README.md) verifies 304 dense and sparse run pairs.
+Next run the [independent diagnostic](reports/9ff/protocol.md) for #208.
+Keep it separate from 9fd. Then extend #101 to axial point models. Keep the point protocols fixed and register new ensembles
 before any sampling.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
