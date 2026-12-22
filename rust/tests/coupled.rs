@@ -4616,7 +4616,17 @@ mod surface_pair {
                 (stock.surface_bound(), stock.links().count()),
                 (bound, links)
             );
-            assert!(stock.snapshot().starts_with("NERDSS-RS 10 "));
+            // Only the two-site rod carries the absolute planar pose.
+            let version = if name == "implicit-capture" {
+                "41"
+            } else {
+                "10"
+            };
+            assert_eq!(
+                stock.snapshot().split_whitespace().nth(1),
+                Some(version),
+                "{name}"
+            );
             let saved = tmp.0.join("save");
             stock.run_to_with_cpp(1, &saved).unwrap();
             let native = Simulation::restore(&model, saved.join("restart.rsdat")).unwrap();
