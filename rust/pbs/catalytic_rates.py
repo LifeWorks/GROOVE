@@ -45,8 +45,9 @@ end reactions
                               "shared" if group=="leading" else "distinct", group=="leading")
         text = (folder/"model.inp").read_text()
     (folder/"model.inp").write_text(text)
-    pair, change = [r.strip() for r in text.splitlines() if "->" in r and not r.strip().startswith("#")]
-    assert "<->" in pair and "<->" not in change
+    rows = [r.strip() for r in text.splitlines() if "->" in r and not r.strip().startswith("#")]
+    pair, = [r for r in rows if "<->" in r]
+    change, = [r for r in rows if "<->" not in r]
     (folder/"pause").write_text(f"start reactions\n{pair}\nkcat = 1e-12\nend reactions\n")
     cat, off, free = {"catalytic": (1e10, 0, 0), "release": (0, 1e10, 0),
                       "free": (0, 1e10, 1e10), "mixed": (1e9, 1e9, 2e5)}[action]
