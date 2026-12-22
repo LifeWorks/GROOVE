@@ -10,7 +10,7 @@ templates=Path("sample_inputs/compartment")
 src=templates/"clath_compartment.inp"
 switches=os.environ["SUITE"]=="compartment_switch"
 layout=os.getenv("COMPARTMENT_LAYOUT","first")
-reordered=("switch_first","switch_after_transfer","switch_middle","switch_pair")
+reordered=("switch_first","switch_after_transfer","switch_middle","switch_pair","switch_reverse")
 assert layout in ("first","only","middle","last","after_switch",*reordered)
 assert layout not in ("after_switch",*reordered) or switches
 
@@ -59,9 +59,14 @@ def prepare(d,direction,case,gap):
                 first=products.index("    inr(cd3) + inr(cd3)")
                 last=products.index("    inr(cd1) + inr(cd3)")
                 rows=products[:first]+change+products[first:last]+transfer+products[last:]
-                if layout=="switch_pair":
+                if layout in ("switch_pair","switch_reverse"):
+                    second=f"\n{destination}(td2~B) -> {destination}(td2~A)\n    rate = 1e10\n"
                     rows=rows.replace("    inr(ref) + inr(ref)",
-                        f"\n{destination}(td2~B) -> {destination}(td2~A)\n    rate = 1e10\n    inr(ref) + inr(ref)")
+                                      second+"    inr(ref) + inr(ref)")
+                    if layout=="switch_reverse":
+                        left,rest=rows.split(change)
+                        middle,right=rest.split(second)
+                        rows=left+second+middle+change+right
             model=header+"start reactions"+rows+"\nend reactions"
         else:
             model=model.replace("end reactions",change+"end reactions")
@@ -112,7 +117,9 @@ def run(direction,case,gap,seed):
         live=dest if arrived else origin
         assert xyz[i][0].split()[0]==live
         assert row[f"{live}(td1~P)"]==int((switches and i>cross) if arrived else case=="alternate")
-        assert row[f"{live}(td2~A)"]==int((layout=="switch_pair" and i>cross) if arrived else case=="alternate")
+        # At most one unimolecular switch per molecule per step, in site order.
+        second=layout in ("switch_pair","switch_reverse")
+        assert row[f"{live}(td2~A)"]==int((second and i>cross+1) if arrived else case=="alternate")
     split=exchange(d,seed,("-c","coords"),step=3)
     return ["ok",cross,states(cc),states(rs),difference(cc,rs),difference(poses,xyz),rng,
             *split,origin,dest]
