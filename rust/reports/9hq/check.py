@@ -73,12 +73,27 @@ def compare(path, progress):
 
 
 def check(root):
+    with (here/"queue.tsv").open() as f:
+        jobs = list(csv.DictReader(f, delimiter="\t"))
+    with (here/"receipts.tsv").open() as f:
+        receipts = list(csv.DictReader(f, delimiter="\t"))
+    assert len(jobs)==len(receipts)==2
+    for job, receipt in zip(jobs, receipts):
+        assert all(job[key]==receipt[key] for key in ("job","test","queue"))
+        assert receipt["state"]=="F" and receipt["ended"]!="-"
+    assert [(r["job"],r["exit"]) for r in receipts]==[("318929","0"),("318478","-29")]
+    assert receipts[1]["limit"]=="04:00:00"
+    assert jobs[0]["variables"]=="REVISION="+solver+",PLANE_SAMPLES=1"
+    assert jobs[1]["variables"]=="REVISION="+driver+",RATE=10000000"
+    assert len((here/"progress.tsv").read_text().splitlines())==220
     files = ("plane-grid.tsv", "progress.tsv", "comparison.tsv", "reference.log.txt",
              "reference.sha256", "physics.log.txt")
     assert (here/"tables.sha256").read_text() == "".join(
         f"{digest(here/f)}  {f}\n" for f in files)
     original = (here/"reference.log.txt").read_text().splitlines()
     assert original[0] == "Testing "+driver
+    # Preserve the historical mismatch in #245. PBS ended this partial run.
+    assert original[-1] == "exit=0" and receipts[1]["exit"] == "-29"
     assert "Input rate 10000000" in original and "Computing 352 radii at k=2.5e+06" in original
     replay = (here/"physics.log.txt").read_text().splitlines()
     assert replay[0] == "Testing "+solver and replay[-1] == "exit=0"

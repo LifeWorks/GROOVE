@@ -106,6 +106,7 @@ for name in "${names[@]}"; do
     if [[ $name == 9hl ]]; then paths+=(rust/pbs/domain_{rates,coupled,contact,states}.py); fi
     if [[ $name == 9hn ]]; then paths+=(rust/pbs/domain_{catalytic,coupled,states}.py); fi
     if [[ $name == 9hq ]]; then
+        paths+=(rust/pbs/plane_rows.pbs)
         if [[ "+$stages+" != *+9fp+* && "+$stages+" != *+9hb+* ]]; then paths+=(rust/reports/9fp/rate_988.tsv); fi
         if [[ "+$stages+" != *+9hb+* ]]; then paths+=(rust/reports/9hb/high.tsv); fi
     fi
@@ -142,6 +143,9 @@ for name in "${names[@]}"; do
         python3 -B "rust/reports/$name/measure.py" "$root" "$run/$name"
     else
         python3 -B "rust/reports/$name/check.py" "$root"
+        if [[ $name == 9hq && -f rust/reports/9hq/test_completion.py ]]; then
+            python3 -B rust/reports/9hq/test_completion.py
+        fi
     fi
 done
 sha256sum --quiet -c "$run/manifest.sha256"

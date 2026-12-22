@@ -11,7 +11,9 @@ root="$PWD/target/pbs"
 run="$root/${PBS_JOBID:?}"
 mkdir -p "$run"/{tmp,source}
 exec >"$run/job.log" 2>&1
-trap 'echo "exit=$?"' EXIT
+# A walltime signal can leave the previous command's zero status in the EXIT trap (#245).
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
 export LC_ALL=C TMPDIR="$run/tmp" OMP_DYNAMIC=false OMP_NUM_THREADS=32
 rev=${REVISION:?}
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
@@ -48,3 +50,5 @@ if [[ $RATE == 988 ]]; then cmp source/rust/reports/9fp/rate_988.tsv rows_*.tsv;
 sha256sum rows_*.tsv >rows.sha256
 cat rows.sha256
 (cd source && sha256sum --check --quiet ../manifest.sha256)
+trap - EXIT
+echo exit=0

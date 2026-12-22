@@ -100,15 +100,15 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 | 最后核对时间、分支和最后一个求解器提交 | 2026-12-22 03:24 CST，`rust-rewrite`，05504b5 增加平面网格测试导出。上次功能改动 `59ecc369003abc0f2a907ec321ad5c788426f3d7` 通过 [9hn](reports/9hn/README.md)、[9ho](reports/9ho/README.md)、[9hp](reports/9hp/README.md)。318927 离线重放通过。此前 [9hm](reports/9hm/README.md) 的 #241、#242 已修正。24b198b 通过 [9hk](reports/9hk/README.md)、[9hl](reports/9hl/README.md) 点粒子变速。318890 已仅用 Git 归档重放。[9hi 单向变速](reports/9hi/README.md)及 [9hj 并行对照](reports/9hj/README.md)完成。#237、#239、#240 修复，旧版判定保留。 |
 | 最近一次同版回归的提交及报告 | [9gb](reports/9gb/README.md) 在 `e3ef77584b45738c9e1bd97c50298064e72bfbf0` 取得全部 242 个终态，318875 核验 [833 份证据](reports/9gb/raw.zip)，[状态](STATUS.md#9gb-维护前第二轮同版回归)。[9ga](reports/9ga/README.md) 已取得 217 个终态，`f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，[实际参数](reports/9ga/queue.tsv) 和[状态](STATUS.md#9ga-维护前首轮同版回归)。此前为 [9cv](reports/9cv/README.md) |
 | 已完成任务及仍有差异的测试 | [9gs](reports/9gs/README.md) 已复核第二轮 P0–P11 与 #101。318947 通过 Git 独立复核，9hr 的 318937 复核 1,056/1,056。9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 于 23:50:38 CST 启动，限制 4 小时。[9hq](reports/9hq/README.md) 保存部分结果，需在作业终态时再核对。新增 #243，另用 318930、318932–318934 独立比较未结合概率。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 于 03:51:37 CST 达到四小时时限，退出 −29。[9hq](reports/9hq/README.md) 保存并复核 220/352 个有效返回值，保留 132 个缺失值。新增 #243，另用 318930、318932–318934 独立比较未结合概率。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
 | 远端分支是否已核对、备份时间 | 03:43 CST 核对 `d0b9ac7ddffe59ea5316c8df2ef0ee3d3c652a5b` 与远端同名分支一致。后续提交和最终远端结果在收尾时再次核对。 |
 | 维护后第一项任务及可直接重跑的命令 | 先核对交接表最后的求解器和回归版本。运行 `qstat -u fengs` 和 `head -n 55 rust/STATUS.md`，按最新恢复点复核未完成项。 |
 
 ## GitHub 问题与验收范围
 
-2026-12-22 03:43 CST 使用 `gh issue list` 核对到 243 条开放记录。
-[交接清单](reports/9gu/issue-status.tsv)选出其中 46 条，含 GitHub 状态、
+2026-12-22 03:52 CST 使用 `gh issue list` 核对到 244 条开放记录。
+[交接清单](reports/9gu/issue-status.tsv)选出其中 47 条，含 GitHub 状态、
 更新时间、与本轮的关系、仓库内证据路径和链接。保留已修复行为在原始版本上的复现记录。
 这里只记录状态，不更改远端 Issue。
 
@@ -120,7 +120,7 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 | 相遇和几何 | [#80](https://github.com/LifeWorks/GROOVE/issues/80) 混合快速解离 15 个分叉、#87 隔室 3 例、#32 和 #187 的球面间距冲突保留。继续区分 #185 球面反射、#181 和 #183 表面成键、#214 窄盒。 |
 | 种群、计数与重启 | #105、#106、#126、#130、#131、#143、#164、#167、#179 和 #194 都保留原程序与诊断版各自的证据。#234 的重复速率表需明确写出阶段。 |
 | 已有修正及复验 | #172 的旧存档差异核对到第 400 步。#225、#226 为产物编号和调整顺序。#236、#237、#239 涉及隔室回读、解离位移和关闭创建后的导入。修复前判定与修复后证据分列。 |
-| 测试和报告 | #223、#224、#227、#228、#230、#231、#233、#235、#238、#240、#241、#242 由对应测试修正。#244 更正结果归属，复核每张表的实际作业。 |
+| 测试和报告 | #223、#224、#227、#228、#230、#231、#233、#235、#238、#240、#241、#242 由对应测试修正。#244 更正结果归属，复核每张表的实际作业。#245 修正 plane_rows 在超时时误报成功，318478 仍按调度终态 −29。 |
 | 重写结束后 | [#98](https://github.com/LifeWorks/GROOVE/issues/98) 和 [#102](https://github.com/LifeWorks/GROOVE/issues/102) 均延期。 |
 
 更新状态时在仓库根目录执行以下只读命令。对新发现的缺陷先查重，再为每个新问题单独建单。

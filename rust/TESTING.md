@@ -5504,8 +5504,19 @@ PBS command rereads the original density calculations on Kodiak.
 ```bash
 python3 -B rust/reports/9hq/check.py
 python3 -B rust/reports/9hr/check.py
-qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hr rust/pbs/archive_checks.pbs
+python3 -B rust/reports/9hq/test_completion.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hq+9hr rust/pbs/archive_checks.pbs
 ```
+
+The original 318478 job stopped at the four-hour limit. PBS reported
+−29 even though the final line of its log claimed success (#245).
+The [220 preserved rows](reports/9hq/progress.tsv) are indexed by
+radius in the comparison. The 132 missing values remain explicit.
+The six completion tests exercise the current driver's shell status
+without rerunning a long integration. For future continuation of these
+rows use the same original calculation revision, RATE=10000000 and
+PRIOR_JOB=318478.bcm11 only after maintenance, if the original directory
+is available. Check all three manifest entries before reusing any rows.
 
 ### Final overnight manifest
 

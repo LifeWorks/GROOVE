@@ -74,7 +74,8 @@ unresolved evidence from version-specific corrections and deferred work.
 Keep the results of all three
 planar grids separate from the sampled integral tests and from #208.
 The [direct grid](reports/9hq/README.md) retains #229, #243 and
-incomplete original data for #222. The [independent integral](reports/9hr/README.md)
+incomplete original data for #222. Job 318478 returned 220 of 352
+values before its four-hour limit. Keep all 132 missing values explicit. The [independent integral](reports/9hr/README.md)
 passed at all 1,056 radii. PBS 318937 repeated this check from the original jobs.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together

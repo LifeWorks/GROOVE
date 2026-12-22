@@ -4,7 +4,7 @@
 
 [Kodiak 停机交接和恢复](MAINTENANCE_RECOVERY.md)。芝加哥时间 12 月 22 日 07:00 开始收尾，08:00 前备份并暂停。
 
-[维护交接问题清单](MAINTENANCE_RECOVERY.md#github-问题与验收范围)区分未完成对照、原版差异、已复验修正和延期项目。链接到[46 个相关 Issue 的记录](reports/9gu/issue-status.tsv)。
+[维护交接问题清单](MAINTENANCE_RECOVERY.md#github-问题与验收范围)区分未完成对照、原版差异、已复验修正和延期项目。链接到[47 个相关 Issue 的记录](reports/9gu/issue-status.tsv)。
 
 调度复核覆盖[首轮 214/217](reports/9ga/scheduling/decisions.tsv)和[第二轮 249/249](reports/9gb/scheduling/decisions.tsv)的求解器作业。每次按提交时五个队列的积压和符合要求的可用节点核对。318394、318396、318398 仅保留实际队列和终态，[复查说明](TESTING.md#queue-selection)。
 
@@ -34,7 +34,7 @@
 
 ## 9hq 平面网格的逐点判定
 
-求解器最近的功能变动为 59ecc36。仅在测试构建追加导出 `05504b516fdcca9b01a89c4268f24fd2f510334f`。318929 的 69 项物理对照和 6 项平面测试通过。扩大到[逐半径直接对照](reports/9hq/README.md)，中等速率 348/352，保留 [#229](https://github.com/LifeWorks/GROOVE/issues/229) 和新建的 [#243](https://github.com/LifeWorks/GROOVE/issues/243)。02:54 CST 的 318478 进度已备份。318930 在 03c45cf 复现 24 个原基准并通过 34 个新增的独立质量积分。318932–318934 在 511b58b 将独立对照扩展到 1,056 个位置。[复验](TESTING.md#complete-planar-grids)。保留 #222 的原始限制。
+求解器最近的功能变动为 59ecc36。仅在测试构建追加导出 `05504b516fdcca9b01a89c4268f24fd2f510334f`。318929 的 69 项物理对照和 6 项平面测试通过。扩大到[逐半径直接对照](reports/9hq/README.md)，中等速率 348/352，保留 [#229](https://github.com/LifeWorks/GROOVE/issues/229) 和新建的 [#243](https://github.com/LifeWorks/GROOVE/issues/243)。318478 于 03:51:37 CST 达到四小时时限，调度器退出 −29。保存并复核 220/352 个返回值，均在限内。其余 132 个位置无原版结果。日志误写成功见 [#245](https://github.com/LifeWorks/GROOVE/issues/245)，修正驱动并通过六项结束状态测试。318930 在 03c45cf 复现 24 个原基准并通过 34 个新增的独立质量积分。318932–318934 在 511b58b 将独立对照扩展到 1,056 个位置。[复验](TESTING.md#complete-planar-grids)。保留 #222 的原始限制。
 
 最终回归预先列出 [265 个主作业及 14 个依赖](reports/9ga/controls/final_plan.tsv)，另有 3 个线程作业，9gs 增补连续重启、混合布局和独立复核。[57 张专项对照表](reports/9ga/controls/final.tsv)含 9,760 行数据。旧两轮的本地复核通过，实际判定不变。
 

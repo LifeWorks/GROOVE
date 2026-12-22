@@ -12,8 +12,12 @@
   290 为 [#229](https://github.com/LifeWorks/GROOVE/issues/229) 的负值之一。
   [9hb](../9hb/moderate.tsv) 的实际取样包括 210 和 215，16 条回传轨迹仍然一致。
 - k = 250,000 的 [318490](../9hb/high.tsv) 仅返回 4 个值，均通过，348 行缺参考。
-- k = 2,500,000 的 [318478](progress.tsv) 在 02:54 CST 已返回 196 个值，
-  全部在限内，尚缺 156 行。原始顺序是完成的顺序。该作业仍在运行，终态后再核对。
+- k = 2,500,000 的 [318478](progress.tsv) 于 03:51:37 CST 达到四小时时限。
+  [调度终态](receipts.tsv)为 −29。按完成顺序保留 220 个值，220 个均在限内，尚缺 132 行。
+  复核时按半径序号配对，缺少的值保留为 missing。最大绝对差 2.873 × 10⁻⁶ 以内，序号 122。
+  计时 04:00:56。[旧日志](reference.log.txt)末行误写 exit=0，见 [#245](https://github.com/LifeWorks/GROOVE/issues/245)。
+  新驱动只有在输出 352 行且清单核对成功后才写成功。[六项结束状态测试](test_completion.py)
+  在临时目录覆盖中断、提前退出、计算失败、部分行、核对失败及完整结束，原始 220 行保留。
 - 独立的[未结合概率积分](../9hr/README.md)用于判别偏差来源。
   该对照和单元测试不改变 [#222](https://github.com/LifeWorks/GROOVE/issues/222)
   的原版端到端判定。[复核命令](../../TESTING.md#complete-planar-grids)。
