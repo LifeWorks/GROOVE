@@ -16,7 +16,7 @@ def checksums(folder):
         assert digest(folder/name) == expected, name
         items[name] = expected
     assert set(items) == {p.name for p in folder.iterdir()
-                          if p.suffix in ('.tsv','.sha256') and p.name!='evidence.sha256'}
+                          if p.suffix in ('.tsv','.sha256','.zip') and p.name!='evidence.sha256'}
 
 
 def serial(folder, paths, rev):
