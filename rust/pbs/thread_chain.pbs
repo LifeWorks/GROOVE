@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-chain
+#PBS -l select=1:ncpus=64:mem=8gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+for job in "${RAYON_JOB:?}" "${THREAD_JOB:?}"; do
+    [[ $job =~ ^[0-9]+\.bcm11$ ]]
+    test "$(tail -1 "$root/$job/job.log")" = exit=0
+    grep -Fxq "Testing $rev" "$root/$job/job.log"
+done
+base="$root/$RAYON_JOB"
+sweep="$root/$THREAD_JOB"
+grep -Fq "$RAYON_JOB " "$sweep/job.log"
+grep -Fq "Restart comparisons passed" "$sweep/job.log"
+(cd "$base/source" && sha256sum --strict --quiet --check "$base/manifest.sha256")
+git archive "$driver" rust/pbs/thread_chain.{py,pbs} |tar -xf - -C "$run/source"
+cd "$run/source"
+sha256sum rust/pbs/thread_chain.{py,pbs} >"$run/manifest.sha256"
+echo "Inputs $RAYON_JOB $THREAD_JOB"
+lscpu |grep -m1 'Model name'
+python3 -B rust/pbs/thread_chain.py --run "$base/cargo/release" "$sweep" "$run"
+python3 -B rust/pbs/thread_chain.py "$run" "$sweep"
+sha256sum --strict --quiet --check "$run/manifest.sha256"
