@@ -58,12 +58,15 @@ impl Model {
             .sum::<usize>();
         products
             + self.rules.changes.iter().filter(|s| s.line < line).count()
-            + self
-                .rules
-                .population_rows
-                .iter()
-                .filter(|p| p.line < line)
-                .count()
+            + self.serial_population_and_transfer_count(line)
+    }
+
+    pub(crate) fn serial_population_and_transfer_count(&self, line: usize) -> usize {
+        self.rules
+            .population_rows
+            .iter()
+            .filter(|p| p.line < line)
+            .count()
             + 2 * usize::from(self.compartment.as_ref().is_some_and(|c| c.line < line))
     }
 

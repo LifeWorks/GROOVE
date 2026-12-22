@@ -107,9 +107,12 @@ impl Rule<'_> {
         let mut product = first;
         for (i, rule) in rules.iter().enumerate() {
             let rel = model.serial_forward_product(i);
-            let abs = model.assembly.as_ref().map_or(rel + product - first, |a| {
-                model.serial_assembly_absolute(a.products[i].line)
+            // Product positions survive a rate replacement even when the
+            // new input file starts its own line numbering (#226).
+            let extra = model.assembly.as_ref().map_or(0, |a| {
+                model.serial_population_and_transfer_count(a.products[i].line)
             });
+            let abs = rel + (product - first) + extra;
             rule.write_record(model, &mut entries[rel], product, (i, rel), false, abs);
             if !rule.converts {
                 rule.write_record(model, &mut reverse, product, (i, rel), true, abs);
