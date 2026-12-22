@@ -7,7 +7,7 @@ import socket
 import subprocess
 import sys
 
-from mpi_output import compare
+from mpi_output import compare, coordinates
 
 cases = [("box",17),("box",24),("box",56),("box",60),("sphere",7),("sphere",6),("sphere",30)]
 layouts = [("rayon",0,4,False),("mpi",1,1,True),("mpi",2,1,False),("mpi",4,1,True),("hybrid",2,2,True)]
@@ -25,7 +25,35 @@ def model(folder,shape,fixtures):
         source = (base/(k+".mol")).read_text()
         assert source.count(a)==1
         (folder/(k+".mol")).write_text(source.replace(a,b))
-    (folder/"model.inp").write_bytes((fixtures/(shape+".inp")).read_bytes())
+    original = (fixtures/(shape+".inp")).read_text()
+    (folder/"original.inp").write_text(original)
+    if os.getenv("SURFACE_FRAMES")=="1":
+        original = original.replace("start parameters","start parameters\n    pdbWrite = 1")
+    (folder/"model.inp").write_text(original)
+
+
+def compare_frames(serial,merged,all_steps):
+    xyz = iter((serial/"trajectory.xyz").read_text().splitlines())
+    expected = {}
+    for n in xyz:
+        step = int(next(xyz).split()[1])
+        assert int(n)==48 and step not in expected
+        expected[step] = [next(xyz).split() for _ in range(int(n))]
+    assert sorted(expected)==list(range(11))
+    files = {int(p.stem.split("_")[1]):p for p in merged.glob("0_*.cif")}
+    assert sorted(files)==(list(range(11)) if all_steps else [0])
+    for step,path in files.items():
+        size,ids,records = coordinates(path)
+        assert ids==set(range(16)) and len(records)==48
+        seen = set()
+        for pid,site,kind,*coords in records:
+            assert (pid,site) not in seen
+            seen.add((pid,site))
+            index = 3*pid+("COM","a","m").index(site)
+            label,*target = expected[step][index]
+            assert label==kind=="A"
+            for x,ref,width in zip(coords,target,size):
+                assert abs(x-float(ref)-width/2)<=.000501,(step,pid,site,x,ref,width)
 
 
 def run(work):
@@ -48,7 +76,8 @@ def run(work):
                               "-np",str(ranks),"-x","RAYON_NUM_THREADS"]
                 binary = bin_dir/("nerdss-rs"+("-"+engine if engine!="serial" else ""))
                 path = d/label
-                args = ["-f","model.inp",*source,"--until",str(until),"--export-cpp","--out",label]
+                model_file = "original.inp" if label.startswith(("legacy","cpp")) else "model.inp"
+                args = ["-f",model_file,*source,"--until",str(until),"--export-cpp","--out",label]
                 if local:
                     args.append("--local-motion")
                 if shards:
@@ -59,6 +88,7 @@ def run(work):
                 files = fingerprint(path)
                 if shards:
                     compare(path,d/reference,ranks,bin_dir/"nerdss-data")
+                    compare_frames(d/reference,d/"merged",os.getenv("SURFACE_FRAMES")=="1")
                 elif reference:
                     base = fingerprint(d/reference)
                     assert files==base,(case,label,[k for k in files.keys()|base.keys() if files.get(k)!=base.get(k)])
