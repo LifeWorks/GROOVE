@@ -1305,21 +1305,24 @@ pub(super) fn import<'a, 'b>(
     } else if model.changing_assembly() {
         let width = 1 + model.templates[usize::from(surface)].sites.len();
         let n = units / width;
-        // After even one removal, a simultaneous source can hide every
-        // vacancy. The live count alone cannot identify the prior slots.
+        // An earlier rate stage can have grown the population even when
+        // creation is off at the cut. Removal and creation need not be
+        // active at the same time to hide retired IDs (#239).
+        let mut births = model.has_independent_sources();
+        let mut losses = model.rules.removal.iter().any(|(_, chance)| *chance > 0.);
+        for prior in model.body_rate_sources() {
+            births |= prior.has_independent_sources();
+            losses |= prior.rules.removal.iter().any(|(_, chance)| *chance > 0.);
+        }
         // An initially empty system has no candidates until step two.
-        let replacements = iteration > u64::from(initial == 0)
-            && model.rules.sources.iter().any(|(_, mean)| *mean > 0.)
-            && model.rules.removal.iter().any(|(_, chance)| *chance > 0.);
+        let replacements = iteration > u64::from(initial == 0) && births && losses;
         if model.bulk_population() && metadata.is_none() && (n < initial || replacements) {
             return Err("body removal requires RX1 to recover retired particle IDs".into());
         }
         if units > i32::MAX as usize
             || !units.is_multiple_of(width)
             || (n == 0 && metadata.is_none())
-            || (n != initial
-                && (iteration == 0
-                    || (n > initial && !model.rules.sources.iter().any(|(_, mean)| *mean > 0.))))
+            || (n != initial && (iteration == 0 || (n > initial && !births)))
         {
             return Err("invalid live assembly population".into());
         }

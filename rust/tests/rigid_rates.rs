@@ -737,6 +737,52 @@ fn rigid_source_and_sink_restart_through_an_empty_population() {
             assert!(new.population() > 0);
             assert!(new.particle_states().all(|(id, _)| id.0 >= 2));
             assert_eq!(new.snapshot(), serial.snapshot());
+            // Stop the source without advancing. All current IDs were
+            // created in the previous stage, after the original pair left.
+            let grown = tmp.0.join("grown");
+            new.run_to_with_cpp(3, &grown).unwrap();
+            let stop = tmp.0.join("stop");
+            fs::write(
+                &stop,
+                format!("start reactions\n    {source}\n    rate = 0\nend reactions\n"),
+            )
+            .unwrap();
+            let stopped = load(&tmp, &[&remove, &replace, &stop]);
+            let mut paused = Simulation::restore(&stopped, grown.join("restart.rsdat")).unwrap();
+            let saved = tmp.0.join("paused");
+            paused.run_to_with_cpp(3, &saved).unwrap();
+            let mut back = Simulation::import_cpp_with_rng(
+                &stopped,
+                saved.join("restart.dat"),
+                saved.join("rng_state"),
+            )
+            .unwrap();
+            assert!(paused.particle_states().eq(back.particle_states()));
+            let native = tmp.0.join("native-next");
+            let returned = tmp.0.join("serial-next");
+            paused.run_to_with_cpp(4, &native).unwrap();
+            back.run_to_with_cpp(4, &returned).unwrap();
+            assert!(paused.particle_states().eq(back.particle_states()));
+            for name in [
+                "copy_numbers_time.dat",
+                "observables_time.dat",
+                "trajectory.xyz",
+                "rng_state",
+            ] {
+                assert_eq!(
+                    fs::read(native.join(name)).unwrap(),
+                    fs::read(returned.join(name)).unwrap()
+                );
+            }
+            let text = fs::read_to_string(saved.join("restart.dat")).unwrap();
+            let (prefix, metadata) = text.split_once(" RX1 ").unwrap();
+            let (_, suffix) = metadata.split_once(" BR1 ").unwrap();
+            let unmarked = saved.join("no-ids.dat");
+            fs::write(&unmarked, format!("{prefix} BR1 {suffix}")).unwrap();
+            assert!(
+                Simulation::import_cpp_with_rng(&stopped, &unmarked, saved.join("rng_state"))
+                    .is_err()
+            );
         }
     }
 }
