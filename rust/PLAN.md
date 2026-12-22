@@ -15,74 +15,90 @@ until 2026-12-23 17:00. Back up only `rust-rewrite`. Keep P0–P11 and
 [#101](#issue-101-work-list) in scope. Defer #98 and #102 until after
 the rewrite.
 
-**First priority on December 21, 2026.** Start a full PBS regression on
-a pinned solver commit before midnight Chicago time. Follow the
-[overnight schedule](MAINTENANCE_RECOVERY.md#维护前回归排期) through the
-December 22 shutdown. Record the commit and job IDs in STATUS.md as soon
-as submitted. Reuse any matching jobs already in progress.
+The [overnight schedule](MAINTENANCE_RECOVERY.md#维护前回归排期) produced
+three pinned regressions. Keep the solver and test drivers frozen until
+the maintenance pause. Continue with the remaining checks only after
+Kodiak returns to service.
 
-The [final run](STATUS.md#9gc-维护前最终同版回归) started at 04:00 CST
-on `a83097922c79c07b24170c99dc6419d4c9f94691`. Keep the solver and
-the test drivers frozen. The four-rank launch of 318998 returned 1
-after all 8,192 rows. Preserve this and other interrupted Open MPI
-launches under [#246](https://github.com/LifeWorks/GROOVE/issues/246).
-For a launcher interruption, keep the original receipt and logs,
-repeat the same inputs and resource limits, and record both job IDs.
-Do not replace a completed statistical result. In particular, 319003
-returned the original 27/28 for #208. The independent 319233
-passed 21/21. [#247](https://github.com/LifeWorks/GROOVE/issues/247)
-records clustered command timeouts. Use the [interruption log](reports/9gc/attempts/README.md)
-to review all 41 attempts alongside the comparison jobs. See
-[how to verify the replacements](TESTING.md#interrupted-regression-jobs).
+| Start in Chicago | Solver | Main results | Evidence |
+|---|---|---|---|
+| Dec 21, 23:30 | f9b5e3c | 217 terminal receipts, 193 exit 0 | [9ga](reports/9ga/README.md) and [original dependencies](reports/9ga/queue.tsv) |
+| Dec 22, 01:30 | e3ef775 | 242 terminal receipts, 228 exit 0 | [9gb](reports/9gb/README.md) and [second audit](reports/9gs/README.md) |
+| Dec 22, 04:00 | a830979 | 265 terminal receipts, 253 exit 0, 12 exit 1 | [9gc](reports/9gc/README.md) and [P0–P11 results](FEATURE_MATRIX.md#p0p11-验收) |
 
-The [first overnight regression](reports/9ga/README.md) started at
-23:30 CST on f9b5e3c. All 217 receipts are archived. The original #208
-interval still fails, accounting for one of 186 statistical checks.
+The [final candidate](STATUS.md#9gc-维护前最终同版回归) is
+`a83097922c79c07b24170c99dc6419d4c9f94691`. Its latest functional
+change is `59ecc369003abc0f2a907ec321ad5c788426f3d7`. Commit 05504b5
+adds a test-only grid export. The [main manifest](reports/9gc/queue.tsv)
+and [seven supplemental jobs](reports/9ga/controls/final_supplement.tsv)
+account for 272 comparisons. Keep all 12 original nonzero exits visible.
+Even a successful diagnostic can retain differences from the stock program.
+
+- The [pre-launch criteria](reports/9gu/README.md) on b76d8dd fix
+  [265 tests](reports/9ga/controls/final_plan.tsv), 376 tables and
+  [57 focused comparisons](reports/9ga/controls/final.tsv).
+  The [strict comparison](TESTING.md#full-table-comparison) exits 1.
+  Of 376 tables, 367 match exactly and six match after the specified
+  timing and placement exclusions. The remaining three have eight
+  coordinate corrections. [Six runs on adjacent commits](reports/9gc/offset/README.md)
+  trace these changes to #237. Preserve both verdicts.
+- [#246](https://github.com/LifeWorks/GROOVE/issues/246) covers five
+  Open MPI interruptions including 318998 after 8,192 rotation rows.
+  [#247](https://github.com/LifeWorks/GROOVE/issues/247) covers 36
+  timeouts. [#248](https://github.com/LifeWorks/GROOVE/issues/248)
+  covers the absent output of 319217 despite exit 0. Keep the
+  [41 interrupted launches](reports/9gc/attempts/README.md) and the
+  [missing-output pair](reports/9gc/absent/README.md). These account
+  for the difference between 314 submissions and 272 comparisons.
+  Repeat interrupted jobs with the same inputs and resource limits,
+  record both IDs and [verify the results](TESTING.md#interrupted-regression-jobs).
+  Never replace a completed statistical decision.
+- 319314 and 319315 reproduced the original results. The
+  [clean checkout rehearsal](reports/9gc/recovery/README.md) on 319317
+  verified all three rounds and the 9ha–9hr evidence. For a replay use
+  [the archived inputs](TESTING.md#final-candidate-replay). For a fresh
+  simulation see the [historical input guide](reports/9gt/README.md)
+  and [commands](TESTING.md#recovering-inputs-and-commands).
+  Check recorded job IDs, limits and dependencies with
+  `python3 -B rust/tools/regression_command.py --check-recorded`.
+
+**Next work after maintenance.** Verify the [handoff](MAINTENANCE_RECOVERY.md)
+and resume the incomplete P0 reference for #222 using the
+[220 saved rows](TESTING.md#resuming-the-high-rate-reference).
+Keep the original C++ trajectories and the per-radius calculation as
+separate acceptance items. While waiting for PBS, review I04 and R07
+for a minimal multi-partner state and product case outside the
+[current coverage](FEATURE_MATRIX.md). Keep I05, M09, R01, R11, P01,
+legacy live ownership and all remaining matrix gaps in scope. Retain
+the original serial, Rayon and deterministic MPI controls while expanding
+P9 beyond supported point models. Keep the lifetime study independent.
+
+**Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
+for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
-sphere. Keep the independent reference differences in the acceptance record.
-The [9ga manifest](reports/9ga/queue.tsv) records the solver, dependencies
-and any later test driver for each job. See the [running log](STATUS.md#9ga-维护前首轮同版回归)
-for #224, #225, #226, #227 and the historical checkpoint comparison.
-Keep the stock reference verdicts when an independent diagnostic succeeds.
-Include [9hd](reports/9hd/README.md) for successive changes to pair rates
-during whole-body turnover. Retain #234 as a negative control on
-ambiguous serial writers. Add the six [9he](reports/9he/README.md)
-site permutations. Use the inventory scripts fixed for #235. Include
-the [9hf](reports/9hf/README.md) compartment and binding rate changes.
-The TX1 return works after #236. Keep #237 on its original
-versions. [9hh](reports/9hh/README.md) restores the release displacement
-on 3bb953a and verifies all 1,272 return frames. Repeat the adjusted
-pair and worker controls on the final candidate. Include the [9hg
-worker checks](reports/9hg/README.md) on both rate changes. The
-[second round](reports/9gb/queue.tsv) started on e3ef775 at 01:30 CST.
-The [second report](reports/9gb/README.md) preserves 242 receipts, all
-31 additional comparisons, the #238 driver correction and a separate
-[1–64 worker sweep](reports/9gb/threads/results.tsv). Repeat these on
-the final solver. Include [9hi](reports/9hi/README.md) for successive
-edits to free state, source and sink rates, with #239 and #240 fixed.
-Repeat the [9hj worker checks](reports/9hj/README.md) through both edits.
-Repeat free and bound parent creation and point removal changes on
-[serial, Rayon, deterministic MPI and hybrid](reports/9hk/README.md) and
-[distributed MPI and hybrid](reports/9hl/README.md). Repeat the
+sphere. [9hd](reports/9hd/README.md) covers successive pair-rate edits
+during turnover. Keep #234 as a negative control on ambiguous serial
+writers. Include the six [9he](reports/9he/README.md) permutations with
+the inventory correction for #235, the [9hf](reports/9hf/README.md)
+compartment and binding changes and [9hg](reports/9hg/README.md)
+worker checks. The TX1 return works after #236. The [9hh](reports/9hh/README.md)
+release displacement on 3bb953a restores all 1,272 return frames.
+Keep #237 and #238 on their original versions.
+
+Keep the 31 additional second-round comparisons and the [1–64 worker
+sweep](reports/9gc/threads/results.tsv), [restart chain](reports/9gc/chains/chain.tsv)
+and [hybrid results](reports/9gc/hybrid/summary.tsv). Retain the [9hi
+free state, source and sink rate changes](reports/9hi/README.md) and
+[9hj workers](reports/9hj/README.md) after #239 and #240. Check free
+and bound parent creation and point removal changes on
+[serial, Rayon, deterministic MPI and hybrid](reports/9hk/README.md)
+and [distributed MPI and hybrid](reports/9hl/README.md). Include the
 [serial catalytic edits](reports/9hm/README.md), [interleaved state
 changes](reports/9hn/README.md), [worker continuations](reports/9ho/README.md)
 and [distributed removal at both endpoints](reports/9hp/README.md).
 Use the corrected checks for #241 and #242. Preserve the original
-limits on serial exchange and species additions. Freeze the final
-candidate at 04:00 CST. Verify the [265 main job definitions](reports/9ga/controls/final_plan.tsv)
-and [57 targeted comparisons](reports/9ga/controls/final.tsv) before
-launch. Add the three thread jobs, the chained thread restart, the
-three equal-budget hybrid jobs and both statistical replays.
-See the [9gs review](reports/9gs/README.md), [P0–P11 job index](PRIORITIES.tsv)
-and [reproduction steps](TESTING.md#priority-evidence).
-For recovery see the [historical input guide](reports/9gt/README.md)
-and [commands](TESTING.md#recovering-inputs-and-commands).
-Check all 265 main and [seven supplemental jobs](reports/9ga/controls/final_supplement.tsv)
-with `python3 -B rust/tools/regression_command.py --check-recorded` after
-all solver receipts are in place. The [9gu pre-launch controls](reports/9gu/README.md)
-freeze 265 outcomes and 376 table comparisons on b76d8dd. Preserve each
-nonzero exit even if the original difference is reproducible. Run
-the [full table check](TESTING.md#full-table-comparison) after collection.
+limits on serial exchange and species additions.
+
 The [issue handoff](MAINTENANCE_RECOVERY.md#github-问题与验收范围) distinguishes
 unresolved evidence from version-specific corrections and deferred work.
 Keep the results of all three
@@ -209,11 +225,19 @@ The [GitHub checklist](https://github.com/LifeWorks/GROOVE/issues/101)
 tracks five required stages in order. It was open with all five boxes
 unchecked on 2026-12-22. Review the [current P0–P11 results](FEATURE_MATRIX.md#p0p11-验收)
 and [stage-to-job mapping](PRIORITIES.tsv) before marking any stage complete.
-The [second-round audit](reports/9gs/README.md) repeats the P7 transport,
-P8 ownership and P9 trajectory checks on e3ef775 and verifies P10 costs,
-restarts and redistribution. P9 is limited to the stated models. P11
-reproduces 185/186 original intervals and keeps #208 open. Recheck
-these scopes on the final candidate with all P0–P6 controls.
+The [second-round audit](reports/9gs/README.md) on e3ef775 and
+[final audit](reports/9gc/README.md) on a830979 retain P0–P6 alongside
+P7–P11. The [full replay](TESTING.md#final-candidate-replay) on 319315
+reproduces the original verdicts using only Git. Keep the following
+scope with the [job index](PRIORITIES.tsv).
+
+| Stage | Final evidence on a830979 | Remaining scope |
+|---|---|---|
+| P7 | 318970 covers 42 neighbor rounds, empty owners and directed edges. | Keep the shared transport contract and account for collective routing. |
+| P8 | 318976 covers 93 rank frames, 15 snapshots and 65 unique contacts. | Preserve the distinction between prescribed movement and random trajectories. |
+| P9 | 319030 checks 528 frames. All 12 multi-rank runs include binding, migration and release. Further controls include 319237, 319255, 319258, 319047 and 319017. | Expand general rigid complexes with multiple sites and competing rules. Existing distributed decisions cover the documented point models. |
+| P10 | 319039 verifies 395 rank steps, 105 collective summaries and 79 file pairs. A clustered population splits into 128, 128, 127, 129. | Preserve restart and migration checks. Measure residual skew on correlated inputs. |
+| P11 | 319298 covers 36 timed launches across two nodes. Nine protocols reproduce 185/186 intervals. | [#208](https://github.com/LifeWorks/GROOVE/issues/208) remains open. Retain 319003 at 27/28 and independent 319233 at 21/21. Expand measurements beyond free diffusion and migration. |
 
 The following table retains the earlier [9cv](reports/9cv/README.md)
 results on `13921dc` for comparison.
@@ -397,8 +421,9 @@ Run focused tests for each change and stage. During active development,
 repeat the full common-revision controls every 2–3 hours or after a major
 module change. Pin one commit per run and compare it against the
 [9cv suite](TESTING.md#candidate-13921dc) plus subsequent model checks.
-Freeze the maintenance candidate at 04:00 CST on December 22. Give its
-final regression and the shutdown deadlines precedence over new features.
+Keep the December 22 04:00 CST regression as a historical result. After
+maintenance, pin the next solver revision separately and reuse completed
+jobs only if the revisions, parameters and input dependencies match.
 
 **Handoff.** Record the tested commit, PBS IDs, result links, limitations
 and next unfinished task in [STATUS.md](STATUS.md). Keep tests, the
@@ -584,8 +609,8 @@ pair in either order and pins statistical runs to a source revision.
 and [STATUS.md](STATUS.md). Maintain P0–P6 while reviewing
 [P7–P11](#distributed-mpi-acceptance-criteria) in order. Track completion
 and link each stage's evidence in [enhancement #101](https://github.com/LifeWorks/GROOVE/issues/101).
-Record the next unfinished task in STATUS.md. Keep #98 for after the
-rewrite. The historical review below covers only the earlier scope.
+Record the next unfinished task in STATUS.md. Keep #98 and #102 for
+after the rewrite. The historical review below covers only the earlier scope.
 
 The review of `dbaf181` recommends treating 14 groups as accepted within
 their tested scope, 14 as implemented with targeted verification left,

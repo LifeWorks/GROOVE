@@ -38,34 +38,67 @@ pwd
 git status --short --branch
 git log -5 --oneline --decorate
 git rev-parse HEAD
-head -n 12 rust/STATUS.md
-tail -n 30 rust/STATUS.md
+head -n 55 rust/STATUS.md
 qstat -u fengs
 ```
 
 确认分支为 `rust-rewrite`。对照下方的停机交接表和 [STATUS.md](STATUS.md) 最新恢复点。若提交、分支或未提交文件与预期不同，先保留现场并核对差异，避免直接重置、清理工作区或覆盖本地改动。
 
-如已做 GitHub 备份，可用 `git ls-remote origin refs/heads/rust-rewrite` 核对远端提交。远端分支只包含已推送的提交。单独核对未提交的文件、PBS 结果和模拟存档。
+9gc 的作业均有调度终态。下载分支时请保留完整历史，复核工具会读取
+`8159fc9`、`8cb8205` 和其他较早的提交。若工作区确实丢失，先确认文件系统已挂载，
+再从上级目录克隆到不存在的路径。保留任何现有目录。
+
+```bash
+cd /data/fengs/workspace/BioJazz
+test ! -e GROOVE && git clone --single-branch --branch rust-rewrite https://github.com/LifeWorks/GROOVE.git GROOVE
+```
+
+先在仓库根目录核对本地轻量证据，使用 Python 3 且保留断言。
+
+```bash
+cd /data/fengs/workspace/BioJazz/GROOVE
+git branch --show-current
+git rev-parse --is-shallow-repository
+git ls-remote --heads origin refs/heads/rust-rewrite
+python3 -B rust/tools/feature_matrix.py --check
+python3 -B rust/tools/regression_command.py --check-recorded
+python3 -B rust/reports/9gc/recovery/check.py
+python3 -B rust/reports/9gc/offset/release_review.py
+python3 -B rust/reports/9hq/check.py
+(cd rust/reports/9gc/recovery && sha256sum --quiet -c evidence.sha256)
+```
+
+预期分支为 `rust-rewrite`，浅克隆标记为 `false`。归属和脚本核对使用交接版本，
+后续开发后可在独立检出中复核该版本。位移复核会先打印原判据的 `exit=1`，
+然后验证 80 对记录、8 行坐标改正，自身应退出 0。
+[详细步骤](TESTING.md#final-candidate-replay)也包括完整的归档重放。
 
 ### 2. 核对 PBS 作业，避免重复提交
 
 - 调度器尚未恢复时先等待。连接失败不能说明队列为空。
 - 对照交接表逐个核验任务。仍在运行或排队的作业无需重复提交。已离开队列的作业可以尝试用 `qstat -xf 作业号` 查询历史。
 - 查看 `target/pbs/<作业号>.bcm11/job.log`、结果表和对应的阶段报告。核对所用提交、运行模式、末尾退出状态和实际断言。诊断脚本返回零也可能同时报告模型差异。
-- 对中断或缺少结果的任务，按 [TESTING.md](TESTING.md) 或恢复点里的原命令重跑。先核对依赖作业与输入路径，使用新的输出目录，记录新旧作业号。
+- 对仍缺少结果、未复跑的任务，按 [TESTING.md](TESTING.md) 或恢复点里的原命令重跑。先核对依赖作业与输入路径，使用新的输出目录，记录新旧作业号。
 - 每次提交前用 `qstat -Q` 和 `pbsnodes -av` 比较获准使用的队列。比较 maggard、craven、capybara、kevlishvili、zeke 的可用节点和积压，无固定优先级。zeke 仅有的可用节点之前两次无法启动作业，再用前先核对。完整构建、MPI、批量验证和性能测试都通过 PBS 运行。
 
-本地临时目录不足时，可从[归档](reports/9ga/raw.zip)查看 9ga 每份作业日志、顶层表和可用的源码清单。318564 归档，318566 在 c92f9e6 核验通过。示例命令如下。
+本轮无需重新提交 272 项比较。可以直接从 [9gc 原始归档](reports/9gc/raw.zip)
+查阅单份作业日志和结果表。下例同时读取 9ga 的一次超时。
 
 ```bash
-python3 -B rust/reports/9ga/pack.py 9ga --show domain_planes intervals.tsv
+python3 -B rust/reports/9ga/pack.py 9gc --show domain_planes intervals.tsv
+python3 -B rust/reports/9ga/pack.py 9gc --show 319003 job.log | tail -n 12
 python3 -B rust/reports/9ga/pack.py 9ga --show 318452 job.log | tail -n 12
 ```
 
-若维护后仅剩 Git，先运行[历史输入核验](TESTING.md#recovering-inputs-and-commands)和
-[统计复核](TESTING.md#priority-evidence)。318956 仅用仓库复核 17 个历史作业的证据。
-若本轮原始目录仍在但 9cv 目录丢失，可像 318957 一样由 9gb 归档按摘要恢复全部 64 张基线表。
-[重建顺序](reports/9gt/README.md)列出重新计算时另需的程序和历史存档。
+318452 的旧日志末行是 `exit=0`，实际只返回 27 行，[调度器判为 −29](reports/9ga/receipts.tsv)。
+318379 的同类问题见 #228，318478 见 #245。[三份原始超时通知](reports/9gc/recovery/scheduler/notices.tsv)均已单独存档。
+
+若维护后仅剩 Git，[319317 的恢复演练](reports/9gc/recovery/README.md)验证了
+[三轮和各专项的 PBS 重放](TESTING.md#maintenance-checkout-rehearsal)，
+另有[只复核最终轮的命令](TESTING.md#final-candidate-replay)。
+原始 PBS 目录丢失时可按[历史输入说明](reports/9gt/README.md)重建指定计算所需的程序和存档。
+318956 核对 17 个历史作业的证据，318957 由 9gb 归档恢复 64 张基线表。
+已有证据可复核，开展全新的模拟仍需匹配的模型和存档。
 
 ### 3. 恢复 Codex 工作
 
@@ -78,47 +111,70 @@ python3 -B rust/reports/9ga/pack.py 9ga --show 318452 job.log | tail -n 12
 rust/PLAN.md、rust/FEATURE_MATRIX.md 和相关的 rust/TESTING.md 章节。
 核对 Git 分支、提交、未提交改动、PBS 作业和已有测试证据。
 保留现有工作，确认中断任务，避免重复提交或覆盖结果。
-从最新证据对应的第一项未完成任务继续，逐阶段推进 P0–P11 和 #101。
+读 #101 和 9gc 归档。从本指南的维护后首项工作接续 #222，等待 PBS 时推进 I04、R07。
+继续 P0–P11、#101 和全仓库所有未完成项。验证聚焦功能、兼容性、数值、性能与重启。
 按计划更新测试、文档和恢复记录，发现新 bug 时逐项创建 GitHub Issue。
-所有重计算通过 PBS 提交，按当前资源选择队列，不固定优先级。
+所有重计算通过 PBS 提交，在 maggard、craven、capybara、kevlishvili、zeke 中按资源和积压择空提交。
+只在 rust-rewrite 上工作，保留默认分支和独立工作，不合并。
 #98 和 #102 留到整个 Rust 重写完成后再评估。保留现有默认程序。
 每个阶段完成后自动进入下一阶段，只有必须由我决定的问题才暂停。
 ```
 
 ## 停机前交接表
 
-以下为 12 月 22 日的阶段记录，尚未执行最终收尾。停机时更新此表。核对最终文档提交请执行下列命令。第一行和第二行输出的完整哈希应一致，第三行列出最后一次修改求解器的提交。
-
-04:00 CST 冻结 `a83097922c79c07b24170c99dc6419d4c9f94691`。
-见[9gc 实时记录](STATUS.md#9gc-维护前最终同版回归)和[作业与输入](reports/9gc/queue.tsv)。
-318968 双节点，318969 混合，318971 发行包，318974 Rayon，318983 线程构建。
-319003 保留 #208 的原始 27/28。[#246](https://github.com/LifeWorks/GROOVE/issues/246)
-记录 Open MPI 退出异常。保留中断作业，按相同版本和参数复测并逐个关联。
+**12 月 22 日 05:04 CST 阶段记录。** 07:00 起再次核对现场与远端。
+求解器冻结后只补充回归证据、重放测试和文档。维护后仍需继续整个重写目标。
 
 ```bash
 git rev-parse HEAD
 git ls-remote --heads origin refs/heads/rust-rewrite
+git log -1 --format=%H -- rust/MAINTENANCE_RECOVERY.md
 git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 ```
 
-| 项目 | 停机前最终记录 |
+| 项目 | 记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-22 03:53 CST，`rust-rewrite`，05504b5 增加平面网格测试导出。上次功能改动 `59ecc369003abc0f2a907ec321ad5c788426f3d7` 通过 [9hn](reports/9hn/README.md)、[9ho](reports/9ho/README.md)、[9hp](reports/9hp/README.md)。318927 离线重放通过。此前 [9hm](reports/9hm/README.md) 的 #241、#242 已修正。24b198b 通过 [9hk](reports/9hk/README.md)、[9hl](reports/9hl/README.md) 点粒子变速。318890 已仅用 Git 归档重放。[9hi 单向变速](reports/9hi/README.md)及 [9hj 并行对照](reports/9hj/README.md)完成。#237、#239、#240 修复，旧版判定保留。 |
-| 最近一次同版回归的提交及报告 | [9gb](reports/9gb/README.md) 在 `e3ef77584b45738c9e1bd97c50298064e72bfbf0` 取得全部 242 个终态，318875 核验 [833 份证据](reports/9gb/raw.zip)，[状态](STATUS.md#9gb-维护前第二轮同版回归)。[9ga](reports/9ga/README.md) 已取得 217 个终态，`f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，[实际参数](reports/9ga/queue.tsv) 和[状态](STATUS.md#9ga-维护前首轮同版回归)。此前为 [9cv](reports/9cv/README.md) |
-| 已完成任务及仍有差异的测试 | [9gs](reports/9gs/README.md) 已复核第二轮 P0–P11 与 #101。318947 通过 Git 独立复核，9hr 的 318937 复核 1,056/1,056。9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 于 03:51:37 CST 达到四小时时限，退出 −29。[9hq](reports/9hq/README.md) 保存并复核 220/352 个有效返回值，保留 132 个缺失值。318966 在 6d68039 复核 9hq、9hr 和 #245 六项测试。[9fz](reports/9fz/README.md) 的 #225、#226 另记。319284 从 Git 重新生成两份目标文件，核对已有的 220 行，见[精确恢复命令](TESTING.md#rebuilding-the-plane-inputs)。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
-| 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 03:43 CST 核对 `d0b9ac7ddffe59ea5316c8df2ef0ee3d3c652a5b` 与远端同名分支一致。后续提交和最终远端结果在收尾时再次核对。 |
-| 维护后第一项任务及可直接重跑的命令 | 先核对交接表最后的求解器和回归版本。运行 `qstat -u fengs` 和 `head -n 55 rust/STATUS.md`，按最新恢复点复核未完成项。 |
+| 分支和代码 | `rust-rewrite`。最后一次功能修改 `59ecc369003abc0f2a907ec321ad5c788426f3d7`。`05504b516fdcca9b01a89c4268f24fd2f510334f` 只增加平面测试导出。保留 C++ 默认程序。 |
+| 最终同版回归 | [9gc](reports/9gc/README.md) 在 `a83097922c79c07b24170c99dc6419d4c9f94691` 冻结。265 项主回归及 7 项补充共 260 项退出 0，[12 项退出 1](reports/9gc/README.md#12-项未通过)。另有 41 次中断和 1 次缺失，重做的 42 项均已完成。 |
+| 先前回归 | [9ga](reports/9ga/README.md) 在 `f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，217 条主作业终态。 [9gb](reports/9gb/README.md) 在 `e3ef77584b45738c9e1bd97c50298064e72bfbf0`，242 条主作业终态。各轮原始结果分别保留。 |
+| 通过和差异 | 319069 串行 737 项，319075 发行构建 637 项，319038 物理 69 项和平面 6 项，范围重叠。23/23 主输入、66/68 次级输入、92/92 直跑对续跑。保留 #172 的 10 个历史断点。P11 为 185/186。严格比较的 3 张表变化由 [#237 专项](reports/9gc/offset/README.md)复现。 |
+| 并行实测 | [线程](reports/9gc/threads/results.tsv)覆盖 1–64。319231 改变线程数 32 次，488 份文件一致。319236、319261、319262 核对混合重启和跨节点恢复。319298 在 n048、n049 测强弱扩展各 18 次。[阶段索引](PRIORITIES.tsv)对应 47 个作业。 |
+| 作业和归档 | 按[终态表](reports/9gc/receipts.tsv)中的作业号查找 `target/pbs/<作业号>.bcm11/`。319309 汇总，319310 打包，319311 核验 903 项原始记录。319313 核对 42 对复跑。319314、319315 复核统计。319317 在 `4ce005138506549eaa9eddeec9789c7c4fae8b3b` 通过独立检出演练。 |
+| 未完成的计算 | 318192、318490、318478 均已停止。318478 的 PBS 终态为 −29，[220 行原版返回](reports/9hq/progress.tsv)可继续使用，缺 132 行。318490 另有 4 个返回，缺 348 行。旧轨迹对照仍见 #222。 |
+| 文件和远端备份 | [交接证据](reports/9gc/recovery/README.md)包括 3 份非空超时通知。05:00 CST 核对 GitHub 的 `rust-rewrite` 与本地同为 `e7a090360a2e3451ee978aeb5e759d8e3c263c80`。最终备份待 07:00 收尾核对。 |
+| 维护后起点 | [先恢复 #222](#维护后首项工作)，保留 I04、I05、M09、R01、R07、R11、P01 和其余功能矩阵缺口。按 [PLAN.md](PLAN.md#current-execution-order) 保持 P0–P11 和 #101。 |
+
+### 维护后首项工作
+
+1. 确认 Kodiak 恢复服务，检查 Git、队列和上方轻量证据。优先核对 318478 的
+   `manifest.sha256`、`progress.tsv` 和 316507 的两份原始目标文件。
+   319284 已从 Git 重建并核对过两份目标文件和全部 220 行。
+2. 若原始文件和 319284 都不在，先运行[五分钟输入重建](TESTING.md#rebuilding-the-plane-inputs)，
+   记录新的准备作业号。确认作业退出 0 且摘要相同。无须重建整个 C++ 参考程序。
+3. 按[原版高频对照续算](TESTING.md#resuming-the-high-rate-reference)生成新的提交脚本。
+   原始输入取 `prior=318478.bcm11`，重建输入取已验证的准备作业号。
+   `RATE=10000000` 对应 k = 2,500,000。驱动 `8cb8205` 配合 #245 修正后的提交脚本
+   `6d68039`，保留原先 220 行，仅计算缺失位置。该项需 32 核和四小时时限。
+   新数据另存，核对 PBS 终态、实际行数与每列结果，完整时应为 352 行。
+4. 等待 PBS 时，先以 I04、R07 的多伙伴状态和产物组合为开发入口。
+   保留 #80 首帧几何差异、#87 和 #167 隔室差异及 #185 表面簇对照。
+   继续从点模型扩大 P9 的多位点刚体和组合规则覆盖。P11 保留预定阈值，
+   #208 原始 27/28 和独立诊断 21/21 分开记录。
+   每项修改先做针对性对照，每个阶段做专项回归。开发中每隔 2–3 小时或完成主要模块后
+   做同版综合回归，复用同版本、同参数、同依赖的已有结果。
 
 ## GitHub 问题与验收范围
 
-2026-12-22 04:15 CST 使用 `gh issue list` 核对到 246 条开放记录。
-[中断台账](reports/9gc/attempts/README.md)新增 [#246](https://github.com/LifeWorks/GROOVE/issues/246)
-和 [#247](https://github.com/LifeWorks/GROOVE/issues/247)，均开放。319239 保存首次运行的原始输出。
-[交接清单](reports/9gu/issue-status.tsv)选出其中 47 条，含 GitHub 状态、
-更新时间、与本轮的关系、仓库内证据路径和链接。保留已修复行为在原始版本上的复现记录。
-上述 47 条记录与 03:52 的快照一致。保留原始问题，未更改已有 Issue。
+2026-12-22 04:47 CST 核对 GitHub 时有 247 条开放记录。04:58 再读 #101，五项仍未勾选。
+[50 项交接记录](reports/9gc/recovery/issue-status.tsv)包含启动前的
+[47 项](reports/9gu/issue-status.tsv)和本轮新建的 3 项。GitHub 上的状态和已验证的修正分列。
+
+- [#246](https://github.com/LifeWorks/GROOVE/issues/246) 记录 5 次 Open MPI 异常退出。
+- [#247](https://github.com/LifeWorks/GROOVE/issues/247) 记录 36 次集中超时。
+  319239 已保存[116 项中断材料](reports/9gc/attempts/files.tsv)。两类中断的根因仍待查。
+- [#248](https://github.com/LifeWorks/GROOVE/issues/248) 记录 319217 报告退出 0 却缺少输出。
+  [首次汇总](reports/9gc/archive/initial_collection.log.txt)的 319300 退出 1。
+  319302 重新取得 48 行。保留原始回执，原因未确认。
 
 | 类别 | 问题和恢复时的判据 |
 |---|---|
@@ -140,10 +196,12 @@ gh issue list --repo LifeWorks/GROOVE --state all --limit 500 --json number,stat
 
 ## 9cv 之后的进度索引
 
+[9gc](reports/9gc/README.md) 记录 04:00 冻结版本和 319315 的统计复核。
+[319317](reports/9gc/recovery/README.md) 已在独立 Git 副本复核三轮原始证据。
 [9gu](reports/9gu/README.md) 在 b76d8dd 固定 265 项对照与 376 张表，318961 已核验历史来源。
 [9gt](reports/9gt/README.md) 保存了历史输入和恢复演练。#244 的报告来源已修正。
 [9gs](reports/9gs/README.md) 复核第二轮的 P0–P11。先查[功能矩阵](FEATURE_MATRIX.md)
-和[各阶段的实际作业号](PRIORITIES.tsv)，再按[复核命令](TESTING.md#priority-evidence)
+和[各阶段的实际作业号](PRIORITIES.tsv)，再按[复核命令](TESTING.md#final-candidate-replay)
 检查最近一次完整复核。只需 Git 的核验不依赖原 PBS 输出目录。
 
 最新的 [9hq 直接积分](reports/9hq/README.md)和独立质量积分使用不同判据，
@@ -209,6 +267,6 @@ gh issue list --repo LifeWorks/GROOVE --state all --limit 500 --json number,stat
 
 2026-12-21 11:19 CST，分支 `rust-rewrite`，求解器提交 `40a29b6`。此记录早于停机，维护后不要据此回退版本或直接重复提交作业。
 
-- [9cv](reports/9cv/README.md) 为最近一次同版回归。[9cw](reports/9cw/README.md) 验证了 17 个 GUI 模型和 83 个确定性 MPI 片段。
-- [STATUS.md](STATUS.md) 已推进到 9cx，正在核对接触触发的状态转换及跨布局续跑，随后计划推进 O01 串行存档交换。
+- [9cv](reports/9cv/README.md) 为 12 月 21 日 11:19 时的同版回归。[9cw](reports/9cw/README.md) 验证了 17 个 GUI 模型和 83 个确定性 MPI 片段。
+- 当时的 [STATUS.md](STATUS.md) 已推进到 9cx，正在核对接触触发的状态转换及跨布局续跑，随后计划推进 O01 串行存档交换。
 - [功能矩阵](FEATURE_MATRIX.md) 记录适用范围。[#101](https://github.com/LifeWorks/GROOVE/issues/101) 属于本次重写。[#98](https://github.com/LifeWorks/GROOVE/issues/98) 和 [#102](https://github.com/LifeWorks/GROOVE/issues/102) 留待重写完成后评估。

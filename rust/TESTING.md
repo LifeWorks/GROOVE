@@ -5809,10 +5809,8 @@ directory still matches, or the verified `prep` ID if it is missing.
 Use the original `RATE=10000000` and `REVISION=8cb8205912e81cf8db6cc6a3fd887e3af8d7b285`,
 with `PRIOR_JOB="$prior"`. The input check in
 [plane_rows.pbs](pbs/plane_rows.pbs) requires exactly these two objects.
-If 316507 is missing, set the reference directory in a separate job
-script to `"$root/$prep/reference"` using the actual preparation ID.
-Keep the object and manifest checks intact. Use a fresh allocation for
-the remaining rows after the cluster has returned to service. This
+Follow the [continuation instructions](#resuming-the-high-rate-reference)
+for either original or recovered objects. This
 partial recovery covers the integral routine only. For the complete
 serial executable see [historical inputs](reports/9gt/README.md).
 
@@ -5934,3 +5932,108 @@ tail -n 5 "$run/job.log"
 Use the [shorter 9gc replay](#final-candidate-replay) if only the final
 comparison needs verification. Use [the input rebuild](#rebuilding-the-plane-inputs)
 to prepare the two reference objects needed to resume #222.
+
+### Resuming the high rate reference
+
+The next missing P0 comparison under #222 is the set of 132 unreturned
+radii at k = 2,500,000. The original driver takes `RATE=10000000` and
+divides by four. Wait until **after maintenance** and check the current
+queue before submitting this 32-core, four-hour job. The separate
+k = 250,000 comparison has four returned values. It is a different
+input and cannot reuse these rows. Completing the grid alone leaves
+the original high-rate end-to-end trajectories open.
+
+From the repository root, set `prior=318478.bcm11` if that original
+directory and the two objects in 316507 are present. Otherwise set
+`prior=319284.bcm11` if the verified preparation survives, or set
+`prior` to the full ID returned by [rebuilding the inputs](#rebuilding-the-plane-inputs).
+Use the same Bash session for the commands below. Run the input checks
+first. The wrapper from 6d68039 handles incomplete termination (#245).
+The original revision 8cb8205 supplies the archived source and manifest.
+For a prepared input, only the path to the reference copy changes in
+a new temporary submission script.
+
+```bash
+set -e
+driver=8cb8205912e81cf8db6cc6a3fd887e3af8d7b285
+wrapper=6d68039820bc5bb20e32a114f361c3727be2758a
+prepared="target/pbs/${prior:?set prior to the original or a verified preparation ID}"
+case "$prior" in
+    318478.bcm11) reference=target/pbs/316507.bcm11/reference ;;
+    *) reference="$prepared/reference" ;;
+esac
+grep -Fx "Input rate 10000000" "$prepared/job.log"
+cmp "$prepared/manifest.sha256" rust/reports/9hq/reference.sha256
+cmp "$prepared/progress.tsv" rust/reports/9hq/progress.tsv
+objects="$PWD/rust/reports/9hq/recovery/prepare-objects.sha256"
+(cd "$reference/obj/reactions" && sha256sum -c "$objects")
+test -d "$reference/include"
+git cat-file -e "$driver^{commit}"
+work=$(mktemp -d "$PWD/target/plane-resume.XXXXXXXX")
+git show "$wrapper:rust/pbs/plane_rows.pbs" > "$work/plane_rows.pbs"
+script="$work/plane_rows.pbs"
+if test "$prior" != 318478.bcm11
+then
+    grep -Fx 'ref="$root/316507.bcm11/reference"' "$script"
+    sed 's|^ref=".*"$|ref="$root/$PRIOR_JOB/reference"|' "$script" > "$work/from_git.pbs"
+    script="$work/from_git.pbs"
+    grep -Fx 'ref="$root/$PRIOR_JOB/reference"' "$script"
+fi
+bash -n "$script"
+sha256sum "$script"
+```
+
+Both paths were checked using 318478 and 319284. For the original
+objects the resulting script digest is
+`cb5976493f4e55d0e355e90d614fd130c67ccb473778988eada0b0788b1dda53`.
+For the prepared objects it is
+`9a234f0e6a736023f0a2afec2fcfc0d28cc1fd9eee0abdb2b9961231183031e0`.
+Neither input check performs an integration. Check for an already
+running continuation and select `Q` by available resources and backlog.
+
+```bash
+qstat -u fengs
+qstat -Q maggard craven capybara kevlishvili zeke
+pbsnodes -av
+job=$(qsub -q "${Q:?choose an available queue with 32 cores}" -v REVISION="$driver",RATE=10000000,PRIOR_JOB="$prior" "$script")
+printf '%s\n' "$job"
+```
+
+Record the new job ID, parameters and wrapper digest. Wait for a
+terminal state. Save the PBS receipt even if the driver was interrupted.
+For a complete job expect F, exit 0, 352 distinct rows and a verified
+`rows.sha256`. Record a partial run as incomplete and preserve its
+progress. The comparison below takes the original rows as a prefix
+and writes to a new file. It was checked against both initial copies
+and regenerated [the same baseline](reports/9hq/comparison.tsv).
+
+```bash
+result="target/pbs/$job"
+qstat -xf "$job" | grep -E 'job_state|Exit_status|resources_used.walltime'
+tail -n 6 "$result/job.log"
+wc -l "$result/progress.tsv"
+cmp "$result/manifest.sha256" rust/reports/9hq/reference.sha256
+if test -f "$result/rows.sha256"
+then
+    (cd "$result" && sha256sum -c rows.sha256)
+fi
+python3 -B - "$result" <<'PY'
+from pathlib import Path
+import sys
+sys.path.insert(0, "rust/reports/9hq")
+import check
+job = Path(sys.argv[1])
+p = job/"progress.tsv"
+assert p.read_bytes().startswith((check.here/"progress.tsv").read_bytes())
+table = check.compare(check.here/"plane-grid.tsv", p)
+with (job/"comparison-9hq.tsv").open("x") as out:
+    out.write(table)
+PY
+```
+
+The original comparison expects the four known moderate-rate failures
+and flags any new discrepancy. Investigate additional differences
+before changing any expected result. Keep each partial progress file,
+the scheduler verdict, the new comparison and logs in a separate report.
+A second interruption needs its latest progress as input for the next
+run. Preserve [9hq](reports/9hq/README.md) as the original 220-row record.

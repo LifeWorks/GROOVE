@@ -4,6 +4,15 @@
 
 [Kodiak 停机交接和恢复](MAINTENANCE_RECOVERY.md)。芝加哥时间 12 月 22 日 07:00 开始收尾，08:00 前备份并暂停。
 
+**2026-12-22 05:03 CST · 求解器已冻结，回归和恢复演练完成。** 维护前只处理证据及交接。
+[同版报告](reports/9gc/README.md)和[阶段索引](PRIORITIES.tsv)使用
+`a83097922c79c07b24170c99dc6419d4c9f94691`。265 个主作业中 253 个退出 0，
+[12 个退出 1](reports/9gc/README.md#12-项未通过)。7 个补充作业均退出 0。
+[严格比较](reports/9gc/offset/strict.txt)仍退出 1，三张表的变化均有独立对照。
+P11 原判据 185/186。维护后先复核 [#222 的 220 行进度](TESTING.md#resuming-the-high-rate-reference)，
+再接续 132 个缺失半径。等待 PBS 时按[计划](PLAN.md#current-execution-order)推进 I04、R07。
+#101 保留 P7–P11 及 P0–P6 对照，#98 和 #102 延后。
+
 ## 9gc 维护前最终同版回归
 
 芝加哥时间 04:00:00 冻结候选 `a83097922c79c07b24170c99dc6419d4c9f94691`。最后一次功能改动 59ecc36，05504b5 仅加入平面网格测试导出。首个 PBS 作业为 318968（domain_scale）。[主作业实际清单](reports/9gc/queue.tsv)按测试名保留最后一次执行的作业号，首轮中断见[复跑映射](reports/9gc/attempts/replacements.tsv)。原始目录为 `target/pbs/<作业号>.bcm11/`。对照[固定判据](reports/9gu/README.md)和[维护排期](MAINTENANCE_RECOVERY.md#维护前回归排期)。
@@ -16,11 +25,43 @@
 
 04:31 CST，已核对 272 个求解器测试名和 21 个本轮依赖。首批 40 个复跑全部取得 PBS 退出 0，包括 #246 的 5 个作业、#247 的 34 个主作业和混合作业。剩余 318968 双节点计时另测。初次及复跑结果分表保存。核对[调度终态](reports/9gc/attempts/receipts.tsv)和[复跑映射](reports/9gc/attempts/replacements.tsv)。
 
-04:35 CST，319251 完成混合观测 896 段，319259 完成并行变速 792 段。最后一项复跑为 319298，capybara 提交前 4 个可用节点共 512 个空闲核，无运行或等待作业。[265 个主测试](reports/9gc/queue.tsv)及 7 个补充求解器作业保留 [1,360 个队列观测值](reports/9gc/scheduling/decisions.tsv)。原始中断另有 [205 条观测](reports/9gc/attempts/decisions.tsv)。
+04:35 CST，319251 完成混合观测 896 段，319259 完成并行变速 792 段。中断项的最后一次复跑为 319298，capybara 提交前 4 个可用节点共 512 个空闲核，无运行或等待作业。[265 个主测试](reports/9gc/queue.tsv)及 7 个补充求解器作业保留 [1,360 个队列观测值](reports/9gc/scheduling/decisions.tsv)。原始中断另有 [205 条观测](reports/9gc/attempts/decisions.tsv)。
+
+04:36 CST，319298 在 n048 和 n049 完成[36 次扩展性测量](reports/9gc/scaling.tsv)。
+四进程每进程两线程时，强扩展加速比 3.1173，弱扩展效率 78.53%。
+[调度记录](reports/9gc/receipts.tsv)中该项的 elapsed 为零，起止时刻为 04:34:56 和 04:36:27。
+319300 首次汇总时发现 319217 报告退出 0 但没有目录和日志，见
+[#248](https://github.com/LifeWorks/GROOVE/issues/248) 和[原始证据](reports/9gc/absent/README.md)。
+319302 沿用原脚本、版本、参数及时限重做，48 行符合对照。
+319313 复核[全部 42 对记录](reports/9gc/archive/verify_attempts.log.txt)，均已取得完整结果。
+合计 314 次候选提交，未替换任何已完成的统计判定。
+
+04:42 CST，319309 重新汇总。319310 归档，319311 在 ee180c4 只用 Git 复核
+[903 项原始记录](reports/9gc/raw.zip)，含 376 张表、645 份独立内容。
+[归档和重放清单](reports/9gc/archive/queue.tsv)与[终态](reports/9gc/archive/receipts.tsv)
+保留 319300 的退出 1。按 b76d8dd 的判据，367 张表逐字节匹配，6 张按预定规则匹配。
+319303–319308 用同一驱动重现 #237 修正前后各 80 行，
+[三张表的 8 行变化](reports/9gc/offset/README.md)均为坐标差归零及关联判定变化。
+另有 3 例 #87 的近壁差异保留。57 项专项均与所选对照相同。
+
+04:47 CST，319314 对照原始目录。319315 从
+`a90023318c03835379122c3d3dfab58c62ca119d` [独立重放](reports/9gc/review/verify.log.txt)。
+九项协议、11 张输入表、三种布局每种 233,472 行，重现 185/186。
+原版 #208 的 combined free_R 配对区间为 [−0.084770368, 0.013702615]，限值 ±0.08。
+[功能矩阵](FEATURE_MATRIX.md)和[62 条阶段映射](PRIORITIES.tsv)引用 47 个不同作业。
+主输入 23/23，次级 66/68，另外两份有明确阻因。319242 读回 92 份输出，
+319245 核对 368 段、PSF 和 10 个历史断点。P9 限于所列点模型。
+
+04:58 CST，319317 在 `4ce005138506549eaa9eddeec9789c7c4fae8b3b`
+[从独立 Git 副本](reports/9gc/recovery/README.md)复核 9ga、9gb、9gc 及 9ha–9hr。
+还原 64 张历史基线表，验证 9 个历史提交、60 份候选脚本和 37 项工具与报告测试。
+[三个超时通知](reports/9gc/recovery/scheduler/notices.tsv)和调度终态分别保存。
+05:00 CST 远端同名分支已核对到 `e7a090360a2e3451ee978aeb5e759d8e3c263c80`。
+原目录和重建目录均可生成 #222 启动文件并重现原来的逐行表，本轮没有重启长计算。
 
 <!-- 9gc-begin -->
 
-12-22 04:40 CST，已登记 265 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
+以下 265 条均已按[调度终态](reports/9gc/receipts.tsv)和[输出索引](reports/9gc/tables.tsv)核对。七个补充作业、辅助作业及中断记录另列。
 
 - `exit=0` 319298 domain_scale、318970 neighbors、318971 package、318972 state_competition、318973 candidates、318974 rayon、318975 sphere_add。
 - `exit=0` 318976 space、319246 domain_coupled_resume_sphere、318978 domain_physics、318979 state_binding、318980 body_dual_distinct、319256 domain_coupled_resume_flat、318982 domain_fiber。
@@ -64,19 +105,19 @@
 
 <!-- 9gc-end -->
 
-[维护交接问题清单](MAINTENANCE_RECOVERY.md#github-问题与验收范围)区分未完成对照、原版差异、已复验修正和延期项目。链接到[47 个相关 Issue 的记录](reports/9gu/issue-status.tsv)。
+[维护交接问题清单](MAINTENANCE_RECOVERY.md#github-问题与验收范围)区分未完成对照、原版差异、已复验修正和延期项目。保留[启动前 47 项](reports/9gu/issue-status.tsv)与[补充 #246–#248 后的 50 项](reports/9gc/recovery/issue-status.tsv)。
 
-调度复核覆盖[首轮 214/217](reports/9ga/scheduling/decisions.tsv)和[第二轮 249/249](reports/9gb/scheduling/decisions.tsv)的求解器作业。每次按提交时五个队列的积压和符合要求的可用节点核对。318394、318396、318398 仅保留实际队列和终态，[复查说明](TESTING.md#queue-selection)。
+调度复核覆盖[首轮 214/217](reports/9ga/scheduling/decisions.tsv)、[第二轮 249/249](reports/9gb/scheduling/decisions.tsv)和[最终轮 272/272](reports/9gc/scheduling/decisions.tsv)的求解器作业。每次按提交时五个队列的积压和符合要求的可用节点核对。318394、318396、318398 仅保留实际队列和终态，[复查说明](TESTING.md#queue-selection)。
 
 ## 9gu 逐项回归判据
 
-03:40 CST 在 `b76d8ddb7674120141ddf61cc7532b61f31369ca` 固定[历史对照](reports/9gu/README.md)。318961 从 265 个历史作业核对 376 张原始表，370 张逐字节比较，6 张仅在跨版本复核时单列计时及节点名。四项比较测试通过。保留 12 个原始退出 1，不能把符合历史预期的差异算成通过。[最终复验](TESTING.md#full-table-comparison)需有 9gc 实际作业和归档。
+03:40 CST 在 `b76d8ddb7674120141ddf61cc7532b61f31369ca` 固定[历史对照](reports/9gu/README.md)。318961 从 265 个历史作业核对 376 张原始表，370 张逐字节比较，6 张仅在跨版本复核时单列计时及节点名。四项比较测试通过。保留 12 个原始退出 1，不能把符合历史预期的差异算成通过。[最终复验](TESTING.md#full-table-comparison)已定位到 #237 的三张表，保留比较退出 1。
 
 ## 9gt 历史输入恢复演练
 
 318951 在 4846561 将[17 个历史作业](reports/9gt/README.md)的 57 份记录归档。共 159 个测试的 257 处引用，包含两个默认来源。保留 317661 的原始退出码 1。318956 在 ab60d88 仅用 Git 复核。318957 在 bd379b0 从 9gb 归档恢复全部 64 张旧基线，再结合本轮工作目录重做第二轮汇总，[46 份结果摘要](reports/9gt/restored-results.sha256)全部一致。
 
-[打印命令](TESTING.md#recovering-inputs-and-commands)的 5 项测试通过，模拟核对 265 个主作业、7 个补充作业、21 处依赖和时间限制。9gc 全部终态后再核对真实参数。仅复核已归档的结果时无需重建参考程序。
+[打印命令](TESTING.md#recovering-inputs-and-commands)的 5 项测试通过，模拟核对 265 个主作业、7 个补充作业、21 处依赖和时间限制。319315、319317 已核对 9gc 的真实参数。仅复核已归档的结果时无需重建参考程序。
 
 ## 9gs 维护前验收复核
 
@@ -256,7 +297,7 @@
 
 <!-- 9ga-begin -->
 
-12-22 00:22 CST，已登记 217 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
+12-22 00:22 CST 已登记的 217 个作业均已对照[调度终态](reports/9ga/receipts.tsv)复核。
 
 - `exit=0` 318248 domain_scale、318250 domain_physics、318252 serial_ci、318254 functional、318255 package、318256 neighbors、318257 candidates。
 - `exit=0` 318244 body_anchor_distinct、318247 body_anchor_shared、318253 body_anchor_plain、318259 fiber_modes、318260 domains、318261 contests、318262 shards。
@@ -294,7 +335,7 @@
 
 <!-- 9ga-end -->
 
-当前开发阶段为 **9gc**，先核对[维护前排期](MAINTENANCE_RECOVERY.md#维护前回归排期)和本页顶部的最新记录。已完成[分区移除变速](#9hp-解离移除与游离移除变速)、[催化并行续跑](#9ho-催化变速的并行重启)、[分区催化变速](#9hn-交错声明的分区催化变速)、[解离变速](#9hm-解离路径和游离动作分别变速)、[分区点粒子变速](#9hl-分区点粒子种群变速)，另见[单向变速](#9hi-刚体单向反应变速)、[隔室解离位移](#9hh-隔室解离位移)、[第二轮回归](#9gb-维护前第二轮同版回归)、[并行变速](#9hg-刚体变速的并行续跑)、[隔室变速](#9hf-隔室穿越与同侧成键变速)、[位点顺序](#9he-整分子位点排序和输入清单)、[种群变速](#9hd-刚体增减期间多次变速)、[双来源声明顺序](#9hc-双来源声明顺序)、[平面重放](#9hb-归档平面重放)、[球内刚体增减](#9ha-球内刚体增减)、[刚体来源及锚点](#9fz-恢复点)、[纯平面串行验证](#9fp-纯平面串行验证)、[阶段清单](PLAN.md#issue-101-work-list)。最近一次同版回归见 [9gb](reports/9gb/README.md)。
+当前开发阶段为 **9gc**，先核对[维护前排期](MAINTENANCE_RECOVERY.md#维护前回归排期)和本页顶部的最新记录。已完成[分区移除变速](#9hp-解离移除与游离移除变速)、[催化并行续跑](#9ho-催化变速的并行重启)、[分区催化变速](#9hn-交错声明的分区催化变速)、[解离变速](#9hm-解离路径和游离动作分别变速)、[分区点粒子变速](#9hl-分区点粒子种群变速)，另见[单向变速](#9hi-刚体单向反应变速)、[隔室解离位移](#9hh-隔室解离位移)、[第二轮回归](#9gb-维护前第二轮同版回归)、[并行变速](#9hg-刚体变速的并行续跑)、[隔室变速](#9hf-隔室穿越与同侧成键变速)、[位点顺序](#9he-整分子位点排序和输入清单)、[种群变速](#9hd-刚体增减期间多次变速)、[双来源声明顺序](#9hc-双来源声明顺序)、[平面重放](#9hb-归档平面重放)、[球内刚体增减](#9ha-球内刚体增减)、[刚体来源及锚点](#9fz-恢复点)、[纯平面串行验证](#9fp-纯平面串行验证)、[阶段清单](PLAN.md#issue-101-work-list)。最近一次同版回归见 [9gc](reports/9gc/README.md)。
 
 ## 9cv 后的恢复点索引
 
