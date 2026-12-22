@@ -1453,6 +1453,9 @@ pub(super) fn import<'a, 'b>(
     }
     observations.finish()?;
     groups(components, &mut sim, &slots, dummy)?;
+    if model.rod_assembly() && model.sphere_radius().is_none() && contact_source.is_none() {
+        correct_planar_spans(&mut sim)?;
+    }
     restore_history(&mut sim, old, &slots, contact_source)?;
     if let Some(tail) = metadata {
         restore_ids(&mut sim, tail)?;
@@ -1464,6 +1467,50 @@ pub(super) fn import<'a, 'b>(
     }
     sim.validate_sites(a)?;
     Ok(sim)
+}
+
+// The original box writer can save hypot(sigma, old height difference)
+// after leveling two independently attached rods (#183). Verify the raw
+// group first. Only correct a level pair with a possible old capture height.
+fn correct_planar_spans(sim: &mut Simulation<'_>) -> Result<()> {
+    let model = sim.model;
+    let rules = model.assembly.as_ref().unwrap();
+    let plane = rules.reservoir.as_ref().unwrap();
+    let lipid = model.templates[0].sites[0].offset[2];
+    for (a, b) in sim.links().collect::<Vec<_>>() {
+        let [i, j] = [a, b].map(|e| sim.slot(e.particle));
+        if !sim.sites.attached[i] || !sim.sites.attached[j] {
+            continue;
+        }
+        let product = rules.lookup(sim, [a, b]).ok_or("unknown rod link")?;
+        let radius = product.radius;
+        let [x, y] = [a, b].map(|e| sim.position(e));
+        let span = distance(x, y);
+        if span <= radius * (1. + 1e-7) {
+            continue;
+        }
+        let gap = ((span - radius) * (span + radius)).sqrt();
+        let possible = |index: usize| {
+            let p = &sim.particles[index];
+            let z = p.center[2] + p.offsets[plane.site(p.kind)][2] + model.size[2] / 2.;
+            let shift = plane.shift(sim, &[index]);
+            sim.valid_anchor(index)
+                && [z - gap, z + gap]
+                    .into_iter()
+                    .any(|h| crate::reservoir::valid_height(h, shift, lipid))
+        };
+        if (x[2] - y[2]).abs() > 1e-7 || gap > 0.010002 || !(possible(i) || possible(j)) {
+            return Err("invalid planar rod bond length".into());
+        }
+        // Restore sigma without displacing the measured mass center.
+        let [mi, mj] = [i, j].map(|s| model.templates[sim.particles[s].kind].mass);
+        for k in 0..3 {
+            let delta = (y[k] - x[k]) * ((span - radius) / span) / (mi + mj);
+            sim.particles[i].center[k] += mj * delta;
+            sim.particles[j].center[k] -= mi * delta;
+        }
+    }
+    Ok(())
 }
 
 // Both RX1 and unambiguous legacy point imports start with slot-based

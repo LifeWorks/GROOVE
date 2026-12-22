@@ -496,6 +496,69 @@ fn spherical_retry_draws_one_rotation_per_bound_body() {
 }
 
 #[test]
+fn original_planar_join_restores_exact_sigma_without_translating_the_pair() {
+    let (tmp, additions) = prepare(false);
+    merge(&tmp, &additions[..1]);
+    tmp.replace("short.inp", "onRate3DMacro = 2.0", "onRate3Dka = 1e7");
+    tmp.replace("short.inp", "offRateMacro = 1.0", "offRatekb = 0");
+    let paths = [
+        rate_file(&tmp, "change", AB, "1", "0"),
+        rate_file(&tmp, "active", AB, "10", "0"),
+    ];
+    let model = prefix(&tmp, &paths, false, true);
+    let base = PathBuf::from("tests/fixtures/surface_add");
+    let mut sim =
+        Simulation::import_cpp_with_rng(&model, base.join("planar4.bin"), base.join("rng4.bin"))
+            .unwrap();
+    assert_eq!(
+        (sim.iteration(), sim.links().count(), sim.surface_bound()),
+        (4, 1, 2)
+    );
+    let p = sim.particle_centers().map(|(_, p)| p).collect::<Vec<_>>();
+    assert!((p[0][0] + p[1][0] - 1.757131868615425).abs() < 1e-12);
+    assert!((p[0][1] + p[1][1] + 0.5568016979144208).abs() < 1e-12);
+    let saved = sim.snapshot();
+    let mut tips = saved.lines().skip(3).take(2).map(|row| {
+        let v = row
+            .split_whitespace()
+            .skip(2)
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        [v[0] + v[3], v[1] + v[4], v[2] + v[5]]
+    });
+    let (a, b) = (tips.next().unwrap(), tips.next().unwrap());
+    let gap = std::array::from_fn::<_, 3, _>(|k| a[k] - b[k]);
+    assert!((gap.into_iter().map(|v| v * v).sum::<f64>().sqrt() - 1.).abs() < 1e-12);
+    // A Rust writer has no legacy projection error. It must still pass
+    // the ordinary bond check even if its rate table is identical.
+    let raw = fs::read_to_string(base.join("planar4.bin")).unwrap();
+    let fp = saved.split_whitespace().nth(3).unwrap();
+    let line = raw
+        .lines()
+        .find(|s| s.starts_with("implicitLipidsParams ="))
+        .unwrap();
+    let marked = tmp.0.join("marked");
+    fs::write(&marked, raw.replace(line, &format!("{line} BR1 {fp} {fp}"))).unwrap();
+    assert!(
+        Simulation::import_cpp_with_rng(&model, marked, base.join("rng4.bin"))
+            .err()
+            .unwrap()
+            .contains("invalid assembly bond")
+    );
+    let dir = tmp.0.join("normalized");
+    sim.run_to_with_cpp(4, &dir).unwrap();
+    let mut cut = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+    let mut exchanged =
+        Simulation::import_cpp_with_rng(&model, dir.join("restart.dat"), dir.join("rng_state"))
+            .unwrap();
+    advance(&mut sim, 10);
+    advance(&mut cut, 10);
+    advance(&mut exchanged, 10);
+    assert_eq!(sim.snapshot(), cut.snapshot());
+    compare_serial(&sim.snapshot(), &exchanged.snapshot(), 2);
+}
+
+#[test]
 fn independently_attached_rods_form_a_right_angle_and_keep_both_anchors() {
     for sphere in [false, true] {
         let (tmp, seed, step) = if sphere {

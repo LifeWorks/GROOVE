@@ -437,7 +437,7 @@ impl Simulation<'_> {
         self.before_plane_capture(key, d) || self.before_join(key, d)
     }
 
-    fn position(&self, e: Endpoint) -> Vec3 {
+    pub(crate) fn position(&self, e: Endpoint) -> Vec3 {
         let p = &self.particles[self.slot(e.particle)];
         std::array::from_fn(|k| p.center[k] + p.offsets[e.site][k])
     }

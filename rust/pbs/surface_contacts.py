@@ -144,11 +144,12 @@ def examine(boundary,dx,seed):
                 src = d/(label+"_back")
                 if not src.exists():
                     src = original_dir/src.name
-                try:
-                    solve(mode+"_joined",["--import-cpp",src/f"RESTARTS/restart{i}.dat",
-                          "--cpp-rng",src/f"RESTARTS/rng_state{i}"],edits,10)
-                except RuntimeError:
-                    print(d.name,mode,"joined import rejected at",i)
+                raw = ["--import-cpp",src/f"RESTARTS/restart{i}.dat",
+                       "--cpp-rng",src/f"RESTARTS/rng_state{i}"]
+                solve(mode+"_joined",raw,edits,10)
+                solve(mode+"_saved",raw,edits,i)
+                solve(mode+"_split",native(mode+"_saved"),edits)
+                assert state(mode+"_split")==state(mode+"_joined")
                 break
         result.extend([version,series(mode+"_direct"),status,back,sha256(state(mode+"_direct")).hexdigest()])
     return result
