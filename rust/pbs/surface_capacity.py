@@ -24,6 +24,10 @@ def setup(d,shape,sites,policy):
         text = text.replace("sphereR = 70","sphereR = 5")
         assert "sphereR = 5" in text
     model.write_text(text)
+    carrier = d/"M.mol"
+    mol = carrier.read_text()
+    assert mol.count("[0.5,0.5,0]")==1
+    carrier.write_text(mol.replace("[0.5,0.5,0]","[0.025,0.025,0]"))
     # Separate the competing types. Rods of the same type have no pair rule.
     coords = []
     for k,label in enumerate("ABCD"):
