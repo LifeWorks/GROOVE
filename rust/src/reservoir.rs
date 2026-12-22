@@ -492,7 +492,8 @@ impl Simulation<'_> {
                 cursor += 1;
                 let members = self.members(i);
                 let n = self.anchors(&members);
-                let probability = if plane.multi() && members.len() == 1 {
+                let serial_rod = self.model.serial_neighbors && self.model.rod_assembly();
+                let probability = if members.len() == 1 && (plane.multi() || serial_rod) {
                     let d = anchor_release_diffusion(
                         self.model.templates[self.particles[i].kind].d[0],
                         self.model.templates[0].d[0],
