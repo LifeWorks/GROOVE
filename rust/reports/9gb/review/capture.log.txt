@@ -1,0 +1,30 @@
+Review 4a114adc229050caf81d3938138cc033e40ba13b
+Stage 9gb
+n100
+Python 3.9.25
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+Verified 1 through 64 workers in /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318939.bcm11/source/rust/reports/9gb/threads
+48 segments, 32 worker changes, 488 files match the serial segments
+9gb e3ef77584b45738c9e1bd97c50298064e72bfbf0
+23 primary, 66 secondary and two blocked, 75 Rayon runs, 92 continuations and ten checkpoint comparisons
+36 MPI launches with distinct assigned cores within each launch
+242 terminal receipts {'0': 228, '1': 14} 352 tables, 185/186 interval checks
+Rigid imports 300 / 384, 29/32 surface histories, reference differences retained
+31 extended tables match the targeted jobs, including the #237 failure
+9gb 833 files, 593 unique, 352 tables, 109426069 table bytes, 16514836 archive bytes
+Rechecking 9gb e3ef77584b45738c9e1bd97c50298064e72bfbf0
+42 per-rank rounds, including idle participants and directed edges
+93 rank frames, 15 global snapshots, 65 unique contacts
+528 frames, four rank-independent trajectories and 12 runs with capture, migration and release
+P11 placement {'n099': 'AMD EPYC 9654 96-Core Processor', 'n100': 'AMD EPYC 9654 96-Core Processor'} rustc 1.100.0 (0ef1bc386 2026-11-09) mpicc: Open MPI 4.1.8 (Language: C)
+domain_physics reproduced 7 of 7 passing
+domain_competition reproduced 13 of 13 passing
+domain_contact reproduced 20 of 20 passing
+domain_contact_dynamic reproduced 32 of 32 passing
+domain_rotation reproduced 17 of 17 passing
+domain_planes reproduced 27 of 28 passing
+domain_lateral reproduced 21 of 21 passing
+domain_fiber reproduced 28 of 28 passing
+domain_sphere reproduced 20 of 20 passing
+P11 intervals reproduced from 11 input tables across three layouts. Original #208 retained.
+exit=0
