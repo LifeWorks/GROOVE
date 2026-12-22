@@ -77,14 +77,23 @@ fn point_frames(
     seed: u32,
     count: u64,
 ) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
-    use nerdss_rs::{distributed::space::Dynamics, Model};
-    let model = Model::load(format!("tests/fixtures/pair/{case}.inp")).unwrap();
+    let model = nerdss_rs::Model::load(format!("tests/fixtures/pair/{case}.inp")).unwrap();
+    point_frames_model(n, &model, case, seed, count)
+}
+
+fn point_frames_model(
+    n: usize,
+    model: &nerdss_rs::Model,
+    case: &str,
+    seed: u32,
+    count: u64,
+) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
+    use nerdss_rs::distributed::space::Dynamics;
     let mut frames = vec![Vec::new(); 17];
     std::thread::scope(|s| {
         let jobs: Vec<_> = make_teams(n)
             .into_iter()
             .map(|mut team| {
-                let model = &model;
                 s.spawn(move || {
                     let mut state = Dynamics::start(
                         model,
@@ -175,6 +184,53 @@ fn competing_rules_select_their_own_radii_and_release_rates() {
         }
     }
     assert_eq!(products, BTreeSet::from([(0, 0), (0, 1), (1, 1)]));
+}
+
+#[test]
+fn rotating_dimers_keep_bond_vectors_across_owners() {
+    let dir = common::Temp::case("pair");
+    std::fs::copy("tests/fixtures/pair/distributed_many.inp", dir.input()).unwrap();
+    let zero = "Dr      = [0.0,0.0,0.0]";
+    dir.replace("A.mol", zero, "Dr = [0.8,0.8,0.8]");
+    for mobile_r in [false, true] {
+        if mobile_r {
+            dir.replace("R.mol", zero, "Dr = [0.1,0.1,0.1]");
+        }
+        let model = nerdss_rs::Model::load(dir.input()).unwrap();
+        let mut seen = [false; 2];
+        for seed in [1, 17, 123, 832] {
+            let run = |n| point_frames_model(n, &model, "distributed_many", seed, 8);
+            let frames = run(1);
+            for n in [2, 4] {
+                assert_eq!(run(n), frames);
+            }
+            for steps in frames.windows(2) {
+                for group in &steps[0] {
+                    let [a, b] = group.members() else { continue };
+                    let Some((c, d)) = steps[1].iter().find_map(|g| match g.members() {
+                        [c, d] if (a.id, b.id) == (c.id, d.id) => Some((c, d)),
+                        _ => None,
+                    }) else {
+                        continue;
+                    };
+                    let mut change = 0.;
+                    let mut length2 = 0.;
+                    for k in 0..3 {
+                        let v = c.position[k] - d.position[k];
+                        length2 += v * v;
+                        change += (v - (a.position[k] - b.position[k])).powi(2);
+                    }
+                    // R-R always splits. A fixed R removes the rotational
+                    // mobility of a heterodimer without pinning its center.
+                    assert_eq!(a.kind, 0);
+                    assert!((length2.sqrt() - [1., 2.][b.kind]).abs() < 1e-9);
+                    assert_eq!(change > 1e-18, mobile_r || b.kind == 0);
+                    seen[b.kind] = true;
+                }
+            }
+        }
+        assert_eq!(seen, [true; 2]);
+    }
 }
 
 #[test]

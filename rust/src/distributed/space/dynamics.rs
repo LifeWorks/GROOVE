@@ -223,8 +223,8 @@ impl<'a> Dynamics<'a> {
         if !model.rules.changes.is_empty() {
             return Err("separate point changes cannot accompany spatial pair rules".into());
         }
-        if model.point_transitions() || model.templates.iter().any(|t| t.dr != [0.; 3]) {
-            return Err("distributed pairs require zero rotation and no transition tables".into());
+        if model.point_transitions() {
+            return Err("distributed pairs do not support transition tables".into());
         }
         if !rules
             .entries
