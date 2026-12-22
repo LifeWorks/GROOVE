@@ -1,0 +1,53 @@
+Review b2fbd0fd7a50f09d0d384465e97b8127eac18123
+Stage 9gc
+n048
+Python 3.9.25
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+Verified 1 through 64 workers in /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319314.bcm11/source/rust/reports/9gc/threads
+48 segments, 32 worker changes, 488 files match the serial segments
+9gc a83097922c79c07b24170c99dc6419d4c9f94691
+Controls fixed for 265 cases, 376 tables and 12 retained exceptions
+All original producers and raw table digests agree with the proposed controls
+Review ('competition', 'competition.tsv') changed output 318664 318994
+Review ('concurrent', 'concurrent.tsv') changed output 318658 318989
+Review ('crossing', 'crossing.tsv') changed output 318669 318999
+Actual exits {'0': 253, '1': 12}
+3 changes require review against the pre-launch controls
+exit=1
+Strict comparison remains 367 byte matches, 6 normalized matches and 3 changed tables
+The parent and #237 reproduce all 80 rows on each side, with 8 coordinate corrections
+23 primary, 66 secondary and two blocked, 75 Rayon runs, 92 continuations and ten checkpoint comparisons
+36 MPI launches with distinct assigned cores within each launch
+265 terminal receipts {'0': 253, '1': 12} 376 tables, 185/186 interval checks
+Rigid imports 300 / 384, 29/32 surface histories, reference differences retained
+57 extended tables match the targeted jobs, including the #237 correction
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.015s
+
+OK
+9gc 903 files, 645 unique, 376 tables, 110773183 table bytes, 16836206 archive bytes
+P6 placements verified ['n048', 'n049'] ['n100']
+P6 verified 21 restart comparisons, 7 MPI returns, 3 cross-node resumes and 9 timed runs
+ranks	threads	cores	repeats	min_seconds	median_seconds	max_seconds
+1	4	4	3	2.04	2.06	2.92
+2	2	4	3	1.89	2.46	2.54
+4	1	4	3	1.4	1.53	1.62
+Rechecking 9gc a83097922c79c07b24170c99dc6419d4c9f94691
+42 per-rank rounds, including idle participants and directed edges
+93 rank frames, 15 global snapshots, 65 unique contacts
+528 frames, four rank-independent trajectories and 12 runs with capture, migration and release
+P11 placement {'n048': 'AMD EPYC 7662 64-Core Processor', 'n049': 'AMD EPYC 7662 64-Core Processor'} rustc 1.100.0 (0ef1bc386 2026-11-09) mpicc: Open MPI 4.1.8 (Language: C)
+domain_physics reproduced 7 of 7 passing
+domain_competition reproduced 13 of 13 passing
+domain_contact reproduced 20 of 20 passing
+domain_contact_dynamic reproduced 32 of 32 passing
+domain_rotation reproduced 17 of 17 passing
+domain_planes reproduced 27 of 28 passing
+domain_lateral reproduced 21 of 21 passing
+domain_fiber reproduced 28 of 28 passing
+domain_sphere reproduced 20 of 20 passing
+P11 intervals reproduced from 11 input tables across three layouts. Original #208 retained.
+All 272 solver commands, limits and successful dependencies reproduced on a83097922c79c07b24170c99dc6419d4c9f94691
+9gc 1360 queue observations, 272 choices {'capybara': 103, 'maggard': 117, 'craven': 52}
+exit=0
