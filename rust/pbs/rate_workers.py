@@ -10,7 +10,12 @@ from point_workers import launcher, restart
 
 
 def cases(group):
-    if group=="turnover":
+    if group.startswith("unary_"):
+        import unary_rates
+        for a, b, schedule, seed in unary_rates.cases(group.removeprefix("unary_")):
+            if seed in (17,123):
+                yield a, b, seed, schedule
+    elif group=="turnover":
         yield from product(("box","sphere"),("loss","both"),(17,123),("retune","reopen","released"))
     elif group=="pair":
         yield from product(("pair1","pair2"),("bound","retune","reopen","slow"),(17,123),("pair",))
@@ -22,7 +27,16 @@ def cases(group):
 
 def prepare(folder, group, scenario):
     shape, mode, seed, schedule = scenario
-    if group=="turnover":
+    if group.startswith("unary_"):
+        import unary_rates
+        kind = group.removeprefix("unary_")
+        flags, _ = unary_rates.prepare(folder,kind,shape,mode,schedule)
+        start, cut = 1, 3
+        edits = ("first","second")
+        coords = "coords"
+        stage = "9hi"
+        match = dict(group=kind,shape=shape,variant=mode,seed=seed,schedule=schedule)
+    elif group=="turnover":
         width = 7 if seed==123 else 3
         ordered = int(mode=="both")
         folder.mkdir()
@@ -54,15 +68,20 @@ def run(work, group, scenario):
     launch,records,files = launcher(work,scenario,folder,edits,flags)
     current = launch("parent","serial",source,start,[])
     moved = launch("origin","mpi",source,start,[],"parent")
+    unary = group.startswith("unary_")
     for i,engine in enumerate(("rayon","local")):
         name = "edit"+str(i)
-        current = launch(name,"serial",current,cut,edits[:i+1],export=i==1)
-        moved = launch("stage"+str(i),engine,moved,cut,edits[:i+1],name,export=i==1)
+        step = start if unary and i==0 else cut
+        if i==1 and unary:
+            current = launch("middle","serial",current,cut,edits[:1])
+            moved = launch("between","hybrid",moved,cut,edits[:1],"middle")
+        current = launch(name,"serial",current,step,edits[:i+1],export=i==1)
+        moved = launch("stage"+str(i),engine,moved,step,edits[:i+1],name,export=i==1)
         header, meta = (folder/name/restart).read_text().splitlines()[:2]
         version = header.split()[1]
         if version=="44":
             version = meta.split()[1]
-        assert version==baseline[("middle","edited")[i]]
+        assert version==baseline[("first" if unary else "middle","edited")[i]]
     launch("direct","serial",current,10)
     assert files["direct"][restart]==baseline["sha256"], (folder,"serial control")
     for engine in ("rayon","mpi","local","hybrid"):
