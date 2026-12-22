@@ -908,20 +908,40 @@ impl Model {
         })
     }
 
-    fn replace_rates(rows: &mut [Reaction], changes: Vec<Reaction>) -> Result<()> {
+    fn replace_rates(rows: &mut [Reaction], changes: Vec<Reaction>, rigid: bool) -> Result<()> {
         let mut seen = std::collections::BTreeSet::new();
         for change in changes {
             let row = rows
                 .iter_mut()
-                .find(|r| r.expression.contains("<->") && r.expression == change.expression)
+                .find(|r| r.expression == change.expression)
                 .ok_or_else(|| {
                     format!(
-                        "line {}: expected the original reversible pair expression",
+                        "line {}: expected the original reaction expression",
                         change.line
                     )
                 })?;
             if !seen.insert(change.expression) {
                 return Err(format!("line {}: duplicate rate update", change.line));
+            }
+            if !row.expression.contains("<->") {
+                // Rigid assemblies compile free switches and whole-body
+                // channels from the same declarations. Retain labels and
+                // any link to a catalytic release. Its kcat is independent.
+                if !rigid || row.expression.contains('+') || change.fields.len() != 1 {
+                    return Err(format!(
+                        "line {}: expected one rate for an existing rigid state or population rule",
+                        change.line
+                    ));
+                }
+                let value = change.fields.get("rate").ok_or_else(|| {
+                    format!(
+                        "line {}: supply the rate field for this reaction",
+                        change.line
+                    )
+                })?;
+                row.fields.remove("onrate3dka");
+                row.fields.insert("rate".into(), value.clone());
+                continue;
             }
             let intrinsic = ["onrate3dka", "offratekb"];
             let macroscopic = ["onrate3dmacro", "offratemacro"];
@@ -957,7 +977,7 @@ impl Model {
     }
 
     fn change_body_rates(self, rows: &mut [Reaction], extra: Document, raw: &str) -> Result<Self> {
-        Self::replace_rates(rows, extra.reactions)?;
+        Self::replace_rates(rows, extra.reactions, self.editable_bulk_assembly())?;
         let mut compartment = None;
         let (rules, assembly, implicit) = if self.implicit.is_some() {
             let surface = crate::implicit::Surface::compile(
@@ -1055,7 +1075,7 @@ impl Model {
             return Err("rate updates require uncoupled point pairs".into());
         }
         let previous_rows = rows.to_vec();
-        Self::replace_rates(rows, extra.reactions)?;
+        Self::replace_rates(rows, extra.reactions, false)?;
         let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
@@ -1076,6 +1096,8 @@ impl Model {
     }
 
     /// Apply schedules and point-pair or rigid-body rate updates in declaration order.
+    /// In a bulk rigid assembly an existing free switch, whole-body source
+    /// or removal accepts a replacement `rate`, preserving its original labels.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
     pub fn load_with_additions(

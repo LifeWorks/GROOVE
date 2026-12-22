@@ -682,3 +682,139 @@ fn population_edits_keep_prior_encounters_and_the_removal_order() {
         }
     }
 }
+
+#[test]
+fn rigid_source_and_sink_restart_through_an_empty_population() {
+    for sphere in [false, true] {
+        for ordered in [false, true] {
+            let tmp = case(true, sphere, "0");
+            let site = if ordered { "y~U" } else { "y" };
+            let body = format!("A(c,q,x,{site})");
+            let mut original = fs::read_to_string(tmp.input()).unwrap();
+            if ordered {
+                let mol = tmp.0.join("A.mol");
+                fs::write(&mol, fs::read_to_string(&mol).unwrap() + "state = y~U~P\n").unwrap();
+                original = original.replace("A : 2", "A : 2(y~U)");
+            }
+            let source = format!("0 -> {body}");
+            let sink = format!("{body} -> 0");
+            let rules = format!(
+                "    {source}\n    onRate3Dka = 0\n    observeLabel = net\n    {sink}\n    rate = 0\n    observeLabel = net\nend reactions"
+            );
+            fs::write(tmp.input(), original.replace("end reactions", &rules)).unwrap();
+            let remove = tmp.0.join("clear");
+            fs::write(
+                &remove,
+                format!("start reactions\n    {sink}\n    rate = 1e12\nend reactions\n"),
+            )
+            .unwrap();
+            let replace = tmp.0.join("replace");
+            fs::write(&replace, format!(
+                "start reactions\n    {sink}\n    rate = 0\n    {source}\n    rate = 20\nend reactions\n"
+            )).unwrap();
+            let base = load(&tmp, &[]);
+            let clear = load(&tmp, &[&remove]);
+            let repopulate = load(&tmp, &[&remove, &replace]);
+            let mut original = Simulation::with_coordinates(&base, 17, COORDS).unwrap();
+            let first = tmp.0.join("first");
+            original.run_to_with_cpp(1, &first).unwrap();
+            assert_eq!(original.population(), 2);
+            let mut reduced = Simulation::restore(&clear, first.join("restart.rsdat")).unwrap();
+            assert_eq!(reduced.population(), 2);
+            let empty = tmp.0.join("empty");
+            reduced.run_to_with_cpp(2, &empty).unwrap();
+            assert_eq!(reduced.population(), 0);
+            let mut new = Simulation::restore(&repopulate, empty.join("restart.rsdat")).unwrap();
+            let mut serial = Simulation::import_cpp_with_rng(
+                &repopulate,
+                empty.join("restart.dat"),
+                empty.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(new.population(), 0);
+            new.step().unwrap();
+            serial.step().unwrap();
+            assert!(new.population() > 0);
+            assert!(new.particle_states().all(|(id, _)| id.0 >= 2));
+            assert_eq!(new.snapshot(), serial.snapshot());
+        }
+    }
+}
+
+#[test]
+fn changing_a_free_site_rate_preserves_labels_and_does_not_advance_time() {
+    let tmp = case(true, false, "1");
+    let mol = tmp.0.join("A.mol");
+    fs::write(&mol, fs::read_to_string(&mol).unwrap() + "state = y~U~P\n").unwrap();
+    let switch = "A(y~U) -> A(y~P)";
+    let original = fs::read_to_string(tmp.input())
+        .unwrap()
+        .replace("A : 2", "A : 2(y~U)");
+    fs::write(
+        tmp.input(),
+        original.replace(
+            "end reactions",
+            &format!("    {switch}\n    rate = 0\n    observeLabel = activated\nend reactions"),
+        ),
+    )
+    .unwrap();
+    let edit = |name: &str, rows: &str| {
+        let file = tmp.0.join(name);
+        fs::write(
+            &file,
+            format!("start reactions\n    {rows}\nend reactions\n"),
+        )
+        .unwrap();
+        file
+    };
+    let on = edit(
+        "on",
+        &format!("{switch}\n    rate = 1e10\n    {CONTACT}\n    onRate3Dka = 0\n    offRatekb = 0"),
+    );
+    let off = edit("off", &format!("{switch}\n    rate = 0"));
+    let initial = load(&tmp, &[]);
+    let enabled = load(&tmp, &[&on]);
+    let disabled = load(&tmp, &[&on, &off]);
+    let mut start = Simulation::with_coordinates(&initial, 17, COORDS).unwrap();
+    let first = tmp.0.join("first");
+    start.run_to_with_cpp(1, &first).unwrap();
+    let mut active = Simulation::restore(&enabled, first.join("restart.rsdat")).unwrap();
+    assert!(active.particle_states().all(|(_, s)| s[3] == 0));
+    let saved = tmp.0.join("saved");
+    active.run_to_with_cpp(1, &saved).unwrap();
+    let mut paused = Simulation::restore(&disabled, saved.join("restart.rsdat")).unwrap();
+    let mut imported = Simulation::import_cpp_with_rng(
+        &disabled,
+        saved.join("restart.dat"),
+        saved.join("rng_state"),
+    )
+    .unwrap();
+    paused.step().unwrap();
+    imported.step().unwrap();
+    assert!(paused.particle_states().all(|(_, s)| s[3] == 0));
+    assert_eq!(
+        paused.particle_states().collect::<Vec<_>>(),
+        imported.particle_states().collect::<Vec<_>>()
+    );
+    let out = tmp.0.join("active");
+    active.run_to_with_cpp(2, &out).unwrap();
+    assert!(active.particle_states().all(|(_, s)| s[3] == 1));
+    let observations = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+    assert!(observations.lines().next().unwrap().contains("activated"));
+    assert!(observations
+        .lines()
+        .last()
+        .unwrap()
+        .trim_end()
+        .ends_with(",2"));
+    for rows in [
+        format!("{switch}\n    rate = -1"),
+        format!("{switch}\n    rate = 1\n    observeLabel = other"),
+        format!("{switch}\n    rate = 1\n    {switch}\n    rate = 2"),
+        format!("{switch}\n    onRate3Dka = 1\n    offRatekb = 1"),
+        "A(y~P) -> A(y~U)\n    rate = 1".into(),
+    ] {
+        let bad = edit("bad", &rows);
+        assert!(Model::load_with_add(tmp.input(), bad).is_err());
+    }
+}
