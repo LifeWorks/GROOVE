@@ -1844,3 +1844,48 @@ fn axial_domains_keep_a_soluble_partner_on_the_track_only_while_bound() {
         assert!(joined && mobile, "{case}");
     }
 }
+
+#[test]
+fn axial_live_selection_survives_a_restart_before_a_certain_capture() {
+    use nerdss_rs::{distributed::space::Dynamics, Model, PairKernel1D};
+    let dir = common::Temp::new();
+    let base = std::path::Path::new("tests/fixtures/fiber");
+    for name in ["A.mol", "R.mol", "release.inp"] {
+        std::fs::copy(base.join(name), dir.0.join(name)).unwrap();
+    }
+    dir.replace("release.inp", "939.993,939.993,939.993", "200,200,200");
+    dir.replace("release.inp", "offRatekb = 10000000", "offRatekb = 2e6");
+    dir.replace("release.inp", "nItr = 65", "nItr = 11");
+    let model = Model::load(dir.0.join("release.inp")).unwrap();
+    let path = base.join("contact.txt");
+    let mut team = make_teams(1).pop().unwrap();
+    let mut run = Dynamics::start(&model, 30110, Some(&path), [1; 3], &mut team).unwrap();
+    let k = PairKernel1D::new(40., 0.1, 2., 988.19 / (16. * std::f64::consts::PI)).unwrap();
+    let mut prior = None;
+    for step in 1..=10 {
+        let positions: Vec<_> = run.domain().owned().map(|g| g.anchor()[0]).collect();
+        assert_eq!(positions.len(), 2);
+        let r = (positions[1] - positions[0]).abs();
+        if step < 10 {
+            prior = k.encounter(r, prior).unwrap();
+        } else {
+            let e = prior.unwrap();
+            let weight = e.weight()
+                * k.density_ratio(e.distance(), r, 1. - e.probability())
+                    .unwrap();
+            assert!((k.association(r).unwrap() * weight - 1.2938056437819945).abs() < 1e-11);
+            assert!(k.encounter(r, prior).is_err());
+            let restart = dir.0.join("before-capture");
+            run.save(&mut team, &restart).unwrap();
+            run = Dynamics::resume(&model, &restart.join("manifest"), [1; 3], &mut team).unwrap();
+        }
+        let events = run.advance(&mut team).unwrap();
+        assert_eq!(events.associations, u64::from(step == 10));
+    }
+    let expected = point_frames_file(1, &model, &path, 30110, 2);
+    assert_eq!(expected.last().unwrap().len(), 1);
+    assert_eq!(expected.last().unwrap()[0].members().len(), 2);
+    for ranks in [2, 4] {
+        assert_eq!(point_frames_file(ranks, &model, &path, 30110, 2), expected);
+    }
+}

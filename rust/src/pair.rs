@@ -360,7 +360,7 @@ impl Kernel {
             // Use the new channel's density and the old channel's
             // survival when the same free pair changes state at contact.
             Self::Bulk(k) => k.advance(r, prev, true),
-            _ => self.encounter(r, prev),
+            Self::Fiber(k) => k.advance(r, prev, true),
         }
     }
     pub fn encounter(&self, r: f64, prev: Option<Encounter>) -> Result<Option<Encounter>> {

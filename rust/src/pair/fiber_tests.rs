@@ -213,3 +213,19 @@ fn fiber_bulk_keeps_the_transverse_axes_fixed_while_bound() {
         assert!(bound > 0 && detached > 0);
     }
 }
+
+#[test]
+fn saturated_axial_threshold_only_applies_to_a_live_selection() {
+    let k = PairKernel1D::new(40., 0.1, 2., 988.19 / (16. * std::f64::consts::PI)).unwrap();
+    let old = k.weighted(3.0123028957341793, 1.7338242924415181).unwrap();
+    let r = 2.5787083348437436;
+    assert!(k.encounter(r, Some(old)).is_err());
+    let now = super::Kernel::Fiber(k)
+        .selection_encounter(r, Some(old))
+        .unwrap()
+        .unwrap();
+    close(now.weight(), 2.868773540835638);
+    assert_eq!(now.probability(), 1.);
+    assert!(k.weighted(r, now.weight()).is_err());
+    assert!(k.advance(r, Some(now), true).is_err());
+}

@@ -110,20 +110,41 @@ impl PairKernel1D {
     }
 
     pub(crate) fn weighted(self, distance: f64, weight: f64) -> Result<Encounter> {
+        self.evaluate(distance, weight, false)
+    }
+
+    fn evaluate(self, distance: f64, weight: f64, selecting: bool) -> Result<Encounter> {
         let p = self.association(distance)? * weight;
         if self.b == 0.
             || distance > self.cutoff
             || !weight.is_finite()
             || weight <= 0.
-            || !(0. ..=1.).contains(&p)
+            || !p.is_finite()
+            || p < 0.
+            || (!selecting && p > 1.)
         {
             return Err("invalid weighted fiber encounter".into());
         }
-        Ok(Encounter::planar(distance.max(self.radius), weight, p))
+        // As in 3D, a finite above-one threshold in a live scan is
+        // certain. No survivor can carry that weight to the next step.
+        Ok(Encounter::planar(
+            distance.max(self.radius),
+            weight,
+            p.min(1.),
+        ))
     }
 
     /// Supply the preceding encounter of this pair, or None on first entry.
     pub fn encounter(self, distance: f64, old: Option<Encounter>) -> Result<Option<Encounter>> {
+        self.advance(distance, old, false)
+    }
+
+    pub(super) fn advance(
+        self,
+        distance: f64,
+        old: Option<Encounter>,
+        selecting: bool,
+    ) -> Result<Option<Encounter>> {
         if !distance.is_finite() || distance < 0. {
             return Err("invalid fiber distance".into());
         }
@@ -138,6 +159,6 @@ impl PairKernel1D {
             }
             _ => 1.,
         };
-        self.weighted(r, weight).map(Some)
+        self.evaluate(r, weight, selecting).map(Some)
     }
 }
