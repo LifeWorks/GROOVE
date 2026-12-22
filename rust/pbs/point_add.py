@@ -1,4 +1,4 @@
-"""Bulk point additions from native and C++ parents and a C++ return."""
+"""Point additions from native and C++ parents and a C++ return."""
 import csv
 import os
 from pathlib import Path
@@ -10,6 +10,24 @@ fixtures = Path("rust/tests/fixtures")
 dynamic = os.getenv("SUITE") == "dynamic_add"
 sphere = os.getenv("SPHERE") == "1"
 reference = root/"sphere" if sphere else cpp
+constraint = os.getenv("CONSTRAINT")
+if constraint:
+    assert constraint in ("flat","combined") and not sphere and not dynamic
+two_batches = sphere or bool(constraint)
+
+
+def planar_inputs(folder,base):
+    for k in "ARCD":
+        if constraint=="flat" or k in "RC":
+            path=folder/f"{k}.mol"
+            text=path.read_text()
+            old="D       = [20.0,20.0,20.0]"
+            assert old in text
+            path.write_text(text.replace(old,"isLipid = true\nD = [2.0,2.0,0.0]"))
+    (folder/"contact.txt").write_text(''.join(
+        f'ATOM  {i+1:5} COM    {k} {i+1:5}    {x:8.3f}{0:8.3f}{-5:8.3f}\n'
+        for i,(k,x) in enumerate(zip("AR",(-1,1)))))
+    return base.replace("[32,32,32]","[32,32,10]")
 
 
 def run(case, seed, order):
@@ -34,6 +52,8 @@ def run(case, seed, order):
         base=base.replace(box,f"isSphere = true\n    sphereR = {806 if dynamic else 16}")
     for kind in ("C","D"):
         (folder/f"{kind}.mol").write_text((folder/"R.mol").read_text().replace("Name    = R",f"Name    = {kind}"))
+    if constraint:
+        base=planar_inputs(folder,base)
     (folder/"model.inp").write_text(base)
     source=(fixtures/"rate_restart/pair-release.inp").read_text().split("start reactions")[1]
     extra=source.replace("A(a","C(r").replace("R(r","D(r")
@@ -41,7 +61,7 @@ def run(case, seed, order):
     changes=["rates.inp","extra.inp"]
     if order=="add-first":
         changes.reverse()
-    if sphere:
+    if two_batches:
         (folder/"c.inp").write_text("start molecules\nC : 12\nend molecules\n")
         (folder/"d.inp").write_text("start molecules\nD : 12\nend molecules\nstart reactions"+extra)
         (folder/"cd.inp").write_text("start reactions\nC(r) + D(r) <-> C(r!1).D(r!1)\n"
@@ -62,7 +82,7 @@ def run(case, seed, order):
     prior=native
     for i,edit in enumerate(changes):
         args+=["-a",edit]
-        if sphere:
+        if two_batches:
             name=f"edit{i}"
             invoke(name,[*args,*prior,"--until",str(parent),"--out",name])
             prior=["-r",f"{name}/restart.rsdat"]
@@ -70,7 +90,7 @@ def run(case, seed, order):
     invoke("from_cpp",[*args,"--import-cpp",f"RESTARTS/restart{parent}.dat","--cpp-rng",f"RESTARTS/rng_state{parent}","--out","from_cpp"])
     invoke("split",[*args,*native,"--until",str(split),"--export-cpp","--out","split"])
     invoke("resume",[*args,"-r","split/restart.rsdat","--out","resume"])
-    if sphere:
+    if two_batches:
         invoke("staged",[*args,*prior,"--out","staged"])
         assert (folder/"rs/restart.rsdat").read_bytes()==(folder/"staged/restart.rsdat").read_bytes()
     back=folder/"back"
