@@ -228,7 +228,11 @@ All 55 admissible rings agree with the #185 diagnostic. Keep #191 and
 #194 separate. [9es](reports/9es/README.md) resolves #193 on the plane,
 including all 72 imports and 72 returns at recorded precision. The
 contact replay gives 29/32 across all directions, retaining #181 and #183.
-Next interleave rate edits with release and recapture in both geometries.
+[9et](reports/9et/README.md) isolates #179 and #194 with 64 schedules
+and 192 edits. The original passes 46/64, keeping the loaded center
+passes 48/64, changing the release limit passes 62/64 and both together
+pass 64/64. Next check competition for the last available surface site,
+including initial placement, release and restart (#195–197).
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
@@ -441,7 +445,9 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    [9el](reports/9el/README.md) and [9em](reports/9em/README.md) cover
    three surface additions, v11 and serial SA1. [9eo](reports/9eo/README.md)
    and [9ep](reports/9ep/README.md) verify surface rate changes on both
-   sides of the first addition, including a pre-existing anchor. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
+   sides of the first addition, including a pre-existing anchor.
+   [9et](reports/9et/README.md) verifies a three-edit pause, release and
+   recapture cycle, including unmarked serial files. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)

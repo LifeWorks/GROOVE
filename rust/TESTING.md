@@ -4599,3 +4599,25 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9es+9eo rust/pbs/archive
 Repeat the contact command for groups 2, 3 and 4. Expect the strict
 differences in #181, #183 and #194. The archive checker explicitly
 verifies these cases separately from matches.
+
+## Three surface rate changes
+
+[9et](reports/9et/README.md) compares 64 rate schedules with the
+original reader and three job-local diagnostic builds. Select a queue
+for each job. These commands use the driver with the relink check.
+In order the expected strict scores are 46, 62, 48 and 64 of 64.
+Set TIMELINE_PILOT=1 for eight cases. For the independent fixed-rate
+test repeat the 9es cycles command with CENTER_REFERENCE=1 and this
+revision. The strict score is 48/48. The archive command verifies
+the original outputs, including the two earlier unmodified readers.
+
+```bash
+python3 -B rust/reports/9et/check.py
+REV=b29cbd0e61222a3b2383796bac855ef908d2f827
+BASE="REVISION=$REV,REFERENCE_JOB=316507.bcm11,SUITE=surface_timeline"
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE" rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",SURFACE_REFERENCE=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CENTER_REFERENCE=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",SURFACE_REFERENCE=1,CENTER_REFERENCE=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9et rust/pbs/archive_checks.pbs
+```
