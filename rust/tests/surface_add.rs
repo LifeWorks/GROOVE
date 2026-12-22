@@ -610,6 +610,31 @@ fn surface_density_and_substep_threshold_use_the_selected_policy() {
 }
 
 #[test]
+fn serial_sphere_uses_an_arc_for_the_contact_search_only() {
+    // At step 5 the tip chord to molecule 29 is 6.26569. Its arc is
+    // 6.2678, just outside the 6.26631 nm search distance (#190).
+    let tmp = spherical_ring(32);
+    tmp.replace("M.mol", "[0.5,0.5,0]", "[3.0,3.0,0]");
+    let model = prefix(&tmp, &[], false, true);
+    let mut sim = Simulation::with_coordinates(&model, 61, tmp.0.join("start.txt")).unwrap();
+    let cut = tmp.0.join("five");
+    sim.run_to_with_cpp(5, &cut).unwrap();
+    let mut imported =
+        Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    for (name, replay) in [("direct", &mut sim), ("replay", &mut imported)] {
+        let dir = tmp.0.join(name);
+        replay.run_to_with_cpp(6, &dir).unwrap();
+        assert_eq!(replay.surface_bound(), 33);
+        let state = fs::read(dir.join("rng_state")).unwrap();
+        assert_eq!(
+            u32::from_le_bytes(state[4992..4996].try_into().unwrap()),
+            624
+        );
+    }
+}
+
+#[test]
 fn spherical_cluster_reverts_capture_after_failed_pair_fallback() {
     // #187 commits a 0.184 nm free-tip separation in the reference.
     // Preserve the valid positions and the fifteen prior captures.
