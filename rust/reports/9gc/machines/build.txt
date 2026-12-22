@@ -1,0 +1,4 @@
+Testing a83097922c79c07b24170c99dc6419d4c9f94691
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
