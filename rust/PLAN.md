@@ -243,8 +243,12 @@ releases and both serial directions (#202–204).
 and verifies all 146 planar and 155 spherical cuts (#205).
 [9ez](reports/9ez/README.md) repeats the deterministic worker checks
 across 190 segments with 77 merged frames on the dense schedule.
-Next extend distributed reaction coverage and changed-grid recovery
-under #101. Keep the point protocols fixed and register new ensembles
+[9fa](reports/9fa/README.md) adds bulk point rotation on distributed
+owners with 13,858 retained dimer moves. [9fb](reports/9fb/README.md)
+checks 8,192 paired seeds and 17 prespecified intervals including
+rotational diffusion and changed-grid restarts.
+Next extend distributed reaction coverage to centered planar points
+and changed-grid recovery under #101. Keep the point protocols fixed and register new ensembles
 before any sampling.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).

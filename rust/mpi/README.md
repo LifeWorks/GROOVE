@@ -340,9 +340,13 @@ specify the x, y and z grid dimensions. This mode accepts centered
 single-site points in a reflecting box, with free diffusion,
 [population edits](#distributed-population),
 [independent state changes](../reports/9dp/README.md), multiple
-reversible bulk pair rules and [release-coupled changes](../reports/9dr/README.md). For pairs use zero
-rotation, one rule per unordered pair of type and site state, and no
-transition tables. See [state-dependent pair selection](../reports/9dq/README.md). The maximum cutoff sets the halo extent. Each
+reversible bulk pair rules and [release-coupled changes](../reports/9dr/README.md). Bulk pairs accept isotropic
+[rotational diffusion](../reports/9fa/README.md), one rule per unordered
+pair of type and site state, and no transition tables. A zero rotational
+diffusion coefficient on one partner locks the direction of the bond.
+The two centers determine its direction after migration or restart.
+The [P11 comparison](../reports/9fb/README.md) covers translation and
+rotation against the serial solver and theoretical means. See [state-dependent pair selection](../reports/9dq/README.md). The maximum cutoff sets the halo extent. Each
 type pair uses its own rate, contact radius and release probability.
 See [three competing rules](../reports/9dj/README.md) and the
 [four-point ensemble](../reports/9dk/README.md). The [contact ensemble](../reports/9dt/README.md)

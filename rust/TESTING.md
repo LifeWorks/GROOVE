@@ -4701,3 +4701,25 @@ qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$REV",REFERENCE_JOB=316507.bcm11,
 python3 -B rust/reports/9ez/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ez rust/pbs/archive_checks.pbs
 ```
+
+### Distributed dimer rotation
+
+Select a currently available PBS queue in `Q`. Keep the original
+nonrotating [three-rule check](reports/9dj/README.md) when running the
+[two rotation variants](reports/9fa/README.md). The separate P11 job
+runs all three layouts of the [registered ensemble](reports/9fb/protocol.md).
+Use the same candidate revision for all jobs during a release check.
+
+```bash
+rev=3ddcdf92a0d1071c76ab551919072c9d72687f08
+for mode in both one none; do
+    qsub -q "$Q" -v REVISION="$rev",ROTATE="$mode" rust/pbs/domain_rules.pbs
+done
+qsub -q "$Q" -v REVISION=7dda7002a95206c0886c3d9bea22083bbedcad4b rust/pbs/domain_rotation.pbs
+python3 -B rust/reports/9fa/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fa+9fb rust/pbs/archive_checks.pbs
+```
+
+The last job replays the original PBS results. For a checkout without
+the PBS tree, both reports include independent checks of their archived
+tables. Omit the path argument to each `check.py`.
