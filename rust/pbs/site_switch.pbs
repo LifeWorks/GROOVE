@@ -143,7 +143,9 @@ case "${SUITE:-sites}" in
         sample_inputs/compartment/clath_compartment.inp);;
     *) exit 2;;
 esac
-if [[ ${SPHERE:-0} == 1 && $driver == point_add ]]; then
+if [[ (${SPHERE:-0} == 1 && $driver == point_add) ||
+      (${BODY_VOLUME:-box} == sphere && $driver == wide_population) ]]; then
+    [[ ${STATE_REFERENCE:-0} == 0 ]]
     sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
     grep -qx 'exit=0' "$sphere/job.log"
     cp "$sphere/nerdss" "$run/sphere"

@@ -12,6 +12,7 @@ labels=os.getenv("BODY_LABELS","")
 assert labels in ("","distinct","shared","overlap","all")
 geometry=os.getenv("BODY_VOLUME","box")
 assert geometry in ("box","sphere")
+reference=root/"sphere" if geometry=="sphere" else cpp
 
 
 def prepare(d,n,mode,rate):
@@ -75,7 +76,7 @@ def run(n,mode,seed,rate):
     options=["--serial-neighbors"]
     args=["-f","model.inp","-s",str(seed),*start]
     invoke(d,"run",[rust,*args,*options,"--out","rs"])
-    invoke(d,"cpp",[cpp,*args])
+    invoke(d,"cpp",[reference,*args])
     header,values=counts(d/"rs")
     other,reference=counts(d/"DATA")
     pop=[]
@@ -107,7 +108,7 @@ def run(n,mode,seed,rate):
             shutil.copy(d/name,path)
         for name in ("RESTARTS","rs"):
             (path/name).symlink_to(d/name,target_is_directory=True)
-        native,imported,returned=exchange(path,seed,start,options,step=step)
+        native,imported,returned=exchange(path,seed,start,options,reference=reference,step=step)
         assert native==1
         if not imported and "requires RX1" in (path/"import.log").read_text():
             imported="RX1"
