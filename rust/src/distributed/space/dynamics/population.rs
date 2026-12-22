@@ -17,6 +17,20 @@ pub(super) struct Population {
     removed: Vec<u64>,
 }
 
+// Every source or appended point keeps its own stream for wall
+// rejections and later attempts after a collision on any layout.
+fn sample_position(model: &Model, rng: &mut Stream) -> Vec3 {
+    loop {
+        let p = model.size.map(|s| s * rng.uniform() - s / 2.);
+        if model
+            .sphere_radius()
+            .is_none_or(|r| crate::sphere::length(p) <= r)
+        {
+            return p;
+        }
+    }
+}
+
 fn list(ids: &[u64]) -> String {
     if ids.is_empty() {
         return "-".into();
@@ -370,17 +384,7 @@ impl Dynamics<'_> {
             for i in (team.rank()..n).step_by(team.size()) {
                 let id = first + i as u64;
                 let mut rng = stream(id, index, 8);
-                // The cube encloses a spherical container. Rejection draws
-                // stay in this source ID's own stream on every layout.
-                let position = loop {
-                    let p = model.size.map(|s| s * rng.uniform() - s / 2.);
-                    if model
-                        .sphere_radius()
-                        .is_none_or(|r| crate::sphere::length(p) <= r)
-                    {
-                        break p;
-                    }
-                };
+                let position = sample_position(model, &mut rng);
                 children.push((
                     Member {
                         id,

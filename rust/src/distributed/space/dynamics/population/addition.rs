@@ -51,7 +51,7 @@ impl<'a> Dynamics<'a> {
                 let offset = (team.rank() as u64 + size - next % size) % size;
                 for id in (next.saturating_add(offset)..last).step_by(team.size()) {
                     let mut rng = Stream::new(self.seed, self.step, id, kind as u64, 10);
-                    let position = model.size.map(|s| s * rng.uniform() - s / 2.);
+                    let position = sample_position(model, &mut rng);
                     let mut g = Group::new(vec![Member { id, kind, position }])?;
                     if self.stateful {
                         g.states.push(states[0]);

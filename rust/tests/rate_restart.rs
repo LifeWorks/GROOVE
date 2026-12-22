@@ -798,3 +798,93 @@ fn switch_between_macroscopic_and_intrinsic_rate_files() {
         }
     }
 }
+
+#[test]
+fn spherical_point_batches_preserve_parent_and_every_rate_prefix() {
+    for mode in ["history", "release"] {
+        let tmp = case("pair", mode);
+        tmp.replace(
+            "short.inp",
+            "WaterBox = [939.993,939.993,939.993]",
+            "isSphere=true\nsphereR=6",
+        );
+        let base = parent(&tmp);
+        let start = tmp.0.join("parent");
+        let mut original = Simulation::restore(&base, &start).unwrap();
+        assert_eq!(original.links().count(), usize::from(mode == "release"));
+        let from = tmp.0.join("from");
+        original.run_to_with_cpp(1, &from).unwrap();
+        let c = point_add(&tmp, "C", 12);
+        let d = point_add(&tmp, "D", 9);
+        let rate = tmp.0.join("rates.inp");
+        let middle = tmp.0.join("middle");
+        fs::write(
+            &middle,
+            fs::read_to_string(&rate).unwrap().replace("R(", "C("),
+        )
+        .unwrap();
+        let files = [&rate, &c, &middle, &d];
+        let model = Model::load_with_additions(tmp.input(), &files).unwrap();
+        assert_eq!(model.sphere_radius(), Some(6.));
+        let mut all = Simulation::restore(&model, &start).unwrap();
+        assert_eq!(all.population(), 23);
+        assert_eq!(
+            all.particle_centers().take(2).collect::<Vec<_>>(),
+            original.particle_centers().collect::<Vec<_>>()
+        );
+        assert_eq!(
+            all.links().collect::<Vec<_>>(),
+            original.links().collect::<Vec<_>>()
+        );
+        let prefix = tmp.0.join("prefix");
+        fs::copy(&start, &prefix).unwrap();
+        for i in 1..=files.len() {
+            let edited = Model::load_with_additions(tmp.input(), &files[..i]).unwrap();
+            let part = Simulation::restore(&edited, &prefix).unwrap();
+            fs::write(&prefix, part.snapshot()).unwrap();
+            assert_eq!(
+                part.snapshot(),
+                Simulation::restore(&edited, &start).unwrap().snapshot()
+            );
+        }
+        let mut staged = Simulation::restore(&model, &prefix).unwrap();
+        let mut converted = Simulation::import_cpp_with_rng(
+            &model,
+            from.join("restart.dat"),
+            from.join("rng_state"),
+        )
+        .unwrap();
+        let output = tmp.0.join("after");
+        all.run_to_with_cpp(1, &output).unwrap();
+        let mut again = Simulation::import_cpp_with_rng(
+            &model,
+            output.join("restart.dat"),
+            output.join("rng_state"),
+        )
+        .unwrap();
+        for t in 1..=7 {
+            assert_eq!(all.iteration(), t);
+            for (_, [x, y, z]) in all.particle_centers() {
+                assert!(x.hypot(y).hypot(z) <= 6. + 1e-12);
+            }
+            for other in [&mut staged, &mut converted, &mut again] {
+                assert_eq!(other.snapshot(), all.snapshot());
+                other.step().unwrap();
+            }
+            all.step().unwrap();
+            fs::write(&prefix, staged.snapshot()).unwrap();
+            staged = Simulation::restore(&model, &prefix).unwrap();
+        }
+        fs::write(
+            &d,
+            fs::read_to_string(&d)
+                .unwrap()
+                .replace("sigma = 2.0", "sigma = 12"),
+        )
+        .unwrap();
+        let err = Model::load_with_additions(tmp.input(), &files)
+            .err()
+            .unwrap();
+        assert!(err.contains("diameter"), "{err}");
+    }
+}

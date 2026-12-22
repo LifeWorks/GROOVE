@@ -1452,6 +1452,15 @@ fn added_template(dir: &common::Temp, name: &str) {
 
 #[test]
 fn distributed_additions_use_each_rate_prefix_and_inherit_observations() {
+    check_addition_prefixes(false);
+}
+
+#[test]
+fn distributed_additions_in_a_sphere_repartition_at_every_edit() {
+    check_addition_prefixes(true);
+}
+
+fn check_addition_prefixes(sphere: bool) {
     use std::fs;
     let base = "A(x~L) + B(x) <-> A(x~H) + B(x)";
     let extra = "C(x~P) + B(x) <-> C(x~Q) + B(x)";
@@ -1464,6 +1473,13 @@ fn distributed_additions_use_each_rate_prefix_and_inherit_observations() {
     );
     fs::copy("tests/fixtures/point_types/C.mol", dir.0.join("C.mol")).unwrap();
     added_template(&dir, "D");
+    if sphere {
+        dir.replace(
+            "short.inp",
+            "WaterBox=[20,20,20]",
+            "isSphere=true\nsphereR=4",
+        );
+    }
     for (file, expr, on, off) in [
         ("before", base, 25, 77),
         ("middle", extra, 180, 23),
@@ -1500,6 +1516,14 @@ fn distributed_additions_use_each_rate_prefix_and_inherit_observations() {
     assert!(text.starts_with("NRDM6 ") && text.lines().next().unwrap().ends_with(" 2 2 7"));
     for table in ["domains", "copy_numbers", "observables", "changes"] {
         let full = state_table(&dir, "direct", 1, table);
+        if sphere && table == "domains" {
+            assert_eq!(full.lines().count(), 1 + 11 * 5);
+            for row in full.lines().skip(1) {
+                let mut fields = row.split('\t').skip(3).map(|x| x.parse::<f64>().unwrap());
+                let [x, y, z] = std::array::from_fn(|_| fields.next().unwrap());
+                assert!(x.hypot(y).hypot(z) <= 4. + 1e-12);
+            }
+        }
         assert_eq!(full, state_table(&dir, "staged", 4, table));
         if table != "changes" {
             let last = state_table(&dir, "again", 3, table);

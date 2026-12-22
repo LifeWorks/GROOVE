@@ -63,7 +63,7 @@ impl Placement<'_, '_> {
         match &mut self.trials {
             Trials::Addition(trials) => {
                 let rng = trials.get_mut(&id).ok_or("missing point addition")?;
-                Ok(self.model.size.map(|s| s * rng.uniform() - s / 2.))
+                Ok(sample_position(self.model, rng))
             }
             Trials::Birth(trials) => {
                 let trial = trials.get_mut(&id).ok_or("missing child trial")?;

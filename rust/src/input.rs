@@ -1069,7 +1069,6 @@ impl Model {
         raw: &str,
     ) -> Result<Self> {
         if !base.editable_points(rows)
-            || base.sphere_radius().is_some()
             || base.templates.iter().any(|t| t.planar || t.fiber)
             || extra.reactions.iter().any(|row| !row.is_pair())
         {
@@ -1109,6 +1108,9 @@ impl Model {
         let first_new = rows.len();
         rows.extend(extra.reactions);
         let pair = Self::updated_pairs(rows, &templates, base.dt)?;
+        if base.sphere_radius().is_some() {
+            Self::check_sphere_pairs(&pair, base.size[0])?;
+        }
         if pair.entries[parent.entries.len()..]
             .iter()
             .any(|rule| rule.reactants.iter().all(|p| p.kind < base.templates.len()))
@@ -1160,6 +1162,13 @@ impl Model {
         } else {
             model.apply_schedule(extra.parameters)
         }
+    }
+
+    fn check_sphere_pairs(pair: &crate::reaction::PairRules, diameter: f64) -> Result<()> {
+        if pair.max_radius >= diameter {
+            return Err("spherical pair contact distance must be smaller than the diameter".into());
+        }
+        Ok(())
     }
 
     fn check_sphere_assembly(
@@ -1829,13 +1838,8 @@ impl Model {
         if spherical && (rules.body_birth.is_some() || rules.body_sink.is_some()) {
             return Err("stateful body population changes require a box".into());
         }
-        if spherical
-            && rules
-                .pair
-                .as_ref()
-                .is_some_and(|rule| rule.max_radius >= size[0])
-        {
-            return Err("spherical pair contact distance must be smaller than the diameter".into());
+        if let Some(pair) = rules.pair.as_ref().filter(|_| spherical) {
+            Self::check_sphere_pairs(pair, size[0])?;
         }
         if let Some(rule) = assembly.as_ref().filter(|a| spherical && !a.local) {
             Self::check_sphere_assembly(rule, &templates, size[0])?;
