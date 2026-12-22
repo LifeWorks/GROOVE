@@ -132,6 +132,30 @@ fn disabling_a_product_keeps_old_bonds_until_the_new_reverse_rate_releases_them(
     split.run_to_with_cpp(10, &end).unwrap();
     Simulation::import_cpp_with_rng(&active, end.join("restart.dat"), end.join("rng_state"))
         .unwrap();
+    let stopped = load(&tmp, &[&inactive, &release, &inactive]);
+    let mut closed = Simulation::restore(&stopped, end.join("restart.rsdat")).unwrap();
+    let out = tmp.0.join("closed");
+    closed.run_to_with_cpp(10, &out).unwrap();
+    let loaded =
+        Simulation::import_cpp_with_rng(&stopped, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    assert_eq!((loaded.association_count(), loaded.links().count()), (1, 0));
+    // Strip the writer to exercise an original serial table. The same
+    // final rates also occur in a prefix where release was impossible.
+    let file = out.join("restart.dat");
+    let raw = fs::read_to_string(&file).unwrap();
+    let (before, rest) = raw.split_once(" BR1 ").unwrap();
+    fs::write(
+        &file,
+        format!("{before}\n{}", rest.split_once('\n').unwrap().1),
+    )
+    .unwrap();
+    let rejected = Simulation::import_cpp_with_rng(&hold, &file, out.join("rng_state"));
+    assert!(rejected
+        .err()
+        .unwrap()
+        .contains("impossible cumulative assembly count"));
+    Simulation::import_cpp_with_rng(&stopped, file, out.join("rng_state")).unwrap();
 }
 
 #[test]

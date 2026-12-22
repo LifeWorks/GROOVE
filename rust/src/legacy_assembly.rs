@@ -1409,16 +1409,27 @@ pub(super) fn import<'a, 'b>(
             }
         }
     }
+    // Cumulative events include earlier rates and the single-type surface
+    // that may have preceded the first assembly. A permanent final table
+    // does not undo releases that already happened.
+    let stages = std::iter::successors(Some(model), |m| m.before_add.as_deref());
+    let allowed = |release: bool| {
+        stages.clone().any(|stage| {
+            stage
+                .implicit
+                .as_ref()
+                .is_some_and(|s| s.serial_rates[usize::from(release)] > 0.)
+                || stage.assembly.as_ref().is_some_and(|rules| {
+                    rules
+                        .products
+                        .iter()
+                        .any(|p| if release { p.off > 0. } else { p.can_bind() })
+                })
+        })
+    };
     if associations.total > i32::MAX as u64
-        || (a.products.iter().all(|p| p.off == 0.)
-            && associations.total != (joins + anchors) as u64)
-        || (associations.total > 0
-            && !a.products.iter().any(|p| p.can_bind())
-            && !model.body_rate_sources().any(|m| {
-                m.assembly
-                    .as_ref()
-                    .is_some_and(|a| a.products.iter().any(|p| p.can_bind()))
-            }))
+        || (associations.total != (joins + anchors) as u64 && !allowed(true))
+        || (associations.total > 0 && !allowed(false))
     {
         return Err("impossible cumulative assembly count".into());
     }

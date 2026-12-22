@@ -763,6 +763,59 @@ fn held_v8_bodies_resume_at_their_original_height_after_a_rate_change() {
 }
 
 #[test]
+fn serial_import_keeps_earlier_releases_when_the_final_table_is_irreversible() {
+    for sphere in [false, true] {
+        for before_add in [false, true] {
+            let (tmp, additions) = prepare(sphere);
+            tmp.replace("B.inp", "offRateMacro = 1.0", "offRateMacro = 0");
+            tmp.replace("B.inp", "offRateMacro = 1 #", "offRateMacro = 0 #");
+            if !before_add {
+                merge(&tmp, &additions[..1]);
+            }
+            let mut initial = fs::read_to_string(tmp.0.join("start.txt")).unwrap();
+            if !before_add {
+                initial = format!(
+                    "{}\nATOM      2 COM    B     2       0.000   0.000   0.000\n",
+                    initial.trim_end()
+                );
+                fs::write(tmp.0.join("start.txt"), initial).unwrap();
+            }
+            let base = prefix(&tmp, &[], false, false);
+            let mut start =
+                Simulation::with_coordinates(&base, 123, tmp.0.join("start.txt")).unwrap();
+            start.step().unwrap();
+            assert_eq!(start.surface_bound(), 1);
+            let parent = tmp.0.join("parent");
+            fs::write(&parent, start.snapshot()).unwrap();
+            let release = rate_file(&tmp, "release", AM, "0", "1e12");
+            let held = rate_file(&tmp, "off", AM, "0", "0");
+            let mut changes = vec![release, held];
+            if before_add {
+                changes.push(additions[0].clone());
+            }
+            let intermediate = prefix(&tmp, &changes[..1], false, false);
+            let mut pulse = Simulation::restore(&intermediate, &parent).unwrap();
+            pulse.step().unwrap();
+            assert_eq!((pulse.surface_bound(), pulse.association_count()), (0, 1));
+            let cut = tmp.0.join("cut");
+            fs::write(&cut, pulse.snapshot()).unwrap();
+            let model = prefix(&tmp, &changes, false, false);
+            let mut next = Simulation::restore(&model, &cut).unwrap();
+            let out = tmp.0.join("out");
+            next.run_to_with_cpp(2, &out).unwrap();
+            let loaded = Simulation::import_cpp_with_rng(
+                &model,
+                out.join("restart.dat"),
+                out.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!((loaded.surface_bound(), loaded.association_count()), (0, 1));
+            compare_serial(&loaded.snapshot(), &next.snapshot(), 2);
+        }
+    }
+}
+
+#[test]
 fn changing_an_occupied_anchor_preserves_height_then_releases_once() {
     for sphere in [false, true] {
         let (tmp, additions) = prepare(sphere);
