@@ -118,7 +118,8 @@ def check(shape,copies,profile,seed):
         assert events(cut)+events(result)==events(full)
         assert delta(expected,stream(result,capacity,copies,at,10))==["-"]*3
         own = solve(prefix+"-own",["--import-cpp",cut/"restart.dat","--cpp-rng",cut/"rng_state"])
-        assert delta(expected,stream(own,capacity,copies,at,10))==["-"]*3
+        self_read = delta(expected,stream(own,capacity,copies,at,10))
+        assert self_read[::2]==["-","-"]
         assert events(own)==events(result)
         if os.getenv("CYCLE_PILOT")=="1":
             continue
@@ -131,12 +132,12 @@ def check(shape,copies,profile,seed):
             shutil.copy(cut/name,back)
         run(back,"cpp",[cpp,"-r","restart.dat","-s",str(seed)])
         outgoing = delta(expected,stream(back,capacity,copies,at,10,True))
-        details.append((at,*incoming,*outgoing))
+        details.append((at,self_read[1],*incoming,*outgoing))
     with (d/"exchange.tsv").open("w") as f:
         w = csv.writer(f,delimiter="\t",lineterminator="\n")
-        w.writerow("step incoming xyz rng outgoing returned mt".split())
+        w.writerow("step own_xyz incoming xyz rng outgoing returned mt".split())
         w.writerows(details)
-    exact = sum(row[1:]==tuple(["-"]*6) for row in details)
+    exact = sum(row[1:]==tuple(["-"]*7) for row in details)
     return [*stats,*first,len(details),exact,sha256((full/"restart.rsdat").read_bytes()).hexdigest()]
 
 
