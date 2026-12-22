@@ -1,0 +1,62 @@
+#!/bin/bash
+#PBS -N groove-rowinputs
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+# Recover the frozen C++ objects and the 220 saved rows without doing any integrations.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,original,reference/obj/reactions}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+base=8159fc90acb159941f596a2b47c04492925f24e6
+driver=8cb8205912e81cf8db6cc6a3fd887e3af8d7b285
+echo "Recovery $rev"
+echo "Reference $base"
+echo "Driver $driver"
+hostname
+g++ -dumpversion
+gsl-config --version
+git archive "$base" include src/reactions/{integrator,survival_function}.cpp |
+    tar -xf - -C "$run/reference"
+git archive "$driver" rust/pbs/plane_rows.{pbs,cpp} rust/reports/9fp/rate_988.tsv |
+    tar -xf - -C "$run/original"
+git archive "$rev" rust/pbs/plane_inputs.pbs rust/reports/9hq/{check.py,tables.sha256,reference.sha256,reference.log.txt,physics.log.txt,progress.tsv,plane-grid.tsv,comparison.tsv,queue.tsv,receipts.tsv} \
+    rust/reports/9hb/high.tsv rust/reports/9fp/rate_988.tsv |tar -xf - -C "$run/source"
+cd "$run"
+find original reference source -type f -print0 |sort -z|xargs -0 sha256sum >inputs.sha256
+saved=source/rust/reports/9hq
+python3 -B "$saved/check.py"
+(cd "$saved" && sha256sum -c tables.sha256)
+grep -Fx "Testing $driver" "$saved/reference.log.txt"
+grep -Fx "Input rate 10000000" "$saved/reference.log.txt"
+cp "$saved/reference.sha256" manifest.sha256
+(cd original && sha256sum -c ../manifest.sha256)
+cp "$saved/progress.tsv" progress.tsv
+test "$(wc -l <progress.tsv)" -eq 220
+# Use the same relative source names and compiler arguments as the old release build.
+(
+    cd reference
+    for name in integrator survival_function; do
+        g++ -O2 -ffp-contract=off -std=c++0x -I/usr/include -Iinclude \
+            -c "src/reactions/$name.cpp" -o "obj/reactions/$name.o"
+    done
+)
+sed -n '/^[0-9a-f]\{64\}  [a-z_]*\.o$/p' original/rust/pbs/plane_rows.pbs >objects.sha256
+test "$(wc -l <objects.sha256)" -eq 2
+(cd reference/obj/reactions && sha256sum -c ../../../objects.sha256)
+g++ -O2 -ffp-contract=off -std=c++0x -fopenmp -Ireference/include $(gsl-config --cflags) \
+    original/rust/pbs/plane_rows.cpp reference/obj/reactions/{integrator,survival_function}.o \
+    $(gsl-config --libs) -o rows
+test -x rows
+sha256sum --quiet -c inputs.sha256
+cmp "$saved/progress.tsv" progress.tsv
+echo "Recovered two reference objects and 220 rows from Git. No integration executed."
+trap - EXIT
+echo exit=0
