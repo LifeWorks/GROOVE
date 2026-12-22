@@ -495,6 +495,66 @@ fn spherical_retry_draws_one_rotation_per_bound_body() {
     assert_eq!(sim.snapshot(), split.snapshot());
 }
 
+#[test]
+fn independently_attached_rods_form_a_right_angle_and_keep_both_anchors() {
+    for sphere in [false, true] {
+        let (tmp, seed, step) = if sphere {
+            (spherical_neighbors(), 832, 9)
+        } else {
+            let (tmp, additions) = prepare(false);
+            merge(&tmp, &additions[..1]);
+            tmp.replace("short.inp", "onRate3DMacro = 2.0", "onRate3Dka = 1e7");
+            tmp.replace("short.inp", "offRateMacro = 1.0", "offRatekb = 0");
+            tmp.replace(
+                "start.txt",
+                "-374.972",
+                "-374.972\nATOM      2 COM    B     2       1.429   0.057-374.972",
+            );
+            (tmp, 1, 4)
+        };
+        let base = prefix(&tmp, &[], false, true);
+        let mut sim = Simulation::with_coordinates(&base, seed, tmp.0.join("start.txt")).unwrap();
+        advance(&mut sim, 2);
+        assert_eq!(sim.surface_bound(), 2);
+        let input = tmp.0.join("parent");
+        fs::write(&input, sim.snapshot()).unwrap();
+        let paths = [
+            rate_file(&tmp, "change", AB, "1", "0"),
+            rate_file(&tmp, "active", AB, "10", "0"),
+        ];
+        let model = prefix(&tmp, &paths, false, true);
+        let mut next = Simulation::restore(&model, &input).unwrap();
+        advance(&mut next, step - 1);
+        assert_eq!(next.links().count(), 0);
+        let first = next.particle_centers().next().unwrap().1;
+        let dir = tmp.0.join("joined");
+        next.run_to_with_cpp(step, &dir).unwrap();
+        assert_eq!((next.surface_bound(), next.links().count()), (2, 1));
+        let pair = next.particle_centers().map(|(_, p)| p).collect::<Vec<_>>();
+        let norm = |p: [f64; 3]| p.iter().map(|v| v * v).sum::<f64>().sqrt();
+        let axis = std::array::from_fn(|i| pair[1][i] - pair[0][i]);
+        assert!((norm(axis) - 1.).abs() < 1e-10);
+        if sphere {
+            let height = (70f64.powi(2) - 0.25).sqrt() - 0.1;
+            for p in pair {
+                assert!((norm(p) - height.hypot(0.5)).abs() < 1e-10);
+            }
+        } else {
+            assert!(axis[2].abs() < 1e-10);
+            assert!((pair[0][2] - first[2]).abs() < 1e-10);
+        }
+        let mut cut = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+        let mut serial =
+            Simulation::import_cpp_with_rng(&model, dir.join("restart.dat"), dir.join("rng_state"))
+                .unwrap();
+        advance(&mut next, 10);
+        advance(&mut cut, 10);
+        advance(&mut serial, 10);
+        assert_eq!(next.snapshot(), cut.snapshot());
+        compare_serial(&serial.snapshot(), &next.snapshot(), 2);
+    }
+}
+
 fn rate_file(tmp: &Temp, name: &str, expression: &str, on: &str, off: &str) -> PathBuf {
     let file = tmp.0.join(name);
     fs::write(&file,format!("start reactions\n    {expression}\n    onRate3Dka = {on}\n    offRatekb = {off}\nend reactions\n")).unwrap();

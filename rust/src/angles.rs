@@ -995,12 +995,18 @@ impl Simulation<'_> {
         }
         let mut projected = radius;
         if anchored == [true, true] {
-            // Independently captured rods can retain different heights.
-            // Keep both frozen coordinates and impose the 3D bond length.
             if delta[2].abs() >= radius {
                 return Err("incompatible anchor heights".into());
             }
-            projected = (radius * radius - delta[2] * delta[2]).sqrt();
+            if self.model.rod_assembly() {
+                // The two identical upright rods each have a single free
+                // tip. A right-angle join needs one common height. Level
+                // the tips before projecting to avoid lengthening the bond.
+                groups[1].members[0].1.center[2] -= delta[2];
+            } else {
+                // Other surface complexes retain both frozen heights.
+                projected = (radius * radius - delta[2] * delta[2]).sqrt();
+            }
             delta[2] = 0.;
         }
         let shift = 1. - projected / distance(delta, [0.; 3]);
