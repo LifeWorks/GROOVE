@@ -23,6 +23,10 @@ def setup(d,shape,sites,policy):
     else:
         text = text.replace("sphereR = 70","sphereR = 5")
         assert "sphereR = 5" in text
+    if os.getenv("CAPACITY_GRID")=="turnover":
+        text = text.replace("offRatekb = 1e12","offRatekb = 1e15")
+        text = text.replace("offRatekb = 1e11","offRatekb = 1e14")
+        text = text.replace("offRatekb = 5e10","offRatekb = 5e13")
     model.write_text(text)
     carrier = d/"M.mol"
     mol = carrier.read_text()
@@ -77,6 +81,10 @@ def exercise(key):
 
 if __name__=="__main__":
     grid = list(product(("box","sphere"),(1,2,4),("rapid","mixed","held"),(123,61,17,23)))
+    selection = os.getenv("CAPACITY_GRID","small")
+    assert selection in ("small","placement","turnover")
+    if selection=="placement":
+        grid = list(product(("box","sphere"),(1,),("held",),range(1,65)))
     if os.getenv("CAPACITY_PILOT")=="1":
         grid = [k for k in grid if k[1]==1 and k[3]==123]
     with ThreadPoolExecutor(max_workers=2) as pool, (root/"surface_capacity.tsv").open("w") as out:
