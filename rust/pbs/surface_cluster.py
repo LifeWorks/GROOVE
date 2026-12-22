@@ -32,6 +32,14 @@ def instrument():
 
 def ring(d,region,n,r,capacity):
     prepare(d,"sphere",r)
+    if os.getenv("RING_SET")=="threshold":
+        # D=3 gives the two anchored rods a 6.42 nm neighbor cutoff.
+        # A 3.4 nm initial ring keeps all A-B separations above sigma
+        # through independent captures on opposite sides of their tips.
+        m = d/"M.mol"
+        text = m.read_text()
+        assert text.count("[0.5,0.5,0]")==1
+        m.write_text(text.replace("[0.5,0.5,0]","[3.0,3.0,0]"))
     path = d/"model.inp"
     txt = path.read_text().replace("start parameters","start parameters\n    clusterOverlapCheck = true")
     txt = txt.replace("B : 1",f"B : {n}").replace("M : 3300",f"M : {capacity}")
@@ -153,6 +161,8 @@ def check(region,n,r,seed,capacity):
 
 def main():
     grid = product(("equator","pole"),(1,8,15,16,31),(1.35,1.8),(123,),(3800,))
+    if os.getenv("RING_SET")=="threshold":
+        grid = product(("equator","pole"),(29,30,31,32),(3.4,),(123,61,23),(3800,))
     if os.getenv("RING_SET")=="all":
         grid = list(grid)+list(selected())
     if os.getenv("RING_SET")=="selected":
