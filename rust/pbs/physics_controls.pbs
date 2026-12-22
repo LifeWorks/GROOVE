@@ -77,7 +77,11 @@ done
 awk '/^test .* \.\.\. ok$/{print $2}' "$run/results" |sort >"$run/passed.txt"
 printf '%s\n' "${selected[@]}" |sort |cmp - "$run/passed.txt"
 if [[ ${PLANE_SAMPLES:-0} == 1 ]]; then
+    export GROOVE_PLANE_GRID_TSV="$run/plane-grid.tsv"
     "${cmd[@]}" --nocapture plane::tests:: |tee "$run/plane-tests.log"
     grep -F 'test plane::tests::large_finite_rates_match_the_sampled_serial_integrals ... ok' "$run/plane-tests.log"
+    if grep -q 'GROOVE_PLANE_GRID_TSV' rust/src/plane.rs; then
+        test "$(wc -l <"$GROOVE_PLANE_GRID_TSV")" -eq 1057
+    fi
 fi
 sha256sum --check --quiet "$run/manifest.sha256"

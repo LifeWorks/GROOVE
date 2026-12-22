@@ -491,6 +491,21 @@ mod tests {
                 assert!(error < 1.1e-5);
             }
         }
+        // The PBS comparison joins these rows to completed serial radii by
+        // index. The independent integrations finish in a different order.
+        if let Some(path) = std::env::var_os("GROOVE_PLANE_GRID_TSV") {
+            use std::io::Write;
+            let mut out = std::io::BufWriter::new(std::fs::File::create_new(path).unwrap());
+            writeln!(out, "rate\tindex\tradius\tprobability").unwrap();
+            for k in [988.19 / 4., 250_000., 2_500_000.] {
+                let plane = Plane::new(2., 4., 0.1, k).unwrap();
+                for (i, p) in plane.probabilities.iter().enumerate() {
+                    let radius = plane.radius + (i as f64 / SCALE) * plane.scale;
+                    writeln!(out, "{k}\t{i}\t{radius}\t{p:.17e}").unwrap();
+                }
+            }
+            out.flush().unwrap();
+        }
     }
 
     #[test]
