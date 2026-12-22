@@ -502,6 +502,9 @@ continues with the next draws for that ID. For [planar additions](../reports/9fn
 the new owner retains the lower-face coordinate on every retry. A
 mixed model draws three coordinates for each new soluble point. The
 previous rates stay with surviving encounters across edits.
+[Axial batches](../reports/9fo/README.md) keep each old line fixed
+while new axial points draw only x. Even if search regions intersect,
+points on distinct axial lines skip each other.
 
 Each scheduled checkpoint and final frame writes shards, including
 empty partitions. For fixed populations, stateless models retain NRDS

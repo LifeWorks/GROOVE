@@ -884,7 +884,15 @@ the density after each capture. Both modes enforce available capacity.
 Use the same mode after loading a serial archive. The C++ file records
 the cluster flag but omits the neighbor policy.
 
-## Add bulk point species on restart
+## Add point species on restart
+
+For [axial models](reports/9fo/README.md), new axial particles start
+at y = z = 0. To retain separate parallel lines use
+`--independent-fibers` on every run with an axial pair rule.
+A soluble partner still uses full spatial distance. In
+`--serial-neighbors` mode the serial cell width includes stationary
+axes in the mean mobility. The ordinary search keeps the entire
+axial or planar reaction range.
 
 For a [planar or mixed model](reports/9fn/README.md), added lower-face points start at
 `z = -Lz/2` on every trial. For each mixed reaction specify one

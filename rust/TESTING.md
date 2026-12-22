@@ -4888,3 +4888,29 @@ Archive checks compare the original jobs. A new run must match the
 full set of layouts, per-case prefix comparisons and merged file
 digests. For the two negative controls retain the assertion messages
 and the rows written before the coverage check.
+
+### Axial point additions
+
+Select an idle allocated queue for each command. The three axial
+exchanges and one mixed plane control use the same reference as 9fn.
+Set `REVISION` to the full current hash for a candidate replay.
+These commands use the [9fo](reports/9fo/README.md) revisions.
+
+```bash
+rev=e5cecf65ca9d5a6f1672e2b55d6b341665d56a3f
+qsub -q "$Q" -v REVISION="$rev",CONTINUATION=2,CONSTRAINT=axial rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",CONTINUATION=2,CONSTRAINT=axial_bulk rust/pbs/domain_coupled.pbs
+rev=33f5fd7a1970a67bd4453d11c530144909cb109c
+for kind in axial axial_bulk bulk_axial combined; do
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=point_add,CONSTRAINT="$kind" rust/pbs/site_switch.pbs
+done
+for suite in independent transfer; do
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE="$suite" rust/pbs/site_switch.pbs
+done
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/fiber_modes.pbs
+python3 -B rust/reports/9fo/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fo rust/pbs/archive_checks.pbs
+```
+
+The archive also rechecks the 9fg matrix, the narrow box failures,
+the first return differences and the corrected same-parent comparisons.

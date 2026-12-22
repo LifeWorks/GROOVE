@@ -272,8 +272,9 @@ segments, including 5,467 remote encounter histories with offspring.
 including 128 prefixes, 448 generator state comparisons (#211) and
 288 spatial segments. [9fn](reports/9fn/README.md) verifies 432
 planar and mixed segments and 16 mixed serial returns (#212 and
-#213). Finish the axial edit checks (#214 and #215) and the separate
-pure planar serial controls. Then extend deterministic worker checks.
+#213). [9fo](reports/9fo/README.md) adds 576 axial segments and
+48 serial returns (#214–216). Finish the pure planar serial controls
+and extend deterministic worker checks across repeated edits.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
