@@ -1,0 +1,17 @@
+case	seed	order	bonds	native	in_counts	in_xyz	in_rng	out_counts	out_xyz	out_rng
+history	1	rate-first	1	1	1	1	1	1	1	1
+history	1	add-first	1	1	1	1	1	1	1	1
+history	2	rate-first	4	1	1	1	1	1	1	1
+history	2	add-first	4	1	1	1	1	1	1	1
+history	7	rate-first	5	1	1	1	1	1	1	1
+history	7	add-first	5	1	1	1	1	1	1	1
+history	123	rate-first	5	1	1	1	1	1	1	1
+history	123	add-first	5	1	1	1	1	1	1	1
+release	1	rate-first	0	1	1	1	1	1	1	1
+release	1	add-first	0	1	1	1	1	1	1	1
+release	2	rate-first	5	1	1	1	1	1	1	1
+release	2	add-first	5	1	1	1	1	1	1	1
+release	7	rate-first	4	1	1	1	1	1	1	1
+release	7	add-first	4	1	1	1	1	1	1	1
+release	123	rate-first	4	1	1	1	1	1	1	1
+release	123	add-first	4	1	1	1	1	1	1	1
