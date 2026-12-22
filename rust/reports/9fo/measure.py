@@ -26,7 +26,7 @@ def changed_pairs(frame,old,new):
 
 
 def divergence(root):
-    yield 'case seed order old_width fixed_width first old_cursor fixed_cursor cpp_cursor changed_ids excluded_at_start'.split()
+    yield 'case seed order old_width fixed_width first_change first_return old_cursor cpp_cursor changed_ids excluded_at_start'.split()
     for row in fn['read'](root/'318040.bcm11/point_add.tsv'):
         case,seed,order=row['case'],row['seed'],row['order']
         name=f'{case}-{seed}-{order}'
@@ -37,19 +37,26 @@ def divergence(root):
         assert abs(right-(2+3*math.sqrt(8)))<1e-12
         for p in (before,after):
             assert b'Rmaxlimit: 10.4853' in (p/'back/return.log').read_bytes()
-        old,now,cpp=[fn['xyz'](p) for p in (before/'rs',after/'rs',after/'back/DATA')]
-        assert all(now[i]==cpp[i] for i in range(4,11))
-        for t in range(4,11):
-            cursors=[fn['cursor'](p,t) for p in (before/'rs',after/'rs',after/'back')]
-            assert cursors[1]==cursors[2]
-            if old[t]!=cpp[t] or cursors[0]!=cursors[1]:
-                changed=','.join(str(i) for i,(a,b) in enumerate(zip(old[t],cpp[t])) if a!=b)
-                assert old[t-1]==now[t-1]
-                excluded=','.join(changed_pairs(old[t-1],left,right))
-                yield [case,seed,order,left,right,t,*cursors,changed or '-',excluded or '-']
-                break
+        def trajectory(path,returned):
+            data=fn['xyz'](path/'DATA' if returned else path)
+            return {t:(data[t],(path/f'RESTARTS/rng_state{t}').read_bytes()[:4996])
+                    for t in range(4 if returned else 2,11)}
+        old=trajectory(before/'rs',False)
+        original=trajectory(before/'back',True)
+        now=trajectory(after/'rs',False)
+        reference=trajectory(after/'back',True)
+        assert all(now[t]==reference[t] for t in reference)
+        # Each return starts from its own exported step 3 parent.
+        assert fn['xyz'](before/'rs')[1]==fn['xyz'](after/'rs')[1]
+        first=next((t for t in now if old[t]!=now[t]),0)
+        t=next((t for t in original if old[t]!=original[t]),0)
+        if t:
+            changed=','.join(str(i) for i,(a,b) in enumerate(zip(old[t][0],original[t][0])) if a!=b)
+            excluded=','.join(changed_pairs(old[t-1][0],left,right))
         else:
-            yield [case,seed,order,left,right,0,*cursors,'-','-']
+            changed=excluded=''
+        cursors=[fn['cursor'](p,t or 10) for p in (before/'rs',before/'back')]
+        yield [case,seed,order,left,right,first,t,*cursors,changed or '-',excluded or '-']
 
 
 def tables(root):
