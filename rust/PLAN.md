@@ -218,9 +218,12 @@ original differences under #179. [9eo](reports/9eo/README.md) checks
 two rounding and three geometric differences (#180–183) explicit.
 [9ep](reports/9ep/README.md) verifies 224 v8, v22 and v11 edits before
 and after adding species, including earlier releases (#184).
-Next extend R11 to natural fallback for dense spherical clusters.
-Compare serial projection and physical chord distances independently,
-then revisit mixed capture and release with more than one type.
+[9eq](reports/9eq/README.md) verifies dense spherical clusters,
+the 30-contact threshold and 284 natural pair fallbacks across 34
+cases. Retain #32, #185 and #187 separately from the solver changes
+for #186, #188, #189 and #190. Next exercise repeated capture and
+release of multiple rod types with interleaved rate edits. Check
+occupancy, release order, shared capacity and restart in both geometries.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
@@ -442,6 +445,10 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
 4. M09 and R11. [9bn](reports/9bn/README.md) covers exterior bonds. [9bq](reports/9bq/README.md) covers binding after transfer and documents the #87 wall difference. [9bv](reports/9bv/README.md) covers two competitors on each side. [9cc](reports/9cc/README.md) covers concurrent transfer and competition in distinct groups. [9ef](reports/9ef/README.md) follows spectator states through entry and exit, including a switch on the next step. [9bm](reports/9bm/README.md)
    covers explicit membrane and spherical cluster sweeps. [9bx](reports/9bx/README.md) covers dense
    explicit clusters and controlled fallback. [9ce](reports/9ce/README.md) adds nine natural fallback traces.
+   [9eq](reports/9eq/README.md) covers 75 spherical rod clusters.
+   Preserve 20 reference conflicts and one further wall-related MT
+   difference. All 55 physically separated cases agree on counts,
+   random streams and retry totals with reflected partners.
 5. P01. [9bo](reports/9bo/README.md) batches competing point candidates.
    [9by](reports/9by/README.md) distributes birth and removal decisions.
    [9cd](reports/9cd/README.md) resolves competing draws on workers. [9cg](reports/9cg/README.md) measures compact population replies.

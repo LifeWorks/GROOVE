@@ -844,6 +844,26 @@ group, the importer corrects this span about the mass center only if
 both rods are held, the tips are level, and the implied height difference
 fits the capture range. Keep the original files for exact comparisons.
 
+## Cluster checks for rods on a shared implicit surface
+
+Set `clusterOverlapCheck = true` in the parameters block before loading
+the model. Keep it unchanged on resume. The [ring controls](reports/9eq/README.md)
+use equal, nonrotating rods with two opposed sites. A cluster above
+30 contacts uses five substeps on the sphere or ten in the box. After
+100 unsuccessful cluster draws, mobile bodies try pair sweeps. A
+remaining exclusion violation rejects the physical step, leaving the
+time and random stream advanced.
+
+In the default mode a spherical encounter uses a chord. With
+`--serial-neighbors` the encounter uses the central angle times the
+mean site radius, the cluster uses xy for two held partners and the
+fallback uses the chord. Both modes check final physical separation.
+The serial search calculates surface capture probabilities from the
+density after release, before the first capture. The default updates
+the density after each capture. Both modes enforce available capacity.
+Use the same mode after loading a serial archive. The C++ file records
+the cluster flag but omits the neighbor policy.
+
 ## Add bulk point species on restart
 
 For uncoupled single-site bulk point pairs in a reflecting box, put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
@@ -938,7 +958,7 @@ target/debug/nerdss-rs -f "$work/base.inp" -c rust/tests/fixtures/sphere_rod/sma
 target/debug/nerdss-rs -f "$work/base.inp" -a "$work/add.inp" -r "$work/start/restart.rsdat" --out "$work/added"
 ```
 
-The sphere uses its physical surface area for the shared site density. Rejection sampling checks the center and both ends of every new rod. In the experimental pair geometry, two parallel rods on the surface have their outer sites at opposite ends of a chord of length sigma. A shared rotation about the sphere center moves the pair. The short serial addition traces test occupancy and single-rod transport. They do not establish C++ parity for joined pairs, which have separate geometric and conservation tests. The disk encounter kernel for two attached rods uses their 3D site separation as a local approximation.
+The sphere uses its physical surface area for the shared site density. Rejection sampling checks the center and both ends of every new rod. In the experimental pair geometry, two parallel rods on the surface have their outer sites at opposite ends of a chord of length sigma. A shared rotation about the sphere center moves the pair. The short serial addition traces test occupancy and single-rod transport. They do not establish C++ parity for joined pairs, which have separate geometric and conservation tests. The default disk encounter kernel uses 3D site separation as a local approximation. The [serial comparison](#cluster-checks-for-rods-on-a-shared-implicit-surface) uses an arc.
 
 ## Bond event log
 

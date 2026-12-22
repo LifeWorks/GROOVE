@@ -84,7 +84,7 @@ the C++ fallback count and the three comparisons.
 
 ## Verification
 
-317647 built the [measurements](geometry.tsv) and 317658 independently
+317647 built the [measurements](geometry.tsv) and 317658 and 317659 independently
 rechecked them. For each reference the 75 cases cover 300 native splits
 and 300 imports of Rust serial exports at steps 1 and 3. The 56 valid
 first frames per reference add 56 imports of original files and 56

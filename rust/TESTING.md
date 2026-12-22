@@ -4535,3 +4535,25 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eo+9ep rust/pbs/archive
 The original test exits 1 at 22/32. Only held anchors differ on the
 step 4 release pulse. The diagnostic exits 0. To repeat the later
 solver test use the 415cceb revision above with the same diagnostic.
+
+### Spherical rod clusters
+
+[9eq](reports/9eq/README.md) separates the 51 initial and selected
+rings from 24 threshold controls. Pick an available queue in `Q`
+for each submission. The 316507 reference and 311745 sphere control
+must be present. Repeat the first two commands with `RING_SET=all`
+for the 51 rings. All four jobs retain a strict XYZ assertion and
+are expected to exit 1. The archive test checks the specific differences
+and the exact production traces independently.
+
+```bash
+rev=7a842c72387b28d7bb1b0376a5a1e3078350b622
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_cluster,TRACE_CLUSTER=1,RING_SET=threshold,RING_SPLITS=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_cluster,TRACE_CLUSTER=1,RING_SET=threshold,RING_SPLITS=1,SURFACE_REFERENCE=1 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9eq/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eq rust/pbs/archive_checks.pbs
+```
+
+Omit `TRACE_CLUSTER`, `RING_SPLITS` and `SURFACE_REFERENCE` to reproduce
+the uninstrumented runs at 3888297. The reported zero counters in
+that configuration mean no tracing was requested.
