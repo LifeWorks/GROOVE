@@ -12,13 +12,27 @@ sphere = os.getenv("SPHERE") == "1"
 reference = root/"sphere" if sphere else cpp
 constraint = os.getenv("CONSTRAINT")
 if constraint:
-    assert constraint in ("flat","combined") and not sphere and not dynamic
+    assert constraint in ("flat","combined","axial","axial_bulk","bulk_axial") and not sphere and not dynamic
 two_batches = sphere or bool(constraint)
 seeds = (1,2,7,123)
 if os.getenv("POINT_SEED"):
     selected = int(os.environ["POINT_SEED"])
     assert constraint=="flat" and selected in seeds
     seeds = (selected,)
+
+
+def track_inputs(folder,base):
+    # Start with a pair on the central line. A soluble template in
+    # the second rule changes the serial TwoD flag after the restart.
+    free = {"axial": "", "axial_bulk": "D", "bulk_axial": "C"}[constraint]
+    for k in "ARCD":
+        if k!=free:
+            path=folder/f"{k}.mol"
+            text=path.read_text()
+            old="D       = [20.0,20.0,20.0]"
+            assert old in text
+            path.write_text(text.replace(old,"isPromoter = true\nD = [20.0,0.0,0.0]"))
+    return base.replace("[32,32,32]","[128,8,8]")
 
 
 def planar_inputs(folder,base):
@@ -57,8 +71,10 @@ def run(case, seed, order):
         base=base.replace(box,f"isSphere = true\n    sphereR = {806 if dynamic else 16}")
     for kind in ("C","D"):
         (folder/f"{kind}.mol").write_text((folder/"R.mol").read_text().replace("Name    = R",f"Name    = {kind}"))
-    if constraint:
+    if constraint in ("flat","combined"):
         base=planar_inputs(folder,base)
+    elif constraint:
+        base=track_inputs(folder,base)
     (folder/"model.inp").write_text(base)
     source=(fixtures/"rate_restart/pair-release.inp").read_text().split("start reactions")[1]
     extra=source.replace("A(a","C(r").replace("R(r","D(r")
