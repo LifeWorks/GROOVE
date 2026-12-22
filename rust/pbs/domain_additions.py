@@ -19,6 +19,8 @@ if os.getenv('CONSTRAINT'):
     import domain_constraints as shape
     cases=shape.variants
 seeds=(1,17,832,5)
+if shape and shape.mode=='combined':
+    seeds+=(2,3,7,123)
 prefix='rate+add+change'
 complete=prefix+'+more+last'
 layouts=(
@@ -419,8 +421,17 @@ def check(root,reader):
                          'frames_sha256','counts_sha256','observations_sha256','changes_sha256'])
         writer.writerows(rows)
     if shape:
-        for key in ('prior','bound','simultaneous','bound_frames','sourced','new_peer'):
-            assert sum(row[6+keys.index(key)] for row in rows)>0,key
+        # These pairs have no state-switch channel. Surviving histories
+        # use the rate fingerprint in the manifest and each rank shard.
+        def total(key):
+            return sum(row[6+keys.index(key)] for row in rows)
+        assert total('sourced')==total('switches')==0
+        assert total('old_rates')==7*len(cases)*len(seeds)
+        assert all(row[4]==row[5] and row[5] in (1,3,7)
+                   for row in rows if row[6+keys.index('old_rates')])
+        assert any(row[6+keys.index('history')] and row[6+keys.index('old_rates')] for row in rows)
+        for key in ('prior','bound','simultaneous','bound_frames','new_peer'):
+            assert total(key)>0,key
     if sphere:
         for key in ('prior','bound','simultaneous','wall_first','wall_retry'):
             assert sum(row[6+keys.index(key)] for row in rows)>0,key
