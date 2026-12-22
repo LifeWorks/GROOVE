@@ -35,7 +35,11 @@ fn radial(v: Vec3, r: f64) -> Result<Vec3> {
 }
 
 pub(crate) fn inside(p: &Particle, r: f64) -> bool {
-    length(p.center) <= r && p.offsets.iter().all(|&v| length(plus(p.center, v)) <= r)
+    inside_at(p.center, &p.offsets, r)
+}
+
+pub(crate) fn inside_at(center: Vec3, offsets: &[Vec3], r: f64) -> bool {
+    length(center) <= r && offsets.iter().all(|&v| length(plus(center, v)) <= r)
 }
 
 pub(crate) fn carrier(r: f64, rng: &mut Rng) -> Result<Vec3> {

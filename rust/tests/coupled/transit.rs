@@ -265,3 +265,79 @@ fn a_pending_compartment_contact_keeps_the_pre_edit_rates() {
         );
     }
 }
+
+#[test]
+fn consecutive_compartment_releases_keep_the_serial_separation() {
+    let tmp = line_edit_case(
+        "tests/fixtures/compartment",
+        "pair2_held",
+        "../sample_inputs/compartment/clath_compartment.inp",
+        &["clat.mol", "clatComp.mol"],
+    );
+    let inside = fs::read_to_string(tmp.0.join("clatComp.mol")).unwrap();
+    fs::write(tmp.0.join("inr.mol"), inside.replace("clatComp", "inr")).unwrap();
+    let text = fs::read_to_string(tmp.input())
+        .unwrap()
+        .replace("10000000", "1");
+    fs::write(tmp.input(), &text).unwrap();
+    let rates = |name: &str, transfer: u32, on: u32, off: u32| {
+        let path = tmp.0.join(name);
+        let mut rows = String::from("start reactions\n");
+        for line in text.lines().map(str::trim).filter(|s| s.contains("<->")) {
+            let (a, b) = if line.starts_with("clat(cd1) + compartment()") {
+                (transfer, transfer)
+            } else if line.starts_with("inr(cd") {
+                (on, off)
+            } else {
+                continue;
+            };
+            rows.push_str(&format!(
+                "    {line}\n    onRate3Dka = {a}\n    offRatekb = {b}\n"
+            ));
+        }
+        fs::write(&path, rows + "end reactions\n").unwrap();
+        path
+    };
+    let slow = rates("slow", 0, 100, 0);
+    let fast = rates("fast", 10_000_000, 10_000_000, 1_000_000_000);
+    let m = Model::load(tmp.input()).unwrap();
+    let mid = Model::load_with_add(tmp.input(), &slow).unwrap();
+    let last = Model::load_with_additions(tmp.input(), &[slow, fast]).unwrap();
+    let mut s = Simulation::with_coordinates(&m, 17, tmp.0.join("coords")).unwrap();
+    let one = tmp.0.join("one");
+    let two = tmp.0.join("two");
+    s.run_to_with_cpp(1, &one).unwrap();
+    let mut s = Simulation::restore(&mid, one.join("restart.rsdat")).unwrap();
+    s.run_to_with_cpp(1, &two).unwrap();
+    let mut s = Simulation::restore(&last, two.join("restart.rsdat")).unwrap();
+    let center = |s: &Simulation| {
+        s.snapshot()
+            .lines()
+            .nth(3)
+            .unwrap()
+            .split_whitespace()
+            .nth(2)
+            .unwrap()
+            .parse::<f64>()
+            .unwrap()
+    };
+    for _ in 0..4 {
+        s.step().unwrap();
+        assert_eq!(s.links().count(), 1);
+        let x = center(&s);
+        s.step().unwrap();
+        assert_eq!(s.links().count(), 0);
+        assert_eq!(center(&s), x - 1e-9);
+    }
+    s.step().unwrap();
+    let snapshot = s.snapshot();
+    let fields = snapshot
+        .lines()
+        .nth(4)
+        .unwrap()
+        .split_whitespace()
+        .collect::<Vec<_>>();
+    let x = fields[2].parse::<f64>().unwrap() + fields[11].parse::<f64>().unwrap();
+    // C++ return from the second edit, seed 17, step 10 (#237).
+    assert_eq!(format!("{x:.6}"), "1.327070");
+}

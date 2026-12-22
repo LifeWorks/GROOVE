@@ -648,21 +648,42 @@ impl Simulation<'_> {
                 };
                 let members = self.members(i);
                 self.record_change(&members, &self.members(self.slot(q.particle)), false)?;
-                let fits = members.iter().all(|&k| {
-                    let x = &self.particles[k];
-                    std::iter::once(0.)
-                        .chain(x.offsets.iter().map(|v| v[0]))
-                        .all(|v| (x.center[0] + v + dx).abs() <= self.model.size[0] / 2.)
-                });
-                if fits && self.model.sphere_radius().is_none() && self.model.compartment.is_none()
-                {
-                    for k in members {
-                        self.particles[k].center[0] += dx;
-                    }
-                }
+                self.shift_after_split(&members, dx);
             }
         }
         Ok(())
+    }
+
+    // break_interaction translates the first daughter by 1e-9 nm.
+    // Check the entire proposed component before moving any member.
+    fn shift_after_split(&mut self, members: &[usize], dx: f64) {
+        if self.model.sphere_radius().is_some() {
+            return;
+        }
+        for &k in members {
+            let p = &self.particles[k];
+            let mut center = p.center;
+            center[0] += dx;
+            let half = self.model.size[0] / 2.;
+            if center[0].abs() > half || p.offsets.iter().any(|v| (center[0] + v[0]).abs() > half) {
+                return;
+            }
+            if let Some(c) = &self.model.compartment {
+                // Exterior sites may straddle the wall. A newly bound
+                // interior body must fit entirely inside, as at association.
+                let fits = if p.kind == 0 {
+                    c.accepts(p.kind, center)
+                } else {
+                    crate::sphere::inside_at(center, &p.offsets, c.radius)
+                };
+                if !fits {
+                    return;
+                }
+            }
+        }
+        for &k in members {
+            self.particles[k].center[0] += dx;
+        }
     }
 
     pub(crate) fn assembly_cell_width(&self, rule: &Assembly) -> f64 {
@@ -1929,6 +1950,32 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::Model;
+    #[test]
+    fn compartment_release_moves_an_entire_component_only_if_it_fits() {
+        let m = Model::load("tests/fixtures/compartment/transit/model.inp").unwrap();
+        let mut s = Simulation::new(&m, 17).unwrap();
+        let dx = 1e-9;
+        for (kind, x, offset, delta) in [
+            (0, 24., 0., -dx), // outside center would enter
+            (0, 47., 1., dx),  // arm at the box face
+            (1, 24., 0., dx),  // inside center would exit
+            (1, 23., 1., dx),  // inside arm would exit
+        ] {
+            let free = if kind == 0 { 30. } else { 10. };
+            for (i, p) in s.particles.iter_mut().enumerate() {
+                p.kind = kind;
+                p.center = [if i == 0 { free } else { x }, 0., 0.];
+                p.offsets[0] = [offset, 0., 0.];
+            }
+            s.shift_after_split(&[0, 1], delta);
+            assert_eq!(s.particles[0].center[0], free);
+            assert_eq!(s.particles[1].center[0], x);
+            s.shift_after_split(&[0, 1], -delta);
+            assert_eq!(s.particles[0].center[0], free - delta);
+            assert_eq!(s.particles[1].center[0], x - delta);
+        }
+    }
+
     fn small_model() -> Model {
         let mut m = Model::load("../sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp").unwrap();
         m.templates[0].copies = 2;
