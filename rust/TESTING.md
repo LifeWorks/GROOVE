@@ -5899,3 +5899,38 @@ qsub -q "${Q:?select an available queue}" -v REVISION=ba2eccee31ee90d0bb25162891
 Compare the resulting `concurrent.tsv` with the
 [saved table](reports/9gc/offset/before_concurrent.tsv).
 Keep original and repeat receipts separate.
+
+### Maintenance checkout rehearsal
+
+[319317](reports/9gc/recovery/README.md) checked all three rounds and
+the eighteen 9ha through 9hr reports in a separate, local Git clone.
+It restored 64 older tables and used no previous job directory.
+For a repeat after maintenance use the recorded evidence commit and
+a current choice of queue. The script compares the frozen source and
+tests to that commit. Later development can continue on the branch.
+
+```bash
+proof=4ce005138506549eaa9eddeec9789c7c4fae8b3b
+git merge-base --is-ancestor "$proof" refs/heads/rust-rewrite
+(cd rust/reports/9gc/recovery && sha256sum --quiet -c evidence.sha256)
+qstat -Q maggard craven capybara kevlishvili zeke
+pbsnodes -av
+git diff --exit-code "$proof" -- rust/pbs/maintenance_replay.pbs &&
+job=$(qsub -q "${Q:?select an available queue}" -v REVISION="$proof" rust/pbs/maintenance_replay.pbs)
+printf '%s\n' "$job"
+```
+
+Check for PBS state F and exit 0. Compare both input lists against
+the ones produced in the copied checkout and inspect the end of the log.
+
+```bash
+qstat -xf "$job" | grep -E 'job_state|Exit_status|resources_used.walltime'
+run="target/pbs/$job"
+cmp "$run/trees.txt" rust/reports/9gc/recovery/trees.txt
+cmp "$run/inputs.sha256" rust/reports/9gc/recovery/inputs.sha256
+tail -n 5 "$run/job.log"
+```
+
+Use the [shorter 9gc replay](#final-candidate-replay) if only the final
+comparison needs verification. Use [the input rebuild](#rebuilding-the-plane-inputs)
+to prepare the two reference objects needed to resume #222.

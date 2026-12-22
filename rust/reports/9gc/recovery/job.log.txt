@@ -1,0 +1,183 @@
+Recovery 4ce005138506549eaa9eddeec9789c7c4fae8b3b
+n048
+git version 2.52.0
+Python 3.9.25
+278 reference files, 2 bridge headers and P0–P11 on 9gc accounted for
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.324s
+
+OK
+All 272 solver commands, limits and successful dependencies reproduced on 1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a
+All 272 solver commands, limits and successful dependencies reproduced on a83097922c79c07b24170c99dc6419d4c9f94691
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.061s
+
+OK
+Controls fixed for 265 cases, 376 tables and 12 retained exceptions
+All original producers and raw table digests agree with the proposed controls
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.019s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.036s
+
+OK
+absent 1 same-command replacements
+319217 lacks a log, 319302 provides the expected 48 data rows
+absent 1 same-command replacements
+attempts 41 same-command replacements
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.044s
+
+OK
+Checking 9ga
+Only queue receipts for ['318394', '318396', '318398'] without the five-queue measurements
+9ga 1070 queue observations, 214 choices {'maggard': 124, 'capybara': 90}
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+9ga f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b
+23 primary, 66 secondary and two blocked, 75 Rayon runs, 92 continuations and ten checkpoint comparisons
+36 MPI launches with distinct assigned cores within each launch
+217 terminal receipts {'0': 193, '101': 1, '1': 21, '-29': 2} 329 tables, 185/186 interval checks
+Rigid imports 240 / 384, 29/32 surface histories, reference differences retained
+9ga 760 files, 560 unique, 329 tables, 109049086 table bytes, 16418977 archive bytes
+Checking 9gb
+9gb 1245 queue observations, 249 choices {'maggard': 145, 'capybara': 104}
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+Verified 1 through 64 workers in /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319317.bcm11/checkout/rust/reports/9gb/threads
+48 segments, 32 worker changes, 488 files match the serial segments
+9gb e3ef77584b45738c9e1bd97c50298064e72bfbf0
+23 primary, 66 secondary and two blocked, 75 Rayon runs, 92 continuations and ten checkpoint comparisons
+36 MPI launches with distinct assigned cores within each launch
+242 terminal receipts {'0': 228, '1': 14} 352 tables, 185/186 interval checks
+Rigid imports 300 / 384, 29/32 surface histories, reference differences retained
+31 extended tables match the targeted jobs, including the #237 failure
+9gb 833 files, 593 unique, 352 tables, 109426069 table bytes, 16514836 archive bytes
+P6 placements verified ['n099', 'n100'] ['n048']
+P6 verified 21 restart comparisons, 7 MPI returns, 3 cross-node resumes and 9 timed runs
+ranks	threads	cores	repeats	min_seconds	median_seconds	max_seconds
+1	4	4	3	1.62	1.67	2.8
+2	2	4	3	1.57	1.57	1.8
+4	1	4	3	1.41	1.43	1.99
+Rechecking 9gb e3ef77584b45738c9e1bd97c50298064e72bfbf0
+42 per-rank rounds, including idle participants and directed edges
+93 rank frames, 15 global snapshots, 65 unique contacts
+528 frames, four rank-independent trajectories and 12 runs with capture, migration and release
+P11 placement {'n099': 'AMD EPYC 9654 96-Core Processor', 'n100': 'AMD EPYC 9654 96-Core Processor'} rustc 1.100.0 (0ef1bc386 2026-11-09) mpicc: Open MPI 4.1.8 (Language: C)
+domain_physics reproduced 7 of 7 passing
+domain_competition reproduced 13 of 13 passing
+domain_contact reproduced 20 of 20 passing
+domain_contact_dynamic reproduced 32 of 32 passing
+domain_rotation reproduced 17 of 17 passing
+domain_planes reproduced 27 of 28 passing
+domain_lateral reproduced 21 of 21 passing
+domain_fiber reproduced 28 of 28 passing
+domain_sphere reproduced 20 of 20 passing
+P11 intervals reproduced from 11 input tables across three layouts. Original #208 retained.
+Checking 9gc
+9gc 1360 queue observations, 272 choices {'capybara': 103, 'maggard': 117, 'craven': 52}
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+Verified 1 through 64 workers in /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319317.bcm11/checkout/rust/reports/9gc/threads
+48 segments, 32 worker changes, 488 files match the serial segments
+9gc a83097922c79c07b24170c99dc6419d4c9f94691
+Controls fixed for 265 cases, 376 tables and 12 retained exceptions
+All original producers and raw table digests agree with the proposed controls
+Review ('competition', 'competition.tsv') changed output 318664 318994
+Review ('concurrent', 'concurrent.tsv') changed output 318658 318989
+Review ('crossing', 'crossing.tsv') changed output 318669 318999
+Actual exits {'0': 253, '1': 12}
+3 changes require review against the pre-launch controls
+exit=1
+Strict comparison remains 367 byte matches, 6 normalized matches and 3 changed tables
+The parent and #237 reproduce all 80 rows on each side, with 8 coordinate corrections
+23 primary, 66 secondary and two blocked, 75 Rayon runs, 92 continuations and ten checkpoint comparisons
+36 MPI launches with distinct assigned cores within each launch
+265 terminal receipts {'0': 253, '1': 12} 376 tables, 185/186 interval checks
+Rigid imports 300 / 384, 29/32 surface histories, reference differences retained
+57 extended tables match the targeted jobs, including the #237 correction
+9gc 903 files, 645 unique, 376 tables, 110773183 table bytes, 16836206 archive bytes
+P6 placements verified ['n048', 'n049'] ['n100']
+P6 verified 21 restart comparisons, 7 MPI returns, 3 cross-node resumes and 9 timed runs
+ranks	threads	cores	repeats	min_seconds	median_seconds	max_seconds
+1	4	4	3	2.04	2.06	2.92
+2	2	4	3	1.89	2.46	2.54
+4	1	4	3	1.4	1.53	1.62
+Rechecking 9gc a83097922c79c07b24170c99dc6419d4c9f94691
+42 per-rank rounds, including idle participants and directed edges
+93 rank frames, 15 global snapshots, 65 unique contacts
+528 frames, four rank-independent trajectories and 12 runs with capture, migration and release
+P11 placement {'n048': 'AMD EPYC 7662 64-Core Processor', 'n049': 'AMD EPYC 7662 64-Core Processor'} rustc 1.100.0 (0ef1bc386 2026-11-09) mpicc: Open MPI 4.1.8 (Language: C)
+domain_physics reproduced 7 of 7 passing
+domain_competition reproduced 13 of 13 passing
+domain_contact reproduced 20 of 20 passing
+domain_contact_dynamic reproduced 32 of 32 passing
+domain_rotation reproduced 17 of 17 passing
+domain_planes reproduced 27 of 28 passing
+domain_lateral reproduced 21 of 21 passing
+domain_fiber reproduced 28 of 28 passing
+domain_sphere reproduced 20 of 20 passing
+P11 intervals reproduced from 11 input tables across three layouts. Original #208 retained.
+41 interruptions {'247': 36, '246': 5} 116 files, 100 distinct contents
+attempts 41 same-command replacements
+absent 1 same-command replacements
+319217 lacks a log, 319302 provides the expected 48 data rows
+17 historical jobs and 57 files, retaining exit 1 for 317661
+9cv and 9gb share all 62 baseline tables plus downstream and PSF outputs
+257 references from 159 planned tests
+9cv and 9gb share all 62 baseline tables plus downstream and PSF outputs
+Checking 9ha
+480 histories, 125885 positions, 960 native and RX1 splits each, 48 serial controls with 24 count differences
+Checking 9hb
+32 exact edit histories, 24 archived imports, 16 complete archived returns, high-rate return remains incomplete
+Checking 9hc
+288 independent source histories, 96 per permutation, 73 births per 32-case grid
+Checking 9hd
+576 starts, 1728 exact native resumes, 2304 RX1 resumes, 144 v45 starts, 114 cuts with released pairs
+Checking 9he
+256 body site permutations, 200 C++ imports, 56 require RX1, 254 exact XYZ, 554 pinned files
+Checking 9hf
+168 histories, 24 v46, 50 inward and 37 outward transfers, 1271/1272 exact return frames
+Checking 9hg
+1080 segments, 660 matched worker runs, 12480 paired files, 60 serial controls
+Checking 9hh
+36 pose comparisons, maximum errors in nm 3.848423801855461e-09 4.796163466380676e-14
+168 exact returns, 1272 exact frames and 648 worker segments
+Checking 9hi
+192 histories, 384 native and 960 serial import comparisons, 96 stock and 96 diagnostic returns
+Checking 9hj
+1920 segments, 1152 worker runs, 20928 paired files, 96 serial controls
+Checking 9hk
+48 point histories, 1264 segments, 704 matched worker runs, 12496 paired files, 192 imports
+Checking 9hl
+All 14,816 archived rank files replayed
+736 segments, 6592 frames, 1330 births, 938 losses, 2990 weighted contacts
+Checking 9hm
+192 catalytic histories, 384 native and 768 serial import checks, 192 stock returns, 1344 RNG samples
+Checking 9hn
+Maximum absolute coordinate difference across shapes in nm 1.7763568394002505e-15
+Reconstructed all 6832 rank files from the archive
+256 catalytic segments, 2992 frames, 768 free and 204 release-coupled changes
+Checking 9ho
+1920 segments, 1152 matched worker runs, 21072 paired files, 96 serial controls
+Checking 9hp
+Maximum absolute coordinate difference across shapes in nm 3.552713678800501e-15
+Reconstructed all 6832 rank files from the archive
+256 removal segments, 2992 frames, 192 free and 500 release-coupled removals
+Checking 9hq
+k=247.0475 passed 348/352, missing 0, max error and index (5.901480956456309e-05, 215), failed [165, 210, 215, 290]
+k=250000 passed 4/4, missing 348, max error and index (1.2920498173695904e-08, 241), failed []
+k=2500000 passed 220/220, missing 132, max error and index (2.8723950939862908e-06, 122), failed []
+Checking 9hr
+k=247.0475 352 refined radii. Max change 1.0278244921835267e-09, max error and index (4.495182004404796e-12, '1')
+k=250000 352 refined radii. Max change 1.0168197395188372e-09, max error and index (5.170697203737973e-12, '91')
+k=2500000 352 refined radii. Max change 1.016739026304947e-09, max error and index (1.125365356458019e-10, '98')
+314 attempts, 272 retained, 260 exit 0 and 12 exit 1
+15 supporting jobs, 75 queue observations, initial collector 319300 retained as exit 1
+9 historical commits present, 60 candidate scripts unchanged
+Replayed 9ga, 9gb, 9gc, 9ha through 9hr and restored 64 prior tables from a clean Git checkout.
+exit=0
