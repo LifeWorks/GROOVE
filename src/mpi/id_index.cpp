@@ -123,11 +123,8 @@ void IDs_to_indices(MpiContext &mpiContext, vector<Molecule> &moleculeList,
         }
       }
     }
-
-    // map the prevlist of the molecule back to index
-    for (auto &prevId : mol.prevlist) {
-      prevId = find_molecule(moleculeList, prevId);
-    }
+    // The neighbor payload omits encounter history. Any existing prevlist
+    // belongs to this rank and already contains local indices.
   }
   if (VERBOSE) cout << "IDs_to_indices ends" << endl;
 }
@@ -150,9 +147,7 @@ void indices_to_IDs(Molecule &mol, vector<Molecule> &moleculeList,
   }
   // Set myComIndex to the ID of the complex:
   mol.myComIndex = complexList[mol.myComIndex].id;
-  // Map the prevlist of the molecule to IDs:
-  for (auto &prevIndex : mol.prevlist) {
-    prevIndex = moleculeList[prevIndex].id;
-  }
+  // Leave prevlist and its parallel reweighting vectors rank-local.
+  // Molecule::serialize does not send them, even on repeated sends.
   if (VERBOSE) cout << "indices_to_IDs ends" << endl;
 }

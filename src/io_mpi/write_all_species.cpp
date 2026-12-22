@@ -24,14 +24,12 @@ void write_all_species(double simTime, std::vector<Molecule>& moleculeList,
     counterArrays.copyNumSpecies[i] = 0;
 
   for (p1 = 0; p1 < moleculeList.size(); p1++) {
+    if (moleculeList[p1].isEmpty) continue;
     int numIfaces = moleculeList[p1].interfaceList.size();
     bool isGhosted = is_ghosted(moleculeList[p1], mpiContext, simulVolume);
     for (j = 0; j < numIfaces; j++) {
-      bool isPatnerGhosted = is_ghosted(
-          moleculeList
-              [moleculeList[p1].interfaceList[j].interaction.partnerIndex],
-          mpiContext, simulVolume);
-      if (moleculeList[p1].interfaceList[j].interaction.partnerIndex == -1) {
+      const auto& interaction = moleculeList[p1].interfaceList[j].interaction;
+      if (interaction.partnerIndex == -1) {
         // MONOMER
         if (isGhosted == true) continue;
       } else {
@@ -40,7 +38,8 @@ void write_all_species(double simTime, std::vector<Molecule>& moleculeList,
             moleculeList[p1].interfaceList[j].interaction.partnerId) {
           if (isGhosted == true) continue;
         } else {
-          if (isPatnerGhosted == true) continue;
+          auto& partner = moleculeList.at(interaction.partnerIndex);
+          if (is_ghosted(partner, mpiContext, simulVolume)) continue;
         }
       }
       // find out which state each interface on the molecule is in, and
