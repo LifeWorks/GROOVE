@@ -37,7 +37,20 @@ impl Simulation<'_> {
                 site: sites[j],
             });
             let product = rule.lookup(self, key).ok_or(bad)?;
-            if ids[0] >= ids[1] || product.release <= 0. || !product.can_bind() {
+            // An edit at the cut can stop a product that released on the
+            // preceding step. Binding can precede the release by an edit.
+            let mut can_release = false;
+            let possible = std::iter::once(product)
+                .chain(
+                    self.model
+                        .body_rate_sources()
+                        .filter_map(|m| m.assembly.as_ref()?.lookup(self, key)),
+                )
+                .any(|p| {
+                    can_release |= p.release > 0.;
+                    can_release && p.can_bind()
+                });
+            if ids[0] >= ids[1] || !possible {
                 return Err(bad.into());
             }
             for e in key {

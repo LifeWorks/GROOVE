@@ -337,9 +337,11 @@ impl<'a> Simulation<'a> {
     ) -> Result<Self> {
         let mut writer = None;
         if let Some(n) = stage {
-            if !model.fixed_bulk_assembly() && !model.rod_assembly() && model.implicit.is_none() {
+            if !model.editable_bulk_assembly() && !model.rod_assembly() && model.implicit.is_none()
+            {
                 return Err(
-                    "--cpp-stage requires a fixed soluble assembly or implicit rods".into(),
+                    "--cpp-stage requires a soluble assembly with editable rates or implicit rods"
+                        .into(),
                 );
             }
             // A schedule alone does not change model identity.
@@ -377,7 +379,7 @@ impl<'a> Simulation<'a> {
             .map_err(|_| "invalid currItr")?;
         let types = index(parameter("numMolTypes")?)?;
         let marked =
-            if model.fixed_bulk_assembly() || model.rod_assembly() || model.implicit.is_some() {
+            if model.editable_bulk_assembly() || model.rod_assembly() || model.implicit.is_some() {
                 let raw = parameter("implicitLipidsParams")?;
                 raw.split_once(" BR1 ")
                     .or_else(|| raw.split_once(" SA1 "))
@@ -403,7 +405,7 @@ impl<'a> Simulation<'a> {
                 .ok_or("missing surface addition prefix")?;
             return Self::import_text(parent, text, rng, requested)?.extend_surface(model);
         }
-        if (model.rules.pair.is_some() || model.fixed_bulk_assembly()) && earlier {
+        if (model.rules.pair.is_some() || model.editable_bulk_assembly()) && earlier {
             let parent = model
                 .before_add
                 .as_ref()
@@ -461,7 +463,7 @@ impl<'a> Simulation<'a> {
             let mut alternatives = Vec::new();
             if let Some(parent) = model.before_add.as_deref().filter(|p| {
                 writer.is_none()
-                    && (model.fixed_bulk_assembly() || model.rod_assembly())
+                    && (model.editable_bulk_assembly() || model.rod_assembly())
                     && p.templates.len() == types
             }) {
                 let matches = |m: &Model| -> Result<()> {

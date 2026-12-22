@@ -611,3 +611,74 @@ fn mixed_width_sphere_rejects_external_overlap_and_allows_next_clean_pose() {
         assert_eq!(next.association_count(), 3);
     }
 }
+
+#[test]
+fn population_edits_keep_prior_encounters_and_the_removal_order() {
+    for sphere in [false, true] {
+        for ordered in [false, true] {
+            let tmp = case(true, sphere, "1");
+            let file = tmp.input();
+            let mut model = fs::read_to_string(&file).unwrap();
+            let mut molecule = "A(c,q,x,y)";
+            if ordered {
+                let mol = tmp.0.join("A.mol");
+                fs::write(&mol, fs::read_to_string(&mol).unwrap() + "state = y~U~P\n").unwrap();
+                model = model.replace("A : 2", "A : 2(y~U)");
+                molecule = "A(c,q,x,y~U)";
+            }
+            let source = format!("0 -> {molecule}\n    rate = 0.2\n    observeLabel = added");
+            let sink = format!("{molecule} -> 0\n    rate = 2e5\n    observeLabel = lost");
+            fs::write(
+                &file,
+                model.replace(
+                    "end reactions",
+                    &format!("{source}\n    {sink}\nend reactions"),
+                ),
+            )
+            .unwrap();
+            let parent = load(&tmp, &[]);
+            let mut sim = Simulation::with_coordinates(&parent, 123, COORDS).unwrap();
+            let first = tmp.0.join("parent");
+            sim.run_to_with_cpp(1, &first).unwrap();
+            let a = rate(&tmp, "middle", CONTACT, "100", "0");
+            let b = rate(&tmp, "active", CONTACT, "1e7", "1e9");
+            let once = load(&tmp, &[&a]);
+            let twice = load(&tmp, &[&a, &b]);
+            let saved = first.join("restart.rsdat");
+            let mut changed = Simulation::restore(&once, &saved).unwrap();
+            let snap = changed.snapshot();
+            assert!(snap.starts_with("NERDSS-RS 44 "));
+            assert_eq!(snap.split_whitespace().nth(4), Some("45"));
+            let middle = tmp.0.join("cut");
+            changed.run_to_with_cpp(1, &middle).unwrap();
+            let text = fs::read_to_string(middle.join("restart.dat")).unwrap();
+            assert!(text.contains(" BR1 "));
+            let mut direct = Simulation::restore(&twice, &saved).unwrap();
+            let mut staged = Simulation::restore(&twice, middle.join("restart.rsdat")).unwrap();
+            assert!(direct.snapshot() == staged.snapshot());
+            let mut imported = Simulation::import_cpp_with_rng(
+                &twice,
+                middle.join("restart.dat"),
+                middle.join("rng_state"),
+            )
+            .unwrap();
+            for _ in 1..10 {
+                direct.step().unwrap();
+                staged.step().unwrap();
+                imported.step().unwrap();
+                assert!(direct.snapshot() == staged.snapshot());
+                assert_eq!(direct.population(), imported.population());
+                assert_eq!(
+                    direct.links().collect::<Vec<_>>(),
+                    imported.links().collect::<Vec<_>>()
+                );
+            }
+            assert_eq!(
+                direct.snapshot().split_whitespace().nth(4),
+                Some(if ordered { "24" } else { "18" })
+            );
+            let bad = rate(&tmp, "invalid", &format!("0 -> {molecule}"), "1", "0");
+            assert!(Model::load_with_add(&file, bad).is_err());
+        }
+    }
+}

@@ -920,7 +920,7 @@ impl Model {
         std::iter::successors(Some(self), |m| m.before_add.as_deref()).filter_map(|m| {
             m.before_add.as_deref().filter(|p| {
                 p.templates.len() == m.templates.len()
-                    && (m.fixed_bulk_assembly() || m.rod_assembly())
+                    && (m.editable_bulk_assembly() || m.rod_assembly())
             })
         })
     }
@@ -986,8 +986,17 @@ impl Model {
         };
         let mut products = Self::merged_body_rows(rows);
         let mut labels = BTreeMap::new();
-        let rules =
-            Self::body_switches(&mut products, &self.templates, self.dt, volume, &mut labels)?;
+        let rules = if self.bulk_population()
+            && self.templates[0].sites.iter().all(|s| s.states.is_empty())
+        {
+            // A stateless sink samples live slots. A stateful one retains
+            // its monomer order, even when it matches every state.
+            let (changes, pairs) = split_population(products);
+            products = pairs;
+            body_population(changes, &self.templates, 0, self.dt, volume, false)?
+        } else {
+            Self::body_switches(&mut products, &self.templates, self.dt, volume, &mut labels)?
+        };
         let assembly = crate::site_rules::Assembly::compile(
             products,
             &self.templates,
@@ -1058,7 +1067,7 @@ impl Model {
                 }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
-            } else if model.fixed_bulk_assembly()
+            } else if model.editable_bulk_assembly()
                 || model.rod_assembly()
                 || model.implicit.is_some()
             {
@@ -1971,14 +1980,17 @@ impl Model {
             && !self.two_sources()
             && self.templates.iter().skip(1).all(|t| t.sites.len() == 2)
     }
-    pub(crate) fn fixed_bulk_assembly(&self) -> bool {
+    pub(crate) fn editable_bulk_assembly(&self) -> bool {
         self.templates.iter().all(|t| !t.planar && !t.implicit)
             && self
                 .assembly
                 .as_ref()
                 .is_some_and(|a| !a.local && a.reservoir.is_none())
             && self.compartment.is_none()
-            && !self.changing_assembly()
+            && (!self.changing_assembly() || self.bulk_population())
+    }
+    pub(crate) fn fixed_bulk_assembly(&self) -> bool {
+        self.editable_bulk_assembly() && !self.bulk_population()
     }
     pub(crate) fn changing_assembly(&self) -> bool {
         self.multi_anchor() || self.bulk_population() || self.two_sources()

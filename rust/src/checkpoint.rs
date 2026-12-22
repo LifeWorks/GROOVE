@@ -376,7 +376,7 @@ impl<'a> Simulation<'a> {
                     }
                     42
                 }
-            } else if self.sites.prior_rates.is_some() {
+            } else if self.sites.prior_rates.is_some() && !self.model.bulk_population() {
                 if self.model.rod_assembly() {
                     40
                 } else {
@@ -384,14 +384,23 @@ impl<'a> Simulation<'a> {
                 }
             } else if self.model.last_rod_parent().is_some() {
                 11
-            } else if self.model.rules.body_sink.is_some() {
-                writeln!(body, "{}", self.sites.monomers.len()).unwrap();
-                for id in &self.sites.monomers {
-                    writeln!(body, "{}", id.0).unwrap();
-                }
-                24
             } else if self.model.bulk_population() {
-                18
+                // v45 extends the population payload with the contact
+                // source directly after the number of pending encounters.
+                let ordered = self.model.rules.body_sink.is_some();
+                if ordered {
+                    writeln!(body, "{}", self.sites.monomers.len()).unwrap();
+                    for id in &self.sites.monomers {
+                        writeln!(body, "{}", id.0).unwrap();
+                    }
+                }
+                if self.sites.prior_rates.is_some() {
+                    45
+                } else if ordered {
+                    24
+                } else {
+                    18
+                }
             } else if self.model.compartment.is_some() {
                 17
             } else if self.model.multi_anchor() && !self.sites.opened.is_empty() {
@@ -486,7 +495,9 @@ impl<'a> Simulation<'a> {
         let old = self.population();
         let writer = self.model.fingerprint;
         self.model = model;
-        if first == model.templates.len() && (model.fixed_bulk_assembly() || model.rod_assembly()) {
+        if first == model.templates.len()
+            && (model.editable_bulk_assembly() || model.rod_assembly())
+        {
             // A rate update neither places particles nor advances clocks.
             // Retire a disabled channel now, even if another file enables it.
             let rule = model.assembly.as_ref().unwrap();
@@ -602,10 +613,17 @@ impl<'a> Simulation<'a> {
         // observable columns or transition tables. Decode the writer's
         // layout before introducing new templates and their clocks.
         if model.rules.pair.is_some()
-            || (model.fixed_bulk_assembly()
+            || (model.editable_bulk_assembly()
                 && matches!(
                     version,
-                    "NERDSS-RS 5" | "NERDSS-RS 6" | "NERDSS-RS 7" | "NERDSS-RS 39" | "NERDSS-RS 44"
+                    "NERDSS-RS 5"
+                        | "NERDSS-RS 6"
+                        | "NERDSS-RS 7"
+                        | "NERDSS-RS 18"
+                        | "NERDSS-RS 24"
+                        | "NERDSS-RS 39"
+                        | "NERDSS-RS 44"
+                        | "NERDSS-RS 45"
                 ))
         {
             if let Some(parent) = &model.before_add {
@@ -635,7 +653,7 @@ impl<'a> Simulation<'a> {
         let rigid_layout;
         let version = if assembly_counts {
             let layout = tokens.get::<u8>()?;
-            if !matches!(layout, 5..=7 | 15 | 17 | 18 | 20 | 23 | 24 | 39) {
+            if !matches!(layout, 5..=7 | 15 | 17 | 18 | 20 | 23 | 24 | 39 | 45) {
                 return Err("unsupported observed assembly layout".into());
             }
             rigid_layout = format!("NERDSS-RS {layout}");
@@ -660,10 +678,12 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
-        let pending_body_rates = matches!(version, "NERDSS-RS 39" | "NERDSS-RS 40");
+        let pending_body_rates =
+            matches!(version, "NERDSS-RS 39" | "NERDSS-RS 40" | "NERDSS-RS 45");
         let version = if pending_body_rates {
             if model.body_rate_sources().next().is_none()
                 || (version == "NERDSS-RS 40") != model.rod_assembly()
+                || (version == "NERDSS-RS 45") != model.bulk_population()
             {
                 return Err("missing or incompatible rigid rate updates".into());
             }
@@ -672,6 +692,12 @@ impl<'a> Simulation<'a> {
                     "NERDSS-RS 11"
                 } else {
                     "NERDSS-RS 10"
+                }
+            } else if model.bulk_population() {
+                if model.rules.body_sink.is_some() {
+                    "NERDSS-RS 24"
+                } else {
+                    "NERDSS-RS 18"
                 }
             } else if model.wide_sites() {
                 "NERDSS-RS 7"

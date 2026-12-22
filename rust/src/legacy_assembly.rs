@@ -212,10 +212,9 @@ impl Model {
             || (self.sphere_radius().is_some()
                 && !self.rotating_sphere()
                 && !implicit_rods
-                && !self.bulk_population()
-                && !self.fixed_bulk_assembly())
+                && !self.editable_bulk_assembly())
             || (self.compartment.is_some() && !transmission)
-            || (self.before_add.is_some() && !implicit_rods && !self.fixed_bulk_assembly())
+            || (self.before_add.is_some() && !implicit_rods && !self.editable_bulk_assembly())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap
                 && !(multi
