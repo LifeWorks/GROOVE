@@ -4817,3 +4817,25 @@ qsub -q "$Q" -v REVISION="$rev",POINTS=axial_bulk,EVENT_LOG=1,SNAPSHOTS=1,SPARSE
 python3 -B rust/reports/9fi/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fe+9fi rust/pbs/archive_checks.pbs
 ```
+
+### Distributed spherical points
+
+Use a free queue from the five allowed queues for each job. Set
+`Q` after checking `qstat -Q` and `pbsnodes -av`. Start from the
+repository root. The first two jobs include the slower binding control.
+
+```bash
+qsub -q "$Q" -v REVISION=91fcebe0a64e6c23b461e3c8d6ac8489f518dbae,SPHERE=1,ROTATE=both rust/pbs/domain_rules.pbs
+qsub -q "$Q" -v REVISION=91fcebe0a64e6c23b461e3c8d6ac8489f518dbae,SPHERE=1,ROTATE=one rust/pbs/domain_rules.pbs
+qsub -q "$Q" -v REVISION=69f9cdf0775340fd225f1ab6fddae57c368e92a3,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1,POINTS=sphere rust/pbs/domain_output.pbs
+qsub -q "$Q" -v REVISION=a87f866072ae95f2daa77f82bc0d22f01463e1b0 rust/pbs/domain_sphere.pbs
+qsub -q "$Q" -v REVISION=337ee2f1993b1ace149b459854ce648d684bb18a,POPULATION=1,SPHERE=1 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION=337ee2f1993b1ace149b459854ce648d684bb18a,POPULATION=3,SPHERE=1 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9fl/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fj+9fk+9fl rust/pbs/archive_checks.pbs
+```
+
+Archive checks use the original job IDs. For new runs compare [motion
+and output](reports/9fj/README.md), [near-wall statistics](reports/9fk/README.md)
+and [population changes](reports/9fl/README.md) using the new job logs
+and tables. Keep the 9fd result in #208 when comparing shared drivers.

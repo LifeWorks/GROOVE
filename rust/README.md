@@ -8,7 +8,7 @@ keeps the serial build dependency-free. The [Rayon adapter](rayon/README.md)
 uses a private pool. The [hybrid runner](hybrid/README.md) combines the
 same pool with Open MPI 4. Use PBS for all parallel runs and measurements.
 
-For the supported box point models, [distributed MPI](mpi/README.md#opt-in-distributed-point-runs)
+For supported point models in boxes and spheres, [distributed MPI](mpi/README.md#opt-in-distributed-point-runs)
 is a separate opt-in mode with independent random streams, rank-local
 output and sharded restarts. Use [exchange timing](mpi/README.md#exchange-timing)
 for per-step costs on each rank. Use the deterministic runners for exact
@@ -181,7 +181,7 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 
 ### Soluble point pairs in a sphere
 
-Use the bulk rules above with `isSphere = true` and positive `sphereR`. Each contact distance must be smaller than the diameter. Sites are centered, with isotropic translation and no rotation. The wall reflects free points and the furthest end of an existing dimer. Association contracts a chord between the two centers. If the small x adjustment on release would cross the wall, the endpoint stays at contact. The model uses the bulk encounter kernel even close to a curved wall. Native v4 restart retains the encounter weights.
+Use the bulk rules above with `isSphere = true` and positive `sphereR`. Each contact distance must be smaller than the diameter. Sites are centered, with isotropic translation and optional isotropic rotation of bound pairs. The wall reflects free points and the furthest end of an existing dimer. Association contracts a chord between the two centers. If the small x adjustment on release would cross the wall, the endpoint stays at contact. The model uses the bulk encounter kernel even close to a curved wall. Native v4 restart retains the encounter weights.
 
 The following six-particle comparison requires the restricted neighborhood to match the serial grid. Omit the option consistently for ordinary runs. Even in comparison mode the final overlap check covers all compatible free points.
 

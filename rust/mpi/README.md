@@ -337,7 +337,7 @@ cover empty owners and groups wider than a cell.
 
 Use `--distributed 2x2x1` on four ranks. The three positive numbers
 specify the x, y and z grid dimensions. This mode accepts centered
-single-site points in a reflecting box, with free diffusion,
+single-site points in a reflecting box or spherical container, with free diffusion,
 [population edits](#distributed-population),
 [independent state changes](../reports/9dp/README.md), multiple
 reversible bulk pair rules and [release-coupled changes](../reports/9dr/README.md). Bulk pairs accept isotropic
@@ -377,6 +377,13 @@ The [axial comparison](../reports/9fh/README.md) passed all 28
 intervals for free and bound motion and reaction counts with 32,768
 seeds per model. The [sparse trajectory checks](../reports/9fi/README.md)
 also cover event logs between samples.
+
+Inside a reflecting sphere the grid partitions the enclosing cube.
+[Free points and dimers](../reports/9fj/README.md) reflect at the curved
+wall. Bulk reactions use the same encounter kernel as in the box.
+See [near-wall intervals](../reports/9fk/README.md). New independent
+points use [uniform volume sampling](../reports/9fl/README.md) with the
+new ID’s stream. This mode covers bulk motion inside the sphere.
 
 Initialization uses the serial input and placement routines once on rank
 zero. The resulting groups are scattered. Each ordinary step evaluates

@@ -263,9 +263,13 @@ All 28 intervals passed with #209 corrected. Keep the independent
 replay with the 3D tail correction in #210.
 [9fi](reports/9fi/README.md) adds 64 dense and sparse axial run pairs.
 Repeat these after #209 on the common candidate.
-Next check centered points inside reflecting spheres, including rotating
-pairs, sources, wall contact, restart and output. Preregister P11
-comparisons before sampling.
+[9fj](reports/9fj/README.md) checks 352 segments and 80 output pairs
+inside a reflecting sphere. [9fk](reports/9fk/README.md) passed 20
+near-wall intervals on 16,384 paired seeds with independent replay.
+[9fl](reports/9fl/README.md) checks creation and removal over 408
+segments, including 5,467 remote encounter histories with offspring.
+Next extend I05 multi-batch point additions and rate edits to spherical
+restarts. Check serial, legacy and distributed continuation separately.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
