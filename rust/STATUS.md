@@ -22,9 +22,8 @@
 
 <!-- 9gb-begin -->
 
-12-22 01:51 CST，已登记 242 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
+12-22 02:05 CST，已登记 242 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
 
-- `有日志` 318824 gui_parallel_mixed、318825 contact_edits_mpi。
 - `exit=0` 318587 domain_scale、318588 domain_physics、318589 crowded_plane、318590 serial_ci、318591 point_observables、318592 serial_offline、318593 functional。
 - `exit=0` 318594 plane_replay、318595 legacy_peer、318596 dense_plane、318597 sphere_population_distinct、318598 package、318599 state_population、318600 thread_package。
 - `exit=0` 318601 sphere_population_plain、318602 neighbors、318603 state_control、318604 sphere_population_shared、318605 candidates、318606 fiber_lines、318607 macro_rates。
@@ -56,8 +55,8 @@
 - `exit=0` 318794 site_switch_rigid_sequence_distinct、318796 site_switch_rigid_sequence_shared、318797 site_switch_surface_cluster_reference、318798 site_switch_rigid_sequence_overlap、318800 site_switch_wide_population_distinct、318802 site_switch_wide_population_shared、318804 site_switch_wide_population_overlap。
 - `exit=0` 318806 site_switch_wide_population_all、318807 site_switch_surface_timeline_both、318808 compartment_rates_transfer_retry、318809 site_switch_wide_population_ordinary、318810 site_switch_surface_capacity_small、318811 point_workers_rigid_rates_pair_driver、318813 site_switch_surface_capacity_single_small。
 - `exit=0` 318814 point_workers_rigid_rates_transfer_driver、318815 site_switch_surface_rates_reference、318816 site_switch_surface_capacity_turnover、318817 site_switch_surface_capacity_single_turnover、318818 downstream、318819 site_switch_surface_capacity_placement、318820 domain_pair_states。
-- `exit=0` 318821 site_switch_surface_capacity_single_placement、318822 history_compare_join、318823 gui_exchange_forms、318826 gui_parallel_dynamic、318827 gui_parallel_contacts、318828 gui_parallel_coupled、318829 gui_parallel_counts。
-- `exit=0` 318832 gui_parallel_models、318833 gui_parallel_population。
+- `exit=0` 318821 site_switch_surface_capacity_single_placement、318822 history_compare_join、318823 gui_exchange_forms、318824 gui_parallel_mixed、318825 contact_edits_mpi、318826 gui_parallel_dynamic、318827 gui_parallel_contacts。
+- `exit=0` 318828 gui_parallel_coupled、318829 gui_parallel_counts、318832 gui_parallel_models、318833 gui_parallel_population。
 - `exit=1` 318666 domain_planes、318702 compartment_rates_transfer、318706 compartment_rates_pair、318762 site_switch_surface_contacts_group、318768 site_switch_surface_contacts_both、318782 site_switch_compartment_switch_distinct_pair_2_stock、318783 site_switch_surface_contacts_g4。
 - `exit=1` 318789 site_switch_surface_prefix、318795 site_switch_surface_cluster_plain、318799 site_switch_surface_cycles_threshold、318801 site_switch_surface_timeline、318803 site_switch_surface_timeline_surface、318805 site_switch_surface_timeline_center、318812 site_switch_surface_rates。
 
