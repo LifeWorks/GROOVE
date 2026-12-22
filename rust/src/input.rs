@@ -696,7 +696,7 @@ fn body_population(
     let mut remove = false;
     for row in &mut changes {
         let bad = "expected creation and removal of a free rigid body";
-        if row.fields.len() != 1 {
+        if row.fields.len() != 1 + usize::from(row.fields.contains_key("observelabel")) {
             return Err(bad.into());
         }
         if row.expression == format!("0->{free}") && !create {
@@ -1844,13 +1844,6 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
-        if rules.observes_population()
-            && assembly.is_some()
-            && rules.body_birth.is_none()
-            && rules.body_sink.is_none()
-        {
-            return Err("expected a point or whole-body population observable".into());
-        }
         if spherical && (rules.body_birth.is_some() || rules.body_sink.is_some()) {
             return Err("stateful body population changes require a box".into());
         }

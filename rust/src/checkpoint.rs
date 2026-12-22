@@ -635,7 +635,7 @@ impl<'a> Simulation<'a> {
         let rigid_layout;
         let version = if assembly_counts {
             let layout = tokens.get::<u8>()?;
-            if !matches!(layout, 5..=7 | 17 | 18 | 24 | 39) {
+            if !matches!(layout, 5..=7 | 15 | 17 | 18 | 20 | 23 | 24 | 39) {
                 return Err("unsupported observed assembly layout".into());
             }
             rigid_layout = format!("NERDSS-RS {layout}");

@@ -5,10 +5,9 @@ use crate::simulation::Particle;
 use std::collections::BTreeSet;
 
 impl Simulation<'_> {
-    // The single-template whole-body rules allow one source and one
-    // sink. The source and sink may share a name with each other, a
-    // state change or a bound product.
-    pub(super) fn count_body_edits(&mut self, delta: i64) -> Result<()> {
+    // Each rigid type allows at most one source and one sink. Their
+    // labels can be shared across types, switches and bound products.
+    pub(super) fn count_body_edits(&mut self, kind: usize, delta: i64) -> Result<()> {
         if delta == 0 {
             return Ok(());
         }
@@ -16,7 +15,7 @@ impl Simulation<'_> {
             .model
             .rules
             .population_observations()
-            .find(|&(_, _, _, birth)| birth == (delta > 0))
+            .find(|&(_, _, ty, birth)| ty == kind && birth == (delta > 0))
         {
             crate::simulation::population::apply_delta(&mut self.sites.switches, label, delta)?;
         }
@@ -69,7 +68,7 @@ impl Simulation<'_> {
         let surface = self.model.multi_anchor();
 
         let mut remove = BTreeSet::new();
-        if let Some(&(_, probability)) = self.model.rules.removal.first() {
+        if let Some(&(pattern, probability)) = self.model.rules.removal.first() {
             let pool: Vec<_> = if let Some(states) = &self.model.rules.body_sink {
                 if self.iteration == 0 {
                     self.sites.monomers = self.particles.iter().map(|p| p.id).collect();
@@ -101,9 +100,9 @@ impl Simulation<'_> {
                 let slot = pool[(self.rng.uniform() * pool.len() as f64) as usize];
                 remove.insert(slot);
             }
+            self.count_body_edits(pattern.kind, -(n as i64))?;
         }
         if !remove.is_empty() {
-            self.count_body_edits(-(remove.len() as i64))?;
             let ids: BTreeSet<_> = remove.iter().map(|&i| self.particles[i].id).collect();
             self.sites.monomers.retain(|id| !ids.contains(id));
             self.sites
@@ -135,7 +134,6 @@ impl Simulation<'_> {
     }
     pub(super) fn create_bodies(&mut self, rule: &Assembly) -> Result<()> {
         let surface = self.model.multi_anchor();
-        let before = self.population();
         for &(pattern, mean) in &self.model.rules.sources {
             let kind = pattern.kind;
             let births = self.rng.poisson(mean);
@@ -174,8 +172,9 @@ impl Simulation<'_> {
                     .order
                     .push((0..self.model.templates[kind].sites.len()).collect());
             }
+            self.count_body_edits(kind, births as i64)?;
         }
-        self.count_body_edits((self.population() - before) as i64)
+        Ok(())
     }
 }
 

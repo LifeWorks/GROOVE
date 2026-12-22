@@ -77,6 +77,69 @@ fn edit_rules(tmp: &Temp, edit: impl FnOnce(&mut Vec<String>)) {
     fs::write(tmp.input(), output).unwrap();
 }
 
+fn observed_body_run(tmp: &Temp, labels: [&str; 2], layout: usize) -> (usize, Vec<i64>) {
+    edit_rules(tmp, |rows| {
+        let mut edits = rows.iter_mut().filter(|row| {
+            let text = row
+                .lines()
+                .next()
+                .unwrap()
+                .split_whitespace()
+                .collect::<String>();
+            text.starts_with("0->") || text.ends_with("->0")
+        });
+        for label in labels {
+            edits
+                .next()
+                .unwrap()
+                .push_str(&format!("    observeLabel = {label}\n"));
+        }
+        assert!(edits.next().is_none());
+    });
+    let m = Model::load(tmp.input()).unwrap();
+    let mut run = Simulation::new(&m, 123).unwrap();
+    let cut = tmp.0.join("mid");
+    run.run_to_with_cpp(3, &cut).unwrap();
+    let snapshot = run.snapshot();
+    assert!(snapshot.starts_with("NERDSS-RS 44 "));
+    assert_eq!(
+        snapshot
+            .lines()
+            .nth(1)
+            .unwrap()
+            .split_whitespace()
+            .nth(1)
+            .unwrap(),
+        layout.to_string()
+    );
+    let mut native = Simulation::restore(&m, cut.join("restart.rsdat")).unwrap();
+    let mut text =
+        Simulation::import_cpp_with_rng(&m, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    for (sim, tag) in [
+        (&mut run, "full"),
+        (&mut native, "native"),
+        (&mut text, "text"),
+    ] {
+        sim.run_to_with_cpp(10, cut.join(tag)).unwrap();
+    }
+    assert_eq!(run.snapshot(), native.snapshot());
+    let values =
+        |tag: &str| fs::read_to_string(cut.join(tag).join("observables_time.dat")).unwrap();
+    let data = values("full");
+    assert_eq!(data, values("native"));
+    assert_eq!(data, values("text"));
+    let row = data
+        .lines()
+        .last()
+        .unwrap()
+        .split(',')
+        .skip(1)
+        .map(|v| v.parse().unwrap())
+        .collect();
+    (run.population(), row)
+}
+
 fn compare_reordered_population(tmp: &Temp, edit: impl FnOnce(&mut Vec<String>)) {
     let model = Model::load(tmp.input()).unwrap();
     edit_rules(tmp, edit);
@@ -6960,6 +7023,13 @@ mod multi_anchor {
     }
 
     #[test]
+    fn observed_body_edits_exclude_the_implicit_carrier() {
+        let (n, counts) = observed_body_run(&prepare("cluster_growth"), ["net", "net"], 15);
+        assert!(n > 1);
+        assert_eq!(counts, [0, n as i64]);
+    }
+
+    #[test]
     fn serial_anchor_capture_and_last_release() {
         serial_step("legacy_held1", 1, "0", "1 5");
         serial_step("small_escape2", 1, "1 3", "0");
@@ -8765,6 +8835,13 @@ mod bulk_population {
         }
     }
     #[test]
+    fn observed_body_edits_count_freely_moving_bodies() {
+        let (n, counts) = observed_body_run(&prepare("both_growth"), ["net", "net"], 18);
+        assert!(n > 2);
+        assert_eq!(counts, [n as i64]);
+    }
+
+    #[test]
     fn serial_bound_release_and_recapture() {
         let tmp = prepare("both_cycle");
         let model = Model::load(tmp.input()).unwrap();
@@ -9200,6 +9277,16 @@ mod two_sources {
             &["IL.mol", "gag.mol", "pol.mol"],
         )
     }
+    #[test]
+    fn observed_body_sources_are_counted_per_explicit_type() {
+        let independent = observed_body_run(&prepare("both"), ["first", "second"], 20);
+        assert_eq!(independent, (12, vec![4, 8]));
+        // The first declaration contributes one original copy. Each
+        // source contributes its own subsequent creations.
+        let shared = observed_body_run(&prepare("both"), ["net", "net"], 20);
+        assert_eq!(shared, (12, vec![11]));
+    }
+
     #[test]
     fn ordered_births_and_cross_type_pairs() {
         for case in [

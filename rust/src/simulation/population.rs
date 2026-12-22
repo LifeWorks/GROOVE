@@ -33,7 +33,13 @@ impl Model {
         // Stock independent checkpoints restart their ID sequence at the
         // live slot count. Removed points could already have contributed
         // to every preceding sample, including when no points survive.
-        let initial_points = self.templates.iter().map(|t| t.copies as u64).sum::<u64>();
+        // An implicit carrier supplies sites, never explicit body IDs.
+        let initial_points = self
+            .templates
+            .iter()
+            .filter(|t| !t.implicit)
+            .map(|t| t.copies as u64)
+            .sum::<u64>();
         let capacity = if self.independent_serial_ids() {
             allocated.max(initial_points)
         } else {

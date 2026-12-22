@@ -1141,7 +1141,8 @@ impl Simulation<'_> {
         // zeroth-order creation. Keep births in the fallback pose as well.
         if self.model.rules.body_birth.is_some() {
             trial.create_bodies(rule)?;
-            self.count_body_edits((trial.population() - existing) as i64)?;
+            // Stateful whole-body sources use the sole explicit type.
+            self.count_body_edits(0, (trial.population() - existing) as i64)?;
             frozen.resize(trial.population(), true);
             self.next_id = trial.next_id;
             self.particles
