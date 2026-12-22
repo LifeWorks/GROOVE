@@ -12,6 +12,24 @@ from surface_sequence import run
 from surface_exchange import frames
 from surface_rates import setup
 
+groups = list(product(("box","sphere"),(1.35,1.8)))
+archives = (317583,317584,317585,317586)
+
+
+def archived(d,boundary,dx):
+    if os.environ.get("CONTACT_REPLAY","0")!="1":
+        return None
+    job = archives[groups.index((boundary,dx))]
+    base = root.parent/f"{job}.bcm11"
+    log = (base/"job.log").read_text().splitlines()
+    assert log[0]=="Testing 130a13f4fb2e236333c5db7546190bc6f6913676"
+    assert log[-1]==("exit=0" if job==317584 else "exit=1")
+    assert (base/"cpp").read_bytes()==cpp.read_bytes()
+    prior = base/d.name
+    for name in ("model.inp","start.txt","A.mol","B.mol","M.mol","change","stop","active"):
+        assert (d/name).read_bytes()==(prior/name).read_bytes()
+    return prior
+
 
 def prepare(d,boundary,dx):
     sites = setup(d,boundary,"held",1,"keep")
@@ -65,6 +83,7 @@ def compare(want,actual,sites,step,foreign=False):
 def examine(boundary,dx,seed):
     d = root/f"{boundary}-{dx}-{seed}"
     sites = prepare(d,boundary,dx)
+    original_dir = archived(d,boundary,dx)
     initial = ["-s",str(seed),"-c","start.txt"]
     def solve(label,args,edits=(),end=None):
         cmd = [rust,"-f","model.inp","--serial-neighbors","--out",label]
@@ -80,21 +99,28 @@ def examine(boundary,dx,seed):
     def state(label):
         return (d/label/"restart.rsdat").read_bytes()
     def returned(label,control):
+        if original_dir != d:
+            saved = original_dir/(label+"_back")
+            if all((saved/f).read_bytes()==(d/label/f).read_bytes() for f in ("restart.dat","rng_state")):
+                return compare(d/control,saved,sites,2,True)
         other = d/(label+"_back")
         other.mkdir()
         for f in ("restart.dat","rng_state"):
             shutil.copy(d/label/f,other)
         run(other,"cpp",[cpp,"-r","restart.dat","-s",str(seed)],timeout=180)
         return compare(d/control,other,sites,2,True)
-    run(d,"fresh",[cpp,"-f","model.inp",*initial],timeout=180)
+    if not original_dir:
+        run(d,"fresh",[cpp,"-f","model.inp",*initial],timeout=180)
+    original_dir = original_dir or d
     solve("control",initial,end=10)
     solve("parent",initial,end=2)
-    baseline = compare(d/"control",d,sites,0,True)
+    baseline = compare(d/"control",original_dir,sites,0,True)
     reload = returned("parent","control")
     solve("split",native("parent"))
     assert state("split")==state("control")
     try:
-        solve("import",["--import-cpp","RESTARTS/restart2.dat","--cpp-rng","RESTARTS/rng_state2"])
+        previous = original_dir/"RESTARTS"
+        solve("import",["--import-cpp",previous/"restart2.dat","--cpp-rng",previous/"rng_state2"])
         original = compare(d/"control",d/"import",sites,2)
     except RuntimeError:
         original = "rejected"
@@ -113,6 +139,17 @@ def examine(boundary,dx,seed):
         version = state(label).split()[1].decode()
         status = compare(d/(mode+"_direct"),d/(mode+"_in"),sites,2)
         back = returned(label,mode+"_direct")
+        for i,row in counts(d/(mode+"_direct"),sites)[1].items():
+            if row[-2]=="1" and i<10:
+                src = d/(label+"_back")
+                if not src.exists():
+                    src = original_dir/src.name
+                try:
+                    solve(mode+"_joined",["--import-cpp",src/f"RESTARTS/restart{i}.dat",
+                          "--cpp-rng",src/f"RESTARTS/rng_state{i}"],edits,10)
+                except RuntimeError:
+                    print(d.name,mode,"joined import rejected at",i)
+                break
         result.extend([version,series(mode+"_direct"),status,back,sha256(state(mode+"_direct")).hexdigest()])
     return result
 
@@ -126,12 +163,12 @@ def sample(key):
 
 
 if __name__=="__main__":
-    groups = list(product(("box","sphere"),(1.35,1.8)))
+    selected_groups = groups
     selected = int(os.environ.get("GROUP","0"))
     if selected:
         assert 1<=selected<=len(groups)
-        groups = [groups[selected-1]]
-    keys = [(b,dx,s) for b,dx in groups for s in (123,17,1,832,23,61,99,314)]
+        selected_groups = [groups[selected-1]]
+    keys = [(b,dx,s) for b,dx in selected_groups for s in (123,17,1,832,23,61,99,314)]
     with ThreadPoolExecutor(max_workers=2) as pool, (root/"surface_contacts.tsv").open("w") as out:
         w = csv.writer(out,delimiter="\t",lineterminator="\n")
         w.writerow("boundary dx seed control fresh original reload keep series resumed returned keep_sha stop after reopened back stop_sha".split())
