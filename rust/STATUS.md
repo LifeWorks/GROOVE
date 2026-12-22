@@ -4,6 +4,31 @@
 
 [Kodiak 停机交接和恢复](MAINTENANCE_RECOVERY.md)。芝加哥时间 12 月 22 日 07:00 开始收尾，08:00 前备份并暂停。
 
+## 9ga 维护前首轮同版回归
+
+- 2026-12-21 23:30 CST 已核对在跑作业并启动。固定提交 `f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，最近的求解器修改为 `df0ee44e0395aad4192bb398751aa24a9981fae9`。两者之间只改了两个 PBS 驱动。首轮从 [9cv](TESTING.md#candidate-13921dc) 覆盖范围扩展，旧提交结果分开记录，保留 #208 原始 27/28 判定和 9ff 独立诊断。
+- 318248 强弱扩展、318250 统计、318252 串行检查、318254 发布构建功能测试已提交。所有实际参数见[首轮作业清单](reports/9ga/queue.tsv)，每个作业的日志为 `target/pbs/<作业号>.bcm11/job.log`，结果与日志同目录。
+- 同版 PBS 作业号见下方追加记录。按[维护前回归排期](MAINTENANCE_RECOVERY.md#维护前回归排期)处理失败、复测和冻结。
+
+<!-- 9ga-begin -->
+
+12-21 23:37 CST，已登记 67 个作业。以下为各作业的日志末行状态，结果以对照表复核为准。
+
+- `有日志` 318286 space_retry、318289 state_population、318290 continuation、318291 state_control、318292 macro_rates、318294 switch_modes、318296 physics_controls。
+- `有日志` 318297 domain_rules、318299 domain_coupled、318300 domain_competition、318301 domain_coupled_contact、318302 domain_coupled_pop1、318303 domain_rotation、318304 domain_coupled_pop2。
+- `有日志` 318305 domain_planes、318306 domain_coupled_pop3、318307 domain_lateral、318308 domain_coupled_sphere1、318309 domain_fiber。
+- `未见日志` 318310 domain_coupled_sphere3。
+- `exit=0` 318248 domain_scale、318250 domain_physics、318252 serial_ci、318254 functional、318255 package、318256 neighbors、318257 candidates。
+- `exit=0` 318244 body_anchor_distinct、318247 body_anchor_shared、318253 body_anchor_plain、318259 fiber_modes、318260 domains、318261 contests、318262 shards。
+- `exit=0` 318263 edits、318264 crowded_plane、318265 serial_offline、318266 dense_plane、318267 thread_package、318268 fiber_lines、318269 suite。
+- `exit=0` 318270 wire_migration、318271 secondary、318272 explicit_cluster、318273 rayon、318274 state_release、318275 transfer、318276 body_add。
+- `exit=0` 318277 state_competition、318278 sphere_add、318279 state_binding、318280 dynamic_add、318281 concurrent、318282 competition、318283 crossing。
+- `exit=0` 318287 point_observables、318288 legacy_peer、318293 consumers、318295 switch_observables、318298 mixed_placement。
+- `exit=1` 318242 body_dual_distinct、318243 body_bulk_distinct、318245 body_dual_shared、318246 body_bulk_shared、318249 body_dual_plain、318251 body_bulk_plain。
+- `exit=101` 318258 space。
+
+<!-- 9ga-end -->
+
 当前开发阶段为 **9fy**，见[刚体种群计数](#9fy-恢复点)、[隔室切换计数](#9fx-恢复点)、[刚体跨模式续跑](#9fw-恢复点)、[分批追加计数](#9fv-恢复点)、[刚体切换计数](#9fu-恢复点)、[交错状态编号](#9ft-恢复点)、[小型隔室模板](#9fs-恢复点)、[隔室穿越次序](#9fr-恢复点)、[确定性并行编辑](#9fq-恢复点)、[阶段清单](PLAN.md#issue-101-work-list)。最近一次同版回归见 [9cv](#9cv-恢复点)。
 
 ## 9cv 后的恢复点索引

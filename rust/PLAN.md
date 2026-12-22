@@ -15,6 +15,12 @@ until 2026-12-23 17:00. Back up only `rust-rewrite`. Keep P0–P11 and
 [#101](#issue-101-work-list) in scope. Defer #98 and #102 until after
 the rewrite.
 
+**First priority on December 21, 2026.** Start a full PBS regression on
+a pinned solver commit before midnight Chicago time. Follow the
+[overnight schedule](MAINTENANCE_RECOVERY.md#维护前回归排期) through the
+December 22 shutdown. Record the commit and job IDs in STATUS.md as soon
+as submitted. Reuse any matching jobs already in progress.
+
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged
 continuations after the [GUI checks](reports/9ct/README.md) and the
@@ -293,7 +299,12 @@ continuations. Finish 9fp pure plane controls and extend observations
 to stateless rigid bodies, independent sources and multiple anchors.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
-Rerun the full common-revision controls when the solver changes settle.
+Run focused tests for each change and stage. During active development,
+repeat the full common-revision controls every 2–3 hours or after a major
+module change. Pin one commit per run and compare it against the
+[9cv suite](TESTING.md#candidate-13921dc) plus subsequent model checks.
+Freeze the maintenance candidate at 04:00 CST on December 22. Give its
+final regression and the shutdown deadlines precedence over new features.
 
 **Handoff.** Record the tested commit, PBS IDs, result links, limitations
 and next unfinished task in [STATUS.md](STATUS.md). Keep tests, the
