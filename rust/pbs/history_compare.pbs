@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -N groove-history
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+for job in "${LONG_JOB:?}" "${BEFORE_JOB:-316853.bcm11}"; do
+    [[ "$job" =~ ^[0-9]+\.bcm11$ ]]
+    echo "Continuation $job"
+    grep -x 'exit=0' "$root/$job/job.log"
+    (cd "$root/$job/source" && sha256sum --quiet -c ../manifest.sha256)
+done
+grep -F "Testing $rev from " "$root/$LONG_JOB/job.log"
+git archive "$driver" rust/pbs/history_compare.{py,pbs} rust/pbs/psf_compare.py |tar -xf - -C "$run/source"
+for tag in parent changed; do
+    if [[ $tag == parent ]]; then
+        reference=7ef8b2ebf4a1737ba8eb37766e025ffac2661de2
+    else
+        reference=25736ae06b01f06c2fbe96914653cb73cd8f030b
+    fi
+    echo "$tag $reference"
+    mkdir "$run/source/$tag"
+    git archive "$reference" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source/$tag"
+done
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+for tag in parent changed; do
+    CARGO_TARGET_DIR="$run/$tag" cargo build --offline --release --locked -j4 --manifest-path "$tag/Cargo.toml" --bin nerdss-rs
+done
+python3 -Bu rust/pbs/history_compare.py "$root/$LONG_JOB" "$root/${BEFORE_JOB:-316853.bcm11}" "$run"
+sha256sum --quiet -c "$run/manifest.sha256"
