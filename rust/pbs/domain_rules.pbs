@@ -36,6 +36,11 @@ case ${ROTATE:-none} in
         ;;
     *) exit 2 ;;
 esac
+if [[ ${SPHERE:-0} == 1 ]]; then
+    [[ ${ROTATE:-none} != none ]]
+    export SPHERE
+    echo "Sphere 18"
+fi
 case ${PLANES:-none} in
     none) ;;
     flat|combined)

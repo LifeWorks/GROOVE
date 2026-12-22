@@ -24,7 +24,7 @@ event_log = sparse or save_groups or os.getenv('EVENT_LOG', '0') == '1'
 points = os.getenv('POINTS', 'bulk')
 axial = points in ('axial', 'axial_bulk')
 single = points == 'combined' or axial
-assert points in ('bulk', 'rotation', 'flat') or single
+assert points in ('bulk', 'rotation', 'flat', 'sphere') or single
 if axial:
     # Both axial models require a reversible reaction in the input.
     variants = {'none': (), 'shared': ('different',)}
@@ -83,7 +83,7 @@ def prepare(root, base):
     folder.mkdir()
     for name in ('A.mol', 'R.mol'):
         shutil.copy(base/name, folder)
-    if points == 'rotation':
+    if points in ('rotation','sphere'):
         from domain_rotation import configure_points
         configure_points(folder, 'both')
     if axial:
@@ -94,6 +94,9 @@ def prepare(root, base):
         text = (base/f'distributed_{points}.inp').read_text()
     else:
         text = (base/'distributed_many.inp').read_text()
+    if points == 'sphere':
+        text = text.replace('WaterBox = [40,40,40]', 'isSphere = true\n    sphereR = 20')
+        assert 'sphereR = 20' in text
     text = text.replace('timeWrite = 1', 'timeWrite = 3\n    pdbWrite = 5')
     if event_log:
         text = text.replace('timeWrite = 3', 'timeWrite = 3\n    assocDissocWrite = true')
@@ -143,6 +146,8 @@ def owned(folder, ranks, first, last):
             assert i not in poses and int(row['kind']) == i//4
             if points == 'flat' or (points == 'combined' and i >= 4):
                 assert float(row['z']) == -20.
+            if points == 'sphere':
+                assert sum(float(row[k])**2 for k in 'xyz') <= 400+1e-11
             if axial and (points == 'axial' or i >= 4):
                 assert (float(row['y']), float(row['z'])) == track(i)
                 if points == 'axial' and row['partner'] != '-':

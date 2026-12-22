@@ -33,7 +33,7 @@ scripts=(rust/pbs/domain_output.{pbs,py})
 case $POINTS in
     bulk) ;;
     axial|axial_bulk) echo "Points $POINTS" ;;
-    rotation|flat|combined)
+    sphere|rotation|flat|combined)
         scripts+=(rust/pbs/domain_{rules,rotation,planes}.py)
         echo "Points $POINTS"
         ;;

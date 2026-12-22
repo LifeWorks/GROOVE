@@ -9,9 +9,16 @@ import sys
 from domain_rules import inputs, layouts, seeds, table, variants, word, write_matrix
 
 
-def prepare(root, fixtures, mode):
+def prepare(root, fixtures, mode, sphere=False):
     inputs(root, fixtures)
     configure_points(root/'input', mode)
+    if sphere:
+        for variant in variants:
+            path = root/'input'/f'{variant}.inp'
+            text = path.read_text()
+            wall = 'WaterBox = [40,40,40]'
+            assert text.count(wall) == 1
+            path.write_text(text.replace(wall, 'isSphere = true\n    sphereR = 18'))
 
 
 def configure_points(dest, mode):
@@ -36,7 +43,32 @@ def normal_draws(seed, t, a, retry=0):
             yield x*math.sqrt(-2*math.log(r2)/r2)
 
 
-def expected(seed, t, a, b, left, right, mode):
+def reflect_sphere(points):
+    # Use direct norms and a rigid translation along the most distant
+    # point's radius. Both points receive the very same displacement.
+    for bounce in range(64):
+        p = max(points, key=lambda q: math.hypot(*q))
+        r = math.hypot(*p)
+        if r <= 18+1e-14:
+            return points, bounce
+        diff = [2*(r-18)*x/r for x in p]
+        points = [[x-d for x,d in zip(q, diff)] for q in points]
+    raise AssertionError(points)
+
+
+def free_step(seed, t, i, before, actual):
+    if before == actual:
+        return 'fixed', 0, 0.
+    for retry in range(11):
+        draws = normal_draws(seed, t, i, retry)
+        points, wall = reflect_sphere([[x+2*next(draws) for x in before]])
+        error = math.dist(points[0], actual)
+        if error < 1e-11:
+            return 'retry' if retry else 'free', wall, error
+    raise AssertionError((seed, t, i, before, actual))
+
+
+def expected(seed, t, a, b, left, right, mode, sphere=False):
     # D is 20 for both. In the rotational sum a member with Dr=0
     # locks the orientation. Relative drags for 0.8 and 0.1 are 1 to 2.
     dr = 0.1 if b < 4 else (0.8/27 if mode == 'both' else 0.)
@@ -51,6 +83,10 @@ def expected(seed, t, a, b, left, right, mode):
         j, k = (i+1) % 3, (i+2) % 3
         u, v = bond[j], bond[k]
         bond[j], bond[k] = c*u-s*v, s*u+c*v
+    if sphere:
+        points = [[x+f*d for x, d in zip(center, bond)] for f in (-frac, 1-frac)]
+        points, wall = reflect_sphere(points)
+        return points, wall, dr
     wall = False
     for i, d in enumerate(bond):
         u, v = -frac*d, (1-frac)*d
@@ -61,7 +97,7 @@ def expected(seed, t, a, b, left, right, mode):
     return [[x+f*d for x, d in zip(center, bond)] for f in (-frac, 1-frac)], wall, dr
 
 
-def segment(root, mode, variant, seed, layout):
+def segment(root, mode, variant, seed, layout, sphere=False):
     label, _, ranks, _, _, start, end, _ = layout
     folder = root/variant/str(seed)/label
     frames = {t: {} for t in range(start, end+1)}
@@ -78,10 +114,28 @@ def segment(root, mode, variant, seed, layout):
     last = set()
     for t, frame in frames.items():
         assert sorted(frame) == list(range(8))
+        if sphere:
+            assert all(math.hypot(*p) <= 18+1e-13 for _, p, _ in frame.values())
         bonds = {(a, b) for a, (_, _, b) in frame.items() if a < b}
         if t > start:
             prev = frames[t-1]
+            if sphere:
+                for i, (_, point, partner) in frame.items():
+                    if partner == prev[i][2] == -1:
+                        action, wall, error = free_step(seed, t, i, prev[i][1], point)
+                        count[action] += 1
+                        count['free_wall'] += wall
+                        peak = max(peak, error)
             for a, b in bonds-last:
+                if sphere:
+                    u, v = (prev[i][1] for i in (a, b))
+                    r = (1., 2., 3.5)[int(a >= 4)+int(b >= 4)]
+                    contraction = .5*(1-r/math.dist(u, v))
+                    for i, x, y in [(a,u,v), (b,v,u)]:
+                        pose = [a0+(b0-a0)*contraction for a0,b0 in zip(x,y)]
+                        error = math.dist(pose, frame[i][1])
+                        assert error < 1e-11
+                        peak = max(peak, error)
                 if prev[a][0] != prev[b][0]:
                     crossed.add((a, b))
             for a, b in last-bonds:
@@ -97,7 +151,7 @@ def segment(root, mode, variant, seed, layout):
                     assert b >= 4
                     count['restored'] += 1
                     continue
-                poses, wall, dr = expected(seed, t, a, b, *before, mode)
+                poses, wall, dr = expected(seed, t, a, b, *before, mode, sphere)
                 error = max(map(math.dist, actual, poses))
                 assert error < 1e-11, (variant, seed, label, t, a, b, actual, poses)
                 peak = max(peak, error)
@@ -108,37 +162,45 @@ def segment(root, mode, variant, seed, layout):
                     if (a, b) in crossed:
                         moved.add((a, b))
         last = bonds
-    return [mode, variant, seed, label, *(count[k] for k in metrics), f'{peak:.4e}']
+    names = metrics+extra if sphere else metrics
+    return [mode, variant, seed, label, *(count[k] for k in names), f'{peak:.4e}']
 
 
 metrics = 'AA AR locked wall transfers cycles restored'.split()
 
 
-def verify(root, mode, out):
+extra = 'free retry fixed free_wall'.split()
+
+
+def verify(root, mode, out, sphere=False):
+    names = metrics+extra if sphere else metrics
     total = Counter()
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
-    writer.writerow(['rotation', 'model', 'seed', 'layout', *metrics, 'max_error'])
+    writer.writerow(['rotation', 'model', 'seed', 'layout', *names, 'max_error'])
     for variant in variants:
         for seed in seeds:
             for layout in layouts:
-                row = segment(root, mode, variant, seed, layout)
+                row = segment(root, mode, variant, seed, layout, sphere)
                 writer.writerow(row)
-                total.update(dict(zip(metrics, row[4:])))
+                total.update(dict(zip(names, row[4:])))
     assert min(total[k] for k in ['AA', 'wall', 'transfers', 'cycles']) > 0, total
     assert (total['AR'] > 0) == (mode == 'both')
     assert (total['locked'] > 0) == (mode == 'one')
+    if sphere:
+        assert min(total[k] for k in extra if k != 'fixed') > 0
     print(mode, total)
 
 
 if __name__ == '__main__':
     action, path, fixtures = sys.argv[1:]
     mode = os.environ['ROTATE']
+    sphere = os.getenv('SPHERE', '0') == '1'
     root = Path(path)
     assert __debug__ and mode in ('both', 'one')
     if action == 'prepare':
-        prepare(root, Path(fixtures), mode)
+        prepare(root, Path(fixtures), mode, sphere)
     else:
         assert action == 'check'
         write_matrix(root, root/'rules.tsv')
         with (root/'rotation.tsv').open('w') as out:
-            verify(root, mode, out)
+            verify(root, mode, out, sphere)
