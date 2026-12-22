@@ -352,6 +352,10 @@ impl crate::Model {
             })
     }
 
+    pub(crate) fn initial_rod_carrier(&self) -> bool {
+        self.single_fixed_rod() || self.planar_rod_carrier() || self.assembly_rod_sphere().is_some()
+    }
+
     pub(crate) fn initial_rod_sphere(&self) -> Option<&crate::sphere::Sphere> {
         self.spherical_rod().or_else(|| self.assembly_rod_sphere())
     }

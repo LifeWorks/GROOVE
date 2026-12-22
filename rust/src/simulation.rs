@@ -233,7 +233,7 @@ impl Particle {
             {
                 continue;
             }
-            let offsets = if model.initial_rod_sphere().is_some() || model.planar_rod_carrier() {
+            let offsets = if model.initial_rod_carrier() {
                 crate::angles::rod::initial_offsets(center, t, rng)
             } else {
                 let q = rng.orientation();
@@ -359,6 +359,14 @@ pub struct Simulation<'a> {
 impl<'a> Simulation<'a> {
     /// Initialize a new simulation at iteration 0.
     pub fn new(model: &'a Model, seed: u32) -> Result<Self> {
+        Self::placed(model, seed, None)
+    }
+
+    pub(crate) fn placed(
+        model: &'a Model,
+        seed: u32,
+        supplied: Option<Vec<Vec<Vec3>>>,
+    ) -> Result<Self> {
         if model.before_add.is_some() || model.before_rates.is_some() {
             return Err("an add file requires a restart".into());
         }
@@ -367,7 +375,7 @@ impl<'a> Simulation<'a> {
         let mut particles = Vec::new();
         for (kind, t) in model.templates.iter().enumerate() {
             if t.implicit {
-                if model.initial_rod_sphere().is_some() || model.planar_rod_carrier() {
+                if model.initial_rod_carrier() {
                     carrier = Some(crate::angles::rod::Carrier::sample(model, &mut rng)?);
                 } else if let Some(r) = model.sphere_radius() {
                     crate::sphere::carrier(r, &mut rng)?;
@@ -418,6 +426,17 @@ impl<'a> Simulation<'a> {
         }
         if let Some(rule) = &model.assembly {
             sim.place_sites(rule, &[])?;
+        }
+        if model.single_fixed_rod() {
+            sim.place_single_carrier(None)?;
+        }
+        if let Some(centers) = supplied {
+            sim.translate_centers(centers)?;
+        }
+        // The v8 planar path replaces the temporary pose on capture.
+        // Only spherical rods use the previous carrier for subsequent motion.
+        if model.single_fixed_rod() && model.sphere_radius().is_none() {
+            sim.sites.carrier = None;
         }
         Ok(sim)
     }

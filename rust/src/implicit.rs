@@ -303,6 +303,11 @@ impl crate::Model {
         })
     }
 
+    pub(crate) fn single_fixed_rod(&self) -> bool {
+        self.implicit.as_ref().is_some_and(|s| s.staged.is_some())
+            && self.templates[1].sites.len() == 2
+    }
+
     pub(crate) fn spherical_rod(&self) -> Option<&crate::sphere::Sphere> {
         self.implicit
             .as_ref()?

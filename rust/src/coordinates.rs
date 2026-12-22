@@ -50,10 +50,14 @@ impl<'a> Simulation<'a> {
         if positions.iter().all(Vec::is_empty) {
             return Err("no COM records".into());
         }
-        let mut sim = Self::new(model, seed)?;
+        Self::placed(model, seed, Some(positions))
+    }
+
+    pub(crate) fn translate_centers(&mut self, positions: Vec<Vec<Vec3>>) -> Result<()> {
+        let model = self.model;
         let mut positions: Vec<_> = positions.into_iter().map(Vec::into_iter).collect();
         let mut supplied = Vec::new();
-        for (slot, x) in sim.particles.iter_mut().enumerate() {
+        for (slot, x) in self.particles.iter_mut().enumerate() {
             if let Some(center) = positions[x.kind].next() {
                 supplied.push(slot);
                 if model
@@ -64,7 +68,7 @@ impl<'a> Simulation<'a> {
                     return Err("supplied center on wrong compartment side".into());
                 }
                 // The serial initializer translates an already randomized body.
-                if model.initial_rod_sphere().is_some() || model.planar_rod_carrier() {
+                if model.initial_rod_carrier() {
                     crate::angles::rod::translate(x, center);
                 } else if model.independent_plane() && model.templates[x.kind].planar {
                     x.center = std::array::from_fn(|k| (center[k] - x.center[k]) + x.center[k]);
@@ -84,13 +88,15 @@ impl<'a> Simulation<'a> {
             }
         }
         if let Some(rule) = &model.rules.pair {
-            sim.place_points(rule, &supplied)?;
+            self.place_points(rule, &supplied)?;
         }
         if let Some(rule) = &model.assembly {
-            sim.place_sites(rule, &supplied)?;
+            self.place_sites(rule, &supplied)?;
         }
-        sim.validate_pairs()?;
-        Ok(sim)
+        if model.single_fixed_rod() {
+            self.place_single_carrier(Some(&supplied))?;
+        }
+        self.validate_pairs()
     }
 
     pub(crate) fn pdb(&self, out: &mut impl Write) -> io::Result<()> {

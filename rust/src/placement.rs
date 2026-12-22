@@ -83,11 +83,64 @@ impl Simulation<'_> {
         let Some(contact) = rule.products.iter().find(|r| r.kinds == [p.kind, 0]) else {
             return false;
         };
+        Self::touches_carrier(p, carrier, contact.sites[0], contact.radius, source)
+    }
+
+    fn touches_carrier(
+        p: &Particle,
+        carrier: crate::angles::rod::Carrier,
+        site: usize,
+        radius: f64,
+        source: bool,
+    ) -> bool {
         p.offsets.iter().enumerate().any(|(j, v)| {
-            (source || j == contact.sites[0])
-                && distance(carrier.site, std::array::from_fn(|k| p.center[k] + v[k]))
-                    < contact.radius
+            (source || j == site)
+                && distance(carrier.site, std::array::from_fn(|k| p.center[k] + v[k])) < radius
         })
+    }
+
+    // Single-rule rods have no mutual reactions. Visit the carrier in
+    // both directions without building a grid of the noninteracting rods.
+    // After translating supplied centers, only the carrier may relocate.
+    pub(crate) fn place_single_carrier(&mut self, supplied: Option<&[usize]>) -> Result<()> {
+        use crate::angles::rod::Carrier;
+        let plane = self.model.implicit.as_ref().unwrap();
+        let touches = |p: &Particle, c: Carrier, source| {
+            Self::touches_carrier(p, c, plane.site, plane.radius, source)
+        };
+        let mut carrier = self.sites.carrier.unwrap();
+        for pass in 0..=50 {
+            let mut changed = false;
+            if supplied.is_none() {
+                for p in &mut self.particles {
+                    if touches(p, carrier, true) {
+                        if pass == 50 {
+                            return Err(
+                                "failed to place single-rule rods near carrier after 50 passes"
+                                    .into(),
+                            );
+                        }
+                        *p = Particle::place(p.id, p.kind, self.model, &mut self.rng)?;
+                        changed = true;
+                    }
+                }
+            }
+            for j in 0..supplied.map_or(self.population(), <[usize]>::len) {
+                let p = &self.particles[supplied.map_or(j, |indices| indices[j])];
+                if touches(p, carrier, false) {
+                    if pass == 50 {
+                        return Err("failed to place surface carrier after 50 passes".into());
+                    }
+                    carrier = Carrier::sample(self.model, &mut self.rng)?;
+                    changed = true;
+                }
+            }
+            if !changed {
+                self.sites.carrier = Some(carrier);
+                return Ok(());
+            }
+        }
+        unreachable!()
     }
 
     fn relocate(&mut self, j: usize, cells: &mut Cells, width: f64) -> Result<()> {
