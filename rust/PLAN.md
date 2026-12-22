@@ -30,7 +30,9 @@ The [9ga manifest](reports/9ga/queue.tsv) records the solver, dependencies
 and any later test driver for each job. See the [running log](STATUS.md#9ga-维护前首轮同版回归)
 for #224, #225, #226, #227 and the historical checkpoint comparison.
 Keep the stock reference verdicts when an independent diagnostic succeeds.
-Include the subsequent solver fixes in the next common regression and freeze
+Include [9hd](reports/9hd/README.md) for successive changes to pair rates
+during whole-body turnover. Retain #234 as a negative control on
+ambiguous serial writers. Include subsequent solver fixes and freeze
 the final candidate at 04:00 CST.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together

@@ -622,8 +622,8 @@ The reader checks the template flags, geometry and contact partners.
 It validates the complete set of products and conditional rates for the
 chosen model. Changing the number of declarations alone cannot select
 another solver. For supported rigid populations, source and removal
-declarations can be interleaved with the binding declarations. Keep the
-sources in template order and give the geometry before a rate-only
+declarations can be interleaved with the binding declarations. The order
+of the sources determines their draws. Give the geometry before a rate-only
 variant of the same product. Changing the text changes the checkpoint
 fingerprint even when the resulting simulated motion is identical.
 See the [ordering tests](TESTING.md#structural-surface-dispatch).
@@ -799,20 +799,27 @@ For serial imports use the same `-a` together with `--import-cpp` and the matchi
 
 Use the [same paired rate fields](#change-reversible-point-pair-rates-on-restart)
 and copy each complete reversible expression including conditions and
-endpoint order. The fixed soluble assembly can be in a reflecting box
-or sphere. Leave coordinates, angles, reaction geometry, state switches
-and sphere parameters in the original files. When two occupied
+endpoint order. This works for fixed soluble assemblies and for a single
+soluble template with whole-body creation or removal in a reflecting box
+or sphere. Leave coordinates, angles, reaction geometry, state switches,
+creation and removal rates and sphere parameters in the original files.
+When two occupied
 alternatives overlap, change both together so their rates still agree.
 
 Supply `-a first -a second` in time order. Repeat the whole list on
 subsequent resumes. A zero on rate retires encounters for that condition
 immediately. Existing bonds keep their endpoints and use the new off
 rate. Reopening a channel does not restore its retired encounters.
-An immediate native save with pending encounters uses v39 to identify
-the original rates. The ordinary format returns at the next step.
+An immediate native save with pending encounters uses v39 for a fixed
+population and v45 for whole-body turnover. Both identify the original
+rates. The latter also preserves released pairs and, for a stateful
+removal rule, the sampling order. The next step returns to the ordinary
+layout (v18 or v24 for turnover). An observed assembly wraps either
+layout in v44.
 
 For an imported serial file, keep the BR1 record on Rust exports
-after a rate change. It records the writer and contact source. A
+after a rate change. It records the writer and contact source. For
+turnover also keep the preceding RX1 record with the live IDs. A
 C++ writer can drop these fields. If several matching reaction tables
 would retain different contacts, specify `--cpp-stage 0` for the original
 model, or the number of species and rate files already applied to the

@@ -5198,3 +5198,22 @@ qsub -q "$Q" -v "$base,DUAL_ORDER=reverse,BODY_LABELS=distinct,BODY_SPLIT=3" rus
 python3 -B rust/reports/9hc/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hc rust/pbs/archive_checks.pbs
 ```
+
+### Rigid turnover rate edits
+
+[9hd](reports/9hd/README.md) uses two ordered rate changes at the
+same cut. Check the queue and the reference path before submitting.
+Repeat for `BODY_VOLUME=sphere` and for both volumes with
+`,BODY_LABELS=all` appended to the variable list.
+
+```bash
+rev=ac2241a169717b9f858b7d61282aca22f8fe3c0e
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=population_rates,BODY_VOLUME=box rust/pbs/site_switch.pbs
+python3 -B rust/reports/9hd/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hd rust/pbs/archive_checks.pbs
+```
+
+The final command rereads 318546–318549. To compare a new run, use
+`population_rates.tsv` from the matching volume and label selection.
+Remove the job number and the final two derived columns from the
+archived `rates.tsv` rows before comparing.
