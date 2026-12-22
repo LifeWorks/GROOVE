@@ -498,7 +498,10 @@ new owner receives the final position, and new observation labels start
 at zero. A larger interaction range also changes the halo.
 In a [spherical container](../reports/9fm/README.md), every trial is
 inside the sphere before conflict resolution. A rejected proposal
-continues with the next draws for that ID.
+continues with the next draws for that ID. For [planar additions](../reports/9fn/README.md)
+the new owner retains the lower-face coordinate on every retry. A
+mixed model draws three coordinates for each new soluble point. The
+previous rates stay with surviving encounters across edits.
 
 Each scheduled checkpoint and final frame writes shards, including
 empty partitions. For fixed populations, stateless models retain NRDS

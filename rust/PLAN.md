@@ -270,8 +270,10 @@ near-wall intervals on 16,384 paired seeds with independent replay.
 segments, including 5,467 remote encounter histories with offspring.
 [9fm](reports/9fm/README.md) covers I05 spherical point additions,
 including 128 prefixes, 448 generator state comparisons (#211) and
-288 spatial segments. Next check planar and mixed point edits on
-both serial and distributed paths, followed by axial additions.
+288 spatial segments. [9fn](reports/9fn/README.md) verifies 432
+planar and mixed segments and 16 mixed serial returns (#212 and
+#213). Finish the axial edit checks (#214 and #215) and the separate
+pure planar serial controls. Then extend deterministic worker checks.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

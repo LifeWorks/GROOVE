@@ -4864,3 +4864,27 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fm rust/pbs/archive_che
 The last command checks the original files. For new job IDs compare
 the new tables to [9fm](reports/9fm/README.md). Include both the
 MT19937 cursor and the words when checking native states.
+
+### Constrained point additions
+
+Choose the currently available queue for each job as in [the spherical
+controls](#distributed-spherical-points). These revisions reproduce
+the [9fn](reports/9fn/README.md) mixed return and the two distributed
+runs. Use the unmodified reference from 316507. To compare the
+original failure, substitute 834761a942cefe4aba57dce0a694903c4bfa0f5f
+in the first command that uses the reference.
+
+```bash
+rev=214968a41ef9f0b4f292cd651bb64264b0269163
+qsub -q "$Q" -v REVISION="$rev",CONTINUATION=2,CONSTRAINT=flat rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",CONTINUATION=2,CONSTRAINT=combined rust/pbs/domain_coupled.pbs
+rev=1a50cacb758b9067127b24f437f3a1c6c7af47cd
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=point_add,CONSTRAINT=combined rust/pbs/site_switch.pbs
+python3 -B rust/reports/9fn/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fn rust/pbs/archive_checks.pbs
+```
+
+Archive checks compare the original jobs. A new run must match the
+full set of layouts, per-case prefix comparisons and merged file
+digests. For the two negative controls retain the assertion messages
+and the rows written before the coverage check.

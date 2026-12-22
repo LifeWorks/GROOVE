@@ -886,7 +886,7 @@ the cluster flag but omits the neighbor policy.
 
 ## Add bulk point species on restart
 
-For a planar or mixed model, added lower-face points start at
+For a [planar or mixed model](reports/9fn/README.md), added lower-face points start at
 `z = -Lz/2` on every trial. For each mixed reaction specify one
 planar and one soluble partner. A soluble partner can join an
 existing surface point after a third point has recorded it as a
