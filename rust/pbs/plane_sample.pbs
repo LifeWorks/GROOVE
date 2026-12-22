@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N groove-sample
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:24:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,moderate,high}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ $rev =~ ^[a-f0-9]{40}$ ]]
+echo "Driver $rev"
+hostname
+ref="$root/316507.bcm11"
+grep -Fx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
+cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+cp -a "$ref/reference" "$run/reference"
+git archive "$rev" rust/pbs/plane_sample.{pbs,py} rust/reports/9fp/rate_988.tsv |tar -xf - -C "$run/source"
+cd "$run/source"
+sha256sum rust/pbs/plane_sample.{pbs,py} rust/reports/9fp/rate_988.tsv >"$run/manifest.sha256"
+echo "a86d140b8261667bd1ee89ed72402481780befdbba1725419e3413687981bf82  rust/reports/9fp/rate_988.tsv" |sha256sum -c -
+python3 -B rust/pbs/plane_sample.py "$run/reference"
+(cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+for obj in integrator survival_function calc_pirr; do
+    cmp "$ref/reference/obj/reactions/$obj.o" "$run/reference/obj/reactions/$obj.o"
+done
+cp "$run/reference/bin/nerdss" "$run/cpp"
+sha256sum "$run/reference/src/reactions/"{create_survMatrix,get_prevSurv}.cpp "$run/cpp"
+for case in moderate high; do
+    input=318147
+    seconds=450
+    if [[ $case == high ]]; then input=318053; seconds=840; fi
+    src="$root/$input.bcm11/history-1-rate-first/back"
+    echo "Return $case $input.bcm11"
+    cp "$src"/{restart.dat,rng_state} "$run/$case/"
+    (cd "$run/$case"; sha256sum restart.dat rng_state; timeout -k 5s "$seconds" ../cpp -r restart.dat -s 1 >return.log 2>&1)
+    if [[ $case == moderate ]]; then
+        python3 -B rust/pbs/plane_sample.py "$run/$case" "$src" rust/reports/9fp/rate_988.tsv
+    fi
+done
+sha256sum -c --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
