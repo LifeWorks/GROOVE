@@ -844,7 +844,8 @@ group, the importer corrects this span about the mass center only if
 both rods are held, the tips are level, and the implied height difference
 fits the capture range. Keep the original files for exact comparisons.
 
-For [spherical rod comparisons](reports/9er/README.md) using
+For [spherical](reports/9er/README.md) and [planar](reports/9es/README.md)
+rod comparisons using
 `--serial-neighbors`, the writer wraps layouts v10, v11 and v40 in v41
 or v42. The carrier center and site determine the next capture pose.
 Some attached single rods also need the mass center after a wall

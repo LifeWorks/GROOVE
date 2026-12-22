@@ -4579,3 +4579,23 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9er rust/pbs/archive_che
 Setting COLLECT=1 on the 9er archive job writes the reconstructed
 tables to its own 9er directory for comparison. The default compares
 them with the recorded table hashes in the repository.
+
+## Planar carrier and contact replay
+
+[9es](reports/9es/README.md) extends the previous comparison with
+planar sites. For the 9eo replay keep the original jobs 317583–586.
+An unchanged C++ input pair may reuse the archived output. Changed
+inputs rerun the reader inside PBS. Set Q for each submission after
+checking the queues.
+
+```bash
+python3 -B rust/reports/9es/check.py
+REV=d87fbbee9c10e0b47cc7f44a71acd6c1f4f25738
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$REV",REFERENCE_JOB=316507.bcm11,SUITE=surface_cycles,CYCLE_SOURCE=317661.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$REV",REFERENCE_JOB=316507.bcm11,SUITE=surface_contacts,CONTACT_REPLAY=1,GROUP=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9es+9eo rust/pbs/archive_checks.pbs
+```
+
+Repeat the contact command for groups 2, 3 and 4. Expect the strict
+differences in #181, #183 and #194. The archive checker explicitly
+verifies these cases separately from matches.

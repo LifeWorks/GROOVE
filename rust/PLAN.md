@@ -215,7 +215,7 @@ differences under #9. [9en](reports/9en/README.md) covers 64 surface
 sequences with three rate edits and two additions. Retain the 14
 original differences under #179. [9eo](reports/9eo/README.md) checks
 32 pairs of nearby rods and both branches of a rate edit. Keep the
-two rounding and three geometric differences (#180–183) explicit.
+three geometric differences explicit. Both rounding cases pass in 9es.
 [9ep](reports/9ep/README.md) verifies 224 v8, v22 and v11 edits before
 and after adding species, including earlier releases (#184).
 [9eq](reports/9eq/README.md) verifies dense spherical clusters,
@@ -225,8 +225,10 @@ for #186, #188, #189 and #190. [9er](reports/9er/README.md) checks
 1,438 captures and 1,166 releases, 144 v10 suffixes and 144 new cuts.
 The shared spherical carrier and reflected component center fix #192.
 All 55 admissible rings agree with the #185 diagnostic. Keep #191 and
-#194 separate. Next resolve #193 on the plane, then interleave rate
-edits with release and recapture in both geometries.
+#194 separate. [9es](reports/9es/README.md) resolves #193 on the plane,
+including all 72 imports and 72 returns at recorded precision. The
+contact replay gives 29/32 across all directions, retaining #181 and #183.
+Next interleave rate edits with release and recapture in both geometries.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
