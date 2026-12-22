@@ -232,8 +232,8 @@ impl<'a> Switches<'a> {
         rules: Reactions<'a>,
         counters: &mut Observations,
     ) -> Result<()> {
-        // The lower-ID owner stored the encounter before selection. At
-        // convergence the halo contains the actual state of both sites.
+        // At convergence the halo contains the actual state of both sites.
+        // Only encounters with positive survival have a history record.
         for (&id, c) in &self.contacts {
             if id > c.peer {
                 continue;
@@ -246,10 +246,9 @@ impl<'a> Switches<'a> {
             let a = g.key(0);
             let old = &rules.0.entries[c.source].kernel;
             let next = rules.get(a, other.key());
-            let prior = g
-                .history
-                .get_mut(&c.peer)
-                .ok_or("missing contact history")?;
+            let Some(prior) = g.history.get_mut(&c.peer) else {
+                continue;
+            };
             if let Some(rule) = next.filter(|r| r.kernel.radius() == old.radius()) {
                 if old.weighted(prior.distance, prior.weight)?.probability() < 1. {
                     prior.peer_state = other.state;

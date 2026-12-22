@@ -1701,3 +1701,51 @@ fn distributed_points_capture_move_and_release_on_the_lower_plane() {
         assert!(held && released);
     }
 }
+
+#[test]
+fn mixed_repeated_contact_selects_a_finite_threshold_above_one() {
+    use nerdss_rs::distributed::space::Dynamics;
+    use nerdss_rs::{Model, PairKernel3D};
+    let dir = common::Temp::case("pair");
+    dir.replace("short.inp", "939.993,939.993,939.993", "200,200,200");
+    dir.replace("short.inp", "988.19", "400");
+    dir.replace("short.inp", "99.15", "2e6");
+    let d = "D       = [20.0,20.0,20.0]";
+    dir.replace("A.mol", d, "D = [1.331,1.331,1.331]");
+    dir.replace("R.mol", d, "D = [0.778,0.778,0]\nisLipid = true");
+    let path = dir.0.join("contact.txt");
+    std::fs::write(&path, "ATOM      1 COM    A     1      -0.600   0.000 -98.400\nATOM      2 COM    R     2       0.600   0.000-100.000\n").unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let mut team = make_teams(1).pop().unwrap();
+    let mut run = Dynamics::start(&model, 20067, Some(&path), [1; 3], &mut team).unwrap();
+    let k = PairKernel3D::new(1.331 + 2. * 0.778 / 3., 0.1, 2., 800.).unwrap();
+    let mut previous = None;
+    let mut certain = vec![];
+    for step in 1..=10 {
+        let positions = run.domain().owned().map(|g| g.anchor()).collect::<Vec<_>>();
+        let mut threshold = 0.;
+        if let [a, b] = positions.as_slice() {
+            let r = (a[0] - b[0]).hypot(a[1] - b[1]).hypot(a[2] - b[2]).max(2.);
+            let w = if let Some((old, prior, prob)) = previous {
+                prior * k.density_ratio(old, r, 1. - prob).unwrap()
+            } else {
+                1.
+            };
+            threshold = w * k.association(r).unwrap();
+            previous = if r < k.cutoff() {
+                Some((r, w, threshold))
+            } else {
+                None
+            };
+        } else {
+            previous = None;
+        }
+        let events = run.advance(&mut team).unwrap();
+        if threshold > 1. {
+            assert!((threshold - 1.1859062237867308).abs() < 1e-11);
+            assert_eq!(events.associations, 1);
+            certain.push(step);
+        }
+    }
+    assert_eq!(certain, [8]);
+}

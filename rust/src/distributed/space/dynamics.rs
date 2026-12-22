@@ -337,9 +337,9 @@ impl<'a> Dynamics<'a> {
             let Some(event) = rule.kernel.selection_encounter(c.distance, old)? else {
                 continue;
             };
-            // A planar threshold can saturate. A losing vote then has
-            // no surviving encounter to reweight on the next step.
-            if !matches!(rule.kernel, Kernel::Surface(_)) || event.probability() < 1. {
+            // A certain encounter has no survival weight even when
+            // another contact wins the vote or a switch is canceled.
+            if event.probability() < 1. {
                 next.entry(a).or_insert_with(BTreeMap::new).insert(
                     b,
                     Previous {

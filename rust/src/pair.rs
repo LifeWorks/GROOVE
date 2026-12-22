@@ -254,7 +254,7 @@ impl PairKernel3D {
         self,
         distance: f64,
         previous: Option<Encounter>,
-        switched: bool,
+        selecting: bool,
     ) -> Result<Option<Encounter>> {
         if !distance.is_finite() || distance < 0. {
             return Err("invalid encounter distance".into());
@@ -267,29 +267,40 @@ impl PairKernel3D {
             None => 1.,
             Some(old)
                 if old.kernel.is_some_and(|k| {
-                    k == self || (switched && k.radius == self.radius && k.length == self.length)
+                    k == self || (selecting && k.radius == self.radius && k.length == self.length)
                 }) =>
             {
                 old.weight * self.density_ratio(old.distance, distance, old.survival())?
             }
             _ => return Err("incompatible encounter history".into()),
         };
-        self.weighted(distance, weight).map(Some)
+        self.evaluate(distance, weight, selecting).map(Some)
     }
 
     pub(crate) fn weighted(self, distance: f64, weight: f64) -> Result<Encounter> {
+        self.evaluate(distance, weight, false)
+    }
+
+    // In a live point scan the reference compares U directly with the
+    // reweighted threshold. A finite threshold above one is certain.
+    // Stored survivors and the public probability API remain strict.
+    fn evaluate(self, distance: f64, weight: f64, selecting: bool) -> Result<Encounter> {
         if self.fraction == 0. || distance >= self.cutoff {
             return Err("history outside reaction zone".into());
         }
         let probability = weight * self.association(distance)?;
-        if !weight.is_finite() || weight <= 0. || !(0. ..=1.).contains(&probability) {
+        if !weight.is_finite()
+            || weight <= 0.
+            || !probability.is_finite()
+            || (!selecting && probability > 1.)
+        {
             return Err("out-of-range weighted probability".into());
         }
         Ok(Encounter {
             kernel: Some(self),
             distance,
             weight,
-            probability,
+            probability: probability.min(1.),
         })
     }
 }
@@ -357,3 +368,25 @@ impl Kernel {
 
 #[cfg(test)]
 mod fiber_tests;
+
+#[cfg(test)]
+mod point_selection_tests {
+    use super::*;
+
+    #[test]
+    fn saturated_bulk_threshold_only_applies_to_a_live_selection() {
+        let k = PairKernel3D::new(1.331 + 2. * 0.778 / 3., 0.1, 2., 800.).unwrap();
+        let old = k.weighted(2.4064894453997416, 2.150018749512693).unwrap();
+        let r = 2.4736465969348123;
+        assert!(k.encounter(r, Some(old)).is_err());
+        let current = Kernel::Bulk(k)
+            .selection_encounter(r, Some(old))
+            .unwrap()
+            .unwrap();
+        assert_eq!(current.probability(), 1.);
+        assert!((current.weight() - 4.498082280643518).abs() < 1e-11);
+        assert!(k.weighted(r, current.weight()).is_err());
+        assert!(k.evaluate(r, f64::INFINITY, true).is_err());
+        assert!(k.evaluate(r, -1., true).is_err());
+    }
+}
