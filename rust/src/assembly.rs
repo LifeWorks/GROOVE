@@ -835,6 +835,8 @@ impl Simulation<'_> {
             let r = if planar && self.model.sphere_radius().is_none() {
                 let [x, y] = [c.a, c.b].map(|e| self.position(e));
                 (x[0] - y[0]).hypot(x[1] - y[1])
+            } else if planar && self.model.serial_neighbors && !same {
+                crate::sphere::encounter_arc(self.position(c.a), self.position(c.b))
             } else {
                 c.distance
             };

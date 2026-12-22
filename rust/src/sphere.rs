@@ -11,6 +11,17 @@ pub(crate) fn length(v: Vec3) -> f64 {
     distance(v, [0.; 3])
 }
 
+// The serial 2D encounter kernel uses the mean radius of the two
+// reacting sites. The physical collision tests still use their chord.
+pub(crate) fn encounter_arc(a: Vec3, b: Vec3) -> f64 {
+    let (r, s) = (length(a), length(b));
+    if r == 0. || s == 0. {
+        return distance(a, b);
+    }
+    let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    (r + s) * 0.5 * (dot / r / s).clamp(-1., 1.).acos()
+}
+
 fn plus(a: Vec3, b: Vec3) -> Vec3 {
     std::array::from_fn(|k| a[k] + b[k])
 }
@@ -293,6 +304,19 @@ impl Sphere {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn serial_encounter_arc_uses_both_site_radii() {
+        let x = [2., 0., 0.];
+        let y = [0., 4., 0.];
+        let arc = encounter_arc(x, y);
+        assert!((arc - 1.5 * std::f64::consts::PI).abs() < 1e-14);
+        assert!(arc > distance(x, y));
+        assert_eq!(encounter_arc(y, x), arc);
+        assert_eq!(encounter_arc(x, x), 0.);
+        assert_eq!(encounter_arc(x, [0.; 3]), 2.);
+    }
+
     fn sphere() -> Sphere {
         Sphere {
             radius: 100.,
