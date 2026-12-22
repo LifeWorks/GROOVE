@@ -664,13 +664,46 @@ impl Template {
         })
     }
 }
-// Reuse the independent source and sink rate conversions after verifying
-// that the pattern enumerates every free site of this rigid type exactly once.
+// Both spellings are recognized by the serial reaction parser.
+fn population_body(expression: &str) -> Option<(bool, &str)> {
+    let (left, right) = expression.split_once("->")?;
+    let null = |s: &str| s == "0" || s.eq_ignore_ascii_case("NULL");
+    match (null(left), null(right)) {
+        (true, false) => Some((true, right)),
+        (false, true) => Some((false, left)),
+        _ => None,
+    }
+}
+
+// Resolve each site by name. The serial records always store them in
+// template order, independent of their order in the reaction text.
+fn population_sites(body: &str, templates: &[Template], kind: usize) -> Result<Vec<Option<usize>>> {
+    let t = &templates[kind];
+    let sites = body
+        .strip_prefix(&t.name)
+        .and_then(|s| s.strip_prefix('('))
+        .and_then(|s| s.strip_suffix(')'))
+        .ok_or("expected a whole free molecule")?;
+    let mut states = vec![None; t.sites.len()];
+    let mut seen = vec![false; t.sites.len()];
+    for site in sites.split(',') {
+        let pat = crate::reaction::Pattern::parse(&format!("{}({site})", t.name), templates)?;
+        if std::mem::replace(&mut seen[pat.site], true) {
+            return Err("repeated population site".into());
+        }
+        states[pat.site] = pat.state;
+    }
+    if !seen.iter().all(|&v| v) {
+        return Err("list each free site once in a body population rule".into());
+    }
+    Ok(states)
+}
+
 // Keep the order inside both lists. It controls product columns and
 // the order of draws when the simulation has two independent sources.
 fn split_population(rows: Vec<Reaction>) -> (Vec<Reaction>, Vec<Reaction>) {
     rows.into_iter()
-        .partition(|r| r.expression.starts_with("0->") || r.expression.ends_with("->0"))
+        .partition(|r| population_body(&r.expression).is_some())
 }
 
 fn body_population(
@@ -682,15 +715,6 @@ fn body_population(
     require_both: bool,
 ) -> Result<Rules> {
     let t = &templates[kind];
-    let free = format!(
-        "{}({})",
-        t.name,
-        t.sites
-            .iter()
-            .map(|s| s.name.as_str())
-            .collect::<Vec<_>>()
-            .join(",")
-    );
     let point = format!("{}({})", t.name, t.sites[0].name);
     let mut create = false;
     let mut remove = false;
@@ -699,10 +723,17 @@ fn body_population(
         if row.fields.len() != 1 + usize::from(row.fields.contains_key("observelabel")) {
             return Err(bad.into());
         }
-        if row.expression == format!("0->{free}") && !create {
+        let (birth, pattern) = population_body(&row.expression).ok_or(bad)?;
+        if population_sites(pattern, templates, kind)?
+            .iter()
+            .any(Option::is_some)
+        {
+            return Err(bad.into());
+        }
+        if birth && !create {
             create = true;
             row.expression = format!("NULL->{point}");
-        } else if row.expression == format!("{free}->0") && !remove {
+        } else if !birth && !remove {
             remove = true;
             row.expression = format!("{point}->NULL");
         } else {
@@ -1248,37 +1279,14 @@ impl Model {
         let mut birth = None;
         let mut sink = None;
         for row in &mut switches {
-            let Some((left, right)) = row.expression.split_once("->") else {
+            let Some((create, body)) = population_body(&row.expression) else {
                 continue;
             };
-            let null = |s: &str| s == "0" || s.eq_ignore_ascii_case("NULL");
-            let create = null(left);
-            if !create && !null(right) {
-                continue;
-            }
             if templates.len() != 1 || templates[0].transitions.is_some() || !labels.is_empty() {
                 return Err("stateful body population changes require one type without transition tables or release coupling".into());
             }
             let t = &templates[0];
-            let body = if create { right } else { left };
-            let sites = body
-                .strip_prefix(&t.name)
-                .and_then(|s| s.strip_prefix('('))
-                .and_then(|s| s.strip_suffix(')'))
-                .ok_or("expected a whole free molecule")?;
-            let mut states = vec![None; t.sites.len()];
-            let mut seen = vec![false; t.sites.len()];
-            for site in sites.split(',') {
-                let pat =
-                    crate::reaction::Pattern::parse(&format!("{}({site})", t.name), templates)?;
-                if std::mem::replace(&mut seen[pat.site], true) {
-                    return Err("repeated population site".into());
-                }
-                states[pat.site] = pat.state;
-            }
-            if !seen.iter().all(|&v| v) {
-                return Err("list each free site once in a body population rule".into());
-            }
+            let states = population_sites(body, templates, 0)?;
             // Delegate rate parsing and volume conversion to the existing
             // population compiler after resolving the site patterns.
             let point = format!("{}({})", t.name, t.sites[0].name);
@@ -1749,10 +1757,9 @@ impl Model {
             // without regrouping the declarations by molecule type.
             let mut population = Rules::default();
             for change in changes {
-                let kind = change
-                    .expression
-                    .strip_prefix("0->")
-                    .and_then(|body| body.split_once('('))
+                let kind = population_body(&change.expression)
+                    .filter(|&(birth, _)| birth)
+                    .and_then(|(_, body)| body.split_once('('))
                     .and_then(|(name, _)| (1..=2).find(|&k| templates[k].name == name))
                     .ok_or("expected a soluble whole-body source")?;
                 if population

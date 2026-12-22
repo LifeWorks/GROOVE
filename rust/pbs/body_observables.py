@@ -85,6 +85,29 @@ def prepare(d,tag,case,style):
             lines[target:target]=first+second if order=='after' else second
             if order=='middle':
                 lines[i:i]=first
+    pattern=os.getenv('BODY_PATTERN','standard')
+    if pattern!='standard':
+        assert pattern in ('reverse','rotate')
+        changed=0
+        for i,row in enumerate(lines):
+            line,sep,tail=row.partition('\n')
+            left,arrow,right=''.join(line.partition('#')[0].split()).partition('->')
+            if arrow and '0' in (left,right):
+                body=right if left=='0' else left
+                name,items=body[:-1].split('(')
+                sites=items.split(',')
+                assert body.endswith(')') and len(sites)>=3
+                if pattern=='reverse':
+                    sites.reverse()
+                    empty='0'
+                else:
+                    sites=sites[1:]+sites[:1]
+                    empty='NuLl' if left=='0' else 'NULL'
+                value=f"{name}({','.join(sites)})"
+                lhs,rhs=(empty,value) if left=='0' else (value,empty)
+                lines[i]=f'    {lhs} -> {rhs}'+sep+tail
+                changed+=1
+        assert changed==changes
     text='\n'.join(lines).replace('start parameters','start parameters\n    RNGwrite = 1')
     (d/'model.inp').write_text(text+'\n')
     return ['-c','coords'] if coords else []

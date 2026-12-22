@@ -175,3 +175,62 @@ fn source_position_changes_only_absolute_serial_reaction_numbers() {
         assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
     }
 }
+
+#[test]
+fn body_edits_resolve_named_sites_and_both_null_spellings() {
+    let tmp = line_edit_case(
+        "tests/fixtures/bulk_population",
+        "both_growth",
+        "../sample_inputs/gag_coat/solution/parms.inp",
+        &["gag.mol"],
+    );
+    let input = fs::read_to_string(tmp.input()).unwrap();
+    let ordered = "gag(homo,mem,rna,het1,het2)";
+    let from = format!("0 -> {ordered}");
+    let to = format!("{ordered} -> 0");
+    let edits = input
+        .replace(&from, "NULL -> gag(het2,het1,rna,mem,homo)")
+        .replace(&to, "gag(mem,rna,het2,homo,het1) -> NuLl");
+    assert!(edits.contains("NULL ->") && edits.contains("-> NuLl"));
+    let original = Model::load(tmp.input()).unwrap();
+    let old = tmp.0.join("original");
+    let new = tmp.0.join("permuted");
+    Simulation::new(&original, 123)
+        .unwrap()
+        .run_to_with_cpp(5, &old)
+        .unwrap();
+    fs::write(tmp.input(), &edits).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    Simulation::new(&model, 123)
+        .unwrap()
+        .run_to_with_cpp(5, &new)
+        .unwrap();
+    for file in [
+        "restart.dat",
+        "rng_state",
+        "final_coords.xyz",
+        "copy_numbers_time.dat",
+    ] {
+        assert!(
+            fs::read(old.join(file)).unwrap() == fs::read(new.join(file)).unwrap(),
+            "{file}"
+        );
+    }
+    assert!(Simulation::restore(&model, old.join("restart.rsdat")).is_err());
+    Simulation::import_cpp_with_rng(&model, old.join("restart.dat"), old.join("rng_state"))
+        .unwrap();
+    for invalid in [
+        "het2,het1,rna,mem,mem",
+        "het2,het1,rna,homo",
+        "het2,het1,rna,mem,x",
+        "het2,het1,rna,mem,homo!1",
+        "het2,het1,rna,mem,homo~U",
+    ] {
+        fs::write(
+            tmp.input(),
+            edits.replace("het2,het1,rna,mem,homo", invalid),
+        )
+        .unwrap();
+        assert!(Model::load(tmp.input()).is_err(), "{invalid}");
+    }
+}
