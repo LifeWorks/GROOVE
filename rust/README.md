@@ -449,6 +449,16 @@ This sample combines 45 declarations into six bound products and one shared obse
 
 Use `observeLabel` for reversible point pairs and site networks to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. With no labels the writer creates an empty file. The serial writer includes the zero-time row for one label and omits it for multiple labels. A segment starting later includes the current counts at its first sample. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
 
+On rigid bodies, a free or release-coupled state change with
+`observeLabel` adds one to the label on success. If a reversible bond
+uses that name too, the output includes the number of those bonds now
+present. The first declaration initializes the shared counter.
+A switch to the template's first state starts with the initial copy
+count when that switch declares the label first. The serial zero-time
+row for one label still prints zero. See [the two-site examples](reports/9fu/README.md).
+Native v44 stores the underlying rigid layout and cumulative switch
+counts. The serial bridge restores shared totals using the live bonds.
+
 For a free-point contact that changes one state, `observeLabel` starts
 at zero. Each accepted forward event adds one. The reverse direction
 of a single `<->` subtracts one, so an initial reverse event yields −1.

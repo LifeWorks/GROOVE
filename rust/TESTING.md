@@ -4989,3 +4989,22 @@ done
 python3 -B rust/reports/9ft/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ft rust/pbs/archive_checks.pbs
 ```
+
+### Rigid state observations
+
+For [9fu](reports/9fu/README.md) use a normal 316507 reference.
+The eight jobs vary declaration order, cut and target state.
+The archived tables also retain unobserved-switch controls.
+
+```bash
+rev=d916b61c41ce4f525a70ac55c4306a0f9e7e1374
+for early in 0 1; do
+    for step in 1 3; do
+        for first in 0 1; do
+            qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=assembly_observables,SWITCH_BEFORE_PAIR="$early",RELEASE_SPLIT="$step",SWITCH_TO_FIRST="$first" rust/pbs/site_switch.pbs
+        done
+    done
+done
+python3 -B rust/reports/9fu/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fu rust/pbs/archive_checks.pbs
+```

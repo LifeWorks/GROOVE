@@ -280,7 +280,9 @@ only reaction and reordered serial IDs (#217). [9fs](reports/9fs/README.md)
 checks 240 small-template transfers and 720 continuations (#218 and
 #219). [9ft](reports/9ft/README.md) covers 160 interleaved transfer
 and switch imports plus 96 free and catalytic comparisons (#220).
-Finish 9fp pure plane controls and verify counts for rigid switches.
+[9fu](reports/9fu/README.md) checks 768 observed rigid switches
+and 2,304 continuations. Finish 9fp pure plane controls and verify
+observables through rigid edits, serial restarts and worker changes.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
