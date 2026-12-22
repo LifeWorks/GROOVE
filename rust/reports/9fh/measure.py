@@ -40,9 +40,13 @@ def forward(mixed, r, old):
         z = x+y+b
         term = 1-sqrt(pi)*b*exp(z*z)*erfc(z)
         irr = -expm1(-4*x*y)+2*exp(-4*x*y)*term
-        norm = .5*(erf(y)+erf((a+2)/s))
         if mixed:
+            # Integrate the free radial density outside the capture
+            # sphere, including both the direct and reflected tails.
+            norm = 1-.5*(erfc(y)-erfc((a+2)/s))
             norm += exp(-y*y)*(-expm1(-8*a/s**2))*s/(2*sqrt(pi)*a)
+        else:
+            norm = .5*(erf(y)+erf((a+2)/s))
         free = -expm1(-4*a*r/s**2)*(1-prior)/norm
         scale = exp(-((r-a)/s)**2)/(4*pi**1.5*s*a*r)
         if not mixed or abs(irr-free)*scale >= 1e-10:
