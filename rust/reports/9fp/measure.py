@@ -45,6 +45,35 @@ def diagnostic(root,n):
     return job,result
 
 
+def timeouts(root):
+    workers=b.completed(root,318074,'f10c0272eb38c99e760ae2bb759486a76328a064')
+    yield ['job',*b.keys,'stop','limit','native','import','edits_sha256','final_sha256']
+    for n,m in zip(high,moderate):
+        job=b.completed(root,n,original,exit_code=1,reference=True,reason='subprocess.TimeoutExpired')
+        row,=b.read(root/f'{m}.bcm11'/'point_add.tsv')
+        k=key(row)
+        name='-'.join(k)
+        path=job/name
+        folder=workers/('flat-'+name)
+        command=(job/'job.log').read_text().splitlines()[-2]
+        assert 'timed out after 3599.' in command or 'timed out after 3600.' in command
+        stop='return' if k[0]=='history' else 'parent'
+        assert ("'-r', 'restart.dat'" in command)==(stop=='return')
+        for inp in ['model.inp','cd.inp','rates.inp','d.inp','c.inp','contact.txt']:
+            assert b.sha(path/inp)==b.sha(folder/inp)
+        edits=[b.sha(folder/f'edit{i}/restart.rsdat') for i in range(4)]
+        final=b.sha(folder/'direct/restart.rsdat')
+        assert len(set(edits))==4 and final==b.sha(folder/'staged/restart.rsdat')==b.sha(folder/'tail/restart.rsdat')
+        native=incoming='-'
+        if stop=='return':
+            assert edits==[b.sha(path/f'edit{i}/restart.rsdat') for i in range(4)]
+            assert all(b.sha(path/d/'restart.rsdat')==final for d in ('staged','rs','resume'))
+            for file in ['copy_numbers_time.dat','final_coords.xyz','rng_state']:
+                assert b.sha(path/'from_cpp'/file)==b.sha(path/'rs'/file)
+            native=incoming=1
+        yield [n,*k,stop,3600,native,incoming,hashlib.sha256(''.join(edits).encode()).hexdigest(),final]
+
+
 def tables(root):
     pair,peers=diagnostic(root,controls)
     comparisons=[['job',*b.keys,'files','all_sha256']]
@@ -72,7 +101,7 @@ def tables(root):
     table,=(pair/'survival').glob('rows_*.tsv')
     assert float.fromhex(table.stem.split('_')[3])==988.19/4
     return {'comparison':encode(comparisons),'moderate':encode(rows),'prefixes':encode(direct),
-            'rate_988':table.read_text()}
+            'timeouts':encode(timeouts(root)), 'rate_988':table.read_text()}
 
 
 if __name__=='__main__':
