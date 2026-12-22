@@ -47,6 +47,10 @@ for name in "${names[@]}"; do
     fi
     if [[ $name == 9ff && "+$stages+" != *+9fd+* ]]; then paths+=(rust/reports/9fd/{intervals.tsv,combined.sha256}); fi
     if [[ $name == 9fi && "+$stages+" != *+9fe+* ]]; then paths+=(rust/reports/9fe/check.py); fi
+    if [[ $name == 9fh ]]; then
+        if [[ "+$stages+" != *+9fg+* ]]; then paths+=(rust/reports/9fg/{measure.py,tracks.tsv} rust/pbs/domain_{fibers,rules,rotation}.py); fi
+        if [[ "+$stages+" != *+9fd+* ]]; then paths+=(rust/reports/9fd/{flat.tsv,combined.tsv,intervals.tsv}); fi
+    fi
     if [[ $name == 9fg ]]; then paths+=(rust/pbs/domain_{fibers,rules,rotation}.py); fi
     if [[ $name == 9fc ]]; then
         paths+=(rust/pbs/domain_planes.py)
