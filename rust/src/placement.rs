@@ -13,9 +13,16 @@ type Cells = HashMap<[i64; 3], BTreeSet<usize>>;
 
 impl Simulation<'_> {
     pub(crate) fn place_points(&mut self, rule: &PairRules, supplied: &[usize]) -> Result<()> {
-        self.place_ordered(supplied, rule.max_radius, None, |a, b| {
-            rule.lookup(a, b)
-                .is_some_and(|p| distance(a.center, b.center) < p.kernel.radius())
+        self.place_ordered(supplied, rule.max_radius, None, |a, b, fixed| {
+            rule.lookup(a, b).is_some_and(|p| {
+                let separation = distance(a.center, b.center);
+                if fixed {
+                    p.kernel.overlaps(separation)
+                } else {
+                    // Keep the serial relocation sequence for sampled points.
+                    separation < p.kernel.radius()
+                }
+            })
         })
     }
 
@@ -27,7 +34,7 @@ impl Simulation<'_> {
             &(0..old).collect::<Vec<_>>(),
             rule.max_radius,
             None,
-            |a, b| {
+            |a, b, _| {
                 (a.id >= first_new || b.id >= first_new)
                     && rule
                         .lookup(a, b)
@@ -54,7 +61,7 @@ impl Simulation<'_> {
         let range = |a: f64, b: f64| (a + b + 2.) as f32 as f64;
         let max = radii.iter().copied().fold(0., f64::max);
         let surface = self.sites.carrier.is_some().then_some(rule);
-        self.place_ordered(supplied, range(max, max), surface, |a, b| {
+        self.place_ordered(supplied, range(max, max), surface, |a, b, _| {
             if distance(a.center, b.center) >= range(radii[a.kind], radii[b.kind]) {
                 return false;
             }
@@ -162,7 +169,7 @@ impl Simulation<'_> {
         supplied: &[usize],
         radius: f64,
         surface: Option<&Assembly>,
-        overlaps: impl Fn(&Particle, &Particle) -> bool,
+        overlaps: impl Fn(&Particle, &Particle, bool) -> bool,
     ) -> Result<()> {
         let width = cell_width(radius);
         let mut cells = Cells::new();
@@ -221,7 +228,7 @@ impl Simulation<'_> {
                 pending.sort_unstable();
                 for &j in &pending {
                     let p = &self.particles[j];
-                    if i == j || !overlaps(&self.particles[i], p) {
+                    if i == j || !overlaps(&self.particles[i], p, fixed[i] && fixed[j]) {
                         continue;
                     }
                     if fixed[j] {

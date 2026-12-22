@@ -32,8 +32,7 @@ impl Simulation<'_> {
     fn slots(&self, a: Endpoint, b: Endpoint) -> (usize, usize) {
         (self.slot(a.particle), self.slot(b.particle))
     }
-    // Compatible free sites must stay at least sigma apart. Allow
-    // roundoff from translating a dimer many steps before it dissociates.
+    // Check compatible free sites after proposals and releases.
     fn conflicts(&self, removed: &[bool]) -> Result<Vec<(usize, usize)>> {
         let rule = self.model.rules.pair.as_ref().expect("pair model");
         let mut conflicts = Vec::new();
@@ -43,7 +42,7 @@ impl Simulation<'_> {
                 && !removed.get(j).copied().unwrap_or(false)
                 && rule
                     .lookup(&self.particles[i], &self.particles[j])
-                    .is_some_and(|r| c.distance < r.kernel.radius() * (1. - 1e-10))
+                    .is_some_and(|r| r.kernel.overlaps(c.distance))
                 && !self.complexes.linked(c.a.particle)
                 && !self.complexes.linked(c.b.particle)
             {
@@ -751,7 +750,7 @@ impl Simulation<'_> {
                             a != b
                                 && !occupied[b]
                                 && rules.lookup(p, q).is_some_and(|r| {
-                                    distance(p.center, q.center) < r.kernel.radius() * (1. - 1e-10)
+                                    r.kernel.overlaps(distance(p.center, q.center))
                                 })
                         })
                     });

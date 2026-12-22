@@ -315,7 +315,7 @@ impl Dynamics<'_> {
                 && self
                     .rules
                     .and_then(|r| r.get(origin.key(0), child))
-                    .is_some_and(|r| birth.radius < r.kernel.radius() * (1. - 1e-10))
+                    .is_some_and(|r| r.kernel.overlaps(birth.radius))
             {
                 failed = true;
                 break;

@@ -473,7 +473,7 @@ impl<'a> Dynamics<'a> {
                 let Some(rule) = rules.get(a.key(), b.key()) else {
                     continue;
                 };
-                if c.distance >= rule.kernel.radius() * (1. - 1e-10) {
+                if !rule.kernel.overlaps(c.distance) {
                     continue;
                 }
                 for x in [a, b] {

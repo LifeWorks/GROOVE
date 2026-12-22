@@ -405,3 +405,45 @@ fn serial_single_rule_export_at_zero_and_after_binding() {
         assert_eq!(other.links().count(), usize::from(step != 0));
     }
 }
+
+#[test]
+fn supplied_decimal_contact_is_invariant_under_translation() {
+    // A 1.2 by 1.6 triangle has a 2 nm hypotenuse. At z=-100 the
+    // subtraction of the decimal coordinates rounds it down by a few ulps.
+    let dir = case("ordinary");
+    dir.replace(
+        "R.mol",
+        "D       = [20.0,20.0,20.0]",
+        "D = [0.778,0.778,0]\nisLipid = true",
+    );
+    dir.replace(
+        "A.mol",
+        "D       = [20.0,20.0,20.0]",
+        "D = [1.331,1.331,1.331]",
+    );
+    let mut previous = "939.993,939.993,939.993".to_string();
+    for half in [20., 100.] {
+        let size = format!("200,200,{}", 2. * half);
+        dir.replace("short.inp", &previous, &size);
+        previous = size;
+        let model = Model::load(dir.input()).unwrap();
+        let file = dir.0.join("contact.txt");
+        for dx in [0.6, 0.599] {
+            let data = format!(
+                "ATOM      1 COM    A     1    {:8.3}{:8.3}{:8.3}\nATOM      2 COM    R     2    {:8.3}{:8.3}{:8.3}\n",
+                -dx, 0., 1.6-half, 0.6, 0., -half
+            );
+            fs::write(&file, data).unwrap();
+            let result = Simulation::with_coordinates(&model, 20001, &file);
+            if dx < 0.6 {
+                assert!(matches!(result, Err(e) if e.contains("overlapping free pair")));
+            } else {
+                let sim = result.unwrap();
+                assert_eq!(
+                    sim.particle_centers().map(|(_, p)| p).collect::<Vec<_>>(),
+                    [[-dx, 0., 1.6 - half], [0.6, 0., -half]]
+                );
+            }
+        }
+    }
+}

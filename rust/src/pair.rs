@@ -304,6 +304,13 @@ pub(crate) enum Kernel {
 }
 
 impl Kernel {
+    // Coordinate subtraction and repeated rigid translations can round
+    // exact contact down slightly. Use one threshold for supplied free
+    // pairs, released endpoints and subsequent point conflicts.
+    pub(crate) fn overlaps(&self, distance: f64) -> bool {
+        distance < self.radius() * (1. - 1e-10)
+    }
+
     pub fn cutoff(&self) -> f64 {
         match self {
             Self::Bulk(k) => k.cutoff(),
