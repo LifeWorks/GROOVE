@@ -1231,3 +1231,36 @@ fn mixed_release_reuses_the_reflected_spherical_component_center() {
     compare_serial(&original.snapshot(), &fresh.snapshot(), 4);
     compare_serial(&returned.snapshot(), &fresh.snapshot(), 4);
 }
+
+#[test]
+fn planar_recapture_keeps_the_printed_binding_site_after_three_cuts() {
+    let (tmp, _) = prepare(false);
+    let data = PathBuf::from("tests/fixtures/surface_add");
+    fs::copy(data.join("planar.inp"), tmp.input()).unwrap();
+    let model = prefix(&tmp, &[], false, true);
+    let mut sim = Simulation::with_coordinates(&model, 123, data.join("planar.txt")).unwrap();
+    for step in [1, 4, 7] {
+        let dir = tmp.0.join(step.to_string());
+        sim.run_to_with_cpp(step, &dir).unwrap();
+        assert!(sim.snapshot().starts_with("NERDSS-RS 41 "));
+        let mut native = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+        let mut serial =
+            Simulation::import_cpp_with_rng(&model, dir.join("restart.dat"), dir.join("rng_state"))
+                .unwrap();
+        for (label, run) in [("native", &mut native), ("serial", &mut serial)] {
+            let out = dir.join(label);
+            run.run_to(9, &out).unwrap();
+            // PBS 317691. B's tip is just below the decimal rounding boundary.
+            let text = fs::read_to_string(out.join("final_coords.xyz")).unwrap();
+            let tip = text
+                .lines()
+                .nth(7)
+                .unwrap()
+                .split_whitespace()
+                .collect::<Vec<_>>();
+            assert_eq!(tip, ["B", "-57.784412", "83.978514", "-374.002905"]);
+            let center = run.particle_centers().nth(1).unwrap().1;
+            assert!((center[1] - 83.97851450331416).abs() < 1e-11);
+        }
+    }
+}

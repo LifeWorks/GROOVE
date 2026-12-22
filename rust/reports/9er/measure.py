@@ -165,23 +165,24 @@ def controls(d,rows):
         yield [*row,version,*solo,*cross,meta["v10"]]
 
 
-def collect(root,job):
+def collect(root,job,revision=None):
+    with_controls = revision is not None or job==317670
     path = root/f"{job}.bcm11"
     log = (path/"job.log").read_text().splitlines()
-    assert log[0]=="Testing "+jobs[job]
+    assert log[0]=="Testing "+(revision or jobs[job])
     assert digest(path/"cpp")=="cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4"
     cases = table(path/"surface_cycles.tsv")
     assert len(cases)==48
     out = StringIO()
     writer = csv.writer(out,delimiter="\t",lineterminator="\n")
-    extra = " layout cpp_self self_error self_dummy compared compared_error compared_dummy old_final" if job==317670 else ""
+    extra = " layout cpp_self self_error self_dummy compared compared_error compared_dummy old_final" if with_controls else ""
     writer.writerow(("case step captures releases rebindings cpp_events xyz error dummy own own_error own_dummy incoming in_error in_dummy returned out_error out_dummy final"+extra).split())
     matches = 0
     for params,row in zip(product(("box","sphere"),("1","4"),("rapid","mixed","held"),("123","61","17","23")),cases):
         assert tuple(list(row.values())[:4])==params
         d = path/"-".join(params)
         try:
-            writer.writerows(controls(d,verify(d,row)) if job==317670 else verify(d,row))
+            writer.writerows(controls(d,verify(d,row)) if with_controls else verify(d,row))
         except AssertionError as e:
             raise AssertionError(d) from e
         matches += row["xyz"]=="-" and row["exact"]=="3"
