@@ -29,9 +29,9 @@ grep -F "Testing $rev from " "$root/$LONG_JOB/job.log"
 git archive "$driver" rust/pbs/history_compare.{py,pbs} rust/pbs/psf_compare.py |tar -xf - -C "$run/source"
 for tag in parent changed; do
     if [[ $tag == parent ]]; then
-        reference=7ef8b2ebf4a1737ba8eb37766e025ffac2661de2
+        reference=1f8ce4e5fe419baa69421bf1f1f5d998f1ec3546
     else
-        reference=25736ae06b01f06c2fbe96914653cb73cd8f030b
+        reference=3e958356a992cd8650f1a5c4f965477206dd070e
     fi
     echo "$tag $reference"
     mkdir "$run/source/$tag"

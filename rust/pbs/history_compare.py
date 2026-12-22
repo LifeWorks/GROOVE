@@ -1,4 +1,4 @@
-"""Isolate 200-step differences around #175 and independently read all four PSF segments."""
+"""Isolate 200-step differences around #172 and independently read all four PSF segments."""
 import csv
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
@@ -105,7 +105,7 @@ def compare(current, previous, out):
             return digest(d/folder/"restart.rsdat")
         old, new = [run(out/tag/"release/nerdss-rs", tag, "-s", seed, "--until", end)
                     for tag in ("parent", "changed")]
-        print(name, seed, "parent=old", old == before, "#175=current", new == after)
+        print(name, seed, "parent=old", old == before, "#172=current", new == after)
         direct = run(candidates[0], "direct", "-s", seed, "--until", "400")
         tails = [run(candidates[0], key, "-r", job/base/label/"restart.rsdat", "--until", "400")
                  for key, job in [("from_old", previous), ("from_new", current)]]
