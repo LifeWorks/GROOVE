@@ -69,6 +69,8 @@ all solver receipts are in place. The [9gu pre-launch controls](reports/9gu/READ
 freeze 265 outcomes and 376 table comparisons on b76d8dd. Preserve each
 nonzero exit even if the original difference is reproducible. Run
 the [full table check](TESTING.md#full-table-comparison) after collection.
+The [issue handoff](MAINTENANCE_RECOVERY.md#github-问题与验收范围) distinguishes
+unresolved evidence from version-specific corrections and deferred work.
 Keep the results of all three
 planar grids separate from the sampled integral tests and from #208.
 The [direct grid](reports/9hq/README.md) retains #229, #243 and

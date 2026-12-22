@@ -11,6 +11,8 @@ and [checker](check.py) to repeat them.
 | Two sources, 32 | 318427 | 318430 | 318433 |
 | Small and clustered anchors, 48 | 318435 | 318437 | 318439 |
 
+The table counts exclude the CSV header. Runs 318239–318241 exposed
+the earlier counting error in [#223](https://github.com/LifeWorks/GROOVE/issues/223).
 The initial coordinates for held, near-wall and other fixed arrangements
 come from the matching seed. The original fixtures used the same frame for
 different seeds. In the first common regression six drivers stopped there.

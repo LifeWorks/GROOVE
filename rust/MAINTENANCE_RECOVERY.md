@@ -102,8 +102,33 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 | 已完成任务及仍有差异的测试 | [9gs](reports/9gs/README.md) 已复核第二轮 P0–P11 与 #101。318947 通过 Git 独立复核，9hr 的 318937 复核 1,056/1,056。9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
 | 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 于 23:50:38 CST 启动，限制 4 小时。[9hq](reports/9hq/README.md) 保存部分结果，需在作业终态时再核对。新增 #243，另用 318930、318932–318934 独立比较未结合概率。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 03:37 CST 核对 `8ab46cb5a3990f2651e3a6478aeafaf8ea70c2df` 与远端同名分支一致。后续提交和最终远端结果在收尾时再次核对。 |
+| 远端分支是否已核对、备份时间 | 03:43 CST 核对 `d0b9ac7ddffe59ea5316c8df2ef0ee3d3c652a5b` 与远端同名分支一致。后续提交和最终远端结果在收尾时再次核对。 |
 | 维护后第一项任务及可直接重跑的命令 | 先核对交接表最后的求解器和回归版本。运行 `qstat -u fengs` 和 `head -n 55 rust/STATUS.md`，按最新恢复点复核未完成项。 |
+
+## GitHub 问题与验收范围
+
+2026-12-22 03:43 CST 使用 `gh issue list` 核对到 243 条开放记录。
+[交接清单](reports/9gu/issue-status.tsv)选出其中 46 条，含 GitHub 状态、
+更新时间、与本轮的关系、仓库内证据路径和链接。保留已修复行为在原始版本上的复现记录。
+这里只记录状态，不更改远端 Issue。
+
+| 类别 | 问题和恢复时的判据 |
+|---|---|
+| P7–P11 | [#101](https://github.com/LifeWorks/GROOVE/issues/101) 仍开放，五项均未勾选。按[验收清单](PLAN.md#issue-101-work-list)逐项核对，保持 P0–P6。P9 只确认所列点模型。 |
+| 分布式等效判定 | [#208](https://github.com/LifeWorks/GROOVE/issues/208) 原方案 [9fd](reports/9fd/README.md) 为 27/28。混合平面的 free_R 配对区间下端为 −0.084770368，界限为 −0.08。独立 [9ff](reports/9ff/README.md) 21/21 分开保留。 |
+| 旧程序缺少完整轨迹 | [#222](https://github.com/LifeWorks/GROOVE/issues/222) 的高频平面原版回传仍缺。#229、#243 的直接积分差异保留，[9hr 独立积分](reports/9hr/README.md) 1,056/1,056。#232 的球内选择移除缺少完整原版对照，使用 [9ha](reports/9ha/README.md) 的原生和 RX1 结果。 |
+| 相遇和几何 | [#80](https://github.com/LifeWorks/GROOVE/issues/80) 混合快速解离 15 个分叉、#87 隔室 3 例、#32 和 #187 的球面间距冲突保留。继续区分 #185 球面反射、#181 和 #183 表面成键、#214 窄盒。 |
+| 种群、计数与重启 | #105、#106、#126、#130、#131、#143、#164、#167、#179 和 #194 都保留原程序与诊断版各自的证据。#234 的重复速率表需明确写出阶段。 |
+| 已有修正及复验 | #172 的旧存档差异核对到第 400 步。#225、#226 为产物编号和调整顺序。#236、#237、#239 涉及隔室回读、解离位移和关闭创建后的导入。修复前判定与修复后证据分列。 |
+| 测试和报告 | #223、#224、#227、#228、#230、#231、#233、#235、#238、#240、#241、#242 由对应测试修正。#244 更正结果归属，复核每张表的实际作业。 |
+| 重写结束后 | [#98](https://github.com/LifeWorks/GROOVE/issues/98) 和 [#102](https://github.com/LifeWorks/GROOVE/issues/102) 均延期。 |
+
+更新状态时在仓库根目录执行以下只读命令。对新发现的缺陷先查重，再为每个新问题单独建单。
+
+```bash
+gh issue view 101 --repo LifeWorks/GROOVE --json state,title,body,updatedAt
+gh issue list --repo LifeWorks/GROOVE --state all --limit 500 --json number,state,title,url,updatedAt
+```
 
 ## 9cv 之后的进度索引
 
