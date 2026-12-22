@@ -31,6 +31,7 @@ echo "Input $HYBRID_JOB"
 (cd "$ref/cargo/release" && sha256sum --check --strict "$ref/binaries.sha256")
 (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
 git show "$driver:rust/pbs/hybrid_nodes.pbs" >"$run/hybrid_nodes.pbs"
+git show "$driver:rust/pbs/hybrid_placement.sh" >"$run/placement.sh"
 cd "$run"
 sort "${PBS_NODEFILE:?}" | uniq -c >allocation
 cat allocation
@@ -52,7 +53,8 @@ for name in resident births halo;do
         births) file="$ref/source/sample_inputs/VALIDATE_SUITE/create_destroy/create.inp";end=39 ;;
         halo) file="$ref/growth.inp";opts=(--serial-neighbors --local-contacts);end=200 ;;
     esac
-    "${launch[@]}" "$bin" -f "$file" "${opts[@]}" -r "$ref/$name/first4/restart.rsdat" --until "$end" --out "$run/$name"
+    "${launch[@]}" bash "$run/placement.sh" "$run/affinity-$name" "$bin" \
+        -f "$file" "${opts[@]}" -r "$ref/$name/first4/restart.rsdat" --until "$end" --out "$run/$name"
     diff -qr "$ref/$name/last" "$name"
     printf '%s\t2\t2\t%s\n' "$name" "$(sha256sum "$name/restart.rsdat"|cut -d' ' -f1)" >>results.tsv
 done
