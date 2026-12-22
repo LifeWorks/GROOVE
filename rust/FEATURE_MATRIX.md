@@ -34,7 +34,7 @@
 | M06 | 球面坐标、距离及传播 | 🟢 待扩大验证 | 5 | [sphere](src/sphere.rs)、[angles/rod](src/angles/rod.rs) | [passed.txt](reports/9cs/passed.txt) | 近极、倾斜捕获、球面成对输运和释放已通过。继续覆盖大型球面簇 |
 | M07 | 盒状边界与跨度检查 | 🟢 待扩大验证 | 13 | [rigid](src/rigid.rs)、[assembly](src/assembly.rs) | [passed.txt](reports/9cs/passed.txt) | 多壁往返、上下壁附近的刚体结合、不可行转动回退通过。9ek 混合位点的盒壁反射复核 6 例。继续覆盖大跨度刚体 |
 | M08 | 球面反射 | 🟢 待扩大验证 | 6 | [sphere](src/sphere.rs)、[assembly](src/assembly.rs) | [complexes.rs](tests/complexes.rs) | 旋转多点刚体和多直径反射通过，半径 1 时位移 ±4000.25 均复核。继续覆盖不规则多体 |
-| M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 两侧成键和整体反射、14 例穿越后再结合已验证，双侧竞争 24 组已核验，保留 #87 三例差异，32 组并发对照有 14 组同一步竞争结合与穿越。9ef 的两组各 32 例覆盖辅助状态重置和穿越后切换，后者使用 #167 诊断参考。9fr 支持单独穿越及调整反应顺序 #217，原版 128 条和 #167 诊断版 160 条轨迹通过 |
+| M09 | 隔室反射与跨膜反应 | 🟡 部分支持 | 9 | [compartment](src/compartment.rs) | [coupled.rs](tests/coupled.rs) | 两侧成键和整体反射、14 例穿越后再结合已验证，双侧竞争 24 组已核验，保留 #87 三例差异，32 组并发对照有 14 组同一步竞争结合与穿越。9ef 的两组各 32 例覆盖辅助状态重置和穿越后切换，后者使用 #167 诊断参考。9fr 支持单独穿越及调整反应顺序 #217，原版 128 条和 #167 诊断版 160 条轨迹通过。9fs 修复 #218、#219，5 种小型模板的 240 组和 720 次续跑通过 |
 | R01 | 沿纤维的一维相遇与扫掠 | 🟡 部分支持 | 5 | [pair/fiber](src/pair/fiber.rs)、[binding](src/binding.rs) | [fiber_tests.rs](src/pair/fiber_tests.rs) | 三类型竞争 72 组、交换 112 项通过，保留混合快速解离 15 组差异，独立平行纤维 48 组及 80 项交换通过，近邻独立纤维 48 组通过，跨纤维再结合对照 168 组含 8 条换轨轨迹 |
 | R02 | 三维反应概率与历史权重 | 🟢 待扩大验证 | 4 | [pair](src/pair.rs)、[binding](src/binding.rs) | [pair.rs](tests/pair.rs) | 跨方向历史恢复及不同扩散系数质心对照通过，跟踪极高速率下的尾部误差 |
 | R03 | 二维反应积分、表和重加权 | 🟢 待扩大验证 | 14 | [plane](src/plane.rs)、[pair](src/pair.rs) | [pair.rs](tests/pair.rs) | 检验极端扩散率和历史归一值 |

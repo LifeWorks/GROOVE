@@ -1806,6 +1806,12 @@ See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
 
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate the label, center, total number of bodies and pose.
 
+[Small templates](reports/9fs/README.md) can use a center or an arm for
+transfer. If an exterior entry attempt fails and the entire proposed
+monomer fits inside the sphere, Rust reflects using the closest rotated
+site or center. The serial file preserves the 0.0001 nm minimum template
+radius for point monomers.
+
 When a transfer changes the template, the spectator sites start in the
 first states of the destination type. A destination switch can run on
 the following step. The [transfer controls](reports/9ef/README.md)

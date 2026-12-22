@@ -4953,3 +4953,18 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fr rust/pbs/archive_che
 
 The archive commands validate the original job IDs. Compare a new run
 with the expected forward and transmission IDs in positions.tsv.
+
+### Small compartment templates
+
+Use stock C++ for the [9fs](reports/9fs/README.md) comparison. Repeat
+with 1bc0158d475414c45a79d07641ea541e7a82845d and
+8bb69b98ee6b8f3da48c3689ee916f9a0a3e9799 to reproduce the earlier
+53 and 5 failures. Compare transit.tsv with the matching archived file.
+The archive job reads the historical PBS directories.
+
+```bash
+rev=b2a26bd9b12befa162a98baa1639d3439ef3d680
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=compartment_transit rust/pbs/site_switch.pbs
+python3 -B rust/reports/9fs/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fs rust/pbs/archive_checks.pbs
+```
