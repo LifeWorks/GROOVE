@@ -254,8 +254,9 @@ selection (#206 and #207). Preserve the 27/28 statistical outcome.
 The mixed free R paired interval crosses the margin under
 [#208](https://github.com/LifeWorks/GROOVE/issues/208).
 [9fe](reports/9fe/README.md) verifies 304 dense and sparse run pairs.
-Next run the [independent diagnostic](reports/9ff/protocol.md) for #208.
-Keep it separate from 9fd. Then extend #101 to axial point models. Keep the point protocols fixed and register new ensembles
+The [independent diagnostic](reports/9ff/README.md) for #208 passed
+21/21 intervals with disjoint seeds. Keep the original 9fd decision.
+Next verify #101 on axial point models and transfer across tracks. Keep the point protocols fixed and register new ensembles
 before any sampling.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).

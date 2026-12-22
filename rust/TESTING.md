@@ -4750,3 +4750,19 @@ interval crosses the lower limit. Examine the final log and all 28
 rows in `intervals.tsv`. Preserve this failed decision under #208.
 The archive job rechecks the recorded decision and all raw particle
 measurements. Its own status describes reproduction of the evidence.
+
+### Free surface displacement diagnostic
+
+The [9ff study](reports/9ff/README.md) uses the 9fd mixed input and
+a different, fixed cohort. Leave the [original decision](reports/9fd/README.md)
+unchanged. Both analyses are required when evaluating #208.
+
+```bash
+qsub -q "$Q" -v REVISION=a88834bdd4f33490ac63ed714ca49ef720aa2202 rust/pbs/domain_lateral.pbs
+python3 -B rust/reports/9ff/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ff rust/pbs/archive_checks.pbs
+```
+
+The first job verifies the input digests and runs the new sample.
+The last job reads the original PBS files, decompresses the tracked
+measurements and repeats the 21 tests.

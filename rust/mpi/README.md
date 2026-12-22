@@ -362,7 +362,8 @@ The owner preserves the exact lower z coordinate and rounds only bound
 surface mobility. Rank output and changed-grid restarts use the existing
 [point formats](../reports/9fe/README.md). The [9fd comparison](../reports/9fd/README.md)
 passed 27 of 28 intervals. The mixed free R paired displacement
-comparison remains unresolved under #208.
+comparison remains unresolved under #208. A [separate 65,536-seed
+experiment](../reports/9ff/README.md) passed 21/21 intervals.
 
 Initialization uses the serial input and placement routines once on rank
 zero. The resulting groups are scattered. Each ordinary step evaluates
