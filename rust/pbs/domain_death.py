@@ -98,15 +98,20 @@ start reactions
         (folder/name).write_text(''.join(f'{v}\n' for v in values))
 
 
-def decode(folder,t,n,frame,allocated,expected):
+def decode(folder,t,n,frame,allocated,expected,rates=None):
     path=folder/f'restart-{t}'
     header=(path/'manifest').read_text().splitlines()[0].split()
-    assert header[0]=='NRDM4' and list(map(int,header[4:]))==[n,allocated,len(frame)]
+    version=5 if rates else 4
+    assert header[0]==f'NRDM{version}'
+    if rates:
+        assert list(map(int,header[1:]))==[rates[0],t,rates[1],n,rates[2],allocated,len(frame)]
+    else:
+        assert list(map(int,header[4:]))==[n,allocated,len(frame)]
     seen=set()
     total=negative=history=0
     for rank in range(n):
         data=(path/f'rank-{rank}.bin').read_bytes()
-        assert data[:5]==b'NRDS\x04'
+        assert data[:5]==b'NRDS'+bytes([version])
         offset=5
 
         def get(fmt):
@@ -114,7 +119,10 @@ def decode(folder,t,n,frame,allocated,expected):
             out=struct.unpack_from('<'+fmt,data,offset)
             offset+=struct.calcsize('<'+fmt)
             return out
-        _,step,_,team,owner,limit,live,cols,count=get('8Qq')
+        ident,step,seed,team,owner=get('5Q')
+        if rates:
+            assert (ident,seed,*get('Q'))==rates
+        limit,live,cols,count=get('3Qq')
         assert (step,team,owner,limit,live,cols)==(t,n,rank,allocated,len(frame),1)
         total+=count
         negative+=int(count<0)
@@ -138,7 +146,7 @@ def decode(folder,t,n,frame,allocated,expected):
     return negative,history
 
 
-def inspect(folder,reader,case,seed,layout,reference):
+def inspect(folder,reader,case,seed,layout,reference,*,edit=None,prefix=None):
     label,_,n,_,_,start,last,_=layout
     data,digest=frames(folder,reader,n,start,last)
     if reference is None:
@@ -146,14 +154,14 @@ def inspect(folder,reader,case,seed,layout,reference):
         reference=data
     for t,row in data.items():
         assert row==({} if case=='sparse' and t not in (start,last) and t%5 else reference[t])
-    limits=len(reference[0])
+    limits=8 if edit else len(reference[0])
     m=4 if case in dense else 1
     shared=case=='shared'
-    rules=config(case)
+    rules=edit or config(case)
     declared=Counter()
     cross=Counter()
     for rank in range(n):
-        with (folder/f'events-{rank}.tsv').open() as f:
+        with (folder/f'events-{rank}.tsv').open("r") as f:
             for row in csv.DictReader(f,delimiter='\t'):
                 assert int(row['allocated'])==limits and row['created_ids']=='-'
                 t=int(row['step'])
@@ -163,6 +171,8 @@ def inspect(folder,reader,case,seed,layout,reference):
     totals=Counter()
     totals['cross']=sum(cross.values())
     def merge(table):
+        if reader is None:
+            return (folder/("counts.dat" if table=="copy_numbers" else "observables.dat")).read_bytes()
         return subprocess.check_output([reader,'counts' if table=='copy_numbers' else 'observables',
                                         *(folder/f'DATA/{table}_time_{r}.dat' for r in range(n))])
     counts=merge('copy_numbers')
@@ -196,8 +206,9 @@ def inspect(folder,reader,case,seed,layout,reference):
             expected.append([stamp,str(sum(bonded)+delta)])
         elif t:
             expected.append([stamp,str(sum(bonded)),str(m+delta)])
-        if t==last or (t!=start and t%8==0):
-            negative,history=decode(folder,t,n,frame,limits,delta if shared else m+delta)
+        if t==last or (t!=start and (t%8==0 or prefix)):
+            negative,history=decode(folder,t,n,frame,limits,delta if shared else m+delta,
+                                    prefix(t) if prefix else None)
             totals.update(shards=n,negative=negative,history=history)
         if t==start:
             continue
@@ -243,10 +254,12 @@ def inspect(folder,reader,case,seed,layout,reference):
                     totals['unsampled']+=1
     assert not declared
     assert tables(obs.decode())==expected
-    changes=subprocess.check_output([reader,'changes','--ranks',str(n),folder])
+    changes=((folder/'changes.dat').read_bytes() if reader is None else
+             subprocess.check_output([reader,'changes','--ranks',str(n),folder]))
     assert changes.decode().splitlines()==events
-    for name,raw in [('changes.dat',changes),('counts.dat',counts),('observables.dat',obs)]:
-        (folder/name).write_bytes(raw)
+    if reader is not None:
+        for name,raw in [('changes.dat',changes),('counts.dat',counts),('observables.dat',obs)]:
+            (folder/name).write_bytes(raw)
     return [case,seed,label,n,start,last,*(totals[k] for k in keys),digest,sha(counts),sha(obs),sha(changes)],reference
 
 

@@ -29,6 +29,7 @@ case "${CONTACT:-0},${POPULATION:-0},${CONTINUATION:-0}" in
     0,0,1) suite=domain_rates ;;
     0,0,2) suite=domain_additions ;;
     0,0,3) suite=domain_catalytic ;;
+    0,0,4) suite=domain_removal_rates ;;
     *) echo "select one domain verification suite"; exit 1 ;;
 esac
 if [[ -n ${POINT_RATES:-} ]]; then
@@ -43,7 +44,7 @@ if [[ -n ${CONSTRAINT:-} ]]; then
     git archive "$driver" rust/pbs/domain_constraints.py |tar -xf - -C "$run/source"
 fi
 if [[ ${SPHERE:-0} == 1 ]]; then
-    [[ $suite == domain_population || $suite == domain_birth || $suite == domain_additions || $suite == domain_catalytic || -n ${POINT_RATES:-} ]]
+    [[ $suite == domain_population || $suite == domain_birth || $suite == domain_additions || $suite == domain_catalytic || $suite == domain_removal_rates || -n ${POINT_RATES:-} ]]
     export SPHERE
     echo "Spherical population $suite"
 fi
@@ -55,6 +56,9 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} 
 git archive "$driver" rust/pbs/domain_coupled.{pbs,py} rust/pbs/domain_states.py |tar -xf - -C "$run/source"
 if [[ $suite == domain_rates ]]; then
     git archive "$driver" rust/pbs/domain_contact.py |tar -xf - -C "$run/source"
+fi
+if [[ $suite == domain_removal_rates ]]; then
+    git archive "$driver" rust/pbs/domain_{death,catalytic}.py |tar -xf - -C "$run/source"
 fi
 if [[ $suite != domain_coupled ]]; then
     git archive "$driver" "rust/pbs/$suite.py" |tar -xf - -C "$run/source"
@@ -82,7 +86,7 @@ while read -r variant; do
             if [[ ${CONSTRAINT:-} == axial* && $variant == near_* ]]; then
                 opts+=(--independent-fibers)
             fi
-            if [[ ${POPULATION:-0} != 0 ]]; then opts+=(--profile-exchange); fi
+            if [[ ${POPULATION:-0} != 0 || $suite == domain_removal_rates ]]; then opts+=(--profile-exchange); fi
             if [[ $source == '-' ]]; then
                 opts+=(-s "$seed" -c "$run/input/$variant.txt")
             else
