@@ -4621,3 +4621,25 @@ qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CENTER_REFERENCE=1 rust/pbs/site_sw
 qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",SURFACE_REFERENCE=1,CENTER_REFERENCE=1 rust/pbs/site_switch.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9et rust/pbs/archive_checks.pbs
 ```
+
+## Limited surface capacity
+
+[9eu](reports/9eu/README.md) compares the first full or most occupied
+step and the next increase in the number of free sites. These jobs
+include native files and both directions of serial exchange. Select
+a queue with enough free CPUs before each submission. Repeat the three
+commands with REV=71a3423d2c5209123b0be45f2ef471a3076fba45 and rebuild
+BASE to compare the [reflection offset](reports/9ev/README.md).
+The two archive jobs use the original output directories.
+
+```bash
+python3 -B rust/reports/9eu/check.py
+python3 -B rust/reports/9ev/check.py
+REV=380463a10f2b5c5348cba0f0b8d756c056c31b1d
+BASE="REVISION=$REV,REFERENCE_JOB=316507.bcm11,SUITE=surface_capacity,CAPACITY_EXCHANGE=1"
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CAPACITY_GRID=small rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CAPACITY_GRID=turnover rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CAPACITY_GRID=placement rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eu rust/pbs/archive_checks.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ev rust/pbs/archive_checks.pbs
+```

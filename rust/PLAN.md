@@ -231,8 +231,10 @@ contact replay gives 29/32 across all directions, retaining #181 and #183.
 [9et](reports/9et/README.md) isolates #179 and #194 with 64 schedules
 and 192 edits. The original passes 46/64, keeping the loaded center
 passes 48/64, changing the release limit passes 62/64 and both together
-pass 64/64. Next check competition for the last available surface site,
-including initial placement, release and restart (#195–197).
+pass 64/64. [9eu](reports/9eu/README.md) covers placement, competition for
+the last available surface site, release and 314 restart cuts with
+four types of rod (#195–201). Next check the order of operations for
+reflection and single-rule surface models.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

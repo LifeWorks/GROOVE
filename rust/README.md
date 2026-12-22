@@ -853,6 +853,13 @@ reflection. v42 preserves these values. Supply the same comparison
 option and the complete original edit list on restart. Native files
 created before this change can still resume on their original path.
 
+When a [small surface](reports/9eu/README.md) is full at the start of
+a search, the serial rod scan skips carrier trials. If a different rod
+takes the last free site during that pass, the pending trials still draw
+their variates. The serial writer uses the rounded carrier mobility for
+the complex. The reader also accepts complete vectors written with the
+earlier template value.
+
 ## Cluster checks for rods on a shared implicit surface
 
 Set `clusterOverlapCheck = true` in the parameters block before loading
