@@ -109,8 +109,17 @@ def run(width, ordered, mode, seed, schedule):
     for label in ("middle", "cut"):
         invoke(label+"_native", updates, *native(label))
         assert expected == (d/(label+"_native")/"restart.rsdat").read_bytes()
+    # The original and final tables coincide in this schedule. Keep one
+    # negative control per grid with pending contacts at the cut (#234).
+    stage = ["--cpp-stage", "0"] if schedule=="released" else []
+    if stage and (width,ordered,mode,seed)==(3,0,"loss" if geometry=="box" else "birth",17):
+        cmd = [rust, "-f", "model.inp", "--serial-neighbors", "-a", "stop", "-a", "fast",
+               *serial("first"), "--out", "ambiguous"]
+        with (d/"ambiguous.log").open("w") as log:
+            assert subprocess.run(cmd,cwd=d,stdout=log,stderr=log,timeout=45).returncode != 0
+        assert "ambiguous rigid rate history" in (d/"ambiguous.log").read_text()
     for label in ("first", "middle", "cut"):
-        invoke(label+"_serial", updates, *serial(label))
+        invoke(label+"_serial", updates, *serial(label), *(stage if label=="first" else []))
         compare(label+"_serial", "full", start)
     invoke("later", updates, *native("cut"), until=5, export=True)
     invoke("resume", updates, *native("later"))
