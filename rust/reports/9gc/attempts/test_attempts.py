@@ -51,6 +51,21 @@ class Interruptions(TestCase):
             with self.subTest(field=field), patch.object(check, "read", change), self.assertRaises(AssertionError):
                 check.link_retries(jobs, receipts, issues)
 
+    def test_absent_results_cannot_be_substituted(self):
+        check.missing_output()
+        read = check.read
+
+        def change(path):
+            rows = read(path)
+            if path == check.root/"tables.tsv":
+                for row in rows:
+                    if row["job"] == "319302":
+                        row["job"] = "319217"
+            return rows
+
+        with patch.object(check, "read", change), self.assertRaises(AssertionError):
+            check.missing_output()
+
 
 if __name__ == "__main__":
     main()

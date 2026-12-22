@@ -37,7 +37,11 @@ def inputs(folder):
         assert re.fullmatch(r"\d+", job)
         ack, choices = receipts[job], decisions[job]
         assert all(run[k] == ack[k] for k in ("job", "test", "queue"))
-        assert ack["state"] == "F" and ack["exit"] != "0" and ack["ended"] != "-"
+        assert ack["state"] == "F" and ack["ended"] != "-"
+        if folder.name == "absent":
+            assert job == "319217" and ack["exit"] == "0"
+        else:
+            assert ack["exit"] != "0"
         assert candidate in run["variables"]
         assert len(choices) == 5 and {r["queue"] for r in choices} == queues
         for r in choices:
@@ -108,7 +112,7 @@ def archive_check(folder, jobs, receipts):
     return issues
 
 
-def link_retries(original, receipts, issues):
+def link_retries(original, receipts, issues, folder=here):
     jobs, accounts = original.copy(), receipts.copy()
     for subdir in ("", "hybrid", "threads", "chains"):
         more = indexed(read(root/subdir/"queue.tsv"))
@@ -118,7 +122,7 @@ def link_retries(original, receipts, issues):
         accounts.update(proof)
     assert len(jobs) == len(original) + 272
     seen, repeated = set(), set()
-    for record in read(here/"replacements.tsv"):
+    for record in read(folder/"replacements.tsv"):
         old, new = record["from_job"], record["to_job"]
         assert old in original and old not in seen and new not in repeated
         assert record["issue"] == issues[old] and int(new) > int(old)
@@ -131,7 +135,28 @@ def link_retries(original, receipts, issues):
         seen.add(old)
         repeated.add(new)
     assert seen == original.keys()
-    print(len(seen), "same-command replacements,", len(jobs), "PBS solver attempts in all")
+    print(folder.name, len(seen), "same-command replacements")
+
+
+def missing_output():
+    folder = root/"absent"
+    jobs, proof = inputs(folder)
+    assert list(jobs) == ["319217"]
+    link_retries(jobs, proof, {"319217": "248"}, folder)
+    first = (root/"archive/initial_collection.log.txt").read_text().splitlines()
+    assert "FileNotFoundError" in first[-2] and "319217.bcm11/job.log" in first[-2]
+    assert first[-1] == "exit=1"
+    receipts = indexed(read(root/"archive/receipts.tsv"))
+    assert receipts["319300"]["exit"] == "1" and receipts["319309"]["exit"] == "0"
+    assert indexed(read(root/"receipts.tsv"))["319302"]["exit"] == "0"
+    label = jobs["319217"]["test"]
+    assert label == "site_switch_rigid_sequence_shared"
+    result, = [r for r in read(root/"tables.tsv") if r["test"] == label]
+    expected, = [r for r in read(root.parent/"9gu/tables.tsv") if r["test"] == label]
+    assert result["file"] == expected["file"] == "rigid_sequence.tsv"
+    assert result["job"] == "319302" and result["lines"] == expected["lines"] == "49"
+    assert result["sha256"] == expected["comparison_sha256"]
+    print("319217 lacks a log, 319302 provides the expected 48 data rows")
 
 
 if __name__ == "__main__":
@@ -144,5 +169,6 @@ if __name__ == "__main__":
         archive_check(out, jobs, receipts)
     elif len(sys.argv) == 1:
         link_retries(jobs, receipts, archive_check(here, jobs, receipts))
+        missing_output()
     else:
         raise SystemExit("Use check.py or check.py --capture PBS_ROOT NEW_OUTPUT")

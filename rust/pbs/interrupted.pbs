@@ -21,6 +21,7 @@ python3 -V
 paths=(rust/reports/9gc/attempts rust/pbs/interrupted.pbs rust/reports/9ga/pack.py
        rust/tools/check_scheduling.py)
 if [[ ${VERIFY:-0} == 1 ]]; then
+    paths+=(rust/reports/9gc/{absent,archive,tables.tsv} rust/reports/9gu/tables.tsv)
     for d in rust/reports/9gc{,/hybrid,/threads,/chains}; do
         paths+=("$d/queue.tsv" "$d/receipts.tsv")
     done
