@@ -32,6 +32,37 @@ impl Model {
         }
     }
 
+    // C++ interleaves free switches and product rules in the forward
+    // array. Only reversible products advance the reverse array (#220).
+    pub(crate) fn serial_forward_product(&self, id: usize) -> usize {
+        let Some(a) = &self.assembly else {
+            return id;
+        };
+        id + self
+            .rules
+            .changes
+            .iter()
+            .filter(|s| s.line < a.products[id].line)
+            .count()
+    }
+
+    pub(crate) fn serial_forward_change(&self, id: usize) -> (usize, usize) {
+        let line = self.rules.changes[id].line;
+        let mut relative = id;
+        let mut reverse = 0;
+        for p in self
+            .assembly
+            .iter()
+            .flat_map(|a| &a.products)
+            .filter(|p| p.line < line)
+        {
+            relative += 1;
+            reverse += usize::from(!p.converts);
+        }
+        let transfer = usize::from(self.compartment.as_ref().is_some_and(|c| c.line < line));
+        (relative + reverse + 2 * transfer, relative)
+    }
+
     // C++ sorts the partner species IDs but keeps the product indices
     // in declaration order. The two arrays are not parallel mappings.
     pub(crate) fn serial_assembly_site_lists(
@@ -48,7 +79,7 @@ impl Model {
                     (p.kinds[k], p.sites[k], p.states[k].unwrap_or(0)) == (kind, site, state)
                 }) {
                     partners.push(self.assembly_species(p, side ^ 1));
-                    indices.push(id);
+                    indices.push(self.serial_forward_product(id));
                 }
             }
         }

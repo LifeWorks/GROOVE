@@ -640,11 +640,22 @@ impl crate::Model {
         let kind = source.kind;
         let template = &self.templates[kind];
         let site = &template.sites[source.site];
-        let conditions = self.serial_conditions(rel - self.serial_product_count(), base);
+        // The relative forward ID can include earlier binding rules.
+        // Resolve the unique switch in the unmerged list for its guards.
+        let change = if self.assembly.is_some() {
+            self.rules
+                .changes
+                .iter()
+                .position(|c| c.from == source)
+                .ok_or_else(|| io::Error::other("missing assembly switch"))?
+        } else {
+            rel
+        };
+        let conditions = self.serial_conditions(change, base);
         let base = template.serial_site_base(base, source.site);
         let from = source.state.expect("compiled state change");
         // One-way unimolecular change, no binding geometry or coupling.
-        let observation = self.serial_change_observable(rel);
+        let observation = self.serial_change_observable(change);
         let flag = u8::from(observation.is_some());
         let name = observation.unwrap_or("");
         writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n{flag} {name} oneStates")?;

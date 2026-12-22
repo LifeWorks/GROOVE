@@ -965,6 +965,16 @@ impl Model {
         }
     }
 
+    // Add files and rate replacements have their own line numbers. The
+    // merged declaration order is the one shared by all restart records.
+    fn merged_body_rows(rows: &[Reaction]) -> Vec<Reaction> {
+        let mut merged = rows.to_vec();
+        for (i, row) in merged.iter_mut().enumerate() {
+            row.line = i + 1;
+        }
+        merged
+    }
+
     fn updated_bulk_bodies(
         &self,
         rows: &[Reaction],
@@ -974,7 +984,7 @@ impl Model {
             Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
             None => self.size.iter().product(),
         };
-        let mut products = rows.to_vec();
+        let mut products = Self::merged_body_rows(rows);
         let mut labels = BTreeMap::new();
         let rules =
             Self::body_switches(&mut products, &self.templates, self.dt, volume, &mut labels)?;
@@ -1362,7 +1372,7 @@ impl Model {
             return Err("added reactions must involve a new type".into());
         }
         rows.extend(extra.reactions);
-        let mut products = rows.clone();
+        let mut products = Self::merged_body_rows(rows);
         let mut labels = BTreeMap::new();
         let rules = Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
         let assembly = compile(products, labels)?;

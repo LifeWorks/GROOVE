@@ -115,54 +115,52 @@ impl Rule<'_> {
             transfers + forward + bound + edits,
             first + bound
         );
-        // Absolute IDs alternate, although all forward records precede
-        // the reverse records in the file.
-        for back in [false, true] {
-            let mut product = first;
-            for (i, rule) in rules.iter().enumerate() {
-                if back && rule.converts {
-                    continue;
-                }
-                rule.write_record(
-                    model,
-                    &mut out,
-                    product,
-                    i,
-                    back,
-                    absolute(i + product - first),
-                );
-                product += usize::from(!rule.converts);
-            }
-            if !back && !changes.is_empty() {
-                let mut records = Vec::new();
-                for (j, change) in changes.iter().enumerate() {
-                    let label = model
-                        .assembly
-                        .iter()
-                        .flat_map(|a| &a.products)
-                        .find_map(|p| {
-                            let c = p.switch_on_release.as_ref()?;
-                            let i = c.side;
-                            (p.kinds[i] == change.from.kind
-                                && p.sites[i] == change.from.site
-                                && p.states[i] == change.from.state)
-                                .then_some(c.label.as_str())
-                        })
-                        .unwrap_or("nonspecified");
-                    model
-                        .cpp_state_change(
-                            &mut records,
-                            (absolute(n + bound + j), n + j, label),
-                            model.assembly_offset(change.from.kind),
-                            change.from,
-                            change.to,
-                            change.rate,
-                        )
-                        .expect("write state records");
-                }
-                out.push_str(std::str::from_utf8(&records).expect("text records"));
+        // Store forward records in declaration order. Reverse records
+        // and bound species keep their own dense product numbering.
+        let mut entries = vec![String::new(); forward];
+        let mut reverse = String::new();
+        let mut product = first;
+        for (i, rule) in rules.iter().enumerate() {
+            let rel = model.serial_forward_product(i);
+            let abs = absolute(rel + product - first);
+            rule.write_record(model, &mut entries[rel], product, (i, rel), false, abs);
+            if !rule.converts {
+                rule.write_record(model, &mut reverse, product, (i, rel), true, abs);
+                product += 1;
             }
         }
+        for (j, change) in changes.iter().enumerate() {
+            let label = model
+                .assembly
+                .iter()
+                .flat_map(|a| &a.products)
+                .find_map(|p| {
+                    let c = p.switch_on_release.as_ref()?;
+                    let i = c.side;
+                    (p.kinds[i] == change.from.kind
+                        && p.sites[i] == change.from.site
+                        && p.states[i] == change.from.state)
+                        .then_some(c.label.as_str())
+                })
+                .unwrap_or("nonspecified");
+            let (abs, rel) = model.serial_forward_change(j);
+            let mut records = Vec::new();
+            model
+                .cpp_state_change(
+                    &mut records,
+                    (abs, rel, label),
+                    model.assembly_offset(change.from.kind),
+                    change.from,
+                    change.to,
+                    change.rate,
+                )
+                .expect("write state records");
+            entries[rel] = String::from_utf8(records).expect("text records");
+        }
+        for entry in entries {
+            out.push_str(&entry);
+        }
+        out.push_str(&reverse);
         model.append_population_records(
             &mut out,
             if model.two_sources() {
@@ -201,7 +199,7 @@ impl Rule<'_> {
         model: &Model,
         out: &mut String,
         product: usize,
-        i: usize,
+        (index, i): (usize, usize),
         back: bool,
         absolute: usize,
     ) {
@@ -212,16 +210,15 @@ impl Rule<'_> {
             .assembly
             .as_ref()
             .and_then(|a| {
-                let p = &a.products[i];
+                let p = &a.products[index];
                 let c = p.switch_on_release.as_ref()?;
                 let s = c.side;
-                let rel = model.serial_site_change(p.kinds[s], p.sites[s], p.states[s]?)?;
-                Some(format!(
-                    "1 {} {rel} 0 {} {:.20e}",
-                    a.products.len() + rel,
-                    c.label,
-                    c.chance
-                ))
+                let switch = model.rules.changes.iter().position(|change| {
+                    (change.from.kind, change.from.site, change.from.state)
+                        == (p.kinds[s], p.sites[s], p.states[s])
+                })?;
+                let (abs, rel) = model.serial_forward_change(switch);
+                Some(format!("1 {abs} {rel} 0 {} {:.20e}", c.label, c.chance))
             })
             .unwrap_or_else(|| "0".into());
         let observed = u8::from(self.observable.is_some());

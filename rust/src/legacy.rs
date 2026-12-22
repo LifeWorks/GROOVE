@@ -240,7 +240,7 @@ impl Model {
                 .changes
                 .iter()
                 .position(|c| matches(c.from))
-                .map(|i| i + self.serial_product_count()),
+                .map(|i| self.serial_forward_change(i).1),
         }
     }
     pub(crate) fn serial_site_lists(

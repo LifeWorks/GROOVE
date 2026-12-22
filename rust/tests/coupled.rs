@@ -8157,6 +8157,65 @@ mod compartment {
     }
 
     #[test]
+    fn interleaved_switches_preserve_serial_forward_reverse_and_transfer_ids() {
+        let tmp = spectator_transfer("clat", -405.);
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let (head, rules) = text.split_once("start reactions").unwrap();
+        let (transfer, products) = rules
+            .split_once("### Clathrin reactions inside compartment ###")
+            .unwrap();
+        let split = products.find("    inr(cd3) + inr(cd3)").unwrap();
+        let left = &products[..split];
+        let right = &products[split..];
+        let td1 = "inr(td1~U) -> inr(td1~P)\n    rate = 1e10\n";
+        let td2 = "inr(td2~B) -> inr(td2~A)\n    rate = 1e10\n";
+        for (i, (a, b)) in [(td1, td2), (td2, td1)].into_iter().enumerate() {
+            fs::write(
+                tmp.input(),
+                format!("{head}start reactions\n{a}{left}{transfer}\n{b}{right}"),
+            )
+            .unwrap();
+            let m = Model::load(tmp.input()).unwrap();
+            let mut direct = Simulation::with_coordinates(&m, 832, tmp.0.join("coords")).unwrap();
+            let dir = tmp.0.join(format!("ordered-{i}"));
+            direct.run_to_with_cpp(2, &dir).unwrap();
+            let file = dir.join("restart.dat");
+            let raw = fs::read_to_string(&file).unwrap();
+            let (templates, body) = raw.split_once("#Reactions").unwrap();
+            assert!(templates.contains("\n1 0 -1\n"));
+            assert!(templates.contains("\n1 3 -1\n"));
+            for (abs, rel) in [(0, 0), (7, 3)] {
+                assert!(body.contains(&format!("\n{abs} {rel} nonspecified\n0 0 0 1\n")));
+            }
+            for abs in [5, 6] {
+                assert!(body.contains(&format!("\n{abs} 0\n7 0\n")));
+            }
+            for (rev, (abs, rel)) in [(1, 1), (3, 2), (8, 4), (10, 5), (12, 6), (14, 7), (16, 8)]
+                .into_iter()
+                .enumerate()
+            {
+                assert!(body.contains(&format!("\n{abs} {rel} nonspecified\n1 ")));
+                let start = format!("\n{} {rev}\n1 ", abs + 1);
+                let record = body.split_once(&start).unwrap().1;
+                assert_eq!(record.lines().nth(2).unwrap(), rel.to_string());
+            }
+            let mut resumed =
+                Simulation::import_cpp_with_rng(&m, &file, dir.join("rng_state")).unwrap();
+            for (s, name) in [(&mut direct, "full"), (&mut resumed, "resume")] {
+                s.run_to_with_cpp(6, dir.join(name)).unwrap();
+            }
+            for name in ["copy_numbers_time.dat", "rng_state", "final_coords.xyz"] {
+                assert_eq!(
+                    fs::read(dir.join("full").join(name)).unwrap(),
+                    fs::read(dir.join("resume").join(name)).unwrap()
+                );
+            }
+            fs::write(&file, raw.replace("8 4 nonspecified", "8 3 nonspecified")).unwrap();
+            assert!(Simulation::import_cpp(&m, &file, 1).is_err());
+        }
+    }
+
+    #[test]
     fn destination_switch_follows_both_transfer_directions_in_the_serial_order() {
         for (origin, destination, x, crossing) in
             [("clat", "inr", -405., 2), ("inr", "clat", -399., 1)]
