@@ -4,18 +4,33 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <string>
+#include <vector>
 
-int main() {
+int main(int argc, char **argv) {
+    const bool rates = argc == 2 && std::string(argv[1]) == "--rates";
+    if (!rates && argc != 1) return 2;
     gsl_set_error_handler_off();
     auto *w = gsl_integration_workspace_alloc(10000);
     std::cout << std::setprecision(17);
-    for (auto p : {IntegrandParams(2., 4., 100., 0.1),
-                   IntegrandParams(1., 1., 1., 1.),
-                   IntegrandParams(3., 2., 10., 0.02)}) {
+    std::vector<IntegrandParams> cases = {
+        {2., 4., 100., 0.1}, {1., 1., 1., 1.}, {3., 2., 10., 0.02}};
+    if (rates) {
+        cases = {{2., 4., 988.19 / 4, 0.1}, {2., 4., 250000., 0.1}, {2., 4., 2500000., 0.1}};
+    }
+    for (auto p : cases) {
         const double scale = std::sqrt(p.D * p.t);
-        for (int i : {0, 1, 10, 50, 100, 150, 250, 349}) {
+        std::vector<int> indices = {0, 1, 10, 50, 100, 150, 250, 349};
+        if (rates) {
+            // Moderate-rate outliers, surrounding radii, and negative tail.
+            indices = {0, 164, 165, 166, 209, 210, 211, 214, 215, 216, 274, 275,
+                       285, 286, 289, 290, 291, 337, 344, 351};
+            if (p.k == 250000.) indices = {0, 133, 134, 240, 241, 269, 351};
+            if (p.k == 2500000.) indices = {0, 22, 80, 122, 135, 240, 351};
+        }
+        for (int i : indices) {
             p.r0 = p.a + i * scale / 50;
-            std::cout << p.a << ' ' << i;
+            std::cout << (rates ? p.k : p.a) << ' ' << i;
             gsl_function f = {pir_function, &p};
             for (int steps : {256, 512, 1024}) {
                 double dr = (p.r0 - p.a + 14 * scale) / steps;

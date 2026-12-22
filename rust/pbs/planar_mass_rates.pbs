@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N groove-mass
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+g++ -dumpversion
+ref="$root/${SOURCE_JOB:-316507.bcm11}/reference"
+(cd "$ref/obj/reactions" && echo '29825806aaa18b2f358ac41119e4b9a3fddffc82b126856b17206e6efcc6cdf0  pir_function.o' |sha256sum -c -)
+git archive "$rev" rust/pbs/{planar_mass.cpp,planar_mass_rates.pbs} rust/tests/fixtures/plane/mass.txt |tar -xf - -C "$run/source"
+cd "$run/source"
+sha256sum rust/pbs/{planar_mass.cpp,planar_mass_rates.pbs} rust/tests/fixtures/plane/mass.txt >"$run/manifest.sha256"
+g++ -std=c++11 -O0 -I"$ref/include" $(gsl-config --cflags) rust/pbs/planar_mass.cpp \
+    "$ref/obj/reactions/pir_function.o" $(gsl-config --libs) -o "$run/planar"
+"$run/planar" >"$run/original.txt"
+cmp rust/tests/fixtures/plane/mass.txt "$run/original.txt"
+"$run/planar" --rates >"$run/rates.txt"
+test "$(wc -l <"$run/rates.txt")" = 34
+sha256sum --check --quiet "$run/manifest.sha256"
+sha256sum "$run/original.txt" "$run/rates.txt"
