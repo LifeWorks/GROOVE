@@ -82,7 +82,7 @@ rust/PLAN.md、rust/FEATURE_MATRIX.md 和相关的 rust/TESTING.md 章节。
 
 ## 停机前交接表
 
-以下为 12 月 21 日的阶段记录，尚未执行最终收尾。停机时更新此表。核对最终文档提交请执行下列命令。第一行和第二行输出的完整哈希应一致，第三行列出最后一次修改求解器的提交。
+以下为 12 月 22 日的阶段记录，尚未执行最终收尾。停机时更新此表。核对最终文档提交请执行下列命令。第一行和第二行输出的完整哈希应一致，第三行列出最后一次修改求解器的提交。
 
 ```bash
 git rev-parse HEAD
@@ -92,9 +92,9 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-22 02:46 CST，`rust-rewrite`，`59ecc369003abc0f2a907ec321ad5c788426f3d7` 通过 [9hn](reports/9hn/README.md)、[9ho](reports/9ho/README.md)、[9hp](reports/9hp/README.md)。318927 离线重放通过。此前 [9hm](reports/9hm/README.md) 的 #241、#242 已修正。24b198b 通过 [9hk](reports/9hk/README.md)、[9hl](reports/9hl/README.md) 点粒子变速。318890 已仅用 Git 归档重放。[9hi 单向变速](reports/9hi/README.md)及 [9hj 并行对照](reports/9hj/README.md)完成。#237、#239、#240 修复，旧版判定保留。 |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-22 03:24 CST，`rust-rewrite`，05504b5 增加平面网格测试导出。上次功能改动 `59ecc369003abc0f2a907ec321ad5c788426f3d7` 通过 [9hn](reports/9hn/README.md)、[9ho](reports/9ho/README.md)、[9hp](reports/9hp/README.md)。318927 离线重放通过。此前 [9hm](reports/9hm/README.md) 的 #241、#242 已修正。24b198b 通过 [9hk](reports/9hk/README.md)、[9hl](reports/9hl/README.md) 点粒子变速。318890 已仅用 Git 归档重放。[9hi 单向变速](reports/9hi/README.md)及 [9hj 并行对照](reports/9hj/README.md)完成。#237、#239、#240 修复，旧版判定保留。 |
 | 最近一次同版回归的提交及报告 | [9gb](reports/9gb/README.md) 在 `e3ef77584b45738c9e1bd97c50298064e72bfbf0` 取得全部 242 个终态，318875 核验 [833 份证据](reports/9gb/raw.zip)，[状态](STATUS.md#9gb-维护前第二轮同版回归)。[9ga](reports/9ga/README.md) 已取得 217 个终态，`f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，[实际参数](reports/9ga/queue.tsv) 和[状态](STATUS.md#9ga-维护前首轮同版回归)。此前为 [9cv](reports/9cv/README.md) |
-| 已完成任务及仍有差异的测试 | 9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
+| 已完成任务及仍有差异的测试 | [9gs](reports/9gs/README.md) 已复核第二轮 P0–P11 与 #101。318947 通过 Git 独立复核，9hr 的 318937 复核 1,056/1,056。9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
 | 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 于 23:50:38 CST 启动，限制 4 小时。[9hq](reports/9hq/README.md) 保存部分结果，需在作业终态时再核对。新增 #243，另用 318930、318932–318934 独立比较未结合概率。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
 | 远端分支是否已核对、备份时间 | 02:56 CST 核对 `0493d59f95b20e5d2d9f86b8b8824c174c894b97` 与远端同名分支一致。后续提交和最终远端结果在收尾时再次核对。 |
@@ -102,11 +102,15 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 ## 9cv 之后的进度索引
 
+[9gs](reports/9gs/README.md) 复核第二轮的 P0–P11。先查[功能矩阵](FEATURE_MATRIX.md)
+和[各阶段的实际作业号](PRIORITIES.tsv)，再按[复核命令](TESTING.md#priority-evidence)
+检查最近一次完整复核。只需 Git 的核验不依赖原 PBS 输出目录。
+
 最新的 [9hq 直接积分](reports/9hq/README.md)和独立质量积分使用不同判据，
 [复验步骤](TESTING.md#complete-planar-grids)包含作业参数。上次功能改动为 59ecc36，
 随后 05504b5 仅新增测试时导出平面网格。
 [最终同版清单](reports/9ga/controls/final_plan.tsv)列出 265 个主作业和依赖，
-[专项对照](reports/9ga/controls/final.tsv)预先固定 57 张表，另跑三个线程作业。
+[专项对照](reports/9ga/controls/final.tsv)预先固定 57 张表，另跑三个线程作业、一次连续重启、三次混合布局和两次归档复核。
 检查完整性用 `python3 -B rust/reports/9ga/candidate.py`。
 查阅 [9hi](reports/9hi/README.md)、[9hj](reports/9hj/README.md)、[9hk](reports/9hk/README.md)、
 [9hl](reports/9hl/README.md)、[9hm](reports/9hm/README.md)、[9hn](reports/9hn/README.md)、

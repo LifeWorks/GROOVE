@@ -5,6 +5,9 @@
 [242 个主作业](queue.tsv)在 02:04 CST 前后全部完成，
 [PBS 终态](receipts.tsv)中 maggard 143 个，capybara 99 个，228 个退出 0，14 个退出 1。
 另有[三个线程作业](threads/receipts.tsv)和三个归档作业。
+[9gs](../9gs/README.md)补充了 318938 的[连续重启](chains/chain.tsv)、
+318942、318945、318946 的[固定四核及双节点运行](hybrid/receipts.tsv)和
+318939、318940 的[统计重放](review/receipts.tsv)。318947 对上述结果做联合复核。
 318867 在 126971c 汇总[每个作业的判定](outcomes.tsv)和[352 张原始表](tables.tsv)，
 318873 将表、日志和来源清单共 833 份存入[压缩包](raw.zip)，去重后 593 份。
 318875 从 9e12aa0 独立读回并核对文件。参见[离线复验](../../TESTING.md#offline-overnight-evidence)。

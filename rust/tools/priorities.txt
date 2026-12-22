@@ -1,0 +1,13 @@
+# priority | title | verdict | representative jobs | evidence in the round | scope | remaining limits
+P0|串行和兼容性|保留差异|serial_ci functional suite secondary continuation downstream history_compare_join|core.tsv|主输入 23/23，次级 66/68 可运行。四个种子的 92 条打包续跑等同直跑，368 个输出段已复核。旧版分叉另有十个对照断点。|两个输入仍受阻。保留 #80、#167、#179、#181、#183、#194、#222 和额外标记限制。历史摘要差别见 #172。
+P1|可选 Rayon 构建|范围内通过|serial_offline package thread_package|packages.sha256|空 Cargo 缓存离线构建和续跑。解包后用锁定依赖重建串行、Rayon、MPI 与混合程序，四种输出一致。|串行根工作区不依赖注册表。可选包的重建需归档依赖及对应工具链。
+P2|共享搜索、距离和运动|范围内通过|serial_ci candidates rayon space|baseline.tsv|穷举核对网格，含稀疏点、等距和截断值。逆序分块核对随机数和存档，36 组确定性候选与原对照一致。|重试、反应选择、小规模直接搜索保留串行顺序。新搜索路径须先核对顺序。
+P3|跨线程数重现|范围内通过|rayon thread_build threads thread_results thread_chain|chains/chain.tsv|25 个模型各跑 1、2、4 线程。两模型在 1 到 64 线程间做 14 次重启，再按升序、降序连续保存，48 段中 32 段换执行方式。|全宽度只覆盖增长与大规模自由运动，另有空块、稀疏网格、距离相等和拒绝重试专项。
+P4|单节点扩展性|已实测|thread_build threads thread_results|threads/results.tsv|65,536 个粒子，串行和七种线程数各五个计时块。核对时间、加速比、效率、资源峰值和输出摘要。|仅测独立运动和搜索。结果随节点和调度变化，不外推到整条反应轨迹。
+P5|分区归属与迁移|部分支持|candidates contests edits wire_migration legacy_peer shards|traffic.tsv|保留确定性候选、跨区裁决、动态迁移、旧消息互通、空归属区和改进程数的重启对照。|确定性执行仍有全局协调。旧进程消息只覆盖已验证布局，实时归属仍需扩大。
+P6|每进程使用 Rayon|范围内通过|hybrid hybrid_nodes hybrid_scale domain_scale|hybrid/summary.tsv|固定四核对照 1×4、2×2、4×1，21 个重启及 7 次回到纯 MPI。双节点每进程两线程，3 个跨节点续跑。|分开报告含启动与输出的耗时和 P11 步内计时。扩展模型时继续验证进程绑定及每节点核数。
+P7|稀疏邻居交换|范围内通过|neighbors serial_offline candidates rayon|idle.tsv|测试传输与 Open MPI 共用接口。1、2、4 进程的六种模式共 42 轮，含单向、空发送和空参与者。检查来源顺序及错误处理。|消息接口稀疏，底层沿用集体路由。另计长度交换和等待时间。
+P8|三维空间分解|范围内通过|space neighbors|baseline.tsv|1–16 进程共 93 条进程帧、15 张全局快照、65 个唯一接触。穿面、棱、角，长复合体旋转及多区移动后清除旧副本。|几何对照使用预定变换。随机运动及真实反应分别由 P9、P11 覆盖。
+P9|分布式反应决策|限定模型通过|domains domain_rules domain_pair_states domain_states domain_coupled domain_contact_dynamic|baseline.tsv|四个种子的 16 条连续运行，12 条多进程路径均发生跨区成键、同一复合体迁移和解离。逐帧核对双方记录、邻域、归属和守恒。|局部提案及投票已覆盖点模型。一般多位点刚体图、任意规则组合仍需扩展，确定性模式另行处理。
+P10|通信、负载与分区输出|范围内通过|shards neighbors domain_output domain_output_sparse domain_output_combined|exchange.tsv|395 个进程步、105 条集体通信汇总、79 对文件。512 个粒子由单区重新分成 128、128、127、129。检查迁移后续跑、空分区和重建。|初始化和重启另有全局步骤。负载均衡按边际直方图切分，轴间强相关仍可能偏斜。
+P11|科学验证及扩展性|有一项未通过|domain_physics domain_scale domain_competition domain_contact domain_contact_dynamic domain_rotation domain_planes domain_lateral domain_fiber domain_sphere capture verify|review/ensembles.tsv|9 份预定方案、11 张输入表，在三种布局下逐行复核。原始判据 185/186，另有两节点强、弱扩展各 18 次。|平面组 27/28。#208 的混合平面 free_R 仍超限。独立 21/21 保留单独结论。扩展计时限于自由扩散与迁移。

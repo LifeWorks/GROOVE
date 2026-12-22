@@ -57,8 +57,15 @@ Use the corrected checks for #241 and #242. Preserve the original
 limits on serial exchange and species additions. Freeze the final
 candidate at 04:00 CST. Verify the [265 main job definitions](reports/9ga/controls/final_plan.tsv)
 and [57 targeted comparisons](reports/9ga/controls/final.tsv) before
-launch. Add the three thread jobs. Keep the results of all three
+launch. Add the three thread jobs, the chained thread restart, the
+three equal-budget hybrid jobs and both statistical replays.
+See the [9gs review](reports/9gs/README.md), [P0–P11 job index](PRIORITIES.tsv)
+and [reproduction steps](TESTING.md#priority-evidence).
+Keep the results of all three
 planar grids separate from the sampled integral tests and from #208.
+The [direct grid](reports/9hq/README.md) retains #229, #243 and
+incomplete original data for #222. The [independent integral](reports/9hr/README.md)
+passed at all 1,056 radii. PBS 318937 repeated this check from the original jobs.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged
@@ -166,10 +173,17 @@ alongside exact deterministic regressions on the same revision.
 ### Issue 101 work list
 
 The [GitHub checklist](https://github.com/LifeWorks/GROOVE/issues/101)
-tracks five required stages in order. Review the evidence below against
-each criterion above before marking a stage complete. All five have local
-results on `13921dc` from [9cv](reports/9cv/README.md). The issue was open
-and its five boxes were unchecked at the 2026-12-21 review.
+tracks five required stages in order. It was open with all five boxes
+unchecked on 2026-12-22. Review the [current P0–P11 results](FEATURE_MATRIX.md#p0p11-验收)
+and [stage-to-job mapping](PRIORITIES.tsv) before marking any stage complete.
+The [second-round audit](reports/9gs/README.md) repeats the P7 transport,
+P8 ownership and P9 trajectory checks on e3ef775 and verifies P10 costs,
+restarts and redistribution. P9 is limited to the stated models. P11
+reproduces 185/186 original intervals and keeps #208 open. Recheck
+these scopes on the final candidate with all P0–P6 controls.
+
+The following table retains the earlier [9cv](reports/9cv/README.md)
+results on `13921dc` for comparison.
 
 | Stage | Evidence on the common revision | What to retain or finish |
 | --- | --- | --- |
@@ -179,7 +193,7 @@ and its five boxes were unchecked at the 2026-12-21 review.
 | [P10 communication and I/O](reports/9cv/EXCHANGE.md) | 317018 covers four continuations after migration, empty partitions, and load redistribution from 512 on one rank to 128, 128, 127, 129. | Keep 395 rank steps, 105 collective summaries and 79 matched file pairs as [timing controls](TESTING.md#exchange-timing-controls). |
 | [P11 validation](reports/9cl/protocol.md) | 317028 repeats 4,096 seeds on three layouts with seven passing intervals. 317027 covers [scaling](reports/9cv/scaling.tsv) and [placement](reports/9cv/affinity.tsv). 317022 and 317032 cover functional and thread controls. | Preserve the ten-step scope and count the same seeds only once. Pre-register any new scientific case before sampling. |
 
-**Next engineering task.** Retain the [same-revision checks](TESTING.md#candidate-13921dc)
+**Earlier engineering work.** Retain the [same-revision checks](TESTING.md#candidate-13921dc)
 for the supported point models. O04 [GUI reactions](reports/9cw/README.md)
 now covers 17 direct runs with native splits and 83 deterministic MPI
 segments. [Contact changes](reports/9cx/README.md) add 144 native splits

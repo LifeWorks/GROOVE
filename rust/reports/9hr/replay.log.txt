@@ -1,0 +1,8 @@
+Testing e9d67be1e8c2dda63b7a1eca0887d42e187bd595
+n048
+Python 3.9.25
+Checking 9hr
+k=247.0475 352 refined radii. Max change 1.0278244921835267e-09, max error and index (4.495182004404796e-12, '1')
+k=250000 352 refined radii. Max change 1.0168197395188372e-09, max error and index (5.170697203737973e-12, '91')
+k=2500000 352 refined radii. Max change 1.016739026304947e-09, max error and index (1.125365356458019e-10, '98')
+exit=0

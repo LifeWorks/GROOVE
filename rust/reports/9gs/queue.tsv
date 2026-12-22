@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+318947	crosscheck	maggard	rust/pbs/priority_checks.pbs	REVISION=4bc819fd154f26bf81dc725367f0455d62bd7095,STAGE=9gb

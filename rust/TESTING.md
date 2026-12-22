@@ -5502,3 +5502,90 @@ The [57 controls](reports/9ga/controls/final.tsv) retain all columns and
 corrected compartment displacement. The earlier [31 controls](reports/9ga/controls/extended.tsv)
 preserve the original difference. Keep the [1–64 thread check](#pinned-thread-sweep)
 on the same revision and retain its three receipts separately.
+
+### Priority evidence
+
+The [P0–P11 review](reports/9gs/README.md) records the second round. The
+[current index](PRIORITIES.tsv) maps each priority to the actual solver
+and driver, PBS ID, queue, exit code, source manifest and result. Run
+these lightweight checks in the full Git checkout, from its root.
+
+```bash
+python3 -B rust/tools/test_priority_evidence.py
+python3 -B rust/tools/feature_matrix.py --check
+python3 -B rust/reports/9gs/hybrid.py 9gb
+```
+
+To update the two [feature](tools/features.txt) and [priority](tools/priorities.txt)
+lists, review the original decisions first. Set `ROUND` in
+[feature_matrix.py](tools/feature_matrix.py) to the reviewed round only
+when all inputs have been recorded. Run the generator without `--check`
+and review both TSV files and the Markdown diff. The index checks the
+common solver, parent IDs for all supplemental jobs, the nine protocols
+and the original interval decisions. It deliberately retains the failed
+planar interval. A change in verdict requires reviewing the evidence and
+updating the stated result.
+
+**P3.** The [restart chain](reports/9gb/chains/queue.tsv) needs the
+successful Rayon and 64-thread jobs from the same round. Each of the
+two models uses one serial baseline and two independent chains changing
+the worker count eight times per chain, with serial at the end.
+Each output becomes the next input. The final native state must also
+match the uninterrupted serial run. Recheck the queue before submitting
+each of the following jobs. For new runs replace the two parent IDs with
+the corresponding new ones and use the solver and driver from the frozen
+candidate.
+
+```bash
+rev=e3ef77584b45738c9e1bd97c50298064e72bfbf0
+driver=55adcd8e7c96df9fe6f899b5dc79b099333e1951
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",RAYON_JOB=318623.bcm11,THREAD_JOB=318848.bcm11 rust/pbs/thread_chain.pbs
+```
+
+**P6.** Use the same solver throughout the
+[three hybrid jobs](reports/9gb/hybrid/queue.tsv). For a new round
+set both driver variables to that candidate. The two children reuse
+the parent's executables, serial controls and checkpoints. Wait for
+exit 0 from the parent, substituting its current job ID for the
+historical one below. Request one host for the four-core timings and
+two distinct hosts for the cross-node restart. Compare the actual
+per-rank CPU sets recorded by the launch wrapper.
+
+```bash
+rev=e3ef77584b45738c9e1bd97c50298064e72bfbf0
+parent=3d540910db095eb44c1f049e04281e61fe3da4e6
+child=d47b2eac5981b82b5b9601d20624213f00472ecb
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$parent" rust/pbs/hybrid.pbs
+```
+
+```bash
+base=318942.bcm11
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$child",HYBRID_JOB="$base" rust/pbs/hybrid_nodes.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$child",HYBRID_JOB="$base" rust/pbs/hybrid_scale.pbs
+```
+
+For new evidence, write `hybrid/queue.tsv` and the matched terminal
+`hybrid/receipts.tsv` in the format above. Then use
+`python3 -B rust/reports/9gs/hybrid.py 9gc --capture target/pbs` once
+to import the output. Omit `--capture` to review saved results.
+
+**P7–P11.** Run the full replay through PBS. The command below repeats
+318947 with Git data alone, including the P6 checks. The revision is
+the archive commit. It includes the original solver ID in the recorded
+job variables and the archived build log. For a new round change
+`STAGE` and use a commit containing the raw archive, thread and hybrid
+evidence, and both nodes' processor and allocation records.
+
+```bash
+archive=4bc819fd154f26bf81dc725367f0455d62bd7095
+qsub -q "$Q" -v REVISION="$archive",STAGE=9gb rust/pbs/priority_checks.pbs
+```
+
+For the first replay of a new round set `CAPTURE=1` as an additional
+PBS variable to compare the scaling job's original hardware and log
+with the archive. Save the resulting `ensembles.tsv` in the round's
+`review` directory and commit it. Repeat with that commit and without
+`CAPTURE` to verify the record independently. Record both IDs and
+logs as in [9gb](reports/9gb/review/queue.tsv). The interval comparison
+uses the same draws across layouts. It preserves the original 27/28
+and the independent 21/21 result.

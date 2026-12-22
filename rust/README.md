@@ -1,9 +1,10 @@
 # Native NERDSS in Rust
 
-The [13921dc regression](reports/9cv/README.md) covers serial, Rayon,
-deterministic MPI and hybrid execution. Start with the [feature matrix](FEATURE_MATRIX.md)
-and [checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
-known differences. The [execution plan](PLAN.md#current-execution-order)
+Start with the [feature matrix](FEATURE_MATRIX.md) and
+[checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
+known differences. The [P0–P11 index](PRIORITIES.tsv) links tests to the
+actual solver and PBS jobs. See the [review](reports/9gs/README.md)
+for the limits of the 64-worker, hybrid and distributed comparisons. The [execution plan](PLAN.md#current-execution-order)
 keeps the serial build dependency-free. The [Rayon adapter](rayon/README.md)
 uses a private pool. The [hybrid runner](hybrid/README.md) combines the
 same pool with Open MPI 4. Use PBS for all parallel runs and measurements.
