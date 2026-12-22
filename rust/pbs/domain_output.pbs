@@ -28,7 +28,17 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair |
     tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/domain_output.{pbs,py} |tar -xf - -C "$run/source"
+export POINTS=${POINTS:-bulk}
+scripts=(rust/pbs/domain_output.{pbs,py})
+case $POINTS in
+    bulk) ;;
+    rotation|flat|combined)
+        scripts+=(rust/pbs/domain_{rules,rotation,planes}.py)
+        echo "Points $POINTS"
+        ;;
+    *) exit 2 ;;
+esac
+git archive "$driver" "${scripts[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for crate in mpi hybrid;do
@@ -48,6 +58,7 @@ for mode in "${modes[@]}"; do
             if [[ $mode == sparse ]]; then parent="$run/sparse/$variant/$seed"; fi
             input="$run/input/$mode-$variant.inp"
             coords="$base/distributed_many.txt"
+            if [[ $POINTS == flat || $POINTS == combined ]]; then coords="$base/distributed_$POINTS.txt"; fi
             if [[ $variant == canceled ]]; then coords="$run/input/canceled.txt"; fi
             while read -r label grid ranks threads source start end rebalance; do
                 echo "$variant $seed $label $grid $ranks $threads $source $start $end $rebalance"

@@ -11,8 +11,12 @@ from domain_rules import inputs, layouts, seeds, table, variants, word, write_ma
 
 def prepare(root, fixtures, mode):
     inputs(root, fixtures)
+    configure_points(root/'input', mode)
+
+
+def configure_points(dest, mode):
     for kind, mass, dr in [('A', 1, 0.8), ('R', 3, 0.1 if mode == 'both' else 0.)]:
-        path = root/'input'/f'{kind}.mol'
+        path = dest/f'{kind}.mol'
         old = 'Dr      = [0.0,0.0,0.0]'
         text = path.read_text()
         assert text.count(old) == 1

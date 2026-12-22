@@ -17,6 +17,11 @@ metrics = 'free retried bind release dimer cross transfer cycle wall empty resto
 def prepare(root, fixtures, mode):
     inputs(root, fixtures)
     dest = root/'input'
+    configure_points(dest, mode)
+    write_cases(dest, fixtures, mode)
+
+
+def configure_points(dest, mode):
     for kind, d in zip('AR', diffusion):
         path = dest/f'{kind}.mol'
         s = path.read_text()
@@ -27,6 +32,9 @@ def prepare(root, fixtures, mode):
         old = 'D       = [20.0,20.0,20.0]'
         assert s.count(old) == 1
         path.write_text(s.replace(old, item))
+
+
+def write_cases(dest, fixtures, mode):
     text = (fixtures/f'distributed_{mode}.inp').read_text()
     head, rest = text.split('start reactions\n')
     if mode == 'flat':

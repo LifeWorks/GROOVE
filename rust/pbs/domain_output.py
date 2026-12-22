@@ -21,7 +21,11 @@ sparse = os.getenv('SPARSE', '0') == '1'
 save_groups = os.getenv('SNAPSHOTS', '0') == '1'
 explicit = {'shared', 'mixed', 'canceled'}
 event_log = sparse or save_groups or os.getenv('EVENT_LOG', '0') == '1'
-if event_log:
+points = os.getenv('POINTS', 'bulk')
+assert points in ('bulk', 'rotation', 'flat', 'combined')
+if points == 'combined':
+    variants = {'none': (), 'shared': ('different',), 'free': ()}
+elif event_log and points == 'bulk':
     variants['canceled'] = ()
 seeds = (17, 832)
 layouts = (
@@ -47,17 +51,26 @@ def prepare(root, base):
     folder.mkdir()
     for name in ('A.mol', 'R.mol'):
         shutil.copy(base/name, folder)
-    text = (base/'distributed_many.inp').read_text()
+    if points == 'rotation':
+        from domain_rotation import configure_points
+        configure_points(folder, 'both')
+    if points in ('flat', 'combined'):
+        from domain_planes import configure_points
+        configure_points(folder, points)
+        text = (base/f'distributed_{points}.inp').read_text()
+    else:
+        text = (base/'distributed_many.inp').read_text()
     text = text.replace('timeWrite = 1', 'timeWrite = 3\n    pdbWrite = 5')
     if event_log:
         text = text.replace('timeWrite = 3', 'timeWrite = 3\n    assocDissocWrite = true')
+    if 'canceled' in variants:
         coords = (base/'distributed_many.txt').read_text()
         shifted = coords.replace('   1.900   3.500   0.000', '  -8.000  15.000   9.000')
         assert shifted != coords
         (folder/'canceled.txt').write_text(shifted)
     head, body = text.split('start reactions\n')
     rules = body.split('end reactions')[0].strip('\n').split('\n\n')
-    assert len(rules) == 3
+    assert len(rules) == (1 if points == 'combined' else 3)
     for name, labels in variants.items():
         entries = [rule+'\n    observeLabel = '+label for rule, label in zip(rules, labels)]
         lines = [] if name == 'free' else entries or rules
@@ -94,6 +107,8 @@ def owned(folder, ranks, first, last):
             poses = frames[int(row['step'])][rank]
             i = int(row['id'])
             assert i not in poses and int(row['kind']) == i//4
+            if points == 'flat' or (points == 'combined' and i >= 4):
+                assert float(row['z']) == -20.
             poses[i] = row
         for e in events:
             poses = frames[int(e['step'])][rank]
@@ -122,6 +137,9 @@ def expected(poses, variant):
             j = int(p['partner'])
             counts[2+i//4+j//4] += 1
             hist[kind+'AR'[j//4]] += 1
+    if points == 'combined' and variant != 'free':
+        assert counts[2] == counts[4] == 0
+        counts = [*counts[:2], counts[3]]
     labels = Counter()
     for label, count in zip(variants[variant], counts[2:]):
         labels[label] += count
@@ -179,7 +197,8 @@ def check_tables(data, poses, variant, enabled=True):
     samples = [(t, expected(frame, variant)) for t, frame in poses.items()]
     labels = sorted(set(variants[variant]))
     if enabled:
-        columns = ['A(a)', 'R(r)'] + ([] if variant == 'free' else products)
+        names = products[1:2] if points == 'combined' else products
+        columns = ['A(a)', 'R(r)'] + ([] if variant == 'free' else names)
         counts(data['copy_numbers'], columns, [(t, row[0]) for t, row in samples])
         histogram(data['histogram_complexes'], [(t, row[1]) for t, row in samples])
     if labels:
