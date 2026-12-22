@@ -2,10 +2,14 @@
 import csv
 from hashlib import sha256
 from itertools import product
+import os
 import shutil
 import subprocess
 from conditional_join import prepare, widths, extra, templates
 from site_switch import cpp, rust, root
+
+labels_mode = os.getenv("RIGID_LABELS","")
+assert labels_mode in ("","distinct","shared","overlap")
 
 
 def inputs(d, boundary, case, copies, mode):
@@ -27,7 +31,12 @@ def inputs(d, boundary, case, copies, mode):
         expr = f"A(a2) + {kind}(b2,x~P,y~P) <-> A(a2!1).{kind}(b2!1,x~P,y~P)"
         on,change = ("100","1e10") if kind=="D" else ("1e7","1e6")
         clause = f"    {expr}\n    onRate3Dka = {on}\n    offRatekb = 0\n{geom}    loopCoopFactor = 1.0\n"
+        if labels_mode=="overlap":
+            clause += "    observeLabel = activity\n"
         clause += f"    {kind}(x~U) -> {kind}(x~P)\n    rate = {change}\n"
+        if labels_mode:
+            label=kind if labels_mode=="distinct" else "activity"
+            clause += f"    observeLabel = {label}\n"
         (d/kind).write_text(f"start molecules\n    {kind} : {copies}(x~U,y~P)\nend molecules\nstart reactions\n{clause}end reactions\n")
         if kind=="D":
             rate("ad",expr,"1e7","1e8")
@@ -78,6 +87,25 @@ def suffix(want,actual,width,first,cpp_resume=False):
         assert (want/name).read_bytes()[:4996]==(actual/name).read_bytes()[:4996],actual
     if not cpp_resume and len(rows)==length:
         assert (want/"transition_matrix_time.dat").read_bytes()==(out/"transition_matrix_time.dat").read_bytes(),actual
+    if labels_mode:
+        def read(path):
+            with (path/"observables_time.dat").open() as f:
+                return list(csv.reader(f))
+        obs=read(want)
+        assert obs[0]==(["Time (s)","D","E"] if labels_mode=="distinct" else ["Time (s)","activity"])
+        assert len(obs)==len(rows)+1
+        for row,sample in zip(rows,obs[1:]):
+            state=dict(zip(labels[1:],map(int,row)))
+            values=[state[f"{name}(x~P)"] for name in "DE"]
+            bonds=sum(map(int,row[-2:])) if labels_mode=="overlap" else 0
+            expected=values if labels_mode=="distinct" else [sum(values)+bonds]
+            assert list(map(int,sample[1:]))==expected,(want,expected,sample)
+        other=read(out)
+        if cpp_resume:
+            expected=obs[-(length-1):]
+            assert other==expected or other==expected+[expected[-1]],(actual,expected,other)
+        else:
+            assert other==[obs[0],*obs[-length:]],actual
 
 
 def run(boundary,case,copies,seed,mode):
