@@ -31,7 +31,7 @@ case "${CONTACT:-0},${POPULATION:-0},${CONTINUATION:-0}" in
     *) echo "select one domain verification suite"; exit 1 ;;
 esac
 if [[ ${SPHERE:-0} == 1 ]]; then
-    [[ $suite == domain_population || $suite == domain_birth ]]
+    [[ $suite == domain_population || $suite == domain_birth || $suite == domain_additions ]]
     export SPHERE
     echo "Spherical population $suite"
 fi

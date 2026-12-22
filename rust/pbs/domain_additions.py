@@ -2,6 +2,7 @@
 from collections import Counter
 import csv
 import math
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -10,6 +11,7 @@ import sys
 from domain_coupled import frames
 from domain_states import clock, sha, stream, tables
 
+sphere=os.getenv("SPHERE", "0")=="1"
 cases=('plain','contact','disabled','dynamic')
 seeds=(1,17,832,5)
 prefix='rate+add+change'
@@ -93,6 +95,8 @@ start molecules
 end molecules
 start reactions
 '''
+        if sphere:
+            text=text.replace('WaterBox=[12,12,12]','isSphere=true\nsphereR=6')
         if case=='dynamic':
             text+=old(1e7,0,1)+'''B(x!*).D(x!*) -> B(x!*).D(x!*) + F(x)
 rate=1e10
@@ -170,7 +174,12 @@ def place(frame,limit,case,seed,t,batch,stats):
     while pending:
         for i in pending:
             k,s,rng=plans[i]
-            positions[i]=k,s,tuple(12*next(rng)-6 for _ in range(3)),None
+            while True:
+                point=tuple(12*next(rng)-6 for _ in range(3))
+                if not sphere or math.hypot(*point)<=6:
+                    break
+                stats['wall_retry' if i in positions else 'wall_first']+=1
+            positions[i]=k,s,point,None
         pending=set()
         for i,p in sorted(positions.items()):
             hits=set()
@@ -301,6 +310,8 @@ def expected(frame,table,order):
 
 
 keys='added retries prior bound simultaneous births deaths switches bonds breaks shards history new_peer sourced old_rates'.split()
+if sphere:
+    keys+=['wall_first','wall_retry']
 
 
 def inspect(root,reader,case,seed,layout,traces,ids):
@@ -333,6 +344,8 @@ def inspect(root,reader,case,seed,layout,traces,ids):
     log=[]
     assert len(rows)==len(data)+1
     for t,frame in data.items():
+        if sphere:
+            assert all(math.hypot(*p[2])<=6+1e-12 for p in frame.values()),(case,seed,name,t)
         if t>start:
             old=data[t-1]
             log.extend(changes(t,old,frame,table,order,stats))
@@ -380,6 +393,9 @@ def check(root,reader):
         writer.writerow(['variant','seed','case','ranks','first','last',*keys,
                          'frames_sha256','counts_sha256','observations_sha256','changes_sha256'])
         writer.writerows(rows)
+    if sphere:
+        for key in ('prior','bound','simultaneous','wall_first','wall_retry'):
+            assert sum(row[6+keys.index(key)] for row in rows)>0,key
 
 
 if __name__=='__main__':
