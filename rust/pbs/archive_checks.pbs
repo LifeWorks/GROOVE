@@ -45,6 +45,7 @@ for name in "${names[@]}"; do
         paths+=(rust/pbs/{surface_workers,mpi_output}.py)
         if [[ "+$stages+" != *+9es+* ]]; then paths+=(rust/reports/9es/{planar,contacts}.tsv); fi
     fi
+    if [[ $name == 9fa ]]; then paths+=(rust/pbs/domain_{rules,rotation}.py rust/reports/9dj/rules.tsv); fi
     if [[ $name == 9da ]]; then paths+=(rust/tests/fixtures/long_anchor/replayed); fi
 done
 if [[ "+$stages+" =~ \+9e[orstux]\+ ]]; then paths+=(rust/tests/fixtures/surface_add); fi
