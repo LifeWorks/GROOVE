@@ -158,7 +158,14 @@ impl Surface {
         let base = SurfaceKernel3D::new(d, dt, radius, on)?;
         let shift = base.reflection_offset();
         let rot = half * half * (1. - (4. * rod.dr[2] * dt).sqrt().cos()) / (3. * dt);
-        let kernel = SurfaceKernel3D::new(d + rot, dt, radius, on)?;
+        // The candidate list is built with the rounded carrier complex.
+        // The macroscopic conversion and reflection above use the template.
+        let search = if rod.sites.len() == 2 {
+            rod.d[0] + 2. * rod::carrier_diffusion(surface)[0] / 3. + rot
+        } else {
+            d + rot
+        };
+        let kernel = SurfaceKernel3D::new(search, dt, radius, on)?;
         let sphere = spherical.then_some(crate::sphere::Sphere {
             radius: size[0] * 0.5,
             site: x.site,
@@ -224,7 +231,7 @@ impl Surface {
             surface_length,
             area,
             radius,
-            limit: radius + 3. * (6. * (d + rot) * dt).sqrt(),
+            limit: radius + 3. * (6. * search * dt).sqrt(),
             floor,
             height,
             mass_share: surface.mass / (surface.mass + rod.mass),
