@@ -1195,3 +1195,43 @@ fn surface_contact_carries_its_old_kernel_across_an_edit_and_addition() {
         }
     }
 }
+
+#[test]
+fn mixed_release_reuses_the_reflected_spherical_component_center() {
+    let (tmp, _) = prepare(true);
+    let data = PathBuf::from("tests/fixtures/surface_add");
+    fs::copy(data.join("mixed.inp"), tmp.input()).unwrap();
+    let model = prefix(&tmp, &[], false, true);
+    let mut fresh = Simulation::with_coordinates(&model, 123, data.join("mixed.txt")).unwrap();
+    let mut original = Simulation::import_cpp_with_rng(
+        &model,
+        data.join("mixed3.bin"),
+        data.join("mixed3-mt.bin"),
+    )
+    .unwrap();
+    let out = tmp.0.join("three");
+    fresh.run_to_with_cpp(3, &out).unwrap();
+    assert!(fresh.snapshot().starts_with("NERDSS-RS 42 "));
+    let mut native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+    let mut returned =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    for run in [&mut fresh, &mut original, &mut native, &mut returned] {
+        // C is released on step 7 and captured again on step 9. A new
+        // center computed from the molecule loses the last bit on step 3.
+        advance(run, 9);
+        let actual = run.particle_centers().nth(2).unwrap().1;
+        let expected = [-58.227708473814715, -38.66894106412038, 0.5082826743258068];
+        assert!(
+            actual
+                .iter()
+                .zip(expected)
+                .all(|(x, y)| (x - y).abs() < 1e-10),
+            "{actual:?}"
+        );
+        advance(run, 10);
+    }
+    assert_eq!(native.snapshot(), fresh.snapshot());
+    compare_serial(&original.snapshot(), &fresh.snapshot(), 4);
+    compare_serial(&returned.snapshot(), &fresh.snapshot(), 4);
+}

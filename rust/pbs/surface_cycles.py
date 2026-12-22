@@ -110,6 +110,16 @@ def check(shape,copies,profile,seed):
     first = delta(expected,stock)
     stats = balance(full,expected,copies)
     details = []
+    controls = []
+    baseline = os.getenv("CYCLE_SOURCE")
+    if baseline:
+        previous = root.parent/baseline
+        assert (previous/"job.log").read_text().splitlines()[0]=="Testing 2bed265a820952981144312d6c0f4ec3ce87f330"
+        previous = previous/d.name
+        for name in ("model.inp","start.txt",*[k+".mol" for k in kinds+"M"]):
+            assert (previous/name).read_bytes()==(d/name).read_bytes()
+        reference = stream(previous/"full",capacity,copies,0,10)
+
     for at in (1,4,7):
         prefix = f"step{at}"
         cut = solve(prefix,start,at)
@@ -133,6 +143,27 @@ def check(shape,copies,profile,seed):
         run(back,"cpp",[cpp,"-r","restart.dat","-s",str(seed)])
         outgoing = delta(expected,stream(back,capacity,copies,at,10,True))
         details.append((at,self_read[1],*incoming,*outgoing))
+        if baseline:
+            v10 = solve(prefix+"-v10",["-r",previous/prefix/"restart.rsdat"])
+            saved = (previous/"full/restart.rsdat").read_bytes()
+            assert saved.startswith(b"NERDSS-RS 10 ") and (v10/"restart.rsdat").read_bytes()==saved
+            assert delta(reference,stream(v10,capacity,copies,at,10))==["-"]*3
+            assert events(previous/prefix)+events(v10)==events(previous/"full")
+            control = d/(prefix+"-control")
+            control.mkdir()
+            shutil.copy(d/f"RESTARTS/restart{at}.dat",control/"restart.dat")
+            shutil.copy(d/f"RESTARTS/rng_state{at}",control/"rng_state")
+            run(control,"cpp",[cpp,"-r","restart.dat","-s",str(seed)])
+            rerun = stream(control,capacity,copies,at,10,True)
+            change = delta(stock,rerun)
+            assert change[::2]==["-","-"]
+            against = delta(rerun,stream(back,capacity,copies,at,10,True))
+            controls.append([at,sha256(saved).hexdigest(),change[1],*against])
+    if baseline:
+        with (d/"control.tsv").open("w") as f:
+            w = csv.writer(f,delimiter="\t",lineterminator="\n")
+            w.writerow("step v10 cpp_self count xyz rng".split())
+            w.writerows(controls)
     with (d/"exchange.tsv").open("w") as f:
         w = csv.writer(f,delimiter="\t",lineterminator="\n")
         w.writerow("step own_xyz incoming xyz rng outgoing returned mt".split())
