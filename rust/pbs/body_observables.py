@@ -68,6 +68,23 @@ def prepare(d,tag,case,style):
                 lines[i]+='\n    observeLabel = '+names[changes]
             changes+=1
     assert changes==(1 if tag=='birth' else 2)
+    order=os.getenv('DUAL_ORDER','standard')
+    if order!='standard':
+        assert tag=='dual' and order in ('reverse','middle','after')
+        i,j=[k for k,line in enumerate(lines) if ''.join(line.split()).startswith('0->')]
+        if order=='reverse':
+            lines[i:i+2],lines[j:j+2]=lines[j:j+2],lines[i:i+2]
+        else:
+            # Move complete rows with their rate and label. Keep the source
+            # input order on either side of the reversible reaction block.
+            second=lines[j:j+2]
+            del lines[j:j+2]
+            first=lines[i:i+2]
+            del lines[i:i+2]
+            target=next(k for k,line in enumerate(lines) if line.strip().lower()=='end reactions')
+            lines[target:target]=first+second if order=='after' else second
+            if order=='middle':
+                lines[i:i]=first
     text='\n'.join(lines).replace('start parameters','start parameters\n    RNGwrite = 1')
     (d/'model.inp').write_text(text+'\n')
     return ['-c','coords'] if coords else []

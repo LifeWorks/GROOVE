@@ -1735,8 +1735,24 @@ impl Model {
             if changes.len() != 2 {
                 return Err("expected one source per soluble type".into());
             }
+            // The order of the source declarations controls Poisson draws
+            // and serial reaction IDs. Resolve the template by product name
+            // without regrouping the declarations by molecule type.
             let mut population = Rules::default();
-            for (kind, change) in (1..=2).zip(changes) {
+            for change in changes {
+                let kind = change
+                    .expression
+                    .strip_prefix("0->")
+                    .and_then(|body| body.split_once('('))
+                    .and_then(|(name, _)| (1..=2).find(|&k| templates[k].name == name))
+                    .ok_or("expected a soluble whole-body source")?;
+                if population
+                    .sources
+                    .iter()
+                    .any(|(pattern, _)| pattern.kind == kind)
+                {
+                    return Err("expected one source per soluble type".into());
+                }
                 let rules = body_population(vec![change], &templates, kind, dt, volume, false)?;
                 if rules.sources.len() != 1 {
                     return Err("expected one source per soluble type".into());

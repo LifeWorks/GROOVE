@@ -1024,6 +1024,66 @@ fn initial_count_group_separators_are_not_empty_counts() {
 }
 
 #[test]
+fn reversed_rigid_sources_keep_the_active_body_across_both_formats() {
+    let dir = Temp::new();
+    let inputs = Path::new("../sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution");
+    let rename = |s: String| s.replace("gag", "B").replace("pol", "D");
+    for (old, new) in [("IL", "IL"), ("gag", "B"), ("pol", "D")] {
+        let definition = fs::read_to_string(inputs.join(format!("{old}.mol"))).unwrap();
+        fs::write(dir.0.join(format!("{new}.mol")), rename(definition)).unwrap();
+    }
+    let base = rename(fs::read_to_string(inputs.join("parm.inp")).unwrap());
+    let (header, rules) = base.split_once("start reactions").unwrap();
+    let (_, pairs) = rules.split_once("### B+IL").unwrap();
+    let source =
+        |kind: &str, rate: &str| format!("0 -> {kind}(mem,hom,hx1,hx2,ref)\nonRate3Dka = {rate}\n");
+    let load = |a: &str, b: &str| {
+        fs::write(
+            dir.input(),
+            format!("{header}start reactions\n{a}{b}{pairs}"),
+        )
+        .unwrap();
+        Model::load(dir.input())
+    };
+    assert!(load(&source("D", "1"), &source("D", "0")).is_err());
+    for (active, first, second) in [(2, "0.32", "0"), (1, "0", "0.32")] {
+        let model = load(&source("D", first), &source("B", second)).unwrap();
+        let mut run = Simulation::new(&model, 123).unwrap();
+        let out = dir.0.join(format!("active{active}"));
+        run.run_to_with_cpp(5, &out).unwrap();
+        assert!(run.population() > 2);
+        let kinds = |sim: &Simulation<'_>| {
+            sim.snapshot()
+                .lines()
+                .skip(3)
+                .take(sim.population())
+                .map(|row| {
+                    row.split_whitespace()
+                        .nth(1)
+                        .unwrap()
+                        .parse::<usize>()
+                        .unwrap()
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(kinds(&run)[..2], [1, 2]);
+        assert!(kinds(&run)[2..].iter().all(|&k| k == active));
+        let mut native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        let mut serial =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        for _ in 0..3 {
+            run.step().unwrap();
+            native.step().unwrap();
+            serial.step().unwrap();
+            assert_eq!(native.snapshot(), run.snapshot());
+            assert_eq!(kinds(&serial), kinds(&run));
+            assert!(run.particle_ids().eq(serial.particle_ids()));
+        }
+    }
+}
+
+#[test]
 fn serial_multisite_and_rod_membrane_exchange() {
     for (path, version) in [
         ("clathrin_coat/flat_clat.dir/parms_rev.inp", 7),

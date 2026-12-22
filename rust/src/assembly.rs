@@ -1721,7 +1721,13 @@ impl Simulation<'_> {
                 || self.particles.iter().enumerate().any(|(i, p)| {
                     p.id != ParticleId(i as u64)
                         || (i < initial && p.kind != 1 + usize::from(i >= n))
-                        || (i >= initial && self.model.rules.sources[p.kind - 1].1 == 0.)
+                        || (i >= initial
+                            && !self
+                                .model
+                                .rules
+                                .sources
+                                .iter()
+                                .any(|(pattern, mean)| pattern.kind == p.kind && *mean > 0.))
                 })
             {
                 return Err("invalid two-source population".into());
