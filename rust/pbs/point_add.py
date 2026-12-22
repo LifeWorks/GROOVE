@@ -32,7 +32,7 @@ def track_inputs(folder,base):
             old="D       = [20.0,20.0,20.0]"
             assert old in text
             path.write_text(text.replace(old,"isPromoter = true\nD = [20.0,0.0,0.0]"))
-    return base.replace("[32,32,32]","[128,8,8]")
+    return base.replace("[32,32,32]","[128,16,8]")
 
 
 def planar_inputs(folder,base):
