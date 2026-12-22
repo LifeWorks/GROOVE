@@ -89,6 +89,7 @@ for name in "${names[@]}"; do
     fi
     if [[ $name == 9fa ]]; then paths+=(rust/pbs/domain_{rules,rotation}.py rust/reports/9dj/rules.tsv); fi
     if [[ $name == 9da ]]; then paths+=(rust/tests/fixtures/long_anchor/replayed); fi
+    if [[ $name == 9ha && "+$stages+" != *+9fy+* ]]; then paths+=(rust/reports/9fy/measure.py); fi
 done
 if [[ "+$stages+" =~ \+9e[orstux]\+ ]]; then paths+=(rust/tests/fixtures/surface_add); fi
 git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
