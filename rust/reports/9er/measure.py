@@ -40,8 +40,10 @@ def poses(path,step,count,shape):
     return coords
 
 
-def read(path,shape,n,at=0,foreign=False):
+def read(path,shape,n,at=0,foreign=False,end=10,capacity=None):
     out = path/"DATA" if foreign else path
+    if capacity is None:
+        capacity = 3300 if shape=="sphere" else 11900
     with (out/"copy_numbers_time.dat").open() as f:
         labels,*lines = csv.reader(f)
     values = {}
@@ -51,9 +53,9 @@ def read(path,shape,n,at=0,foreign=False):
         values[i] = counts
         m,a,am,b,bm,c,cm,d,dm,ma,ab,mb,bc,mc,ad,cd,md = map(int,counts)
         assert a==b==c==d==n==am+ma==bm+mb==cm+mc==dm+md
-        assert m+ma+mb+mc+md==(3300 if shape=="sphere" else 11900)
+        assert m+ma+mb+mc+md==capacity
         assert ab==bc==ad==cd==0
-    assert sorted(values)==list(range(at,11))
+    assert sorted(values)==list(range(at,end+1))
     frames = {}
     it = iter((out/"trajectory.xyz").read_bytes().splitlines())
     for line in it:
@@ -61,9 +63,9 @@ def read(path,shape,n,at=0,foreign=False):
         i = int(next(it).split()[1])
         frame = [next(it) for _ in range(int(line))]
         assert frames.setdefault(i,frame)==frame
-    assert sorted(frames)==list(range(at+int(foreign and at>0),11))
+    assert sorted(frames)==list(range(at+int(foreign and at>0),end+1))
     events = (out/"assoc_dissoc_time.dat").read_bytes().splitlines()
-    states = {i:(path/f"RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(at+1,11)}
+    states = {i:(path/f"RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(at+1,end+1)}
     assert all(len(v)==4996 for v in states.values())
     coordinates = {i:poses(path,i,4*n,shape) for i in states}
     return labels,values,frames,events,states,coordinates
@@ -165,12 +167,12 @@ def controls(d,rows):
         yield [*row,version,*solo,*cross,meta["v10"]]
 
 
-def collect(root,job,revision=None):
+def collect(root,job,revision=None,reference="cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4"):
     with_controls = revision is not None or job==317670
     path = root/f"{job}.bcm11"
     log = (path/"job.log").read_text().splitlines()
     assert log[0]=="Testing "+(revision or jobs[job])
-    assert digest(path/"cpp")=="cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4"
+    assert digest(path/"cpp")==reference
     cases = table(path/"surface_cycles.tsv")
     assert len(cases)==48
     out = StringIO()

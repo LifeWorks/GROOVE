@@ -124,14 +124,24 @@ def verify(root,rows,stats):
         assert (raw/"RESTARTS"/src).read_bytes()==(fixture/dst).read_bytes()
     _,ai,_,_,bi,_ = poses(raw,3)
     assert abs(hypot(1,ai[2]-bi[2])-float(stats[0]["tip_distance"]))<1e-12
+    assert replay(rows,[run]*4,archive,legacy=True)==3
+
+
+def replay(rows,runs,archive,legacy=False):
+    """Check all 32 cases, allowing a separate PBS replay for each group."""
     joined = reruns = 0
+    assert len(rows)==32 and len(runs)==len(archive)==4
     for i,row in enumerate(rows):
         case = "-".join(list(row.values())[:3])
-        d,old = run/case,archive[i//8]/case
+        d,old = runs[i//8]/case,archive[i//8]/case
         def state(name):
             return (d/name/"restart.rsdat").read_bytes()
         def writer(name):
             return state(name).decode().splitlines()[1].split()[0]
+        def fields(name):
+            version = state(name).split()[1].decode()
+            line = state(name).decode().splitlines()[1].split()
+            return (line[1],line[2]) if version in ("41","42") else (version,line[1])
         def returned(label):
             nonlocal reruns
             back = label+"_back"
@@ -144,7 +154,7 @@ def verify(root,rows,stats):
                 assert (src/f).read_bytes()==(d/label/f).read_bytes()
             return src
         assert state("split")==state("control")
-        rounding = 1e-6 if case.endswith("-99") and case.startswith("sphere") else 0
+        rounding = 1e-6 if legacy and case.endswith("-99") and case.startswith("sphere") else 0
         suffix(d/"control",old,0,True,rounding)
         suffix(d/"control",d/"import",2,False,rounding)
         suffix(d/"control",returned("parent"),2,True)
@@ -152,7 +162,9 @@ def verify(root,rows,stats):
             label = mode+"_cut"
             marker = (d/label/"restart.dat").read_text().split(" BR1 ")[1].splitlines()[0].split()
             assert state(label).split()[1].decode()==row[col]
-            assert marker==[writer(label),writer("parent" if row[col]=="40" else label)]
+            layout,step = fields(label)
+            assert layout in ("10","40") and step=="2"
+            assert marker==[writer(label),writer("parent" if layout=="40" else label)]
             assert state(mode+"_native")==state(mode+"_direct")
             assert sha256(state(mode+"_direct")).hexdigest()==row[col+"_sha"]
             want,src = d/(mode+"_direct"),returned(label)
@@ -163,7 +175,7 @@ def verify(root,rows,stats):
                 at = cases[case][1]
                 cleaned = d/(mode+"_saved")
                 assert state(mode+"_joined")==state(mode+"_split")
-                assert int(state(mode+"_saved").decode().splitlines()[1].split()[1])==at
+                assert int(fields(mode+"_saved")[1])==at
                 if case.startswith("box"):
                     _,ai,_,_,bi,_ = poses(want,at)
                     assert abs(dist(ai,bi)-1)<1e-12
@@ -172,8 +184,9 @@ def verify(root,rows,stats):
                     error = 0.01
                 suffix(want,d/(mode+"_joined"),at,False,error+1e-5)
             suffix(want,src,2,True,error)
-    assert joined==6 and reruns==3
+    assert joined==6
     print("Verified 96 C++ returns, 32 independent starts, 96 cut imports, 6 post-join imports, 102 native continuations")
+    return reruns
 
 
 if __name__=="__main__":

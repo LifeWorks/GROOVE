@@ -20,14 +20,19 @@ hostname
 python3 -V
 IFS=+ read -ra names <<<"$stages"
 paths=(rust/reports/9cs/passed.txt rust/reports/9cw rust/pbs/archive_checks.pbs)
-if [[ "+$stages+" != *+9em+* && "+$stages+" =~ \+9e[nop]\+ ]]; then
+if [[ "+$stages+" != *+9es+* && "+$stages+" != *+9em+* && "+$stages+" =~ \+9e[nop]\+ ]]; then
     paths+=(rust/reports/9em/check.py)
 fi
 for name in "${names[@]}"; do
     if [[ $name != 9cw ]]; then paths+=("rust/reports/$name"); fi
     if [[ $name == 9ec && "+$stages+" != *+9eb+* ]]; then paths+=(rust/reports/9eb/check.py); fi
     if [[ $name == 9er && "+$stages+" != *+9eq+* ]]; then paths+=(rust/reports/9eq/measure.py); fi
-    if [[ $name == 9es && "+$stages+" != *+9er+* ]]; then paths+=(rust/reports/9er/measure.py); fi
+    if [[ $name == 9et && "+$stages+" != *+9er+* && "+$stages+" != *+9es+* ]]; then paths+=(rust/reports/9er); fi
+    if [[ $name == 9es ]]; then
+        for source in 9bm 9el 9em 9en 9eo 9ep 9er; do
+            if [[ "+$stages+" != *+"$source"+* ]]; then paths+=("rust/reports/$source"); fi
+        done
+    fi
     if [[ $name == 9da ]]; then paths+=(rust/tests/fixtures/long_anchor/replayed); fi
 done
 if [[ "+$stages+" =~ \+9e[ors]\+ ]]; then paths+=(rust/tests/fixtures/surface_add); fi
