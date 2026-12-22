@@ -211,6 +211,9 @@ def place(frame,limit,case,seed,t,batch,stats):
                     continue
                 rule=channel(active,order,p,q)
                 if rule and math.dist(p[2],q[2])<rule[1]:
+                    if shape and shape.different_tracks(order,p,q):
+                        stats['separate']+=1
+                        continue
                     hits.add('simultaneous' if j in positions else 'bound' if q[3] is not None else 'prior')
             if hits:
                 stats.update(hits)
@@ -337,6 +340,8 @@ if sphere:
     keys+=['wall_first','wall_retry']
 if shape:
     keys+=['bound_frames']
+    if shape.axial:
+        keys+=['separate','mixed_frames']
 
 
 def inspect(root,reader,case,seed,layout,traces,ids):
@@ -370,7 +375,7 @@ def inspect(root,reader,case,seed,layout,traces,ids):
     assert len(rows)==len(data)+1
     for t,frame in data.items():
         if shape:
-            shape.check(frame,order,stats)
+            shape.check(frame,order,stats,case)
         if sphere:
             assert all(math.hypot(*p[2])<=6+1e-12 for p in frame.values()),(case,seed,name,t)
         if t>start:
@@ -425,6 +430,9 @@ def check(root,reader):
         # use the rate fingerprint in the manifest and each rank shard.
         def total(key):
             return sum(row[6+keys.index(key)] for row in rows)
+        if shape.axial:
+            assert total('separate')>0
+            assert (total('mixed_frames')>0)==(shape.mode=='axial_bulk')
         assert total('sourced')==total('switches')==0
         assert total('old_rates')==7*len(cases)*len(seeds)
         assert all(row[4]==row[5] and row[5] in (1,3,7)

@@ -73,6 +73,9 @@ while read -r variant; do
             if [[ $threads != 1 ]]; then app=hybrid; fi
             export RAYON_NUM_THREADS="$threads"
             opts=(--rank-output --distributed "$grid" -f "$input" --until "$end" --out "$parent/$label")
+            if [[ ${CONSTRAINT:-} == axial* && $variant == near_* ]]; then
+                opts+=(--independent-fibers)
+            fi
             if [[ ${POPULATION:-0} != 0 ]]; then opts+=(--profile-exchange); fi
             if [[ $source == '-' ]]; then
                 opts+=(-s "$seed" -c "$run/input/$variant.txt")

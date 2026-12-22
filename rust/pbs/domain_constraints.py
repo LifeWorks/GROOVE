@@ -1,24 +1,42 @@
-"""Stateless additions to a lower plane with optional soluble partners."""
+"""Stateless additions to a plane or axial track with optional soluble partners."""
 import math
 import os
 
 mode = os.environ['CONSTRAINT']
-assert mode in ('flat','combined')
+assert mode in ('flat','combined','axial','axial_bulk')
+axial = mode.startswith('axial')
 variants = ('fast','slow')
 box = (12,12,8)
 specs = [[('U',0,10),('G',0,6)],[('E',0,8)]]
+if axial:
+    variants += ('near_y','near_z')
+    box = (48,4,4)
+    specs = [[('U',0,7),('G',0,4)],[('E',0,6)]]
 channels = [('B','D',1), ('U','B',2.5), ('G','U',1.5), ('G','D',1.65),
             ('E','U',1.5), ('E','D',1.8)]
 
 
 def constrained(k):
+    if axial:
+        return mode=='axial' or k!='U'
     return mode=='flat' or k in 'BGE'
+
+
+def track(case):
+    return (.125 if case=='near_y' else 0., .125 if case=='near_z' else 0.)
+
+
+def different_tracks(order,p,q):
+    return (axial and constrained(order[p[0]]) and constrained(order[q[0]])
+            and p[2][1:]!=q[2][1:])
 
 
 def prepare(folder,base):
     for k in 'BDUGE':
         t = (base/'B.mol').read_text().replace('Name = B','Name = '+k)
-        if constrained(k):
+        if axial and constrained(k):
+            t = t.replace('D = [5.0,5.0,5.0]','D = [1.1,0,0]\nisPromoter=true')
+        elif constrained(k):
             t = t.replace('D = [5.0,5.0,5.0]','D = [1.1,1.1,0]\nisLipid=true')
         (folder/f'{k}.mol').write_text(t)
     for case in variants:
@@ -28,8 +46,9 @@ def prepare(folder,base):
             return text+(f'sigma={r}\nobserveLabel=pairs\n\n' if full else '')
         def write(key,rows,extra=''):
             (folder/f'{case}{key}.inp').write_text(extra+'start reactions\n'+rows+'end reactions\n')
+        y,z = track(case) if axial else (0.,-box[2]/2)
         (folder/f'{case}.txt').write_text(''.join(
-            f'ATOM  {i+1:5} COM    {k} {i+1:5}    {x:8.3f}{0:8.3f}{-box[2]/2:8.3f}\n'
+            f'ATOM  {i+1:5} COM    {k} {i+1:5}    {x:8.3f}{y:8.3f}{z:8.3f}\n'
             for i,(k,x) in enumerate(zip('BD',(-.5,.5)))))
         text=f'''start parameters
 nItr=11
@@ -63,14 +82,22 @@ def rules(batch):
 
 def draw(k,rng):
     x,y,z = box
+    if axial and constrained(k):
+        return x*next(rng)-x/2,0.,0.
     return (x*next(rng)-x/2, y*next(rng)-y/2, -z/2 if constrained(k) else z*next(rng)-z/2)
 
 
-def check(frame,order,stats):
+def check(frame,order,stats,case):
     for i,(kind,_,p,j) in frame.items():
         assert all(abs(a)<=s/2+1e-12 for a,s in zip(p,box))
-        if constrained(order[kind]):
+        if axial and constrained(order[kind]):
+            assert p[1:]==(track(case) if i<2 else (0.,0.))
+        elif constrained(order[kind]):
             assert p[2]==-box[2]/2
+        if j is not None:
+            assert not different_tracks(order,frame[i],frame[j])
+            if axial and i<j and (not constrained(order[kind]) or not constrained(order[frame[j][0]])):
+                stats['mixed_frames']+=1
         if j is not None and i<j and j>=2:
             stats['bound_frames']+=1
             assert math.dist(p,frame[j][2])>0
