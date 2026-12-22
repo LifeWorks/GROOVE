@@ -117,6 +117,14 @@ case "${SUITE:-sites}" in
     state_population) driver=state_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_population.py);;
     wide_origin) driver=wide_origin; inputs=(rust/pbs/wide_origin.py);;
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
+    body_observables)
+        driver=body_observables
+        inputs=(rust/pbs/body_observables.py rust/tests/fixtures/{bulk_population,two_sources,multi_anchor}
+            sample_inputs/gag_coat/solution/{parms.inp,gag.mol}
+            sample_inputs/RefinedGagSphere/R65/{parm_R65.inp,A_R65.mol}
+            sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/{parm.inp,IL.mol,gag.mol,pol.mol}
+            sample_inputs/clathrin_invitro_invivo/invitro/{parms.inp,IL.mol,clat.mol}
+            sample_inputs/pucadyil/{parms_pucadyil_ka3d.inp,IL.mol,clat.mol});;
     wide_rates) driver=wide_rates; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_rates}.py);;
     wide_states) driver=wide_states; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/wide_states.py);;
     state_binding|state_release|assembly_observables) driver=state_binding; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_binding.py);;
