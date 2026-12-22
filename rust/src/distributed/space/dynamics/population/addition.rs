@@ -9,7 +9,7 @@ impl<'a> Dynamics<'a> {
         team: &mut dyn Exchange,
     ) -> Result<Self> {
         let Some(rules) = Self::validate(model)? else {
-            return Err("distributed additions require bulk pair rules".into());
+            return Err("distributed additions require point pair rules".into());
         };
         let first_kind = self.model.templates.len();
         let extra = &model.templates[first_kind..];
@@ -51,7 +51,7 @@ impl<'a> Dynamics<'a> {
                 let offset = (team.rank() as u64 + size - next % size) % size;
                 for id in (next.saturating_add(offset)..last).step_by(team.size()) {
                     let mut rng = Stream::new(self.seed, self.step, id, kind as u64, 10);
-                    let position = sample_position(model, &mut rng);
+                    let position = sample_position(model, kind, &mut rng);
                     let mut g = Group::new(vec![Member { id, kind, position }])?;
                     if self.stateful {
                         g.states.push(states[0]);

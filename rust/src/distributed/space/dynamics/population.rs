@@ -19,9 +19,9 @@ pub(super) struct Population {
 
 // Every source or appended point keeps its own stream for wall
 // rejections and later attempts after a collision on any layout.
-fn sample_position(model: &Model, rng: &mut Stream) -> Vec3 {
+fn sample_position(model: &Model, kind: usize, rng: &mut Stream) -> Vec3 {
     loop {
-        let p = model.size.map(|s| s * rng.uniform() - s / 2.);
+        let p = model.templates[kind].sample_center(model.size, || rng.uniform());
         if model
             .sphere_radius()
             .is_none_or(|r| crate::sphere::length(p) <= r)
@@ -384,7 +384,7 @@ impl Dynamics<'_> {
             for i in (team.rank()..n).step_by(team.size()) {
                 let id = first + i as u64;
                 let mut rng = stream(id, index, 8);
-                let position = sample_position(model, &mut rng);
+                let position = sample_position(model, pattern.kind, &mut rng);
                 children.push((
                     Member {
                         id,

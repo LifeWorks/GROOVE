@@ -1976,3 +1976,141 @@ fn spherical_sources_use_the_inscribed_volume_on_each_owner() {
         assert!(x.hypot(y).hypot(z) <= 10. + 1e-12);
     }
 }
+
+fn point_edit_batches(dir: &common::Temp) {
+    use std::fs;
+    for (old, new) in [("R", "C"), ("A", "D")] {
+        let text = fs::read_to_string(dir.0.join(format!("{old}.mol"))).unwrap();
+        fs::write(
+            dir.0.join(format!("{new}.mol")),
+            text.replace(&format!("Name    = {old}"), &format!("Name    = {new}")),
+        )
+        .unwrap();
+    }
+    for (file, l, r, add, on) in [
+        ("before", "A", "R", "", 230),
+        ("first", "A", "C", "C", 400),
+        ("between", "A", "C", "", 180),
+        ("second", "D", "C", "D", 320),
+    ] {
+        let mut s = String::new();
+        if !add.is_empty() {
+            s.push_str(&format!("start molecules\n{add} : 6\nend molecules\n"));
+        }
+        s.push_str(&format!("start reactions\n{l}(a) + {r}(r) <-> {l}(a!1).{r}(r!1)\nonRate3Dka={on}\noffRatekb=2e6\n"));
+        if !add.is_empty() {
+            s.push_str("sigma=2\n");
+        }
+        s.push_str("end reactions\n");
+        fs::write(dir.0.join(file), s).unwrap();
+    }
+}
+
+fn compare_point_edits(dir: &common::Temp, check: impl Fn(usize, [f64; 3])) {
+    use nerdss_rs::{Model, Simulation};
+    use std::fs;
+    let edits = ["before", "first", "between", "second"];
+    let files = edits.map(|name| dir.0.join(name));
+    let base = Model::load(dir.input()).unwrap();
+    let model = Model::load_with_additions(dir.input(), &files).unwrap();
+    let mut start = Simulation::with_coordinates(&base, 17, dir.0.join("start.txt")).unwrap();
+    start.step().unwrap();
+    let path = dir.0.join("native");
+    fs::write(&path, start.snapshot()).unwrap();
+    let mut direct = Simulation::restore(&model, &path).unwrap();
+    assert_eq!(direct.population(), 14);
+    assert!(direct
+        .particle_centers()
+        .take(2)
+        .eq(start.particle_centers()));
+    for i in 1..=edits.len() {
+        let prefix = Model::load_with_additions(dir.input(), &files[..i]).unwrap();
+        let state = Simulation::restore(&prefix, &path).unwrap();
+        fs::write(&path, state.snapshot()).unwrap();
+    }
+    let mut staged = Simulation::restore(&model, &path).unwrap();
+    let out = dir.0.join("legacy");
+    direct.run_to_with_cpp(1, &out).unwrap();
+    let mut back =
+        Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    for _ in 1..=5 {
+        assert_eq!(direct.snapshot(), staged.snapshot());
+        assert_eq!(direct.snapshot(), back.snapshot());
+        for (id, point) in direct.particle_centers() {
+            let kind = match id.0 {
+                0 => 0,
+                1 => 1,
+                2..=7 => 2,
+                _ => 3,
+            };
+            check(kind, point);
+        }
+        direct.step().unwrap();
+        staged.step().unwrap();
+        back.step().unwrap();
+    }
+    run_states(dir, 2, "base", None);
+    let start = Some("base/restart-1/manifest");
+    run_edited(dir, 1, "direct", start, 5, &edits);
+    run_edited(dir, 3, "prefix", start, 1, &edits[..2]);
+    run_edited(
+        dir,
+        4,
+        "staged",
+        Some("prefix/restart-1/manifest"),
+        5,
+        &edits,
+    );
+    run_edited(dir, 2, "tail", Some("staged/restart-3/manifest"), 5, &edits);
+    for name in ["domains", "copy_numbers", "changes"] {
+        let full = state_table(dir, "direct", 1, name);
+        assert_eq!(full, state_table(dir, "staged", 4, name));
+        if name == "domains" {
+            assert_eq!(full.lines().count(), 71);
+            for row in full.lines().skip(1) {
+                let mut fields = row.split('\t').skip(2);
+                let kind = fields.next().unwrap().parse().unwrap();
+                check(
+                    kind,
+                    std::array::from_fn(|_| fields.next().unwrap().parse().unwrap()),
+                );
+            }
+        }
+        if name != "changes" {
+            let tail = state_table(dir, "tail", 2, name);
+            assert!(full.ends_with(tail.split_once('\n').unwrap().1));
+        }
+    }
+}
+
+#[test]
+fn planar_point_batches_use_lower_face_for_new_and_retried_centers() {
+    for flat in [true, false] {
+        let dir = common::Temp::case("pair");
+        std::fs::copy("tests/fixtures/rate_restart/pair-history.inp", dir.input()).unwrap();
+        dir.replace("short.inp", "[939.993,939.993,939.993]", "[16,16,10]");
+        dir.replace(
+            "short.inp",
+            "restartWrite = 1000000",
+            "restartWrite = 1\nassocDissocWrite=true",
+        );
+        std::fs::copy("tests/fixtures/plane/contact.txt", dir.0.join("start.txt")).unwrap();
+        for name in ["A.mol", "R.mol"] {
+            let d = if flat || name == "R.mol" {
+                "D = [0.778,0.778,0]\nisLipid=true"
+            } else {
+                "D = [1.331,1.331,1.331]"
+            };
+            dir.replace(name, "D       = [20.0,20.0,20.0]", d);
+        }
+        point_edit_batches(&dir);
+        compare_point_edits(&dir, |kind, point| {
+            if flat || matches!(kind, 1 | 2) {
+                assert_eq!(point[2], -5.);
+            } else {
+                assert!(point[2].abs() <= 5.);
+            }
+        });
+    }
+}

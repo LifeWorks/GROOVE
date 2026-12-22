@@ -1052,7 +1052,7 @@ impl Model {
     }
 
     /// Apply a schedule, replace reversible point or rigid-body rates
-    /// or add bulk points, soluble multi-site bodies or additional surface rod types.
+    /// or add centered points, soluble multi-site bodies or additional surface rod types.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
@@ -1069,12 +1069,13 @@ impl Model {
         raw: &str,
     ) -> Result<Self> {
         if !base.editable_points(rows)
-            || base.templates.iter().any(|t| t.planar || t.fiber)
+            || base.templates.iter().any(|t| t.fiber)
             || extra.reactions.iter().any(|row| !row.is_pair())
         {
-            return Err("point additions require uncoupled bulk pairs and pair reactions".into());
+            return Err("point additions require uncoupled point pairs and pair reactions".into());
         }
         let parent = base.rules.pair.as_ref().unwrap();
+        let has_plane = base.templates.iter().any(|t| t.planar);
         let mut templates = base.templates.clone();
         let mut bytes = b"nerdss-add-points-v1".to_vec();
         bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
@@ -1095,13 +1096,16 @@ impl Model {
             if t.copies == 0
                 || (parent.population.active() && t.sites.iter().any(|s| !s.states.is_empty()))
                 || t.fiber
-                || t.planar
+                || (t.planar && (!has_plane || !t.sites[0].states.is_empty()))
+                || (has_plane && (t.check_overlap || t.transitions.is_some()))
                 || t.d
                     .iter()
                     .chain(&t.dr)
                     .any(|d| !(2. * base.dt * d).is_finite())
             {
-                return Err("expected a nonempty bulk point population".into());
+                return Err(
+                    "expected a nonempty point type compatible with the parent geometry".into(),
+                );
             }
             templates.push(t);
         }

@@ -7,6 +7,20 @@ use crate::{
     Model, ParticleId, Result,
 };
 
+impl Template {
+    // The number and order of draws here also define placement on restart.
+    pub(crate) fn sample_center(&self, size: Vec3, mut uniform: impl FnMut() -> f64) -> Vec3 {
+        let mut draw = |width| width * uniform() - width / 2.;
+        if self.fiber {
+            [draw(size[0]), 0., 0.]
+        } else if self.planar {
+            [draw(size[0]), draw(size[1]), -size[2] / 2.]
+        } else {
+            size.map(draw)
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct Particle {
     pub id: ParticleId,
@@ -201,31 +215,17 @@ impl Particle {
     ) -> Result<Self> {
         let t = &model.templates[kind];
         let size = model.size;
-        if t.fiber {
+        if t.fiber || t.planar {
             return Ok(Self {
                 id,
                 kind,
-                center: [size[0] * rng.uniform() - size[0] / 2., 0., 0.],
-                offsets: vec![[0.; 3]],
-                states: vec![0],
-            });
-        }
-        if t.planar {
-            let [x, y, z] = size;
-            return Ok(Self {
-                id,
-                kind,
-                center: [
-                    x * rng.uniform() - x / 2.,
-                    y * rng.uniform() - y / 2.,
-                    -z / 2.,
-                ],
+                center: t.sample_center(size, || rng.uniform()),
                 offsets: vec![t.sites[0].offset],
                 states: vec![0],
             });
         }
         for _ in 0..1024 {
-            let center = size.map(|w| w * rng.uniform() - w / 2.);
+            let center = t.sample_center(size, || rng.uniform());
             if model
                 .compartment
                 .as_ref()
