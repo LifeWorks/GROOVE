@@ -5521,7 +5521,8 @@ lists, review the original decisions first. Set `ROUND` in
 [feature_matrix.py](tools/feature_matrix.py) to the reviewed round only
 when all inputs have been recorded. Run the generator without `--check`
 and review both TSV files and the Markdown diff. The index checks the
-common solver, parent IDs for all supplemental jobs, the nine protocols
+common solver, parent IDs for supplemental runs, source jobs and file
+names in raw_tables, the nine protocols
 and the original interval decisions. It deliberately retains the failed
 planar interval. A change in verdict requires reviewing the evidence and
 updating the stated result.

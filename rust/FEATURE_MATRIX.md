@@ -10,7 +10,9 @@
 
 共同求解器 [`e3ef77584b45738c9e1bd97c50298064e72bfbf0`](reports/9gb/README.md)，[242 个主作业](reports/9gb/queue.tsv)中，228 个退出 0，14 个退出 1。另有 [3 个线程作业](reports/9gb/threads/queue.tsv)、[1 个连续重启作业](reports/9gb/chains/queue.tsv)、[3 个混合作业](reports/9gb/hybrid/queue.tsv)和 [2 个归档复核作业](reports/9gb/review/queue.tsv)。
 
-P0–P11 是验收阶段。下方 P01、P02、P03 是源文件分组。同一个作业可以支撑多项验收。查阅[阶段与作业对应表](PRIORITIES.tsv)可找到提交、驱动、队列、退出码和原始清单。
+P0–P11 是验收阶段。下方 P01、P02、P03 是源文件分组。同一个作业可以支撑多项验收。查阅[阶段与作业对应表](PRIORITIES.tsv)可找到提交、驱动、队列、退出码和原始表名。
+
+P0 的 318691 核对 GUI、格式和旋转。318818 读取 [92 条输出](reports/9gb/downstream.tsv)。318822 核对 [368 个分段](reports/9gb/segments.tsv)、[PSF](reports/9gb/psf.tsv) 和 [10 个历史断点](reports/9gb/pivots.tsv)。
 
 P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。2026-12-22 核对时五项均未勾选。表中结论限定于所列模型，保留所有原版差异。详见[独立重放](reports/9gs/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。
 

@@ -19,8 +19,10 @@
   clathrin_pioneer 和单独的 newRates.inp 仍受阻。对照 [177](suite.sha256)
   和 [377](secondary.sha256) 个文件。与 9cv 共有的 [62 张表](baseline.tsv)逐字节一致。
 - 318623 的 [25 个模型](rayon.tsv)在 1、2、4 线程下保持一致。
-  318685 [92 条续跑](continuation.tsv)全部匹配直跑。318691 读取
-  [92 份下游输出](downstream.tsv)并核对 [368 段轨迹](segments.tsv)。
+  318685 [92 条续跑](continuation.tsv)全部匹配直跑。318691 核对 GUI、格式和旋转。
+  318818 读取 [92 份下游输出](downstream.tsv)，共 253,028 个原子。
+  318822 核对 [368 段轨迹](segments.tsv)和 [PSF](psf.tsv)。
+  来源详见[原始表清单](tables.tsv)和 [#244](https://github.com/LifeWorks/GROOVE/issues/244)。
   与 9cr 的短历史及末态差异同 [9ga](../9ga/README.md)，见[短历史](rayon_history.tsv)和
   [10 项存档重放](pivots.tsv)。
 - 318847 构建，318848 在单机 n048 上[实测](threads/timings.tsv)，318849 复核。

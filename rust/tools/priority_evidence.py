@@ -44,6 +44,36 @@ def confirm_small_archive(folder):
     require(manifest == hashes, f"evidence changed in {folder}")
 
 
+def sources(stage, jobs, checks, expected):
+    """Validate original producers before attaching raw and renamed tables to a job."""
+    outputs = {row["test"]: {} for row in checks}
+    for row in read(stage/"tables.tsv"):
+        test, source = row["test"], row["file"]
+        require(test in outputs and jobs[test][1]["job"] == row["job"],
+                f"wrong producing job for {test}/{source}")
+        require(source not in outputs[test], f"duplicate result {test}/{source}")
+        outputs[test][source] = row
+    for row in checks:
+        require(len(outputs[row["test"]]) == int(row["tables"]), f"table count for {row['test']}")
+
+    # Several drivers call their file results.tsv. Compare the original name,
+    # job and bytes, including the separately produced history files (#244).
+    pairs = [(test, "results.tsv", test+".tsv")
+             for test in ("suite", "secondary", "rayon", "continuation", "downstream")]
+    pairs += [("history_compare_join", f, f)
+              for f in ("psf.tsv", "segments.tsv", "pivots.tsv", "weights.tsv")]
+    pairs += [("shards", f, f) for f in ("exchange.tsv", "traffic.tsv", "collectives.tsv")]
+    pairs += [("neighbors", "idle.tsv", "idle.tsv"), ("domain_scale", "timings.tsv", "timings.tsv")]
+    pairs += [(test, "intervals.tsv", test+".tsv")
+              for test in ("domain_physics", "domain_planes", "domain_lateral")]
+    for test, source, saved in pairs:
+        require(outputs[test][source]["sha256"] == expected[saved] == digest(stage/saved),
+                f"wrong source for {saved}")
+    require(set(outputs["consumers"]) == {"comparison.tsv", "rotation.tsv", "gui.tsv"},
+            "consumer outputs changed")
+    return outputs
+
+
 def register(stage, subdir, jobs):
     folder = stage/subdir
     if subdir:
@@ -132,6 +162,8 @@ def render(rust, name):
     for row in checks:
         receipt = jobs[row["test"]][2]
         require(receipt["job"] == row["job"] and receipt["exit"] == row["scheduler"], row["job"])
+    outputs = sources(stage, jobs, checks, expected)
+    producer = {test: job["job"] for test, (_,job,_,_) in jobs.items()}
     failed = Counter(r["scheduler"] for r in checks)
     parts = [f"{count} 个退出 {code}" for code,count in sorted(failed.items())]
     urls = f"reports/{name}"
@@ -143,7 +175,12 @@ def render(rust, name):
         f"[3 个混合作业]({urls}/hybrid/queue.tsv)和 [2 个归档复核作业]({urls}/review/queue.tsv)。",
         "",
         "P0–P11 是验收阶段。下方 P01、P02、P03 是源文件分组。"
-        "同一个作业可以支撑多项验收。查阅[阶段与作业对应表](PRIORITIES.tsv)可找到提交、驱动、队列、退出码和原始清单。",
+        "同一个作业可以支撑多项验收。查阅[阶段与作业对应表](PRIORITIES.tsv)可找到提交、驱动、队列、退出码和原始表名。",
+        "",
+        f"P0 的 {producer['consumers']} 核对 GUI、格式和旋转。"
+        f"{producer['downstream']} 读取 [92 条输出]({urls}/downstream.tsv)。"
+        f"{producer['history_compare_join']} 核对 [368 个分段]({urls}/segments.tsv)、"
+        f"[PSF]({urls}/psf.tsv) 和 [10 个历史断点]({urls}/pivots.tsv)。",
         "",
         "P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。"
         "2026-12-22 核对时五项均未勾选。表中结论限定于所列模型，保留所有原版差异。"
@@ -154,7 +191,7 @@ def render(rust, name):
     ]
     table = StringIO()
     out = csv.writer(table,delimiter="\t",lineterminator="\n")
-    out.writerow("priority scope test job queue exit solver driver manifest evidence".split())
+    out.writerow("priority scope test job queue exit solver driver manifest evidence raw_tables".split())
     order = []
     for line in (rust/"tools/priorities.txt").read_text().splitlines():
         if not line or line.startswith("#"):
@@ -172,7 +209,8 @@ def render(rust, name):
                     f"review verdict for {key}: {test}")
             driver = args.get("DRIVER",rev) if subdir!="review" else args["REVISION"]
             out.writerow([key,title,test,job["job"],job["queue"],receipt["exit"],rev,driver,
-                          (stage/subdir/"queue.tsv").relative_to(rust),f"{urls}/{evidence}"])
+                          (stage/subdir/"queue.tsv").relative_to(rust),f"{urls}/{evidence}",
+                          ",".join(sorted(outputs.get(test, {}))) or "-"])
         md.append(f"| [{key} {title}]({urls}/{evidence}) | {verdict} | "
                   f"{link_issues(scope)} | {link_issues(limit)} |")
     require(order == [f"P{i}" for i in range(12)], "expected P0 through P11 in order")

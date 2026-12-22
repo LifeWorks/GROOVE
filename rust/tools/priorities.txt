@@ -1,5 +1,5 @@
 # priority | title | verdict | representative jobs | evidence in the round | scope | remaining limits
-P0|串行和兼容性|保留差异|serial_ci functional suite secondary continuation downstream history_compare_join|core.tsv|主输入 23/23，次级 66/68 可运行。四个种子的 92 条打包续跑等同直跑，368 个输出段已复核。旧版分叉另有十个对照断点。|两个输入仍受阻。保留 #80、#167、#179、#181、#183、#194、#222 和额外标记限制。历史摘要差别见 #172。
+P0|串行和兼容性|保留差异|serial_ci functional suite secondary continuation consumers downstream history_compare_join|core.tsv|主输入 23/23，次级 66/68 可运行。四个种子的 92 条打包续跑等同直跑，368 个输出段已复核。旧版分叉另有十个对照断点。|两个输入仍受阻。保留 #80、#167、#179、#181、#183、#194、#222 和额外标记限制。历史摘要差别见 #172。
 P1|可选 Rayon 构建|范围内通过|serial_offline package thread_package|packages.sha256|空 Cargo 缓存离线构建和续跑。解包后用锁定依赖重建串行、Rayon、MPI 与混合程序，四种输出一致。|串行根工作区不依赖注册表。可选包的重建需归档依赖及对应工具链。
 P2|共享搜索、距离和运动|范围内通过|serial_ci candidates rayon space|baseline.tsv|穷举核对网格，含稀疏点、等距和截断值。逆序分块核对随机数和存档，36 组确定性候选与原对照一致。|重试、反应选择、小规模直接搜索保留串行顺序。新搜索路径须先核对顺序。
 P3|跨线程数重现|范围内通过|rayon thread_build threads thread_results thread_chain|chains/chain.tsv|25 个模型各跑 1、2、4 线程。两模型在 1 到 64 线程间做 14 次重启，再按升序、降序连续保存，48 段中 32 段换执行方式。|全宽度只覆盖增长与大规模自由运动，另有空块、稀疏网格、距离相等和拒绝重试专项。

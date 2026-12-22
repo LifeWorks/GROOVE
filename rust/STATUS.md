@@ -6,11 +6,12 @@
 
 ## 9gs 维护前验收复核
 
-03:00–04:00 CST。以第二轮的 `e3ef77584b45738c9e1bd97c50298064e72bfbf0` 核对 [P0–P11](reports/9gs/README.md) 和 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。[功能矩阵](FEATURE_MATRIX.md)列出 36 组功能的证据和缺口，[阶段索引](PRIORITIES.tsv)把 12 个验收阶段对应到 46 个不同作业。8 项索引测试及生成检查通过。保留 #208 和后续修复前的 #237、#238。
+03:00–04:00 CST。以第二轮的 `e3ef77584b45738c9e1bd97c50298064e72bfbf0` 核对 [P0–P11](reports/9gs/README.md) 和 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。[功能矩阵](FEATURE_MATRIX.md)列出 36 组功能的证据和缺口，[阶段索引](PRIORITIES.tsv)把 12 个验收阶段对应到 47 个不同作业。10 项索引测试及生成检查通过。保留 #208 和后续修复前的 #237、#238。
 
 - P3 的 318938 用两个模型各做三条连续八段的重启，48 段中改变执行方式 32 次，[488 份文件](reports/9gb/chains/files.tsv)与串行段相同。
 - P6 的 318942、318945、318946 核对 21 组混合续跑、7 次返回纯 MPI、3 条双节点续跑和 9 次[四核计时](reports/9gb/hybrid/summary.tsv)。三个布局含启动和输出的中位耗时依次为 1.67、1.57、1.43 秒。
 - 318939 从 11 张输入表的三种布局重算[全部区间](reports/9gb/review/ensembles.tsv)并核对节点，318940 仅用 Git 重放。318947 在 4bc819f 加入混合布局后[再次复核通过](reports/9gs/crosscheck.log.txt)。原始判据 185/186。按[复核步骤](TESTING.md#priority-evidence)重现。
+- [#244](https://github.com/LifeWorks/GROOVE/issues/244) 更正了第二轮报告中的来源。318691 核对 GUI、格式和旋转，318818 读取 92 条输出，318822 复核 368 段。生成索引时核对每张表的作业归属及 17 张归档表的原始摘要。
 - 04:00 CST 冻结候选并启动 9gc。主清单、连续重启和混合布局都用同一提交。归档复核使用含该轮证据的单独提交。不要把三轮结果相加。
 
 ## 9hr 未结合密度的独立复核

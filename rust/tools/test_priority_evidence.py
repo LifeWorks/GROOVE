@@ -62,6 +62,20 @@ class ReviewIndex(TestCase):
         self.reject("outcomes.tsv", lambda rows: rows.__setitem__(0, rows[1]), "outcome coverage")
         self.reject("outcomes.tsv", lambda rows: rows[0].update(job="0"), "^0$")
 
+    def test_downstream_source(self):
+        def swap(rows):
+            gui = next(r for r in rows if r["test"] == "consumers")
+            downstream = next(r for r in rows if r["test"] == "downstream")
+            downstream["job"] = gui["job"]
+        self.reject("tables.tsv", swap, "wrong producing job for downstream/results.tsv")
+
+    def test_segment_history_source(self):
+        def swap(rows):
+            history = next(r for r in rows if r["test"] == "history_compare_join"
+                           and r["file"] == "segments.tsv")
+            history["sha256"] = "0"*64
+        self.reject("tables.tsv", swap, "wrong source for segments.tsv")
+
     def test_incomplete_or_changed_intervals(self):
         self.reject("review/ensembles.tsv", lambda rows: rows.pop(), "incomplete ensemble")
         self.reject("review/ensembles.tsv", lambda rows: rows[0].update(intervals_sha256="0"*64),

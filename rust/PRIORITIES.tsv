@@ -1,62 +1,63 @@
-priority	scope	test	job	queue	exit	solver	driver	manifest	evidence
-P0	串行和兼容性	serial_ci	318590	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv
-P0	串行和兼容性	functional	318593	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv
-P0	串行和兼容性	suite	318610	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv
-P0	串行和兼容性	secondary	318618	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv
-P0	串行和兼容性	continuation	318685	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv
-P0	串行和兼容性	downstream	318818	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv
-P0	串行和兼容性	history_compare_join	318822	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv
-P1	可选 Rayon 构建	serial_offline	318592	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/packages.sha256
-P1	可选 Rayon 构建	package	318598	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/packages.sha256
-P1	可选 Rayon 构建	thread_package	318600	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/packages.sha256
-P2	共享搜索、距离和运动	serial_ci	318590	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P2	共享搜索、距离和运动	candidates	318605	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P2	共享搜索、距离和运动	rayon	318623	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P2	共享搜索、距离和运动	space	318609	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P3	跨线程数重现	rayon	318623	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/chains/chain.tsv
-P3	跨线程数重现	thread_build	318847	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/chains/chain.tsv
-P3	跨线程数重现	threads	318848	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/chains/chain.tsv
-P3	跨线程数重现	thread_results	318849	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/chains/chain.tsv
-P3	跨线程数重现	thread_chain	318938	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	55adcd8e7c96df9fe6f899b5dc79b099333e1951	reports/9gb/chains/queue.tsv	reports/9gb/chains/chain.tsv
-P4	单节点扩展性	thread_build	318847	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/threads/results.tsv
-P4	单节点扩展性	threads	318848	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/threads/results.tsv
-P4	单节点扩展性	thread_results	318849	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/threads/results.tsv
-P5	分区归属与迁移	candidates	318605	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv
-P5	分区归属与迁移	contests	318662	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv
-P5	分区归属与迁移	edits	318672	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv
-P5	分区归属与迁移	wire_migration	318614	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv
-P5	分区归属与迁移	legacy_peer	318595	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv
-P5	分区归属与迁移	shards	318667	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv
-P6	每进程使用 Rayon	hybrid	318942	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	3d540910db095eb44c1f049e04281e61fe3da4e6	reports/9gb/hybrid/queue.tsv	reports/9gb/hybrid/summary.tsv
-P6	每进程使用 Rayon	hybrid_nodes	318945	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	d47b2eac5981b82b5b9601d20624213f00472ecb	reports/9gb/hybrid/queue.tsv	reports/9gb/hybrid/summary.tsv
-P6	每进程使用 Rayon	hybrid_scale	318946	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	d47b2eac5981b82b5b9601d20624213f00472ecb	reports/9gb/hybrid/queue.tsv	reports/9gb/hybrid/summary.tsv
-P6	每进程使用 Rayon	domain_scale	318587	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/hybrid/summary.tsv
-P7	稀疏邻居交换	neighbors	318602	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv
-P7	稀疏邻居交换	serial_offline	318592	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv
-P7	稀疏邻居交换	candidates	318605	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv
-P7	稀疏邻居交换	rayon	318623	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv
-P8	三维空间分解	space	318609	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P8	三维空间分解	neighbors	318602	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P9	分布式反应决策	domains	318657	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P9	分布式反应决策	domain_rules	318624	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P9	分布式反应决策	domain_pair_states	318820	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P9	分布式反应决策	domain_states	318713	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P9	分布式反应决策	domain_coupled	318632	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P9	分布式反应决策	domain_contact_dynamic	318694	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv
-P10	通信、负载与分区输出	shards	318667	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv
-P10	通信、负载与分区输出	neighbors	318602	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv
-P10	通信、负载与分区输出	domain_output	318653	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv
-P10	通信、负载与分区输出	domain_output_sparse	318689	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv
-P10	通信、负载与分区输出	domain_output_combined	318675	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv
-P11	科学验证及扩展性	domain_physics	318588	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_scale	318587	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_competition	318637	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_contact	318682	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_contact_dynamic	318694	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_rotation	318656	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_planes	318666	capybara	1	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_lateral	318676	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_fiber	318635	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	domain_sphere	318668	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	capture	318939	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	4a114adc229050caf81d3938138cc033e40ba13b	reports/9gb/review/queue.tsv	reports/9gb/review/ensembles.tsv
-P11	科学验证及扩展性	verify	318940	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	1716b332d21d8429ad9475890f303ccddb0b1801	reports/9gb/review/queue.tsv	reports/9gb/review/ensembles.tsv
+priority	scope	test	job	queue	exit	solver	driver	manifest	evidence	raw_tables
+P0	串行和兼容性	serial_ci	318590	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	-
+P0	串行和兼容性	functional	318593	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	-
+P0	串行和兼容性	suite	318610	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	results.tsv
+P0	串行和兼容性	secondary	318618	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	results.tsv
+P0	串行和兼容性	continuation	318685	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	results.tsv
+P0	串行和兼容性	consumers	318691	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	comparison.tsv,gui.tsv,rotation.tsv
+P0	串行和兼容性	downstream	318818	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	results.tsv
+P0	串行和兼容性	history_compare_join	318822	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/core.tsv	pivots.tsv,psf.tsv,segments.tsv,weights.tsv
+P1	可选 Rayon 构建	serial_offline	318592	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/packages.sha256	-
+P1	可选 Rayon 构建	package	318598	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/packages.sha256	-
+P1	可选 Rayon 构建	thread_package	318600	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/packages.sha256	-
+P2	共享搜索、距离和运动	serial_ci	318590	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	-
+P2	共享搜索、距离和运动	candidates	318605	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	candidates.tsv
+P2	共享搜索、距离和运动	rayon	318623	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	results.tsv
+P2	共享搜索、距离和运动	space	318609	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	space.tsv
+P3	跨线程数重现	rayon	318623	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/chains/chain.tsv	results.tsv
+P3	跨线程数重现	thread_build	318847	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/chains/chain.tsv	-
+P3	跨线程数重现	threads	318848	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/chains/chain.tsv	-
+P3	跨线程数重现	thread_results	318849	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/chains/chain.tsv	-
+P3	跨线程数重现	thread_chain	318938	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	55adcd8e7c96df9fe6f899b5dc79b099333e1951	reports/9gb/chains/queue.tsv	reports/9gb/chains/chain.tsv	-
+P4	单节点扩展性	thread_build	318847	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/threads/results.tsv	-
+P4	单节点扩展性	threads	318848	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/threads/results.tsv	-
+P4	单节点扩展性	thread_results	318849	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	eb067d1dc9a1a907defcfb8aa734fce2eec0c977	reports/9gb/threads/queue.tsv	reports/9gb/threads/results.tsv	-
+P5	分区归属与迁移	candidates	318605	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv	candidates.tsv
+P5	分区归属与迁移	contests	318662	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv	bytes.tsv,candidates.tsv,contests.tsv,edits.tsv
+P5	分区归属与迁移	edits	318672	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv	bytes.tsv,candidates.tsv,contests.tsv,edits.tsv
+P5	分区归属与迁移	wire_migration	318614	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv	events.tsv,migration.tsv
+P5	分区归属与迁移	legacy_peer	318595	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv	peer.tsv
+P5	分区归属与迁移	shards	318667	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/traffic.tsv	balanced.tsv,collectives.tsv,down.tsv,exchange.tsv,first.tsv,fixed.tsv,full.tsv,hybrid.tsv,profile-balanced.tsv,profile-down.tsv,profile-first.tsv,profile-fixed.tsv,profile-full.tsv,profile-hybrid.tsv,profile-same.tsv,profile-up.tsv,same.tsv,traffic.tsv,up.tsv
+P6	每进程使用 Rayon	hybrid	318942	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	3d540910db095eb44c1f049e04281e61fe3da4e6	reports/9gb/hybrid/queue.tsv	reports/9gb/hybrid/summary.tsv	-
+P6	每进程使用 Rayon	hybrid_nodes	318945	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	d47b2eac5981b82b5b9601d20624213f00472ecb	reports/9gb/hybrid/queue.tsv	reports/9gb/hybrid/summary.tsv	-
+P6	每进程使用 Rayon	hybrid_scale	318946	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	d47b2eac5981b82b5b9601d20624213f00472ecb	reports/9gb/hybrid/queue.tsv	reports/9gb/hybrid/summary.tsv	-
+P6	每进程使用 Rayon	domain_scale	318587	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/hybrid/summary.tsv	timings.tsv
+P7	稀疏邻居交换	neighbors	318602	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv	idle.tsv,neighbors.tsv
+P7	稀疏邻居交换	serial_offline	318592	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv	-
+P7	稀疏邻居交换	candidates	318605	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv	candidates.tsv
+P7	稀疏邻居交换	rayon	318623	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/idle.tsv	results.tsv
+P8	三维空间分解	space	318609	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	space.tsv
+P8	三维空间分解	neighbors	318602	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	idle.tsv,neighbors.tsv
+P9	分布式反应决策	domains	318657	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	domains.tsv
+P9	分布式反应决策	domain_rules	318624	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	rules.tsv
+P9	分布式反应决策	domain_pair_states	318820	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	pairs.tsv
+P9	分布式反应决策	domain_states	318713	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	states.tsv
+P9	分布式反应决策	domain_coupled	318632	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	coupled.tsv
+P9	分布式反应决策	domain_contact_dynamic	318694	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/baseline.tsv	intervals.tsv,metrics-1.tsv,metrics-2.tsv,metrics-4.tsv
+P10	通信、负载与分区输出	shards	318667	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv	balanced.tsv,collectives.tsv,down.tsv,exchange.tsv,first.tsv,fixed.tsv,full.tsv,hybrid.tsv,profile-balanced.tsv,profile-down.tsv,profile-first.tsv,profile-fixed.tsv,profile-full.tsv,profile-hybrid.tsv,profile-same.tsv,profile-up.tsv,same.tsv,traffic.tsv,up.tsv
+P10	通信、负载与分区输出	neighbors	318602	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv	idle.tsv,neighbors.tsv
+P10	通信、负载与分区输出	domain_output	318653	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv	joined.tsv,output.tsv
+P10	通信、负载与分区输出	domain_output_sparse	318689	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv	events.tsv,joined.tsv,output.tsv,snapshots.tsv,sparse.tsv
+P10	通信、负载与分区输出	domain_output_combined	318675	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/exchange.tsv	events.tsv,joined.tsv,output.tsv,snapshots.tsv,sparse.tsv
+P11	科学验证及扩展性	domain_physics	318588	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	intervals.tsv,metrics-1.tsv,metrics-2.tsv,metrics-4.tsv
+P11	科学验证及扩展性	domain_scale	318587	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	timings.tsv
+P11	科学验证及扩展性	domain_competition	318637	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	intervals.tsv,metrics-1.tsv,metrics-2.tsv,metrics-4.tsv
+P11	科学验证及扩展性	domain_contact	318682	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	intervals.tsv,metrics-1.tsv,metrics-2.tsv,metrics-4.tsv
+P11	科学验证及扩展性	domain_contact_dynamic	318694	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	intervals.tsv,metrics-1.tsv,metrics-2.tsv,metrics-4.tsv
+P11	科学验证及扩展性	domain_rotation	318656	capybara	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	intervals.tsv,metrics-1.tsv,metrics-2.tsv,metrics-4.tsv
+P11	科学验证及扩展性	domain_planes	318666	capybara	1	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	combined-1.tsv,combined-2.tsv,combined-4.tsv,combined.tsv,flat-1.tsv,flat-2.tsv,flat-4.tsv,flat.tsv,intervals.tsv
+P11	科学验证及扩展性	domain_lateral	318676	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	intervals.tsv,metrics-1.tsv,metrics-2.tsv,metrics-4.tsv
+P11	科学验证及扩展性	domain_fiber	318635	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	axial-1.tsv,axial-2.tsv,axial-4.tsv,intervals.tsv,mixed-1.tsv,mixed-2.tsv,mixed-4.tsv
+P11	科学验证及扩展性	domain_sphere	318668	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	reports/9gb/queue.tsv	reports/9gb/review/ensembles.tsv	intervals.tsv,sphere-1.tsv,sphere-2.tsv,sphere-4.tsv
+P11	科学验证及扩展性	capture	318939	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	4a114adc229050caf81d3938138cc033e40ba13b	reports/9gb/review/queue.tsv	reports/9gb/review/ensembles.tsv	-
+P11	科学验证及扩展性	verify	318940	maggard	0	e3ef77584b45738c9e1bd97c50298064e72bfbf0	1716b332d21d8429ad9475890f303ccddb0b1801	reports/9gb/review/queue.tsv	reports/9gb/review/ensembles.tsv	-
