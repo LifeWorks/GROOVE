@@ -1157,6 +1157,11 @@ impl Simulation<'_> {
             trial.release_anchors(plane, &mut frozen)?;
         }
         let mut free = trial.surface_free().unwrap_or(0);
+        // The serial rod search computes all capture probabilities after
+        // release, before any attachment is selected. Reserve a site only
+        // on acceptance and stop at the true capacity in both modes.
+        let scanned_free =
+            (self.model.serial_neighbors && self.model.rod_assembly()).then_some(free);
         let mut lists = trial.find_candidates(rule, search)?;
         // The motion proposal belongs to the entire rigid group. In a
         // fixed bulk assembly only the two reacting particles consume
@@ -1260,7 +1265,12 @@ impl Simulation<'_> {
                 if let Some(plane) = &rule.reservoir {
                     if position == contacts.surface_at {
                         let start = scan.visits();
-                        let stop = trial.scan_capture(plane, i, frozen[i], free, &mut scan)?;
+                        let available = if free == 0 {
+                            0
+                        } else {
+                            scanned_free.unwrap_or(free)
+                        };
+                        let stop = trial.scan_capture(plane, i, frozen[i], available, &mut scan)?;
                         contacts.surface_visits = scan.visits() - start;
                         if stop {
                             break;
