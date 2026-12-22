@@ -194,7 +194,7 @@ impl Model {
                     || (!self.state_plane()
                         && t.sites.iter().any(|s| {
                             !s.states.is_empty()
-                                && (!(self.fixed_two_site_bulk() || bulk)
+                                && (!(self.fixed_two_site_bulk() || bulk || transmission)
                                     || s.states.iter().any(|v| v.len() != 1 || !v.is_ascii()))
                         }))
             })

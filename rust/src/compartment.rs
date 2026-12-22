@@ -47,8 +47,7 @@ impl Boundary {
         let [a, b] = templates else {
             return Err("expected exterior and interior templates".into());
         };
-        if a.sites.len() < 3
-            || a.sites.len() != b.sites.len()
+        if a.sites.len() != b.sites.len()
             || a.sites.iter().zip(&b.sites).any(|(x, y)| {
                 x.name != y.name || x.offset != y.offset || length(x.offset) >= self.radius
             })

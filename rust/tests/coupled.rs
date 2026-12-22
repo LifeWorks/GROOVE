@@ -1,4 +1,6 @@
 mod common;
+#[path = "coupled/transit.rs"]
+mod transit;
 #[path = "coupled/wide_states.rs"]
 mod wide_states;
 use common::Temp;

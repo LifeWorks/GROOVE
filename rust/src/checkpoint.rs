@@ -32,6 +32,14 @@ impl Tokens<'_> {
         Ok(v)
     }
 }
+impl Model {
+    // A v17 checkpoint always carries one free-site order row per molecule.
+    // The compact permutation flags belong to two-site bulk versions 5 and 6.
+    fn full_site_order(&self) -> bool {
+        self.compartment.is_some() || self.wide_sites() || self.uses_localization()
+    }
+}
+
 impl<'a> Simulation<'a> {
     // Every encounter was computed in the same iteration. Axial and
     // planar encounters have no stored 3D kernel, so use their probability
@@ -326,7 +334,7 @@ impl<'a> Simulation<'a> {
             if let Some(source) = self.sites.prior_rates {
                 writeln!(body, "{source}").unwrap();
             }
-            if self.model.wide_sites() || self.model.uses_localization() {
+            if self.model.full_site_order() {
                 for order in &self.sites.order {
                     for rank in order {
                         write!(body, "{rank} ").unwrap();
@@ -832,7 +840,7 @@ impl<'a> Simulation<'a> {
             || matches!(version, "NERDSS-RS 9" | "NERDSS-RS 10") != model.uses_localization()
             || (version == "NERDSS-RS 10") != model.reservoir().is_some()
             || (version == "NERDSS-RS 8") != model.implicit.is_some()
-            || (version == "NERDSS-RS 7") != (model.wide_sites() && !model.uses_localization())
+            || (version == "NERDSS-RS 7") != (model.full_site_order() && !model.uses_localization())
             || (!model.wide_sites()
                 && (version == "NERDSS-RS 6")
                     != (model.uses_assembly() && model.records_transitions()))
@@ -1171,7 +1179,7 @@ impl<'a> Simulation<'a> {
             } else {
                 rule
             };
-            if model.wide_sites() || model.uses_localization() {
+            if model.full_site_order() {
                 for p in &sim.particles {
                     let width = p.offsets.len();
                     let mut row = Vec::with_capacity(width);

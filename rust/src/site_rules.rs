@@ -1348,19 +1348,27 @@ impl Assembly {
         mut labels: std::collections::BTreeMap<String, Reaction>,
         compartment: bool,
     ) -> Result<Self> {
+        let transfer_only = compartment && rows.is_empty();
         if (rows.is_empty() && !compartment) || max_move <= 0. {
             return Err("expected a reversible site rule and positive displacement scale".into());
         }
         for t in templates {
             if t.planar
                 || t.mass <= 0.
-                || !(2..=64).contains(&t.sites.len())
-                || (t.sites.len() == 2 && t.sites.iter().any(|s| s.offset == [0.; 3]))
+                || !(1..=64).contains(&t.sites.len())
+                || (!transfer_only
+                    && (t.sites.len() == 1
+                        || (t.sites.len() == 2 && t.sites.iter().any(|s| s.offset == [0.; 3]))))
                 || t.d[0] <= 0.
                 || t.d != [t.d[0]; 3]
                 || t.dr != [t.dr[0]; 3]
             {
-                return Err("expected isotropic 3D bodies with 2 to 64 sites".into());
+                return Err(if transfer_only {
+                    "expected isotropic 3D bodies with 1 to 64 sites"
+                } else {
+                    "expected isotropic 3D bodies with 2 to 64 sites"
+                }
+                .into());
             }
             if t.sites.len() > 2 {
                 crate::angles::validate_pose(

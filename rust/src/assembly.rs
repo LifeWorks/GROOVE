@@ -1779,6 +1779,13 @@ impl Simulation<'_> {
                 crate::angles::validate_axis(template, &p.offsets)?;
                 continue;
             }
+            if template.sites.len() == 1 {
+                let radius = distance(template.sites[0].offset, [0.; 3]);
+                if (distance(p.offsets[0], [0.; 3]) - radius).abs() > 1e-8 * radius.max(1.) {
+                    return Err("distorted transmission site".into());
+                }
+                continue;
+            }
             if template.sites.len() > 2 {
                 crate::angles::validate_pose(template, &p.offsets)?;
                 continue;

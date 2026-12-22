@@ -1,0 +1,27 @@
+# Transfer of two independent particles without any pair reactions
+start parameters
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+    RNGwrite = 1
+end parameters
+start boundaries
+    WaterBox = [96,96,96]
+    hasCompartment = true
+    compartmentR = 24
+    compartmentSiteD = 1
+    compartmentSiteRho = 0.05
+end boundaries
+start molecules
+    A : 1
+    B : 1
+end molecules
+start reactions
+    A(x) + compartment() <-> B(x) + compartment()
+    onRate3Dka = 1e7
+    offRatekb = 1e7
+    sigma = 1
+end reactions
