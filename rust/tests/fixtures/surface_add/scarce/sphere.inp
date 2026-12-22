@@ -1,0 +1,79 @@
+start parameters
+    assocDissocWrite = true
+    RNGwrite = 1
+    checkPoint = 1
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+end parameters
+start boundaries
+    isSphere = true
+    sphereR = 5
+end boundaries
+start molecules
+    M : 1
+    A : 4
+    B : 4
+    C : 4
+    D : 4
+end molecules
+start reactions
+    A(m) + M(m) <-> A(m!1).M(m!1)
+    onRate3Dka = 1e7
+    offRatekb = 0
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, M_PI]
+    A(a) + B(b) <-> A(a!1).B(b!1)
+    onRate3Dka = 0
+    offRatekb = 0
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, 0]
+    B(m) + M(m) <-> B(m!1).M(m!1)
+    onRate3Dka = 1e7
+    offRatekb = 1e12
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, M_PI]
+    B(b) + C(b) <-> B(b!1).C(b!1)
+    onRate3Dka = 0
+    offRatekb = 0
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, 0]
+    C(m) + M(m) <-> C(m!1).M(m!1)
+    onRate3Dka = 1e7
+    offRatekb = 0
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, M_PI]
+    A(a) + D(b) <-> A(a!1).D(b!1)
+    onRate3Dka = 0
+    offRatekb = 0
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, 0]
+    C(b) + D(b) <-> C(b!1).D(b!1)
+    onRate3Dka = 0
+    offRatekb = 0
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, 0]
+    D(m) + M(m) <-> D(m!1).M(m!1)
+    onRate3Dka = 1e7
+    offRatekb = 1e12
+    sigma = 1
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [1.5707963, 1.5707963, nan, nan, M_PI]
+end reactions

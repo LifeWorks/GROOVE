@@ -1,3 +1,5 @@
+#[path = "surface_add/capacity.rs"]
+mod capacity;
 mod common;
 use common::Temp;
 use nerdss_rs::{Model, Simulation};
