@@ -5008,3 +5008,18 @@ done
 python3 -B rust/reports/9fu/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fu rust/pbs/archive_checks.pbs
 ```
+
+### Observing added rigid bodies
+
+For [9fv](reports/9fv/README.md) use the same C++ reference as 9fu.
+Run the unlabelled control without `RIGID_LABELS`. The archived check
+uses 318150 as that control.
+
+```bash
+rev=a89a1134453b48970036d8d1bb78edb175f0bc55
+for labels in distinct shared overlap; do
+    qsub -l walltime=00:25:00 -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=rigid_sequence,RIGID_LABELS="$labels" rust/pbs/site_switch.pbs
+done
+python3 -B rust/reports/9fv/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fv rust/pbs/archive_checks.pbs
+```

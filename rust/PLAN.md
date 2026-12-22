@@ -281,8 +281,10 @@ checks 240 small-template transfers and 720 continuations (#218 and
 #219). [9ft](reports/9ft/README.md) covers 160 interleaved transfer
 and switch imports plus 96 free and catalytic comparisons (#220).
 [9fu](reports/9fu/README.md) checks 768 observed rigid switches
-and 2,304 continuations. Finish 9fp pure plane controls and verify
-observables through rigid edits, serial restarts and worker changes.
+and 2,304 continuations. [9fv](reports/9fv/README.md) verifies
+counters through five rigid edits in 144 cases with both immediate
+and deferred additions. Finish 9fp pure plane controls and verify
+observables across changing workers.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

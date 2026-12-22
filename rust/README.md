@@ -455,7 +455,8 @@ uses that name too, the output includes the number of those bonds now
 present. The first declaration initializes the shared counter.
 A switch to the template's first state starts with the initial copy
 count when that switch declares the label first. The serial zero-time
-row for one label still prints zero. See [the two-site examples](reports/9fu/README.md).
+row for one label still prints zero. See [the two-site examples](reports/9fu/README.md)
+and [the five-edit sequence](reports/9fv/README.md).
 Native v44 stores the underlying rigid layout and cumulative switch
 counts. The serial bridge restores shared totals using the live bonds.
 
