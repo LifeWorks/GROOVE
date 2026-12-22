@@ -20,8 +20,9 @@ def digest(raw):
 def checkpoint(folder):
     data = (folder/'restart.rsdat').read_bytes()
     _,info,mt,*particles = data.splitlines()
-    _,step,size,*_ = map(int,info.split())
-    return step,mt,particles[:size],digest(data)
+    # A draw can advance only the cursor within one MT19937 block.
+    _,step,size,cursor,*_ = map(int,info.split())
+    return step,(cursor,mt),particles[:size],digest(data)
 
 
 def counts(path):
