@@ -88,23 +88,29 @@ fn point_frames_model(
     seed: u32,
     count: u64,
 ) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
+    let path = format!("tests/fixtures/pair/{case}.txt");
+    point_frames_file(n, model, path.as_ref(), seed, count)
+}
+
+fn point_frames_file(
+    n: usize,
+    model: &nerdss_rs::Model,
+    path: &std::path::Path,
+    seed: u32,
+    count: u64,
+) -> Vec<Vec<nerdss_rs::distributed::space::Group>> {
     use nerdss_rs::distributed::space::Dynamics;
-    let mut frames = vec![Vec::new(); 17];
+    let last = model.last_iteration().min(16);
+    let mut frames = vec![Vec::new(); last as usize + 1];
     std::thread::scope(|s| {
         let jobs: Vec<_> = make_teams(n)
             .into_iter()
             .map(|mut team| {
                 s.spawn(move || {
-                    let mut state = Dynamics::start(
-                        model,
-                        seed,
-                        Some(format!("tests/fixtures/pair/{case}.txt").as_ref()),
-                        [n, 1, 1],
-                        &mut team,
-                    )
-                    .unwrap();
+                    let mut state =
+                        Dynamics::start(model, seed, Some(path), [n, 1, 1], &mut team).unwrap();
                     let mut rows = vec![];
-                    for step in 0..=16 {
+                    for step in 0..=last {
                         if step > 0 {
                             state.advance(&mut team).unwrap();
                         }
@@ -1748,4 +1754,93 @@ fn mixed_repeated_contact_selects_a_finite_threshold_above_one() {
         }
     }
     assert_eq!(certain, [8]);
+}
+
+#[test]
+fn axial_domains_keep_close_tracks_separate_and_match_far_tracks() {
+    use nerdss_rs::Model;
+    let dir = common::Temp::new();
+    let model = Model::load("tests/fixtures/fiber/chain.inp").unwrap();
+    let far = std::path::Path::new("tests/fixtures/fiber/parallel.txt");
+    let near = dir.0.join("near.txt");
+    let text = std::fs::read_to_string(far)
+        .unwrap()
+        .replace("-20.000", " -0.125")
+        .replace(" 20.000", "  0.125");
+    std::fs::write(&near, text).unwrap();
+    assert!(nerdss_rs::Simulation::with_coordinates(&model, 1, &near).is_err());
+    let separate = Model::load("tests/fixtures/fiber/chain.inp")
+        .unwrap()
+        .with_independent_fibers()
+        .unwrap();
+    let mut bonds = 0;
+    let mut breaks = 0;
+    for seed in [1, 17, 123, 832] {
+        let reference = point_frames_file(1, &model, far, seed, 4);
+        let close = point_frames_file(1, &separate, &near, seed, 4);
+        for n in [2, 4] {
+            assert_eq!(point_frames_file(n, &model, far, seed, 4), reference);
+            assert_eq!(point_frames_file(n, &separate, &near, seed, 4), close);
+        }
+        for (old, new) in reference.iter().zip(&close) {
+            assert_eq!(old.len(), new.len());
+            for (g, h) in old.iter().zip(new) {
+                assert_eq!(g.members().len(), h.members().len());
+                for (p, q) in g.members().iter().zip(h.members()) {
+                    assert_eq!((p.id, p.position[0]), (q.id, q.position[0]));
+                    assert_eq!(q.position[1], if q.id % 2 == 0 { -0.125 } else { 0.125 });
+                    assert_eq!(q.position[2], 0.);
+                    assert_eq!(q.id % 2, h.id() % 2);
+                }
+            }
+        }
+        for pair in close.windows(2) {
+            bonds += usize::from(pair[1].len() < pair[0].len());
+            breaks += usize::from(pair[1].len() > pair[0].len());
+        }
+    }
+    assert!(bonds > 0 && breaks > 0);
+}
+
+#[test]
+fn axial_domains_keep_a_soluble_partner_on_the_track_only_while_bound() {
+    use std::path::Path;
+    for (case, axial) in [("bulk-A", 0), ("bulk-R", 1)] {
+        let path = Path::new("tests/fixtures/fiber").join(case);
+        let model = nerdss_rs::Model::load(path.join("release.inp")).unwrap();
+        let mut joined = false;
+        let mut mobile = false;
+        for seed in [1, 17, 123, 832] {
+            let run = |n| point_frames_file(n, &model, &path.join("contact.txt"), seed, 2);
+            let poses = run(1);
+            for n in [2, 4] {
+                assert_eq!(run(n), poses);
+            }
+            let mut released = false;
+            for pair in poses.windows(2) {
+                let now = &pair[1];
+                let before = &pair[0];
+                let track = now
+                    .iter()
+                    .flat_map(|g| g.members())
+                    .find(|p| p.id == axial)
+                    .unwrap();
+                assert_eq!(track.position[1..], [0., 0.]);
+                if now.len() == 1 {
+                    joined = true;
+                    if before.len() == 1 {
+                        for (a, b) in now[0].members().iter().zip(before[0].members()) {
+                            assert_eq!(a.position[1..], b.position[1..]);
+                        }
+                    }
+                } else if before.len() == 1 {
+                    released = true;
+                } else if released {
+                    let bulk = 1 - axial as usize;
+                    mobile |= now[bulk].anchor()[1..] != before[bulk].anchor()[1..];
+                }
+            }
+        }
+        assert!(joined && mobile, "{case}");
+    }
 }

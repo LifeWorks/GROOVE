@@ -315,6 +315,12 @@ pub(crate) enum Kernel {
 }
 
 impl Kernel {
+    // An axial channel acts on its own track only. A bulk participant
+    // instead uses the full spatial distance to either track.
+    pub(crate) fn supports_positions(&self, a: crate::input::Vec3, b: crate::input::Vec3) -> bool {
+        !matches!(self, Self::Fiber(_)) || a[1..] == b[1..]
+    }
+
     // Coordinate subtraction and repeated rigid translations can round
     // exact contact down slightly. Use one threshold for supplied free
     // pairs, released endpoints and subsequent point conflicts.

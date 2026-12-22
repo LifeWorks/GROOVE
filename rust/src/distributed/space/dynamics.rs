@@ -99,6 +99,13 @@ impl<'a> Reactions<'a> {
         })
     }
 
+    fn contact(self, a: Site, b: Site) -> Option<Reaction<'a>> {
+        self.get(a.key(), b.key()).filter(|r| {
+            r.kernel
+                .supports_positions(a.point.position, b.point.position)
+        })
+    }
+
     fn change(self, action: Action, group: &Group) -> Result<BondChange> {
         let reaction = self.dimer(group).ok_or("missing point event rule")?;
         Ok(BondChange::point(
@@ -114,8 +121,11 @@ impl<'a> Reactions<'a> {
         if g.members.len() != 2 {
             return None;
         }
-        self.get(g.key(0), g.key(1))
-            .filter(|r| self.0.entries[r.index].state_product.is_none())
+        self.get(g.key(0), g.key(1)).filter(|r| {
+            self.0.entries[r.index].state_product.is_none()
+                && r.kernel
+                    .supports_positions(g.anchor(), g.members[1].position)
+        })
     }
 
     fn prior(
@@ -204,9 +214,10 @@ impl<'a> Dynamics<'a> {
             || model.implicit.is_some()
             || model.assembly.is_some()
             || model.cluster_overlap
-            || model.templates.iter().any(|t| {
-                t.sites.len() != 1 || t.sites[0].offset != [0.; 3] || t.fiber || t.implicit
-            })
+            || model
+                .templates
+                .iter()
+                .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3] || t.implicit)
         {
             return Err("distributed mode requires centered single-site points in a box".into());
         }
@@ -218,13 +229,6 @@ impl<'a> Dynamics<'a> {
         }
         if model.point_transitions() {
             return Err("distributed pairs do not support transition tables".into());
-        }
-        if !rules
-            .entries
-            .iter()
-            .all(|r| matches!(r.kernel, Kernel::Bulk(_) | Kernel::Surface(_)))
-        {
-            return Err("distributed mode requires bulk or planar kernels".into());
         }
         Ok(Some(Reactions(rules)))
     }
@@ -322,7 +326,7 @@ impl<'a> Dynamics<'a> {
             if !left.free || !right.free || switches.selected(a) || switches.selected(b) {
                 continue;
             }
-            let Some(rule) = rules.get(left.key(), right.key()) else {
+            let Some(rule) = rules.contact(left, right) else {
                 continue;
             };
             let old = d.owned[&a]
@@ -440,6 +444,16 @@ impl<'a> Dynamics<'a> {
         {
             body.constrain_to_plane();
         }
+        // A fiber member gives the group zero transverse mobility and
+        // zero rotation. A zero pivot on those axes preserves the track
+        // coordinates exactly even for unequal-mass mixed dimers.
+        if group
+            .members()
+            .iter()
+            .any(|p| model.templates[p.kind].fiber)
+        {
+            body.center[1..].fill(0.);
+        }
         let delta = stream.displacement(body.d, model.dt);
         let angles = stream.displacement(body.dr, model.dt);
         group.transform(model.size, body.center, delta, angles)
@@ -470,7 +484,7 @@ impl<'a> Dynamics<'a> {
                 if !a.free || !b.free {
                     continue;
                 }
-                let Some(rule) = rules.get(a.key(), b.key()) else {
+                let Some(rule) = rules.contact(a, b) else {
                     continue;
                 };
                 if !rule.kernel.overlaps(c.distance) {

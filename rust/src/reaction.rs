@@ -780,12 +780,10 @@ impl PairRules {
         // Both axial endpoints retain their transverse coordinates. Their
         // x separation is meaningful only on a shared track. Apply this
         // rule to placement, contacts, release and imported bonds alike.
-        if matches!(self.entries[i].kernel, crate::pair::Kernel::Fiber(_))
-            && a.center[1..] != b.center[1..]
-        {
-            return None;
-        }
-        Some(i)
+        self.entries[i]
+            .kernel
+            .supports_positions(a.center, b.center)
+            .then_some(i)
     }
 
     pub fn lookup(&self, a: &Particle, b: &Particle) -> Option<&PairRule> {

@@ -202,7 +202,6 @@ pub fn run_with_workers(
             || check
             || local_workers
             || serial_neighbors
-            || independent_fibers
             || contacts.is_some()
             || force_assoc
             || force_dissoc
