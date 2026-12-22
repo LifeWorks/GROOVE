@@ -1268,7 +1268,10 @@ impl Simulation<'_> {
             let mut scan = crate::selection::Selection::new(self.model.force_assoc);
             for position in 0..=contacts.pairs.len() {
                 if let Some(plane) = &rule.reservoir {
-                    if position == contacts.surface_at {
+                    // An empty surface at search time has no candidates.
+                    // If the last site was taken during this selection pass,
+                    // the remaining visits still consume their draws (#196).
+                    if position == contacts.surface_at && scanned_free != Some(0) {
                         let start = scan.visits();
                         let available = if free == 0 {
                             0
