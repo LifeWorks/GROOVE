@@ -656,7 +656,15 @@ impl Simulation<'_> {
         let rotation =
             rotational_diffusion(distance(body.center, anchor), body.dr[2], plane.dt, n > 0)
                 + rotational_diffusion(lipid.sites[0].offset[2], lipid.dr[2], plane.dt, true);
-        let relative = d + 2. * lipid.d[0] / 3. + rotation;
+        // The serial search uses the carrier complex after its mobility
+        // was rounded. Reflection and release use the template values.
+        let serial = self.model.serial_neighbors && self.model.rod_assembly();
+        let carrier_d = if serial {
+            rod::carrier_diffusion(lipid)[0]
+        } else {
+            lipid.d[0]
+        };
+        let relative = d + 2. * carrier_d / 3. + rotation;
         if n == 0 && z >= contact.radius + 3. * (6. * relative * plane.dt).sqrt() {
             return Ok(false);
         }
@@ -667,7 +675,7 @@ impl Simulation<'_> {
         let probability = if n > 0 {
             contact.planar(plane, d + lipid.d[0] + rotation, free)?.0
         } else {
-            let kernel = if group.len() == 1 {
+            let kernel = if group.len() == 1 && carrier_d == lipid.d[0] {
                 contact.kernel
             } else {
                 SurfaceKernel3D::new(relative, plane.dt, contact.radius, contact.rate)?
