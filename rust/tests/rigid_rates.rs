@@ -864,3 +864,71 @@ fn changing_a_free_site_rate_preserves_labels_and_does_not_advance_time() {
         assert!(Model::load_with_add(tmp.input(), bad).is_err());
     }
 }
+
+#[test]
+fn rigid_catalytic_rate_edits_retain_the_site_and_observation_label() {
+    for site in ["c", "q"] {
+        let tmp = case(false, false, "1e7");
+        let mol = tmp.0.join("A.mol");
+        fs::write(
+            &mol,
+            fs::read_to_string(&mol).unwrap() + "\nstate = c~U~P\nstate = q~U~P\n",
+        )
+        .unwrap();
+        let pair = "A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)";
+        let input = fs::read_to_string(tmp.input()).unwrap()
+            .replace(CONTACT, pair)
+            .replace("A : 2", "A : 2(c~U,q~U)")
+            .replace("offRatekb = 0", "offRatekb = 0\n    kcat = 1e9\n    coupledRxnLabel = switch")
+            .replace("end reactions", &format!("A({site}~U) -> A({site}~P)\n    rate = 0\n    rxnLabel = switch\n    observeLabel = active\nend reactions"));
+        fs::write(tmp.input(), input).unwrap();
+        let base = load(&tmp, &[]);
+        let mut start = Simulation::with_coordinates(&base, 123, COORDS).unwrap();
+        start.step().unwrap();
+        assert_eq!(start.links().count(), 1);
+        let path = tmp.0.join("first");
+        fs::write(&path, start.snapshot()).unwrap();
+        let edit = |file: &str, rate: &str| {
+            let name = tmp.0.join(file);
+            fs::write(
+                &name,
+                format!("start reactions\n{pair}\nkcat = {rate}\nend reactions\n"),
+            )
+            .unwrap();
+            name
+        };
+        let pause = edit("pause", "1e-10");
+        let resume = edit("resume", "1e10");
+        let paused = load(&tmp, &[&pause]);
+        let mut hold = Simulation::restore(&paused, &path).unwrap();
+        let dir = tmp.0.join("hold");
+        hold.run_to_with_cpp(3, &dir).unwrap();
+        assert_eq!(hold.links().count(), 1);
+        let active = load(&tmp, &[&pause, &resume]);
+        let mut direct = Simulation::restore(&active, dir.join("restart.rsdat")).unwrap();
+        let mut imported = Simulation::import_cpp_with_rng(
+            &active,
+            dir.join("restart.dat"),
+            dir.join("rng_state"),
+        )
+        .unwrap();
+        for (name, sim) in [("native", &mut direct), ("imported", &mut imported)] {
+            let out = tmp.0.join(name);
+            sim.run_to_with_cpp(4, &out).unwrap();
+            assert_eq!(sim.links().count(), 0);
+            let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+            let values: Vec<_> = counts.lines().last().unwrap().split(',').skip(1).collect();
+            let expected = if site == "c" {
+                ["1", "1", "2", "0", "0"]
+            } else {
+                ["2", "0", "1", "1", "0"]
+            };
+            assert_eq!(values, expected);
+            let labels = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+            assert!(
+                labels.starts_with("Time (s),active\n")
+                    && labels.lines().last().unwrap().ends_with(",1")
+            );
+        }
+    }
+}

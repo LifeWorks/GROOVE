@@ -914,7 +914,7 @@ impl Model {
         independent: bool,
     ) -> Result<()> {
         let mut seen = std::collections::BTreeSet::new();
-        for change in changes {
+        for mut change in changes {
             let mut matching = rows
                 .iter_mut()
                 .filter(|r| r.expression == change.expression);
@@ -949,6 +949,21 @@ impl Model {
                 row.fields.remove("onrate3dka");
                 row.fields.insert("rate".into(), value.clone());
                 continue;
+            }
+            // The catalytic branch and the uncoupled release contribute
+            // separately to the total. Recompile both from the declaration,
+            // never from a previously summed release rate.
+            if let Some(kcat) = change.fields.remove("kcat") {
+                if !row.fields.contains_key("kcat") || !row.fields.contains_key("coupledrxnlabel") {
+                    return Err(format!(
+                        "line {}: kcat requires an existing release coupling",
+                        change.line
+                    ));
+                }
+                row.fields.insert("kcat".into(), kcat);
+                if change.fields.is_empty() {
+                    continue;
+                }
             }
             let intrinsic = ["onrate3dka", "offratekb"];
             let macroscopic = ["onrate3dmacro", "offratemacro"];
@@ -1078,12 +1093,20 @@ impl Model {
         extra: Document,
         raw: &str,
     ) -> Result<Self> {
-        if !self.editable_points(rows) {
-            return Err("rate updates require uncoupled point pairs".into());
+        // Existing release links can be rebuilt from their original
+        // declarations. Point additions still require uncoupled pairs.
+        let coupled = self.supports_serial_pairs()
+            && self
+                .rules
+                .pair
+                .as_ref()
+                .is_some_and(|pair| pair.entries.iter().any(|r| r.coupling.is_some()));
+        if !coupled && !self.editable_points(rows) {
+            return Err("rate updates require supported point pairs".into());
         }
         let previous_rows = rows.to_vec();
         let population = self.rules.pair.as_ref().unwrap().population.active();
-        Self::replace_rates(rows, extra.reactions, population)?;
+        Self::replace_rates(rows, extra.reactions, coupled || population)?;
         let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
@@ -1108,6 +1131,8 @@ impl Model {
     /// or removal accepts a replacement `rate`, preserving its original labels.
     /// Uncoupled point pairs accept the same field for parent-dependent
     /// creation and removal, including creation from a bound parent.
+    /// A release-coupled point or rigid pair accepts `kcat` on the pair
+    /// and a separate `rate` on the existing free transition.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
     pub fn load_with_additions(

@@ -923,3 +923,85 @@ fn mixed_added_partner_replays_serial_projected_retry() {
         );
     }
 }
+
+#[test]
+fn coupled_rates_separate_catalytic_and_free_changes_while_bound() {
+    let tmp = Temp::case("michaelis_menten");
+    let source = Path::new("tests/fixtures/coupled/convert.inp");
+    fs::copy(source, tmp.input()).unwrap();
+    let pair = "E(kin) + S(ser~U) <-> E(kin!1).S(ser~U!1)";
+    let free = "S(ser~U) -> S(ser~P)";
+    let edit = |name: &str, fields: &str| {
+        let path = tmp.0.join(name);
+        fs::write(&path, format!("start reactions\n{fields}\nend reactions\n")).unwrap();
+        path
+    };
+    let base = Model::load(tmp.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&base, 123, source.with_extension("txt")).unwrap();
+    let first = tmp.0.join("initial");
+    sim.run_to_with_cpp(1, &first).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let pause = edit("pause", &format!("{pair}\nkcat = 1e-12"));
+    let paused = Model::load_with_add(tmp.input(), &pause).unwrap();
+    let mut hold = Simulation::restore(&paused, first.join("restart.rsdat")).unwrap();
+    let second = tmp.0.join("second");
+    hold.run_to_with_cpp(3, &second).unwrap();
+    assert_eq!(hold.links().count(), 1);
+    for (name, rates, expected) in [
+        ("catalytic", format!("{pair}\nkcat = 1e9"), [1, 1]),
+        (
+            "uncoupled",
+            format!("{pair}\nonRate3Dka = 0\noffRatekb = 1e9\nkcat = 0"),
+            [0, 0],
+        ),
+        (
+            "free",
+            format!("{free}\nrate = 1e9\n{pair}\nkcat = 0\nonRate3Dka = 0\noffRatekb = 1e9"),
+            [0, 1],
+        ),
+    ] {
+        let path = edit(&format!("{name}.add"), &rates);
+        let model = Model::load_with_additions(tmp.input(), &[&pause, &path]).unwrap();
+        let mut direct = Simulation::restore(&model, second.join("restart.rsdat")).unwrap();
+        let cut = tmp.0.join(format!("{name}-cut"));
+        direct.run_to_with_cpp(3, &cut).unwrap();
+        let mut staged = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+        let mut imports = [&second, &cut].map(|p| {
+            Simulation::import_cpp_with_rng(&model, p.join("restart.dat"), p.join("rng_state"))
+                .unwrap()
+        });
+        let out = tmp.0.join(name);
+        direct.run_to(5, &out).unwrap();
+        let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+        let actual: Vec<usize> = counts
+            .lines()
+            .skip(2)
+            .map(|r| r.split(',').nth(2).unwrap().parse().unwrap())
+            .collect();
+        assert_eq!(actual, expected, "{name}");
+        for branch in imports.iter_mut().chain([&mut staged]) {
+            branch.step().unwrap();
+            branch.step().unwrap();
+            assert_eq!(branch.snapshot(), direct.snapshot());
+        }
+    }
+    for bad in [
+        format!("{pair}\nkcat = 0"),
+        format!("{pair}\nkcat = -1"),
+        format!("{pair}\nkcat = 1\nonRate3Dka = 1"),
+        format!("{pair}\nkcat = 1\ncoupledRxnLabel = bad"),
+        format!("{free}\nkcat = 1"),
+    ] {
+        let path = edit("bad", &bad);
+        assert!(Model::load_with_add(tmp.input(), path).is_err(), "{bad}");
+    }
+    let plain = case("pair", "release");
+    let line = fs::read_to_string(plain.input())
+        .unwrap()
+        .lines()
+        .find(|r| r.contains("<->"))
+        .unwrap()
+        .to_owned();
+    let path = edit("no-catalysis", &format!("{line}\nkcat = 1"));
+    assert!(Model::load_with_add(plain.input(), path).is_err());
+}

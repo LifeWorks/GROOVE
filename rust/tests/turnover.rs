@@ -809,3 +809,44 @@ fn point_population_replacements_require_one_original_rate() {
     .unwrap();
     assert!(Model::load_with_add(dir.input(), &change).is_err());
 }
+
+#[test]
+fn point_coupled_removal_edits_keep_release_and_free_sink_separate() {
+    let dir = case("bound_parent");
+    let text = fs::read_to_string(dir.input()).unwrap();
+    let prefix = text.split_once("    A(a!*)").unwrap().0;
+    fs::write(dir.input(), format!("{prefix}    observeLabel = net\n    coupledRxnLabel = gone\n    kcat = 1e9\n    A(a) -> NULL\n    rate = 0\n    rxnLabel = gone\n    observeLabel = net\nend reactions\n")).unwrap();
+    let base = Model::load(dir.input()).unwrap();
+    let mut initial =
+        Simulation::with_coordinates(&base, 123, Path::new(BASE).join("bound_parent.txt")).unwrap();
+    let bound = dir.0.join("bound");
+    initial.run_to_with_cpp(1, &bound).unwrap();
+    assert_eq!(initial.links().count(), 1);
+    for (name, kcat, off, free, count) in [
+        ("released", "1e9", "0", "0", 1),
+        ("retained", "0", "1e9", "0", 2),
+        ("removed", "0", "1e9", "1e9", 1),
+    ] {
+        let change = dir.0.join("change.inp");
+        fs::write(&change, format!("start reactions\nA(a) + R(r) <-> A(a!1).R(r!1)\nonRate3Dka=0\noffRatekb={off}\nkcat={kcat}\nA(a) -> NULL\nrate={free}\nend reactions\n")).unwrap();
+        let model = Model::load_with_add(dir.input(), &change).unwrap();
+        let mut direct = Simulation::restore(&model, bound.join("restart.rsdat")).unwrap();
+        let mut other = Simulation::import_cpp_with_rng(
+            &model,
+            bound.join("restart.dat"),
+            bound.join("rng_state"),
+        )
+        .unwrap();
+        for step in 2..=3 {
+            direct.step().unwrap();
+            other.step().unwrap();
+            let n = if step == 2 && name == "removed" {
+                2
+            } else {
+                count
+            };
+            assert_eq!(direct.population(), n, "{name} at {step}");
+            assert_eq!(direct.snapshot(), other.snapshot());
+        }
+    }
+}
