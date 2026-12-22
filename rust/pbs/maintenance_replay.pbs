@@ -1,0 +1,83 @@
+#!/bin/bash
+#PBS -N groove-restore
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+# Verify the overnight evidence without the original PBS job directories.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1
+rev=${REVISION:?supply the revision containing the evidence}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Recovery $rev"
+hostname
+git --version
+python3 -V
+git merge-base --is-ancestor "$rev" refs/heads/rust-rewrite
+# Local object copy only. Do not import working files or rely on alternates.
+git clone --quiet --local --no-hardlinks --no-tags --single-branch --branch rust-rewrite \
+    --no-checkout "$PWD" "$run/checkout"
+cd "$run/checkout"
+git checkout --quiet --detach "$rev"
+test "$(git rev-parse HEAD)" = "$rev"
+test ! -e .git/objects/info/alternates
+test ! -e target
+test -z "$(git status --porcelain)"
+git ls-tree "$rev" rust >"$run/trees.txt"
+git ls-tree "$rev" rust/{src,tests,tools,pbs,reports} >>"$run/trees.txt"
+git ls-tree "$rev" rust/reports/{9g{a,b,c,s,t,u},9h{a..r}} >>"$run/trees.txt"
+test "$(wc -l <"$run/trees.txt")" -eq 30
+sha256sum rust/pbs/maintenance_replay.pbs rust/{PLAN,MAINTENANCE_RECOVERY,STATUS,TESTING,FEATURE_MATRIX}.md \
+    rust/{PRIORITIES,FEATURE_MATRIX}.tsv rust/reports/{9g{a,b,c}/raw.zip,9gc/attempts/raw.zip,9gt/historical.zip} \
+    rust/reports/9h{l,n,p}/rank-files.zip >"$run/inputs.sha256"
+
+python3 -B rust/tools/feature_matrix.py --check
+python3 -B -m unittest discover -s rust/tools
+python3 -B rust/tools/regression_command.py --check-recorded
+python3 -B rust/reports/9gu/test_compare.py
+python3 -B rust/reports/9gc/offset/test_review.py
+python3 -B rust/reports/9gc/attempts/test_attempts.py
+python3 -B rust/reports/9hq/test_completion.py
+
+for stage in 9ga 9gb 9gc; do
+    echo "Checking $stage"
+    python3 -B rust/tools/check_scheduling.py "$stage"
+    if [[ "$stage" == 9gc ]]; then
+        python3 -B rust/reports/9ga/check.py rust/reports/9gc --review-release
+    else
+        python3 -B rust/reports/9ga/check.py "rust/reports/$stage"
+    fi
+    python3 -B rust/reports/9ga/pack.py "$stage"
+    if [[ "$stage" != 9ga ]]; then
+        python3 -B rust/reports/9gs/hybrid.py "$stage"
+        python3 -B rust/reports/9gs/replay.py "$stage"
+    fi
+done
+
+python3 -B rust/reports/9gc/attempts/check.py
+python3 -B rust/reports/9gt/inputs.py
+python3 -B rust/reports/9gt/inputs.py --restore-baseline "$run/baseline"
+test "$(find "$run/baseline" -type f | wc -l)" -eq 64
+for d in rust/reports/9gc/{review,archive} rust/reports/9hq/recovery; do
+    (cd "$d" && sha256sum --quiet -c evidence.sha256)
+done
+for stage in 9h{a..r}; do
+    echo "Checking $stage"
+    case "$stage" in
+        9hl|9hn|9hp) python3 -B "rust/reports/$stage/check.py" --packed ;;
+        *) python3 -B "rust/reports/$stage/check.py" ;;
+    esac
+done
+python3 -B rust/reports/9gc/recovery/check.py
+sha256sum --quiet -c "$run/inputs.sha256"
+test ! -e target
+test -z "$(git status --porcelain)"
+echo "Replayed 9ga, 9gb, 9gc, 9ha through 9hr and restored 64 prior tables from a clean Git checkout."
+trap - EXIT
+echo exit=0
