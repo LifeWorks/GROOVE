@@ -21,6 +21,9 @@ if os.getenv("POINT_SEED"):
     assert constraint=="flat" and selected in seeds
     seeds = (selected,)
 isolated = bool(os.getenv("POINT_CASE") or os.getenv("POINT_ORDER"))
+moderate = os.getenv("PLANE_RATES") == "moderate"
+if os.getenv("PLANE_RATES"):
+    assert moderate and isolated and constraint=="flat"
 if isolated:
     case = os.environ["POINT_CASE"]
     order = os.environ["POINT_ORDER"]
@@ -32,6 +35,15 @@ def run(case, seed, order):
     folder = root/f"{case}-{seed}-{order}"
     changes = prepare(folder,case,order,constraint=constraint,sphere=sphere,
                       dynamic=dynamic,two_batches=two_batches)
+    if moderate:
+        # Keep the unmodified reference executable. This separate control
+        # uses the history input's association rate for the expensive tables.
+        for filename in (["model.inp","rates.inp"] if case=="release" else [])+["cd.inp"]:
+            path=folder/filename
+            old="onRate3Dka = "+("1e6" if filename=="cd.inp" else "1e7")
+            text=path.read_text()
+            assert text.count(old)==1
+            path.write_text(text.replace(old,"onRate3Dka = 988.19"))
     args=[rust,"-f","model.inp","--serial-neighbors"]
     start=["-s",str(seed),"-c","contact.txt"]
     def invoke(name, command, where=folder):
@@ -39,7 +51,7 @@ def run(case, seed, order):
             # Building the reference plane integral tables can take minutes.
             timeout=45
             if constraint=="flat" and command[0]==reference:
-                timeout=3600 if isolated else 720
+                timeout=3600 if isolated and not moderate else 720
             subprocess.run(command,cwd=where,stdout=log,stderr=log,check=True,timeout=timeout)
     invoke("cpp",[reference,"-f","model.inp",*start])
     parent = 3 if dynamic else 1
