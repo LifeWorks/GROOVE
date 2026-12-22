@@ -1920,7 +1920,7 @@ This selects the complete test variant intentionally. Its input is byte-identica
 
 ### Variable populations in rigid bulk assemblies
 
-A single stateless rigid type with three or more sites in a reflecting box or sphere can have a whole-body source, a free-body sink, or both. The pattern must list all sites in template order. The engine samples free monomers for removal, creates new bodies, then processes the existing particles. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
+A single stateless rigid type with three or more sites in a reflecting box or sphere can have a whole-body source, a free-body sink, or both. List each free site once in any order. Both `0` and case-insensitive `NULL` denote the empty side of a creation or removal rule. The [site-order tests](reports/9he/README.md) also cover dual sources and multi-anchor surfaces. The engine samples free monomers for removal, creates new bodies, then processes the existing particles. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
 
 Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
 

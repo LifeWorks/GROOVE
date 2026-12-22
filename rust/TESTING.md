@@ -5217,3 +5217,46 @@ The final command rereads 318546–318549. To compare a new run, use
 `population_rates.tsv` from the matching volume and label selection.
 Remove the job number and the final two derived columns from the
 archived `rates.tsv` rows before comparing.
+
+### Whole-body site order
+
+[9he](reports/9he/README.md) uses `42fe1229f48ac6ee087cdf1681eae1e8cd7168a0`
+for the solver. Use the current scripts with [#235](https://github.com/LifeWorks/GROOVE/issues/235)
+for both inventories. Choose `Q` again before each submission. Repeat
+the two pattern commands for `BODY_SET=dual` and `BODY_SET=anchor`.
+
+```bash
+rev=42fe1229f48ac6ee087cdf1681eae1e8cd7168a0
+base="REVISION=$rev,REFERENCE_JOB=316507.bcm11,SUITE=body_observables"
+qsub -q "$Q" -v "$base",BODY_SET=bulk,BODY_LABELS=distinct,BODY_SPLIT=3,BODY_PATTERN=reverse rust/pbs/site_switch.pbs
+qsub -q "$Q" -v "$base",BODY_SET=bulk,BODY_LABELS=shared,BODY_SPLIT=1,BODY_PATTERN=rotate rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/suite.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/secondary.pbs
+python3 -B rust/reports/9he/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9he rust/pbs/archive_checks.pbs
+```
+
+The last step checks the original raw files. The local command reads only
+the committed summaries and the previous control tables.
+
+### Offline overnight evidence
+
+Each completed report with `raw.zip` contains one copy per distinct
+file and the original queue, receipt, table and outcome indexes.
+Retrieve one result by test name or numeric job ID. The reader verifies
+its digest against the archived table or outcome. Keep the ZIP file and
+the matching report directory together.
+
+```bash
+python3 -B rust/reports/9ga/pack.py 9ga --show domain_planes intervals.tsv
+python3 -B rust/reports/9ga/pack.py 9ga --show 318379 job.log | tail -n 15
+python3 -B rust/reports/9ga/check.py rust/reports/9ga
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGE=9ga,VERIFY=1 rust/pbs/overnight_archive.pbs
+```
+
+For a fresh archive of a committed report with all original files
+present, omit `VERIFY=1`. The output appears in
+`target/pbs/<job>.bcm11/raw.zip`. It covers all top-level TSVs in
+`tables.tsv` plus every log and available source manifest in `outcomes.tsv`.
+Keep native trajectories, binaries and checkpoint directories on Kodiak
+for analyses that need them.

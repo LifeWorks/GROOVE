@@ -55,6 +55,13 @@ qstat -u fengs
 - 对中断或缺少结果的任务，按 [TESTING.md](TESTING.md) 或恢复点里的原命令重跑。先核对依赖作业与输入路径，使用新的输出目录，记录新旧作业号。
 - 每次提交前用 `qstat -Q` 和 `pbsnodes -av` 比较获准使用的队列。比较 maggard、craven、capybara、kevlishvili、zeke 的可用节点和积压，无固定优先级。zeke 仅有的可用节点之前两次无法启动作业，再用前先核对。完整构建、MPI、批量验证和性能测试都通过 PBS 运行。
 
+本地临时目录不足时，可从[归档](reports/9ga/raw.zip)查看 9ga 每份作业日志、顶层表和可用的源码清单。318564 归档，318566 在 c92f9e6 核验通过。示例命令如下。
+
+```bash
+python3 -B rust/reports/9ga/pack.py 9ga --show domain_planes intervals.tsv
+python3 -B rust/reports/9ga/pack.py 9ga --show 318452 job.log | tail -n 12
+```
+
 ### 3. 恢复 Codex 工作
 
 在仓库根目录恢复原 Codex 会话，或新开会话并粘贴下面的指令。先确认没有其他会话在推进同一分支。
@@ -85,7 +92,7 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-22 00:56 CST，`rust-rewrite`，`bcc7ae441f52cd5ba7d541fafa932861177b640e` 完成 9hd。318552 复验通过。 |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-22 01:04 CST，`rust-rewrite`，`42fe1229f48ac6ee087cdf1681eae1e8cd7168a0` 完成 9he。318565 复核，#235 修复已验证。 |
 | 最近一次同版回归的提交及报告 | [9ga](reports/9ga/README.md) 已取得 217 个终态，`f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，[实际参数](reports/9ga/queue.tsv) 和[状态](STATUS.md#9ga-维护前首轮同版回归)。此前为 [9cv](reports/9cv/README.md) |
 | 已完成任务及仍有差异的测试 | 9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
 | 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 仍为独立诊断。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
@@ -95,7 +102,7 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 ## 9cv 之后的进度索引
 
-- [9ga 同版回归](reports/9ga/README.md)、[9ha 球内增减](reports/9ha/README.md)、[9hb 平面重放](reports/9hb/README.md)、[9hc 双来源](reports/9hc/README.md)、[9hd 种群变速](reports/9hd/README.md)。原始数据可用时按 [TESTING.md](TESTING.md#overnight-regressions) 从 PBS 复验。
+- [9ga 同版回归](reports/9ga/README.md)、[9ha 球内增减](reports/9ha/README.md)、[9hb 平面重放](reports/9hb/README.md)、[9hc 双来源](reports/9hc/README.md)、[9hd 种群变速](reports/9hd/README.md)、[9he 位点排序](reports/9he/README.md)。原始数据可用时按 [TESTING.md](TESTING.md#overnight-regressions) 从 PBS 复验。
 
 - [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放、[9db](reports/9db/README.md) 接触计数、[9dc](reports/9dc/README.md) 变速、[9dd](reports/9dd/README.md) 独立生成移除和 [9de](reports/9de/README.md) 动态生成移除已复核。
 - [9df](reports/9df/README.md) 联动状态及 [9dg](reports/9dg/README.md) 独立状态的 1,256 个并行段已通过。
