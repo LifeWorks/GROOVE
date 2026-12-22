@@ -2,6 +2,7 @@
 from collections import Counter
 import csv
 import math
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -10,6 +11,7 @@ import sys
 from domain_coupled import frames
 from domain_states import clock, layouts, seeds, sha, stream, tables
 
+sphere = os.getenv('SPHERE', '0') == '1'
 cases=('free','bound','cycle','mixed','shared','sparse')
 dense={'mixed','shared','sparse'}
 layouts=layouts + (('thirds','3x1x1',3,1,'-',0,24,3),
@@ -59,6 +61,8 @@ start molecules
 end molecules
 start reactions
 '''
+        if sphere:
+            text = text.replace('WaterBox=[40,40,40]', 'isSphere=true\n    sphereR=20')
         def label(key):
             return 'total' if case=='shared' else key
         for left,right,sigma,rate in pairs:
@@ -115,7 +119,7 @@ def placement(origin,kind,radius,u,totals):
         r=math.sqrt(1-z*z)
         axis=math.cos(phi)*r,math.sin(phi)*r,z
         pos=tuple(x+radius*d for x,d in zip(origin,axis))
-        if max(map(abs,pos))<=20:
+        if (math.hypot(*pos) if sphere else max(map(abs,pos)))<=20:
             return (*identity[kind],pos,None)
         totals['wall']+=1
     raise AssertionError('wall placement')
@@ -231,6 +235,8 @@ def decode(path,t,n,frame,next_id,counters,totals):
 def inspect(folder,reader,case,seed,layout,control):
     name,_,n,_,_,start,end,_=layout
     observed,digest=frames(folder,reader,n,start,end)
+    if sphere:
+        assert all(math.hypot(*p[2])<=20+1e-12 for frame in observed.values() for p in frame.values())
     if control is None:
         assert case!='sparse'
         control=observed

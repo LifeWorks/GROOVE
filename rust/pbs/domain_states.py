@@ -95,7 +95,7 @@ def stream(seed, t, i, channel, index=0):
         yield (v >> 11)/2**53
 
 
-def moved(seed, t, i, xyz):
+def moved(seed, t, i, xyz, sphere=False):
     # The fixture has D=5 and dt=0.1, so the Cartesian scale equals one.
     u = stream(seed, t, i, 2)
     result = []
@@ -106,9 +106,14 @@ def moved(seed, t, i, xyz):
             if 0 < r < 1:
                 break
         v = x + a * math.sqrt(-2*math.log(r)/r)
-        if v < -10 or v > 10:
+        if not sphere and (v < -10 or v > 10):
             v = 10-abs((v+10) % 40-20)
         result.append(v)
+    if sphere:
+        r = math.hypot(*result)
+        if r > 10:
+            assert r < 30
+            result = [x*(20-r)/r for x in result]
     return tuple(result)
 
 

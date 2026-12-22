@@ -2,6 +2,7 @@
 from collections import Counter
 import csv
 import math
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -9,6 +10,7 @@ import subprocess
 import sys
 from domain_states import layouts, seeds, clock, moved, sha, stream, tables
 
+sphere = os.getenv('SPHERE', '0') == '1'
 cases = ('extinct','renew','burst','parents','mix','shared','sparse')
 layouts = layouts + (('thirds','3x1x1',3,1,'-',0,24,3),
                      ('split','1x3x1',3,1,'one',8,24,0))
@@ -41,6 +43,8 @@ def config(case):
 
 def initial(case):
     names = ('' if case in simple else 'LLLLHHHH') + 'B'*7
+    if sphere:
+        return {i: (name, ((-1)**i*9.5, (i%6-2)*.5,(i-7)*.25)) for i,name in enumerate(names)}
     return {i: (name, ((-1)**i*9.8, (i%6-2)*2.,float(i-7))) for i,name in enumerate(names)}
 
 
@@ -72,6 +76,8 @@ start molecules
 end molecules
 start reactions
 '''
+        if sphere:
+            text = text.replace('WaterBox=[20,20,20]', 'isSphere=true\n    sphereR=10')
         for op,a,b,rate,label,radius in config(case):
             left,right=states.get(a,'NULL'),states.get(b,'NULL')
             if op=='parent':
@@ -137,7 +143,7 @@ def reference(case,seed):
                         r=math.sqrt(1-z*z)
                         axis=(math.cos(phi)*r,math.sin(phi)*r,z)
                         location=tuple(x+radius*d for x,d in zip(xyz,axis))
-                        if max(map(abs,location))<=10:
+                        if (math.hypot(*location) if sphere else max(map(abs,location)))<=10:
                             break
                         totals['retry']+=1
                     else:
@@ -156,18 +162,24 @@ def reference(case,seed):
                     totals['switch']+=1
                     break
             else:
-                updated[i]=(name,moved(seed,t,i,xyz))
+                updated[i]=(name,moved(seed,t,i,xyz,sphere))
         start=next_id
         for child in children:
             updated[next_id]=child
             next_id+=1
         for j,(_,b,rate,key,_) in enumerate(rules['source']):
-            n=poisson(0.6022*8000*rate*1e-7,stream(seed,t,0,7,j))
+            volume=4*math.pi*10**3/3 if sphere else 8000
+            n=poisson(0.6022*volume*rate*1e-7,stream(seed,t,0,7,j))
             obs[key]+=n
             totals['source']+=n
             for _ in range(n):
                 u=stream(seed,t,next_id,8,j)
-                updated[next_id]=(b,tuple(20*next(u)-10 for _ in range(3)))
+                while True:
+                    point=tuple(20*next(u)-10 for _ in range(3))
+                    if not sphere or math.hypot(*point)<=10:
+                        break
+                    totals['source_retry']+=1
+                updated[next_id]=(b,point)
                 next_id+=1
         points=updated
         assert len(points)==next_id-totals['remove']
@@ -291,6 +303,8 @@ def inspect(folder,reader,case,layout,control):
             for i,(name,xyz) in frame.items():
                 kind,state,pose=poses.pop((t,i))
                 assert (kind,state)==identity(case,name)
+                if sphere:
+                    assert math.hypot(*pose)<=10+1e-12
                 error=max(error,math.dist(xyz,pose))
                 totals['points']+=1
         if t==start or t==end or t%8==0:
@@ -307,6 +321,8 @@ def inspect(folder,reader,case,layout,control):
 
 
 keys='source parent remove switch retry points shards empty negative routes messages'.split()
+if sphere:
+    keys.append('source_retry')
 
 
 def check(root,reader):
