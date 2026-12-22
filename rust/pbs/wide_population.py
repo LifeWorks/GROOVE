@@ -13,6 +13,8 @@ assert labels in ("","distinct","shared","overlap","all")
 geometry=os.getenv("BODY_VOLUME","box")
 assert geometry in ("box","sphere")
 executable=root/"sphere" if geometry=="sphere" else cpp
+scope=os.getenv("BODY_CONTROL","full")
+assert scope=="full" or (geometry=="sphere" and scope in ("birth","native"))
 
 
 def prepare(d,n,mode,rate):
@@ -76,9 +78,10 @@ def run(n,mode,seed,rate):
     options=["--serial-neighbors"]
     args=["-f","model.inp","-s",str(seed),*start]
     invoke(d,"run",[rust,*args,*options,"--out","rs"])
-    invoke(d,"cpp",[executable,*args])
     header,values=counts(d/"rs")
-    other,reference=counts(d/"DATA")
+    if scope!="native":
+        invoke(d,"cpp",[executable,*args])
+        other,reference=counts(d/"DATA")
     pop=[]
     for r in values:
         assert len(r)==2*n+1
@@ -98,22 +101,32 @@ def run(n,mode,seed,rate):
         for step in (2,4,5,6,7,8,9):
             part="sample"+str(step)
             invoke(d,part,[rust,*args,*options,"--until",str(step),"--out",part])
-    rng=next((i for i in range(1,11) if (d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]!=
-              (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
+    checks=["na"]*4
+    if scope!="native":
+        rng=next((i for i in range(1,11) if (d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]!=
+                  (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
+        checks=[int(header==other),first(values,reference),rng,
+                int((d/"rs/final_coords.xyz").read_bytes()==(d/"DATA/final_coords.xyz").read_bytes())]
     suffix=[]
     for step in (1,3):
         path=d/str(step)
         path.mkdir()
         for name in ("coords","model.inp","A.mol"):
             shutil.copy(d/name,path)
-        for name in ("RESTARTS","rs"):
-            (path/name).symlink_to(d/name,target_is_directory=True)
-        native,imported,returned=exchange(path,seed,start,options,reference=executable,step=step)
-        assert native==1
-        if not imported and "requires RX1" in (path/"import.log").read_text():
-            imported="RX1"
-        if mode=="both":
-            assert imported=="RX1"
+        if scope=="native":
+            invoke(path,"split",[rust,*args,*options,"--until",str(step),"--export-cpp","--out","split"])
+            invoke(path,"native",[rust,"-f","model.inp",*options,"-r","split/restart.rsdat","--out","native"])
+            assert (path/"native/restart.rsdat").read_bytes()==(d/"rs/restart.rsdat").read_bytes()
+            native,imported,returned=1,"na","na"
+        else:
+            for name in ("RESTARTS","rs"):
+                (path/name).symlink_to(d/name,target_is_directory=True)
+            native,imported,returned=exchange(path,seed,start,options,reference=executable,step=step)
+            assert native==1
+            if not imported and "requires RX1" in (path/"import.log").read_text():
+                imported="RX1"
+            if mode=="both":
+                assert imported=="RX1"
         suffix.extend((native,imported,returned))
         invoke(path,"reimport",[rust,"-f","model.inp",*options,"--import-cpp","split/restart.dat",
                                 "--cpp-rng","split/rng_state","--out","reimport"])
@@ -122,15 +135,14 @@ def run(n,mode,seed,rate):
             assert (path/"native"/file).read_bytes()==(path/"reimport"/file).read_bytes()
         for i in range(step+1,11):
             assert (path/f"reimport/RESTARTS/rng_state{i}").read_bytes()==(d/f"rs/RESTARTS/rng_state{i}").read_bytes()
-    return [pop[-1],ids[0]-2,ids[0]-pop[-1],values[-1][-2],sum(r[-1] for r in values),
-            int(header==other),first(values,reference),rng,
-            int((d/"rs/final_coords.xyz").read_bytes()==(d/"DATA/final_coords.xyz").read_bytes()),*suffix]
+    return [pop[-1],ids[0]-2,ids[0]-pop[-1],values[-1][-2],sum(r[-1] for r in values),*checks,*suffix]
 
 
 with (root/"wide_population.tsv").open("w") as f:
     writer=csv.writer(f,delimiter="\t",lineterminator="\n")
     writer.writerow("sites mode seed rate final births deaths active bonds header counts_diff rng_diff xyz native1 from_cpp1 to_cpp1 native3 from_cpp3 to_cpp3".split())
-    for item in product((3,4,7),("birthU","birthP","loss","both"),(1,17,123,832),("0","1e6")):
+    modes=("birthU","birthP") if scope=="birth" else ("birthU","birthP","loss","both")
+    for item in product((3,4,7),modes,(1,17,123,832),("0","1e6")):
         result=run(*item)
         print(*item,*result)
         writer.writerow([*item,*result])
