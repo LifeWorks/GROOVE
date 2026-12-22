@@ -27,7 +27,8 @@ for name in "${names[@]}"; do
     if [[ $name != 9cw ]]; then paths+=("rust/reports/$name"); fi
     if [[ $name == 9ec && "+$stages+" != *+9eb+* ]]; then paths+=(rust/reports/9eb/check.py); fi
     if [[ $name == 9er && "+$stages+" != *+9eq+* ]]; then paths+=(rust/reports/9eq/measure.py); fi
-    if [[ $name == 9et || $name == 9eu ]]; then
+    if [[ $name == 9ev && "+$stages+" != *+9eu+* ]]; then paths+=(rust/reports/9eu); fi
+    if [[ $name == 9et || $name == 9eu || $name == 9ev ]]; then
         if [[ "+$stages+" != *+9er+* && "+$stages+" != *+9es+* && " ${paths[*]} " != *" rust/reports/9er "* ]]; then
             paths+=(rust/reports/9er)
         fi
