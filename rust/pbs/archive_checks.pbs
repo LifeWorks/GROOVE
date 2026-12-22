@@ -46,7 +46,14 @@ for name in "${names[@]}"; do
         if [[ "+$stages+" != *+9es+* ]]; then paths+=(rust/reports/9es/{planar,contacts}.tsv); fi
     fi
     if [[ $name == 9ff && "+$stages+" != *+9fd+* ]]; then paths+=(rust/reports/9fd/{intervals.tsv,combined.sha256}); fi
-    if [[ $name == 9fn && "+$stages+" != *+9fm+* ]]; then paths+=(rust/reports/9fm/measure.py); fi
+    if [[ $name == 9fn || $name == 9fo || $name == 9fp ]]; then
+        if [[ "+$stages+" != *+9fm+* ]]; then paths+=(rust/reports/9fm/measure.py); fi
+        if [[ "+$stages+" != *+9fn+* ]]; then paths+=(rust/reports/9fn/{measure,batches}.py); fi
+    fi
+    if [[ $name == 9fo ]]; then
+        if [[ "+$stages+" != *+9fg+* ]]; then paths+=(rust/reports/9fg/{measure.py,tracks.tsv} rust/pbs/domain_{fibers,rules,rotation}.py); fi
+        if [[ "+$stages+" != *+9fn+* ]]; then paths+=(rust/reports/9fn/fixed.tsv); fi
+    fi
     if [[ $name == 9fk ]]; then
         if [[ "+$stages+" != *+9fh+* ]]; then
             paths+=(rust/reports/9fh/{measure.py,axial.tsv.gz,mixed.tsv.gz,intervals.tsv})
