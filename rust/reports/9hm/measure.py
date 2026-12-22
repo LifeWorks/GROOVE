@@ -42,6 +42,8 @@ def compare(path, row):
     if row["group"] != "point":
         names.append("observables_time.dat")
         site = row["variant"][0]
+        pair = "qc" if row["variant"].endswith("r") else "cq"
+        product = ".".join(f"A({s}~U!1)" for s in pair)
         for label in ("held", "full"):
             changes = read(path/label/"observables_time.dat", ",")
             counts = read(path/label/"copy_numbers_time.dat", ",")
@@ -49,7 +51,7 @@ def compare(path, row):
             for r, c in zip(changes, counts):
                 assert r["Time (s)"] == c["Time (s)"]
                 active = int(c[f"A({site}~P)"])
-                bonds = int(c["A(c~U!1).A(q~U!1)"])
+                bonds = int(c[product])
                 if row["group"] == "leading":
                     assert int(r["changed"]) == active+bonds
                 else:
