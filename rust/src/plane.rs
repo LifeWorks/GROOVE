@@ -460,6 +460,40 @@ mod tests {
     }
 
     #[test]
+    fn large_finite_rates_match_the_sampled_serial_integrals() {
+        // 318490 requested two interpolation pairs in the original-rate
+        // return. The larger-rate samples were completed by 318478.
+        let cases = [
+            (
+                250_000.,
+                [
+                    (133, 0.04457629943807143),
+                    (134, 0.04309132231222998),
+                    (240, 0.00043704643826955527),
+                    (241, 0.00041447108794952735),
+                ],
+            ),
+            (
+                2_500_000.,
+                [
+                    (0, 0.999977393267401),
+                    (5, 0.9300143751521033),
+                    (40, 0.5136507346945872),
+                    (80, 0.21186567328893646),
+                ],
+            ),
+        ];
+        for (k, samples) in cases {
+            let plane = Plane::new(2., 4., 0.1, k).unwrap();
+            for (i, expected) in samples {
+                let error = (plane.probabilities[i] - expected).abs();
+                eprintln!("rate {k}, row {i}, absolute difference {error:.9e}");
+                assert!(error < 1.1e-5);
+            }
+        }
+    }
+
+    #[test]
     fn contact_scale_and_reweighting() {
         let k = Plane::new(2., 4., 0.1, 100.).unwrap();
         let doubled = Plane::new(4., 16., 0.1, 400.).unwrap();
