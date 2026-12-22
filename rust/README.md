@@ -863,7 +863,7 @@ earlier template value.
 ## Cluster checks for rods on a shared implicit surface
 
 Set `clusterOverlapCheck = true` in the parameters block before loading
-the model. Keep it unchanged on resume. The [ring controls](reports/9eq/README.md)
+the model. Keep it unchanged on resume. The [ring controls](reports/9eq/README.md) and [replay](reports/9ew/README.md)
 use equal, nonrotating rods with two opposed sites. A cluster above
 30 contacts uses five substeps on the sphere or ten in the box. After
 100 unsuccessful cluster draws, mobile bodies try pair sweeps. A

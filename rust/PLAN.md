@@ -233,8 +233,11 @@ and 192 edits. The original passes 46/64, keeping the loaded center
 passes 48/64, changing the release limit passes 62/64 and both together
 pass 64/64. [9eu](reports/9eu/README.md) covers placement, competition for
 the last available surface site, release and 314 restart cuts with
-four types of rod (#195–201). Next check the order of operations for
-reflection and single-rule surface models.
+four types of rod (#195–201). [9ev](reports/9ev/README.md) reduces the largest
+measured coordinate difference across these cuts to 1.121e-14 nm.
+[9ew](reports/9ew/README.md) rechecks all 75 rings and 56 unmarked
+imports on the same solver. Next verify single-rule surfaces, including
+initialization, competition and release with few available sites.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

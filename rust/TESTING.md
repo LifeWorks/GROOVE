@@ -4643,3 +4643,21 @@ qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CAPACITY_GRID=placement rust/pbs/si
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eu rust/pbs/archive_checks.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ev rust/pbs/archive_checks.pbs
 ```
+
+## Repeat the spherical rod clusters
+
+For [9ew](reports/9ew/README.md) use the same two commands as in
+[spherical rod clusters](#spherical-rod-clusters) with
+`rev=71a3423d2c5209123b0be45f2ef471a3076fba45`. Run each with
+RING_SET=threshold and RING_SET=all. The threshold job with
+SURFACE_REFERENCE=1 now passes 24/24. The strict assertion reports
+0/24 on the original threshold test, 1/51 for the stock rings and
+31/51 for the reflected rings. The archive checker verifies all
+75 cases against their recorded counts, coordinates, random streams
+and geometry. It also checks all the native and serial continuation
+files, including 56 unmarked imports.
+
+```bash
+python3 -B rust/reports/9ew/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ev+9ew rust/pbs/archive_checks.pbs
+```
