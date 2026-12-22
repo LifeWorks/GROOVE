@@ -5457,3 +5457,39 @@ done
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hm+9hn+9ho+9hp rust/pbs/archive_checks.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hn+9hp,PACKED=1 rust/pbs/archive_checks.pbs
 ```
+
+### Complete planar grids
+
+The [direct comparison](reports/9hq/README.md) uses the original
+1.1e-5 absolute limit and labels each missing reference. The separate
+density integral uses the existing 256, 512 and 1024 subdivision rule.
+Require a change below 1e-8 between the two finest estimates. Apply
+the Richardson correction (fine minus middle, divided by 15) and
+require the Rust difference to be below 1e-9. Keep the limits separate.
+The source build in 316507 supplies the original density routine.
+Refresh Q before each submission. Repeat the last command for
+`MASS_GRID=1000000` and `MASS_GRID=10000000`. The original rate
+parameter is divided by four. The `988` control uses 988.19.
+
+```bash
+rev=05504b516fdcca9b01a89c4268f24fd2f510334f
+qsub -q "$Q" -v REVISION="$rev",PLANE_SAMPLES=1 rust/pbs/physics_controls.pbs
+sample=03c45cf4d9380a985bb42b89fb9fca8b33b77ea5
+qsub -q "$Q" -v REVISION="$sample" rust/pbs/planar_mass_rates.pbs
+grid=511b58ba3ca4cdeeb741b10102c2e7d7254cc82b
+qsub -q "$Q" -v REVISION="$grid",MASS_GRID=988 rust/pbs/planar_mass_rates.pbs
+```
+
+### Final overnight manifest
+
+Check the [planned scripts and variables](reports/9ga/controls/final_plan.tsv)
+before submission using `python3 -B rust/reports/9ga/candidate.py`.
+Resolve `@candidate` to the pinned full commit and each other `@name`
+to the successful same-round PBS ID with its `.bcm11` suffix. Keep the
+literal historical IDs for reference data. Use the time limit in
+the third column, including the two 45-minute parallel jobs.
+The [57 controls](reports/9ga/controls/final.tsv) retain all columns and
+9,760 data rows from successful targeted comparisons. They include the
+corrected compartment displacement. The earlier [31 controls](reports/9ga/controls/extended.tsv)
+preserve the original difference. Keep the [1–64 thread check](#pinned-thread-sweep)
+on the same revision and retain its three receipts separately.

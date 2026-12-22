@@ -1,0 +1,7 @@
+Testing 03c45cf4d9380a985bb42b89fb9fca8b33b77ea5
+n048
+11
+pir_function.o: OK
+e740306dee77716fbb857421908b0fa1af2c43295e6d91d85e034955aa65e04f  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318930.bcm11/original.txt
+8000754f082aa90ab67112eb0109e8774e012deb5a93b2675c9a66c8ff0b431d  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318930.bcm11/rates.txt
+exit=0

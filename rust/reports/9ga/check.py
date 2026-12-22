@@ -175,10 +175,15 @@ def comparisons(folder):
 
 
 def extensions(folder):
-    controls = read(reports/'9ga/controls/extended.tsv')
-    assert len(controls) == len({r['test'] for r in controls}) == 31
+    final = folder.name == '9gc'
+    controls = read(reports/'9ga/controls'/('final.tsv' if final else 'extended.tsv'))
+    assert len(controls) == len({r['test'] for r in controls}) == (57 if final else 31)
     tables = {(r['test'], r['file']): r for r in read(folder/'tables.tsv')}
     outcomes = {r['test']: r for r in read(folder/'outcomes.tsv')}
+    if final:
+        plane = tables['physics_controls', 'plane-grid.tsv']
+        assert plane['lines'] == '1057'
+        assert plane['sha256'] == digest(reports/'9hq/plane-grid.tsv')
     # The first serial transfer grid on e3ef775 stopped after the
     # header. Preserve it and identify the replacement driver explicitly.
     transfer = 'compartment_rates_transfer'
@@ -205,7 +210,8 @@ def extensions(folder):
         assert outcomes[test]['scheduler'] == previous['exit'], test
         assert current['lines'] == previous['lines'], test
         assert current['sha256'] == previous['sha256'], (test, previous['job'], current['job'])
-    print(len(controls), 'extended tables match the targeted jobs, including the #237 failure')
+    print(len(controls), 'extended tables match the targeted jobs,',
+          'including the #237 correction' if final else 'including the #237 failure')
 
 
 def threads(folder, rev, rayon):
@@ -222,6 +228,8 @@ def threads(folder, rev, rayon):
         assert all(row[k] == receipt[k] for k in ('job', 'test', 'queue'))
         assert receipt['state'] == 'F' and receipt['exit'] == '0'
         args = dict(item.split('=', 1) for item in row['variables'].split(','))
+        if folder.name == '9gc':
+            assert args['DRIVER'] == rev
         text = (path/(row['test']+'.log.txt')).read_text().splitlines()
         assert args['REVISION'] == rev and 'Testing '+rev in text
         assert 'Driver '+args['DRIVER'] in text and text[-1] == 'exit=0'
@@ -239,6 +247,9 @@ def check(folder):
     checksums(folder)
     rev, paths = jobs(Path('.'),folder)
     print(folder.name, rev)
+    if folder.name == '9gc':
+        import candidate
+        candidate.verify(read(folder/'queue.tsv'), read(folder/'receipts.tsv'), rev)
     serial(folder,paths,rev)
     parallel(folder)
     accounting(folder)

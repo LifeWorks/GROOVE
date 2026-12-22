@@ -55,7 +55,10 @@ changes](reports/9hn/README.md), [worker continuations](reports/9ho/README.md)
 and [distributed removal at both endpoints](reports/9hp/README.md).
 Use the corrected checks for #241 and #242. Preserve the original
 limits on serial exchange and species additions. Freeze the final
-candidate at 04:00 CST.
+candidate at 04:00 CST. Verify the [265 main job definitions](reports/9ga/controls/final_plan.tsv)
+and [57 targeted comparisons](reports/9ga/controls/final.tsv) before
+launch. Add the three thread jobs. Keep the results of all three
+planar grids separate from the sampled integral tests and from #208.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged

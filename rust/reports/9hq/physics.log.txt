@@ -1,0 +1,108 @@
+Testing 05504b516fdcca9b01a89c4268f24fd2f510334f
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/318929.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 44.29s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/318929.bcm11/cargo/release/build/nerdss-rs/f9ae25002d45ae26/out/nerdss_rs-f9ae25002d45ae26)
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/318929.bcm11/cargo/release/build/nerdss-rs/f9ae25002d45ae26/out/nerdss_rs-f9ae25002d45ae26)
+
+running 69 tests
+test angles::tests::invalid_projection_rolls_back ... ok
+test angles::tests::joining_two_rods_at_the_lower_wall_reflects_both_together ... ok
+test angles::tests::multi_anchor_roll_uses_the_binding_legs_and_template_normals ... ok
+test angles::tests::pose_reconstructs_every_site_including_degenerate_templates ... ok
+test angles::tests::rod_normal_keeps_the_first_turn_only_inside_the_component_tolerance ... ok
+test angles::tests::rotation_covariance_and_body_frame ... ok
+test angles::tests::serial_rotations ... ok
+test angles::tests::short_partner_leg_resolves_the_sign_of_a_small_turn ... ok
+test angles::tests::staged_link_preserves_existing_group_and_rng ... ok
+test angles::tests::typed_join_at_the_upper_wall_moves_both_partners ... ok
+test assembly::cluster::tests::fixed_partners_and_virtual_visits_at_trimer_threshold ... ok
+test assembly::cluster::tests::long_anchor_replays ... ok
+test assembly::cluster::tests::natural_turnover_during_rollback_and_double_cycle_release ... ok
+test assembly::cluster::tests::paired_serial_cluster_prefixes ... ok
+test assembly::cluster::tests::projected_distance_and_immovable_groups ... ok
+test assembly::cluster::tests::restore_after_opening_each_ring_edge ... ok
+test assembly::cluster::tests::thirty_one_contacts_use_ten_substeps ... ok
+test assembly::localization_tests::both_components_anchored ... ok
+test assembly::localization_tests::implicit_capture_ensemble ... ok
+test assembly::localization_tests::implicit_dimer_capture_in_both_orders_and_release ... ok
+test assembly::localization_tests::mixed_contact_ensemble ... ok
+test assembly::localization_tests::mixed_macro_conversion ... ok
+test assembly::localization_tests::rotating_dimer_planar_displacement_and_spin ... ok
+test assembly::localization_tests::rotating_dimer_preserves_anchors_in_each_binding_order ... ok
+test assembly::localization_tests::rotating_sphere_preserves_bound_group ... ok
+test assembly::localization_tests::sphere_pair_binding_transport_and_release ... ok
+test assembly::localization_tests::surface_draw_between_incoming_and_outgoing_contacts ... ok
+test assembly::tests::anchored_disk_adds_missing_visits_without_duplicating_sphere_hits ... ok
+test assembly::tests::bound_volume_blocks_an_external_site_but_not_the_bond_itself ... ok
+test assembly::tests::chain_end_recovers_the_rigid_group_before_two_dimers_joined ... ok
+test assembly::tests::competing_join_rejects_external_overlap_at_an_inactive_site ... ok
+test assembly::tests::competing_motion_retries_against_a_site_consumed_this_step_only ... ok
+test assembly::tests::dimer_encounter_recovers_the_mobility_before_either_join ... ok
+test assembly::tests::loop_geometry_and_release_correction ... ok
+test assembly::tests::only_a_current_split_can_explain_small_contact_drift ... ok
+test assembly::tests::opening_a_ring_skips_the_immediate_closure_draw ... ok
+test assembly::tests::ring_ensemble ... ok
+test assembly::tests::serial_initial_placement_checks_matching_site_names_only_for_random_starts ... ok
+test assembly::tests::serial_neighbors_exclude_a_second_direct_bond ... ok
+test assembly::trimer_rules::partner_occupancy_changes_on_rate_in_both_orders ... ok
+test binding::tests::contact_ensemble ... ok
+test binding::tests::coupled_release_ensemble ... ok
+test binding::tests::exhausted_sweep_restores_free_centers ... ok
+test binding::tests::frozen_overlapping_releases_restore_previous_bonds ... ok
+test binding::tests::mixed_ensemble ... ok
+test binding::tests::mixed_projection_and_contact_probability ... ok
+test binding::tests::planar_ensemble ... ok
+test binding::tests::symmetric_contact_reference ... ok
+test binding::tests::unequal_diffusivities_preserve_center_of_diffusion ... ok
+test math::tests::distributions ... ok
+test math::tests::frozen_and_msd ... ok
+test math::tests::rotations ... ok
+test math::tests::walls ... ok
+test reservoir::tests::custom_surface_length_scales_disk_capture_and_release ... ok
+test reservoir::tests::disk_flux_and_release_against_serial_quadrature ... ok
+test reservoir::tests::high_rate_anchor_flux_against_refined_quadrature ... ok
+test reservoir::tests::single_body_release_uses_rounded_complex_drag ... ok
+test rigid::ensemble::rigid_translation_msd ... ok
+test rigid::tests::cpp_fixed_motion ... ok
+test rigid::tests::impossible_rotation_leaves_entire_body_unchanged ... ok
+test rigid::tests::weighted_center_and_drag ... ok
+test site_rules::tests::carrier_and_explicit_occupancy_in_both_orders ... ok
+test site_rules::tests::every_auxiliary_configuration_in_both_orders ... ok
+test site_rules::tests::historical_rate_classes_and_units ... ok
+test site_rules::tests::rate_only_rows_use_serial_conversion_radius ... ok
+test sphere::tests::point_crosses_more_than_the_iteration_limit ... ok
+test sphere::tests::poles_zero_motion_and_rotation_symmetry ... ok
+test sphere::tests::reflection_covers_multiple_diameters ... ok
+test sphere::tests::tilted_capture_transport_and_release ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 9.73s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/318929.bcm11/cargo/release/build/nerdss-rs/f9ae25002d45ae26/out/nerdss_rs-f9ae25002d45ae26)
+
+running 6 tests
+test plane::tests::contact_scale_and_reweighting ... ok
+test plane::tests::large_finite_rates_match_the_sampled_serial_integrals ... rate 250000, row 133, absolute difference 8.446142397e-11
+rate 250000, row 134, absolute difference 2.916989469e-9
+rate 250000, row 240, absolute difference 1.142038490e-10
+rate 250000, row 241, absolute difference 1.292049817e-8
+rate 2500000, row 0, absolute difference 1.121658322e-12
+rate 2500000, row 5, absolute difference 7.607755148e-8
+rate 2500000, row 40, absolute difference 7.618115028e-10
+rate 2500000, row 80, absolute difference 5.416782578e-10
+ok
+test plane::tests::planar_point_step_95_is_certain_and_never_a_survivor ... ok
+test plane::tests::reflecting_disk_and_unresolved_scales ... ok
+test plane::tests::serial_integrals ... planar absolute errors [1.0129490440324851e-5, 5.218048215738236e-15, 1.9098682357832075e-10]
+planar absolute errors [2.225191156071671e-6, 2.220446049250313e-16, 9.931880318170272e-11]
+planar absolute errors [3.9036263209356326e-6, 1.2323475573339238e-14, 9.6520631764907e-11]
+ok
+test plane::tests::serial_mobility_resolution ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 158 filtered out; finished in 0.04s
+
+test plane::tests::large_finite_rates_match_the_sampled_serial_integrals ... ok
+exit=0

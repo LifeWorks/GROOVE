@@ -1,0 +1,8 @@
+Testing 8cb8205912e81cf8db6cc6a3fd887e3af8d7b285
+n048
+11
+Input rate 10000000
+integrator.o: OK
+survival_function.o: OK
+rust/reports/9fp/rate_988.tsv: OK
+Computing 352 radii at k=2.5e+06
