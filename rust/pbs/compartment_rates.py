@@ -10,9 +10,6 @@ import subprocess
 from site_switch import cpp, rust, root
 import compartment_transit as transit
 
-mode = os.environ["RATE_SET"]
-assert mode in ("transfer","pair")
-
 
 def write_rates(path, expr, other, direction, rates=None):
     forward, reverse = transit.directions[direction]
@@ -51,8 +48,7 @@ def inspect(folder, label):
     return version,step,bonds
 
 
-def run(shape, case, seed):
-    d = root/f"{shape}-{case}-{seed}"
+def prepare(d, mode, shape, case):
     if mode=="transfer":
         transit.prepare(d,shape,"both")
         first,last = {"inward":("closed","inward"),"outward":("closed","outward"),
@@ -73,6 +69,12 @@ def run(shape, case, seed):
     assert len(pairs)==(6 if mode=="pair" else 0)
     write_rates(d/"first",transfer,pairs,first,middle_rates)
     write_rates(d/"second",transfer,pairs,last,last_rates)
+    return cut
+
+
+def run(shape, case, seed):
+    d = root/f"{shape}-{case}-{seed}"
+    cut = prepare(d, mode, shape, case)
     args = ["-f","model.inp"]
     start = ["-s",str(seed),"-c","initial.txt"]
     edits = ["-a","first"]
@@ -149,16 +151,19 @@ def run(shape, case, seed):
     return [cut,middle[0],edited[0],states,2,2,1,same,xyz,rng,sha256((d/"full/restart.rsdat").read_bytes()).hexdigest()]
 
 
-with (root/"compartment_rates.tsv").open("w") as out:
-    w = csv.writer(out,delimiter="\t",lineterminator="\n")
-    w.writerow("shape case seed cut middle edited states native marked foreign back_counts back_xyz back_rng sha256".split())
-    grid = (transit.shapes,("inward","outward","open","close")) if mode=="transfer" else (
-        ("pair1","pair2"),("retune","reopen","bound","slow"))
-    mismatches=0
-    for key in product(*grid,transit.seeds):
-        print(*key)
-        result=run(*key)
-        w.writerow([*key,*result])
-        out.flush()
-        mismatches+=result[-4:-1]!=[1,1,1]
-    assert mismatches==0,mismatches
+if __name__=="__main__":
+    mode = os.environ["RATE_SET"]
+    assert mode in ("transfer","pair")
+    with (root/"compartment_rates.tsv").open("w") as out:
+        w = csv.writer(out,delimiter="\t",lineterminator="\n")
+        w.writerow("shape case seed cut middle edited states native marked foreign back_counts back_xyz back_rng sha256".split())
+        grid = (transit.shapes,("inward","outward","open","close")) if mode=="transfer" else (
+            ("pair1","pair2"),("retune","reopen","bound","slow"))
+        mismatches=0
+        for key in product(*grid,transit.seeds):
+            print(*key)
+            result=run(*key)
+            w.writerow([*key,*result])
+            out.flush()
+            mismatches+=result[-4:-1]!=[1,1,1]
+        assert mismatches==0,mismatches

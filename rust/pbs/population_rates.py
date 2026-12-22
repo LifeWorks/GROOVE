@@ -7,12 +7,8 @@ import subprocess
 from site_switch import root, rust
 from wide_states import base, source, template, extras, pair
 
-geometry = os.environ["BODY_VOLUME"]
-labelled = os.getenv("BODY_LABELS", "")
-assert geometry in ("box", "sphere") and labelled in ("", "all")
 
-
-def prepare(d, width, ordered, mode, schedule):
+def prepare(d, width, ordered, mode, schedule, geometry, labelled):
     names = "cqxyzwv"[:width]
     mol = template + "\n" + "\n".join(extras[:width-2]) + "\n"
     text = base
@@ -62,13 +58,18 @@ def snapshot(path):
     return v, step, next_id, ids
 
 
-def run(width, ordered, mode, seed, schedule):
-    d = root/f"{width}-{ordered}-{mode}-{seed}-{schedule}"
-    d.mkdir()
-    prepare(d, width, ordered, mode, schedule)
+def changes(schedule):
     start = 2 if schedule=="released" else 1
     updates = {"retune": ("weak","fast"), "reopen": ("stop","macro"),
                "release": ("stop","release"), "released": ("stop","fast")}[schedule]
+    return start, updates
+
+
+def run(width, ordered, mode, seed, schedule):
+    d = root/f"{width}-{ordered}-{mode}-{seed}-{schedule}"
+    d.mkdir()
+    prepare(d, width, ordered, mode, schedule, geometry, labelled)
+    start, updates = changes(schedule)
 
     def invoke(name, edits, *args, until=10, export=False):
         cmd = [rust, "-f", "model.inp", "--serial-neighbors"]
@@ -138,11 +139,15 @@ def run(width, ordered, mode, seed, schedule):
             bonds, sha256(expected).hexdigest(), 3, 4]
 
 
-with (root/"population_rates.tsv").open("w") as f:
-    writer = csv.writer(f, delimiter="\t", lineterminator="\n")
-    writer.writerow("geometry labels width ordered mode seed schedule start initial middle edited final births losses live bonds sha256 native serial".split())
-    for key in product((3,4,7), (0,1), ("birth","loss","both"), (17,123),
-                       ("retune","reopen","release","released")):
-        print(geometry, labelled or "none", *key)
-        writer.writerow([geometry, labelled or "none", *key, *run(*key)])
-        f.flush()
+if __name__=="__main__":
+    geometry = os.environ["BODY_VOLUME"]
+    labelled = os.getenv("BODY_LABELS", "")
+    assert geometry in ("box", "sphere") and labelled in ("", "all")
+    with (root/"population_rates.tsv").open("w") as f:
+        writer = csv.writer(f, delimiter="\t", lineterminator="\n")
+        writer.writerow("geometry labels width ordered mode seed schedule start initial middle edited final births losses live bonds sha256 native serial".split())
+        for key in product((3,4,7), (0,1), ("birth","loss","both"), (17,123),
+                           ("retune","reopen","release","released")):
+            print(geometry, labelled or "none", *key)
+            writer.writerow([geometry, labelled or "none", *key, *run(*key)])
+            f.flush()
