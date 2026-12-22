@@ -5422,3 +5422,38 @@ python3 -B rust/reports/9hl/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hk+9hl rust/pbs/archive_checks.pbs
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hl,PACKED=1 rust/pbs/archive_checks.pbs
 ```
+
+### Catalytic rate changes
+
+Use `point`, `leading` and `trailing` in turn for the [serial grid](reports/9hm/README.md)
+and [worker continuations](reports/9ho/README.md). Refresh Q before
+each submission. For the serial reference use the original package
+from 316507 or a new build of the same C++ baseline. Use both
+`CONTINUATION=3` for [state changes](reports/9hn/README.md) and
+`CONTINUATION=4` for [removals](reports/9hp/README.md). The first four
+local checks read the tables. The first archive job below also uses
+the original job directories. The second rebuilds both distributed
+tables from the files in Git alone.
+
+```bash
+group=point
+serial=8403bb8883b5332d994b10cc52a924bfeda33fa4
+serial_driver=dc38f99d1b506767a4d8da2a1eafa2c0f976b133
+args="REVISION=$serial,DRIVER=$serial_driver,REFERENCE_JOB=316507.bcm11"
+qsub -q "$Q" -l walltime=00:20:00 -v "$args",SUITE=catalytic_rates,CAT_GROUP="$group" rust/pbs/site_switch.pbs
+rev=59ecc369003abc0f2a907ec321ad5c788426f3d7
+worker=c1ef21c768443e48e414eb8ae1efa43c6ee3caba
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$worker",POINT_SET=rigid_rates_catalytic_"$group" rust/pbs/point_workers.pbs
+state=4aab26a886136029242df7a5e4edbacedfcd4e6f
+removal=bedd5c8b6b57790d61db7454907c39678fbe6497
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$state",CONTINUATION=3 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$state",CONTINUATION=3,SPHERE=1 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$removal",CONTINUATION=4 rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$removal",CONTINUATION=4,SPHERE=1 rust/pbs/domain_coupled.pbs
+for stage in 9hm 9hn 9ho 9hp
+do
+    python3 -B "rust/reports/$stage/check.py"
+done
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hm+9hn+9ho+9hp rust/pbs/archive_checks.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hn+9hp,PACKED=1 rust/pbs/archive_checks.pbs
+```

@@ -49,8 +49,13 @@ edits to free state, source and sink rates, with #239 and #240 fixed.
 Repeat the [9hj worker checks](reports/9hj/README.md) through both edits.
 Repeat free and bound parent creation and point removal changes on
 [serial, Rayon, deterministic MPI and hybrid](reports/9hk/README.md) and
-[distributed MPI and hybrid](reports/9hl/README.md). Freeze the
-final candidate at 04:00 CST.
+[distributed MPI and hybrid](reports/9hl/README.md). Repeat the
+[serial catalytic edits](reports/9hm/README.md), [interleaved state
+changes](reports/9hn/README.md), [worker continuations](reports/9ho/README.md)
+and [distributed removal at both endpoints](reports/9hp/README.md).
+Use the corrected checks for #241 and #242. Preserve the original
+limits on serial exchange and species additions. Freeze the final
+candidate at 04:00 CST.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged

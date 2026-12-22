@@ -815,6 +815,22 @@ both creation and removal present, retain RX1 in serial exports when
 changing the removal probability. Previous steps can have different
 survivors even when the final count agrees.
 
+For a reversible point pair or soluble rigid-body pair with an existing
+`coupledRxnLabel` and `kcat`, copy the pair expression into a reactions
+block and set `kcat` in inverse seconds. Set it alone to preserve the
+original association and ordinary dissociation rates, or include both
+`onRate3Dka` and `offRatekb` with it. The two release rates must be
+nonnegative with a positive sum. The chance of the coupled action on
+release is `kcat / (offRatekb + kcat)`. To change an existing free
+state transition or free point removal separately, copy its expression
+and set `rate`. Leave the labels and geometry in the base input.
+
+Native rate edits preserve the declaration order even if a free action
+precedes another pair. Serial exchange still requires a compatible
+order. Adding species to coupled point models remains unsupported.
+See the [catalytic tests](TESTING.md#catalytic-rate-changes) for
+restarts with multiple changes and independent or shared counters.
+
 Parameter-only schedules leave the model identity unchanged. They can precede, separate or follow surface additions. Later parameters replace earlier values for the same key.
 
 For serial imports use the same `-a` together with `--import-cpp` and the matching `--cpp-rng`. The serialized reactions must agree as a set with the original or updated model. On PBS supply INPUT, ADD, IMPORT_CPP and CPP_RNG. The inventory identifies reactions-only files even when their original model is outside the supported runtime.
