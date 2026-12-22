@@ -8,7 +8,8 @@
 #include <vector>
 
 int main(int argc, char **argv) {
-    const bool rates = argc == 2 && std::string(argv[1]) == "--rates";
+    const bool grid = argc == 3 && std::string(argv[1]) == "--grid";
+    const bool rates = grid || (argc == 2 && std::string(argv[1]) == "--rates");
     if (!rates && argc != 1) return 2;
     gsl_set_error_handler_off();
     auto *w = gsl_integration_workspace_alloc(10000);
@@ -17,11 +18,20 @@ int main(int argc, char **argv) {
         {2., 4., 100., 0.1}, {1., 1., 1., 1.}, {3., 2., 10., 0.02}};
     if (rates) {
         cases = {{2., 4., 988.19 / 4, 0.1}, {2., 4., 250000., 0.1}, {2., 4., 2500000., 0.1}};
+        if (grid) {
+            const std::string group(argv[2]);
+            if (group != "988" && group != "1000000" && group != "10000000") return 2;
+            const auto selected = cases[group == "988" ? 0 : (group == "1000000" ? 1 : 2)];
+            cases = {selected};
+        }
     }
     for (auto p : cases) {
         const double scale = std::sqrt(p.D * p.t);
         std::vector<int> indices = {0, 1, 10, 50, 100, 150, 250, 349};
-        if (rates) {
+        if (grid) {
+            indices.clear();
+            for (int i = 0; i < 352; ++i) indices.push_back(i);
+        } else if (rates) {
             // Moderate-rate outliers, surrounding radii, and negative tail.
             indices = {0, 164, 165, 166, 209, 210, 211, 214, 215, 216, 274, 275,
                        285, 286, 289, 290, 291, 337, 344, 351};

@@ -26,7 +26,13 @@ g++ -std=c++11 -O0 -I"$ref/include" $(gsl-config --cflags) rust/pbs/planar_mass.
     "$ref/obj/reactions/pir_function.o" $(gsl-config --libs) -o "$run/planar"
 "$run/planar" >"$run/original.txt"
 cmp rust/tests/fixtures/plane/mass.txt "$run/original.txt"
-"$run/planar" --rates >"$run/rates.txt"
-test "$(wc -l <"$run/rates.txt")" = 34
+if [[ -n ${MASS_GRID:-} ]]; then
+    echo "Unbound density grid $MASS_GRID"
+    "$run/planar" --grid "$MASS_GRID" >"$run/rates.txt"
+    test "$(wc -l <"$run/rates.txt")" = 352
+else
+    "$run/planar" --rates >"$run/rates.txt"
+    test "$(wc -l <"$run/rates.txt")" = 34
+fi
 sha256sum --check --quiet "$run/manifest.sha256"
 sha256sum "$run/original.txt" "$run/rates.txt"
