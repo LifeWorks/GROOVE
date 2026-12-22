@@ -113,8 +113,11 @@ def stock(d, seed):
                        stdout=f, stderr=f, timeout=45)
     def numbers(path):
         with path.open() as f:
-            return [row[1:] for row in csv.reader(f)]
-    expected = numbers(d/"full/copy_numbers_time.dat")[2:]
+            return list(csv.reader(f))
+    # Both writers include the column labels and step 3. Only C++ can
+    # repeat the terminal sample, including its timestamp (#240).
+    expected = numbers(d/"full/copy_numbers_time.dat")
+    assert len(expected) == 9 and expected[0][0] == "Time (s)"
     actual = numbers(back/"DATA/copy_numbers_time.dat")
     if len(actual) == len(expected)+1 and actual[-1] == actual[-2]:
         actual.pop()
