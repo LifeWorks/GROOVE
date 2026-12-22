@@ -53,8 +53,16 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
         python3 -B "$run/center_reference.py" "$run/reference"
         sha256sum "$run/reference/EXEs/nerdss.cpp"
     fi
+    # The archived Makefile predates the dependency on the serial entry point.
+    if [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
+        mv "$run/reference/bin/nerdss" "$run/baseline"
+    fi
     (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
     cp "$run/reference/bin/nerdss" "$run/cpp"
+    if [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
+        grep -qx 'Compiling EXEs/nerdss.cpp' "$run/build.log"
+        if cmp -s "$run/baseline" "$run/cpp"; then exit 1; fi
+    fi
     for unit in "${units[@]}"; do sha256sum "$run/reference/$source_dir/$unit"; done
 elif [[ ${REBUILD_RELEASE:-0} == 1 ]]; then
     unit=src/reactions/check_for_unimolecular_reactions_population.cpp
