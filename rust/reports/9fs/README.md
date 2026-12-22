@@ -13,7 +13,8 @@ window runs through step 10. No pair channels are present.
 | 318118 | 8bb69b9 | 235/240 | [Radius correction](radius.tsv) |
 | 318119 | b2a26bd | 240/240 | [Final comparison](fixed.tsv) |
 
-The three runs use the stock serial reference from 316507. The two
+The three runs use the regular [316507 reference](../9bt/README.md)
+including the committed #88 correction. The two
 earlier jobs deliberately remain recorded as failed comparisons.
 The full revision IDs and reference digest are in [measure.py](measure.py).
 

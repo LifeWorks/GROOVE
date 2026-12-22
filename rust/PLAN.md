@@ -278,8 +278,9 @@ planar and mixed segments and 16 mixed serial returns (#212 and
 adds 288 compartment trajectories, including transmission as the
 only reaction and reordered serial IDs (#217). [9fs](reports/9fs/README.md)
 checks 240 small-template transfers and 720 continuations (#218 and
-#219). Finish 9fp pure plane controls and interleaved free switches
-with reversible site reactions (#220).
+#219). [9ft](reports/9ft/README.md) covers 160 interleaved transfer
+and switch imports plus 96 free and catalytic comparisons (#220).
+Finish 9fp pure plane controls and verify counts for rigid switches.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

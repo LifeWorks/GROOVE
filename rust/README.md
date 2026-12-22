@@ -1812,6 +1812,11 @@ monomer fits inside the sphere, Rust reflects using the closest rotated
 site or center. The serial file preserves the 0.0001 nm minimum template
 radius for point monomers.
 
+Free state changes may occur before, after or between binding rules in
+the input. [Serial reaction indices](reports/9ft/README.md) preserve this
+order. During a step the solver attempts free switches in site order
+until one succeeds on that particle.
+
 When a transfer changes the template, the spectator sites start in the
 first states of the destination type. A destination switch can run on
 the following step. The [transfer controls](reports/9ef/README.md)
