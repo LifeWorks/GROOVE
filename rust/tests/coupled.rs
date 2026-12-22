@@ -8039,6 +8039,88 @@ mod compartment {
     }
 
     #[test]
+    fn compartment_without_site_products_keeps_both_transfer_directions() {
+        for (origin, x, crossing, destination) in [("clat", -405., 2, "1"), ("inr", -399., 1, "0")]
+        {
+            let tmp = spectator_transfer(origin, x);
+            let raw = fs::read_to_string(tmp.input()).unwrap();
+            let (header, _) = raw
+                .split_once("### Clathrin reactions inside compartment")
+                .unwrap();
+            let only = header.replace("overlapSepLimit = 7.0", "") + "end reactions\n";
+            fs::write(tmp.input(), &only).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(&model, 832, tmp.0.join("coords")).unwrap();
+            let dir = tmp.0.join("transfer");
+            sim.run_to_with_cpp(crossing, &dir).unwrap();
+            let snapshot = sim.snapshot();
+            assert!(snapshot.starts_with("NERDSS-RS 17 "));
+            assert_eq!(
+                snapshot.lines().nth(3).unwrap().split_whitespace().nth(1),
+                Some(destination)
+            );
+            assert_eq!(sim.links().count(), 0);
+            let text = fs::read_to_string(dir.join("restart.dat")).unwrap();
+            assert!(text.contains(" TX1 ") && text.contains("rMaxLimit = 40\n"));
+            let mut native = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+            let mut serial = Simulation::import_cpp_with_rng(
+                &model,
+                dir.join("restart.dat"),
+                dir.join("rng_state"),
+            )
+            .unwrap();
+            for _ in crossing..10 {
+                assert_eq!(sim.snapshot(), native.snapshot());
+                assert_eq!(sim.snapshot(), serial.snapshot());
+                sim.step().unwrap();
+                native.step().unwrap();
+                serial.step().unwrap();
+            }
+            assert_eq!(sim.snapshot(), native.snapshot());
+            assert_eq!(sim.snapshot(), serial.snapshot());
+        }
+    }
+
+    #[test]
+    fn compartment_transfer_order_preserves_other_site_rules() {
+        let tmp = prepare("pair1_held");
+        let raw = fs::read_to_string(tmp.input()).unwrap();
+        let (header, rules) = raw.split_once("start reactions").unwrap();
+        let (transfer, products) = rules
+            .split_once("### Clathrin reactions inside compartment ###")
+            .unwrap();
+        let products = products.split_once("end reactions").unwrap().0;
+        let run = |text: &str| {
+            fs::write(tmp.input(), text).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+            (0..5)
+                .map(|_| {
+                    sim.step().unwrap();
+                    assert_eq!(sim.links().count(), 1);
+                    sim.snapshot()
+                        .lines()
+                        .skip(2)
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                })
+                .collect::<Vec<_>>()
+        };
+        let reordered = format!("{header}start reactions{products}{transfer}end reactions\n");
+        assert_eq!(run(&raw), run(&reordered));
+        for extra in [String::new(), transfer.repeat(2)] {
+            fs::write(
+                tmp.input(),
+                format!("{header}start reactions{products}{extra}end reactions\n"),
+            )
+            .unwrap();
+            assert!(Model::load(tmp.input())
+                .unwrap_err()
+                .contains("compartment transfer"));
+        }
+    }
+
+    #[test]
     fn destination_switch_follows_both_transfer_directions_in_the_serial_order() {
         for (origin, destination, x, crossing) in
             [("clat", "inr", -405., 2), ("inr", "clat", -399., 1)]

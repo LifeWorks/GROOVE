@@ -39,7 +39,7 @@ impl Boundary {
     }
     pub fn compile(
         self,
-        mut row: Reaction,
+        rows: &mut Vec<Reaction>,
         templates: &[Template],
         dt: f64,
     ) -> Result<Compartment> {
@@ -62,6 +62,19 @@ impl Boundary {
         {
             return Err("expected matching rigid compartment geometry and mobility".into());
         }
+        // The transmission has its own reaction list. Preserve the relative
+        // order of all remaining site products and state changes.
+        let mut matches = rows
+            .iter()
+            .enumerate()
+            .filter(|(_, row)| row.expression.contains("compartment()"));
+        let Some((index, _)) = matches.next() else {
+            return Err("missing compartment transfer".into());
+        };
+        if matches.next().is_some() {
+            return Err("expected a single compartment transfer".into());
+        }
+        let mut row = rows.remove(index);
         let site = a.sites.iter().position(|s| {
             let side = |t: &Template| format!("{}({})+compartment()", t.name, s.name);
             row.expression == format!("{}<->{}", side(a), side(b))

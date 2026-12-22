@@ -985,6 +985,7 @@ impl Model {
             prior.separation,
             prior.max_move,
             labels,
+            false,
         )?;
         Ok((rules, assembly))
     }
@@ -1334,6 +1335,7 @@ impl Model {
                 prior.separation,
                 prior.max_move,
                 labels,
+                false,
             )
         };
         let volume = match base.radius {
@@ -1535,8 +1537,17 @@ impl Model {
             .remove("transitionwrite")
             .map(|v| interval(&v))
             .transpose()?;
-        let geometry = if p.contains_key("overlapseplimit") {
-            let limit = nonnegative(&take(&mut p, "overlapseplimit")?)?;
+        let has_compartment = b
+            .remove("hascompartment")
+            .map(|v| output_flag("hascompartment", &v))
+            .transpose()?
+            .unwrap_or(false);
+        let geometry = if has_compartment || p.contains_key("overlapseplimit") {
+            let limit = p
+                .remove("overlapseplimit")
+                .map(|v| nonnegative(&v))
+                .transpose()?
+                .unwrap_or(0.1);
             let scale = p
                 .remove("scalemaxdisplace")
                 .map(|s| nonnegative(&s))
@@ -1566,17 +1577,8 @@ impl Model {
         if volume <= 0. || !volume.is_finite() || size.iter().any(|x| !(2. * x).is_finite()) {
             return Err("invalid waterBox dimensions".into());
         }
-        let has_compartment = b
-            .remove("hascompartment")
-            .map(|v| output_flag("hascompartment", &v))
-            .transpose()?
-            .unwrap_or(false);
         let boundary = if has_compartment {
-            if spherical
-                || geometry.is_none()
-                || doc.molecules.len() != 2
-                || doc.reactions.len() < 2
-            {
+            if spherical || doc.molecules.len() != 2 {
                 return Err("expected two rigid compartment types in a box".into());
             }
             Some(crate::compartment::Boundary::parse(&mut b, size)?)
@@ -1661,7 +1663,7 @@ impl Model {
             return Err("unsupported stateful planar particle".into());
         }
         let compartment = boundary
-            .map(|b| b.compile(doc.reactions.remove(0), &templates, dt))
+            .map(|b| b.compile(&mut doc.reactions, &templates, dt))
             .transpose()?;
         // The three-type explicit assembly has real planar molecules.
         // Its bound components use the same connected sweep as anchors.
@@ -1829,6 +1831,7 @@ impl Model {
                     limit,
                     scale,
                     labels,
+                    compartment.is_some(),
                 )?),
             )
         } else {

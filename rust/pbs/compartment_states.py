@@ -9,6 +9,8 @@ from site_switch import cpp,rust,root,exchange
 templates=Path("sample_inputs/compartment")
 src=templates/"clath_compartment.inp"
 switches=os.environ["SUITE"]=="compartment_switch"
+layout=os.getenv("COMPARTMENT_LAYOUT","first")
+assert layout in ("first","only","last")
 
 
 def prepare(d,direction,case,gap):
@@ -30,6 +32,14 @@ def prepare(d,direction,case,gap):
         model=model.replace("offRatekb = 50.0","offRatekb = 10000000")
     initial="td1~P,td2~A" if case=="alternate" else "td1~U,td2~B"
     model=model.replace("inr : 2","inr : 0").replace(origin+" : 0",f"{origin} : 1({initial})")
+    if layout!="first":
+        header,rows=model.split("start reactions")
+        transfer,products=rows.split("### Clathrin reactions inside compartment ###")
+        products=products.split("end reactions")[0]
+        if layout=="only":
+            header=header.replace("overlapSepLimit = 7.0","")
+            products=""
+        model=header+"start reactions"+products+transfer+"end reactions"
     if switches:
         change=f"{destination}(td1~U) -> {destination}(td1~P)\n    rate = 1e10\n"
         model=model.replace("end reactions",change+"end reactions")

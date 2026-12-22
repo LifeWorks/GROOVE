@@ -1343,8 +1343,9 @@ impl Assembly {
         separation: f64,
         max_move: f64,
         mut labels: std::collections::BTreeMap<String, Reaction>,
+        compartment: bool,
     ) -> Result<Self> {
-        if rows.is_empty() || max_move <= 0. {
+        if (rows.is_empty() && !compartment) || max_move <= 0. {
             return Err("expected a reversible site rule and positive displacement scale".into());
         }
         for t in templates {

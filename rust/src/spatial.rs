@@ -283,6 +283,14 @@ impl Simulation<'_> {
         radius: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
+        if self
+            .model
+            .assembly
+            .as_ref()
+            .is_some_and(|a| a.products.is_empty())
+        {
+            return Ok(Vec::new());
+        }
         let (prefix, include_bound) = self.model.assembly_filter()?;
         collect_region(
             self.assembly_points(include_bound),

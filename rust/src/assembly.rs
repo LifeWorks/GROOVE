@@ -659,6 +659,14 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn assembly_cell_width(&self, rule: &Assembly) -> f64 {
+        if rule.products.is_empty() {
+            // Transmission records are separate from forward site rules.
+            return if self.model.rules.changes.is_empty() {
+                40.
+            } else {
+                0.
+            };
+        }
         let dt = self.model.dt;
         rule.products
             .iter()
@@ -699,6 +707,10 @@ impl Simulation<'_> {
         rule: &Assembly,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
     ) -> Result<Vec<Candidates>> {
+        if rule.products.is_empty() {
+            // Each unbound monomer still visits its transmission channel.
+            return Ok(vec![Candidates::default(); self.population()]);
+        }
         let dt = self.model.dt;
         let mut mobilities = Vec::with_capacity(self.population());
         for (i, p) in self.particles.iter().enumerate() {
