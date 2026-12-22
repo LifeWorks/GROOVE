@@ -13,9 +13,15 @@ layout=os.getenv("COMPARTMENT_LAYOUT","first")
 reordered=("switch_first","switch_after_transfer","switch_middle","switch_pair","switch_reverse")
 assert layout in ("first","only","middle","last","after_switch",*reordered)
 assert layout not in ("after_switch",*reordered) or switches
+observed=os.getenv("COMPARTMENT_OBSERVE","")
+split_at=int(os.getenv("TRANSFER_SPLIT","3"))
+assert split_at in (1,2,3,4)
+if observed:
+    assert observed in ("distinct","shared","overlap")
+    assert switches and layout in ("switch_pair","switch_reverse")
 
 
-def prepare(d,direction,case,gap,layout=layout,switches=switches):
+def prepare(d,direction,case,gap,layout=layout,switches=switches,scheme=observed):
     entering=direction=="enter"
     origin,destination=("clat","inr") if entering else ("inr","clat")
     for name,old in (("clat","clat"),("inr","clatComp")):
@@ -61,6 +67,13 @@ def prepare(d,direction,case,gap,layout=layout,switches=switches):
                 rows=products[:first]+change+products[first:last]+transfer+products[last:]
                 if layout in ("switch_pair","switch_reverse"):
                     second=f"\n{destination}(td2~B) -> {destination}(td2~A)\n    rate = 1e10\n"
+                    if scheme:
+                        names={"distinct":("one","two"),"shared":("total","total"),
+                               "overlap":("leg","leg")}[scheme]
+                        extra=f"    observeLabel = {names[0]}\n"
+                        rows=rows.replace(change,change+extra)
+                        change+=extra
+                        second+=f"    observeLabel = {names[1]}\n"
                     rows=rows.replace("    inr(ref) + inr(ref)",
                                       second+"    inr(ref) + inr(ref)")
                     if layout=="switch_reverse":
@@ -89,6 +102,37 @@ def series(path):
 
 def difference(a,b):
     return next((i for i,(p,q) in enumerate(zip(a,b)) if p!=q),"-")
+
+
+def observations(d,dest):
+    def read(path):
+        if not path.is_file():
+            return []
+        with path.open() as f:
+            return list(csv.reader(f))
+    # The target starts empty. Each terminal state is reached only by
+    # its own switch. Incoming molecules start in the two initial states.
+    columns={"distinct":["leg","one","two"],"shared":["leg","total"],"overlap":["leg"]}[observed]
+    header=["Time (s)",*columns]
+    names,*samples=read(d/"rs/copy_numbers_time.dat")
+    expected=[]
+    for row in samples:
+        values=dict(zip(names[1:],map(int,row[1:])))
+        first=values[f"{dest}(td1~P)"]
+        second=values[f"{dest}(td2~A)"]
+        total=first+second
+        counts={"one":first,"two":second,"total":total,"leg":total if observed=="overlap" else 0}
+        expected.append([row[0],*[str(counts[k]) for k in columns]])
+    def same(folder):
+        if folder in ("rs","DATA"):
+            reference=[header,*expected[int(len(columns)>1):]]
+        elif folder=="back/DATA":
+            reference=expected[split_at+1:]
+        else:
+            reference=[header,*expected[split_at:]]
+        actual=read(d/folder/"observables_time.dat")
+        return int(actual==reference or actual==reference+[reference[-1]])
+    return [same(folder) for folder in ("rs","DATA","native","import","back/DATA")]
 
 
 def run(direction,case,gap,seed):
@@ -120,20 +164,23 @@ def run(direction,case,gap,seed):
         # At most one unimolecular switch per molecule per step, in site order.
         second=layout in ("switch_pair","switch_reverse")
         assert row[f"{live}(td2~A)"]==int((second and i>cross+1) if arrived else case=="alternate")
-    split=exchange(d,seed,("-c","coords"),step=3)
+    split=exchange(d,seed,("-c","coords"),step=split_at)
     return ["ok",cross,states(cc),states(rs),difference(cc,rs),difference(poses,xyz),rng,
-            *split,origin,dest]
+            *split,origin,dest,*(observations(d,dest) if observed else ())]
 
 
 if __name__=="__main__":
     with (root/(os.environ["SUITE"]+".tsv")).open("w") as f:
         writer=csv.writer(f,delimiter="\t",lineterminator="\n")
-        writer.writerow("direction case gap seed result cross cpp_states rust_states counts_diff xyz_diff rng_diff native from_cpp to_cpp origin destination".split())
+        columns="direction case gap seed result cross cpp_states rust_states counts_diff xyz_diff rng_diff native from_cpp to_cpp origin destination"
+        if observed:
+            columns+=" rs_obs cpp_obs native_obs import_obs return_obs"
+        writer.writerow(columns.split())
         complete=0
         for item in product(("enter","exit"),("initial","alternate"),(1,5),(1,17,123,832)):
             row=run(*item)
             print(*item,*row)
             writer.writerow([*item,*row])
             f.flush()
-            complete+=row[0]=="ok" and row[2]==row[3] and row[4:10]==["-","-","-",1,1,1]
+            complete+=row[0]=="ok" and row[2]==row[3] and row[4:10]==["-","-","-",1,1,1] and all(row[12:])
         assert complete==32,complete
