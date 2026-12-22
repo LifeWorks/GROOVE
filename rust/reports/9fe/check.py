@@ -49,8 +49,13 @@ def check_files(job, row, event, snap, sparse):
 
 
 def check(root=None):
+    joins = dict(combined=14, flat=26, rotation=26, bulk=30)
+    verify(here, jobs, revision, counts, joins, root)
+
+
+def verify(here, jobs, revision, counts, joins_by_mode, root):
     hashes = (here/'tables.sha256').read_text().splitlines()
-    assert len(hashes) == 20
+    assert len(hashes) == len(jobs)*len(tables)
     for line in hashes:
         digest, name = line.split()
         assert sha(here/name) == digest
@@ -67,7 +72,7 @@ def check(root=None):
             for table, ref in zip(tables, refs):
                 assert sha(job/f'{table}.tsv') == sha(ref)
         assert len(rows) == len(events) == len(sparse) == len(snapshots)
-        assert len(joins) == dict(combined=14, flat=26, rotation=26, bulk=30)[mode]
+        assert len(joins) == joins_by_mode[mode]
         totals = [len(rows)]
         totals.extend(sum(int(r[k]) for r in sparse)
                       for k in ('steps', 'sampled', 'changes', 'unobserved_changes'))
