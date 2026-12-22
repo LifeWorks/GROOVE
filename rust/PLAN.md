@@ -256,7 +256,10 @@ The mixed free R paired interval crosses the margin under
 [9fe](reports/9fe/README.md) verifies 304 dense and sparse run pairs.
 The [independent diagnostic](reports/9ff/README.md) for #208 passed
 21/21 intervals with disjoint seeds. Keep the original 9fd decision.
-Next verify #101 on axial point models and transfer across tracks. Keep the point protocols fixed and register new ensembles
+[9fg](reports/9fg/README.md) verifies 352 axial and axial–bulk segments,
+including 32 track changes and 2,678 saved encounter records.
+Next compare free axial displacement and reversible contact with serial
+under P11 for both kinds of pair. Keep the point protocols fixed and register new ensembles
 before any sampling.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).

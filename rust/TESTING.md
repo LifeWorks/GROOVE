@@ -4766,3 +4766,20 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ff rust/pbs/archive_che
 The first job verifies the input digests and runs the new sample.
 The last job reads the original PBS files, decompresses the tracked
 measurements and repeats the 21 tests.
+
+### Distributed axial trajectories
+
+Use an available four-slot node for [9fg](reports/9fg/README.md).
+The first job runs the solver. The second command verifies the saved
+table. The final job replays the original outputs from 317906.
+
+```bash
+qsub -q "$Q" -v REVISION=b9e201caec20c34c97c882d9ed3312522e27bac7 rust/pbs/domain_fibers.pbs
+python3 -B rust/reports/9fg/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fg rust/pbs/archive_checks.pbs
+```
+
+For new results call `matrix(job, out)` from
+[measure.py](reports/9fg/measure.py) in a PBS job with the new result
+directory and a writable text stream. Compare the full table with
+[tracks.tsv](reports/9fg/tracks.tsv).

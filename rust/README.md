@@ -1975,6 +1975,10 @@ still uses its 3D distance. Repeat the option on native resume. Close
 tracks require native checkpoints because the legacy solver infers track
 identity from distance. See the [separated controls](reports/9bs/README.md).
 
+The experimental [distributed mode](mpi/README.md) supports these axial
+pairs and binding to a soluble point. Repeat `--independent-fibers` on
+distributed resume when supplied at launch. See the [track controls](reports/9fg/README.md).
+
 Specify a reversible rule with
 positive sigma, intrinsic onRate3Dka and nonnegative offRatekb. The axial
 rate is the intrinsic on-rate divided by area3Dto1D, defaulting to 4πσ².

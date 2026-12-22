@@ -365,9 +365,18 @@ passed 27 of 28 intervals. The mixed free R paired displacement
 comparison remains unresolved under #208. A [separate 65,536-seed
 experiment](../reports/9ff/README.md) passed 21/21 intervals.
 
+[Axial points](../reports/9fg/README.md) can react along the same x
+track or bind a soluble point in 3D. Use the [serial model
+settings](../README.md#reversible-axial-points). Supply
+`--independent-fibers` both at launch and on resume for closely spaced
+independent lines with axial pair rules. The distributed owner checks
+both fixed coordinates for axial partners. A soluble point can bind on
+another line after release. A bound pair keeps both transverse coordinates.
+Distributed release leaves the points at contact.
+
 Initialization uses the serial input and placement routines once on rank
 zero. The resulting groups are scattered. Each ordinary step evaluates
-the existing 3D encounter kernel on the lower-ID endpoint's owner. Each
+the corresponding encounter kernel on the lower-ID endpoint's owner. Each
 successful proposal has a random priority. Endpoints vote for the lowest
 priority, breaking ties by partner ID. Only mutual votes produce a bond or a contact change.
 For a [state change on contact](../reports/9ds/README.md), both sites
