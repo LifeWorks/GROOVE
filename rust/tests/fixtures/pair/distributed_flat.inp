@@ -1,0 +1,31 @@
+# All eight centers lie on the lower face.
+start parameters
+    nItr = 33
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 8
+end parameters
+start boundaries
+    WaterBox = [40,40,40]
+end boundaries
+start molecules
+    A : 4
+    R : 4
+end molecules
+start reactions
+    A(a) + A(a) <-> A(a!1).A(a!1)
+    onRate3Dka = 200
+    offRatekb = 0
+    sigma = 1.0
+
+    R(r) + A(a) <-> R(r!1).A(a!1)
+    onRate3Dka = 400
+    offRatekb = 2e6
+    sigma = 2.0
+
+    R(r) + R(r) <-> R(r!1).R(r!1)
+    onRate3Dka = 600
+    offRatekb = 1e10
+    sigma = 3.5
+end reactions

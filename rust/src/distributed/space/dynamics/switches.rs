@@ -119,7 +119,7 @@ impl<'a> Switches<'a> {
         &mut self,
         rules: Reactions<'a>,
         g: &Group,
-        rule: Reaction,
+        rule: Reaction<'_>,
         seed: u32,
         step: u64,
     ) -> Result<()> {
@@ -157,7 +157,7 @@ impl<'a> Switches<'a> {
         rules: Reactions<'a>,
         g: &Group,
         other: Site,
-        rule: Reaction,
+        rule: Reaction<'_>,
     ) -> Result<Group> {
         let entry = &rules.0.entries[rule.index];
         let product = entry.state_product.ok_or("missing contact product")?;

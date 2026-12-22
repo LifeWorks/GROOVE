@@ -1635,3 +1635,69 @@ fn disabling_then_reenabling_does_not_revive_a_retired_contact() {
         assert!(full.ends_with(split.split_once('\n').unwrap().1));
     }
 }
+
+#[test]
+fn distributed_points_capture_move_and_release_on_the_lower_plane() {
+    use std::collections::BTreeSet;
+    for flat in [true, false] {
+        let dir = common::Temp::case("pair");
+        let original = "D       = [20.0,20.0,20.0]";
+        dir.replace("R.mol", original, "D = [0.778,0.778,0]\nisLipid = true");
+        let case = if flat {
+            dir.replace("A.mol", original, "D = [1.331,1.331,0]\nisLipid = true");
+            "distributed_flat"
+        } else {
+            dir.replace("A.mol", original, "D = [1.331,1.331,1.331]");
+            "distributed_combined"
+        };
+        std::fs::copy(format!("tests/fixtures/pair/{case}.inp"), dir.input()).unwrap();
+        let model = nerdss_rs::Model::load(dir.input()).unwrap();
+        let mut pairs = BTreeSet::new();
+        let mut released = false;
+        let mut held = false;
+        for seed in [1, 17, 123, 832] {
+            let run = |n| point_frames_model(n, &model, case, seed, 8);
+            let frames = run(1);
+            for n in [2, 4] {
+                assert_eq!(run(n), frames);
+            }
+            let mut previous: Option<[f64; 3]> = None;
+            for frame in &frames {
+                let mut current = None;
+                for g in frame {
+                    for p in g.members() {
+                        if p.kind == 1 || flat {
+                            assert_eq!(p.position[2], -20.);
+                        }
+                    }
+                    if let [a, b] = g.members() {
+                        pairs.insert((a.kind, b.kind));
+                        let v: [f64; 3] = std::array::from_fn(|k| b.position[k] - a.position[k]);
+                        let r = v.iter().map(|u| u * u).sum::<f64>().sqrt();
+                        assert!((r - [1., 2., 3.5][a.kind + b.kind]).abs() < 1e-9);
+                        if a.id == 0 && b.id == 4 {
+                            current = Some(v);
+                        }
+                    }
+                }
+                if let Some(old) = previous {
+                    if let Some(new) = current {
+                        let diff: [f64; 3] = std::array::from_fn(|k| new[k] - old[k]);
+                        assert!(diff.iter().all(|x| x.abs() < 1e-12));
+                        held = true;
+                    } else {
+                        released = true;
+                    }
+                }
+                previous = current;
+            }
+        }
+        let expected = if flat {
+            BTreeSet::from([(0, 0), (0, 1), (1, 1)])
+        } else {
+            BTreeSet::from([(0, 1)])
+        };
+        assert_eq!(pairs, expected);
+        assert!(held && released);
+    }
+}

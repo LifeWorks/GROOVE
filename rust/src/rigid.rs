@@ -15,6 +15,11 @@ pub(crate) struct Body {
 }
 
 impl Body {
+    pub(crate) fn constrain_to_plane(&mut self) {
+        let d = crate::plane::quantize(self.d[0]);
+        self.d = [d, d, 0.];
+    }
+
     pub(crate) fn properties(
         members: impl Iterator<Item = (Vec3, f64, Vec3, Vec3)>,
     ) -> Result<Self> {
@@ -81,8 +86,7 @@ pub(crate) fn component(model: &Model, particles: &[Particle], indices: &[usize]
         .iter()
         .any(|&i| model.templates[particles[i].kind].planar)
     {
-        let d = crate::plane::quantize(body.d[0]);
-        body.d = [d, d, 0.];
+        body.constrain_to_plane();
     }
     Ok(body)
 }

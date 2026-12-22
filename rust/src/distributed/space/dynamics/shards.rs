@@ -356,6 +356,9 @@ impl<'a> Dynamics<'a> {
                     if !valid {
                         return Err("unknown particle in shard".into());
                     }
+                    if model.templates[p.kind].planar && p.position[2] != -0.5 * model.size[2] {
+                        return Err("checkpoint particle outside the lower membrane plane".into());
+                    }
                     if g.state(i) >= model.templates[p.kind].sites[0].states.len().max(1) {
                         return Err("unknown point state in shard".into());
                     }

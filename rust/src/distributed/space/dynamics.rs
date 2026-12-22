@@ -8,7 +8,7 @@ mod shards;
 mod switches;
 use super::*;
 use crate::events::{Action, BondChange};
-use crate::{math::Rng, pair::Kernel, Model, PairKernel3D, Simulation};
+use crate::{math::Rng, pair::Kernel, Model, Simulation};
 use continuation::Rates;
 use population::Population;
 use std::path::Path;
@@ -70,10 +70,10 @@ impl Site {
 }
 
 #[derive(Clone, Copy)]
-struct Reaction {
+struct Reaction<'a> {
     index: usize,
     order: [usize; 2],
-    kernel: PairKernel3D,
+    kernel: &'a Kernel,
     off: f64,
 }
 
@@ -82,13 +82,10 @@ struct Reaction {
 #[derive(Clone, Copy)]
 struct Reactions<'a>(&'a crate::reaction::PairRules);
 
-impl Reactions<'_> {
-    fn get(self, a: SiteKey, b: SiteKey) -> Option<Reaction> {
+impl<'a> Reactions<'a> {
+    fn get(self, a: SiteKey, b: SiteKey) -> Option<Reaction<'a>> {
         let i = self.0.state_index(a, b)?;
         let entry = &self.0.entries[i];
-        let Kernel::Bulk(kernel) = &entry.kernel else {
-            return None;
-        };
         let first = entry.reactants[0];
         Some(Reaction {
             index: i,
@@ -97,7 +94,7 @@ impl Reactions<'_> {
             } else {
                 [1, 0]
             },
-            kernel: *kernel,
+            kernel: &entry.kernel,
             off: entry.off,
         })
     }
@@ -113,7 +110,7 @@ impl Reactions<'_> {
         ))
     }
 
-    fn dimer(self, g: &Group) -> Option<Reaction> {
+    fn dimer(self, g: &Group) -> Option<Reaction<'a>> {
         if g.members.len() != 2 {
             return None;
         }
@@ -125,7 +122,7 @@ impl Reactions<'_> {
         self,
         a: SiteKey,
         b: SiteKey,
-        rule: Reaction,
+        rule: Reaction<'_>,
         previous: Previous,
     ) -> Result<crate::Encounter> {
         let Some(index) = previous.source else {
@@ -208,14 +205,10 @@ impl<'a> Dynamics<'a> {
             || model.assembly.is_some()
             || model.cluster_overlap
             || model.templates.iter().any(|t| {
-                t.sites.len() != 1
-                    || t.sites[0].offset != [0.; 3]
-                    || t.planar
-                    || t.fiber
-                    || t.implicit
+                t.sites.len() != 1 || t.sites[0].offset != [0.; 3] || t.fiber || t.implicit
             })
         {
-            return Err("distributed mode requires single-site bulk points in a box".into());
+            return Err("distributed mode requires centered single-site points in a box".into());
         }
         let Some(rules) = &model.rules.pair else {
             return Ok(None);
@@ -229,9 +222,9 @@ impl<'a> Dynamics<'a> {
         if !rules
             .entries
             .iter()
-            .all(|r| matches!(r.kernel, Kernel::Bulk(_)))
+            .all(|r| matches!(r.kernel, Kernel::Bulk(_) | Kernel::Surface(_)))
         {
-            return Err("distributed mode requires bulk kernels".into());
+            return Err("distributed mode requires bulk or planar kernels".into());
         }
         Ok(Some(Reactions(rules)))
     }
@@ -341,21 +334,22 @@ impl<'a> Dynamics<'a> {
                         .encounter(left.key(), right.key(), *prior)
                 })
                 .transpose()?;
-            let Some(event) = rules.0.entries[rule.index]
-                .kernel
-                .selection_encounter(c.distance, old)?
-            else {
+            let Some(event) = rule.kernel.selection_encounter(c.distance, old)? else {
                 continue;
             };
-            next.entry(a).or_insert_with(BTreeMap::new).insert(
-                b,
-                Previous {
-                    distance: event.distance(),
-                    weight: event.weight(),
-                    peer_state: right.state,
-                    source: None,
-                },
-            );
+            // A planar threshold can saturate. A losing vote then has
+            // no surviving encounter to reweight on the next step.
+            if !matches!(rule.kernel, Kernel::Surface(_)) || event.probability() < 1. {
+                next.entry(a).or_insert_with(BTreeMap::new).insert(
+                    b,
+                    Previous {
+                        distance: event.distance(),
+                        weight: event.weight(),
+                        peer_state: right.state,
+                        source: None,
+                    },
+                );
+            }
             let mut stream = Stream::new(self.seed, self.step, a, b, 0);
             if stream.uniform() >= event.probability() {
                 continue;
@@ -432,10 +426,20 @@ impl<'a> Dynamics<'a> {
 
     fn diffuse(model: &Model, seed: u32, step: u64, group: &mut Group, retry: u64) -> Result<()> {
         let mut stream = Stream::new(seed, step, group.id(), retry, 2);
-        let body = rigid::Body::properties(group.members().iter().map(|p| {
+        let mut body = rigid::Body::properties(group.members().iter().map(|p| {
             let t = &model.templates[p.kind];
             (p.position, t.mass, t.d, t.dr)
         }))?;
+        // Free points use their template diffusion. Only the drag of
+        // a bound complex is rounded to the planar diffusion grid.
+        if group.members().len() > 1
+            && group
+                .members()
+                .iter()
+                .any(|p| model.templates[p.kind].planar)
+        {
+            body.constrain_to_plane();
+        }
         let delta = stream.displacement(body.d, model.dt);
         let angles = stream.displacement(body.dr, model.dt);
         group.transform(model.size, body.center, delta, angles)
