@@ -5054,3 +5054,21 @@ done
 python3 -B rust/reports/9fx/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fx rust/pbs/archive_checks.pbs
 ```
+
+### Whole-body observations
+
+Use [9fy](reports/9fy/README.md) to repeat both references against the
+same set of stateful bodies. The empty label setting in the final job
+repeats 318226.
+
+```bash
+rev=c1e7c116cabf442a6f6c03a1f16d67cb9992ec5a
+common="REVISION=$rev,REFERENCE_JOB=316507.bcm11,SUITE=wide_population"
+for labels in distinct shared overlap all; do
+    qsub -l walltime=00:25:00 -q "$Q" -v "$common,STATE_REFERENCE=1,BODY_LABELS=$labels" rust/pbs/site_switch.pbs
+done
+qsub -l walltime=00:25:00 -q "$Q" -v "$common,BODY_LABELS=distinct" rust/pbs/site_switch.pbs
+qsub -l walltime=00:25:00 -q "$Q" -v "$common,STATE_REFERENCE=1" rust/pbs/site_switch.pbs
+python3 -B rust/reports/9fy/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fy rust/pbs/archive_checks.pbs
+```

@@ -457,8 +457,13 @@ A switch to the template's first state starts with the initial copy
 count when that switch declares the label first. The serial zero-time
 row for one label still prints zero. See [the two-site examples](reports/9fu/README.md)
 and [the five-edit sequence](reports/9fv/README.md).
-Native v44 stores the underlying rigid layout and cumulative switch
+Native v44 stores the underlying rigid layout and cumulative
 counts. The serial bridge restores shared totals using the live bonds.
+On a [stateful whole body](reports/9fy/README.md), creation adds one
+and removal subtracts one. If a source or sink first declares the
+label, it starts with the initial type count. If a bond declares it
+first, the starting value is zero and later totals may be negative.
+Use the same label on the source and sink to track the live population.
 
 For a free-point contact that changes one state, `observeLabel` starts
 at zero. Each accepted forward event adds one. The reverse direction

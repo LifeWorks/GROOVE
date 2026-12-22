@@ -287,8 +287,10 @@ and deferred additions. [9fw](reports/9fw/README.md) verifies
 1,062 rigid-body worker segments against the serial path across
 102 inputs. [9fx](reports/9fx/README.md) compares 192 observed
 transfer cases on the #167 diagnostic copy. Keep the ordinary
-22/32 comparison. Finish 9fp pure plane controls and verify
-counter updates for whole-body population changes.
+22/32 comparison. [9fy](reports/9fy/README.md) verifies 480
+observed whole-body population runs and both native and RX1
+continuations. Finish 9fp pure plane controls and extend observations
+to stateless rigid bodies, independent sources and multiple anchors.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
