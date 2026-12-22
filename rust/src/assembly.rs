@@ -459,6 +459,7 @@ impl Simulation<'_> {
         if self.model.serial_neighbors
             && supplied.is_empty()
             && (self.model.fixed_two_site_box()
+                || (self.model.rod_assembly() && self.sites.carrier.is_some())
                 || (self.model.reservoir().is_some() && self.model.surface_network()))
         {
             self.place_serial_sites(rule)?;
