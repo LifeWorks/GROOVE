@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N groove-overnight
+#PBS -l select=1:ncpus=1:mem=5gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,results}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+driver=${DRIVER:?}
+stage=${STAGE:?}
+[[ $driver =~ ^[0-9a-f]{40}$ && $stage =~ ^9g[a-z]$ ]]
+echo "Driver $driver"
+echo "Stage $stage"
+hostname
+python3 -V
+paths=(rust/pbs/overnight.pbs rust/reports/9ga/measure.py "rust/reports/$stage/queue.tsv"
+       rust/reports/9cu/{traffic.tsv,affinity.py} rust/reports/9cv/{exchange.py,jobs.tsv,supplement.tsv}
+       rust/reports/9ch/neighbors.tsv rust/reports/9cl/{scaling.py,check.py,intervals.tsv,metrics.tsv}
+       rust/reports/9cr/{suite,secondary,rayon}.tsv)
+if [[ ${DETAIL:-0} == 1 ]]; then
+    paths+=("rust/reports/$stage/receipts.tsv" rust/reports/9ga/detail.py)
+fi
+git archive "$driver" "${paths[@]}" |tar -xf - -C "$run/source"
+(cd "$run/source"; find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256")
+cp "$run/source/rust/reports/$stage/queue.tsv" "$run/results/"
+python3 -Bu "$run/source/rust/reports/9ga/measure.py" "$root" "$run/results"
+if [[ ${DETAIL:-0} == 1 ]]; then
+    cp "$run/source/rust/reports/$stage/receipts.tsv" "$run/results/"
+    python3 -Bu "$run/source/rust/reports/9ga/detail.py" "$root" "$run/results"
+fi
+(cd "$run/results"; sha256sum *.tsv *.sha256 >evidence.sha256)
+(cd "$run/source"; sha256sum --quiet -c "$run/manifest.sha256")
+trap - EXIT
+echo "exit=0"

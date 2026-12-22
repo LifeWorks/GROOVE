@@ -10,8 +10,10 @@ if not __debug__:
 parser = ArgumentParser()
 parser.add_argument("pbs", nargs="?", type=Path)
 parser.add_argument("--capture", action="store_true")
+parser.add_argument("--report", type=Path, help="a later regression with a pinned queue.tsv")
 args = parser.parse_args()
-here = Path(__file__).resolve().parent
+reports = Path(__file__).resolve().parent.parent
+here = args.report or reports / "9cv"
 revision = "13921dc776d31ab8311ad64e7c1109415c39494c"
 cases = {"full": (2, 32), "first": (2, 3), "same": (2, 29), "up": (4, 29),
          "down": (1, 29), "hybrid": (2, 29), "fixed": (4, 8), "balanced": (4, 8)}
@@ -66,20 +68,28 @@ traffic, exchange, calls = [rows(here / (t + ".tsv")) for t in ("traffic", "exch
 order = [(name, rank) for name, (n, _) in cases.items() for rank in range(n)]
 assert list(map(key, traffic)) == list(map(key, exchange)) == order
 assert [(key(r), r["family"]) for r in calls] == [(k, f) for k in order for f in families]
-prior = rows(here.parent / "9cu" / "traffic.tsv")
+prior = rows(reports / "9cu" / "traffic.tsv")
 assert len(prior) == len(traffic)
 assert [sum(int(r[k]) for r in exchange) for k in ("steps", "alltoall_calls", "allgather_calls", "idle_routes")] == [
     395, 4228, 662, 1430]
 
+ids = {"shards": "317018", "neighbors": "317017"}
+if args.report:
+    entries = [r for r in rows(here / "queue.tsv") if r["test"] in ids]
+    assert len(entries) == len(ids) and set(ids) == {r["test"] for r in entries}
+    ids = {r["test"]: r["job"] for r in entries}
+    revision, = {dict(v.split("=", 1) for v in r["variables"].split(","))["REVISION"]
+                 for r in entries}
+    assert re.fullmatch("[0-9a-f]{40}", revision)
 if args.pbs:
-    job = args.pbs / "317018.bcm11"
-    neighbors = args.pbs / "317017.bcm11"
+    job = args.pbs / (ids["shards"] + ".bcm11")
+    neighbors = args.pbs / (ids["neighbors"] + ".bcm11")
     for path, files in ((job, ("traffic", "exchange", "collectives")), (neighbors, ("idle",))):
         lines = (path / "job.log").read_text().splitlines()
         assert "Testing " + revision in lines and lines[-1] == "exit=0"
         for name in files:
             assert (here / (name+".tsv")).read_bytes() == (path / (name+".tsv")).read_bytes()
-    assert (neighbors / "neighbors.tsv").read_bytes() == (here.parent / "9ch/neighbors.tsv").read_bytes()
+    assert (neighbors / "neighbors.tsv").read_bytes() == (reports / "9ch/neighbors.tsv").read_bytes()
 
 for t, r, baseline in zip(traffic, exchange, prior):
     case, rank = key(t)
