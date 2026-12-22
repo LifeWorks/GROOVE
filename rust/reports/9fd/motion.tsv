@@ -1,0 +1,9 @@
+model	method	particle	seeds	initial_moves	largest_abs_error	mean
+flat	serial	A	8192	4	3.5527e-15	0.999355720
+flat	serial	R	8192	4	2.6645e-15	0.990428473
+flat	distributed	A	8192	0	1.1102e-14	1.003892121
+flat	distributed	R	8192	0	1.6875e-14	0.983207675
+combined	serial	A	8192	0	1.7764e-15	1.012760518
+combined	serial	R	8192	0	2.6645e-15	1.018741551
+combined	distributed	A	8192	0	7.5495e-15	1.005100292
+combined	distributed	R	8192	0	1.6875e-14	0.983207675
