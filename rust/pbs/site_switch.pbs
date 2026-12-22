@@ -122,6 +122,12 @@ case "${SUITE:-sites}" in
     wide_origin) driver=wide_origin; inputs=(rust/pbs/wide_origin.py);;
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
     population_rates) driver=population_rates; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,population_rates}.py);;
+    rigid_unary|compartment_unary)
+        driver=unary_rates
+        inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol
+                rust/tests/fixtures/compartment/pair1_held.case sample_inputs/compartment/{clat,clatComp}.mol
+                sample_inputs/compartment/clath_compartment.inp
+                rust/pbs/{compartment_states,wide_states,population_rates,unary_rates}.py);;
     body_observables)
         driver=body_observables
         inputs=(rust/pbs/body_observables.py rust/tests/fixtures/{bulk_population,two_sources,multi_anchor}
