@@ -378,6 +378,14 @@ fn require_disabled(map: &mut Fields, keys: &[&str]) -> Result<()> {
     Ok(())
 }
 impl Template {
+    fn valid_track_point(&self) -> bool {
+        self.copies > 0
+            && !self.implicit
+            && !self.planar
+            && self.sites[0].states.is_empty()
+            && (!self.fiber || self.d == [self.d[0], 0., 0.])
+    }
+
     pub(crate) fn serial_transition_size(&self) -> u64 {
         self.transitions
             .map_or(self.disabled_transition_size, |n| n as u64)
@@ -1068,14 +1076,12 @@ impl Model {
         extra: Document,
         raw: &str,
     ) -> Result<Self> {
-        if !base.editable_points(rows)
-            || base.templates.iter().any(|t| t.fiber)
-            || extra.reactions.iter().any(|row| !row.is_pair())
-        {
+        if !base.editable_points(rows) || extra.reactions.iter().any(|row| !row.is_pair()) {
             return Err("point additions require uncoupled point pairs and pair reactions".into());
         }
         let parent = base.rules.pair.as_ref().unwrap();
         let has_plane = base.templates.iter().any(|t| t.planar);
+        let has_tracks = base.templates.iter().any(|t| t.fiber);
         let mut templates = base.templates.clone();
         let mut bytes = b"nerdss-add-points-v1".to_vec();
         bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
@@ -1095,9 +1101,10 @@ impl Model {
                 .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.copies == 0
                 || (parent.population.active() && t.sites.iter().any(|s| !s.states.is_empty()))
-                || t.fiber
+                || (t.fiber && !has_tracks)
+                || (has_tracks && !t.valid_track_point())
                 || (t.planar && (!has_plane || !t.sites[0].states.is_empty()))
-                || (has_plane && (t.check_overlap || t.transitions.is_some()))
+                || ((has_plane || has_tracks) && (t.check_overlap || t.transitions.is_some()))
                 || t.d
                     .iter()
                     .chain(&t.dr)
@@ -1631,13 +1638,7 @@ impl Model {
                 || boundary.is_some()
                 || doc.reactions.is_empty()
                 || doc.reactions.iter().any(|r| !r.expression.contains("<->"))
-                || templates.iter().any(|t| {
-                    t.copies == 0
-                        || t.implicit
-                        || t.planar
-                        || !t.sites[0].states.is_empty()
-                        || (t.fiber && t.d != [t.d[0], 0., 0.])
-                }))
+                || templates.iter().any(|t| !t.valid_track_point()))
         {
             return Err("fiber support requires populated stateless point types and reversible pair rules in a box".into());
         }
@@ -2051,19 +2052,32 @@ impl Model {
             previous.force_events(assoc, dissoc);
         }
     }
-    /// Treat each distinct pair of fixed (y,z) coordinates as a separate
-    /// axial track, including when the legacy 3D search regions intersect.
-    /// A bulk partner still reacts by its full spatial distance.
-    pub fn with_independent_fibers(mut self) -> Result<Self> {
-        if !self.rules.pair.as_ref().is_some_and(|rules| {
+    fn has_axial_rule(&self) -> bool {
+        self.rules.pair.as_ref().is_some_and(|rules| {
             rules
                 .entries
                 .iter()
                 .any(|entry| matches!(entry.kernel, crate::pair::Kernel::Fiber(_)))
-        }) {
+        })
+    }
+
+    /// Treat each distinct pair of fixed (y,z) coordinates as a separate
+    /// axial track, including when the legacy 3D search regions intersect.
+    /// A bulk partner still reacts by its full spatial distance.
+    pub fn with_independent_fibers(mut self) -> Result<Self> {
+        if !self.has_axial_rule() {
             return Err("--independent-fibers requires an axial pair rule".into());
         }
         if !self.independent_fibers {
+            // A prefix with only bulk-to-track rules can first gain
+            // an axial pair during an addition. Keep its original identity.
+            if let Some(parent) = self.before_add.take() {
+                self.before_add = Some(if parent.has_axial_rule() {
+                    Box::new(parent.with_independent_fibers()?)
+                } else {
+                    parent
+                });
+            }
             self.independent_fibers = true;
             let mask = checksum(b"independent-fibers-v1");
             self.fingerprint ^= mask;

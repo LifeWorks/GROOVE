@@ -28,6 +28,17 @@ pub(crate) struct Batch<'a> {
 
 pub(crate) type History = BTreeMap<(ParticleId, ParticleId), Encounter>;
 
+impl PairRule {
+    pub(crate) fn track_range(&self, model: &crate::Model) -> Option<([usize; 2], f64)> {
+        let crate::pair::Kernel::Fiber(kernel) = self.kernel else {
+            return None;
+        };
+        let [a, b] = self.reactants.map(|p| p.kind);
+        let d = model.templates[a].d[0] + model.templates[b].d[0];
+        Some(([a, b], kernel.radius() + 3. * (6. * d * model.dt).sqrt()))
+    }
+}
+
 impl Simulation<'_> {
     fn slots(&self, a: Endpoint, b: Endpoint) -> (usize, usize) {
         (self.slot(a.particle), self.slot(b.particle))
@@ -70,12 +81,9 @@ impl Simulation<'_> {
             group.dedup();
         }
         for entry in &rules.entries {
-            let crate::pair::Kernel::Fiber(kernel) = entry.kernel else {
+            let Some(([a, b], cutoff)) = entry.track_range(self.model) else {
                 continue;
             };
-            let [a, b] = entry.reactants.map(|p| p.kind);
-            let d = self.model.templates[a].d[0] + self.model.templates[b].d[0];
-            let cutoff = kernel.radius() + 3. * (6. * d * self.model.dt).sqrt();
             for &[y, z] in &lines[a] {
                 let first = lines[b].partition_point(|p| p[0] < y - cutoff);
                 for &[v, w] in &lines[b][first..] {

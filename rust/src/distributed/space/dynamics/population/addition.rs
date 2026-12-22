@@ -13,6 +13,36 @@ impl<'a> Dynamics<'a> {
         };
         let first_kind = self.model.templates.len();
         let extra = &model.templates[first_kind..];
+        if !model.independent_fibers && extra.iter().any(|t| t.fiber) {
+            // Appended promoters start on y=z=0. The parent already
+            // checked all previous tracks. Only old-to-new axial rules
+            // can introduce another nearby line in the legacy search.
+            let mut cutoffs = vec![0_f64; first_kind];
+            for rule in &rules.0.entries {
+                if let Some(([a, b], cutoff)) = rule.track_range(model) {
+                    if a.min(b) < first_kind && a.max(b) >= first_kind {
+                        let limit = &mut cutoffs[a.min(b)];
+                        *limit = limit.max(cutoff);
+                    }
+                }
+            }
+            let close = self
+                .domain
+                .owned
+                .values()
+                .flat_map(|g| &g.members)
+                .any(|p| {
+                    let [_, y, z] = p.position;
+                    (y != 0. || z != 0.) && y.hypot(z) <= cutoffs[p.kind]
+                });
+            if team
+                .gather(&[u8::from(close)])?
+                .iter()
+                .any(|flag| flag == &[1])
+            {
+                return Err("distinct fiber lines too close after addition, use --independent-fibers for separate tracks".into());
+            }
+        }
         let n = extra.iter().try_fold(0u64, |count, t| {
             count
                 .checked_add(t.copies as u64)

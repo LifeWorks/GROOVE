@@ -2114,3 +2114,110 @@ fn planar_point_batches_use_lower_face_for_new_and_retried_centers() {
         });
     }
 }
+
+fn axial_batches(mode: &str) -> common::Temp {
+    let dir = common::Temp::case("pair");
+    let root = std::path::Path::new("tests/fixtures/fiber").join(mode);
+    for name in ["A.mol", "R.mol"] {
+        std::fs::copy(root.join(name), dir.0.join(name)).unwrap();
+    }
+    std::fs::copy(root.join("contact.txt"), dir.0.join("start.txt")).unwrap();
+    std::fs::copy("tests/fixtures/rate_restart/pair-history.inp", dir.input()).unwrap();
+    dir.replace("short.inp", "[939.993,939.993,939.993]", "[64,24,24]");
+    dir.replace(
+        "short.inp",
+        "restartWrite = 1000000",
+        "restartWrite = 1\nassocDissocWrite=true",
+    );
+    point_edit_batches(&dir);
+    dir
+}
+
+#[test]
+fn axial_point_batches_cover_both_soluble_partner_orders() {
+    for mode in ["", "bulk-A", "bulk-R"] {
+        let dir = axial_batches(mode);
+        compare_point_edits(&dir, |kind, xyz| {
+            let axial = if matches!(kind, 0 | 3) {
+                mode != "bulk-R"
+            } else {
+                mode != "bulk-A"
+            };
+            if axial {
+                assert_eq!(xyz[1..], [0., 0.]);
+            }
+        });
+    }
+}
+
+#[test]
+fn axial_point_batches_inherit_track_mode_at_all_restart_prefixes() {
+    use nerdss_rs::{distributed::space::Dynamics, Model, Simulation};
+    use std::fs;
+    let dir = axial_batches("");
+    dir.replace("start.txt", "   0.000   0.000", "   0.125   0.000");
+    let path = dir.0.join("start.txt");
+    let files = ["before", "first", "between", "second"].map(|name| dir.0.join(name));
+    for separate in [false, true] {
+        let load = |n| {
+            let m = Model::load_with_additions(dir.input(), &files[..n]).unwrap();
+            if separate {
+                m.with_independent_fibers().unwrap()
+            } else {
+                m
+            }
+        };
+        let base = load(0);
+        let first = load(2);
+        let model = load(4);
+        let parent = dir.0.join("parent");
+        let original = Simulation::with_coordinates(&base, 17, &path).unwrap();
+        fs::write(&parent, original.snapshot()).unwrap();
+        let result = Simulation::restore(&model, &parent);
+        if separate {
+            let all = result.unwrap();
+            let staged = Simulation::restore(&first, &parent).unwrap();
+            fs::write(&parent, staged.snapshot()).unwrap();
+            assert_eq!(
+                all.snapshot(),
+                Simulation::restore(&model, &parent).unwrap().snapshot()
+            );
+            for (id, p) in all.particle_centers() {
+                assert_eq!(p[1], if id.0 < 2 { 0.125 } else { 0. });
+            }
+        } else {
+            assert!(result.err().unwrap().contains("distinct fiber lines"));
+        }
+
+        let mut team = make_teams(1).pop().unwrap();
+        let start = dir.0.join(format!("domains-{separate}"));
+        let run = Dynamics::start(&base, 17, Some(&path), [1; 3], &mut team).unwrap();
+        run.save(&mut team, &start).unwrap();
+        let manifest = &start.join("manifest");
+        let model = &model;
+        let n = std::thread::scope(|s| {
+            let tasks = make_teams(4)
+                .into_iter()
+                .map(|mut team| {
+                    s.spawn(move || {
+                        let resumed = Dynamics::resume(model, manifest, [4, 1, 1], &mut team);
+                        if !separate {
+                            assert!(resumed.err().unwrap().contains("distinct fiber lines"));
+                            return 0;
+                        }
+                        let mut state = resumed.unwrap();
+                        state.advance(&mut team).unwrap();
+                        let mut n = 0;
+                        for p in state.domain().owned().flat_map(|g| g.members()) {
+                            assert_eq!(p.position[1], if p.id < 2 { 0.125 } else { 0. });
+                            n += 1;
+                        }
+                        n
+                    })
+                })
+                .collect::<Vec<_>>();
+            tasks.into_iter().map(|t| t.join().unwrap()).sum::<usize>()
+        });
+        assert_eq!(n, if separate { 14 } else { 0 });
+    }
+}

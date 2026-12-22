@@ -40,7 +40,7 @@ impl Placement<'_, '_> {
             }
             if self
                 .rules
-                .get(a.key(), b.key())
+                .contact(a, b)
                 .is_some_and(|r| c.distance < r.kernel.radius())
             {
                 if b.rank == d.rank {
