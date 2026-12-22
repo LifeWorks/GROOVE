@@ -9,9 +9,11 @@ use crate::{
 };
 use std::collections::{BTreeSet, HashMap};
 
+type Cells = HashMap<[i64; 3], BTreeSet<usize>>;
+
 impl Simulation<'_> {
     pub(crate) fn place_points(&mut self, rule: &PairRules, supplied: &[usize]) -> Result<()> {
-        self.place_ordered(supplied, rule.max_radius, |a, b| {
+        self.place_ordered(supplied, rule.max_radius, None, |a, b| {
             rule.lookup(a, b)
                 .is_some_and(|p| distance(a.center, b.center) < p.kernel.radius())
         })
@@ -21,18 +23,23 @@ impl Simulation<'_> {
         // Existing bound endpoints may touch at sigma or lie close to
         // another group. Preserve the entire validated parent pose.
         let first_new = self.particles[old].id;
-        self.place_ordered(&(0..old).collect::<Vec<_>>(), rule.max_radius, |a, b| {
-            (a.id >= first_new || b.id >= first_new)
-                && rule
-                    .lookup(a, b)
-                    .is_some_and(|p| distance(a.center, b.center) < p.kernel.radius())
-        })
+        self.place_ordered(
+            &(0..old).collect::<Vec<_>>(),
+            rule.max_radius,
+            None,
+            |a, b| {
+                (a.id >= first_new || b.id >= first_new)
+                    && rule
+                        .lookup(a, b)
+                        .is_some_and(|p| distance(a.center, b.center) < p.kernel.radius())
+            },
+        )
     }
 
     // generate_coordinates.cpp checks the first rule for each source
     // site and pair of kinds against *all* destination sites, in both
     // directions. Keep the independent reactive-site check afterwards.
-    pub(crate) fn place_serial_sites(&mut self, rule: &Assembly) -> Result<()> {
+    pub(crate) fn place_serial_sites(&mut self, rule: &Assembly, supplied: &[usize]) -> Result<()> {
         let radii: Vec<_> = self
             .model
             .templates
@@ -46,7 +53,8 @@ impl Simulation<'_> {
             .collect();
         let range = |a: f64, b: f64| (a + b + 2.) as f32 as f64;
         let max = radii.iter().copied().fold(0., f64::max);
-        self.place_ordered(&[], range(max, max), |a, b| {
+        let surface = self.sites.carrier.is_some().then_some(rule);
+        self.place_ordered(supplied, range(max, max), surface, |a, b| {
             if distance(a.center, b.center) >= range(radii[a.kind], radii[b.kind]) {
                 return false;
             }
@@ -66,14 +74,45 @@ impl Simulation<'_> {
         })
     }
 
+    // The virtual carrier is first in both loops of the serial generator.
+    // As a source it checks all destination sites. As a destination it is
+    // only tested against the rod's reactive site. Keep explicit IDs intact.
+    fn carrier_contact(&self, rule: &Assembly, i: usize, source: bool) -> bool {
+        let carrier = self.sites.carrier.unwrap();
+        let p = &self.particles[i];
+        let Some(contact) = rule.products.iter().find(|r| r.kinds == [p.kind, 0]) else {
+            return false;
+        };
+        p.offsets.iter().enumerate().any(|(j, v)| {
+            (source || j == contact.sites[0])
+                && distance(carrier.site, std::array::from_fn(|k| p.center[k] + v[k]))
+                    < contact.radius
+        })
+    }
+
+    fn relocate(&mut self, j: usize, cells: &mut Cells, width: f64) -> Result<()> {
+        let p = &self.particles[j];
+        let old = cell_index(p.center, width);
+        let mut next = Particle::place(p.id, p.kind, self.model, &mut self.rng)?;
+        next.states.clone_from(&p.states);
+        let new = cell_index(next.center, width);
+        if old != new {
+            cells.get_mut(&old).unwrap().remove(&j);
+            cells.entry(new).or_default().insert(j);
+        }
+        self.particles[j] = next;
+        Ok(())
+    }
+
     fn place_ordered(
         &mut self,
         supplied: &[usize],
         radius: f64,
+        surface: Option<&Assembly>,
         overlaps: impl Fn(&Particle, &Particle) -> bool,
     ) -> Result<()> {
         let width = cell_width(radius);
-        let mut cells = HashMap::<[i64; 3], BTreeSet<usize>>::new();
+        let mut cells = Cells::new();
         for (i, p) in self.particles.iter().enumerate() {
             cells
                 .entry(cell_index(p.center, width))
@@ -89,8 +128,30 @@ impl Simulation<'_> {
         let mut pending = Vec::new();
         for pass in 0..=50 {
             let mut changed = false;
-            let mobile = (0..self.population()).filter(|&i| !fixed[i]);
+            let translated = surface.is_some() && !supplied.is_empty();
+            if let Some(rule) = surface.filter(|_| !translated) {
+                for j in 0..self.population() {
+                    if self.carrier_contact(rule, j, true) {
+                        if pass == 50 {
+                            return Err("failed to place rods near carrier after 50 passes".into());
+                        }
+                        self.relocate(j, &mut cells, width)?;
+                        changed = true;
+                    }
+                }
+            }
+            let mobile = (0..self.population()).filter(|&i| !translated && !fixed[i]);
             for i in supplied.iter().copied().chain(mobile) {
+                if surface.is_some_and(|rule| self.carrier_contact(rule, i, false)) {
+                    if pass == 50 {
+                        return Err("failed to place surface carrier after 50 passes".into());
+                    }
+                    self.sites.carrier = Some(crate::angles::rod::Carrier::sample(
+                        self.model,
+                        &mut self.rng,
+                    )?);
+                    changed = true;
+                }
                 let center = self.particles[i].center;
                 let [x, y, z] = cell_index(center, width);
                 pending.clear();
@@ -111,7 +172,7 @@ impl Simulation<'_> {
                         continue;
                     }
                     if fixed[j] {
-                        if fixed[i] {
+                        if fixed[i] && !translated {
                             return Err("overlapping free pair in supplied coordinates".into());
                         }
                         continue;
@@ -119,15 +180,7 @@ impl Simulation<'_> {
                     if pass == 50 {
                         return Err("failed to place non-overlapping points after 50 passes".into());
                     }
-                    let old = cell_index(p.center, width);
-                    let mut next = Particle::place(p.id, p.kind, self.model, &mut self.rng)?;
-                    next.states.clone_from(&p.states);
-                    let new = cell_index(next.center, width);
-                    if old != new {
-                        cells.get_mut(&old).unwrap().remove(&j);
-                        cells.entry(new).or_default().insert(j);
-                    }
-                    self.particles[j] = next;
+                    self.relocate(j, &mut cells, width)?;
                     changed = true;
                 }
             }

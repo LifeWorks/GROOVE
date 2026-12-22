@@ -367,17 +367,14 @@ impl<'a> Simulation<'a> {
         let mut particles = Vec::new();
         for (kind, t) in model.templates.iter().enumerate() {
             if t.implicit {
-                if let Some(r) = model.sphere_radius() {
-                    let point = crate::sphere::carrier(r, &mut rng)?;
-                    if let Some(s) = model.initial_rod_sphere() {
-                        carrier = Some(crate::angles::rod::Carrier::new(point, s)?);
-                    }
-                    continue;
-                }
-                // The serial carrier is initialized with two planar coordinates.
-                let [x, y] = [0, 1].map(|k| model.size[k] * rng.uniform() - model.size[k] / 2.);
-                if model.planar_rod_carrier() {
-                    carrier = Some(crate::angles::rod::Carrier::plane(model, x, y));
+                if model.initial_rod_sphere().is_some() || model.planar_rod_carrier() {
+                    carrier = Some(crate::angles::rod::Carrier::sample(model, &mut rng)?);
+                } else if let Some(r) = model.sphere_radius() {
+                    crate::sphere::carrier(r, &mut rng)?;
+                } else {
+                    // Other planar models still sample both initial coordinates.
+                    rng.uniform();
+                    rng.uniform();
                 }
                 continue;
             }

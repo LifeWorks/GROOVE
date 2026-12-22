@@ -456,13 +456,12 @@ impl Simulation<'_> {
         }
         // The serial generator tests every destination site of a
         // reactive type, even when the two site names cannot bind.
-        if self.model.serial_neighbors
-            && supplied.is_empty()
+        let serial_rods = self.model.rod_assembly() && self.sites.carrier.is_some();
+        let random_sites = supplied.is_empty()
             && (self.model.fixed_two_site_box()
-                || (self.model.rod_assembly() && self.sites.carrier.is_some())
-                || (self.model.reservoir().is_some() && self.model.surface_network()))
-        {
-            self.place_serial_sites(rule)?;
+                || (self.model.reservoir().is_some() && self.model.surface_network()));
+        if self.model.serial_neighbors && (serial_rods || random_sites) {
+            self.place_serial_sites(rule, supplied)?;
         }
         if self.model.multi_anchor() {
             self.sites.anchor_sites.resize(self.population(), vec![]);

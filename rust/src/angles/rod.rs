@@ -90,6 +90,14 @@ fn rotation_weights(rod: &Template, carrier: &Template) -> [f64; 2] {
 }
 
 impl Carrier {
+    pub(crate) fn sample(model: &crate::Model, rng: &mut Rng) -> Result<Self> {
+        if let Some(s) = model.initial_rod_sphere() {
+            return Self::new(crate::sphere::carrier(s.radius, rng)?, s);
+        }
+        let [x, y] = [0, 1].map(|k| model.size[k] * rng.uniform() - model.size[k] / 2.);
+        Ok(Self::plane(model, x, y))
+    }
+
     pub(crate) fn new(point: Vec3, s: &Sphere) -> Result<Self> {
         let center = unit_radius(point, s.radius)?;
         let site = center.map(|x| (s.radius - s.lipid) * x / s.radius);
