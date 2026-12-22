@@ -308,7 +308,7 @@ fn spherical_sources_and_removals_preserve_states_and_ids_across_restarts() {
             assert!(run.particle_ids().eq(serial.particle_ids()));
             native.step().unwrap();
             serial.step().unwrap();
-            assert_eq!(native.snapshot(), serial.snapshot());
+            check_serial_coordinates(&native, &serial, native.particle_ids().map(|_| 4));
         }
         assert!(births);
     }
@@ -370,29 +370,37 @@ fn replacement_births_cannot_reconstruct_survivor_ids_from_the_population() {
     }
 }
 
+fn check_serial_coordinates(
+    a: &Simulation<'_>,
+    b: &Simulation<'_>,
+    widths: impl IntoIterator<Item = usize>,
+) {
+    // C++ stores absolute site coordinates. Subtracting the center can
+    // round an offset. Require exact states, clocks, IDs, bonds and RNG.
+    let (left, right) = (a.snapshot(), b.snapshot());
+    let mut x = left.lines().skip(1);
+    let mut y = right.lines().skip(1);
+    assert_eq!(x.next(), y.next());
+    assert_eq!(x.next(), y.next());
+    for sites in widths {
+        let mut u = x.next().unwrap().split_whitespace();
+        let mut v = y.next().unwrap().split_whitespace();
+        assert_eq!(u.next(), v.next());
+        assert_eq!(u.next(), v.next());
+        for _ in 0..3 * (1 + sites) {
+            let l = u.next().unwrap().parse::<f64>().unwrap();
+            let r = v.next().unwrap().parse::<f64>().unwrap();
+            assert!((l - r).abs() < 1e-12, "{l} {r}");
+        }
+        assert!(u.eq(v));
+    }
+    assert!(x.eq(y));
+}
+
 #[test]
 fn append_wide_competitors_across_two_native_and_serial_restarts() {
     fn check_serial(a: &Simulation<'_>, b: &Simulation<'_>) {
-        // C++ stores absolute site coordinates. Subtracting the center can
-        // round an offset. Require exact states, clocks, IDs, bonds and RNG.
-        let (left, right) = (a.snapshot(), b.snapshot());
-        let mut x = left.lines().skip(1);
-        let mut y = right.lines().skip(1);
-        assert_eq!(x.next(), y.next());
-        assert_eq!(x.next(), y.next());
-        for sites in [2, 2, 2, 4, 4, 7, 7] {
-            let mut u = x.next().unwrap().split_whitespace();
-            let mut v = y.next().unwrap().split_whitespace();
-            assert_eq!(u.next(), v.next());
-            assert_eq!(u.next(), v.next());
-            for _ in 0..3 * (1 + sites) {
-                let l = u.next().unwrap().parse::<f64>().unwrap();
-                let r = v.next().unwrap().parse::<f64>().unwrap();
-                assert!((l - r).abs() < 1e-12, "{l} {r}");
-            }
-            assert!(u.eq(v));
-        }
-        assert!(x.eq(y));
+        check_serial_coordinates(a, b, [2, 2, 2, 4, 4, 7, 7]);
     }
     for sphere in [false, true] {
         let tmp = Temp::case("hetTrimer");
