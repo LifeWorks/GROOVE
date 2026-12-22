@@ -5038,3 +5038,19 @@ done
 python3 -B rust/reports/9fw/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fw rust/pbs/archive_checks.pbs
 ```
+
+### Observed compartment switches
+
+Use the [9fx](reports/9fx/README.md) matrix with the diagnostic copy
+of reference 316507. Omitting `TRANSFER_REFERENCE=1` for the first
+row repeats 318210 and the ten known #167 failures.
+
+```bash
+rev=f3d8a7118b8f4bdcbf6131eb89fa2fe44da64f35
+for args in "distinct pair 2" "shared reverse 3" "overlap pair 1" "distinct reverse 4" "shared pair 1" "overlap reverse 3"; do
+    read -r labels order cut <<<"$args"
+    qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=compartment_switch,COMPARTMENT_LAYOUT="switch_$order",COMPARTMENT_OBSERVE="$labels",TRANSFER_SPLIT="$cut",TRANSFER_REFERENCE=1 rust/pbs/site_switch.pbs
+done
+python3 -B rust/reports/9fx/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fx rust/pbs/archive_checks.pbs
+```

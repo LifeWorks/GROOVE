@@ -1833,6 +1833,9 @@ first states of the destination type. A destination switch can run on
 the following step. The [transfer controls](reports/9ef/README.md)
 include ordinary C++ records with blank state names after crossing (#167).
 For the extra switch, use the diagnostic reference described there.
+[Two observed changes](reports/9fx/README.md) preserve separate
+or shared totals across a cut between the two steps. A transfer alone
+does not contribute to either destination counter.
 
 Rebuild the serial executable for the exterior monomer fix in [#13](https://github.com/LifeWorks/GROOVE/issues/13). In a reflecting box, an exterior monomer that does not transmit now reflects at the closed spherical wall. Earlier C++ archives with the center already on the wrong side remain invalid. The [four-seed check](reports/a8ac1ce55014/README.md) covers 500 steps each. The original population comparison covers ten steps. A separate historical forced-exit crash still needs independent coverage. Use PBS for a full run.
 
