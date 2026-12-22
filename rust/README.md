@@ -791,6 +791,30 @@ exe=target/debug/nerdss-rs
 
 The first restart reads the original v4 checkpoint. Existing bonds retain their partners and use the new off rate. For surviving unbound encounters the first update uses the previous survival probability with the new rate. Supply rate files in chronological order. For example, resume the changed run above with `-a "$work/pair-release.add" -a "$work/second.add"`. Each file replaces only the listed reaction rates. Keep previous files unchanged and repeat the complete list on subsequent restarts. A v13 snapshot identifies the ordered inputs and the rates needed to reconstruct any pending encounter, even if several changes were saved at the same iteration. The original v4 or a v13 from a matching prefix is accepted with the same neighbor mode. The C++ format identifies complete reaction lists, without the native provenance.
 
+For point pairs with existing parent-dependent creation or removal rules
+in a box or sphere, copy each complete expression and supply only
+`rate` in inverse seconds. Preserve the original parent order, site
+patterns and names. For example, when the original file declares both
+channels below, this edit pauses births from a bound pair and activates
+removal of free RNA points.
+
+```text
+start reactions
+    A(a!*).R(r!*) -> A(a!*).R(r!*) + RNA(a)
+    rate = 0
+    RNA(a) -> NULL
+    rate = 1e5
+end reactions
+```
+
+Free parents use the original expression such as
+`A(a) -> A(a) + RNA(a)`. The creation radius and counter labels stay
+in the original input. A second edit can reopen a channel or change
+pair rates in the same file. Use separate files for new species. With
+both creation and removal present, retain RX1 in serial exports when
+changing the removal probability. Previous steps can have different
+survivors even when the final count agrees.
+
 Parameter-only schedules leave the model identity unchanged. They can precede, separate or follow surface additions. Later parameters replace earlier values for the same key.
 
 For serial imports use the same `-a` together with `--import-cpp` and the matching `--cpp-rng`. The serialized reactions must agree as a set with the original or updated model. On PBS supply INPUT, ADD, IMPORT_CPP and CPP_RNG. The inventory identifies reactions-only files even when their original model is outside the supported runtime.

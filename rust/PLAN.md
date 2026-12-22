@@ -46,7 +46,10 @@ The [second report](reports/9gb/README.md) preserves 242 receipts, all
 [1–64 worker sweep](reports/9gb/threads/results.tsv). Repeat these on
 the final solver. Include [9hi](reports/9hi/README.md) for successive
 edits to free state, source and sink rates, with #239 and #240 fixed.
-Compare serial and parallel returns through both edits. Freeze the
+Repeat the [9hj worker checks](reports/9hj/README.md) through both edits.
+Repeat free and bound parent creation and point removal changes on
+[serial, Rayon, deterministic MPI and hybrid](reports/9hk/README.md) and
+[distributed MPI and hybrid](reports/9hl/README.md). Freeze the
 final candidate at 04:00 CST.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together

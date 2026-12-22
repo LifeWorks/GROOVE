@@ -5382,3 +5382,43 @@ qsub -q "$Q" -l walltime=00:20:00 -v "$args",SUITE=compartment_unary,UNARY_GROUP
 python3 -B rust/reports/9hi/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hi rust/pbs/archive_checks.pbs
 ```
+
+### Unary rate workers
+
+Select `population` changes to the existing soluble assembly or two
+state changes inside the compartment as in [9hi](reports/9hi/README.md).
+The [9hj worker table](reports/9hj/README.md) uses seeds 17 and 123
+and compares the checkpoint immediately after the second change as
+well as the final native state. Use each of `box`, `sphere`, `switch_pair`
+and `switch_reverse` as the group. Refresh Q before each submission.
+
+```bash
+rev=1818eb7e405cb87ac7cfc953ac3e589beb7ee008
+driver=cf4dd3c00c45a6c12fd2b70986c72a172df7079b
+group=box
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",POINT_SET=rigid_rates_unary_"$group" rust/pbs/point_workers.pbs
+python3 -B rust/reports/9hj/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hg+9hj rust/pbs/archive_checks.pbs
+```
+
+### Point population rates
+
+The [deterministic runs](reports/9hk/README.md) use `population_box` and
+`population_sphere`. For [distributed runs](reports/9hl/README.md), repeat
+both commands with `POINT_RATES=free`. Refresh Q before each submission.
+The default archive checks use the original job directories. The
+`PACKED=1` command needs only the Git checkout, including the rank archive.
+
+```bash
+rev=24b198b7c511a5b072802cc7c80bf42ccaa74e0e
+worker=1aa6f2372b957bdb4ab33852e951d5a8d8ce25b3
+domain=c049f6aabe0b2ff8a298477b64ff4d5a04906a5a
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$worker",POINT_SET=population_box rust/pbs/point_workers.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$worker",POINT_SET=population_sphere rust/pbs/point_workers.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$domain",CONTINUATION=1,POINT_RATES=bound rust/pbs/domain_coupled.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$domain",CONTINUATION=1,POINT_RATES=bound,SPHERE=1 rust/pbs/domain_coupled.pbs
+python3 -B rust/reports/9hk/check.py
+python3 -B rust/reports/9hl/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hk+9hl rust/pbs/archive_checks.pbs
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hl,PACKED=1 rust/pbs/archive_checks.pbs
+```
