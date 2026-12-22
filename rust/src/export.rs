@@ -301,7 +301,7 @@ impl Simulation<'_> {
             writeln!(out)?;
             m.rules.pair.as_ref().map_or_else(
                 || if m.rules.changes.is_empty() { 40. } else { 0. },
-                |r| r.cutoff,
+                |r| r.serial_width,
             )
         };
         let (sep, scale, limit) = m.assembly.as_ref().map_or((0.1, 100., limit), |a| {

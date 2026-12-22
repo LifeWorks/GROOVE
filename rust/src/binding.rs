@@ -523,7 +523,11 @@ impl Simulation<'_> {
             &mut contacts,
             &self.particles,
             self.model.size,
-            cutoff,
+            if self.model.serial_neighbors {
+                rule.serial_width
+            } else {
+                cutoff
+            },
             self.model.serial_neighbors,
         );
         let mut lists = vec![Vec::new(); self.population()];
@@ -938,6 +942,40 @@ mod tests {
             assert_eq!(trial.particles[0].center, before.particles[0].center);
             trial.validate_pairs().unwrap();
         }
+    }
+
+    #[test]
+    fn serial_grid_width_keeps_the_full_axial_range_for_native_search() {
+        for serial in [false, true] {
+            let mut model = Model::load("tests/fixtures/fiber/model.inp").unwrap();
+            model.size = [128., 16., 8.];
+            if serial {
+                model = model.with_serial_neighbors().unwrap();
+            }
+            let rules = model.rules.pair.as_ref().unwrap();
+            assert!((rules.serial_width - 10.48528137423857).abs() < 1e-12);
+            assert!(rules.cutoff > 13.3);
+            let mut sim = contact(&model, 7);
+            // After adding the second batch in #215 these points are two
+            // serial cells apart, but within the axial encounter radius.
+            sim.particles[0].center = [20.3412, 0., 0.];
+            sim.particles[1].center = [32.3565, 0., 0.];
+            let lists = sim
+                .candidates(&[false; 2], rules.cutoff, Simulation::nearby_sites)
+                .unwrap();
+            assert!(lists.iter().all(|list| list.len() == usize::from(!serial)));
+        }
+    }
+
+    #[test]
+    fn serial_grid_width_includes_the_stationary_planar_axis() {
+        let model = Model::load(
+            "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp",
+        )
+        .unwrap();
+        let rules = model.rules.pair.as_ref().unwrap();
+        assert!((rules.serial_width - (2. + 3. * 1.6_f64.sqrt())).abs() < 1e-12);
+        assert!(rules.cutoff > rules.serial_width);
     }
 
     #[test]

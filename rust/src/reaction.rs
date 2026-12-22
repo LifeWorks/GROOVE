@@ -587,6 +587,9 @@ pub(crate) struct PairRules {
     pub free_changes: std::collections::BTreeMap<(usize, usize), usize>,
     pub max_radius: f64,
     pub cutoff: f64,
+    // The serial neighbor grid also averages immobile axes. It may
+    // be narrower than the physical planar or axial encounter range.
+    pub serial_width: f64,
 }
 
 impl PairRules {
@@ -688,6 +691,7 @@ impl PairRules {
             free_changes: Default::default(),
             max_radius: 0.,
             cutoff: 0.,
+            serial_width: 0.,
         };
         let mut directions = Vec::new();
         for row in rows {
@@ -738,6 +742,17 @@ impl PairRules {
             }
             rules.max_radius = rules.max_radius.max(rule.kernel.radius());
             rules.cutoff = rules.cutoff.max(rule.kernel.cutoff());
+            let width = match &rule.kernel {
+                crate::pair::Kernel::Bulk(k) => k.cutoff(),
+                _ => {
+                    // set_rMaxLimit.cpp uses the mean relative mobility
+                    // on the three axes, independent of encounter type.
+                    let [a, b] = rule.reactants.map(|p| templates[p.kind].d);
+                    let d: f64 = (0..3).map(|i| (1. / 3.) * (a[i] + b[i])).sum();
+                    3. * (6. * d * dt).sqrt() + rule.kernel.radius()
+                }
+            };
+            rules.serial_width = rules.serial_width.max(width);
             rules.entries.push(rule);
         }
         if !labels.is_empty() {

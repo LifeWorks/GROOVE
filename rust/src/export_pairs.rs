@@ -205,7 +205,7 @@ impl Simulation<'_> {
             membership[i] = groups.len() - 1;
         }
         let size = self.model.size;
-        let dims = crate::serial_order::dimensions(size, rules.cutoff, n);
+        let dims = crate::serial_order::dimensions(size, rules.serial_width, n);
         writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;
         for (i, p) in self.particles.iter().enumerate() {
             let k = p.kind;
