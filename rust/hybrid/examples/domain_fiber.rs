@@ -31,8 +31,8 @@ impl Study for Fiber {
         Ok(())
     }
 
-    fn midpoint_squared(&self, a: [f64; 3], b: [f64; 3]) -> f64 {
-        (a[0] + b[0]).powi(2) * 0.25
+    fn record_final(&self, row: &mut Sample, a: [f64; 3], b: [f64; 3]) {
+        row[4] = (a[0] + b[0]).powi(2) * 0.25;
     }
 }
 

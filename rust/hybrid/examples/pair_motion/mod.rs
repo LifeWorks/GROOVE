@@ -9,29 +9,34 @@ use std::{
 };
 
 pub type Result<T> = std::result::Result<T, String>;
-pub type Sample = [f64; 5];
+pub type Sample<const N: usize = 5> = [f64; N];
 
-pub trait Study {
+pub trait Study<const N: usize = 5> {
     fn observe(
         &self,
-        row: &mut Sample,
+        row: &mut Sample<N>,
         model: &Model,
         id: u64,
         p: [f64; 3],
         free_final: bool,
     ) -> Result<()>;
-    fn midpoint_squared(&self, a: [f64; 3], b: [f64; 3]) -> f64;
+    fn record_final(&self, row: &mut Sample<N>, a: [f64; 3], b: [f64; 3]);
 
-    fn bound(&self, row: &mut Sample, t: usize, a: [f64; 3], b: [f64; 3]) {
+    fn bound(&self, row: &mut Sample<N>, t: usize, a: [f64; 3], b: [f64; 3]) {
         row[2] += (1u32 << t) as f64;
         if t == 9 {
-            row[4] = self.midpoint_squared(a, b);
+            self.record_final(row, a, b);
         }
     }
 }
 
-fn control(study: &impl Study, model: &Model, folder: &Path, seed: u32) -> Result<Sample> {
-    let mut row = [0.; 5];
+fn control<const N: usize>(
+    study: &impl Study<N>,
+    model: &Model,
+    folder: &Path,
+    seed: u32,
+) -> Result<Sample<N>> {
+    let mut row = [0.; N];
     for (free, file) in [(true, "far.txt"), (false, "contact.txt")] {
         let mut sim = Simulation::with_coordinates(model, seed, folder.join(file))?;
         for t in 0..10 {
@@ -55,16 +60,16 @@ fn control(study: &impl Study, model: &Model, folder: &Path, seed: u32) -> Resul
     Ok(row)
 }
 
-fn trial(
-    study: &impl Study,
+fn trial<const N: usize>(
+    study: &impl Study<N>,
     team: &mut dyn Exchange,
     model: &Model,
     folder: &Path,
     scratch: &Path,
     seed: u32,
-) -> Result<Sample> {
+) -> Result<Sample<N>> {
     let n = team.size();
-    let mut row = [0.; 5];
+    let mut row = [0.; N];
     for (free, file) in [(true, "far.txt"), (false, "contact.txt")] {
         let mut sim = Dynamics::start(model, seed, Some(&folder.join(file)), [n, 1, 1], team)?;
         for t in 0..10 {
@@ -91,7 +96,7 @@ fn trial(
         }
     }
     let bytes: Vec<_> = row.into_iter().flat_map(f64::to_le_bytes).collect();
-    let mut total = [0.; 5];
+    let mut total = [0.; N];
     for packet in team.gather(&bytes)? {
         if packet.len() != bytes.len() {
             return Err("missing pair measurements".into());
@@ -103,9 +108,9 @@ fn trial(
     Ok(total)
 }
 
-pub fn experiment(
+pub fn experiment<const N: usize>(
     team: &mut dyn Exchange,
-    study: &impl Study,
+    study: &impl Study<N>,
     model_file: &str,
     seeds: std::ops::RangeInclusive<u32>,
 ) -> Result<()> {
