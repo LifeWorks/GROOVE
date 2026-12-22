@@ -311,7 +311,12 @@ continuations. [9fz](reports/9fz/README.md) covers 128 stateless rigid
 histories under three label schemes, including independent sources and
 multiple anchors. Track the three coordinate differences and 84 RX1
 requirements. [9fp](reports/9fp/README.md) verifies 16 moderate-rate
-planar controls. The 16 original-rate C++ timeouts remain open under #222.
+planar controls. [9hb](reports/9hb/README.md) repeats all 32 planar histories and
+compares 24 available imports and 16 archived returns. The 16 original-rate
+C++ timeouts remain open under #222. [9ha](reports/9ha/README.md) checks
+480 spherical turnover histories including 960 native and RX1 splits each.
+[9hc](reports/9hc/README.md) tests 288 source permutations. Preserve
+declaration order for draws and identify enabled sources by their products.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Run focused tests for each change and stage. During active development,

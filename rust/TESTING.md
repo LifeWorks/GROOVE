@@ -5153,3 +5153,48 @@ tail -n 10 "target/pbs/$audit/job.log"
 (cd "target/pbs/$audit/results" && sha256sum --quiet -c evidence.sha256)
 cmp "target/pbs/$audit/results/evidence.sha256" "$folder/evidence.sha256"
 ```
+
+### Spherical rigid turnover
+
+[9ha](reports/9ha/README.md) uses the retained soluble-sphere reference.
+Run the native grid with distinct, shared, overlap, all, and no BODY_LABELS
+setting. BODY_CONTROL=birth adds the independent source-only comparison.
+Both the full Rust runs and the splits use the same revision.
+
+```bash
+rev=6465d131cf84111e153cb7224f323a49d6ac934d
+driver=9db45bcaa010461e97baa0b4b4d06cfccc6d800c
+base="REVISION=$rev,DRIVER=$driver,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=wide_population,BODY_VOLUME=sphere"
+qsub -q "$Q" -l walltime=00:20:00 -v "$base,BODY_CONTROL=native,BODY_LABELS=distinct" rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:20:00 -v "$base,BODY_CONTROL=birth,BODY_LABELS=distinct" rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ha/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ha rust/pbs/archive_checks.pbs
+```
+
+### Replaying archived planar histories
+
+The [9hb replay](reports/9hb/README.md) requires the retained 9fp inputs,
+RESTARTS, DATA and return folders. Source and file digests are checked
+before comparison. Run the numerical control with the later test revision.
+
+```bash
+rev=b6cc89878de0af253af332a2c93d6ada6566725a
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=plane_replay rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=9554c21cc267f9b54f50810b28b44dc664914b08,PLANE_SAMPLES=1 rust/pbs/physics_controls.pbs
+python3 -B rust/reports/9hb/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hb rust/pbs/archive_checks.pbs
+```
+
+### Two-source declaration order
+
+Use the [9hc matrix](reports/9hc/README.md) to repeat each combination.
+Use DUAL_ORDER=reverse, middle or after. The BODY_LABELS and BODY_SPLIT
+pairs are distinct/3, shared/1 and plain/5.
+
+```bash
+rev=2b0b5d5ef733eccdeaffb47f8db7a4fe40658383
+base="REVISION=$rev,REFERENCE_JOB=316507.bcm11,SUITE=body_observables,BODY_SET=dual"
+qsub -q "$Q" -v "$base,DUAL_ORDER=reverse,BODY_LABELS=distinct,BODY_SPLIT=3" rust/pbs/site_switch.pbs
+python3 -B rust/reports/9hc/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hc rust/pbs/archive_checks.pbs
+```

@@ -85,15 +85,17 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 23:50 CST，`rust-rewrite`，`4308a356040b7f5eec19f77193cd54226d947069` 修复 #226，仍在验证 |
-| 最近一次同版回归的提交及报告 | 23:30 已启动 9ga，`f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，[实际参数](reports/9ga/queue.tsv) 和[状态](STATUS.md#9ga-维护前首轮同版回归)。此前为 [9cv](reports/9cv/README.md) |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-22 00:43 CST，`rust-rewrite`，`2b0b5d5ef733eccdeaffb47f8db7a4fe40658383` 完成 9hc。9554c21 增加测试。 |
+| 最近一次同版回归的提交及报告 | [9ga](reports/9ga/README.md) 已取得 217 个终态，`f9b5e3c25949b6484a99b0d8f18238f28d7f6d5b`，[实际参数](reports/9ga/queue.tsv) 和[状态](STATUS.md#9ga-维护前首轮同版回归)。此前为 [9cv](reports/9cv/README.md) |
 | 已完成任务及仍有差异的测试 | 9ga 的 P8 补齐输入后 39/39。发行包续跑 92/92，历史末步摘要 88/92，见 #172 对照。#208 仍为 27/28。保留普通与诊断两组参考结果。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318478 和 318490 为独立诊断。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 9ga 见 [STATUS.md](STATUS.md)。[9fp](reports/9fp/README.md) 的 318192 超时。318490 超时。318478 仍为独立诊断。[9fz](reports/9fz/README.md) 的 #225、#226 另记。原始输出在 target/pbs/作业号.bcm11/。对照 PBS 历史、job.log 和实际输出。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
-| 远端分支是否已核对、备份时间 | 已核对 `bc60c542bcf62dfbefacc5a6b6036375327d8afe`。后续提交和最终远端结果在收尾时核对。 |
+| 远端分支是否已核对、备份时间 | 已核对 `5ecbfe229da7020c334e9acaeea948aaff581418`。后续提交和最终远端结果在收尾时核对。 |
 | 维护后第一项任务及可直接重跑的命令 | 先核对交接表最后的求解器和回归版本。运行 `qstat -u fengs` 和 `head -n 55 rust/STATUS.md`，按最新恢复点复核未完成项。 |
 
 ## 9cv 之后的进度索引
+
+- [9ga 同版回归](reports/9ga/README.md)、[9ha 球内增减](reports/9ha/README.md)、[9hb 平面重放](reports/9hb/README.md)、[9hc 双来源](reports/9hc/README.md)。原始数据可用时按 [TESTING.md](TESTING.md#overnight-regressions) 从 PBS 复验。
 
 - [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放、[9db](reports/9db/README.md) 接触计数、[9dc](reports/9dc/README.md) 变速、[9dd](reports/9dd/README.md) 独立生成移除和 [9de](reports/9de/README.md) 动态生成移除已复核。
 - [9df](reports/9df/README.md) 联动状态及 [9dg](reports/9dg/README.md) 独立状态的 1,256 个并行段已通过。

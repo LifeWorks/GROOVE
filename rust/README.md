@@ -1913,7 +1913,7 @@ This selects the complete test variant intentionally. Its input is byte-identica
 
 ### Variable populations in rigid bulk assemblies
 
-A single stateless rigid type with three or more sites in a reflecting box can have a whole-body source, a free-body sink, or both. The pattern must list all sites in template order. The engine samples free monomers for removal, creates new bodies, then processes the existing particles. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
+A single stateless rigid type with three or more sites in a reflecting box or sphere can have a whole-body source, a free-body sink, or both. The pattern must list all sites in template order. The engine samples free monomers for removal, creates new bodies, then processes the existing particles. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
 
 Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
 
@@ -1943,7 +1943,7 @@ The converted state is terminal in this model. Native v19 checkpoints keep the p
 
 `sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp` uses two whole-body creation rules followed by twelve pair rules. Each soluble type has one zero-rate interaction with the implicit plane. Near the wall the simulator still draws the encounter variates. The plane population remains constant and both plane products remain in the copy table.
 
-This path requires both sources in template order and excludes removal and active capture. Each source draws its count and places its new bodies before the next source draws. IDs increase without gaps. Native v20 checkpoints check the original type order and reject extra particles from a disabled source. The short comparisons exercise both separate and simultaneous growth. Large populations and full-length trajectories require PBS.
+This path requires one source for each soluble type and excludes removal and active capture. The [source order tests](reports/9hc/README.md) cover reversal and placement among the reversible rules. Each source selects the template named by its product. Each source draws its count and places its new bodies before the next source draws. IDs increase without gaps. Native v20 checkpoints check the original type order and reject extra particles from a disabled source. The short comparisons exercise both separate and simultaneous growth. Large populations and full-length trajectories require PBS.
 
 ### Rotating bodies with a spherical carrier
 
@@ -2072,7 +2072,7 @@ exercise all six declaration orders.
 
 ### Two-site sources and selective removal
 
-For one soluble template with two or more sites in a box, combine reversible assembly
+For one soluble template with two or more sites in a box or sphere, combine reversible assembly
 and free state changes with one source, one sink, or both. For example,
 `0 -> A(c~P,q~U)` creates P,U bodies and `A(q~U,c~U) -> 0` removes
 free U,U bodies. Give each rule its own rate. List each free site once.
@@ -2092,6 +2092,13 @@ requires RX1 for import. With a source and sink, replacements can also
 hide removals even when the current population has grown. Keep RX1 after
 any update with possible replacements or use the native checkpoint.
 See #163 for missing identities and #164 for motion after slot reuse.
+
+For a [reflecting sphere](reports/9ha/README.md), creation uses the
+sphere volume. Every site of a newly placed body must fit within the
+sphere. All 960 native and RX1 splits in the spherical grid agreed.
+The independent C++ checks have a count difference for creation into
+the second state and incomplete coverage of selective loss. Preserve
+the native checkpoint when resuming these histories.
 
 ### Observing independent switches
 
