@@ -15,13 +15,18 @@ export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
 export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:-$(git rev-parse HEAD)}
-[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
+echo "Driver $driver"
 hostname
 rustc -V
 mpicc --showme:version
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/space.rs rust/tests/fixtures/{pair,point_types} rust/tests/common/{mod,space_contract}.rs rust/pbs/space.pbs |
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/space.rs \
+    rust/tests/fixtures/{pair,point_types,fiber,plane,rate_restart,sphere_pair} \
+    rust/tests/common/{mod,space_contract}.rs |
     tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/space.pbs | tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo test --locked --offline -j2 --test space -- --test-threads=1
