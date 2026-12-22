@@ -1977,7 +1977,10 @@ identity from distance. See the [separated controls](reports/9bs/README.md).
 
 The experimental [distributed mode](mpi/README.md) supports these axial
 pairs and binding to a soluble point. Repeat `--independent-fibers` on
-distributed resume when supplied at launch. See the [track controls](reports/9fg/README.md).
+distributed resume when supplied at launch. See the [track controls](reports/9fg/README.md) and
+[serial and distributed statistics](reports/9fh/README.md). The live
+scan treats a finite axial threshold above one as a certain proposal.
+A stored survivor must retain a valid probability.
 
 Specify a reversible rule with
 positive sigma, intrinsic onRate3Dka and nonnegative offRatekb. The axial

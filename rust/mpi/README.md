@@ -373,6 +373,10 @@ independent lines with axial pair rules. The distributed owner checks
 both fixed coordinates for axial partners. A soluble point can bind on
 another line after release. A bound pair keeps both transverse coordinates.
 Distributed release leaves the points at contact.
+The [axial comparison](../reports/9fh/README.md) passed all 28
+intervals for free and bound motion and reaction counts with 32,768
+seeds per model. The [sparse trajectory checks](../reports/9fi/README.md)
+also cover event logs between samples.
 
 Initialization uses the serial input and placement routines once on rank
 zero. The resulting groups are scattered. Each ordinary step evaluates

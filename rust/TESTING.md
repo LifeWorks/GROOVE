@@ -4783,3 +4783,37 @@ For new results call `matrix(job, out)` from
 [measure.py](reports/9fg/measure.py) in a PBS job with the new result
 directory and a writable text stream. Compare the full table with
 [tracks.tsv](reports/9fg/tracks.tsv).
+
+### P11 axial and axial–bulk pairs
+
+The [9fh protocol](reports/9fh/protocol.md) uses 32,768 seeds per model.
+Keep the combined layout outputs and decision table. The original
+weighted threshold failure and the separate Python formula correction
+are recorded in [9fh](reports/9fh/README.md).
+
+```bash
+rev=10f305459ebdab0977e1b78cc8f70454b8bc6635
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/domain_fiber.pbs
+qsub -q "$Q" -v REVISION="$rev" rust/pbs/fiber_modes.pbs
+qsub -q "$Q" -v REVISION="$rev",FIBER_LINES=1 rust/pbs/fiber_modes.pbs
+python3 -B rust/reports/9fh/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fh rust/pbs/archive_checks.pbs
+```
+
+The archive job repeats the distribution tests and per-seed reconstruction
+and compares the original MPI rows, all 352 earlier segment summaries
+and the 9fd plane results. Run the full comparison on PBS.
+
+### Distributed axial output
+
+The [9fi controls](reports/9fi/README.md) use the same event, snapshot
+and sparse modes as 9fe. Use a current tested revision for regression.
+The historical driver is shown below.
+
+```bash
+rev=7f000ec26ecd8d3cd5054905ad25593625166da2
+qsub -q "$Q" -v REVISION="$rev",POINTS=axial,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1 rust/pbs/domain_output.pbs
+qsub -q "$Q" -v REVISION="$rev",POINTS=axial_bulk,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1 rust/pbs/domain_output.pbs
+python3 -B rust/reports/9fi/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fe+9fi rust/pbs/archive_checks.pbs
+```

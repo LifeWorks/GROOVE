@@ -258,9 +258,14 @@ The [independent diagnostic](reports/9ff/README.md) for #208 passed
 21/21 intervals with disjoint seeds. Keep the original 9fd decision.
 [9fg](reports/9fg/README.md) verifies 352 axial and axial–bulk segments,
 including 32 track changes and 2,678 saved encounter records.
-Next compare free axial displacement and reversible contact with serial
-under P11 for both kinds of pair. Keep the point protocols fixed and register new ensembles
-before any sampling.
+[9fh](reports/9fh/README.md) compares two 32,768-seed axial samples.
+All 28 intervals passed with #209 corrected. Keep the independent
+replay with the 3D tail correction in #210.
+[9fi](reports/9fi/README.md) adds 64 dense and sparse axial run pairs.
+Repeat these after #209 on the common candidate.
+Next check centered points inside reflecting spheres, including rotating
+pairs, sources, wall contact, restart and output. Preregister P11
+comparisons before sampling.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

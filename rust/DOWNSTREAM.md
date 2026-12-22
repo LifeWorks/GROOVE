@@ -296,3 +296,8 @@ events, reciprocal links at sampled frames, and the deciding owner when
 the previous frame was saved. A missing intermediate trajectory cannot
 identify a particular rank's particles. Discard partial output if a
 command fails. See [9do](reports/9do/README.md) for the sparse comparison.
+
+In [axial runs](reports/9fi/README.md) use both fixed coordinates to
+identify a line. A soluble point can return from a different line.
+Use the event log to follow a release and recapture between saved
+frames. Always identify a binding by both particle IDs.

@@ -70,13 +70,13 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 | 项目 | 停机前最终记录 |
 |---|---|
-| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 21:10 CST，`rust-rewrite`，9fg 复核版本 7e9a8c2f6fb937497b18210cb227e5b8b169e202 |
+| 最后核对时间、分支和最后一个求解器提交 | 2026-12-21 21:24 CST，`rust-rewrite`，9fi 复核版本 3dfab6ea22eec3bf5b9783f8d60ee079cef82a0e |
 | 最近一次同版回归的提交及报告 | 13921dc776d31ab8311ad64e7c1109415c39494c，[9cv](reports/9cv/README.md) 44 个成功作业 |
 | 已完成任务及仍有差异的测试 | [9cy](reports/9cy/README.md) 存档、[9cz](reports/9cz/README.md) 旧格式、[9da](reports/9da/README.md) 重放、[9db](reports/9db/README.md) 接触计数、[9dc](reports/9dc/README.md) 变速、[9dd](reports/9dd/README.md) 独立生成移除和 [9de](reports/9de/README.md) 动态生成移除已复核。[9df](reports/9df/README.md) 联动状态及 [9dg](reports/9dg/README.md) 独立状态的 1,256 个并行段已通过。[9dh](reports/9dh/README.md) 和 [9di](reports/9di/README.md) 完成混合存档及末帧读取。[9dj](reports/9dj/README.md) 多规则归属及 [9dk](reports/9dk/README.md) 统计通过，保留 A–R 偏差。#105、#106、#126、#130、#131、#143 仍有参考差异。[9dl–9ec](PLAN.md#issue-101-work-list) 涵盖分布式输出、状态、种群和变速，通过四组独立统计协议。[9ed–9eq](STATUS.md#9eq-恢复点) 涵盖刚体、隔室及膜模型。[9er](reports/9er/README.md) 和 [9es](reports/9es/README.md) 修复 #192、#193。[9et](reports/9et/README.md) 分别隔离 #179 和 #194。[9eu](reports/9eu/README.md) 修复 #195–201 的多类杆小容量情形。[9ev](reports/9ev/README.md) 核对反射偏移，[9ew](reports/9ew/README.md) 复核 75 组球面簇。[9ex](reports/9ex/README.md)、[9ey](reports/9ey/README.md) 解决 #202–205，新增 v43。[9ez](reports/9ez/README.md) 复核 190 个确定性运行段。[9fa](reports/9fa/README.md) 和 [9fb](reports/9fb/README.md) 验证分布式旋转与重启。[9fc](reports/9fc/README.md) 覆盖两类平面反应。[9fd](reports/9fd/README.md) 修复 #206 和 #207，#208 仍有一项未通过。317870、317873、317883 的失败结果均已保存。[9ff](reports/9ff/README.md) 另取独立样本通过 21 项，保留 9fd 判定。[9fe](reports/9fe/README.md) 覆盖分区输出。保留 #164、#167、#179、#181、#183、#185、#187、#191、#194 等参考差异。 |
-| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317903、317904、317906、317910 和 317912 完成 [9fg](reports/9fg/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
+| 未完成的 PBS 作业号、输入、依赖、输出路径 | 317917、317918 和 317925 完成 [9fi](reports/9fi/README.md)。此前完成和失败记录见 [STATUS.md](STATUS.md)。收尾时再查 qstat。 |
 | 重要存档、未提交文件及独立备份位置 | 仓库中 rust/reports 和 rust/tests，原始产物位于 target/pbs/作业号.bcm11。最终核对待完成。 |
 | 远端分支是否已核对、备份时间 | 12 月 21 日 21:01 CST 核对备份 aa721095525510c9520cca85e8b0fa2eaea16af4，GitHub 50958845408 成功。后续提交需再次推送。 |
-| 维护后第一项任务及可直接重跑的命令 | 先为纯轴向与轴向加可溶点登记独立统计方案，见 [9fg 恢复点](STATUS.md#9fg-恢复点)。已有对照可运行 `python3 -B rust/reports/9fg/check.py`。 |
+| 维护后第一项任务及可直接重跑的命令 | 核对球形容器的 317935–317937、317941、317942 及统计对照，见 [9fi 恢复点](STATUS.md#9fi-恢复点)。已有对照可运行 `python3 -B rust/reports/9fi/check.py`。 |
 
 ## 维护前操作清单
 
