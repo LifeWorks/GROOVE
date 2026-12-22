@@ -43,6 +43,10 @@ if [[ $POINT_SET == rigid_* ]]; then
         rust/pbs/point_workers.pbs "${extra[@]}" |tar -xf - -C "$run/source"
 else
     script=point_workers
+    if [[ $POINT_SET == population_box || $POINT_SET == population_sphere ]]; then
+        script=point_population_rates
+        git archive "$driver" rust/pbs/point_population_rates.py |tar -xf - -C "$run/source"
+    fi
     git archive "$driver" rust/tests/fixtures/{pair,rate_restart,turnover} \
         sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol \
         rust/pbs/{point_inputs.py,point_workers.pbs,point_workers.py} |tar -xf - -C "$run/source"
