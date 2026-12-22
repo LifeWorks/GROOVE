@@ -34,7 +34,7 @@
 
 ## 9hq 平面网格的逐点判定
 
-求解器最近的功能变动为 59ecc36。仅在测试构建追加导出 `05504b516fdcca9b01a89c4268f24fd2f510334f`。318929 的 69 项物理对照和 6 项平面测试通过。扩大到[逐半径直接对照](reports/9hq/README.md)，中等速率 348/352，保留 [#229](https://github.com/LifeWorks/GROOVE/issues/229) 和新建的 [#243](https://github.com/LifeWorks/GROOVE/issues/243)。318478 于 03:51:37 CST 达到四小时时限，调度器退出 −29。保存并复核 220/352 个返回值，均在限内。其余 132 个位置无原版结果。日志误写成功见 [#245](https://github.com/LifeWorks/GROOVE/issues/245)，修正驱动并通过六项结束状态测试。318930 在 03c45cf 复现 24 个原基准并通过 34 个新增的独立质量积分。318932–318934 在 511b58b 将独立对照扩展到 1,056 个位置。[复验](TESTING.md#complete-planar-grids)。保留 #222 的原始限制。
+求解器最近的功能变动为 59ecc36。仅在测试构建追加导出 `05504b516fdcca9b01a89c4268f24fd2f510334f`。318929 的 69 项物理对照和 6 项平面测试通过。扩大到[逐半径直接对照](reports/9hq/README.md)，中等速率 348/352，保留 [#229](https://github.com/LifeWorks/GROOVE/issues/229) 和新建的 [#243](https://github.com/LifeWorks/GROOVE/issues/243)。318478 于 03:51:37 CST 达到四小时时限，调度器退出 −29。保存并复核 220/352 个返回值，均在限内。其余 132 个位置无原版结果。日志误写成功见 [#245](https://github.com/LifeWorks/GROOVE/issues/245)，修正驱动并通过六项结束状态测试。318966 在 6d68039 重新核对 9hq 和 9hr [原始作业及测试](reports/9hq/review/job.log.txt)，调度器确认退出 0。318930 在 03c45cf 复现 24 个原基准并通过 34 个新增的独立质量积分。318932–318934 在 511b58b 将独立对照扩展到 1,056 个位置。[复验](TESTING.md#complete-planar-grids)。保留 #222 的原始限制。
 
 最终回归预先列出 [265 个主作业及 14 个依赖](reports/9ga/controls/final_plan.tsv)，另有 3 个线程作业，9gs 增补连续重启、混合布局和独立复核。[57 张专项对照表](reports/9ga/controls/final.tsv)含 9,760 行数据。旧两轮的本地复核通过，实际判定不变。
 

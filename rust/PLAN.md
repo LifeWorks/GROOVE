@@ -77,6 +77,10 @@ The [direct grid](reports/9hq/README.md) retains #229, #243 and
 incomplete original data for #222. Job 318478 returned 220 of 352
 values before its four-hour limit. Keep all 132 missing values explicit. The [independent integral](reports/9hr/README.md)
 passed at all 1,056 radii. PBS 318937 repeated this check from the original jobs.
+After 318478 timed out, [318966](reports/9hq/review/job.log.txt) verified
+the 220 available rows, 132 omissions and all independent integrals.
+Use the PBS receipt for the original -29 verdict. The driver correction
+for #245 passed all six completion checks.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged

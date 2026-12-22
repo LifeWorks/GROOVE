@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+318966	verify	capybara	rust/pbs/archive_checks.pbs	REVISION=6d68039820bc5bb20e32a114f361c3727be2758a,STAGES=9hq+9hr

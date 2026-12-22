@@ -21,3 +21,8 @@
 - 独立的[未结合概率积分](../9hr/README.md)用于判别偏差来源。
   该对照和单元测试不改变 [#222](https://github.com/LifeWorks/GROOVE/issues/222)
   的原版端到端判定。[复核命令](../../TESTING.md#complete-planar-grids)。
+
+318966 在 `6d68039820bc5bb20e32a114f361c3727be2758a` 按[实际提交参数](review/queue.tsv)
+重读 318478 和 318929 的落盘文件，以及 9hr 的四个原始对照。
+[复核日志](review/job.log.txt)与[调度终态](review/receipts.tsv)均为 0。
+六项结束状态测试也通过。318478 原始退出码和缺失项保持不变。

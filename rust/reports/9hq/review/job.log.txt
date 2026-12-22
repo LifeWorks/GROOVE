@@ -1,0 +1,17 @@
+Testing 6d68039820bc5bb20e32a114f361c3727be2758a
+n048
+Python 3.9.25
+Checking 9hq
+k=247.0475 passed 348/352, missing 0, max error and index (5.901480956456309e-05, 215), failed [165, 210, 215, 290]
+k=250000 passed 4/4, missing 348, max error and index (1.2920498173695904e-08, 241), failed []
+k=2500000 passed 220/220, missing 132, max error and index (2.8723950939862908e-06, 122), failed []
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.341s
+
+OK
+Checking 9hr
+k=247.0475 352 refined radii. Max change 1.0278244921835267e-09, max error and index (4.495182004404796e-12, '1')
+k=250000 352 refined radii. Max change 1.0168197395188372e-09, max error and index (5.170697203737973e-12, '91')
+k=2500000 352 refined radii. Max change 1.016739026304947e-09, max error and index (1.125365356458019e-10, '98')
+exit=0
