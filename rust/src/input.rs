@@ -1844,8 +1844,12 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
-        if rules.observes_population() && assembly.is_some() {
-            return Err("population observables require independent particles".into());
+        if rules.observes_population()
+            && assembly.is_some()
+            && rules.body_birth.is_none()
+            && rules.body_sink.is_none()
+        {
+            return Err("expected a point or whole-body population observable".into());
         }
         if spherical && (rules.body_birth.is_some() || rules.body_sink.is_some()) {
             return Err("stateful body population changes require a box".into());

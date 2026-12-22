@@ -133,6 +133,58 @@ fn stateful_auxiliaries_and_catalytic_release_round_trip() {
 }
 
 #[test]
+fn whole_body_observables_restore_gains_losses_and_shared_labels() {
+    let (tmp, text) = inputs();
+    for scheme in ["separate", "live", "bond"] {
+        let (created, removed) = if scheme == "separate" {
+            ("added", "lost")
+        } else {
+            ("net", "net")
+        };
+        let rules=format!("0 -> A(y~P,x~U,q~U,c~U)\n    rate = 0.45\n    observeLabel = {created}\n    A(x~U,y~U,c~U,q~U) -> 0\n    rate = 1e10\n    observeLabel = {removed}\nend reactions");
+        let mut model = text
+            .replace(PAIR, &pair("", ""))
+            .replace("end reactions", &rules);
+        if scheme == "bond" {
+            model = model.replace(
+                "loopCoopFactor = 1",
+                "loopCoopFactor = 1\n    observeLabel = net",
+            );
+        }
+        fs::write(tmp.input(), model).unwrap();
+        let m = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::new(&m, 123).unwrap();
+        for i in 1..=4 {
+            let dir = tmp.0.join(format!("{scheme}-{i}"));
+            sim.run_to_with_cpp(i, &dir).unwrap();
+            let report = fs::read_to_string(dir.join("observables_time.dat")).unwrap();
+            let row = report.lines().last().unwrap().split_once(',').unwrap().1;
+            let n = sim.population() as i64;
+            let expected = match scheme {
+                "separate" => format!("{},0", n + 2),
+                "live" => n.to_string(),
+                _ => (n - 2 + sim.links().count() as i64).to_string(),
+            };
+            assert_eq!(row, expected);
+            let save = sim.snapshot();
+            assert!(save.starts_with("NERDSS-RS 44 "));
+            let mut native = Simulation::restore(&m, dir.join("restart.rsdat")).unwrap();
+            assert_eq!(save, native.snapshot());
+            let mut foreign =
+                Simulation::import_cpp_with_rng(&m, dir.join("restart.dat"), dir.join("rng_state"))
+                    .unwrap();
+            for (copy, name) in [(&mut native, "native"), (&mut foreign, "foreign")] {
+                copy.run_to_with_cpp(i + 1, dir.join(name)).unwrap();
+            }
+            let read = |name: &str| {
+                fs::read_to_string(dir.join(name).join("observables_time.dat")).unwrap()
+            };
+            assert_eq!(read("native"), read("foreign"));
+        }
+    }
+}
+
+#[test]
 fn whole_body_population_conditions_follow_declared_site_names() {
     let (tmp, text) = inputs();
     let model = text.replace(PAIR, &pair("", ""));

@@ -450,7 +450,7 @@ impl<'a> Simulation<'a> {
                 _ => 2,
             }
         };
-        // v44 retains the underlying rigid layout and appends switch
+        // v44 retains the underlying rigid layout and appends cumulative
         // counts by label. Bonds can be reconstructed independently.
         let version = if self.model.uses_assembly() && !self.sites.switches.is_empty() {
             let end = body.find(' ').expect("checkpoint fingerprint");
@@ -627,8 +627,10 @@ impl<'a> Simulation<'a> {
         let saved = tokens.get::<u64>()?;
         let assembly_counts = version == "NERDSS-RS 44";
         let state_labels = model.rules.changes.iter().any(|c| c.observable.is_some());
-        if assembly_counts != (model.uses_assembly() && state_labels) {
-            return Err("rigid switch observable checkpoint mismatch".into());
+        if assembly_counts
+            != (model.uses_assembly() && (state_labels || model.rules.observes_population()))
+        {
+            return Err("rigid observable checkpoint mismatch".into());
         }
         let rigid_layout;
         let version = if assembly_counts {

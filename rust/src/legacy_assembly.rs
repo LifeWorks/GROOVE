@@ -815,7 +815,12 @@ impl Simulation<'_> {
         }
         // Imported sites are initially empty. In that case only the
         // structural contribution is known until we read #Observables.
-        for (_, label, _, _) in self.model.rules.state_observations() {
+        let declarations = self
+            .model
+            .rules
+            .population_observations()
+            .chain(self.model.rules.state_observations());
+        for (_, label, _, _) in declarations {
             *out.entry(label).or_default() =
                 i128::from(self.sites.switches.get(label).copied().unwrap_or(0));
         }
@@ -1521,8 +1526,11 @@ pub(super) fn import<'a, 'b>(
         }
         if let Some(switch) = switches.get_mut(label) {
             // A shared name also includes currently live bonds.
-            *switch = i64::try_from(index(value)? as i128 - count)
-                .map_err(|_| "invalid assembly switch count")?;
+            let total = value
+                .parse::<i64>()
+                .map_err(|_| "invalid assembly observable")?;
+            *switch = i64::try_from(i128::from(total) - count)
+                .map_err(|_| "invalid assembly observable")?;
         } else if index(value)? as i128 != count {
             return Err("mismatched assembly observable count".into());
         }

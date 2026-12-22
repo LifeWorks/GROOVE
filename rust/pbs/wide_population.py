@@ -1,11 +1,15 @@
 """Compare bulk assembly turnover at the last stateful site, including serial splits."""
 import csv
+import os
 from itertools import product
 from pathlib import Path
 import shutil
 import subprocess
 from site_switch import cpp, rust, root, exchange
 from wide_states import base,template,extras,source,pair,first
+
+labels=os.getenv("BODY_LABELS","")
+assert labels in ("","distinct","shared","overlap","all")
 
 
 def prepare(d,n,mode,rate):
@@ -17,11 +21,19 @@ def prepare(d,n,mode,rate):
     active=start[:-1]+"P"
     model=base.replace("A : 2",f"A : 2({start})").replace(pair,"A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)")
     change=f"A({names[-1]}~U) -> A({names[-1]}~P)\n    rate = {rate}"
+    if labels in ("overlap","all"):
+        model=model.replace("loopCoopFactor = 1","loopCoopFactor = 1\n    observeLabel = net")
+    if labels in ("distinct","all"):
+        change+="\n    observeLabel = "+("changed" if labels=="distinct" else "net")
     if mode!="loss":
         born=start if mode=="birthU" else active
         change+=f"\n    0 -> A({born})\n    rate = 0.2"
+        if labels:
+            change+="\n    observeLabel = "+("added" if labels=="distinct" else "net")
     if mode in ("loss","both"):
         change+=f"\n    A({start}) -> 0\n    rate = 2e5"
+        if labels:
+            change+="\n    observeLabel = "+("lost" if labels=="distinct" else "net")
     (d/"model.inp").write_text(model.replace("end reactions",change+"\nend reactions"))
 
 
@@ -39,7 +51,11 @@ def counts(path):
 
 def live(path):
     lines=(path/"restart.rsdat").read_text().splitlines()
-    _,_,n,_,next_id,*_=map(int,lines[1].split())
+    meta=list(map(int,lines[1].split()))
+    if labels:
+        assert lines[0].startswith("NERDSS-RS 44 ") and meta[1] in (18,24)
+        meta.pop(1)
+    _,_,n,_,next_id,*_=meta
     ids=[int(row.split()[0]) for row in lines[3:3+n]]
     assert len(set(ids))==n and all(0<=i<next_id for i in ids)
     return [next_id,*ids]
@@ -69,6 +85,12 @@ def run(n,mode,seed,rate):
         assert ids==[ids[0],*range(ids[0])]
     if mode=="loss":
         assert ids[0]==2
+    if labels and mode=="both":
+        # For simultaneous births and losses the live count alone
+        # cannot distinguish removal of an old ID from replacement.
+        for step in (2,4,5,6,7,8,9):
+            part="sample"+str(step)
+            invoke(d,part,[rust,*args,*options,"--until",str(step),"--out",part])
     rng=next((i for i in range(1,11) if (d/f"RESTARTS/rng_state{i}").read_bytes()[:4996]!=
               (d/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
     suffix=[]
@@ -89,7 +111,7 @@ def run(n,mode,seed,rate):
         invoke(path,"reimport",[rust,"-f","model.inp",*options,"--import-cpp","split/restart.dat",
                                 "--cpp-rng","split/rng_state","--out","reimport"])
         assert live(path/"reimport")==ids
-        for file in ("copy_numbers_time.dat","final_coords.xyz"):
+        for file in ("copy_numbers_time.dat","final_coords.xyz","observables_time.dat"):
             assert (path/"native"/file).read_bytes()==(path/"reimport"/file).read_bytes()
         for i in range(step+1,11):
             assert (path/f"reimport/RESTARTS/rng_state{i}").read_bytes()==(d/f"rs/RESTARTS/rng_state{i}").read_bytes()

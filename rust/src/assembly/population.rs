@@ -5,6 +5,24 @@ use crate::simulation::Particle;
 use std::collections::BTreeSet;
 
 impl Simulation<'_> {
+    // The single-template whole-body rules allow one source and one
+    // sink. The source and sink may share a name with each other, a
+    // state change or a bound product.
+    pub(super) fn count_body_edits(&mut self, delta: i64) -> Result<()> {
+        if delta == 0 {
+            return Ok(());
+        }
+        if let Some((_, label, _, _)) = self
+            .model
+            .rules
+            .population_observations()
+            .find(|&(_, _, _, birth)| birth == (delta > 0))
+        {
+            crate::simulation::population::apply_delta(&mut self.sites.switches, label, delta)?;
+        }
+        Ok(())
+    }
+
     pub(super) fn validate_releases(&self, rule: &Assembly) -> Result<()> {
         let bad = "invalid released dimer";
         if !self.model.bulk_population()
@@ -85,6 +103,7 @@ impl Simulation<'_> {
             }
         }
         if !remove.is_empty() {
+            self.count_body_edits(-(remove.len() as i64))?;
             let ids: BTreeSet<_> = remove.iter().map(|&i| self.particles[i].id).collect();
             self.sites.monomers.retain(|id| !ids.contains(id));
             self.sites
@@ -116,6 +135,7 @@ impl Simulation<'_> {
     }
     pub(super) fn create_bodies(&mut self, rule: &Assembly) -> Result<()> {
         let surface = self.model.multi_anchor();
+        let before = self.population();
         for &(pattern, mean) in &self.model.rules.sources {
             let kind = pattern.kind;
             let births = self.rng.poisson(mean);
@@ -155,7 +175,7 @@ impl Simulation<'_> {
                     .push((0..self.model.templates[kind].sites.len()).collect());
             }
         }
-        Ok(())
+        self.count_body_edits((self.population() - before) as i64)
     }
 }
 
