@@ -139,6 +139,9 @@ case "${SUITE:-sites}" in
     plane_replay) driver=plane_replay; inputs=(rust/tests/fixtures/{pair,rate_restart} rust/pbs/{point_inputs,plane_replay}.py
         rust/reports/9fp/{timeouts,comparison,prefixes}.tsv);;
     compartment_transit) driver=compartment_transit; inputs=(rust/tests/fixtures/compartment/transit rust/pbs/compartment_transit.py);;
+    compartment_rates) driver=compartment_rates; inputs=(rust/tests/fixtures/compartment/{transit,pair1_held.case,pair2_held.case}
+        sample_inputs/compartment/{clat,clatComp}.mol sample_inputs/compartment/clath_compartment.inp
+        rust/pbs/compartment_{transit,rates}.py);;
     compartment_states|compartment_switch) driver=compartment_states; inputs=(rust/tests/fixtures/compartment/pair1_held.case
         rust/pbs/compartment_states.py sample_inputs/compartment/{clat,clatComp}.mol sample_inputs/compartment/clath_compartment.inp);;
     compartment|crossing|competition|concurrent) driver=exterior_compartment; inputs=(rust/tests/fixtures/compartment
