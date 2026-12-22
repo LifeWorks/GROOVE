@@ -5072,3 +5072,36 @@ qsub -l walltime=00:25:00 -q "$Q" -v "$common,STATE_REFERENCE=1" rust/pbs/site_s
 python3 -B rust/reports/9fy/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fy rust/pbs/archive_checks.pbs
 ```
+
+### Planar serial controls
+
+The [9fp report](reports/9fp/README.md) keeps the original timeouts and
+the changed-rate comparison separate. For one matched-rate control, select
+a queue as above. Repeat for seeds 1, 2, 7 and 123, cases history and
+release, and orders rate-first and add-first. The short sample job reuses
+the recorded returns of 318147 and 318053. Run it only when those folders
+are available. Its second case has an independent 840-second deadline.
+
+```bash
+rev=694fcc45763b2f9a62fc4b7440f143a833d3648e
+common="REVISION=$rev,REFERENCE_JOB=316507.bcm11,SUITE=point_add,CONSTRAINT=flat"
+qsub -q "$Q" -l walltime=00:30:00 -v "$common,POINT_CASE=history,POINT_SEED=1,POINT_ORDER=rate-first,PLANE_RATES=moderate" rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=c8b18c9b6643a81f5c1f0c212716acaf3b2d9018 rust/pbs/plane_sample.pbs
+python3 -B rust/reports/9fp/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fp rust/pbs/archive_checks.pbs
+```
+
+### Rigid source and removal observations
+
+For [9fz](reports/9fz/README.md) repeat this single-case command with
+BODY_SET set to bulk, dual and anchor. Use distinct and plain with cut 3
+and shared with cut 1. Use the last two commands to check the archived
+9fz results offline and then with retained PBS files.
+
+```bash
+rev=f59d9176cf3306bdfcc856eca7d590251320b304
+common="REVISION=$rev,REFERENCE_JOB=316507.bcm11,SUITE=body_observables"
+qsub -q "$Q" -v "$common,BODY_SET=bulk,BODY_LABELS=distinct,BODY_SPLIT=3" rust/pbs/site_switch.pbs
+python3 -B rust/reports/9fz/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9fz rust/pbs/archive_checks.pbs
+```

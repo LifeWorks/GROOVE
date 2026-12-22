@@ -303,8 +303,11 @@ and deferred additions. [9fw](reports/9fw/README.md) verifies
 transfer cases on the #167 diagnostic copy. Keep the ordinary
 22/32 comparison. [9fy](reports/9fy/README.md) verifies 480
 observed whole-body population runs and both native and RX1
-continuations. Finish 9fp pure plane controls and extend observations
-to stateless rigid bodies, independent sources and multiple anchors.
+continuations. [9fz](reports/9fz/README.md) covers 128 stateless rigid
+histories under three label schemes, including independent sources and
+multiple anchors. Track the three coordinate differences and 84 RX1
+requirements. [9fp](reports/9fp/README.md) verifies 16 moderate-rate
+planar controls. The 16 original-rate C++ timeouts remain open under #222.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Run focused tests for each change and stage. During active development,
