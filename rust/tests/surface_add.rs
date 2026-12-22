@@ -1264,3 +1264,112 @@ fn planar_recapture_keeps_the_printed_binding_site_after_three_cuts() {
         }
     }
 }
+
+#[test]
+fn zero_capture_can_hold_then_release_then_reopen_four_sites() {
+    let (tmp, _) = prepare(false);
+    let data = PathBuf::from("tests/fixtures/surface_add");
+    fs::copy(data.join("planar.inp"), tmp.input()).unwrap();
+    let mut changes = Vec::new();
+    for (name, on, off) in [
+        ("park", "0", "0"),
+        ("drain", "0", "1e12"),
+        ("rapid", "1e7", "1e12"),
+    ] {
+        let mut body = String::from("start reactions\n");
+        for label in ['A', 'B', 'C', 'D'] {
+            body.push_str(&format!(
+                "{label}(m) + M(m) <-> {label}(m!1).M(m!1)\nonRate3Dka = {on}\noffRatekb = {off}\n"
+            ));
+        }
+        let path = tmp.0.join(name);
+        fs::write(&path, body + "end reactions\n").unwrap();
+        changes.push(path);
+    }
+    let base = prefix(&tmp, &[], false, true);
+    let mut start = Simulation::with_coordinates(&base, 123, data.join("planar.txt")).unwrap();
+    let mut prior = tmp.0.join("initial");
+    start.run_to_with_cpp(1, &prior).unwrap();
+    assert_eq!(start.surface_bound(), 4);
+    for (i, end, bound) in [(1, 4, 4), (2, 7, 0), (3, 10, 3)] {
+        let model = prefix(&tmp, &changes[..i], false, true);
+        let mut direct = Simulation::restore(&model, prior.join("restart.rsdat")).unwrap();
+        let mut serial = Simulation::import_cpp_with_rng(
+            &model,
+            prior.join("restart.dat"),
+            prior.join("rng_state"),
+        )
+        .unwrap();
+        let edited = tmp.0.join(format!("edit{i}"));
+        direct.run_to_with_cpp(end - 3, &edited).unwrap();
+        assert_eq!(
+            fs::read(edited.join("rng_state")).unwrap(),
+            fs::read(prior.join("rng_state")).unwrap()
+        );
+        let mut split = Simulation::restore(&model, edited.join("restart.rsdat")).unwrap();
+        let part = tmp.0.join(format!("part{i}"));
+        direct.run_to_with_cpp(end, &part).unwrap();
+        assert_eq!(direct.surface_bound(), bound);
+        advance(&mut split, end);
+        advance(&mut serial, end);
+        assert_eq!(direct.snapshot(), split.snapshot());
+        compare_serial(&serial.snapshot(), &direct.snapshot(), 4);
+        let events = fs::read_to_string(part.join("assoc_dissoc_time.dat")).unwrap();
+        match i {
+            1 => assert!(events.is_empty()),
+            2 => {
+                assert_eq!(events.lines().count(), 4);
+                assert!(events.lines().all(|s| s.starts_with("ITR:5,BREAK,")));
+                // The original serial run wrote step 4 with both rates zero.
+                // Apply the second edit to that unmarked file, as in PBS 317716.
+                for file in ["park4.bin", "park4-mt.bin"] {
+                    fs::copy(data.join(file), tmp.0.join(file)).unwrap();
+                }
+                let raw = tmp.0.join("original");
+                let output = tmp
+                    .cmd()
+                    .args([
+                        "-f",
+                        "short.inp",
+                        "--serial-neighbors",
+                        "-a",
+                        "park",
+                        "-a",
+                        "drain",
+                        "--import-cpp",
+                        "park4.bin",
+                        "--cpp-rng",
+                        "park4-mt.bin",
+                        "--cpp-stage",
+                        "1",
+                        "--until",
+                        "7",
+                        "--out",
+                        "original",
+                    ])
+                    .output()
+                    .unwrap();
+                assert!(
+                    output.status.success(),
+                    "{}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                for file in [
+                    "trajectory.xyz",
+                    "copy_numbers_time.dat",
+                    "assoc_dissoc_time.dat",
+                ] {
+                    assert_eq!(
+                        fs::read_to_string(raw.join(file)).unwrap(),
+                        fs::read_to_string(part.join(file)).unwrap()
+                    );
+                }
+            }
+            _ => {
+                assert_eq!(events.matches(",BOND,").count(), 4);
+                assert_eq!(events.matches(",BREAK,").count(), 1);
+            }
+        }
+        prior = part;
+    }
+}

@@ -35,7 +35,7 @@ for name in "${names[@]}"; do
     fi
     if [[ $name == 9da ]]; then paths+=(rust/tests/fixtures/long_anchor/replayed); fi
 done
-if [[ "+$stages+" =~ \+9e[ors]\+ ]]; then paths+=(rust/tests/fixtures/surface_add); fi
+if [[ "+$stages+" =~ \+9e[orst]\+ ]]; then paths+=(rust/tests/fixtures/surface_add); fi
 git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
