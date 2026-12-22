@@ -14,6 +14,11 @@ constraint = os.getenv("CONSTRAINT")
 if constraint:
     assert constraint in ("flat","combined") and not sphere and not dynamic
 two_batches = sphere or bool(constraint)
+seeds = (1,2,7,123)
+if os.getenv("POINT_SEED"):
+    selected = int(os.environ["POINT_SEED"])
+    assert constraint=="flat" and selected in seeds
+    seeds = (selected,)
 
 
 def planar_inputs(folder,base):
@@ -73,7 +78,9 @@ def run(case, seed, order):
     start=["-s",str(seed),"-c","contact.txt"]
     def invoke(name, command, where=folder):
         with (where/(name+".log")).open("w") as log:
-            subprocess.run(command,cwd=where,stdout=log,stderr=log,check=True,timeout=45)
+            # Building the reference plane integral tables can take minutes.
+            timeout=720 if constraint=="flat" and command[0]==reference else 45
+            subprocess.run(command,cwd=where,stdout=log,stderr=log,check=True,timeout=timeout)
     invoke("cpp",[reference,"-f","model.inp",*start])
     parent = 3 if dynamic else 1
     split = parent + 2
@@ -134,7 +141,7 @@ with (root/("dynamic_add.tsv" if dynamic else "point_add.tsv")).open("w") as out
     writer.writerow("case seed order bonds native in_counts in_xyz in_rng out_counts out_xyz out_rng".replace("bonds", "children" if dynamic else "bonds").split())
     passed=bonded=0
     for case in (("parent","bound_parent") if dynamic else ("history","release")):
-        for seed in (1,2,7,123):
+        for seed in seeds:
             for order in ("rate-first","add-first"):
                 values=run(case,seed,order)
                 writer.writerow([case,seed,order,*values])
@@ -142,4 +149,4 @@ with (root/("dynamic_add.tsv" if dynamic else "point_add.tsv")).open("w") as out
                 out.flush()
                 passed+=all(values[1:])
                 bonded+=values[0]>0
-    assert passed==16 and bonded>0, (passed,bonded)
+    assert passed==4*len(seeds) and bonded>0, (passed,bonded)
