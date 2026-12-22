@@ -582,6 +582,34 @@ fn spherical_cluster_keeps_pair_count_and_soluble_draw_order() {
 }
 
 #[test]
+fn surface_density_and_substep_threshold_use_the_selected_policy() {
+    // PBS 317624. The equator case has a draw between the initial
+    // and depleted probabilities. The polar rings have exactly 30
+    // and 31 distinct contacts on the first mobile step.
+    for (n, seed, native, serial) in [(29, 61, 81, 340), (30, 23, 198, 198), (31, 23, 305, 201)] {
+        let tmp = spherical_ring(n);
+        tmp.replace("M.mol", "[0.5,0.5,0]", "[3.0,3.0,0]");
+        for (cells, cursor) in [(false, native), (true, serial)] {
+            let model = prefix(&tmp, &[], false, cells);
+            let mut sim =
+                Simulation::with_coordinates(&model, seed, tmp.0.join("start.txt")).unwrap();
+            sim.step().unwrap();
+            let held = n + 1 - usize::from(n == 29 && !cells);
+            assert_eq!(sim.surface_bound(), held);
+            assert_eq!(sim.surface_free(), Some(3800 - held));
+            let dir = tmp.0.join(format!("second-{cells}"));
+            sim.run_to_with_cpp(2, &dir).unwrap();
+            assert_eq!(sim.surface_bound(), n + 1);
+            let state = fs::read(dir.join("rng_state")).unwrap();
+            assert_eq!(
+                u32::from_le_bytes(state[4992..4996].try_into().unwrap()),
+                cursor
+            );
+        }
+    }
+}
+
+#[test]
 fn spherical_cluster_reverts_capture_after_failed_pair_fallback() {
     // #187 commits a 0.184 nm free-tip separation in the reference.
     // Preserve the valid positions and the fifteen prior captures.
