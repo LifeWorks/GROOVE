@@ -5590,3 +5590,71 @@ with the archive. Save the resulting `ensembles.tsv` in the round's
 logs as in [9gb](reports/9gb/review/queue.tsv). The interval comparison
 uses the same draws across layouts. It preserves the original 27/28
 and the independent 21/21 result.
+
+### Recovering inputs and commands
+
+Use the [historical input map](reports/9gt/inputs.tsv) and the
+[producer guide](reports/9gt/README.md) to distinguish older references
+from the 14 dependencies in [the main plan](reports/9ga/controls/final_plan.tsv).
+The [seven supplemental runs](reports/9ga/controls/final_supplement.tsv)
+have seven further links to a successful job in this round.
+The [command printer](tools/regression_command.py) never submits work.
+Choose a queue after comparing all five, assign its name to Q, and set
+rev to the full solver commit to test. These examples only print commands.
+
+```bash
+python3 -B rust/tools/test_regression_command.py
+rev=$(git rev-parse HEAD)
+python3 -B rust/tools/regression_command.py serial_ci --queue "$Q" --candidate "$rev"
+python3 -B rust/tools/regression_command.py domain_planes --queue "$Q" --candidate "$rev"
+```
+
+Use a new parent ID for each dependency. For instance, once the
+package from that revision finishes, set PACKAGE_JOB to the PBS ID
+including the `.bcm11` suffix. Before launching the downstream job,
+wait for the continuation and set LONG_JOB to its successful ID.
+
+```bash
+python3 -B rust/tools/regression_command.py continuation --queue "$Q" --candidate "$rev" --input SERIAL_PACKAGE="$PACKAGE_JOB"
+python3 -B rust/tools/regression_command.py downstream --queue "$Q" --candidate "$rev" --input LONG_JOB="$LONG_JOB"
+```
+
+A literal older job such as REFERENCE_JOB stays fixed unless replaced
+explicitly via `--input`. For contact_states_forms the two optional keys
+SPHERE_BUILD and SPHERE_MAIN replace the historical defaults.
+Check every dependency's original solver, files and terminal status.
+The command printer checks arguments only. Once 9gc has all 272
+solver receipts, use `python3 -B rust/tools/regression_command.py --check-recorded`
+to verify the actual variables, resource limits and parent IDs. The
+command check excludes later data collection and verification jobs.
+
+To repeat 318956 using Git alone, and look up the original surface
+diagnostic without finding its old job folder, use the commands below.
+The first is a PBS replay. The second reads only one small archived log.
+
+```bash
+archive=ab60d88f95c3977b3bcd6f0f22045d542d122cc9
+qsub -q "$Q" -v REVISION="$archive" rust/pbs/input_records.pbs
+python3 -B rust/reports/9gt/inputs.py --show 317661 job.log | tail -n 5
+```
+
+If the 9cv directories are unavailable but the round under review
+still has its original files on Kodiak, restore those baseline tables
+in the collector's temporary directory. For a new round use a driver
+commit containing its queue and receipts. The following reproduces
+318957 with the 9gb inputs. Compare the result only after exit 0.
+
+```bash
+driver=bd379b005382ff86fd9037db5bbd7b6d2c6a551d
+audit=$(qsub -q "$Q" -l walltime=00:12:00 -v DRIVER="$driver",STAGE=9gb,DETAIL=1,BASELINE_ARCHIVE=1 rust/pbs/overnight.pbs)
+qstat -xf "$audit"
+```
+
+```bash
+cmp rust/reports/9gt/restored-results.sha256 "target/pbs/$audit/results/evidence.sha256"
+```
+
+If the recent run directories are also gone, follow the
+[Git-only priority checks](#priority-evidence) instead. The original
+tables, logs, available manifests and decisions remain reviewable.
+The historical archives omit executables and per-step scratch files.

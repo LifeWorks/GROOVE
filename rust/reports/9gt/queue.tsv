@@ -1,3 +1,4 @@
 job	test	queue	script	variables
 318951	capture	maggard	rust/pbs/input_records.pbs	REVISION=48465612843fa6591d7933c8ac61bc4865f44e26,CAPTURE=1
 318956	verify	capybara	rust/pbs/input_records.pbs	REVISION=ab60d88f95c3977b3bcd6f0f22045d542d122cc9
+318957	restore	capybara	rust/pbs/overnight.pbs	DRIVER=bd379b005382ff86fd9037db5bbd7b6d2c6a551d,STAGE=9gb,DETAIL=1,BASELINE_ARCHIVE=1

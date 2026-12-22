@@ -61,6 +61,11 @@ launch. Add the three thread jobs, the chained thread restart, the
 three equal-budget hybrid jobs and both statistical replays.
 See the [9gs review](reports/9gs/README.md), [P0–P11 job index](PRIORITIES.tsv)
 and [reproduction steps](TESTING.md#priority-evidence).
+For recovery see the [historical input guide](reports/9gt/README.md)
+and [commands](TESTING.md#recovering-inputs-and-commands).
+Check all 265 main and [seven supplemental jobs](reports/9ga/controls/final_supplement.tsv)
+with `python3 -B rust/tools/regression_command.py --check-recorded` after
+all solver receipts are in place.
 Keep the results of all three
 planar grids separate from the sampled integral tests and from #208.
 The [direct grid](reports/9hq/README.md) retains #229, #243 and
