@@ -1,6 +1,7 @@
 """Natural surface cluster retries with a center and surrounding unlinked rods."""
 import csv
 from itertools import product
+import shutil
 from math import cos, pi, sin
 import os
 from pathlib import Path
@@ -87,6 +88,33 @@ def compare(target,other,n,capacity,at,foreign):
     return [first(lambda i:actual[i]!=ref[i]),first(lambda i:i in poses and poses[i]!=xyz[i]),first(changed)]
 
 
+def selected():
+    # Independent first captures, partial captures and five-substep cases.
+    for n,seed,radii in [
+        (8,99,[1.8,2.,2.2,2.4]),(12,123,[1.8,2.,2.2,2.4]),
+        (15,61,[1.8,2.,2.2,2.4]),(15,123,[2.,2.2,2.4]),
+        (15,1,[2.2,2.4]),(16,1,[2.4]),(20,61,[2.4]),
+        (15,23,[1.35,1.8,2.,2.2]),(16,61,[1.35]),(20,99,[2.4]),
+        (31,23,[1.35,1.8,2.,2.2,2.4]),(31,99,[2.4])
+    ]:
+        for r in radii:
+            yield "equator",n,r,seed,3800
+
+
+def splits(d,mode,base,policy,args,n,capacity):
+    def solve(name,state):
+        run(d,name,[rust,*base,*policy,*state,"--out",name,"--export-cpp"])
+        return d/name
+    for at in (1,3):
+        prefix = f"{mode}-{at}"
+        first = solve(prefix+"-cut",[*args,"--until",str(at)])
+        native = solve(prefix+"-native",["-r",first/"restart.rsdat"])
+        assert (native/"restart.rsdat").read_bytes()==(d/mode/"restart.rsdat").read_bytes()
+        assert compare(d/mode,native,n,capacity,at,False)==["-"]*3
+        imported = solve(prefix+"-import",["--import-cpp",first/"restart.dat","--cpp-rng",first/"rng_state"])
+        assert compare(d/mode,imported,n,capacity,at,False)==["-"]*3
+
+
 def check(region,n,r,seed,capacity):
     d = root/f"{region}-{n}-{r}-{seed}-{capacity}"
     ring(d,region,n,r,capacity)
@@ -97,15 +125,30 @@ def check(region,n,r,seed,capacity):
         policy = ["--serial-neighbors"] if mode=="serial" else []
         run(d,mode,[rust,*base,*policy,*args,"--out",mode,"--export-cpp"])
         result += stats(d,mode,n,capacity)
+        if os.getenv("RING_SPLITS")=="1":
+            splits(d,mode,base,policy,args,n,capacity)
     if os.getenv("PILOT_ONLY")=="1":
         return [*result,*["-"]*4]
     run(d,"cpp",[cpp,*base,*args],timeout=60)
     falls = (d/"cpp.log").read_text(errors="replace").count("Now try pairs")
-    return [*result,falls,*compare(d/"serial",d,n,capacity,0,True)]
+    comparison = compare(d/"serial",d,n,capacity,0,True)
+    if os.getenv("RING_SPLITS")=="1" and comparison[0]!=1:
+        run(d,"original",[rust,*base,"--serial-neighbors","--out","original","--export-cpp",
+                          "--import-cpp","RESTARTS/restart1.dat","--cpp-rng","RESTARTS/rng_state1"])
+        assert compare(d/"serial",d/"original",n,capacity,1,False)==["-"]*3
+        back = d/"back"
+        back.mkdir()
+        for name in ("restart.dat","rng_state"):
+            shutil.copy(d/"serial-1-cut"/name,back)
+        run(back,"cpp",[cpp,"-r","restart.dat","-s",str(seed)])
+        assert compare(d/"serial",back,n,capacity,1,True)==comparison
+    return [*result,falls,*comparison]
 
 
 def main():
     grid = product(("equator","pole"),(1,8,15,16,31),(1.35,1.8),(123,),(3800,))
+    if os.getenv("RING_SET")=="selected":
+        grid = selected()
     if os.getenv("RING_PILOT")=="1":
         assert os.getenv("PILOT_ONLY")=="1"
         grid = product(("equator",),(1,8,12,15,16,20,31),
