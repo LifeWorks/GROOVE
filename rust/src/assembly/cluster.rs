@@ -127,10 +127,12 @@ impl Sweep<'_> {
         Ok(!self.pairs.iter().any(|p| clash(p, sim)))
     }
 
-    // The explicit network keeps both directed lists for partner draw
-    // order. A site pair contributes only once to the substep threshold.
+    // Explicit networks and two-site rods keep both directed lists for
+    // partner draw order. Count the unordered tip pair once for the
+    // threshold, plus any independent virtual surface visits.
     fn contact_count(&self, sim: &Simulation<'_>) -> usize {
-        if sim.model.serial_neighbors && sim.model.explicit_network() {
+        if sim.model.serial_neighbors && (sim.model.explicit_network() || sim.model.rod_assembly())
+        {
             self.pairs
                 .iter()
                 .map(|p| {
@@ -140,6 +142,7 @@ impl Sweep<'_> {
                 })
                 .collect::<BTreeSet<_>>()
                 .len()
+                + self.carrier_visits
         } else {
             self.pairs.len() + self.carrier_visits
         }
