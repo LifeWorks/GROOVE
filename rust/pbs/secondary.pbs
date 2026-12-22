@@ -13,12 +13,23 @@ trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C
 ulimit -c 0
 hostname
-git rev-parse HEAD
 rustc -V
 inventory=rust/tests/fixtures/inventory/other.tsv
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/secondary.rs rust/pbs/secondary.pbs "$inventory" "$run/source/"
-cp -R rust/src "$run/source/rust/"
-find sample_inputs run_code_tests -type f \( -name '*.mol' -o -name '*.inp' \) -exec cp --parents -t "$run/source" {} +
+files=(Cargo.toml Cargo.lock rust/Cargo.toml rust/examples/secondary.rs rust/pbs/secondary.pbs "$inventory")
+if [[ -n "${REVISION:-}" ]]; then
+    [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+    echo "Testing $REVISION"
+    git archive "$REVISION" "${files[@]}" rust/src \
+        ':(glob)sample_inputs/**/*.mol' ':(glob)sample_inputs/**/*.inp' \
+        ':(glob)run_code_tests/**/*.mol' ':(glob)run_code_tests/**/*.inp' |
+        tar -xf - -C "$run/source"
+else
+    echo "Testing checkout at $(git rev-parse HEAD)"
+    cp --parents "${files[@]}" "$run/source/"
+    cp -R rust/src "$run/source/rust/"
+    find sample_inputs run_code_tests -type f \( -name '*.mol' -o -name '*.inp' \) \
+        -exec cp --parents -t "$run/source" {} +
+fi
 cd "$run/source"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --release --locked --offline -j1 --example secondary
