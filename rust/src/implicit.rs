@@ -440,7 +440,11 @@ impl Simulation<'_> {
             }
         }
         let mut available = self.surface_free().unwrap();
-        let density = available as f64 / plane.area;
+        // The serial search queues candidates against a single occupancy
+        // snapshot after release. The final site may then be claimed while
+        // those candidates are being visited in particle order.
+        let scanned_free = available;
+        let density = scanned_free as f64 / plane.area;
         for (i, &was_released) in released.iter().enumerate() {
             let p = &mut self.particles[i];
             if self.sites.attached[i] {
@@ -471,7 +475,7 @@ impl Simulation<'_> {
                 let lipid = model.templates[0].sites[0].offset[2];
                 (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2. - lipid).abs()
             };
-            if z < plane.limit {
+            if scanned_free != 0 && z < plane.limit {
                 let mut scan = crate::selection::Selection::new(model.force_assoc);
                 let draw = scan.draw(&mut self.rng);
                 if !was_released && available > 0 {
