@@ -26,6 +26,7 @@ pub(crate) struct Surface {
     pub staged: Option<crate::AssociationAngles>,
     pub(crate) limit: f64,
     floor: f64,
+    shift: f64,
     pub(crate) height: f64,
     mass_share: f64,
     pub(crate) diffusion: f64,
@@ -156,7 +157,11 @@ impl Surface {
             None
         };
         let base = SurfaceKernel3D::new(d, dt, radius, on)?;
-        let shift = base.reflection_offset();
+        let shift = if rod.sites.len() == 2 && staged.is_some() {
+            rod::reflection_shift(rod, surface, radius, on, base.reflection_offset())
+        } else {
+            base.reflection_offset()
+        };
         let rot = half * half * (1. - (4. * rod.dr[2] * dt).sqrt().cos()) / (3. * dt);
         // The candidate list is built with the rounded carrier complex.
         // The macroscopic conversion and reflection above use the template.
@@ -233,6 +238,7 @@ impl Surface {
             radius,
             limit: radius + 3. * (6. * search * dt).sqrt(),
             floor,
+            shift,
             height,
             mass_share: surface.mass / (surface.mass + rod.mass),
             diffusion,
@@ -345,6 +351,14 @@ impl Motion {
                 }
             };
         }
+        if carrier {
+            return rod::plane::propagate(
+                p,
+                model.size,
+                if bound { 0. } else { plane.shift },
+                delta,
+            );
+        }
         if bound {
             if p.offsets.len() > 2 {
                 let center = p.center;
@@ -446,6 +460,8 @@ impl Simulation<'_> {
                     } else {
                         sphere.release(p)?;
                     }
+                } else if carrier {
+                    rod::plane::release(p, plane.site, model.size, plane.shift)?;
                 } else {
                     p.center[2] = plane.floor - p.offsets[plane.site][2];
                 }
@@ -494,9 +510,26 @@ impl Simulation<'_> {
                     scan.consider((), plane.kernel.planar(z, density)?, draw);
                 }
                 if scan.picked.is_some() {
-                    if let (Some(sphere), Some(carrier)) = (&plane.sphere, &mut self.sites.carrier)
-                    {
-                        rod::attach(p, sphere, &model.templates, carrier, owns(i))?;
+                    if let Some(carrier) = &mut self.sites.carrier {
+                        if let Some(sphere) = &plane.sphere {
+                            rod::attach(p, sphere, &model.templates, carrier, owns(i))?;
+                        } else if owns(i) {
+                            let theta = plane.staged.ok_or("missing planar rod angles")?.theta;
+                            rod::plane::attach(
+                                p,
+                                model,
+                                plane.site,
+                                theta,
+                                plane.radius,
+                                plane.shift,
+                                carrier,
+                            )?;
+                        } else {
+                            // All ranks keep the same shared pose, even if another
+                            // rank is responsible for the newly captured rod.
+                            *carrier =
+                                rod::Carrier::plane(model, p.center[0] + 0.1, p.center[1] - 0.1);
+                        }
                     } else if owns(i) {
                         if let Some(sphere) = &plane.sphere {
                             sphere.attach(p, &model.templates)?;
@@ -539,8 +572,12 @@ impl Simulation<'_> {
             let delta = self
                 .rng
                 .displacement(rod::carrier_diffusion(&model.templates[0]), model.dt);
-            if let (Some(sphere), Some(carrier)) = (&plane.sphere, &mut self.sites.carrier) {
-                carrier.advance(sphere.radius, model.templates[0].mass, delta)?;
+            if let Some(carrier) = &mut self.sites.carrier {
+                if let Some(sphere) = &plane.sphere {
+                    carrier.advance(sphere.radius, model.templates[0].mass, delta)?;
+                } else {
+                    carrier.advance_plane(model.size, delta);
+                }
             }
             if plane.sphere.is_some() {
                 self.rng.discard_retry_axes(false);

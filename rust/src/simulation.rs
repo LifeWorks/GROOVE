@@ -433,11 +433,6 @@ impl<'a> Simulation<'a> {
         if let Some(centers) = supplied {
             sim.translate_centers(centers)?;
         }
-        // The v8 planar path replaces the temporary pose on capture.
-        // Only spherical rods use the previous carrier for subsequent motion.
-        if model.single_fixed_rod() && model.sphere_radius().is_none() {
-            sim.sites.carrier = None;
-        }
         Ok(sim)
     }
     /// Current absolute iteration, including any steps before a restart.

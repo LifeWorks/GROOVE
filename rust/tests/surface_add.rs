@@ -843,7 +843,7 @@ fn edit_before_first_addition_keeps_the_carrier_and_old_anchor() {
         assert!(Simulation::new(&held, 123).is_err());
         let mut cut = Simulation::restore(&held, &parent).unwrap();
         let saved = fs::read_to_string(&parent).unwrap();
-        let version = if sphere { "22" } else { "8" };
+        let version = if sphere { "22" } else { "43" };
         assert_eq!(cut.snapshot().split_whitespace().nth(1), Some(version));
         assert!(cut.snapshot().lines().skip(2).eq(saved.lines().skip(2)));
         let path = tmp.0.join("held");

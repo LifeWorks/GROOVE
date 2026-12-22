@@ -65,24 +65,12 @@ fn capture_overlap(p: &Particle, q: &Particle, separation: f64) -> bool {
 }
 
 impl Reservoir {
-    // Match initialization of the serial RS3D table. Form each Cartesian
-    // contribution separately and divide after multiplying by the radius.
-    // A last-bit change in this offset can rotate a short carrier leg.
     pub(crate) fn serial_rod_offsets(&mut self, templates: &[Template]) {
-        let surface = templates[0].d;
         for (t, contacts) in templates[1..].iter().zip(&mut self.contacts) {
-            let mobility =
-                t.d.into_iter()
-                    .zip(surface)
-                    .map(|(a, b)| (1. / 3.) * (a + b))
-                    .sum::<f64>();
             for c in contacts {
-                let shift = c.radius * c.rate * 2. / (c.rate * 2. + 4. * PI * c.radius * mobility);
-                if shift.is_finite() && (shift > 0. || c.rate == 0.) {
-                    c.shift = shift;
-                    if let Some(sphere) = &mut c.sphere {
-                        sphere.shift = shift;
-                    }
+                c.shift = rod::reflection_shift(t, &templates[0], c.radius, c.rate, c.shift);
+                if let Some(sphere) = &mut c.sphere {
+                    sphere.shift = c.shift;
                 }
             }
         }
@@ -420,7 +408,7 @@ impl<'a> Simulation<'a> {
             .try_reserve(template.copies)
             .map_err(|e| e.to_string())?;
         if model.planar_rod_carrier() {
-            if first {
+            if first && self.sites.carrier.is_none() {
                 // A v8 prefix retained no virtual position. Its planar
                 // arm length is fixed by the template and the wall.
                 self.sites.carrier = Some(rod::Carrier::plane(model, 0., 0.));
@@ -831,7 +819,9 @@ impl Simulation<'_> {
                     rod::plane::attach(
                         &mut self.particles[i],
                         self.model,
-                        &rule.products[contact.product],
+                        contact.site,
+                        rule.products[contact.product].angles.theta,
+                        contact.radius,
                         contact.shift,
                         carrier,
                     )?;

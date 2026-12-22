@@ -78,7 +78,7 @@ fn surface_transform(
         let carrier = flags & 2 != 0;
         let (delta, angles) = read_motion(&mut rows)?;
         if flags > 3
-            || carrier && m.spherical_rod().is_none()
+            || carrier && !m.single_fixed_rod()
             || bound && (delta[2] != 0. || angles != [0.; 3])
             || carrier && angles != [0.; 3]
         {

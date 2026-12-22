@@ -1,6 +1,6 @@
 //! Absolute site translations during serial capture at a planar wall.
 use super::{add, length, orient, sub, Carrier, Particle, Pose, Result, Vec3};
-use crate::{math::reflect, site_rules::Product, Model};
+use crate::{math::reflect, Model};
 
 impl Carrier {
     pub(crate) fn plane(model: &Model, x: f64, y: f64) -> Self {
@@ -23,9 +23,15 @@ impl Carrier {
         if let Some(s) = model.assembly_rod_sphere() {
             return self.validate(s, initial);
         }
+        if !model.planar_rod_carrier() {
+            return Err("unexpected planar assembly carrier".into());
+        }
+        self.validate_plane(model)
+    }
+
+    pub(crate) fn validate_plane(self, model: &Model) -> Result<()> {
         let expected = Self::plane(model, self.center[0], self.center[1]);
-        if !model.planar_rod_carrier()
-            || length(sub(expected.center, self.center)) > 1e-8
+        if length(sub(expected.center, self.center)) > 1e-8
             || length(sub(expected.site, self.site)) > 1e-8
         {
             return Err("invalid planar rod carrier".into());
@@ -76,14 +82,15 @@ pub(crate) fn release(p: &mut Particle, site: usize, size: Vec3, gap: f64) -> Re
 pub(crate) fn attach(
     p: &mut Particle,
     model: &Model,
-    rule: &Product,
+    site: usize,
+    theta: [Option<f64>; 2],
+    radius: f64,
     shift: f64,
     carrier: &mut Carrier,
 ) -> Result<()> {
-    let [Some(x), Some(y)] = rule.angles.theta else {
+    let [Some(x), Some(y)] = theta else {
         return Err("missing planar rod angles".into());
     };
-    let site = rule.sites[0];
     let a = Pose::read(p, site);
     let lipid = length(sub(carrier.site, carrier.center));
     let floor = -model.size[2] / 2.;
@@ -105,7 +112,7 @@ pub(crate) fn attach(
     if n < 1e-12 {
         return Err("undefined planar contact".into());
     }
-    let step = sep.map(|v| -(n - rule.radius - shift) / n * v);
+    let step = sep.map(|v| -(n - radius - shift) / n * v);
     let mut g = [a.shift(step), b];
     let d = super::rotation_weights(rod, surface);
     orient(&mut g, [x, y], d, Some(b.leg()))?;

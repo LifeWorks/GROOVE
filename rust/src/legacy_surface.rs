@@ -309,19 +309,19 @@ pub(super) fn import<'a, 'b>(
     let (dummy, _) = particle(&mut molecules, model, plane, 0)?;
     group(&mut groups, model, plane, 0, &dummy, false)?;
     let mut sites = crate::assembly::SiteState::default();
+    let carrier = Carrier {
+        center: dummy.center,
+        site: std::array::from_fn(|k| dummy.center[k] + dummy.offsets[0][k]),
+    };
     if let Some(s) = &plane.sphere {
-        let carrier = Carrier {
-            center: dummy.center,
-            site: std::array::from_fn(|k| dummy.center[k] + dummy.offsets[0][k]),
-        };
         carrier.validate(s, iteration == 0)?;
-        if model.spherical_rod().is_some() {
-            sites.carrier = Some(carrier);
-        }
     } else if !close(dummy.center[2], -0.5 * model.size[2])
         || distance(dummy.offsets[0], model.templates[0].sites[0].offset) > 1e-8
     {
         return Err("invalid planar carrier pose".into());
+    }
+    if model.single_fixed_rod() {
+        sites.carrier = Some(carrier);
     }
     let mut particles = Vec::new();
     for slot in 1..=n {

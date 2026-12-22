@@ -78,8 +78,31 @@ pub(crate) struct Carrier {
     pub site: Vec3,
 }
 
+// Match the order used to initialize the serial RS3D table. Retain
+// the robust kernel result if this direct expression loses range.
+pub(crate) fn reflection_shift(
+    body: &Template,
+    surface: &Template,
+    radius: f64,
+    rate: f64,
+    fallback: f64,
+) -> f64 {
+    let mobility = body
+        .d
+        .into_iter()
+        .zip(surface.d)
+        .map(|(a, b)| (1. / 3.) * (a + b))
+        .sum::<f64>();
+    let shift = radius * rate * 2. / (rate * 2. + 4. * PI * radius * mobility);
+    if shift.is_finite() && (shift > 0. || rate == 0.) {
+        shift
+    } else {
+        fallback
+    }
+}
+
 // The serial surface complex rounds its in-plane mobility before
-// motion and angle sharing. The reaction kernel still uses the template.
+// motion, angle sharing and candidate evaluation.
 pub(crate) fn carrier_diffusion(t: &Template) -> Vec3 {
     let d = crate::plane::quantize(t.d[0].recip().recip());
     [d, d, 0.]

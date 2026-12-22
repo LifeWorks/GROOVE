@@ -233,7 +233,11 @@ impl<'a> Simulation<'a> {
                 for [x, y, z] in [carrier.center, carrier.site] {
                     writeln!(body, "{x} {y} {z}").unwrap();
                 }
-                22
+                if self.model.sphere_radius().is_some() {
+                    22
+                } else {
+                    43
+                }
             } else {
                 8
             }
@@ -558,6 +562,7 @@ impl<'a> Simulation<'a> {
                     version,
                     "NERDSS-RS 8"
                         | "NERDSS-RS 22"
+                        | "NERDSS-RS 43"
                         | "NERDSS-RS 10"
                         | "NERDSS-RS 11"
                         | "NERDSS-RS 40"
@@ -800,10 +805,12 @@ impl<'a> Simulation<'a> {
         };
         // v8 has no stored carrier. Continue those runs with the original
         // relative-coordinate path, including when writing the next snapshot.
-        let stored_carrier = version == "NERDSS-RS 22";
+        let stored_carrier = matches!(version, "NERDSS-RS 22" | "NERDSS-RS 43");
         let version = if stored_carrier {
-            if model.spherical_rod().is_none() {
-                return Err("unexpected spherical carrier".into());
+            if !model.single_fixed_rod()
+                || (version == "NERDSS-RS 22") != model.sphere_radius().is_some()
+            {
+                return Err("unexpected single-rule rod carrier".into());
             }
             "NERDSS-RS 8"
         } else {
@@ -1002,7 +1009,11 @@ impl<'a> Simulation<'a> {
                     center: tokens.vector()?,
                     site: tokens.vector()?,
                 };
-                carrier.validate(model.spherical_rod().unwrap(), iteration == 0)?;
+                if let Some(s) = model.spherical_rod() {
+                    carrier.validate(s, iteration == 0)?;
+                } else {
+                    carrier.validate_plane(model)?;
+                }
                 sim.sites.carrier = Some(carrier);
             }
             sim.validate_implicit(plane)?;
