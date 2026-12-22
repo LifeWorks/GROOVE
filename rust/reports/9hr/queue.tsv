@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+318930	samples	capybara	rust/pbs/planar_mass_rates.pbs	REVISION=03c45cf4d9380a985bb42b89fb9fca8b33b77ea5
+318932	mass_988	capybara	rust/pbs/planar_mass_rates.pbs	REVISION=511b58ba3ca4cdeeb741b10102c2e7d7254cc82b,MASS_GRID=988
+318933	mass_1000000	capybara	rust/pbs/planar_mass_rates.pbs	REVISION=511b58ba3ca4cdeeb741b10102c2e7d7254cc82b,MASS_GRID=1000000
+318934	mass_10000000	capybara	rust/pbs/planar_mass_rates.pbs	REVISION=511b58ba3ca4cdeeb741b10102c2e7d7254cc82b,MASS_GRID=10000000

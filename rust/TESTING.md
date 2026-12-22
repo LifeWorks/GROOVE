@@ -5480,6 +5480,15 @@ grid=511b58ba3ca4cdeeb741b10102c2e7d7254cc82b
 qsub -q "$Q" -v REVISION="$grid",MASS_GRID=988 rust/pbs/planar_mass_rates.pbs
 ```
 
+Use these lightweight checks for the stored probability tables. The
+PBS command rereads the original density calculations on Kodiak.
+
+```bash
+python3 -B rust/reports/9hq/check.py
+python3 -B rust/reports/9hr/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hr rust/pbs/archive_checks.pbs
+```
+
 ### Final overnight manifest
 
 Check the [planned scripts and variables](reports/9ga/controls/final_plan.tsv)
