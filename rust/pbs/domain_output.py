@@ -22,8 +22,13 @@ save_groups = os.getenv('SNAPSHOTS', '0') == '1'
 explicit = {'shared', 'mixed', 'canceled'}
 event_log = sparse or save_groups or os.getenv('EVENT_LOG', '0') == '1'
 points = os.getenv('POINTS', 'bulk')
-assert points in ('bulk', 'rotation', 'flat', 'combined')
-if points == 'combined':
+axial = points in ('axial', 'axial_bulk')
+single = points == 'combined' or axial
+assert points in ('bulk', 'rotation', 'flat') or single
+if axial:
+    # Both axial models require a reversible reaction in the input.
+    variants = {'none': (), 'shared': ('different',)}
+elif points == 'combined':
     variants = {'none': (), 'shared': ('different',), 'free': ()}
 elif event_log and points == 'bulk':
     variants['canceled'] = ()
@@ -46,6 +51,33 @@ if save_groups:
     )
 
 
+def track(i):
+    return (.125 if i%2 else -.125, 1.25 if i%4 >= 2 else -1.25)
+
+
+def prepare_tracks(folder, base):
+    for kind in 'AR':
+        path = folder/f'{kind}.mol'
+        text = path.read_text()
+        old = 'D       = [20.0,20.0,20.0]'
+        assert text.count(old) == 1
+        if points == 'axial_bulk' and kind == 'A':
+            spec = 'D = [4,4,4]'
+        else:
+            d = '20' if points == 'axial' else '0.2'
+            spec = f'D = [{d},0,0]\nisPromoter = true'
+        path.write_text(text.replace(old, spec))
+    poses = (base/'distributed_many.txt').read_text().splitlines()
+    assert len(poses) == 8
+    with (folder/'tracks.txt').open('w') as out:
+        for i, row in enumerate(poses):
+            y, z = track(i)
+            out.write(f'{row[:30]}{(-1 if i<4 else 1):8.3f}{y:8.3f}{z:8.3f}\n')
+    text = (base/'distributed_combined.inp').read_text().split('\n', 1)[1]
+    rate = '988.19' if points == 'axial' else '300'
+    return text.replace('onRate3Dka = 400', f'onRate3Dka = {rate}').replace('offRatekb = 2e6', 'offRatekb = 5e6')
+
+
 def prepare(root, base):
     folder = root/'input'
     folder.mkdir()
@@ -54,7 +86,9 @@ def prepare(root, base):
     if points == 'rotation':
         from domain_rotation import configure_points
         configure_points(folder, 'both')
-    if points in ('flat', 'combined'):
+    if axial:
+        text = prepare_tracks(folder, base)
+    elif points in ('flat', 'combined'):
         from domain_planes import configure_points
         configure_points(folder, points)
         text = (base/f'distributed_{points}.inp').read_text()
@@ -70,7 +104,7 @@ def prepare(root, base):
         (folder/'canceled.txt').write_text(shifted)
     head, body = text.split('start reactions\n')
     rules = body.split('end reactions')[0].strip('\n').split('\n\n')
-    assert len(rules) == (1 if points == 'combined' else 3)
+    assert len(rules) == (1 if single else 3)
     for name, labels in variants.items():
         entries = [rule+'\n    observeLabel = '+label for rule, label in zip(rules, labels)]
         lines = [] if name == 'free' else entries or rules
@@ -109,6 +143,10 @@ def owned(folder, ranks, first, last):
             assert i not in poses and int(row['kind']) == i//4
             if points == 'flat' or (points == 'combined' and i >= 4):
                 assert float(row['z']) == -20.
+            if axial and (points == 'axial' or i >= 4):
+                assert (float(row['y']), float(row['z'])) == track(i)
+                if points == 'axial' and row['partner'] != '-':
+                    assert int(row['partner']) == (i+4)%8
             poses[i] = row
         for e in events:
             poses = frames[int(e['step'])][rank]
@@ -137,7 +175,7 @@ def expected(poses, variant):
             j = int(p['partner'])
             counts[2+i//4+j//4] += 1
             hist[kind+'AR'[j//4]] += 1
-    if points == 'combined' and variant != 'free':
+    if single and variant != 'free':
         assert counts[2] == counts[4] == 0
         counts = [*counts[:2], counts[3]]
     labels = Counter()
@@ -197,7 +235,7 @@ def check_tables(data, poses, variant, enabled=True):
     samples = [(t, expected(frame, variant)) for t, frame in poses.items()]
     labels = sorted(set(variants[variant]))
     if enabled:
-        names = products[1:2] if points == 'combined' else products
+        names = products[1:2] if single else products
         columns = ['A(a)', 'R(r)'] + ([] if variant == 'free' else names)
         counts(data['copy_numbers'], columns, [(t, row[0]) for t, row in samples])
         histogram(data['histogram_complexes'], [(t, row[1]) for t, row in samples])

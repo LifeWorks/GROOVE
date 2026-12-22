@@ -32,6 +32,7 @@ export POINTS=${POINTS:-bulk}
 scripts=(rust/pbs/domain_output.{pbs,py})
 case $POINTS in
     bulk) ;;
+    axial|axial_bulk) echo "Points $POINTS" ;;
     rotation|flat|combined)
         scripts+=(rust/pbs/domain_{rules,rotation,planes}.py)
         echo "Points $POINTS"
@@ -59,6 +60,7 @@ for mode in "${modes[@]}"; do
             input="$run/input/$mode-$variant.inp"
             coords="$base/distributed_many.txt"
             if [[ $POINTS == flat || $POINTS == combined ]]; then coords="$base/distributed_$POINTS.txt"; fi
+            if [[ $POINTS == axial* ]]; then coords="$run/input/tracks.txt"; fi
             if [[ $variant == canceled ]]; then coords="$run/input/canceled.txt"; fi
             while read -r label grid ranks threads source start end rebalance; do
                 echo "$variant $seed $label $grid $ranks $threads $source $start $end $rebalance"
@@ -66,6 +68,7 @@ for mode in "${modes[@]}"; do
                 if [[ $threads != 1 ]]; then app=hybrid; fi
                 export RAYON_NUM_THREADS="$threads"
                 opts=(--distributed "$grid" -f "$input" --until "$end" --out "$parent/$label")
+                if [[ $POINTS == axial ]]; then opts+=(--independent-fibers); fi
                 if [[ $source == '-' ]]; then
                     opts+=(-s "$seed" -c "$coords")
                 else
