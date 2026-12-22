@@ -104,8 +104,13 @@ def trial(row, moderate, prefix):
         with (peer/'DATA/copy_numbers_time.dat').open() as f:
             _,*back=csv.reader(f)
         if len(back)==9:
-            assert back.pop()==back[-1]
-        assert [r[1:] for r in back]==[r[1:] for r in data[3:]]
+            assert back[-1]==back[-2]
+            back.pop()
+        # Both files include their own initial frame. Match the return
+        # beginning at the split, including the counts at step three.
+        assert len(back)==8
+        assert [float(r[0]) for r in back]==[float(r[0]) for r in data[-len(back):]]
+        assert [r[1:] for r in back]==[r[1:] for r in data[-len(back):]]
         assert sha(peer/'DATA/final_coords.xyz')==sha(full/'final_coords.xyz')
         for step in range(4,11):
             p=f'RESTARTS/rng_state{step}'
