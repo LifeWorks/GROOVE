@@ -65,6 +65,29 @@ fn capture_overlap(p: &Particle, q: &Particle, separation: f64) -> bool {
 }
 
 impl Reservoir {
+    // Match initialization of the serial RS3D table. Form each Cartesian
+    // contribution separately and divide after multiplying by the radius.
+    // A last-bit change in this offset can rotate a short carrier leg.
+    pub(crate) fn serial_rod_offsets(&mut self, templates: &[Template]) {
+        let surface = templates[0].d;
+        for (t, contacts) in templates[1..].iter().zip(&mut self.contacts) {
+            let mobility =
+                t.d.into_iter()
+                    .zip(surface)
+                    .map(|(a, b)| (1. / 3.) * (a + b))
+                    .sum::<f64>();
+            for c in contacts {
+                let shift = c.radius * c.rate * 2. / (c.rate * 2. + 4. * PI * c.radius * mobility);
+                if shift.is_finite() && (shift > 0. || c.rate == 0.) {
+                    c.shift = shift;
+                    if let Some(sphere) = &mut c.sphere {
+                        sphere.shift = shift;
+                    }
+                }
+            }
+        }
+    }
+
     pub fn new(
         t: &[Template],
         dt: f64,

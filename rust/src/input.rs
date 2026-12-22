@@ -2102,6 +2102,11 @@ impl Model {
                 }
             }
             self.serial_neighbors = true;
+            if self.planar_rod_carrier() || self.assembly_rod_sphere().is_some() {
+                if let Some(plane) = self.assembly.as_mut().and_then(|a| a.reservoir.as_mut()) {
+                    plane.serial_rod_offsets(&self.templates);
+                }
+            }
             self.fingerprint ^= checksum(b"serial-neighbors");
             if let Some(previous) = &mut self.before_rates {
                 previous.adjust_fingerprints(checksum(b"serial-neighbors"));
