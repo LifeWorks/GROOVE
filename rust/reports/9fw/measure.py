@@ -53,6 +53,29 @@ def completed(root,n):
 def differences(path):
     a,b=[(path/part/restart).read_text().splitlines() for part in ('tail','imported')]
     assert a[0].split()[:2]==b[0].split()[:2] and len(a)==len(b)
+    # The serial format stores free ranks and the bond list separately.
+    # The rank of an occupied site is unused until release appends it.
+    # Preserve the exact edge list and every free-site permutation.
+    permutations=0
+    if a[0].split()[1]=='44' and a[1].split()[1]=='7':
+        _,_,_,n,_,_,edges,_,_=map(int,a[1].split())
+        bound=[set() for _ in range(n)]
+        for line in a[3+n:3+n+edges]:
+            i,u,j,v=map(int,line.split())
+            bound[i].add(u)
+            bound[j].add(v)
+        for i,occupied in enumerate(bound):
+            k=4+n+edges+i
+            if a[k]==b[k]:
+                continue
+            rows=[list(map(int,x[k].split())) for x in (a,b)]
+            assert all(sorted(r)==list(range(len(r))) for r in rows)
+            assert len(rows[0])==len(rows[1])
+            def free(r):
+                return [v for v in sorted(range(len(r)),key=r.__getitem__) if v not in occupied]
+            assert occupied and free(rows[0])==free(rows[1]),(path,i,rows)
+            permutations+=1
+            b[k]=a[k]
     count=0
     maximum=0.
     for i,(x,y) in enumerate(zip(a[1:],b[1:]),1):
@@ -67,7 +90,7 @@ def differences(path):
                 assert math.isfinite(delta)
                 maximum=max(maximum,delta)
                 count+=1
-    return count,maximum
+    return count,maximum,permutations
 
 
 def read(p):
@@ -77,7 +100,7 @@ def read(p):
 
 def data(root):
     yield ('job group family variant input schedule segments paired files contests '
-           'population_edits fields max_abs direct_sha256 observations_sha256 all_sha256').split()
+           'population_edits fields max_abs bound_orders direct_sha256 observations_sha256 all_sha256').split()
     for n,group in sources.items():
         job=completed(root,n)
         rows=iter(read(job/'rigid_workers.tsv'))
