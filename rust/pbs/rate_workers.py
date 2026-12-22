@@ -10,7 +10,13 @@ from point_workers import launcher, restart
 
 
 def cases(group):
-    if group.startswith("unary_"):
+    if group.startswith("catalytic_"):
+        import catalytic_rates
+        kind = group.removeprefix("catalytic_")
+        for variant, action, seed in catalytic_rates.cases(kind):
+            if seed in (17, 123):
+                yield kind, variant, seed, action
+    elif group.startswith("unary_"):
         import unary_rates
         for a, b, schedule, seed in unary_rates.cases(group.removeprefix("unary_")):
             if seed in (17,123):
@@ -27,7 +33,17 @@ def cases(group):
 
 def prepare(folder, group, scenario):
     shape, mode, seed, schedule = scenario
-    if group.startswith("unary_"):
+    if group.startswith("catalytic_"):
+        import catalytic_rates
+        assert group == "catalytic_"+shape
+        catalytic_rates.prepare(folder, shape, mode, schedule)
+        start, cut = 1, 3
+        edits = ("pause", "resume")
+        flags = ["--serial-neighbors"]
+        coords = "coords"
+        stage = "9hm"
+        match = dict(group=shape, variant=mode, seed=seed, action=schedule)
+    elif group.startswith("unary_"):
         import unary_rates
         kind = group.removeprefix("unary_")
         flags, _ = unary_rates.prepare(folder,kind,shape,mode,schedule)
@@ -68,11 +84,11 @@ def run(work, group, scenario):
     launch,records,files = launcher(work,scenario,folder,edits,flags)
     current = launch("parent","serial",source,start,[])
     moved = launch("origin","mpi",source,start,[],"parent")
-    unary = group.startswith("unary_")
+    between = group.startswith(("unary_", "catalytic_"))
     for i,engine in enumerate(("rayon","local")):
         name = "edit"+str(i)
-        step = start if unary and i==0 else cut
-        if i==1 and unary:
+        step = start if between and i==0 else cut
+        if i==1 and between:
             current = launch("middle","serial",current,cut,edits[:1])
             moved = launch("between","hybrid",moved,cut,edits[:1],"middle")
         current = launch(name,"serial",current,step,edits[:i+1],export=i==1)
@@ -81,7 +97,11 @@ def run(work, group, scenario):
         version = header.split()[1]
         if version=="44":
             version = meta.split()[1]
-        assert version==baseline[("first" if unary else "middle","edited")[i]]
+        if group.startswith("catalytic_"):
+            if i == 1:
+                assert files[name]["restart.dat"] == baseline["cut_sha256"]
+        else:
+            assert version==baseline[("first" if between else "middle","edited")[i]]
     launch("direct","serial",current,10)
     assert files["direct"][restart]==baseline["sha256"], (folder,"serial control")
     for engine in ("rayon","mpi","local","hybrid"):

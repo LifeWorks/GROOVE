@@ -35,6 +35,11 @@ if [[ $POINT_SET == rigid_* ]]; then
         if [[ $POINT_SET == rigid_rates_unary_* ]]; then
             extra+=(rust/pbs/unary_rates.py rust/reports/9hi/rates.tsv)
         fi
+        if [[ $POINT_SET == rigid_rates_catalytic_* ]]; then
+            extra+=(rust/pbs/catalytic_rates.py rust/reports/9hm/rates.tsv
+                rust/tests/fixtures/{state_pair/{left,right}.{inp,txt},coupled/convert.{inp,txt},turnover/bound_parent.{inp,txt}}
+                sample_inputs/VALIDATE_SUITE/{clock_model/{A,R,RNA}.mol,unimolecular_reverse/A.mol,michaelis_menten/{E,S}.mol})
+        fi
     fi
     git archive "$driver" rust/tests/fixtures/{sites/homoTrimer-cycle.{inp,txt},trimers/conditional-join.{inp,txt},compartment/{pair1_held.case,transit}} \
         sample_inputs/VALIDATE_SUITE/{homoTrimer/A.mol,trimer/{A,B,C}.mol} \
