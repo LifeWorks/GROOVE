@@ -7,26 +7,6 @@ import zipfile
 import measure as m
 
 
-def distances(root, rows):
-    error = 0.
-    for r in rows:
-        if r["shape"] != "box":
-            continue
-        frames = []
-        for job in m.jobs.values():
-            path = root/f"{job}.bcm11"/r["variant"]/r["seed"]/r["case"]
-            table, _ = m.model.base.frames(path, None, int(r["ranks"]), int(r["first"]), int(r["last"]))
-            frames.append(table)
-        for step, points in frames[0].items():
-            assert points.keys() == frames[1][step].keys()
-            for i, (kind, state, xyz, partner) in points.items():
-                k, s, p, mate = frames[1][step][i]
-                assert (k, s, mate)==(kind, state, partner)
-                error = max(error, max(abs(x-y) for x, y in zip(xyz,p)))
-    print("Maximum absolute coordinate difference across shapes in nm", error)
-    assert error < 1e-10
-
-
 def check(arg):
     table = m.here/"rates.tsv"
     assert (m.here/"tables.sha256").read_text() == "".join(
@@ -54,7 +34,7 @@ def check(arg):
         if arg:
             root = zipfile.Path(archive)
             assert m.replay(root) == table.read_text()
-            distances(root,rows)
+            m.distances(root, rows, m.jobs)
             print("Reconstructed all 6832 rank files from the archive")
     if arg and arg!="--packed":
         assert m.replay(Path(arg).resolve()) == table.read_text()

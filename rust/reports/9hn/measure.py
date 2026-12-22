@@ -14,6 +14,27 @@ driver = "4aab26a886136029242df7a5e4edbacedfcd4e6f"
 jobs = {"box": 318900, "sphere": 318901}
 
 
+def distances(root, rows, sources):
+    error = 0.
+    for r in rows:
+        if r["shape"] != "box":
+            continue
+        frames = []
+        for job in sources.values():
+            path = root/f"{job}.bcm11"/r["variant"]/r["seed"]/r["case"]
+            table, _ = model.base.frames(path, None, int(r["ranks"]), int(r["first"]), int(r["last"]))
+            frames.append(table)
+        assert frames[0].keys() == frames[1].keys()
+        for step, points in frames[0].items():
+            assert points.keys() == frames[1][step].keys()
+            for i, (kind, state, xyz, partner) in points.items():
+                k, s, p, mate = frames[1][step][i]
+                assert (k, s, mate)==(kind, state, partner)
+                error = max(error, max(abs(x-y) for x, y in zip(xyz,p)))
+    print("Maximum absolute coordinate difference across shapes in nm", error)
+    assert error < 1e-10
+
+
 def files(folder, rows, record):
     yield from ("job.log", "manifest.sha256", record+".tsv")
     for name in sorted((folder/"input").iterdir()):
