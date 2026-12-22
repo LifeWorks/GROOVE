@@ -5,3 +5,4 @@ job	test	queue	script	variables
 319309	collection	capybara	rust/pbs/overnight.pbs	DRIVER=96018d29b198ac63cb36de002a22e925fa492686,STAGE=9gc,DETAIL=1
 319310	pack	capybara	rust/pbs/overnight_archive.pbs	REVISION=66c33fba2f0159d6c5d50497402f35b27ce21bc4,STAGE=9gc
 319311	readback	capybara	rust/pbs/overnight_archive.pbs	REVISION=ee180c48133e3c48c62df11e57294e584eb17cf7,STAGE=9gc,VERIFY=1
+319313	verify_attempts	capybara	rust/pbs/interrupted.pbs	REVISION=c51208fb2cc31188a87ae1b5e07702729d5227ce,VERIFY=1

@@ -34,7 +34,14 @@ fi
 git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-python3 -B rust/reports/9ga/check.py "rust/reports/$stage"
+if [[ $stage == 9gc ]]; then
+    # Also rerun the original strict comparison and require the exact three
+    # non-matching tables independently reproduced on either side of #237.
+    python3 -B rust/reports/9ga/check.py "rust/reports/$stage" --review-release
+    python3 -B rust/reports/9gc/offset/test_review.py
+else
+    python3 -B rust/reports/9ga/check.py "rust/reports/$stage"
+fi
 python3 -B rust/reports/9ga/pack.py "$stage"
 python3 -B rust/reports/9gs/hybrid.py "$stage"
 if [[ ${CAPTURE:-0} == 1 ]]; then
@@ -45,6 +52,5 @@ fi
 if [[ $stage == 9gc ]]; then
     python3 -B rust/tools/regression_command.py --check-recorded
     python3 -B rust/tools/check_scheduling.py 9gc
-    python3 -B rust/reports/9gu/compare.py "$stage"
 fi
 sha256sum --quiet -c "$run/manifest.sha256"

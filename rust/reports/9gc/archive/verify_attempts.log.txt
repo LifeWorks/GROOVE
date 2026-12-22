@@ -1,0 +1,17 @@
+Review c51208fb2cc31188a87ae1b5e07702729d5227ce
+n048
+Python 3.9.25
+41 interruptions {'247': 36, '246': 5} 116 files, 100 distinct contents
+attempts 41 same-command replacements
+absent 1 same-command replacements
+319217 lacks a log, 319302 provides the expected 48 data rows
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.034s
+
+OK
+absent 1 same-command replacements
+319217 lacks a log, 319302 provides the expected 48 data rows
+absent 1 same-command replacements
+attempts 41 same-command replacements
+exit=0

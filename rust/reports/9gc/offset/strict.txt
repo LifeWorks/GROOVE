@@ -1,0 +1,8 @@
+Controls fixed for 265 cases, 376 tables and 12 retained exceptions
+All original producers and raw table digests agree with the proposed controls
+Review ('competition', 'competition.tsv') changed output 318664 318994
+Review ('concurrent', 'concurrent.tsv') changed output 318658 318989
+Review ('crossing', 'crossing.tsv') changed output 318669 318999
+Actual exits {'0': 253, '1': 12}
+3 changes require review against the pre-launch controls
+exit=1

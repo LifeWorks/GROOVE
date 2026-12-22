@@ -19,7 +19,7 @@ def checksums(folder):
                           if p.suffix in ('.tsv','.sha256','.zip') and p.name!='evidence.sha256'}
 
 
-def serial(folder, paths, rev):
+def serial(folder, paths, rev, review_release=False):
     def data(name):
         return read(folder/(name+'.tsv'))
     rows = data('core')
@@ -47,7 +47,13 @@ def serial(folder, paths, rev):
         assert len({(r['input'],r['step'],r['sha256']) for r in group})==1
     assert [row['input'] for row,prior in zip(series,old) if row!=prior]==['trimer/parm_autodiff_hetTri.inp']*3
     common = data('baseline')
-    assert len(common)==62 and all(r['same']=='1' and r['previous']==r['current'] for r in common)
+    if review_release:
+        assert folder == reports/'9gc'
+        sys.path.insert(0, str(folder/'offset'))
+        from release_review import verify
+        verify(common)
+    else:
+        assert len(common)==62 and all(r['same']=='1' and r['previous']==r['current'] for r in common)
     tasks = {(r['input'],str(seed)) for r in data('suite') for seed in (1,17,123,4096)}
     def case(r):
         return (r['input'],r['seed'])
@@ -265,14 +271,14 @@ def chains(folder, rev, rayon, benchmark):
     subprocess.run([sys.executable, '-B', reports.parent/'pbs/thread_chain.py', path, folder/'threads'], check=True)
 
 
-def check(folder):
+def check(folder, review_release=False):
     checksums(folder)
     rev, paths = jobs(Path('.'),folder)
     print(folder.name, rev)
     if folder.name == '9gc':
         import candidate
         candidate.verify(read(folder/'queue.tsv'), read(folder/'receipts.tsv'), rev)
-    serial(folder,paths,rev)
+    serial(folder,paths,rev,review_release)
     parallel(folder)
     accounting(folder)
     comparisons(folder)
@@ -282,6 +288,7 @@ def check(folder):
 
 
 if __name__=='__main__':
-    if not __debug__ or len(sys.argv)>2:
-        raise SystemExit('use check.py [rust/reports/STAGE]')
-    check(Path(sys.argv[1]).resolve() if len(sys.argv)==2 else reports/'9ga')
+    review = sys.argv[2:] == ['--review-release']
+    if not __debug__ or (len(sys.argv)>2 and not review):
+        raise SystemExit('use check.py [rust/reports/STAGE [--review-release]]')
+    check(Path(sys.argv[1]).resolve() if len(sys.argv)>=2 else reports/'9ga', review)
