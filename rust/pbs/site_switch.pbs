@@ -123,6 +123,7 @@ case "${SUITE:-sites}" in
     dynamic_add) driver=point_add; inputs=(rust/tests/fixtures/{turnover,rate_restart} rust/pbs/point_{add,inputs}.py sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol);;
     macro_rates) driver=macro_rates; inputs=(rust/tests/fixtures/{pair,symmetric,rate_restart} rust/pbs/macro_rates.py);;
     point_add) driver=point_add; inputs=(rust/tests/fixtures/{pair,rate_restart} rust/pbs/point_{add,inputs}.py);;
+    compartment_transit) driver=compartment_transit; inputs=(rust/tests/fixtures/compartment/transit rust/pbs/compartment_transit.py);;
     compartment_states|compartment_switch) driver=compartment_states; inputs=(rust/tests/fixtures/compartment/pair1_held.case
         rust/pbs/compartment_states.py sample_inputs/compartment/{clat,clatComp}.mol sample_inputs/compartment/clath_compartment.inp);;
     compartment|crossing|competition|concurrent) driver=exterior_compartment; inputs=(rust/tests/fixtures/compartment
