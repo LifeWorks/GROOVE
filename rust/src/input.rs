@@ -1020,7 +1020,7 @@ impl Model {
             )?;
             (Rules::default(), Some(compiled), None)
         } else {
-            let mut products = Self::merged_body_rows(rows);
+            let mut products = Self::ordered_rows(rows);
             if let Some(c) = &self.compartment {
                 compartment = Some(c.recompile(&mut products, &self.templates, self.dt)?);
             }
@@ -1046,7 +1046,7 @@ impl Model {
 
     // Add files and rate replacements have their own line numbers. The
     // merged declaration order is the one shared by all restart records.
-    fn merged_body_rows(rows: &[Reaction]) -> Vec<Reaction> {
+    fn ordered_rows(rows: &[Reaction]) -> Vec<Reaction> {
         let mut merged = rows.to_vec();
         for (i, row) in merged.iter_mut().enumerate() {
             row.line = i + 1;
@@ -1095,19 +1095,28 @@ impl Model {
     ) -> Result<Self> {
         // Existing release links can be rebuilt from their original
         // declarations. Point additions still require uncoupled pairs.
-        let coupled = self.supports_serial_pairs()
-            && self
-                .rules
-                .pair
-                .as_ref()
-                .is_some_and(|pair| pair.entries.iter().any(|r| r.coupling.is_some()));
+        let coupled = self
+            .rules
+            .pair
+            .as_ref()
+            .is_some_and(|pair| pair.entries.iter().any(|r| r.coupling.is_some()));
         if !coupled && !self.editable_points(rows) {
             return Err("rate updates require supported point pairs".into());
         }
         let previous_rows = rows.to_vec();
         let population = self.rules.pair.as_ref().unwrap().population.active();
         Self::replace_rates(rows, extra.reactions, coupled || population)?;
-        let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
+        let next = if coupled {
+            // Native models may interleave a free action with a later
+            // pair. Preserve absolute reaction order for labels and keep
+            // the original restriction on serial exchange in that case.
+            let (pairs, changes) = Self::ordered_rows(rows)
+                .into_iter()
+                .partition(Reaction::is_pair);
+            crate::reaction::PairRules::compile(pairs, changes, &self.templates, self.dt)?
+        } else {
+            Self::updated_pairs(rows, &self.templates, self.dt)?
+        };
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
             rows: previous_rows,
@@ -1448,7 +1457,7 @@ impl Model {
             return Err("added reactions must involve a new type".into());
         }
         rows.extend(extra.reactions);
-        let mut products = Self::merged_body_rows(rows);
+        let mut products = Self::ordered_rows(rows);
         let mut labels = BTreeMap::new();
         let rules = Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
         let assembly = compile(products, labels)?;

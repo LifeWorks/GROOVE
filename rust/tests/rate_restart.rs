@@ -1005,3 +1005,61 @@ fn coupled_rates_separate_catalytic_and_free_changes_while_bound() {
     let path = edit("no-catalysis", &format!("{line}\nkcat = 1"));
     assert!(Model::load_with_add(plain.input(), path).is_err());
 }
+
+#[test]
+fn interleaved_coupled_actions_keep_native_order_across_rate_files() {
+    let tmp = Temp::new();
+    for k in ["A.mol", "B.mol"] {
+        fs::copy(
+            Path::new("tests/fixtures/point_types").join(k),
+            tmp.0.join(k),
+        )
+        .unwrap();
+    }
+    let initial = include_str!("fixtures/point_types/states.inp")
+        .split_once("start molecules")
+        .unwrap()
+        .0;
+    let rule = |a: &str, b: &str| {
+        format!(
+        "A(x~{a}) + B(x) <-> A(x~{a}!1).B(x!1)\nonRate3Dka=0\noffRatekb=1\nkcat=1\nsigma=1\ncoupledRxnLabel=to{b}\nA(x~{a}) -> A(x~{b})\nrate=0\nrxnLabel=to{b}\nobserveLabel=changes\n"
+    )
+    };
+    fs::write(tmp.input(), format!(
+        "{initial}start molecules\nA:4(x~L)\nB:1\nend molecules\nstart reactions\n{}{}end reactions\n",
+        rule("L","H"), rule("H","L")
+    )).unwrap();
+    let edits = ["H","L"].map(|target| {
+        let name = tmp.0.join(format!("to{target}"));
+        let rate = |b| if b == target { "1e11" } else { "0" };
+        fs::write(&name, format!(
+            "start reactions\nA(x~H) -> A(x~L)\nrate={}\nA(x~L) -> A(x~H)\nrate={}\nend reactions\n",
+            rate("L"), rate("H")
+        )).unwrap();
+        name
+    });
+    let original = Model::load(tmp.input()).unwrap();
+    let mut first = Simulation::new(&original, 123).unwrap();
+    first.step().unwrap();
+    let source = tmp.0.join("state");
+    fs::write(&source, first.snapshot()).unwrap();
+    for i in 0..2 {
+        let model = Model::load_with_additions(tmp.input(), &edits[..=i]).unwrap();
+        let mut run = Simulation::restore(&model, &source).unwrap();
+        let out = tmp.0.join(format!("run-{i}"));
+        run.run_to((i + 2) as u64, &out).unwrap();
+        let counts = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+        let row: Vec<_> = counts.lines().last().unwrap().split(',').skip(1).collect();
+        assert_eq!(&row[..2], if i == 0 { ["0", "4"] } else { ["4", "0"] });
+        let labels = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+        assert!(labels
+            .lines()
+            .last()
+            .unwrap()
+            .ends_with(&format!(",{}", 4 * (i + 1))));
+        fs::write(&source, run.snapshot()).unwrap();
+        assert!(run
+            .run_to_with_cpp((i + 2) as u64, tmp.0.join("serial"))
+            .is_err());
+    }
+}
