@@ -449,6 +449,52 @@ fn spherical_dummy_can_retain_its_pre_projection_center_after_capture() {
 const AB: &str = "A(a) + B(b) <-> A(a!1).B(b!1)";
 const AM: &str = "A(m) + M(m) <-> A(m!1).M(m!1)";
 
+fn spherical_neighbors() -> Temp {
+    let (tmp, additions) = prepare(true);
+    merge(&tmp, &additions[..1]);
+    tmp.replace("short.inp", "onRate3DMacro = 2.0", "onRate3Dka = 1e7");
+    tmp.replace("short.inp", "offRateMacro = 1.0", "offRatekb = 0");
+    let path = tmp.0.join("start.txt");
+    let first = fs::read_to_string(&path).unwrap();
+    fs::write(
+        path,
+        format!(
+            "{}\nATOM      2 COM    B     2      41.340  55.120   2.100\n",
+            first.trim_end()
+        ),
+    )
+    .unwrap();
+    tmp
+}
+
+#[test]
+fn spherical_retry_draws_one_rotation_per_bound_body() {
+    let tmp = spherical_neighbors();
+    let model = prefix(&tmp, &[], false, true);
+    let mut sim = Simulation::with_coordinates(&model, 832, tmp.0.join("start.txt")).unwrap();
+    let path = tmp.0.join("step8");
+    sim.run_to_with_cpp(8, &path).unwrap();
+    let mut split = Simulation::restore(&model, path.join("restart.rsdat")).unwrap();
+    let mut serial =
+        Simulation::import_cpp_with_rng(&model, path.join("restart.dat"), path.join("rng_state"))
+            .unwrap();
+    for (name, s) in [
+        ("direct", &mut sim),
+        ("split", &mut split),
+        ("serial", &mut serial),
+    ] {
+        let dir = tmp.0.join(name);
+        s.run_to_with_cpp(9, &dir).unwrap();
+        assert_eq!((s.surface_bound(), s.links().count()), (2, 0));
+        let rng = fs::read(dir.join("rng_state")).unwrap();
+        assert_eq!(u32::from_le_bytes(rng[4992..4996].try_into().unwrap()), 342);
+        let xyz = fs::read_to_string(dir.join("final_coords.xyz")).unwrap();
+        assert!(xyz.contains("43.272066    54.892514     0.592757"));
+        assert!(xyz.contains("41.963422    55.890389     1.160200"));
+    }
+    assert_eq!(sim.snapshot(), split.snapshot());
+}
+
 fn rate_file(tmp: &Temp, name: &str, expression: &str, on: &str, off: &str) -> PathBuf {
     let file = tmp.0.join(name);
     fs::write(&file,format!("start reactions\n    {expression}\n    onRate3Dka = {on}\n    offRatekb = {off}\nend reactions\n")).unwrap();

@@ -1526,7 +1526,13 @@ impl Simulation<'_> {
                     for (&slot, p) in indices.iter().zip(moved_group) {
                         self.particles[slot] = p;
                     }
+                    // Spherical surface motion already drew the three
+                    // rotation components in move_bound or move_group.
+                    let surface_draw = rule.reservoir.is_some()
+                        && self.model.sphere_radius().is_some()
+                        && self.anchors(&indices) > 0;
                     if retry.is_none()
+                        && !surface_draw
                         && indices
                             .iter()
                             .any(|&j| self.model.templates[self.particles[j].kind].dr == [0.; 3])
