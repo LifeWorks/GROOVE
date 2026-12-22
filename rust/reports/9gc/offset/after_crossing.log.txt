@@ -1,0 +1,31 @@
+Testing 3bb953ac281d9c388709046b3db796500ab0fd4e
+Driver a83097922c79c07b24170c99dc6419d4c9f94691
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319308.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/319308.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.40s
+held enter 1 same - - - 1 1 1 1 - 1 - 0 - -
+held enter 2 same - - - 1 1 1 1 - 1 - 0 - -
+held enter 3 same - - - 1 1 1 1 - 1 - 0 - -
+held enter 4 same - - - 1 1 1 1 - 1 - 0 - -
+held enter 5 same - - - 1 1 1 1 5 1 5 0 - -
+held enter 6 same - - - 1 1 1 1 5 1 5 0 - -
+held exit 1 wall-87 - 3 - 1 0 0 1 2 1 2 2.983037 399.05174818721065 400.94825162082344
+held exit 2 wall-87 - 4 - 1 1 0 1 2 1 2 2.337291 399.82376432830796 400.17623634762003
+held exit 3 wall-87 - 8 - 1 1 0 1 2 1 2 0.91428 399.6550148623798 400.3449851561765
+held exit 4 same - - - 1 1 1 1 2 1 2 0 - -
+held exit 5 same - - - 1 1 1 1 2 1 2 0 - -
+held exit 6 same - - - 1 1 1 - - - - 0 - -
+cycle enter 1 same - - - 1 1 1 1 - 1 - 0 - -
+cycle enter 2 same - - - 1 1 1 1 - 1 - 0 - -
+cycle enter 3 same - - - 1 1 1 1 - 1 - 0 - -
+cycle enter 4 same - - - 1 1 1 1 - 1 - 0 - -
+cycle enter 5 same - - - 1 1 1 1 5 1 5 0 - -
+cycle enter 6 same - - - 1 1 1 1 5 1 5 0 - -
+cycle exit 1 same - - - 1 1 1 1 2 1 2 0 - -
+cycle exit 2 same - - - 1 1 1 1 2 1 2 0 - -
+cycle exit 3 same - - - 1 1 1 1 2 1 2 0 - -
+cycle exit 4 same - - - 1 1 1 1 2 1 2 0 - -
+cycle exit 5 same - - - 1 1 1 1 2 1 2 0 - -
+cycle exit 6 same - - - 1 1 1 - - - - 0 - -
+exit=0

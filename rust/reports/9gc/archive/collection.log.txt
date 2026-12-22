@@ -1,0 +1,24 @@
+Driver 96018d29b198ac63cb36de002a22e925fa492686
+Stage 9gc
+n048
+Python 3.9.25
+Testing a83097922c79c07b24170c99dc6419d4c9f94691
+suite 177 exact files
+suite 23 rows, same as 9cr True
+secondary 377 exact files
+secondary 68 rows, same as 9cr True
+rayon 75 rows, same as 9cr False
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+36 MPI launches with distinct assigned cores within each launch
+Review table concurrent concurrent.tsv
+Review table competition competition.tsv
+Review table crossing crossing.tsv
+Common tables 62 byte-identical 59
+Jobs Counter({'0': 253, '1': 12}) tables 376 interval files 9
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319309.bcm11/tmp/tmpylylgcxp/result
+parent 6d1ba9262fd854f1d327dfa6e1297d05e15901ecafe6994f81111cf41f21443a matches 3 of three workers
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319309.bcm11/tmp/tmpimjln8ix/result
+changed 1bce2ea3765ed665698e3e9eac4e1a618c00280651d811fd199a9f404dd29053 matches 3 of three workers
+exit=0
