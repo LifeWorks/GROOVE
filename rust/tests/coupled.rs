@@ -8090,11 +8090,37 @@ mod compartment {
             .split_once("### Clathrin reactions inside compartment ###")
             .unwrap();
         let products = products.split_once("end reactions").unwrap().0;
-        let run = |text: &str| {
+        let run = |text: &str, slot: usize| {
             fs::write(tmp.input(), text).unwrap();
             let model = Model::load(tmp.input()).unwrap();
             let mut sim = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
-            (0..5)
+            let out = tmp.0.join(format!("order-{slot}"));
+            sim.run_to_with_cpp(0, &out).unwrap();
+            let path = out.join("restart.dat");
+            let file = fs::read_to_string(&path).unwrap();
+            for i in 0..7 {
+                let abs = 2 * i + 2 * usize::from(i >= slot);
+                assert!(file.contains(&format!("\n{abs} {i} nonspecified\n")));
+            }
+            for direction in 0..2 {
+                assert!(file.contains(&format!("\n{} 0\n7 0\n", 2 * slot + direction)));
+            }
+            let mut restored =
+                Simulation::import_cpp_with_rng(&model, path, out.join("rng_state")).unwrap();
+            // Absolute serial positions acquire rounding when the reader
+            // subtracts the center to recover each relative offset.
+            let direct = out.join("direct");
+            let imported = out.join("imported");
+            sim.run_to_with_cpp(1, &direct).unwrap();
+            restored.run_to_with_cpp(1, &imported).unwrap();
+            assert_eq!(restored.links().count(), 1);
+            for name in ["final_coords.xyz", "rng_state", "copy_numbers_time.dat"] {
+                assert_eq!(
+                    fs::read(direct.join(name)).unwrap(),
+                    fs::read(imported.join(name)).unwrap()
+                );
+            }
+            (1..5)
                 .map(|_| {
                     sim.step().unwrap();
                     assert_eq!(sim.links().count(), 1);
@@ -8107,7 +8133,15 @@ mod compartment {
                 .collect::<Vec<_>>()
         };
         let reordered = format!("{header}start reactions{products}{transfer}end reactions\n");
-        assert_eq!(run(&raw), run(&reordered));
+        let at = products.find("    inr(cd3) + inr(cd3)").unwrap();
+        let middle = format!(
+            "{header}start reactions{}{transfer}{}end reactions\n",
+            &products[..at],
+            &products[at..]
+        );
+        let expected = run(&raw, 0);
+        assert_eq!(expected, run(&reordered, 7));
+        assert_eq!(expected, run(&middle, 2));
         for extra in [String::new(), transfer.repeat(2)] {
             fs::write(
                 tmp.input(),

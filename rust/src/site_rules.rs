@@ -27,6 +27,8 @@ pub(crate) struct Assembly {
 }
 #[derive(Debug)]
 pub(crate) struct Product {
+    // A merged product keeps the position of its first rule.
+    pub(crate) line: usize,
     pub label: String,
     pub converts: bool,
     pub planar: crate::plane::TableCache<std::sync::Arc<crate::plane::Plane>>,
@@ -487,6 +489,7 @@ impl Product {
             close,
         }];
         Ok(Self {
+            line: row.line,
             planar: Default::default(),
             observable,
             label: format!("{label1}.{label2}"),

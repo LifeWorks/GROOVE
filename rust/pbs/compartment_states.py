@@ -10,7 +10,8 @@ templates=Path("sample_inputs/compartment")
 src=templates/"clath_compartment.inp"
 switches=os.environ["SUITE"]=="compartment_switch"
 layout=os.getenv("COMPARTMENT_LAYOUT","first")
-assert layout in ("first","only","last")
+assert layout in ("first","only","middle","last","after_switch")
+assert layout!="after_switch" or switches
 
 
 def prepare(d,direction,case,gap):
@@ -39,10 +40,16 @@ def prepare(d,direction,case,gap):
         if layout=="only":
             header=header.replace("overlapSepLimit = 7.0","")
             products=""
+        if layout=="middle":
+            cut=products.index("    inr(cd3) + inr(cd3)")
+            products,transfer=products[:cut],transfer+products[cut:]
         model=header+"start reactions"+products+transfer+"end reactions"
     if switches:
         change=f"{destination}(td1~U) -> {destination}(td1~P)\n    rate = 1e10\n"
-        model=model.replace("end reactions",change+"end reactions")
+        if layout=="after_switch":
+            model=header+"start reactions"+products+change+transfer+"end reactions"
+        else:
+            model=model.replace("end reactions",change+"end reactions")
     (d/"model.inp").write_text(model+"\n")
     x=-400-gap if entering else -400+gap
     (d/"coords").write_text(f"ATOM  {1:5d} COM  {origin:4} {1:4d}    {x:8.3f}{0:8.3f}{0:8.3f}\n")

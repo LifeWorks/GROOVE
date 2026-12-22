@@ -15,6 +15,7 @@ pub(crate) struct Boundary {
 
 #[derive(Debug)]
 pub(crate) struct Compartment {
+    pub(crate) line: usize,
     pub radius: f64,
     pub(crate) density: f64,
     pub(crate) diffusion: f64,
@@ -101,6 +102,7 @@ impl Boundary {
         let kernels = [kernel(rates[0])?, kernel(rates[1])?];
         remaining(&row.fields)?;
         Ok(Compartment {
+            line: row.line,
             radius: self.radius,
             density: self.density,
             diffusion: self.diffusion,

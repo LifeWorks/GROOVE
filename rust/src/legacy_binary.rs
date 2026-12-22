@@ -95,6 +95,21 @@ impl Rule<'_> {
         let bound = rules.iter().filter(|r| !r.converts).count();
         let edits = model.rules.population_rows.len();
         let transfers = 2 * usize::from(model.compartment.is_some());
+        // C++ keeps the two transmission records at the end of the file
+        // but assigns their absolute IDs at the point of declaration.
+        let transfer_id = model.compartment.as_ref().map(|c| {
+            let sites = model
+                .assembly
+                .iter()
+                .flat_map(|a| &a.products)
+                .take_while(|p| p.line < c.line)
+                .map(|p| 1 + usize::from(!p.converts))
+                .sum::<usize>();
+            sites + changes.iter().take_while(|s| s.line < c.line).count()
+        });
+        let absolute = |slot: usize| {
+            slot + 2 * usize::from(transfer_id.is_some_and(|id| id <= slot) || model.two_sources())
+        };
         let mut out = format!(
             "{} {forward} {bound} {edits} {transfers} {}\n",
             transfers + forward + bound + edits,
@@ -108,7 +123,14 @@ impl Rule<'_> {
                 if back && rule.converts {
                     continue;
                 }
-                rule.write_record(model, &mut out, product, i, back);
+                rule.write_record(
+                    model,
+                    &mut out,
+                    product,
+                    i,
+                    back,
+                    absolute(i + product - first),
+                );
                 product += usize::from(!rule.converts);
             }
             if !back && !changes.is_empty() {
@@ -130,7 +152,7 @@ impl Rule<'_> {
                     model
                         .cpp_state_change(
                             &mut records,
-                            (transfers + n + bound + j, n + j, label),
+                            (absolute(n + bound + j), n + j, label),
                             model.assembly_offset(change.from.kind),
                             change.from,
                             change.to,
@@ -149,11 +171,11 @@ impl Rule<'_> {
                 forward + bound
             },
         );
-        if let Some(c) = &model.compartment {
+        if let (Some(c), Some(base)) = (&model.compartment, transfer_id) {
             // The legacy writer stores all sites, not the selected one.
             // The TX1 extension or legacy paired input supplies omitted fields.
             for (from, k) in c.rates.into_iter().enumerate() {
-                writeln!(out, "{from} 0\n7 0\n0\n0\n0\n1").unwrap();
+                writeln!(out, "{} 0\n7 0\n0\n0\n0\n1", base + from).unwrap();
                 for kind in [from, from ^ 1] {
                     let t = &model.templates[kind];
                     writeln!(out, "{kind} {} {}", t.name, t.sites.len()).unwrap();
@@ -174,10 +196,16 @@ impl Rule<'_> {
         out
     }
 
-    fn write_record(&self, model: &Model, out: &mut String, product: usize, i: usize, back: bool) {
-        let offset = 2 * usize::from(model.compartment.is_some() || model.two_sources());
+    fn write_record(
+        &self,
+        model: &Model,
+        out: &mut String,
+        product: usize,
+        i: usize,
+        back: bool,
+        absolute: usize,
+    ) {
         let rev = product - model.serial_species_count();
-        let absolute = offset + i + rev;
         let converts = self.converts;
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
         let coupling = model
