@@ -20,10 +20,19 @@ ulimit -c 0
 [[ ${HYBRID_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
 ref="$root/$HYBRID_JOB"
 test "$(tail -1 "$ref/job.log")" = exit=0
+rev=${REVISION:-$(awk '/^Testing /{print $2;exit}' "$ref/job.log")}
+driver=${DRIVER:-$(git rev-parse HEAD)}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+grep -Fxq "Testing $rev" "$ref/job.log"
+echo "Testing $rev"
+echo "Driver $driver"
+echo "Input $HYBRID_JOB"
+(cd "$ref/cargo/release" && sha256sum --check --strict "$ref/binaries.sha256")
 (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
-cp rust/pbs/hybrid_scale.pbs "$run/"
+git show "$driver:rust/pbs/hybrid_scale.pbs" >"$run/hybrid_scale.pbs"
 cd "$run"
 hostname
+lscpu |grep 'Model name' >hardware
 bin="$ref/cargo/release"
 dir="$ref/source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse"
 cp "$dir/A.mol" .
@@ -39,7 +48,7 @@ for rep in 1 2 3;do
         dir="$run/r$rep-$ranks"
         /usr/bin/time -f '%e' -o seconds timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" \
             --map-by "slot:PE=$RAYON_NUM_THREADS" --bind-to core --report-bindings \
-            --mca pml ob1 --mca btl self,vader -np "$ranks" "$bin/nerdss-rs-hybrid" \
+            --mca pml ob1 --mca btl self,vader -np "$ranks" -x RAYON_NUM_THREADS "$bin/nerdss-rs-hybrid" \
             "${args[@]}" --resident-motion --out "$dir"
         diff -qr serial "$dir"
         printf '%s\t%s\t%s\t%s\t%s\n' "$rep" "$ranks" "$RAYON_NUM_THREADS" "$(cat seconds)" \

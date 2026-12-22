@@ -21,8 +21,16 @@ ulimit -c 0
 [[ ${HYBRID_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
 ref="$root/$HYBRID_JOB"
 test "$(tail -1 "$ref/job.log")" = exit=0
+rev=${REVISION:-$(awk '/^Testing /{print $2;exit}' "$ref/job.log")}
+driver=${DRIVER:-$(git rev-parse HEAD)}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+grep -Fxq "Testing $rev" "$ref/job.log"
+echo "Testing $rev"
+echo "Driver $driver"
+echo "Input $HYBRID_JOB"
+(cd "$ref/cargo/release" && sha256sum --check --strict "$ref/binaries.sha256")
 (cd "$ref/source" && sha256sum --strict --quiet --check "$ref/manifest.sha256")
-cp rust/pbs/hybrid_nodes.pbs "$run/"
+git show "$driver:rust/pbs/hybrid_nodes.pbs" >"$run/hybrid_nodes.pbs"
 cd "$run"
 sort "${PBS_NODEFILE:?}" | uniq -c >allocation
 cat allocation
@@ -32,6 +40,7 @@ launch=(timeout --kill-after=5s 90s mpiexec --hostfile "$PBS_NODEFILE" -np 2
     --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS)
 "${launch[@]}" hostname >placement
 test "$(sort -u placement|wc -l)" -eq 2
+"${launch[@]}" bash -c 'echo "$(hostname) $(lscpu |grep -m1 "Model name")"' |sort >hardware
 bin="$ref/cargo/release/nerdss-rs-hybrid"
 sha256sum "$bin"
 printf 'case\tranks\tthreads\tsha256\n' >results.tsv

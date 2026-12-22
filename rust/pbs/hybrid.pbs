@@ -15,15 +15,19 @@ export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
 export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
 export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ulimit -c 0
+rev=${REVISION:-$(git rev-parse HEAD)}
+driver=${DRIVER:-$(git rev-parse HEAD)}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
 hostname
-git rev-parse HEAD
+rustc -V
 mpicc --showme:version
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src/*.rs} \
-    rust/{hybrid,rayon}/{Cargo.toml,Cargo.lock,src/*.rs} rust/rayon/examples/scaling.rs \
-    rust/pbs/hybrid.pbs rust/tests/fixtures/rigid/{box.inp,*.mol,pairs.links,crossing.txt} \
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi,hybrid,rayon} \
+    rust/tests/fixtures/rigid \
     rust/tests/fixtures/serial_assembly/growth.inp sample_inputs/VALIDATE_SUITE/hexamer/hex.mol \
-    sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse}/*.{inp,mol} "$run/source/"
-cp -R rust/src "$run/source/rust/"
+    sample_inputs/VALIDATE_SUITE/{create_destroy,unimolecular_reverse} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/hybrid{,_nodes,_scale}.pbs |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 args=(--locked --offline -j1 --release --manifest-path rust/hybrid/Cargo.toml)
@@ -36,6 +40,7 @@ bin="$CARGO_TARGET_DIR/release"
 serial="$bin/nerdss-rs"
 mpi="$bin/nerdss-rs-mpi"
 hybrid="$bin/nerdss-rs-hybrid"
+(cd "$bin" && sha256sum nerdss-rs nerdss-rs-mpi nerdss-rs-hybrid >"$run/binaries.sha256")
 cp rust/tests/fixtures/serial_assembly/growth.inp sample_inputs/VALIDATE_SUITE/hexamer/hex.mol "$run/"
 launch() {
     local ranks=$1 threads=$2
@@ -43,7 +48,7 @@ launch() {
     test "$((ranks * threads))" -le 4
     export RAYON_NUM_THREADS=$threads
     timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads" \
-        --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader -np "$ranks" "$@"
+        --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader -np "$ranks" -x RAYON_NUM_THREADS "$@"
 }
 printf 'case\tranks\tthreads\tsha256\n' >"$run/results.tsv"
 base=sample_inputs/VALIDATE_SUITE

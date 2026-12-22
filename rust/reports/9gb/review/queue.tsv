@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+318939	capture	maggard	rust/pbs/priority_checks.pbs	REVISION=4a114adc229050caf81d3938138cc033e40ba13b,STAGE=9gb,CAPTURE=1
+318940	verify	maggard	rust/pbs/priority_checks.pbs	REVISION=1716b332d21d8429ad9475890f303ccddb0b1801,STAGE=9gb
