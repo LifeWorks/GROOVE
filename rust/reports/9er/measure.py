@@ -40,7 +40,7 @@ def poses(path,step,count,shape):
     return coords
 
 
-def read(path,shape,n,at=0,foreign=False,end=10,capacity=None):
+def read(path,shape,n,at=0,foreign=False,end=10,capacity=None,single=False):
     out = path/"DATA" if foreign else path
     if capacity is None:
         capacity = 3300 if shape=="sphere" else 11900
@@ -51,15 +51,20 @@ def read(path,shape,n,at=0,foreign=False,end=10,capacity=None):
         i = round(float(t)*1e7)
         assert abs(float(t)*1e7-i)<1e-8 and (i not in values or values[i]==counts)
         values[i] = counts
+        if single:
+            m,a,am,ma = map(int,counts)
+            assert m+ma==capacity and am+ma==a==n and 0<=m<=capacity
+            continue
         m,a,am,b,bm,c,cm,d,dm,ma,ab,mb,bc,mc,ad,cd,md = map(int,counts)
         assert a==b==c==d==n==am+ma==bm+mb==cm+mc==dm+md
         assert m+ma+mb+mc+md==capacity
         assert ab==bc==ad==cd==0
     assert sorted(values)==list(range(at,end+1))
+    total = n if single else 4*n
     frames = {}
     it = iter((out/"trajectory.xyz").read_bytes().splitlines())
     for line in it:
-        assert int(line)==12*n
+        assert int(line)==3*total
         i = int(next(it).split()[1])
         frame = [next(it) for _ in range(int(line))]
         assert frames.setdefault(i,frame)==frame
@@ -67,7 +72,7 @@ def read(path,shape,n,at=0,foreign=False,end=10,capacity=None):
     events = (out/"assoc_dissoc_time.dat").read_bytes().splitlines()
     states = {i:(path/f"RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(at+1,end+1)}
     assert all(len(v)==4996 for v in states.values())
-    coordinates = {i:poses(path,i,4*n,shape) for i in states}
+    coordinates = {i:poses(path,i,total,shape) for i in states}
     return labels,values,frames,events,states,coordinates
 
 
@@ -75,7 +80,9 @@ def event_step(row):
     return int(row.split(b",")[0].split(b":")[1])
 
 
-def occupancy(data,n):
+def occupancy(data,n,single=False):
+    groups = 1 if single else 4
+    products = (3,) if single else (9,11,13,16)
     held,seen = set(),set()
     captures = breaks = repeats = 0
     for step,counts in data[1].items():
@@ -84,7 +91,7 @@ def occupancy(data,n):
                 continue
             _,action,label,idx,site,m,j,ms = line.decode().split(",")
             idx = int(idx)
-            assert 1<=idx<=4*n and label=="ABCD"[(idx-1)//n]
+            assert 1<=idx<=groups*n and label=="ABCD"[(idx-1)//n]
             assert (site,m,j,ms)==("1","M","0","0")
             if action=="BOND":
                 assert idx not in held
@@ -96,8 +103,8 @@ def occupancy(data,n):
                 assert action=="BREAK" and idx in held
                 breaks += 1
                 held.remove(idx)
-        assert [sum((idx-1)//n==i for idx in held) for i in range(4)]==[
-            int(counts[k]) for k in (9,11,13,16)]
+        assert [sum((idx-1)//n==i for idx in held) for i in range(groups)]==[
+            int(counts[k]) for k in products]
     assert captures+breaks==len(data[3])
     return captures,breaks,repeats
 

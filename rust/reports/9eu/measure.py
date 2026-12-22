@@ -39,11 +39,12 @@ def column(path):
     return list(map(float,lines[6].split()))
 
 
-def inspect(d,row):
+def inspect(d,row,single=False):
+    copies = 16 if single else 4
     shape = row["shape"]
     capacity = int(row["sites"])
     def read(folder,at=0,foreign=False):
-        data = prior["read"](folder,shape,4,at,foreign,capacity=capacity)
+        data = prior["read"](folder,shape,copies,at,foreign,capacity=capacity,single=single)
         for pose in data[5].values():
             if shape=="sphere":
                 assert all(hypot(*p)<=5+1e-8 for p in pose[2:])
@@ -53,7 +54,7 @@ def inspect(d,row):
     held = d/"full"
     data = read(held)
     original = read(d,0,True)
-    assert prior["occupancy"](data,4)==tuple(int(row[k]) for k in ("captures","releases","rebindings"))
+    assert prior["occupancy"](data,copies,single=single)==tuple(int(row[k]) for k in ("captures","releases","rebindings"))
     assert digest(held/"restart.rsdat")==row["final"]
     values = [int(r[0]) for r in data[1].values()]
     assert all(0<=k<=capacity for k in values)
