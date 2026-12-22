@@ -30,6 +30,11 @@ case "${CONTACT:-0},${POPULATION:-0},${CONTINUATION:-0}" in
     0,0,2) suite=domain_additions ;;
     *) echo "select one domain verification suite"; exit 1 ;;
 esac
+if [[ -n ${POINT_RATES:-} ]]; then
+    [[ $suite == domain_rates && ( $POINT_RATES == bound || $POINT_RATES == free ) ]]
+    export POINT_RATES
+    echo "Parent rates $POINT_RATES"
+fi
 if [[ -n ${CONSTRAINT:-} ]]; then
     [[ $suite == domain_additions && ${SPHERE:-0} == 0 ]]
     export CONSTRAINT
@@ -37,7 +42,7 @@ if [[ -n ${CONSTRAINT:-} ]]; then
     git archive "$driver" rust/pbs/domain_constraints.py |tar -xf - -C "$run/source"
 fi
 if [[ ${SPHERE:-0} == 1 ]]; then
-    [[ $suite == domain_population || $suite == domain_birth || $suite == domain_additions ]]
+    [[ $suite == domain_population || $suite == domain_birth || $suite == domain_additions || -n ${POINT_RATES:-} ]]
     export SPHERE
     echo "Spherical population $suite"
 fi

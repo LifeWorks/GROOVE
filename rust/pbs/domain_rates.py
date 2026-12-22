@@ -2,6 +2,7 @@
 from collections import Counter
 import csv
 import math
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -15,6 +16,12 @@ from domain_states import seeds, sha, stream, clock, tables
 # Keep the complete first three seeds for comparison to the original runs.
 seeds=(*seeds,5)
 cases=('plain','labeled','forward','reverse','dynamic')
+parent=os.environ.get('POINT_RATES')
+if parent:
+    assert parent in ('bound','free')
+    seeds=(*seeds,2,7,123,19)
+    cases=('dynamic',)
+population={'':(4e6,2e6),'back':(4e6,2e6),'fast':(1e11,0),'next':(2e6,7e6),'stop':(0,1e11)}
 switches={'forward','reverse'}
 typed=switches|{'labeled'}
 # Name, grid, ranks, workers, prefix run, first step, last step, rebalance, edit list.
@@ -106,8 +113,12 @@ start reactions
 observeLabel=net
 
 '''
+        if parent and os.environ.get('SPHERE')=='1':
+            text=text.replace('WaterBox=[40,40,40]','isSphere=true\nsphereR=20')
         if case=='dynamic':
-            text+='''B(x!*).D(x!*) -> B(x!*).D(x!*) + E(x)
+            source='B(x)' if parent=='free' else 'B(x!*).D(x!*)'
+            creation=f'{source} -> {source} + E(x)'
+            text+=f'''{creation}
 rate=4e6
 creationRadius=1.75
 
@@ -117,7 +128,11 @@ rate=2e6
 '''
         (folder/f'{case}.inp').write_text(text+'end reactions\n')
         for file in ('fast','next','stop','back'):
-            (folder/f'{case}-{file}.inp').write_text('start reactions\n'+rule(file)+'end reactions\n')
+            changes=rule(file)
+            if parent:
+                birth,death=population[file]
+                changes+=f'E(x) -> NULL\nrate={death}\n{creation}\nrate={birth}\n'
+            (folder/f'{case}-{file}.inp').write_text('start reactions\n'+changes+'end reactions\n')
         (folder/f'{case}-long.inp').write_text('start parameters\nnItr=16\nend parameters\n')
     for name,values in [('variants',cases),('seeds',seeds)]:
         (folder/name).write_text(''.join(f'{v}\n' for v in values))
@@ -130,12 +145,21 @@ def update(seed,t,old,frame,case,rateset,history,total):
     pairs=old[0][3] is not None
     state=old[0][1]
     if case=='dynamic':
+        birth,death=population[rateset if parent else '']
         created=len(frame.keys()-old.keys())
-        assert created==int(pairs and next(stream(seed,t,0,6))<-math.expm1(-.4))
-        removed={i for i in old if i>=2 and next(stream(seed,t,i,5))<-math.expm1(-.2)}
+        eligible=pairs==(parent!='free')
+        assert created==int(eligible and next(stream(seed,t,0,6))<-math.expm1(-birth*1e-7))
+        removed={i for i in old if i>=2 and next(stream(seed,t,i,5))<-math.expm1(-death*1e-7)}
         assert removed==old.keys()-frame.keys()
         total['births']+=created
         total['deaths']+=len(removed)
+        if created and parent:
+            child,=frame.keys()-old.keys()
+            assert frame[child][0]==2 and frame[child][3] is None
+            assert math.isclose(math.dist(frame[child][2],old[0][2]),1.75,abs_tol=1e-12)
+            if not pairs:
+                assert frame[0]==old[0]
+                return None
     if pairs:
         assert not switching and history is None
         released=next(stream(seed,t,0,1,1))<-math.expm1(-off*1e-7)
