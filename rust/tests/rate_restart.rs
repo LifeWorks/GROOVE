@@ -888,3 +888,38 @@ fn spherical_point_batches_preserve_parent_and_every_rate_prefix() {
         assert!(err.contains("diameter"), "{err}");
     }
 }
+
+#[test]
+fn mixed_added_partner_replays_serial_projected_retry() {
+    // PBS 318017, history-2-rate-first. Point 16 binds point 6 before
+    // point 3 sweeps its old candidates at step five (#212).
+    let root = Path::new("tests/fixtures/mixed_add");
+    let files = ["rates.inp", "c.inp", "d.inp", "cd.inp"].map(|name| root.join(name));
+    let tmp = Temp::new();
+    let base = Model::load(root.join("model.inp"))
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let edited = Model::load_with_additions(root.join("model.inp"), &files)
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut start = Simulation::with_coordinates(&base, 2, root.join("contact.txt")).unwrap();
+    start.step().unwrap();
+    let parent = tmp.0.join("parent");
+    fs::write(&parent, start.snapshot()).unwrap();
+    let mut state = Simulation::restore(&edited, &parent).unwrap();
+    let out = tmp.0.join("out");
+    state.run_to_with_cpp(10, &out).unwrap();
+    assert_eq!(
+        fs::read(out.join("final_coords.xyz")).unwrap(),
+        fs::read(root.join("return.txt")).unwrap()
+    );
+    for (t, expected) in (4..=10).zip([396, 34, 280, 476, 48, 238, 424]) {
+        let raw = fs::read(out.join(format!("RESTARTS/rng_state{t}"))).unwrap();
+        assert_eq!(
+            u32::from_le_bytes(raw[4992..4996].try_into().unwrap()),
+            expected
+        );
+    }
+}

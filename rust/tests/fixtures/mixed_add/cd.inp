@@ -1,0 +1,5 @@
+start reactions
+C(r) + D(r) <-> C(r!1).D(r!1)
+onRate3Dka = 1e6
+offRatekb = 0
+end reactions

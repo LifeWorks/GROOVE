@@ -235,7 +235,23 @@ impl Simulation<'_> {
                         continue;
                     };
                     let radius = rule.kernel.radius();
-                    if distance(self.particles[i].center, self.particles[j].center) < radius {
+                    let a = &self.particles[i];
+                    let b = &self.particles[j];
+                    // The serial surface sweep tests the partner's current
+                    // complex. A soluble candidate can have joined another
+                    // planar point since the candidate list was built (#212).
+                    let projected = self.model.serial_neighbors
+                        && self.model.templates[a.kind].planar
+                        && !self.model.templates[b.kind].planar
+                        && self.complexes.linked(b.id);
+                    let collision = if projected {
+                        let dx = a.center[0] - b.center[0];
+                        let dy = a.center[1] - b.center[1];
+                        dx * dx + dy * dy < radius * radius
+                    } else {
+                        distance(a.center, b.center) < radius
+                    };
+                    if collision {
                         overlaps.push(j);
                     }
                 }
@@ -876,6 +892,43 @@ mod tests {
                     std::array::from_fn(|j| start[j] + delta[j])
                 );
             }
+        }
+    }
+
+    #[test]
+    fn mixed_added_partner_uses_projection_only_for_bound_serial_candidates() {
+        for (serial, bound) in [(false, true), (true, false), (true, true)] {
+            let mut model = Model::load("tests/fixtures/mixed_add/model.inp").unwrap();
+            model.templates[1].copies = 2;
+            model.templates[1].groups[0].0 = 2;
+            if serial {
+                model = model.with_serial_neighbors().unwrap();
+            }
+            let mut before = contact(&model, 17);
+            before.particles[2].center = [3., 0., -5.];
+            let cutoff = model.rules.pair.as_ref().unwrap().cutoff;
+            let candidates = before
+                .candidates(&[false; 3], cutoff, Simulation::nearby_sites)
+                .unwrap();
+            assert_eq!(candidates[2].len(), 1);
+            let mut trial = before.clone();
+            if bound {
+                trial.complexes = Complexes::build(
+                    &model,
+                    &trial.particles,
+                    [(Endpoint::new(0, 0), Endpoint::new(1, 0))],
+                )
+                .unwrap();
+            }
+            let proposed = [1.5, 0., -5.];
+            trial.particles[2].center = proposed;
+            trial
+                .sweep(&before, &candidates, &[true, true, false], &mut [false; 3])
+                .unwrap();
+            assert_eq!(trial.particles[2].center != proposed, serial && bound);
+            assert_eq!(trial.rng.next != before.rng.next, serial && bound);
+            assert_eq!(trial.particles[0].center, before.particles[0].center);
+            trial.validate_pairs().unwrap();
         }
     }
 
