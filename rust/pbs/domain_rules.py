@@ -69,7 +69,7 @@ def priority(seed, a, b):
     return (sample >> 11) / 2**53, word(state)[1]
 
 
-def first_votes(initial, seed, radii):
+def first_votes(initial, seed, radii, slow=False):
     choices = {}
     proposals = 0
     for a, b in combinations(range(8), 2):
@@ -81,14 +81,18 @@ def first_votes(initial, seed, radii):
         if distance >= sigma+1.5*math.sqrt(6)*4:
             continue
         rate = [1e6, 1e6, 4e6][kind]
+        if slow:
+            rate /= 10000
         kd = 4 * math.pi * 40 * sigma
         x = (distance-sigma)/4
         y = x + (1+rate/kd)*2/sigma
-        # Here y exceeds 500. Four terms of erfcx's large-y series
-        # are sufficient to separate all the observed draws.
-        assert y > 500
-        q = 0.5/(y*y)
-        tail = (1-q+3*q**2-15*q**3)/(y*math.sqrt(math.pi))
+        if slow:
+            tail = math.exp(y*y)*math.erfc(y)
+        else:
+            # Four terms of erfcx's large-y series suffice here.
+            assert y > 500
+            q = 0.5/(y*y)
+            tail = (1-q+3*q**2-15*q**3)/(y*math.sqrt(math.pi))
         prob = rate/(kd+rate)*sigma/distance*(math.erfc(x)-math.exp(-x*x)*tail)
         draw, p = priority(seed, a, b)
         assert abs(draw-prob) > 1e-10
@@ -97,7 +101,8 @@ def first_votes(initial, seed, radii):
             for i, j in [(a, b), (b, a)]:
                 choices[i] = min(choices.get(i, (p, j)), (p, j))
     bonds = {(a, b) for a, (p, b) in choices.items() if a < b and choices[b] == (p, a)}
-    assert len(bonds) < proposals
+    if not slow:
+        assert len(bonds) < proposals
     return proposals, bonds
 
 
@@ -219,7 +224,7 @@ def inspect(root, variant, seed, layout, geometry=None):
             assert cross == sum(last[i] != last[j] for i, j in formed)
             assert all(key(a, b) != 0 for a, b in released)
             if t == 1 and geometry is None:
-                assert (props, bonds) == first_votes({i:r[1] for i,r in frames[0].items()}, seed, radii)
+                assert (props, bonds) == first_votes({i:r[1] for i,r in frames[0].items()}, seed, radii, variant == 'slow')
             if not rebalance or t % rebalance != 0:
                 assert moved == sum(last[i] != owners[i] for i, _ in bonds)
             for k in range(ranks):

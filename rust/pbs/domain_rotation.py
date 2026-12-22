@@ -9,6 +9,9 @@ import sys
 from domain_rules import inputs, layouts, seeds, table, variants, word, write_matrix
 
 
+sphere_variants = variants + ('slow',)
+
+
 def prepare(root, fixtures, mode, sphere=False):
     inputs(root, fixtures)
     configure_points(root/'input', mode)
@@ -19,6 +22,15 @@ def prepare(root, fixtures, mode, sphere=False):
             wall = 'WaterBox = [40,40,40]'
             assert text.count(wall) == 1
             path.write_text(text.replace(wall, 'isSphere = true\n    sphereR = 18'))
+        # The original high rates bind too rapidly to exercise free
+        # retries. Keep those inputs as controls and add a slower one.
+        slow = (root/'input/three.inp').read_text()
+        for rate in ['5e5', '1e6', '2e6']:
+            key = 'onRate3Dka = '+rate
+            assert slow.count(key) == 1
+            slow = slow.replace(key, f'onRate3Dka = {int(float(rate)/1e4)}')
+        (root/'input/slow.inp').write_text(slow)
+        (root/'input/variants').write_text(''.join(v+'\n' for v in sphere_variants))
 
 
 def configure_points(dest, mode):
@@ -177,7 +189,7 @@ def verify(root, mode, out, sphere=False):
     total = Counter()
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(['rotation', 'model', 'seed', 'layout', *names, 'max_error'])
-    for variant in variants:
+    for variant in (sphere_variants if sphere else variants):
         for seed in seeds:
             for layout in layouts:
                 row = segment(root, mode, variant, seed, layout, sphere)
@@ -201,6 +213,6 @@ if __name__ == '__main__':
         prepare(root, Path(fixtures), mode, sphere)
     else:
         assert action == 'check'
-        write_matrix(root, root/'rules.tsv')
+        write_matrix(root, root/'rules.tsv', sphere_variants if sphere else variants)
         with (root/'rotation.tsv').open('w') as out:
             verify(root, mode, out, sphere)
