@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-pworker
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=9gb
+#PBS -l walltime=00:35:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?supply a full revision}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+echo "Set ${POINT_SET:?}"
+hostname
+mpicc --showme:version
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
+git archive "$driver" rust/tests/fixtures/{pair,rate_restart,turnover} \
+    sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol \
+    rust/pbs/{point_inputs.py,point_workers.pbs,point_workers.py} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --locked --offline --bin nerdss-rs
+cargo build -j2 --locked --offline --manifest-path rust/rayon/Cargo.toml --features rayon
+for crate in mpi hybrid; do
+    cargo build -j2 --locked --offline --manifest-path "rust/$crate/Cargo.toml"
+done
+python3 -Bu rust/pbs/point_workers.py "$run"
+sha256sum --quiet -c "$run/manifest.sha256"
