@@ -162,7 +162,11 @@ fn transmission_rates_change_without_moving_the_existing_population() {
             assert_eq!(fixed, check_sides(&full));
             off.run_to_with_cpp(1, &middle).unwrap();
             let text = fs::read_to_string(middle.join("restart.dat")).unwrap();
-            assert!(text.split_once(" TX1 ").unwrap().1.contains(" BR1 "));
+            let tx = text.split_once(" TX1 ").unwrap().1.lines().next().unwrap();
+            assert_eq!(tx.split_whitespace().count(), 9);
+            assert!(text
+                .lines()
+                .any(|line| line.starts_with("rMaxLimit = ") && line.contains(" BR1 ")));
             let mut direct = Simulation::restore(&active, first.join("restart.rsdat")).unwrap();
             let mut staged = Simulation::restore(&active, middle.join("restart.rsdat")).unwrap();
             let mut serial = Simulation::import_cpp_with_rng(

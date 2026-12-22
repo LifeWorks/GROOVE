@@ -296,8 +296,9 @@ impl Simulation<'_> {
                     " TX1 {:.20e} {:.20e} 2 {site} {site} {:.20e} {site} {site} {:.20e}",
                     c.diffusion, c.density, c.contact, c.contact
                 )?;
+            } else {
+                self.write_rate_source(out)?;
             }
-            self.write_rate_source(out)?;
             writeln!(out)?;
             m.rules.pair.as_ref().map_or_else(
                 || if m.rules.changes.is_empty() { 40. } else { 0. },
@@ -311,7 +312,13 @@ impl Simulation<'_> {
                 self.assembly_cell_width(a),
             )
         });
-        writeln!(out, "ifaceOverlapSepLimit = {sep}\nrMaxLimit = {limit}")?;
+        write!(out, "ifaceOverlapSepLimit = {sep}\nrMaxLimit = {limit}")?;
+        // The C++ reader requires TX1 to finish its line. The encounter
+        // cutoff row accepts a trailing writer and contact source (#236).
+        if m.compartment.is_some() {
+            self.write_rate_source(out)?;
+        }
+        writeln!(out)?;
         writeln!(
             out,
             "timeWrite = {}\ntrajWrite = {}\nrestartWrite = {}",

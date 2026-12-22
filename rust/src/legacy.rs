@@ -380,7 +380,11 @@ impl<'a> Simulation<'a> {
         let types = index(parameter("numMolTypes")?)?;
         let marked =
             if model.editable_bulk_assembly() || model.rod_assembly() || model.implicit.is_some() {
-                let raw = parameter("implicitLipidsParams")?;
+                let raw = if model.compartment.is_some() {
+                    parameter("rMaxLimit").unwrap_or_default()
+                } else {
+                    parameter("implicitLipidsParams")?
+                };
                 raw.split_once(" BR1 ")
                     .or_else(|| raw.split_once(" SA1 "))
                     .map(|(_, tail)| {

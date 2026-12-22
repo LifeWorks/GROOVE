@@ -1236,7 +1236,15 @@ pub(super) fn import<'a, 'b>(
     // numComplexs and the template declaration retain their initial
     // values after creation. Unit, slot and live template counts grow.
     let raw = parameter("implicitLipidsParams")?;
-    let (raw, contact_source) = if let Some((geometry, tail)) = raw.split_once(" BR1 ") {
+    let marker = if model.compartment.is_some() {
+        parameter("rMaxLimit")
+            .unwrap_or_default()
+            .split_once(" BR1 ")
+            .map(|(_, tail)| (raw, tail))
+    } else {
+        raw.split_once(" BR1 ")
+    };
+    let (raw, contact_source) = if let Some((geometry, tail)) = marker {
         if model.body_rate_sources().next().is_none() {
             return Err("unexpected BR1 writer".into());
         }

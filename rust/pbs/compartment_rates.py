@@ -105,7 +105,8 @@ def run(shape, case, seed):
         assert (d/label/"restart.rsdat").read_bytes()==(d/"full/restart.rsdat").read_bytes()
     for label in ("middle","edited","later"):
         text = (d/label/"restart.dat").read_text().split(" TX1 ",1)[1]
-        assert " BR1 " in text.splitlines()[0]
+        assert len(text.splitlines()[0].split())==9
+        assert any(line.startswith("rMaxLimit = ") and " BR1 " in line for line in text.splitlines())
     for label in ("middle","edited"):
         simulate(label+"_serial",[*both,*serial(label)])
     simulate("foreign_middle",[*edits,"--import-cpp","RESTARTS/restart1.dat",
