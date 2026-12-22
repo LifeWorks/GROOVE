@@ -4492,3 +4492,46 @@ qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_rates,S
 python3 -B rust/reports/9en/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9en rust/pbs/archive_checks.pbs
 ```
+
+## Dual surface captures
+
+Use [9eo](reports/9eo/README.md) to compare the two independent
+captures with an unchanged rate, a replacement and a stop followed
+by reopening. Select an available queue for each submission. Start
+with the successful serial reference 316507.bcm11. The first command
+shows group 1. Repeat with GROUP=2, 3 and 4 to generate all new
+C++ controls in separate jobs. The faster replay command reuses
+317583–317586 only when the input and paired return files match.
+If the original directories are unavailable, use the four fresh groups.
+
+```bash
+rev=415cceb919fe5b3a0cbc5affa85fb8ac11e26ea0
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_contacts,GROUP=1 rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_contacts,CONTACT_REPLAY=1 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9eo/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eo rust/pbs/archive_checks.pbs
+```
+
+Do not count an exit 1 as passing. For 415cceb the exact replay ends
+with `AssertionError: 27`. The independent verifier must pass with
+the documented five first-coordinate differences, identical counts
+and MT states, and six successful post-join imports. It checks the
+historical jobs in the report.
+
+## Surface rates before adding species
+
+[9ep](reports/9ep/README.md) checks the single-type writer, release
+pulse, rate changes and three species additions. Reproduce the
+original reader and the one-line diagnostic separately.
+
+```bash
+rev=ad83102578897e3b99694cdac7384afba7d31620
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_prefix rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=surface_prefix,SURFACE_REFERENCE=1 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ep/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9eo+9ep rust/pbs/archive_checks.pbs
+```
+
+The original test exits 1 at 22/32. Only held anchors differ on the
+step 4 release pulse. The diagnostic exits 0. To repeat the later
+solver test use the 415cceb revision above with the same diagnostic.

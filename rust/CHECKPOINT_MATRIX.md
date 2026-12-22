@@ -1,11 +1,13 @@
 # 历史检查点及条件格式审查
 
-2026-12-21 · 9en。版本号属于 Rust 原生格式。C++ 串行文件是一份文本和配套的 GSL 随机数状态。旧 C++ MPI 消息不使用该格式。其余版本参见[存档清单](ARCHIVE_AUDIT_2026-12-19.md)和[逐输入核验](reports/567d38852001/audit.tsv)。
+2026-12-21 · 9ep。版本号属于 Rust 原生格式。C++ 串行文件是一份文本和配套的 GSL 随机数状态。旧 C++ MPI 消息不使用该格式。其余版本参见[存档清单](ARCHIVE_AUDIT_2026-12-19.md)和[逐输入核验](reports/567d38852001/audit.tsv)。
 
 | 版本 | 写入条件及恢复语义 | C++ 交换边界 | 直接检查入口 |
 |---|---|---|---|
 | v1 | 早期独立粒子。无下一编号或连接图，按当前数量建立 ID 游标，升级到当前独立粒子格式 | 无法从旧数据重建未知删除历史。使用原始 fixture，核验升级后中段导出和回读 | [旧文件](tests/fixtures/create_destroy/v1.rsdat) 与 [old_executable_checkpoint_upgrades_and_continues](tests/complexes.rs) |
 | v3 | 点对的旧状态保留活跃键和相遇权重，缺少累计计数。以加载步为原点，升级后仍保留该原点 | 缺失的早期事件无从推断。要求完整计数的串行导出会拒绝，并且不建立输出目录 | [旧文件](tests/fixtures/events/partial-v3.txt) 与 [v3_counter_origin_survives_v4_restart](tests/coupled.rs) |
+| v8、v22 | 仅有一种可溶分子时变速，保留已占位高度、释放累计数和球面载体 | BR1 指示变速文件。未标记原件按反应表选择，首次增加分子后使用 v11 | [9ep](reports/9ep/README.md) |
+| v10 | 两类杆的平面或球面接触，无待处理变速历史 | #183 原始平面存档的双附着水平键若含可解释的高度残差，按实际接触长度校正，质心不动。球面保留 #181 差异 | [9eo](reports/9eo/README.md) |
 | v11 | 在 v8、v22、v10 或 v11 上继续追加杆状粒子，保存最近追加步数，保留已有结合、位点顺序及占用 | 按顺序传入所有追加文件。SA1 保存写入模型和追加步数。外部程序丢失标记后可从原生文件或较早的母本重放 | [测试](tests/surface_add.rs)、[9el](reports/9el/README.md)、[9em](reports/9em/README.md) |
 | v12 | 独立源汇保留删除抽样顺序。顺序可以省略时仍可能写 v2 | 用 C++ monomer list 恢复抽样顺序，验证连续两次原生拆分。原始退休编号历史另行保留 | [independent 模块](tests/serial.rs) |
 | v13 | 点对变速后保存旧模型指纹及当前历史所属核 | 仅接受匹配的父模型和速率覆盖。短程比较串行后缀、每步 GSL 和错误输入拒绝 | [four_serial_suffixes_every_rng_and_intermediate_checkpoint](tests/rate_restart.rs) |

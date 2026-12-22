@@ -827,6 +827,23 @@ BR1 for the encounter source and SA1 when the list contains new rods.
 The [five-file controls](reports/9en/README.md) include both immediate
 and deferred changes.
 
+[Rate-only files](reports/9ep/README.md) can also precede the first
+species addition. Supply the original model and the complete ordered
+list on every resume. The v8 or v22 checkpoint retains the old occupied
+height and carrier pose. A later species addition upgrades it to v11.
+A zero on rate can stop capture of a two-site rod while an off rate
+still releases a held rod. Only use `--serial-add` after introducing
+a new surface species. For an original serial file, `--cpp-stage 0`
+selects the base model and each rate or species file adds one stage.
+
+For [two captured rods](reports/9eo/README.md) the box join levels
+their tips and sets the requested separation. The sphere join places
+both outer ends on the sphere. A legacy unmarked box archive can carry
+a slightly longer planar contact under #183. After checking the raw
+group, the importer corrects this span about the mass center only if
+both rods are held, the tips are level, and the implied height difference
+fits the capture range. Keep the original files for exact comparisons.
+
 ## Add bulk point species on restart
 
 For uncoupled single-site bulk point pairs in a reflecting box, put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.

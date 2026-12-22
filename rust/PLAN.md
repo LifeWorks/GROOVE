@@ -213,9 +213,14 @@ a finite implicit surface and 24 fresh serial controls.
 and the projection correction (#178). Preserve the historical reader
 differences under #9. [9en](reports/9en/README.md) covers 64 surface
 sequences with three rate edits and two additions. Retain the 14
-original differences under #179. Next check simultaneous near-surface
-contacts and binding on the plane and sphere, then rate edits on a
-single soluble type before the first addition.
+original differences under #179. [9eo](reports/9eo/README.md) checks
+32 pairs of nearby rods and both branches of a rate edit. Keep the
+two rounding and three geometric differences (#180–183) explicit.
+[9ep](reports/9ep/README.md) verifies 224 v8, v22 and v11 edits before
+and after adding species, including earlier releases (#184).
+Next extend R11 to natural fallback for dense spherical clusters.
+Compare serial projection and physical chord distances independently,
+then revisit mixed capture and release with more than one type.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.
@@ -426,7 +431,9 @@ individual [matrix](FEATURE_MATRIX.md) entries without evidence.
    assemblies in a box. [9cd](reports/9cd/README.md) adds spheres. [9eg](reports/9eg/README.md) covers mixed widths in both geometries.
    [9ej](reports/9ej/README.md) verifies native v39 and serial BR1 across two rate changes.
    [9el](reports/9el/README.md) and [9em](reports/9em/README.md) cover
-   three surface additions, v11 and serial SA1. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
+   three surface additions, v11 and serial SA1. [9eo](reports/9eo/README.md)
+   and [9ep](reports/9ep/README.md) verify surface rate changes on both
+   sides of the first addition, including a pre-existing anchor. [9cm](reports/9cm/README.md) verifies ordered macro and intrinsic rate replacements.
 3. I04 and R07. [9bl](reports/9bl/README.md) covers conditional independent
    switches. [9bt](reports/9bt/README.md) covers state-dependent product
    numbering, free changes and catalytic release at either site. [9ca](reports/9ca/README.md)
