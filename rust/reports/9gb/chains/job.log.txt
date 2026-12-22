@@ -1,0 +1,104 @@
+Testing e3ef77584b45738c9e1bd97c50298064e72bfbf0
+Driver 55adcd8e7c96df9fe6f899b5dc79b099333e1951
+n048
+Inputs 318623.bcm11 318848.bcm11
+Model name:                              AMD EPYC 7662 64-Core Processor
+Available CPUs 64
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 168, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/168
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 173, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/173
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 177, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/177
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 182, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/182
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 186, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/186
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 191, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/191
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 195, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/195
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/serial/200
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 168, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/168
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 173, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/173
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 177, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/177
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 182, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/182
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 186, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/186
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 191, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/191
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 195, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/195
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/ascending/200
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 168, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/168
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 173, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/173
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 177, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/177
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 182, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/182
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 186, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/186
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 191, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/191
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 195, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/195
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/growth/descending/200
+iteration 5, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/5
+iteration 6, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/6
+iteration 7, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/7
+iteration 8, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/8
+iteration 9, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/9
+iteration 10, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/10
+iteration 11, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/11
+iteration 12, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/serial/12
+iteration 5, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/5
+iteration 6, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/6
+iteration 7, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/7
+iteration 8, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/8
+iteration 9, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/9
+iteration 10, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/10
+iteration 11, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/11
+iteration 12, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/ascending/12
+iteration 5, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/5
+iteration 6, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/6
+iteration 7, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/7
+iteration 8, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/8
+iteration 9, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/9
+iteration 10, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/10
+iteration 11, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/11
+iteration 12, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318938.bcm11/segments/large/descending/12
+48 segments, 32 worker changes, 488 files match the serial segments
+exit=0

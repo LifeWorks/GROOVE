@@ -241,6 +241,28 @@ def threads(folder, rev, rayon):
         if row['test'] == 'thread_results':
             assert args['THREAD_JOB'] == benchmark and args['MAX_THREADS'] == '64'
     subprocess.run([sys.executable, '-B', reports/'8c938223ce1d/check_threads.py', path, '64'], check=True)
+    chains(folder, rev, rayon.name, benchmark)
+
+
+def chains(folder, rev, rayon, benchmark):
+    path = folder/'chains'
+    proof = (path/'evidence.sha256').read_text()
+    assert proof == ''.join(digest(p)+'  '+p.name+'\n' for p in sorted(path.iterdir())
+                            if p.name != 'evidence.sha256')
+    run, = read(path/'queue.tsv')
+    receipt, = read(path/'receipts.tsv')
+    assert all(run[key] == receipt[key] for key in ('test','job','queue'))
+    assert run['test'] == 'thread_chain' and run['script'] == 'rust/pbs/thread_chain.pbs'
+    assert (receipt['state'],receipt['exit'],receipt['cores']) == ('F','0','64')
+    args = dict(v.split('=',1) for v in run['variables'].split(','))
+    assert (args['REVISION'],args['RAYON_JOB'],args['THREAD_JOB']) == (rev,rayon,benchmark)
+    if folder.name == '9gc':
+        assert args['DRIVER'] == rev
+    log = (path/'job.log.txt').read_text().splitlines()
+    assert log[:2] == ['Testing '+rev, 'Driver '+args['DRIVER']]
+    assert 'Inputs '+rayon+' '+benchmark in log and log[-1]=='exit=0'
+    assert any(line.startswith('Available CPUs ') and int(line.split()[-1]) >= 64 for line in log)
+    subprocess.run([sys.executable, '-B', reports.parent/'pbs/thread_chain.py', path, folder/'threads'], check=True)
 
 
 def check(folder):

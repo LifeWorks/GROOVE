@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N groove-review
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?supply the commit containing the archived evidence}
+stage=${STAGE:?}
+[[ $rev =~ ^[0-9a-f]{40}$ && "$stage" =~ ^9g[bc]$ ]]
+echo "Review $rev"
+echo "Stage $stage"
+hostname
+python3 -V
+paths=(rust/reports/"$stage" rust/pbs/{thread_chain.py,priority_checks.pbs}
+       rust/reports/9ga/{candidate.py,check.py,measure.py,pack.py,controls} rust/reports/9gs/replay.py
+       rust/reports/8c938223ce1d/check_threads.py rust/reports/9hq/plane-grid.tsv
+       rust/reports/9cr/{rayon,suite,secondary}.tsv rust/reports/9ez/contacts.tsv
+       rust/reports/9cv/exchange.py rust/reports/9cu/{affinity.py,traffic.tsv}
+       rust/reports/9ch/{check.py,neighbors.tsv} rust/reports/9ci/{check.py,space.tsv}
+       rust/reports/9cj/{check.py,domains.tsv} rust/reports/9cl/{protocol.md,check.py,scaling.py}
+       rust/reports/{9dk,9dt,9dx,9fb,9fd,9ff,9fh,9fk}/{protocol.md,compare.py})
+git archive "$rev" "${paths[@]}" |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9ga/check.py "rust/reports/$stage"
+python3 -B rust/reports/9ga/pack.py "$stage"
+if [[ ${CAPTURE:-0} == 1 ]]; then
+    python3 -B rust/reports/9gs/replay.py "$stage" --capture "$run/ensembles.tsv" --pbs "$root"
+else
+    python3 -B rust/reports/9gs/replay.py "$stage"
+fi
+sha256sum --quiet -c "$run/manifest.sha256"
