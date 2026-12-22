@@ -468,6 +468,73 @@ fn spherical_neighbors() -> Temp {
 }
 
 #[test]
+fn implicit_cluster_switch_and_resume_use_the_same_surface_policy() {
+    for sphere in [false, true] {
+        let tmp = if sphere {
+            spherical_neighbors()
+        } else {
+            let (tmp, additions) = prepare(false);
+            merge(&tmp, &additions[..1]);
+            tmp.replace("short.inp", "onRate3DMacro = 2.0", "onRate3Dka = 1e7");
+            tmp.replace("short.inp", "offRateMacro = 1.0", "offRatekb = 0");
+            tmp.replace(
+                "start.txt",
+                "-374.972",
+                "-374.972\nATOM      2 COM    B     2       1.429   0.057-374.972",
+            );
+            tmp
+        };
+        let disabled = prefix(&tmp, &[], false, true);
+        tmp.replace(
+            "short.inp",
+            "start parameters",
+            "start parameters\n clusterOverlapCheck = true",
+        );
+        for cells in [false, true] {
+            let model = prefix(&tmp, &[], false, cells);
+            let mut sim =
+                Simulation::with_coordinates(&model, 832, tmp.0.join("start.txt")).unwrap();
+            let dir = tmp.0.join(format!("cluster-{cells}"));
+            sim.run_to_with_cpp(3, &dir).unwrap();
+            assert_eq!(sim.surface_bound(), 2);
+            let mut restored = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+            let mut imported = Simulation::import_cpp_with_rng(
+                &model,
+                dir.join("restart.dat"),
+                dir.join("rng_state"),
+            )
+            .unwrap();
+            let direct = dir.join("direct");
+            let returned = dir.join("returned");
+            sim.run_to_with_cpp(10, &direct).unwrap();
+            imported.run_to_with_cpp(10, &returned).unwrap();
+            advance(&mut restored, 10);
+            assert_eq!(sim.snapshot(), restored.snapshot());
+            // Serial absolute coordinates round the inferred leg offsets
+            // and the next encounter distance. Check all observable frames.
+            for file in [
+                "copy_numbers_time.dat",
+                "trajectory.xyz",
+                "final_coords.xyz",
+                "rng_state",
+            ] {
+                assert_eq!(
+                    fs::read(direct.join(file)).unwrap(),
+                    fs::read(returned.join(file)).unwrap()
+                );
+            }
+            assert!(Simulation::restore(&disabled, dir.join("restart.rsdat")).is_err());
+            assert!(Simulation::import_cpp_with_rng(
+                &disabled,
+                dir.join("restart.dat"),
+                dir.join("rng_state")
+            )
+            .is_err());
+        }
+    }
+}
+
+#[test]
 fn spherical_retry_draws_one_rotation_per_bound_body() {
     let tmp = spherical_neighbors();
     let model = prefix(&tmp, &[], false, true);

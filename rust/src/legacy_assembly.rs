@@ -168,7 +168,12 @@ impl Model {
             || (self.before_add.is_some() && !implicit_rods && !self.fixed_bulk_assembly())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap
-                && !(multi || indirect || bulk || explicit || self.rotating_sphere()))
+                && !(multi
+                    || indirect
+                    || bulk
+                    || explicit
+                    || implicit_rods
+                    || self.rotating_sphere()))
             || self.templates.iter().enumerate().any(|(k, t)| {
                 (t.copies == 0 && !transmission && !self.bulk_population())
                     || t.planar

@@ -1656,8 +1656,10 @@ impl Model {
             && geometry.is_none()
             && templates.len() == 3
             && templates.iter().any(|t| t.sites.len() > 2);
+        let implicit_rods = templates.len() >= 3 && templates[0].implicit && geometry.is_none();
         if cluster_overlap
             && !explicit_clusters
+            && !implicit_rods
             && !rotating
             && templates.iter().any(|t| t.planar || t.implicit)
             && !(geometry.is_some() && !spherical && templates[0].implicit)
@@ -1686,10 +1688,7 @@ impl Model {
                     && t.sites.len() == 1
                     && t.sites[0].offset == [0.; 3]
             });
-        let (rules, assembly) = if templates.len() >= 3
-            && templates[0].implicit
-            && geometry.is_none()
-        {
+        let (rules, assembly) = if implicit_rods {
             if planar {
                 return Err("expected one implicit surface and soluble rods".into());
             }
