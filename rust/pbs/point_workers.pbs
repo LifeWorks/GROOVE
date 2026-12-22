@@ -31,7 +31,7 @@ if [[ $POINT_SET == rigid_* ]]; then
         script=rate_workers
         extra=(rust/tests/fixtures/compartment/pair2_held.case
             rust/pbs/{wide_states,population_rates,compartment_rates,rate_workers}.py
-            rust/reports/{9hd,9hf}/rates.tsv)
+            rust/reports/{9hd,9hh}/rates.tsv)
     fi
     git archive "$driver" rust/tests/fixtures/{sites/homoTrimer-cycle.{inp,txt},trimers/conditional-join.{inp,txt},compartment/{pair1_held.case,transit}} \
         sample_inputs/VALIDATE_SUITE/{homoTrimer/A.mol,trimer/{A,B,C}.mol} \

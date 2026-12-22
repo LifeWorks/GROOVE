@@ -40,7 +40,7 @@ def prepare(folder, group, scenario):
         edits = ("first","second")
         flags = []
         coords = "initial.txt"
-        stage = "9hf"
+        stage = "9hh"
         match = dict(kind=group,shape=shape,case=mode,seed=seed)
     with Path(f"rust/reports/{stage}/rates.tsv").open() as f:
         baseline, = [r for r in csv.DictReader(f,delimiter="\t")
