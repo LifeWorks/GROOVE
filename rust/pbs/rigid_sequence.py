@@ -12,7 +12,7 @@ labels_mode = os.getenv("RIGID_LABELS","")
 assert labels_mode in ("","distinct","shared","overlap")
 
 
-def inputs(d, boundary, case, copies, mode):
+def inputs(d, boundary, case, copies, mode, labels_mode=labels_mode):
     prepare(d,boundary,case,None)
     p = d/"model.inp"
     model = p.read_text()
@@ -188,14 +188,15 @@ def run(boundary,case,copies,seed,mode):
             6,7,immediate,later,digest("direct"),digest("late")]
 
 
-with (root/"rigid_sequence.tsv").open("w") as f:
-    w = csv.writer(f,delimiter="\t",lineterminator="\n")
-    w.writerow("boundary sites copies seed mode versions direct switches late late_switches native imports immediate later direct_sha late_sha".split())
-    matched = 0
-    for key in product(("box","sphere"),("two","mixed","state"),(1,12),(123,17),("keep","reopen")):
-        row = run(*key)
-        matched += row[-4:-2]==["ok","ok"]
-        w.writerow([*key,*row])
-        print(*key,*row[:-2])
-        f.flush()
-    assert matched==48,matched
+if __name__=="__main__":
+    with (root/"rigid_sequence.tsv").open("w") as f:
+        w = csv.writer(f,delimiter="\t",lineterminator="\n")
+        w.writerow("boundary sites copies seed mode versions direct switches late late_switches native imports immediate later direct_sha late_sha".split())
+        matched = 0
+        for key in product(("box","sphere"),("two","mixed","state"),(1,12),(123,17),("keep","reopen")):
+            row = run(*key)
+            matched += row[-4:-2]==["ok","ok"]
+            w.writerow([*key,*row])
+            print(*key,*row[:-2])
+            f.flush()
+        assert matched==48,matched

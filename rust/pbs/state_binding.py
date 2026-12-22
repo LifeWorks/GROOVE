@@ -62,8 +62,7 @@ def sample(d,scheme,site):
     return [same(name) for name in ("rs","DATA","native","import","back/DATA")]
 
 
-def run(state, guard, order, mode, switch=None,scheme=""):
-    d=root/f"{scheme+'-' if scheme else ''}{state}-{guard}-{order}-{mode}"
+def prepare(d,state,guard,order,mode,switch=None,scheme="",before=False,returning=False):
     d.mkdir()
     (d/"A.mol").write_text(template+"\nstate = c~U~P\nstate = q~U~P\n")
     text=header.replace("A : 2",f"A : 2(c~{state},q~U)")+"start reactions\n"
@@ -85,7 +84,7 @@ def run(state, guard, order, mode, switch=None,scheme=""):
         change=f"\n    A({site}~U) -> A({site}~P)\n    rate = {rate}\n"
         if mode!="free":
             change+="    rxnLabel = activate\n"
-        if observe:
+        if scheme:
             if returning:
                 text=text.replace("~U","~P")
                 pair=pair.replace("~U","~P")
@@ -98,6 +97,11 @@ def run(state, guard, order, mode, switch=None,scheme=""):
         text+="end reactions\n"
     (d/"model.inp").write_text(text)
     (d/"coords").write_text(base.with_suffix(".txt").read_text())
+
+
+def run(state, guard, order, mode, switch=None,scheme=""):
+    d=root/f"{scheme+'-' if scheme else ''}{state}-{guard}-{order}-{mode}"
+    prepare(d,state,guard,order,mode,switch,scheme,before,returning)
     def invoke(name, command):
         with (d/(name+".log")).open("w") as log:
             return subprocess.run(command,cwd=d,stdout=log,stderr=log,timeout=45).returncode==0
@@ -149,44 +153,45 @@ def run(state, guard, order, mode, switch=None,scheme=""):
     return ["same" if all(same) and split==[1,1,1] else "different",*same,*split,*q[1][4:]]
 
 
-if observe:
-    with (root/"assembly_observables.tsv").open("w") as f:
-        w=csv.writer(f,delimiter="\t",lineterminator="\n")
-        w.writerow(("scheme site rate order mode result labels counts xyz rng native from_cpp to_cpp "
-                    "cpp_change rs_change peak rs_obs cpp_obs native_obs import_obs return_obs").split())
-        passed=0
-        for scheme,*item in product(("single","distinct","shared","bond"),"cq",("0","1e6","1e10"),
-                                    ("forward","reverse"),("free","catalytic")):
-            row=run(*item,item[:2],scheme)
-            print(scheme,*item,*row,flush=True)
-            w.writerow([scheme,*item,*row])
-            f.flush()
-            passed+=row[0]=="same"
-        assert passed==96,passed
-    raise SystemExit
+if __name__=="__main__":
+    if observe:
+        with (root/"assembly_observables.tsv").open("w") as f:
+            w=csv.writer(f,delimiter="\t",lineterminator="\n")
+            w.writerow(("scheme site rate order mode result labels counts xyz rng native from_cpp to_cpp "
+                        "cpp_change rs_change peak rs_obs cpp_obs native_obs import_obs return_obs").split())
+            passed=0
+            for scheme,*item in product(("single","distinct","shared","bond"),"cq",("0","1e6","1e10"),
+                                        ("forward","reverse"),("free","catalytic")):
+                row=run(*item,item[:2],scheme)
+                print(scheme,*item,*row,flush=True)
+                w.writerow([scheme,*item,*row])
+                f.flush()
+                passed+=row[0]=="same"
+            assert passed==96,passed
+        raise SystemExit
 
-if os.getenv("SUITE")=="state_release":
-    with (root/"state_release.tsv").open("w") as f:
+    if os.getenv("SUITE")=="state_release":
+        with (root/"state_release.tsv").open("w") as f:
+            w=csv.writer(f,delimiter="\t",lineterminator="\n")
+            w.writerow("site rate order mode result labels counts xyz rng native from_cpp to_cpp cpp_change rs_change peak".split())
+            passed=0
+            for item in product("cq",("0","1e6","1e10"),("forward","reverse"),("free","catalytic")):
+                row=run(*item,item[:2])
+                print(*item,*row)
+                w.writerow([*item,*row])
+                f.flush()
+                passed+=row[0]=="same"
+            assert passed==24,passed
+        raise SystemExit
+
+    with (root/"state_binding.tsv").open("w") as f:
         w=csv.writer(f,delimiter="\t",lineterminator="\n")
-        w.writerow("site rate order mode result labels counts xyz rng native from_cpp to_cpp cpp_change rs_change peak".split())
+        w.writerow("state guard order mode result labels counts xyz rng native from_cpp to_cpp first second".split())
         passed=0
-        for item in product("cq",("0","1e6","1e10"),("forward","reverse"),("free","catalytic")):
-            row=run(*item,item[:2])
+        for item in product("UP",("absent","U","P"),("UP","PU"),("held","cycle")):
+            row=run(*item)
             print(*item,*row)
             w.writerow([*item,*row])
             f.flush()
             passed+=row[0]=="same"
         assert passed==24,passed
-    raise SystemExit
-
-with (root/"state_binding.tsv").open("w") as f:
-    w=csv.writer(f,delimiter="\t",lineterminator="\n")
-    w.writerow("state guard order mode result labels counts xyz rng native from_cpp to_cpp first second".split())
-    passed=0
-    for item in product("UP",("absent","U","P"),("UP","PU"),("held","cycle")):
-        row=run(*item)
-        print(*item,*row)
-        w.writerow([*item,*row])
-        f.flush()
-        passed+=row[0]=="same"
-    assert passed==24,passed

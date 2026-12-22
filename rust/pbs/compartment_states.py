@@ -8,14 +8,14 @@ from site_switch import cpp,rust,root,exchange
 
 templates=Path("sample_inputs/compartment")
 src=templates/"clath_compartment.inp"
-switches=os.environ["SUITE"]=="compartment_switch"
+switches=os.getenv("SUITE")=="compartment_switch"
 layout=os.getenv("COMPARTMENT_LAYOUT","first")
 reordered=("switch_first","switch_after_transfer","switch_middle","switch_pair","switch_reverse")
 assert layout in ("first","only","middle","last","after_switch",*reordered)
 assert layout not in ("after_switch",*reordered) or switches
 
 
-def prepare(d,direction,case,gap):
+def prepare(d,direction,case,gap,layout=layout,switches=switches):
     entering=direction=="enter"
     origin,destination=("clat","inr") if entering else ("inr","clat")
     for name,old in (("clat","clat"),("inr","clatComp")):
@@ -125,14 +125,15 @@ def run(direction,case,gap,seed):
             *split,origin,dest]
 
 
-with (root/(os.environ["SUITE"]+".tsv")).open("w") as f:
-    writer=csv.writer(f,delimiter="\t",lineterminator="\n")
-    writer.writerow("direction case gap seed result cross cpp_states rust_states counts_diff xyz_diff rng_diff native from_cpp to_cpp origin destination".split())
-    complete=0
-    for item in product(("enter","exit"),("initial","alternate"),(1,5),(1,17,123,832)):
-        row=run(*item)
-        print(*item,*row)
-        writer.writerow([*item,*row])
-        f.flush()
-        complete+=row[0]=="ok" and row[2]==row[3] and row[4:10]==["-","-","-",1,1,1]
-    assert complete==32,complete
+if __name__=="__main__":
+    with (root/(os.environ["SUITE"]+".tsv")).open("w") as f:
+        writer=csv.writer(f,delimiter="\t",lineterminator="\n")
+        writer.writerow("direction case gap seed result cross cpp_states rust_states counts_diff xyz_diff rng_diff native from_cpp to_cpp origin destination".split())
+        complete=0
+        for item in product(("enter","exit"),("initial","alternate"),(1,5),(1,17,123,832)):
+            row=run(*item)
+            print(*item,*row)
+            writer.writerow([*item,*row])
+            f.flush()
+            complete+=row[0]=="ok" and row[2]==row[3] and row[4:10]==["-","-","-",1,1,1]
+        assert complete==32,complete

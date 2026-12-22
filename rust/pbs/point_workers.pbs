@@ -24,9 +24,19 @@ hostname
 mpicc --showme:version
 rustc -V
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
-git archive "$driver" rust/tests/fixtures/{pair,rate_restart,turnover} \
-    sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol \
-    rust/pbs/{point_inputs.py,point_workers.pbs,point_workers.py} |tar -xf - -C "$run/source"
+if [[ $POINT_SET == rigid_* ]]; then
+    script=rigid_workers
+    git archive "$driver" rust/tests/fixtures/{sites/homoTrimer-cycle.{inp,txt},trimers/conditional-join.{inp,txt},compartment/{pair1_held.case,transit}} \
+        sample_inputs/VALIDATE_SUITE/{homoTrimer/A.mol,trimer/{A,B,C}.mol} \
+        sample_inputs/compartment/{clath_compartment.inp,clat.mol,clatComp.mol} \
+        rust/pbs/{site_switch,conditional_join,rigid_sequence,state_binding,compartment_transit,compartment_states,point_inputs,point_workers,rigid_workers}.py \
+        rust/pbs/point_workers.pbs |tar -xf - -C "$run/source"
+else
+    script=point_workers
+    git archive "$driver" rust/tests/fixtures/{pair,rate_restart,turnover} \
+        sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol \
+        rust/pbs/{point_inputs.py,point_workers.pbs,point_workers.py} |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j2 --locked --offline --bin nerdss-rs
@@ -34,5 +44,5 @@ cargo build -j2 --locked --offline --manifest-path rust/rayon/Cargo.toml --featu
 for crate in mpi hybrid; do
     cargo build -j2 --locked --offline --manifest-path "rust/$crate/Cargo.toml"
 done
-python3 -Bu rust/pbs/point_workers.py "$run"
+python3 -Bu "rust/pbs/$script.py" "$run"
 sha256sum --quiet -c "$run/manifest.sha256"

@@ -36,24 +36,7 @@ def scenarios(group):
             yield mode,case,seed,order
 
 
-def run(work,scenario):
-    mode,case,seed,order=scenario
-    folder=work/'-'.join(map(str,scenario))
-    offset=mode in models['offset']
-    sphere=mode in models['sphere']
-    dynamic=mode=='dynamic'
-    shape=None if sphere else 'axial' if offset else mode
-    edits=prepare(folder,case,order,sphere=sphere,dynamic=dynamic,constraint=shape)
-    options=['--serial-neighbors']
-    if offset:
-        options=['--independent-fibers']
-        txt=folder/'contact.txt'
-        axis=38 if mode=='near_y' else 46
-        rows=txt.read_text().splitlines()
-        assert all(float(s[axis:axis+8])==0 for s in rows)
-        txt.write_text(''.join(s[:axis]+'   0.125'+s[axis+8:]+'\n' for s in rows))
-    start=3 if dynamic else 1
-    cut=start+2
+def launcher(work,scenario,folder,edits,options):
     records=[]
     artifacts={}
 
@@ -90,6 +73,28 @@ def run(work,scenario):
                         len(files),signature(files),files[restart],contests,edits_sent])
         return ['-r',f'{label}/{restart}']
 
+    return launch,records,artifacts
+
+
+def run(work,scenario):
+    mode,case,seed,order=scenario
+    folder=work/'-'.join(map(str,scenario))
+    offset=mode in models['offset']
+    sphere=mode in models['sphere']
+    dynamic=mode=='dynamic'
+    shape=None if sphere else 'axial' if offset else mode
+    edits=prepare(folder,case,order,sphere=sphere,dynamic=dynamic,constraint=shape)
+    options=['--serial-neighbors']
+    if offset:
+        options=['--independent-fibers']
+        txt=folder/'contact.txt'
+        axis=38 if mode=='near_y' else 46
+        rows=txt.read_text().splitlines()
+        assert all(float(s[axis:axis+8])==0 for s in rows)
+        txt.write_text(''.join(s[:axis]+'   0.125'+s[axis+8:]+'\n' for s in rows))
+    start=3 if dynamic else 1
+    cut=start+2
+    launch,records,artifacts=launcher(work,scenario,folder,edits,options)
     inputs=['-s',str(seed),'-c','contact.txt']
     parent=launch('parent','serial',inputs,start,[])
     migrated=launch('initial','mpi',inputs,start,[],'parent')
