@@ -233,7 +233,7 @@ impl Particle {
             {
                 continue;
             }
-            let offsets = if model.initial_rod_sphere().is_some() {
+            let offsets = if model.initial_rod_sphere().is_some() || model.planar_rod_carrier() {
                 crate::angles::rod::initial_offsets(center, t, rng)
             } else {
                 let q = rng.orientation();
@@ -375,8 +375,10 @@ impl<'a> Simulation<'a> {
                     continue;
                 }
                 // The serial carrier is initialized with two planar coordinates.
-                rng.uniform();
-                rng.uniform();
+                let [x, y] = [0, 1].map(|k| model.size[k] * rng.uniform() - model.size[k] / 2.);
+                if model.planar_rod_carrier() {
+                    carrier = Some(crate::angles::rod::Carrier::plane(model, x, y));
+                }
                 continue;
             }
             particles.try_reserve(t.copies).map_err(|e| e.to_string())?;

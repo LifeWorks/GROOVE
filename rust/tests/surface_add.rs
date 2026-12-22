@@ -92,7 +92,7 @@ fn box_and_sphere_restore_every_occupied_prefix_once() {
                     (7, 1, 1)
                 );
                 let expected = direct.snapshot();
-                assert!(expected.starts_with(if sphere && cells {
+                assert!(expected.starts_with(if cells {
                     "NERDSS-RS 41 "
                 } else {
                     "NERDSS-RS 11 "
@@ -185,11 +185,7 @@ fn fresh_multi_rod_parent_can_add_another_competitor() {
         let mut sim = Simulation::new(&model, 123).unwrap();
         advance(&mut sim, 3);
         let base = sim.snapshot();
-        assert!(base.starts_with(if sphere {
-            "NERDSS-RS 41 "
-        } else {
-            "NERDSS-RS 10 "
-        }));
+        assert!(base.starts_with("NERDSS-RS 41 "));
         let file = tmp.0.join("combined");
         fs::write(&file, &base).unwrap();
         let full = prefix(&tmp, &additions[2..], false, true);

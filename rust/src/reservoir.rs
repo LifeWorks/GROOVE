@@ -306,6 +306,29 @@ impl crate::Model {
         Some(first)
     }
 
+    pub(crate) fn planar_rod_carrier(&self) -> bool {
+        if !self.serial_neighbors || self.sphere_radius().is_some() || !self.rod_assembly() {
+            return false;
+        }
+        let plane = self.reservoir().unwrap();
+        let template = &self.templates[0];
+        !plane.side_anchor
+            && !plane.multi()
+            && template.dr == [0.; 3]
+            && template.sites[0].offset[2] > 0.
+            && self.templates.iter().enumerate().skip(1).all(|(i, t)| {
+                let Some(contact) = plane.optional(i) else {
+                    return false;
+                };
+                let a = self.assembly.as_ref().unwrap().products[contact.product].angles;
+                t.dr == [0.; 3]
+                    && t.d[0] >= template.d[0]
+                    && a.omega == Some(PI)
+                    && a.phi == [None; 2]
+                    && a.theta.iter().all(Option::is_some)
+            })
+    }
+
     pub(crate) fn initial_rod_sphere(&self) -> Option<&crate::sphere::Sphere> {
         self.spherical_rod().or_else(|| self.assembly_rod_sphere())
     }
@@ -369,7 +392,13 @@ impl<'a> Simulation<'a> {
             .attached
             .try_reserve(template.copies)
             .map_err(|e| e.to_string())?;
-        if model.assembly_rod_sphere().is_none() {
+        if model.planar_rod_carrier() {
+            if first {
+                // A v8 prefix retained no virtual position. Its planar
+                // arm length is fixed by the template and the wall.
+                self.sites.carrier = Some(rod::Carrier::plane(model, 0., 0.));
+            }
+        } else if model.assembly_rod_sphere().is_none() {
             self.sites.carrier = None;
             self.sites.rod_centers.clear();
         }
@@ -531,6 +560,16 @@ impl Simulation<'_> {
                         for j in members {
                             frozen[j] = true;
                         }
+                        continue;
+                    }
+                    if self.sites.carrier.is_some() && members.len() == 1 && n == 1 {
+                        rod::plane::release(
+                            &mut self.particles[i],
+                            contact.site,
+                            self.model.size,
+                            contact.shift,
+                        )?;
+                        frozen[i] = true;
                         continue;
                     }
                     let p = &self.particles[i];
@@ -752,7 +791,17 @@ impl Simulation<'_> {
                         .map(|&j| (j, self.particles[j].clone()))
                         .collect::<Vec<_>>()
                 });
-                self.align_capture(i, contact.shift, contact.site)?;
+                if let Some(carrier) = self.sites.carrier.as_mut().filter(|_| group.len() == 1) {
+                    rod::plane::attach(
+                        &mut self.particles[i],
+                        self.model,
+                        &rule.products[contact.product],
+                        contact.shift,
+                        carrier,
+                    )?;
+                } else {
+                    self.align_capture(i, contact.shift, contact.site)?;
+                }
                 if let Some(original) = saved {
                     let overlap = check
                         && group.iter().any(|&j| {
@@ -877,6 +926,18 @@ impl Simulation<'_> {
             // every partner, even one with no direct surface product.
             let (dt, shift) = retry.unwrap_or_else(|| (plane.dt, plane.shift(self, indices)));
             let step = draw(&mut self.rng, [d, d, if n == 0 { d } else { 0. }], dt);
+            if self.sites.carrier.is_some() && proposed.len() == 1 {
+                if retry.is_some() {
+                    self.rng.discard_retry_axes(false);
+                }
+                rod::plane::propagate(
+                    &mut proposed[0],
+                    self.model.size,
+                    if n == 0 { shift } else { 0. },
+                    step,
+                )?;
+                return Ok(proposed);
+            }
             let mut size = self.model.size;
             let mid = if n == 0 { 0.5 * shift } else { 0. };
             size[2] -= 2. * mid;

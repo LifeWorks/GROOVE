@@ -954,7 +954,11 @@ fn groups(
         {
             return Err("inconsistent assembly component properties".into());
         }
-        if sim.sites.carrier.is_some() && len == 1 && anchors == 1 {
+        if sim.sites.carrier.is_some()
+            && sim.model.sphere_radius().is_some()
+            && len == 1
+            && anchors == 1
+        {
             let i = members[0];
             sim.record_rod_center(i, sim.particles[i].center, center)?;
         }
@@ -1461,8 +1465,10 @@ pub(super) fn import<'a, 'b>(
         observations.expect(&format!("{label} {count}"))?;
     }
     observations.finish()?;
-    if let (Some(c), Some(s)) = (dummy, model.assembly_rod_sphere()) {
-        c.validate(s, iteration == 0)?;
+    if let Some(c) =
+        dummy.filter(|_| model.assembly_rod_sphere().is_some() || model.planar_rod_carrier())
+    {
+        c.validate_assembly(model, iteration == 0)?;
         sim.sites.carrier = Some(c);
     }
     groups(components, &mut sim, &slots, dummy.map(|p| p.center))?;

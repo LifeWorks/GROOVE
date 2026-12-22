@@ -1403,9 +1403,12 @@ impl Simulation<'_> {
         {
             let lipid = &self.model.templates[0];
             let step = trial.rng.displacement(lipid.d, self.model.dt);
-            if let (Some(c), Some(radius)) = (&mut trial.sites.carrier, self.model.sphere_radius())
-            {
-                c.advance(radius, lipid.mass, step)?;
+            if let Some(c) = &mut trial.sites.carrier {
+                if let Some(radius) = self.model.sphere_radius() {
+                    c.advance(radius, lipid.mass, step)?;
+                } else {
+                    c.advance_plane(self.model.size, step);
+                }
             }
             trial
                 .rng

@@ -2,6 +2,7 @@
 //! thousands of times shorter than the separation between the two sites.
 //! Work in world coordinates until the final pose has been accepted. An
 //! extra subtraction followed by addition can change the next bend axis.
+pub(crate) mod plane;
 mod transport;
 use super::{add, cross, dot, sub, Result, Vec3, PI};
 use crate::{input::Template, math::Rng, simulation::Particle, sphere::Sphere};
@@ -241,7 +242,7 @@ fn omega(g: &[Pose; 2], axis: Vec3) -> Result<f64> {
     })
 }
 
-fn orient(g: &mut [Pose; 2], theta: [f64; 2], d: [f64; 2]) -> Result<()> {
+fn orient(g: &mut [Pose; 2], theta: [f64; 2], d: [f64; 2], normal: Option<Vec3>) -> Result<()> {
     for i in 0..2 {
         let origin = g[i].site;
         let sep = sub(origin, g[1 - i].site);
@@ -262,7 +263,7 @@ fn orient(g: &mut [Pose; 2], theta: [f64; 2], d: [f64; 2]) -> Result<()> {
     let axis = unit(sub(g[0].site, g[1].site))?;
     let curr = omega(g, axis)?;
     if !curr.is_finite() {
-        return Err("undefined spherical twist".into());
+        return Err("undefined rod twist".into());
     }
     if (PI - curr).abs() >= 1e-4 {
         pair(g, 0, g[1].site, axis, PI - curr, d);
@@ -272,7 +273,10 @@ fn orient(g: &mut [Pose; 2], theta: [f64; 2], d: [f64; 2]) -> Result<()> {
     // carrier leg. Both signs can pass the component tolerance.
     let pivot = g[1].center;
     let leg = g[1].leg();
-    let expected = sub(unit_radius(pivot, length(pivot) - length(leg))?, pivot);
+    let expected = match normal {
+        Some(normal) => normal,
+        None => sub(unit_radius(pivot, length(pivot) - length(leg))?, pivot),
+    };
     let a = angle(expected, leg);
     if a != 0. {
         let axis = unit(cross(expected, leg)).or_else(|_| unit(cross(leg, axis)))?;
@@ -324,7 +328,7 @@ pub(crate) fn attach(
     let [Some(x), Some(y)] = s.staged.ok_or("missing rod angles")?.theta else {
         return Err("missing bend angles".into());
     };
-    orient(&mut g, [x, y], d)?;
+    orient(&mut g, [x, y], d, None)?;
     let n = length(g[0].site);
     let mut posed = g[0].shift(g[0].site.map(|x| (s.radius - n) / n * x));
     // The temporary reflection has a displacement threshold. The span

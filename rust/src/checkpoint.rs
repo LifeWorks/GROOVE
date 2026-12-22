@@ -600,14 +600,16 @@ impl<'a> Simulation<'a> {
         let stored_centers = version == "NERDSS-RS 42";
         let assembly_carrier = stored_centers || version == "NERDSS-RS 41";
         let version = if assembly_carrier {
-            if model.assembly_rod_sphere().is_none() {
-                return Err("unexpected spherical assembly carrier".into());
+            if model.assembly_rod_sphere().is_none()
+                && (stored_centers || !model.planar_rod_carrier())
+            {
+                return Err("unexpected rod assembly carrier".into());
             }
             match tokens.get::<usize>()? {
                 10 => "NERDSS-RS 10",
                 11 => "NERDSS-RS 11",
                 40 => "NERDSS-RS 40",
-                _ => return Err("invalid spherical assembly layout".into()),
+                _ => return Err("invalid rod assembly layout".into()),
             }
         } else {
             version
@@ -1245,7 +1247,7 @@ impl<'a> Simulation<'a> {
                     center: tokens.vector()?,
                     site: tokens.vector()?,
                 };
-                carrier.validate(model.assembly_rod_sphere().unwrap(), iteration == 0)?;
+                carrier.validate_assembly(model, iteration == 0)?;
                 sim.sites.carrier = Some(carrier);
             }
             if stored_centers {
