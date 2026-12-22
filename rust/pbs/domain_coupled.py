@@ -99,14 +99,18 @@ def release_draw(seed, t, lower, upper):
     return (key(x) >> 11) / 2**53
 
 
-def decode(base, step, n, records, expected):
+def decode(base, step, n, records, expected, rate_prefix=None):
     folder = base/f'restart-{step}'
-    assert (folder/'manifest').read_text().startswith('NRDM2 ')
+    head = (folder/'manifest').read_text().splitlines()[0].split()
+    version = 5 if rate_prefix else 2
+    assert head[0] == f'NRDM{version}'
+    if rate_prefix:
+        assert tuple(map(int, head[1:])) == (rate_prefix[0], step, rate_prefix[1], n, rate_prefix[2])
     seen = set()
     total = history = 0
     for rank in range(n):
         raw = (folder/f'rank-{rank}.bin').read_bytes()
-        assert raw[:5] == b'NRDS\x02'
+        assert raw[:5] == b'NRDS'+bytes([version])
         offset = 5
 
         def get(fmt):
@@ -114,7 +118,10 @@ def decode(base, step, n, records, expected):
             values = struct.unpack_from('<'+fmt, raw, offset)
             offset += struct.calcsize('<'+fmt)
             return values
-        _, t, _, count, own, labels, edits = get('7Q')
+        ident, t, seed, count, own = get('5Q')
+        if rate_prefix:
+            assert (ident, seed, *get('Q')) == rate_prefix
+        labels, edits = get('QQ')
         assert (t, count, own, labels) == (step, n, rank, 1)
         total += edits
         while offset < len(raw):
@@ -156,18 +163,22 @@ def frames(folder, reader, n, first, last):
     return result, sha(raw)
 
 
-def inspect(folder, reader, variant, seed, layout, control):
+def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent=None, prefix=None):
     label, grid, n, threads, source, first, last, balance = layout
     rates, chances, radius, initial = cases[variant]
+    if edit:
+        rates, chances = edit
     m = len(initial)
     data, digest = frames(folder, reader, n, first, last)
-    if control:
+    if parent:
+        assert data[first] == parent[0][first]
+    elif control:
         assert data == {t: control[0][t] for t in data}, folder
     else:
         assert [data[0][i][1] for i in range(m)] == initial
     shared = variant == 'shared'
     totals = Counter()
-    edited = control[1][first] if control else 0
+    edited = (parent or control)[1][first] if (parent or control) else 0
     series = {}
     observations = [['Time (s)', 'combined'] if shared else ['Time (s)', 'edits', 'pairs']]
     expected = []
@@ -244,8 +255,8 @@ def inspect(folder, reader, variant, seed, layout, control):
         elif t:
             observations.append([stamp, str(edited), str(sum(bound))])
         series[t] = edited
-        if t == last or (t > first and t % 8 == 0):
-            totals['history'] += decode(folder, t, n, current, edited)
+        if t == last or (t > first and (t % 8 == 0 or prefix)):
+            totals['history'] += decode(folder, t, n, current, edited, prefix(t) if prefix else None)
     if control:
         assert series == {t: control[1][t] for t in series}
     assert edited-series[first] == totals['free']+totals['coupled']
