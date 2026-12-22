@@ -147,12 +147,13 @@ pub(crate) fn move_component(
         }
         return Ok(());
     }
+    let entry = compartment.map(|c| (c, c.site_position(&particles[indices[0]])));
     apply(particles, indices, center, model.size, translation, angles)?;
-    if let Some(c) = compartment {
+    if let Some((c, site)) = entry {
         let p = &mut particles[indices[0]];
         if !c.accepts(0, p.center) {
             p.center = c
-                .mirror(p.center)
+                .exterior_reflection(p, site)?
                 .filter(|&center| c.accepts(0, center))
                 .unwrap_or(center);
             if !p.inside(model.size) {
@@ -217,6 +218,28 @@ pub(crate) fn apply(
 mod tests {
     use super::*;
     use crate::ParticleId;
+
+    #[test]
+    fn exterior_transfer_reflects_deep_rotated_sites_only_on_active_entry() {
+        let model = Model::load("tests/fixtures/compartment/transit/model.inp").unwrap();
+        let wall = model.compartment.as_ref().unwrap();
+        for (x, start, expected) in [(20., 25., 32.), (23., 25., 25.), (20., 45., 28.)] {
+            let p = Particle {
+                id: ParticleId(0),
+                kind: 0,
+                center: [x, 0., 0.],
+                offsets: vec![[2., 0., 0.], [-2., 0., 0.]],
+                states: vec![0, 0],
+            };
+            let reflected = wall
+                .exterior_reflection(&p, [start, 0., 0.])
+                .unwrap()
+                .unwrap();
+            assert!((reflected[0] - expected).abs() < 1e-12);
+            assert_eq!(reflected[1..], [0., 0.]);
+        }
+    }
+
     #[test]
     fn exterior_compartment_reflects_all_members_or_rejects_the_pose() {
         let model = Model::load("../sample_inputs/compartment/clath_compartment.inp").unwrap();

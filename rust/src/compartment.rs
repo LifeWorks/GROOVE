@@ -3,6 +3,7 @@
 use crate::{
     assembly::rotational_diffusion,
     input::{nonnegative, remaining, take, Fields, Reaction, Template, Vec3},
+    simulation::Particle,
     sphere::length,
     Result, Simulation, SurfaceKernel3D,
 };
@@ -127,6 +128,55 @@ impl Compartment {
         let r = length(center);
         (r > 0. && r < 2. * self.radius).then(|| center.map(|x| x * ((2. * self.radius - r) / r)))
     }
+
+    pub(crate) fn site_position(&self, p: &Particle) -> Vec3 {
+        std::array::from_fn(|j| p.center[j] + p.offsets[self.site][j])
+    }
+
+    fn probability(&self, kind: usize, site: Vec3) -> Result<f64> {
+        let Some(kernel) = self.kernels[kind] else {
+            return Ok(0.);
+        };
+        // A site may extend through the interface while its center stays on
+        // the original side. Clamp the signed gap before choosing the kernel.
+        let sign = if kind == 0 { 1. } else { -1. };
+        let gap = sign * (length(site) - self.radius);
+        if gap >= self.cutoff {
+            return Ok(0.);
+        }
+        kernel.compartment(
+            self.radius + sign * gap.max(self.contact),
+            self.radius,
+            self.density,
+        )
+    }
+
+    pub(crate) fn exterior_reflection(&self, p: &Particle, old_site: Vec3) -> Result<Option<Vec3>> {
+        // After an unsuccessful entry trial C++ first reflects the deepest
+        // rotated site if the entire bounding sphere has crossed the wall.
+        // The probability refers to the pose before the proposal (#219).
+        let extent = p.offsets.iter().copied().map(length).fold(0.0001, f64::max);
+        if length(p.center) + extent < self.radius && self.probability(0, old_site)? > 0. {
+            let mut closest = p.center;
+            let mut distance = length(closest);
+            for offset in &p.offsets {
+                let point = std::array::from_fn(|j| p.center[j] + offset[j]);
+                let r = length(point);
+                if r < distance {
+                    closest = point;
+                    distance = r;
+                }
+            }
+            if distance > 0. {
+                let shift = 2. * (self.radius - distance) / distance;
+                let next = std::array::from_fn(|j| p.center[j] + shift * closest[j]);
+                if self.accepts(0, next) {
+                    return Ok(Some(next));
+                }
+            }
+        }
+        Ok(self.mirror(p.center))
+    }
 }
 
 impl Simulation<'_> {
@@ -135,21 +185,10 @@ impl Simulation<'_> {
             return Ok(false);
         };
         let p = &self.particles[i];
-        let Some(kernel) = c.kernels[p.kind] else {
-            return Ok(false);
-        };
         if self.complexes.linked(p.id) {
             return Ok(false);
         }
-        // A site may extend through the interface while its center stays on
-        // the original side. Clamp the signed gap before choosing the kernel.
-        let r = length(std::array::from_fn(|j| p.center[j] + p.offsets[c.site][j]));
-        let sign = if p.kind == 0 { 1. } else { -1. };
-        let gap = sign * (r - c.radius);
-        if gap >= c.cutoff {
-            return Ok(false);
-        }
-        let prob = kernel.compartment(c.radius + sign * gap.max(c.contact), c.radius, c.density)?;
+        let prob = c.probability(p.kind, c.site_position(p))?;
         if prob <= 0. || self.rng.uniform() >= prob {
             return Ok(false);
         }
