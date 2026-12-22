@@ -257,6 +257,64 @@ fn whole_body_population_conditions_follow_declared_site_names() {
 }
 
 #[test]
+fn spherical_sources_and_removals_preserve_states_and_ids_across_restarts() {
+    for stateful in [false, true] {
+        let (tmp, mut text) = inputs();
+        let (born, lost) = if stateful {
+            text = text.replace(PAIR, &pair("", ""));
+            ("x~U,c~U,y~P,q~U", "c~U,q~U,y~U,x~U")
+        } else {
+            let mol = tmp.0.join("A.mol");
+            let definition = fs::read_to_string(&mol).unwrap();
+            fs::write(&mol, definition.split_once("state =").unwrap().0).unwrap();
+            ("c,q,x,y", "c,q,x,y")
+        };
+        let text = text.replace(
+            "WaterBox = [321.47, 321.47, 321.47]",
+            "isSphere = true\n    sphereR = 160",
+        );
+        let rules = format!(
+            "0 -> A({born})\n    rate = 0.8\n    observeLabel = net\n    A({lost}) -> 0\n    rate = 1e10\n    observeLabel = net\nend reactions"
+        );
+        fs::write(tmp.input(), text.replace("end reactions", &rules)).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        assert_eq!(model.sphere_radius(), Some(160.));
+        let mut run = Simulation::new(&model, 123).unwrap();
+        let mut births = false;
+        for i in 1..=8 {
+            let path = tmp.0.join(format!("sphere-{i}"));
+            run.run_to_with_cpp(i, &path).unwrap();
+            births |= run.population() > 0;
+            for (id, center) in run.particle_centers() {
+                assert!(id.0 >= 2);
+                assert!(center.iter().map(|v| v * v).sum::<f64>() <= 160. * 160.);
+            }
+            if stateful {
+                assert!(run
+                    .particle_states()
+                    .all(|(_, sites)| sites == [0, 0, 0, 1]));
+            }
+            let csv = fs::read_to_string(path.join("observables_time.dat")).unwrap();
+            let total = csv.lines().last().unwrap().split_once(',').unwrap().1;
+            assert_eq!(total, run.population().to_string());
+            let mut native = Simulation::restore(&model, path.join("restart.rsdat")).unwrap();
+            assert_eq!(run.snapshot(), native.snapshot());
+            let mut serial = Simulation::import_cpp_with_rng(
+                &model,
+                path.join("restart.dat"),
+                path.join("rng_state"),
+            )
+            .unwrap();
+            assert!(run.particle_ids().eq(serial.particle_ids()));
+            native.step().unwrap();
+            serial.step().unwrap();
+            assert_eq!(native.snapshot(), serial.snapshot());
+        }
+        assert!(births);
+    }
+}
+
+#[test]
 fn replacement_births_cannot_reconstruct_survivor_ids_from_the_population() {
     for wide in [false, true] {
         let (tmp, text) = if wide {

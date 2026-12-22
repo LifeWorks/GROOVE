@@ -1821,7 +1821,6 @@ impl Model {
             } else if templates.len() == 1
                 && templates[0].sites.len() > 2
                 && templates[0].transitions.is_none()
-                && !spherical
             {
                 let (changes, products) = split_population(doc.reactions);
                 doc.reactions = products;
@@ -1844,9 +1843,6 @@ impl Model {
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         };
-        if spherical && (rules.body_birth.is_some() || rules.body_sink.is_some()) {
-            return Err("stateful body population changes require a box".into());
-        }
         if let Some(pair) = rules.pair.as_ref().filter(|_| spherical) {
             Self::check_sphere_pairs(pair, size[0])?;
         }

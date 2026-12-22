@@ -10,6 +10,8 @@ from wide_states import base,template,extras,source,pair,first
 
 labels=os.getenv("BODY_LABELS","")
 assert labels in ("","distinct","shared","overlap","all")
+geometry=os.getenv("BODY_VOLUME","box")
+assert geometry in ("box","sphere")
 
 
 def prepare(d,n,mode,rate):
@@ -20,6 +22,10 @@ def prepare(d,n,mode,rate):
     start=",".join(x+"~U" for x in names)
     active=start[:-1]+"P"
     model=base.replace("A : 2",f"A : 2({start})").replace(pair,"A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)")
+    if geometry=="sphere":
+        original="WaterBox = [321.47, 321.47, 321.47]"
+        assert model.count(original)==1
+        model=model.replace(original,"isSphere = true\n    sphereR = 160")
     change=f"A({names[-1]}~U) -> A({names[-1]}~P)\n    rate = {rate}"
     if labels in ("overlap","all"):
         model=model.replace("loopCoopFactor = 1","loopCoopFactor = 1\n    observeLabel = net")
