@@ -19,12 +19,16 @@ def read(path):
         return list(csv.DictReader(f, delimiter="\t"))
 
 
-def plan(start, cut):
+def plan(start, cut, between=False):
     yield "parent", "serial", "-", start, 0
     yield "origin", "mpi", "parent", start, 0
     for i, engine in enumerate(("rayon", "local")):
-        yield f"edit{i}", "serial", "-", cut, i+1
-        yield f"stage{i}", engine, f"edit{i}", cut, i+1
+        if between and i == 1:
+            yield "middle", "serial", "-", cut, 1
+            yield "between", "hybrid", "middle", cut, 1
+        step = start if between and i == 0 else cut
+        yield f"edit{i}", "serial", "-", step, i+1
+        yield f"stage{i}", engine, f"edit{i}", step, i+1
     yield "direct", "serial", "-", 10, 2
     for engine in ("rayon", "mpi", "local", "hybrid"):
         yield "full_"+engine, engine, "direct", 10, 2
@@ -37,15 +41,15 @@ def plan(start, cut):
     yield "return", "hybrid", "imported", 10, 2
 
 
-def build(root):
+def build(root, sources=jobs, solver=revision, driver=revision, prefix="rigid_rates_"):
     text = StringIO()
     out = csv.writer(text, delimiter="\t", lineterminator="\n")
     out.writerow(("job group shape variant seed schedule part engine ranks threads local step changes "
                   "reference files full_sha256 restart_sha256 physical_sha256 version").split())
-    for group, job in jobs.items():
+    for group, job in sources.items():
         base = root / f"{job}.bcm11"
         log = (base / "job.log").read_text().splitlines()
-        assert log[:3] == ["Testing "+revision, "Driver "+revision, "Set rigid_rates_"+group]
+        assert log[:3] == ["Testing "+solver, "Driver "+driver, "Set "+prefix+group]
         assert log[-1] == "exit=0"
         for row in read(base / "rate_workers.tsv"):
             key = [row[k] for k in ("shape", "variant", "seed", "schedule")]
