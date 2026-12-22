@@ -1,0 +1,4 @@
+ranks	threads	cores	repeats	min_seconds	median_seconds	max_seconds
+1	4	4	3	2.04	2.06	2.92
+2	2	4	3	1.89	2.46	2.54
+4	1	4	3	1.4	1.53	1.62

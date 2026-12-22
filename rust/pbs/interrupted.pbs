@@ -30,6 +30,7 @@ cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 if [[ ${VERIFY:-0} == 1 ]]; then
     python3 -B rust/reports/9gc/attempts/check.py
+    python3 -B rust/reports/9gc/attempts/test_attempts.py
 else
     python3 -B rust/reports/9gc/attempts/check.py --capture "$root" "$run"
 fi

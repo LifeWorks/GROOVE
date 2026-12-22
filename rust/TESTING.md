@@ -5720,3 +5720,35 @@ in [tables.tsv](reports/9gu/tables.tsv), then inspect the new job with
 `python3 -B rust/reports/9ga/pack.py 9gc --show TEST FILE`. Keep the old
 and new results and document the cause before updating an acceptance
 decision.
+
+### Interrupted regression jobs
+
+The [9gc interruption record](reports/9gc/attempts/README.md) retains
+the original PBS receipts for [#246](https://github.com/LifeWorks/GROOVE/issues/246)
+and [#247](https://github.com/LifeWorks/GROOVE/issues/247).
+The [mapping](reports/9gc/attempts/replacements.tsv) links each to a new
+job with the same inputs. Keep the original decisions for completed
+comparisons, including failures. Inspect the terminal state, exact log
+message and missing outputs before deciding whether a run was interrupted.
+
+The following checks apply to the completed round. The first command
+checks the small records, including examples of changed scripts, inputs,
+core counts, time limits and missing queue observations. The PBS job
+also reads back the interrupted files, compares their contents to the
+index, and verifies that each interruption is linked to a distinct
+new job. It needs only the Git checkout. Choose `Q` from the eligible
+queues after checking current capacity and waiting jobs.
+
+```bash
+python3 -B rust/reports/9gc/attempts/test_attempts.py
+qstat -Q maggard craven capybara kevlishvili zeke
+pbsnodes -av
+proof=$(git rev-parse HEAD)
+qsub -q "${Q:?select an available queue}" -v REVISION="$proof",VERIFY=1 rust/pbs/interrupted.pbs
+```
+
+To inspect a single file from an interrupted job, follow the
+[example for 318998](reports/9gc/attempts/README.md). The main
+[overnight evidence](#offline-overnight-evidence) includes each
+comparison once. The additional attempts have a separate archive.
+Keep its receipts separate when counting tests.

@@ -1,0 +1,26 @@
+Testing a83097922c79c07b24170c99dc6419d4c9f94691
+Driver a83097922c79c07b24170c99dc6419d4c9f94691
+Input 319236.bcm11
+nerdss-rs: OK
+nerdss-rs-mpi: OK
+nerdss-rs-hybrid: OK
+      2 n048
+      2 n049
+[n048:3594771] MCW rank 0 is not bound (or bound to all available processors)
+[n049:1505307] MCW rank 1 is not bound (or bound to all available processors)
+[n048:3595063] MCW rank 0 is not bound (or bound to all available processors)
+[n049:1505340] MCW rank 1 is not bound (or bound to all available processors)
+13b32138dfd9ae52721da258cde98e9c7edb67ae0314477f1c9bb6f3d831c3c6  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319236.bcm11/cargo/release/nerdss-rs-hybrid
+[n048:3595411] MCW rank 0 is not bound (or bound to all available processors)
+[n049:1505353] MCW rank 1 is not bound (or bound to all available processors)
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319261.bcm11/resident
+[n048:3595815] MCW rank 0 is not bound (or bound to all available processors)
+[n049:1505366] MCW rank 1 is not bound (or bound to all available processors)
+iteration 39, 135 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319261.bcm11/births
+[n048:3596097] MCW rank 0 is not bound (or bound to all available processors)
+[n049:1505379] MCW rank 1 is not bound (or bound to all available processors)
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319261.bcm11/halo
+Verified two hosts with two workers per rank
+exit=0

@@ -1,0 +1,40 @@
+Testing a83097922c79c07b24170c99dc6419d4c9f94691
+Driver a83097922c79c07b24170c99dc6419d4c9f94691
+Input 319236.bcm11
+nerdss-rs: OK
+nerdss-rs-mpi: OK
+nerdss-rs-hybrid: OK
+n100
+iteration 48, 65536 particles, output serial
+[n100:4065499] MCW rank 0 is not bound (or bound to all available processors)
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r1-1
+[n100:4065713] MCW rank 0 bound to socket 0[core 0[hwt 0]], socket 0[core 1[hwt 0]]: [B/B/./.][]
+[n100:4065713] MCW rank 1 bound to socket 0[core 2[hwt 0]], socket 0[core 3[hwt 0]]: [././B/B][]
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r1-2
+[n100:4066217] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././.][]
+[n100:4066217] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./.][]
+[n100:4066217] MCW rank 2 bound to socket 0[core 2[hwt 0]]: [././B/.][]
+[n100:4066217] MCW rank 3 bound to socket 0[core 3[hwt 0]]: [./././B][]
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r1-4
+[n100:4066529] MCW rank 0 bound to socket 0[core 0[hwt 0]], socket 0[core 1[hwt 0]]: [B/B/./.][]
+[n100:4066529] MCW rank 1 bound to socket 0[core 2[hwt 0]], socket 0[core 3[hwt 0]]: [././B/B][]
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r2-2
+[n100:4066826] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./.][]
+[n100:4066826] MCW rank 2 bound to socket 0[core 2[hwt 0]]: [././B/.][]
+[n100:4066826] MCW rank 3 bound to socket 0[core 3[hwt 0]]: [./././B][]
+[n100:4066826] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././.][]
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r2-4
+[n100:4066994] MCW rank 0 is not bound (or bound to all available processors)
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r2-1
+[n100:4067592] MCW rank 2 bound to socket 0[core 2[hwt 0]]: [././B/.][]
+[n100:4067592] MCW rank 3 bound to socket 0[core 3[hwt 0]]: [./././B][]
+[n100:4067592] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././.][]
+[n100:4067592] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./.][]
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r3-4
+[n100:4067848] MCW rank 0 is not bound (or bound to all available processors)
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r3-1
+[n100:4068135] MCW rank 0 bound to socket 0[core 0[hwt 0]], socket 0[core 1[hwt 0]]: [B/B/./.][]
+[n100:4068135] MCW rank 1 bound to socket 0[core 2[hwt 0]], socket 0[core 3[hwt 0]]: [././B/B][]
+iteration 48, 65536 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/319262.bcm11/r3-2
+Verified nine hybrid runs at four CPUs
+exit=0

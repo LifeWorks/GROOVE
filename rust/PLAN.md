@@ -29,7 +29,11 @@ launches under [#246](https://github.com/LifeWorks/GROOVE/issues/246).
 For a launcher interruption, keep the original receipt and logs,
 repeat the same inputs and resource limits, and record both job IDs.
 Do not replace a completed statistical result. In particular, 319003
-returned the original 27/28 for #208.
+returned the original 27/28 for #208. The independent 319233
+passed 21/21. [#247](https://github.com/LifeWorks/GROOVE/issues/247)
+records clustered command timeouts. Use the [interruption log](reports/9gc/attempts/README.md)
+to review all 41 attempts alongside the comparison jobs. See
+[how to verify the replacements](TESTING.md#interrupted-regression-jobs).
 
 The [first overnight regression](reports/9ga/README.md) started at
 23:30 CST on f9b5e3c. All 217 receipts are archived. The original #208

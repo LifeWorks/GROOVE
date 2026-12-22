@@ -113,10 +113,12 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
 
 ## GitHub 问题与验收范围
 
-2026-12-22 03:52 CST 使用 `gh issue list` 核对到 244 条开放记录。
+2026-12-22 04:15 CST 使用 `gh issue list` 核对到 246 条开放记录。
+[中断台账](reports/9gc/attempts/README.md)新增 [#246](https://github.com/LifeWorks/GROOVE/issues/246)
+和 [#247](https://github.com/LifeWorks/GROOVE/issues/247)，均开放。319239 保存首次运行的原始输出。
 [交接清单](reports/9gu/issue-status.tsv)选出其中 47 条，含 GitHub 状态、
 更新时间、与本轮的关系、仓库内证据路径和链接。保留已修复行为在原始版本上的复现记录。
-这里只记录状态，不更改远端 Issue。
+上述 47 条记录与 03:52 的快照一致。保留原始问题，未更改已有 Issue。
 
 | 类别 | 问题和恢复时的判据 |
 |---|---|
