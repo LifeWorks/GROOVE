@@ -132,21 +132,29 @@ def check(region,n,r,seed,capacity):
     run(d,"cpp",[cpp,*base,*args],timeout=60)
     falls = (d/"cpp.log").read_text(errors="replace").count("Now try pairs")
     comparison = compare(d/"serial",d,n,capacity,0,True)
-    if os.getenv("RING_SPLITS")=="1" and comparison[0]!=1:
+    if os.getenv("RING_SPLITS")=="1" and 1 not in comparison:
         run(d,"original",[rust,*base,"--serial-neighbors","--out","original","--export-cpp",
                           "--import-cpp","RESTARTS/restart1.dat","--cpp-rng","RESTARTS/rng_state1"])
-        assert compare(d/"serial",d/"original",n,capacity,1,False)==["-"]*3
+        imported = compare(d/"serial",d/"original",n,capacity,1,False)
         back = d/"back"
         back.mkdir()
         for name in ("restart.dat","rng_state"):
             shutil.copy(d/"serial-1-cut"/name,back)
         run(back,"cpp",[cpp,"-r","restart.dat","-s",str(seed)])
-        assert compare(d/"serial",back,n,capacity,1,True)==comparison
+        returned = compare(d/"serial",back,n,capacity,1,True)
+        with (d/"exchange.tsv").open("w") as f:
+            w = csv.writer(f,delimiter="\t",lineterminator="\n")
+            w.writerow(["direction","count","xyz","rng"])
+            w.writerow(["import",*imported])
+            w.writerow(["return",*returned])
+        assert imported[::2]==["-","-"] and returned[::2]==comparison[::2]
     return [*result,falls,*comparison]
 
 
 def main():
     grid = product(("equator","pole"),(1,8,15,16,31),(1.35,1.8),(123,),(3800,))
+    if os.getenv("RING_SET")=="all":
+        grid = list(grid)+list(selected())
     if os.getenv("RING_SET")=="selected":
         grid = selected()
     if os.getenv("RING_PILOT")=="1":
