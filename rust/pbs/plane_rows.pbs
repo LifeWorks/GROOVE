@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N groove-rows
+#PBS -l select=1:ncpus=32:mem=10gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -R oe
+# Evaluate independent radii using the two object files from the stock build.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp" OMP_DYNAMIC=false OMP_NUM_THREADS=32
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+g++ -dumpversion
+case ${RATE:?} in
+    988|1000000|10000000) echo "Input rate $RATE" ;;
+    *) exit 2 ;;
+esac
+ref="$root/316507.bcm11/reference"
+(cd "$ref/obj/reactions" && sha256sum --check - <<'HASHES'
+4ec60ee454da00cba1f2d000f7ca2216e8ead27da657a867897b17e3360b6ab6  integrator.o
+5d341b2837c589b8232e2937da991669d3e7b71f0d1c0c5afd9ec7ba4826a91f  survival_function.o
+HASHES
+)
+git archive "$rev" rust/pbs/plane_rows.{pbs,cpp} rust/reports/9fp/rate_988.tsv |tar -xf - -C "$run/source"
+cd "$run/source"
+sha256sum rust/pbs/plane_rows.{pbs,cpp} rust/reports/9fp/rate_988.tsv >"$run/manifest.sha256"
+echo "a86d140b8261667bd1ee89ed72402481780befdbba1725419e3413687981bf82  rust/reports/9fp/rate_988.tsv" |sha256sum -c -
+g++ -O2 -ffp-contract=off -std=c++0x -fopenmp -I"$ref/include" $(gsl-config --cflags) \
+    rust/pbs/plane_rows.cpp "$ref/obj/reactions/"{integrator,survival_function}.o $(gsl-config --libs) -o "$run/rows"
+if [[ -n ${PRIOR_JOB:-} ]]; then
+    [[ $PRIOR_JOB =~ ^[0-9]+\.bcm11$ ]]
+    previous="$root/$PRIOR_JOB"
+    grep -Fx "Input rate $RATE" "$previous/job.log"
+    cmp "$run/manifest.sha256" "$previous/manifest.sha256"
+    cp "$previous/progress.tsv" "$run/progress.tsv"
+fi
+cd "$run"
+./rows "$RATE" < source/rust/reports/9fp/rate_988.tsv
+test "$(wc -l <progress.tsv)" -eq 352
+if [[ $RATE == 988 ]]; then cmp source/rust/reports/9fp/rate_988.tsv rows_*.tsv; fi
+sha256sum rows_*.tsv >rows.sha256
+cat rows.sha256
+(cd source && sha256sum --check --quiet ../manifest.sha256)
