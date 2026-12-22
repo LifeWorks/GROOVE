@@ -105,6 +105,10 @@ for name in "${names[@]}"; do
     if [[ $name == 9hk ]]; then paths+=(rust/pbs/point_{inputs,workers}.py); fi
     if [[ $name == 9hl ]]; then paths+=(rust/pbs/domain_{rates,coupled,contact,states}.py); fi
     if [[ $name == 9hn ]]; then paths+=(rust/pbs/domain_{catalytic,coupled,states}.py); fi
+    if [[ $name == 9ho ]]; then
+        if [[ "+$stages+" != *+9hg+* ]]; then paths+=(rust/pbs/point_{inputs,workers}.py rust/reports/9hg/measure.py); fi
+        if [[ "+$stages+" != *+9hm+* ]]; then paths+=(rust/reports/9hm/rates.tsv); fi
+    fi
     if [[ $name == 9hh ]]; then
         if [[ "+$stages+" != *+9hf+* ]]; then paths+=(rust/reports/9hf/{measure.py,rates.tsv,precision.tsv}); fi
         if [[ "+$stages+" != *+9hg+* ]]; then paths+=(rust/reports/9hg/segments.tsv rust/pbs/point_{inputs,workers}.py); fi
