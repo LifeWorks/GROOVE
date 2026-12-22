@@ -5260,3 +5260,25 @@ present, omit `VERIFY=1`. The output appears in
 `tables.tsv` plus every log and available source manifest in `outcomes.tsv`.
 Keep native trajectories, binaries and checkpoint directories on Kodiak
 for analyses that need them.
+
+### Compartment rate edits
+
+[9hf](reports/9hf/README.md) tests the two changes at steps 1 and 3
+for transmission and both at step 1 for binding. Check the stock
+reference in `target/pbs/316507.bcm11` first. Use an available queue
+in `Q` and submit from the repository root.
+
+```bash
+rev=cef77aa34aa4ab20982f94020d8bfd64d5db1add
+for group in transfer pair; do
+  qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=compartment_rates,RATE_SET="$group" rust/pbs/site_switch.pbs
+done
+python3 -B rust/reports/9hf/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hf rust/pbs/archive_checks.pbs
+```
+
+The final two checks verify the archived observations. The fresh pair
+job must still report a failure when it sees the #237 difference in the
+return to C++. Compare `compartment_rates.tsv` from both jobs with
+[rates.tsv](reports/9hf/rates.tsv). The same-side pair test includes an
+existing bond and two different grids of pending encounters.

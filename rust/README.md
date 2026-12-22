@@ -1829,6 +1829,17 @@ See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
 
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate the label, center, total number of bodies and pose.
 
+At a native restart, supply one `-a` file per [rate change](reports/9hf/README.md).
+Keep the original reaction expressions. Set both rates on the
+transmission rule and update the same-side reversible rates as needed.
+A zero association rate discards the pending encounters for that rule.
+An existing bond can still dissociate. Native v46 saves earlier encounter
+rates through successive edits at the same step. After advancing, the
+usual v17 format suffices. When importing a serial file without stage
+metadata, use `--cpp-stage 0` for the original rates if several
+prefixes match. Serial exports retain TX1 at the end of the geometry
+line and store BR1 on the cutoff line.
+
 [Small templates](reports/9fs/README.md) can use a center or an arm for
 transfer. If an exterior entry attempt fails and the entire proposed
 monomer fits inside the sphere, Rust reflects using the closest rotated

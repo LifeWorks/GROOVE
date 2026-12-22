@@ -33,8 +33,11 @@ Keep the stock reference verdicts when an independent diagnostic succeeds.
 Include [9hd](reports/9hd/README.md) for successive changes to pair rates
 during whole-body turnover. Retain #234 as a negative control on
 ambiguous serial writers. Add the six [9he](reports/9he/README.md)
-site permutations. Use #235 fixed inventory scripts and freeze
-the final candidate at 04:00 CST.
+site permutations. Use the inventory scripts fixed for #235. Include
+the [9hf](reports/9hf/README.md) compartment and binding rate changes.
+The TX1 return works after #236. Keep #237 as an exact-coordinate
+failure until the single differing site agrees. Freeze the final
+candidate at 04:00 CST.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged
