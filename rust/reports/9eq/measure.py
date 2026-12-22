@@ -119,7 +119,7 @@ def verify(d,row):
     return gap
 
 
-def measure(root):
+def measure(root,jobs=jobs,revision=revision):
     out = StringIO()
     table = writer(out,delimiter="\t",lineterminator="\n")
     table.writerow(("set case first second stock_min stock_radius reflected_min reflected_radius "
@@ -130,12 +130,15 @@ def measure(root):
         for k,j in enumerate((job,control)):
             base = root/f"{j}.bcm11"
             log = (base/"job.log").read_text().splitlines()
-            assert log[0]=="Testing "+revision and log[-1]=="exit=1"
+            assert log[0]=="Testing "+revision
             assert sha256((base/"cpp").read_bytes()).hexdigest()==binaries[k]
             rows = read_table(base/"surface_cluster.tsv")
             assert len(rows)==(24 if name=="threshold" else 51)
             exact = sum([r[x] for x in ("count","xyz","rng")]==["-"]*3 for r in rows)
-            assert log[-2]==f"AssertionError: {exact}"
+            if exact==len(rows):
+                assert log[-1]=="exit=0"
+            else:
+                assert log[-2:]==[f"AssertionError: {exact}","exit=1"]
             pair.append((base,rows))
         for a,b in zip(pair[0][1],pair[1][1]):
             assert list(a.values())[:15]==list(b.values())[:15]

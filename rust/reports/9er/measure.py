@@ -6,6 +6,7 @@ from itertools import product
 from math import dist, hypot
 from pathlib import Path
 import sys
+from runpy import run_path
 
 jobs = {
     317661:"2bed265a820952981144312d6c0f4ec3ce87f330",
@@ -192,6 +193,12 @@ def collect(root,job):
     return out.getvalue().encode()
 
 
+def rings(root):
+    measure = run_path(str(Path(__file__).resolve().parents[1]/"9eq/measure.py"))["measure"]
+    return measure(root,((317682,317683,"threshold"),(317680,317681,"rings")),jobs[317670])
+
+
 if __name__=="__main__":
+    (Path(sys.argv[2])/"geometry.tsv").write_bytes(rings(Path(sys.argv[1])))
     for j in jobs:
         (Path(sys.argv[2])/f"{j}.tsv").write_bytes(collect(Path(sys.argv[1]),j))
