@@ -27,14 +27,15 @@ for name in "${names[@]}"; do
     if [[ $name != 9cw ]]; then paths+=("rust/reports/$name"); fi
     if [[ $name == 9ec && "+$stages+" != *+9eb+* ]]; then paths+=(rust/reports/9eb/check.py); fi
     if [[ ( $name == 9er || $name == 9ew ) && "+$stages+" != *+9eq+* ]]; then paths+=(rust/reports/9eq); fi
-    if [[ ( $name == 9ev || $name == 9ex ) && "+$stages+" != *+9eu+* && " ${paths[*]} " != *" rust/reports/9eu "* ]]; then
+    if [[ ( $name == 9ev || $name == 9ex || $name == 9ey ) && "+$stages+" != *+9eu+* && " ${paths[*]} " != *" rust/reports/9eu "* ]]; then
         paths+=(rust/reports/9eu)
     fi
-    if [[ $name == 9et || $name == 9eu || $name == 9ev || $name == 9ex ]]; then
+    if [[ $name == 9et || $name == 9eu || $name == 9ev || $name == 9ex || $name == 9ey ]]; then
         if [[ "+$stages+" != *+9er+* && "+$stages+" != *+9es+* && " ${paths[*]} " != *" rust/reports/9er "* ]]; then
             paths+=(rust/reports/9er)
         fi
     fi
+    if [[ $name == 9ey && "+$stages+" != *+9ex+* ]]; then paths+=(rust/reports/9ex); fi
     if [[ $name == 9es ]]; then
         for source in 9bm 9el 9em 9en 9eo 9ep 9er; do
             if [[ "+$stages+" != *+"$source"+* ]]; then paths+=("rust/reports/$source"); fi
