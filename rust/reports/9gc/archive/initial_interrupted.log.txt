@@ -1,0 +1,12 @@
+Review 6d9f3b19da1b787575954bc57e8a5b7456957a6d
+n048
+Python 3.9.25
+41 interruptions {'247': 36, '246': 5} 116 files, 100 distinct contents
+41 same-command replacements, 313 PBS solver attempts in all
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+OK
+41 same-command replacements, 313 PBS solver attempts in all
+exit=0

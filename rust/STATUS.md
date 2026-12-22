@@ -20,7 +20,7 @@
 
 <!-- 9gc-begin -->
 
-12-22 04:36 CST，已登记 265 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
+12-22 04:40 CST，已登记 265 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
 
 - `exit=0` 319298 domain_scale、318970 neighbors、318971 package、318972 state_competition、318973 candidates、318974 rayon、318975 sphere_add。
 - `exit=0` 318976 space、319246 domain_coupled_resume_sphere、318978 domain_physics、318979 state_binding、318980 body_dual_distinct、319256 domain_coupled_resume_flat、318982 domain_fiber。
@@ -55,7 +55,7 @@
 - `exit=0` 319192 point_workers_population_sphere、319193 site_switch_surface_capacity_single_small、319194 site_switch_compartment_switch_overlap_reverse_3、319195 body_sites_dual_rotate、319196 site_switch_surface_capacity_turnover、319197 catalytic_point、319199 site_switch_state_release_early1_3。
 - `exit=0` 319200 body_sites_anchor_rotate、319201 site_switch_surface_capacity_single_turnover、319202 catalytic_trailing、319204 catalytic_leading、319205 site_switch_assembly_observables_early1_3_0、319206 compartment_rates_transfer、319207 domain_catalytic_box。
 - `exit=0` 319208 site_switch_surface_capacity_placement、319209 site_switch_assembly_observables_early1_3_1、319210 site_switch_surface_capacity_single_placement、319211 compartment_rates_pair、319212 domain_catalytic_sphere、319213 site_switch_rigid_sequence_distinct、319214 plane_replay。
-- `exit=0` 319215 point_workers_rigid_rates_turnover、319216 point_workers_rigid_rates_catalytic_point、319217 site_switch_rigid_sequence_shared、319218 sphere_population_distinct、319219 point_workers_rigid_rates_pair、319220 point_workers_rigid_rates_catalytic_trailing、319221 site_switch_rigid_sequence_overlap。
+- `exit=0` 319215 point_workers_rigid_rates_turnover、319216 point_workers_rigid_rates_catalytic_point、319302 site_switch_rigid_sequence_shared、319218 sphere_population_distinct、319219 point_workers_rigid_rates_pair、319220 point_workers_rigid_rates_catalytic_trailing、319221 site_switch_rigid_sequence_overlap。
 - `exit=0` 319222 sphere_population_plain、319223 point_workers_rigid_rates_transfer、319224 point_workers_rigid_rates_catalytic_leading、319225 site_switch_wide_population_distinct、319226 unary_box、319227 domain_removal_rates_box、319228 domain_removal_rates_sphere。
 - `exit=0` 319242 downstream、319243 gui_parallel_population、319244 gui_parallel_dynamic、319245 history_compare_join、319251 gui_parallel_mixed、319255 domain_pair_states、319259 contact_edits_mpi。
 - `exit=0` 319263 gui_parallel_coupled。

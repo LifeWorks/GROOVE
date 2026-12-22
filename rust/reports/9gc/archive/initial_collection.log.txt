@@ -1,0 +1,29 @@
+Driver 6d9f3b19da1b787575954bc57e8a5b7456957a6d
+Stage 9gc
+n048
+Python 3.9.25
+Testing a83097922c79c07b24170c99dc6419d4c9f94691
+suite 177 exact files
+suite 23 rows, same as 9cr True
+secondary 377 exact files
+secondary 68 rows, same as 9cr True
+rayon 75 rows, same as 9cr False
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+36 MPI launches with distinct assigned cores within each launch
+Review table concurrent concurrent.tsv
+Review table competition competition.tsv
+Review table crossing crossing.tsv
+Common tables 62 byte-identical 59
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/319300.bcm11/source/rust/reports/9ga/detail.py", line 114, in <module>
+    capture(*[Path(k).resolve() for k in sys.argv[1:]])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/319300.bcm11/source/rust/reports/9ga/detail.py", line 83, in capture
+    lines = rawlog.read_text(errors='replace').splitlines()
+  File "/usr/lib64/python3.9/pathlib.py", line 1194, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib64/python3.9/pathlib.py", line 1180, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/usr/lib64/python3.9/pathlib.py", line 1038, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/319217.bcm11/job.log'
+exit=1

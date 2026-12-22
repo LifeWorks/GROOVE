@@ -1,2 +1,4 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
 319239	interrupted	F	maggard	0	00:10:00	00:00:05	1	Tue Dec 22 04:13:10 2026	Tue Dec 22 04:13:20 2026
+319300	initial_collection	F	capybara	1	00:30:00	00:00:05	1	Tue Dec 22 04:36:47 2026	Tue Dec 22 04:36:55 2026
+319301	initial_interrupted	F	capybara	0	00:10:00	00:00:01	1	Tue Dec 22 04:36:51 2026	Tue Dec 22 04:36:56 2026

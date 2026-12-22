@@ -1,2 +1,4 @@
 job	test	queue	script	variables
 319239	interrupted	maggard	rust/pbs/interrupted.pbs	REVISION=f9ed2fdf8a98fd668d04ed55740d8296e8174fa4
+319300	initial_collection	capybara	rust/pbs/overnight.pbs	DRIVER=6d9f3b19da1b787575954bc57e8a5b7456957a6d,STAGE=9gc,DETAIL=1
+319301	initial_interrupted	capybara	rust/pbs/interrupted.pbs	REVISION=6d9f3b19da1b787575954bc57e8a5b7456957a6d,VERIFY=1

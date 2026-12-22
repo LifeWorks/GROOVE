@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+319217	site_switch_rigid_sequence_shared	maggard	rust/pbs/site_switch.pbs	REVISION=a83097922c79c07b24170c99dc6419d4c9f94691,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=rigid_sequence,RIGID_LABELS=shared

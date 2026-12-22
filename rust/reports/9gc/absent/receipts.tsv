@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+319217	site_switch_rigid_sequence_shared	F	maggard	0	00:30:00	00:00:04	2	Tue Dec 22 04:06:57 2026	Tue Dec 22 04:07:10 2026

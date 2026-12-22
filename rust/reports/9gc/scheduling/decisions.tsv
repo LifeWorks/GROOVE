@@ -1224,11 +1224,11 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 319216	point_workers_rigid_rates_catalytic_point	maggard	1	capybara	4	414	512	0	32	resource-match
 319216	point_workers_rigid_rates_catalytic_point	maggard	1	craven	2	206	256	0	30	resource-match
 319216	point_workers_rigid_rates_catalytic_point	maggard	1	kevlishvili	0	0	192	0	24	insufficient
-319217	site_switch_rigid_sequence_shared	maggard	1	zeke	1	192	192	0	0	prior-start-failures
-319217	site_switch_rigid_sequence_shared	maggard	1	maggard	4	632	768	0	36	resource-match
-319217	site_switch_rigid_sequence_shared	maggard	1	capybara	4	414	512	0	32	resource-match
-319217	site_switch_rigid_sequence_shared	maggard	1	craven	2	206	256	0	30	resource-match
-319217	site_switch_rigid_sequence_shared	maggard	1	kevlishvili	0	0	192	0	24	insufficient
+319302	site_switch_rigid_sequence_shared	capybara	1	capybara	4	512	512	0	0	resource-match
+319302	site_switch_rigid_sequence_shared	capybara	1	zeke	1	192	192	0	0	prior-start-failures
+319302	site_switch_rigid_sequence_shared	capybara	1	maggard	4	674	768	0	3	resource-match
+319302	site_switch_rigid_sequence_shared	capybara	1	craven	3	320	384	0	1	resource-match
+319302	site_switch_rigid_sequence_shared	capybara	1	kevlishvili	0	0	192	0	24	insufficient
 319218	sphere_population_distinct	maggard	1	zeke	1	192	192	0	0	prior-start-failures
 319218	sphere_population_distinct	maggard	1	maggard	4	628	768	0	37	resource-match
 319218	sphere_population_distinct	maggard	1	craven	2	206	256	0	29	resource-match
