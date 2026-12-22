@@ -35,12 +35,16 @@ during whole-body turnover. Retain #234 as a negative control on
 ambiguous serial writers. Add the six [9he](reports/9he/README.md)
 site permutations. Use the inventory scripts fixed for #235. Include
 the [9hf](reports/9hf/README.md) compartment and binding rate changes.
-The TX1 return works after #236. Keep #237 as an exact-coordinate
-failure until the single differing site agrees. Include the [9hg
+The TX1 return works after #236. Keep #237 on its original
+versions. [9hh](reports/9hh/README.md) restores the release displacement
+on 3bb953a and verifies all 1,272 return frames. Repeat the adjusted
+pair and worker controls on the final candidate. Include the [9hg
 worker checks](reports/9hg/README.md) on both rate changes. The
 [second round](reports/9gb/queue.tsv) started on e3ef775 at 01:30 CST.
 Verify the 31 additional controls against the [earlier jobs](reports/9ga/controls/extended.tsv).
-Freeze the final candidate at 04:00 CST.
+Use the driver corrected for #238. Include the [1–64 worker sweep](reports/9gb/threads/results.tsv)
+on the pinned solver. Verify replacements of free state, source and sink
+rates on active rigid models. Freeze the final candidate at 04:00 CST.
 
 [9cv](reports/9cv/README.md) reruns the P7–P11 point controls together
 with the P0–P6 regressions on 13921dc. It checks exchange timing and 92 packaged

@@ -4,23 +4,27 @@
 
 [Kodiak 停机交接和恢复](MAINTENANCE_RECOVERY.md)。芝加哥时间 12 月 22 日 07:00 开始收尾，08:00 前备份并暂停。
 
+## 9hi 刚体单向反应变速
+
+`7ef279391dba573ef816f92ea9ff35ae4951970f` 为刚体状态切换、整分子创建和移除增加 `rate` 替换。318850、318851 在 PBS 上验证，结果目录为 `target/pbs/<作业号>.bcm11`。下一步验证多条变速与种群变化组合，保留原有双向比较。
+
+## 9hh 隔室解离位移
+
+- 求解器 `3bb953ac281d9c388709046b3db796500ab0fd4e` 修复 [#237](https://github.com/LifeWorks/GROOVE/issues/237)。318838 串行 729 项，318839 功能 629 项，范围重叠。保留 318574 和 318706 在旧求解器上的失败。
+- 318836 同侧成键及 318840 穿越的 [168 条历史](reports/9hh/README.md) 经 318842 复算，1,272 帧返回坐标完全一致。4 条历史发生 7 次解离，36 份未舍入位姿的最大绝对坐标差从约 3.85 × 10⁻⁹ nm 降至 4.80 × 10⁻¹⁴ nm。
+- 318843、318846 使用 240f6cd 的对照，648 个运行段通过。318852 在 28d8c7d 从原始目录重跑并核验通过。[复验](TESTING.md#compartment-release-displacement)。
+
 ## 9gb 维护前第二轮同版回归
 
 芝加哥时间 12 月 22 日 01:30 启动，固定 `e3ef77584b45738c9e1bd97c50298064e72bfbf0`，最后修改求解器的是 `cef77aa34aa4ab20982f94020d8bfd64d5db1add`。从 318587 开始，按[本轮清单](reports/9gb/queue.tsv)在 `target/pbs/<作业号>.bcm11` 查日志和输出。沿用 9ga 的回归范围，分拆膜接触，使用 9hb 归档平面对照，另外核对 9ha–9hg。完整运行参数、依赖和实际队列见清单。保留 #208、#222 和 #237 的原始判定。04:00 CST 再冻结最终候选版。
 
+[P3、P4 补充](reports/9gb/threads/queue.tsv) 用 318623 的串行及 Rayon 版本，318847 构建、318848 以 64 核执行、318849 复核。两组 1 至 64 线程的 14 个跨配置重启通过。另见[结果](reports/9gb/threads/results.tsv)和[复现](TESTING.md#pinned-thread-sweep)。[新增 31 张表](reports/9ga/controls/extended.tsv)与各自专项记录一致。318702 在提取输入函数后漏传方向，单列 [#238](https://github.com/LifeWorks/GROOVE/issues/238)。保持求解器不变，改用 0daffad 驱动，318808、318811 和 318814 分别复核穿越和两组并行输入。
+
 <!-- 9gb-begin -->
 
-12-22 01:38 CST，已登记 242 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
+12-22 01:51 CST，已登记 242 个作业。已取得的 PBS 退出码优先，其余暂按日志末行列出。验收另核对输出表。
 
-- `有日志` 318642 domain_coupled_contact、318644 domain_coupled_resume1、318648 domain_coupled_pop1、318650 domain_fibers、318659 domain_coupled_resume2、318661 domain_coupled_pop2、318671 domain_coupled_pop3。
-- `有日志` 318678 domain_coupled_resume_sphere、318686 domain_coupled_resume_flat、318689 domain_output_sparse、318697 domain_rules_sphere_both、318703 domain_output_rotation、318705 domain_rules_plane_flat、318708 point_workers_rigid_transfer。
-- `有日志` 318713 domain_states、318715 point_workers_rigid_rates_pair、318716 domain_output_sphere、318718 domain_coupled_resume_axial_bulk、318729 domain_rules_rotate_one、318742 point_workers_plane、318749 point_workers_axial。
-- `有日志` 318758 point_workers_sphere、318762 site_switch_surface_contacts_group、318767 point_workers_offset、318768 site_switch_surface_contacts_both、318773 site_switch_surface_contacts_g2、318777 point_workers_rigid_release、318778 site_switch_surface_contacts_g3。
-- `有日志` 318783 site_switch_surface_contacts_g4、318788 point_workers_rigid_edits、318789 site_switch_surface_prefix、318794 site_switch_rigid_sequence_distinct、318796 site_switch_rigid_sequence_shared、318798 site_switch_rigid_sequence_overlap、318799 site_switch_surface_cycles_threshold。
-- `有日志` 318800 site_switch_wide_population_distinct、318801 site_switch_surface_timeline、318802 site_switch_wide_population_shared、318803 site_switch_surface_timeline_surface、318804 site_switch_wide_population_overlap、318805 site_switch_surface_timeline_center、318806 site_switch_wide_population_all。
-- `有日志` 318807 site_switch_surface_timeline_both、318808 compartment_rates_transfer_retry、318809 site_switch_wide_population_ordinary、318811 point_workers_rigid_rates_pair_driver、318812 site_switch_surface_rates、318814 point_workers_rigid_rates_transfer_driver、318815 site_switch_surface_rates_reference。
-- `有日志` 318819 site_switch_surface_capacity_placement、318820 domain_pair_states、318821 site_switch_surface_capacity_single_placement、318822 history_compare_join、318824 gui_parallel_mixed、318825 contact_edits_mpi、318826 gui_parallel_dynamic。
-- `有日志` 318827 gui_parallel_contacts、318828 gui_parallel_coupled、318829 gui_parallel_counts、318832 gui_parallel_models、318833 gui_parallel_population。
+- `有日志` 318824 gui_parallel_mixed、318825 contact_edits_mpi。
 - `exit=0` 318587 domain_scale、318588 domain_physics、318589 crowded_plane、318590 serial_ci、318591 point_observables、318592 serial_offline、318593 functional。
 - `exit=0` 318594 plane_replay、318595 legacy_peer、318596 dense_plane、318597 sphere_population_distinct、318598 package、318599 state_population、318600 thread_package。
 - `exit=0` 318601 sphere_population_plain、318602 neighbors、318603 state_control、318604 sphere_population_shared、318605 candidates、318606 fiber_lines、318607 macro_rates。
@@ -28,26 +32,34 @@
 - `exit=0` 318615 switch_observables、318616 body_bulk_distinct、318617 sphere_population_birth、318618 secondary、318619 physics_controls、318620 body_anchor_distinct、318621 explicit_cluster。
 - `exit=0` 318622 dual_reverse_distinct、318623 rayon、318624 domain_rules、318625 body_dual_shared、318626 dual_reverse_shared、318627 state_release、318628 mixed_placement。
 - `exit=0` 318629 body_bulk_shared、318630 dual_reverse_plain、318631 transfer、318632 domain_coupled、318633 body_anchor_shared、318634 dual_middle_distinct、318635 domain_fiber。
-- `exit=0` 318636 body_add、318637 domain_competition、318638 dual_middle_shared、318639 body_dual_plain、318640 domain_coupled_sphere3、318641 state_competition、318643 body_bulk_plain。
-- `exit=0` 318645 sphere_add、318646 dual_middle_plain、318647 body_anchor_plain、318649 state_binding、318651 dual_after_distinct、318652 fiber_modes、318653 domain_output。
-- `exit=0` 318654 dynamic_add、318655 dual_after_shared、318656 domain_rotation、318657 domains、318658 concurrent、318660 dual_after_plain、318662 contests。
-- `exit=0` 318663 turnover_rates_box_none、318664 competition、318665 domain_output_events、318667 shards、318668 domain_sphere、318669 crossing、318670 turnover_rates_sphere_all。
-- `exit=0` 318672 edits、318673 domain_output_snapshots、318674 turnover_rates_sphere_none、318675 domain_output_combined、318676 domain_lateral、318677 turnover_rates_box_all、318679 domain_rules_rotate_both。
-- `exit=0` 318680 domain_coupled_sphere1、318681 body_sites_bulk_reverse、318682 domain_contact、318683 gui_reactions_forms、318684 body_sites_dual_reverse、318685 continuation、318687 domain_output_axial。
-- `exit=0` 318688 body_sites_anchor_reverse、318690 mixed_observations_exchange、318691 consumers、318692 contact_edits_serial、318693 body_sites_bulk_rotate、318695 site_switch_wide_population_control、318694 domain_contact_dynamic。
-- `exit=0` 318696 body_sites_dual_rotate、318698 body_sites_anchor_rotate、318699 domain_coupled_resume_combined、318700 legacy_xyz_forms、318701 domain_output_axial_bulk、318704 site_switch_conditional_edits、318707 legacy_xyz_mixed。
-- `exit=0` 318709 domain_coupled_resume_axial、318710 point_workers_rigid_rates_turnover、318711 domain_rules_plane_combined、318712 site_switch_rigid_rates、318714 site_switch_point_add_combined、318719 point_workers_rigid_transit、318720 surface_workers。
-- `exit=0` 318721 contact_states_forms、318722 point_workers_rigid_rates_transfer、318723 site_switch_point_add_axial、318724 anchor_replay_reference、318725 domain_output_flat、318726 site_switch_conditional_join、318727 site_switch_wide_add。
-- `exit=0` 318728 site_switch_point_add_axial_bulk、318730 surface_workers_frames、318731 contact_observables、318732 site_switch_point_add_bulk_axial、318733 domain_rules_sphere_one、318734 site_switch_join_history、318735 site_switch_compartment_switch_distinct_pair_2。
-- `exit=0` 318736 site_switch_compartment_states_middle、318737 population_observations、318738 site_switch_rigid_sequence、318739 site_switch_assembly_observables_early0_3_1、318740 site_switch_compartment_states_last、318741 site_switch_wide_sphere_add、318743 site_switch_compartment_switch_shared_reverse_3。
-- `exit=0` 318744 site_switch_compartment_states_only、318745 site_switch_surface_sequence、318746 dynamic_observations、318747 site_switch_compartment_switch_overlap_pair_1、318748 site_switch_compartment_switch_middle、318750 site_switch_wide_rates、318752 site_switch_state_release_early1_1。
-- `exit=0` 318753 site_switch_compartment_switch_last、318754 site_switch_surface_exchange、318755 dynamic_observations_coupled、318756 site_switch_compartment_switch_only、318757 site_switch_assembly_observables_early1_1_0、318759 site_switch_wide_states、318760 site_switch_compartment_switch_distinct_reverse_4。
-- `exit=0` 318761 site_switch_compartment_switch_after_switch、318763 site_switch_compartment_transit、318764 mixed_observations、318765 site_switch_compartment_switch_switch_first、318766 site_switch_compartment_switch_shared_pair_1、318769 site_switch_wide_population、318770 site_switch_assembly_observables_early1_1_1。
-- `exit=0` 318771 site_switch_compartment_switch_switch_after_transfer、318772 site_switch_compartment_states、318774 site_switch_compartment_switch_overlap_reverse_3、318775 site_switch_state_release_early0_1、318776 site_switch_compartment_switch_switch_middle、318779 site_switch_state_release_early1_3、318781 site_switch_assembly_observables_early0_1_0。
-- `exit=0` 318784 site_switch_compartment_switch_control、318785 site_switch_compartment_switch_switch_pair、318786 site_switch_assembly_observables_early1_3_0、318787 site_switch_assembly_observables_early0_1_1、318790 site_switch_compartment_switch_switch_reverse、318791 site_switch_assembly_observables_early1_3_1、318792 site_switch_surface_prefix_reference。
-- `exit=0` 318793 site_switch_assembly_observables_early0_3_0、318797 site_switch_surface_cluster_reference、318810 site_switch_surface_capacity_small、318813 site_switch_surface_capacity_single_small、318816 site_switch_surface_capacity_turnover、318817 site_switch_surface_capacity_single_turnover、318818 downstream。
-- `exit=0` 318823 gui_exchange_forms。
-- `exit=1` 318666 domain_planes、318702 compartment_rates_transfer、318706 compartment_rates_pair、318782 site_switch_compartment_switch_distinct_pair_2_stock、318795 site_switch_surface_cluster_plain。
+- `exit=0` 318636 body_add、318637 domain_competition、318638 dual_middle_shared、318639 body_dual_plain、318640 domain_coupled_sphere3、318641 state_competition、318642 domain_coupled_contact。
+- `exit=0` 318643 body_bulk_plain、318644 domain_coupled_resume1、318645 sphere_add、318646 dual_middle_plain、318647 body_anchor_plain、318648 domain_coupled_pop1、318649 state_binding。
+- `exit=0` 318650 domain_fibers、318651 dual_after_distinct、318652 fiber_modes、318653 domain_output、318654 dynamic_add、318655 dual_after_shared、318656 domain_rotation。
+- `exit=0` 318657 domains、318658 concurrent、318659 domain_coupled_resume2、318660 dual_after_plain、318661 domain_coupled_pop2、318662 contests、318663 turnover_rates_box_none。
+- `exit=0` 318664 competition、318665 domain_output_events、318667 shards、318668 domain_sphere、318669 crossing、318670 turnover_rates_sphere_all、318671 domain_coupled_pop3。
+- `exit=0` 318672 edits、318673 domain_output_snapshots、318674 turnover_rates_sphere_none、318675 domain_output_combined、318676 domain_lateral、318677 turnover_rates_box_all、318678 domain_coupled_resume_sphere。
+- `exit=0` 318679 domain_rules_rotate_both、318680 domain_coupled_sphere1、318681 body_sites_bulk_reverse、318682 domain_contact、318683 gui_reactions_forms、318684 body_sites_dual_reverse、318685 continuation。
+- `exit=0` 318686 domain_coupled_resume_flat、318687 domain_output_axial、318688 body_sites_anchor_reverse、318689 domain_output_sparse、318690 mixed_observations_exchange、318691 consumers、318692 contact_edits_serial。
+- `exit=0` 318693 body_sites_bulk_rotate、318695 site_switch_wide_population_control、318694 domain_contact_dynamic、318696 body_sites_dual_rotate、318697 domain_rules_sphere_both、318698 body_sites_anchor_rotate、318699 domain_coupled_resume_combined。
+- `exit=0` 318700 legacy_xyz_forms、318701 domain_output_axial_bulk、318703 domain_output_rotation、318704 site_switch_conditional_edits、318705 domain_rules_plane_flat、318707 legacy_xyz_mixed、318708 point_workers_rigid_transfer。
+- `exit=0` 318709 domain_coupled_resume_axial、318710 point_workers_rigid_rates_turnover、318711 domain_rules_plane_combined、318712 site_switch_rigid_rates、318713 domain_states、318714 site_switch_point_add_combined、318715 point_workers_rigid_rates_pair。
+- `exit=0` 318716 domain_output_sphere、318718 domain_coupled_resume_axial_bulk、318719 point_workers_rigid_transit、318720 surface_workers、318721 contact_states_forms、318722 point_workers_rigid_rates_transfer、318723 site_switch_point_add_axial。
+- `exit=0` 318724 anchor_replay_reference、318725 domain_output_flat、318726 site_switch_conditional_join、318727 site_switch_wide_add、318728 site_switch_point_add_axial_bulk、318729 domain_rules_rotate_one、318730 surface_workers_frames。
+- `exit=0` 318731 contact_observables、318732 site_switch_point_add_bulk_axial、318733 domain_rules_sphere_one、318734 site_switch_join_history、318735 site_switch_compartment_switch_distinct_pair_2、318736 site_switch_compartment_states_middle、318737 population_observations。
+- `exit=0` 318738 site_switch_rigid_sequence、318739 site_switch_assembly_observables_early0_3_1、318740 site_switch_compartment_states_last、318741 site_switch_wide_sphere_add、318742 point_workers_plane、318743 site_switch_compartment_switch_shared_reverse_3、318744 site_switch_compartment_states_only。
+- `exit=0` 318745 site_switch_surface_sequence、318746 dynamic_observations、318747 site_switch_compartment_switch_overlap_pair_1、318748 site_switch_compartment_switch_middle、318749 point_workers_axial、318750 site_switch_wide_rates、318752 site_switch_state_release_early1_1。
+- `exit=0` 318753 site_switch_compartment_switch_last、318754 site_switch_surface_exchange、318755 dynamic_observations_coupled、318756 site_switch_compartment_switch_only、318757 site_switch_assembly_observables_early1_1_0、318758 point_workers_sphere、318759 site_switch_wide_states。
+- `exit=0` 318760 site_switch_compartment_switch_distinct_reverse_4、318761 site_switch_compartment_switch_after_switch、318763 site_switch_compartment_transit、318764 mixed_observations、318765 site_switch_compartment_switch_switch_first、318766 site_switch_compartment_switch_shared_pair_1、318767 point_workers_offset。
+- `exit=0` 318769 site_switch_wide_population、318770 site_switch_assembly_observables_early1_1_1、318771 site_switch_compartment_switch_switch_after_transfer、318772 site_switch_compartment_states、318773 site_switch_surface_contacts_g2、318774 site_switch_compartment_switch_overlap_reverse_3、318775 site_switch_state_release_early0_1。
+- `exit=0` 318776 site_switch_compartment_switch_switch_middle、318777 point_workers_rigid_release、318778 site_switch_surface_contacts_g3、318779 site_switch_state_release_early1_3、318781 site_switch_assembly_observables_early0_1_0、318784 site_switch_compartment_switch_control、318785 site_switch_compartment_switch_switch_pair。
+- `exit=0` 318786 site_switch_assembly_observables_early1_3_0、318787 site_switch_assembly_observables_early0_1_1、318788 point_workers_rigid_edits、318790 site_switch_compartment_switch_switch_reverse、318791 site_switch_assembly_observables_early1_3_1、318792 site_switch_surface_prefix_reference、318793 site_switch_assembly_observables_early0_3_0。
+- `exit=0` 318794 site_switch_rigid_sequence_distinct、318796 site_switch_rigid_sequence_shared、318797 site_switch_surface_cluster_reference、318798 site_switch_rigid_sequence_overlap、318800 site_switch_wide_population_distinct、318802 site_switch_wide_population_shared、318804 site_switch_wide_population_overlap。
+- `exit=0` 318806 site_switch_wide_population_all、318807 site_switch_surface_timeline_both、318808 compartment_rates_transfer_retry、318809 site_switch_wide_population_ordinary、318810 site_switch_surface_capacity_small、318811 point_workers_rigid_rates_pair_driver、318813 site_switch_surface_capacity_single_small。
+- `exit=0` 318814 point_workers_rigid_rates_transfer_driver、318815 site_switch_surface_rates_reference、318816 site_switch_surface_capacity_turnover、318817 site_switch_surface_capacity_single_turnover、318818 downstream、318819 site_switch_surface_capacity_placement、318820 domain_pair_states。
+- `exit=0` 318821 site_switch_surface_capacity_single_placement、318822 history_compare_join、318823 gui_exchange_forms、318826 gui_parallel_dynamic、318827 gui_parallel_contacts、318828 gui_parallel_coupled、318829 gui_parallel_counts。
+- `exit=0` 318832 gui_parallel_models、318833 gui_parallel_population。
+- `exit=1` 318666 domain_planes、318702 compartment_rates_transfer、318706 compartment_rates_pair、318762 site_switch_surface_contacts_group、318768 site_switch_surface_contacts_both、318782 site_switch_compartment_switch_distinct_pair_2_stock、318783 site_switch_surface_contacts_g4。
+- `exit=1` 318789 site_switch_surface_prefix、318795 site_switch_surface_cluster_plain、318799 site_switch_surface_cycles_threshold、318801 site_switch_surface_timeline、318803 site_switch_surface_timeline_surface、318805 site_switch_surface_timeline_center、318812 site_switch_surface_rates。
 
 <!-- 9gb-end -->
 
@@ -154,7 +166,7 @@
 
 <!-- 9ga-end -->
 
-当前开发阶段为 **9gb**，见[第二轮回归](#9gb-维护前第二轮同版回归)、[并行变速](#9hg-刚体变速的并行续跑)、[隔室变速](#9hf-隔室穿越与同侧成键变速)、[位点顺序](#9he-整分子位点排序和输入清单)、[种群变速](#9hd-刚体增减期间多次变速)、[双来源声明顺序](#9hc-双来源声明顺序)、[平面重放](#9hb-归档平面重放)、[球内刚体增减](#9ha-球内刚体增减)、[刚体来源及锚点](#9fz-恢复点)、[纯平面串行验证](#9fp-纯平面串行验证)、[阶段清单](PLAN.md#issue-101-work-list)。最近一次同版回归见 [9ga](reports/9ga/README.md)。
+当前开发阶段为 **9hi**，见[单向变速](#9hi-刚体单向反应变速)、[隔室解离位移](#9hh-隔室解离位移)、[第二轮回归](#9gb-维护前第二轮同版回归)、[并行变速](#9hg-刚体变速的并行续跑)、[隔室变速](#9hf-隔室穿越与同侧成键变速)、[位点顺序](#9he-整分子位点排序和输入清单)、[种群变速](#9hd-刚体增减期间多次变速)、[双来源声明顺序](#9hc-双来源声明顺序)、[平面重放](#9hb-归档平面重放)、[球内刚体增减](#9ha-球内刚体增减)、[刚体来源及锚点](#9fz-恢复点)、[纯平面串行验证](#9fp-纯平面串行验证)、[阶段清单](PLAN.md#issue-101-work-list)。最近一次同版回归见 [9ga](reports/9ga/README.md)。
 
 ## 9cv 后的恢复点索引
 

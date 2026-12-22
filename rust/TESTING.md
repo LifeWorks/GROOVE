@@ -5301,3 +5301,47 @@ qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hg rust/pbs/archive_che
 The local check uses only committed files. The final PBS check also
 reads the original directories of 318582–318584. Each fresh job
 produces its own `rate_workers.tsv` under `target/pbs/<job>.bcm11`.
+
+### Compartment release displacement
+
+[9hh](reports/9hh/README.md) keeps both original #237 observations and
+uses the same grids on the corrected solver. Run from the root on Kodiak,
+with `Q` set to an available queue and the original 316507 reference.
+
+```bash
+rev=3bb953ac281d9c388709046b3db796500ab0fd4e
+driver=240f6cda89b0fd17910909af3ffd212ccee5b201
+for group in pair transfer; do
+  qsub -q "$Q" -v REVISION="$rev",REFERENCE_JOB=316507.bcm11,SUITE=compartment_rates,RATE_SET="$group" rust/pbs/site_switch.pbs
+  qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",POINT_SET=rigid_rates_"$group" rust/pbs/point_workers.pbs
+done
+python3 -B rust/reports/9hh/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9hh rust/pbs/archive_checks.pbs
+```
+
+The last job replays the unrounded poses with the original binaries of
+318574 and 318836. It also reads 318572, 318840, 318843 and 318846.
+The local checker needs only the repository.
+
+### Pinned thread sweep
+
+The [second round](reports/9gb/threads/queue.tsv) used the following
+three supplemental jobs. The inputs for `threads.pbs` must both have
+finished with exit 0. Use the same rule for `thread_results.pbs`.
+Allow a single node with 64 available CPU slots for the middle job.
+Refresh the queue choice at each stage.
+
+```bash
+rev=e3ef77584b45738c9e1bd97c50298064e72bfbf0
+driver=eb067d1dc9a1a907defcfb8aa734fce2eec0c977
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver" rust/pbs/thread_build.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",RAYON_JOB=318623.bcm11,BUILD_JOB=318847.bcm11,MAX_THREADS=64 rust/pbs/threads.pbs
+qsub -q "$Q" -v REVISION="$rev",DRIVER="$driver",THREAD_JOB=318848.bcm11,MAX_THREADS=64 rust/pbs/thread_results.pbs
+python3 -B rust/reports/8c938223ce1d/check_threads.py rust/reports/9gb/threads 64
+```
+
+For fresh dependencies replace the job IDs with those just returned by
+PBS. Keep `REVISION` equal to the solver used for `rayon.pbs`. The
+[saved timings](reports/9gb/threads/timings.tsv) contain all five timed
+blocks of both kernels and the [restart checks](reports/9gb/threads/restarts.tsv)
+cover growth and free diffusion in a box.

@@ -1,0 +1,30 @@
+Testing e3ef77584b45738c9e1bd97c50298064e72bfbf0
+Driver eb067d1dc9a1a907defcfb8aa734fce2eec0c977
+Input 318848.bcm11
+serial.rsdat: OK
+serial.pairs: OK
+1.rsdat: OK
+1.pairs: OK
+2.rsdat: OK
+2.pairs: OK
+4.rsdat: OK
+4.pairs: OK
+8.rsdat: OK
+8.pairs: OK
+16.rsdat: OK
+16.pairs: OK
+32.rsdat: OK
+32.pairs: OK
+64.rsdat: OK
+64.pairs: OK
+Verified 1 through 64 workers in /data/fengs/workspace/BioJazz/GROOVE/target/pbs/318849.bcm11/threads64
+mode	peak_kib	motion_s	motion_speedup	motion_efficiency	search_s	search_speedup	search_efficiency
+serial	26312	0.099042	1.0	1.0	0.222626	1.0	1.0
+1	31472	0.11936	0.82978	0.82978	0.269804	0.825139	0.825139
+2	30472	0.103475	0.957163	0.478581	0.183657	1.21218	0.60609
+4	28672	0.09659	1.025387	0.256347	0.113776	1.956696	0.489174
+8	25644	0.092786	1.067424	0.133428	0.072683	3.062961	0.38287
+16	25704	0.092419	1.071672	0.06698	0.050127	4.441269	0.277579
+32	25564	0.093275	1.061829	0.033182	0.044292	5.026322	0.157073
+64	26100	0.099019	1.00024	0.015629	0.042603	5.225549	0.081649
+exit=0

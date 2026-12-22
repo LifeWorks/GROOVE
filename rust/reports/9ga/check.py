@@ -179,14 +179,60 @@ def extensions(folder):
     assert len(controls) == len({r['test'] for r in controls}) == 31
     tables = {(r['test'], r['file']): r for r in read(folder/'tables.tsv')}
     outcomes = {r['test']: r for r in read(folder/'outcomes.tsv')}
+    # The first serial transfer grid on e3ef775 stopped after the
+    # header. Preserve it and identify the replacement driver explicitly.
+    transfer = 'compartment_rates_transfer'
+    if folder.name == '9gb':
+        assert outcomes[transfer]['job'] == '318702' and outcomes[transfer]['scheduler'] == '1'
+        assert tables[transfer, 'compartment_rates.tsv']['lines'] == '1'
+        assert len(outcomes) == 242
+        drivers = {r['test']: r['job'] for r in read(folder/'queue.tsv')
+                   if 'DRIVER=0daffad8d4c5d1776691db1b5de88f449d7092af' in r['variables']}
+        assert drivers == {transfer+'_retry': '318808',
+                           'point_workers_rigid_rates_pair_driver': '318811',
+                           'point_workers_rigid_rates_transfer_driver': '318814'}
+        for name in drivers:
+            assert outcomes[name]['scheduler'] == '0'
+            if name.endswith('_driver'):
+                original = name.removesuffix('_driver')
+                assert tables[name, 'rate_workers.tsv']['sha256'] == tables[original, 'rate_workers.tsv']['sha256']
     for previous in controls:
         test = previous['test']
+        if folder.name == '9gb' and test == transfer:
+            test += '_retry'
         current = tables[test, previous['file']]
         assert current['job'] == outcomes[test]['job']
         assert outcomes[test]['scheduler'] == previous['exit'], test
         assert current['lines'] == previous['lines'], test
         assert current['sha256'] == previous['sha256'], (test, previous['job'], current['job'])
     print(len(controls), 'extended tables match the targeted jobs, including the #237 failure')
+
+
+def threads(folder, rev, rayon):
+    path = folder/'threads'
+    proof = (path/'evidence.sha256').read_text()
+    assert proof == ''.join(digest(p)+'  '+p.name+'\n' for p in sorted(path.iterdir())
+                            if p.name != 'evidence.sha256')
+    runs = read(path/'queue.tsv')
+    receipts = read(path/'receipts.tsv')
+    assert len(receipts) == len(runs) == 3
+    assert [r['test'] for r in runs] == ['thread_build', 'threads', 'thread_results']
+    build, benchmark, _ = [row['job']+'.bcm11' for row in runs]
+    for row, receipt in zip(runs, receipts):
+        assert all(row[k] == receipt[k] for k in ('job', 'test', 'queue'))
+        assert receipt['state'] == 'F' and receipt['exit'] == '0'
+        args = dict(item.split('=', 1) for item in row['variables'].split(','))
+        text = (path/(row['test']+'.log.txt')).read_text().splitlines()
+        assert args['REVISION'] == rev and 'Testing '+rev in text
+        assert 'Driver '+args['DRIVER'] in text and text[-1] == 'exit=0'
+        if row['test'] == 'threads':
+            assert args['RAYON_JOB'] == rayon.name and args['BUILD_JOB'] == build
+            assert args['MAX_THREADS'] == receipt['cores'] == '64'
+            assert 'Restart comparisons passed' in text
+            assert any(s.startswith('available CPUs ') and int(s.split()[-1]) >= 64 for s in text)
+        if row['test'] == 'thread_results':
+            assert args['THREAD_JOB'] == benchmark and args['MAX_THREADS'] == '64'
+    subprocess.run([sys.executable, '-B', reports/'8c938223ce1d/check_threads.py', path, '64'], check=True)
 
 
 def check(folder):
@@ -199,6 +245,7 @@ def check(folder):
     comparisons(folder)
     if folder.name in ('9gb', '9gc'):
         extensions(folder)
+        threads(folder, rev, paths['rayon'])
 
 
 if __name__=='__main__':

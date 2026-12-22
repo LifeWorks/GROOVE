@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+318847	thread_build	capybara	rust/pbs/thread_build.pbs	REVISION=e3ef77584b45738c9e1bd97c50298064e72bfbf0,DRIVER=eb067d1dc9a1a907defcfb8aa734fce2eec0c977
+318848	threads	capybara	rust/pbs/threads.pbs	REVISION=e3ef77584b45738c9e1bd97c50298064e72bfbf0,DRIVER=eb067d1dc9a1a907defcfb8aa734fce2eec0c977,RAYON_JOB=318623.bcm11,BUILD_JOB=318847.bcm11,MAX_THREADS=64
+318849	thread_results	capybara	rust/pbs/thread_results.pbs	REVISION=e3ef77584b45738c9e1bd97c50298064e72bfbf0,DRIVER=eb067d1dc9a1a907defcfb8aa734fce2eec0c977,THREAD_JOB=318848.bcm11,MAX_THREADS=64

@@ -1840,6 +1840,13 @@ metadata, use `--cpp-stage 0` for the original rates if several
 prefixes match. Serial exports retain TX1 at the end of the geometry
 line and store BR1 on the cutoff line.
 
+When a bond separates two components, the first moves by 10⁻⁹ nm along
+x, away from the other site, following the serial release rule. The
+move requires the whole component to fit. An exterior center must stay
+outside the compartment and an interior component must fit inside. The
+[release comparisons](reports/9hh/README.md) cover repeated breaks and
+reformation after rate changes.
+
 [Small templates](reports/9fs/README.md) can use a center or an arm for
 transfer. If an exterior entry attempt fails and the entire proposed
 monomer fits inside the sphere, Rust reflects using the closest rotated
