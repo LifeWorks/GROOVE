@@ -74,7 +74,7 @@ def prepare(d,tag,case,style):
 
 
 def equal(actual,expected):
-    return int(actual==expected or (expected and actual==expected+[expected[-1]]))
+    return int(actual==expected or (bool(expected) and actual==expected+[expected[-1]]))
 
 
 def rows(path):
@@ -111,7 +111,8 @@ def run(tag,case,seed,style,cut):
             assert (d/'native'/file).read_bytes()==(d/'reimport'/file).read_bytes(),(d,file)
     counts=rows(d/'rs/copy_numbers_time.dat')
     obs=rows(d/'rs/observables_time.dat')
-    assert len(counts)==11 and (style=='plain' or obs)
+    header,*samples=counts
+    assert header[0]=='Time (s)' and len(samples)==11 and (style=='plain' or obs)
     def same(file):
         return (d/'rs'/file).read_bytes()==(d/'DATA'/file).read_bytes()
     rng=all((d/f'rs/RESTARTS/rng_state{i}').read_bytes()[:4996]==
