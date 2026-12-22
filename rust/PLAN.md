@@ -236,8 +236,16 @@ the last available surface site, release and 314 restart cuts with
 four types of rod (#195–201). [9ev](reports/9ev/README.md) reduces the largest
 measured coordinate difference across these cuts to 1.121e-14 nm.
 [9ew](reports/9ew/README.md) rechecks all 75 rings and 56 unmarked
-imports on the same solver. Next verify single-rule surfaces, including
-initialization, competition and release with few available sites.
+imports on the same solver. [9ex](reports/9ex/README.md)
+checks 272 single-rule histories including 301 native continuations,
+releases and both serial directions (#202–204).
+[9ey](reports/9ey/README.md) preserves the planar carrier on v43
+and verifies all 146 planar and 155 spherical cuts (#205).
+[9ez](reports/9ez/README.md) repeats the deterministic worker checks
+across 190 segments with 77 merged frames on the dense schedule.
+Next extend distributed reaction coverage and changed-grid recovery
+under #101. Keep the point protocols fixed and register new ensembles
+before any sampling.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
 Rerun the full common-revision controls when the solver changes settle.

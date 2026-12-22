@@ -495,7 +495,7 @@ target/debug/nerdss-rs -f "$work/capture.inp" -s 123 -c "$work/wall.txt" --out "
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
-Use `Simulation::surface_bound()` and `surface_free()` for occupancy. Particle IDs, coordinates and explicit graph links exclude the implicit sites. Copy numbers, pair counts and association events include them. The monomer table reports the explicit particles. The legacy table has an additional carrier entry without a column label. V8 stores one occupancy bit per explicit particle, cumulative events and the full random stream. For two-site spherical rods, v22 appends the center and site of the shared carrier. The initial pose matters even at iteration zero because the carrier moves once on step one. Old v8 sphere runs keep the earlier relative-coordinate solver and remain v8 on restart. Start a fresh run to use the revised spherical rotations. Restore checks rod geometry, pose on the surface, available capacity and event totals. Only explicit particles may receive coordinates.
+Use `Simulation::surface_bound()` and `surface_free()` for occupancy. Particle IDs, coordinates and explicit graph links exclude the implicit sites. Copy numbers, pair counts and association events include them. The monomer table reports the explicit particles. The legacy table has an additional carrier entry without a column label. V8 stores one occupancy bit per explicit particle, cumulative events and the full random stream. For nonrotating two-site rods, v22 on a sphere and [v43 on a plane](reports/9ey/README.md) append the center and site of the shared carrier. The initial pose matters even at iteration zero because the carrier moves once on step one. Old v8 rods keep the earlier relative-coordinate solver and remain v8 on restart. Start a fresh run to retain the absolute carrier coordinates. Restore checks rod geometry, pose on the surface, available capacity and event totals. Only explicit particles may receive coordinates.
 
 The library type `SurfaceKernel3D` provides the bulk capture area, planar binding probability, dissociation probability, reflection offset and spherical compartment crossing probability. Rates passed to its constructor are intrinsic, before the half-space factor of two. Use nanometers and microseconds except for the off rate in inverse seconds. The compartment calculation takes a radial coordinate with the boundary itself treated as entry. It does not enable compartment input files.
 
@@ -829,8 +829,9 @@ and deferred changes.
 
 [Rate-only files](reports/9ep/README.md) can also precede the first
 species addition. Supply the original model and the complete ordered
-list on every resume. The v8 or v22 checkpoint retains the old occupied
-height and carrier pose. A later species addition upgrades it to v11.
+list on every resume. The v8, v22 or v43 checkpoint retains the old occupied
+height. Versions 22 and 43 also retain the carrier pose. A later species
+addition uses v11 with the appropriate carrier wrapper if enabled.
 A zero on rate can stop capture of a two-site rod while an off rate
 still releases a held rod. Only use `--serial-add` after introducing
 a new surface species. For an original serial file, `--cpp-stage 0`
@@ -936,7 +937,7 @@ cp rust/tests/fixtures/add/occupied-after.inp "$work/add.inp"
 cmp "$work/full/restart.rsdat" "$work/last/restart.rsdat"
 ```
 
-A single-type parent supplies v8 or v22. A fresh multi-type parent
+A single-type parent supplies v8, v22 or v43. A fresh multi-type parent
 supplies v10. Later v11 snapshots also record the latest addition step.
 New particles receive fresh IDs. Only new particles move during placement.
 Pass the same list of additions on continuation, followed by any new
@@ -1341,9 +1342,11 @@ surface site. The importer checks the separate free-site count against
 the occupied sites, group records and cumulative capture count.
 
 The v8 box and single-site sphere models rebuild the temporary carrier
-on capture. Their serial writer supplies a valid wall pose. A two-site
-spherical rod uses its stored v22 pose. Older rod snapshots in v8 can
-still resume natively but lack the carrier coordinates for export.
+on capture. Their serial writer supplies a valid wall pose. Nonrotating
+two-site rods retain the carrier in v43 for a plane and v22 for a sphere.
+A planar v8 rod still resumes natively with its previous motion path.
+Its export uses a replacement pose. Old spherical v8 rods can resume
+natively but lack the original carrier coordinates required for export.
 For the fixed two-body reaction subset see [implicit dimer restarts](#implicit-dimer-restarts).
 
 **For exact Rust continuation use `restart.rsdat`.** Serial text stores

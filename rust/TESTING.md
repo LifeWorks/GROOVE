@@ -4661,3 +4661,43 @@ files, including 56 unmarked imports.
 python3 -B rust/reports/9ew/check.py
 qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ev+9ew rust/pbs/archive_checks.pbs
 ```
+
+## Single-rule competition and carrier motion
+
+[9ex](reports/9ex/README.md) uses caae797 for v8 and v22.
+[9ey](reports/9ey/README.md) uses a20615c for v43 and v22.
+Select an available queue in Q before each job. Repeat the first
+three submissions with REV=caae79712504da2a1eff1d00d66f20e11342fb6a
+and rebuild BASE. Each submission ends with a strict comparison.
+Both revisions pass all three grids. See the [earlier rate prefix
+checks](reports/9ep/README.md) for the separate #179 control.
+
+```bash
+REV=a20615c4a24a6bd64d1dbec28d01cf79a078f49e
+BASE="REVISION=$REV,REFERENCE_JOB=316507.bcm11,SUITE=surface_capacity,CAPACITY_SINGLE=1,CAPACITY_EXCHANGE=1"
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CAPACITY_GRID=small rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CAPACITY_GRID=turnover rust/pbs/site_switch.pbs
+qsub -q "$Q" -l walltime=00:30:00 -v "$BASE",CAPACITY_GRID=placement rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ex/check.py
+python3 -B rust/reports/9ey/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ex+9ey rust/pbs/archive_checks.pbs
+```
+
+The deterministic [worker controls](reports/9ez/README.md) need
+four CPU slots on one host and the same Open MPI and offline Cargo
+dependencies as the hybrid solver. Run both with the second driver
+revision for all coordinate checks. To reproduce the first job as
+archived, use 03b6f41425f4310b0da6e3329525f6407cbc64ca without
+SURFACE_FRAMES. For the contact replay repeat the GROUP command
+for 2, 3 and 4. This reuses 317583–586 and takes up to 30 minutes
+per group. Expect one difference in group 1 and two in group 4.
+
+```bash
+REV=2e00ad1c77f6e7e0848ee95e5b43f8bad6cb4e78
+qsub -q "$Q" -v REVISION="$REV" rust/pbs/surface_workers.pbs
+qsub -q "$Q" -v REVISION="$REV",SURFACE_FRAMES=1 rust/pbs/surface_workers.pbs
+REV=71a3423d2c5209123b0be45f2ef471a3076fba45
+qsub -q "$Q" -l walltime=00:30:00 -v REVISION="$REV",REFERENCE_JOB=316507.bcm11,SUITE=surface_contacts,CONTACT_REPLAY=1,GROUP=1 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ez/check.py
+qsub -q "$Q" -v REVISION="$(git rev-parse HEAD)",STAGES=9ez rust/pbs/archive_checks.pbs
+```
