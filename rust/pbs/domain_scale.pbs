@@ -22,7 +22,16 @@ echo "Testing $rev"
 suite=domain_scale
 driver=$rev
 options=()
-if [[ ${SCALE_REACTIONS:-0} == 1 ]]; then
+if [[ ${SCALE_RIGID:-0} == 1 ]]; then
+    [[ ${SCALE_REACTIONS:-0} == 0 ]]
+    suite=rigid_scale
+    options=(--profile-exchange)
+    driver=${DRIVER:-$rev}
+    [[ "$driver" =~ ^[0-9a-f]{40}$ ]]
+    echo "Rigid driver $driver"
+elif [[ ${SCALE_RIGID:-0} != 0 ]]; then
+    exit 2
+elif [[ ${SCALE_REACTIONS:-0} == 1 ]]; then
     suite=reaction_scale
     options=(--profile-exchange)
     driver=${DRIVER:-$rev}
@@ -38,6 +47,11 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} 
     tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/domain_scale.pbs "rust/pbs/$suite.py" |
     tar -xf - -C "$run/source"
+if [[ $suite == rigid_scale ]]; then
+    git archive "$driver" rust/tests/fixtures/sites/homoTrimer-cycle.inp \
+        sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/reaction_scale.py \
+        rust/reports/9is/{check.py,protocol.md} |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --offline -j4 --release --locked --bin nerdss-data
@@ -63,6 +77,7 @@ awk 'NR == FNR { expected[$2] = 1; next }
     exit 1
 }
 cp rust/tests/fixtures/pair/A.mol "$run"
+if [[ $suite == rigid_scale ]]; then cp sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol "$run"; fi
 if [[ $suite == reaction_scale ]]; then cp rust/tests/fixtures/pair/R.mol "$run"; fi
 python3 -B "rust/pbs/$suite.py" "$run" prepare
 export NERDSS_MPI_PROFILE=1
@@ -81,6 +96,9 @@ for rep in 1 2 3;do
             for kind in strong weak;do
                 name="$kind-$rep-$ranks-$threads"
                 echo "$name"
+                if [[ $suite == rigid_scale ]];then
+                    options=(--profile-exchange -c "$run/$kind-$ranks.coords")
+                fi
                 "${mpi[@]}" --output-filename "$run/$name-logs" "$exe" -f "$run/$kind-$ranks.inp" -s 123 \
                     --distributed "${ranks}x1x1" "${options[@]}" --out "$run/$name" >"$run/$name.log" 2>&1
                 "$bin/nerdss-data" domains --ranks "$ranks" "$run/$name" |sha256sum |cut -d' ' -f1 >"$run/$name.digest"
@@ -89,6 +107,9 @@ for rep in 1 2 3;do
     done
 done
 python3 -B "rust/pbs/$suite.py" "$run" check
+if [[ $suite == rigid_scale ]]; then
+    python3 -B rust/reports/9is/check.py "$run" |tee "$run/summary.tsv"
+fi
 sha256sum --check --quiet "$run/manifest.sha256"
 trap - EXIT
 echo "exit=0"
