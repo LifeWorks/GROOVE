@@ -55,12 +55,18 @@ R07 的 `11786abfa2008585e98c8fb5e8cd3e62a95179a9` 通过 330367、330368。
 `qstat -u fengs`，保留 335393 的 #275 和 335400–335402 的 #276。
 用 `git log -1 --format=%H` 和 `git ls-remote origin refs/heads/rust-rewrite`
 核对最新备份，保留本地独立工作。继续检查 330296，17:22 CST 已有
-292/352 行。下一轮同版回归包含上述新用例，按 9ig 结束结果独立比较。
+293/352 行。下一轮同版回归包含上述新用例，按 9ig 结束结果独立比较。
 
 17:26 CST，#276 修复提交 `92ed8a131d8a6f24e242b8978cc7f383105383e5`，
 运行 `python3 -B rust/reports/9in/check.py | diff -u rust/reports/9in/summary.tsv -`。
 接续 335415、335416，见 [9io](reports/9io/queue.tsv)。
 用同版回归核对 9in 的八项新结果，保留 9ig 的旧表。
+
+17:32 CST，335415、335416、335417 和 335420 都已结束。按
+[9io](reports/9io/README.md) 和 [9ip](reports/9ip/README.md)
+核对两组对照，最新驱动 `606be04db9cbbf2dd1dcb4a9b866178c65e97225`。
+330296 的进度文件无表头，`wc -l` 直接得到已完成数，现为 297/352。
+后续加入刚体变速，继续 P0–P11 和同版回归。
 
 ## 维护前记录
 

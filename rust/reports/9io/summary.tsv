@@ -1,0 +1,7 @@
+shape	mode	segments	shards	controls	bonds	breaks	E	F	changed	coupled	returned	immediate	reverted
+box	coupled	132	1500	12	22	19	13	9	17	10	15	4	0
+box	labeled	132	1500	12	41	38	32	9	10	0	7	4	0
+box	unlabeled	132	1500	12	41	38	32	9	10	0	7	4	0
+sphere	coupled	132	1500	12	22	19	13	9	17	10	15	4	0
+sphere	labeled	132	1500	12	41	38	32	9	10	0	7	4	0
+sphere	unlabeled	132	1500	12	41	38	32	9	10	0	7	4	0

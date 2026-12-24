@@ -6277,3 +6277,17 @@ on a plane use the following command.
 ```bash
 qsub -q "$QUEUE" -v REVISION=92ed8a131d8a6f24e242b8978cc7f383105383e5,CONTINUATION=7,PLANAR_TYPES=AB rust/pbs/domain_coupled.pbs
 ```
+
+The independent reverse reactions and replayed rigid regions have
+separate [point](reports/9io/README.md) and [rigid](reports/9ip/README.md)
+checks. The former sets the shape with `SPHERE`, the latter requires
+the three-body replay fixture. Choose a fresh queue for each job.
+
+```bash
+python3 -B rust/reports/9io/check.py | diff -u rust/reports/9io/summary.tsv -
+python3 -B rust/reports/9ip/check.py
+qsub -q "$QUEUE" -v REVISION=7eaf0ec16659c5472b198673a57dd7f1d427947a,CONTINUATION=8,SPHERE=0 rust/pbs/domain_coupled.pbs
+qsub -q "$QUEUE" -v REVISION=7eaf0ec16659c5472b198673a57dd7f1d427947a,CONTINUATION=8,SPHERE=1 rust/pbs/domain_coupled.pbs
+qsub -q "$QUEUE" -v REVISION=9ec7c40bb79a0d9271ba6c197923f991c6e9810e rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION=9ec7c40bb79a0d9271ba6c197923f991c6e9810e,DRIVER=606be04db9cbbf2dd1dcb4a9b866178c65e97225,REGION_REPLAY=1 rust/pbs/domain_assemblies.pbs
+```

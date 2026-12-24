@@ -105,6 +105,10 @@ point models, including immediate binding. [9in](reports/9in/README.md)
 checks 1,088 segments on distributed owners including reverted
 switches (#276) and both endpoints through rate changes. Preserve
 both the 9ig data and the corrected tables for the next comparison.
+[9io](reports/9io/README.md) checks independent returns across three
+changes of rates and [9ip](reports/9ip/README.md) exercises two rigid
+region replays with exactly one committed bond per replayed step.
+Next extend rate changes to spatial rigid checkpoints.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
