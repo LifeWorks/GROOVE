@@ -697,7 +697,7 @@ fn point_removal_and_free_switch_keep_their_absolute_serial_ids() {
         let mut resumed = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
         let mut other = imported;
         let mut states = Vec::new();
-        for step in 1..=4 {
+        for step in 1..=model.last_iteration() {
             if step > 1 {
                 direct.step().unwrap();
                 resumed.step().unwrap();
@@ -713,6 +713,35 @@ fn point_removal_and_free_switch_keep_their_absolute_serial_ids() {
             assert_eq!(reference, states);
         }
     }
+}
+
+#[test]
+fn stock_first_point_deletion_keeps_the_moved_partners_encounter() {
+    let root = Path::new("tests/fixtures/point_types/removed");
+    let model = Model::load(root.join("model.inp"))
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut direct = Simulation::with_coordinates(&model, 1, root.join("coords")).unwrap();
+    let mut other =
+        Simulation::import_cpp_with_rng(&model, root.join("first.stock"), root.join("first.rng"))
+            .unwrap();
+    direct.step().unwrap();
+    for step in 1..=model.last_iteration() {
+        if step > 1 {
+            direct.step().unwrap();
+            other.step().unwrap();
+        }
+        assert!(
+            direct.particle_states().eq(other.particle_states()),
+            "step {step}"
+        );
+        assert!(
+            direct.particle_centers().eq(other.particle_centers()),
+            "step {step}"
+        );
+    }
+    assert_eq!(direct.snapshot(), other.snapshot());
 }
 
 #[test]

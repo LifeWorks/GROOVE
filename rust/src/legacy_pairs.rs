@@ -409,15 +409,71 @@ impl Points {
                 finite(weights[k])?,
                 finite(survival[k])?,
             ];
-            if i == j || j >= count || self.previous.insert((i.min(j), i.max(j)), record).is_some()
-            {
+            if i == j || j > count || self.previous.insert((i.min(j), i.max(j)), record).is_some() {
                 return Err("invalid C++ encounter partner".into());
             }
         }
         Ok(())
     }
 
-    fn read(mut rows: Rows<'_>, model: &Model, counts: &[usize]) -> Result<Self> {
+    // The first serial checkpoint after a deletion may give the old
+    // tail index in an encounter, even though the particles and bonds
+    // already use the compacted order (#261). Reconstruct that single
+    // move only when the original ordering and survivor IDs are known.
+    fn restore_encounter_tail(&mut self, model: &Model, first_stock_step: bool) -> Result<()> {
+        let n = self.particles.len();
+        if self.previous.keys().all(|&(_, j)| j < n) {
+            return Ok(());
+        }
+        let bad = "invalid C++ encounter partner";
+        if !first_stock_step
+            || !model.serial_point_deletions()
+            || model.before_add.is_some()
+            || model.templates.iter().any(|t| t.copies > 1)
+        {
+            return Err(bad.into());
+        }
+        let mut initial: Vec<_> = model
+            .templates
+            .iter()
+            .enumerate()
+            .filter_map(|(kind, t)| (t.copies == 1).then_some(kind))
+            .collect();
+        if initial.len() != n + 1 {
+            return Err(bad.into());
+        }
+        let gap = self
+            .particles
+            .iter()
+            .zip(&initial)
+            .position(|(p, &kind)| p.kind != kind)
+            .ok_or(bad)?;
+        let removed = initial.swap_remove(gap);
+        let rules = model.rules.pair.as_ref().ok_or(bad)?;
+        if !rules
+            .population
+            .deaths
+            .iter()
+            .any(|(p, _)| p.kind == removed)
+            || !self.particles.iter().map(|p| p.kind).eq(initial)
+        {
+            return Err(bad.into());
+        }
+        for ((i, peer), record) in std::mem::take(&mut self.previous) {
+            let j = if peer == n { gap } else { peer };
+            if i == j || self.previous.insert((i.min(j), i.max(j)), record).is_some() {
+                return Err(bad.into());
+            }
+        }
+        Ok(())
+    }
+
+    fn read(
+        mut rows: Rows<'_>,
+        model: &Model,
+        counts: &[usize],
+        first_stock_step: bool,
+    ) -> Result<Self> {
         let [slots, active] = rows.fields()?;
         let count = index(slots)?;
         if active != slots {
@@ -505,6 +561,7 @@ impl Points {
         if actual != counts {
             return Err("C++ point count mismatch".into());
         }
+        points.restore_encounter_tail(model, first_stock_step)?;
         Ok(points)
     }
 
@@ -902,7 +959,12 @@ pub(super) fn import<'a>(
     while let Err(error) = reactions(Rows(rxns.0.clone()), model, written) {
         written = earlier.next().ok_or(error)?;
     }
-    let points = Points::read(molecules, model, counts)?;
+    let points = Points::read(
+        molecules,
+        model,
+        counts,
+        iteration == 1 && metadata.is_none(),
+    )?;
     points.groups(groups, model, iteration, &mut transitions)?;
     let complexes = points.bonds(lists, model, rules)?;
     // An immediate export can contain the new rates and the preceding

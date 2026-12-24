@@ -1,0 +1,60 @@
+# Input file
+
+start parameters
+    nItr = 11
+    timeStep = 1.0
+   #    pdbWrite = 1000
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 1
+    RNGwrite = 1
+    checkPoint = 1
+end parameters
+
+start boundaries
+    waterBox = [144.22,144.22,144.22] #in nm
+end boundaries
+
+start molecules
+    B : 1
+    A : 1 (x~L)
+    R : 1
+    C : 1 (x~P)
+end molecules
+start reactions
+    B(x) -> NULL
+    rate = 1e9
+    observeLabel = left
+
+    A(x~L) + R(x) <-> A(x~L!1).R(x!1)
+    onRate3Dka = 1e8
+    offRatekb = 0
+    kcat = 1e9
+    sigma = 1
+    coupledRxnLabel = changeA
+    observeLabel = bound
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [nan,nan,nan,nan,nan]
+
+    R(x) + C(x~P) <-> R(x!1).C(x~P!1)
+    onRate3Dka = 1e8
+    offRatekb = 0
+    kcat = 1e9
+    sigma = 1
+    coupledRxnLabel = changeC
+    observeLabel = bound
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [nan,nan,nan,nan,nan]
+
+    A(x~L) -> A(x~H)
+    rate = 2e5
+    rxnLabel = changeA
+    observeLabel = doneA
+
+    C(x~P) -> C(x~Q)
+    rate = 2e5
+    rxnLabel = changeC
+    observeLabel = doneC
+end reactions
