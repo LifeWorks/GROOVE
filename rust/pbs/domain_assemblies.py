@@ -58,7 +58,7 @@ def model(name):
     return folder, int(re.search(r"nItr\s*=\s*(\d+)", source, re.I)[1]) - 1
 
 
-def run(folder, start, stop, label, shape, threads, resume=None):
+def run(folder, start, stop, label, shape, threads, resume=None, edits=()):
     n = int(shape[0]) * int(shape[2]) * int(shape[4])
     dest = folder / label
     program = exe / ("nerdss-rs-mpi" if threads == 1 else "nerdss-rs-hybrid")
@@ -69,9 +69,11 @@ def run(folder, start, stop, label, shape, threads, resume=None):
                "--until", str(stop), "--out", dest]
     if resume:
         command.extend(["-r", folder / resume / f"restart-{start}" / "manifest"])
+        for edit in edits:
+            command.extend(["-a", folder / (edit+".inp")])
     else:
         command.extend(["-s", "123", "-c", folder / "coords"])
-    if label in ("split", "rest", "four"):
+    if label in ("split", "rest", "four", "held_many", "advanced", "final_many"):
         command.extend(["--rebalance", "2"])
     print(folder.name, label, shape, threads, start, stop)
     with (folder / (label + ".log")).open("w") as log:

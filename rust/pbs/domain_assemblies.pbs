@@ -30,13 +30,19 @@ git archive "$driver" rust/pbs/{domain_assemblies.pbs,domain_assemblies.py,share
     ':(glob)sample_inputs/VALIDATE_SUITE/hetTrimer/*.mol' \
     ':(glob)sample_inputs/VALIDATE_SUITE/hexamer/*.mol' \
     ':(glob)sample_inputs/VALIDATE_SUITE/clathrin/*.mol' |tar -xf - -C "$run/source"
+suite=domain_assemblies
+if [[ ${REGION_RATES:-0} == 1 ]]; then
+    [[ ${REGION_REPLAY:-0} == 0 ]]
+    suite=domain_assembly_rates
+    git archive "$driver" "rust/pbs/$suite.py" |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
-python3 -Bu rust/pbs/domain_assemblies.py "$run"
+python3 -Bu "rust/pbs/$suite.py" "$run"
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo "exit=0"
