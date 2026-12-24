@@ -348,6 +348,36 @@ its own search halo. A contact belongs to the spatial cell of its
 lower-ID endpoint. [P8 snapshot checks](../reports/9ci/README.md)
 cover empty owners and groups wider than a cell.
 
+### Opt-in distributed rigid assemblies
+
+For a fixed bulk assembly, `--distributed 2x2x1` assigns bonded
+components to the cell of their lowest particle ID. Initial placement
+can use `-s 123 -c FILE`. The [region controls](../reports/9ih/README.md)
+describe how neighboring components run the serial site kernel with
+separate random streams. These trajectories depend on the seed, step
+and region leader. They can differ from serial trajectories.
+
+Keep each output directory separate. Use `--rank-output` to request
+per-rank counts, observables, complex JSON and CIF according to the
+input schedules. The last column of `particles-RANK.tsv` lists the
+rotated offsets, state, partner ID and partner site at each site.
+Check merged poses with `nerdss-data domains --ranks 4 DIR` and
+changes with `nerdss-data changes --ranks 4 DIR`. Use
+`-r DIR/restart-STEP/manifest` with the same model to resume on
+another grid. The new grid must have one cell per MPI rank.
+`--rebalance 2` moves the cuts every two steps. `--profile-exchange`
+measures the solver exchanges separately from repartition and output.
+
+When requested, rank zero writes `transition_matrix_time.dat` on the
+serial schedule, including both segment edges. Each active template
+uses a one-byte flag during an accepted step. Only at output times
+are the contributions to the matrix and lifetime bins combined.
+Samples within each size bin are sorted by duration for partition
+invariance. Clocks migrate with members. Manifests for models with
+transition tables use NRAM2, other fixed assemblies retain NRAM1.
+This mode excludes live edits, population changes and compartments.
+One dense contact region can still concentrate work on one process.
+
 ### Opt-in distributed point runs
 
 Use `--distributed 2x2x1` on four ranks. The three positive numbers

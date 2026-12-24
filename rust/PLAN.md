@@ -87,10 +87,12 @@ stale header result separate. [9if](reports/9if/README.md) extends P11
 scaling to 36 two-node reversible reaction launches. The [maintenance
 follow-up](reports/9ig/protocol.md) pins 297 comparisons to `5f7fe9a`,
 with exact controls and reactive scaling at the same revision.
-[9ih](reports/9ih/README.md) starts P9 for fixed bulk rigid assemblies.
-Keep the rank-independent region comparisons and add direct MPI,
-competing multi-site partners, continuation after migration, shard
-merging and an independent serial distribution check before acceptance.
+[9ih](reports/9ih/README.md) covers fixed bulk rigid contact regions,
+repartitioning, shard restart and one-region serial kernel comparisons.
+[9ii](reports/9ii/README.md) adds direct MPI and hybrid tests including
+competing multi-site partners, linked migration, trajectory and event
+merging and transition tables. Retain independent serial distribution
+checks, dense region performance and edits as separate acceptance tasks.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
@@ -258,7 +260,7 @@ scope with the [job index](PRIORITIES.tsv).
 |---|---|---|
 | P7 | 318970 covers 42 neighbor rounds, empty owners and directed edges. | Keep the shared transport contract and account for collective routing. |
 | P8 | 318976 covers 93 rank frames, 15 snapshots and 65 unique contacts. | Preserve the distinction between prescribed movement and random trajectories. |
-| P9 | 319030 checks 528 frames. All 12 multi-rank runs include binding, migration and release. Further controls include 319237, 319255, 319258, 319047 and 319017. | Expand general rigid complexes with multiple sites and competing rules. Existing distributed decisions cover the documented point models. |
+| P9 | 319030 checks 528 frames. All 12 multi-rank runs include binding, migration and release. Further controls include 319237, 319255, 319258, 319047 and 319017. | Extend the fixed rigid models in 9ih and 9ii to active population and input changes. Preserve the point controls and validate distributions independently. |
 | P10 | 319039 verifies 395 rank steps, 105 collective summaries and 79 file pairs. A clustered population splits into 128, 128, 127, 129. | Preserve restart and migration checks. Measure residual skew on correlated inputs. |
 | P11 | 319298 covers 36 timed launches across two nodes. Nine protocols reproduce 185/186 intervals. | [#208](https://github.com/LifeWorks/GROOVE/issues/208) remains open. Retain 319003 at 27/28 and independent 319233 at 21/21. Expand measurements beyond free diffusion and migration. |
 

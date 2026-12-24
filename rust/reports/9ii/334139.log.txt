@@ -1,0 +1,51 @@
+Testing a17acaefb877bdfb19b47543b4c01b38f060b382
+Driver f9a78e0d9970c320d3b73ebcab1ba3c5e0748ca9
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.23s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.83s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.31s
+trimer one 1x1x1 1 0 10
+trimer four 2x2x1 1 0 10
+trimer split 1x2x1 2 0 5
+trimer rest 2x1x2 1 5 10
+trimer back 1x1x1 1 5 10
+mobile one 1x1x1 1 0 64
+mobile four 2x2x1 1 0 64
+mobile split 1x2x1 2 0 32
+mobile rest 2x1x2 1 32 64
+mobile back 1x1x1 1 32 64
+hex one 1x1x1 1 0 10
+hex four 2x2x1 1 0 10
+hex split 1x2x1 2 0 5
+hex rest 2x1x2 1 5 10
+hex back 1x1x1 1 5 10
+arms one 1x1x1 1 0 10
+arms four 2x2x1 1 0 10
+arms split 1x2x1 2 0 5
+arms rest 2x1x2 1 5 10
+arms back 1x1x1 1 5 10
+shared one 1x1x1 1 0 10
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust/pbs/domain_assemblies.py", line 245, in <module>
+    compare_case(variant, output, f)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust/pbs/domain_assemblies.py", line 206, in compare_case
+    dest, n = run(folder, start, stop, label, shape, threads, parent)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/source/rust/pbs/domain_assemblies.py", line 74, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n100:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '1', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/shared/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x1x1', '--until', '10', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/shared/one'), '-s', '123', '-c', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334139.bcm11/shared/coords')]' returned non-zero exit status 1.
+exit=1

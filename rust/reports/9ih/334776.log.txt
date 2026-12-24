@@ -1,0 +1,32 @@
+Testing a08cb305fbba93aedda2038f328b9603519fa70a
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334776.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.56s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334776.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.39s
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334776.bcm11/cargo/debug/build/nerdss-rs/ef2440f7a8848f6a/out/space-ef2440f7a8848f6a)
+
+running 5 tests
+test assembly_domains::rigid_disjoint_groups_keep_nonconsecutive_site_ids ... ok
+test assembly_domains::rigid_region_binding_release_and_history ... ok
+test assembly_domains::rigid_shards_resume_on_empty_and_rebalanced_owners ... ok
+test assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts ... FAILED
+test transitive_rigid_contact_regions ... ok
+
+failures:
+
+---- assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts stdout ----
+
+thread 'assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts' (562551) panicked at rust/tests/common/assembly_domains.rs:150:67:
+called `Result::unwrap()` on an `Err` value: "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334776.bcm11/tmp/nerdss-test-562467-4/coords:3: invalid ATOM columns"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `--test space`
+exit=101

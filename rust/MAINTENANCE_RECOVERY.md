@@ -38,6 +38,16 @@ R07 的 `11786abfa2008585e98c8fb5e8cd3e62a95179a9` 通过 330367、330368。
 运行 `python3 -B rust/reports/9ig/review.py --ledger --partial` 验证当前批次。
 331120 的双节点探测见 #263。330296 在 16:20 CST 记录 264/352 行。
 
+16:52 CST，最新分布式刚体求解器为 `a08cb305fbba93aedda2038f328b9603519fa70a`，
+测试提交 `d50e955791f012d24e3364754f2b1a1873e192f8`。参阅
+[9ii](reports/9ii/README.md)、[9ih](reports/9ih/README.md) 和
+[重放命令](TESTING.md#distributed-rigid-contact-regions)。运行
+`python3 -B rust/reports/9ii/check.py` 与 `python3 -B rust/tools/feature_matrix.py --check`。
+334787 的 35 段及 334852 的 6 项全部通过。下一步做多接触组与独立统计对照。
+9ig 已提交 221/297。按[协议](reports/9ig/protocol.md)更新回执并检查 333315
+的节点探测（#263）。中断的作业单独入账，不能重置已完成的数值判定。
+330296 的 276/352 是快照。用本节开头的命令核对作业是否仍在运行。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

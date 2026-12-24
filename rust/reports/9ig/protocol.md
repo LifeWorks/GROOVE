@@ -59,3 +59,10 @@ deletion-order test added by `f1e1da5` ([#264](https://github.com/LifeWorks/GROO
 The replay keeps both counts, requires the complete set of five named
 successes and records this as a reviewed difference. Other changes
 still require inspection.
+
+Job 334287 on `d68e709` read the next snapshot with 168 terminal
+producers and 281 tables. It found no new verdict differences. The
+nonzero exit in this subset remains #208. The interrupted runs have
+42 retained artifacts including 13 partial tables. Job 333592 supplies
+the reactive profile with 420 collective samples. Record subsequent
+receipts and interruptions separately until the final archive.

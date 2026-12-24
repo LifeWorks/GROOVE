@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+333967	rigid_mpi	kevlishvili	rust/pbs/domain_assemblies.pbs	REVISION=a17acaefb877bdfb19b47543b4c01b38f060b382,DRIVER=404761c2292b7ddda5b8d3732bcf8cfe47b0c4d1
+334139	cif	maggard	rust/pbs/domain_assemblies.pbs	REVISION=a17acaefb877bdfb19b47543b4c01b38f060b382,DRIVER=f9a78e0d9970c320d3b73ebcab1ba3c5e0748ca9
+334787	transitions	craven	rust/pbs/domain_assemblies.pbs	REVISION=a08cb305fbba93aedda2038f328b9603519fa70a,DRIVER=8238f12deb5477432e89441d2fb292993d2f95cb

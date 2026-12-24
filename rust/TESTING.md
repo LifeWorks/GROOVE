@@ -6222,7 +6222,16 @@ queue load. Each script archives its revision into a fresh PBS directory.
 ```bash
 qsub -q "$QUEUE" -v REVISION=36a97c6d23ba8e8bd15c2d7e7479e35be4f21394 rust/pbs/serial_ci.pbs
 qsub -q "$QUEUE" -v REVISION=6e55aada58b08ab109a54ac591ac147f98210032 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION=5f48a0f649ca2f1ad75e7a2c813b8606e284f1a5 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION=a17acaefb877bdfb19b47543b4c01b38f060b382 rust/pbs/serial_ci.pbs
+qsub -q "$QUEUE" -v REVISION=d50e955791f012d24e3364754f2b1a1873e192f8 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION=a08cb305fbba93aedda2038f328b9603519fa70a,DRIVER=8238f12deb5477432e89441d2fb292993d2f95cb rust/pbs/domain_assemblies.pbs
 ```
+
+See [9ii](reports/9ii/README.md) for the real MPI controls. Compare the
+pose, event, count, histogram, observable and final CIF digests on one
+and four ranks. Verify the resumed trajectories against the uninterrupted
+run and keep the transition snapshots at all common times.
 
 For the post-maintenance [common round](reports/9ig/protocol.md), run
 `python3 -B rust/reports/9ig/review.py --ledger --partial` on the current

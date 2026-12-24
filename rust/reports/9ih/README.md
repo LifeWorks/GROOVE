@@ -28,8 +28,33 @@ cell containing its lowest member. Empty owners follow the same
 communication rounds. A connected dense population can still place
 most work on one owner.
 
-The three tests use a separate distributed sequence. They check
+The initial tests use a separate distributed sequence. They check
 partition invariance, unique IDs and bond accounting. They do not
 establish full serial trajectory identity or real MPI performance.
-Track MPI, shard restart across changes of rank count, observables
-and competing multi-site geometries separately.
+
+## Changing the grid
+
+Job 333119 on `5f48a0f` passed four space tests and one serial kernel
+test. In the latter, each imported state is cloned before a step with
+the same region seed. Compare every byte of the resulting components
+for two templates, two input times and eight seeds. The other controls
+redistribute a linked state and a state with an unconsumed encounter
+weight. They change the grid from four owners to two, one and four,
+rebalancing the partitions before and after steps. Each old shard has
+one reader. Check the member IDs and types independently of the new
+spatial routing.
+
+The CLI revision `a17acae` passed 757 serial tests in 333686. See the
+[MPI runs](../9ii/README.md) for per-rank output and comparisons.
+Job 334776 on `a08cb30` passed the initial four checks and stopped at
+the third ATOM row of a new isolated-owner test
+([#270](https://github.com/LifeWorks/GROOVE/issues/270)). Keep the
+[diagnostic](334776.log.txt) alongside the corrected input.
+
+Job [334852](334852.log.txt) on `d50e955` passed five space tests
+and the serial comparison, now including all three hetTrimer template
+tables. In the extra monomer case, two monomers merge on step one.
+The counts for size 1 to 2 and size 1 to 1 are both two. The latter
+counts the replaced slot in the serial scan and the remote spectator.
+The run rebalances, saves and resumes across four, two, one and eight
+owners. All four reports match an uninterrupted trajectory.

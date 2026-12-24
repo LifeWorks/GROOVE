@@ -1,0 +1,56 @@
+Testing a08cb305fbba93aedda2038f328b9603519fa70a
+Driver 8238f12deb5477432e89441d2fb292993d2f95cb
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334787.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334787.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.19s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334787.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334787.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.20s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/334787.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.52s
+trimer one 1x1x1 1 0 10
+trimer four 2x2x1 1 0 10
+trimer split 1x2x1 2 0 5
+trimer rest 2x1x2 1 5 10
+trimer back 1x1x1 1 5 10
+mobile one 1x1x1 1 0 64
+mobile four 2x2x1 1 0 64
+mobile split 1x2x1 2 0 32
+mobile rest 2x1x2 1 32 64
+mobile back 1x1x1 1 32 64
+hex one 1x1x1 1 0 10
+hex four 2x2x1 1 0 10
+hex split 1x2x1 2 0 5
+hex rest 2x1x2 1 5 10
+hex back 1x1x1 1 5 10
+arms one 1x1x1 1 0 10
+arms four 2x2x1 1 0 10
+arms split 1x2x1 2 0 5
+arms rest 2x1x2 1 5 10
+arms back 1x1x1 1 5 10
+shared one 1x1x1 1 0 10
+shared four 2x2x1 1 0 10
+shared split 1x2x1 2 0 5
+shared rest 2x1x2 1 5 10
+shared back 1x1x1 1 5 10
+stateful one 1x1x1 1 0 10
+stateful four 2x2x1 1 0 10
+stateful split 1x2x1 2 0 5
+stateful rest 2x1x2 1 5 10
+stateful back 1x1x1 1 5 10
+sphere one 1x1x1 1 0 10
+sphere four 2x2x1 1 0 10
+sphere split 1x2x1 2 0 5
+sphere rest 2x1x2 1 5 10
+sphere back 1x1x1 1 5 10
+35 matched segments
+exit=0

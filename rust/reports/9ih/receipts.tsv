@@ -1,3 +1,7 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
 331924	regions	F	zeke	0	00:25:00	00:11:17	4	Thu Dec 24 16:10:21 2026	Thu Dec 24 16:21:43 2026
 332403	assemblies	F	zeke	0	00:12:00	00:02:54	4	Thu Dec 24 16:16:43 2026	Thu Dec 24 16:19:41 2026
+333119	rigid_shards	F	craven	0	00:12:00	00:01:10	4	Thu Dec 24 16:27:16 2026	Thu Dec 24 16:28:30 2026
+333686	cli	F	maggard	0	00:25:00	00:02:32	4	Thu Dec 24 16:34:43 2026	Thu Dec 24 16:37:19 2026
+334776	rigid_transitions	F	zeke	101	00:12:00	00:00:24	4	Thu Dec 24 16:49:19 2026	Thu Dec 24 16:49:48 2026
+334852	isolated	F	zeke	0	00:12:00	00:00:36	4	Thu Dec 24 16:50:48 2026	Thu Dec 24 16:51:30 2026
