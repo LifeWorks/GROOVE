@@ -1,0 +1,9 @@
+job	case	segments	revised_history	retired	free	immediate	coupled	reverted	bonds	breaks
+335406	planar_a	128	-	-	21	3	12	6	62	57
+335407	planar_b	128	-	-	19	4	12	9	60	54
+335408	planar_ab	128	-	-	25	8	16	11	73	68
+335409	coupled	192	2	4	24	3	11	6	55	52
+335410	catalytic_box	128	26	72	22	3	9	5	58	53
+335411	catalytic_sphere	128	26	72	22	3	9	5	58	53
+335412	partners_box	128	34	68	21	3	6	4	67	59
+335413	partners_sphere	128	34	68	21	3	6	4	67	59

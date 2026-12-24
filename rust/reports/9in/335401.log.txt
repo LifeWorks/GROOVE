@@ -1,0 +1,63 @@
+Testing 66dffddce59b9af8d277bab04cfae0804fc91708
+Driver 76767f0a7b2d361b4b562fcb31a40ef59e8ee482
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+Planar motion B
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335401.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335401.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.27s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335401.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335401.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.16s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335401.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.10s
+mixed 1 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+nerdss-rs-mpi: rank 0: history outside reaction zone
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+exit=1

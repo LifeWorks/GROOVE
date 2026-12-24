@@ -1,0 +1,22 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+335391	serial_ci	F	craven	0	00:25:00	00:01:51	4	Thu Dec 24 17:14:04 2026	Thu Dec 24 17:16:01 2026
+335392	functional	F	craven	0	00:25:00	00:02:40	4	Thu Dec 24 17:14:11 2026	Thu Dec 24 17:16:55 2026
+335393	original	F	craven	1	00:25:00	00:01:58	4	Thu Dec 24 17:14:42 2026	Thu Dec 24 17:16:46 2026
+335395	coupled	F	craven	0	00:25:00	00:02:21	4	Thu Dec 24 17:19:15 2026	Thu Dec 24 17:21:39 2026
+335396	catalytic_box	F	craven	0	00:25:00	00:01:51	4	Thu Dec 24 17:19:21 2026	Thu Dec 24 17:21:17 2026
+335397	catalytic_sphere	F	craven	0	00:25:00	00:01:51	4	Thu Dec 24 17:19:28 2026	Thu Dec 24 17:21:24 2026
+335398	partners_box	F	craven	0	00:25:00	00:01:52	4	Thu Dec 24 17:19:34 2026	Thu Dec 24 17:21:31 2026
+335399	partners_sphere	F	craven	0	00:25:00	00:01:50	4	Thu Dec 24 17:19:42 2026	Thu Dec 24 17:21:36 2026
+335400	planar_a	F	craven	1	00:25:00	00:00:40	4	Thu Dec 24 17:19:46 2026	Thu Dec 24 17:20:31 2026
+335401	planar_b	F	craven	1	00:25:00	00:00:39	4	Thu Dec 24 17:19:53 2026	Thu Dec 24 17:20:37 2026
+335402	planar_ab	F	craven	1	00:25:00	00:00:41	4	Thu Dec 24 17:19:59 2026	Thu Dec 24 17:20:44 2026
+335404	corrected_serial_ci	F	craven	0	00:25:00	00:01:52	4	Thu Dec 24 17:22:59 2026	Thu Dec 24 17:24:56 2026
+335405	corrected_functional	F	zeke	0	00:25:00	00:01:49	4	Thu Dec 24 17:23:05 2026	Thu Dec 24 17:24:59 2026
+335406	corrected_planar_a	F	craven	0	00:25:00	00:01:50	4	Thu Dec 24 17:23:13 2026	Thu Dec 24 17:25:07 2026
+335407	corrected_planar_b	F	craven	0	00:25:00	00:01:52	4	Thu Dec 24 17:23:18 2026	Thu Dec 24 17:25:15 2026
+335408	corrected_planar_ab	F	craven	0	00:25:00	00:02:01	4	Thu Dec 24 17:23:26 2026	Thu Dec 24 17:25:32 2026
+335409	corrected_coupled	F	craven	0	00:25:00	00:02:26	4	Thu Dec 24 17:23:32 2026	Thu Dec 24 17:26:02 2026
+335410	corrected_catalytic_box	F	craven	0	00:25:00	00:01:54	4	Thu Dec 24 17:23:39 2026	Thu Dec 24 17:25:38 2026
+335411	corrected_catalytic_sphere	F	maggard	0	00:25:00	00:01:50	4	Thu Dec 24 17:23:47 2026	Thu Dec 24 17:25:43 2026
+335412	corrected_partners_box	F	craven	0	00:25:00	00:01:53	4	Thu Dec 24 17:23:54 2026	Thu Dec 24 17:25:52 2026
+335413	corrected_partners_sphere	F	maggard	0	00:25:00	00:01:55	4	Thu Dec 24 17:24:00 2026	Thu Dec 24 17:26:00 2026

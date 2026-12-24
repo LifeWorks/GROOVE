@@ -6266,3 +6266,14 @@ qsub -q "$QUEUE" -v REVISION=900e6629894e0a89b86adbc83ca8b2d3c8f81868 rust/pbs/d
 qsub -q "$QUEUE" -v REVISION=900e6629894e0a89b86adbc83ca8b2d3c8f81868,SCALE_REACTIONS=1 rust/pbs/domain_scale.pbs
 qsub -q "$QUEUE" -v REVISION=ad5f93df7bd98e643f1fab42f1785fa1694608c5 rust/pbs/rigid_review.pbs
 ```
+
+Replay [9in](reports/9in/README.md) with
+`python3 -B rust/reports/9in/check.py | diff -u rust/reports/9in/summary.tsv -`.
+For a fresh run, choose each of the eight `corrected_` model rows
+from the [submission table](reports/9in/queue.tsv) and recheck the
+live queue before submitting it. For example, to test both types
+on a plane use the following command.
+
+```bash
+qsub -q "$QUEUE" -v REVISION=92ed8a131d8a6f24e242b8978cc7f383105383e5,CONTINUATION=7,PLANAR_TYPES=AB rust/pbs/domain_coupled.pbs
+```
