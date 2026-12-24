@@ -10,7 +10,8 @@ cd "${PBS_O_WORKDIR:?}"
 run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
-trap 'echo "exit=$?"' EXIT
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
 export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
 export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
 export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
@@ -47,8 +48,20 @@ bin="$CARGO_TARGET_DIR/release"
 sort "$PBS_NODEFILE" |uniq -c |tee "$run/allocation"
 awk '$1!=4{exit 1}END{if(NR!=2)exit 1}' "$run/allocation"
 first=$(head -1 "$PBS_NODEFILE")
-mpiexec --hostfile "$PBS_NODEFILE" -np 2 --map-by ppr:1:node --bind-to none \
-    bash -c 'echo "$(hostname) $(lscpu |grep -m1 "Model name")"' |sort >"$run/hardware"
+echo "Reading hardware for both allocated nodes"
+timeout --kill-after=5s 90s mpiexec --hostfile "$PBS_NODEFILE" -np 2 --map-by ppr:1:node --bind-to none \
+    --mca pml ob1 --mca btl self,vader,tcp \
+    bash -c 'echo "$(hostname) $(lscpu |grep -m1 "Model name")"' |sort >"$run/hardware" || {
+    status=$?
+    echo "Hardware probe failed before sampling (exit $status)" >&2
+    exit "$status"
+}
+awk 'NR == FNR { expected[$2] = 1; next }
+     !($1 in expected) || seen[$1]++ || $2 != "Model" || $3 != "name:" || NF < 4 { bad = 1 }
+     END { exit (bad || length(seen) != 2) }' "$run/allocation" "$run/hardware" || {
+    echo "Hardware probe does not match the two allocated nodes" >&2
+    exit 1
+}
 cp rust/tests/fixtures/pair/A.mol "$run"
 if [[ $suite == reaction_scale ]]; then cp rust/tests/fixtures/pair/R.mol "$run"; fi
 python3 -B "rust/pbs/$suite.py" "$run" prepare
@@ -77,3 +90,5 @@ for rep in 1 2 3;do
 done
 python3 -B "rust/pbs/$suite.py" "$run" check
 sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"

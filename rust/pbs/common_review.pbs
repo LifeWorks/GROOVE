@@ -10,7 +10,8 @@ pbs="$PWD/target/pbs"
 run="$pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{tmp,source}
 exec >"$run/job.log" 2>&1
-trap 'echo "exit=$?"' EXIT
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
 export LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:?}
 [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
@@ -41,4 +42,6 @@ for file in tables.tsv outcomes.tsv comparison.tsv decisions.tsv statistics.tsv 
     fi
 done
 python3 -B "$folder/evidence.py" "$pbs" "$run"
-exit "${status:-0}"
+if [[ ${status:-0} != 0 ]]; then exit "$status"; fi
+trap - EXIT
+echo "exit=0"
