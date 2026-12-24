@@ -99,7 +99,7 @@ def release_draw(seed, t, lower, upper):
     return (key(x) >> 11) / 2**53
 
 
-def decode(base, step, n, records, expected, rate_prefix=None):
+def decode(base, step, n, records, expected, rate_prefix=None, partners=(1,)):
     folder = base/f'restart-{step}'
     head = (folder/'manifest').read_text().splitlines()[0].split()
     version = 5 if rate_prefix else 2
@@ -140,7 +140,7 @@ def decode(base, step, n, records, expected, rate_prefix=None):
                 assert records[ids[0]][3] is None
             for _ in range(get('Q')[0]):
                 peer, d, w, state = get('QddQ')
-                assert size == 1 and records[peer][0] == 1 and state == 0
+                assert size == 1 and records[peer][0] in partners and state == 0
                 assert 0 < d and 0 < w and math.isfinite(w)
                 history += 1
         assert offset == len(raw)
@@ -163,12 +163,17 @@ def frames(folder, reader, n, first, last):
     return result, sha(raw)
 
 
-def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent=None, prefix=None):
+def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent=None, prefix=None,
+            other_chance=None):
     label, grid, n, threads, source, first, last, balance = layout
     rates, chances, radius, initial = cases[variant]
     if edit:
         rates, chances = edit
     m = len(initial)
+    partners = (1, 2) if other_chance is not None else (1,)
+    def partner_kind(peer):
+        assert m <= peer < 2*m
+        return 2 if other_chance is not None and peer >= m + m//2 else 1
     data, digest = frames(folder, reader, n, first, last)
     if parent:
         assert data[first] == parent[0][first]
@@ -191,22 +196,31 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
                                         *(folder/f'DATA/{stem}_time_{r}.dat' for r in range(n))])
     numbers = counts('copy_numbers')
     rows = tables(numbers.decode())
-    assert rows[0] == ['Time (s)', 'A(x~L)', 'A(x~H)', 'B(x)', 'B(x!1).A(x~L!1)', 'A(x~H!1).B(x!1)']
+    header = ['Time (s)', 'A(x~L)', 'A(x~H)', 'B(x)']
+    if other_chance is not None:
+        header.append('D(x)')
+    header.extend(['B(x!1).A(x~L!1)', 'A(x~H!1).B(x!1)'])
+    if other_chance is not None:
+        header.extend(['A(x~L!1).D(x!1)', 'D(x!1).A(x~H!1)'])
+    assert rows[0] == header
     assert len(rows) == len(data)+1
     for t, current in data.items():
         assert sorted(current) == list(range(m*2))
-        free, bound = [0, 0], [0, 0]
+        free, bound = [0, 0], [0, 0]*len(partners)
+        unbound = Counter()
         for i, (kind, state, xyz, partner) in current.items():
-            assert kind == int(i >= m)
-            if kind == 1:
+            assert kind == (partner_kind(i) if i >= m else 0)
+            if kind in partners:
                 assert state == 0 and (partner is None or partner < m)
+                unbound[kind] += int(partner is None)
                 continue
             assert state in (0, 1)
             if partner is None:
                 free[state] += 1
             else:
                 assert m <= partner < 2*m
-                bound[state] += 1
+                bound[2*(partner_kind(partner)-1)+state] += 1
+                assert current[partner][3] == i
                 assert abs(math.dist(xyz, current[partner][2])-(radius if state else 1)) < 1e-8
             for j in range(m, m*2):
                 if partner is None and current[j][3] is None:
@@ -222,11 +236,15 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
             _, old, pos, peer = data[t-1][i]
             if peer is not None:
                 draw = release_draw(seed, t, i, peer)
-                chosen = draw < chances[old]
+                other = partner_kind(peer) == 2
+                chosen = draw < (other_chance if other else chances)[old]
                 assert partner in (None, peer) and xyz == pos
                 if partner is None:
                     totals['breaks'] += 1
                     totals['coupled'] += int(chosen)
+                    if other:
+                        totals['other_breaks'] += 1
+                        totals['other_coupled'] += int(chosen)
                     assert state == old ^ int(chosen)
                 else:
                     totals['restored'] += 1
@@ -249,17 +267,21 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
                     if prior == after or (action == 'BOND') != (prior is None):
                         continue
                     j = prior if prior is not None else after
-                    ends = f'A,{i},0,B,{j},0' if old else f'B,{j},0,A,{i},0'
+                    if partner_kind(j) == 2:
+                        ends = f'D,{j},0,A,{i},0' if old else f'A,{i},0,D,{j},0'
+                    else:
+                        ends = f'A,{i},0,B,{j},0' if old else f'B,{j},0,A,{i},0'
                     expected.append(f'ITR:{t},{action},{ends}')
         stamp, *cols = rows[t-first+1]
-        assert clock(stamp) == t and list(map(int, cols)) == [*free, sum(free), *bound]
+        assert sum(free) == sum(unbound.values())
+        assert clock(stamp) == t and list(map(int, cols)) == [*free, *(unbound[k] for k in partners), *bound]
         if shared:
             observations.append([stamp, str(edited+sum(bound))])
         elif t:
             observations.append([stamp, str(edited), str(sum(bound))])
         series[t] = edited
         if t == last or (t > first and (t % 8 == 0 or prefix)):
-            totals['history'] += decode(folder, t, n, current, edited, prefix(t) if prefix else None)
+            totals['history'] += decode(folder, t, n, current, edited, prefix(t) if prefix else None, partners)
     if control:
         assert series == {t: control[1][t] for t in series}
     assert edited-series[first] == totals['free']+totals['coupled']
@@ -274,9 +296,10 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
             (folder/dest).write_bytes(content)
     if label == 'one' and variant == 'conflict':
         assert totals['reverted'] > 0
+    extra = [totals['other_breaks'], totals['other_coupled']] if other_chance is not None else []
     return [variant, seed, label, n, first, last,
             *(totals[k] for k in ['free', 'coupled', 'reverted', 'restored', 'bonds', 'breaks', 'history']),
-            digest, sha(events), sha(numbers), sha(obs)], (data, series)
+            *extra, digest, sha(events), sha(numbers), sha(obs)], (data, series)
 
 
 def check(root, reader):

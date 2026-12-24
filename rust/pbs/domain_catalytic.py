@@ -57,12 +57,14 @@ def prepare(root, directory):
     (inputs/"layouts").write_text("".join(" ".join(map(str, row)).rstrip()+"\n" for row in layouts))
 
 
-def check(root, reader, stream=None):
+def check(root, reader, stream=None, *, other=None):
     from contextlib import nullcontext
     comparison = {}
     with ((root/"catalytic.tsv").open("w") if stream is None else nullcontext(stream)) as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
-        writer.writerow("variant seed case ranks first last free coupled reverted restored bonds breaks history frames_sha256 changes_sha256 counts_sha256 observations_sha256".split())
+        extra = "other_breaks other_coupled " if other is not None else ""
+        writer.writerow(("variant seed case ranks first last free coupled reverted restored bonds breaks history "
+                         + extra + "frames_sha256 changes_sha256 counts_sha256 observations_sha256").split())
         for variant in groups:
             ids = {}
             for seed in seeds:
@@ -81,8 +83,10 @@ def check(root, reader, stream=None):
                         before = int(fields[5] if fields[0] == "NRDM5" else fields[1])
                     def prefix(t):
                         return (ident, seed, before if t==start else ident) if edits else None
+                    stage = edits.split("+")[-1]
                     row, result = base.inspect(path, reader, variant, seed, layout[:8], None,
-                                               edit=settings.get(edits.split("+")[-1]), parent=prev, prefix=prefix)
+                                               edit=settings.get(stage), parent=prev, prefix=prefix,
+                                               other_chance=other[stage] if other is not None else None)
                     runs[label] = result
                     if label in peers:
                         direct = runs[peers[label]]
