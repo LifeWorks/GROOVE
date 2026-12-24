@@ -18,7 +18,7 @@ def prepare(d, action, shape, order, mode, volume="wide"):
     starting_pair(d, action, shape, 0, "E", "E")
     header, rows = (d / "model.inp").read_text().split("start reactions\n")
     header = header.replace("    F : 1\n", "")
-    assert volume in ("wide", "slow")
+    assert volume in ("wide", "slow", "crowded")
     width, radius = (70, 45) if volume == "wide" else (7, 4.5)
     header = header.replace("[144.22,144.22,144.22]", f"[{width},{width},{width}]")
     header = header.replace("sphereR = 100", f"sphereR = {radius}")
