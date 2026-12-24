@@ -69,9 +69,26 @@ impl Assemblies<'_> {
         let mut profile=profile_exchange.then(||open("exchange","step\talltoall_calls\tallgather_calls\tidle_routes\tpack_ns\tpost_ns\twait_ns\tunpack_ns")).transpose().map_err(error)?;
         let mut output =
             RankOutput::start(self.model, dir, self.rank, rank_output).map_err(error)?;
+        let mut transitions = (self.rank == 0 && self.model.transition_write.is_some())
+            .then(|| File::create_new(dir.join("transition_matrix_time.dat")))
+            .transpose()
+            .map_err(error)?;
         let mut e = AssemblyEvents::default();
         loop {
             let t = self.step;
+            if self
+                .model
+                .transition_write
+                .is_some_and(|n| t == first || t == end || t.is_multiple_of(n))
+            {
+                if let Some(report) = self.transition_report(team)? {
+                    transitions
+                        .as_mut()
+                        .unwrap()
+                        .write_all(&report)
+                        .map_err(error)?;
+                }
+            }
             let frame = t == first || t == end || t.is_multiple_of(self.model.traj_write);
             let particles = self.centers().count();
             writeln!(

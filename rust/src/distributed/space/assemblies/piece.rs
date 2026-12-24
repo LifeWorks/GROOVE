@@ -17,6 +17,8 @@ struct Survivor {
 pub(super) struct Piece {
     pub particles: Vec<Particle>,
     order: Vec<Vec<usize>>,
+    // Member-major ticks, one for each template recording transitions.
+    clocks: Vec<u64>,
     pub edges: Vec<(Endpoint, Endpoint)>,
     previous: Vec<Survivor>,
 }
@@ -47,6 +49,9 @@ impl Piece {
             for &v in p.states.iter().chain(order) {
                 put(out, v as u64);
             }
+        }
+        for &clock in &self.clocks {
+            put(out, clock);
         }
         for [a, b] in self
             .edges
@@ -96,6 +101,11 @@ impl Piece {
         if part.particles.windows(2).any(|w| w[0].id >= w[1].id) {
             return Err("unordered rigid complex".into());
         }
+        for _ in model.templates.iter().filter(|t| t.transitions.is_some()) {
+            for _ in 0..n {
+                part.clocks.push(take(bytes)?);
+            }
+        }
         for _ in 0..bonds {
             let [a, b] = endpoints(bytes)?;
             part.edges.push((a, b));
@@ -118,10 +128,18 @@ impl Piece {
     pub fn split(sim: &Simulation<'_>) -> Vec<Self> {
         let mut parts = BTreeMap::<ParticleId, Self>::new();
         let owner = |p| sim.complexes.owner(p).0;
-        for (p, order) in sim.particles.iter().zip(&sim.sites.order) {
+        for (slot, (p, order)) in sim.particles.iter().zip(&sim.sites.order).enumerate() {
             let part = parts.entry(owner(p.id)).or_default();
             part.particles.push(p.clone());
             part.order.push(order.clone());
+            part.clocks.extend(
+                sim.sites
+                    .transitions
+                    .0
+                    .iter()
+                    .flatten()
+                    .map(|t| t.clocks[slot]),
+            );
         }
         for &(a, b) in &sim.complexes.dynamic_bonds {
             parts
@@ -234,6 +252,17 @@ pub(super) fn simulation<'a>(
         removal_order: vec![],
         bond_changes: vec![],
     };
+    if model.records_transitions() {
+        for part in parts {
+            let mut clocks = part.clocks.iter();
+            for p in &part.particles {
+                let slot = sim.slot(p.id);
+                for table in sim.sites.transitions.0.iter_mut().flatten() {
+                    table.clocks[slot] = *clocks.next().ok_or("missing rigid transition clock")?;
+                }
+            }
+        }
+    }
     let rule = model.assembly.as_ref().unwrap();
     for h in parts.iter().flat_map(|p| &p.previous) {
         let key = h.key;

@@ -5,6 +5,7 @@
 mod output;
 mod piece;
 mod shards;
+mod statistics;
 #[cfg(test)]
 mod tests;
 use super::{
@@ -18,9 +19,11 @@ use crate::{
     complex::Complexes,
     distributed::seal,
     math::Rng,
+    transitions::Transitions,
     Endpoint, Model, Simulation,
 };
 use piece::{simulation, Piece};
+use statistics::Delta;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Local activity at this step. Each event belongs to a single region.
@@ -45,6 +48,7 @@ pub struct Assemblies<'a> {
     local: Vec<Piece>,
     rank: usize,
     switches: BTreeMap<String, i64>,
+    transitions: Transitions,
     changes: Vec<crate::events::BondChange>,
 }
 
@@ -53,11 +57,12 @@ type Regions = BTreeMap<u64, Vec<Piece>>;
 impl<'a> Assemblies<'a> {
     fn validate_model(model: &Model) -> Result<()> {
         if !model.fixed_bulk_assembly()
-            || model.templates.iter().any(|t| t.transitions.is_some())
             || model.before_add.is_some()
             || model.before_rates.is_some()
         {
-            return Err("distributed rigid steps require a fixed bulk assembly without transition tables or edits".into());
+            return Err(
+                "distributed rigid steps require a fixed bulk assembly without edits".into(),
+            );
         }
         Ok(())
     }
@@ -99,24 +104,36 @@ impl<'a> Assemblies<'a> {
         }
         let mut initial = vec![];
         let mut parts = vec![];
+        let mut transitions = Transitions::new(model, 0);
         if let Some(s) = first {
             if s.model.fingerprint != model.fingerprint || s.sites.prior_rates.is_some() {
                 return Err("rigid placement source has different rules".into());
             }
+            initial.extend_from_slice(b"NRGI\x01");
             put(&mut initial, s.iteration);
             put(&mut initial, s.next_id);
             put(&mut initial, model.fingerprint);
             put(&mut initial, seed as u64);
             parts = Piece::split(s);
+            transitions.clone_from(&s.sites.transitions);
+            for table in transitions.0.iter_mut().flatten() {
+                put(&mut initial, table.last);
+                table.clocks = vec![];
+            }
         }
         let packet = team.broadcast_from(0, initial)?;
-        let mut bytes = packet.as_slice();
+        let mut bytes = packet
+            .strip_prefix(b"NRGI\x01")
+            .ok_or("missing rigid initialization")?;
         let (step, next_id) = (take(&mut bytes)?, take(&mut bytes)?);
-        if take(&mut bytes)? != model.fingerprint
-            || take(&mut bytes)? != seed as u64
-            || !bytes.is_empty()
-        {
+        if take(&mut bytes)? != model.fingerprint || take(&mut bytes)? != seed as u64 {
             return Err("inconsistent distributed rigid settings".into());
+        }
+        for table in transitions.0.iter_mut().flatten() {
+            table.last = take(&mut bytes)?;
+        }
+        if !bytes.is_empty() {
+            return Err("unexpected distributed rigid settings".into());
         }
         let mut state = Self {
             model,
@@ -126,6 +143,7 @@ impl<'a> Assemblies<'a> {
             next_id,
             rank: team.rank(),
             local: vec![],
+            transitions,
             switches: first
                 .map_or_else(|| Self::empty_switches(model), |s| s.sites.switches.clone()),
             changes: vec![],
@@ -257,9 +275,20 @@ impl<'a> Assemblies<'a> {
         events: &mut AssemblyEvents,
         switches: &mut BTreeMap<String, i64>,
         changes: &mut Vec<crate::events::BondChange>,
+        delta: &mut Delta,
     ) -> Result<Vec<Piece>> {
         let seed = assembly_seed(self.seed, self.step, id);
         let mut sim = simulation(self.model, self.step, self.next_id, seed, parts)?;
+        for (local, total) in sim
+            .sites
+            .transitions
+            .0
+            .iter_mut()
+            .flatten()
+            .zip(self.transitions.0.iter().flatten())
+        {
+            local.last = total.last;
+        }
         let before: BTreeSet<_> = sim.complexes.dynamic_bonds.iter().copied().collect();
         let mut owners = BTreeMap::new();
         for part in parts {
@@ -287,6 +316,7 @@ impl<'a> Assemblies<'a> {
             }
         }
         let result = Piece::split(&sim);
+        delta.include(sim.sites.transitions, &result, self.step + 1)?;
         for part in &result {
             if self.grid.owner(part.anchor()) != owners[&part.particles[0].id] {
                 events.migrated += 1;
@@ -328,8 +358,16 @@ impl<'a> Assemblies<'a> {
             let mut proposals = vec![];
             let mut switches = self.switches.clone();
             let mut changes = vec![];
+            let mut delta = Delta::new(self.model);
             for (&id, parts) in &regions {
-                let result = self.trial(id, parts, &mut events, &mut switches, &mut changes)?;
+                let result = self.trial(
+                    id,
+                    parts,
+                    &mut events,
+                    &mut switches,
+                    &mut changes,
+                    &mut delta,
+                )?;
                 // Include old poses too. A new join can move a whole arm
                 // into a different region before that neighbor moves.
                 checks.extend(
@@ -344,6 +382,7 @@ impl<'a> Assemblies<'a> {
             let retry = merged.iter().any(|(&id, r)| r.id != id);
             if !any(team, retry)? {
                 let local = self.redistribute(team, proposals, self.step + 1)?;
+                delta.commit(team, &mut self.transitions, self.step + 1)?;
                 self.step += 1;
                 self.local = local;
                 self.switches = switches;

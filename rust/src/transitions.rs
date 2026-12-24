@@ -186,11 +186,17 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn write_transitions(&self, out: &mut impl Write) -> io::Result<()> {
-        let tables = self.transition_tables();
-        let seconds = |steps: u64| decimal(steps as f64 * self.model.dt * 1e-6);
-        writeln!(out, "time: {}", seconds(self.iteration))?;
+        self.transition_tables()
+            .write(self.model, self.iteration, out)
+    }
+}
+
+impl Transitions {
+    pub(crate) fn write(&self, model: &Model, step: u64, out: &mut impl Write) -> io::Result<()> {
+        let seconds = |steps: u64| decimal(steps as f64 * model.dt * 1e-6);
+        writeln!(out, "time: {}", seconds(step))?;
         writeln!(out, "transition matrix for each mol type: ")?;
-        for (template, table) in self.model.templates.iter().zip(&tables.0) {
+        for (template, table) in model.templates.iter().zip(&self.0) {
             if let Some(table) = table {
                 writeln!(out, "{}", template.name)?;
                 for row in &table.matrix {
@@ -202,7 +208,7 @@ impl Simulation<'_> {
             }
         }
         writeln!(out, "lifetime for each mol type: ")?;
-        for (template, table) in self.model.templates.iter().zip(&tables.0) {
+        for (template, table) in model.templates.iter().zip(&self.0) {
             if let Some(table) = table {
                 writeln!(out, "{}", template.name)?;
                 for (size, times) in table.lifetimes.iter().enumerate() {

@@ -18,14 +18,22 @@ impl Exchange for One {
 
 #[test]
 fn rigid_connected_region_matches_serial_kernel_after_exact_pose_import() {
-    for name in ["homoTrimer", "hexamer"] {
-        let base = format!("tests/fixtures/sites/{name}-cycle");
+    for name in ["homoTrimer", "hexamer", "hetTrimer"] {
+        let (base, coords) = if name == "hetTrimer" {
+            (
+                "tests/fixtures/trimers/shared-cycle".to_string(),
+                "tests/fixtures/trimers/shared-both.txt".to_string(),
+            )
+        } else {
+            let path = format!("tests/fixtures/sites/{name}-cycle");
+            (path.clone(), format!("{path}.txt"))
+        };
         let model = Model::load_with_template_dir(
             format!("{base}.inp"),
             format!("../sample_inputs/VALIDATE_SUITE/{name}"),
         )
         .unwrap();
-        let mut initial = Simulation::with_coordinates(&model, 123, format!("{base}.txt")).unwrap();
+        let mut initial = Simulation::with_coordinates(&model, 123, coords).unwrap();
         for step in 0..=1 {
             for seed in [1, 2, 3, 4, 5, 8, 13, 21] {
                 let mut oracle = initial.clone();
@@ -45,6 +53,19 @@ fn rigid_connected_region_matches_serial_kernel_after_exact_pose_import() {
                     expected.push((part.id(), data));
                 }
                 assert_eq!(run.records().collect::<Vec<_>>(), expected);
+                for row in oracle
+                    .sites
+                    .transitions
+                    .0
+                    .iter_mut()
+                    .flatten()
+                    .flat_map(|t| &mut t.lifetimes)
+                {
+                    row.sort_unstable();
+                }
+                let mut report = vec![];
+                oracle.write_transitions(&mut report).unwrap();
+                assert_eq!(run.transition_report(&mut One).unwrap().unwrap(), report);
             }
             initial.step().unwrap();
         }

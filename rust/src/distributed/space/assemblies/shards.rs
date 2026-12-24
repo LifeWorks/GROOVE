@@ -5,6 +5,14 @@ use super::*;
 use crate::checksum;
 use std::{fs, path::Path};
 
+fn version(model: &Model) -> u8 {
+    if model.records_transitions() {
+        2
+    } else {
+        1
+    }
+}
+
 impl<'a> Assemblies<'a> {
     /// Use the same marginal histograms as point domains. Each member
     /// contributes one unit at its complex's anchor.
@@ -29,7 +37,8 @@ impl<'a> Assemblies<'a> {
     }
 
     fn shard_header(&self, rank: usize, ranks: usize) -> Vec<u8> {
-        let mut data = b"NRAS\x01".to_vec();
+        let mut data = b"NRAS".to_vec();
+        data.push(version(self.model));
         for word in [
             self.model.fingerprint,
             self.step,
@@ -53,6 +62,7 @@ impl<'a> Assemblies<'a> {
         for &count in self.switches.values() {
             put(&mut data, count as u64);
         }
+        statistics::encode(&mut data, &self.transitions);
         for part in &self.local {
             part.write(&mut data);
         }
@@ -63,13 +73,17 @@ impl<'a> Assemblies<'a> {
         }
         if self.rank == 0 {
             let mut text = format!(
-                "NRAM1 {} {} {} {} {}\n",
+                "NRAM{} {} {} {} {} {}\n",
+                version(self.model),
                 self.model.fingerprint,
                 self.step,
                 self.seed,
                 self.next_id,
                 team.size()
             );
+            for table in self.transitions.0.iter().flatten() {
+                text.push_str(&format!("{}\n", table.last));
+            }
             for (rank, hash) in hashes.into_iter().enumerate() {
                 let sum =
                     u64::from_le_bytes(hash.try_into().map_err(|_| "bad rigid shard digest")?);
@@ -93,7 +107,7 @@ impl<'a> Assemblies<'a> {
         let dir = path.parent().ok_or("missing rigid checkpoint directory")?;
         let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
         let mut fields = text.split_whitespace();
-        if fields.next() != Some("NRAM1") {
+        if fields.next() != Some(format!("NRAM{}", version(model)).as_str()) {
             return Err("expected a rigid assembly manifest".into());
         }
         let mut next = || {
@@ -124,8 +138,15 @@ impl<'a> Assemblies<'a> {
             local: vec![],
             rank: team.rank(),
             switches: Self::empty_switches(model),
+            transitions: Transitions::new(model, 0),
             changes: vec![],
         };
+        for table in state.transitions.0.iter_mut().flatten() {
+            table.last = next()?;
+            if table.last > step {
+                return Err("rigid transition time after checkpoint".into());
+            }
+        }
         let mut parts = vec![];
         for rank in 0..old {
             if next()? != rank as u64 {
@@ -147,6 +168,7 @@ impl<'a> Assemblies<'a> {
                     .checked_add(take(&mut bytes)? as i64)
                     .ok_or("observable total too large")?;
             }
+            statistics::absorb(&mut state.transitions, &mut bytes)?;
             while !bytes.is_empty() {
                 let part = Piece::read(model, &mut bytes)?;
                 let graph = Complexes::build(model, &part.particles, part.edges.iter().copied())?;

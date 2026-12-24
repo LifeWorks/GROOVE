@@ -126,6 +126,76 @@ fn rigid_disjoint_groups_keep_nonconsecutive_site_ids() {
 }
 
 #[test]
+fn rigid_transitions_include_an_isolated_owner_across_restarts() {
+    let tmp = Temp::case("homoTrimer");
+    tmp.replace(
+        "A.mol",
+        "checkOverlap = true",
+        "checkOverlap = true\ncountTransition = true\ntransitionMatrixSize = 3",
+    );
+    let base = "tests/fixtures/sites/homoTrimer-cycle";
+    let source = std::fs::read_to_string(format!("{base}.inp")).unwrap();
+    std::fs::write(tmp.input(), source.replace("A : 2", "A : 3")).unwrap();
+    let coords = std::fs::read_to_string(format!("{base}.txt")).unwrap();
+    let path = tmp.0.join("coords");
+    std::fs::write(
+        &path,
+        format!(
+            "{}\nATOM      3 COM    A     3    -100.000 -100.000 -100.000\n",
+            coords.trim_end()
+        ),
+    )
+    .unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let initial = Simulation::with_coordinates(&model, 123, path).unwrap();
+    let mut one = make_teams(1).remove(0);
+    let mut continuous =
+        Assemblies::from_simulation(&model, [1; 3], &mut one, 123, Some(&initial)).unwrap();
+    let mut last = None;
+    for (shape, end) in [
+        ([2, 2, 1], 1),
+        ([1, 1, 2], 3),
+        ([1, 1, 1], 5),
+        ([2, 2, 2], 10),
+    ] {
+        while continuous.iteration() < end {
+            continuous.step(&mut one).unwrap();
+        }
+        let expected = continuous.transition_report(&mut one).unwrap().unwrap();
+        if end == 1 {
+            // Two departures, one replaced slot and a remote monomer stay.
+            assert_eq!(continuous.bonds().count(), 1);
+            assert!(std::str::from_utf8(&expected)
+                .unwrap()
+                .contains("\nA\n 2 0 0\n 2 0 0\n 0 0 0\n"));
+        }
+        let destination = tmp.0.join(format!("step-{end}"));
+        std::thread::scope(|scope| {
+            for mut team in make_teams(shape.iter().product()) {
+                let (model, dest, prev, expected) =
+                    (&model, &destination, last.as_deref(), &expected);
+                let source = (team.rank() == 0).then_some(&initial);
+                scope.spawn(move || {
+                    let mut state = match prev {
+                        None => Assemblies::from_simulation(model, shape, &mut team, 123, source),
+                        Some(path) => Assemblies::resume(model, path, shape, &mut team),
+                    }
+                    .unwrap();
+                    while state.iteration() < end {
+                        state.step(&mut team).unwrap();
+                        state.rebalance(&mut team).unwrap();
+                    }
+                    let observed = state.transition_report(&mut team).unwrap();
+                    assert_eq!(observed.as_ref(), (team.rank() == 0).then_some(expected));
+                    state.save(&mut team, dest).unwrap();
+                });
+            }
+        });
+        last = Some(destination.join("manifest"));
+    }
+}
+
+#[test]
 fn rigid_shards_resume_on_empty_and_rebalanced_owners() {
     let tmp = Temp::case("homoTrimer");
     let original = std::fs::read_to_string("tests/fixtures/sites/homoTrimer-cycle.inp").unwrap();
