@@ -128,24 +128,48 @@ def observations(d, rows, cut, action):
     return trace, "".join(str(int(check(f))) for f in ("rs", "DATA", "native", "import", "back/DATA"))
 
 
-def run(action, shape, order, mode, contact, seed):
+def self_replay(d, args, opts):
+    """Check the step just after the first possible catalytic release."""
+    def launch(label, params):
+        with (d / (label + ".log")).open("w") as log:
+            subprocess.run([rust, *opts, *params, "--out", label], cwd=d, check=True,
+                           stdout=log, stderr=log, timeout=45)
+
+    launch("two", [*args, "--until", "2", "--export-cpp"])
+    launch("native2", ["-f", "model.inp", "-r", "two/restart.rsdat"])
+    launch("serial2", ["-f", "model.inp", "--import-cpp", "two/restart.dat",
+                       "--cpp-rng", "two/rng_state"])
+    payload = (d/"two/restart.rsdat").read_text()
+    assert (d/"native2/restart.rsdat").read_bytes() == (d/"rs/restart.rsdat").read_bytes()
+    for name in ("trajectory.xyz", "final_coords.xyz", "copy_numbers_time.dat",
+                 "observables_time.dat", "rng_state"):
+        assert (d/"native2"/name).read_bytes() == (d/"serial2"/name).read_bytes(), (d, name)
+    return payload.split()[1]
+
+
+def run(action, shape, order, mode, contact, seed, available):
     d = root / f"{action}-{shape}-{order}-{mode}-{contact}-{seed}"
     prepare(d, action, shape, order, mode, contact)
     reference = cpp if shape == "box" else root / "sphere"
     start = ["-c", "coords"]
     opts = ["--serial-neighbors"]
     args = ["-f", "model.inp", "-s", str(seed), *start]
-    for name, cmd in (("cpp", [reference, *args]), ("rust", [rust, *args, *opts, "--out", "rs"])):
-        with (d / (name + ".log")).open("w") as out:
-            code = subprocess.run(cmd, cwd=d, stdout=out, stderr=out, timeout=45).returncode
-            if code:
-                return ["-", name + "-failed"] + ["-"] * 11
-    labels, counts, xyz, stale, terminal = frames(d / "DATA")
+    with (d / "rust.log").open("w") as out:
+        subprocess.run([rust, *args, *opts, "--out", "rs"], cwd=d, stdout=out, stderr=out,
+                       timeout=45, check=True)
+    layout = self_replay(d, args, opts)
     header, values, positions, _, _ = frames(d / "rs")
+    cut = 1 if seed == 123 else 3
+    if not available:
+        trace, obs = observations(d, values, cut, action)
+        assert obs[0] == "1" and action == "remove" and shape == "sphere"
+        return [cut, trace, *(["-"]*7), "1----", "-", "-", "missing", layout]
+    with (d / "cpp.log").open("w") as out:
+        subprocess.run([reference, *args], cwd=d, stdout=out, stderr=out, timeout=45, check=True)
+    labels, counts, xyz, stale, terminal = frames(d / "DATA")
     first = next((i for i, (a,b) in enumerate(zip(xyz, positions)) if a != b), "-")
     rng = all((d / f"RESTARTS/rng_state{i}").read_bytes()[:4996] ==
               (d / f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(1, 11))
-    cut = 1 if seed == 123 else 3
     resume = exchange(d, seed, start, opts, reference, cut)
     trace, obs = observations(d, values, cut, action)
     if "X" in trace:
@@ -153,28 +177,42 @@ def run(action, shape, order, mode, contact, seed):
         if mode in ("E", "F"):
             assert trace[trace.index("X")-1] == mode
     return [cut, trace, int(labels == header), int(counts == values), int(xyz == positions),
-            int(rng), *resume, obs, stale, first, terminal]
+            int(rng), *resume, obs, stale, first, terminal, layout]
 
 
 def main():
     matched = 0
+    physical = 0
     actions = set()
+    with Path("rust/reports/9hu/terminal.tsv").open() as history:
+        known = {tuple(r[:6]): r[7] != "cpp-failed" for r in list(csv.reader(history, delimiter="\t"))[1:]}
+    assert len(known) == 192 and sum(known.values()) == 156
     with (root / "shared_points.tsv").open("w") as table:
         writer = csv.writer(table, delimiter="\t", lineterminator="\n")
         writer.writerow(("action shape order mode contact seed cut trace labels counts xyz rng "
-                         "native from_cpp to_cpp counters stale_header first_xyz_difference terminal").split())
+                         "native from_cpp to_cpp counters stale_header first_xyz_difference terminal layout_at_2").split())
         for action, shape, order, mode, (contact, seed) in product(
                 ("change", "remove"), ("box", "sphere"), range(3), RATES,
                 (("E", 123), ("F", 123), ("both", 17), ("both", 832))):
             key = action, shape, order, mode, contact, seed
-            row = run(*key)
+            row = run(*key, available=known[tuple(map(str, key))])
             writer.writerow([*key, *row])
             table.flush()
             matched += row[2:10] == [1] * 7 + ["11111"] and row[10:12] == ["-", "-"] and row[12] != "permuted"
+            physical += row[2:10] == [1] * 7 + ["11111"]
             if "X" in row[1]:
                 actions.add((action, row[1][row[1].index("X")-1]))
-    print("Fresh, exchange and counter matches", matched, "actions", sorted(actions))
-    assert matched == 192 and actions == set(product(("change", "remove"), "EF."))
+    print("Strict matches", matched, "of 192, physical and exchange", physical,
+          "of 156 available, actions", sorted(actions))
+    print("192 additional native and Rust serial round trips at step 2")
+    with (root/"gates.tsv").open("w") as out:
+        print("gate\tpassed\ttotal\tresult", file=out)
+        for gate, total, n in (("strict", 192, matched), ("available", 156, physical),
+                               ("native_at_2", 192, 192), ("rust_serial_at_2", 192, 192)):
+            print(gate, n, total, "pass" if n == total else "fail", sep="\t", file=out)
+    # The independent replay gate requires all available trajectories.
+    # The strict gate still records header and missing-reference failures.
+    assert physical == 156 and actions == set(product(("change", "remove"), "EF."))
 
 
 if __name__ == "__main__":

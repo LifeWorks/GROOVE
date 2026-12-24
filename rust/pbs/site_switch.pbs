@@ -106,7 +106,8 @@ case "${SUITE:-sites}" in
         elif [[ $SUITE == shared_points ]]; then
             driver=shared_points
             inputs=(rust/tests/fixtures/coupled/convert.{inp,txt}
-                    sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol rust/pbs/shared_points.py)
+                    sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol rust/pbs/shared_points.py
+                    rust/reports/9hu/terminal.tsv)
         elif [[ $SUITE == shared_release ]]; then
             driver=shared_release
             inputs=(rust/tests/fixtures/trimers/{shared-cycle.inp,shared-both.txt,intrinsic-cycle.txt}
