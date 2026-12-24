@@ -458,6 +458,35 @@ fn independent_point_return_changes_once_per_step_and_survives_both_formats() {
 }
 
 #[test]
+fn independent_point_activation_can_bind_in_the_same_step_in_both_visit_orders() {
+    for reverse in [false, true] {
+        let tmp = case("convert");
+        let copies = if reverse {
+            "E : 1\n    S : 1 (ser~P)"
+        } else {
+            "S : 1 (ser~P)\n    E : 1"
+        };
+        tmp.replace("short.inp", "S : 1 (ser~U)\n    E : 1", copies);
+        tmp.replace(
+            "short.inp",
+            "end reactions",
+            "S(ser~P) -> S(ser~U)\nrate = 1e10\nend reactions",
+        );
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = start(&model, "convert");
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 1);
+        assert_eq!(sim.association_count(), 1);
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 0);
+        assert_eq!(
+            sim.particle_states().nth(usize::from(reverse)).unwrap().1,
+            &[1]
+        );
+    }
+}
+
+#[test]
 fn bound_point_is_not_eligible_for_an_uncoupled_change() {
     let tmp = case("convert");
     tmp.replace(

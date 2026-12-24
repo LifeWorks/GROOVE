@@ -590,7 +590,12 @@ impl Simulation<'_> {
         // At most one transition per free particle, in slot order. Even
         // a zero independent rate consumes a draw. Newly released sites
         // have already had their chance to change during dissociation.
+        // A free change spends the motion proposal, but the new state
+        // can still bind during this visit (#273). Keep dissociation
+        // and creation in the separate, already frozen set.
+        let mut changed = vec![];
         if !rules.free_changes.is_empty() {
+            changed.resize(trial.particles.len(), false);
             for rank in 0..trial.particles.len() {
                 let i = trial.sites.point_slots.slot(rank);
                 if occupied[i] || frozen[i] {
@@ -603,7 +608,7 @@ impl Simulation<'_> {
                             return Err("expected a free state change".into());
                         };
                         p.states[0] = target;
-                        frozen[i] = true;
+                        changed[i] = true;
                         if let Some(label) = &change.observable {
                             crate::simulation::population::apply_delta(
                                 &mut trial.sites.switches,
@@ -848,6 +853,9 @@ impl Simulation<'_> {
                 occupied[j] = true;
                 frozen[i] = true;
                 frozen[j] = true;
+            }
+            if !changed.is_empty() {
+                frozen[slot] |= changed[slot];
             }
             if !frozen[slot] {
                 trial.propose(slot)?;
