@@ -943,6 +943,57 @@ fn activated_point_binds_across_owners_with_one_count_on_either_endpoint() {
 }
 
 #[test]
+fn reverted_switch_drops_trials_with_a_different_encounter_radius() {
+    for first in [true, false] {
+        let dir = spatial_state_pair();
+        let groups = if first {
+            "A:1(x~L),2(x~H)"
+        } else {
+            "A:2(x~H),1(x~L)"
+        };
+        dir.replace("short.inp", "A:1(x~L),1(x~H)", groups);
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "A(x~L) -> A(x~H)
+rate=1e10
+observeLabel=edits
+A(x~H) + A(x~H) <-> A(x~H!1).A(x~H!1)
+onRate3Dka=1e-8
+offRatekb=0
+sigma=8
+end reactions",
+        );
+        // The near H cancels the change. The remote H is in the trial
+        // reaction zone but outside the radius-one channel's cutoff.
+        let starts = if first {
+            [-4.5, -3.5, 8.]
+        } else {
+            [-3.5, 8., -4.5]
+        };
+        let coords: String = starts
+            .into_iter()
+            .enumerate()
+            .map(|(i, x)| {
+                let n = i + 1;
+                format!("ATOM  {n:5} COM    A {n:5}    {x:8.3}   0.000   0.000\n")
+            })
+            .collect();
+        std::fs::write(dir.0.join("start.txt"), coords).unwrap();
+        run_edited(&dir, 1, "one", None, 2, &[]);
+        run_edited(&dir, 4, "split", None, 1, &[]);
+        run_edited(&dir, 2, "next", Some("split/restart-1/manifest"), 2, &[]);
+        let obs = state_table(&dir, "split", 4, "observables");
+        assert!(obs.lines().last().unwrap().ends_with(",0,0"), "{obs}");
+        for name in ["domains", "copy_numbers", "observables"] {
+            let one = state_table(&dir, "one", 1, name);
+            let next = state_table(&dir, "next", 2, name);
+            assert!(one.ends_with(next.split_once('\n').unwrap().1), "{name}");
+        }
+    }
+}
+
+#[test]
 fn free_and_release_coupled_switches_only_count_committed_changes() {
     for free in [false, true] {
         for canceled in [false, true] {

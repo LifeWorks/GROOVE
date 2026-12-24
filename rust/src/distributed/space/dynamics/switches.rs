@@ -234,6 +234,27 @@ impl<'a> Switches<'a> {
         counters: &mut Observations,
         votes: &BTreeMap<u64, u64>,
     ) -> Result<()> {
+        // The scan used the tentative free states. A canceled switch
+        // returns to the original position, so it is still visible in
+        // every halo that evaluated it. Discard the trial kernel's
+        // observations on either endpoint before writing a checkpoint.
+        let reverted: BTreeSet<_> = self
+            .edits
+            .iter()
+            .filter_map(|(&id, change)| {
+                let site = domain.sites.get(&id)?;
+                (site.free && site.state != change.target).then_some(id)
+            })
+            .collect();
+        if !reverted.is_empty() {
+            for (id, g) in &mut domain.owned {
+                if reverted.contains(id) {
+                    g.history.clear();
+                } else {
+                    g.history.retain(|peer, _| !reverted.contains(peer));
+                }
+            }
+        }
         // At convergence the halo contains the actual state of both sites.
         // Only encounters with positive survival have a history record.
         for (&id, c) in &self.contacts {
