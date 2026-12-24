@@ -3,6 +3,9 @@
 //! long jump can join two regions, in which case both are replayed from
 //! their original poses before either result is published.
 mod piece;
+mod shards;
+#[cfg(test)]
+mod tests;
 use super::{
     dynamics::assembly_seed,
     put,
@@ -40,11 +43,32 @@ pub struct Assemblies<'a> {
     next_id: u64,
     local: Vec<Piece>,
     rank: usize,
+    switches: BTreeMap<String, i64>,
+    changes: Vec<crate::events::BondChange>,
 }
 
 type Regions = BTreeMap<u64, Vec<Piece>>;
 
 impl<'a> Assemblies<'a> {
+    fn validate_model(model: &Model) -> Result<()> {
+        if !model.fixed_bulk_assembly()
+            || model.templates.iter().any(|t| t.transitions.is_some())
+            || model.before_add.is_some()
+            || model.before_rates.is_some()
+        {
+            return Err("distributed rigid steps require a fixed bulk assembly without transition tables or edits".into());
+        }
+        Ok(())
+    }
+
+    fn empty_switches(model: &Model) -> BTreeMap<String, i64> {
+        let mut values = model.initial_switches();
+        for n in values.values_mut() {
+            *n = 0;
+        }
+        values
+    }
+
     /// Start from a common seed. Rank zero performs initial placement once.
     pub fn new<E: Exchange + ?Sized>(
         model: &'a Model,
@@ -68,13 +92,7 @@ impl<'a> Assemblies<'a> {
         first: Option<&Simulation<'_>>,
     ) -> Result<Self> {
         let grid = Grid::new(model.size, shape)?;
-        if !model.fixed_bulk_assembly()
-            || model.templates.iter().any(|t| t.transitions.is_some())
-            || model.before_add.is_some()
-            || model.before_rates.is_some()
-        {
-            return Err("distributed rigid steps require a fixed bulk assembly without transition tables or edits".into());
-        }
+        Self::validate_model(model)?;
         if grid.ranks != team.size() || (team.rank() == 0) != first.is_some() {
             return Err("wrong grid or rigid placement source".into());
         }
@@ -107,6 +125,9 @@ impl<'a> Assemblies<'a> {
             next_id,
             rank: team.rank(),
             local: vec![],
+            switches: first
+                .map_or_else(|| Self::empty_switches(model), |s| s.sites.switches.clone()),
+            changes: vec![],
         };
         state.local = state.redistribute(team, parts, step)?;
         Ok(state)
@@ -228,7 +249,14 @@ impl<'a> Assemblies<'a> {
             .collect()
     }
 
-    fn trial(&self, id: u64, parts: &[Piece], events: &mut AssemblyEvents) -> Result<Vec<Piece>> {
+    fn trial(
+        &self,
+        id: u64,
+        parts: &[Piece],
+        events: &mut AssemblyEvents,
+        switches: &mut BTreeMap<String, i64>,
+        changes: &mut Vec<crate::events::BondChange>,
+    ) -> Result<Vec<Piece>> {
         let seed = assembly_seed(self.seed, self.step, id);
         let mut sim = simulation(self.model, self.step, self.next_id, seed, parts)?;
         let before: BTreeSet<_> = sim.complexes.dynamic_bonds.iter().copied().collect();
@@ -239,7 +267,12 @@ impl<'a> Assemblies<'a> {
                 owners.insert(p.id, rank);
             }
         }
+        sim.sites.switches = Self::empty_switches(self.model);
         sim.step()?;
+        for (label, &value) in &sim.sites.switches {
+            crate::simulation::population::apply_delta(switches, label, value)?;
+        }
+        changes.append(&mut sim.bond_changes);
         let formed = sim.association_count();
         let after = &sim.complexes.dynamic_bonds;
         events.regions += 1;
@@ -292,8 +325,10 @@ impl<'a> Assemblies<'a> {
             };
             let mut checks = vec![];
             let mut proposals = vec![];
+            let mut switches = self.switches.clone();
+            let mut changes = vec![];
             for (&id, parts) in &regions {
-                let result = self.trial(id, parts, &mut events)?;
+                let result = self.trial(id, parts, &mut events, &mut switches, &mut changes)?;
                 // Include old poses too. A new join can move a whole arm
                 // into a different region before that neighbor moves.
                 checks.extend(
@@ -310,6 +345,8 @@ impl<'a> Assemblies<'a> {
                 let local = self.redistribute(team, proposals, self.step + 1)?;
                 self.step += 1;
                 self.local = local;
+                self.switches = switches;
+                self.changes = changes;
                 return Ok(events);
             }
             // Each retry strictly reduces the number of regions globally.

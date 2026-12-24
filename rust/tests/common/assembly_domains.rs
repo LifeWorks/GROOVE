@@ -124,3 +124,61 @@ fn rigid_disjoint_groups_keep_nonconsecutive_site_ids() {
     assert!(one[0].records.len() > 1);
     assert_eq!(one, frames(&model, &initial, [2, 2, 2], 123).0);
 }
+
+#[test]
+fn rigid_shards_resume_on_empty_and_rebalanced_owners() {
+    let tmp = Temp::case("homoTrimer");
+    let original = std::fs::read_to_string("tests/fixtures/sites/homoTrimer-cycle.inp").unwrap();
+    for (i, rate) in ["10000000.0", "1"].into_iter().enumerate() {
+        std::fs::write(tmp.input(), original.replace("10000000.0", rate)).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut initial =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/sites/homoTrimer-cycle.txt")
+                .unwrap();
+        initial.step().unwrap();
+        assert_eq!(initial.links().count(), usize::from(i == 0));
+        let (one, _) = frames(&model, &initial, [1, 1, 1], 1);
+        let mut last = None;
+        for (segment, (shape, end)) in [
+            ([2, 2, 1], 1),
+            ([1, 1, 2], 3),
+            ([1, 1, 1], 5),
+            ([2, 1, 2], 10),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let destination = tmp.0.join(format!("{i}-{segment}"));
+            let mut records = std::thread::scope(|scope| {
+                let mut handles = vec![];
+                for mut team in make_teams(shape.iter().product()) {
+                    let model = &model;
+                    let prev = last.as_deref();
+                    let source = (team.rank() == 0).then_some(&initial);
+                    let dest = &destination;
+                    handles.push(scope.spawn(move || {
+                        let mut state = match prev {
+                            None => Assemblies::from_simulation(model, shape, &mut team, 1, source),
+                            Some(path) => Assemblies::resume(model, path, shape, &mut team),
+                        }
+                        .unwrap();
+                        state.rebalance(&mut team).unwrap();
+                        while state.iteration() < end {
+                            state.step(&mut team).unwrap();
+                            state.rebalance(&mut team).unwrap();
+                        }
+                        state.save(&mut team, dest).unwrap();
+                        state.records().collect::<Vec<_>>()
+                    }));
+                }
+                handles
+                    .into_iter()
+                    .flat_map(|h| h.join().unwrap())
+                    .collect::<Vec<_>>()
+            });
+            records.sort();
+            assert_eq!(records, one[end as usize - 1].records);
+            last = Some(destination.join("manifest"));
+        }
+    }
+}

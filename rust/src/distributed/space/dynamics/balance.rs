@@ -6,12 +6,26 @@ const BINS: usize = 512;
 impl Dynamics<'_> {
     pub fn rebalance(&mut self, team: &mut dyn Exchange) -> Result<()> {
         let d = &mut self.domain;
+        d.grid = d
+            .grid
+            .balanced(team, d.owned().map(|g| (g.anchor(), g.members.len())))?;
+        d.refresh(team)
+    }
+}
+
+impl Grid {
+    pub(in crate::distributed::space) fn balanced(
+        &self,
+        team: &mut dyn Exchange,
+        anchors: impl Iterator<Item = (Vec3, usize)>,
+    ) -> Result<Self> {
+        let mut grid = self.clone();
         let mut counts = [[0u64; BINS]; 3];
-        for g in d.owned() {
+        for (point, weight) in anchors {
             for (axis, bins) in counts.iter_mut().enumerate() {
-                let x = g.anchor()[axis] / d.grid.size[axis] + 0.5;
+                let x = point[axis] / grid.size[axis] + 0.5;
                 let i = ((x * BINS as f64) as usize).min(BINS - 1);
-                bins[i] += g.members.len() as u64;
+                bins[i] += weight as u64;
             }
         }
         let mut data = vec![];
@@ -30,7 +44,7 @@ impl Dynamics<'_> {
             if total == 0 {
                 continue;
             }
-            let cuts = &mut d.grid.cuts[axis];
+            let cuts = &mut grid.cuts[axis];
             let n = cuts.len() + 1;
             let mut sum = 0;
             let mut bin = 0;
@@ -42,17 +56,17 @@ impl Dynamics<'_> {
                     bin += 1;
                 }
                 let offset = (goal - sum as f64) / bins[bin] as f64;
-                candidate.push(((bin as f64 + offset) / BINS as f64 - 0.5) * d.grid.size[axis]);
+                candidate.push(((bin as f64 + offset) / BINS as f64 - 0.5) * grid.size[axis]);
             }
             *cuts = candidate;
         }
-        d.refresh(team)
+        Ok(grid)
     }
 }
 
 /// Counters cover the solver step only, excluding checkpoint and
 /// repartitioning collectives. Time includes waiting for slower peers.
-pub(super) struct Trace<'a> {
+pub(in crate::distributed::space) struct Trace<'a> {
     pub team: &'a mut dyn Exchange,
     pub rounds: u64,
     pub messages: u64,

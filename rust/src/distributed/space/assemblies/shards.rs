@@ -1,0 +1,208 @@
+//! Each old shard has one reader. Route the loaded components by their
+//! anchors after checking membership, then resume the absolute step stream.
+use super::super::dynamics::shards::publish;
+use super::*;
+use crate::checksum;
+use std::{fs, path::Path};
+
+impl<'a> Assemblies<'a> {
+    /// Use the same marginal histograms as point domains. Each member
+    /// contributes one unit at its complex's anchor.
+    pub fn rebalance(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        let grid = self.grid.balanced(
+            team,
+            self.local
+                .iter()
+                .map(|part| (part.anchor(), part.particles.len())),
+        )?;
+        let old = std::mem::replace(&mut self.grid, grid);
+        match self.redistribute(team, self.local.clone(), self.step) {
+            Ok(parts) => {
+                self.local = parts;
+                Ok(())
+            }
+            Err(e) => {
+                self.grid = old;
+                Err(e)
+            }
+        }
+    }
+
+    fn shard_header(&self, rank: usize, ranks: usize) -> Vec<u8> {
+        let mut data = b"NRAS\x01".to_vec();
+        for word in [
+            self.model.fingerprint,
+            self.step,
+            self.seed as u64,
+            self.next_id,
+            rank as u64,
+            ranks as u64,
+        ] {
+            put(&mut data, word);
+        }
+        data
+    }
+
+    /// Publish the manifest only when even the empty shards are complete.
+    pub fn save(&self, team: &mut dyn Exchange, dir: &Path) -> Result<()> {
+        if self.rank != team.rank() || team.size() != self.grid.ranks {
+            return Err("wrong rigid checkpoint team".into());
+        }
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        let mut data = self.shard_header(team.rank(), team.size());
+        for &count in self.switches.values() {
+            put(&mut data, count as u64);
+        }
+        for part in &self.local {
+            part.write(&mut data);
+        }
+        publish(dir, &format!("rank-{}.bin", team.rank()), &data)?;
+        let hashes = team.gather(&checksum(&data).to_le_bytes())?;
+        if hashes.len() != team.size() {
+            return Err("missing rigid shard".into());
+        }
+        if self.rank == 0 {
+            let mut text = format!(
+                "NRAM1 {} {} {} {} {}\n",
+                self.model.fingerprint,
+                self.step,
+                self.seed,
+                self.next_id,
+                team.size()
+            );
+            for (rank, hash) in hashes.into_iter().enumerate() {
+                let sum =
+                    u64::from_le_bytes(hash.try_into().map_err(|_| "bad rigid shard digest")?);
+                text.push_str(&format!("{rank} {sum}\n"));
+            }
+            publish(dir, "manifest", text.as_bytes())?;
+        }
+        Ok(())
+    }
+
+    /// Restart on any Cartesian grid. A new rank reads its share of
+    /// old ranks and keeps their cumulative observable contributions.
+    pub fn resume(
+        model: &'a Model,
+        path: &Path,
+        shape: [usize; 3],
+        team: &mut dyn Exchange,
+    ) -> Result<Self> {
+        Self::validate_model(model)?;
+        let grid = Grid::new(model.size, shape)?;
+        let dir = path.parent().ok_or("missing rigid checkpoint directory")?;
+        let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
+        let mut fields = text.split_whitespace();
+        if fields.next() != Some("NRAM1") {
+            return Err("expected a rigid assembly manifest".into());
+        }
+        let mut next = || {
+            fields
+                .next()
+                .and_then(|s| s.parse::<u64>().ok())
+                .ok_or("invalid rigid manifest")
+        };
+        if next()? != model.fingerprint || grid.ranks != team.size() {
+            return Err("incompatible rigid checkpoint".into());
+        }
+        let step = next()?;
+        let seed = u32::try_from(next()?).map_err(|_| "invalid rigid seed")?;
+        let next_id = next()?;
+        let old = next()? as usize;
+        if old == 0
+            || step > model.last_iteration()
+            || next_id != model.templates.iter().map(|t| t.copies as u64).sum::<u64>()
+        {
+            return Err("wrong rigid checkpoint population or step".into());
+        }
+        let mut state = Self {
+            model,
+            grid,
+            seed,
+            step,
+            next_id,
+            local: vec![],
+            rank: team.rank(),
+            switches: Self::empty_switches(model),
+            changes: vec![],
+        };
+        let mut parts = vec![];
+        for rank in 0..old {
+            if next()? != rank as u64 {
+                return Err("unexpected rigid shard ID".into());
+            }
+            let expected = next()?;
+            if rank % team.size() != team.rank() {
+                continue;
+            }
+            let data = fs::read(dir.join(format!("rank-{rank}.bin"))).map_err(|e| e.to_string())?;
+            if checksum(&data) != expected {
+                return Err("rigid shard differs from manifest".into());
+            }
+            let mut bytes = data
+                .strip_prefix(state.shard_header(rank, old).as_slice())
+                .ok_or("wrong rigid shard identity")?;
+            for count in state.switches.values_mut() {
+                *count = count
+                    .checked_add(take(&mut bytes)? as i64)
+                    .ok_or("observable total too large")?;
+            }
+            while !bytes.is_empty() {
+                let part = Piece::read(model, &mut bytes)?;
+                let graph = Complexes::build(model, &part.particles, part.edges.iter().copied())?;
+                if part
+                    .particles
+                    .iter()
+                    .any(|p| graph.owner(p.id).0 != part.particles[0].id)
+                {
+                    return Err("disconnected rigid shard component".into());
+                }
+                parts.push(part);
+            }
+        }
+        if fields.next().is_some() {
+            return Err("unexpected rigid manifest entry".into());
+        }
+        state.verify_ids(team, &parts)?;
+        state.local = state.redistribute(team, parts, step)?;
+        Ok(state)
+    }
+
+    // The fixed template counts determine the expected global ID ranges.
+    // Partition that check independently of spatial migration.
+    fn verify_ids(&self, team: &mut dyn Exchange, parts: &[Piece]) -> Result<()> {
+        let mut mail = Mail::new();
+        for p in parts.iter().flat_map(|part| &part.particles) {
+            let out = mail.entry(p.id.0 as usize % team.size()).or_default();
+            put(out, p.id.0);
+            put(out, p.kind as u64);
+        }
+        let mut index = BTreeMap::new();
+        for (_, packet) in exchange(team, mail)? {
+            let mut bytes = packet.as_slice();
+            while !bytes.is_empty() {
+                if index
+                    .insert(take(&mut bytes)?, take(&mut bytes)? as usize)
+                    .is_some()
+                {
+                    return Err("duplicate distributed rigid ID".into());
+                }
+            }
+        }
+        let mut id = self.rank as u64;
+        let mut limit = 0u64;
+        for (kind, t) in self.model.templates.iter().enumerate() {
+            limit += t.copies as u64;
+            while id < limit {
+                if index.remove(&id) != Some(kind) {
+                    return Err("wrong distributed rigid member or type".into());
+                }
+                id += team.size() as u64;
+            }
+        }
+        if !index.is_empty() {
+            return Err("unallocated rigid ID".into());
+        }
+        Ok(())
+    }
+}

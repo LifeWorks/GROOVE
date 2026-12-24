@@ -1,10 +1,10 @@
 //! Owner-computed point reactions. An edge needs both endpoint votes.
 //! A proposal is evaluated once, by the owner of the lower particle ID.
-mod balance;
+pub(super) mod balance;
 mod continuation;
 mod output;
 mod population;
-mod shards;
+pub(super) mod shards;
 mod switches;
 use super::*;
 use crate::events::{Action, BondChange};

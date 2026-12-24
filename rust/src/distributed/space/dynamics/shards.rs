@@ -7,7 +7,7 @@ use std::fs;
 fn read(path: &Path) -> Result<Vec<u8>> {
     fs::read(path).map_err(|e| format!("{}: {e}", path.display()))
 }
-fn publish(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
+pub(in crate::distributed::space) fn publish(dir: &Path, name: &str, data: &[u8]) -> Result<()> {
     use std::io::Write;
     let tmp = dir.join(format!("{name}.tmp"));
     let dest = dir.join(name);
