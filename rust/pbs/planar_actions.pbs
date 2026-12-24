@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -N groove-flat-act
+#PBS -l select=1:ncpus=4:mem=9gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+[[ ${PLANE_SET:?} == mixed || $PLANE_SET == flat ]]
+export PLANE_SET
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+ref="$PWD/target/pbs/${REFERENCE_JOB:?}"
+grep -qx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cp "$ref/cpp" "$run/cpp"
+sha256sum "$run/cpp"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/tests/fixtures/plane/contact.{inp,txt} rust/pbs/planar_actions.{pbs,py} \
+    sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --locked --offline --bin nerdss-rs
+python3 -Bu rust/pbs/planar_actions.py
+sha256sum --check --quiet "$run/manifest.sha256"
