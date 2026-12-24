@@ -52,6 +52,12 @@ else
         script=point_population_rates
         git archive "$driver" rust/pbs/point_population_rates.py |tar -xf - -C "$run/source"
     fi
+    if [[ $POINT_SET == shared_box || $POINT_SET == shared_sphere ]]; then
+        script=shared_workers
+        git archive "$driver" rust/pbs/{shared_workers,shared_points,site_switch}.py \
+            rust/tests/fixtures/coupled/convert.{inp,txt} \
+            sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol |tar -xf - -C "$run/source"
+    fi
     git archive "$driver" rust/tests/fixtures/{pair,rate_restart,turnover} \
         sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol \
         rust/pbs/{point_inputs.py,point_workers.pbs,point_workers.py} |tar -xf - -C "$run/source"

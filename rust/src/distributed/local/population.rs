@@ -385,6 +385,7 @@ mod tests {
             Simulation::with_coordinates(&model, 123, "tests/fixtures/turnover/bound_parent.txt")
                 .unwrap();
         let mut trial = reference.clone();
+        assert_eq!(trial.sites.switches["sinks"], 1);
         for step in 1..=6 {
             let packet = request(&trial);
             assert_eq!(&packet[..4], b"NRPQ");
@@ -396,7 +397,7 @@ mod tests {
                 trial.sites.point_slots.retired.len(),
                 usize::from(step == 1)
             );
-            assert_eq!(trial.sites.switches["sinks"], -1);
+            assert_eq!(trial.sites.switches["sinks"], 0);
             trial
                 .move_pairs(rules, frozen, Simulation::nearby_sites, None)
                 .unwrap();
