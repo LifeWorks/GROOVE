@@ -31,6 +31,13 @@ R07 的 `11786abfa2008585e98c8fb5e8cd3e62a95179a9` 通过 330367、330368。
 先核对 9ig 目录内提交清单、回执和现有输出，再提交剩余项。另行继续 P9 多位点。
 后续综合回归保留 [9gc](reports/9gc/README.md) 的原始判定，并另加维护后的新控制。
 
+16:21 CST，P9 已到 `6e55aada58b08ab109a54ac591ac147f98210032`。从
+[9ih](reports/9ih/README.md) 的 3 项通信对照继续真实 MPI、迁移与分片。
+[9ig](reports/9ig/queue.tsv) 的 124 项已登记，终态以回执为准，另见
+[中断清单](reports/9ig/attempts/issues.tsv)。重启时按协议刷新回执，
+运行 `python3 -B rust/reports/9ig/review.py --ledger --partial` 验证当前批次。
+331120 的双节点探测见 #263。330296 在 16:20 CST 记录 264/352 行。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

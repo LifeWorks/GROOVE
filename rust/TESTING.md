@@ -6212,3 +6212,22 @@ the hardware, placement and binding files, and each rank's five
 `collective_profile` rows from `$name-logs/1/rank.$rank/stderr`.
 Use a new report directory. The elapsed times depend on placement
 and other work on the hosts.
+
+### Distributed rigid contact regions
+
+The first two [9ih controls](reports/9ih/README.md) use the in-process
+transport on compute nodes. Run the following after checking current
+queue load. Each script archives its revision into a fresh PBS directory.
+
+```bash
+qsub -q "$QUEUE" -v REVISION=36a97c6d23ba8e8bd15c2d7e7479e35be4f21394 rust/pbs/serial_ci.pbs
+qsub -q "$QUEUE" -v REVISION=6e55aada58b08ab109a54ac591ac147f98210032 rust/pbs/rigid_regions.pbs
+```
+
+For the post-maintenance [common round](reports/9ig/protocol.md), run
+`python3 -B rust/reports/9ig/review.py --ledger --partial` on the current
+ledger. Commit the receipt snapshot before a compute-node comparison.
+Use `qsub -q "$QUEUE" -v REVISION=$(git rev-parse HEAD),PARTIAL=1 rust/pbs/common_review.pbs`
+for interim reports. Omit `PARTIAL` for the final archive after all 297
+producers finish. Check changes in `decisions.tsv` and `comparison.tsv`.
+The expected nonzero exits remain failures in the scientific record.

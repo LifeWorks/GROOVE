@@ -87,6 +87,10 @@ stale header result separate. [9if](reports/9if/README.md) extends P11
 scaling to 36 two-node reversible reaction launches. The [maintenance
 follow-up](reports/9ig/protocol.md) pins 297 comparisons to `5f7fe9a`,
 with exact controls and reactive scaling at the same revision.
+[9ih](reports/9ih/README.md) starts P9 for fixed bulk rigid assemblies.
+Keep the rank-independent region comparisons and add direct MPI,
+competing multi-site partners, continuation after migration, shard
+merging and an independent serial distribution check before acceptance.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

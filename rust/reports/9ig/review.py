@@ -1,0 +1,305 @@
+"""Capture one pinned PBS round or repeat its comparisons from the archive."""
+import argparse
+from collections import Counter
+import csv
+from hashlib import sha256
+from io import StringIO
+from itertools import groupby
+from pathlib import Path
+import re
+import sys
+from zipfile import ZipFile
+
+import plan
+
+here = Path(__file__).resolve().parent
+reports = here.parent
+sys.path.insert(0, str(reports / "9gu"))
+sys.path.insert(0, str(reports.parent / "tools"))
+import candidate
+import check_scheduling
+import compare
+import pack
+
+baseline = reports / "9gc"
+table = candidate.table
+frozen = {r["test"]: r for r in table(here / "plan.tsv")}
+revision = plan.revision
+thread_tables = {
+    ("threads", "timings.tsv"): ("threads/timings.tsv", "motion_s search_s"),
+    ("threads", "results.tsv"): ("threads/results.tsv",
+        "peak_kib motion_s motion_speedup motion_efficiency search_s search_speedup search_efficiency"),
+    ("threads", "restarts.tsv"): ("threads/restarts.tsv", ""),
+    ("thread_chain", "files.tsv"): ("chains/files.tsv", ""),
+    ("thread_chain", "chain.tsv"): ("chains/chain.tsv", ""),
+    ("hybrid", "results.tsv"): ("hybrid/restarts.tsv", ""),
+    ("hybrid_nodes", "results.tsv"): ("hybrid/nodes.tsv", ""),
+    ("hybrid_scale", "results.tsv"): ("hybrid/scale.tsv", "seconds"),
+}
+reactive_skip = "host communication_ns step_ns partition_ns pack_ns post_ns wait_ns unpack_ns"
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def tsv(fields, records):
+    return compare.lines(fields, records).encode()
+
+
+def normalize(data, skip):
+    if not skip:
+        return digest(data)
+    rows = list(csv.reader(StringIO(data.decode()), delimiter="\t"))
+    columns = rows[0]
+    assert len(columns) == len(set(columns)) and set(skip.split()) < set(columns)
+    keep = [i for i, name in enumerate(columns) if name not in skip.split()]
+    assert all(len(row) == len(columns) for row in rows)
+    return digest("".join("\t".join(row[i] for i in keep) + "\n" for row in rows).encode())
+
+
+def post_tables(name):
+    stage, case = name.split("_", 1)
+    shape = case.rsplit("_", 1)[-1]
+    if stage in ("9ht", "9hw"):
+        files = {case: case}
+        if stage == "9hw":
+            files["gates"] = "gates"
+    elif stage == "9hv":
+        files = {"partners": shape}
+    elif stage in ("9hx", "9ia"):
+        files = {"workers": shape}
+    elif stage == "9hy":
+        files = {"partner_add": case.replace("partners_", "narrow_")}
+    elif stage == "9hz":
+        files = {"added": case.removeprefix("events_")}
+    elif stage == "9ib":
+        files = {"planar_actions": case}
+    elif stage == "9ic":
+        files = {"catalytic": shape, "plane": shape + "_plane"}
+    elif stage == "9ie":
+        files = {"joint": "repaired"}
+    elif stage == "9if":
+        files = {"steps": "steps", "timings": "timings"}
+    else:
+        raise AssertionError(name)
+    for raw, reference in files.items():
+        yield raw + ".tsv", reports / stage / (reference + ".tsv"), reactive_skip if stage == "9if" else ""
+
+
+def references():
+    expected = {}
+    for row in table(baseline / "tables.tsv"):
+        key = row["test"], row["file"]
+        assert key not in expected
+        skip = compare.normalized.get(key, ("", ""))[1]
+        expected[key] = compare.comparable(baseline, key, row["sha256"]), skip
+    assert len(expected) == 376
+    for key, (file, skip) in thread_tables.items():
+        expected[key] = normalize((baseline / file).read_bytes(), skip), skip
+    for name, row in frozen.items():
+        if row["group"].startswith("9"):
+            for file, reference, skip in post_tables(name):
+                expected[name, file] = normalize(reference.read_bytes(), skip), skip
+    return expected
+
+
+def schedule(folder, runs):
+    rows = table(folder / "scheduling/decisions.tsv")
+    assert len(rows) == 5 * len(runs)
+    seen = set()
+    for job, group in groupby(rows, key=lambda row: row["job"]):
+        assert job not in seen
+        seen.add(job)
+        records = list(group)
+        actual = runs[job]
+        assert len(records) == 5 and {r["queue"] for r in records} == check_scheduling.queues
+        nodes = int(frozen[actual["test"]]["nodes"])
+        for r in records:
+            assert r["test"] == actual["test"] and r["selected"] == actual["queue"]
+            assert int(r["requested_nodes"]) == nodes
+            if r["eligibility"] == "prior-start-failures":
+                assert r["queue"] == "zeke"
+            else:
+                eligible = int(r["eligible_nodes"]) >= nodes
+                assert r["eligibility"] == ("resource-match" if eligible else "insufficient")
+        choices = [r for r in records if r["eligibility"] == "resource-match"]
+        winner, = [r for r in choices if r["queue"] == actual["queue"]]
+        assert check_scheduling.order(winner) == min(map(check_scheduling.order, choices)), job
+    assert seen == set(runs)
+
+
+def runs_in(folder, ids, partial=False):
+    runs, receipts = table(folder / "queue.tsv"), table(folder / "receipts.tsv")
+    assert len(runs) == len(receipts) == len({r["job"] for r in runs})
+    schedule(folder, {r["job"]: r for r in runs})
+    for run, receipt in zip(runs, receipts):
+        assert all(run[k] == receipt[k] for k in ("job", "test", "queue"))
+        name = run["test"]
+        spec = frozen[name]
+        variables = re.sub(r"@(\w+)", lambda m: ids[m[1]], spec["variables"])
+        assert run["script"] == spec["script"] and run["variables"] == variables, name
+        assert receipt["limit"] == spec["limit"], name
+        if not partial or receipt["state"] == "F":
+            assert receipt["state"] == "F" and receipt["ended"] != "-", name
+            assert int(receipt["cores"]) == int(spec["nodes"]) * int(spec["cores"]), name
+    return runs, receipts
+
+
+def inputs(partial):
+    queue = table(here / "queue.tsv")
+    ids = {r["test"]: r["job"] + ".bcm11" for r in queue}
+    assert len(ids) == len(queue) and set(ids) <= set(frozen)
+    assert (here / "plan.tsv").read_text() == plan.render()
+    if not partial:
+        assert set(ids) == set(frozen)
+    ids["candidate"] = revision
+    runs, receipts = runs_in(here, ids, partial)
+    if not partial:
+        main = lambda rows: [r for r in rows if frozen[r["test"]]["group"] == "main"]
+        candidate.verify(main(runs), main(receipts), revision)
+    attempts = here / "attempts"
+    failed, statuses = runs_in(attempts, ids)
+    causes = {r["job"]: r["issue"] for r in table(attempts / "issues.tsv")}
+    assert set(causes) == {r["job"] for r in failed}
+    assert not set(causes).intersection(r["job"] for r in runs)
+    for r, status in zip(failed, statuses):
+        job = r["job"]
+        log = attempts / (job + ".log.txt")
+        if causes[job] == "248":
+            assert not log.exists()
+            continue
+        text = log.read_text(errors="replace")
+        assert text and status["exit"] != "0"
+        if causes[job] == "246":
+            assert "exiting improperly" in text or "MPI_ABORT" in text
+        elif causes[job] == "263":
+            assert r["test"] == "domain_scale" and "n100" in text
+        else:
+            assert causes[job] == "247"
+    return runs, receipts
+
+
+def outcome(run, receipt, log, manifest, files):
+    lines = log.decode(errors="replace").splitlines()
+    assert any(revision in s for s in lines[:30]), run["test"]
+    code = lines[-1][5:] if lines[-1].startswith("exit=") else "-"
+    tests = sum(int(m[1]) for s in lines if (m := re.match(r"test result: ok\. (\d+) passed", s)))
+    return [run["job"], run["test"], receipt["exit"], code, tests, len(files),
+            digest(log), digest(manifest) if manifest is not None else "-"]
+
+
+def inspect(runs, receipts, retrieve, inventory, partial=False):
+    results = []
+    indices = []
+    compared = []
+    decisions = []
+    intervals = []
+    expected = references()
+    for run, receipt in zip(runs, receipts):
+        if partial and receipt["state"] != "F":
+            continue
+        job, name = run["job"], run["test"]
+        spec = frozen[name]
+        names = set(inventory(job))
+        assert "job.log" in names, (job, name)
+        log = retrieve(job, "job.log")
+        manifest = retrieve(job, "manifest.sha256") if "manifest.sha256" in names else None
+        files = sorted(f for f in names if f.endswith(".tsv"))
+        row = outcome(run, receipt, log, manifest, files)
+        results.append(row)
+        wanted = {f for test, f in expected if test == name}
+        reasons = []
+        if row[2] != row[3]:
+            reasons.append("receipt")
+        if row[2] != spec["comparison_exit"]:
+            reasons.append("exit")
+        if spec["tests"] != "-" and row[4] != int(spec["tests"]):
+            reasons.append("tests")
+        if wanted != set(files):
+            reasons.append("inventory")
+        for file in sorted(set(files) | wanted):
+            key = name, file
+            prior, skip = expected.get(key, ("-", ""))
+            observed = "-"
+            if file in names:
+                data = retrieve(job, file)
+                indices.append([job, name, file, len(data), data.count(b"\n") +
+                                int(bool(data) and not data.endswith(b"\n")), digest(data)])
+                observed = normalize(data, skip)
+                if file.startswith("interval") and data:
+                    items = list(csv.DictReader(StringIO(data.decode()), delimiter="\t"))
+                    verdicts = Counter(r.get("pass", "-") for r in items)
+                    intervals.append([job, name, file, len(items), verdicts["1"],
+                                      verdicts["0"], verdicts["-"]])
+            different = observed != prior
+            if different:
+                reasons.append(file)
+            compared.append([job, name, file, prior, observed, int(not different), skip or "-"])
+        if reasons:
+            print("Review", job, name, reasons, "tests", row[4], spec["tests"], flush=True)
+        decisions.append([job, name, spec["group"], spec["comparison_exit"], row[2], row[3],
+                          spec["tests"], row[4], len(files), ",".join(reasons) or "-"])
+    print(len(decisions), "finished,", len(indices), "tables,", sum(r[-1] != "-" for r in decisions),
+          "changed outcomes,", sum(r[4] != "0" for r in decisions), "nonzero receipts")
+    return {
+        "outcomes.tsv": tsv("job test scheduler shell tests tables log_sha256 manifest_sha256", results),
+        "tables.tsv": tsv("job test file bytes lines sha256", indices),
+        "comparison.tsv": tsv("job test file expected observed match dropped", compared),
+        "decisions.tsv": tsv("job test group expected scheduler shell planned_tests tests tables changes", decisions),
+        "statistics.tsv": tsv("job test file rows pass fail other", intervals),
+    }
+
+
+def capture(root, partial):
+    runs, receipts = inputs(partial)
+
+    def path(job):
+        return root / (job + ".bcm11")
+
+    def inventory(job):
+        return [p.name for p in path(job).iterdir()
+                if p.name in ("job.log", "manifest.sha256") or p.name.endswith(".tsv")]
+
+    output = inspect(runs, receipts, lambda j, f: (path(j) / f).read_bytes(), inventory, partial)
+    for name, data in output.items():
+        (here / name).write_bytes(data)
+    if not partial:
+        pack.build(here, root, here / "raw.zip")
+
+
+def replay():
+    runs, receipts = inputs(False)
+    archive = here / "raw.zip"
+    pack.check(here, archive)
+    entries = {}
+    for (job, _test, file), key in pack.index(here).items():
+        entries.setdefault(job, {})[file] = key
+    with ZipFile(archive) as z:
+        output = inspect(runs, receipts, lambda j, f: z.read("data/" + entries[j][f]),
+                         lambda j: list(entries[j]))
+    for name, data in output.items():
+        assert (here / name).read_bytes() == data, name
+    changed = [r["test"] for r in table(here / "decisions.tsv") if r["changes"] != "-"]
+    if changed:
+        raise SystemExit(f"Review changed results: {changed}")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("enable assertions")
+    p = argparse.ArgumentParser()
+    p.add_argument("--capture", type=Path, help="PBS output root, on compute node")
+    p.add_argument("--partial", action="store_true")
+    p.add_argument("--ledger", action="store_true")
+    args = p.parse_args()
+    if args.ledger:
+        print(len(inputs(args.partial)[0]), "jobs verified")
+    elif args.capture:
+        capture(args.capture, args.partial)
+        if not args.partial:
+            replay()
+    elif args.partial:
+        p.error("--partial requires --capture or --ledger")
+    else:
+        replay()

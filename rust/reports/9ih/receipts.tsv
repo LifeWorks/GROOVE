@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+331924	regions	F	zeke	0	00:25:00	00:11:17	4	Thu Dec 24 16:10:21 2026	Thu Dec 24 16:21:43 2026
+332403	assemblies	F	zeke	0	00:12:00	00:02:54	4	Thu Dec 24 16:16:43 2026	Thu Dec 24 16:19:41 2026

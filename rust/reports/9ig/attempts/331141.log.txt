@@ -1,0 +1,50 @@
+Testing 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/source/rust/hybrid)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/source/rust)
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 2.58s
+   Compiling crossbeam-utils v0.8.23
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/source/rust)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 14.09s
+a267f1ae2e9196166770b6f2bcda8cc424080f0fa12a204a4c7cc388a5a20675  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/flat-1.tsv
+a267f1ae2e9196166770b6f2bcda8cc424080f0fa12a204a4c7cc388a5a20675  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/331141.bcm11/flat-2.tsv
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 2 with PID 0 on
+node gpu015 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+--------------------------------------------------------------------------
+exit=1

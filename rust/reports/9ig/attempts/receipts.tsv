@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+331141	domain_planes	F	zeke	1	01:00:00	00:00:46	4	Thu Dec 24 15:58:25 2026	Thu Dec 24 15:59:16 2026
+331252	domain_rules	F	zeke	1	00:25:00	00:01:05	4	Thu Dec 24 15:59:42 2026	Thu Dec 24 16:00:50 2026
+331962	domain_coupled_pop1	F	maggard	1	00:25:00	00:01:40	4	Thu Dec 24 16:10:57 2026	Thu Dec 24 16:12:42 2026
+331979	domain_coupled_pop3	F	kevlishvili	1	00:25:00	00:04:19	4	Thu Dec 24 16:11:43 2026	Thu Dec 24 16:16:07 2026
+332050	domain_coupled_resume1	F	maggard	1	00:25:00	00:03:56	4	Thu Dec 24 16:12:32 2026	Thu Dec 24 16:16:33 2026

@@ -1,0 +1,125 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+331120	domain_scale	R	maggard	-	00:30:00	00:23:00	8	Thu Dec 24 15:58:10 2026	-
+331130	domain_physics	F	zeke	0	00:45:00	00:00:43	4	Thu Dec 24 15:58:16 2026	Thu Dec 24 15:59:04 2026
+331150	package	F	zeke	0	00:10:00	00:01:57	2	Thu Dec 24 15:58:31 2026	Thu Dec 24 16:00:33 2026
+331163	serial_ci	F	zeke	0	00:25:00	00:03:05	4	Thu Dec 24 15:58:40 2026	Thu Dec 24 16:01:49 2026
+331172	functional	F	zeke	0	00:25:00	00:04:00	4	Thu Dec 24 15:58:46 2026	Thu Dec 24 16:02:50 2026
+331182	neighbors	F	zeke	0	00:15:00	00:00:37	4	Thu Dec 24 15:58:54 2026	Thu Dec 24 15:59:35 2026
+331191	candidates	F	zeke	0	00:15:00	00:01:53	4	Thu Dec 24 15:58:59 2026	Thu Dec 24 16:00:56 2026
+331201	space	F	zeke	0	00:15:00	00:00:57	16	Thu Dec 24 15:59:06 2026	Thu Dec 24 16:00:07 2026
+331210	rayon	F	zeke	0	00:20:00	00:02:02	4	Thu Dec 24 15:59:13 2026	Thu Dec 24 16:01:20 2026
+331221	thread_build	F	maggard	0	00:10:00	00:01:18	1	Thu Dec 24 15:59:20 2026	Thu Dec 24 16:00:43 2026
+331233	domain_lateral	F	zeke	0	01:15:00	00:01:18	4	Thu Dec 24 15:59:29 2026	Thu Dec 24 16:00:50 2026
+331242	hybrid	F	maggard	0	00:20:00	00:05:34	4	Thu Dec 24 15:59:35 2026	Thu Dec 24 16:05:13 2026
+331344	domain_planes	F	kevlishvili	1	01:00:00	00:03:24	4	Thu Dec 24 16:00:55 2026	Thu Dec 24 16:04:24 2026
+331351	continuation	F	zeke	0	00:40:00	00:01:13	4	Thu Dec 24 16:01:04 2026	Thu Dec 24 16:02:21 2026
+331352	consumers	F	zeke	0	00:08:00	00:00:22	2	Thu Dec 24 16:01:11 2026	Thu Dec 24 16:01:39 2026
+331353	body_dual_distinct	F	zeke	0	00:10:00	00:01:07	2	Thu Dec 24 16:01:18 2026	Thu Dec 24 16:02:30 2026
+331354	body_bulk_distinct	F	zeke	0	00:10:00	00:02:18	2	Thu Dec 24 16:01:25 2026	Thu Dec 24 16:03:47 2026
+331355	body_anchor_distinct	F	zeke	0	00:10:00	00:03:01	2	Thu Dec 24 16:01:31 2026	Thu Dec 24 16:04:34 2026
+331356	body_dual_shared	F	zeke	0	00:10:00	00:02:23	2	Thu Dec 24 16:01:39 2026	Thu Dec 24 16:04:05 2026
+331357	body_bulk_shared	F	zeke	0	00:10:00	00:02:45	2	Thu Dec 24 16:01:48 2026	Thu Dec 24 16:04:37 2026
+331358	body_anchor_shared	F	zeke	0	00:10:00	00:03:16	2	Thu Dec 24 16:01:55 2026	Thu Dec 24 16:05:16 2026
+331359	body_dual_plain	F	zeke	0	00:10:00	00:01:56	2	Thu Dec 24 16:02:03 2026	Thu Dec 24 16:04:03 2026
+331360	body_bulk_plain	F	zeke	0	00:10:00	00:02:31	2	Thu Dec 24 16:02:10 2026	Thu Dec 24 16:04:46 2026
+331361	body_anchor_plain	F	zeke	0	00:10:00	00:02:54	2	Thu Dec 24 16:02:16 2026	Thu Dec 24 16:05:13 2026
+331362	fiber_modes	F	zeke	0	00:15:00	00:03:22	4	Thu Dec 24 16:02:25 2026	Thu Dec 24 16:05:51 2026
+331363	domains	F	zeke	0	00:15:00	00:01:58	4	Thu Dec 24 16:02:34 2026	Thu Dec 24 16:04:34 2026
+331364	contests	F	zeke	0	00:15:00	00:02:50	4	Thu Dec 24 16:02:45 2026	Thu Dec 24 16:05:40 2026
+331365	shards	F	maggard	0	00:15:00	00:01:43	4	Thu Dec 24 16:02:53 2026	Thu Dec 24 16:04:40 2026
+331366	edits	F	zeke	0	00:15:00	00:02:12	4	Thu Dec 24 16:03:04 2026	Thu Dec 24 16:05:21 2026
+331367	crowded_plane	F	maggard	0	00:10:00	00:01:01	2	Thu Dec 24 16:03:14 2026	Thu Dec 24 16:04:18 2026
+331368	serial_offline	F	maggard	0	00:10:00	00:00:50	1	Thu Dec 24 16:03:23 2026	Thu Dec 24 16:04:17 2026
+331370	dense_plane	F	maggard	0	00:10:00	00:00:56	2	Thu Dec 24 16:03:32 2026	Thu Dec 24 16:04:33 2026
+331378	thread_package	F	maggard	0	00:15:00	00:02:32	2	Thu Dec 24 16:03:38 2026	Thu Dec 24 16:06:15 2026
+331388	fiber_lines	F	maggard	0	00:15:00	00:02:12	4	Thu Dec 24 16:03:46 2026	Thu Dec 24 16:06:02 2026
+331481	domain_rules	F	maggard	0	00:25:00	00:03:15	4	Thu Dec 24 16:05:00 2026	Thu Dec 24 16:08:18 2026
+331642	suite	F	maggard	0	00:25:00	00:05:24	4	Thu Dec 24 16:07:04 2026	Thu Dec 24 16:12:33 2026
+331652	downstream	F	zeke	0	00:15:00	00:00:05	1	Thu Dec 24 16:07:11 2026	Thu Dec 24 16:07:21 2026
+331661	history_compare_join	F	zeke	0	00:20:00	00:02:52	4	Thu Dec 24 16:07:18 2026	Thu Dec 24 16:10:14 2026
+331672	threads	F	zeke	0	00:10:00	00:01:18	64	Thu Dec 24 16:07:25 2026	Thu Dec 24 16:08:47 2026
+331679	wire_migration	F	maggard	0	00:15:00	00:00:43	4	Thu Dec 24 16:07:30 2026	Thu Dec 24 16:08:17 2026
+331690	secondary	F	maggard	0	00:35:00	00:01:01	1	Thu Dec 24 16:07:38 2026	Thu Dec 24 16:08:44 2026
+331696	explicit_cluster	F	maggard	0	00:30:00	00:01:34	2	Thu Dec 24 16:07:42 2026	Thu Dec 24 16:09:19 2026
+331708	state_release	F	maggard	0	00:10:00	00:00:45	2	Thu Dec 24 16:07:50 2026	Thu Dec 24 16:08:39 2026
+331717	transfer	F	maggard	0	00:10:00	00:02:33	2	Thu Dec 24 16:07:57 2026	Thu Dec 24 16:10:36 2026
+331727	body_add	F	maggard	0	00:10:00	00:01:02	2	Thu Dec 24 16:08:04 2026	Thu Dec 24 16:09:11 2026
+331737	state_competition	F	maggard	0	00:10:00	00:02:07	2	Thu Dec 24 16:08:10 2026	Thu Dec 24 16:10:22 2026
+331745	sphere_add	F	maggard	0	00:10:00	00:01:34	2	Thu Dec 24 16:08:15 2026	Thu Dec 24 16:09:52 2026
+331755	state_binding	F	maggard	0	00:10:00	00:01:03	2	Thu Dec 24 16:08:22 2026	Thu Dec 24 16:09:30 2026
+331767	dynamic_add	F	maggard	0	00:10:00	00:00:49	2	Thu Dec 24 16:08:30 2026	Thu Dec 24 16:09:22 2026
+331774	concurrent	F	maggard	0	00:10:00	00:01:15	2	Thu Dec 24 16:08:35 2026	Thu Dec 24 16:09:52 2026
+331784	competition	F	maggard	0	00:10:00	00:01:13	2	Thu Dec 24 16:08:43 2026	Thu Dec 24 16:10:00 2026
+331795	crossing	F	maggard	0	00:10:00	00:01:03	2	Thu Dec 24 16:08:50 2026	Thu Dec 24 16:09:56 2026
+331802	point_observables	F	zeke	0	00:10:00	00:00:45	2	Thu Dec 24 16:08:55 2026	Thu Dec 24 16:09:44 2026
+331813	legacy_peer	F	maggard	0	00:15:00	00:00:50	4	Thu Dec 24 16:09:03 2026	Thu Dec 24 16:09:56 2026
+331820	state_population	F	zeke	0	00:10:00	00:00:46	2	Thu Dec 24 16:09:07 2026	Thu Dec 24 16:09:57 2026
+331830	state_control	F	zeke	0	00:10:00	00:01:01	2	Thu Dec 24 16:09:13 2026	Thu Dec 24 16:10:16 2026
+331839	macro_rates	F	zeke	0	00:10:00	00:00:38	2	Thu Dec 24 16:09:20 2026	Thu Dec 24 16:10:03 2026
+331846	switch_modes	F	maggard	0	00:15:00	00:03:05	4	Thu Dec 24 16:09:25 2026	Thu Dec 24 16:12:34 2026
+331857	switch_observables	F	zeke	0	00:10:00	00:00:31	2	Thu Dec 24 16:09:32 2026	Thu Dec 24 16:10:07 2026
+331867	physics_controls	F	zeke	0	00:20:00	00:01:19	2	Thu Dec 24 16:09:39 2026	Thu Dec 24 16:11:02 2026
+331878	mixed_placement	F	zeke	0	00:10:00	00:00:27	2	Thu Dec 24 16:09:46 2026	Thu Dec 24 16:10:16 2026
+331916	domain_coupled	R	maggard	-	00:25:00	00:10:56	4	Thu Dec 24 16:10:15 2026	-
+331926	gui_reactions_forms	F	zeke	0	00:10:00	00:01:03	2	Thu Dec 24 16:10:22 2026	Thu Dec 24 16:11:28 2026
+331937	domain_competition	F	maggard	0	01:00:00	00:01:53	4	Thu Dec 24 16:10:29 2026	Thu Dec 24 16:12:27 2026
+331947	contact_edits_serial	F	maggard	0	00:25:00	00:09:36	4	Thu Dec 24 16:10:36 2026	Thu Dec 24 16:20:17 2026
+331959	domain_coupled_contact	R	maggard	-	00:25:00	00:10:27	4	Thu Dec 24 16:10:44 2026	-
+331961	contact_states_forms	F	zeke	0	00:12:00	00:02:25	2	Thu Dec 24 16:10:49 2026	Thu Dec 24 16:13:18 2026
+331963	contact_observables	F	zeke	0	00:12:00	00:06:22	2	Thu Dec 24 16:11:06 2026	Thu Dec 24 16:17:31 2026
+331964	domain_rotation	F	maggard	0	01:00:00	00:01:40	4	Thu Dec 24 16:11:12 2026	Thu Dec 24 16:12:57 2026
+331965	population_observations	F	zeke	0	00:15:00	00:04:45	2	Thu Dec 24 16:11:20 2026	Thu Dec 24 16:16:07 2026
+331966	domain_coupled_pop2	R	kevlishvili	-	00:25:00	00:09:35	4	Thu Dec 24 16:11:30 2026	-
+331968	dynamic_observations	R	zeke	-	00:15:00	00:09:39	2	Thu Dec 24 16:11:34 2026	-
+331990	dynamic_observations_coupled	R	zeke	-	00:15:00	00:09:24	2	Thu Dec 24 16:11:50 2026	-
+331998	domain_coupled_sphere1	R	maggard	-	00:25:00	00:09:14	4	Thu Dec 24 16:11:57 2026	-
+332008	mixed_observations	R	zeke	-	00:15:00	00:09:11	2	Thu Dec 24 16:12:03 2026	-
+332017	domain_fiber	F	maggard	0	01:30:00	00:07:48	4	Thu Dec 24 16:12:09 2026	Thu Dec 24 16:20:02 2026
+332026	anchor_replay_reference	F	zeke	0	00:30:00	00:00:54	2	Thu Dec 24 16:12:15 2026	Thu Dec 24 16:13:14 2026
+332034	domain_coupled_sphere3	R	maggard	-	00:25:00	00:08:49	4	Thu Dec 24 16:12:22 2026	-
+332042	site_switch_wide_add	F	zeke	0	00:30:00	00:03:37	2	Thu Dec 24 16:12:27 2026	Thu Dec 24 16:16:07 2026
+332060	site_switch_wide_sphere_add	F	zeke	0	00:30:00	00:03:25	2	Thu Dec 24 16:12:40 2026	Thu Dec 24 16:16:07 2026
+332069	domain_fibers	R	maggard	-	00:30:00	00:08:25	4	Thu Dec 24 16:12:46 2026	-
+332079	site_switch_wide_rates	F	zeke	0	00:30:00	00:07:55	2	Thu Dec 24 16:12:52 2026	Thu Dec 24 16:20:53 2026
+332088	domain_output	F	maggard	0	00:25:00	00:07:52	4	Thu Dec 24 16:12:59 2026	Thu Dec 24 16:20:55 2026
+332096	site_switch_wide_states	R	zeke	-	00:30:00	00:08:09	2	Thu Dec 24 16:13:05 2026	-
+332108	domain_coupled_resume2	R	maggard	-	00:25:00	00:07:58	4	Thu Dec 24 16:13:13 2026	-
+332119	site_switch_wide_population	R	zeke	-	00:30:00	00:07:54	2	Thu Dec 24 16:13:20 2026	-
+332129	domain_output_events	R	maggard	-	00:25:00	00:07:43	4	Thu Dec 24 16:13:28 2026	-
+332139	mixed_observations_exchange	R	zeke	-	00:15:00	00:07:39	2	Thu Dec 24 16:13:35 2026	-
+332148	domain_sphere	F	craven	0	01:00:00	00:04:45	4	Thu Dec 24 16:13:41 2026	Thu Dec 24 16:18:30 2026
+332159	site_switch_wide_population_control	R	zeke	-	00:30:00	00:07:26	2	Thu Dec 24 16:13:48 2026	-
+332192	domain_output_snapshots	F	kevlishvili	0	00:25:00	00:05:39	4	Thu Dec 24 16:14:15 2026	Thu Dec 24 16:19:58 2026
+332199	legacy_xyz_forms	F	zeke	0	00:15:00	00:03:11	2	Thu Dec 24 16:14:20 2026	Thu Dec 24 16:17:35 2026
+332208	domain_coupled_resume_sphere	R	maggard	-	00:25:00	00:06:45	4	Thu Dec 24 16:14:26 2026	-
+332218	site_switch_conditional_edits	R	zeke	-	00:10:00	00:06:41	2	Thu Dec 24 16:14:33 2026	-
+332226	domain_contact	F	maggard	0	01:00:00	00:03:31	4	Thu Dec 24 16:14:39 2026	Thu Dec 24 16:18:15 2026
+332234	legacy_xyz_mixed	R	zeke	-	00:15:00	00:06:30	2	Thu Dec 24 16:14:44 2026	-
+332246	domain_coupled_resume_flat	F	craven	0	00:25:00	00:06:19	4	Thu Dec 24 16:14:53 2026	Thu Dec 24 16:21:16 2026
+332258	site_switch_rigid_rates	R	zeke	-	00:30:00	00:06:13	2	Thu Dec 24 16:15:01 2026	-
+332268	domain_output_sparse	R	maggard	-	00:25:00	00:06:02	4	Thu Dec 24 16:15:08 2026	-
+332278	surface_workers	F	maggard	0	00:20:00	00:05:40	4	Thu Dec 24 16:15:15 2026	Thu Dec 24 16:20:58 2026
+332290	domain_contact_dynamic	F	craven	0	01:00:00	00:03:13	4	Thu Dec 24 16:15:24 2026	Thu Dec 24 16:18:41 2026
+332306	site_switch_conditional_join	F	zeke	0	00:10:00	00:05:37	2	Thu Dec 24 16:15:36 2026	Thu Dec 24 16:21:17 2026
+332314	domain_coupled_resume_combined	R	maggard	-	00:25:00	00:05:30	4	Thu Dec 24 16:15:41 2026	-
+332321	surface_workers_frames	F	maggard	0	00:20:00	00:05:10	4	Thu Dec 24 16:15:46 2026	Thu Dec 24 16:20:58 2026
+332330	domain_output_rotation	F	craven	0	00:25:00	00:04:45	4	Thu Dec 24 16:15:52 2026	Thu Dec 24 16:20:42 2026
+332341	site_switch_join_history	R	zeke	-	00:10:00	00:05:13	2	Thu Dec 24 16:16:01 2026	-
+332352	domain_coupled_resume_axial	R	maggard	-	00:25:00	00:05:03	4	Thu Dec 24 16:16:08 2026	-
+332360	site_switch_rigid_sequence	R	kevlishvili	-	00:30:00	00:04:51	2	Thu Dec 24 16:16:14 2026	-
+332368	domain_states	F	kevlishvili	0	00:25:00	00:04:01	4	Thu Dec 24 16:16:19 2026	Thu Dec 24 16:20:25 2026
+332377	point_workers_plane	R	maggard	-	00:35:00	00:04:46	4	Thu Dec 24 16:16:25 2026	-
+332387	domain_coupled_resume_axial_bulk	R	craven	-	00:25:00	00:04:27	4	Thu Dec 24 16:16:32 2026	-
+332398	site_switch_surface_sequence	R	zeke	-	00:30:00	00:04:34	2	Thu Dec 24 16:16:40 2026	-
+332408	domain_output_flat	R	maggard	-	00:25:00	00:04:25	4	Thu Dec 24 16:16:46 2026	-
+332422	point_workers_axial	R	maggard	-	00:35:00	00:04:14	4	Thu Dec 24 16:16:56 2026	-
+332431	domain_rules_rotate_one	R	maggard	-	00:25:00	00:04:08	4	Thu Dec 24 16:17:03 2026	-
+332439	site_switch_surface_exchange	R	zeke	-	00:30:00	00:04:06	2	Thu Dec 24 16:17:08 2026	-
+332448	domain_rules_sphere_one	F	craven	0	00:25:00	00:03:41	4	Thu Dec 24 16:17:14 2026	Thu Dec 24 16:20:59 2026
+332457	point_workers_sphere	R	maggard	-	00:35:00	00:03:50	4	Thu Dec 24 16:17:20 2026	-
+332465	domain_output_combined	R	maggard	-	00:25:00	00:03:45	4	Thu Dec 24 16:17:26 2026	-
+332476	site_switch_compartment_transit	R	zeke	-	00:10:00	00:03:41	2	Thu Dec 24 16:17:33 2026	-
+332486	domain_rules_rotate_both	F	craven	0	00:25:00	00:02:43	4	Thu Dec 24 16:17:40 2026	Thu Dec 24 16:20:28 2026
+332493	point_workers_offset	R	kevlishvili	-	00:35:00	00:03:19	4	Thu Dec 24 16:17:46 2026	-
+332504	domain_output_axial	R	maggard	-	00:25:00	00:03:18	4	Thu Dec 24 16:17:53 2026	-
+332512	site_switch_compartment_states	R	zeke	-	00:10:00	00:03:16	2	Thu Dec 24 16:17:58 2026	-

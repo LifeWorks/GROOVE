@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N groove-round
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+options=()
+case "${PARTIAL:-0}" in
+    1) options+=(--partial) ;;
+    0) ;;
+    *) exit 2 ;;
+esac
+git archive "$rev" rust/pbs rust/tools/check_scheduling.py \
+    rust/reports/9ga/{candidate.py,pack.py,controls} rust/reports/9gu/compare.py \
+    ':(glob)rust/reports/9gc/*.tsv' ':(glob)rust/reports/9gc/threads/*.tsv' \
+    ':(glob)rust/reports/9gc/hybrid/*.tsv' ':(glob)rust/reports/9gc/chains/*.tsv' \
+    ':(glob)rust/reports/9h[t-z]/*.tsv' ':(glob)rust/reports/9i[a-f]/*.tsv' \
+    rust/reports/9ig/{plan.py,review.py,plan.tsv,queue.tsv,receipts.tsv,attempts,scheduling} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+folder=rust/reports/9ig
+python3 -B "$folder/review.py" --capture "$pbs" "${options[@]}" || status=$?
+for file in tables.tsv outcomes.tsv comparison.tsv decisions.tsv statistics.tsv raw.zip; do
+    if [[ -s "$folder/$file" ]]; then
+        cp "$folder/$file" "$run/"
+    fi
+done
+exit "${status:-0}"

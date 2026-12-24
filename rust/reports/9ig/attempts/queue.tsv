@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+331141	domain_planes	zeke	rust/pbs/domain_planes.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b
+331252	domain_rules	zeke	rust/pbs/domain_rules.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b
+331962	domain_coupled_pop1	maggard	rust/pbs/domain_coupled.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POPULATION=1
+331979	domain_coupled_pop3	kevlishvili	rust/pbs/domain_coupled.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POPULATION=3
+332050	domain_coupled_resume1	maggard	rust/pbs/domain_coupled.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,CONTINUATION=1
