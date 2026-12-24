@@ -13,7 +13,7 @@ class Completion(unittest.TestCase):
         for name in ("dynamic_observations", "mixed_observations", "legacy_xyz",
                      "rigid_regions", "domain_assemblies", "domain_scale", "domain_rigid",
                      "site_switch", "plane_rows", "common_review", "round_replay",
-                     "domain_coupled"):
+                     "domain_coupled", "regression_round"):
             script = root / (name + ".pbs")
             subprocess.run(["bash", "-n", script], check=True)
             lines = script.read_text().splitlines()
