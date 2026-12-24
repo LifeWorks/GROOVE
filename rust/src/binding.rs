@@ -591,10 +591,12 @@ impl Simulation<'_> {
         // a zero independent rate consumes a draw. Newly released sites
         // have already had their chance to change during dissociation.
         if !rules.free_changes.is_empty() {
-            for (i, p) in trial.particles.iter_mut().enumerate() {
+            for rank in 0..trial.particles.len() {
+                let i = trial.sites.point_slots.slot(rank);
                 if occupied[i] || frozen[i] {
                     continue;
                 }
+                let p = &mut trial.particles[i];
                 if let Some(&index) = rules.free_changes.get(&(p.kind, p.states[0])) {
                     let change = rules.entries[index]
                         .coupling
@@ -900,6 +902,48 @@ mod tests {
         sim.particles[0].center = [-1., 0., z];
         sim.particles[1].center = [1., 0., z];
         sim
+    }
+
+    #[test]
+    fn free_state_draws_follow_the_tail_after_a_point_removal() {
+        for serial in [false, true] {
+            let mut model = Model::load("tests/fixtures/point_types/remove_change.inp").unwrap();
+            if serial {
+                model = model.with_serial_neighbors().unwrap();
+            }
+            let mut distinct = 0;
+            for seed in 1..=64 {
+                let mut sim = Simulation::new(&model, seed).unwrap();
+                sim.step().unwrap();
+                assert_eq!(sim.population(), 2);
+                assert_eq!(sim.sites.point_slots.slot(0), usize::from(serial));
+                assert_eq!(sim.particles[0].id.0, 1);
+                assert_eq!(sim.particles[1].id.0, 2);
+                if sim.particles.iter().any(|p| p.states[0] != 0) {
+                    continue;
+                }
+                // B is gone, so its empty removal pool takes no draws.
+                // Both remaining A sites have a 50% free transition.
+                let mut stream = sim.rng.clone();
+                let mut states =
+                    std::array::from_fn::<_, 2, _>(|_| usize::from(stream.uniform() < 0.5));
+                distinct += usize::from(states[0] != states[1]);
+                if serial {
+                    states.reverse();
+                }
+                let saved = sim.snapshot();
+                let mut restored = Simulation::decode(&model, &saved).unwrap();
+                sim.step().unwrap();
+                restored.step().unwrap();
+                assert_eq!(sim.snapshot(), restored.snapshot());
+                assert_eq!(
+                    [sim.particles[0].states[0], sim.particles[1].states[0]],
+                    states,
+                    "serial={serial}, seed={seed}"
+                );
+            }
+            assert!(distinct > 0);
+        }
     }
 
     #[test]

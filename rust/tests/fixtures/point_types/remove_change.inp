@@ -1,0 +1,33 @@
+# Removing the leading B puts the second A before the first in serial slots.
+start parameters
+    nItr = 4
+    timeStep = 1.0
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 1
+end parameters
+start boundaries
+    WaterBox = [200,200,200]
+end boundaries
+start molecules
+    B : 1
+    A : 2(x~L)
+end molecules
+start reactions
+    B(x) -> NULL
+    rate = 1e10
+    observeLabel = loss
+
+    B(x) + A(x~L) <-> B(x!1).A(x~L!1)
+    onRate3Dka = 1000
+    offRatekb = 500
+    kcat = 1e6
+    coupledRxnLabel = convert
+    sigma = 1
+    observeLabel = bound
+
+    A(x~L) -> A(x~H)
+    rate = 693147.1805599453
+    rxnLabel = convert
+    observeLabel = converted
+end reactions
