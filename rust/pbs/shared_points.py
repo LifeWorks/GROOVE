@@ -1,0 +1,162 @@
+"""Two reversible point products refer to a single state or removal action (#250)."""
+import csv
+from itertools import product
+from pathlib import Path
+import subprocess
+
+from site_switch import cpp, exchange, root, rust
+
+FIXTURE = Path("rust/tests/fixtures/coupled")
+TEMPLATES = Path("sample_inputs/VALIDATE_SUITE/michaelis_menten")
+RATES = {
+    "E": (("0", "1e9"), ("1e9", "0"), "0"),
+    "F": (("1e9", "0"), ("0", "1e9"), "0"),
+    "mixed": (("3e8", "7e8"), ("8e8", "2e8"), "0"),
+    "free": (("3e8", "7e8"), ("8e8", "2e8"), "2e5"),
+}
+
+
+def prepare(d, action, shape, order, mode, contact):
+    d.mkdir()
+    e = (TEMPLATES / "E.mol").read_text()
+    s = (TEMPLATES / "S.mol").read_text()
+    (d / "E.mol").write_text(e)
+    (d / "F.mol").write_text(e.replace("= E", "= F"))
+    (d / "S.mol").write_text(s if action == "change" else s.replace("state = ser~U~P", ""))
+    text = (FIXTURE / "convert.inp").read_text()
+    header = text.split("start reactions")[0].replace("start parameters", "start parameters\n    RNGwrite = 1")
+    header = header.replace("E : 1", "E : 1\n    F : 1")
+    if shape == "sphere":
+        header = header.replace("waterBox = [144.22,144.22,144.22]", "isSphere = true\n    sphereR = 100")
+    if action == "remove":
+        header = header.replace(" (ser~U)", "")
+    src = "S(ser~U)" if action == "change" else "S(ser)"
+    target = "S(ser~P)" if action == "change" else "NULL"
+    *rates, free = RATES[mode]
+    rows = []
+    for (left, right), (off, cat) in zip((("E(kin)", src), (src, "F(kin)")), rates):
+        bound = left.replace(")", "!1)") + "." + right.replace(")", "!1)")
+        rows.append(f"""    {left} + {right} <-> {bound}
+    onRate3Dka = 1e8
+    offRatekb = {off}
+    kcat = {cat}
+    sigma = 1
+    coupledRxnLabel = convert
+    observeLabel = bound
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    assocAngles = [nan,nan,nan,nan,nan]
+""")
+    rows.insert(order, f"    {src} -> {target}\n    rate = {free}\n"
+                       "    rxnLabel = convert\n    observeLabel = changed\n")
+    (d / "model.inp").write_text(header + "start reactions\n" + "\n".join(rows) + "end reactions\n")
+    lines = (FIXTURE / "convert.txt").read_text().splitlines()
+    far = "  30.000  30.000  30.000"
+    if contact == "F":
+        lines[1] = lines[1][:30] + far
+    f = far if contact == "E" else "  -1.503   0.000   0.000"
+    lines.append("ATOM      3 COM    F     3    " + f)
+    (d / "coords").write_text("\n".join(lines) + "\n")
+
+
+def frames(path):
+    with (path / "copy_numbers_time.dat").open() as f:
+        header, *rows = csv.reader(f)
+    assert len(rows) in (11, 12)
+    if len(rows) == 12:
+        assert rows[-1][1:] == rows[-2][1:]
+    xyz = (path / "trajectory.xyz").read_bytes().splitlines()
+    positions = []
+    for _ in range(11):
+        n = int(xyz[0])
+        assert n in (4, 6)
+        positions.append(xyz[2:n+2])
+        xyz = xyz[n+2:]
+    return header, rows[:11], positions
+
+
+def observations(d, rows, cut, action):
+    expected = [["Time (s)", "bound", "changed"]]
+    trace = ""
+    for line in rows:
+        u, *state, e, f, es, sf = map(int, line[1:])
+        assert e+es == f+sf == 1 and es+sf <= 1
+        if action == "change":
+            p, = state
+            assert u+p+es+sf == 1
+            changed = p
+        else:
+            assert not state
+            changed = u+es+sf
+            assert changed in (0, 1)
+        if trace:
+            expected.append([line[0], str(es+sf), str(changed)])
+        trace += "E" if es else "F" if sf else "." if u else "X"
+
+    def check(folder):
+        file = d / folder / "observables_time.dat"
+        if not file.is_file():
+            return False
+        with file.open() as f:
+            actual = list(csv.reader(f))
+        if folder in ("rs", "DATA"):
+            target = expected
+        elif folder == "back/DATA":
+            target = expected[cut+1:]
+        else:
+            target = expected[:1] + expected[cut:]
+        return actual == target or actual == target + target[-1:]
+
+    return trace, "".join(str(int(check(f))) for f in ("rs", "DATA", "native", "import", "back/DATA"))
+
+
+def run(action, shape, order, mode, contact, seed):
+    d = root / f"{action}-{shape}-{order}-{mode}-{contact}-{seed}"
+    prepare(d, action, shape, order, mode, contact)
+    reference = cpp if shape == "box" else root / "sphere"
+    start = ["-c", "coords"]
+    opts = ["--serial-neighbors"]
+    args = ["-f", "model.inp", "-s", str(seed), *start]
+    for name, cmd in (("cpp", [reference, *args]), ("rust", [rust, *args, *opts, "--out", "rs"])):
+        with (d / (name + ".log")).open("w") as out:
+            code = subprocess.run(cmd, cwd=d, stdout=out, stderr=out, timeout=45).returncode
+            if code:
+                return ["-", name + "-failed"] + ["-"] * 8
+    labels, counts, xyz = frames(d / "DATA")
+    header, values, positions = frames(d / "rs")
+    rng = all((d / f"RESTARTS/rng_state{i}").read_bytes()[:4996] ==
+              (d / f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(1, 11))
+    cut = 1 if seed == 123 else 3
+    resume = exchange(d, seed, start, opts, reference, cut)
+    trace, obs = observations(d, values, cut, action)
+    if "X" in trace:
+        assert trace.endswith("X" * trace.count("X"))
+        if mode in ("E", "F"):
+            assert trace[trace.index("X")-1] == mode
+    return [cut, trace, int(labels == header), int(counts == values), int(xyz == positions),
+            int(rng), *resume, obs]
+
+
+def main():
+    matched = 0
+    actions = set()
+    with (root / "shared_points.tsv").open("w") as table:
+        writer = csv.writer(table, delimiter="\t", lineterminator="\n")
+        writer.writerow(("action shape order mode contact seed cut trace labels counts xyz rng "
+                         "native from_cpp to_cpp counters").split())
+        for action, shape, order, mode, (contact, seed) in product(
+                ("change", "remove"), ("box", "sphere"), range(3), RATES,
+                (("E", 123), ("F", 123), ("both", 17), ("both", 832))):
+            key = action, shape, order, mode, contact, seed
+            row = run(*key)
+            writer.writerow([*key, *row])
+            table.flush()
+            matched += row[2:] == [1] * 7 + ["11111"]
+            if "X" in row[1]:
+                actions.add((action, row[1][row[1].index("X")-1]))
+    print("Fresh, exchange and counter matches", matched, "actions", sorted(actions))
+    assert matched == 192 and actions == set(product(("change", "remove"), "EF."))
+
+
+if __name__ == "__main__":
+    main()
