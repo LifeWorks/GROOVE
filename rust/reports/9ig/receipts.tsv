@@ -243,18 +243,56 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 335314	dual_middle_distinct	F	craven	0	00:20:00	00:00:37	2	Thu Dec 24 16:58:50 2026	Thu Dec 24 16:59:31 2026
 335316	dual_middle_shared	F	craven	0	00:20:00	00:00:40	2	Thu Dec 24 16:58:56 2026	Thu Dec 24 16:59:39 2026
 335317	dual_middle_plain	F	zeke	0	00:20:00	00:00:27	2	Thu Dec 24 16:59:03 2026	Thu Dec 24 16:59:35 2026
-335322	domain_scale	R	craven	-	00:30:00	00:00:23	8	Thu Dec 24 17:01:18 2026	-
-335323	contact_edits_mpi	R	craven	-	00:45:00	00:01:32	4	Thu Dec 24 17:01:34 2026	-
+335322	domain_scale	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 17:01:18 2026	Thu Dec 24 17:04:31 2026
+335323	contact_edits_mpi	F	craven	0	00:45:00	00:09:37	4	Thu Dec 24 17:01:34 2026	Thu Dec 24 17:11:15 2026
 335324	dual_after_distinct	F	zeke	0	00:20:00	00:00:32	2	Thu Dec 24 17:01:41 2026	Thu Dec 24 17:02:18 2026
 335325	dual_after_shared	F	zeke	0	00:20:00	00:00:30	2	Thu Dec 24 17:01:47 2026	Thu Dec 24 17:02:22 2026
 335326	dual_after_plain	F	zeke	0	00:20:00	00:00:28	2	Thu Dec 24 17:01:56 2026	Thu Dec 24 17:02:28 2026
-335328	turnover_rates_box_none	R	craven	-	00:20:00	00:01:06	2	Thu Dec 24 17:02:01 2026	-
-335330	turnover_rates_sphere_all	R	zeke	-	00:20:00	00:01:04	2	Thu Dec 24 17:02:10 2026	-
-335332	turnover_rates_sphere_none	R	zeke	-	00:20:00	00:00:56	2	Thu Dec 24 17:02:18 2026	-
-335333	turnover_rates_box_all	R	craven	-	00:20:00	00:00:41	2	Thu Dec 24 17:02:26 2026	-
+335328	turnover_rates_box_none	F	craven	0	00:20:00	00:02:36	2	Thu Dec 24 17:02:01 2026	Thu Dec 24 17:04:43 2026
+335330	turnover_rates_sphere_all	F	zeke	0	00:20:00	00:02:22	2	Thu Dec 24 17:02:10 2026	Thu Dec 24 17:04:38 2026
+335332	turnover_rates_sphere_none	F	zeke	0	00:20:00	00:02:22	2	Thu Dec 24 17:02:18 2026	Thu Dec 24 17:04:44 2026
+335333	turnover_rates_box_all	F	craven	0	00:20:00	00:02:36	2	Thu Dec 24 17:02:26 2026	Thu Dec 24 17:05:07 2026
 335334	body_sites_bulk_reverse	F	craven	0	00:10:00	00:00:40	2	Thu Dec 24 17:02:31 2026	Thu Dec 24 17:03:16 2026
-335335	body_sites_dual_reverse	E	zeke	0	00:10:00	00:00:36	2	Thu Dec 24 17:02:38 2026	-
-335336	body_sites_anchor_reverse	R	zeke	-	00:10:00	00:00:31	2	Thu Dec 24 17:02:43 2026	-
-335337	body_sites_bulk_rotate	R	craven	-	00:10:00	00:00:18	2	Thu Dec 24 17:02:48 2026	-
-335338	body_sites_dual_rotate	R	craven	-	00:10:00	00:00:10	2	Thu Dec 24 17:02:56 2026	-
-335339	body_sites_anchor_rotate	R	zeke	-	00:10:00	00:00:10	2	Thu Dec 24 17:03:04 2026	-
+335335	body_sites_dual_reverse	F	zeke	0	00:10:00	00:00:36	2	Thu Dec 24 17:02:38 2026	Thu Dec 24 17:03:18 2026
+335336	body_sites_anchor_reverse	F	zeke	0	00:10:00	00:00:58	2	Thu Dec 24 17:02:43 2026	Thu Dec 24 17:03:45 2026
+335337	body_sites_bulk_rotate	F	craven	0	00:10:00	00:00:41	2	Thu Dec 24 17:02:48 2026	Thu Dec 24 17:03:33 2026
+335338	body_sites_dual_rotate	F	craven	0	00:10:00	00:00:36	2	Thu Dec 24 17:02:56 2026	Thu Dec 24 17:03:36 2026
+335339	body_sites_anchor_rotate	F	zeke	0	00:10:00	00:00:59	2	Thu Dec 24 17:03:04 2026	Thu Dec 24 17:04:07 2026
+335341	compartment_rates_transfer	F	craven	0	00:10:00	00:01:54	2	Thu Dec 24 17:03:43 2026	Thu Dec 24 17:05:42 2026
+335342	compartment_rates_pair	F	craven	0	00:10:00	00:01:03	2	Thu Dec 24 17:03:48 2026	Thu Dec 24 17:04:55 2026
+335343	point_workers_rigid_rates_turnover	F	craven	0	00:35:00	00:02:53	4	Thu Dec 24 17:03:55 2026	Thu Dec 24 17:06:52 2026
+335344	point_workers_rigid_rates_pair	F	craven	0	00:35:00	00:02:07	4	Thu Dec 24 17:04:02 2026	Thu Dec 24 17:06:13 2026
+335345	point_workers_rigid_rates_transfer	F	craven	0	00:35:00	00:02:25	4	Thu Dec 24 17:04:07 2026	Thu Dec 24 17:06:35 2026
+335346	unary_box	F	zeke	0	00:20:00	00:00:59	2	Thu Dec 24 17:04:14 2026	Thu Dec 24 17:05:15 2026
+335347	unary_sphere	F	zeke	0	00:20:00	00:00:50	2	Thu Dec 24 17:04:18 2026	Thu Dec 24 17:05:13 2026
+335348	unary_switch_pair	F	zeke	0	00:20:00	00:00:55	2	Thu Dec 24 17:04:28 2026	Thu Dec 24 17:05:27 2026
+335349	unary_switch_reverse	F	zeke	0	00:20:00	00:00:56	2	Thu Dec 24 17:04:35 2026	Thu Dec 24 17:05:35 2026
+335350	unary_switch_pair_stock	F	craven	0	00:20:00	00:01:04	2	Thu Dec 24 17:04:40 2026	Thu Dec 24 17:05:51 2026
+335352	unary_switch_reverse_stock	F	zeke	0	00:20:00	00:00:52	2	Thu Dec 24 17:04:51 2026	Thu Dec 24 17:05:48 2026
+335354	point_workers_rigid_rates_unary_box	F	craven	0	00:35:00	00:03:26	4	Thu Dec 24 17:05:42 2026	Thu Dec 24 17:09:10 2026
+335355	point_workers_rigid_rates_unary_sphere	F	craven	0	00:35:00	00:03:17	4	Thu Dec 24 17:05:48 2026	Thu Dec 24 17:09:09 2026
+335356	point_workers_rigid_rates_unary_switch_pair	F	craven	0	00:35:00	00:03:11	4	Thu Dec 24 17:05:56 2026	Thu Dec 24 17:09:10 2026
+335357	point_workers_rigid_rates_unary_switch_reverse	F	kevlishvili	0	00:35:00	00:03:03	4	Thu Dec 24 17:06:03 2026	Thu Dec 24 17:09:11 2026
+335358	point_workers_population_box	F	craven	0	00:35:00	00:03:50	4	Thu Dec 24 17:06:07 2026	Thu Dec 24 17:10:02 2026
+335359	point_workers_population_sphere	F	craven	0	00:35:00	00:03:49	4	Thu Dec 24 17:06:12 2026	Thu Dec 24 17:10:06 2026
+335360	catalytic_point	F	zeke	0	00:20:00	00:00:50	2	Thu Dec 24 17:06:20 2026	Thu Dec 24 17:07:16 2026
+335361	catalytic_trailing	F	zeke	0	00:20:00	00:00:54	2	Thu Dec 24 17:06:24 2026	Thu Dec 24 17:07:23 2026
+335362	catalytic_leading	F	zeke	0	00:20:00	00:00:53	2	Thu Dec 24 17:06:32 2026	Thu Dec 24 17:07:30 2026
+335364	point_workers_rigid_rates_catalytic_point	F	craven	0	00:35:00	00:03:49	4	Thu Dec 24 17:06:38 2026	Thu Dec 24 17:10:32 2026
+335366	point_workers_rigid_rates_catalytic_trailing	F	craven	0	00:35:00	00:03:49	4	Thu Dec 24 17:06:46 2026	Thu Dec 24 17:10:39 2026
+335367	point_workers_rigid_rates_catalytic_leading	F	craven	0	00:35:00	00:03:49	4	Thu Dec 24 17:06:51 2026	Thu Dec 24 17:10:44 2026
+335368	9ht_shared_release	F	zeke	0	00:10:00	00:01:14	2	Thu Dec 24 17:06:56 2026	Thu Dec 24 17:08:16 2026
+335370	9hw_shared_points	F	zeke	0	00:10:00	00:01:50	2	Thu Dec 24 17:07:16 2026	Thu Dec 24 17:09:09 2026
+335371	9hx_shared_box	F	craven	0	00:35:00	00:02:25	4	Thu Dec 24 17:07:21 2026	Thu Dec 24 17:09:52 2026
+335372	9hx_shared_sphere	F	craven	0	00:35:00	00:02:28	4	Thu Dec 24 17:07:27 2026	Thu Dec 24 17:09:59 2026
+335373	9hy_partners_box	F	zeke	1	00:10:00	00:01:17	2	Thu Dec 24 17:07:34 2026	Thu Dec 24 17:08:55 2026
+335374	9hy_partners_sphere	F	zeke	1	00:10:00	00:01:20	2	Thu Dec 24 17:07:41 2026	Thu Dec 24 17:09:06 2026
+335375	9hy_wide_box	F	zeke	0	00:10:00	00:01:21	2	Thu Dec 24 17:07:46 2026	Thu Dec 24 17:09:12 2026
+335376	9hy_wide_sphere	F	zeke	0	00:10:00	00:01:26	2	Thu Dec 24 17:07:53 2026	Thu Dec 24 17:09:24 2026
+335378	9hy_slow_box	F	zeke	0	00:10:00	00:01:23	2	Thu Dec 24 17:08:12 2026	Thu Dec 24 17:09:40 2026
+335379	9hy_slow_sphere	F	zeke	1	00:10:00	00:01:21	2	Thu Dec 24 17:08:18 2026	Thu Dec 24 17:09:42 2026
+335380	9ia_box	F	kevlishvili	0	00:35:00	00:04:23	4	Thu Dec 24 17:08:25 2026	Thu Dec 24 17:12:54 2026
+335381	9ia_sphere	F	craven	0	00:35:00	00:03:49	4	Thu Dec 24 17:09:06 2026	Thu Dec 24 17:13:00 2026
+335382	9ib_mixed	F	zeke	0	01:00:00	00:00:15	4	Thu Dec 24 17:09:15 2026	Thu Dec 24 17:09:35 2026
+335383	9ib_flat	F	zeke	0	01:00:00	00:05:26	4	Thu Dec 24 17:09:21 2026	Thu Dec 24 17:14:50 2026
+335384	9ie_tail_replay	F	zeke	1	00:10:00	00:00:38	2	Thu Dec 24 17:09:27 2026	Thu Dec 24 17:10:11 2026

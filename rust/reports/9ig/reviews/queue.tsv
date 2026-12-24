@@ -1,3 +1,4 @@
 job	test	queue	script	variables
 332780	first	craven	rust/pbs/common_review.pbs	REVISION=8056b010c0ba11caf6cfca27f1c70cbe545f09a4,PARTIAL=1
 334287	second	zeke	rust/pbs/common_review.pbs	REVISION=d68e7092d9d97014c45c1344b5a3a1b242a79c14,PARTIAL=1
+335340	third	zeke	rust/pbs/common_review.pbs	REVISION=1ef9e52f6572f0ef9224b51a5e2f3790010a3735,PARTIAL=1
