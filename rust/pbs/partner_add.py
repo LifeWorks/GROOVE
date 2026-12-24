@@ -14,11 +14,20 @@ SEEDS = (1, 17, 123, 832)
 MODES = ("E", "free", "F", "G")
 
 
-def prepare(d, action, shape, order, mode):
+def prepare(d, action, shape, order, mode, volume="wide"):
     starting_pair(d, action, shape, 0, "E", "E")
     header, rows = (d / "model.inp").read_text().split("start reactions\n")
     header = header.replace("    F : 1\n", "")
-    header = header.replace("[144.22,144.22,144.22]", "[7,7,7]").replace("sphereR = 100", "sphereR = 4.5")
+    assert volume in ("wide", "slow")
+    width, radius = (70, 45) if volume == "wide" else (7, 4.5)
+    header = header.replace("[144.22,144.22,144.22]", f"[{width},{width},{width}]")
+    header = header.replace("sphereR = 100", f"sphereR = {radius}")
+    if volume == "slow":
+        for name in ("E", "F", "S"):
+            path = d / (name + ".mol")
+            text = path.read_text()
+            assert "[10.0,10.0,10.0]" in text
+            path.write_text(text.replace("[10.0,10.0,10.0]", "[0.1,0.1,0.1]"))
     free, old, new = rows.removesuffix("end reactions\n").strip("\n").split("\n\n")
     old = old.replace("kcat = 1e9", "kcat = 1e-12")
     assert "kcat = 1e-12" in old and "    rate = 0" in free
@@ -86,7 +95,7 @@ def invoke(folder, name, args):
 
 
 def run(d, shape, action, order, mode, seed):
-    edits = prepare(d, action, shape, order, mode)
+    edits = prepare(d, action, shape, order, mode, os.environ["GRID_CASE"])
     ref = cpp if shape == "box" else root / "sphere"
     initial = ["-f", "model.inp", "-s", str(seed), "-c", "coords"]
 
