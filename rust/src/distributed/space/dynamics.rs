@@ -328,16 +328,26 @@ impl<'a> Dynamics<'a> {
         for c in contacts {
             let (a, b) = (c.a.particle.0, c.b.particle.0);
             let (left, right) = (d.sites[&a], d.sites[&b]);
-            if !left.free || !right.free || switches.selected(a) || switches.selected(b) {
+            if !left.free || !right.free || switches.frozen(a) || switches.frozen(b) {
                 continue;
             }
             let Some(rule) = rules.contact(left, right) else {
                 continue;
             };
+            // A free switch can enable a bond now. Do not also visit a
+            // second state switch. The overlap resolution phase can
+            // still cancel an impossible new free state.
+            let changed = switches.selected(a) || switches.selected(b);
+            if changed
+                && (rules.0.entries[rule.index].state_product.is_some()
+                    || rule.kernel.overlaps(c.distance))
+            {
+                continue;
+            }
             let old = d.owned[&a]
                 .history
                 .get(&b)
-                .filter(|prior| prior.peer_state == right.state)
+                .filter(|prior| !changed && prior.peer_state == right.state)
                 .map(|prior| {
                     self.history_rates
                         .encounter(left.key(), right.key(), *prior)
@@ -572,7 +582,7 @@ impl<'a> Dynamics<'a> {
         };
         let votes = match self.rules {
             Some(rules) => {
-                switches.select(rules, &self.domain, self.seed, self.step)?;
+                switches.select(rules, &mut self.domain, self.seed, self.step)?;
                 self.matches(team, rules, &mut events, &switches)?
             }
             None => BTreeMap::new(),
@@ -587,16 +597,11 @@ impl<'a> Dynamics<'a> {
                 continue;
             }
             if let Some(rules) = self.rules {
-                if switches.selected(id) {
-                    let mut changed = g.clone();
-                    switches.apply(&mut changed);
-                    d.owned.insert(id, changed);
-                    continue;
-                }
                 if let Some(&peer) = votes.get(&id) {
+                    let own = d.sites[&id];
                     let other = d.sites[&peer];
                     let rule = rules
-                        .get(g.key(0), other.key())
+                        .get(own.key(), other.key())
                         .ok_or("missing distributed pair rule")?;
                     if rules.0.entries[rule.index].state_product.is_some() {
                         let moved = switches.contact(self.model, rules, g, other, rule)?;
@@ -609,12 +614,18 @@ impl<'a> Dynamics<'a> {
                             rule.kernel.radius(),
                         )?;
                         if self.stateful {
-                            joined.states = vec![g.state(0), other.state];
+                            joined.states = vec![own.state, other.state];
                         }
                         d.owned.insert(id, joined);
                         events.associations += 1;
                         events.cross += u64::from(other.rank != d.rank);
                     }
+                    continue;
+                }
+                if switches.selected(id) {
+                    let mut changed = g.clone();
+                    switches.apply(&mut changed);
+                    d.owned.insert(id, changed);
                     continue;
                 }
                 if g.members.len() == 2 {
@@ -686,7 +697,7 @@ impl<'a> Dynamics<'a> {
             {
                 self.commit_removals(team, &splits, &switches.removals)?;
             }
-            switches.commit(&mut self.domain, rules, &mut self.switches)?;
+            switches.commit(&mut self.domain, rules, &mut self.switches, &votes)?;
             // After conflict resolution only committed splits remain. The lower
             // endpoint owns each new dimer until the next migration.
             if let Some(log) = log {

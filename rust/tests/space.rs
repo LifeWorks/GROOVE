@@ -903,6 +903,46 @@ fn same_type_different_states_keep_reactant_order_after_migration() {
 }
 
 #[test]
+fn activated_point_binds_across_owners_with_one_count_on_either_endpoint() {
+    for first in [false, true] {
+        let dir = spatial_state_pair();
+        dir.replace("A.mol", "state = x~L~H", "state = x~L~H~P");
+        let start = if first {
+            "A:1(x~P),1(x~H)"
+        } else {
+            "A:1(x~H),1(x~P)"
+        };
+        dir.replace("short.inp", "A:1(x~L),1(x~H)", start);
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "A(x~P) -> A(x~L)\nrate=1e10\nobserveLabel=activated\nend reactions",
+        );
+        run_states(&dir, 1, "one", None);
+        run_states(&dir, 4, "four", None);
+        run_states(&dir, 2, "rest", Some("four/restart-1/manifest"));
+        for name in ["domains", "observables", "copy_numbers", "changes"] {
+            let one = state_table(&dir, "one", 1, name);
+            let four = state_table(&dir, "four", 4, name);
+            assert_eq!(one, four);
+            let rest = state_table(&dir, "rest", 2, name);
+            if name == "changes" {
+                assert!(four.starts_with("ITR:1,BOND,"));
+                assert_eq!(four.split_once('\n').unwrap().1, rest);
+            } else {
+                assert!(one.ends_with(rest.split_once('\n').unwrap().1), "{name}");
+            }
+        }
+        let observed = state_table(&dir, "one", 1, "observables");
+        let mut rows = observed.lines();
+        assert_eq!(rows.next(), Some("Time (s),activated,pair"));
+        // A change back to the default state starts from the copy count.
+        assert!(rows.next().unwrap().ends_with(",3,1"), "{observed}");
+        assert!(rows.all(|line| line.split(',').nth(1) == Some("3")));
+    }
+}
+
+#[test]
 fn free_and_release_coupled_switches_only_count_committed_changes() {
     for free in [false, true] {
         for canceled in [false, true] {

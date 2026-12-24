@@ -91,20 +91,25 @@ impl<'a> Switches<'a> {
     pub(super) fn select(
         &mut self,
         rules: Reactions<'a>,
-        domain: &Domain,
+        domain: &mut Domain,
         seed: u32,
         step: u64,
     ) -> Result<()> {
         if rules.0.free_changes.is_empty() {
             return Ok(());
         }
-        for (&id, &site) in &domain.sites {
+        // All copies of a site use the same stream. Publish its proposed
+        // key to the local contact scan, leaving the original group
+        // available for cancellation if the new state cannot fit.
+        for (&id, site) in &mut domain.sites {
             if !site.free || self.frozen(id) {
                 continue;
             }
             if let Some(change) = rules.0.free_changes.get(&site.key()) {
                 if Stream::new(seed, step, id, 0, 3).uniform() < change.free_probability {
-                    self.edits.insert(id, Switch::new(change)?);
+                    let selected = Switch::new(change)?;
+                    site.state = selected.target;
+                    self.edits.insert(id, selected);
                 }
             }
         }
@@ -227,6 +232,7 @@ impl<'a> Switches<'a> {
         domain: &mut Domain,
         rules: Reactions<'a>,
         counters: &mut Observations,
+        votes: &BTreeMap<u64, u64>,
     ) -> Result<()> {
         // At convergence the halo contains the actual state of both sites.
         // Only encounters with positive survival have a history record.
@@ -254,13 +260,16 @@ impl<'a> Switches<'a> {
             }
             g.history.remove(&c.peer);
         }
-        // Before migration a successful edit is still a singleton on its
-        // original owner. A restored dimer and a canceled switch contribute zero.
+        // A free switch followed by binding belongs to the original
+        // endpoint owner. It has a local vote even when the new dimer
+        // resides on the peer. Ghosts never have local votes.
         for (id, change) in self.edits {
-            let Some(group) = domain.owned.get(&id) else {
-                continue;
-            };
-            if group.members.len() == 1 && group.state(0) == change.target {
+            let bound = votes.contains_key(&id) && !self.contacts.contains_key(&id);
+            let free = domain
+                .owned
+                .get(&id)
+                .is_some_and(|g| g.members.len() == 1 && g.state(0) == change.target);
+            if bound || free {
                 if let Some(label) = change.label {
                     apply_delta(counters, label, change.delta)?;
                 }
