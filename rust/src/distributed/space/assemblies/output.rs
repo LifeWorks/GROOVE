@@ -105,7 +105,7 @@ impl Assemblies<'_> {
                 e.replays
             )
             .map_err(error)?;
-            let mut sim = simulation(self.model, t, self.next_id, self.seed, &self.local)?;
+            let mut sim = self.simulation(self.seed, &self.local)?;
             sim.sites.switches.clone_from(&self.switches);
             if frame {
                 poses(&mut positions, &sim).map_err(error)?;

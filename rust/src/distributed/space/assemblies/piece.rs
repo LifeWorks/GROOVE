@@ -32,6 +32,10 @@ fn endpoints(bytes: &mut &[u8]) -> Result<Key> {
 }
 
 impl Piece {
+    pub fn has_history(&self) -> bool {
+        !self.previous.is_empty()
+    }
+
     pub fn id(&self) -> u64 {
         self.particles[0].id.0
     }
@@ -210,6 +214,7 @@ impl Piece {
 
 pub(super) fn simulation<'a>(
     model: &'a Model,
+    history_model: &Model,
     step: u64,
     next_id: u64,
     seed: u32,
@@ -263,12 +268,16 @@ pub(super) fn simulation<'a>(
             }
         }
     }
-    let rule = model.assembly.as_ref().unwrap();
+    let rule = history_model.assembly.as_ref().unwrap();
+    let edited = history_model.fingerprint != model.fingerprint;
     for h in parts.iter().flat_map(|p| &p.previous) {
         let key = h.key;
         // Once a peer lies outside the new search region there is no
         // candidate that can consume this one-step survival weight.
         if crate::turnover::point_slot(&sim.particles, key[1].particle).is_none() {
+            continue;
+        }
+        if edited && !sim.retained_rigid_channel(history_model.fingerprint, key, h.diffusion)? {
             continue;
         }
         let product = rule
@@ -287,6 +296,9 @@ pub(super) fn simulation<'a>(
         {
             return Err("duplicate rigid survival weight".into());
         }
+    }
+    if edited && !sim.sites.history.is_empty() {
+        sim.sites.prior_rates = Some(history_model.fingerprint);
     }
     Ok(sim)
 }

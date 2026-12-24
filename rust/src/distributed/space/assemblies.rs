@@ -41,6 +41,9 @@ pub struct AssemblyEvents {
 /// A rank retains only its own connected components between steps.
 pub struct Assemblies<'a> {
     model: &'a Model,
+    // All survivors came from the most recent completed physical step.
+    // Several rate files and immediate resaves can precede the next one.
+    history_model: &'a Model,
     grid: Grid,
     seed: u32,
     step: u64,
@@ -56,15 +59,19 @@ type Regions = BTreeMap<u64, Vec<Piece>>;
 
 impl<'a> Assemblies<'a> {
     fn validate_model(model: &Model) -> Result<()> {
-        if !model.fixed_bulk_assembly()
-            || model.before_add.is_some()
-            || model.before_rates.is_some()
+        if std::iter::successors(Some(model), |m| m.before_add.as_deref())
+            .any(|m| !m.fixed_bulk_assembly() || m.templates.len() != model.templates.len())
         {
-            return Err(
-                "distributed rigid steps require a fixed bulk assembly without edits".into(),
-            );
+            return Err("distributed rigid steps require fixed bulk templates".into());
         }
         Ok(())
+    }
+
+    fn rate_source(model: &'a Model, fingerprint: u64) -> Result<&'a Model> {
+        std::iter::once(model)
+            .chain(model.body_rate_sources())
+            .find(|m| m.fingerprint == fingerprint)
+            .ok_or_else(|| "incompatible rigid rate prefix".into())
     }
 
     fn empty_switches(model: &Model) -> BTreeMap<String, i64> {
@@ -106,7 +113,7 @@ impl<'a> Assemblies<'a> {
         let mut parts = vec![];
         let mut transitions = Transitions::new(model, 0);
         if let Some(s) = first {
-            if s.model.fingerprint != model.fingerprint || s.sites.prior_rates.is_some() {
+            if s.model.fingerprint != model.fingerprint {
                 return Err("rigid placement source has different rules".into());
             }
             initial.extend_from_slice(b"NRGI\x01");
@@ -114,6 +121,12 @@ impl<'a> Assemblies<'a> {
             put(&mut initial, s.next_id);
             put(&mut initial, model.fingerprint);
             put(&mut initial, seed as u64);
+            if model.before_add.is_some() {
+                put(
+                    &mut initial,
+                    s.sites.prior_rates.unwrap_or(model.fingerprint),
+                );
+            }
             parts = Piece::split(s);
             transitions.clone_from(&s.sites.transitions);
             for table in transitions.0.iter_mut().flatten() {
@@ -129,6 +142,11 @@ impl<'a> Assemblies<'a> {
         if take(&mut bytes)? != model.fingerprint || take(&mut bytes)? != seed as u64 {
             return Err("inconsistent distributed rigid settings".into());
         }
+        let history_model = if model.before_add.is_some() {
+            Self::rate_source(model, take(&mut bytes)?)?
+        } else {
+            model
+        };
         for table in transitions.0.iter_mut().flatten() {
             table.last = take(&mut bytes)?;
         }
@@ -137,6 +155,7 @@ impl<'a> Assemblies<'a> {
         }
         let mut state = Self {
             model,
+            history_model,
             grid,
             seed,
             step,
@@ -278,7 +297,7 @@ impl<'a> Assemblies<'a> {
         delta: &mut Delta,
     ) -> Result<Vec<Piece>> {
         let seed = assembly_seed(self.seed, self.step, id);
-        let mut sim = simulation(self.model, self.step, self.next_id, seed, parts)?;
+        let mut sim = self.simulation(seed, parts)?;
         for (local, total) in sim
             .sites
             .transitions
@@ -326,6 +345,32 @@ impl<'a> Assemblies<'a> {
         Ok(result)
     }
 
+    fn simulation(&self, seed: u32, parts: &[Piece]) -> Result<Simulation<'a>> {
+        simulation(
+            self.model,
+            self.history_model,
+            self.step,
+            self.next_id,
+            seed,
+            parts,
+        )
+    }
+
+    fn collect_regions<E: Exchange + ?Sized>(&self, team: &mut E) -> Result<Regions> {
+        let initial: Vec<_> = self
+            .local
+            .iter()
+            .map(|p| p.envelope(self.model, p.id(), true))
+            .collect();
+        let labels = self.grid.contact_regions(team, &initial)?;
+        self.send(
+            team,
+            self.local.iter().cloned().map(|p| (labels[&p.id()], p)),
+            self.step,
+            1,
+        )
+    }
+
     /// Coordinate only overlapping regions, then migrate the committed
     /// components by their lowest member. Seed and time are independent
     /// of rank, so repartitioning does not change the next proposal.
@@ -336,18 +381,7 @@ impl<'a> Assemblies<'a> {
         if self.rank != team.rank() || self.grid.ranks != team.size() {
             return Err("rigid exchange changed without repartition".into());
         }
-        let initial: Vec<_> = self
-            .local
-            .iter()
-            .map(|p| p.envelope(self.model, p.id(), true))
-            .collect();
-        let labels = self.grid.contact_regions(team, &initial)?;
-        let mut regions = self.send(
-            team,
-            self.local.iter().cloned().map(|p| (labels[&p.id()], p)),
-            self.step,
-            1,
-        )?;
+        let mut regions = self.collect_regions(team)?;
         let mut phase = 1;
         loop {
             let mut events = AssemblyEvents {
@@ -384,6 +418,7 @@ impl<'a> Assemblies<'a> {
                 let local = self.redistribute(team, proposals, self.step + 1)?;
                 delta.commit(team, &mut self.transitions, self.step + 1)?;
                 self.step += 1;
+                self.history_model = self.model;
                 self.local = local;
                 self.switches = switches;
                 self.changes = changes;

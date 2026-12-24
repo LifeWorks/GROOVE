@@ -6,7 +6,9 @@ use crate::checksum;
 use std::{fs, path::Path};
 
 fn version(model: &Model) -> u8 {
-    if model.records_transitions() {
+    if model.before_add.is_some() {
+        3
+    } else if model.records_transitions() {
         2
     } else {
         1
@@ -49,6 +51,9 @@ impl<'a> Assemblies<'a> {
         ] {
             put(&mut data, word);
         }
+        if version(self.model) == 3 {
+            put(&mut data, self.history_model.fingerprint);
+        }
         data
     }
 
@@ -74,7 +79,7 @@ impl<'a> Assemblies<'a> {
         let mut failure = Vec::new();
         if self.rank == 0 {
             let mut text = format!(
-                "NRAM{} {} {} {} {} {}\n",
+                "NRAM{} {} {} {} {} {}",
                 version(self.model),
                 self.model.fingerprint,
                 self.step,
@@ -82,6 +87,10 @@ impl<'a> Assemblies<'a> {
                 self.next_id,
                 team.size()
             );
+            if version(self.model) == 3 {
+                text.push_str(&format!(" {}", self.history_model.fingerprint));
+            }
+            text.push('\n');
             for table in self.transitions.0.iter().flatten() {
                 text.push_str(&format!("{}\n", table.last));
             }
@@ -116,22 +125,26 @@ impl<'a> Assemblies<'a> {
         let dir = path.parent().ok_or("missing rigid checkpoint directory")?;
         let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
         let mut fields = text.split_whitespace();
-        if fields.next() != Some(format!("NRAM{}", version(model)).as_str()) {
-            return Err("expected a rigid assembly manifest".into());
-        }
+        let tag = fields.next();
         let mut next = || {
             fields
                 .next()
                 .and_then(|s| s.parse::<u64>().ok())
                 .ok_or("invalid rigid manifest")
         };
-        if next()? != model.fingerprint || grid.ranks != team.size() {
+        let writer = Self::rate_source(model, next()?)?;
+        if tag != Some(format!("NRAM{}", version(writer)).as_str()) || grid.ranks != team.size() {
             return Err("incompatible rigid checkpoint".into());
         }
         let step = next()?;
         let seed = u32::try_from(next()?).map_err(|_| "invalid rigid seed")?;
         let next_id = next()?;
         let old = next()? as usize;
+        let history_model = if version(writer) == 3 {
+            Self::rate_source(writer, next()?)?
+        } else {
+            writer
+        };
         if old == 0
             || step > model.last_iteration()
             || next_id != model.templates.iter().map(|t| t.copies as u64).sum::<u64>()
@@ -139,15 +152,16 @@ impl<'a> Assemblies<'a> {
             return Err("wrong rigid checkpoint population or step".into());
         }
         let mut state = Self {
-            model,
+            model: writer,
+            history_model,
             grid,
             seed,
             step,
             next_id,
             local: vec![],
             rank: team.rank(),
-            switches: Self::empty_switches(model),
-            transitions: Transitions::new(model, 0),
+            switches: Self::empty_switches(writer),
+            transitions: Transitions::new(writer, 0),
             changes: vec![],
         };
         for table in state.transitions.0.iter_mut().flatten() {
@@ -179,8 +193,8 @@ impl<'a> Assemblies<'a> {
             }
             statistics::absorb(&mut state.transitions, &mut bytes)?;
             while !bytes.is_empty() {
-                let part = Piece::read(model, &mut bytes)?;
-                let graph = Complexes::build(model, &part.particles, part.edges.iter().copied())?;
+                let part = Piece::read(writer, &mut bytes)?;
+                let graph = Complexes::build(writer, &part.particles, part.edges.iter().copied())?;
                 if part
                     .particles
                     .iter()
@@ -195,8 +209,31 @@ impl<'a> Assemblies<'a> {
             return Err("unexpected rigid manifest entry".into());
         }
         state.verify_ids(team, &parts)?;
+        state.model = model;
         state.local = state.redistribute(team, parts, step)?;
+        if writer.fingerprint != model.fingerprint {
+            state.apply_rates(team)?;
+        }
         Ok(state)
+    }
+
+    // Rate changes leave positions, clocks and random streams untouched.
+    // Bring both ends of each live encounter together so that conditional
+    // channels can be retired even when the file is saved immediately.
+    fn apply_rates(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        if any(team, self.local.iter().any(Piece::has_history))? {
+            let mut retained = Vec::new();
+            for parts in self.collect_regions(team)?.into_values() {
+                let sim = self.simulation(self.seed, &parts)?;
+                retained.extend(Piece::split(&sim));
+            }
+            self.local = self.redistribute(team, retained, self.step)?;
+            if any(team, self.local.iter().any(Piece::has_history))? {
+                return Ok(());
+            }
+        }
+        self.history_model = self.model;
+        Ok(())
     }
 
     // The fixed template counts determine the expected global ID ranges.

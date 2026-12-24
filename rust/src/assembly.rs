@@ -291,6 +291,12 @@ impl Simulation<'_> {
     }
 
     pub(crate) fn check_rigid_channel(&self, source: u64, key: Key, d: f64) -> Result<()> {
+        self.retained_rigid_channel(source, key, d)?
+            .then_some(())
+            .ok_or_else(|| "disabled rigid history channel".into())
+    }
+
+    pub(crate) fn retained_rigid_channel(&self, source: u64, key: Key, d: f64) -> Result<bool> {
         for stage in std::iter::successors(Some(self.model), |m| m.before_add.as_deref())
             .take_while(|m| m.fingerprint != source)
         {
@@ -299,10 +305,11 @@ impl Simulation<'_> {
                 .as_ref()
                 .and_then(|a| a.lookup(self, key))
                 .ok_or("missing rigid history product")?;
-            self.history_on(current, key, d)?
-                .ok_or("disabled rigid history channel")?;
+            if self.history_on(current, key, d)?.is_none() {
+                return Ok(false);
+            }
         }
-        Ok(())
+        Ok(true)
     }
 
     pub(crate) fn join_candidates(&self, product: &Product, key: Key) -> Option<Vec<(f64, f64)>> {

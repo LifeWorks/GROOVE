@@ -204,6 +204,83 @@ fn rigid_transitions_include_an_isolated_owner_across_restarts() {
 }
 
 #[test]
+fn rigid_rate_prefixes_match_a_serial_parent_through_immediate_resharding() {
+    use std::fs;
+    let tmp = Temp::case("homoTrimer");
+    let original = include_str!("../fixtures/sites/homoTrimer-cycle.inp");
+    fs::write(tmp.input(), original.replace("10000000.0", "1")).unwrap();
+    let rate = |name: &str, on: &str| {
+        let path = tmp.0.join(name);
+        fs::write(&path, format!("start reactions\nA(c) + A(q) <-> A(c!1).A(q!1)\nonRate3Dka={on}\noffRatekb=1e9\nend reactions\n")).unwrap();
+        path
+    };
+    let active = rate("active", "1e7");
+    let base = Model::load(tmp.input()).unwrap();
+    let mut initial =
+        Simulation::with_coordinates(&base, 123, "tests/fixtures/sites/homoTrimer-cycle.txt")
+            .unwrap();
+    initial.step().unwrap();
+    assert_eq!(initial.links().count(), 0);
+    let native = tmp.0.join("serial");
+    fs::write(&native, initial.snapshot()).unwrap();
+    let home = tmp.0.join("home");
+    let mut one = make_teams(1).pop().unwrap();
+    let parent = Assemblies::from_simulation(&base, [1; 3], &mut one, 17, Some(&initial)).unwrap();
+    parent.save(&mut one, &home).unwrap();
+    let source = home.join("manifest");
+    for pause in [false, true] {
+        let edit = rate("edit", if pause { "0" } else { "100" });
+        let first = Model::load_with_add(tmp.input(), &edit).unwrap();
+        let final_model = Model::load_with_additions(tmp.input(), &[&edit, &active]).unwrap();
+        let reference = Simulation::restore(&final_model, &native).unwrap();
+        assert_eq!(reference.snapshot().starts_with("NERDSS-RS 39 "), !pause);
+        let direct = frames(&final_model, &reference, [1; 3], 17).0;
+        let mut checkpoint = source.clone();
+        for (label, model, n, end) in [
+            ("start", &first, 4, 1),
+            ("again", &final_model, 2, 1),
+            ("next", &final_model, 3, 2),
+            ("end", &final_model, 1, 10),
+        ] {
+            let dest = tmp.0.join(format!("{label}-{pause}"));
+            let mut actual = std::thread::scope(|scope| {
+                let mut workers = vec![];
+                for mut team in make_teams(n) {
+                    let (path, folder) = (&checkpoint, &dest);
+                    workers.push(scope.spawn(move || {
+                        let mut run =
+                            Assemblies::resume(model, path, [n, 1, 1], &mut team).unwrap();
+                        while run.iteration() < end {
+                            run.step(&mut team).unwrap();
+                        }
+                        run.rebalance(&mut team).unwrap();
+                        run.save(&mut team, folder).unwrap();
+                        run.records().collect::<Vec<_>>()
+                    }));
+                }
+                workers
+                    .into_iter()
+                    .flat_map(|h| h.join().unwrap())
+                    .collect::<Vec<_>>()
+            });
+            actual.sort();
+            assert_eq!(actual, direct[end as usize - 1].records, "{pause} {label}");
+            checkpoint = dest.join("manifest");
+            let header = fs::read_to_string(&checkpoint).unwrap();
+            let fields: Vec<_> = header.lines().next().unwrap().split_whitespace().collect();
+            assert_eq!(fields[0], "NRAM3");
+            assert_eq!(fields[1] == fields[6], pause || end > 1);
+            assert!(Assemblies::resume(&base, &checkpoint, [1; 3], &mut one).is_err());
+        }
+        let mut direct_cut = Assemblies::resume(&final_model, &source, [1; 3], &mut one).unwrap();
+        for frame in direct.iter().skip(1) {
+            direct_cut.step(&mut one).unwrap();
+            assert_eq!(direct_cut.records().collect::<Vec<_>>(), frame.records);
+        }
+    }
+}
+
+#[test]
 fn rigid_shards_resume_on_empty_and_rebalanced_owners() {
     let tmp = Temp::case("homoTrimer");
     let original = std::fs::read_to_string("tests/fixtures/sites/homoTrimer-cycle.inp").unwrap();
