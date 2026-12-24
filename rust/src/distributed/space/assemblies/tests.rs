@@ -17,6 +17,45 @@ impl Exchange for One {
 }
 
 #[test]
+fn rigid_trial_with_a_new_neighbor_replays_only_committed_events() {
+    let path = "tests/fixtures/sites/replay";
+    let model = Model::load(format!("{path}/model.inp")).unwrap();
+    let source = Simulation::with_coordinates(&model, 123, format!("{path}/coords.txt")).unwrap();
+    let mut run =
+        Assemblies::from_simulation(&model, [1; 3], &mut One, 123, Some(&source)).unwrap();
+    let initial: Vec<_> = run
+        .local
+        .iter()
+        .map(|p| p.envelope(&model, p.id(), true))
+        .collect();
+    let labels = run.grid.contact_regions(&mut One, &initial).unwrap();
+    assert_eq!(labels[&0].id, 0);
+    assert_eq!(labels[&1].id, 0);
+    assert_eq!(labels[&2].id, 2, "{initial:?}");
+    let mut reference = source;
+    reference.rng = Rng::new(assembly_seed(123, 0, 0));
+    reference.step().unwrap();
+    let result = run.step(&mut One).unwrap();
+    assert_eq!(result.replays, 1, "{result:?}");
+    assert_eq!(
+        (result.regions, result.associations, result.releases),
+        (1, 1, 0)
+    );
+    assert_eq!(run.changes.len(), 1);
+    assert_eq!(run.bonds().count(), 1);
+    let mut expected = vec![];
+    for piece in Piece::split(&reference) {
+        let mut record = vec![];
+        piece.write(&mut record);
+        expected.push((piece.id(), record));
+    }
+    assert_eq!(run.records().collect::<Vec<_>>(), expected);
+    let mut report = vec![];
+    reference.write_transitions(&mut report).unwrap();
+    assert_eq!(run.transition_report(&mut One).unwrap().unwrap(), report);
+}
+
+#[test]
 fn rigid_connected_region_matches_serial_kernel_after_exact_pose_import() {
     for name in ["homoTrimer", "hexamer", "hetTrimer"] {
         let (base, coords) = if name == "hetTrimer" {
