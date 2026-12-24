@@ -35,7 +35,7 @@ def attempts(root, work):
                 if (replacement, case, name) in raw:
                     expected = complete.read("data/" + raw[replacement, case, name])
                     (target / name).write_bytes(expected)
-    evidence.interrupted(work, work)
+    evidence.interrupted(work, work, root)
     for name in ("interrupted.tsv", "prefixes.tsv", "interrupted.zip"):
         assert (work / name).read_bytes() == (root / name).read_bytes(), name
 

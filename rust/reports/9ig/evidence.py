@@ -10,7 +10,7 @@ from zipfile import ZipFile
 from review import digest, here, pack, reports, table, tsv
 
 
-def interrupted(pbs, out):
+def interrupted(pbs, out, here=here):
     attempts = here / "attempts"
     statuses = {r["job"]: r for r in table(here / "receipts.tsv")}
     current = {r["test"]: r["job"] for r in table(here / "queue.tsv")}
@@ -58,7 +58,7 @@ def interrupted(pbs, out):
     print(len(runs), "interrupted launches,", len(files), "artifacts,", len(comparisons), "partial tables")
 
 
-def reactive(pbs, out):
+def reactive(pbs, out, here=here):
     rows = [r for r in table(here / "receipts.tsv") if r["test"] == "9if_reactions" and r["state"] == "F"]
     if not rows:
         return

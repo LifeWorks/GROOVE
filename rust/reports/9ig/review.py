@@ -2,12 +2,14 @@
 import argparse
 from collections import Counter
 import csv
+from dataclasses import dataclass
 from hashlib import sha256
 from io import StringIO
 from itertools import groupby
 from pathlib import Path
 import re
 import sys
+from typing import Callable
 from zipfile import ZipFile
 
 import plan
@@ -104,7 +106,26 @@ def references():
     return expected
 
 
-def schedule(folder, runs):
+@dataclass(frozen=True)
+class Round:
+    folder: Path
+    revision: str
+    render: Callable
+    references: Callable
+
+    def specs(self):
+        path = self.folder / "plan.tsv"
+        assert path.read_text() == self.render()
+        records = table(path)
+        specs = {r["test"]: r for r in records}
+        assert len(records) == len(specs)
+        return specs
+
+
+original = Round(here, revision, plan.render, references)
+
+
+def schedule(folder, runs, specs):
     rows = table(folder / "scheduling/decisions.tsv")
     assert len(rows) == 5 * len(runs)
     seen = set()
@@ -114,7 +135,7 @@ def schedule(folder, runs):
         records = list(group)
         actual = runs[job]
         assert len(records) == 5 and {r["queue"] for r in records} == check_scheduling.queues
-        nodes = int(frozen[actual["test"]]["nodes"])
+        nodes = int(specs[actual["test"]]["nodes"])
         for r in records:
             assert r["test"] == actual["test"] and r["selected"] == actual["queue"]
             assert int(r["requested_nodes"]) == nodes
@@ -131,14 +152,14 @@ def schedule(folder, runs):
     assert seen == set(runs)
 
 
-def runs_in(folder, ids, partial=False):
+def runs_in(folder, ids, specs, partial=False):
     runs, receipts = table(folder / "queue.tsv"), table(folder / "receipts.tsv")
     assert len(runs) == len(receipts) == len({r["job"] for r in runs})
-    schedule(folder, {r["job"]: r for r in runs})
+    schedule(folder, {r["job"]: r for r in runs}, specs)
     for run, receipt in zip(runs, receipts):
         assert all(run[k] == receipt[k] for k in ("job", "test", "queue"))
         name = run["test"]
-        spec = frozen[name]
+        spec = specs[name]
         variables = re.sub(r"@(\w+)", lambda m: ids[m[1]], spec["variables"])
         assert run["script"] == spec["script"] and run["variables"] == variables, name
         assert receipt["limit"] == spec["limit"], name
@@ -148,20 +169,21 @@ def runs_in(folder, ids, partial=False):
     return runs, receipts
 
 
-def inputs(partial):
+def inputs(partial, campaign=original):
+    here, revision = campaign.folder, campaign.revision
+    specs = campaign.specs()
     queue = table(here / "queue.tsv")
     ids = {r["test"]: r["job"] + ".bcm11" for r in queue}
-    assert len(ids) == len(queue) and set(ids) <= set(frozen)
-    assert (here / "plan.tsv").read_text() == plan.render()
+    assert len(ids) == len(queue) and set(ids) <= set(specs)
     if not partial:
-        assert set(ids) == set(frozen)
+        assert set(ids) == set(specs)
     ids["candidate"] = revision
-    runs, receipts = runs_in(here, ids, partial)
+    runs, receipts = runs_in(here, ids, specs, partial)
     if not partial:
-        main = lambda rows: [r for r in rows if frozen[r["test"]]["group"] == "main"]
+        main = lambda rows: [r for r in rows if specs[r["test"]]["group"] == "main"]
         candidate.verify(main(runs), main(receipts), revision)
     attempts = here / "attempts"
-    failed, statuses = runs_in(attempts, ids)
+    failed, statuses = runs_in(attempts, ids, specs)
     causes = {r["job"]: r["issue"] for r in table(attempts / "issues.tsv")}
     assert set(causes) == {r["job"] for r in failed}
     assert not set(causes).intersection(r["job"] for r in runs)
@@ -190,7 +212,7 @@ def inputs(partial):
     return runs, receipts
 
 
-def outcome(run, receipt, log, manifest, files):
+def outcome(run, receipt, log, manifest, files, revision):
     lines = log.decode(errors="replace").splitlines()
     assert any(revision in s for s in lines[:30]), run["test"]
     code = lines[-1][5:] if lines[-1].startswith("exit=") else "-"
@@ -210,28 +232,29 @@ def expanded_edits(log, planned, observed):
         "population::tests::rotating_deletions_preserve_the_live_bond_and_next_visit_order",
     ]
     actual = re.findall(r"^test (\S+) \.\.\. ok$", log.decode(), re.M)
-    return (planned == "4" and observed == 5 and
+    return (planned in ("4", "5") and observed == 5 and
             sorted(actual) == sorted(prefix + name for name in names))
 
 
-def inspect(runs, receipts, retrieve, inventory, partial=False):
+def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=original):
     results = []
     indices = []
     compared = []
     decisions = []
     intervals = []
-    expected = references()
+    specs = campaign.specs()
+    expected = campaign.references()
     for run, receipt in zip(runs, receipts):
         if partial and receipt["state"] != "F":
             continue
         job, name = run["job"], run["test"]
-        spec = frozen[name]
+        spec = specs[name]
         names = set(inventory(job))
         assert "job.log" in names, (job, name)
         log = retrieve(job, "job.log")
         manifest = retrieve(job, "manifest.sha256") if "manifest.sha256" in names else None
         files = sorted(f for f in names if f.endswith(".tsv"))
-        row = outcome(run, receipt, log, manifest, files)
+        row = outcome(run, receipt, log, manifest, files, campaign.revision)
         results.append(row)
         wanted = {f for test, f in expected if test == name}
         reasons = []
@@ -241,7 +264,8 @@ def inspect(runs, receipts, retrieve, inventory, partial=False):
             reasons.append("exit")
         reviewed = "-"
         if name == "edits" and expanded_edits(log, spec["tests"], row[4]):
-            reviewed = "#264"
+            if spec["tests"] == "4":
+                reviewed = "#264"
         elif name == "edits" or (spec["tests"] != "-" and row[4] != int(spec["tests"])):
             reasons.append("tests")
         if wanted != set(files):
@@ -279,8 +303,9 @@ def inspect(runs, receipts, retrieve, inventory, partial=False):
     }
 
 
-def capture(root, partial):
-    runs, receipts = inputs(partial)
+def capture(root, partial, campaign=original):
+    here = campaign.folder
+    runs, receipts = inputs(partial, campaign)
 
     def path(job):
         return root / (job + ".bcm11")
@@ -289,15 +314,16 @@ def capture(root, partial):
         return [p.name for p in path(job).iterdir()
                 if p.name in ("job.log", "manifest.sha256") or p.name.endswith(".tsv")]
 
-    output = inspect(runs, receipts, lambda j, f: (path(j) / f).read_bytes(), inventory, partial)
+    output = inspect(runs, receipts, lambda j, f: (path(j) / f).read_bytes(), inventory, partial, campaign)
     for name, data in output.items():
         (here / name).write_bytes(data)
     if not partial:
         pack.build(here, root, here / "raw.zip")
 
 
-def replay():
-    runs, receipts = inputs(False)
+def replay(campaign=original):
+    here = campaign.folder
+    runs, receipts = inputs(False, campaign)
     archive = here / "raw.zip"
     pack.check(here, archive)
     entries = {}
@@ -305,7 +331,7 @@ def replay():
         entries.setdefault(job, {})[file] = key
     with ZipFile(archive) as z:
         output = inspect(runs, receipts, lambda j, f: z.read("data/" + entries[j][f]),
-                         lambda j: list(entries[j]))
+                         lambda j: list(entries[j]), campaign=campaign)
     for name, data in output.items():
         assert (here / name).read_bytes() == data, name
     changed = [r["test"] for r in table(here / "decisions.tsv") if r["changes"] != "-"]
