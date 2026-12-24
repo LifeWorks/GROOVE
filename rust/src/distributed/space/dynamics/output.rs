@@ -10,7 +10,7 @@ use std::{
 
 type Writer = BufWriter<File>;
 
-pub(super) struct RankOutput<'a> {
+pub(in crate::distributed::space) struct RankOutput<'a> {
     tables: Option<(Writer, Writer)>,
     labels: BTreeMap<&'a str, i128>,
     observations: Option<Writer>,
@@ -18,7 +18,7 @@ pub(super) struct RankOutput<'a> {
 }
 
 impl<'a> RankOutput<'a> {
-    pub(super) fn start(
+    pub(in crate::distributed::space) fn start(
         model: &'a Model,
         dir: &Path,
         rank: usize,
@@ -30,6 +30,13 @@ impl<'a> RankOutput<'a> {
             .iter()
             .flat_map(|r| &r.entries)
             .filter_map(|r| Some((r.observable.as_deref()?, 0)))
+            .chain(
+                model
+                    .assembly
+                    .iter()
+                    .flat_map(|r| &r.products)
+                    .filter_map(|p| Some((p.observable.as_deref()?, 0))),
+            )
             .chain(
                 model
                     .rules
@@ -208,7 +215,82 @@ impl<'a> RankOutput<'a> {
         Ok(())
     }
 
-    pub(super) fn flush(&mut self) -> io::Result<()> {
+    pub(in crate::distributed::space) fn record_assembly(
+        &mut self,
+        sim: &crate::Simulation<'_>,
+        rank: usize,
+        dir: &Path,
+        first: bool,
+        last: bool,
+        changes: &[BondChange],
+    ) -> io::Result<()> {
+        let (model, t) = (sim.model, sim.iteration);
+        if let Some((out, _)) = &mut self.changes {
+            for change in changes {
+                change.write(out, model, t)?;
+            }
+        }
+        if model.bonded_due(t, first, last) {
+            let file = File::create_new(dir.join(format!("COMPLEXES/{rank}_{t}.json")))?;
+            let mut out = BufWriter::new(file);
+            sim.write_bonded_json(&mut out)?;
+            out.flush()?;
+        }
+        if self.tables.is_some()
+            && (first
+                || model
+                    .pdb_write
+                    .is_some_and(|period| last || t.is_multiple_of(period)))
+        {
+            let file = File::create_new(dir.join(format!("PDB/{rank}_{t}.cif")))?;
+            let mut out = BufWriter::new(file);
+            model.rank_cif(
+                &mut out,
+                rank,
+                t,
+                sim.particles
+                    .iter()
+                    .map(|p| (p.id.0, p.kind, p.center, p.offsets.as_slice())),
+            )?;
+            out.flush()?;
+        }
+        if first || last || t.is_multiple_of(model.time_write) {
+            if let Some((counts, hist)) = &mut self.tables {
+                sim.local_counts(counts, hist)?;
+            }
+            if let Some(out) = self
+                .observations
+                .as_mut()
+                .filter(|_| t != 0 || self.labels.len() == 1)
+            {
+                for (name, n) in &mut self.labels {
+                    *n = sim.sites.switches.get(*name).copied().unwrap_or(0).into();
+                }
+                let rule = model.assembly.as_ref().unwrap();
+                for &(a, b) in &sim.complexes.dynamic_bonds {
+                    if let Some(label) = rule
+                        .lookup(sim, [a, b])
+                        .and_then(|p| p.observable.as_deref())
+                    {
+                        *self.labels.get_mut(label).expect("compiled rigid product") += 1;
+                    }
+                }
+                write!(out, "{}", decimal(t as f64 * model.dt * 1e-6))?;
+                for &n in self.labels.values() {
+                    let value = if t == 0 && !sim.sites.switches.is_empty() {
+                        0
+                    } else {
+                        n
+                    };
+                    write!(out, ",{value}")?;
+                }
+                writeln!(out)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(in crate::distributed::space) fn flush(&mut self) -> io::Result<()> {
         if let Some((counts, hist)) = &mut self.tables {
             counts.flush()?;
             hist.flush()?;

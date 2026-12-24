@@ -2,6 +2,7 @@
 //! the serial reaction and rigid-motion kernel independently. A proposed
 //! long jump can join two regions, in which case both are replayed from
 //! their original poses before either result is published.
+mod output;
 mod piece;
 mod shards;
 #[cfg(test)]

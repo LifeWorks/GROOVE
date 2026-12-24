@@ -20,17 +20,21 @@ impl Simulation<'_> {
     pub(crate) fn write_bonded(&self, dir: &Path) -> io::Result<()> {
         let tmp = dir.join("snapshot.tmp");
         let mut out = BufWriter::new(File::create(&tmp)?);
+        self.write_bonded_json(&mut out)?;
+        out.flush()?;
+        drop(out);
+        fs::rename(tmp, dir.join(format!("{}.json", self.iteration)))
+    }
+
+    pub(crate) fn write_bonded_json(&self, out: &mut impl Write) -> io::Result<()> {
         write!(out, "[")?;
         for (index, group) in self.complexes.groups.iter().enumerate() {
             if index > 0 {
                 write!(out, ",")?;
             }
-            self.write_group(&mut out, group)?;
+            self.write_group(out, group)?;
         }
-        writeln!(out, "]")?;
-        out.flush()?;
-        drop(out);
-        fs::rename(tmp, dir.join(format!("{}.json", self.iteration)))
+        writeln!(out, "]")
     }
 
     fn write_group(&self, out: &mut impl Write, group: &[usize]) -> io::Result<()> {

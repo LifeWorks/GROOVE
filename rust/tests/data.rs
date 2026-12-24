@@ -1169,6 +1169,47 @@ fn legacy_xyz_restart_requires_an_explicit_count_at_the_split() {
 }
 
 #[test]
+fn rigid_frame_and_site_changes_follow_a_migrating_trimer() {
+    let dir = Temp::new();
+    fs::create_dir(dir.0.join("DATA")).unwrap();
+    let poses = "step\tid\tkind\tx\ty\tz\tcomplex\tsites\n";
+    let events="step\tparticles\tcomplexes\tbonds\tregions\tassociations\tcross\treleases\tmigrated\tmigrated_linked\treplays\n";
+    let a = "7\t0\t0\t1\t0\t0\t0\t1,0,0,0,1,1|0,1,0,1,-,-\n";
+    let b = "7\t1\t0\t3\t0\t0\t0\t1,0,0,1,-,-|0,1,0,0,0,0\n";
+    let c = "7\t2\t0\t5\t0\t0\t2\t1,0,0,0,-,-|0,1,0,0,-,-\n";
+    let tail = format!(
+        "{}{}{}",
+        a.replace("7\t", "9\t"),
+        b.replace("7\t", "9\t").replace("1,-,-", "1,2,1"),
+        c.replace("7\t", "9\t")
+            .replace("\t2\t1,", "\t0\t1,")
+            .replace("0,1,0,0,-,-", "0,1,0,0,1,0")
+    );
+    let first = dir.0.join("particles-0.tsv");
+    let second = dir.0.join("particles-1.tsv");
+    fs::write(&first, format!("{poses}{b}{a}")).unwrap();
+    fs::write(&second, format!("{poses}{c}{tail}")).unwrap();
+    fs::write(dir.0.join("events-0.tsv"),format!("{events}7\t2\t1\t1\t0\t0\t0\t0\t0\t0\t0\n8\t3\t1\t2\t1\t1\t1\t0\t0\t0\t0\n9\t0\t0\t0\t1\t0\t0\t0\t1\t1\t0\n")).unwrap();
+    fs::write(dir.0.join("events-1.tsv"),format!("{events}7\t1\t1\t0\t0\t0\t0\t0\t0\t0\t0\n8\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\n9\t3\t1\t2\t0\t0\t0\t0\t0\t0\t0\n")).unwrap();
+    let bond = "ITR:8,BOND,A,1,0,A,2,1\n";
+    let edits = dir.0.join("DATA/assoc_dissoc_time_0.dat");
+    fs::write(&edits, bond).unwrap();
+    fs::write(dir.0.join("DATA/assoc_dissoc_time_1.dat"), "").unwrap();
+    let domains = ["domains", "--ranks", "2", "."];
+    let changes = ["changes", "--ranks", "2", "."];
+    assert_eq!(ok(&dir, &domains), format!("{poses}{a}{b}{c}{tail}"));
+    assert_eq!(ok(&dir, &changes), bond);
+    fs::write(&edits, bond.replace("A,1,0", "A,1,1")).unwrap();
+    bad(&dir, &changes);
+    fs::write(
+        &second,
+        format!("{poses}{c}{}", tail.replace("1,2,1", "1,-,-")),
+    )
+    .unwrap();
+    bad(&dir, &domains);
+}
+
+#[test]
 fn merge_spatial_changes_across_sparse_restarted_frames() {
     let dir = Temp::new();
     fs::create_dir(dir.0.join("DATA")).unwrap();

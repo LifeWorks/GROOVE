@@ -105,7 +105,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point domains with independent random streams\n  --rebalance N  Repartition distributed points every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --rebalance N  Repartition distributed components every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -358,6 +358,26 @@ pub fn run_with_workers(
         let team = world.ok_or("distributed execution requires MPI")?;
         if writer {
             eprintln!("Experimental distributed trajectory with independent random streams and rank-local output.");
+        }
+        if model.fixed_bulk_assembly() {
+            use crate::distributed::space::Assemblies;
+            let mut regions = if let Some(path) = restart {
+                Assemblies::resume(&model, std::path::Path::new(&path), shape, team)?
+            } else {
+                let seed = seed.unwrap_or(1);
+                let first = if writer {
+                    Some(match coords {
+                        Some(path) => {
+                            Simulation::with_coordinates(&model, seed, std::path::Path::new(&path))?
+                        }
+                        None => Simulation::new(&model, seed)?,
+                    })
+                } else {
+                    None
+                };
+                Assemblies::from_simulation(&model, shape, team, seed, first.as_ref())?
+            };
+            return regions.run(team, end, &dir, rebalance, profile_exchange, rank_output);
         }
         let mut dynamics = if let Some(path) = restart {
             crate::distributed::space::Dynamics::resume(

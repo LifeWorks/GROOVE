@@ -2,7 +2,7 @@
 //! A proposal is evaluated once, by the owner of the lower particle ID.
 pub(super) mod balance;
 mod continuation;
-mod output;
+pub(super) mod output;
 mod population;
 pub(super) mod shards;
 mod switches;

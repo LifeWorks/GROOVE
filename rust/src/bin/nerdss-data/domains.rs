@@ -1,4 +1,5 @@
 //! Merge one distributed output segment, retaining only one snapshot.
+mod assemblies;
 mod changes;
 mod population;
 use super::{inputs, Result, Write};
@@ -24,12 +25,22 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
     };
     let mut poses = files("particles")?;
     let mut events = files("events")?;
+    let headers = poses
+        .iter_mut()
+        .map(crate::Input::next)
+        .collect::<Result<Vec<_>>>()?;
+    if headers
+        .iter()
+        .all(|v| v.as_deref() == Some(assemblies::HEADER))
+    {
+        return assemblies::run(mode, folder, poses, events, out);
+    }
     let mut next = vec![];
     let mut site_states = None;
     let mut dynamic = None;
     let extended = format!("{HEADER}\tstate");
-    for (p, e) in poses.iter_mut().zip(&mut events) {
-        let state = match p.next()?.as_deref() {
+    for ((p, e), header) in poses.iter_mut().zip(&mut events).zip(headers) {
+        let state = match header.as_deref() {
             Some(HEADER) => false,
             Some(s) if s == extended => true,
             _ => return Err("invalid distributed particle header".into()),

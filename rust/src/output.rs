@@ -74,6 +74,15 @@ impl crate::Model {
 }
 
 impl Simulation<'_> {
+    /// All members of a rank-local assembly belong to this output shard.
+    pub(crate) fn local_counts(
+        &self,
+        out: &mut impl Write,
+        histogram: &mut impl Write,
+    ) -> io::Result<()> {
+        self.counts(out, histogram, &mut io::sink(), None)
+    }
+
     fn counts(
         &self,
         out: &mut impl Write,
