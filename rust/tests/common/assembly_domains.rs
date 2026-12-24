@@ -189,6 +189,13 @@ fn rigid_transitions_include_an_isolated_owner_across_restarts() {
                     let observed = state.transition_report(&mut team).unwrap();
                     assert_eq!(observed.as_ref(), (team.rank() == 0).then_some(expected));
                     state.save(&mut team, dest).unwrap();
+                    // Resume in the same process group without a separate
+                    // barrier or joining the rank-zero thread (#272).
+                    let manifest = dest.join("manifest");
+                    let other = [shape[1], shape[2], shape[0]];
+                    let resumed = Assemblies::resume(model, &manifest, other, &mut team).unwrap();
+                    assert_eq!(resumed.iteration(), end);
+                    assert_eq!(resumed.transition_report(&mut team).unwrap(), observed);
                 });
             }
         });

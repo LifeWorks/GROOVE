@@ -71,6 +71,7 @@ impl<'a> Assemblies<'a> {
         if hashes.len() != team.size() {
             return Err("missing rigid shard".into());
         }
+        let mut failure = Vec::new();
         if self.rank == 0 {
             let mut text = format!(
                 "NRAM{} {} {} {} {} {}\n",
@@ -89,7 +90,15 @@ impl<'a> Assemblies<'a> {
                     u64::from_le_bytes(hash.try_into().map_err(|_| "bad rigid shard digest")?);
                 text.push_str(&format!("{rank} {sum}\n"));
             }
-            publish(dir, "manifest", text.as_bytes())?;
+            if let Err(message) = publish(dir, "manifest", text.as_bytes()) {
+                failure = message.into_bytes();
+            }
+        }
+        // An immediate resume may change the reader for every shard.
+        // Workers must see the result of publication before opening it.
+        let result = team.broadcast_from(0, failure)?;
+        if !result.is_empty() {
+            return Err(String::from_utf8_lossy(&result).into_owned());
         }
         Ok(())
     }
