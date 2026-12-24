@@ -32,6 +32,7 @@ case "${CONTACT:-0},${POPULATION:-0},${CONTINUATION:-0}" in
     0,0,4) suite=domain_removal_rates ;;
     0,0,5) suite=domain_partners ;;
     0,0,6) suite=domain_partner_add ;;
+    0,0,7) suite=domain_planar_actions ;;
     *) echo "select one domain verification suite"; exit 1 ;;
 esac
 if [[ -n ${POINT_RATES:-} ]]; then
@@ -61,6 +62,11 @@ if [[ $suite == domain_rates ]]; then
 fi
 if [[ $suite == domain_removal_rates ]]; then
     git archive "$driver" rust/pbs/domain_{death,catalytic}.py |tar -xf - -C "$run/source"
+elif [[ $suite == domain_planar_actions ]]; then
+    [[ ${PLANAR_TYPES:?} == A || $PLANAR_TYPES == B || $PLANAR_TYPES == AB ]]
+    export PLANAR_TYPES
+    echo "Planar motion $PLANAR_TYPES"
+    git archive "$driver" rust/pbs/domain_catalytic.py |tar -xf - -C "$run/source"
 elif [[ $suite == domain_partners ]]; then
     git archive "$driver" rust/pbs/domain_catalytic.py |tar -xf - -C "$run/source"
 elif [[ $suite == domain_partner_add ]]; then

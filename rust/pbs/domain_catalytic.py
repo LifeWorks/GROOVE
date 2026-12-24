@@ -57,7 +57,7 @@ def prepare(root, directory):
     (inputs/"layouts").write_text("".join(" ".join(map(str, row)).rstrip()+"\n" for row in layouts))
 
 
-def check(root, reader, stream=None, *, other=None):
+def check(root, reader, stream=None, *, other=None, check_frames=None):
     from contextlib import nullcontext
     comparison = {}
     with ((root/"catalytic.tsv").open("w") if stream is None else nullcontext(stream)) as f:
@@ -87,6 +87,8 @@ def check(root, reader, stream=None, *, other=None):
                     row, result = base.inspect(path, reader, variant, seed, layout[:8], None,
                                                edit=settings.get(stage), parent=prev, prefix=prefix,
                                                other_chance=other[stage] if other is not None else None)
+                    if check_frames is not None:
+                        check_frames(variant, seed, label, result[0])
                     runs[label] = result
                     if label in peers:
                         direct = runs[peers[label]]
