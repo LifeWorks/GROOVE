@@ -6291,3 +6291,19 @@ qsub -q "$QUEUE" -v REVISION=7eaf0ec16659c5472b198673a57dd7f1d427947a,CONTINUATI
 qsub -q "$QUEUE" -v REVISION=9ec7c40bb79a0d9271ba6c197923f991c6e9810e rust/pbs/rigid_regions.pbs
 qsub -q "$QUEUE" -v REVISION=9ec7c40bb79a0d9271ba6c197923f991c6e9810e,DRIVER=606be04db9cbbf2dd1dcb4a9b866178c65e97225,REGION_REPLAY=1 rust/pbs/domain_assemblies.pbs
 ```
+
+### Distributed rigid rate changes
+
+Reproduce [9iq](reports/9iq/README.md) with the following commands,
+choosing the queue at each submission. The ordinary MPI jobs use
+the same command as the last one with `REGION_RATES=1` removed for
+35 baseline segments or replaced by `REGION_REPLAY=1` for five
+segments with a trial join and replay.
+
+```bash
+python3 -B rust/reports/9iq/check.py
+rev=59200e15e744f9e74e47b8e8982c326952e6df8b
+driver=f660a7bd9268fb8fc47e9466fc839234a514766c
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_RATES=1 rust/pbs/domain_assemblies.pbs
+```

@@ -373,9 +373,19 @@ serial schedule, including both segment edges. Each active template
 uses a one-byte flag during an accepted step. Only at output times
 are the contributions to the matrix and lifetime bins combined.
 Samples within each size bin are sorted by duration for partition
-invariance. Clocks migrate with members. Manifests for models with
+invariance. Clocks migrate with members. Unedited models with
 transition tables use NRAM2, other fixed assemblies retain NRAM1.
-This mode excludes live edits, population changes and compartments.
+
+For [rate edits](../reports/9iq/README.md), supply the original input
+and the complete ordered list of rate files when resuming, for example
+`-f model.inp -r step/restart-4/manifest -a hold.inp -a fast.inp`.
+The checkpoint can come from the original model or a previous prefix
+of those edits. NRAM3 records the current input and the rates that
+produced pending encounters. Saving again before a physical step
+preserves that distinction. Disabling a contact removes its previous
+probability even if a later file enables it again. Changing only the
+release rate leaves each existing bond in place until its next visit.
+The fixed-template mode excludes additions, turnover and compartments.
 One dense contact region can still concentrate work on one process.
 
 ### Opt-in distributed point runs

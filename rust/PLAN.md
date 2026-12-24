@@ -108,7 +108,10 @@ both the 9ig data and the corrected tables for the next comparison.
 [9io](reports/9io/README.md) checks independent returns across three
 changes of rates and [9ip](reports/9ip/README.md) exercises two rigid
 region replays with exactly one committed bond per replayed step.
-Next extend rate changes to spatial rigid checkpoints.
+[9iq](reports/9iq/README.md) extends spatial rigid checkpoints through
+three changes of rates. Preserve the first-step survival controls and
+NRAM1–3. Next cover new templates, population edits, concentrated
+loads and independent multi-node rigid scaling.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

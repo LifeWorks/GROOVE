@@ -1,0 +1,7 @@
+job	test	queue	script	variables
+335421	rigid_regions	craven	rust/pbs/rigid_regions.pbs	REVISION=59200e15e744f9e74e47b8e8982c326952e6df8b
+335422	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=59200e15e744f9e74e47b8e8982c326952e6df8b
+335423	functional	craven	rust/pbs/functional.pbs	REVISION=59200e15e744f9e74e47b8e8982c326952e6df8b
+335425	rates	craven	rust/pbs/domain_assemblies.pbs	REVISION=59200e15e744f9e74e47b8e8982c326952e6df8b,DRIVER=f660a7bd9268fb8fc47e9466fc839234a514766c,REGION_RATES=1
+335426	control	craven	rust/pbs/domain_assemblies.pbs	REVISION=59200e15e744f9e74e47b8e8982c326952e6df8b,DRIVER=f660a7bd9268fb8fc47e9466fc839234a514766c
+335427	replay	craven	rust/pbs/domain_assemblies.pbs	REVISION=59200e15e744f9e74e47b8e8982c326952e6df8b,DRIVER=f660a7bd9268fb8fc47e9466fc839234a514766c,REGION_REPLAY=1
