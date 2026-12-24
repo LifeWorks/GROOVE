@@ -95,3 +95,70 @@ fn rigid_connected_region_matches_serial_kernel_after_exact_pose_import() {
         }
     }
 }
+
+#[test]
+fn reversed_worker_ranges_commit_only_the_final_region_proposals() {
+    use crate::workers::{Job, Workers};
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+
+    #[derive(Debug, Default)]
+    struct Backwards(AtomicUsize);
+
+    impl Workers for Backwards {
+        fn width(&self) -> usize {
+            3
+        }
+        fn execute(&self, jobs: Vec<Job<'_>>) {
+            self.0.fetch_add(1, Ordering::Relaxed);
+            for job in jobs.into_iter().rev() {
+                job();
+            }
+        }
+    }
+
+    let folder = std::path::Path::new("tests/fixtures/sites/replay");
+    let base = Model::load(folder.join("model.inp")).unwrap();
+    let poses = Simulation::with_coordinates(&base, 123, folder.join("coords.txt")).unwrap();
+    let path = folder.join("groups.inp");
+    let model = Model::load(&path).unwrap();
+    let pool = Arc::new(Backwards::default());
+    let threaded = Model::load(&path).unwrap().with_workers(pool.clone());
+    let mut source = Simulation::new(&model, 123).unwrap();
+    // Four shifted copies, retaining the exact original orientations.
+    for (i, p) in source.particles.iter_mut().enumerate() {
+        let pattern = &poses.particles[i % 3];
+        p.offsets.clone_from(&pattern.offsets);
+        p.center = pattern.center;
+        p.center[0] += if (i / 3).is_multiple_of(2) { -14. } else { 14. };
+        p.center[2] += if i < 6 { -14. } else { 14. };
+    }
+    let mut reference =
+        Assemblies::from_simulation(&model, [1; 3], &mut One, 123, Some(&source)).unwrap();
+    let mut workers =
+        Assemblies::from_simulation(&threaded, [1; 3], &mut One, 123, Some(&source)).unwrap();
+    let mut retries = 0;
+    let mut actions = 0;
+    let report = |state: &Assemblies<'_>| {
+        let mut out = vec![];
+        for event in &state.changes {
+            event.write(&mut out, state.model, state.step).unwrap();
+        }
+        statistics::encode(&mut out, &state.transitions);
+        out
+    };
+    for i in 1..=model.last_iteration() {
+        let events = reference.step(&mut One).unwrap();
+        assert_eq!(events, workers.step(&mut One).unwrap());
+        assert!(events.regions >= 4);
+        retries += events.replays;
+        actions += events.associations + events.releases;
+        assert_eq!(pool.0.load(Ordering::Relaxed) as u64, i + retries);
+        assert!(reference.records().eq(workers.records()));
+        assert_eq!(report(&reference), report(&workers));
+        assert_eq!(reference.switches, workers.switches);
+    }
+    assert!(retries > 0 && actions >= 4);
+}

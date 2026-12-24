@@ -4,6 +4,7 @@
 //! their original poses before either result is published.
 mod output;
 mod piece;
+mod proposals;
 mod shards;
 mod statistics;
 #[cfg(test)]
@@ -287,64 +288,6 @@ impl<'a> Assemblies<'a> {
             .collect()
     }
 
-    fn trial(
-        &self,
-        id: u64,
-        parts: &[Piece],
-        events: &mut AssemblyEvents,
-        switches: &mut BTreeMap<String, i64>,
-        changes: &mut Vec<crate::events::BondChange>,
-        delta: &mut Delta,
-    ) -> Result<Vec<Piece>> {
-        let seed = assembly_seed(self.seed, self.step, id);
-        let mut sim = self.simulation(seed, parts)?;
-        for (local, total) in sim
-            .sites
-            .transitions
-            .0
-            .iter_mut()
-            .flatten()
-            .zip(self.transitions.0.iter().flatten())
-        {
-            local.last = total.last;
-        }
-        let before: BTreeSet<_> = sim.complexes.dynamic_bonds.iter().copied().collect();
-        let mut owners = BTreeMap::new();
-        for part in parts {
-            let rank = self.grid.owner(part.anchor());
-            for p in &part.particles {
-                owners.insert(p.id, rank);
-            }
-        }
-        sim.sites.switches = Self::empty_switches(self.model);
-        sim.step()?;
-        for (label, &value) in &sim.sites.switches {
-            crate::simulation::population::apply_delta(switches, label, value)?;
-        }
-        changes.append(&mut sim.bond_changes);
-        let formed = sim.association_count();
-        let after = &sim.complexes.dynamic_bonds;
-        events.regions += 1;
-        events.associations += formed;
-        events.releases += (before.len() as u64 + formed)
-            .checked_sub(after.len() as u64)
-            .ok_or("inconsistent rigid association count")?;
-        for &(a, b) in after {
-            if !before.contains(&(a, b)) && owners[&a.particle] != owners[&b.particle] {
-                events.cross += 1;
-            }
-        }
-        let result = Piece::split(&sim);
-        delta.include(sim.sites.transitions, &result, self.step + 1)?;
-        for part in &result {
-            if self.grid.owner(part.anchor()) != owners[&part.particles[0].id] {
-                events.migrated += 1;
-                events.migrated_linked += u64::from(!part.edges.is_empty());
-            }
-        }
-        Ok(result)
-    }
-
     fn simulation(&self, seed: u32, parts: &[Piece]) -> Result<Simulation<'a>> {
         simulation(
             self.model,
@@ -384,37 +327,20 @@ impl<'a> Assemblies<'a> {
         let mut regions = self.collect_regions(team)?;
         let mut phase = 1;
         loop {
-            let mut events = AssemblyEvents {
-                replays: phase - 1,
-                ..Default::default()
-            };
-            let mut checks = vec![];
-            let mut proposals = vec![];
-            let mut switches = self.switches.clone();
-            let mut changes = vec![];
-            let mut delta = Delta::new(self.model);
-            for (&id, parts) in &regions {
-                let result = self.trial(
-                    id,
-                    parts,
-                    &mut events,
-                    &mut switches,
-                    &mut changes,
-                    &mut delta,
-                )?;
-                // Include old poses too. A new join can move a whole arm
-                // into a different region before that neighbor moves.
-                checks.extend(
-                    parts
-                        .iter()
-                        .chain(&result)
-                        .map(|p| p.envelope(self.model, id, false)),
-                );
-                proposals.extend(result);
-            }
+            let proposals::Batch {
+                mut events,
+                checks,
+                proposals,
+                switches: increments,
+                changes,
+                delta,
+            } = self.propose(&regions)?;
+            events.replays = phase - 1;
             let merged = self.grid.contact_regions(team, &checks)?;
             let retry = merged.iter().any(|(&id, r)| r.id != id);
             if !any(team, retry)? {
+                let mut switches = self.switches.clone();
+                crate::simulation::population::apply_observations(&mut switches, &increments)?;
                 let local = self.redistribute(team, proposals, self.step + 1)?;
                 delta.commit(team, &mut self.transitions, self.step + 1)?;
                 self.step += 1;

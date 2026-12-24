@@ -68,6 +68,21 @@ impl Delta {
         Ok(())
     }
 
+    /// Combine independent worker ranges in increasing region order.
+    /// Stays remain pending until all owners agree a size changed.
+    pub fn merge(&mut self, other: Self) -> Result<()> {
+        for (kind, table) in other.changes.0.into_iter().enumerate() {
+            let Some(table) = table else { continue };
+            let total = self.changes.0[kind].as_mut().unwrap();
+            total.last = total.last.max(table.last);
+            combine(total, table)?;
+            for (dest, &count) in self.unchanged[kind].iter_mut().zip(&other.unchanged[kind]) {
+                add(dest, count)?;
+            }
+        }
+        Ok(())
+    }
+
     pub fn commit<E: Exchange + ?Sized>(
         self,
         team: &mut E,
