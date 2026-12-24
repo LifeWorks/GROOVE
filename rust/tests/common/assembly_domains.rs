@@ -141,8 +141,9 @@ fn rigid_transitions_include_an_isolated_owner_across_restarts() {
     std::fs::write(
         &path,
         format!(
-            "{}\nATOM      3 COM    A     3    -100.000 -100.000 -100.000\n",
-            coords.trim_end()
+            "{}\nATOM      3 COM    A     3    {x:8.3}{x:8.3}{x:8.3}\n",
+            coords.trim_end(),
+            x = -100.0
         ),
     )
     .unwrap();
