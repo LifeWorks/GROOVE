@@ -47,8 +47,10 @@ def prepare(root, _):
         edits = model(stage, action, shape, "rate", name, "crowded")
         for molecule in stage.glob("*.mol"):
             shutil.copy(molecule, folder)
-        (folder / (name + ".inp")).write_text(
-            (stage/"model.inp").read_text().replace("restartWrite = 10", "restartWrite = 1"))
+        text = (stage/"model.inp").read_text()
+        assert text.count("restartWrite = 10") == 1
+        (folder / (name + ".inp")).write_text(text.replace(
+            "restartWrite = 10", "restartWrite = 1\n    assocDissocWrite = true"))
         shutil.copy(stage/"coords", folder/(name + ".txt"))
         for edit in edits:
             (folder / (name + "-" + edit + ".inp")).write_text(
