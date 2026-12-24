@@ -66,13 +66,27 @@ def frames(path):
     if len(rows) == 12:
         assert rows[-1][1:] == rows[-2][1:]
     xyz = (path / "trajectory.xyz").read_bytes().splitlines()
-    positions = []
-    for _ in range(11):
-        n = int(xyz[0])
-        assert n in (4, 6)
-        positions.append(xyz[2:n+2])
-        xyz = xyz[n+2:]
-    return header, rows[:11], positions
+    # The C++ header can include the former S site and center on the
+    # retirement step (#7). Use the actual frame boundaries, count each
+    # endpoint independently, and report every inconsistent header.
+    markers = [i for i, line in enumerate(xyz) if line.startswith(b"iteration:")]
+    steps = [int(xyz[i].split()[1]) for i in markers]
+    assert steps in [list(range(11)), list(range(11)) + [10]] and markers[0] == 1
+    positions, stale = [], []
+    for step, pos, stop in zip(steps, markers, markers[1:] + [len(xyz)+1]):
+        stated = int(xyz[pos-1])
+        points = xyz[pos+1:stop-1]
+        *free, es, sf = map(int, rows[step][1:])
+        live = sum(free) + 2*(es+sf)
+        assert len(points) == 2*live and points[::2] == points[1::2]
+        assert sorted(p.split()[0] for p in points[::2]) == sorted([b"E", b"F"] + [b"S"]*(live-2))
+        if stated != len(points):
+            assert path.name == "DATA" and stated == 6 and live == 2
+            stale.append(str(step))
+        positions.append(points)
+    if len(positions) == 12:
+        assert positions[-1] == positions[-2]
+    return header, rows[:11], positions[:11], ",".join(stale) or "-"
 
 
 def observations(d, rows, cut, action):
@@ -121,9 +135,10 @@ def run(action, shape, order, mode, contact, seed):
         with (d / (name + ".log")).open("w") as out:
             code = subprocess.run(cmd, cwd=d, stdout=out, stderr=out, timeout=45).returncode
             if code:
-                return ["-", name + "-failed"] + ["-"] * 8
-    labels, counts, xyz = frames(d / "DATA")
-    header, values, positions = frames(d / "rs")
+                return ["-", name + "-failed"] + ["-"] * 10
+    labels, counts, xyz, stale = frames(d / "DATA")
+    header, values, positions, _ = frames(d / "rs")
+    first = next((i for i, (a,b) in enumerate(zip(xyz, positions)) if a != b), "-")
     rng = all((d / f"RESTARTS/rng_state{i}").read_bytes()[:4996] ==
               (d / f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(1, 11))
     cut = 1 if seed == 123 else 3
@@ -134,7 +149,7 @@ def run(action, shape, order, mode, contact, seed):
         if mode in ("E", "F"):
             assert trace[trace.index("X")-1] == mode
     return [cut, trace, int(labels == header), int(counts == values), int(xyz == positions),
-            int(rng), *resume, obs]
+            int(rng), *resume, obs, stale, first]
 
 
 def main():
@@ -143,7 +158,7 @@ def main():
     with (root / "shared_points.tsv").open("w") as table:
         writer = csv.writer(table, delimiter="\t", lineterminator="\n")
         writer.writerow(("action shape order mode contact seed cut trace labels counts xyz rng "
-                         "native from_cpp to_cpp counters").split())
+                         "native from_cpp to_cpp counters stale_header first_xyz_difference").split())
         for action, shape, order, mode, (contact, seed) in product(
                 ("change", "remove"), ("box", "sphere"), range(3), RATES,
                 (("E", 123), ("F", 123), ("both", 17), ("both", 832))):
@@ -151,7 +166,7 @@ def main():
             row = run(*key)
             writer.writerow([*key, *row])
             table.flush()
-            matched += row[2:] == [1] * 7 + ["11111"]
+            matched += row[2:10] == [1] * 7 + ["11111"] and row[10:] == ["-", "-"]
             if "X" in row[1]:
                 actions.add((action, row[1][row[1].index("X")-1]))
     print("Fresh, exchange and counter matches", matched, "actions", sorted(actions))
