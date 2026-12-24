@@ -1,6 +1,17 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-**已按 2026-12-22 的维护安排暂停。** 重写目标、P0–P11 和
+## 维护后接续
+
+2026-12-24 14:29 CST 已恢复。最新开发和作业见 [STATUS.md](STATUS.md)。
+中断后先执行 `git status --short --branch`、`git log -3 --oneline`、
+`qstat -u fengs`，核对 [9hs](reports/9hs/queue.tsv) 与
+`wc -l target/pbs/330296.bcm11/progress.tsv`。330296 已读取 318478 的 220 行，
+不要重复提交在运行的续算。结束后按[高倍率原始对照](TESTING.md#resuming-the-high-rate-reference)
+核对作业回执、清单与新增行。保留独立提交 `cea171a` 及现有的本地独立文件。
+
+## 维护前记录
+
+**2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
 [#101](https://github.com/LifeWorks/GROOVE/issues/101) 均保留。
 07:00 CST 核对时，本次重写没有运行或排队的 PBS 作业。
 维护结束且 Kodiak 恢复服务后，由用户重新启动 Codex，再按

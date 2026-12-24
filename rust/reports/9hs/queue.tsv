@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+330296	high_resume	maggard	rust/pbs/plane_rows.pbs	REVISION=8cb8205912e81cf8db6cc6a3fd887e3af8d7b285,RATE=10000000,PRIOR_JOB=318478.bcm11

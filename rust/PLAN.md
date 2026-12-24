@@ -8,13 +8,11 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Current execution order
 
-**Paused for Kodiak maintenance.** Wrap-up started on December 22, 2026
-at 07:00 CST. The PBS user queue was empty. The [handoff](MAINTENANCE_RECOVERY.md#停机前交接表)
-identifies the final backup commit and the [first unfinished comparison](MAINTENANCE_RECOVERY.md#维护后首项工作).
-Only `rust-rewrite` was backed up. Keep the default branch unchanged.
-Resume after the user restarts Codex and Kodiak has returned to service,
-expected December 23 at 17:00 CST. Keep P0–P11 and [#101](#issue-101-work-list)
-in scope. Defer #98 and #102 until after the full rewrite.
+**Resumed on December 24, 2026.** The [handoff](MAINTENANCE_RECOVERY.md#停机前交接表)
+was verified at `cea171a` on `rust-rewrite`. Preserve the intervening C++
+and CI work and keep the default branch unchanged. Use [live progress](STATUS.md)
+for new PBS jobs. Keep P0–P11 and [#101](#issue-101-work-list) in scope.
+Defer #98 and #102 until after the full rewrite.
 
 The [overnight schedule](MAINTENANCE_RECOVERY.md#维护前回归排期) produced
 three pinned regressions. The 04:00 candidate remains frozen as the
@@ -64,12 +62,11 @@ Even a successful diagnostic can retain differences from the stock program.
   Check recorded job IDs, limits and dependencies with
   `python3 -B rust/tools/regression_command.py --check-recorded`.
 
-**Next work after maintenance.** Verify the [handoff](MAINTENANCE_RECOVERY.md)
-and resume the incomplete P0 reference for #222 using the
+**Work after maintenance.** PBS 330296 resumed the P0 reference for #222 using the
 [220 saved rows](TESTING.md#resuming-the-high-rate-reference).
 Keep the original C++ trajectories and the per-radius calculation as
-separate acceptance items. While waiting for PBS, review I04 and R07
-for a minimal multi-partner state and product case outside the
+separate acceptance items. In I04 and R07, start with two competing
+rigid partners coupled to one state change, a case outside the
 [current coverage](FEATURE_MATRIX.md). Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
