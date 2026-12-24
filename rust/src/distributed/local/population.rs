@@ -57,7 +57,8 @@ fn read_words(rows: &mut &[u8]) -> Result<[u32; WORDS]> {
 }
 
 fn request(s: &Simulation<'_>) -> Vec<u8> {
-    let mut out = b"NRPQ\x01".to_vec();
+    let ordered = !s.sites.point_slots.order.is_empty();
+    let mut out = if ordered { b"NRPQ\x02" } else { b"NRPQ\x01" }.to_vec();
     for x in [
         s.model.fingerprint,
         s.iteration,
@@ -72,6 +73,9 @@ fn request(s: &Simulation<'_>) -> Vec<u8> {
     }
     for p in &s.particles {
         write_point(&mut out, p);
+    }
+    for &slot in &s.sites.point_slots.order {
+        put(&mut out, slot as u64);
     }
     for &(a, b) in &s.complexes.dynamic_bonds {
         put(&mut out, a.particle.0);
@@ -88,9 +92,11 @@ fn staged<'a>(model: &'a Model, step: u64, packet: &[u8]) -> Result<Simulation<'
     if checksum(body) != u64::from_le_bytes(*hash) {
         return Err("inconsistent population request".into());
     }
-    let mut rows = body
-        .strip_prefix(b"NRPQ\x01")
-        .ok_or("wrong population request")?;
+    let (mut rows, ordered) = match body {
+        [b'N', b'R', b'P', b'Q', 1, rest @ ..] => (rest, false),
+        [b'N', b'R', b'P', b'Q', 2, rest @ ..] if model.serial_point_deletions() => (rest, true),
+        _ => return Err("wrong population request".into()),
+    };
     if take(&mut rows)? != model.fingerprint || take(&mut rows)?.checked_add(1) != Some(step) {
         return Err("wrong population step or model".into());
     }
@@ -112,6 +118,14 @@ fn staged<'a>(model: &'a Model, step: u64, packet: &[u8]) -> Result<Simulation<'
         }
         particles.push(p);
     }
+    let mut sites = crate::assembly::SiteState::default();
+    if ordered {
+        let mut order = Vec::new();
+        for _ in 0..count {
+            order.push(take(&mut rows)? as usize);
+        }
+        sites.point_slots.restore(order)?;
+    }
     let mut bonds = Vec::new();
     while !rows.is_empty() {
         let a = Endpoint::new(take(&mut rows)?, 0);
@@ -127,7 +141,7 @@ fn staged<'a>(model: &'a Model, step: u64, packet: &[u8]) -> Result<Simulation<'
         particles,
         complexes,
         associations: Default::default(),
-        sites: Default::default(),
+        sites,
         history: Default::default(),
         bond_changes: vec![],
         removal_order: vec![],
@@ -176,6 +190,12 @@ fn answer(model: &Model, step: u64, request: &[u8]) -> Result<Vec<u8>> {
     for p in &s.particles[kept..] {
         write_point(&mut out, p);
     }
+    if s.model.serial_point_deletions() {
+        put(&mut out, s.sites.point_slots.retired.len() as u64);
+        for &slot in &s.sites.point_slots.retired {
+            put(&mut out, slot as u64);
+        }
+    }
     for &delta in s.sites.switches.values() {
         put(&mut out, delta as u64);
     }
@@ -184,7 +204,9 @@ fn answer(model: &Model, step: u64, request: &[u8]) -> Result<Vec<u8>> {
 }
 
 fn edit_tag(s: &Simulation<'_>) -> &'static [u8] {
-    if s.sites.switches.is_empty() {
+    if s.model.serial_point_deletions() {
+        b"NRPE\x04"
+    } else if s.sites.switches.is_empty() {
         b"NRPE\x02"
     } else {
         b"NRPE\x03"
@@ -230,6 +252,9 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
             frozen.push(flag == 2);
         }
     }
+    if s.model.serial_point_deletions() && removed.contains(&true) {
+        return Err("serial point deletion must keep slots through motion".into());
+    }
     s.compact_points(&removed)?;
     let children = take(&mut rows)?;
     if children > s.population() as u64 {
@@ -251,6 +276,27 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
             .ok_or("particle ID limit reached")?;
         s.particles.push(p);
         frozen.push(true);
+    }
+    if s.model.serial_point_deletions() {
+        let mut selected = std::collections::BTreeSet::new();
+        for _ in 0..take(&mut rows)? {
+            let i = take(&mut rows)? as usize;
+            let p = s
+                .particles
+                .get(i)
+                .ok_or("unknown point selected for deletion")?;
+            if s.complexes.linked(p.id)
+                || !selected.insert(i)
+                || !rules
+                    .population
+                    .deaths
+                    .iter()
+                    .any(|(pat, _)| p.matches(*pat))
+            {
+                return Err("invalid selected serial point deletion".into());
+            }
+            s.sites.point_slots.retired.push(i);
+        }
     }
     for value in s.sites.switches.values_mut() {
         *value = value

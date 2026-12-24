@@ -474,6 +474,18 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
+        // v47 wraps an existing point layout only while visits differ
+        // from sorted ID order. Geometry and bond rows keep stable IDs.
+        let version = if self.sites.point_slots.order.is_empty() {
+            version
+        } else {
+            let end = body.find(' ').expect("checkpoint fingerprint");
+            body.insert_str(end, &format!(" {version}"));
+            for slot in &self.sites.point_slots.order {
+                writeln!(body, "{slot}").unwrap();
+            }
+            47
+        };
         format!(
             "NERDSS-RS {version} {:016x}\n{body}",
             checksum(body.as_bytes())
@@ -570,6 +582,11 @@ impl<'a> Simulation<'a> {
             .pair
             .as_ref()
             .ok_or("missing added pair rules")?;
+        if !self.sites.point_slots.order.is_empty() {
+            let mut order = std::mem::take(&mut self.sites.point_slots.order);
+            order.extend(old..count);
+            self.sites.point_slots.restore(order)?;
+        }
         self.place_added_points(pair, old)?;
         if model.before_rates.is_some() && pair.contact_switches() {
             self.retire_disabled_contacts(None);
@@ -648,6 +665,18 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        let point_slots = version == "NERDSS-RS 47";
+        let slot_layout;
+        let version = if point_slots {
+            let layout = tokens.get::<u8>()?;
+            if !model.serial_point_deletions() || !matches!(layout, 4 | 13 | 26..=35 | 38) {
+                return Err("unexpected serial point slot layout".into());
+            }
+            slot_layout = format!("NERDSS-RS {layout}");
+            slot_layout.as_str()
+        } else {
+            version
+        };
         let assembly_counts = version == "NERDSS-RS 44";
         let state_labels = model.rules.changes.iter().any(|c| c.observable.is_some());
         if assembly_counts
@@ -1383,6 +1412,15 @@ impl<'a> Simulation<'a> {
             if sim.removal_order.is_sorted() {
                 return Err("redundant removal order".into());
             }
+        }
+        if point_slots {
+            let order = (0..count)
+                .map(|_| tokens.get())
+                .collect::<Result<Vec<_>>>()?;
+            if iteration == 0 || count as u64 == next_id || order.is_sorted() {
+                return Err("unexpected serial point slot order".into());
+            }
+            sim.sites.point_slots.restore(order)?;
         }
         if tokens.0.next().is_some() {
             return Err("unexpected checkpoint fields".into());

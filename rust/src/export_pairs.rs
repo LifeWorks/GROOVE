@@ -143,7 +143,7 @@ impl Simulation<'_> {
         let mut ids = Vec::new();
         let mut events = Vec::new();
         for (&(_, j), &event) in records {
-            ids.push(self.slot(j));
+            ids.push(self.sites.point_slots.rank(self.slot(j)));
             events.push(event);
         }
         list(out, &ids)?;
@@ -189,7 +189,7 @@ impl Simulation<'_> {
             } else {
                 j
             };
-            pools[species + rule].push(first);
+            pools[species + rule].push(self.sites.point_slots.rank(first));
             bonds[i] = Some((j, rule));
             bonds[j] = Some((i, rule));
         }
@@ -211,14 +211,16 @@ impl Simulation<'_> {
         let size = self.model.size;
         let dims = crate::serial_order::dimensions(size, rules.serial_width, n);
         writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;
-        for (i, p) in self.particles.iter().enumerate() {
+        for rank in 0..self.population() {
+            let i = self.sites.point_slots.slot(rank);
+            let p = &self.particles[i];
             let k = p.kind;
             let t = &self.model.templates[k];
             let [x, y, z] = crate::serial_order::cell(p.center, size, dims);
             let bin = x + dims[0] * (y + z * dims[1]);
             writeln!(
                 out,
-                "{i} 0 {} {k} {bin}\n{} {} 0 0 {} 0",
+                "{rank} 0 {} {k} {bin}\n{} {} 0 0 {} 0",
                 membership[i],
                 t.mass,
                 u8::from(t.planar),
@@ -228,6 +230,7 @@ impl Simulation<'_> {
             let state = p.states[0];
             let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
             if let Some((j, rule)) = bonds[i] {
+                let j = self.sites.point_slots.rank(j);
                 writeln!(
                     out,
                     "0\n1 0\n1 {j}\n1\n{} 0 {k} {state} {label} 1",
@@ -280,7 +283,11 @@ impl Simulation<'_> {
             vector(out, body.center)?;
             vector(out, body.d)?;
             vector(out, body.dr)?;
-            list(out, members)?;
+            let slots: Vec<_> = members
+                .iter()
+                .map(|&i| self.sites.point_slots.rank(i))
+                .collect();
+            list(out, &slots)?;
             list(out, &counts)?;
             self.cpp_component_clocks(out, members[0])?;
         }

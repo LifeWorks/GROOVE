@@ -872,12 +872,10 @@ fn restore_initial_ids(sim: &mut Simulation<'_>, rules: &PairRules) -> Result<()
     {
         return Err("dynamic point birth history requires RX1".into());
     }
-    let mut previous = None;
     for p in &mut sim.particles {
-        if sim.model.templates[p.kind].copies != 1 || previous.is_some_and(|k| p.kind <= k) {
+        if sim.model.templates[p.kind].copies != 1 {
             return Err("ambiguous dynamic point identities require RX1".into());
         }
-        previous = Some(p.kind);
         p.id = ParticleId(first[p.kind]);
     }
     sim.next_id = next;

@@ -1639,8 +1639,32 @@ fn correct_planar_spans(sim: &mut Simulation<'_>) -> Result<()> {
 // Both RX1 and unambiguous legacy point imports start with slot-based
 // endpoints. Rebuild bonds and both encounter tables after assigning IDs.
 pub(super) fn remap_endpoints(sim: &mut Simulation<'_>) -> Result<()> {
+    // A serial deletion can move the last survivor into a lower slot.
+    // Restore the stable ID order before rebuilding the graph, retaining
+    // the writer's slot-to-ID map for the saved bonds and histories.
+    let mut order = Vec::new();
+    if sim.model.rules.pair.is_some() && !sim.particles.is_sorted_by_key(|p| p.id) {
+        let n = sim.population();
+        let mut sorted = (0..n).collect::<Vec<_>>();
+        sorted.sort_unstable_by_key(|&i| sim.particles[i].id);
+        order.resize(n, 0);
+        for (slot, &serial) in sorted.iter().enumerate() {
+            order[serial] = slot;
+        }
+        for table in sim.sites.transitions.0.iter_mut().flatten() {
+            table.clocks = sorted.iter().map(|&i| table.clocks[i]).collect();
+        }
+        sim.particles.sort_unstable_by_key(|p| p.id);
+    }
+    if sim.particles.windows(2).any(|p| p[0].id == p[1].id) {
+        return Err("duplicate restored particle ID".into());
+    }
+    let id = |i: ParticleId| {
+        let rank = i.0 as usize;
+        sim.particles[order.get(rank).copied().unwrap_or(rank)].id
+    };
     let remap = |e: Endpoint| Endpoint {
-        particle: sim.particles[e.particle.0 as usize].id,
+        particle: id(e.particle),
         site: e.site,
     };
     sim.complexes = Complexes::build(
@@ -1658,15 +1682,13 @@ pub(super) fn remap_endpoints(sim: &mut Simulation<'_>) -> Result<()> {
     sim.history = std::mem::take(&mut sim.history)
         .into_iter()
         .map(|((a, b), v)| {
-            (
-                (
-                    sim.particles[a.0 as usize].id,
-                    sim.particles[b.0 as usize].id,
-                ),
-                v,
-            )
+            let (a, b) = (id(a), id(b));
+            ((a.min(b), a.max(b)), v)
         })
         .collect();
+    if sim.model.serial_point_deletions() {
+        sim.sites.point_slots.restore(order)?;
+    }
     Ok(())
 }
 
@@ -1733,7 +1755,9 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
     let mut last = None;
     for p in &mut sim.particles {
         let id = next()?;
-        if id >= sim.next_id || last.is_some_and(|prev| prev >= id) {
+        if id >= sim.next_id
+            || (!sim.model.serial_point_deletions() && last.is_some_and(|prev| prev >= id))
+        {
             return Err(bad.into());
         }
         last = Some(id);

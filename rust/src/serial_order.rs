@@ -116,12 +116,30 @@ pub(crate) fn order(
     cutoff: f64,
     serial_neighbors: bool,
 ) {
+    order_points(
+        contacts,
+        particles,
+        size,
+        cutoff,
+        serial_neighbors,
+        &Default::default(),
+    )
+}
+
+pub(crate) fn order_points(
+    contacts: &mut Vec<Contact>,
+    particles: &[Particle],
+    size: Vec3,
+    cutoff: f64,
+    serial_neighbors: bool,
+    slots: &crate::turnover::PointSlots,
+) {
     let dims = dimensions(size, cutoff, particles.len());
     let index = |end: crate::Endpoint| {
         // Population edits can leave holes in the ID sequence.
         let i = crate::turnover::point_slot(particles, end.particle).expect("live candidate");
         let [x, y, z] = cell(particles[i].center, size, dims);
-        ([z, y, x], i)
+        ([z, y, x], slots.rank(i))
     };
     if serial_neighbors {
         contacts.retain(|c| {

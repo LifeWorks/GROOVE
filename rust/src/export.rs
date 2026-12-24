@@ -272,7 +272,8 @@ impl Simulation<'_> {
                 // C++ indexes live slots. Keep the original ID domain and
                 // one-step release exceptions in the ignored geometry tail.
                 let mut row = format!("{} {} {}", self.iteration, self.next_id, self.population());
-                for p in &self.particles {
+                for i in 0..self.population() {
+                    let p = &self.particles[self.sites.point_slots.slot(i)];
                     row.push_str(&format!(" {}", p.id.0));
                 }
                 row.push_str(&format!(" {}", self.sites.released.len()));
@@ -372,7 +373,11 @@ impl Simulation<'_> {
         let carrier_slots = usize::from(m.uses_implicit_surface());
         counts[0] = carrier_slots;
         for i in 0..self.population() {
-            let slot = self.removal_order.get(i).copied().unwrap_or(i);
+            let slot = self
+                .removal_order
+                .get(i)
+                .copied()
+                .unwrap_or_else(|| self.sites.point_slots.slot(i));
             let kind = self.particles[slot].kind;
             counts[kind] += 1;
             if keep[kind]
@@ -384,7 +389,7 @@ impl Simulation<'_> {
                 && !(m.bulk_population() && self.complexes.linked(self.particles[slot].id))
                 && !(m.multi_anchor() && self.sites.attached[slot])
             {
-                pools[kind].push(slot + carrier_slots);
+                pools[kind].push(self.sites.point_slots.rank(slot) + carrier_slots);
             }
         }
         if m.rules.body_sink.is_some() && self.iteration > 0 {

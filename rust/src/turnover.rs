@@ -1,5 +1,6 @@
 //! Population edits for point models. Preserve survivor order and never
 //! reuse an ID. All edits run on a staged simulation, including RNG draws.
+mod slots;
 use crate::{
     complex::Complexes,
     reaction::{Birth, PairRules, Parent},
@@ -7,6 +8,7 @@ use crate::{
     spatial::distance,
     Endpoint, ParticleId, Result, Simulation,
 };
+pub(crate) use slots::PointSlots;
 
 // Point models keep IDs sorted, so deleting the first particle never
 // requires allocating an index proportional to the total number of births.
@@ -166,12 +168,11 @@ impl Simulation<'_> {
         let mut removed = vec![false; self.population()];
         let edits = rules.population.serial.iter().filter(|r| r.child.is_none());
         for (&(pattern, p), edit) in rules.population.deaths.iter().zip(edits) {
-            let pool: Vec<_> = self
-                .particles
-                .iter()
-                .enumerate()
-                .filter_map(|(i, x)| {
-                    (x.matches(pattern) && !self.complexes.linked(x.id)).then_some(i)
+            let pool: Vec<_> = (0..self.population())
+                .map(|rank| self.sites.point_slots.slot(rank))
+                .filter(|&i| {
+                    let x = &self.particles[i];
+                    x.matches(pattern) && !self.complexes.linked(x.id)
                 })
                 .collect();
             let mut n = self.rng.binomial(pool.len(), p);
@@ -182,11 +183,20 @@ impl Simulation<'_> {
                 let i = pool[(self.rng.uniform() * pool.len() as f64) as usize];
                 if !removed[i] {
                     removed[i] = true;
+                    if self.model.serial_point_deletions() {
+                        self.sites.point_slots.retired.push(i);
+                    }
                     n -= 1;
                 }
             }
         }
-        self.compact_points(&removed)
+        if self.model.serial_point_deletions() {
+            // Defer compaction through motion so free and coupled removals
+            // share one vacancy stack, including any cancelled releases.
+            Ok(())
+        } else {
+            self.compact_points(&removed)
+        }
     }
 
     fn place_child(&mut self, parent: usize, birth: &Birth, rules: &PairRules) -> Result<()> {

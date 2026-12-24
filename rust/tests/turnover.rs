@@ -576,6 +576,66 @@ fn stock_deletion_rebuilds_singletons_bonds_and_encounter_ids() {
 }
 
 #[test]
+fn serial_pair_deletion_preserves_tail_visits_and_stable_ids_across_reloads() {
+    let tmp = case("bound_parent");
+    let source = fs::read_to_string(tmp.input())
+        .unwrap()
+        .replace("RNA : 0", "RNA : 1");
+    let prefix = source.split_once("    A(a!*)").unwrap().0;
+    fs::write(tmp.input(), format!("{prefix}    coupledRxnLabel = gone\n    kcat = 1e9\n    A(a) -> NULL\n    rate = 0\n    rxnLabel = gone\n    observeLabel = left\nend reactions\n")).unwrap();
+    let coords = tmp.0.join("coords");
+    fs::write(
+        &coords,
+        include_str!("fixtures/turnover/bound_parent.txt").to_owned()
+            + "ATOM      3 COM  RNA     3      30.000  30.000  30.000\n",
+    )
+    .unwrap();
+    let model = Model::load(tmp.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut direct = Simulation::with_coordinates(&model, 123, coords).unwrap();
+    let cut = tmp.0.join("cut");
+    direct.run_to_with_cpp(2, &cut).unwrap();
+    assert_eq!(
+        direct.particle_ids().collect::<Vec<_>>(),
+        [ParticleId(1), ParticleId(2)]
+    );
+    let names = |file| {
+        fs::read_to_string(cut.join(file))
+            .unwrap()
+            .lines()
+            .filter_map(|r| r.split_whitespace().next())
+            .filter(|s| matches!(*s, "A" | "R" | "RNA"))
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    assert!(names("trajectory.xyz").ends_with(&[
+        "R".into(),
+        "R".into(),
+        "RNA".into(),
+        "RNA".into()
+    ]));
+    assert_eq!(names("final_coords.xyz"), ["RNA", "RNA", "R", "R"]);
+    let snap = direct.snapshot();
+    assert!(snap.starts_with("NERDSS-RS 47 "));
+    let native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+    let import =
+        |file| Simulation::import_cpp_with_rng(&model, file, cut.join("rng_state")).unwrap();
+    let tagged = import(cut.join("restart.dat"));
+    let plain = import(strip_rx1(&cut));
+    for mut run in [native, tagged, plain] {
+        assert_eq!(run.snapshot(), snap);
+        let mut control = direct.clone();
+        for _ in 0..6 {
+            control.step().unwrap();
+            run.step().unwrap();
+            assert_eq!(run.snapshot(), control.snapshot());
+        }
+    }
+}
+
+#[test]
 fn stock_deletion_requires_metadata_for_ambiguous_survivors() {
     let dir = case("parent");
     dir.replace("short.inp", "A : 1", "A : 2");

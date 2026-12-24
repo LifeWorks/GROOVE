@@ -291,7 +291,7 @@ impl Simulation<'_> {
         writeln!(dimers)?;
         writeln!(out)
     }
-    fn frame(&self, out: &mut impl Write, trajectory: bool) -> io::Result<()> {
+    fn frame(&self, out: &mut impl Write, trajectory: bool, scheduled: bool) -> io::Result<()> {
         let count: usize = self.particles.iter().map(|p| p.offsets.len() + 1).sum();
         writeln!(out, "{count}")?;
         if trajectory {
@@ -299,7 +299,13 @@ impl Simulation<'_> {
         } else {
             writeln!(out, "mol output final")?
         }
-        for p in &self.particles {
+        for i in 0..self.population() {
+            let slots = &self.sites.point_slots;
+            let p = &self.particles[if scheduled {
+                slots.frame_slot(i)
+            } else {
+                slots.slot(i)
+            }];
             let name = &self.model.templates[p.kind].name;
             let name = if trajectory {
                 &name[..name.len().min(4)]
@@ -424,7 +430,7 @@ impl Simulation<'_> {
                 }
             }
             if edge || i.is_multiple_of(self.model.traj_write) {
-                self.frame(&mut traj, true).map_err(io_err)?
+                self.frame(&mut traj, true, i != start).map_err(io_err)?
             }
             if edge {
                 for (emit, file) in [
@@ -433,7 +439,7 @@ impl Simulation<'_> {
                 ] {
                     if emit {
                         let mut out = BufWriter::new(File::create(dir.join(file)).map_err(io_err)?);
-                        self.frame(&mut out, false).map_err(io_err)?;
+                        self.frame(&mut out, false, false).map_err(io_err)?;
                         out.flush().map_err(io_err)?;
                     }
                 }

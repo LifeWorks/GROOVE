@@ -215,7 +215,9 @@ impl Simulation<'_> {
         // Visit one mobile endpoint at a time. Only later mobile partners
         // can be redrawn. A newly bound endpoint is a stationary obstacle
         // for its former candidates during this sweep.
-        for (i, contacts) in candidates.iter().enumerate() {
+        for rank in 0..candidates.len() {
+            let i = self.sites.point_slots.slot(rank);
+            let contacts = &candidates[i];
             if frozen[i] || contacts.is_empty() {
                 continue;
             }
@@ -268,7 +270,7 @@ impl Simulation<'_> {
                 }
                 self.retry_point(before, i)?;
                 for j in overlaps {
-                    if j > i && !frozen[j] {
+                    if self.sites.point_slots.rank(j) > rank && !frozen[j] {
                         self.retry_point(before, j)?;
                     }
                 }
@@ -452,6 +454,9 @@ impl Simulation<'_> {
                         }
                         ReleaseAction::Remove => {
                             removed[index] = true;
+                            if self.model.serial_point_deletions() {
+                                trial.sites.point_slots.retired.push(index);
+                            }
                             -1
                         }
                     };
@@ -519,7 +524,7 @@ impl Simulation<'_> {
                     .lookup(&self.particles[i], &self.particles[j])
                     .is_some_and(|r| c.distance < r.kernel.cutoff())
         });
-        crate::serial_order::order(
+        crate::serial_order::order_points(
             &mut contacts,
             &self.particles,
             self.model.size,
@@ -529,6 +534,7 @@ impl Simulation<'_> {
                 cutoff
             },
             self.model.serial_neighbors,
+            &self.sites.point_slots,
         );
         let mut lists = vec![Vec::new(); self.population()];
         for c in contacts {
@@ -556,6 +562,7 @@ impl Simulation<'_> {
             rng: self.rng.clone(),
             complexes: Complexes::default(),
             sites: crate::assembly::SiteState {
+                point_slots: self.sites.point_slots.clone(),
                 switches: self.sites.switches.clone(),
                 contact_counts: self.sites.contact_counts.clone(),
                 ..Default::default()
@@ -571,6 +578,10 @@ impl Simulation<'_> {
             .map(|p| self.complexes.linked(p.id))
             .collect();
         let mut removed = vec![false; self.population()];
+        for &i in &self.sites.point_slots.retired {
+            removed[i] = true;
+            frozen[i] = true;
+        }
         let mut retained =
             self.release_groups(&mut trial, rules, &mut occupied, &mut frozen, &mut removed)?;
         for (busy, dead) in occupied.iter_mut().zip(&removed) {
@@ -660,7 +671,16 @@ impl Simulation<'_> {
 
         // EXEs/nerdss.cpp visits particles in slot order after discovering
         // candidates in cell order. The first member moves an existing dimer.
-        for (slot, contacts) in candidates.iter().enumerate() {
+        for rank in 0..candidates.len() {
+            let slot = self.sites.point_slots.slot(rank);
+            let contacts = &candidates[slot];
+            let first = |i, j| {
+                self.sites
+                    .point_slots
+                    .rank(i)
+                    .min(self.sites.point_slots.rank(j))
+                    == rank
+            };
             if occupied[slot] {
                 if !frozen[slot] {
                     let a = Endpoint::new(self.particles[slot].id.0, 0);
@@ -691,7 +711,7 @@ impl Simulation<'_> {
                 let mut rows = Vec::with_capacity(contacts.len());
                 for c in contacts {
                     let (i, j) = self.slots(c.a, c.b);
-                    let probability = if slot != i || frozen[i] || frozen[j] {
+                    let probability = if !first(i, j) || frozen[i] || frozen[j] {
                         0.
                     } else if let Some(event) = prepared.get(&(c.a.particle, c.b.particle)) {
                         active += usize::from(event.is_some());
@@ -711,7 +731,7 @@ impl Simulation<'_> {
                 let draw = scan.draw(&mut trial.rng);
                 // A visited or freshly released site consumes a draw even
                 // though its probability has been cleared.
-                if slot != i || frozen[i] || frozen[j] {
+                if !first(i, j) || frozen[i] || frozen[j] {
                     continue;
                 }
                 let key = (c.a.particle, c.b.particle);
@@ -846,6 +866,7 @@ impl Simulation<'_> {
         if tables && !unchanged {
             trial.record_point_changes(self)?;
         }
+        trial.sites.point_slots.finish(&removed)?;
         trial.compact_points(&removed)?;
         if tables && unchanged {
             trial.sites.transitions = std::mem::take(&mut self.sites.transitions);

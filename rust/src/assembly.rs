@@ -22,6 +22,7 @@ pub(crate) enum Association<'a> {
 }
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    pub point_slots: crate::turnover::PointSlots,
     pub switches: BTreeMap<String, i64>,
     pub contact_counts: BTreeMap<String, i64>,
     // Sampling order for whole free monomers, independent of storage order.
