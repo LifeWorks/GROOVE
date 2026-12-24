@@ -1,0 +1,7 @@
+table	segments	snapshots	shards	added_bonds	added_events	comparisons	files
+change_box	224	672	1264	6	6	64	-
+remove_box	224	672	1264	6	6	64	-
+workers_box	832	-	-	-	-	448	15296
+change_sphere	224	672	1264	6	6	64	-
+remove_sphere	224	672	1264	6	6	64	-
+workers_sphere	832	-	-	-	-	448	15296

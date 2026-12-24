@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+330349	box	zeke	rust/pbs/point_workers.pbs	REVISION=b983f40e8fab3870d9665649329e49206c06df9e,DRIVER=a727d44b2b89c15b1b309a07b19995075f86d486,POINT_SET=added_box
+330350	sphere	zeke	rust/pbs/point_workers.pbs	REVISION=b983f40e8fab3870d9665649329e49206c06df9e,DRIVER=a727d44b2b89c15b1b309a07b19995075f86d486,POINT_SET=added_sphere

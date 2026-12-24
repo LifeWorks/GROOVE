@@ -73,8 +73,14 @@ Keep the strict 120/192 and the available 156/156 decisions separate.
 [9hx](reports/9hx/README.md) tests deterministic handoffs and owner
 profiles (#254). [9hv](reports/9hv/README.md) covers partner-specific
 distributed decisions and the unchanged 319047 and 319207 controls.
-Next allow new partners on a catalytic point parent and verify additions
-interleaved with two rate edits and restarts from both file formats.
+[9hy](reports/9hy/README.md) adds two new partners to a catalytic
+point parent across repeated rate edits, including #255. Keep the
+384 Rust histories, 256 C++ imports and 246 successful returns separate.
+[9hz](reports/9hz/README.md) verifies 896 distributed segments and
+[9ia](reports/9ia/README.md) covers 1,664 deterministic segments.
+[9ib](reports/9ib/README.md) verifies 48 fixed planar and mixed point
+histories across native and serial restarts. Next verify R07 across
+partitions, then extend the remaining reaction combinations.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

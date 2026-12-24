@@ -6098,3 +6098,64 @@ Check `workers.tsv` under the new job ID for 294 segments and
 The worker test also verifies the 4-rank and 2-rank rotation and free
 deletion counts in `population_edits`. Keep these counts separate from
 later catalytic removals.
+
+### Adding point partners
+
+Run these commands from the repository root. Choose a queue `Q` from
+the current five-queue and node readings before each submission.
+Use `shape=box` and `sphere=0`, then `shape=sphere` and `sphere=1`.
+For the first job use `grid=wide`, then `grid=slow`. To reproduce the
+original small domain, omit `,GRID_CASE="${grid:?}"` and use the driver
+`b8d28591e47686dd8a6da7fa65ca64928e02e237`. Keep the incomplete
+C++ returns in the [9hy table](reports/9hy/summary.tsv).
+
+```bash
+rev=b983f40e8fab3870d9665649329e49206c06df9e
+driver=57a68d19625216449aba8fcbf41b7b6d0fd0296d
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=partner_add,BODY_VOLUME="${shape:?}",GRID_CASE="${grid:?}" rust/pbs/site_switch.pbs
+```
+
+Run the next command with `action=change` and `action=remove` for
+each geometry. This driver includes both corrections to the
+[9hz](reports/9hz/README.md) verifier. For an existing job, add
+`,SOURCE_JOB="${saved:?}"` to the variables using its full PBS ID and
+substitute `rust/pbs/partner_recheck.pbs`. That path reads the original
+outputs and compares successful earlier checks. Expect 224 data rows
+in `target/pbs/$job/added.tsv`.
+
+```bash
+driver=a2b876f11ebbc9fc35a85cf759951bfde49b4356
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",CONTINUATION=6,SPHERE="${sphere:?}",ACTION="${action:?}" rust/pbs/domain_coupled.pbs
+```
+
+For [9ia](reports/9ia/README.md) the two actions run together,
+832 data rows in `workers.tsv` per job.
+
+```bash
+driver=a727d44b2b89c15b1b309a07b19995075f86d486
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",POINT_SET="added_${shape:?}" rust/pbs/point_workers.pbs
+```
+
+Verify the archived results without a simulation.
+
+```bash
+python3 -B rust/reports/9hy/check.py | diff -u rust/reports/9hy/summary.tsv -
+python3 -B rust/reports/9ia/check.py | diff -u rust/reports/9ia/summary.tsv -
+```
+
+### Planar point actions
+
+Choose `Q` from the current resources for each job. Run once with
+`group=mixed` for 32 cases and again with `group=flat` for 16 cases.
+Use the same serial reference. See [9ib](reports/9ib/README.md)
+for the first-step and later-capture controls.
+
+```bash
+rev=66569f06a15614d47261d28f0eeb6bbee1ec0abe
+driver=e4c1cffbeae713cc6c1b37259716911e271018ea
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB=316507.bcm11,PLANE_SET="${group:?}" rust/pbs/planar_actions.pbs
+```
+
+Compare `target/pbs/$job/planar_actions.tsv` with the archived
+`rust/reports/9ib/$group.tsv`. Check both C++ exits, all ten
+comparison fields and the native continuation hash on each row.

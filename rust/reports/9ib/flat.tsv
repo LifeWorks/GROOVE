@@ -1,0 +1,17 @@
+planar	order	mode	seed	cut	trace	restart_sha256	cpp_exit	counts	obs	final	rng	xyz	from_cpp	return_exit	back_counts	back_obs	back_xyz	back_rng
+AR	before	switch	123	1	......BPPPP	ccb2fded7f79f0765c6982ecdf45099becd975548949353d9dfbbc0a57eb67b2	0	1	1	1	1	1	1	0	1	1	1	1
+AR	before	switch	1	3	.BPPPPPPPPP	c2f558a5c29711da1b8b90c864984a8e8a68696d0b86a6677a779a62d7081b9b	0	1	1	1	1	1	1	0	1	1	1	1
+AR	before	free	123	1	.PPPPPPPPPP	cdb02784348b5e0022c0c42eb8066dd320163a00d19cfb593ab32b8a48022aa0	0	1	1	1	1	1	1	0	1	1	1	1
+AR	before	free	1	3	.PPPPPPPPPP	5dae65cd5b75883c5c861a103a103b5a6a62e1dfcddb0dcf3887306f560e1680	0	1	1	1	1	1	1	0	1	1	1	1
+AR	before	release	123	1	......B....	89f4a328e7d0e72923d8df1aeb8f12f012c3a4c8d6ba0a80b7f996084cfce192	0	1	1	1	1	1	1	0	1	1	1	1
+AR	before	release	1	3	.B.....B...	f1c647406e8e6c9aaaba8e40cf0939a7de633d8b70ecd9a2ace9d29393fe026d	0	1	1	1	1	1	1	0	1	1	1	1
+AR	before	both	123	1	..PPPPPPPPP	56993918c5f8a1b242004bb51445b61d5661b0236c3fc1b312a9279f039bee86	0	1	1	1	1	1	1	0	1	1	1	1
+AR	before	both	1	3	.PPPPPPPPPP	01093b87ce56a482da8aa4674c7e99a2ec966786ef71804850460bd52c320194	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	switch	123	1	......BPPPP	73bdd0e5407ae4cc2d7d8b6595e69a0557a89e14ca291b92f501c63b23c93e19	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	switch	1	3	.BPPPPPPPPP	cc5c9e0faf3cb9f5773f2686fe65ebbcd1850acd26ea3dd833b68dc4aa2265ec	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	free	123	1	.PPPPPPPPPP	aab6f26605404c36da259cf45eac708953dd0cab8f7b0c39ef9e14a19e700094	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	free	1	3	.PPPPPPPPPP	78b6ff90345abb7cfd1140bf8d67504ebca4db41371dae55a2e1565c90899752	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	release	123	1	......B....	362500d3b704ce384c1f601789e538db8a96b7f963228f089658ba701fa11016	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	release	1	3	.B.....B...	09ed6179dbfa06db9d2e49b60e2ea34d672f3299d7956440fd1bea32ee529bc9	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	both	123	1	..PPPPPPPPP	623e61610f48bdae8e47ec9389e7c2fbc93e92c0f87336776290c048dea6a995	0	1	1	1	1	1	1	0	1	1	1	1
+AR	after	both	1	3	.PPPPPPPPPP	3d5b0008915cf817ec3ad677b69abf8ceddf7cf3965a6bc5628de1fb3d4937f8	0	1	1	1	1	1	1	0	1	1	1	1

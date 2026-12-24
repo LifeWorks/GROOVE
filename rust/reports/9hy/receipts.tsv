@@ -1,0 +1,9 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+330335	serial_ci	F	zeke	0	00:25:00	00:02:17	4	Thu Dec 24 15:11:50 2026	Thu Dec 24 15:14:13 2026
+330336	functional	F	zeke	0	00:25:00	00:03:25	4	Thu Dec 24 15:11:57 2026	Thu Dec 24 15:15:25 2026
+330338	partners_box	F	zeke	1	00:10:00	00:01:36	2	Thu Dec 24 15:13:58 2026	Thu Dec 24 15:15:39 2026
+330339	partners_sphere	F	zeke	1	00:10:00	00:01:48	2	Thu Dec 24 15:14:02 2026	Thu Dec 24 15:15:55 2026
+330340	wide_box	F	zeke	0	00:10:00	00:01:40	2	Thu Dec 24 15:15:53 2026	Thu Dec 24 15:17:40 2026
+330341	wide_sphere	F	zeke	0	00:10:00	00:02:06	2	Thu Dec 24 15:15:59 2026	Thu Dec 24 15:18:09 2026
+330342	slow_box	F	zeke	0	00:10:00	00:01:53	2	Thu Dec 24 15:16:29 2026	Thu Dec 24 15:18:26 2026
+330343	slow_sphere	F	zeke	1	00:10:00	00:02:00	2	Thu Dec 24 15:16:41 2026	Thu Dec 24 15:18:45 2026

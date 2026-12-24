@@ -1,0 +1,7 @@
+grid	rows	from_cpp	to_cpp	after_E	free	after_F	after_G	unchanged	v47
+narrow_box	64	0	0	16	16	16	16	0	16
+narrow_sphere	64	0	0	16	16	16	16	0	16
+wide_box	64	64	64	16	16	0	0	32	16
+wide_sphere	64	64	64	16	16	0	0	32	16
+slow_box	64	64	64	16	16	8	12	12	16
+slow_sphere	64	64	54	16	16	12	8	12	16

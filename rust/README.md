@@ -230,7 +230,7 @@ The original planar validation example can be checked without allocating its 1,6
 target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp --check
 ```
 
-Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each template. Use one stateless site at the origin and reversible intrinsic rates. The center remains on the lower box face at z = −Lz/2, including in centered COM input and native restarts. The surface rate equals the intrinsic on-rate divided by length3Dto2D in nm, which defaults to twice sigma. Identical reactants double this rate. Combining these pair rules with independent reactions, implicit sites or planar macro rates is unsupported.
+Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each template. Use one centered site and reversible intrinsic rates. With fixed counts, explicit states support [free or release-triggered changes](reports/9ib/README.md). The center remains on the lower box face at z = −Lz/2, including in centered COM input and native restarts. The surface rate equals the intrinsic on-rate divided by length3Dto2D in nm, which defaults to twice sigma. Identical reactants double this rate. These pairs exclude sources, removal, implicit sites and planar macro rates.
 
 The solver rounds the sum of in-plane diffusivities to the serial table resolution for encounters. It rounds bound surface mobility to the same resolution. The radial cutoff is `sigma + 7 sqrt(D dt)`. The supported interval for `sigma / sqrt(D dt)` is 0.1 through 10,000. The native algorithm computes the sink flux and density in Rust. Numerical differences from C++ can affect individual decisions near a probability threshold. See [TESTING.md](TESTING.md) for the separate mass balance and direct integration comparisons.
 
@@ -248,7 +248,7 @@ See the [step 95 comparison](TESTING.md#planar-point-selection-and-longer-contin
 
 ### Explicit solution-to-plane pairs
 
-Use `target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. In a mixed box every rule must have one explicit planar point and one solution point. Both are stateless and have a single site at the center. Use intrinsic rates without a length conversion. This restriction keeps the v4 cumulative association count unambiguous.
+Use `target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. In a mixed box every rule must have one explicit planar point and one solution point. Both have a single site at the center. Either partner can carry an explicit state for free or release-triggered changes. Use intrinsic rates without a length conversion. This restriction keeps the v4 cumulative association count unambiguous.
 
 The mixed encounter uses the radial 3D kernel with the three-axis mean relative diffusivity and twice the intrinsic association rate, following the serial half-space convention. Each coordinate contracts in proportion to mobility on that axis. Only the solution particle moves along z during binding. In a bound pair the height stays fixed and the in-plane mobility is the rounded reciprocal sum of drags. After release the solution point can move in three dimensions again. The event table uses `3Dto2D dimers` for this class.
 
@@ -842,9 +842,11 @@ release is `kcat / (offRatekb + kcat)`. To change an existing free
 state transition or free point removal separately, copy its expression
 and set `rate`. Leave the labels and geometry in the base input.
 
-Native rate edits preserve the declaration order even if a free action
-precedes another pair. Serial exchange still requires a compatible
-order. Adding species to coupled point models remains unsupported.
+Point rate edits and serial exchange preserve the declaration order
+even if a free action precedes another pair. A [new partner](reports/9hy/README.md)
+can refer to a release action declared in the parent. Its pair
+supplies its own `kcat` and `offRatekb`. Keep the free reaction
+in the parent and use a separate file for each rate change.
 See the [catalytic tests](TESTING.md#catalytic-rate-changes) for
 restarts with multiple changes and independent or shared counters.
 
@@ -1003,7 +1005,7 @@ uses the projected distance from a mobile planar point to that
 newly bound partner, matching [#212](https://github.com/LifeWorks/GROOVE/issues/212).
 Ordinary runs keep the full three-dimensional distance.
 
-For uncoupled single-site bulk point pairs in a reflecting box or [sphere](reports/9fm/README.md), put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
+For single-site bulk point pairs in a reflecting box or [sphere](reports/9fm/README.md), put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
 
 Repeat `-a` in chronological order, including earlier changes. A native checkpoint can start at the original model or a saved prefix. No species is added twice. Existing coordinates, IDs, links and pending contacts survive. New particles draw from the resumed Rust stream. The serial bridge also accepts a matching C++ parent with fewer types and its paired RNG file. See [9br](reports/9br/README.md) for the comparison and limitations. The `--serial-add` placement diagnostic applies to surface additions only.
 
@@ -1228,7 +1230,7 @@ target/debug/nerdss-rs -f "$work/many.inp" --serial-neighbors --import-cpp "$d/m
 
 ### Planar and mixed pair checkpoints
 
-The same switches support fixed populations of explicit stateless point pairs on the lower face of a reflecting box, or one soluble and one planar partner. All rules must have the same dimensionality as the model. The native cumulative dimer count maps to one C++ histogram, so it cannot reconstruct a combination of bulk, mixed and planar reaction totals. The reader checks the number of planar particles, each template and particle flag, the bound group's surface membership, center and mobility, plane confinement, conversion length and the appropriate histogram. Both tests below use a previously captured C++ checkpoint at iteration one.
+The same switches support fixed populations of explicit point pairs, including [single-site state changes](reports/9ib/README.md), on the lower face of a reflecting box, or one soluble and one planar partner. All rules must have the same dimensionality as the model. The native cumulative dimer count maps to one C++ histogram, so it cannot reconstruct a combination of bulk, mixed and planar reaction totals. The reader checks the number of planar particles, each template and particle flag, the bound group's surface membership, center and mobility, plane confinement, conversion length and the appropriate histogram. Both tests below use a previously captured C++ checkpoint at iteration one.
 
 ```bash
 work=$(mktemp -d)
