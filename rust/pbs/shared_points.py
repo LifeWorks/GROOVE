@@ -84,9 +84,13 @@ def frames(path):
             assert path.name == "DATA" and stated == 6 and live == 2
             stale.append(str(step))
         positions.append(points)
+    terminal = "-"
     if len(positions) == 12:
-        assert positions[-1] == positions[-2]
-    return header, rows[:11], positions[:11], ",".join(stale) or "-"
+        # #148: a last-step removal can permute the second step-10 frame.
+        # Each point's site and center have already been checked above.
+        assert sorted(positions[-1][::2]) == sorted(positions[-2][::2])
+        terminal = "same" if positions[-1] == positions[-2] else "permuted"
+    return header, rows[:11], positions[:11], ",".join(stale) or "-", terminal
 
 
 def observations(d, rows, cut, action):
@@ -135,9 +139,9 @@ def run(action, shape, order, mode, contact, seed):
         with (d / (name + ".log")).open("w") as out:
             code = subprocess.run(cmd, cwd=d, stdout=out, stderr=out, timeout=45).returncode
             if code:
-                return ["-", name + "-failed"] + ["-"] * 10
-    labels, counts, xyz, stale = frames(d / "DATA")
-    header, values, positions, _ = frames(d / "rs")
+                return ["-", name + "-failed"] + ["-"] * 11
+    labels, counts, xyz, stale, terminal = frames(d / "DATA")
+    header, values, positions, _, _ = frames(d / "rs")
     first = next((i for i, (a,b) in enumerate(zip(xyz, positions)) if a != b), "-")
     rng = all((d / f"RESTARTS/rng_state{i}").read_bytes()[:4996] ==
               (d / f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(1, 11))
@@ -149,7 +153,7 @@ def run(action, shape, order, mode, contact, seed):
         if mode in ("E", "F"):
             assert trace[trace.index("X")-1] == mode
     return [cut, trace, int(labels == header), int(counts == values), int(xyz == positions),
-            int(rng), *resume, obs, stale, first]
+            int(rng), *resume, obs, stale, first, terminal]
 
 
 def main():
@@ -158,7 +162,7 @@ def main():
     with (root / "shared_points.tsv").open("w") as table:
         writer = csv.writer(table, delimiter="\t", lineterminator="\n")
         writer.writerow(("action shape order mode contact seed cut trace labels counts xyz rng "
-                         "native from_cpp to_cpp counters stale_header first_xyz_difference").split())
+                         "native from_cpp to_cpp counters stale_header first_xyz_difference terminal").split())
         for action, shape, order, mode, (contact, seed) in product(
                 ("change", "remove"), ("box", "sphere"), range(3), RATES,
                 (("E", 123), ("F", 123), ("both", 17), ("both", 832))):
@@ -166,7 +170,7 @@ def main():
             row = run(*key)
             writer.writerow([*key, *row])
             table.flush()
-            matched += row[2:10] == [1] * 7 + ["11111"] and row[10:] == ["-", "-"]
+            matched += row[2:10] == [1] * 7 + ["11111"] and row[10:12] == ["-", "-"] and row[12] != "permuted"
             if "X" in row[1]:
                 actions.add((action, row[1][row[1].index("X")-1]))
     print("Fresh, exchange and counter matches", matched, "actions", sorted(actions))
