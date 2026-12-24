@@ -1,7 +1,7 @@
 # Common revision after distributed rigid rate changes
 
 Use `32fab5485c93f0cb705c2c1e7df7ce740ee4d2be` for all solver
-and driver variables. The [plan](plan.tsv) and [additional controls](references.tsv)
+and initial driver variables. The [plan](plan.tsv) and [additional controls](references.tsv)
 were committed at `90d5957` before production. [335428](reviews/335428.log.txt)
 replayed the original archive with the shared review code. [335429](reviews/335429.log.txt)
 checked all 424 references and restored a mix of reused and new payloads.
@@ -30,6 +30,18 @@ test totals are 765 serial, 660 functional, 47 spatial and five in the
   identical inputs and resource limits. Resolve the 19 dependent jobs
   using successful producers from this campaign. Review the availability
   of their actual outputs before submitting children.
+
+### Driver correction during collection
+
+[335449](attempts/335449.log.txt) stopped before running any test with
+exit 101. The isolated source list omitted the rigid test module.
+For [#277](https://github.com/LifeWorks/GROOVE/issues/277) keep both
+the original attempt and the [corrected driver pin](driver_corrections.tsv).
+Use `DRIVER=1b29a79ce3a34c23d5a1f298f187db8f54dbdd42` for the
+replacement space job only. The driver adds test inputs to the archive.
+The solver and tests, launch counts, placement, requested resources and
+reference digests stay fixed. Verify the driver's Git ID in the log
+and file digest in the archived manifest in addition to the frozen plan.
 
 Use `python3 -B rust/tools/round_review.py 9ir --check` to verify the
 [configuration](config.json). After refreshing [receipts](receipts.tsv),

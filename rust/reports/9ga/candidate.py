@@ -40,7 +40,7 @@ def load():
     return rows
 
 
-def verify(queue, receipts, rev):
+def verify(queue, receipts, rev, *, drivers=None):
     assert re.fullmatch("[0-9a-f]{40}", rev)
     runs = {r["test"]: r for r in queue}
     limits = {r["test"]: r["limit"] for r in receipts}
@@ -52,6 +52,9 @@ def verify(queue, receipts, rev):
         name = planned["test"]
         observed = runs[name]
         expected = re.sub(r"@(\w+)", lambda m: ids[m[1]], planned["variables"])
+        if drivers and name in drivers:
+            assert "DRIVER=" not in expected
+            expected += ",DRIVER=" + drivers[name]
         assert observed["script"] == planned["script"], name
         assert observed["variables"] == expected, (name, expected, observed["variables"])
         assert limits[name] == planned["limit"], (name, limits[name], planned["limit"])

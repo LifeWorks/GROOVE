@@ -121,6 +121,23 @@ class Round:
         assert len(records) == len(specs)
         return specs
 
+    def corrections(self):
+        """Driver-only fixes. Every exception needs a failed original launch."""
+        path = self.folder / "driver_corrections.tsv"
+        if not path.exists():
+            return {}
+        failed = {r["job"]: r for r in table(self.folder / "attempts/queue.tsv")}
+        issues = {r["job"]: r["issue"] for r in table(self.folder / "attempts/issues.tsv")}
+        result = {}
+        for item in table(path):
+            job, name = item["original"], item["test"]
+            assert failed[job]["test"] == name and issues[job] == item["issue"]
+            assert name not in result and re.fullmatch("[0-9a-f]{40}", item["driver"])
+            assert re.fullmatch("[0-9a-f]{64}", item["sha256"])
+            assert failed[job]["variables"] == "REVISION=" + self.revision
+            result[name] = item
+        return result
+
 
 original = Round(here, revision, plan.render, references)
 
@@ -152,7 +169,7 @@ def schedule(folder, runs, specs):
     assert seen == set(runs)
 
 
-def runs_in(folder, ids, specs, partial=False):
+def runs_in(folder, ids, specs, partial=False, corrections=None):
     runs, receipts = table(folder / "queue.tsv"), table(folder / "receipts.tsv")
     assert len(runs) == len(receipts) == len({r["job"] for r in runs})
     schedule(folder, {r["job"]: r for r in runs}, specs)
@@ -161,6 +178,10 @@ def runs_in(folder, ids, specs, partial=False):
         name = run["test"]
         spec = specs[name]
         variables = re.sub(r"@(\w+)", lambda m: ids[m[1]], spec["variables"])
+        fix = (corrections or {}).get(name)
+        if fix and fix["original"] != run["job"]:
+            assert variables == "REVISION=" + ids["candidate"]
+            variables += ",DRIVER=" + fix["driver"]
         assert run["script"] == spec["script"] and run["variables"] == variables, name
         assert receipt["limit"] == spec["limit"], name
         if not partial or receipt["state"] == "F":
@@ -178,12 +199,14 @@ def inputs(partial, campaign=original):
     if not partial:
         assert set(ids) == set(specs)
     ids["candidate"] = revision
-    runs, receipts = runs_in(here, ids, specs, partial)
+    fixes = campaign.corrections()
+    runs, receipts = runs_in(here, ids, specs, partial, fixes)
     if not partial:
         main = lambda rows: [r for r in rows if specs[r["test"]]["group"] == "main"]
-        candidate.verify(main(runs), main(receipts), revision)
+        candidate.verify(main(runs), main(receipts), revision,
+                         drivers={name: item["driver"] for name, item in fixes.items()})
     attempts = here / "attempts"
-    failed, statuses = runs_in(attempts, ids, specs)
+    failed, statuses = runs_in(attempts, ids, specs, corrections=fixes)
     causes = {r["job"]: r["issue"] for r in table(attempts / "issues.tsv")}
     assert set(causes) == {r["job"] for r in failed}
     assert not set(causes).intersection(r["job"] for r in runs)
@@ -202,6 +225,10 @@ def inputs(partial, campaign=original):
             assert "exiting improperly" in text or "MPI_ABORT" in text
         elif causes[job] == "263":
             assert r["test"] == "domain_scale" and "n100" in text
+        elif causes[job] == "277":
+            assert r["test"] == "space" and status["exit"] == "101"
+            assert "couldn't find file `rust/tests/common/assembly_domains.rs`" in text
+            assert fixes["space"]["original"] == job
         elif causes[job] in ("265", "266", "267"):
             script = {"265": "dynamic_observations", "266": "mixed_observations",
                       "267": "legacy_xyz"}[causes[job]]
@@ -244,6 +271,7 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
     intervals = []
     specs = campaign.specs()
     expected = campaign.references()
+    fixes = campaign.corrections()
     for run, receipt in zip(runs, receipts):
         if partial and receipt["state"] != "F":
             continue
@@ -254,6 +282,11 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
         log = retrieve(job, "job.log")
         manifest = retrieve(job, "manifest.sha256") if "manifest.sha256" in names else None
         files = sorted(f for f in names if f.endswith(".tsv"))
+        if name in fixes:
+            fix = fixes[name]
+            assert ("Driver " + fix["driver"]).encode() in log.splitlines()[:5]
+            line = fix["sha256"] + "  ./" + run["script"]
+            assert line.encode() in manifest.splitlines(), (job, name, "driver digest")
         row = outcome(run, receipt, log, manifest, files, campaign.revision)
         results.append(row)
         wanted = {f for test, f in expected if test == name}
