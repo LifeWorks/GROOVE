@@ -657,6 +657,65 @@ fn serial_pair_deletion_preserves_tail_visits_and_stable_ids_across_reloads() {
 }
 
 #[test]
+fn point_removal_and_free_switch_keep_their_absolute_serial_ids() {
+    let tmp = Temp::new();
+    let base = Path::new("tests/fixtures/point_types");
+    for file in ["A.mol", "B.mol"] {
+        fs::copy(base.join(file), tmp.0.join(file)).unwrap();
+    }
+    let input = fs::read_to_string(base.join("remove_change.inp")).unwrap();
+    let (prefix, body) = input.split_once("start reactions\n").unwrap();
+    let rows: Vec<_> = body
+        .trim_end_matches("end reactions\n")
+        .split("\n\n")
+        .collect();
+    let mut reference = Vec::new();
+    for order in ["012", "021", "102", "120", "201", "210"] {
+        let lines = order
+            .bytes()
+            .map(|n| rows[usize::from(n - b'0')].trim_end())
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let text = format!(
+            "{prefix}start reactions\n{lines}\n\n    A(x~H) -> NULL\n    rate = 0\nend reactions\n"
+        );
+        fs::write(tmp.input(), text).unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut direct = Simulation::new(&model, 17).unwrap();
+        let cut = tmp.0.join(order);
+        direct.run_to_with_cpp(1, &cut).unwrap();
+        assert_eq!(
+            direct.particle_ids().collect::<Vec<_>>(),
+            [ParticleId(1), ParticleId(2)]
+        );
+        let imported =
+            Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+                .unwrap();
+        let mut resumed = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+        let mut other = imported;
+        let mut states = Vec::new();
+        for step in 1..=4 {
+            if step > 1 {
+                direct.step().unwrap();
+                resumed.step().unwrap();
+                other.step().unwrap();
+            }
+            assert_eq!(direct.snapshot(), resumed.snapshot());
+            assert_eq!(direct.snapshot(), other.snapshot(), "{order} step {step}");
+            states.extend(direct.particle_states().map(|(id, s)| (id, s[0])));
+        }
+        if reference.is_empty() {
+            reference = states;
+        } else {
+            assert_eq!(reference, states);
+        }
+    }
+}
+
+#[test]
 fn stock_deletion_requires_metadata_for_ambiguous_survivors() {
     let dir = case("parent");
     dir.replace("short.inp", "A : 1", "A : 2");

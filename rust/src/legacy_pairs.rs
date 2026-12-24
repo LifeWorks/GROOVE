@@ -31,7 +31,7 @@ impl Model {
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
             rules.entries.iter().all(|r| r.state_product.is_none())
-                && (!rules.population.active()
+                && (rules.population.births.is_empty()
                     || (rules.serial_changes().is_empty()
                         && self
                             .templates
@@ -119,8 +119,8 @@ impl PairRules {
 
     fn serial_edit_absolute(&self, edit: usize) -> usize {
         let line = self.population.serial[edit].line;
-        // Serial point populations with free state changes are excluded.
         edit + 2 * self.entries.partition_point(|p| p.line < line)
+            + self.serial_changes().partition_point(|c| c.line < line)
     }
 }
 
@@ -1011,7 +1011,8 @@ impl PairRules {
                 .position(|p| p.line == c.line)
                 .ok_or("missing coupled transition")?;
             let before = self.entries.partition_point(|p| p.line < c.line);
-            Ok((2 * before + k, before + k, 0))
+            let edits = self.population.serial.partition_point(|r| r.line < c.line);
+            Ok((2 * before + k + edits, before + k, 0))
         }
     }
 }
