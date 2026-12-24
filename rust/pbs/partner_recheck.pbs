@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-add-re
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+[[ ${REVISION:?} =~ ^[0-9a-f]{40}$ && ${DRIVER:?} =~ ^[0-9a-f]{40}$ && ${SOURCE_JOB:?} =~ ^[0-9]+\.bcm11$ ]]
+[[ ${ACTION:?} == change || $ACTION == remove ]]
+[[ ${SPHERE:?} == 0 || $SPHERE == 1 ]]
+export ACTION SPHERE
+prior="$PWD/target/pbs/$SOURCE_JOB"
+echo "Testing $REVISION"
+echo "Driver $DRIVER"
+echo "Source $SOURCE_JOB"
+grep -qx "Testing $REVISION" "$prior/job.log"
+grep -qx "G 832 tail 3x1x1 3 1 split 9 10 0" "$prior/job.log"
+grep -q 'assocDissocWrite = true' "$prior/input/E.inp"
+if [[ $SPHERE == 1 ]]; then grep -q 'sphereR = 4.5' "$prior/input/E.inp"; else grep -Fq '[7,7,7]' "$prior/input/E.inp"; fi
+if [[ $ACTION == change ]]; then grep -q 'S(ser~U) -> S(ser~P)' "$prior/input/E.inp"; else grep -q 'S(ser) -> NULL' "$prior/input/E.inp"; fi
+(cd "$prior/source"; sha256sum --check --quiet "$prior/manifest.sha256")
+git archive "$DRIVER" rust/pbs/{domain_partner_add,domain_coupled,domain_states,partner_add,shared_points,site_switch}.py rust/pbs/partner_recheck.pbs |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+reader="$prior/cargo/debug/nerdss-data"
+sha256sum "$reader"
+python3 -Bu rust/pbs/domain_partner_add.py check "$prior" "$reader" "$run"
+test "$(wc -l <"$run/added.tsv")" -eq 225
+if grep -qx 'exit=0' "$prior/job.log"; then cmp "$run/added.tsv" "$prior/added.tsv"; fi
+sha256sum "$run/added.tsv"
+sha256sum --check --quiet "$run/manifest.sha256"

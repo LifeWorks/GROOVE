@@ -148,12 +148,13 @@ def decode(base, step, n, records, expected, rate_prefix=None, partners=(1,)):
     return history
 
 
-def frames(folder, reader, n, first, last):
+def frames(folder, reader, n, first, last, *, cache=True):
     if reader is None:
         raw = (folder/'merged.tsv').read_bytes()
     else:
         raw = subprocess.check_output([reader, 'domains', '--ranks', str(n), folder])
-        (folder/'merged.tsv').write_bytes(raw)
+        if cache:
+            (folder/'merged.tsv').write_bytes(raw)
     result = {t: {} for t in range(first, last+1)}
     for r in csv.DictReader(raw.decode().splitlines(), delimiter='\t'):
         i, t = int(r['id']), int(r['step'])

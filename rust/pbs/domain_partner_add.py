@@ -91,18 +91,24 @@ def decode(folder, t, n, seed, edits, frame, expected, identities, stats):
         assert cols == 1
         total += value
         while cursor < len(data):
-            tag, members = get("QQ")
-            assert tag == 0 and members in (1, 2)
+            # A removal counter does not imply a state on every point.
+            tag, = get("Q")
+            annotated = tag == 0
+            assert annotated == (action == "change")
+            members = get("Q")[0] if annotated else tag
+            assert members in (1, 2)
             ids = []
             for _ in range(members):
-                i, k, x, y, z, state = get("QQdddQ")
+                i, k, x, y, z = get("QQddd")
+                state = get("Q")[0] if annotated else 0
                 assert i not in unique and frame[i][:3] == (k, state, (x, y, z))
                 unique.add(i)
                 ids.append(i)
             for i in ids:
                 assert frame[i][3] == (None if members == 1 else ids[1-ids.index(i)])
             for _ in range(get("Q")[0]):
-                peer, gap, weight, state = get("QddQ")
+                peer, gap, weight = get("Qdd")
+                state = get("Q")[0] if annotated else 0
                 assert members == 1 and ids[0] == 0 and peer in frame and frame[peer][1] == state
                 assert gap > 0 and math.isfinite(weight) and weight > 0
                 stats["history"] += 1
@@ -118,7 +124,7 @@ def peer(frame):
 
 def check_path(folder, reader, seed, layout, saved, identities):
     label, _, n, _, parent, start, end, _, edits = layout
-    data, digest = frames(folder, reader, n, start, end)
+    data, digest = frames(folder, reader, n, start, end, cache=False)
     if parent != "-":
         old = saved[parent][start]
         assert all(data[start].get(i) == row for i, row in old.items()), (folder, start)
@@ -186,8 +192,8 @@ def check_path(folder, reader, seed, layout, saved, identities):
             digest, sha(counts), sha(obs), sha(changes)]
 
 
-def check(root, reader):
-    with (root/"added.tsv").open("w") as f:
+def check(root, reader, destination=None):
+    with ((destination or root)/"added.tsv").open("w") as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
         writer.writerow(("mode shape action seed case ranks start end trace bonds breaks added_bonds events "
                          "added_events shards history new_peer frames_sha256 counts_sha256 obs_sha256 changes_sha256").split())
