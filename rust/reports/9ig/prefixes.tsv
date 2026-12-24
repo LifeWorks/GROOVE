@@ -1,0 +1,15 @@
+job	test	replacement	file	lines	comparison
+331141	domain_planes	331344	flat-1.tsv	8192	same
+331141	domain_planes	331344	flat-2.tsv	8192	same
+331141	domain_planes	331344	flat-4.tsv	8192	same
+331968	dynamic_observations	333144	exchange.tsv	211	prefix
+331968	dynamic_observations	333144	population.tsv	71	prefix
+331990	dynamic_observations_coupled	333170	exchange.tsv	292	prefix
+331990	dynamic_observations_coupled	333170	population.tsv	98	prefix
+332218	site_switch_conditional_edits	333196	conditional_edits.tsv	51	prefix
+332139	mixed_observations_exchange	333323	exchange.tsv	329	prefix
+332139	mixed_observations_exchange	333323	population.tsv	129	same
+332234	legacy_xyz_mixed	333448	xyz.tsv	2221	prefix
+333622	point_workers_rigid_transfer	333911	rigid_workers.tsv	118	prefix
+333644	point_workers_rigid_transit	333931	rigid_workers.tsv	105	prefix
+335249	contact_edits_mpi	335323	parallel.tsv	124	prefix

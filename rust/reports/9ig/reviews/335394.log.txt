@@ -1,0 +1,14 @@
+Review 4b28c593bf6801aa326146a2b914152146523f14
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.124s
+
+OK
+297 finished, 414 tables, 0 changed outcomes, 16 nonzero receipts
+9ig 1001 files, 729 unique, 414 tables, 112111936 table bytes, 17197898 archive bytes
+297 finished, 414 tables, 0 changed outcomes, 16 nonzero receipts
+15 interrupted launches, 49 artifacts, 14 partial tables
+333592 reactive scaling, 420 profile rows
+exit=0
