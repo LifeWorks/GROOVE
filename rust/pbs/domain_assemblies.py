@@ -89,6 +89,32 @@ def digest(rows):
     return sha256("".join(line + "\n" for line in rows).encode()).hexdigest()
 
 
+def canonical_cif(lines):
+    """Rank order can change. Keep all site fields in their original entity order (#268)."""
+    header = []
+    entities = {}
+    current = None
+    count = 0
+    assert lines[-1] == "#"
+    for line in lines[:-1]:
+        if not line.startswith("ATOM "):
+            assert not count
+            header.append(line)
+            continue
+        fields = line.split()
+        count += 1
+        assert len(fields) == 12 and int(fields[1]) == count
+        entity = int(fields[5])
+        if fields[3] == "COM":
+            assert entity not in entities
+            entities[entity] = []
+            current = entity
+        assert current == entity
+        entities[entity].append(" ".join(fields[2:]))
+    assert sorted(entities) == list(range(len(entities)))
+    return header + [row for entity in sorted(entities) for row in entities[entity]] + ["#"]
+
+
 def validate(dest, n, start, stop):
     merged = {}
     for mode in ("domains", "changes"):
@@ -101,7 +127,7 @@ def validate(dest, n, start, stop):
             assert mode == "observables"
             continue
         merged[mode] = merge(mode, *files)
-    merged["cif"] = merge("merge-cif", "--ranks", n, "--step", stop, dest / "PDB")
+    merged["cif"] = canonical_cif(merge("merge-cif", "--ranks", n, "--step", stop, dest / "PDB"))
     # The samples are in physical ID order after merging. Check the
     # reciprocal partner on each endpoint independently of the output merger.
     poses = {}
