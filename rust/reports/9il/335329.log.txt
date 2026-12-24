@@ -1,0 +1,46 @@
+Testing 7f63454d179d6a2460d19da40ee29b341c92387f
+Driver 7f63454d179d6a2460d19da40ee29b341c92387f
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/source/rust/hybrid)
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 7.56s
+   Compiling crossbeam-utils v0.8.23
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/source/rust/hybrid)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 24.66s
+ranks 1 first_owner_sum 8192 cross 0 linked 0 release 4217 replays 0
+cbb5fea79daba920cf021eef7bb35b5dba96321bb31066667b0de88ee6a56fcd  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/metrics-1.tsv
+ranks 2 first_owner_sum 16384 cross 0 linked 0 release 4217 replays 0
+cbb5fea79daba920cf021eef7bb35b5dba96321bb31066667b0de88ee6a56fcd  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/metrics-2.tsv
+ranks 4 first_owner_sum 16384 cross 2001 linked 1405 release 4217 replays 0
+cbb5fea79daba920cf021eef7bb35b5dba96321bb31066667b0de88ee6a56fcd  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335329.bcm11/metrics-4.tsv
+metric	serial	distributed	delta	lower	upper	margin	pass
+first_AB	0.016479492	0.015869141	-0.000610352	-0.004605434	0.003384731	0.060000000	1
+first_AC	0.014404297	0.016723633	0.002319336	-0.001607326	0.006245998	0.060000000	1
+mean_AB	0.033258057	0.032702637	-0.000555420	-0.004994931	0.003884092	0.060000000	1
+mean_AC	0.030999756	0.032714844	0.001715088	-0.002612333	0.006042509	0.060000000	1
+last_AB	0.045349121	0.041137695	-0.004211426	-0.010890588	0.002467737	0.060000000	1
+last_AC	0.041503906	0.041931152	0.000427246	-0.006101046	0.006955538	0.060000000	1
+dimers_0	0.834350586	0.839965820	0.005615234	-0.011655070	0.022885539	0.060000000	1
+dimers_1	0.157592773	0.153930664	-0.003662109	-0.020737735	0.013413516	0.060000000	1
+dimers_2	0.008056641	0.006103516	-0.001953125	-0.005862891	0.001956641	0.060000000	1
+associations	0.338195801	0.340454102	0.002258301	-0.029465216	0.033981817	0.120000000	1
+msd_A	0.938699680	0.935067892	-0.003631788	-0.030335141	0.023071565	0.080000000	1
+msd_B	0.965731483	0.963104228	-0.002627255	-0.029396611	0.024142101	0.080000000	1
+msd_C	0.968473387	0.964725164	-0.003748223	-0.030856879	0.023360433	0.080000000	1
+exit=0

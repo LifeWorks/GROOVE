@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -N groove-rigidrev
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+git archive "$rev" rust/reports/9if/check.py rust/reports/9ij/{receipts.tsv,capture.py,check.py} \
+    rust/reports/9ik/{compare.py,initial.tsv,335304.log.txt} rust/reports/9il |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+python3 -B rust/reports/9il/check.py
+python3 -B rust/reports/9ij/capture.py "$pbs" "$run"
+trap - EXIT
+echo "exit=0"

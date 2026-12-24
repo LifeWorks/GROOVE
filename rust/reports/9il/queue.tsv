@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+335318	separate	craven	rust/pbs/domain_rigid.pbs	REVISION=c989fadfdb648019fbe8fe795c71fb78fe737f26
+335329	immediate	craven	rust/pbs/domain_rigid.pbs	REVISION=7f63454d179d6a2460d19da40ee29b341c92387f

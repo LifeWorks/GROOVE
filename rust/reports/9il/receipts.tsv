@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+335318	separate	F	craven	1	01:00:00	00:01:03	4	Thu Dec 24 16:59:08 2026	Thu Dec 24 17:00:16 2026
+335329	immediate	F	craven	0	01:00:00	00:01:21	4	Thu Dec 24 17:02:06 2026	Thu Dec 24 17:03:30 2026

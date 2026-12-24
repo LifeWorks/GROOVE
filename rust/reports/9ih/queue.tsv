@@ -5,3 +5,4 @@ job	test	queue	script	variables
 333686	cli	maggard	rust/pbs/serial_ci.pbs	REVISION=a17acaefb877bdfb19b47543b4c01b38f060b382
 334776	rigid_transitions	zeke	rust/pbs/rigid_regions.pbs	REVISION=a08cb305fbba93aedda2038f328b9603519fa70a
 334852	isolated	zeke	rust/pbs/rigid_regions.pbs	REVISION=d50e955791f012d24e3364754f2b1a1873e192f8
+335331	immediate	zeke	rust/pbs/rigid_regions.pbs	REVISION=7f63454d179d6a2460d19da40ee29b341c92387f

@@ -1,0 +1,43 @@
+Testing c989fadfdb648019fbe8fe795c71fb78fe737f26
+Driver c989fadfdb648019fbe8fe795c71fb78fe737f26
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/source/rust/hybrid)
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 5.28s
+   Compiling crossbeam-utils v0.8.23
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/source/rust/hybrid)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 24.26s
+ranks 1 first_owner_sum 8192 cross 0 linked 0 release 4217 replays 0
+cbb5fea79daba920cf021eef7bb35b5dba96321bb31066667b0de88ee6a56fcd  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/metrics-1.tsv
+ranks 2 first_owner_sum 16384 cross 0 linked 0 release 4217 replays 0
+cbb5fea79daba920cf021eef7bb35b5dba96321bb31066667b0de88ee6a56fcd  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335318.bcm11/metrics-2.tsv
+nerdss-rs-mpi: rank 3: distributed seed 20001: No such file or directory (os error 2)
+nerdss-rs-mpi: nerdss-rs-mpi: rank 2: distributed seed 20001: No such file or directory (os error 2)
+rank 1: distributed seed 20001: No such file or directory (os error 2)
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 3 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+[n045:379200] 2 more processes have sent help message help-mpi-api.txt / mpi-abort
+[n045:379200] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+exit=1
