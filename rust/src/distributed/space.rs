@@ -2,12 +2,14 @@
 //! Motion follows the lowest ID. Contact work follows the spatial cell of
 //! the smaller endpoint, even when a distant member belongs to a long body.
 mod dynamics;
+mod regions;
 use super::{put, take, Exchange};
 use crate::{
     input::Vec3, rigid, simulation::Particle, spatial, workers::Workers, ComplexId, Contact,
     Endpoint, ParticleId, Result,
 };
 pub use dynamics::{Dynamics, Events};
+pub use regions::{Envelope, Region};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Cartesian cells numbered with x changing fastest. Interior faces

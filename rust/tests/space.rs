@@ -60,6 +60,69 @@ fn make_teams(n: usize) -> Vec<Team> {
     teams
 }
 #[test]
+fn transitive_rigid_contact_regions() {
+    use nerdss_rs::distributed::space::{Envelope, Region};
+    // Each consecutive pair just touches. A split body with id 5
+    // extends the chain to an otherwise isolated neighbor.
+    let mut bounds: Vec<_> = (0..8)
+        .map(|i| Envelope {
+            id: 12 - i,
+            center: [2. * i as f64 - 7., -2., -2.],
+            radius: 1.,
+        })
+        .collect();
+    for (id, center, radius) in [
+        (5, [2., 2., 2.], 1.),
+        (20, [2., 4., 2.], 1.),
+        (1, [3.8, 3.8, 3.8], 1.),
+        (0, [-5., 4., 4.], 0.),
+        (33, [-5., 4., 4.], 0.),
+    ] {
+        bounds.push(Envelope { id, center, radius });
+    }
+    for shape in [[1, 1, 1], [2, 1, 1], [8, 1, 1], [4, 2, 2]] {
+        let n = shape.iter().product();
+        let grid = Grid::new([16., 12., 12.], shape).unwrap();
+        let owner = |id: u64| grid.owner(bounds.iter().find(|e| e.id == id).unwrap().center);
+        std::thread::scope(|s| {
+            for mut team in make_teams(n) {
+                let mut local: Vec<_> = bounds
+                    .iter()
+                    .copied()
+                    .filter(|b| owner(b.id) == team.rank())
+                    .collect();
+                let grid = &grid;
+                s.spawn(move || {
+                    for _ in 0..2 {
+                        let actual = grid.contact_regions(&mut team, &local).unwrap();
+                        let expected = local
+                            .iter()
+                            .map(|e| {
+                                let id = match e.id {
+                                    0 | 33 => 0,
+                                    1 => 1,
+                                    _ => 5,
+                                };
+                                (
+                                    e.id,
+                                    Region {
+                                        id,
+                                        owner: owner(id),
+                                    },
+                                )
+                            })
+                            .collect();
+                        assert_eq!(actual, expected);
+                        local.reverse();
+                    }
+                    assert!(grid.contact_regions(&mut team, &[]).unwrap().is_empty());
+                });
+            }
+        });
+    }
+}
+
+#[test]
 fn boundary_conventions() {
     let grid = Grid::new([20., 12., 6.], [4, 2, 2]).unwrap();
     assert_eq!(grid.owner([-10., -6., -3.]), 0);
