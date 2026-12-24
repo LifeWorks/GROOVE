@@ -30,6 +30,10 @@ cases = {
 
 def model(name):
     folder = root / name
+    if name == "replay":
+        shutil.copytree(fixtures / "sites/replay", folder)
+        shutil.copy(folder / "coords.txt", folder / "coords")
+        return folder, 4
     source, base = cases[name]
     if name in ("stateful", "sphere"):
         prepare(folder, "sphere" if name == "sphere" else "box", 1, "mixed", "both")
@@ -121,14 +125,14 @@ def transition_samples(dest, start, stop):
     period = re.search(r"(?i)transitionwrite\s*=\s*(\d+)", text)
     period = int(period[1]) if period else max(1, int(re.search(r"(?i)nitr\s*=\s*(\d+)", text)[1]) // 10)
     steps = [t for t in range(start, stop + 1) if t in (start, stop) or t % period == 0]
-    enabled = dest.parent.name in ("shared", "stateful", "sphere")
+    kinds = {"shared": "ABC", "stateful": "ABC", "sphere": "ABC", "replay": "A"}.get(dest.parent.name, "")
     tables = (dest / "transition_matrix_time.dat").read_text().split("time: ")
     assert tables[0] == "" and len(tables) == len(steps) + 1
     for t, record in zip(steps, tables[1:]):
         lines = iter(record.splitlines())
         assert abs(float(next(lines)) / dt - t) < 1e-3
         assert next(lines).strip() == "transition matrix for each mol type:"
-        for kind in "ABC" if enabled else "":
+        for kind in kinds:
             assert next(lines) == kind
             for _ in range(20):
                 row = list(map(int, next(lines).split()))
@@ -136,7 +140,7 @@ def transition_samples(dest, start, stop):
                 if not t:
                     assert not any(row)
         assert next(lines).strip() == "lifetime for each mol type:"
-        for kind in "ABC" if enabled else "":
+        for kind in kinds:
             assert next(lines) == kind
             for size in range(1, 21):
                 assert next(lines) == f"size of the cluster:{size}"
@@ -214,6 +218,15 @@ def metrics(dest, n, start, stop):
     assert len(set(counts)) == 1 and set(counts) <= {2, 3}
     for i in range(1, len(counts)):
         assert bonded[i-1] + formed[i] == bonded[i] + broken[i]
+    if dest.parent.name == "replay" and start == 0:
+        # The third body joins during the trial. Every rank repeats
+        # the phase, while the single leader publishes one bond.
+        first = [table(dest / f"events-{r}.tsv")[1] for r in range(n)]
+        assert all(int(row["replays"]) == 1 for row in first), first
+        assert sum(int(row["regions"]) for row in first) == 1
+        assert (formed[1], broken[1], bonded[1]) == (1, 0, 1)
+        if n == 4:
+            assert sum(int(row["cross"]) for row in first) == 1
     assert n != 1 or bytes_sent == 0
     return [*counters.values(), loops, bytes_sent, max(bonded)]
 
@@ -279,15 +292,16 @@ def compare_case(name, out, stream):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("enable assertions")
+    selected = ("replay",) if os.environ.get("REGION_REPLAY") == "1" else cases
     with (root / "assemblies.tsv").open("w") as f:
         output = csv.writer(f, delimiter="\t", lineterminator="\n")
         output.writerow(("case run ranks threads start end regions associations cross releases migrated "
                          "migrated_linked replays rounds bytes max_bonds poses actions counts histogram "
                          "observables cif transitions").split())
-        for variant in cases:
+        for variant in selected:
             compare_case(variant, output, f)
     rows = table(root / "assemblies.tsv")
-    assert len(rows) == 5 * len(cases)
+    assert len(rows) == 5 * len(selected)
     assert any(int(row["cross"]) > 0 for row in rows)
     assert any(int(row["releases"]) > 0 for row in rows)
     print(len(rows), "matched segments")
