@@ -50,7 +50,7 @@ impl Simulation<'_> {
             }
             if !m.supports_serial_pairs() {
                 return Err(
-                    "C++ export requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
+                    "C++ export requires supported reversible point rules and single-character states".into(),
                 );
             }
             if self.associations.since != 0

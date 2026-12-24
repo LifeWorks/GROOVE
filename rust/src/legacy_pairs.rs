@@ -1,8 +1,13 @@
 //! Serial 8159fc9 checkpoints for reversible point pairs in a box, on a plane or in a sphere.
 use super::{finite, index, Model, Particle, Result, Rng, Rows, Simulation};
 use crate::{
-    binding::History, complex::Complexes, events::Associations, input::nonnegative,
-    reaction::PairRules, transitions::Transitions, Endpoint, ParticleId,
+    binding::History,
+    complex::Complexes,
+    events::Associations,
+    input::nonnegative,
+    reaction::{Coupling, PairRules},
+    transitions::Transitions,
+    Endpoint, ParticleId,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -32,7 +37,6 @@ impl Model {
                             .templates
                             .iter()
                             .all(|t| !t.planar && t.sites[0].states.is_empty())))
-                && rules.serial_pairs_first
                 && rules.entries.iter().all(|r| {
                     r.coupling.as_ref().is_none_or(|c| {
                         (matches!(c.action, crate::reaction::ReleaseAction::Change(_))
@@ -81,11 +85,48 @@ pub(super) fn check_partners(rows: &mut Rows<'_>, rules: &PairRules, kind: usize
     Ok(())
 }
 
-// Forward records precede reverse records, but absolute IDs alternate.
-// The product index also selects the dissociation sampling list.
+// A declaration consumes two absolute IDs for a binding, one otherwise.
+// Only bindings occupy a product species and a reverse record. The C++
+// file groups all forward records, then reverse records, then edits.
+#[derive(Clone, Copy)]
+pub(crate) enum PointForward<'a> {
+    Binding(usize),
+    Change(&'a Coupling),
+}
+
+impl PairRules {
+    pub(crate) fn serial_forwards(&self) -> Vec<PointForward<'_>> {
+        let mut entries: Vec<_> = (0..self.entries.len()).map(PointForward::Binding).collect();
+        if !self.free_changes.is_empty() {
+            entries.extend(self.serial_changes().into_iter().map(PointForward::Change));
+            entries.sort_by_key(|r| match r {
+                PointForward::Binding(i) => self.entries[*i].line,
+                PointForward::Change(c) => c.line,
+            });
+        }
+        entries
+    }
+
+    pub(crate) fn serial_binding_absolute(&self, product: usize, forward: usize) -> usize {
+        let line = self.entries[product].line;
+        product
+            + forward
+            + self
+                .population
+                .serial
+                .partition_point(|row| row.line < line)
+    }
+
+    fn serial_edit_absolute(&self, edit: usize) -> usize {
+        let line = self.population.serial[edit].line;
+        // Serial point populations with free state changes are excluded.
+        edit + 2 * self.entries.partition_point(|p| p.line < line)
+    }
+}
+
 fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()> {
     let n = rules.entries.len();
-    let changes = rules.serial_changes();
+    let forwards = rules.serial_forwards();
     let types = model.serial_species_count();
     let edits = rules.population.serial.len();
     let offsets = model.serial_state_offsets();
@@ -95,8 +136,8 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
         .into_iter()
         .collect::<Result<Vec<_>>>()?
         != [
-            2 * n + changes.len() + edits,
-            n + changes.len(),
+            n + forwards.len() + edits,
+            forwards.len(),
             n,
             edits,
             0,
@@ -106,20 +147,31 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
         return Err("C++ pair reaction count mismatch".into());
     }
     for back in [false, true] {
-        for (i, rule) in rules.entries.iter().enumerate() {
+        for (rel, &record) in forwards.iter().enumerate() {
+            let i = match record {
+                PointForward::Binding(i) => i,
+                PointForward::Change(c) => {
+                    if !back {
+                        read_state_change(&mut rows, model, &offsets, rules, c)?;
+                    }
+                    continue;
+                }
+            };
+            let rule = &rules.entries[i];
+            let absolute = rules.serial_binding_absolute(i, rel);
             let product = types + i;
             let kinds = rule
                 .reactants
                 .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
             let symmetric = if kinds[0] == kinds[1] { "1" } else { "0" };
             if back {
-                rows.expect(&format!("{} {i}", 2 * i + 1))?;
+                rows.expect(&format!("{} {i}", absolute + 1))?;
             } else {
-                let [abs, rel, name] = rows.fields()?;
+                let [abs, saved_rel, name] = rows.fields()?;
                 if rule.label.as_ref().is_some_and(|l| l != name) {
                     return Err("C++ pair reaction label mismatch".into());
                 }
-                if index(abs)? != 2 * i || index(rel)? != i {
+                if index(abs)? != absolute || index(saved_rel)? != rel {
                     return Err("C++ pair rule order mismatch".into());
                 }
             }
@@ -132,7 +184,7 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 } else {
                     rows.expect("0")?;
                 }
-                rows.expect(&i.to_string())?;
+                rows.expect(&rel.to_string())?;
             } else {
                 let (observed, label) = if let Some(name) = &rule.observable {
                     let [flag, saved, product] = rows.fields()?;
@@ -176,7 +228,7 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 let [active, abs, rel, kind, label, chance] = rows.fields()?;
                 let (k, relative, class) = rules.serial_coupling(c)?;
                 if active != "1"
-                    || index(abs)? != 2 * n + k
+                    || index(abs)? != k
                     || index(rel)? != relative
                     || index(kind)? != class
                     || label != c.label
@@ -226,32 +278,25 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
             rows.expect("0")?;
             rows.expect("0")?;
         }
-        if !back {
-            for (k, c) in changes.iter().enumerate() {
-                read_state_change(&mut rows, model, &offsets, n, k, c)?;
-            }
-        }
     }
     super::binary::check(rows, &model.pair_edits(rules))
 }
 
-// Forward state changes follow the reversible declarations, before
-// the block of reverse records. A binding consumes two absolute IDs.
 fn read_state_change(
     rows: &mut Rows<'_>,
     model: &Model,
     offsets: &[usize],
-    n: usize,
-    k: usize,
-    c: &crate::reaction::Coupling,
+    rules: &PairRules,
+    c: &Coupling,
 ) -> Result<()> {
     let crate::reaction::ReleaseAction::Change(to) = c.action else {
         return Err("unexpected coupled removal".into());
     };
+    let (abs, rel, _) = rules.serial_coupling(c)?;
     read_transition(
         rows,
         model,
-        (2 * n + k, n + k, &c.label),
+        (abs, rel, &c.label),
         offsets[c.source.kind],
         c.source,
         to,
@@ -960,14 +1005,15 @@ impl PairRules {
             .iter()
             .position(|r| r.line == c.line && r.child.is_none())
         {
-            Ok((k, k, 4))
+            Ok((self.serial_edit_absolute(k), k, 4))
         } else {
             let k = self
                 .serial_changes()
                 .iter()
                 .position(|p| p.line == c.line)
                 .ok_or("missing coupled transition")?;
-            Ok((k, self.entries.len() + k, 0))
+            let before = self.entries.partition_point(|p| p.line < c.line);
+            Ok((2 * before + k, before + k, 0))
         }
     }
 }
@@ -979,7 +1025,7 @@ impl Model {
         let offsets = self.serial_state_offsets();
         let mut out = String::new();
         for (i, row) in rules.population.serial.iter().enumerate() {
-            self.append_point_edit(&mut out, &offsets, (2 * rules.entries.len() + i, i), row);
+            self.append_point_edit(&mut out, &offsets, (rules.serial_edit_absolute(i), i), row);
         }
         out
     }

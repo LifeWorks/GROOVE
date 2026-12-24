@@ -18,6 +18,7 @@ mod body;
 
 #[path = "legacy_pairs.rs"]
 mod pairs;
+pub(crate) use pairs::PointForward;
 #[path = "legacy_surface.rs"]
 mod surface;
 
@@ -206,11 +207,10 @@ impl Model {
 
     pub(crate) fn serial_change_observable(&self, relative: usize) -> Option<&str> {
         match &self.rules.pair {
-            Some(rules) => rules
-                .serial_changes()
-                .get(relative.checked_sub(rules.entries.len())?)?
-                .observable
-                .as_deref(),
+            Some(rules) => match rules.serial_forwards().get(relative)? {
+                pairs::PointForward::Change(c) => c.observable.as_deref(),
+                pairs::PointForward::Binding(_) => None,
+            },
             None => self.rules.changes.get(relative)?.observable.as_deref(),
         }
     }
@@ -231,10 +231,9 @@ impl Model {
         };
         match &self.rules.pair {
             Some(rules) => rules
-                .serial_changes()
+                .serial_forwards()
                 .iter()
-                .position(|c| matches(c.source))
-                .map(|i| rules.entries.len() + i),
+                .position(|r| matches!(r, pairs::PointForward::Change(c) if matches(c.source))),
             None => self
                 .rules
                 .changes
@@ -252,7 +251,11 @@ impl Model {
         let mut partners = Vec::new();
         let mut indices = Vec::new();
         if let Some(rules) = &self.rules.pair {
-            for (i, rule) in rules.entries.iter().enumerate() {
+            for (i, record) in rules.serial_forwards().into_iter().enumerate() {
+                let pairs::PointForward::Binding(product) = record else {
+                    continue;
+                };
+                let rule = &rules.entries[product];
                 let ids = rule
                     .reactants
                     .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
@@ -422,7 +425,7 @@ impl<'a> Simulation<'a> {
         let flag = if model.serial_two_d() { "1" } else { "0" };
         if model.rules.pair.is_some() && !model.supports_serial_pairs() {
             return Err(
-                "C++ pair import requires fixed point pairs with single-character states and any coupled changes declared after binding".into(),
+                "C++ pair import requires supported reversible point rules and single-character states".into(),
             );
         }
         let bodies = !model.uses_dynamic_pairs() && model.serial_bodies();

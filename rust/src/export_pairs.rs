@@ -1,6 +1,6 @@
 //! Serial checkpoint sections specific to reversible point pairs.
 use super::{vector, Simulation};
-use crate::{reaction::PairRules, spatial::distance, Encounter, ParticleId};
+use crate::{legacy::PointForward, reaction::PairRules, spatial::distance, Encounter, ParticleId};
 use std::io::{self, Write};
 
 pub(super) fn list(out: &mut impl Write, values: &[usize]) -> io::Result<()> {
@@ -32,18 +32,39 @@ impl Simulation<'_> {
         let n = rules.entries.len();
         let species = self.model.serial_species_count();
         let offsets = self.model.serial_state_offsets();
-        let changes = rules.serial_changes();
+        let forwards = rules.serial_forwards();
         let edits = rules.population.serial.len();
         writeln!(
             out,
             "#Reactions\n{} {} {n} {edits} 0 {}",
-            2 * n + changes.len() + edits,
-            n + changes.len(),
+            n + forwards.len() + edits,
+            forwards.len(),
             species + n
         )?;
         for back in [false, true] {
-            for (i, rule) in rules.entries.iter().enumerate() {
-                let id = 2 * i + usize::from(back);
+            for (rel, &record) in forwards.iter().enumerate() {
+                let i = match record {
+                    PointForward::Binding(i) => i,
+                    PointForward::Change(c) => {
+                        if !back {
+                            let crate::reaction::ReleaseAction::Change(to) = c.action else {
+                                return Err(io::Error::other("cannot export coupled removal"));
+                            };
+                            let (abs, _, _) = rules.serial_coupling(c).map_err(io::Error::other)?;
+                            self.model.cpp_state_change(
+                                out,
+                                (abs, rel, &c.label),
+                                offsets[c.source.kind],
+                                c.source,
+                                to,
+                                c.free_rate,
+                            )?;
+                        }
+                        continue;
+                    }
+                };
+                let rule = &rules.entries[i];
+                let id = rules.serial_binding_absolute(i, rel) + usize::from(back);
                 let [a, b] = rule
                     .reactants
                     .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
@@ -52,12 +73,12 @@ impl Simulation<'_> {
                 let observed = u8::from(rule.observable.is_some());
                 let label = rule.observable.as_deref().unwrap_or("");
                 if back {
-                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n{observed} {label}\n{i}")?;
+                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n{observed} {label}\n{rel}")?;
                 } else {
                     let r = rule.kernel.radius();
                     writeln!(
                         out,
-                        "{id} {i} {}\n1 {sym} 0 0\n{observed} {label} {}",
+                        "{id} {rel} {}\n1 {sym} 0 0\n{observed} {label} {}",
                         rule.label.as_deref().unwrap_or("nonspecified"),
                         rule.product
                     )?;
@@ -74,10 +95,8 @@ impl Simulation<'_> {
                         rules.serial_coupling(c).map_err(io::Error::other)?;
                     writeln!(
                         out,
-                        "1 {} {relative} {class} {} {:.20e}",
-                        2 * n + k,
-                        c.label,
-                        c.chance
+                        "1 {k} {relative} {class} {} {:.20e}",
+                        c.label, c.chance
                     )?;
                 } else {
                     writeln!(out, "0")?;
@@ -112,21 +131,6 @@ impl Simulation<'_> {
                     "1\n{:.20e}\n2\n0\n0",
                     rule.serial_rates[usize::from(back)]
                 )?;
-            }
-            if !back {
-                for (i, c) in changes.iter().enumerate() {
-                    let crate::reaction::ReleaseAction::Change(to) = c.action else {
-                        return Err(io::Error::other("cannot export coupled removal"));
-                    };
-                    self.model.cpp_state_change(
-                        out,
-                        (2 * n + i, n + i, &c.label),
-                        offsets[c.source.kind],
-                        c.source,
-                        to,
-                        c.free_rate,
-                    )?;
-                }
             }
         }
         out.write_all(self.model.pair_edits(rules).as_bytes())

@@ -263,13 +263,17 @@ impl Rules {
         self.changes
             .iter()
             .filter_map(|c| Some((c.line, c.observable.as_deref()?, c.from.kind, c.to == 0)))
-            .chain(self.pair.iter().flat_map(|p| &p.entries).filter_map(|r| {
-                let c = r.coupling.as_ref()?;
-                let ReleaseAction::Change(to) = c.action else {
-                    return None;
-                };
-                Some((c.line, c.observable.as_deref()?, c.source.kind, to == 0))
-            }))
+            .chain(
+                self.pair
+                    .iter()
+                    .flat_map(PairRules::free_actions)
+                    .filter_map(|c| {
+                        let ReleaseAction::Change(to) = c.action else {
+                            return None;
+                        };
+                        Some((c.line, c.observable.as_deref()?, c.source.kind, to == 0))
+                    }),
+            )
     }
 
     pub(crate) fn observes_population(&self) -> bool {
@@ -581,7 +585,6 @@ fn canonical(mut key: PairKey) -> PairKey {
 pub(crate) struct PairRules {
     pub population: PopulationRules,
     pub entries: Vec<PairRule>,
-    pub serial_pairs_first: bool,
     by_state: std::collections::BTreeMap<PairKey, usize>,
     // One site per point. Resolve a free change by (type, initial state).
     pub free_changes: std::collections::BTreeMap<(usize, usize), usize>,
@@ -679,12 +682,7 @@ impl PairRules {
                 labels.insert(label, row);
             }
         }
-        // The C++ writer assigns the forward and reverse absolute IDs
-        // while reading declarations. Our pair records precede transitions.
-        let last = rows.iter().map(|r| r.line).max().unwrap_or(0);
         let mut rules = Self {
-            serial_pairs_first: labels.values().all(|r| r.line > last)
-                && population.serial.iter().all(|r| r.line > last),
             population,
             entries: Vec::new(),
             by_state: Default::default(),
@@ -697,15 +695,20 @@ impl PairRules {
         for row in rows {
             PairRule::directions(row, &mut directions)?;
         }
+        let mut referenced = std::collections::BTreeSet::new();
         for (row, reverse_switch) in directions {
             let line = row.line;
             let change = row
                 .fields
                 .get("coupledrxnlabel")
                 .map(|label| {
-                    labels
-                        .remove(label)
-                        .ok_or_else(|| format!("no matching state change or removal for {label}"))
+                    let (name, change) = labels.get_key_value(label).ok_or_else(|| {
+                        format!(
+                            "reaction line {line}: no matching state change or removal for {label}"
+                        )
+                    })?;
+                    referenced.insert(name);
+                    Ok::<_, String>(change.clone())
                 })
                 .transpose()?;
             let mut rule = PairRule::compile(row, change, templates, dt, reverse_switch)
@@ -727,10 +730,12 @@ impl PairRules {
                 } else {
                     let src = change.source;
                     let key = (src.kind, src.state.ok_or("missing source state")?);
-                    if rules
-                        .free_changes
-                        .insert(key, rules.entries.len())
-                        .is_some()
+                    // One draw and one observation per free declaration, even
+                    // when several products can trigger it on release.
+                    let index = *rules.free_changes.entry(key).or_insert(rules.entries.len());
+                    if index != rules.entries.len()
+                        && rules.entries[index].coupling.as_ref().map(|c| c.line)
+                            != Some(change.line)
                     {
                         return Err(format!("reaction line {line}: ambiguous free state change"));
                     }
@@ -755,7 +760,7 @@ impl PairRules {
             rules.serial_width = rules.serial_width.max(width);
             rules.entries.push(rule);
         }
-        if !labels.is_empty() {
+        if referenced.len() != labels.len() {
             return Err("unreferenced reaction label".into());
         }
         for rule in &rules.population.births {
@@ -772,13 +777,14 @@ impl PairRules {
         Ok(rules)
     }
 
+    fn free_actions(&self) -> impl Iterator<Item = &Coupling> {
+        self.free_changes
+            .values()
+            .filter_map(|&i| self.entries[i].coupling.as_ref())
+    }
+
     pub(crate) fn serial_changes(&self) -> Vec<&Coupling> {
-        let mut changes: Vec<_> = self
-            .entries
-            .iter()
-            .filter_map(|r| r.coupling.as_ref())
-            .filter(|c| matches!(c.action, ReleaseAction::Change(_)))
-            .collect();
+        let mut changes: Vec<_> = self.free_actions().collect();
         changes.sort_by_key(|c| c.line);
         changes
     }

@@ -1107,9 +1107,8 @@ impl Model {
         let population = self.rules.pair.as_ref().unwrap().population.active();
         Self::replace_rates(rows, extra.reactions, coupled || population)?;
         let next = if coupled {
-            // Native models may interleave a free action with a later
-            // pair. Preserve absolute reaction order for labels and keep
-            // the original restriction on serial exchange in that case.
+            // Keep interleaved release actions in declaration order for
+            // observable initialization and the serial reaction IDs.
             let (pairs, changes) = Self::ordered_rows(rows)
                 .into_iter()
                 .partition(Reaction::is_pair);

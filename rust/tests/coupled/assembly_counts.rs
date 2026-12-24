@@ -154,6 +154,81 @@ fn each_release_must_refer_to_a_unique_compatible_declaration() {
 }
 
 #[test]
+fn point_products_share_one_free_change_and_keep_their_serial_ids() {
+    for order in 0..3 {
+        let tmp = case("convert");
+        let e = fs::read_to_string(tmp.0.join("E.mol")).unwrap();
+        fs::write(tmp.0.join("F.mol"), e.replace("= E", "= F")).unwrap();
+        let raw = fs::read_to_string(tmp.input())
+            .unwrap()
+            .replace("E : 1", "E : 1\n    F : 1");
+        let (header, rules) = raw.split_once("start reactions").unwrap();
+        let (first, change) = rules.split_once("    # autoPhosphorylation").unwrap();
+        let change = change.split_once("end reactions").unwrap().0.to_owned()
+            + "    observeLabel = converted\n";
+        let second = first
+            .replace("E(kin)", "F(kin)")
+            .replace("E(kin!1)", "F(kin!1)")
+            .replace("offRatekb = 0", "offRatekb = 3e9");
+        let mut declarations = vec![first.to_owned(), second];
+        declarations.insert(order, change);
+        fs::write(
+            tmp.input(),
+            format!(
+                "{header}start reactions\n{}end reactions\n",
+                declarations.join("\n")
+            ),
+        )
+        .unwrap();
+        let coords = tmp.0.join("coords");
+        fs::write(
+            &coords,
+            include_str!("../fixtures/coupled/convert.txt").to_owned()
+                + "ATOM      3 COM    F     3      30.000  30.000  30.000\n",
+        )
+        .unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut direct = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+        let cut = tmp.0.join("cut");
+        direct.run_to_with_cpp(1, &cut).unwrap();
+        assert_eq!(direct.links().count(), 1);
+        let text = fs::read_to_string(cut.join("restart.dat")).unwrap();
+        assert!(text.contains("#Reactions\n5 3 2 0 0 6\n"));
+        let id = format!("{} {order}", 2 * order);
+        assert_eq!(text.matches(&format!("\n{id} autoP\n")).count(), 1);
+        assert_eq!(text.matches(&format!("\n1 {id} 0 autoP ")).count(), 4);
+        let serial =
+            Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+                .unwrap();
+        let native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+        for (name, mut sim) in [("fresh", direct), ("native", native), ("serial", serial)] {
+            let out = tmp.0.join(name);
+            sim.run_to_with_cpp(10, &out).unwrap();
+            assert_eq!(sim.links().count(), 0);
+            assert!(values(&out).iter().skip(1).all(|v| v == &[1]));
+        }
+        for name in ["native", "serial"] {
+            for file in [
+                "observables_time.dat",
+                "copy_numbers_time.dat",
+                "final_coords.xyz",
+                "rng_state",
+            ] {
+                let load = |dir: &str| fs::read(tmp.0.join(dir).join(file)).unwrap();
+                assert_eq!(load(name), load("fresh"), "{file}");
+            }
+        }
+        let invalid = text.replacen(&format!("1 {id} 0 autoP "), "1 9 9 0 autoP ", 1);
+        let bad = tmp.0.join("wrong.dat");
+        fs::write(&bad, invalid).unwrap();
+        assert!(Simulation::import_cpp_with_rng(&model, bad, cut.join("rng_state")).is_err());
+    }
+}
+
+#[test]
 fn free_and_release_switch_counts_survive_each_restart() {
     for (paired, rate) in [(true, "0"), (false, "1e10"), (true, "1e6")] {
         for (label, early) in [("bound", false), ("activated", true)] {

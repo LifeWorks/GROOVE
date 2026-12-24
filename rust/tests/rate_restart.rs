@@ -1058,8 +1058,26 @@ fn interleaved_coupled_actions_keep_native_order_across_rate_files() {
             .unwrap()
             .ends_with(&format!(",{}", 4 * (i + 1))));
         fs::write(&source, run.snapshot()).unwrap();
-        assert!(run
-            .run_to_with_cpp((i + 2) as u64, tmp.0.join("serial"))
-            .is_err());
+        let cut = tmp.0.join(format!("serial-{i}"));
+        run.run_to_with_cpp((i + 2) as u64, &cut).unwrap();
+        let serial = fs::read_to_string(cut.join("restart.dat")).unwrap();
+        for marker in ["\n2 1 toH\n", "\n3 2 nonspecified\n", "\n5 3 toL\n"] {
+            assert!(serial.contains(marker), "{marker}");
+        }
+        let mut imported =
+            Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+                .unwrap();
+        imported.run_to((i + 3) as u64, cut.join("return")).unwrap();
+        run.run_to((i + 3) as u64, cut.join("direct")).unwrap();
+        for file in [
+            "copy_numbers_time.dat",
+            "observables_time.dat",
+            "final_coords.xyz",
+        ] {
+            assert_eq!(
+                fs::read(cut.join("return").join(file)).unwrap(),
+                fs::read(cut.join("direct").join(file)).unwrap()
+            );
+        }
     }
 }
