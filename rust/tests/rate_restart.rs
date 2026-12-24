@@ -2,6 +2,8 @@
 mod common;
 #[path = "rate_restart/partners.rs"]
 mod partners;
+#[path = "rate_restart/planar_actions.rs"]
+mod planar_actions;
 use common::Temp;
 use nerdss_rs::{Document, Model, Simulation};
 use std::{fs, path::Path};

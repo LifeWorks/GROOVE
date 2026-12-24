@@ -1222,7 +1222,7 @@ impl Model {
                 || (parent.population.active() && t.sites.iter().any(|s| !s.states.is_empty()))
                 || (t.fiber && !has_tracks)
                 || (has_tracks && !t.valid_track_point())
-                || (t.planar && (!has_plane || !t.sites[0].states.is_empty()))
+                || (t.planar && !has_plane)
                 || ((has_plane || has_tracks) && (t.check_overlap || t.transitions.is_some()))
                 || t.d
                     .iter()
@@ -1746,7 +1746,13 @@ impl Model {
         {
             return Err("overlap and transition settings require rigid assembly".into());
         }
+        let centered_points = geometry.is_none()
+            && !has_compartment
+            && templates
+                .iter()
+                .all(|t| !t.implicit && t.sites.len() == 1 && t.sites[0].offset == [0.; 3]);
         if !flat_free
+            && !centered_points
             && !(explicit && templates.len() == 4)
             && templates
                 .iter()

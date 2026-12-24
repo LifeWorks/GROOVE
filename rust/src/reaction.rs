@@ -651,14 +651,12 @@ impl PairRules {
                 "expected centered isotropic point types with rotation only in bulk".into(),
             );
         }
-        if templates.iter().any(|t| t.planar) && !others.is_empty() {
-            return Err("planar points only support reversible pair rules".into());
-        }
+        // A state change at release or on a free site keeps a centered
+        // point on its original plane. Creation and removal also change
+        // the planar population and need their own placement semantics.
+        let planar = templates.iter().any(|t| t.planar);
         // One cumulative counter in v4 represents a single encounter class.
-        let mixed = templates.iter().any(|t| t.planar) && templates.iter().any(|t| !t.planar);
-        if mixed && templates.iter().any(|t| !t.sites[0].states.is_empty()) {
-            return Err("mixed dimensions require stateless points".into());
-        }
+        let mixed = planar && templates.iter().any(|t| !t.planar);
         let mut labels = std::collections::BTreeMap::new();
         let mut population = PopulationRules::default();
         for mut row in others {
@@ -671,6 +669,9 @@ impl PairRules {
             let is_change = !row.expression.contains('+')
                 && !row.expression.to_ascii_lowercase().ends_with("->null");
             if !is_change {
+                if planar {
+                    return Err("planar point pairs require fixed populations".into());
+                }
                 let observable = take_observable(&mut row.fields, "population")?;
                 population
                     .add(&row, templates, dt, observable)
