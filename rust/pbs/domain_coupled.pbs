@@ -9,7 +9,8 @@ cd "${PBS_O_WORKDIR:?}"
 run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
-trap 'echo "exit=$?"' EXIT
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
 export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
 export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
 export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
@@ -33,6 +34,7 @@ case "${CONTACT:-0},${POPULATION:-0},${CONTINUATION:-0}" in
     0,0,5) suite=domain_partners ;;
     0,0,6) suite=domain_partner_add ;;
     0,0,7) suite=domain_planar_actions ;;
+    0,0,8) suite=domain_returns ;;
     *) echo "select one domain verification suite"; exit 1 ;;
 esac
 if [[ -n ${POINT_RATES:-} ]]; then
@@ -47,7 +49,7 @@ if [[ -n ${CONSTRAINT:-} ]]; then
     git archive "$driver" rust/pbs/domain_constraints.py |tar -xf - -C "$run/source"
 fi
 if [[ ${SPHERE:-0} == 1 ]]; then
-    [[ $suite == domain_population || $suite == domain_birth || $suite == domain_additions || $suite == domain_catalytic || $suite == domain_removal_rates || $suite == domain_partners || $suite == domain_partner_add || -n ${POINT_RATES:-} ]]
+    [[ $suite == domain_population || $suite == domain_birth || $suite == domain_additions || $suite == domain_catalytic || $suite == domain_removal_rates || $suite == domain_partners || $suite == domain_partner_add || $suite == domain_returns || -n ${POINT_RATES:-} ]]
     export SPHERE
     echo "Spherical population $suite"
 fi
@@ -69,10 +71,14 @@ elif [[ $suite == domain_planar_actions ]]; then
     git archive "$driver" rust/pbs/domain_catalytic.py |tar -xf - -C "$run/source"
 elif [[ $suite == domain_partners ]]; then
     git archive "$driver" rust/pbs/domain_catalytic.py |tar -xf - -C "$run/source"
-elif [[ $suite == domain_partner_add ]]; then
-    [[ ${ACTION:?} == change || $ACTION == remove ]]
-    export ACTION
-    git archive "$driver" rust/pbs/{partner_add,shared_points,site_switch}.py \
+elif [[ $suite == domain_partner_add || $suite == domain_returns ]]; then
+    helper=independent_return
+    if [[ $suite == domain_partner_add ]]; then
+        [[ ${ACTION:?} == change || $ACTION == remove ]]
+        export ACTION
+        helper=partner_add
+    fi
+    git archive "$driver" "rust/pbs/$helper.py" rust/pbs/{shared_points,site_switch}.py \
         rust/tests/fixtures/coupled/convert.{inp,txt} \
         sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol |tar -xf - -C "$run/source"
 fi
@@ -120,3 +126,5 @@ done <"$run/input/variants"
 python3 -B "rust/pbs/$suite.py" check "$run" "$CARGO_TARGET_DIR/debug/nerdss-data"
 sha256sum --check --quiet "$run/manifest.sha256"
 wc -l "$run"/*.tsv
+trap - EXIT
+echo "exit=0"
