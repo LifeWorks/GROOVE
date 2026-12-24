@@ -74,6 +74,12 @@ R07 的 `11786abfa2008585e98c8fb5e8cd3e62a95179a9` 通过 330367、330368。
 核对 90 段新结果和 40 段原对照。335428 已用复用后的复核程序重放 9ig。
 330296 已得 301 行，需在终态后核对同版输入，区分缺失项和已返回结果。
 
+17:43 CST，[9ir](reports/9ir/protocol.md) 同版回归已登记 305 项。
+固定 `32fab5485c93f0cb705c2c1e7df7ce740ee4d2be`，参照和归档已在 PBS 上复核。
+中断后读 `rust/reports/9ir/queue.tsv` 和 `qstat -u fengs`，
+用 `python3 -B rust/tools/round_review.py 9ir --ledger --partial` 复核
+已更新的回执。沿用原参数和依赖，运行中的作业不要重复提交。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

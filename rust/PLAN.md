@@ -112,6 +112,9 @@ region replays with exactly one committed bond per replayed step.
 three changes of rates. Preserve the first-step survival controls and
 NRAM1–3. Next cover new templates, population edits, concentrated
 loads and independent multi-node rigid scaling.
+The [second post-maintenance common revision](reports/9ir/protocol.md)
+pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
+9ig controls alongside the 11 independently corrected tables.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

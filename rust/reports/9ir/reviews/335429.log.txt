@@ -1,0 +1,25 @@
+Review 90d59573ff2517e06c5629682f4db25f6d072c88 9ir prepare
+n045
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.257s
+
+OK
+32fab5485c93f0cb705c2c1e7df7ce740ee4d2be 305 planned jobs
+Updated 9hv_domain_partners_box partners.tsv
+Updated 9hv_domain_partners_sphere partners.tsv
+Updated 9ic_planar_a catalytic.tsv
+Updated 9ic_planar_a plane.tsv
+Updated 9ic_planar_ab catalytic.tsv
+Updated 9ic_planar_ab plane.tsv
+Updated 9ic_planar_b catalytic.tsv
+Updated 9ic_planar_b plane.tsv
+Updated domain_catalytic_box catalytic.tsv
+Updated domain_catalytic_sphere catalytic.tsv
+Updated domain_coupled coupled.tsv
+424 tables, 10 added
+Delta archive 873 bytes
+Delta archive 873 bytes
+Restored original and new payloads
+exit=0
