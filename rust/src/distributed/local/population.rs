@@ -333,10 +333,10 @@ pub(super) fn dispatch(s: &mut Simulation<'_>, team: &mut dyn Exchange) -> Resul
     if std::env::var("NERDSS_MPI_PROFILE").as_deref() == Ok("1") {
         let births = (s.next_id - next) as usize;
         eprintln!("population_bytes {step} {bytes} {}", replies[target].len());
-        eprintln!(
-            "population_edits {step} {target} {births} {}",
-            before + births - s.population()
-        );
+        // Serial deletions stay in the array until motion. Only free
+        // selections have run at this point, before catalytic release.
+        let deaths = before + births - s.population() + s.sites.point_slots.retired.len();
+        eprintln!("population_edits {step} {target} {births} {deaths}");
     }
     Ok(frozen)
 }
@@ -359,6 +359,56 @@ pub(super) fn serve(m: &Model, step: u64, team: &mut dyn Exchange) -> Result<()>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rotating_deletions_preserve_the_live_bond_and_next_visit_order() {
+        let dir = std::env::temp_dir().join(format!("nerdss-retire-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("model.inp");
+        let input = include_str!("../../../tests/fixtures/turnover/bound_parent.inp")
+            .replace(
+                "    A : 1\n    R : 1\n    RNA : 0",
+                "    RNA : 1\n    A : 1\n    R : 1",
+            )
+            .replace(
+                "A(a!*).R(r!*) -> A(a!*).R(r!*) + RNA(a)",
+                "RNA(a) -> NULL\n    observeLabel = sinks",
+            );
+        std::fs::write(&file, input).unwrap();
+        let model =
+            Model::load_with_template_dir(&file, "../sample_inputs/VALIDATE_SUITE/clock_model")
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+        let rules = model.rules.pair.as_ref().unwrap();
+        let mut reference =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/turnover/bound_parent.txt")
+                .unwrap();
+        let mut trial = reference.clone();
+        for step in 1..=6 {
+            let packet = request(&trial);
+            assert_eq!(&packet[..4], b"NRPQ");
+            assert_eq!(packet[4], if step == 1 { 1 } else { 2 });
+            let reply = answer(&model, step, &packet).unwrap();
+            assert!(reply.starts_with(b"NRPE\x04"));
+            let frozen = apply(&mut trial, checksum(&packet), &reply).unwrap();
+            assert_eq!(
+                trial.sites.point_slots.retired.len(),
+                usize::from(step == 1)
+            );
+            assert_eq!(trial.sites.switches["sinks"], -1);
+            trial
+                .move_pairs(rules, frozen, Simulation::nearby_sites, None)
+                .unwrap();
+            reference.step().unwrap();
+            assert_eq!(trial.snapshot(), reference.snapshot());
+            assert_eq!(trial.sites.point_slots.order, [1, 0]);
+            assert!(trial.sites.point_slots.retired.is_empty());
+            assert_eq!(trial.links().count(), 1);
+        }
+        std::fs::remove_file(file).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
 
     #[test]
     fn rotating_edits_preserve_native_stream_and_survivor_order() {
