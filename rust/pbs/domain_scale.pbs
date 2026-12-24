@@ -18,10 +18,24 @@ export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:-$(git rev-parse HEAD)}
 [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
+suite=domain_scale
+driver=$rev
+options=()
+if [[ ${SCALE_REACTIONS:-0} == 1 ]]; then
+    suite=reaction_scale
+    options=(--profile-exchange)
+    driver=${DRIVER:-$rev}
+    [[ "$driver" =~ ^[0-9a-f]{40}$ ]]
+    echo "Reactive driver $driver"
+elif [[ ${SCALE_REACTIONS:-0} != 0 ]]; then
+    exit 2
+fi
 hostname
 rustc -V
 mpicc --showme:version
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair rust/pbs/domain_scale.{pbs,py} |
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/domain_scale.pbs "rust/pbs/$suite.py" |
     tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
@@ -36,7 +50,8 @@ first=$(head -1 "$PBS_NODEFILE")
 mpiexec --hostfile "$PBS_NODEFILE" -np 2 --map-by ppr:1:node --bind-to none \
     bash -c 'echo "$(hostname) $(lscpu |grep -m1 "Model name")"' |sort >"$run/hardware"
 cp rust/tests/fixtures/pair/A.mol "$run"
-python3 -B rust/pbs/domain_scale.py "$run" prepare
+if [[ $suite == reaction_scale ]]; then cp rust/tests/fixtures/pair/R.mol "$run"; fi
+python3 -B "rust/pbs/$suite.py" "$run" prepare
 export NERDSS_MPI_PROFILE=1
 for rep in 1 2 3;do
     for offset in 0 1 2;do
@@ -54,11 +69,11 @@ for rep in 1 2 3;do
                 name="$kind-$rep-$ranks-$threads"
                 echo "$name"
                 "${mpi[@]}" --output-filename "$run/$name-logs" "$exe" -f "$run/$kind-$ranks.inp" -s 123 \
-                    --distributed "${ranks}x1x1" --out "$run/$name" >"$run/$name.log" 2>&1
+                    --distributed "${ranks}x1x1" "${options[@]}" --out "$run/$name" >"$run/$name.log" 2>&1
                 "$bin/nerdss-data" domains --ranks "$ranks" "$run/$name" |sha256sum |cut -d' ' -f1 >"$run/$name.digest"
             done
         done
     done
 done
-python3 -B rust/pbs/domain_scale.py "$run" check
+python3 -B "rust/pbs/$suite.py" "$run" check
 sha256sum --check --quiet "$run/manifest.sha256"
