@@ -28,14 +28,17 @@ git archive "$rev" rust/pbs rust/tools/check_scheduling.py \
     ':(glob)rust/reports/9gc/*.tsv' ':(glob)rust/reports/9gc/threads/*.tsv' \
     ':(glob)rust/reports/9gc/hybrid/*.tsv' ':(glob)rust/reports/9gc/chains/*.tsv' \
     ':(glob)rust/reports/9h[t-z]/*.tsv' ':(glob)rust/reports/9i[a-f]/*.tsv' \
-    rust/reports/9ig/{plan.py,review.py,plan.tsv,queue.tsv,receipts.tsv,attempts,scheduling} |
+    rust/reports/9if/check.py \
+    rust/reports/9ig/{plan.py,review.py,evidence.py,plan.tsv,queue.tsv,receipts.tsv,attempts,scheduling} |
     tar -xf - -C "$run/source"
 cd "$run/source"
 folder=rust/reports/9ig
+python3 -B rust/pbs/test_completion.py
 python3 -B "$folder/review.py" --capture "$pbs" "${options[@]}" || status=$?
 for file in tables.tsv outcomes.tsv comparison.tsv decisions.tsv statistics.tsv raw.zip; do
     if [[ -s "$folder/$file" ]]; then
         cp "$folder/$file" "$run/"
     fi
 done
+python3 -B "$folder/evidence.py" "$pbs" "$run"
 exit "${status:-0}"

@@ -1,0 +1,37 @@
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Use the matching compartment input and a TX1-aware C++ reader. Older C++ readers can crash on reload (#25).
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+collective_profile 1 scatter 14 19293503
+collective_profile collective_profile 0 scatter 14 36859
+collective_profile 0 gather 14 34950
+collective_profile 0 alltoall 0 0
+collective_profile 0 allgather 6 79729
+collective_profile 0 broadcast 0 0
+1 gather 14 9350
+collective_profile 1 alltoall 0 0
+collective_profile 1 allgather 6 3401027
+collective_profile 1 broadcast 0 0
+iteration 10, 2 particles, output return
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 0 with PID 0 on
+node n045 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+--------------------------------------------------------------------------

@@ -1,0 +1,58 @@
+Testing 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/332218.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/332218.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/332218.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 15s
+box two 123 stop 39 6 6 1233333333 1 1 ok ok ok ok ok
+box two 123 keep 39 39 6 1111111111 1 1 ok ok ok ok ok
+box two 123 retune 39 39 6 1111111111 1 1 ok ok ok ok ok
+box two 123 reopen 39 39 6 1233333333 1 1 ok ok ok ok ok
+box two 123 repeat 39 39 6 1233333333 1 1 ok ok ok ok ok
+box two 17 stop 39 39 6 0000000000 1 1 ok ok ok ok ok
+box two 17 keep 39 39 6 0000000000 1 1 ok ok ok ok ok
+box two 17 retune 39 39 6 0000000000 1 1 ok ok ok ok ok
+box two 17 reopen 39 39 6 0000000000 1 1 ok ok ok ok ok
+box two 17 repeat 39 39 6 0000000000 1 1 ok ok ok ok ok
+box three 123 stop 39 7 7 1233333333 1 1 ok ok ok ok ok
+box three 123 keep 39 39 7 1111111111 1 1 ok ok ok ok ok
+box three 123 retune 39 39 7 1111111111 1 1 ok ok ok ok ok
+box three 123 reopen 39 39 7 1233333333 1 1 ok ok ok ok ok
+box three 123 repeat 39 39 7 1233333333 1 1 ok ok ok ok ok
+box three 17 stop 39 39 7 0000000000 1 1 ok ok ok ok ok
+box three 17 keep 39 39 7 0000000000 1 1 ok ok ok ok ok
+box three 17 retune 39 39 7 0000000000 1 1 ok ok ok ok ok
+box three 17 reopen 39 39 7 0000000000 1 1 ok ok ok ok ok
+box three 17 repeat 39 39 7 0000000000 1 1 ok ok ok ok ok
+box mixed 123 stop 39 7 7 1233333333 1 1 ok ok ok ok ok
+box mixed 123 keep 39 39 7 1111111111 1 1 ok ok ok ok ok
+box mixed 123 retune 39 39 7 1111111111 1 1 ok ok ok ok ok
+box mixed 123 reopen 39 39 7 1233333333 1 1 ok ok ok ok ok
+box mixed 123 repeat 39 39 7 1233333333 1 1 ok ok ok ok ok
+box mixed 17 stop 39 39 7 0000000000 1 1 ok ok ok ok ok
+box mixed 17 keep 39 39 7 0000000000 1 1 ok ok ok ok ok
+box mixed 17 retune 39 39 7 0000000000 1 1 ok ok ok ok ok
+box mixed 17 reopen 39 39 7 0000000000 1 1 ok ok ok ok ok
+box mixed 17 repeat 39 39 7 0000000000 1 1 ok ok ok ok ok
+box all 123 stop 39 7 7 1233333333 1 1 ok ok ok ok ok
+box all 123 keep 39 39 7 1111111111 1 1 ok ok ok ok ok
+box all 123 retune 39 39 7 1111111111 1 1 ok ok ok ok ok
+box all 123 reopen 39 39 7 1233333333 1 1 ok ok ok ok ok
+box all 123 repeat 39 39 7 1233333333 1 1 ok ok ok ok ok
+box all 17 stop 39 39 7 0000000000 1 1 ok ok ok ok ok
+box all 17 keep 39 39 7 0000000000 1 1 ok ok ok ok ok
+box all 17 retune 39 39 7 0000000000 1 1 ok ok ok ok ok
+box all 17 reopen 39 39 7 0000000000 1 1 ok ok ok ok ok
+box all 17 repeat 39 39 7 0000000000 1 1 ok ok ok ok ok
+box state 123 stop 39 7 7 1233333333 1 1 ok ok ok ok ok
+box state 123 keep 39 39 7 1111111111 1 1 ok ok ok ok ok
+box state 123 retune 39 39 7 1111111111 1 1 ok ok ok ok ok
+box state 123 reopen 39 39 7 1233333333 1 1 ok ok ok ok ok
+box state 123 repeat 39 39 7 1233333333 1 1 ok ok ok ok ok
+box state 17 stop 39 39 7 0000000000 1 1 ok ok ok ok ok
+box state 17 keep 39 39 7 0000000000 1 1 ok ok ok ok ok
+box state 17 retune 39 39 7 0000000000 1 1 ok ok ok ok ok
+box state 17 reopen 39 39 7 0000000000 1 1 ok ok ok ok ok
+box state 17 repeat 39 39 7 0000000000 1 1 ok ok ok ok ok
+Terminated
+exit=143

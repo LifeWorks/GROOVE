@@ -9,7 +9,8 @@ cd "${PBS_O_WORKDIR:?}"
 run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{tmp,source}
 exec >"$run/job.log" 2>&1
-trap 'echo "exit=$?"' EXIT
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
 export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp"
 export CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1
 rev=${REVISION:?}
@@ -26,3 +27,5 @@ cargo clippy --locked --offline --test space -- -D warnings
 cargo test --locked --offline --test space -- rigid
 cargo test --locked --offline --lib -- distributed::space::assemblies
 sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"

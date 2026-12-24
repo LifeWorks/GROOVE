@@ -4,3 +4,11 @@ job	test	queue	script	variables
 331962	domain_coupled_pop1	maggard	rust/pbs/domain_coupled.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POPULATION=1
 331979	domain_coupled_pop3	kevlishvili	rust/pbs/domain_coupled.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POPULATION=3
 332050	domain_coupled_resume1	maggard	rust/pbs/domain_coupled.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,CONTINUATION=1
+331968	dynamic_observations	zeke	rust/pbs/dynamic_observations.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,OBS_JOB=317210.bcm11,ADJUSTED_JOB=317216.bcm11
+331990	dynamic_observations_coupled	zeke	rust/pbs/dynamic_observations.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,SUITE=coupled,OBS_JOB=317226.bcm11
+332218	site_switch_conditional_edits	zeke	rust/pbs/site_switch.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=conditional_edits
+331120	domain_scale	maggard	rust/pbs/domain_scale.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b
+332139	mixed_observations_exchange	zeke	rust/pbs/mixed_observations.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,EXCHANGE=1,OBS_JOB=317233.bcm11,ADJUSTED_JOB=317234.bcm11
+332234	legacy_xyz_mixed	zeke	rust/pbs/legacy_xyz.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,MIXED_JOB=317252.bcm11,ORIGINAL_JOB=317233.bcm11,ADJUSTED_JOB=317234.bcm11
+333622	point_workers_rigid_transfer	craven	rust/pbs/point_workers.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POINT_SET=rigid_transfer
+333644	point_workers_rigid_transit	craven	rust/pbs/point_workers.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POINT_SET=rigid_transit

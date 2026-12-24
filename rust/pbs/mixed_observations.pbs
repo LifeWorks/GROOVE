@@ -10,7 +10,8 @@ root="$PWD/target/pbs"
 run="$root/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
-trap 'echo "exit=$?"' EXIT
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
 rev=${REVISION:?}
 driver=${DRIVER:-$rev}
@@ -38,3 +39,5 @@ cd "$run"
 python3 -Bu source/rust/pbs/mixed_observations.py "$CARGO_TARGET_DIR/debug/nerdss-rs" "$src" "$adj" "${MODE:-check}" "${EXCHANGE:-0}"
 (cd source; sha256sum --quiet -c "$run/manifest.sha256")
 wc -l *.tsv
+trap - EXIT
+echo "exit=0"

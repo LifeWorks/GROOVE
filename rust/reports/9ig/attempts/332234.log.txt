@@ -1,0 +1,15 @@
+Testing 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+Driver 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.9.25
+Source 317144.bcm11
+Source 317103.bcm11
+Source 317146.bcm11
+Mixed 317252.bcm11
+Mixed 317233.bcm11
+Mixed 317234.bcm11
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/332234.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 53.93s
+exit=0

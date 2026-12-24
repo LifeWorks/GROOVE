@@ -1,0 +1,9 @@
+Testing 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+Driver 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+Coupled 317226.bcm11
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331990.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.65s
+exit=0

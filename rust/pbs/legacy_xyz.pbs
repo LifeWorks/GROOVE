@@ -10,7 +10,8 @@ root="$PWD/target/pbs"
 run="$root/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp,outputs}
 exec >"$run/job.log" 2>&1
-trap 'echo "exit=$?"' EXIT
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
 rev=${REVISION:?}
 driver=${DRIVER:-$rev}
@@ -44,3 +45,5 @@ cd "$run"
 python3 -B source/rust/pbs/legacy_xyz.py "$CARGO_TARGET_DIR/debug" "${sources[@]}" "${MODE:-check}"
 (cd source; sha256sum --quiet -c "$run/manifest.sha256")
 wc -l xyz.tsv
+trap - EXIT
+echo "exit=0"

@@ -49,3 +49,13 @@ python3 -B rust/reports/9ig/plan.py --check
 p=rust/reports/9ig
 python3 -B rust/tools/pbs_receipts.py "$p/queue.tsv" --previous "$p/receipts.tsv" > "$p/receipts.next" && mv "$p/receipts.next" "$p/receipts.tsv"
 ```
+
+## Observed changes
+
+The [first interim review](reviews/queue.tsv) read 86 terminal receipts
+and matched all 163 available tables under the registered rules. The
+frozen `edits` test count was four. Job 331366 ran all four and the extra
+deletion-order test added by `f1e1da5` ([#264](https://github.com/LifeWorks/GROOVE/issues/264)).
+The replay keeps both counts, requires the complete set of five named
+successes and records this as a reviewed difference. Other changes
+still require inspection.

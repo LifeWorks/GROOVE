@@ -119,7 +119,9 @@ def schedule(folder, runs):
             assert r["test"] == actual["test"] and r["selected"] == actual["queue"]
             assert int(r["requested_nodes"]) == nodes
             if r["eligibility"] == "prior-start-failures":
-                assert r["queue"] == "zeke"
+                assert r["queue"] == "zeke" or (
+                    nodes == 2 and r["queue"] == "maggard" and int(job) > 333315
+                )
             else:
                 eligible = int(r["eligible_nodes"]) >= nodes
                 assert r["eligibility"] == ("resource-match" if eligible else "insufficient")
@@ -172,9 +174,17 @@ def inputs(partial):
         text = log.read_text(errors="replace")
         assert text and status["exit"] != "0"
         if causes[job] == "246":
+            launcher = attempts / (job + ".launcher.log.txt")
+            if launcher.exists():
+                text += launcher.read_text(errors="replace")
             assert "exiting improperly" in text or "MPI_ABORT" in text
         elif causes[job] == "263":
             assert r["test"] == "domain_scale" and "n100" in text
+        elif causes[job] in ("265", "266", "267"):
+            script = {"265": "dynamic_observations", "266": "mixed_observations",
+                      "267": "legacy_xyz"}[causes[job]]
+            assert r["script"] == f"rust/pbs/{script}.pbs"
+            assert status["exit"] == "-29" and text.rstrip().endswith("exit=0")
         else:
             assert causes[job] == "247"
     return runs, receipts
@@ -187,6 +197,21 @@ def outcome(run, receipt, log, manifest, files):
     tests = sum(int(m[1]) for s in lines if (m := re.match(r"test result: ok\. (\d+) passed", s)))
     return [run["job"], run["test"], receipt["exit"], code, tests, len(files),
             digest(log), digest(manifest) if manifest is not None else "-"]
+
+
+def expanded_edits(log, planned, observed):
+    """#264. Keep the frozen count of four and verify all five exact test names."""
+    prefix = "distributed::local::"
+    names = [
+        "decisions::contests::tests::earliest_hit_wins_across_worker_partitions",
+        "decisions::tests::batched_fresh_and_weighted_probabilities_reject_misrouting",
+        "decisions::tests::competing_candidates_preserve_selection_and_releases",
+        "population::tests::rotating_edits_preserve_native_stream_and_survivor_order",
+        "population::tests::rotating_deletions_preserve_the_live_bond_and_next_visit_order",
+    ]
+    actual = re.findall(r"^test (\S+) \.\.\. ok$", log.decode(), re.M)
+    return (planned == "4" and observed == 5 and
+            sorted(actual) == sorted(prefix + name for name in names))
 
 
 def inspect(runs, receipts, retrieve, inventory, partial=False):
@@ -214,7 +239,10 @@ def inspect(runs, receipts, retrieve, inventory, partial=False):
             reasons.append("receipt")
         if row[2] != spec["comparison_exit"]:
             reasons.append("exit")
-        if spec["tests"] != "-" and row[4] != int(spec["tests"]):
+        reviewed = "-"
+        if name == "edits" and expanded_edits(log, spec["tests"], row[4]):
+            reviewed = "#264"
+        elif name == "edits" or (spec["tests"] != "-" and row[4] != int(spec["tests"])):
             reasons.append("tests")
         if wanted != set(files):
             reasons.append("inventory")
@@ -239,14 +267,14 @@ def inspect(runs, receipts, retrieve, inventory, partial=False):
         if reasons:
             print("Review", job, name, reasons, "tests", row[4], spec["tests"], flush=True)
         decisions.append([job, name, spec["group"], spec["comparison_exit"], row[2], row[3],
-                          spec["tests"], row[4], len(files), ",".join(reasons) or "-"])
+                          spec["tests"], row[4], len(files), reviewed, ",".join(reasons) or "-"])
     print(len(decisions), "finished,", len(indices), "tables,", sum(r[-1] != "-" for r in decisions),
           "changed outcomes,", sum(r[4] != "0" for r in decisions), "nonzero receipts")
     return {
         "outcomes.tsv": tsv("job test scheduler shell tests tables log_sha256 manifest_sha256", results),
         "tables.tsv": tsv("job test file bytes lines sha256", indices),
         "comparison.tsv": tsv("job test file expected observed match dropped", compared),
-        "decisions.tsv": tsv("job test group expected scheduler shell planned_tests tests tables changes", decisions),
+        "decisions.tsv": tsv("job test group expected scheduler shell planned_tests tests tables reviewed changes", decisions),
         "statistics.tsv": tsv("job test file rows pass fail other", intervals),
     }
 

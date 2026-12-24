@@ -4,3 +4,11 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 331962	domain_coupled_pop1	F	maggard	1	00:25:00	00:01:40	4	Thu Dec 24 16:10:57 2026	Thu Dec 24 16:12:42 2026
 331979	domain_coupled_pop3	F	kevlishvili	1	00:25:00	00:04:19	4	Thu Dec 24 16:11:43 2026	Thu Dec 24 16:16:07 2026
 332050	domain_coupled_resume1	F	maggard	1	00:25:00	00:03:56	4	Thu Dec 24 16:12:32 2026	Thu Dec 24 16:16:33 2026
+331968	dynamic_observations	F	zeke	-29	00:15:00	00:15:03	2	Thu Dec 24 16:11:34 2026	Thu Dec 24 16:26:41 2026
+331990	dynamic_observations_coupled	F	zeke	-29	00:15:00	00:15:24	2	Thu Dec 24 16:11:50 2026	Thu Dec 24 16:27:17 2026
+332218	site_switch_conditional_edits	F	zeke	-29	00:10:00	00:10:57	2	Thu Dec 24 16:14:33 2026	Thu Dec 24 16:25:34 2026
+331120	domain_scale	F	maggard	-29	00:30:00	00:00:00	8	Thu Dec 24 15:58:10 2026	Thu Dec 24 16:28:49 2026
+332139	mixed_observations_exchange	F	zeke	-29	00:15:00	00:15:21	2	Thu Dec 24 16:13:35 2026	Thu Dec 24 16:29:01 2026
+332234	legacy_xyz_mixed	F	zeke	-29	00:15:00	00:15:36	2	Thu Dec 24 16:14:44 2026	Thu Dec 24 16:30:25 2026
+333622	point_workers_rigid_transfer	F	craven	1	00:30:00	00:02:13	4	Thu Dec 24 16:33:54 2026	Thu Dec 24 16:36:10 2026
+333644	point_workers_rigid_transit	F	craven	1	00:30:00	00:01:58	4	Thu Dec 24 16:34:10 2026	Thu Dec 24 16:36:10 2026
