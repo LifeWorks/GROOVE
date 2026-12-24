@@ -880,13 +880,24 @@ impl Model {
                     .all(|r| enabled(&r.rules)))
     }
 
-    // Serial pair records precede population channels. Keep the relative
-    // order within both lists across additions from independent files.
+    // Add files and rate files start a new set of line numbers. Give the
+    // existing action one position in the combined declaration list, even
+    // when an added partner also refers to it. Historical uncoupled edits
+    // keep their pair-first layout.
     fn updated_pairs(
         rows: &[Reaction],
         templates: &[Template],
         dt: f64,
     ) -> Result<crate::reaction::PairRules> {
+        if rows
+            .iter()
+            .any(|r| r.fields.contains_key("coupledrxnlabel"))
+        {
+            let (pairs, changes) = Self::ordered_rows(rows)
+                .into_iter()
+                .partition(Reaction::is_pair);
+            return crate::reaction::PairRules::compile(pairs, changes, templates, dt);
+        }
         let (mut pairs, mut other): (Vec<_>, Vec<_>) =
             rows.iter().cloned().partition(Reaction::is_pair);
         if !other.is_empty() {
@@ -901,10 +912,10 @@ impl Model {
         self.rules.pair.as_ref().is_some_and(|pair| {
             // A reversible contact switch compiles to one or two channels.
             // These rules can be edited on the native continuation path.
-            (pair.contact_switches()
+            pair.contact_switches()
+                || pair.entries.iter().any(|r| r.coupling.is_some())
                 || (self.supports_serial_pairs()
-                    && (rows.len() == pair.entries.len() || pair.population.active())))
-                && pair.entries.iter().all(|r| r.coupling.is_none())
+                    && (rows.len() == pair.entries.len() || pair.population.active()))
         })
     }
 
@@ -1093,29 +1104,14 @@ impl Model {
         extra: Document,
         raw: &str,
     ) -> Result<Self> {
-        // Existing release links can be rebuilt from their original
-        // declarations. Point additions still require uncoupled pairs.
-        let coupled = self
-            .rules
-            .pair
-            .as_ref()
-            .is_some_and(|pair| pair.entries.iter().any(|r| r.coupling.is_some()));
-        if !coupled && !self.editable_points(rows) {
+        if !self.editable_points(rows) {
             return Err("rate updates require supported point pairs".into());
         }
         let previous_rows = rows.to_vec();
-        let population = self.rules.pair.as_ref().unwrap().population.active();
-        Self::replace_rates(rows, extra.reactions, coupled || population)?;
-        let next = if coupled {
-            // Keep interleaved release actions in declaration order for
-            // observable initialization and the serial reaction IDs.
-            let (pairs, changes) = Self::ordered_rows(rows)
-                .into_iter()
-                .partition(Reaction::is_pair);
-            crate::reaction::PairRules::compile(pairs, changes, &self.templates, self.dt)?
-        } else {
-            Self::updated_pairs(rows, &self.templates, self.dt)?
-        };
+        let pair = self.rules.pair.as_ref().unwrap();
+        let independent = pair.population.active() || !pair.free_changes.is_empty();
+        Self::replace_rates(rows, extra.reactions, independent)?;
+        let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
             rows: previous_rows,
@@ -1141,6 +1137,8 @@ impl Model {
     /// creation and removal, including creation from a bound parent.
     /// A release-coupled point or rigid pair accepts `kcat` on the pair
     /// and a separate `rate` on the existing free transition.
+    /// Added point partners may refer to a parent's action by label.
+    /// The new binding supplies its own ordinary and catalytic rates.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
     pub fn load_with_additions(
@@ -1198,7 +1196,7 @@ impl Model {
         raw: &str,
     ) -> Result<Self> {
         if !base.editable_points(rows) || extra.reactions.iter().any(|row| !row.is_pair()) {
-            return Err("point additions require uncoupled point pairs and pair reactions".into());
+            return Err("point additions require supported point pairs and pair reactions".into());
         }
         let parent = base.rules.pair.as_ref().unwrap();
         let has_plane = base.templates.iter().any(|t| t.planar);

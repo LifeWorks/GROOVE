@@ -1,5 +1,7 @@
 //! Native v4 to v13 rate changes compared against C++ restart suffixes.
 mod common;
+#[path = "rate_restart/partners.rs"]
+mod partners;
 use common::Temp;
 use nerdss_rs::{Document, Model, Simulation};
 use std::{fs, path::Path};
