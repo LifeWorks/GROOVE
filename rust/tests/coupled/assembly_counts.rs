@@ -51,6 +51,108 @@ fn values(path: &Path) -> Vec<Vec<u64>> {
         .collect()
 }
 
+fn competing_release(tmp: &Temp, catalytic_b: bool) -> String {
+    let mol = tmp.0.join("A.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = a1~U~P\nstate = a2~U~P\n",
+    )
+    .unwrap();
+    let text = include_str!("../fixtures/trimers/shared-cycle.inp")
+        .replace("A : 1", "A : 1(a1~U,a2~U)")
+        .replace("A(a1)", "A(a1~U)")
+        .replace("A(a1!1)", "A(a1~U!1)");
+    let (first, second) = text.split_once("    A(a1~U) + B").unwrap();
+    let release = |block: &str, catalytic: bool| {
+        let rates = if catalytic {
+            "offRatekb = 0\n    kcat = 1e9"
+        } else {
+            "offRatekb = 1e9\n    kcat = 0"
+        };
+        block.replace(
+            "offRatekb = 1e9",
+            &format!("{rates}\n    coupledRxnLabel = activate"),
+        )
+    };
+    format!(
+        "{}    A(a1~U) -> A(a1~P)\n    rate = 0\n    rxnLabel = activate\n    observeLabel = changed\n    A(a1~U) + B{}",
+        release(first, !catalytic_b),
+        release(second, catalytic_b)
+    )
+}
+
+#[test]
+fn shared_catalytic_switch_uses_the_bound_partner_rate_and_side() {
+    use nerdss_rs::Endpoint;
+    for catalytic_b in [false, true] {
+        for (partner_b, coords, partner) in [
+            (true, "intrinsic-cycle", Endpoint::new(1, 1)),
+            (false, "shared-both", Endpoint::new(2, 0)),
+        ] {
+            let tmp = Temp::case("hetTrimer");
+            fs::write(tmp.input(), competing_release(&tmp, catalytic_b)).unwrap();
+            let model = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let mut direct = Simulation::with_coordinates(
+                &model,
+                123,
+                format!("tests/fixtures/trimers/{coords}.txt"),
+            )
+            .unwrap();
+            let cut = tmp.0.join("cut");
+            direct.run_to_with_cpp(1, &cut).unwrap();
+            assert_eq!(
+                direct.links().collect::<Vec<_>>(),
+                [(Endpoint::new(0, 0), partner)]
+            );
+            let native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+            let serial = Simulation::import_cpp_with_rng(
+                &model,
+                cut.join("restart.dat"),
+                cut.join("rng_state"),
+            )
+            .unwrap();
+            let changed = u64::from(catalytic_b == partner_b);
+            for (name, mut sim) in [("direct", direct), ("native", native), ("serial", serial)] {
+                let out = tmp.0.join(name);
+                sim.run_to_with_cpp(2, &out).unwrap();
+                assert_eq!(sim.links().count(), 0);
+                assert_eq!(values(&out).last(), Some(&vec![changed]));
+                let numbers = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+                let row: Vec<_> = numbers
+                    .lines()
+                    .last()
+                    .unwrap()
+                    .split(',')
+                    .skip(1)
+                    .map(|s| s.parse::<u64>().unwrap())
+                    .collect();
+                assert_eq!(row, [1 - changed, changed, 1, 0, 1, 1, 1, 1, 0, 0]);
+            }
+        }
+    }
+}
+
+#[test]
+fn each_release_must_refer_to_a_unique_compatible_declaration() {
+    let tmp = Temp::case("hetTrimer");
+    let text = competing_release(&tmp, true);
+    for bad in [
+        text.replacen("coupledRxnLabel = activate", "coupledRxnLabel = missing", 1),
+        text.replace("A(a1~U) + B", "A(a1~P) + B")
+            .replace("A(a1~U!1).B", "A(a1~P!1).B"),
+        text.replace(
+            "end reactions",
+            "A(a2~U) -> A(a2~P)\n rate = 1\n rxnLabel = activate\nend reactions",
+        ),
+    ] {
+        fs::write(tmp.input(), bad).unwrap();
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}
+
 #[test]
 fn free_and_release_switch_counts_survive_each_restart() {
     for (paired, rate) in [(true, "0"), (false, "1e10"), (true, "1e6")] {

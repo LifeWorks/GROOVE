@@ -1346,7 +1346,7 @@ impl Assembly {
         dt: f64,
         separation: f64,
         max_move: f64,
-        mut labels: std::collections::BTreeMap<String, Reaction>,
+        labels: std::collections::BTreeMap<String, Reaction>,
         compartment: bool,
     ) -> Result<Self> {
         let transfer_only = compartment && rows.is_empty();
@@ -1380,16 +1380,20 @@ impl Assembly {
         }
         let mut products: Vec<Product> = vec![];
         let (mut radius, mut loop_cutoff) = (0f64, 0f64);
+        // Several products may release the same stateful site. Compile the
+        // free change once, but resolve each endpoint and kcat separately.
+        let mut referenced = std::collections::BTreeSet::new();
         for mut row in rows {
             let line = row.line;
             let coupling = if let Some(label) = row.fields.remove("coupledrxnlabel") {
-                let change = labels
-                    .remove(&label)
-                    .ok_or_else(|| format!("unknown or reused state change label {label}"))?;
+                let (name, change) = labels.get_key_value(&label).ok_or_else(|| {
+                    format!("reaction line {line}: unknown state change label {label}")
+                })?;
+                referenced.insert(name);
                 let mut fields = Fields::new();
                 fields.insert("coupledrxnlabel".into(), label);
                 fields.insert("kcat".into(), take(&mut row.fields, "kcat")?);
-                Some((change, fields))
+                Some((change.clone(), fields))
             } else {
                 None
             };
@@ -1440,7 +1444,7 @@ impl Assembly {
                 products.push(product);
             }
         }
-        if !labels.is_empty() {
+        if referenced.len() != labels.len() {
             return Err("unreferenced assembly state change label".into());
         }
         Ok(Self {
