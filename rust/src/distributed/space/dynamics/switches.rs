@@ -242,6 +242,12 @@ impl<'a> Switches<'a> {
             .edits
             .iter()
             .filter_map(|(&id, change)| {
+                // A contact proposes its product *after* the scan. If
+                // canceled, both endpoints still use the reactant kernel.
+                // Keep its survival for the contact pass below (#278).
+                if self.contacts.contains_key(&id) {
+                    return None;
+                }
                 let site = domain.sites.get(&id)?;
                 (site.free && site.state != change.target).then_some(id)
             })
