@@ -90,7 +90,7 @@ case "${SUITE:-sites}" in
     transfer) driver=fiber_transfer; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/fiber_transfer.py rust/reports/9bz/check.py);;
     independent) driver=fiber_many; export MIXED=independent; inputs=(rust/tests/fixtures/fiber rust/pbs/fiber_many.py);;
     body_add|wide_add) driver=body_add; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/body_add.py);;
-    state_competition|shared_release|shared_points|partner_add|sphere_add|wide_sphere_add|conditional_join|join_history|rigid_rates|conditional_edits|rigid_sequence|surface_sequence|surface_exchange|surface_rates|surface_contacts|surface_prefix|surface_cluster|surface_cycles|surface_timeline|surface_capacity)
+    state_competition|shared_release|shared_points|independent_return|partner_add|sphere_add|wide_sphere_add|conditional_join|join_history|rigid_rates|conditional_edits|rigid_sequence|surface_sequence|surface_exchange|surface_rates|surface_contacts|surface_prefix|surface_cluster|surface_cycles|surface_timeline|surface_capacity)
         sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
         grep -qx 'exit=0' "$sphere/job.log"
         cp "$sphere/nerdss" "$run/sphere"
@@ -105,12 +105,12 @@ case "${SUITE:-sites}" in
             if [[ $SUITE == surface_timeline || $SUITE == surface_capacity ]]; then inputs+=(rust/pbs/surface_cycles.py "rust/pbs/$driver.py"); fi
             if [[ $SUITE == surface_cluster ]]; then inputs+=(rust/pbs/surface_contacts.py); fi
             if [[ $SUITE == surface_contacts || $SUITE == surface_prefix || $SUITE == surface_cluster || $SUITE == surface_cycles ]]; then inputs+=("rust/pbs/$driver.py"); fi
-        elif [[ $SUITE == shared_points || $SUITE == partner_add ]]; then
+        elif [[ $SUITE == shared_points || $SUITE == independent_return || $SUITE == partner_add ]]; then
             driver=$SUITE
             inputs=(rust/tests/fixtures/coupled/convert.{inp,txt}
                     sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol rust/pbs/shared_points.py
                     rust/reports/9hu/terminal.tsv)
-            if [[ $driver == partner_add ]]; then inputs+=(rust/pbs/partner_add.py); fi
+            if [[ $driver == partner_add || $driver == independent_return ]]; then inputs+=("rust/pbs/$driver.py"); fi
         elif [[ $SUITE == shared_release ]]; then
             driver=shared_release
             inputs=(rust/tests/fixtures/trimers/{shared-cycle.inp,shared-both.txt,intrinsic-cycle.txt}
