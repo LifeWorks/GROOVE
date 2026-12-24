@@ -28,12 +28,16 @@ def build(folder, shape, mode, order, contact):
                     + "\nend reactions\n")
 
 
-def counters(folder, rows, cut):
+def counters(folder, header, rows, cut):
+    products = ["E(kin!1).S(ser~U!1)", "S(ser~U!1).F(kin!1)"]
+    assert set(header[-2:]) == set(products)
+    a, b = [header.index(name) for name in products]
     trace = ""
     expected = [["Time (s)", "bound", "changed", "returned"]]
     changed, restored = 0, 1
     for i, row in enumerate(rows):
-        u, p, e, f, es, sf = map(int, row[1:])
+        u, p, e, f = map(int, row[1:5])
+        es, sf = int(row[a]), int(row[b])
         assert u+p+es+sf == e+es == f+sf == 1
         if i:
             changed += p == 1 and trace[-1] != "P"
@@ -76,7 +80,7 @@ def run(shape, mode, order, contact, seed):
               (folder / f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996] for i in range(1, 11))
     cut = 1 if seed in (1, 123) else 3
     checks = exchange(folder, seed, ["-c", "coords"], options, reference, cut)
-    trace, flags = counters(folder, values, cut)
+    trace, flags = counters(folder, header, values, cut)
     return [cut, trace, int(labels == header), int(counts == values), int(xyz == positions),
             int(rng), *checks, flags]
 
