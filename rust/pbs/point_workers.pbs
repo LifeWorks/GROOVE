@@ -58,6 +58,12 @@ else
             rust/tests/fixtures/coupled/convert.{inp,txt} \
             sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol |tar -xf - -C "$run/source"
     fi
+    if [[ $POINT_SET == added_box || $POINT_SET == added_sphere ]]; then
+        script=added_workers
+        git archive "$driver" rust/pbs/{added_workers,partner_add,shared_points,site_switch}.py \
+            rust/tests/fixtures/coupled/convert.{inp,txt} \
+            sample_inputs/VALIDATE_SUITE/michaelis_menten/{E,S}.mol |tar -xf - -C "$run/source"
+    fi
     git archive "$driver" rust/tests/fixtures/{pair,rate_restart,turnover} \
         sample_inputs/VALIDATE_SUITE/clock_model/{A,R,RNA}.mol \
         rust/pbs/{point_inputs.py,point_workers.pbs,point_workers.py} |tar -xf - -C "$run/source"
