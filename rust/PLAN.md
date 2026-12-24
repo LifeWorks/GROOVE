@@ -84,9 +84,9 @@ checks 384 distributed segments with free and catalytic changes.
 [9id](reports/9id/README.md) and [9ie](reports/9ie/README.md) cover
 the first visit after compaction and 72 serial exchanges. Keep the
 stale header result separate. [9if](reports/9if/README.md) extends P11
-scaling to 36 two-node reversible reaction launches. Pin the next full
-regression independently of 9gc, with exact controls and the reactive
-scaling test at the same revision.
+scaling to 36 two-node reversible reaction launches. The [maintenance
+follow-up](reports/9ig/protocol.md) pins 297 comparisons to `5f7fe9a`,
+with exact controls and reactive scaling at the same revision.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
