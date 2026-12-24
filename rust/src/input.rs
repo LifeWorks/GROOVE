@@ -913,6 +913,7 @@ impl Model {
             // A reversible contact switch compiles to one or two channels.
             // These rules can be edited on the native continuation path.
             pair.contact_switches()
+                || !pair.free_changes.is_empty()
                 || pair.entries.iter().any(|r| r.coupling.is_some())
                 || (self.supports_serial_pairs()
                     && (rows.len() == pair.entries.len() || pair.population.active()))

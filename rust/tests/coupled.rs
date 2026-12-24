@@ -402,13 +402,78 @@ fn invalid_coupling_is_rejected_before_simulation() {
         ("onRate3Dka = 100000000.0", "onRate3DMacro = 1"),
         (
             "end reactions",
-            "S(ser~P) -> S(ser~U)\nrate = 1\nend reactions",
+            "S(ser~U) -> S(ser~P)\nrate = 1\nend reactions",
         ),
     ] {
         let tmp = case("convert");
         tmp.replace("short.inp", old, new);
         assert!(Model::load(tmp.input()).is_err(), "{new}");
     }
+}
+
+#[test]
+fn independent_point_return_changes_once_per_step_and_survives_both_formats() {
+    for (label, coupled) in [("", true), ("rxnLabel = back", true), ("", false)] {
+        let tmp = case("convert");
+        let mut input=fs::read_to_string(tmp.input()).unwrap()
+            .replace("rate = 0.0", "observeLabel = activated\n    rate = 1e10")
+            .replace("end reactions",&format!(
+                "S(ser~P) -> S(ser~U)\nrate = 1e10\n{label}\nobserveLabel = returned\nend reactions"));
+        if !coupled {
+            input = input
+                .lines()
+                .filter(|s| {
+                    !s.contains("kcat") && !s.contains("coupledRxnLabel") && !s.contains("rxnLabel")
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+                .replace("offRatekb = 0", "offRatekb = 1000");
+        }
+        fs::write(tmp.input(), input).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = start(&model, "convert");
+        for t in 1..=3 {
+            sim.step().unwrap();
+            assert_eq!(sim.particle_states().next().unwrap().1, &[t % 2]);
+            assert_eq!(sim.links().count(), 0);
+        }
+        let mid = tmp.0.join("cut");
+        sim.run_to_with_cpp(5, &mid).unwrap();
+        let mut native = Simulation::restore(&model, mid.join("restart.rsdat")).unwrap();
+        let mut imported =
+            Simulation::import_cpp_with_rng(&model, mid.join("restart.dat"), mid.join("rng_state"))
+                .unwrap();
+        for (tag, run) in [
+            ("full", &mut sim),
+            ("native", &mut native),
+            ("import", &mut imported),
+        ] {
+            run.run_to_with_cpp(10, mid.join(tag)).unwrap();
+            let text = fs::read_to_string(mid.join(tag).join("observables_time.dat")).unwrap();
+            assert!(text.lines().last().unwrap().ends_with(",5,6"), "{text}");
+        }
+        assert_eq!(sim.snapshot(), native.snapshot());
+        assert_eq!(sim.snapshot(), imported.snapshot());
+    }
+}
+
+#[test]
+fn bound_point_is_not_eligible_for_an_uncoupled_change() {
+    let tmp = case("convert");
+    tmp.replace(
+        "short.inp",
+        "end reactions",
+        "S(ser~P) -> S(ser~U)\nrate = 1e10\nend reactions",
+    );
+    let model = Model::load(tmp.input()).unwrap();
+    let mut sim = start(&model, "convert");
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 1);
+    sim.step().unwrap();
+    assert_eq!(sim.links().count(), 0);
+    assert_eq!(sim.particle_states().next().unwrap().1, &[1]);
+    sim.step().unwrap();
+    assert_eq!(sim.particle_states().next().unwrap().1, &[0]);
 }
 
 #[test]

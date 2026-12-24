@@ -102,11 +102,7 @@ impl<'a> Switches<'a> {
             if !site.free || self.frozen(id) {
                 continue;
             }
-            if let Some(&i) = rules.0.free_changes.get(&site.key()) {
-                let change = rules.0.entries[i]
-                    .coupling
-                    .as_ref()
-                    .ok_or("missing free state rule")?;
+            if let Some(change) = rules.0.free_changes.get(&site.key()) {
                 if Stream::new(seed, step, id, 0, 3).uniform() < change.free_probability {
                     self.edits.insert(id, Switch::new(change)?);
                 }

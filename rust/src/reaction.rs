@@ -379,7 +379,7 @@ pub(crate) enum ReleaseAction {
     Remove,
 }
 
-/// A labeled event sampled on dissociation.
+/// A free point change or a labeled event sampled on dissociation.
 #[derive(Debug)]
 pub(crate) struct Coupling {
     pub label: String,
@@ -407,6 +407,26 @@ impl Coupling {
         if row.fields.remove("rxnlabel").as_ref() != Some(&label) {
             return Err(format!("no matching state change for {label}"));
         }
+        let mut change = Self::declaration(row, label, templates, dt)?;
+        if !reactants.contains(&change.source) || reactants[0] == reactants[1] {
+            return Err("coupled transition must select a distinct reactant".into());
+        }
+        let rate = nonnegative(&fields.remove("kcat").ok_or("missing kcat")?)?;
+        *release += rate;
+        if !release.is_finite() || *release <= 0. {
+            return Err("invalid total release rate".into());
+        }
+        change.chance = rate / *release;
+        Ok(change)
+    }
+
+    fn declaration(
+        mut row: Reaction,
+        label: String,
+        templates: &[Template],
+        dt: f64,
+    ) -> Result<Self> {
+        let observable = take_observable(&mut row.fields, "point state")?;
         let independent = nonnegative(&row.fields.remove("rate").ok_or("missing rate")?)?;
         remaining(&row.fields)?;
         let (from, to) = row
@@ -414,9 +434,6 @@ impl Coupling {
             .split_once("->")
             .ok_or("missing coupled reaction")?;
         let source = Pattern::parse(from, templates)?;
-        if !reactants.contains(&source) || reactants[0] == reactants[1] {
-            return Err("coupled transition must select a distinct reactant".into());
-        }
         let action = if to.eq_ignore_ascii_case("NULL") {
             ReleaseAction::Remove
         } else {
@@ -430,19 +447,14 @@ impl Coupling {
             }
             ReleaseAction::Change(product.state.ok_or("missing coupled product state")?)
         };
-        let rate = nonnegative(&fields.remove("kcat").ok_or("missing kcat")?)?;
-        *release += rate;
-        if !release.is_finite() || *release <= 0. {
-            return Err("invalid total release rate".into());
-        }
         Ok(Self {
             line: row.line,
             label,
-            observable: None,
+            observable,
             free_rate: independent,
             source,
             action,
-            chance: rate / *release,
+            chance: 0.,
             free_probability: probability(independent, dt),
         })
     }
@@ -587,7 +599,7 @@ pub(crate) struct PairRules {
     pub entries: Vec<PairRule>,
     by_state: std::collections::BTreeMap<PairKey, usize>,
     // One site per point. Resolve a free change by (type, initial state).
-    pub free_changes: std::collections::BTreeMap<(usize, usize), usize>,
+    pub free_changes: std::collections::BTreeMap<(usize, usize), Coupling>,
     pub max_radius: f64,
     pub cutoff: f64,
     // The serial neighbor grid also averages immobile axes. It may
@@ -658,6 +670,7 @@ impl PairRules {
         // One cumulative counter in v4 represents a single encounter class.
         let mixed = planar && templates.iter().any(|t| !t.planar);
         let mut labels = std::collections::BTreeMap::new();
+        let mut free_changes = std::collections::BTreeMap::new();
         let mut population = PopulationRules::default();
         for mut row in others {
             // A parent creation is not a release action.
@@ -676,8 +689,25 @@ impl PairRules {
                 population
                     .add(&row, templates, dt, observable)
                     .map_err(|e| format!("reaction line {}: {e}", row.line))?;
-            } else if label.is_none() {
-                return Err("unexpected independent reaction in a point model".into());
+            } else {
+                // A declared free change exists even when no binding
+                // references it. Resolve product-specific release rates
+                // later, without duplicating the per-particle visit.
+                let mut free = row.clone();
+                let name = free
+                    .fields
+                    .remove("rxnlabel")
+                    .unwrap_or_else(|| "nonspecified".into());
+                let line = row.line;
+                let change = Coupling::declaration(free, name, templates, dt)
+                    .map_err(|e| format!("reaction line {line}: {e}"))?;
+                let key = (
+                    change.source.kind,
+                    change.source.state.ok_or("missing source state")?,
+                );
+                if free_changes.insert(key, change).is_some() {
+                    return Err(format!("reaction line {line}: ambiguous free state change"));
+                }
             }
             if let Some(label) = label {
                 labels.insert(label, row);
@@ -687,7 +717,7 @@ impl PairRules {
             population,
             entries: Vec::new(),
             by_state: Default::default(),
-            free_changes: Default::default(),
+            free_changes,
             max_radius: 0.,
             cutoff: 0.,
             serial_width: 0.,
@@ -728,18 +758,6 @@ impl PairRules {
                         .iter()
                         .find(|r| r.line == change.line)
                         .and_then(|r| r.observable.clone());
-                } else {
-                    let src = change.source;
-                    let key = (src.kind, src.state.ok_or("missing source state")?);
-                    // One draw and one observation per free declaration, even
-                    // when several products can trigger it on release.
-                    let index = *rules.free_changes.entry(key).or_insert(rules.entries.len());
-                    if index != rules.entries.len()
-                        && rules.entries[index].coupling.as_ref().map(|c| c.line)
-                            != Some(change.line)
-                    {
-                        return Err(format!("reaction line {line}: ambiguous free state change"));
-                    }
                 }
             }
             let key = canonical(rule.reactants.map(|p| (p.kind, p.state.unwrap_or(0))));
@@ -761,7 +779,9 @@ impl PairRules {
             rules.serial_width = rules.serial_width.max(width);
             rules.entries.push(rule);
         }
-        if referenced.len() != labels.len() {
+        if labels.iter().any(|(label, row)| {
+            !referenced.contains(label) && row.expression.to_ascii_lowercase().ends_with("->null")
+        }) {
             return Err("unreferenced reaction label".into());
         }
         for rule in &rules.population.births {
@@ -779,9 +799,7 @@ impl PairRules {
     }
 
     fn free_actions(&self) -> impl Iterator<Item = &Coupling> {
-        self.free_changes
-            .values()
-            .filter_map(|&i| self.entries[i].coupling.as_ref())
+        self.free_changes.values()
     }
 
     pub(crate) fn serial_changes(&self) -> Vec<&Coupling> {
@@ -966,13 +984,14 @@ impl PairRule {
         };
         let coupling = match change {
             Some(_) if macro_rates => return Err("coupling requires intrinsic rates".into()),
-            Some(mut row) => {
-                let observable = take_observable(&mut row.fields, "coupled state")?;
-                let mut action =
-                    Coupling::compile(row, &mut fields, templates, reactants, &mut release, dt)?;
-                action.observable = observable;
-                Some(action)
-            }
+            Some(row) => Some(Coupling::compile(
+                row,
+                &mut fields,
+                templates,
+                reactants,
+                &mut release,
+                dt,
+            )?),
             None => None,
         };
         let off = probability(release, dt);

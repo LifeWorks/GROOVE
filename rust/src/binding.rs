@@ -597,11 +597,7 @@ impl Simulation<'_> {
                     continue;
                 }
                 let p = &mut trial.particles[i];
-                if let Some(&index) = rules.free_changes.get(&(p.kind, p.states[0])) {
-                    let change = rules.entries[index]
-                        .coupling
-                        .as_ref()
-                        .expect("compiled free change");
+                if let Some(change) = rules.free_changes.get(&(p.kind, p.states[0])) {
                     if trial.rng.uniform() < change.free_probability {
                         let ReleaseAction::Change(target) = change.action else {
                             return Err("expected a free state change".into());
