@@ -20,7 +20,7 @@ fn work_header(m: &Model, step: u64, domain: Partition, rank: usize, n: usize) -
     out
 }
 
-fn read_member(m: &Model, rows: &mut &[u8]) -> Result<Particle> {
+pub(super) fn read_member(m: &Model, rows: &mut &[u8]) -> Result<Particle> {
     let mut fields = *rows;
     let id = ParticleId(take(&mut fields)?);
     let kind = usize::try_from(take(&mut fields)?).map_err(|_| "invalid work type")?;

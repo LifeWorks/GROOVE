@@ -1,0 +1,126 @@
+use super::{common::Temp, make_teams};
+use nerdss_rs::{
+    distributed::{space::Assemblies, Exchange},
+    Model, Simulation,
+};
+
+#[derive(Default, Debug, PartialEq)]
+struct Frame {
+    records: Vec<(u64, Vec<u8>)>,
+    ids: Vec<u64>,
+    bonds: usize,
+    formed: u64,
+    broken: u64,
+}
+
+fn frames(
+    model: &Model,
+    source: &Simulation<'_>,
+    shape: [usize; 3],
+    seed: u32,
+) -> (Vec<Frame>, u64) {
+    let first = source.iteration();
+    let n = shape.iter().product();
+    let ranks = std::thread::scope(|scope| {
+        let handles: Vec<_> = make_teams(n)
+            .into_iter()
+            .map(|mut team| {
+                scope.spawn(move || {
+                    let initial = (team.rank() == 0).then_some(source);
+                    let mut state =
+                        Assemblies::from_simulation(model, shape, &mut team, seed, initial)
+                            .unwrap();
+                    let mut steps = vec![];
+                    let mut cross = 0;
+                    for i in first..=model.last_iteration() {
+                        let events = if i == first {
+                            Default::default()
+                        } else {
+                            state.step(&mut team).unwrap()
+                        };
+                        assert_eq!(state.iteration(), i);
+                        cross += events.cross;
+                        steps.push(Frame {
+                            records: state.records().collect(),
+                            ids: state.centers().map(|(id, _)| id.0).collect(),
+                            bonds: state.bonds().count(),
+                            formed: events.associations,
+                            broken: events.releases,
+                        });
+                    }
+                    (steps, cross)
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|h| h.join().unwrap())
+            .collect::<Vec<_>>()
+    });
+    let mut frames: Vec<_> = (first..=model.last_iteration())
+        .map(|_| Frame::default())
+        .collect();
+    let mut cross = 0;
+    for (rank, count) in ranks {
+        cross += count;
+        for (frame, part) in frames.iter_mut().zip(rank) {
+            frame.records.extend(part.records);
+            frame.ids.extend(part.ids);
+            frame.bonds += part.bonds;
+            frame.formed += part.formed;
+            frame.broken += part.broken;
+        }
+    }
+    for frame in &mut frames {
+        frame.records.sort();
+        frame.ids.sort_unstable();
+        assert!(frame.ids.iter().copied().eq(0..source.population() as u64));
+    }
+    for w in frames.windows(2) {
+        assert_eq!(
+            w[0].bonds as u64 + w[1].formed,
+            w[1].bonds as u64 + w[1].broken
+        );
+    }
+    (frames, cross)
+}
+
+#[test]
+fn rigid_region_binding_release_and_history() {
+    for name in ["homoTrimer", "hexamer"] {
+        let tmp = Temp::case(name);
+        let base = format!("tests/fixtures/sites/{name}-cycle");
+        std::fs::copy(format!("{base}.inp"), tmp.input()).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let initial = Simulation::with_coordinates(&model, 123, format!("{base}.txt")).unwrap();
+        let mut totals = [0; 3];
+        for seed in [1, 3, 15, 123] {
+            let (one, _) = frames(&model, &initial, [1, 1, 1], seed);
+            let (four, cross) = frames(&model, &initial, [2, 2, 1], seed);
+            assert_eq!(one, four, "{name} seed {seed}");
+            totals[0] += one.iter().map(|r| r.formed).sum::<u64>();
+            totals[1] += one.iter().map(|r| r.broken).sum::<u64>();
+            totals[2] += cross;
+        }
+        assert!(totals.iter().all(|&n| n > 0), "{name} {totals:?}");
+        let mut bound = initial.clone();
+        bound.step().unwrap();
+        assert_eq!(bound.links().count(), 1);
+        let (single, _) = frames(&model, &bound, [1, 1, 1], 3);
+        let (two, _) = frames(&model, &bound, [2, 1, 1], 3);
+        assert_eq!(single, two);
+        assert!(single.iter().any(|r| r.broken > 0));
+    }
+}
+
+#[test]
+fn rigid_disjoint_groups_keep_nonconsecutive_site_ids() {
+    let tmp = Temp::case("homoTrimer");
+    let original = std::fs::read_to_string("tests/fixtures/sites/homoTrimer-cycle.inp").unwrap();
+    std::fs::write(tmp.input(), original.replace("A : 2", "A : 12")).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let initial = Simulation::new(&model, 11).unwrap();
+    let (one, _) = frames(&model, &initial, [1, 1, 1], 123);
+    assert!(one[0].records.len() > 1);
+    assert_eq!(one, frames(&model, &initial, [2, 2, 2], 123).0);
+}

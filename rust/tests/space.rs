@@ -1,3 +1,5 @@
+#[path = "common/assembly_domains.rs"]
+mod assembly_domains;
 mod common;
 #[path = "common/space_contract.rs"]
 mod space_contract;
@@ -17,7 +19,7 @@ impl Exchange for Team {
         self.send.len()
     }
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
-        assert!(local.starts_with(b"NRSA\x01") || matches!(local.len(), 0 | 1 | 8 | 12288));
+        assert!(local.starts_with(b"NRSA\x01") || matches!(local.len(), 0 | 1 | 8 | 32 | 12288));
         self.route(vec![local.to_vec(); self.size()])
     }
     fn route(&mut self, data: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {

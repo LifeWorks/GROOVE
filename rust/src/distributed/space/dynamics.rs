@@ -57,6 +57,10 @@ impl Stream {
 
 type SiteKey = (usize, usize);
 
+pub(super) fn assembly_seed(seed: u32, step: u64, id: u64) -> u32 {
+    Stream::new(seed, step, id, 0, 0x7269676964).word() as u32
+}
+
 impl Group {
     fn key(&self, index: usize) -> SiteKey {
         (self.members[index].kind, self.state(index))
