@@ -41,4 +41,6 @@ Check the ledger from the repository root with
 `python3 -B rust/reports/9ig/review.py --ledger`.
 Run [round_replay.pbs](../../pbs/round_replay.pbs) to reassemble
 the evidence from Git on a compute node. No original producer folder
-is required for this replay.
+is required for this replay. [335403](reviews/335403.log.txt) repeated
+the complete comparisons, interrupted archive and reactive summaries
+from `878b9b6` using only committed files.

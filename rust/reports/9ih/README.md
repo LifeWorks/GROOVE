@@ -58,3 +58,8 @@ The counts for size 1 to 2 and size 1 to 1 are both two. The latter
 counts the replaced slot in the serial scan and the remote spectator.
 The run rebalances, saves and resumes across four, two, one and eight
 owners. All four reports match an uninterrupted trajectory.
+
+Job 335331 on `7f63454` includes immediate resume with a transposed
+layout. All workers wait for the manifest publication result (#272).
+The [two-region test](../9il/README.md) compares 8,192 independent
+serial and spatial samples and exercises this restart on four ranks.

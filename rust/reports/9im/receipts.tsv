@@ -1,0 +1,8 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+335363	serial_ci	F	zeke	0	00:25:00	00:01:49	4	Thu Dec 24 17:06:33 2026	Thu Dec 24 17:08:24 2026
+335365	functional	F	zeke	0	00:25:00	00:03:11	4	Thu Dec 24 17:06:39 2026	Thu Dec 24 17:09:55 2026
+335377	returns	F	zeke	1	00:10:00	00:00:19	2	Thu Dec 24 17:08:00 2026	Thu Dec 24 17:08:23 2026
+335385	mapped	F	zeke	1	00:10:00	00:01:21	2	Thu Dec 24 17:09:40 2026	Thu Dec 24 17:11:05 2026
+335386	same_step	F	zeke	0	00:10:00	00:01:15	2	Thu Dec 24 17:10:04 2026	Thu Dec 24 17:11:24 2026
+335387	same_serial_ci	F	zeke	0	00:25:00	00:01:22	4	Thu Dec 24 17:10:10 2026	Thu Dec 24 17:11:36 2026
+335388	same_functional	F	craven	0	00:25:00	00:02:59	4	Thu Dec 24 17:10:15 2026	Thu Dec 24 17:13:18 2026

@@ -1,0 +1,7 @@
+shape	mode	runs	old_pass	new_pass	return	return_and_bind	visits_E	visits_F
+box	coupled	36	33	36	30	3	9	18
+box	labeled	36	36	36	18	0	9	18
+box	unlabeled	36	36	36	18	0	9	18
+sphere	coupled	36	21	36	36	15	24	9
+sphere	labeled	36	30	36	18	6	24	9
+sphere	unlabeled	36	30	36	18	6	24	9

@@ -453,9 +453,11 @@ entry in the bond log. A dimer's
 owner samples release and moves retained dimers as rigid bodies. New
 bonds and released endpoints skip motion. Overlapping free sites retry
 motion up to ten times, then revert if needed. A conflicting release
-is canceled. A free site selected for a state change skips binding and
-motion. The owner and its neighbors reproduce that decision from the
-step and particle ID on channel 3. Release-coupled changes draw from
+is canceled. A free site selected for a state change skips diffusion
+and a second state change. It can bind immediately with its new state.
+The owner and its neighbors reproduce that decision from the
+step and particle ID on channel 3. The original owner counts the change
+once even when its partner takes the dimer. Release-coupled changes draw from
 channel 4 using both IDs. Reverted changes keep their original states
 and contribute zero to cumulative observations. Each rejection round shares a one-byte convergence flag.
 
@@ -464,7 +466,7 @@ in the absolute step, first ID, second ID and channel using one SplitMix64
 output XOR each field. Channel 0 samples capture and priority, 1 samples
 release and 2 samples motion with the retry index replacing the second ID.
 Channel 3 samples independent state changes using zero for the second
-ID. A successful change consumes that point's step. A body's first ID
+ID. A body's first ID
 is its smallest member ID. Stream keys follow the IDs.
 Previous encounter distances and weights travel with the smaller ID.
 Initial ID ranges identify each original type. NRDS v2 adds

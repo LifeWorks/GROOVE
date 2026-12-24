@@ -87,12 +87,23 @@ stale header result separate. [9if](reports/9if/README.md) extends P11
 scaling to 36 two-node reversible reaction launches. The [maintenance
 follow-up](reports/9ig/protocol.md) pins 297 comparisons to `5f7fe9a`,
 with exact controls and reactive scaling at the same revision.
+The [archived results](reports/9ig/README.md) have 281 zero exits,
+16 unchanged nonzero exits and 414 matching table comparisons.
+Keep the original 185/186 decision and 15 interrupted launches.
 [9ih](reports/9ih/README.md) covers fixed bulk rigid contact regions,
 repartitioning, shard restart and one-region serial kernel comparisons.
 [9ii](reports/9ii/README.md) adds direct MPI and hybrid tests including
 competing multi-site partners, linked migration, trajectory and event
-merging and transition tables. Retain independent serial distribution
-checks, dense region performance and edits as separate acceptance tasks.
+merging and transition tables. [9ij](reports/9ij/README.md) repeats
+two-node point scaling after #263. [9ik](reports/9ik/README.md)
+records the invalid initial poses and [9il](reports/9il/README.md)
+checks independent rigid regions on 8,192 paired seeds. All 13
+registered intervals pass after separating the starts. Retain dense
+region replay, rigid performance and edits as separate acceptance tasks.
+[9im](reports/9im/README.md) covers independent reverse changes in
+point models, including immediate binding. [9in](reports/9in/queue.tsv)
+extends this to distributed owners. Check reverted switches (#276)
+and both endpoints through rate changes before updating controls.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

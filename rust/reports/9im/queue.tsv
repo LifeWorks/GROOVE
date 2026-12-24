@@ -1,0 +1,8 @@
+job	test	queue	script	variables
+335363	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=41b9e29b0785a9f19fa9e9dde85fbbab9b8d84c2
+335365	functional	zeke	rust/pbs/functional.pbs	REVISION=41b9e29b0785a9f19fa9e9dde85fbbab9b8d84c2
+335377	returns	zeke	rust/pbs/site_switch.pbs	REVISION=41b9e29b0785a9f19fa9e9dde85fbbab9b8d84c2,DRIVER=6ba5c0c2171c2047cf38870520e9ad65de534bd6,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=independent_return
+335385	mapped	zeke	rust/pbs/site_switch.pbs	REVISION=41b9e29b0785a9f19fa9e9dde85fbbab9b8d84c2,DRIVER=05b9939cd86c587d14cba91a17ea40db72b78195,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=independent_return
+335386	same_step	zeke	rust/pbs/site_switch.pbs	REVISION=37181de9f3e85d0bf62512dc26b91c4c12303f91,DRIVER=05b9939cd86c587d14cba91a17ea40db72b78195,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=independent_return
+335387	same_serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=37181de9f3e85d0bf62512dc26b91c4c12303f91
+335388	same_functional	craven	rust/pbs/functional.pbs	REVISION=37181de9f3e85d0bf62512dc26b91c4c12303f91

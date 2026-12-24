@@ -1,0 +1,7 @@
+Review ad5f93df7bd98e643f1fab42f1785fa1694608c5
+n045
+Python 3.9.25
+55 invalid original starts, 195 original rows, 8192 paired seeds, 3 layouts, 13 intervals
+free 84 420 verified
+reactions 84 420 verified
+exit=0

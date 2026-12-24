@@ -6240,3 +6240,29 @@ Use `qsub -q "$QUEUE" -v REVISION=$(git rev-parse HEAD),PARTIAL=1 rust/pbs/commo
 for interim reports. Omit `PARTIAL` for the final archive after all 297
 producers finish. Check changes in `decisions.tsv` and `comparison.tsv`.
 The expected nonzero exits remain failures in the scientific record.
+
+### December 24 replays
+
+Use the current least loaded eligible queue for each submission. The
+[archived round](reports/9ig/README.md) can be replayed entirely from
+Git. Run the ledger and small summary checks from the repository root.
+
+```bash
+python3 -B rust/reports/9ig/review.py --ledger
+python3 -B rust/reports/9im/check.py | diff -u rust/reports/9im/summary.tsv -
+qsub -q "$QUEUE" -v REVISION=878b9b6a052f271083574702cd67fc4953ba3e3a rust/pbs/round_replay.pbs
+qsub -q "$QUEUE" -v REVISION=7f63454d179d6a2460d19da40ee29b341c92387f rust/pbs/domain_rigid.pbs
+qsub -q "$QUEUE" -v REVISION=37181de9f3e85d0bf62512dc26b91c4c12303f91,DRIVER=05b9939cd86c587d14cba91a17ea40db72b78195,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=independent_return rust/pbs/site_switch.pbs
+```
+
+The last command uses the two reference builds listed in
+[9im](reports/9im/queue.tsv). For two-node scaling and a replay of
+the original rank profiles use the following submissions. The final
+command reads the original 335351 and 335369 folders and
+the two-region samples. Keep measurements from new allocations separate.
+
+```bash
+qsub -q "$QUEUE" -v REVISION=900e6629894e0a89b86adbc83ca8b2d3c8f81868 rust/pbs/domain_scale.pbs
+qsub -q "$QUEUE" -v REVISION=900e6629894e0a89b86adbc83ca8b2d3c8f81868,SCALE_REACTIONS=1 rust/pbs/domain_scale.pbs
+qsub -q "$QUEUE" -v REVISION=ad5f93df7bd98e643f1fab42f1785fa1694608c5 rust/pbs/rigid_review.pbs
+```
