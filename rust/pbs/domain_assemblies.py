@@ -115,6 +115,38 @@ def canonical_cif(lines):
     return header + [row for entity in sorted(entities) for row in entities[entity]] + ["#"]
 
 
+def transition_samples(dest, start, stop):
+    text = (dest.parent / "model.inp").read_text()
+    dt = float(re.search(r"(?i)timestep\s*=\s*(\S+)", text)[1]) * 1e-6
+    period = re.search(r"(?i)transitionwrite\s*=\s*(\d+)", text)
+    period = int(period[1]) if period else max(1, int(re.search(r"(?i)nitr\s*=\s*(\d+)", text)[1]) // 10)
+    steps = [t for t in range(start, stop + 1) if t in (start, stop) or t % period == 0]
+    enabled = dest.parent.name in ("shared", "stateful", "sphere")
+    tables = (dest / "transition_matrix_time.dat").read_text().split("time: ")
+    assert tables[0] == "" and len(tables) == len(steps) + 1
+    for t, record in zip(steps, tables[1:]):
+        lines = iter(record.splitlines())
+        assert abs(float(next(lines)) / dt - t) < 1e-3
+        assert next(lines).strip() == "transition matrix for each mol type:"
+        for kind in "ABC" if enabled else "":
+            assert next(lines) == kind
+            for _ in range(20):
+                row = list(map(int, next(lines).split()))
+                assert len(row) == 20 and min(row) >= 0
+                if not t:
+                    assert not any(row)
+        assert next(lines).strip() == "lifetime for each mol type:"
+        for kind in "ABC" if enabled else "":
+            assert next(lines) == kind
+            for size in range(1, 21):
+                assert next(lines) == f"size of the cluster:{size}"
+                samples = [float(x) / dt for x in next(lines).split()]
+                assert all(0 <= round(x) <= t and abs(x - round(x)) < 1e-3 for x in samples)
+                assert samples == sorted(samples)
+        assert next(lines, None) is None
+    return tables[1:]
+
+
 def validate(dest, n, start, stop):
     merged = {}
     for mode in ("domains", "changes"):
@@ -128,6 +160,7 @@ def validate(dest, n, start, stop):
             continue
         merged[mode] = merge(mode, *files)
     merged["cif"] = canonical_cif(merge("merge-cif", "--ranks", n, "--step", stop, dest / "PDB"))
+    merged["transitions"] = transition_samples(dest, start, stop)
     # The samples are in physical ID order after merging. Check the
     # reciprocal partner on each endpoint independently of the output merger.
     poses = {}
@@ -223,13 +256,23 @@ def compare_case(name, out, stream):
                 assert segments == merged
             if stop == last:
                 assert merged["cif"] == full["cif"]
+                assert merged["transitions"][-1] == full["transitions"][-1]
+                assert merged["transitions"][0] == split_last
+            else:
+                split_last = merged["transitions"][-1]
+            # Edges may introduce an extra snapshot at the cut.
+            samples = {record.splitlines()[0]: record for record in full["transitions"]}
+            for record in merged["transitions"]:
+                time = record.splitlines()[0]
+                if time in samples:
+                    assert samples[time] == record
         for step in range(start + 1, stop + 1):
             if step % 2 == 0 or step == stop:
                 if step % 2 == 0 or step == last:
                     assert groups(dest, n, step) == groups(folder / "one", 1, step), (name, label, step)
         out.writerow([name, label, n, threads, start, stop, *measures,
                       *(digest(merged.get(k, [])) for k in ("domains", "changes", "counts",
-                                                            "histogram", "observables", "cif"))])
+                                                            "histogram", "observables", "cif", "transitions"))])
         stream.flush()
 
 
@@ -240,7 +283,7 @@ if __name__ == "__main__":
         output = csv.writer(f, delimiter="\t", lineterminator="\n")
         output.writerow(("case run ranks threads start end regions associations cross releases migrated "
                          "migrated_linked replays rounds bytes max_bonds poses actions counts histogram "
-                         "observables cif").split())
+                         "observables cif transitions").split())
         for variant in cases:
             compare_case(variant, output, f)
     rows = table(root / "assemblies.tsv")
