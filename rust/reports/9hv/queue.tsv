@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+330319	domain_partners_box	zeke	rust/pbs/domain_coupled.pbs	REVISION=f5a504b178951c1641a689be6938c583d2a4f82d,DRIVER=74e4c044e8a4c3d2a707145876846a23f630dbcb,CONTINUATION=5,SPHERE=0
+330320	domain_partners_sphere	zeke	rust/pbs/domain_coupled.pbs	REVISION=f5a504b178951c1641a689be6938c583d2a4f82d,DRIVER=74e4c044e8a4c3d2a707145876846a23f630dbcb,CONTINUATION=5,SPHERE=1
+330333	domain_coupled	zeke	rust/pbs/domain_coupled.pbs	REVISION=e9ecf9eb6658d4648b36115aed9b66e9de94560c
+330334	domain_catalytic	zeke	rust/pbs/domain_coupled.pbs	REVISION=e9ecf9eb6658d4648b36115aed9b66e9de94560c,CONTINUATION=3,SPHERE=0

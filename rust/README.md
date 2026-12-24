@@ -163,7 +163,7 @@ work=$(mktemp -d target/symmetric.XXXXXX)
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
-- Use one or more reversible rules of the form `A(a) + R(r) <-> A(a!1).R(r!1)` or `A(a) + A(a) <-> A(a!1).A(a!1)` for identical sites. Each type must have one site at COM, positive mass, positive isotropic D and isotropic Dr. Nonzero Dr is supported for soluble points in bulk. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. A type can participate in several rules or diffuse as a spectator. Each unordered combination of types and states must select at most one rule. A labeled change or removal must select a unique rule. Fixed links are rejected. For recorded point tables, see [serial exchange](reports/9cy/README.md). Retain [native checkpoints](CHECKPOINT_MATRIX.md) for switches and point cases with recorded tables and removal.
+- Use one or more reversible rules of the form `A(a) + R(r) <-> A(a!1).R(r!1)` or `A(a) + A(a) <-> A(a!1).A(a!1)` for identical sites. Each type must have one site at COM, positive mass, positive isotropic D and isotropic Dr. Nonzero Dr is supported for soluble points in bulk. The intrinsic onRate3Dka is in nm³/µs, offRatekb in s⁻¹ and sigma in nm. Optional norm1 and norm2 accept [0,0,1], assocAngles accepts five NaNs. bindRadSameCom is inactive because both sites become occupied in a dimer. Declare an explicit state for every site with named states. A type can participate in several rules or diffuse as a spectator. Each unordered combination of types and states must select at most one rule. Each label must identify one change or removal. Several products may invoke that declaration on release. Fixed links are rejected. For recorded point tables, see [serial exchange](reports/9cy/README.md). Retain [native checkpoints](CHECKPOINT_MATRIX.md) for switches and point cases with recorded tables and removal.
 - A [contact state change](tests/fixtures/gui/state/convert.inp) uses
   `A(s) + B(s~U) -> A(s) + B(s~P)` with two distinct soluble types.
   Preserve the order and change one site. Both points remain free.
@@ -282,7 +282,23 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 
 Use intrinsic rates and two distinct reactant patterns. A single point type can supply both partners when its two states differ. For example, `A(ser~P) + A(ser~U)` uses the ordinary association rate. The symmetric factor of two applies only to identical reactant patterns.
 
-Supply `coupledRxnLabel` and a nonnegative `kcat` on the reversible rule. The following one-way change must have the same `rxnLabel`, a nonnegative independent rate and an explicit change of state on one of the original sites. The total release rate is `offRatekb + kcat` and must be finite and positive. The conditional probability of changing state is `kcat / (offRatekb + kcat)`. A release without a change leaves the original states available for later events. Both v3 and v4 store the required states.
+Supply `coupledRxnLabel` and a nonnegative `kcat` on the reversible rule. The one-way change can appear before, between or after the binding declarations. It must have the same `rxnLabel`, a nonnegative independent rate and an explicit change of state on one of the original sites. The total release rate is `offRatekb + kcat` and must be finite and positive. The conditional probability of changing state is `kcat / (offRatekb + kcat)`. A release without a change leaves the original states available for later events. Both v3 and v4 store the required states.
+
+[Two partners](reports/9hw/README.md) can use the same change or removal.
+Each product has its own release probability and selects its own endpoint.
+The independent rate is sampled once per eligible free site. It also
+contributes to the observable just once, regardless of the number of
+products. Use [these examples](pbs/shared_points.py) for the reaction
+order and observables.
+
+With `--serial-neighbors`, point pairs with removal and no births retain
+the serial visit order after a tail particle fills a vacancy. Native v47
+stores that order separately from the stable IDs in bonds and encounters.
+Scheduled XYZ precedes compaction. Final coordinates and serial exports
+use the new order. Retain RX1 for ambiguous survivor IDs. A stock
+checkpoint can also be read for distinct single-copy survivors in
+a different order. The [comparison](reports/9hw/gates.tsv) keeps
+stale C++ XYZ counts and missing sphere output visible.
 
 Free sites are checked in particle order after release. A matching site consumes a random draw even if the independent rate is zero. A site that changes independently skips motion and binding for the rest of the step. Newly released sites skip the independent change pass. Two labels cannot schedule separate free changes from the same state.
 

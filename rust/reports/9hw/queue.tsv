@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+330323	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=a15a59b3dd181f906ee0c2d16643a121a82d4ba9
+330324	functional	zeke	rust/pbs/functional.pbs	REVISION=a15a59b3dd181f906ee0c2d16643a121a82d4ba9
+330325	shared_points	zeke	rust/pbs/site_switch.pbs	REVISION=a15a59b3dd181f906ee0c2d16643a121a82d4ba9,DRIVER=0307359e4a965dbc5ac06a843b1879a8062bba4c,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=shared_points
+330326	encounter_functional	zeke	rust/pbs/functional.pbs	REVISION=bd117a569c64d8256a12dfad7763f4ac5fb4fb74
+330327	encounter_serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=bd117a569c64d8256a12dfad7763f4ac5fb4fb74

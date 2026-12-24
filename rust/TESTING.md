@@ -6058,3 +6058,43 @@ After a terminal PBS exit 0, require the last line of
 The control also runs under `rust/pbs/serial_ci.pbs` and
 `rust/pbs/functional.pbs` as two Rust tests in `coupled/assembly_counts.rs`.
 Only those jobs use `-v REVISION="$rev"` alone.
+
+### Shared point actions
+
+Select Q afresh using the [queue procedure](#queue-selection) before
+each submission. Use the full hashes below for the original comparisons.
+Keep the original drivers when replaying a newer solver.
+
+```bash
+rev=a15a59b3dd181f906ee0c2d16643a121a82d4ba9
+driver=0307359e4a965dbc5ac06a843b1879a8062bba4c
+job=$(qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=shared_points rust/pbs/site_switch.pbs)
+printf '%s\n' "$job"
+```
+
+After PBS finishes, verify the receipt and the final line of the job log.
+Compare both `shared_points.tsv` and `gates.tsv` against [9hw](reports/9hw/README.md).
+The strict decision remains a failure at 120 of 192. The 36 unavailable
+C++ trajectories are identified in [9hu](reports/9hu/terminal.tsv).
+All available trajectories and both 192-case Rust checks must pass.
+
+For the deterministic workers, set `shape=box` and repeat with
+`shape=sphere`. Use the same two geometries with `sphere=0` or
+`sphere=1` respectively for distributed reactions.
+
+```bash
+rev=e9ecf9eb6658d4648b36115aed9b66e9de94560c
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$rev",POINT_SET="shared_${shape:?}" rust/pbs/point_workers.pbs
+```
+
+```bash
+rev=f5a504b178951c1641a689be6938c583d2a4f82d
+driver=74e4c044e8a4c3d2a707145876846a23f630dbcb
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",CONTINUATION=5,SPHERE="${sphere:?}" rust/pbs/domain_coupled.pbs
+```
+
+Check `workers.tsv` under the new job ID for 294 segments and
+`partners.tsv` for 128. Compare the latter with `rust/reports/9hv/$shape.tsv`.
+The worker test also verifies the 4-rank and 2-rank rotation and free
+deletion counts in `population_edits`. Keep these counts separate from
+later catalytic removals.

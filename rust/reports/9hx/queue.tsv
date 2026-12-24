@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+330328	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=f1e1da567ddf91220acad0270012e3668cc27620
+330329	shared_box	zeke	rust/pbs/point_workers.pbs	REVISION=e9ecf9eb6658d4648b36115aed9b66e9de94560c,POINT_SET=shared_box
+330330	shared_sphere	zeke	rust/pbs/point_workers.pbs	REVISION=e9ecf9eb6658d4648b36115aed9b66e9de94560c,POINT_SET=shared_sphere
+330332	profile_serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=e9ecf9eb6658d4648b36115aed9b66e9de94560c

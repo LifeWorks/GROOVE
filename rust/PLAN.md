@@ -66,8 +66,15 @@ Even a successful diagnostic can retain differences from the stock program.
 [220 saved rows](TESTING.md#resuming-the-high-rate-reference).
 Keep the original C++ trajectories and the per-radius calculation as
 separate acceptance items. [9ht](reports/9ht/README.md) covers two competing
-rigid partners coupled to one state change (#249). Follow with the point
-case (#250), including interleaved serial IDs and rate edits.
+rigid partners coupled to one state change (#249).
+[9hu](reports/9hu/README.md) and [9hw](reports/9hw/README.md) cover
+shared point actions, interleaved serial IDs and v47 visits (#250–#253).
+Keep the strict 120/192 and the available 156/156 decisions separate.
+[9hx](reports/9hx/README.md) tests deterministic handoffs and owner
+profiles (#254). [9hv](reports/9hv/README.md) covers partner-specific
+distributed decisions and the unchanged 319047 and 319207 controls.
+Next allow new partners on a catalytic point parent and verify additions
+interleaved with two rate edits and restarts from both file formats.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

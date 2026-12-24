@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+330319	domain_partners_box	F	zeke	0	00:25:00	00:02:09	4	Thu Dec 24 14:48:50 2026	Thu Dec 24 14:51:03 2026
+330320	domain_partners_sphere	F	zeke	0	00:25:00	00:01:58	4	Thu Dec 24 14:48:56 2026	Thu Dec 24 14:50:58 2026
+330333	domain_coupled	F	zeke	0	00:25:00	00:02:26	4	Thu Dec 24 15:05:55 2026	Thu Dec 24 15:08:26 2026
+330334	domain_catalytic	F	zeke	0	00:25:00	00:02:01	4	Thu Dec 24 15:05:59 2026	Thu Dec 24 15:08:04 2026
