@@ -65,9 +65,10 @@ Even a successful diagnostic can retain differences from the stock program.
 **Work after maintenance.** PBS 330296 resumed the P0 reference for #222 using the
 [220 saved rows](TESTING.md#resuming-the-high-rate-reference).
 Keep the original C++ trajectories and the per-radius calculation as
-separate acceptance items. In I04 and R07, start with two competing
-rigid partners coupled to one state change, a case outside the
-[current coverage](FEATURE_MATRIX.md). Keep I05, M09, R01, R11, P01,
+separate acceptance items. [9ht](reports/9ht/README.md) covers two competing
+rigid partners coupled to one state change (#249). Follow with the point
+case (#250), including interleaved serial IDs and rate edits.
+Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
 P9 beyond supported point models. Keep the lifetime study independent.

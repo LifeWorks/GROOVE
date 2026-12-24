@@ -6037,3 +6037,24 @@ before changing any expected result. Keep each partial progress file,
 the scheduler verdict, the new comparison and logs in a separate report.
 A second interruption needs its latest progress as input for the next
 run. Preserve [9hq](reports/9hq/README.md) as the original 220-row record.
+
+### Shared release
+
+[9ht](reports/9ht/README.md) holds the rigid partner comparison.
+Select the least loaded eligible queue for each submission using
+`qstat -Q maggard craven capybara kevlishvili zeke` and `pbsnodes -av`.
+From the repository root set Q to that queue, then submit the comparison.
+
+```bash
+rev=a64c842f6d5e6be1a7eaf3185fff6ffe72d5d7c2
+driver=ed2daed1d39dcd187262d72b412c44a746d0b9c3
+job=$(qsub -q "${Q:?select an available queue}" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=shared_release rust/pbs/site_switch.pbs)
+printf '%s\n' "$job"
+```
+
+After a terminal PBS exit 0, require the last line of
+`target/pbs/$job/job.log` to read `exit=0`. Compare
+`cmp rust/reports/9ht/shared_release.tsv "target/pbs/$job/shared_release.tsv"`.
+The control also runs under `rust/pbs/serial_ci.pbs` and
+`rust/pbs/functional.pbs` as two Rust tests in `coupled/assembly_counts.rs`.
+Only those jobs use `-v REVISION="$rev"` alone.
