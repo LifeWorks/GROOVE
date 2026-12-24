@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+335468	baseline	craven	rust/pbs/domain_scale.pbs	REVISION=32fab5485c93f0cb705c2c1e7df7ce740ee4d2be,DRIVER=bc7cd88f822a4fe342586cdd8d019e5a0edbb72a,SCALE_RIGID=1
