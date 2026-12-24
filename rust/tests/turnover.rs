@@ -223,8 +223,29 @@ fn surviving_encounter_uses_ids_after_removal() {
     let mut restricted =
         Simulation::with_coordinates(&serial, 123, Path::new(BASE).join("bound_parent.txt"))
             .unwrap();
-    restricted.step().unwrap();
-    assert!(restricted.snapshot().ends_with("1 2 2 1\n"));
+    let cut = tmp.0.join("reordered");
+    restricted.run_to_with_cpp(1, &cut).unwrap();
+    let serial_saved = restricted.snapshot();
+    assert!(serial_saved.starts_with("NERDSS-RS 47 "));
+    // The encounter still names stable IDs 1 and 2. The two appended
+    // slots put R ahead of A for the next serial visit.
+    assert!(serial_saved.ends_with("1 2 2 1\n1\n0\n"));
+    let native = Simulation::restore(&serial, cut.join("restart.rsdat")).unwrap();
+    let import =
+        |file| Simulation::import_cpp_with_rng(&serial, file, cut.join("rng_state")).unwrap();
+    for mut resumed in [
+        native,
+        import(cut.join("restart.dat")),
+        import(strip_rx1(&cut)),
+    ] {
+        assert_eq!(resumed.snapshot(), serial_saved);
+        let mut control = restricted.clone();
+        for _ in 0..3 {
+            control.step().unwrap();
+            resumed.step().unwrap();
+            assert_eq!(resumed.snapshot(), control.snapshot());
+        }
+    }
     let model = Model::load(tmp.input()).unwrap();
     let mut sim =
         Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
