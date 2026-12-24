@@ -4,6 +4,8 @@
 mod assemblies;
 mod dynamics;
 mod regions;
+#[cfg(test)]
+mod tests;
 use super::{put, take, Exchange};
 use crate::{
     input::Vec3, rigid, simulation::Particle, spatial, workers::Workers, ComplexId, Contact,

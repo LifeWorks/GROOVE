@@ -1,20 +1,5 @@
+use super::super::tests::One;
 use super::*;
-struct One;
-
-impl Exchange for One {
-    fn rank(&self) -> usize {
-        0
-    }
-    fn size(&self) -> usize {
-        1
-    }
-    fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>> {
-        Ok(vec![local.to_vec()])
-    }
-    fn route(&mut self, outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
-        Ok(outgoing)
-    }
-}
 
 #[test]
 fn rigid_trial_with_a_new_neighbor_replays_only_committed_events() {
