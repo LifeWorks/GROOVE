@@ -82,6 +82,8 @@ else
 fi
 sha256sum "$run/cpp"
 case "${SUITE:-sites}" in
+    joint_actions) driver=joint_actions; inputs=(rust/tests/fixtures/point_types/{A,B,C}.mol
+        rust/tests/fixtures/coupled/convert.inp rust/pbs/joint_actions.py);;
     sites) driver=site_switch; inputs=(rust/tests/fixtures/site_switch);;
     switch_observables) driver=switch_observables; inputs=(rust/tests/fixtures/site_switch rust/tests/fixtures/point_types/A.mol rust/pbs/switch_observables.py);;
     point_observables) driver=point_observables; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/point_observables.py);;
