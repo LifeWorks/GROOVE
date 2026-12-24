@@ -2,6 +2,7 @@
 from collections import Counter
 import csv
 import math
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -164,6 +165,21 @@ def frames(folder, reader, n, first, last, *, cache=True):
     return result, sha(raw)
 
 
+def check_capture(before, after, i, j, sigma):
+    """Both endpoints were free. Check their move into the new contact."""
+    assert before[j][3] is None
+    a, b = before[i][2], before[j][2]
+    distance = math.dist(a, b)
+    assert distance >= sigma * (1-1e-10)
+    planar = os.environ.get("PLANAR_TYPES", "")
+    for axis, (x, y) in enumerate(zip(a, b)):
+        # These fixtures use equal mobility except on a fixed normal.
+        da, db = (int(axis != 2 or k not in planar) for k in "AB")
+        delta = (y-x)*(1-sigma/distance)/max(da+db, 1)
+        assert abs(after[i][2][axis]-(x+da*delta)) < 1e-8
+        assert abs(after[j][2][axis]-(y-db*delta)) < 1e-8
+
+
 def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent=None, prefix=None,
             other_chance=None):
     label, grid, n, threads, source, first, last, balance = layout
@@ -254,7 +270,12 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
                 draw = next(stream(seed, t, i, 3))
                 chosen = draw < -math.expm1(-rates[old]*1e-7)
                 if chosen:
-                    assert xyz == pos and partner is None
+                    if partner is None:
+                        assert xyz == pos
+                    else:
+                        assert state != old
+                        check_capture(data[t-1], current, i, partner, radius if state else 1)
+                        totals['activated_bound'] += 1
                     totals['free' if state != old else 'reverted'] += 1
                 else:
                     assert state == old
@@ -268,10 +289,11 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
                     if prior == after or (action == 'BOND') != (prior is None):
                         continue
                     j = prior if prior is not None else after
+                    active = current[i][1] if action == 'BOND' else old
                     if partner_kind(j) == 2:
-                        ends = f'D,{j},0,A,{i},0' if old else f'A,{i},0,D,{j},0'
+                        ends = f'D,{j},0,A,{i},0' if active else f'A,{i},0,D,{j},0'
                     else:
-                        ends = f'A,{i},0,B,{j},0' if old else f'B,{j},0,A,{i},0'
+                        ends = f'A,{i},0,B,{j},0' if active else f'B,{j},0,A,{i},0'
                     expected.append(f'ITR:{t},{action},{ends}')
         stamp, *cols = rows[t-first+1]
         assert sum(free) == sum(unbound.values())
@@ -293,6 +315,8 @@ def inspect(folder, reader, variant, seed, layout, control, *, edit=None, parent
     assert events.decode().splitlines() == expected
     assert len(expected) == totals['bonds']+totals['breaks']
     if reader is not None:
+        if totals['activated_bound']:
+            print("activated_bound", variant, seed, label, totals['activated_bound'])
         for dest, content in [('changes.dat', events), ('counts.dat', numbers), ('observables.dat', obs)]:
             (folder/dest).write_bytes(content)
     if label == 'one' and variant == 'conflict':
