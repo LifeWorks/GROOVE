@@ -6159,3 +6159,56 @@ qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB=316507.bcm11,
 Compare `target/pbs/$job/planar_actions.tsv` with the archived
 `rust/reports/9ib/$group.tsv`. Check both C++ exits, all ten
 comparison fields and the native continuation hash on each row.
+
+### Distributed planar state changes
+
+Choose a live queue for each job. Use `planar=A`, `planar=B` and
+`planar=AB` for [9ic](reports/9ic/README.md). Each run produces
+128 rows apiece in `catalytic.tsv` and `plane.tsv`, excluding the
+headers. Match them against the lower-case type name with extensions
+`.tsv` and `_plane.tsv` under `rust/reports/9ic/`.
+
+```bash
+rev=11786abfa2008585e98c8fb5e8cd3e62a95179a9
+driver=66ec5145d15f4be9ec9c6252ff8a8627a3f091df
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",CONTINUATION=7,PLANAR_TYPES="${planar:?}" rust/pbs/domain_coupled.pbs
+```
+
+### Point deletion with state changes
+
+The [unit test](reports/9id/README.md) and
+[serial comparison](reports/9ie/README.md) use the same slot convention.
+Use a newly selected queue for each submission. The comparison deliberately
+retains the strict XYZ header check. Inspect all 72 rows in `joint.tsv`
+even when that check exits 1.
+
+```bash
+rev=0607f3d1c09adcb19037ba2bc175e3fd1b7fb53f
+driver=44a24bc6cb63b8f62aff98593cd9cd525ea50137
+qsub -q "${Q:?}" -v REVISION="$rev",DRIVER="$driver",REFERENCE_JOB=316507.bcm11,SUITE=joint_actions rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ie/check.py | diff -u rust/reports/9ie/summary.tsv -
+```
+
+For the original comparison use `6c51b75c3a5b0c92c807eaac42203fd0f48985a0`.
+For the corrected unit tests use `e61ad45db0dd3d621b19380eaa880c348b83769d`
+as `REVISION` with `rust/pbs/serial_ci.pbs` and `rust/pbs/functional.pbs`.
+
+### Reactive strong and weak scaling
+
+Read the [timing protocol](reports/9if/protocol.md) first. Choose a
+queue `Q` with two free four-core nodes. The default domain scaling
+driver still tests free motion. Set `SCALE_REACTIONS=1` for the
+reversible pair series. All builds and measured launches run in PBS.
+
+```bash
+rev=5fc01b9e9e6fd4eb9316c792bea24ea189398004
+qsub -q "${Q:?}" -v REVISION="$rev",SCALE_REACTIONS=1 rust/pbs/domain_scale.pbs
+python3 -B rust/reports/9if/check.py | diff -u rust/reports/9if/summary.tsv -
+```
+
+The second command verifies the archived results. In a new run compare
+the per-N event and frame hashes, collect `steps.tsv`, `timings.tsv`,
+the hardware, placement and binding files, and each rank's five
+`collective_profile` rows from `$name-logs/1/rank.$rank/stderr`.
+Use a new report directory. The elapsed times depend on placement
+and other work on the hosts.

@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+330376	planar_a	F	zeke	0	00:25:00	00:03:09	4	Thu Dec 24 15:36:12 2026	Thu Dec 24 15:39:26 2026
+330377	planar_b	F	zeke	0	00:25:00	00:02:54	4	Thu Dec 24 15:36:33 2026	Thu Dec 24 15:39:31 2026
+330378	planar_ab	F	zeke	0	00:25:00	00:02:54	4	Thu Dec 24 15:36:38 2026	Thu Dec 24 15:39:38 2026

@@ -1,0 +1,16 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+330376	planar_a	zeke	1	zeke	1	192	192	0	0	resource-match
+330376	planar_a	zeke	1	craven	3	256	384	0	2	resource-match
+330376	planar_a	zeke	1	kevlishvili	1	64	96	0	4	resource-match
+330376	planar_a	zeke	1	maggard	3	376	576	0	5	resource-match
+330376	planar_a	zeke	1	capybara	0	0	512	0	4	insufficient
+330377	planar_b	zeke	1	zeke	1	188	192	0	1	resource-match
+330377	planar_b	zeke	1	craven	3	256	384	0	2	resource-match
+330377	planar_b	zeke	1	kevlishvili	1	64	96	0	4	resource-match
+330377	planar_b	zeke	1	maggard	3	376	576	0	5	resource-match
+330377	planar_b	zeke	1	capybara	0	0	512	0	4	insufficient
+330378	planar_ab	zeke	1	zeke	1	184	192	0	2	resource-match
+330378	planar_ab	zeke	1	craven	3	256	384	0	2	resource-match
+330378	planar_ab	zeke	1	kevlishvili	1	64	96	0	4	resource-match
+330378	planar_ab	zeke	1	maggard	3	376	576	0	5	resource-match
+330378	planar_ab	zeke	1	capybara	0	0	512	0	4	insufficient

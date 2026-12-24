@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+330376	planar_a	zeke	rust/pbs/domain_coupled.pbs	REVISION=11786abfa2008585e98c8fb5e8cd3e62a95179a9,DRIVER=66ec5145d15f4be9ec9c6252ff8a8627a3f091df,CONTINUATION=7,PLANAR_TYPES=A
+330377	planar_b	zeke	rust/pbs/domain_coupled.pbs	REVISION=11786abfa2008585e98c8fb5e8cd3e62a95179a9,DRIVER=66ec5145d15f4be9ec9c6252ff8a8627a3f091df,CONTINUATION=7,PLANAR_TYPES=B
+330378	planar_ab	zeke	rust/pbs/domain_coupled.pbs	REVISION=11786abfa2008585e98c8fb5e8cd3e62a95179a9,DRIVER=66ec5145d15f4be9ec9c6252ff8a8627a3f091df,CONTINUATION=7,PLANAR_TYPES=AB

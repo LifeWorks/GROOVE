@@ -1,0 +1,3 @@
+cut	rows	old_imports	new_imports	returns	stale_step_one	strict
+1	36	0	36	36	36	0
+3	36	36	36	36	36	0

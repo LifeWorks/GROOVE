@@ -79,8 +79,14 @@ point parent across repeated rate edits, including #255. Keep the
 [9hz](reports/9hz/README.md) verifies 896 distributed segments and
 [9ia](reports/9ia/README.md) covers 1,664 deterministic segments.
 [9ib](reports/9ib/README.md) verifies 48 fixed planar and mixed point
-histories across native and serial restarts. Next verify R07 across
-partitions, then extend the remaining reaction combinations.
+histories across native and serial restarts. [9ic](reports/9ic/README.md)
+checks 384 distributed segments with free and catalytic changes.
+[9id](reports/9id/README.md) and [9ie](reports/9ie/README.md) cover
+the first visit after compaction and 72 serial exchanges. Keep the
+stale header result separate. [9if](reports/9if/README.md) extends P11
+scaling to 36 two-node reversible reaction launches. Pin the next full
+regression independently of 9gc, with exact controls and the reactive
+scaling test at the same revision.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

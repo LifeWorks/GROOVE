@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+330393	reactions	maggard	2	zeke	1	184	192	0	2	insufficient
+330393	reactions	maggard	2	kevlishvili	1	72	96	0	3	insufficient
+330393	reactions	maggard	2	maggard	3	424	576	0	4	resource-match
+330393	reactions	maggard	2	craven	3	256	384	0	2	resource-match
+330393	reactions	maggard	2	capybara	0	0	512	0	4	insufficient

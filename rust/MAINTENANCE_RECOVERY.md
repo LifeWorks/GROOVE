@@ -19,8 +19,13 @@
 15:32 CST，I05 的 `b983f40e8fab3870d9665649329e49206c06df9e` 已验证。
 见 [9hy 至 9ia](STATUS.md#9hy-至-9ia-催化父模型追加与变速) 和[重放命令](TESTING.md#adding-point-partners)。
 R07 的 `11786abfa2008585e98c8fb5e8cd3e62a95179a9` 通过 330367、330368。
-330360、330361 的 [48 组对照](reports/9ib/README.md) 已完成，继续分区续跑。
-330296 的 231 行是 15:30 CST 的中间数，恢复时重新读取文件。
+330360、330361 的 [48 组对照](reports/9ib/README.md) 已完成。
+
+15:54 CST，已到 `5fc01b9e9e6fd4eb9316c792bea24ea189398004`。
+[9ic 至 9if](STATUS.md#9ic-至-9if-分区状态串行恢复和反应性能)验证了分区状态、#259 至 #262 和双节点反应性能。
+`python3 -B rust/reports/9ie/check.py | diff -u rust/reports/9ie/summary.tsv -`
+以及 `python3 -B rust/reports/9if/check.py | diff -u rust/reports/9if/summary.tsv -` 可核对存档。
+330296 的 250 行是 15:53 CST 的中间数，恢复时重新读取文件。继续同版回归及 P9 多位点。
 后续综合回归保留 [9gc](reports/9gc/README.md) 的原始判定，并另加维护后的新控制。
 
 ## 维护前记录

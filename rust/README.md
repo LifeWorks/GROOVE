@@ -300,6 +300,14 @@ checkpoint can also be read for distinct single-copy survivors in
 a different order. The [comparison](reports/9hw/gates.tsv) keeps
 stale C++ XYZ counts and missing sphere output visible.
 
+Free state changes use the same [visit order](reports/9id/README.md)
+as motion. In a model without births, a removal can be declared before,
+between or after a binding and its [state change](reports/9ie/README.md).
+At the first step, an untagged serial file may still use the former tail
+index in an encounter. The reader can recover one deletion of a known
+type with the exact remaining single-copy order. Use RX1 when the
+identities cannot be deduced.
+
 Free sites are checked in particle order after release. A matching site consumes a random draw even if the independent rate is zero. A site that changes independently skips motion and binding for the rest of the step. Newly released sites skip the independent change pass. Two labels cannot schedule separate free changes from the same state.
 
 To reproduce a controlled two-point trajectory from the repository root, run
@@ -1185,7 +1193,7 @@ Legacy import targets the serial format at commit 8159fc9. It reads the current 
 
 ### Importing reversible 3D point pairs
 
-Use a rectangular box or sphere, fixed population, single-site points and reversible reactions. Bulk points can have explicit single-character state labels. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The pair reader supports [single and shared reaction labels](reports/9cf/README.md). The C++ append stream starts after the saved sample and omits the header. This path rejects holes, state changes and rigid assemblies. For explicit surfaces see the [planar and mixed bridge](#planar-and-mixed-pair-checkpoints).
+Use a rectangular box or sphere, fixed population, single-site points and reversible reactions. Bulk points can have explicit single-character state labels. Keep the original template order, site names, rule order, radii and intrinsic rates. The reader checks both reaction directions, reciprocal sites, complex members, per-product bond order, cumulative 3D counts and the six encounter arrays. It rebuilds probabilities from the previous separation and weight and compares them to serial survival values. Encounters already consumed by capture are discarded. The pair reader supports [single and shared reaction labels](reports/9cf/README.md). The C++ append stream starts after the saved sample and omits the header. This path rejects empty slots, contact-triggered state changes and rigid assemblies. For free or release-triggered state changes with removal, see [9ie](reports/9ie/README.md). For explicit surfaces see the [planar and mixed bridge](#planar-and-mixed-pair-checkpoints).
 
 A label is local to a template. Serial checkpoints also carry global
 species indices and a separate product index while a site is bound.

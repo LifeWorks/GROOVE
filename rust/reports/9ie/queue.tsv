@@ -1,0 +1,9 @@
+job	test	queue	script	variables
+330383	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=6c51b75c3a5b0c92c807eaac42203fd0f48985a0
+330384	functional	zeke	rust/pbs/functional.pbs	REVISION=6c51b75c3a5b0c92c807eaac42203fd0f48985a0
+330385	joint_actions	zeke	rust/pbs/site_switch.pbs	REVISION=6c51b75c3a5b0c92c807eaac42203fd0f48985a0,DRIVER=44a24bc6cb63b8f62aff98593cd9cd525ea50137,REFERENCE_JOB=316507.bcm11,SUITE=joint_actions
+330387	tail_replay	zeke	rust/pbs/site_switch.pbs	REVISION=0607f3d1c09adcb19037ba2bc175e3fd1b7fb53f,DRIVER=44a24bc6cb63b8f62aff98593cd9cd525ea50137,REFERENCE_JOB=316507.bcm11,SUITE=joint_actions
+330388	tail_serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=0607f3d1c09adcb19037ba2bc175e3fd1b7fb53f
+330389	tail_functional	zeke	rust/pbs/functional.pbs	REVISION=0607f3d1c09adcb19037ba2bc175e3fd1b7fb53f
+330391	precision_serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=e61ad45db0dd3d621b19380eaa880c348b83769d
+330392	precision_functional	zeke	rust/pbs/functional.pbs	REVISION=e61ad45db0dd3d621b19380eaa880c348b83769d

@@ -1,0 +1,5 @@
+Testing 5fc01b9e9e6fd4eb9316c792bea24ea189398004
+Reactive driver 5fc01b9e9e6fd4eb9316c792bea24ea189398004
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)

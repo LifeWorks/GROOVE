@@ -1,0 +1,9 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+330383	serial_ci	F	zeke	101	00:25:00	00:02:12	4	Thu Dec 24 15:40:35 2026	Thu Dec 24 15:42:50 2026
+330384	functional	F	zeke	101	00:25:00	00:03:44	4	Thu Dec 24 15:40:41 2026	Thu Dec 24 15:44:31 2026
+330385	joint_actions	F	zeke	1	00:10:00	00:00:50	2	Thu Dec 24 15:42:09 2026	Thu Dec 24 15:43:04 2026
+330387	tail_replay	F	zeke	1	00:10:00	00:01:14	2	Thu Dec 24 15:45:37 2026	Thu Dec 24 15:46:55 2026
+330388	tail_serial_ci	F	zeke	101	00:25:00	00:01:46	4	Thu Dec 24 15:45:44 2026	Thu Dec 24 15:47:34 2026
+330389	tail_functional	F	zeke	101	00:25:00	00:02:52	4	Thu Dec 24 15:45:54 2026	Thu Dec 24 15:48:50 2026
+330391	precision_serial_ci	F	zeke	0	00:25:00	00:02:36	4	Thu Dec 24 15:49:09 2026	Thu Dec 24 15:51:50 2026
+330392	precision_functional	F	zeke	0	00:25:00	00:03:17	4	Thu Dec 24 15:49:16 2026	Thu Dec 24 15:52:39 2026

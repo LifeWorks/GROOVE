@@ -370,15 +370,24 @@ Use the deterministic
 modes for comparisons requiring the serial draw order.
 
 [Explicit lower-face points](../reports/9fc/README.md) support planar
-and mixed pairs in a reflecting box. Use centered stateless sites,
-intrinsic rates and zero rotation for each planar partner. In mixed
-models every pair rule has one soluble and one surface participant.
+and mixed pairs in a reflecting box. Use centered sites, intrinsic
+rates and zero rotation for each planar partner. In mixed models
+every pair rule has one soluble and one surface participant. With
+constant counts, the [stateful checks](../reports/9ic/README.md)
+cover free and release-triggered transitions, both directions of
+the mixed constraint and changes of grid and rates at restart.
 The owner preserves the exact lower z coordinate and rounds only bound
 surface mobility. Rank output and changed-grid restarts use the existing
 [point formats](../reports/9fe/README.md). The [9fd comparison](../reports/9fd/README.md)
 passed 27 of 28 intervals. The mixed free R paired displacement
 comparison remains unresolved under #208. A [separate 65,536-seed
 experiment](../reports/9ff/README.md) passed 21/21 intervals.
+
+The [reactive scaling example](../reports/9if/README.md) runs a bulk
+pair with 1,024–4,096 particles. It compares merged trajectories, global
+dimer counts and events across one and two nodes, including the hybrid
+executable. See [the commands](../TESTING.md#reactive-strong-and-weak-scaling)
+for the timing and communication measurements.
 
 [Axial points](../reports/9fg/README.md) can react along the same x
 track or bind a soluble point in 3D. Use the [serial model
