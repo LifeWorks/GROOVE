@@ -12,3 +12,5 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 332234	legacy_xyz_mixed	F	zeke	-29	00:15:00	00:15:36	2	Thu Dec 24 16:14:44 2026	Thu Dec 24 16:30:25 2026
 333622	point_workers_rigid_transfer	F	craven	1	00:30:00	00:02:13	4	Thu Dec 24 16:33:54 2026	Thu Dec 24 16:36:10 2026
 333644	point_workers_rigid_transit	F	craven	1	00:30:00	00:01:58	4	Thu Dec 24 16:34:10 2026	Thu Dec 24 16:36:10 2026
+335249	contact_edits_mpi	F	maggard	1	00:45:00	00:03:21	4	Thu Dec 24 16:55:38 2026	Thu Dec 24 16:59:04 2026
+333315	domain_scale	F	maggard	-29	00:30:00	00:00:00	8	Thu Dec 24 16:30:08 2026	Thu Dec 24 17:00:32 2026

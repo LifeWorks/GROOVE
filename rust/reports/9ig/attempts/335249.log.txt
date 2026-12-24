@@ -1,0 +1,35 @@
+Testing 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+Driver 5f7fe9a48d26a48aa7ce828c2216320185ae749b
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.9.25
+mpicc: Open MPI 4.1.8 (Language: C)
+Source 331947.bcm11
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.36s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.44s
+16 bind-4-rate-first
+32 bind-8-add-first
+48 macro-1-two
+64 macro-8-rate-first
+80 box-reverse-1-off
+96 box-reverse-1-after
+112 box-reverse-2-off
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/source/rust/pbs/contact_edits.py", line 245, in <module>
+    for n, entry in enumerate(generate(),1):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/source/rust/pbs/contact_edits.py", line 225, in parallel
+    subprocess.run(args, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n100:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '4', '-x', 'NERDSS_MPI_CONTACTS', '-x', 'NERDSS_MPI_BLOCKS', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331947.bcm11/box-reverse-2-extra/parms.inp'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331947.bcm11/box-reverse-2-extra/parent/restart.rsdat'), '-a', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331947.bcm11/box-reverse-2-extra/editB.inp', '-a', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331947.bcm11/box-reverse-2-extra/addC.inp', '-a', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331947.bcm11/box-reverse-2-extra/editC.inp', '-a', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331947.bcm11/box-reverse-2-extra/addD.inp', '-a', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/331947.bcm11/box-reverse-2-extra/interval.inp', '--until', '10', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335249.bcm11/box-reverse-2-extra-full')]' returned non-zero exit status 1.
+exit=1

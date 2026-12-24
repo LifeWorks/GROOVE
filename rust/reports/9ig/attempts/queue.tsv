@@ -12,3 +12,5 @@ job	test	queue	script	variables
 332234	legacy_xyz_mixed	zeke	rust/pbs/legacy_xyz.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,MIXED_JOB=317252.bcm11,ORIGINAL_JOB=317233.bcm11,ADJUSTED_JOB=317234.bcm11
 333622	point_workers_rigid_transfer	craven	rust/pbs/point_workers.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POINT_SET=rigid_transfer
 333644	point_workers_rigid_transit	craven	rust/pbs/point_workers.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,POINT_SET=rigid_transit
+335249	contact_edits_mpi	maggard	rust/pbs/contact_edits.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b,SERIAL_JOB=331947.bcm11
+333315	domain_scale	maggard	rust/pbs/domain_scale.pbs	REVISION=5f7fe9a48d26a48aa7ce828c2216320185ae749b
