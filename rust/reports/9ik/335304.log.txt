@@ -1,0 +1,35 @@
+Testing c8546db135bf392a2d762d226797c666f34affc1
+Driver c8546db135bf392a2d762d226797c666f34affc1
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335304.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335304.bcm11/source/rust/hybrid)
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335304.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 6.99s
+   Compiling crossbeam-utils v0.8.23
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335304.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335304.bcm11/source/rust/hybrid)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335304.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 31.58s
+nerdss-rs-mpi: rank 0: distributed seed 20196: overlapping free sites in supplied coordinates
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+exit=1

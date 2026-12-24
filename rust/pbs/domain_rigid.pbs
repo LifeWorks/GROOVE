@@ -25,13 +25,15 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |
     tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/domain_rigid.pbs rust/reports/9ik/{protocol.md,compare.py} \
+git archive "$driver" rust/pbs/domain_rigid.pbs rust/reports/9ik/{protocol.md,compare.py} rust/reports/9il/{protocol.md,coords} \
     rust/tests/fixtures/trimers/{shared-cycle.inp,shared-both.txt} \
     ':(glob)sample_inputs/VALIDATE_SUITE/hetTrimer/*.mol' |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cp sample_inputs/VALIDATE_SUITE/hetTrimer/*.mol "$run/input"
 python3 -B rust/reports/9ik/compare.py prepare "$run/input"
+mv "$run/input/coords" "$run/input/original"
+cp rust/reports/9il/coords "$run/input/coords"
 sha256sum "$run/input/"* >"$run/inputs.sha256"
 cargo clippy --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_rigid --no-deps -- -D warnings
 cargo build --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_rigid

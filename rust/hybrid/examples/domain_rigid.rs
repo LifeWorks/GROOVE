@@ -25,19 +25,13 @@ fn bond(counts: &mut [u64], (a, b): (Endpoint, Endpoint)) -> Result<()> {
 }
 
 fn displacement(id: ParticleId, p: [f64; 3]) -> u64 {
-    let offsets = [
-        [0., 0., 0.],
-        [-1.229, 6.775, -2.701],
-        [0.012, 5.067, -2.135],
-    ];
+    let offsets = [[0., 0., 0.], [0., 10., 0.], [6., 8., 0.]];
     let a = if id.0.is_multiple_of(2) { -75. } else { 75. };
     let center = offsets[id.0 as usize / 2];
     let mut squared = 0.;
     for i in 0..3 {
         let x = center[i] + [a, -1., a][i];
-        // Keep the exact rounding of the translated, three-decimal COM file.
-        let start = f64::round(x * 1000.) / 1000.;
-        squared += (p[i] - start).powi(2);
+        squared += (p[i] - x).powi(2);
     }
     squared.to_bits()
 }
@@ -137,6 +131,18 @@ fn experiment(team: &mut dyn Exchange) -> Result<()> {
     let coords = dir.join("coords");
     let scratch = Path::new(&args[2]);
     let serial = Model::load(&input)?;
+    if team.size() == 1 {
+        let mut file =
+            std::fs::File::create(dir.join("original-starts.tsv")).map_err(|e| e.to_string())?;
+        for seed in 20001..=28192 {
+            let status = match Simulation::with_coordinates(&serial, seed, dir.join("original")) {
+                Ok(_) => "valid",
+                Err(s) if s == "overlapping free sites in supplied coordinates" => "overlap",
+                Err(s) => return Err(s),
+            };
+            writeln!(file, "{seed}\t{status}").map_err(|e| e.to_string())?;
+        }
+    }
     let mut parallel = Model::load(&input)?;
     if team.size() == 2 {
         parallel = parallel.with_workers(nerdss_rs_rayon::Pool::configured()?);
