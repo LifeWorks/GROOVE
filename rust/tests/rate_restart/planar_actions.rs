@@ -40,7 +40,7 @@ fn planar_or_soluble_endpoint_switches_at_release_or_on_the_following_free_step(
             .unwrap()
             .with_serial_neighbors()
             .unwrap();
-        let mut bound = Simulation::with_coordinates(&model, 123, COORDS).unwrap();
+        let mut bound = Simulation::with_coordinates(&model, 1, COORDS).unwrap();
         let start = tmp.0.join("bound");
         bound.run_to_with_cpp(1, &start).unwrap();
         assert_eq!(bound.links().count(), 1);
@@ -73,6 +73,30 @@ fn planar_or_soluble_endpoint_switches_at_release_or_on_the_following_free_step(
                 }
             }
         }
+    }
+}
+
+#[test]
+fn planar_free_encounter_survives_until_late_capture_and_switch() {
+    let tmp = input(true, true);
+    let model = Model::load(tmp.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut direct = Simulation::with_coordinates(&model, 123, COORDS).unwrap();
+    let cut = tmp.0.join("unbound");
+    direct.run_to_with_cpp(1, &cut).unwrap();
+    assert_eq!(direct.links().count(), 0);
+    let mut native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+    let mut replay = serial(&model, &cut);
+    for t in 2..=10 {
+        direct.step().unwrap();
+        native.step().unwrap();
+        replay.step().unwrap();
+        assert_eq!(direct.links().count(), usize::from(t == 6));
+        assert_eq!(state(&direct), usize::from(t >= 7));
+        assert_eq!(direct.snapshot(), native.snapshot());
+        assert_eq!(direct.snapshot(), replay.snapshot());
     }
 }
 
