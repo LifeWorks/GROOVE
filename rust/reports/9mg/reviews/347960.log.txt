@@ -1,0 +1,18 @@
+Review c1b25501de99a6ddc9c8bfda1a75b20f89c8162a 9mg partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.151s
+
+OK
+d42e60319858fe862514b603d11011e2bf38fb80 433 planned jobs
+Review 347830 site_switch_surface_prefix ['surface_prefix.tsv'] tests 0 0
+Review 347833 site_switch_surface_prefix_reference ['surface_prefix.tsv'] tests 0 0
+383 finished, 565 tables, 2 changed outcomes, 16 nonzero receipts
+175 new or updated tables, 24 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+347493 reactive scaling, 420 profile rows
+347471 rigid profile verified, 4 raw tables, 12 series
+347539 balance profile verified, 3 raw tables, 10 series
+exit=0
