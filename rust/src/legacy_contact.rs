@@ -389,7 +389,7 @@ impl PairRules {
 // in a step share one rate version, but each has its own input channel.
 #[derive(Default)]
 pub(super) struct Origin {
-    writer: Option<u64>,
+    pub(super) writer: Option<u64>,
     history: Option<u64>,
     pub channels: Option<Vec<usize>>,
     pub products: Option<Vec<usize>>,

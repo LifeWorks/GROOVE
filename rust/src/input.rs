@@ -1314,22 +1314,26 @@ impl Model {
         &self,
         path: &Path,
         additions: &[impl AsRef<Path>],
-        native: Option<u64>,
+        saved: Option<u64>,
         stage: Option<usize>,
     ) -> Result<Option<Self>> {
         let versions = self.point_writer_ids();
         let last = versions.len() - 1;
-        let position = if let Some(writer) = native {
-            versions
+        if stage.is_some_and(|n| n > last) {
+            return Err(format!("--cpp-stage must be in 0..={last}"));
+        }
+        let position = if let Some(writer) = saved {
+            let index = versions
                 .iter()
                 .position(|&v| v == writer)
-                .ok_or("checkpoint input mismatch")?
+                .ok_or("checkpoint input mismatch")?;
+            if stage.is_some_and(|n| n != index) {
+                return Err("--cpp-stage disagrees with PC1 writer".into());
+            }
+            index
         } else {
             stage.unwrap_or(0)
         };
-        if position > last {
-            return Err(format!("--cpp-stage must be in 0..={last}"));
-        }
         if position == last {
             return Ok(None);
         }

@@ -111,7 +111,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  Origins accept repeated -a FILE. For point text --cpp-stage N selects the writer (default 0)\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --profile-startup observe|sync  Measure initial output, optionally synchronize before and after it\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  Origins accept repeated -a FILE. Point text uses PC1 or --cpp-stage N (unmarked default 0)\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --profile-startup observe|sync  Measure initial output, optionally synchronize before and after it\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -459,10 +459,11 @@ pub fn run_with_workers(
                     .or(cpp.as_ref())
                     .ok_or("missing point origin")?;
                 let text = crate::read(file.as_ref())?;
-                let saved = native_origin
-                    .as_ref()
-                    .map(|_| Simulation::native_writer(&text))
-                    .transpose()?;
+                let saved = if native_origin.is_some() {
+                    Some(Simulation::native_writer(&text)?)
+                } else {
+                    Simulation::point_text_writer(&text)?
+                };
                 let prefix = model.point_writer(path.as_ref(), &additions, saved, cpp_stage)?;
                 Ok((prefix, text))
             });

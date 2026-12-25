@@ -88,6 +88,13 @@ impl<'a> Rows<'a> {
             .try_into()
             .map_err(|_| format!("expected {N} fields in {line}"))
     }
+    fn parameter(&self, name: &str) -> Option<&'a str> {
+        self.0
+            .clone()
+            .filter_map(|line| line.split_once('='))
+            .find(|(k, _)| k.trim() == name)
+            .map(|(_, v)| v.trim())
+    }
     fn expect(&mut self, s: &str) -> Result<()> {
         let row = self.row()?;
         if row != s {
@@ -434,6 +441,18 @@ impl<'a> Simulation<'a> {
         Self::read_serial(model, &read(path)?, rng, writer, mode)
     }
 
+    // Rank zero needs the writer before it can choose the point model
+    // used to decode templates, reaction counts and old encounters.
+    pub(crate) fn point_text_writer(text: &str) -> Result<Option<u64>> {
+        let mut params = Rows(text.split('#').nth(1).ok_or("invalid C++ restart")?.lines());
+        params.expect("Parameters--update these for restart")?;
+        let row = params.parameter("rMaxLimit").unwrap_or_default();
+        if !row.contains(" PC1 ") {
+            return Ok(None);
+        }
+        Ok(contact::Origin::read(row, None, true)?.writer)
+    }
+
     pub(crate) fn import_point_origin(
         model: &'a Model,
         text: &str,
@@ -498,11 +517,7 @@ impl<'a> Simulation<'a> {
         let params = section("Parameters--update these for restart")?;
         let parameter = |name: &str| -> Result<&str> {
             params
-                .0
-                .clone()
-                .filter_map(|line| line.split_once('='))
-                .find(|(k, _)| k.trim() == name)
-                .map(|(_, v)| v.trim())
+                .parameter(name)
                 .ok_or_else(|| format!("missing {name}"))
         };
         let iteration = parameter("currItr")?

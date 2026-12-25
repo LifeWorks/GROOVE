@@ -296,6 +296,74 @@ fn point_origin_edits(
 }
 
 #[test]
+fn point_contact_text_selects_its_writer_before_scatter() {
+    let dir = Temp::new();
+    let root = Path::new("tests/fixtures/gui/state");
+    fs::copy(root.join("reverse.inp"), dir.input()).unwrap();
+    for name in ["A.mol", "B.mol"] {
+        fs::copy(root.join(name), dir.0.join(name)).unwrap();
+    }
+    let files = ["disable", "schedule", "restore"].map(|name| dir.0.join(name));
+    for (file, off) in [(&files[0], "0"), (&files[2], "99.15")] {
+        fs::write(file, format!("start reactions\nA(s)+B(s~U)<->A(s)+B(s~P)\nonRate3Dka=988.19\noffRatekb={off}\nend reactions\n")).unwrap();
+    }
+    fs::write(&files[1], "start parameters\nnItr=16\nend parameters\n").unwrap();
+    let base = Model::load(dir.input()).unwrap();
+    let mut initial = Simulation::with_coordinates(&base, 3, root.join("contact.txt")).unwrap();
+    initial.run_to_with_cpp(1, dir.0.join("origin")).unwrap();
+    let mut edits = vec!["--until".to_string(), "3".to_string()];
+    for file in &files {
+        edits.extend(["-a".into(), file.display().to_string()]);
+    }
+    let mut from = "origin/restart.rsdat".to_string();
+    for (stage, n) in [(0, 0), (1, 2), (2, 3)] {
+        let model = Model::load_with_additions(dir.input(), &files[..n]).unwrap();
+        let mut state = Simulation::restore(&model, dir.0.join(&from)).unwrap();
+        let cut = format!("cut-{stage}");
+        state.run_to_with_cpp(1, dir.0.join(&cut)).unwrap();
+        from = format!("{cut}/restart.rsdat");
+        let text = format!("{cut}/restart.dat");
+        assert!(fs::read_to_string(dir.0.join(&text))
+            .unwrap()
+            .contains(" PC1 "));
+        let run = |tag: &str, mode: &str, path: &str, index: Option<usize>| {
+            let mut args = edits.clone();
+            if let Some(i) = index {
+                args.extend(["--cpp-stage".into(), i.to_string()]);
+            }
+            run_import_with(&dir, &format!("{tag}-{stage}"), 2, mode, path, &args)
+        };
+        for (tag, mode, path, index) in [
+            ("native", "--import-native", &from, None),
+            ("auto", "--import-cpp", &text, None),
+            ("explicit", "--import-cpp", &text, Some(stage)),
+        ] {
+            for result in run(tag, mode, path, index) {
+                result.unwrap();
+            }
+        }
+        let checkpoint = |tag: &str| dir.0.join(format!("{tag}-{stage}/restart-3"));
+        for entry in fs::read_dir(checkpoint("native")).unwrap() {
+            let file = entry.unwrap().file_name();
+            let reference = fs::read(checkpoint("native").join(&file)).unwrap();
+            for tag in ["auto", "explicit"] {
+                assert_eq!(
+                    fs::read(checkpoint(tag).join(&file)).unwrap(),
+                    reference,
+                    "{tag} {stage} {file:?}"
+                );
+            }
+        }
+        let errors = run("wrong", "--import-cpp", &text, Some((stage + 1) % 3));
+        assert!(errors.iter().all(Result::is_err));
+        assert!(errors[0]
+            .as_ref()
+            .unwrap_err()
+            .contains("--cpp-stage disagrees with PC1 writer"));
+    }
+}
+
+#[test]
 fn point_rates_and_additions_can_start_from_each_serial_prefix() {
     let dir = Temp::case("pair");
     fs::copy("tests/fixtures/rate_restart/pair-history.inp", dir.input()).unwrap();
