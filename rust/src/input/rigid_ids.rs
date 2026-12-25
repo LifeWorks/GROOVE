@@ -61,8 +61,8 @@ impl Model {
             .rev()
             .zip(inserted.iter().copied().chain(std::iter::once(next)))
         {
-            for kind in first..types {
-                let Some(end) = at.checked_add(self.templates[kind].copies as u64) else {
+            for (kind, template) in self.templates.iter().enumerate().take(types).skip(first) {
+                let Some(end) = at.checked_add(template.copies as u64) else {
                     return false;
                 };
                 let mut seen = 0;
