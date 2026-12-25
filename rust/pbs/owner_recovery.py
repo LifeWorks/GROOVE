@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from domain_contact import encounter, key
+from domain_states import stream
 from rank_regions import ROOT, digest, invoke, merged, table
 
 order = os.environ["ORDER"]
@@ -67,6 +68,33 @@ def read(dest, n, start):
     return frames,values(counts),values(labels),tuple(digest(lines) for lines in (poses,counts,labels))
 
 
+def mobile(seed, step, who, old, attempt):
+    # Free diffusion on the 40 nm box. D=5 and dt=0.1 give unit
+    # Cartesian standard deviation. Each attempt has an independent key.
+    draws = stream(seed,step,who,2,attempt)
+    result = []
+    for x in old:
+        while True:
+            i,j = 2*next(draws)-1, 2*next(draws)-1
+            r = i*i+j*j
+            if 0 < r < 1:
+                break
+        v = x + i*math.sqrt(-2*math.log(r)/r)
+        result.append(20-abs((v+20)%80-40))
+    return result
+
+
+def missed(seed,step,x,y,high):
+    # A selected H->L holds A still during diffusion. A first collision
+    # restores H and retries B, at which point H has no exclusion rule.
+    for attempt in range(11):
+        u = x if high else mobile(seed,step,a,x,attempt)
+        v = mobile(seed,step,b,y,attempt)
+        if attempt and high or math.dist(u,v)>=1-1e-10:
+            return u,v,attempt
+    return x,y,11
+
+
 def replay(seed, edited, result, writer):
     frames, counts, obs, _ = result
     assert frames[0][a][0] == 1 and frames[0][b][0] == 0
@@ -78,27 +106,35 @@ def replay(seed, edited, result, writer):
         u, v = after[a][1],after[b][1]
         distance = math.dist(x,y)
         rate = 190 if edited and t>1 else 250
-        event = encounter(distance,0,prior,rate)
-        fresh = encounter(distance,0,None,rate)
+        proposed = before[a][0]
+        outside = not proposed or distance >= 1-1e-10
+        event = encounter(distance,0,prior,rate) if outside else None
+        fresh = encounter(distance,0,None,rate) if outside else None
         p = event[2] if event else 0.
         unweighted = fresh[2] if fresh else 0.
         draw = key(seed,t,0,1)[0]
         won = int(draw < p)
-        returned = before[a][0]
+        retries = 0
+        if not won:
+            ua,vb,retries = missed(seed,t,x,y,proposed)
+            assert math.dist(u,ua)<1e-10 and math.dist(v,vb)<1e-10, (seed,t,u,v,ua,vb,retries)
+        canceled = int(proposed and retries>0)
+        returned = proposed-canceled
+        high = won+canceled
         recover += returned
         touch += won
         record = [order,seed,edited,t,rate,distance,draw,unweighted,p,returned,won,
-                  after[a][0],obs[t]["recover"],obs[t]["touch"]]
+                  after[a][0],obs[t]["recover"],obs[t]["touch"],proposed,retries,canceled]
         writer.writerow(record)
         assert obs[t] == {"recover":recover,"touch":touch}, record
-        assert after[a][0] == won and after[b][0] == 0, record
-        assert counts[t] == {"A(x~L)":1-won,"A(x~H)":won,"B(x)":1}, record
+        assert after[a][0] == high and after[b][0] == 0, record
+        assert counts[t] == {"A(x~L)":1-high,"A(x~H)":high,"B(x)":1}, record
         if won:
             assert abs(math.dist(u,v)-1) < 1e-10
             for i in range(3):
                 assert abs(2*u[i]+v[i]-2*x[i]-y[i]) < 1e-10
                 assert abs((v[i]-u[i])*distance-y[i]+x[i]) < 1e-10
-        prior = event if p < 1 else None
+        prior = event if not canceled and p < 1 else None
 
 
 def trial(seed, writer, segments):
@@ -135,14 +171,14 @@ def trial(seed, writer, segments):
 if __name__ == "__main__":
     with (ROOT/"steps.tsv").open("w") as f, (ROOT/"segments.tsv").open("w") as g:
         writer, segments = (csv.writer(s,delimiter="\t",lineterminator="\n") for s in (f,g))
-        writer.writerow("order seed edited step rate distance draw fresh probability recovered accepted high recover touch".split())
+        writer.writerow("order seed edited step rate distance draw fresh probability recovered accepted high recover touch proposed retries canceled".split())
         segments.writerow("order seed run ranks threads start end edited positions counts labels".split())
         for seed in seeds:
             trial(seed,writer,segments)
             f.flush()
             g.flush()
     rows = table(ROOT/"steps.tsv")
-    revived = [r for r in rows if r["step"]!="1" and r["recovered"]=="1"]
+    revived = [r for old,r in zip(rows,rows[1:]) if r["step"]!="1" and old["accepted"]=="1"]
     flipped = [r for r in revived if (float(r["draw"])<float(r["fresh"])) != bool(int(r["accepted"]))]
     print("previous contacts",len(revived),"different decisions without survival",len(flipped))
     assert revived and flipped
