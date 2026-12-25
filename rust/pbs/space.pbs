@@ -24,8 +24,8 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/space.rs \
     rust/tests/common rust/tests/fixtures \
-    ':(glob)sample_inputs/VALIDATE_SUITE/**/*.mol' \
-    ':(glob)sample_inputs/VALIDATE_SUITE/**/*.inp' |
+    ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)sample_inputs/**/*.inp' |
     tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/space.pbs | tar -xf - -C "$run/source"
 cd "$run/source"
