@@ -5,7 +5,7 @@ use crate::{
     reaction::{Coupling, PairRule, PairRules, Pattern, ReleaseAction},
     Encounter,
 };
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
 
 // The file has independent forward, reverse and product spaces. A
 // conversion can have a reverse record without a second active channel.
@@ -42,7 +42,14 @@ impl Declaration<'_> {
         endpoints
     }
 
-    fn write(&self, out: &mut String, model: &Model, offsets: &[usize], back: bool) {
+    fn write(
+        &self,
+        out: &mut String,
+        model: &Model,
+        offsets: &[usize],
+        changes: &BTreeMap<usize, (usize, usize)>,
+        back: bool,
+    ) {
         let r = self.rule;
         let rel = self.forward;
         let obs = r
@@ -60,7 +67,7 @@ impl Declaration<'_> {
             let Some(rev) = self.reverse else {
                 return;
             };
-            writeln!(out, "{} {rev}\n{class}\n{obs}\n{rel}\n0", self.absolute + 1).unwrap();
+            writeln!(out, "{} {rev}\n{class}\n{obs}\n{rel}", self.absolute + 1).unwrap();
         } else {
             let reverse = self
                 .reverse
@@ -81,10 +88,16 @@ impl Declaration<'_> {
             writeln!(out, "{:.20e}\n{:.20e}", r.surface_length, r.capture_area).unwrap();
             writeln!(
                 out,
-                "{:.20e} nan nan nan nan nan\n0.0 0.0 1.0\n0.0 0.0 1.0\n0\n0",
+                "{:.20e} nan nan nan nan nan\n0.0 0.0 1.0\n0.0 0.0 1.0\n0",
                 r.kernel.radius()
             )
             .unwrap();
+        }
+        if let Some(c) = &r.coupling {
+            let (abs, forward) = changes[&c.line];
+            writeln!(out, "1 {abs} {forward} 0 {} {:.20e}", c.label, c.chance).unwrap();
+        } else {
+            out.push_str("0\n");
         }
         let absolute = |p: Pattern| offsets[p.kind] + p.state.unwrap_or(0);
         for product in [back, !back] {
@@ -195,13 +208,27 @@ impl PairRules {
         let mut front = String::new();
         let mut rear = String::new();
         let (mut n, mut back) = (0, 0);
-        for record in self.declarations() {
+        // A binding can target a later free change. Count serialized
+        // declarations, including inactive reverse records, exactly once.
+        let records: Vec<_> = self.declarations().collect();
+        let changes = records
+            .iter()
+            .filter_map(|record| match record {
+                Record::Free {
+                    change,
+                    absolute,
+                    forward,
+                } => Some((change.line, (*absolute, *forward))),
+                Record::Pair(_) => None,
+            })
+            .collect();
+        for record in records {
             n += 1;
             match record {
                 Record::Pair(rule) => {
                     back += usize::from(rule.reverse.is_some());
-                    rule.write(&mut front, model, &offsets, false);
-                    rule.write(&mut rear, model, &offsets, true);
+                    rule.write(&mut front, model, &offsets, &changes, false);
+                    rule.write(&mut rear, model, &offsets, &changes, true);
                 }
                 Record::Free {
                     change,

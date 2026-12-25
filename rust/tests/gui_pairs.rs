@@ -2525,3 +2525,82 @@ fn first_membrane_addition_carries_the_bulk_histogram_into_two_new_classes() {
     let reason = Model::load_with_add(dir.input(), &edits[0]).err().unwrap();
     assert!(reason.contains("parent geometry"), "{reason}");
 }
+
+#[test]
+fn contact_records_reference_the_free_change_on_both_binding_directions() {
+    let bind = "A(s)+B(s~U)<->A(s!1).B(s~U!1)\nonRate3Dka=1e10\noffRatekb=0\nsigma=2\nkcat=1e10\ncoupledRxnLabel=flip\nobserveLabel=bound";
+    let free = "B(s~U)->B(s~P)\nrate=0\nrxnLabel=flip\nobserveLabel=edits";
+    for (arrow, off, reverse) in [
+        ("->", "", 0usize),
+        ("<->", "offRatekb=0\n", 1),
+        ("<->", "offRatekb=1e6\n", 1),
+    ] {
+        let contact = format!(
+            "C(s)+B(s~U){arrow}C(s)+B(s~P)\nonRate3Dka=1e10\n{off}sigma=2\nobserveLabel=hits"
+        );
+        for (order, absolute, forward) in [
+            ([free, bind, &contact], 0usize, 0),
+            ([bind, free, &contact], 2, 1),
+            ([&contact, free, bind], 1 + reverse, 1),
+            ([&contact, bind, free], 3 + reverse, 2),
+        ] {
+            let dir = points("state/reverse");
+            let c = fs::read_to_string(dir.0.join("A.mol"))
+                .unwrap()
+                .replace("Name = A", "Name = C");
+            fs::write(dir.0.join("C.mol"), c).unwrap();
+            let text = fs::read_to_string(dir.input()).unwrap();
+            let (header, _) = text.split_once("end molecules").unwrap();
+            fs::write(
+                dir.input(),
+                format!(
+                    "{header}C : 1\nend molecules\nstart reactions\n{}\nend reactions\n",
+                    order.join("\n")
+                ),
+            )
+            .unwrap();
+            let coords = dir.0.join("coords");
+            fs::write(
+                &coords,
+                format!(
+                    "{}ATOM      3 COM    C     3      12.000   0.000   0.000\n",
+                    fs::read_to_string(Path::new(GUI).join("state/contact.txt")).unwrap()
+                ),
+            )
+            .unwrap();
+            let m = Model::load(dir.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(&m, 123, &coords).unwrap();
+            for step in 1..=3 {
+                let path = dir.0.join(format!("out-{step}"));
+                sim.run_to_with_cpp(step, &path).unwrap();
+                let restart = path.join("restart.dat");
+                let rng = path.join("rng_state");
+                let text = fs::read_to_string(&restart).unwrap();
+                let ids = format!("1 {absolute} {forward} 0 flip ");
+                assert_eq!(
+                    text.lines().filter(|line| line.starts_with(&ids)).count(),
+                    2
+                );
+                assert!(text.contains(&format!(
+                    "#Reactions\n{} 3 {} 0 0 5\n",
+                    4 + reverse,
+                    1 + reverse
+                )));
+                let obs = fs::read_to_string(path.join("observables_time.dat")).unwrap();
+                let expected = if step == 1 { ",1,0,0" } else { ",0,1,0" };
+                assert!(obs.lines().last().unwrap().ends_with(expected), "{obs}");
+                let mut from_text = Simulation::import_cpp_with_rng(&m, &restart, &rng).unwrap();
+                assert_eq!(sim.snapshot(), from_text.snapshot());
+                let mut direct = sim.clone();
+                direct.step().unwrap();
+                from_text.step().unwrap();
+                assert_eq!(direct.snapshot(), from_text.snapshot());
+                if step == 1 {
+                    let wrong = path.join("other.dat");
+                    fs::write(&wrong, text.replacen(&ids, "1 7 6 0 flip ", 1)).unwrap();
+                    assert!(Simulation::import_cpp_with_rng(&m, &wrong, &rng).is_err());
+                }
+            }
+        }
+    }
+}

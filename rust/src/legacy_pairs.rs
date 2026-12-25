@@ -21,9 +21,7 @@ impl Model {
     }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
-            (!rules.contact_switches()
-                || (rules.population.serial.is_empty()
-                    && rules.entries.iter().all(|r| r.coupling.is_none())))
+            (!rules.contact_switches() || rules.population.serial.is_empty())
                 && (rules.population.births.is_empty()
                     || (rules.serial_changes().is_empty()
                         && self
