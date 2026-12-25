@@ -400,6 +400,36 @@ RX1 读取条件。335853 和 335854 的诊断回传均由 134/144 提高到 144
 四组同时有三类生成和三类移除的用例分别验证了清空和重新增长。
 [批次追加](reports/9ki/protocol.md) 继续核对在已有子代和空缺编号的条件下再次追加。
 
+### 9kh 至 9ki 种群变化后再次追加模板
+
+首次从可变种群开始追加时，原生 v48、RX1 中的 RA1 和 NRAM5 分别记录每批
+新增类型的首个编号。之前生成的粒子保留原编号，已移除的编号不分给后来的粒子。
+[9kh](reports/9kh/README.md) 保留 [#310](https://github.com/LifeWorks/GROOVE/issues/310)
+和 [#311](https://github.com/LifeWorks/GROOVE/issues/311) 的首次构建日志。
+`9fa9383e` 的 341923、341931、341938 和 341945 通过 18 项定向、803 项串行、
+693 项功能和 12 项分区测试，统计有重叠。空种群可以再次接收两类分子。
+
+[342043](reports/9ki/README.md) 比对 128 段和 256 个存档。
+342158 从 `155c06ac` 的 56 个切点恢复 168 次，456 份组件摘要及
+1,176 份合并输出摘要均一致。三种生成规则的用例在两次追加时分别从 24、49 开始编号，
+最后两种速率分支保留 1 和 33 个成员。[复验说明](TESTING.md#rigid-additions-after-turnover)
+提供原生、串行交换及 MPI 命令。下一步做 [M09 靠壁竞争](reports/9kj/protocol.md)。
+
+### 9kj 至 9km 隔室内壁成键和反向重试
+
+[9kj](reports/9kj/README.md) 记录 192 条历史，未修正时仅 28 条全程一致。
+[#312](https://github.com/LifeWorks/GROOVE/issues/312) 在 `04235361` 共用两个伙伴的位移后
+增至 [164 条](reports/9kk/README.md)。修正 [#314](https://github.com/LifeWorks/GROOVE/issues/314)
+中的夹具后，342676 通过 804 项。[9kl](reports/9kl/README.md) 将合并后的反射放到
+成键判定后，184 条全程一致。三轮居中控制各 96 条与 9je 一致。
+[342814](reports/9km/README.md) 复现两端各 12 条历史。种子 17 和 832 首次尝试均被拒，
+第二个粒子重试时 Rust 又按第一次顺序提出位姿，随后误选第三个伙伴。
+[#313](https://github.com/LifeWorks/GROOVE/issues/313) 的修订在
+[9kn](reports/9kn/protocol.md) 核对。保留所有未通过的对照和历史判定。
+
+[9jq 第四份快照](reports/9jq/fourth/README.md) 的 217 个积分点与 Rust 和独立加密网格
+都在 1.1 × 10⁻⁵ 内，342693 从 Git 复验。继续保存并核对 336508 的原始返回。
+
 ## 维护暂停
 
 **2026-12-22 07:00 CST 开始收尾，已保存进度并暂停。**

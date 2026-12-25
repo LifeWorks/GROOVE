@@ -308,6 +308,19 @@ tail target/pbs/336508.bcm11/job.log
 [341833](reports/9kh/protocol.md) 在 `ad55d3a4` 的结果。第五轮按前一轮 21:43 CST 的
 首次提交时间起算，先登记修订后的比较表和基准，使用新的冻结版本。
 
+23:24 CST，9kg、9kh、9ki 已核对。见 [I05 追加与重启](TESTING.md#rigid-additions-after-turnover)。
+9kh 的 `9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba` 通过 803 项串行、693 项功能，
+9ki 的 56 个切点全部按三种布局重放。9jq 的 [第四份快照](reports/9jq/fourth/README.md)
+已保存并重放 217 行。用 `cat target/pbs/336508.bcm11/finished.tsv` 查看完成的原始返回，
+按 9jq 协议核对并归档各条历史，保留 #222。高反应率整表无需重算。
+
+[9kj 至 9km](STATUS.md#9kj-至-9km-隔室内壁成键和反向重试) 的证据在 `ef0b1368`。
+不要用 9kl 的中间结果覆盖 #313。当前求解器为
+`7489dc4a68dd7897d0bd595c4fd011f969f67ed2`。核对 [9kn](reports/9kn/protocol.md)
+的 342915、342926、342933、342937。先查 `qstat -u fengs` 与各自
+`target/pbs/<作业号>.bcm11/job.log`，再核对近壁 192 例和居中 96 例。
+下一轮同版回归延续 9js 全部任务，使用 `58e6d09e` 的快照校验。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

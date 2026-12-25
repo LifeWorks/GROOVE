@@ -205,8 +205,11 @@ for the verified #308 release correction. Retain the single-source
 and implicit controls and [9kd](reports/9kd/README.md) on the next
 common revision. [9kf](reports/9kf/README.md) introduces sources and
 losses to fixed systems, including the #309 correction. Retain the
-[504 distributed segments](reports/9kg/README.md) and proceed to
-[additions after births](reports/9kh/protocol.md). Continue the
+[504 distributed segments](reports/9kg/README.md). After births and
+losses, keep [the v48 and tagged returns](reports/9kh/README.md) and
+[NRAM5](reports/9ki/README.md) on the next common revision. For M09
+check [binding by the inner wall](reports/9kj/protocol.md) together
+with concurrent transfers. Continue the
 original four #222 histories. The [third snapshot](reports/9jq/third/README.md)
 covers 172 new indices including the 111 from the second one.
 Keep I05, M09, R01, R11, P01,
