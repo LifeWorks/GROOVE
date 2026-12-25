@@ -1,0 +1,18 @@
+Review 1b86e7fcf4e05b873f52ac78add397b40dc6cea4
+gpu015
+Python 3.9.25
+k=247.0475 passed 348/352, missing 0, max error and index (5.901480956456309e-05, 215), failed [165, 210, 215, 290]
+k=250000 passed 4/4, missing 348, max error and index (1.2920498173695904e-08, 241), failed []
+k=2500000 passed 220/220, missing 132, max error and index (2.8723950939862908e-06, 122), failed []
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+job	prior	exit	prior_rows	added	returned	missing	progress_sha256
+330296	318478	-29	220	100	320	32	ac100e852213e1ecbeaaae9bd2ab533c4637bc9ae33590261f954a96e638a4cc
+335805	330296	0	320	32	352	0	7030e612dafde7450db93c7dd41a516639a62a45062ede5673f47333f03b3046
+k=247.0475 passed 348/352, missing 0, max error and index (5.901480956456309e-05, 215), failed [165, 210, 215, 290]
+k=250000 passed 4/4, missing 348, max error and index (1.2920498173695904e-08, 241), failed []
+k=2500000 passed 352/352, missing 0, max error and index (2.8723950939862908e-06, 122), failed []
+exit=0
