@@ -1,0 +1,252 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+    Checking rayon v1.12.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust/hybrid)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust)
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 22.42s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 2m 00s
+     Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/cargo/release/build/nerdss-rs-hybrid/97f008ed0093bea2/out/nerdss_rs_hybrid-97f008ed0093bea2)
+
+running 2 tests
+test transport::tests::nonuniform_lengths_and_overflow ... ok
+test transport::tests::sparse_work_keeps_rank_order_and_live_empty_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust/hybrid)
+    Finished `release` profile [optimized] target(s) in 11.51s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 1m 34s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/source/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 15.53s
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/full
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/first
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/last
+[n049:370990] MCW rank 0 is not bound (or bound to all available processors)
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/last1
+[n049:371015] MCW rank 0 is not bound (or bound to all available processors)
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/first1
+[n049:371052] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+[n049:371052] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/last2
+[n049:371083] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+[n049:371083] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/first2
+[n049:371120] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:371120] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+[n049:371120] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:371120] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/last4
+[n049:371170] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:371170] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:371170] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:371170] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/first4
+[n049:371346] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:371346] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/states/mpi
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/full
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/first
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/last
+[n049:371384] MCW rank 0 is not bound (or bound to all available processors)
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/last1
+[n049:371415] MCW rank 0 is not bound (or bound to all available processors)
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/first1
+[n049:371460] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+[n049:371460] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/last2
+[n049:371494] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+[n049:371494] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/first2
+[n049:371540] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+[n049:371540] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:371540] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:371540] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/last4
+[n049:371591] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:371591] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:371591] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:371591] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/first4
+[n049:371662] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:371662] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/resident/mpi
+iteration 39, 135 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/full
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/first
+iteration 39, 135 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/last
+[n049:371711] MCW rank 0 is not bound (or bound to all available processors)
+iteration 39, 135 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/last1
+[n049:371744] MCW rank 0 is not bound (or bound to all available processors)
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/first1
+[n049:371780] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+[n049:371780] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+iteration 39, 135 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/last2
+[n049:371824] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+[n049:371824] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/first2
+[n049:371917] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:371917] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:371917] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:371917] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+iteration 39, 135 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/last4
+[n049:371966] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:371966] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:371966] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:371966] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/first4
+[n049:372019] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:372019] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+iteration 39, 135 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/births/mpi
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/full
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/first
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/last
+[n049:372059] MCW rank 0 is not bound (or bound to all available processors)
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/last1
+[n049:372100] MCW rank 0 is not bound (or bound to all available processors)
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/first1
+[n049:372141] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+[n049:372141] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/last2
+[n049:372176] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+[n049:372176] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/first2
+[n049:372220] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:372220] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:372220] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+[n049:372220] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/last4
+[n049:372274] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:372274] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:372274] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:372274] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/first4
+[n049:372319] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:372319] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/routed/mpi
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/full
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/first
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/last
+[n049:372370] MCW rank 0 is not bound (or bound to all available processors)
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/last1
+[n049:372385] MCW rank 0 is not bound (or bound to all available processors)
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/first1
+[n049:372404] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+[n049:372404] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/last2
+[n049:372439] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+[n049:372439] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/first2
+[n049:372483] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:372483] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:372483] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+[n049:372483] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/last4
+[n049:372525] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:372525] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+[n049:372525] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:372525] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/first4
+[n049:372853] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:372853] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/rigid/mpi
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/full
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/first
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/last
+[n049:373052] MCW rank 0 is not bound (or bound to all available processors)
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/last1
+[n049:373094] MCW rank 0 is not bound (or bound to all available processors)
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/first1
+[n049:373160] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+[n049:373160] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/last2
+[n049:373199] MCW rank 0 bound to socket 1[core 0[hwt 0]], socket 1[core 1[hwt 0]]: [][B/B/./.]
+[n049:373199] MCW rank 1 bound to socket 1[core 2[hwt 0]], socket 1[core 3[hwt 0]]: [][././B/B]
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/first2
+[n049:373265] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:373265] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:373265] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:373265] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/last4
+[n049:373316] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:373316] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+[n049:373316] MCW rank 2 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n049:373316] MCW rank 3 bound to socket 1[core 3[hwt 0]]: [][./././B]
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/first4
+[n049:373376] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n049:373376] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/chain/mpi
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/halo/full
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 164, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/halo/first
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/halo/last
+[n049:373425] MCW rank 0 is not bound (or bound to all available processors)
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/350090.bcm11/halo/last1
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 0 with PID 0 on
+node n049 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+--------------------------------------------------------------------------
+exit=1
