@@ -7,7 +7,6 @@ import sys
 
 import domain_coupled
 from rank_regions import ROOT, BIN, invoke, table, merged, digest
-from point_contact_exchange import run
 from point_mixed_exchange import frame, load
 
 KINDS = ("before","after","lead","trail","middle","last","oneway","double")
@@ -114,7 +113,7 @@ def check(src, stage, case, out):
     seed = case[-1]
     shutil.copyfile(src/"parms.inp",src/"model.inp")
     fresh = ["-s",seed,"-c","initial.txt"]
-    serial = run(src,src/"serial",4,fresh)
+    serial = invoke(src,"serial",[*fresh,"--export-cpp"],4)
     old = [frame(serial/"RESTARTS",t) for t in range(1,5)]
     prefix = [0]+[int(bool(f[0][1])) for f in old]
     native = ["-s",seed,"--import-native","serial/restart.rsdat"]
@@ -132,6 +131,11 @@ def check(src, stage, case, out):
         path = invoke(src,name,args,end,n,threads,balance)
         initial = results["pause"][1] if name=="resume" else prefix
         records,series,details = observe(path,n,start,end,initial[:start])
+        if name=="fresh":
+            with (serial/"restart.rsdat").open() as f:
+                assert next(f).startswith("NERDSS-RS ")
+                fingerprint = next(f).split()[0]
+            assert (path/"restart-10/manifest").read_text().split()[1]==fingerprint
         if start==4:
             assert series[:5]==prefix and records[4][2]==old[-1][2], (case,name,records[4][2],old[-1][2])
         control = "fresh" if start==0 else "native"
