@@ -163,10 +163,9 @@ def compare(name, out, stream, moves):
             assert result["transfers"]
         for t in range(min(start+1, end), end+1):
             writer, history = inspect(dest, t, n, edits, identities)
-            if t > start:
-                assert writer == history
-            else:
-                assert history == identities["" if label == "stop" else "stop"]
+            # These cuts retain no pending encounters. Even a zero-step
+            # save uses the new rates when the old history is empty.
+            assert writer == history, (name, label, t, writer, history)
         saved[label], offsets[label] = result, start
         for row in result["transfers"]:
             moves.writerow([name, label, *row.split("\t")])
