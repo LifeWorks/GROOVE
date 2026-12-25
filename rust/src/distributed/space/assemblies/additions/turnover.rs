@@ -6,21 +6,23 @@ use crate::distributed::space::dynamics::{body_births, remove_body};
 use crate::simulation::population::apply_delta;
 
 impl Assemblies<'_> {
-    fn retire_free(&mut self) -> u64 {
+    fn retire_free(&mut self) -> Vec<u64> {
         let rules = &self.model.rules;
-        let Some(&(sink, probability)) = rules.removal.first() else {
-            return 0;
-        };
-        let before = self.local.len();
+        if rules.removal.is_empty() {
+            return Vec::new();
+        }
+        let mut retired = vec![0; self.model.templates.len()];
         self.local.retain(|part| {
             if !part.edges.is_empty() {
                 return true;
             }
             let body = &part.particles[0];
-            if body.kind != sink.kind {
+            let Some(&(_, probability)) =
+                rules.removal.iter().find(|(pat, _)| pat.kind == body.kind)
+            else {
                 return true;
-            }
-            let matches = rules.body_sink.as_ref().is_none_or(|states| {
+            };
+            let matches = rules.body_sinks.get(&body.kind).is_none_or(|states| {
                 states
                     .iter()
                     .zip(&body.states)
@@ -28,12 +30,13 @@ impl Assemblies<'_> {
             });
             if matches && remove_body(self.seed, self.step, part.id(), probability) {
                 self.removed_ids.push(part.id());
+                retired[body.kind] += 1;
                 false
             } else {
                 true
             }
         });
-        (before - self.local.len()) as u64
+        retired
     }
 
     fn birth_trials(&self, ranks: usize, first: u64, end: u64) -> Result<Vec<Piece>> {
@@ -78,14 +81,14 @@ impl Assemblies<'_> {
             self.created_ids.extend(added.iter().map(Piece::id));
             self.place_batch(team, added, first)?;
         }
-        for (_, label, _, birth) in self.model.rules.population_observations() {
+        for (_, label, kind, birth) in self.model.rules.population_observations() {
             let delta = if birth {
                 created as i64
             } else {
-                -(removed as i64)
+                -(removed[kind] as i64)
             };
             apply_delta(&mut self.switches, label, delta)?;
         }
-        Ok((created, removed))
+        Ok((created, removed.into_iter().sum()))
     }
 }

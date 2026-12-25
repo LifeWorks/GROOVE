@@ -443,12 +443,12 @@ fn template(
         let pool = rows.indices()?;
         let matches = if model.two_sources() {
             pool.is_empty()
-        } else if model.ordered_body_sink() == Some(kind) {
+        } else if model.ordered_body_sink(kind) {
             // Released members need not follow slot order. Validate membership
             // separately and recover the saved sampling order after RX1.
             let mut sorted = pool.clone();
             sorted.sort_unstable();
-            monomers = pool;
+            monomers.extend(pool);
             sorted.into_iter().eq((0..slots.len())
                 .filter(|&i| slots[i].kind == kind && slots[i].peers.iter().all(Option::is_none)))
         } else if model.bulk_population() {
@@ -1310,19 +1310,15 @@ pub(super) fn import<'a, 'b>(
             return Err("invalid two-source population".into());
         }
         counts[1] + counts[2]
-    } else if let Some((source, sink)) = model.bulk_edit_kinds().filter(|(a, b)| a != b) {
+    } else if model
+        .bulk_edit_kinds()
+        .is_some_and(|(a, b)| a != b || model.rules.removal.len() > 1)
+    {
         // The number of units alone cannot distinguish replacement of
         // a longer molecule from several births of a shorter template.
         let counts = Rows(templates.0.clone()).indices()?;
         if counts.len() != model.templates.len()
             || units > i32::MAX as usize
-            || counts
-                .iter()
-                .zip(&model.templates)
-                .enumerate()
-                .any(|(kind, (&live, t))| {
-                    (live > t.copies && kind != source) || (live < t.copies && kind != sink)
-                })
             || counts
                 .iter()
                 .zip(&model.templates)
@@ -1333,17 +1329,30 @@ pub(super) fn import<'a, 'b>(
         {
             return Err("invalid C++ source and sink counts".into());
         }
-        let born = counts[source] - model.templates[source].copies;
-        let removed = model.templates[sink].copies - counts[sink];
         let history = || std::iter::once(model).chain(model.body_rate_sources());
-        if ((born != 0 || removed != 0) && iteration == 0)
-            || (born != 0 && !history().any(Model::has_independent_sources))
-            || (removed != 0 && !history().any(|m| m.rules.removal.iter().any(|(_, p)| *p > 0.)))
-        {
-            return Err("unreachable C++ source and sink counts".into());
-        }
-        if removed != 0 && metadata.is_none() {
-            return Err("body removal requires RX1 to recover retired particle IDs".into());
+        for (kind, (&live, t)) in counts.iter().zip(&model.templates).enumerate() {
+            let may_grow = history().any(|m| {
+                m.rules
+                    .sources
+                    .iter()
+                    .any(|(pat, mean)| pat.kind == kind && *mean > 0.)
+            });
+            let may_shrink = history().any(|m| {
+                m.rules
+                    .removal
+                    .iter()
+                    .any(|(pat, p)| pat.kind == kind && *p > 0.)
+            });
+            if (iteration == 0 && live != t.copies)
+                || (live > t.copies && !may_grow)
+                || (live < t.copies && !may_shrink)
+            {
+                return Err("unreachable C++ source and sink counts".into());
+            }
+            let replacements = iteration > u64::from(t.copies == 0) && may_grow && may_shrink;
+            if metadata.is_none() && (live < t.copies || replacements) {
+                return Err("body removal requires RX1 to recover retired particle IDs".into());
+            }
         }
         counts.iter().sum()
     } else if model.changing_assembly() {
@@ -1638,15 +1647,13 @@ pub(super) fn import<'a, 'b>(
     }
     if iteration > 0 {
         sim.sites.monomers = monomers.into_iter().map(|i| sim.particles[i].id).collect();
-    } else if let Some(&(pattern, _)) = model.rules.removal.first() {
-        if model.rules.body_sink.is_some()
-            && !monomers
-                .iter()
-                .copied()
-                .eq((0..n).filter(|&i| sim.particles[i].kind == pattern.kind))
-        {
-            return Err("unexpected initial sampling order".into());
-        }
+    } else if !model.rules.body_sinks.is_empty()
+        && !monomers
+            .iter()
+            .copied()
+            .eq((0..n).filter(|&i| model.ordered_body_sink(sim.particles[i].kind)))
+    {
+        return Err("unexpected initial sampling order".into());
     }
     if !sim.sites.switches.is_empty() {
         model.validate_observations(&sim.sites.switches, iteration, n, sim.next_id)?;

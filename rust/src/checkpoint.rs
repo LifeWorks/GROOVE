@@ -390,7 +390,7 @@ impl<'a> Simulation<'a> {
             } else if self.model.bulk_population() {
                 // v45 extends the population payload with the contact
                 // source directly after the number of pending encounters.
-                let ordered = self.model.rules.body_sink.is_some();
+                let ordered = !self.model.rules.body_sinks.is_empty();
                 if ordered {
                     writeln!(body, "{}", self.sites.monomers.len()).unwrap();
                     for id in &self.sites.monomers {
@@ -733,7 +733,7 @@ impl<'a> Simulation<'a> {
             } else if model.compartment.is_some() {
                 "NERDSS-RS 17"
             } else if model.bulk_population() {
-                if model.rules.body_sink.is_some() {
+                if !model.rules.body_sinks.is_empty() {
                     "NERDSS-RS 24"
                 } else {
                     "NERDSS-RS 18"
@@ -823,7 +823,7 @@ impl<'a> Simulation<'a> {
             _ => version,
         };
         let ordered_sink = version == "NERDSS-RS 24";
-        if ordered_sink && model.rules.body_sink.is_none() {
+        if ordered_sink && model.rules.body_sinks.is_empty() {
             return Err("unexpected body removal pool".into());
         }
         if (ordered_sink || version == "NERDSS-RS 18") != model.bulk_population() {
@@ -1335,12 +1335,15 @@ impl<'a> Simulation<'a> {
                     }
                 }
             }
-            if model.rules.body_sink.is_some() {
-                let kind = model.rules.removal[0].0.kind;
+            if !model.rules.body_sinks.is_empty() {
                 let mut expected: std::collections::BTreeSet<_> = sim
                     .particles
                     .iter()
-                    .filter(|p| iteration > 0 && p.kind == kind && !sim.complexes.linked(p.id))
+                    .filter(|p| {
+                        iteration > 0
+                            && model.ordered_body_sink(p.kind)
+                            && !sim.complexes.linked(p.id)
+                    })
                     .map(|p| p.id)
                     .collect();
                 if ordered_sink {

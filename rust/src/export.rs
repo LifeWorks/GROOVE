@@ -392,13 +392,14 @@ impl Simulation<'_> {
                 pools[kind].push(self.sites.point_slots.rank(slot) + carrier_slots);
             }
         }
-        if m.rules.body_sink.is_some() && self.iteration > 0 {
-            pools[m.rules.removal[0].0.kind] = self
-                .sites
-                .monomers
-                .iter()
-                .map(|&id| self.slot(id))
-                .collect();
+        if !m.rules.body_sinks.is_empty() && self.iteration > 0 {
+            for &kind in m.rules.body_sinks.keys() {
+                pools[kind].clear();
+            }
+            for &id in &self.sites.monomers {
+                let slot = self.slot(id);
+                pools[self.particles[slot].kind].push(slot);
+            }
         }
         write!(out, "#MolTemplates\n{}", m.templates.len())?;
         for count in counts {

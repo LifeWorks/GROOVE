@@ -49,7 +49,9 @@ pub(crate) struct Rules {
     // Whole free body in template order. Omitted state labels on a
     // source select the initial state, on a sink they accept any state.
     pub body_birth: Option<Vec<usize>>,
-    pub body_sink: Option<Vec<Option<usize>>>,
+    // Removal rules draw in declaration order. Index the site mask by
+    // template so it cannot be applied to a different body width.
+    pub body_sinks: std::collections::BTreeMap<usize, Vec<Option<usize>>>,
     pub pair: Option<PairRules>,
     // Parent-dependent births do not require a contact channel. Their
     // positions depend on the parent's pre-motion center.

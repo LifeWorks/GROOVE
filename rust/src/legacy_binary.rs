@@ -64,7 +64,10 @@ impl Model {
                     } else if source {
                         self.rules.body_birth.as_ref().map(|states| states[i])
                     } else {
-                        self.rules.body_sink.as_ref().and_then(|states| states[i])
+                        self.rules
+                            .body_sinks
+                            .get(&kind)
+                            .and_then(|states| states[i])
                     };
                     let label = state
                         .and_then(|s| site.states.get(s))

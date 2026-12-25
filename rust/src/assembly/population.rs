@@ -110,16 +110,17 @@ impl Simulation<'_> {
         let surface = self.model.multi_anchor();
 
         let mut remove = BTreeSet::new();
-        if let Some(&(pattern, probability)) = self.model.rules.removal.first() {
-            let pool: Vec<_> = if let Some(states) = &self.model.rules.body_sink {
-                if self.iteration == 0 {
-                    self.sites.monomers = self
-                        .particles
-                        .iter()
-                        .filter(|p| p.kind == pattern.kind)
-                        .map(|p| p.id)
-                        .collect();
-                }
+        if self.iteration == 0 && !self.model.rules.body_sinks.is_empty() {
+            self.sites.monomers = self
+                .particles
+                .iter()
+                .filter(|p| self.model.ordered_body_sink(p.kind))
+                .map(|p| p.id)
+                .collect();
+        }
+        for &(pattern, probability) in &self.model.rules.removal {
+            let pool: Vec<_> = if let Some(states) = self.model.rules.body_sinks.get(&pattern.kind)
+            {
                 self.sites
                     .monomers
                     .iter()
@@ -146,7 +147,8 @@ impl Simulation<'_> {
                     .collect()
             };
             let n = self.rng.binomial(pool.len(), probability);
-            while remove.len() < n {
+            let target = remove.len() + n;
+            while remove.len() < target {
                 let slot = pool[(self.rng.uniform() * pool.len() as f64) as usize];
                 remove.insert(slot);
             }
@@ -209,7 +211,7 @@ impl Simulation<'_> {
                 if !placed {
                     return Err("unable to place a new rigid body".into());
                 }
-                if self.model.ordered_body_sink() == Some(kind) {
+                if self.model.ordered_body_sink(kind) {
                     self.sites.monomers.push(id);
                 }
                 if self.model.reservoir().is_some() {

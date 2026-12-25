@@ -613,13 +613,13 @@ impl Simulation<'_> {
             self.complexes = new;
             dissociated.extend([a.particle, b.particle]);
             let ordered = rule.order(self, [a, b]);
-            if let Some(kind) = self.model.ordered_body_sink() {
-                for end in ordered {
-                    if self.particles[self.slot(end.particle)].kind == kind
-                        && !self.complexes.linked(end.particle)
-                    {
-                        self.sites.monomers.push(end.particle);
-                    }
+            for end in ordered {
+                if self
+                    .model
+                    .ordered_body_sink(self.particles[self.slot(end.particle)].kind)
+                    && !self.complexes.linked(end.particle)
+                {
+                    self.sites.monomers.push(end.particle);
                 }
             }
             self.log_change(Action::Break, ordered);
@@ -1154,6 +1154,13 @@ impl Simulation<'_> {
                 self.model.rules.body_birth.is_some(),
             )?;
             next.sites.monomers.retain(|&id| !next.complexes.linked(id));
+            if self.model.rules.body_sinks.len() > 1 {
+                // Serial restarts store one list per template. Keep the
+                // same relative sampling order inside each list.
+                let mut pools = std::mem::take(&mut next.sites.monomers);
+                pools.sort_by_key(|&id| next.particles[next.slot(id)].kind);
+                next.sites.monomers = pools;
+            }
             *self = next;
             return Ok(());
         }
@@ -1210,7 +1217,7 @@ impl Simulation<'_> {
             self.sites
                 .order
                 .extend_from_slice(&trial.sites.order[existing..]);
-            if self.model.ordered_body_sink() == Some(kind) {
+            if self.model.ordered_body_sink(kind) {
                 self.sites
                     .monomers
                     .extend(trial.particles[existing..].iter().map(|p| p.id));
@@ -1792,21 +1799,28 @@ impl Simulation<'_> {
             {
                 return Err("invalid two-source population".into());
             }
-        } else if let Some((source, sink)) =
-            self.model.bulk_edit_kinds().filter(|_| self.iteration > 0)
-        {
+        } else if self.model.bulk_population() && self.iteration > 0 {
             let initial = self
                 .model
                 .templates
                 .iter()
                 .map(|t| t.copies as u64)
                 .sum::<u64>();
-            // In a split source/sink every newborn must still be present.
-            let required = if source == sink {
-                initial
-            } else {
-                self.next_id
-            };
+            let required = self
+                .model
+                .templates
+                .iter()
+                .enumerate()
+                .filter(|(kind, _)| !self.model.body_sink(*kind))
+                .map(|(_, t)| t.copies as u64)
+                .sum::<u64>();
+            let births = self
+                .model
+                .rules
+                .sources
+                .first()
+                .filter(|(pat, _)| !self.model.body_sink(pat.kind))
+                .map_or(0, |_| self.next_id.saturating_sub(initial));
             if self.next_id < initial
                 || (self.model.rules.sources.is_empty() && self.next_id != initial)
                 || (self.model.rules.removal.is_empty() && self.population() as u64 != self.next_id)
@@ -1814,8 +1828,12 @@ impl Simulation<'_> {
                 || self.particles.iter().any(|p| {
                     p.id.0 >= self.next_id || self.model.bulk_kind_for_id(p.id.0) != Some(p.kind)
                 })
-                || self.particles.iter().filter(|p| p.kind != sink).count() as u64
-                    != required - self.model.templates[sink].copies as u64
+                || self
+                    .particles
+                    .iter()
+                    .filter(|p| !self.model.body_sink(p.kind))
+                    .count() as u64
+                    != required + births
             {
                 return Err("invalid variable assembly population".into());
             }

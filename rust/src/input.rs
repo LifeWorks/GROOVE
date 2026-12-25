@@ -749,7 +749,9 @@ fn body_population(
     // Preserve the placement stream of older wide and surface runs.
     if templates.len() == 1 && t.sites.len() == 2 {
         rules.body_birth = create.then(|| vec![0; 2]);
-        rules.body_sink = remove.then(|| vec![None; 2]);
+        if remove {
+            rules.body_sinks.insert(kind, vec![None; 2]);
+        }
     }
     Ok(rules)
 }
@@ -1355,7 +1357,7 @@ impl Model {
             }
         }
         let mut birth = None;
-        let mut sink = None;
+        let mut sinks = BTreeMap::new();
         for row in &mut switches {
             let Some((create, body)) = population_body(&row.expression) else {
                 continue;
@@ -1387,15 +1389,15 @@ impl Model {
                 }
                 row.expression = format!("NULL->{point}");
             } else {
-                if sink.replace(states).is_some() {
-                    return Err("multiple stateful body removals".into());
+                if sinks.insert(kind, states).is_some() {
+                    return Err("multiple body removals for the same template".into());
                 }
                 row.expression = format!("{point}->NULL");
             }
         }
         let mut rules = Rules::compile(switches, templates, dt, volume)?;
         rules.body_birth = birth;
-        rules.body_sink = sink;
+        rules.body_sinks = sinks;
         Ok(rules)
     }
 
@@ -2060,9 +2062,8 @@ impl Model {
     pub(crate) fn bulk_population(&self) -> bool {
         self.bulk_edit_kinds().is_some()
     }
-    // The source assigns kinds to all newly issued IDs. Only sink
-    // members can leave holes in the live sequence. A one-way edit
-    // retains the same single-template representation in event files.
+    // The compact one-source/one-sink event schema needs two kinds.
+    // For a one-way edit both fields refer to the same template.
     pub(crate) fn bulk_edit_kinds(&self) -> Option<(usize, usize)> {
         if !self.uses_assembly() || self.templates[0].implicit {
             return None;
@@ -2071,9 +2072,11 @@ impl Model {
         let sink = self.rules.removal.first().map(|(pat, _)| pat.kind);
         Some((source.or(sink)?, sink.or(source)?))
     }
-    pub(crate) fn ordered_body_sink(&self) -> Option<usize> {
-        self.rules.body_sink.as_ref()?;
-        Some(self.rules.removal[0].0.kind)
+    pub(crate) fn body_sink(&self, kind: usize) -> bool {
+        self.rules.removal.iter().any(|(pat, _)| pat.kind == kind)
+    }
+    pub(crate) fn ordered_body_sink(&self, kind: usize) -> bool {
+        self.rules.body_sinks.contains_key(&kind)
     }
     pub(crate) fn bulk_kind_for_id(&self, mut id: u64) -> Option<usize> {
         for (kind, t) in self.templates.iter().enumerate() {
