@@ -392,27 +392,57 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 351799	9py_slow	F	capybara	0	00:25:00	00:03:49	4	Fri Dec 25 11:31:10 2026	Fri Dec 25 11:35:05 2026
 351805	9hy_partners_box	F	maggard	1	00:10:00	00:02:01	2	Fri Dec 25 11:31:17 2026	Fri Dec 25 11:33:19 2026
 351815	9pz_workers	F	maggard	0	00:35:00	00:04:52	4	Fri Dec 25 11:31:26 2026	Fri Dec 25 11:36:19 2026
-351899	9on_initial	R	craven	-	00:35:00	00:03:51	4	Fri Dec 25 11:32:57 2026	-
-351906	9oo_stop	R	craven	-	00:25:00	00:04:09	4	Fri Dec 25 11:33:03 2026	-
-351913	9pg_stop	R	craven	-	00:25:00	00:04:00	4	Fri Dec 25 11:33:12 2026	-
-351922	9oy_workers	R	maggard	-	00:15:00	00:03:15	4	Fri Dec 25 11:33:22 2026	-
+351906	9oo_stop	F	craven	0	00:25:00	00:04:34	4	Fri Dec 25 11:33:03 2026	Fri Dec 25 11:37:44 2026
+351913	9pg_stop	F	craven	0	00:25:00	00:05:45	4	Fri Dec 25 11:33:12 2026	Fri Dec 25 11:39:02 2026
+351922	9oy_workers	F	maggard	0	00:15:00	00:03:59	4	Fri Dec 25 11:33:22 2026	Fri Dec 25 11:37:26 2026
 351934	9pt_release	F	capybara	0	00:15:00	00:02:53	4	Fri Dec 25 11:33:49 2026	Fri Dec 25 11:36:46 2026
-351941	9qg_stop	R	craven	-	00:25:00	00:03:09	4	Fri Dec 25 11:34:03 2026	-
+351941	9qg_stop	F	craven	0	00:25:00	00:05:28	4	Fri Dec 25 11:34:03 2026	Fri Dec 25 11:39:35 2026
 351948	9hy_partners_sphere	F	zeke	1	00:10:00	00:02:13	2	Fri Dec 25 11:34:09 2026	Fri Dec 25 11:36:27 2026
-351954	9qg_slow	R	craven	-	00:25:00	00:02:57	4	Fri Dec 25 11:34:15 2026	-
-351967	9qh_workers	R	craven	-	00:35:00	00:02:16	4	Fri Dec 25 11:34:32 2026	-
+351954	9qg_slow	F	craven	0	00:25:00	00:04:45	4	Fri Dec 25 11:34:15 2026	Fri Dec 25 11:39:04 2026
+351967	9qh_workers	F	craven	0	00:35:00	00:09:52	4	Fri Dec 25 11:34:32 2026	Fri Dec 25 11:44:29 2026
 351968	9hy_wide_box	F	zeke	0	00:10:00	00:02:02	2	Fri Dec 25 11:34:39 2026	Fri Dec 25 11:36:45 2026
 351969	9qi_routes	F	maggard	0	01:00:00	00:01:58	4	Fri Dec 25 11:34:46 2026	Fri Dec 25 11:36:49 2026
 351970	9hy_wide_sphere	F	zeke	0	00:10:00	00:02:11	2	Fri Dec 25 11:34:51 2026	Fri Dec 25 11:37:07 2026
 351975	9qm_originals	F	craven	0	00:25:00	00:02:07	4	Fri Dec 25 11:34:57 2026	Fri Dec 25 11:37:09 2026
-351981	9hy_slow_box	E	capybara	0	00:10:00	00:02:11	2	Fri Dec 25 11:35:03 2026	-
-351987	9qp_stock	R	craven	-	00:25:00	00:02:04	4	Fri Dec 25 11:35:08 2026	-
-352010	9pf_initial	R	craven	-	00:35:00	00:00:49	4	Fri Dec 25 11:35:59 2026	-
-352017	9pc_regions	R	maggard	-	00:15:00	00:00:48	4	Fri Dec 25 11:36:05 2026	-
-352026	9pk_dynamic	R	capybara	-	00:15:00	00:00:59	4	Fri Dec 25 11:36:12 2026	-
-352032	9pt_contact	R	capybara	-	00:15:00	00:00:49	4	Fri Dec 25 11:36:17 2026	-
-352038	9pt_birth	R	capybara	-	00:15:00	00:00:48	4	Fri Dec 25 11:36:23 2026	-
-352045	9qr_edits	R	craven	-	00:25:00	00:00:41	4	Fri Dec 25 11:36:31 2026	-
-352053	9hy_slow_sphere	R	zeke	-	00:10:00	00:00:22	2	Fri Dec 25 11:36:38 2026	-
-352060	9qs_retest	R	craven	-	00:25:00	00:00:28	4	Fri Dec 25 11:36:44 2026	-
-352066	9ie_tail_replay	R	zeke	-	00:10:00	00:00:11	2	Fri Dec 25 11:36:49 2026	-
+351981	9hy_slow_box	F	capybara	0	00:10:00	00:02:11	2	Fri Dec 25 11:35:03 2026	Fri Dec 25 11:37:18 2026
+351987	9qp_stock	F	craven	0	00:25:00	00:03:23	4	Fri Dec 25 11:35:08 2026	Fri Dec 25 11:38:36 2026
+352017	9pc_regions	F	maggard	0	00:15:00	00:02:45	4	Fri Dec 25 11:36:05 2026	Fri Dec 25 11:38:51 2026
+352045	9qr_edits	F	craven	0	00:25:00	00:02:30	4	Fri Dec 25 11:36:31 2026	Fri Dec 25 11:39:05 2026
+352053	9hy_slow_sphere	F	zeke	1	00:10:00	00:01:52	2	Fri Dec 25 11:36:38 2026	Fri Dec 25 11:38:33 2026
+352060	9qs_retest	F	craven	0	00:25:00	00:03:53	4	Fri Dec 25 11:36:44 2026	Fri Dec 25 11:40:41 2026
+352066	9ie_tail_replay	F	zeke	1	00:10:00	00:01:16	2	Fri Dec 25 11:36:49 2026	Fri Dec 25 11:38:10 2026
+352118	9qt_passages	F	craven	0	00:25:00	00:03:24	4	Fri Dec 25 11:37:44 2026	Fri Dec 25 11:41:12 2026
+352125	9im_same_step	F	maggard	0	00:10:00	00:03:42	2	Fri Dec 25 11:37:49 2026	Fri Dec 25 11:41:34 2026
+352129	9iy_standard2	F	capybara	0	00:10:00	00:02:54	2	Fri Dec 25 11:37:54 2026	Fri Dec 25 11:40:53 2026
+352133	9iy_diagnostic2	F	maggard	0	00:10:00	00:01:57	2	Fri Dec 25 11:38:00 2026	Fri Dec 25 11:39:58 2026
+352139	9iy_sphere2	F	zeke	0	00:10:00	00:01:28	2	Fri Dec 25 11:38:05 2026	Fri Dec 25 11:39:38 2026
+352145	9iz_isolated	F	capybara	0	00:25:00	00:02:52	8	Fri Dec 25 11:38:11 2026	Fri Dec 25 11:41:07 2026
+352151	9ja_conditions	F	zeke	0	00:10:00	00:03:16	2	Fri Dec 25 11:38:16 2026	Fri Dec 25 11:41:35 2026
+352172	9on_initial	F	craven	0	00:35:00	00:06:34	4	Fri Dec 25 11:38:50 2026	Fri Dec 25 11:45:29 2026
+352177	9pf_initial	F	craven	0	00:35:00	00:07:54	4	Fri Dec 25 11:38:56 2026	Fri Dec 25 11:46:54 2026
+352183	9pk_dynamic	F	craven	0	00:15:00	00:03:13	4	Fri Dec 25 11:39:01 2026	Fri Dec 25 11:42:20 2026
+352189	9pt_contact	F	craven	0	00:15:00	00:07:25	4	Fri Dec 25 11:39:08 2026	Fri Dec 25 11:46:38 2026
+352190	9pt_birth	F	craven	0	00:15:00	00:04:55	4	Fri Dec 25 11:39:16 2026	Fri Dec 25 11:44:16 2026
+352192	9je_control	F	capybara	0	00:10:00	00:01:37	2	Fri Dec 25 11:39:27 2026	Fri Dec 25 11:41:08 2026
+352194	9jf_resumes	F	zeke	0	00:20:00	00:02:09	2	Fri Dec 25 11:39:33 2026	Fri Dec 25 11:41:47 2026
+352200	9jf_from_git	F	maggard	0	00:20:00	00:01:15	2	Fri Dec 25 11:39:39 2026	Fri Dec 25 11:40:55 2026
+352206	9jg_rounded_input	F	capybara	0	00:10:00	00:05:02	2	Fri Dec 25 11:39:46 2026	Fri Dec 25 11:44:54 2026
+352213	9jh_order_box	F	maggard	0	00:10:00	00:01:44	2	Fri Dec 25 11:39:51 2026	Fri Dec 25 11:41:40 2026
+352221	9jh_order_sphere	F	maggard	0	00:10:00	00:01:33	2	Fri Dec 25 11:39:58 2026	Fri Dec 25 11:41:35 2026
+352229	9jh_order_diagnostic	F	capybara	0	00:10:00	00:01:43	2	Fri Dec 25 11:40:05 2026	Fri Dec 25 11:41:54 2026
+352231	9jh_order_bridge	F	zeke	0	00:10:00	00:01:23	2	Fri Dec 25 11:40:09 2026	Fri Dec 25 11:41:35 2026
+352233	9jm_box	F	maggard	0	00:10:00	00:01:57	2	Fri Dec 25 11:40:17 2026	Fri Dec 25 11:42:19 2026
+352348	9jm_sphere	F	zeke	0	00:10:00	00:01:17	2	Fri Dec 25 11:43:21 2026	Fri Dec 25 11:44:42 2026
+352356	9jm_diagnostic	F	zeke	0	00:10:00	00:01:49	2	Fri Dec 25 11:43:30 2026	Fri Dec 25 11:45:24 2026
+352364	9jt_diagnostic	F	capybara	0	00:10:00	00:02:02	2	Fri Dec 25 11:43:38 2026	Fri Dec 25 11:45:45 2026
+352371	9jz_box	F	zeke	0	00:10:00	00:01:41	2	Fri Dec 25 11:43:44 2026	Fri Dec 25 11:45:30 2026
+352380	9jz_sphere	F	capybara	0	00:10:00	00:01:17	2	Fri Dec 25 11:43:53 2026	Fri Dec 25 11:45:14 2026
+352386	9jz_diagnostic	F	capybara	0	00:10:00	00:01:48	2	Fri Dec 25 11:43:59 2026	Fri Dec 25 11:45:52 2026
+352392	9kc_box	R	maggard	-	00:10:00	00:02:15	2	Fri Dec 25 11:44:10 2026	-
+352396	9kc_diagnostic	R	maggard	-	00:10:00	00:02:09	2	Fri Dec 25 11:44:16 2026	-
+352403	9ke_after	F	capybara	0	00:10:00	00:02:24	2	Fri Dec 25 11:44:22 2026	Fri Dec 25 11:46:50 2026
+352408	9ke_sources	F	zeke	0	00:10:00	00:01:54	2	Fri Dec 25 11:44:28 2026	Fri Dec 25 11:46:27 2026
+352413	9jq_terminal_review_replay	F	maggard	0	00:10:00	00:00:03	1	Fri Dec 25 11:44:34 2026	Fri Dec 25 11:44:42 2026
+352419	9kr_multiple	R	maggard	-	00:20:00	00:01:56	2	Fri Dec 25 11:44:39 2026	-
+352427	9kr_check_correct	F	maggard	0	00:05:00	00:00:02	1	Fri Dec 25 11:44:46 2026	Fri Dec 25 11:44:49 2026
+352433	9kt_review_replay	F	zeke	0	00:12:00	00:00:54	2	Fri Dec 25 11:44:51 2026	Fri Dec 25 11:45:50 2026

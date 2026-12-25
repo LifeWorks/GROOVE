@@ -89,3 +89,8 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 351932	9pk_dynamic	F	capybara	1	00:15:00	00:01:05	4	Fri Dec 25 11:33:34 2026	Fri Dec 25 11:34:44 2026
 351933	9pt_contact	F	capybara	1	00:15:00	00:01:14	4	Fri Dec 25 11:33:43 2026	Fri Dec 25 11:35:02 2026
 351935	9pt_birth	F	capybara	1	00:15:00	00:01:19	4	Fri Dec 25 11:33:54 2026	Fri Dec 25 11:35:18 2026
+351899	9on_initial	F	craven	1	00:35:00	00:05:25	4	Fri Dec 25 11:32:57 2026	Fri Dec 25 11:38:26 2026
+352010	9pf_initial	F	craven	1	00:35:00	00:02:14	4	Fri Dec 25 11:35:59 2026	Fri Dec 25 11:38:18 2026
+352026	9pk_dynamic	F	capybara	1	00:15:00	00:02:02	4	Fri Dec 25 11:36:12 2026	Fri Dec 25 11:38:16 2026
+352032	9pt_contact	F	capybara	1	00:15:00	00:01:56	4	Fri Dec 25 11:36:17 2026	Fri Dec 25 11:38:18 2026
+352038	9pt_birth	F	capybara	1	00:15:00	00:01:51	4	Fri Dec 25 11:36:23 2026	Fri Dec 25 11:38:16 2026

@@ -1,0 +1,45 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+Set plane_initial
+n045
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.72s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.05s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s
+first UQP distinct 123 slow
+both UQP distinct 123 slow
+first UQP distinct 17 stop
+both UQP distinct 17 stop
+first UQP shared 123 slow
+both UQP shared 123 slow
+first UQP shared 17 stop
+both UQP shared 17 stop
+first UQP silent 123 slow
+both UQP silent 123 slow
+first UQP silent 17 stop
+both UQP silent 17 stop
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust/pbs/multi_workers.py", line 120, in <module>
+    out.writerows(compare(root, case))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust/pbs/multi_workers.py", line 90, in compare
+    launch("full_"+engine, engine, moved, 10, reference="direct")
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/source/rust/pbs/point_workers.py", line 63, in launch
+    subprocess.run(command,cwd=folder,stdout=out,stderr=out,check=True,timeout=80,env=env)
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n045:4', '--map-by', 'slot:PE=1', '--bind-to', 'core', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '4', '-x', 'RAYON_NUM_THREADS', '-x', 'NERDSS_MPI_CONTACTS', '-x', 'NERDSS_MPI_PROFILE', '-x', 'NERDSS_MPI_POLAR', '-x', 'NERDSS_MPI_BLOCKS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352010.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', 'model.inp', '-r', 'edited/restart.rsdat', '--serial-neighbors', '--out', 'full_local', '--until', '10', '-a', 'middle', '-a', 'active', '--local-contacts']' returned non-zero exit status 1.
+exit=1
