@@ -136,6 +136,10 @@ case "${SUITE:-sites}" in
             if [[ $SUITE == surface_batches || $SUITE == surface_insertion || $SUITE == surface_recorded ]]; then
                 [[ ${BATCH_SHAPE:?} == box || $BATCH_SHAPE == sphere ]]
                 inputs+=(rust/pbs/surface_batches.py rust/reports/9mc/protocol.md)
+                if [[ ${BATCH_FINISH:-0} == 1 ]]; then
+                    [[ $SUITE == surface_batches ]]
+                    inputs+=(rust/reports/9mf/protocol.md)
+                fi
                 if [[ $SUITE != surface_batches ]]; then
                     inputs+=(rust/pbs/surface_insertion.py rust/reports/9md/protocol.md)
                 fi

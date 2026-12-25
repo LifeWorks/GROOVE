@@ -10,6 +10,7 @@ from surface_sequence import prepare, run, counts
 from surface_exchange import compare
 
 SHAPE = os.environ["BATCH_SHAPE"]
+FINISH = os.environ.get("BATCH_FINISH") == "1"
 BATCHES = ("BCD", "BC-D", "B-CD", "B-C-D")
 
 
@@ -50,13 +51,15 @@ def check(work, seed, sites, copies, batch, mode):
     tag = batch+"-"+mode+"-"
     groups = batch.split("-")
 
-    def solve(label, source, end=10, n=len(groups)):
+    def solve(label, source, end=10, n=len(groups), phase="active"):
         args = [rust, "-f", "model.inp", "--serial-neighbors", "--until", str(end),
                 "--out", tag+label, "--export-cpp"]
         for group in groups[:n]:
             args.extend(["-a", "add-"+group+".inp"])
-        if mode == "reuse":
-            args.append("--serial-add")
+        if mode != "advance" and phase != "plain":
+            args.append("--serial-add" if mode == "reuse" else "--serial-add-current")
+            if phase == "finish":
+                args.append("--finish-serial-add")
         run(work, tag+label, args+source)
         return work/(tag+label)
 
@@ -66,13 +69,25 @@ def check(work, seed, sites, copies, batch, mode):
     def serial(folder):
         return ["--import-cpp", folder/"restart.dat", "--cpp-rng", folder/"rng_state"]
 
+    reloads = []
+
     def returned(folder, step):
+        want = control
+        if FINISH and mode != "advance":
+            prefix = "finish"+str(step)
+            want = solve(prefix, native(folder), phase="finish")
+            serial_copy = solve(prefix+"-serial", serial(folder), phase="finish")
+            assert compare(want, serial_copy, step, sites, copies) == "ok"
+            middle = solve(prefix+"-cut", native(folder), step+2, phase="finish")
+            later = solve(prefix+"-plain", native(middle), phase="plain")
+            assert (want/"restart.rsdat").read_bytes() == (later/"restart.rsdat").read_bytes()
+            reloads.append(digest(want/"restart.rsdat"))
         dest = work/(tag+"back"+str(step))
         dest.mkdir()
         for name in ("restart.dat", "rng_state"):
             shutil.copy(folder/name, dest)
         run(dest, "return", [cpp, "-r", "restart.dat", "-s", str(seed)])
-        return compare(control, dest, step, sites, copies, True)
+        return compare(want, dest, step, sites, copies, True)
 
     control = solve("control", native(work/"parent"))
     _, values = counts(control, sites, copies)
@@ -101,7 +116,7 @@ def check(work, seed, sites, copies, batch, mode):
     return [batch, mode, sites-values[0][0], sites-values[-1][0], sum(native_checks),
             serial_checks.count("ok"), parent, early, late,
             digest(previous/"restart.rsdat", True), digest(final, True), digest(final),
-            ",".join(serial_checks)]
+            ",".join(serial_checks)] + ((reloads or ["-", "-"]) if FINISH else [])
 
 
 def main():
@@ -111,18 +126,19 @@ def main():
     with (root/"surface_batches.tsv").open("w") as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
         writer.writerow(("shape case copies seed batch mode initial bound native imports parent early late "
-                         "placement state file status").split())
+                         "placement state file status").split() + (["plain3", "plain6"] if FINISH else []))
         for (case, copies), seed in product((("held", 1), ("single", 1), ("free", 8)),
                                              (123, 17, 1, 832)):
             work, sites = base(case, copies, seed)
-            for batch, mode in product(BATCHES, ("advance", "reuse")):
+            modes = ("advance", "reuse", "current") if FINISH else ("advance", "reuse")
+            for batch, mode in product(BATCHES, modes):
                 key = [SHAPE, case, copies, seed]
                 row = check(work, seed, sites, copies, batch, mode)
                 writer.writerow(key+row)
                 f.flush()
                 print(*key, *row[:9])
                 if row[4:9] != [batch.count("-")+2]*2 + ["ok"]*3:
-                    failures.append((key, row[:9], row[-1]))
+                    failures.append((key, row[:9], row[12]))
     assert not failures, failures
 
 
