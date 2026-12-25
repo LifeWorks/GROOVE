@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349138	workers	craven	rust/pbs/point_workers.pbs	REVISION=7f318bd48ab68f2284afa925229b83dbf8b57d1e,DRIVER=03556dd55f833eda3ad060d34e6e9c2e4740fea9,POINT_SET=plane_routes

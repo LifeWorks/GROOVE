@@ -1,0 +1,95 @@
+Testing 7f318bd48ab68f2284afa925229b83dbf8b57d1e
+Driver 03556dd55f833eda3ad060d34e6e9c2e4740fea9
+Set plane_routes
+n045
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349138.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.86s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349138.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349138.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.39s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349138.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349138.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349138.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.27s
+syn via-first distinct 123 slow
+syn via-first distinct 17 stop
+syn via-first distinct 832 stop
+syn via-first shared 123 slow
+syn via-first shared 17 stop
+syn via-first shared 832 stop
+syn via-first silent 123 slow
+syn via-first silent 17 stop
+syn via-first silent 832 stop
+syn via-last distinct 123 slow
+syn via-last distinct 17 stop
+syn via-last distinct 832 stop
+syn via-last shared 123 slow
+syn via-last shared 17 stop
+syn via-last shared 832 stop
+syn via-last silent 123 slow
+syn via-last silent 17 stop
+syn via-last silent 832 stop
+syn shortcut-first distinct 123 slow
+syn shortcut-first distinct 17 stop
+syn shortcut-first distinct 832 stop
+syn shortcut-first shared 123 slow
+syn shortcut-first shared 17 stop
+syn shortcut-first shared 832 stop
+syn shortcut-first silent 123 slow
+syn shortcut-first silent 17 stop
+syn shortcut-first silent 832 stop
+syn shortcut-last distinct 123 slow
+syn shortcut-last distinct 17 stop
+syn shortcut-last distinct 832 stop
+syn shortcut-last shared 123 slow
+syn shortcut-last shared 17 stop
+syn shortcut-last shared 832 stop
+syn shortcut-last silent 123 slow
+syn shortcut-last silent 17 stop
+syn shortcut-last silent 832 stop
+alt via-first distinct 123 slow
+alt via-first distinct 17 stop
+alt via-first distinct 832 stop
+alt via-first shared 123 slow
+alt via-first shared 17 stop
+alt via-first shared 832 stop
+alt via-first silent 123 slow
+alt via-first silent 17 stop
+alt via-first silent 832 stop
+alt via-last distinct 123 slow
+alt via-last distinct 17 stop
+alt via-last distinct 832 stop
+alt via-last shared 123 slow
+alt via-last shared 17 stop
+alt via-last shared 832 stop
+alt via-last silent 123 slow
+alt via-last silent 17 stop
+alt via-last silent 832 stop
+alt shortcut-first distinct 123 slow
+alt shortcut-first distinct 17 stop
+alt shortcut-first distinct 832 stop
+alt shortcut-first shared 123 slow
+alt shortcut-first shared 17 stop
+alt shortcut-first shared 832 stop
+alt shortcut-first silent 123 slow
+alt shortcut-first silent 17 stop
+alt shortcut-first silent 832 stop
+alt shortcut-last distinct 123 slow
+alt shortcut-last distinct 17 stop
+alt shortcut-last distinct 832 stop
+alt shortcut-last shared 123 slow
+alt shortcut-last shared 17 stop
+alt shortcut-last shared 832 stop
+alt shortcut-last silent 123 slow
+alt shortcut-last silent 17 stop
+alt shortcut-last silent 832 stop
+exit=0

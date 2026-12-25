@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349178	routes	capybara	rust/pbs/domain_transfer.pbs	REVISION=1c8e468de6fac9e6a2fd43be0c2a75494117ca42,REGION_ROUTES=1

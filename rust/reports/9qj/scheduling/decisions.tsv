@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+349186	original	craven	1	craven	3	378	384	0	3	resource-match
+349186	original	craven	1	maggard	4	754	768	0	4	resource-match
+349186	original	craven	1	zeke	1	188	192	0	2	resource-match
+349186	original	craven	1	capybara	4	500	512	0	5	resource-match
+349186	original	craven	1	kevlishvili	0	0	96	5	12	insufficient
