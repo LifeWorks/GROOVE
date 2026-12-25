@@ -1,0 +1,13 @@
+Review 1ab337da20c9fc1f43df77304e8725376b32bfc2
+gpu015
+Python 3.9.25
+k=247.0475 passed 348/352, missing 0, max error and index (5.901480956456309e-05, 215), failed [165, 210, 215, 290]
+k=250000 passed 4/4, missing 348, max error and index (1.2920498173695904e-08, 241), failed []
+k=2500000 passed 220/220, missing 132, max error and index (2.8723950939862908e-06, 122), failed []
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336377.bcm11/source/rust/reports/9hs/check.py", line 86, in <module>
+    check(args.pbs,args.output)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336377.bcm11/source/rust/reports/9hs/check.py", line 48, in check
+    assert lines.count("Input rate 10000000") == 2
+AssertionError
+exit=1

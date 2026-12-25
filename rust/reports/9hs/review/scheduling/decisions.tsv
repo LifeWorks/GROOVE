@@ -9,3 +9,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 335806	archive	zeke	1	maggard	4	680	768	0	3	resource-match
 335806	archive	zeke	1	kevlishvili	1	80	96	0	2	resource-match
 335806	archive	zeke	1	capybara	1	128	512	0	3	resource-match
+336377	second	zeke	1	zeke	1	192	192	0	0	resource-match
+336377	second	zeke	1	craven	3	380	384	0	1	resource-match
+336377	second	zeke	1	maggard	4	712	768	0	2	resource-match
+336377	second	zeke	1	kevlishvili	1	48	96	0	6	resource-match
+336377	second	zeke	1	capybara	0	0	512	1	4	insufficient

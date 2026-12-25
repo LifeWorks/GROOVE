@@ -15,12 +15,21 @@ def records(path):
         return list(csv.DictReader(stream, delimiter="\t"))
 
 
+def rate_markers(lines, prior):
+    # Each run echoes its own rate. The wrapper also prints every
+    # matching line from the previous log when it checks the prefix.
+    found = [line for line in lines if line.startswith("Input rate ")]
+    assert found == ["Input rate 10000000"]*(prior+1), (found, prior)
+    return len(found)
+
+
 def check(pbs=None, output=None):
     archived = records(here/"queue.tsv")
     receipts = records(here/"receipts.tsv")
     assert len(archived) == len(receipts) and archived
     assert len({r["job"] for r in receipts}) == len(archived)
     previous = "318478"
+    markers = rate_markers((original/"reference.log.txt").read_text().splitlines(), 0)
     progress = original/"progress.tsv"
     manifest = (original/"reference.sha256").read_bytes()
     assert len(progress.read_text().splitlines()) == 220
@@ -45,7 +54,7 @@ def check(pbs=None, output=None):
         log = here/(label+".log.txt")
         lines = log.read_text().splitlines()
         assert lines[0] == "Testing "+grid.driver
-        assert lines.count("Input rate 10000000") == 2
+        markers = rate_markers(lines, markers)
         assert all(line in lines for line in ("integrator.o: OK","survival_function.o: OK",
                                               "Computing 352 radii at k=2.5e+06"))
         prior = before.count(b"\n")
