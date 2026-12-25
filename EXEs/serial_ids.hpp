@@ -126,7 +126,7 @@ public:
     }
 
     void finish(std::vector<Molecule>& mol, std::vector<Complex>& groups,
-                MolTemplate& type, copyCounters& counters) {
+                std::vector<MolTemplate>& types, copyCounters& counters) {
         if (!enabled) return;
         // Zeroth-order births first reuse vacant slots in LIFO order.
         auto allocate = [&]() {
@@ -172,8 +172,14 @@ public:
                 for (auto& i : g.memberList) remap(i);
             for (auto& list : counters.bindPairList)
                 for (auto& i : list) remap(i);
-            for (auto& i : type.monomerList) remap(i);
-            std::sort(type.monomerList.begin(), type.monomerList.end());
+            for (auto& type : types) {
+                for (auto& i : type.monomerList) remap(i);
+                // In a mixed system the sampling list follows the
+                // declaration order of released partners and births.
+                // Keep the established single-template restart order.
+                if (types.size() == 1)
+                    std::sort(type.monomerList.begin(), type.monomerList.end());
+            }
             mol.swap(live);
             ids.swap(kept);
             Molecule::emptyMolList.clear();

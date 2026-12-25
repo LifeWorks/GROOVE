@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+336296	box	zeke	rust/pbs/site_switch.pbs	REVISION=22c96817ba8b56bfc93fb8fd30cbde11bc795eb4,DRIVER=af3ccbff55843ac2218057dee2af987d931a6ebd,REFERENCE_JOB=316507.bcm11,SUITE=mixed_bodies
+336297	sphere	zeke	rust/pbs/site_switch.pbs	REVISION=22c96817ba8b56bfc93fb8fd30cbde11bc795eb4,DRIVER=af3ccbff55843ac2218057dee2af987d931a6ebd,REFERENCE_JOB=316507.bcm11,SUITE=mixed_bodies,BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11
+336298	diagnostic	zeke	rust/pbs/site_switch.pbs	REVISION=22c96817ba8b56bfc93fb8fd30cbde11bc795eb4,DRIVER=af3ccbff55843ac2218057dee2af987d931a6ebd,REFERENCE_JOB=317429.bcm11,SUITE=mixed_bodies

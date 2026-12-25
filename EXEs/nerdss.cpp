@@ -450,10 +450,11 @@ int main(int argc, char *argv[]) {
                  createDestructRxns, transmissionRxns, observablesList,
                  membraneObject, counterArrays, paramFile);
     restartFileInput.close();
-    // A two-site soluble body can also carry RX1 across selective loss.
+    // RX1 identifies all soluble partners when one type can be replaced.
     // Without that optional record SerialIds leaves the legacy order alone.
-    if (addFileNameInput.empty() && molTemplateList.size()==1 &&
-        !molTemplateList.front().isImplicitLipid && molTemplateList.front().interfaceList.size()>=2)
+    if (addFileNameInput.empty() && transmissionRxns.empty() && !molTemplateList.empty()
+        && std::all_of(molTemplateList.begin(), molTemplateList.end(),
+               [](const MolTemplate& t) { return !t.isImplicitLipid && t.interfaceList.size() >= 2; }))
       serialIds.load(restartFileNameInput, simItr, moleculeList);
     else if (addFileNameInput.empty() && forwardRxns.empty() && backRxns.empty()
              && transmissionRxns.empty() && !createDestructRxns.empty()
@@ -1612,7 +1613,7 @@ int main(int argc, char *argv[]) {
     }
 
     //------------------------------------------------------------------------------------
-    serialIds.finish(moleculeList, complexList, molTemplateList.front(), counterArrays);
+    serialIds.finish(moleculeList, complexList, molTemplateList, counterArrays);
     // remove the empty molecules
     // first remove the empty molecule in the tail
     while (!moleculeList.empty() && moleculeList.back().isEmpty) {

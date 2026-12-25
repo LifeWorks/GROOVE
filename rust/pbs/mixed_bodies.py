@@ -87,11 +87,12 @@ def validate(folder, mix, mode, rows):
     return len(live), births, deaths, sum(sum(r[-2:]) for r in rows), expected.get("changed", 0)
 
 
-def run(target, mode, seed):
+def run(target, mode, seed, save_all=False):
     d, mix, _, _ = prepare(root/f"{target}-{mode}-{seed}", target, mode, sphere, True)
     start, opts = ["-c", "coords"], ["--serial-neighbors"]
     args = ["-f", "model.inp", "-s", str(seed), *start]
-    invoke(d, "rust", [rust, *args, *opts, "--out", "rs"])
+    flags = ["--export-cpp"] if save_all else []
+    invoke(d, "rust", [rust, *args, *opts, *flags, "--out", "rs"])
     header, rows = counts(d/"rs")
     result = list(validate(d/"rs", mix, mode, rows))
     reference = not sphere or mode == "birth"

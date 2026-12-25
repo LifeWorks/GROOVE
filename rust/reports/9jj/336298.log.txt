@@ -1,0 +1,55 @@
+Testing 22c96817ba8b56bfc93fb8fd30cbde11bc795eb4
+Driver af3ccbff55843ac2218057dee2af987d931a6ebd
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317429.bcm11/cpp: OK
+f5d40dc64f6bc9430cf5dffca04f8f34ad18e71cf5d3b0ce5f54b5e74b8a8eb5  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/336298.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336298.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.89s
+0 birth 1
+0 birth 17
+0 birth 123
+0 birth 832
+0 empty 1
+0 empty 17
+0 empty 123
+0 empty 832
+0 replace 1
+0 replace 17
+0 replace 123
+0 replace 832
+0 state 1
+0 state 17
+0 state 123
+0 state 832
+1 birth 1
+1 birth 17
+1 birth 123
+1 birth 832
+1 empty 1
+1 empty 17
+1 empty 123
+1 empty 832
+1 replace 1
+1 replace 17
+1 replace 123
+1 replace 832
+1 state 1
+1 state 17
+1 state 123
+1 state 832
+2 birth 1
+2 birth 17
+2 birth 123
+2 birth 832
+2 empty 1
+2 empty 17
+2 empty 123
+2 empty 832
+2 replace 1
+2 replace 17
+2 replace 123
+2 replace 832
+2 state 1
+2 state 17
+2 state 123
+2 state 832
+exit=0

@@ -24,6 +24,12 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$r
 git archive "$driver" rust/pbs/{turnover_bridge.pbs,turnover_bridge.py,coupled_turnover.py,site_switch.py,wide_states.py,state_reference.py} \
     rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol \
     rust/reports/9iy/{standard,diagnostic}.tsv rust/reports/9iz/protocol.md |tar -xf - -C "$run/source"
+if [[ ${MIXED_BRIDGE:-0} == 1 ]]; then
+    [[ ${ISOLATED:-0} == 0 ]]
+    git archive "$driver" rust/pbs/{mixed_body_inputs,mixed_bodies,mixed_bridge}.py \
+       rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol \
+       rust/reports/9jj/{box,diagnostic}.tsv rust/reports/9jk/protocol.md |tar -xf - -C "$run/source"
+fi
 if [[ ${ISOLATED:-0} == 1 ]]; then
     ref="$PWD/target/pbs/${REFERENCE_JOB:?}"
     grep -qx 'exit=0' "$ref/job.log"
@@ -52,7 +58,11 @@ for mode in "${modes[@]}"; do
     if [[ "$mode" != diagnostic ]]; then grep -qx 'Compiling EXEs/nerdss.cpp' "$run/$mode.build.log"; fi
     cp "$run/reference/bin/nerdss" "$run/$mode-cpp"
     sha256sum "$run/$mode-cpp" "$run/reference/EXEs/nerdss.cpp" "$run/reference/EXEs/serial_ids.hpp"
-    python3 -Bu rust/pbs/turnover_bridge.py "$mode"
+    if [[ ${MIXED_BRIDGE:-0} == 1 ]]; then
+        python3 -Bu rust/pbs/mixed_bridge.py "$mode"
+    else
+        python3 -Bu rust/pbs/turnover_bridge.py "$mode"
+    fi
 done
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
