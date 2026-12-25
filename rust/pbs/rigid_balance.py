@@ -113,9 +113,11 @@ def launch(label, shape, threads, method, start=0):
         axes = sum(int(v)>1 for v in shape.split("x"))
         levels = axes if method == "--rebalance-hierarchical" and axes > 1 else 0
         steps = stop-start
-        expected = dict(scatter=0, gather=0, broadcast=steps+(0 if start else 2),
+        # #398. All fresh ranks agree on the startup settings in one
+        # length and one payload exchange. Manifest restarts skip both.
+        expected = dict(scatter=0, gather=0, broadcast=steps,
                         alltoall=totals["alltoall_calls"]+(4 if start else 2)+2*runs*(1+levels),
-                        allgather=totals["allgather_calls"]+2+2*steps+2*runs*max(1,levels))
+                        allgather=totals["allgather_calls"]+(2 if start else 4)+2*steps+2*runs*max(1,levels))
         assert calls == expected, (label, rank, calls, expected)
     bonds = observations[start]["bonds"]
     for t, row in observations.items():

@@ -8,7 +8,12 @@ from itertools import product
 from pathlib import Path
 from statistics import median
 
-root = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).resolve().parent/"baseline"
+# #398 replaced the two initial broadcasts by a length and payload
+# allgather. Retain the old contract for the published baseline.
+agreement = sys.argv[-1] == "--agreement"
+args = sys.argv[1:-1] if agreement else sys.argv[1:]
+assert len(args) <= 1
+root = Path(args[0]) if args else Path(__file__).resolve().parent/"baseline"
 if not __debug__:
     raise SystemExit("enable assertions")
 
@@ -56,9 +61,9 @@ for row in table("collectives.tsv"):
     group[row["family"]] = int(row["calls"])
 assert calls.keys() == timings.keys()
 for identity, group in calls.items():
-    assert group == dict(scatter=0, gather=0, broadcast=3,
+    assert group == dict(scatter=0, gather=0, broadcast=1 if agreement else 3,
                          alltoall=int(timings[identity]["alltoall_calls"]) + 2,
-                         allgather=int(timings[identity]["allgather_calls"]) + 4), (identity, group)
+                         allgather=int(timings[identity]["allgather_calls"]) + (6 if agreement else 4)), (identity, group)
 
 print("series\tranks\tthreads\tN\tmedian_ms\tmin_ms\tmax_ms\tspeedup\tefficiency"
       "\tcommunication_pct\twait_pct\tmean_bytes\tpeak_load_ratio\tassociations\treleases\tcross\tmigrated")

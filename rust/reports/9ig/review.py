@@ -138,7 +138,11 @@ class Round:
             # runs_in also checks every resolved argument, including the
             # parent job, against the same plan for all attempts.
             args = {failed[job]["variables"] for job in jobs}
-            if item["issue"] == "383":
+            if item["issue"] == "401":
+                suffix = {"9is_fixed_workers_retry": ",SCALE_RIGID=1", "9iu_correlated": ""}[name]
+                assert args == {f"REVISION={self.revision},DRIVER={self.revision}" + suffix}
+                assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
+            elif item["issue"] == "383":
                 assert name == "9ko_review_trace" and len(args) == 1
                 assert re.fullmatch("REVISION=" + self.revision + r",PARENT=[0-9]+\.bcm11", args.pop())
                 assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
@@ -228,8 +232,13 @@ def runs_in(folder, ids, specs, partial=False, corrections=None):
         variables = re.sub(r"@(\w+)", lambda m: ids[m[1]], spec["variables"])
         fix = (corrections or {}).get(name)
         if fix and run["job"] not in fix["original"].split(","):
-            assert "DRIVER=" not in variables
-            variables += ",DRIVER=" + fix["driver"]
+            if fix["issue"] == "401":
+                old = "DRIVER=" + ids["candidate"]
+                assert variables.count(old) == 1
+                variables = variables.replace(old, "DRIVER=" + fix["driver"])
+            else:
+                assert "DRIVER=" not in variables
+                variables += ",DRIVER=" + fix["driver"]
         assert run["script"] == spec["script"] and run["variables"] == variables, name
         assert receipt["limit"] == spec["limit"], name
         if not partial or receipt["state"] == "F":
@@ -273,6 +282,11 @@ def inputs(partial, campaign=original):
             assert "exiting improperly" in text or "MPI_ABORT" in text
         elif causes[job] == "263":
             assert r["test"] == "domain_scale" and "n100" in text
+        elif causes[job] == "401":
+            script = {"9is_fixed_workers_retry": "9is/check.py", "9iu_correlated": "rigid_balance.py"}[r["test"]]
+            assert job in fixes[r["test"]]["original"].split(",") and status["exit"] == "1"
+            assert script in text and "AssertionError:" in text and "exit=1" == text.splitlines()[-1]
+            assert "'broadcast':" in text and "'allgather':" in text
         elif causes[job] == "383":
             assert r["test"] == "9ko_review_trace" and status["exit"] == "1"
             assert job in fixes[r["test"]]["original"].split(",")
@@ -352,6 +366,11 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
             assert ("Driver " + fix["driver"]).encode() in log.splitlines()[:5]
             line = fix["sha256"] + "  ./" + run["script"]
             assert line.encode() in manifest.splitlines(), (job, name, "driver digest")
+            if fix["issue"] == "401":
+                observer = {"9is_fixed_workers_retry": "reports/9is/check.py",
+                            "9iu_correlated": "pbs/rigid_balance.py"}[name]
+                line = fix["python_sha256"] + "  ./rust/" + observer
+                assert line.encode() in manifest.splitlines(), (job, name, "observer digest")
             if fix["issue"] == "383":
                 line = fix["python_sha256"] + "  ./rust/pbs/wall_trace.py"
                 assert line.encode() in manifest.splitlines(), (job, name, "observer digest")

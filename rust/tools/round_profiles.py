@@ -64,7 +64,10 @@ def placement(folder):
 
 def verify(folder, review, pbs=None):
     config = json.loads((folder/"config.json").read_text())
+    corrections = folder/"driver_corrections.tsv"
+    changed = {r["test"] for r in table(corrections) if r["issue"] == "401"} if corrections.exists() else set()
     for kind, test in config.get("profiles", {}).items():
+        flags = ["--agreement"] if test in changed or config.get("rigid_agreement") else []
         finished = [r for r in table(folder/"receipts.tsv") if r["test"] == test and r["state"] == "F"]
         if not finished:
             assert pbs is not None
@@ -89,14 +92,14 @@ def verify(folder, review, pbs=None):
             assert review.digest((target/name).read_bytes()) == digest, (job, name)
         if kind == "rigid":
             placement(target)
-            summary = subprocess.check_output([sys.executable, "-B", reports/"9is/check.py", target])
+            summary = subprocess.check_output([sys.executable, "-B", reports/"9is/check.py", target, *flags])
         else:
             with tempfile.TemporaryDirectory() as tmp:
                 script = Path(tmp)/"check.py"
                 shutil.copyfile(reports/"9iu/check.py", script)
                 for name in indices:
                     shutil.copyfile(target/name, Path(tmp)/name)
-                summary = subprocess.check_output([sys.executable, "-B", script])
+                summary = subprocess.check_output([sys.executable, "-B", script, *flags])
             if pbs is not None:
                 (target/"summary.tsv").write_bytes(summary)
         assert summary == (target/"summary.tsv").read_bytes()

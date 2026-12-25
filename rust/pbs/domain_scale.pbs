@@ -28,7 +28,7 @@ if [[ ${SCALE_RIGID:-0} == 1 ]]; then
     options=(--profile-exchange)
     driver=${DRIVER:-$rev}
     [[ "$driver" =~ ^[0-9a-f]{40}$ ]]
-    echo "Rigid driver $driver"
+    echo "Driver $driver"
 elif [[ ${SCALE_RIGID:-0} != 0 ]]; then
     exit 2
 elif [[ ${SCALE_REACTIONS:-0} == 1 ]]; then
@@ -108,7 +108,7 @@ for rep in 1 2 3;do
 done
 python3 -B "rust/pbs/$suite.py" "$run" check
 if [[ $suite == rigid_scale ]]; then
-    python3 -B rust/reports/9is/check.py "$run" |tee "$run/summary.tsv"
+    python3 -B rust/reports/9is/check.py "$run" --agreement |tee "$run/summary.tsv"
 fi
 sha256sum --check --quiet "$run/manifest.sha256"
 trap - EXIT

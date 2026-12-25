@@ -30,7 +30,7 @@ def table(name):
             yield tag, row
 
 
-def review():
+def review(agreement=False):
     digests = {}
     for tag, row in table("digests"):
         assert tag not in digests and len(row) == 6
@@ -91,9 +91,10 @@ def review():
                 cost[k] += max(d[k+"_ns"] for d in samples)
         for rank, sums in by_rank.items():
             # At restart each old partition is read once and redistributed.
-            expected = dict(scatter=0, gather=0, broadcast=steps+(0 if start else 2),
+            expected = dict(scatter=0, gather=0, broadcast=steps+(0 if start or agreement else 2),
                             alltoall=2*sums["rounds"]+(4 if start else 2)+2*rounds*(1+levels),
-                            allgather=2*sums["flags"]+2+2*steps+2*rounds*max(1,levels))
+                            allgather=2*sums["flags"]+2+2*steps+2*rounds*max(1,levels)
+                            +(2 if agreement and not start else 0))
             for family, count in expected.items():
                 assert families.pop((tag,rank,family)) == count, (tag,rank,family,count)
         scores[tag] = peaks
@@ -128,6 +129,7 @@ def replay(root, digests):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("enable assertions")
-    hashes = review()
-    if len(sys.argv) > 1:
+    agreement = sys.argv[1:] == ["--agreement"]
+    hashes = review(agreement)
+    if not agreement and len(sys.argv) > 1:
         replay(Path(sys.argv[1]), hashes)
