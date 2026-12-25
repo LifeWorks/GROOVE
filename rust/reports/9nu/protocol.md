@@ -17,3 +17,16 @@ Preserve counts, events, generator digests, coordinate digests and
 individual return verdicts. Keep any original discrepancies visible.
 The high reverse rate is for testing. No inference on physical
 binding constants is intended.
+
+## Correction after 348045 under #380
+
+Keep all 20 original starts. For seed 123 the fast dual-state inputs
+have free P at two and three as shown by 9nr. Require those ten to
+remain free. Keep the ten D = 1 starts bound before the edit. Add
+the eight D = 25 seed 832 cases with a first bond at step eight in
+[the earlier data](../9nr/review/fast_events.tsv). Both orders use
+up, east, north and south. Read the original at eight. Change U at
+eight then both P rates at nine. Check release at ten and immediate
+resaves at ten. Compare the C++ continuation from nine only in this
+last group since there is no remaining integration step at ten.
+Keep the first failed result apart from the corrected schedule.
