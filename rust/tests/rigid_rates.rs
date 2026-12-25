@@ -932,3 +932,188 @@ fn rigid_catalytic_rate_edits_retain_the_site_and_observation_label() {
         }
     }
 }
+
+const NEW_POPULATION: &str = "0 -> D(b1,b2,x~P,y~P)
+    rate = 4.1
+    observeLabel = addedD
+    0 -> E(b1,b2,x~P,y~P,z,w,v)
+    rate = 6.4
+    observeLabel = addedE
+    B(b1,b2) -> 0
+    rate = 1e12
+    observeLabel = leftB
+    C(c1,c2) -> 0
+    rate = 1e12
+    observeLabel = leftC
+    E(b1,b2,x~U,y~P,z,w,v) -> 0
+    rate = 1e12
+    observeLabel = leftE";
+
+fn population_change(tmp: &Temp, bound: bool, sphere: bool) -> [PathBuf; 6] {
+    if !bound {
+        tmp.replace("short.inp", "onRate3Dka = 1e7", "onRate3Dka = 0");
+    }
+    if sphere {
+        tmp.replace(
+            "short.inp",
+            "WaterBox = [118.41,118.41,118.41]",
+            "isSphere = true\n    sphereR = 100",
+        );
+    }
+    for name in ["A", "B", "C"] {
+        tmp.replace(
+            &format!("{name}.mol"),
+            "countTransition = true",
+            "countTransition = false",
+        );
+    }
+    let change = rate(tmp, "ac", AC, "1e4", "0");
+    let d = append_body(tmp, "D");
+    let ad = rate(tmp, "ad", AD, "1e7", "1e8");
+    let e = append_body(tmp, "E");
+    tmp.replace("E.add", "rate = 1e10", "rate = 0");
+    tmp.replace(
+        "E.add",
+        "end reactions",
+        &format!("{NEW_POPULATION}\nend reactions"),
+    );
+    let b = rate(tmp, "cb", CB, "0", "0");
+    let stop = tmp.0.join("stop");
+    fs::write(
+        &stop,
+        "start reactions
+    0 -> D(b1,b2,x~P,y~P)
+    rate = 0
+    0 -> E(b1,b2,x~P,y~P,z,w,v)
+    rate = 0
+end reactions\n",
+    )
+    .unwrap();
+    [change, d, ad, e, b, stop]
+}
+
+fn compare_added_outputs(a: &Path, b: &Path) {
+    for name in [
+        "copy_numbers_time.dat",
+        "observables_time.dat",
+        "trajectory.xyz",
+        "final_coords.xyz",
+        "rng_state",
+    ] {
+        assert!(
+            fs::read(a.join(name)).unwrap() == fs::read(b.join(name)).unwrap(),
+            "{} vs {} {name}",
+            a.display(),
+            b.display()
+        );
+    }
+}
+
+#[test]
+fn population_rules_enter_at_a_rigid_addition_and_survive_prefixes_and_rate_stops() {
+    for sphere in [false, true] {
+        for bound in [false, true] {
+            let tmp = competing(false);
+            let files = population_change(&tmp, bound, sphere);
+            let sequence = files.each_ref().map(|p| p.as_path());
+            let base = load(&tmp, &[]);
+            let mut sim = Simulation::with_coordinates(&base, 123, JOIN).unwrap();
+            let parent = tmp.0.join("parent");
+            sim.run_to_with_cpp(1, &parent).unwrap();
+            assert_eq!(sim.links().count(), usize::from(bound));
+            let model = load(&tmp, &sequence[..5]);
+            let mut direct = Simulation::restore(&model, parent.join("restart.rsdat")).unwrap();
+            assert!(direct.particle_ids().map(|p| p.0).eq(0..9));
+            let expected = direct.snapshot();
+            direct.step().unwrap();
+            let ids: Vec<_> = direct
+                .particle_ids()
+                .map(|p| p.0)
+                .filter(|&id| id < 9)
+                .collect();
+            assert_eq!(
+                ids,
+                if bound {
+                    vec![0, 1, 3, 4, 5]
+                } else {
+                    vec![0, 3, 4, 5]
+                }
+            );
+            let end = tmp.0.join("direct");
+            direct.run_to_with_cpp(4, &end).unwrap();
+            for width in [4, 7] {
+                assert!(direct
+                    .particle_states()
+                    .any(|(id, s)| id.0 >= 9 && s.len() == width));
+            }
+            for (id, s) in direct.particle_states().filter(|(p, _)| p.0 >= 3) {
+                assert_eq!(&s[2..4], &[1, 1], "{id:?}");
+            }
+            let mut stage = parent;
+            for n in 0..=5 {
+                if n > 0 {
+                    let prefix = load(&tmp, &sequence[..n]);
+                    let mut saved =
+                        Simulation::restore(&prefix, stage.join("restart.rsdat")).unwrap();
+                    stage = tmp.0.join(format!("p{n}"));
+                    saved.run_to_with_cpp(1, &stage).unwrap();
+                }
+                let mut native = Simulation::restore(&model, stage.join("restart.rsdat")).unwrap();
+                assert!(native.snapshot() == expected, "prefix {n}");
+                native
+                    .run_to_with_cpp(4, tmp.0.join(format!("n{n}")))
+                    .unwrap();
+                assert!(
+                    native.snapshot() == direct.snapshot(),
+                    "step 4 after prefix {n}"
+                );
+                let mut imported = Simulation::import_cpp_with_rng(
+                    &model,
+                    stage.join("restart.dat"),
+                    stage.join("rng_state"),
+                )
+                .unwrap();
+                let out = tmp.0.join(format!("cpp{n}"));
+                imported.run_to_with_cpp(4, &out).unwrap();
+                let native_out = tmp.0.join(format!("n{n}"));
+                compare_added_outputs(&out, &native_out);
+            }
+            let stopped = load(&tmp, &sequence);
+            let ids: Vec<_> = direct.particle_ids().collect();
+            let mut a = Simulation::restore(&stopped, end.join("restart.rsdat")).unwrap();
+            let mut b = Simulation::import_cpp_with_rng(
+                &stopped,
+                end.join("restart.dat"),
+                end.join("rng_state"),
+            )
+            .unwrap();
+            let out = tmp.0.join("stop-native");
+            let other = tmp.0.join("stop-import");
+            a.run_to_with_cpp(9, &out).unwrap();
+            b.run_to_with_cpp(9, &other).unwrap();
+            assert!(a.particle_ids().eq(ids));
+            compare_added_outputs(&out, &other);
+        }
+    }
+}
+
+#[test]
+fn new_population_rules_reject_duplicate_templates_and_transition_tables() {
+    for (extra, message) in [
+        ("0 -> D(b1,b2,x~P,y~P)\n rate = 1", "multiple body sources"),
+        ("B(b2,b1) -> 0\n rate = 1", "multiple body removals"),
+        ("", "without transition tables"),
+    ] {
+        let tmp = competing(false);
+        let files = population_change(&tmp, true, false);
+        if extra.is_empty() {
+            tmp.replace("A.mol", "countTransition = false", "countTransition = true");
+        } else {
+            tmp.replace("E.add", "end reactions", &format!("{extra}\nend reactions"));
+        }
+        let error = Model::load_with_additions(tmp.input(), &files)
+            .err()
+            .unwrap();
+        assert!(error.contains(message), "{error}");
+    }
+}

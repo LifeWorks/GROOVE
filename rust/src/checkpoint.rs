@@ -574,6 +574,17 @@ impl<'a> Simulation<'a> {
             let mut fixed = vec![false; count];
             fixed[..old].fill(true);
             self.separate_sites(rule, &fixed, old)?;
+            if self.iteration > 0 && !model.rules.body_sinks.is_empty() {
+                // Register the free members present when a fixed population
+                // first acquires removal rules. Rate-only edits return above
+                // and keep the existing (possibly reordered) pools.
+                self.sites.monomers = self
+                    .particles
+                    .iter()
+                    .filter(|p| model.ordered_body_sink(p.kind) && !self.complexes.linked(p.id))
+                    .map(|p| p.id)
+                    .collect();
+            }
             self.validate_sites(rule)?;
             return Ok(self);
         }

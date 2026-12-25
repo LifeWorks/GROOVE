@@ -1460,9 +1460,9 @@ impl Model {
         let mut labels = BTreeMap::new();
         let added_rules =
             Self::body_switches(&mut additions, &templates, base.dt, volume, &mut labels)?;
-        if !added_rules.population_rows.is_empty() {
-            return Err("a rigid template addition cannot introduce population rules".into());
-        }
+        // A fixed parent has a complete initial ID range. New templates
+        // extend that range before any newly declared source or sink runs.
+        // Whole-body rules can target existing partners as well as newcomers.
         if added_rules
             .changes
             .iter()
