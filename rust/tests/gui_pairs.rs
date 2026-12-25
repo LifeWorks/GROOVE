@@ -17,6 +17,27 @@ fn points(case: &str) -> Temp {
 }
 
 #[test]
+fn crowded_contact_origins_are_valid_at_every_serial_restart() {
+    let root = Path::new("tests/fixtures/point_types/crowded");
+    let model = Model::load(root.join("model.inp")).unwrap();
+    let dir = Temp::new();
+    let path = dir.0.join("step.rsdat");
+    for seed in [1, 17, 123] {
+        let mut direct = Simulation::with_coordinates(&model, seed, root.join("coords")).unwrap();
+        let mut resumed = direct.clone();
+        for step in 1..=model.last_iteration() {
+            direct.step().unwrap();
+            resumed.step().unwrap();
+            let snapshot = direct.snapshot();
+            assert_eq!(resumed.snapshot(), snapshot, "{seed} at {step}");
+            fs::write(&path, &snapshot).unwrap();
+            resumed = Simulation::restore(&model, &path).unwrap();
+            assert_eq!(resumed.snapshot(), snapshot, "{seed} at {step}");
+        }
+    }
+}
+
+#[test]
 fn exported_point_models_recover_their_exact_state() {
     for case in ["bind", "macro", "state/coupled", "child"] {
         let dir = points(case);

@@ -628,6 +628,9 @@ impl Simulation<'_> {
         // either participant moves. If another contact wins, its unused
         // reply is discarded without consuming any additional draws.
         let mut switched = Vec::new();
+        // A selected contact spends both visits without forming a bond.
+        // Its sites remain free obstacles for later contacts in this scan.
+        let mut contact_sites = Vec::new();
         let mut prepared = BTreeMap::new();
         let mut resolve = None;
         if let Some(batch) = decide {
@@ -785,6 +788,9 @@ impl Simulation<'_> {
             if let Some((c, i, j, rule, event)) = scan.picked {
                 let radius = rule.kernel.radius();
                 if let Some(target) = rule.state_product {
+                    if contact_sites.is_empty() {
+                        contact_sites.resize(occupied.len(), false);
+                    }
                     trial.switch_position(i, j, c.distance, radius);
                     let k = if trial.particles[i].kind == target.kind {
                         i
@@ -799,7 +805,7 @@ impl Simulation<'_> {
                         let p = &trial.particles[a];
                         trial.particles.iter().enumerate().any(|(b, q)| {
                             a != b
-                                && !occupied[b]
+                                && (!occupied[b] || contact_sites[b])
                                 && rules.lookup(p, q).is_some_and(|r| {
                                     r.kernel.overlaps(distance(p.center, q.center))
                                 })
@@ -833,6 +839,7 @@ impl Simulation<'_> {
                     for t in [i, j] {
                         frozen[t] = true;
                         occupied[t] = true;
+                        contact_sites[t] = true;
                     }
                     continue;
                 }
@@ -906,6 +913,36 @@ mod tests {
         sim.particles[0].center = [-1., 0., z];
         sim.particles[1].center = [1., 0., z];
         sim
+    }
+
+    #[test]
+    fn two_contact_changes_keep_the_first_free_obstacle() {
+        let case = "tests/fixtures/point_types/crowded";
+        let m = Model::load(format!("{case}/model.inp")).unwrap();
+        let mut sim = Simulation::with_coordinates(&m, 1, format!("{case}/coords")).unwrap();
+        sim.step().unwrap();
+        sim.step().unwrap();
+        let before = sim.clone();
+        sim.step().unwrap();
+        // In the third scan A0 and B5 move to contact. The proposal for
+        // A1 and B6 would leave only 0.823 nm between A1 and B5 (#395).
+        assert_eq!(before.sites.contact_counts["net"], 1);
+        assert_eq!(sim.sites.contact_counts["net"], 0);
+        assert_eq!(sim.particles[0].states[0], 0);
+        assert_ne!(sim.particles[5].center, before.particles[5].center);
+        for i in [1, 6] {
+            assert_eq!(sim.particles[i].states, before.particles[i].states);
+            assert_eq!(sim.particles[i].center, before.particles[i].center);
+        }
+        for (left, right) in [(0, 5), (1, 6)] {
+            let event = sim.history[&(ParticleId(left), ParticleId(right))];
+            let distance = distance(
+                before.particles[left as usize].center,
+                before.particles[right as usize].center,
+            );
+            assert_eq!(event.distance(), distance);
+        }
+        sim.validate_pairs().unwrap();
     }
 
     #[test]
