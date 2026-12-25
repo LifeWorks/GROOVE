@@ -4,6 +4,7 @@
 mod assemblies;
 mod dynamics;
 mod regions;
+mod statistics;
 #[cfg(test)]
 mod tests;
 use super::{put, take, Exchange};
@@ -152,6 +153,9 @@ pub struct Group {
     // Empty in the original point protocol. Stateful groups have one
     // single-site index per member, in stable ID order.
     states: Vec<usize>,
+    // Reaction order selects the retained clock. The migrating owner
+    // carries one clock per tracked kind, including absent kinds.
+    clocks: Vec<u64>,
 }
 impl Group {
     pub fn new(mut members: Vec<Member>) -> Result<Self> {
@@ -163,6 +167,7 @@ impl Group {
             members,
             history: BTreeMap::new(),
             states: vec![],
+            clocks: vec![],
         })
     }
     /// State indices parallel to members, or an empty slice for stateless points.
@@ -228,6 +233,15 @@ impl Group {
     fn pack(&self, out: &mut Vec<u8>) {
         // A group always contains at least one point. A zero prefix
         // introduces a stateful group on the wire and in v2 shards.
+        if !self.clocks.is_empty() {
+            // A third zero introduces clocks before the ordinary header.
+            for n in [0, 0, 0, self.clocks.len() as u64] {
+                put(out, n);
+            }
+            for &time in &self.clocks {
+                put(out, time);
+            }
+        }
         let sourced = self.history.values().any(|p| p.source.is_some());
         if !self.states.is_empty() {
             put(out, 0);
@@ -256,11 +270,27 @@ impl Group {
             }
         }
     }
-    fn unpack(data: &mut &[u8]) -> Result<Self> {
+    fn header(data: &mut &[u8]) -> Result<(u64, bool, u64)> {
         let tag = take(data)?;
         let n = if tag == 0 { take(data)? } else { tag };
         let sourced = n == 0;
         let n = if sourced { take(data)? } else { n };
+        Ok((tag, sourced, n))
+    }
+
+    fn unpack(data: &mut &[u8]) -> Result<Self> {
+        let mut header = Self::header(data)?;
+        let mut clocks = vec![];
+        if header.2 == 0 {
+            for _ in 0..take(data)? {
+                clocks.push(take(data)?);
+            }
+            if clocks.is_empty() {
+                return Err("empty point clock list".into());
+            }
+            header = Self::header(data)?;
+        }
+        let (tag, sourced, n) = header;
         let mut members = Vec::new();
         let mut states = Vec::new();
         for _ in 0..n {
@@ -274,6 +304,7 @@ impl Group {
         }
         let mut group = Self::new(members)?;
         group.states = states;
+        group.clocks = clocks;
         for _ in 0..take(data)? {
             let peer = take(data)?;
             let values = [f64::from_bits(take(data)?), f64::from_bits(take(data)?)];

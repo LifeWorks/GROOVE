@@ -7,14 +7,17 @@ pub(super) mod output;
 mod population;
 pub(super) mod shards;
 mod switches;
+mod tracking;
 use super::*;
 use crate::events::{Action, BondChange};
+use crate::transitions::Transitions;
 use crate::{math::Rng, pair::Kernel, Model, Simulation};
 use continuation::Rates;
 pub(super) use population::list as id_list;
 use population::Population;
 use std::path::Path;
 use switches::Switches;
+use tracking::Changes;
 
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub struct Events {
@@ -208,6 +211,7 @@ pub struct Dynamics<'a> {
     stateful: bool,
     switches: crate::simulation::population::Observations,
     population: Option<Population>,
+    transitions: Transitions,
     seed: u32,
     step: u64,
 }
@@ -263,9 +267,6 @@ impl<'a> Dynamics<'a> {
         if !model.rules.changes.is_empty() {
             return Err("separate point changes cannot accompany spatial pair rules".into());
         }
-        if model.point_transitions() {
-            return Err("distributed pairs do not support transition tables".into());
-        }
         Ok(Some(Reactions(rules)))
     }
     /// Use the serial initializer once. After the scatter no rank retains
@@ -304,12 +305,17 @@ impl<'a> Dynamics<'a> {
         }
         let imported = first.is_some();
         let mut packets = vec![];
+        let transitions;
         if let Some(origin) = first {
+            transitions = origin.transitions;
             if team.rank() == 0 {
                 switches = origin.switches;
                 packets = origin.packets;
             }
-        } else if team.rank() == 0 {
+        } else {
+            transitions = Self::tables(model);
+        }
+        if !imported && team.rank() == 0 {
             packets.resize_with(team.size(), Vec::new);
             let original = match coords {
                 Some(path) => Simulation::with_coordinates(model, seed, path)?,
@@ -331,12 +337,14 @@ impl<'a> Dynamics<'a> {
         let local = team.scatter_work(packets)?;
         let mut data = &local[..];
         let mut groups = vec![];
+        let clocks = transitions.0.iter().flatten().count();
         while !data.is_empty() {
             if imported {
                 groups.push(Group::unpack(&mut data)?);
                 continue;
             }
             let mut group = Group::new(vec![Member::unpack(&mut data)?])?;
+            group.clocks.resize(clocks, 0);
             if stateful {
                 group.states.push(take(&mut data)? as usize);
             }
@@ -353,6 +361,7 @@ impl<'a> Dynamics<'a> {
             history_rates: Rates::current(model),
             additions: Vec::new(),
             population: Population::start(model),
+            transitions,
             stateful,
             switches,
         })
@@ -370,6 +379,7 @@ impl<'a> Dynamics<'a> {
         rules: Reactions<'_>,
         events: &mut Events,
         switches: &Switches<'_>,
+        changes: &mut Changes,
     ) -> Result<BTreeMap<u64, u64>> {
         let d = &mut self.domain;
         let contacts = d.contacts(self.model.workers.as_deref())?;
@@ -459,13 +469,23 @@ impl<'a> Dynamics<'a> {
                 }
             } else {
                 send(&mut votes, peer, &[b, a]);
+                // The lower ID will own the new group. Piggyback the
+                // remote clock list on the higher endpoint's vote.
+                if a > b && !d.owned[&a].clocks.is_empty() {
+                    send(&mut votes, peer, &d.owned[&a].clocks);
+                }
             }
         }
         for (src, packet) in team.neighbors(votes.into_iter().collect())? {
             let mut data = &packet[..];
             while !data.is_empty() {
                 let (to, from) = (take(&mut data)?, take(&mut data)?);
-                if choices.get(&to).is_some_and(|v| v.1 == from) && d.sites[&from].rank == src {
+                let paired =
+                    choices.get(&to).is_some_and(|v| v.1 == from) && d.sites[&from].rank == src;
+                if from > to && !self.transitions.0.is_empty() {
+                    changes.receive(from, paired, &self.transitions, &mut data)?;
+                }
+                if paired {
                     accepted.insert(to, from);
                 }
             }
@@ -638,7 +658,8 @@ impl<'a> Dynamics<'a> {
         }
         self.step += 1;
         let mut events = Events::default();
-        let mut switches = match self.edit_population(team) {
+        let mut changes = Changes::default();
+        let mut switches = match self.edit_population(team, &mut changes) {
             Ok(frozen) => Switches::with_frozen(frozen),
             Err(e) => {
                 self.step -= 1;
@@ -648,7 +669,7 @@ impl<'a> Dynamics<'a> {
         let votes = match self.rules {
             Some(rules) => {
                 switches.select(rules, &mut self.domain, self.seed, self.step)?;
-                self.matches(team, rules, &mut events, &switches)?
+                self.matches(team, rules, &mut events, &switches, &mut changes)?
             }
             None => BTreeMap::new(),
         };
@@ -763,6 +784,9 @@ impl<'a> Dynamics<'a> {
                 self.commit_removals(team, &splits, &switches.removals)?;
             }
             switches.commit(&mut self.domain, rules, &mut self.switches, &votes)?;
+            if !self.transitions.0.is_empty() {
+                changes.commit(team, self, rules, &original, &votes, &splits)?;
+            }
             // After conflict resolution only committed splits remain. The lower
             // endpoint owns each new dimer until the next migration.
             if let Some(log) = log {
@@ -839,9 +863,26 @@ impl Dynamics<'_> {
         let (mut poses, mut counts, mut trace, mut exchange) = io().map_err(|e| e.to_string())?;
         let mut outputs = output::RankOutput::start(self.model, dir, team.rank(), rank_output)
             .map_err(|e| e.to_string())?;
+        let mut transitions = (team.rank() == 0 && self.model.transition_write.is_some())
+            .then(|| File::create_new(dir.join("transition_matrix_time.dat")))
+            .transpose()
+            .map_err(|e| e.to_string())?;
         let mut e = Events::default();
         loop {
             let t = self.step;
+            if self
+                .model
+                .transition_write
+                .is_some_and(|n| t == first || t == end || t.is_multiple_of(n))
+            {
+                if let Some(report) = self.transition_report(team)? {
+                    transitions
+                        .as_mut()
+                        .unwrap()
+                        .write_all(&report)
+                        .map_err(|e| e.to_string())?;
+                }
+            }
             outputs
                 .record(self, dir, t == first, t == end)
                 .map_err(|e| e.to_string())?;

@@ -8,6 +8,7 @@ use crate::simulation::population::{apply_observations, Observations};
 pub(super) struct Prepared {
     pub(super) packets: Vec<Vec<u8>>,
     pub(super) switches: Observations,
+    pub(super) transitions: Transitions,
     writer: u64,
     history: u64,
     additions: Vec<u64>,
@@ -90,6 +91,30 @@ impl Prepared {
         }
         apply_observations(&mut switches, contacts)?;
 
+        // Keep accumulated serial counters on the root exactly once.
+        // An origin owns one clock per slot. A dimer's two clocks agree.
+        let mut transitions = Dynamics::tables(model);
+        if model.point_transitions() {
+            let source_tables = &source.sites.transitions;
+            if transitions.0.len() != source_tables.0.len() {
+                return Err("incompatible point origin transitions".into());
+            }
+            for (dest, src) in transitions.0.iter_mut().zip(&source_tables.0) {
+                match (dest, src) {
+                    (None, None) => (),
+                    (Some(d), Some(s))
+                        if d.matrix.len() == s.matrix.len()
+                            && s.clocks.len() == source.population()
+                            && s.last <= source.iteration =>
+                    {
+                        d.matrix.clone_from(&s.matrix);
+                        d.lifetimes.clone_from(&s.lifetimes);
+                        d.last = s.last;
+                    }
+                    _ => return Err("incompatible point origin table".into()),
+                }
+            }
+        }
         let stateful = Dynamics::tracks_states(model);
         let mut packets = vec![Vec::new(); ranks];
         for (slot, p) in source.particles.iter().enumerate() {
@@ -121,6 +146,15 @@ impl Prepared {
                     .collect();
             }
             group.validate_dimer(rules)?;
+            if model.point_transitions() {
+                for t in source.sites.transitions.0.iter().flatten() {
+                    let time = t.clocks[slot];
+                    if time > source.iteration || slots.iter().any(|&i| t.clocks[i] != time) {
+                        return Err("inconsistent point origin clocks".into());
+                    }
+                    group.clocks.push(time);
+                }
+            }
             if let Some(rules) = history.rules {
                 let keys = (p.id, ParticleId(0))..=(p.id, ParticleId(u64::MAX));
                 for (&(_, peer), &event) in source.history.range(keys) {
@@ -157,6 +191,7 @@ impl Prepared {
         Ok(Self {
             packets,
             switches,
+            transitions,
             writer,
             history: history.fingerprint,
             additions,
@@ -191,7 +226,8 @@ impl<'a> Dynamics<'a> {
             _ => Ok(Prepared::default()),
         };
         let signature = crate::checksum(&settings);
-        let edited = model.before_add.is_some() || model.before_rates.is_some();
+        let edited =
+            model.before_add.is_some() || model.before_rates.is_some() || model.point_transitions();
         let mut local = if edited { b"NRPO\x01".to_vec() } else { vec![] };
         put(&mut local, signature);
         put(
@@ -211,6 +247,11 @@ impl<'a> Dynamics<'a> {
                 for &id in &origin.additions {
                     put(&mut local, id);
                 }
+            }
+        }
+        if let Ok(origin) = &prepared {
+            for t in origin.transitions.0.iter().flatten() {
+                put(&mut local, t.last);
             }
         }
         let all = team.gather(&local)?;
@@ -266,10 +307,20 @@ impl<'a> Dynamics<'a> {
             additions.push(take(&mut metadata)?);
             prefix = parent.before_add.as_deref();
         }
+        let mut prepared = prepared?;
+        if team.rank() != 0 {
+            prepared.transitions = Self::tables(base);
+        }
+        for t in prepared.transitions.0.iter_mut().flatten() {
+            t.last = take(&mut metadata)?;
+            if t.last > step {
+                return Err("invalid point origin transition time".into());
+            }
+        }
         if !metadata.is_empty() {
             return Err("unexpected distributed point origin metadata".into());
         }
-        let mut result = Self::initialize(base, seed, None, shape, team, Some(prepared?))?;
+        let mut result = Self::initialize(base, seed, None, shape, team, Some(prepared))?;
         result.history_rates = history_rates;
         result.additions = additions;
         result.step = step;

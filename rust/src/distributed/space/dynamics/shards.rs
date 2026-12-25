@@ -55,8 +55,16 @@ fn peer_types(
 }
 
 impl<'a> Dynamics<'a> {
-    fn shard_version(stateful: bool, rates: Rates<'_>, dynamic: bool, added: bool) -> u8 {
-        if added {
+    fn shard_version(
+        stateful: bool,
+        rates: Rates<'_>,
+        dynamic: bool,
+        added: bool,
+        tracked: bool,
+    ) -> u8 {
+        if tracked {
+            7
+        } else if added {
             6
         } else if rates.previous.is_some() {
             5
@@ -84,6 +92,7 @@ impl<'a> Dynamics<'a> {
             Rates::current(self.model),
             self.population.is_some(),
             !self.additions.is_empty(),
+            self.model.point_transitions(),
         );
         let mut data = b"NRDS".to_vec();
         data.push(version);
@@ -115,6 +124,9 @@ impl<'a> Dynamics<'a> {
                 put(&mut data, value as u64);
             }
         }
+        if version >= 7 {
+            statistics::encode(&mut data, &self.transitions);
+        }
         for g in self.domain.owned() {
             g.pack(&mut data)
         }
@@ -139,6 +151,9 @@ impl<'a> Dynamics<'a> {
             }
             if let Some(pop) = &self.population {
                 manifest.push_str(&format!(" {} {}", pop.next, pop.live));
+            }
+            for table in self.transitions.0.iter().flatten() {
+                manifest.push_str(&format!(" {}", table.last));
             }
             manifest.push('\n');
             for (rank, hash) in hashes.iter().enumerate() {
@@ -242,6 +257,7 @@ impl<'a> Dynamics<'a> {
             saved,
             active.is_some(),
             model.before_add.is_some(),
+            model.point_transitions(),
         );
         if manifest != format!("NRDM{version}") {
             return Err("expected distributed checkpoint manifest".into());
@@ -272,6 +288,14 @@ impl<'a> Dynamics<'a> {
                 || (step == 0 && (pop.live != initial || pop.next != initial))
             {
                 return Err("inconsistent dynamic population".into());
+            }
+        }
+        let mut transitions = Self::tables(model);
+        let clocks = transitions.0.iter().flatten().count();
+        for table in transitions.0.iter_mut().flatten() {
+            table.last = field()?;
+            if table.last > step {
+                return Err("invalid point transition time".into());
             }
         }
         let mut mail = Mail::new();
@@ -339,8 +363,14 @@ impl<'a> Dynamics<'a> {
                     *value = value.checked_add(count).ok_or("bad state counter sum")?;
                 }
             }
+            if version >= 7 {
+                statistics::absorb(&mut transitions, &mut data)?;
+            }
             while !data.is_empty() {
                 let g = Group::unpack(&mut data)?;
+                if g.clocks.len() != clocks || g.clocks.iter().any(|&t| t > step) {
+                    return Err("inconsistent point transition clocks".into());
+                }
                 if stateful == g.states.is_empty() {
                     return Err("inconsistent site state protocol".into());
                 }
@@ -479,6 +509,7 @@ impl<'a> Dynamics<'a> {
             additions,
             stateful,
             population: active,
+            transitions,
             switches,
         })
     }

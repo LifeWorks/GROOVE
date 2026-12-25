@@ -56,6 +56,25 @@ impl<'a> Dynamics<'a> {
         let end = first.checked_add(n).ok_or("point ID exhaustion")?;
         self.additions.push(first);
         self.history_rates = self.history_rates.extend(self.model, model)?;
+        let mut clocks = 0;
+        if model.point_transitions() {
+            let mut next = Self::tables(model);
+            for table in next.0.iter_mut().skip(first_kind).flatten() {
+                table.last = self.step;
+            }
+            for (dest, src) in next.0.iter_mut().zip(self.transitions.0.drain(..)) {
+                *dest = src;
+            }
+            clocks = next.0.iter().flatten().count();
+            let old_clocks = next.0[..first_kind].iter().flatten().count();
+            for g in self.domain.owned.values_mut() {
+                // An independent parent can first acquire a pair rule
+                // during this addition. Its existing clocks start at 0.
+                g.clocks.resize(old_clocks, 0);
+                g.clocks.resize(clocks, self.step);
+            }
+            self.transitions = next;
+        }
         self.model = model;
         self.rules = Some(rules);
         for label in Self::initial_counts(model).into_keys() {
@@ -83,6 +102,7 @@ impl<'a> Dynamics<'a> {
                     let mut rng = Stream::new(self.seed, self.step, id, kind as u64, 10);
                     let position = sample_position(model, kind, &mut rng);
                     let mut g = Group::new(vec![Member { id, kind, position }])?;
+                    g.clocks.resize(clocks, self.step);
                     if self.stateful {
                         g.states.push(states[0]);
                     }

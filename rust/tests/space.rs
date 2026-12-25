@@ -27,6 +27,9 @@ impl Exchange for Team {
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
         assert!(
             local.starts_with(b"NRSA\x01")
+                || local
+                    .strip_prefix(b"NRPT\x01")
+                    .is_some_and(|flags| { !flags.is_empty() && flags.iter().all(|&f| f < 8) })
                 || local.strip_prefix(b"NRPO\x01").is_some_and(|fields| {
                     fields.len() == 32
                         || (self.rank == 0 && fields.len() >= 48 && fields.len().is_multiple_of(8))
@@ -2468,4 +2471,74 @@ fn hierarchical_diagonal_load_and_motion_match_one_owner() {
     for shape in [[2; 3], [1, 2, 2], [2, 1, 2], [2, 2, 1], [2, 1, 1]] {
         assert_eq!(run(shape), oracle, "{shape:?}");
     }
+}
+
+#[test]
+fn imported_point_lifetimes_survive_a_rate_edit_release_and_repartition() {
+    use nerdss_rs::{distributed::space::Dynamics, Model, Simulation};
+    use std::{fs, path::Path};
+    let dir = common::Temp::new();
+    let gui = Path::new("tests/fixtures/gui");
+    for f in ["A.mol", "B.mol"] {
+        fs::copy(gui.join(f), dir.0.join(f)).unwrap();
+    }
+    fs::copy(gui.join("bind.inp"), dir.input()).unwrap();
+    dir.replace("short.inp", "A : 12", "A : 1");
+    dir.replace("short.inp", "B : 4", "B : 1");
+    let coords = dir.0.join("coords");
+    fs::write(
+        &coords,
+        include_str!("fixtures/pair/contact.txt").replace("COM    R", "COM    B"),
+    )
+    .unwrap();
+    let base = Model::load(dir.input()).unwrap();
+    let mut source = Simulation::with_coordinates(&base, 1, &coords).unwrap();
+    source.step().unwrap();
+    assert_eq!(source.links().count(), 1);
+    let rates = dir.0.join("fast.inp");
+    fs::write(&rates,"start reactions\nA(s)+B(s)<->A(s!1).B(s!1)\nonRate3Dka = 988.19\noffRatekb = 1e9\nend reactions\n").unwrap();
+    let edited = Model::load_with_add(dir.input(), rates).unwrap();
+    let path = dir.0.join("bound");
+    fs::write(&path, source.snapshot()).unwrap();
+    let mut serial = Simulation::restore(&edited, path).unwrap();
+    serial.run_to(2, dir.0.join("serial")).unwrap();
+    assert_eq!(serial.links().count(), 0);
+    let expected = fs::read(dir.0.join("serial/transition_matrix_time.dat")).unwrap();
+    let save = dir.0.join("shards");
+    for n in [2, 4, 1] {
+        let source = &source;
+        let model = &edited;
+        let save = &save;
+        let expected = &expected;
+        std::thread::scope(|scope| {
+            for mut team in make_teams(n) {
+                scope.spawn(move || {
+                    let shape = [n, 1, 1];
+                    let root = team.rank() == 0;
+                    let mut run = if n == 2 {
+                        let first = root.then_some(source);
+                        let state =
+                            Dynamics::from_simulation(model, shape, &mut team, 1, first).unwrap();
+                        state.save(&mut team, save).unwrap();
+                        state
+                    } else {
+                        Dynamics::resume(model, &save.join("manifest"), shape, &mut team).unwrap()
+                    };
+                    let mut data = run.transition_report(&mut team).unwrap();
+                    run.advance(&mut team).unwrap();
+                    let next = run.transition_report(&mut team).unwrap();
+                    if root {
+                        let mut both = data.take().unwrap();
+                        both.extend(next.unwrap());
+                        assert_eq!(&both, expected);
+                    } else {
+                        assert!(data.is_none() && next.is_none());
+                    }
+                });
+            }
+        });
+    }
+    assert!(fs::read_to_string(save.join("manifest"))
+        .unwrap()
+        .starts_with("NRDM7 "));
 }

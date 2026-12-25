@@ -235,7 +235,11 @@ impl Dynamics<'_> {
         Ok(())
     }
 
-    pub(super) fn edit_population(&mut self, team: &mut dyn Exchange) -> Result<BTreeSet<u64>> {
+    pub(super) fn edit_population(
+        &mut self,
+        team: &mut dyn Exchange,
+        changes: &mut Changes,
+    ) -> Result<BTreeSet<u64>> {
         let mut frozen = BTreeSet::new();
         let Some(pop) = &mut self.population else {
             return Ok(frozen);
@@ -402,8 +406,15 @@ impl Dynamics<'_> {
             .iter()
             .filter_map(|id| self.domain.owned.remove(id))
             .collect::<Vec<_>>();
+        let clocks = self.transitions.0.iter().flatten().count();
+        if clocks != 0 {
+            changes
+                .retired
+                .extend(removed.iter().map(|g| g.members[0].kind));
+        }
         for (point, state) in children {
             let mut child = Group::new(vec![point])?;
+            child.clocks.resize(clocks, self.step);
             if self.stateful {
                 child.states.push(state);
             }
