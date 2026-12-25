@@ -1929,7 +1929,7 @@ impl Model {
             {
                 Self::body_switches(&mut doc.reactions, &templates, dt, volume, &mut labels)?
             } else if templates.len() == 1
-                && templates[0].sites.len() > 2
+                && templates[0].sites.len() >= 2
                 && templates[0].transitions.is_none()
             {
                 let (changes, products) = split_population(doc.reactions);

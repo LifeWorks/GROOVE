@@ -202,10 +202,8 @@ impl Model {
         // The four-type switching variant has a different state format.
         let rods = self.serial_explicit_plane() && !self.wide_sites() && layout == (3, 3);
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
-        let stateful_population = self.rules.body_birth.is_some() || self.rules.body_sink.is_some();
-        let bulk = !a.local
-            && (stateful_population
-                || self.wide_sites() && (!self.changing_assembly() || self.bulk_population()));
+        let bulk =
+            !a.local && (self.bulk_population() || self.wide_sites() && !self.changing_assembly());
         let transmission = self.compartment.is_some() && layout.0 == 2;
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
