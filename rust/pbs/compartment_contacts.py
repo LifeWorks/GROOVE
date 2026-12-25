@@ -36,10 +36,19 @@ def release():
 
 
 def products(folder):
-    with (folder/"observables_time.dat").open() as f:
-        labels = list(csv.DictReader(f))[-1]
-    result = tuple(int(labels[k]) for k in ("CT", "DJ"))
     lines = (folder/"restart.rsdat").read_text().splitlines()
+    step = int(lines[1].split()[1])
+    with (folder/"copy_numbers_time.dat").open() as f:
+        counts = list(csv.DictReader(f))[-1]
+    result = tuple(int(counts[k]) for k in ("C(z!1).T(x!1)", "D(z!1).J(x!1)"))
+    with (folder/"observables_time.dat").open() as f:
+        reader = csv.DictReader(f)
+        assert reader.fieldnames == ["Time (s)", "CT", "DJ"]
+        samples = list(reader)
+    if step == 0:
+        assert not samples and float(counts["Time (s)"]) == 0
+    else:
+        assert samples and tuple(int(samples[-1][k]) for k in ("CT", "DJ")) == result
     assert sum(result) == int(lines[1].split()[5])
     return result
 
