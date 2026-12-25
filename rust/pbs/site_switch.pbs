@@ -99,6 +99,11 @@ case "${SUITE:-sites}" in
         inputs=(rust/pbs/{explicit_rates,plane_add}.py rust/reports/9ly/protocol.md
             rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
+    plane_cascade)
+        driver=plane_cascade
+        inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade}.py
+            rust/reports/9mo/protocol.md rust/tests/fixtures/state_plane
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
     plane_multi)
         driver=plane_multi
         inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi}.py rust/reports/9lr/protocol.md
