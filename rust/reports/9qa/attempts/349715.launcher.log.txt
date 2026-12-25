@@ -1,0 +1,45 @@
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 2 particles, output full_local
+collective_profile 3 scatter 20 797121635
+collective_profile 3 gather 20 7010
+collective_profile 3 alltoall 0 0
+collective_profile 3 allgather 6 2551848
+collective_profile 3 broadcast 0collective_profile 1 scatter 20 797117115
+collective_profile 1 gather 20 9580
+collective_profile 1 alltoall 0 0
+collective_profile 1 allgather 6 2535258
+collective_profile 1 broadcast 0 0
+collective_profile 2 scatter 20 797101455
+collective_profile 2 gather 20 28250
+collective_profile 2 alltoall 0 0
+collective_profile 2 allgather 6 2537618
+collective_profile 2 broadcast 0 0
+collective_profile  0
+0 scatter 20 74430
+collective_profile 0 gather 20 49650
+collective_profile 0 alltoall 0 0
+collective_profile 0 allgather 6 150010
+collective_profile 0 broadcast 0 0
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 0 with PID 0 on
+node n100 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+--------------------------------------------------------------------------

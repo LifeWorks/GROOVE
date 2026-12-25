@@ -1,0 +1,69 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+n050
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.95s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.89s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.24s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.61s
+box-17 direct 43 34
+box-17 rayon0 43 34
+box-17 mpi1 43 34
+box-17 mpi2 43 34
+rank output box-17 1 frames
+box-17 mpi4 43 48
+box-17 hybrid2 43 34
+box-17 prefix 43 18
+box-17 cut 43 18
+box-17 tail 43 30
+box-17 migrated 43 30
+box-17 threaded 43 30
+box-17 marked 43 30
+box-17 returned 43 30
+box-17 legacy 8 30
+box-17 legacy4 8 30
+box-17 cpp 43 30
+box-17 cpp4 43 30
+box-24 direct 43 34
+box-24 rayon0 43 34
+box-24 mpi1 43 34
+box-24 mpi2 43 34
+rank output box-24 1 frames
+box-24 mpi4 43 48
+box-24 hybrid2 43 34
+box-24 prefix 43 18
+box-24 cut 43 18
+box-24 tail 43 30
+box-24 migrated 43 30
+box-24 threaded 43 30
+box-24 marked 43 30
+box-24 returned 43 30
+box-56 direct 43 34
+box-56 rayon0 43 34
+box-56 mpi1 43 34
+box-56 mpi2 43 34
+rank output box-56 1 frames
+box-56 mpi4 43 48
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/pbs/surface_workers.py", line 127, in <module>
+    run(Path(sys.argv[1]))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/pbs/surface_workers.py", line 108, in run
+    launch(engine+str(ranks),initial,"direct",engine,ranks,threads,local,shards=ranks==4)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/pbs/surface_workers.py", line 86, in launch
+    subprocess.run([*prefix,binary,*args],cwd=d,stdout=log,stderr=log,timeout=90,check=True,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n050:4', '--map-by', 'slot:PE=2', '--bind-to', 'core', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '2', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/cargo/debug/nerdss-rs-hybrid'), '-f', 'model.inp', '-s', '56', '-c', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349682.bcm11/source/rust/tests/fixtures/surface_add/single/box.txt'), '--until', '10', '--export-cpp', '--out', 'hybrid2', '--local-motion']' returned non-zero exit status 1.
+exit=1
