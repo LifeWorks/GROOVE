@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348290	motion	capybara	rust/pbs/legacy_domains.pbs	REVISION=d5d933da38b0c3713030cffacfd572fee3aa4982,DRIVER=8e2191b8cefc431c8d0b5488f3eb339cacba00c0,DIFFUSION=1

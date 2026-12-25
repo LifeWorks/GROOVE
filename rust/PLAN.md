@@ -469,6 +469,12 @@ bonds, one formed across ranks, with the first observable sample
 after the initial restart. Keep #384 and #385 in the next common
 suite. Preserve the two failed jobs under 9oe and 9og.
 
+P02 [9oi](reports/9oi/README.md), [9oj](reports/9oj/README.md)
+and [9ok](reports/9ok/README.md) add mixed stochastic translations
+to the original prescribed slab controls. Retain both the 62-group
+and single-dimer cases. Keep rotational propagation, full reaction
+history and original process restart files separate.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+348307	motion	F	capybara	0	00:15:00	00:01:00	8	Fri Dec 25 06:14:56 2026	Fri Dec 25 06:16:02 2026

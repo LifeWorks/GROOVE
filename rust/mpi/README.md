@@ -880,6 +880,26 @@ demonstrate this sequence for a controlled path. A C++ motion peer
 requires the paired test protocol. The stock executable cannot join
 this communication group directly.
 
+#### Alternating free translations
+
+Use one [SlabDiffusion](../src/legacy_wire/diffusion.rs) per Rust
+owner. `translate` advances the primary groups in global ID order.
+The stream stays with the slab. For a C++ turn use
+`PairedSlabs::exchange_translations`. All ranks first dispatch the
+owner records, then the time step in microseconds as a little-endian
+double followed by the LP64 GSL state. Receive the updated records
+and state in that order. Idle owners participate with empty record
+sets and keep their generator. Redistribute the updated primaries
+after either kind of turn.
+
+For a fixed-grid continuation of this substep, retain each slab's
+primary records and `gsl_state()`. Restore with
+`SlabDiffusion::from_gsl` and rebuild the halo. The [test peer](../tests/legacy_diffusion.cpp)
+uses original class methods and GaussV. [9oj](../reports/9oj/README.md)
+and [9ok](../reports/9ok/README.md) cover both restart directions.
+Full solver recovery also requires the model, rotation and reaction
+history.
+
 ### Original rank restart files
 
 At `8159fc9`, src/io_mpi/write_output.cpp disables periodic rank

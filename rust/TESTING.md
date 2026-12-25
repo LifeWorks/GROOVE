@@ -7601,3 +7601,24 @@ done
 The reader test `observations_before_the_first_sample_keep_the_header_without_inventing_a_row`
 also checks selected observation columns and the first sampled join.
 Run the serial and functional PBS controls for this case.
+
+### Mixed stochastic slab translations
+
+[9oj](reports/9oj/README.md) and [9ok](reports/9ok/README.md) both
+use eight slots on one node. Reproduce them at the recorded solver
+and driver commits with the [paired script](pbs/legacy_domains.pbs).
+Set QUEUE to the suitable queue at submission time. Each also runs
+the controlled motion and split cases in [9lm](reports/9lm/README.md).
+
+```bash
+args=REVISION=d5d933da38b0c3713030cffacfd572fee3aa4982,DIFFUSION=1
+qsub -q "$QUEUE" -v "$args",DRIVER=8e2191b8cefc431c8d0b5488f3eb339cacba00c0 rust/pbs/legacy_domains.pbs
+qsub -q "$QUEUE" -v "$args",DRIVER=5984721d718a263bf286d34ece3c63a44eeb36ff,SLAB_PAIR_ONLY=1 rust/pbs/legacy_domains.pbs
+for stage in 9oj 9ok; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+```
+
+Compare a given layout only with itself. The new-process cuts
+resume on the original number of slabs. The [MPI guide](mpi/README.md#alternating-free-translations)
+describes the collective order and state ownership.
