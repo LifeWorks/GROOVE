@@ -19,15 +19,6 @@ impl Model {
             .map(|t| t.copies)
             .sum()
     }
-    // The native point counter stores one dimer total. A model must
-    // therefore populate exactly one serial dimension histogram.
-    pub(crate) fn serial_pair_dimension(&self) -> usize {
-        if self.is_planar() {
-            2
-        } else {
-            usize::from(self.is_mixed())
-        }
-    }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
             (!rules.contact_switches()
@@ -50,12 +41,7 @@ impl Model {
                             && !c.label.is_empty()
                             && !c.label.contains('#')
                             && !c.label.contains(char::is_whitespace)
-                    }) && (r.state_product.is_some()
-                        || r.reactants
-                            .iter()
-                            .filter(|p| self.templates[p.kind].planar)
-                            .count()
-                            == self.serial_pair_dimension())
+                    })
                 })
                 && self.templates.iter().all(|t| {
                     !t.implicit
@@ -210,7 +196,7 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                     return Err("C++ pair product mismatch".into());
                 }
                 let length = nonnegative(rows.row()?)?;
-                if model.is_planar()
+                if rule.dimer_class(&model.templates) == 2
                     && (length - rule.surface_length).abs() > 1e-12 * rule.surface_length
                 {
                     return Err("C++ surface conversion length mismatch".into());
@@ -934,7 +920,7 @@ pub(super) fn counters(
     iteration: u64,
     max_per_step: u64,
     bonds: u64,
-    dimension: usize,
+    classes: [bool; 3],
     assembly: Option<(&mut crate::assembly::SiteState, usize, &Model)>,
 ) -> Result<Associations> {
     let [a, b, c, d, e, f, g, count, width] = rows.fields()?;
@@ -991,18 +977,27 @@ pub(super) fn counters(
     {
         return Err("invalid C++ association counters".into());
     }
-    if !is_assembly {
-        for row in 0..3 {
-            let first = if row == dimension { count } else { "0" };
-            let mut expected = ["0"; 20];
-            expected[0] = first;
-            if rows.fields()? != expected {
+    let result = if is_assembly {
+        Associations {
+            total,
+            ..Default::default()
+        }
+    } else {
+        let mut dimers = [0; 3];
+        for bin in &mut dimers {
+            let values = rows.fields::<20>()?;
+            *bin = values[0]
+                .parse()
+                .map_err(|_| "invalid C++ association histogram")?;
+            if values[1..] != ["0"; 19] {
                 return Err("inconsistent C++ association histogram".into());
             }
         }
-    }
+        Associations::restore_points(0, total, classes, Some(dimers))
+            .map_err(|_| "inconsistent C++ association histogram")?
+    };
     rows.finish()?;
-    Ok(Associations { since: 0, total })
+    Ok(result)
 }
 
 // If every old copy of a nonbinding product is removed before creation,
@@ -1167,7 +1162,7 @@ pub(super) fn import<'a>(
             next_id / 2
         },
         complexes.len() as u64,
-        model.serial_pair_dimension(),
+        rules.dimer_classes,
         None,
     )?;
     let mut sim = Simulation {

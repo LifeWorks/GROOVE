@@ -535,6 +535,22 @@ impl<'a> Simulation<'a> {
             }
             47
         };
+        // v52 keeps the writer's point layout. Only models that can form
+        // bonds in more than one dimension need separate cumulative bins.
+        let version = if self
+            .model
+            .rules
+            .pair
+            .as_ref()
+            .is_some_and(|p| p.multiple_dimer_classes())
+        {
+            let [bulk, mixed, plane] = self.associations.dimers;
+            let end = body.find(' ').expect("checkpoint fingerprint");
+            body.insert_str(end, &format!(" {version} {bulk} {mixed} {plane}"));
+            52
+        } else {
+            version
+        };
         format!(
             "NERDSS-RS {version} {:016x}\n{body}",
             checksum(body.as_bytes())
@@ -763,6 +779,28 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        let multiple = model
+            .rules
+            .pair
+            .as_ref()
+            .is_some_and(|p| p.multiple_dimer_classes());
+        if (version == "NERDSS-RS 52") != multiple {
+            return Err("point association class layout mismatch".into());
+        }
+        let dimer_layout;
+        let (version, dimers) = if multiple {
+            let layout = tokens.get::<u8>()?;
+            if !matches!(layout, 4 | 13 | 26..=35 | 38 | 47) {
+                return Err("unexpected point histogram layout".into());
+            }
+            dimer_layout = format!("NERDSS-RS {layout}");
+            (
+                dimer_layout.as_str(),
+                Some([tokens.get()?, tokens.get()?, tokens.get()?]),
+            )
+        } else {
+            (version, None)
+        };
         let batches = model.rigid_batch_count();
         if (version == "NERDSS-RS 48") != (batches > 0) {
             return Err("rigid addition batch layout mismatch".into());
@@ -1152,11 +1190,24 @@ impl<'a> Simulation<'a> {
                 {
                     return Err("invalid association counters".into());
                 }
-                crate::events::Associations { since, total }
+                if let Some(pair) = &model.rules.pair {
+                    crate::events::Associations::restore_points(
+                        since,
+                        total,
+                        pair.dimer_classes,
+                        dimers,
+                    )?
+                } else {
+                    crate::events::Associations {
+                        since,
+                        total,
+                        ..Default::default()
+                    }
+                }
             }
             "NERDSS-RS 3" => crate::events::Associations {
                 since: iteration,
-                total: 0,
+                ..Default::default()
             },
             _ => Default::default(),
         };

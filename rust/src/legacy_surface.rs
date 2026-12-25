@@ -364,7 +364,7 @@ pub(super) fn import<'a, 'b>(
         iteration,
         n.min(plane.capacity) as u64,
         occupied as u64,
-        1,
+        [false, true, false],
         None,
     )?;
     let sim = Simulation {

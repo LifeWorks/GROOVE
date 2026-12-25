@@ -362,12 +362,7 @@ impl Simulation<'_> {
         }
         writeln!(out, "#counterArrays.NLoops .nCancels")?;
         writeln!(out, "0 0 0 0 0 0 0 {total} 20")?;
-        for row in 0..3 {
-            let first = if row == self.model.serial_pair_dimension() {
-                total
-            } else {
-                0
-            };
+        for first in self.associations.dimers {
             writeln!(out, "{first}{}", " 0".repeat(19))?;
         }
         writeln!(out, "#counterArrays.bindPairList\n{}", pools.len())?;

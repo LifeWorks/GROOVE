@@ -603,6 +603,8 @@ fn canonical(mut key: PairKey) -> PairKey {
 pub(crate) struct PairRules {
     pub population: PopulationRules,
     pub entries: Vec<PairRule>,
+    // Indexed by the number of planar endpoints of an actual bond.
+    pub dimer_classes: [bool; 3],
     by_state: std::collections::BTreeMap<PairKey, usize>,
     // One site per point. Resolve a free change by (type, initial state).
     pub free_changes: std::collections::BTreeMap<(usize, usize), Coupling>,
@@ -614,6 +616,10 @@ pub(crate) struct PairRules {
 }
 
 impl PairRules {
+    pub(crate) fn multiple_dimer_classes(&self) -> bool {
+        self.dimer_classes.iter().filter(|&&active| active).count() > 1
+    }
+
     pub(crate) fn contact_switches(&self) -> bool {
         self.entries.iter().any(|r| r.state_product.is_some())
     }
@@ -679,8 +685,6 @@ impl PairRules {
         // point on its original plane. Creation and removal also change
         // the planar population and need their own placement semantics.
         let planar = templates.iter().any(|t| t.planar);
-        // One cumulative counter in v4 represents a single encounter class.
-        let mixed = planar && templates.iter().any(|t| !t.planar);
         let mut labels = std::collections::BTreeMap::new();
         let mut free_changes = std::collections::BTreeMap::new();
         let mut population = PopulationRules::default();
@@ -726,6 +730,7 @@ impl PairRules {
         let mut rules = Self {
             population,
             entries: Vec::new(),
+            dimer_classes: [false; 3],
             by_state: Default::default(),
             free_changes,
             max_radius: 0.,
@@ -754,13 +759,8 @@ impl PairRules {
                 .transpose()?;
             let mut rule = PairRule::compile(row, change, templates, dt, reverse_switch)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
-            // Only bonds contribute to the single dimer histogram.
-            // A free conversion uses the dimension of its own pair.
-            if mixed && rule.state_product.is_none() {
-                let [a, b] = rule.reactants.map(|p| templates[p.kind].planar);
-                if a == b {
-                    return Err("mixed dimensions require one membrane partner per rule".into());
-                }
+            if rule.state_product.is_none() {
+                rules.dimer_classes[rule.dimer_class(templates)] = true;
             }
             if let Some(change) = &mut rule.coupling {
                 if let ReleaseAction::Remove = change.action {
@@ -870,6 +870,13 @@ pub(crate) struct PairRule {
 }
 
 impl PairRule {
+    pub(crate) fn dimer_class(&self, templates: &[Template]) -> usize {
+        self.reactants
+            .iter()
+            .filter(|p| templates[p.kind].planar)
+            .count()
+    }
+
     // A reversible switch has two contact channels. A zero reverse rate
     // removes its channel so the inactive state has no encounter history.
     fn directions(mut row: Reaction, out: &mut Vec<(Reaction, bool)>) -> Result<()> {

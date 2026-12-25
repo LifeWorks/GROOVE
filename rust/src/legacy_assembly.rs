@@ -1816,7 +1816,7 @@ pub(super) fn import<'a, 'b>(
             (n / 2) as u64
         },
         joins as u64,
-        0,
+        [false; 3],
         Some((&mut sites, loops, model)),
     )?;
     if !surface || model.surface_network() {

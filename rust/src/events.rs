@@ -186,6 +186,31 @@ impl Simulation<'_> {
 pub(crate) struct Associations {
     pub since: u64,
     pub total: u64,
+    pub dimers: [u64; 3],
+}
+
+impl Associations {
+    pub(crate) fn restore_points(
+        since: u64,
+        total: u64,
+        classes: [bool; 3],
+        saved: Option<[u64; 3]>,
+    ) -> crate::Result<Self> {
+        let dimers = saved.unwrap_or_else(|| classes.map(|active| if active { total } else { 0 }));
+        if dimers.iter().copied().try_fold(0u64, u64::checked_add) != Some(total)
+            || dimers
+                .into_iter()
+                .zip(classes)
+                .any(|(n, active)| n != 0 && !active)
+        {
+            return Err("inconsistent association histogram".into());
+        }
+        Ok(Self {
+            since,
+            total,
+            dimers,
+        })
+    }
 }
 
 impl crate::Model {
@@ -220,6 +245,16 @@ impl Simulation<'_> {
     /// Dissociation does not decrement the cumulative total.
     pub fn association_count(&self) -> u64 {
         self.associations.total
+    }
+
+    /// Successful point bonds in solution, between solution and membrane,
+    /// and on the membrane. Free contact conversions do not form dimers.
+    pub fn point_association_counts(&self) -> Option<[u64; 3]> {
+        self.model
+            .rules
+            .pair
+            .as_ref()
+            .map(|_| self.associations.dimers)
     }
 
     /// First iteration covered by the counter. Zero for a fresh run.
@@ -428,6 +463,12 @@ impl EventTables {
                     _ => format!("n={} to {}", (i - 9) * 10, (i - 9) * 10 + 9),
                 };
                 writeln!(self.events, "{dimension} {label}: {n}")?;
+            }
+        } else if let Some(dimers) = sim.point_association_counts() {
+            for (dimension, n) in ["3D", "3Dto2D", "2D"].into_iter().zip(dimers) {
+                if n != 0 {
+                    writeln!(self.events, "{dimension} dimers: {n}")?;
+                }
             }
         } else if hits > 0 {
             let dimension = if sim.model.is_planar() {

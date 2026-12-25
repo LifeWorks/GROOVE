@@ -875,7 +875,7 @@ fn contact_addition_decodes_the_parent_before_adding_labels_and_clocks() {
 }
 
 #[test]
-fn a_planar_contact_can_share_a_catalyst_with_a_mixed_rule_but_bonds_keep_one_histogram() {
+fn a_planar_contact_and_a_mixed_rule_choose_the_dimension_of_the_actual_bond() {
     for planar in [false, true] {
         let dir = points("state/reverse");
         extra_point(&dir, true);
@@ -929,8 +929,118 @@ fn a_planar_contact_can_share_a_catalyst_with_a_mixed_rule_but_bonds_keep_one_hi
             "A(s)+C(s~U)<->A(s)+C(s~P)",
             "A(s)+C(s~U)<->A(s!1).C(s~U!1)",
         );
-        let error = Model::load(dir.input()).err().unwrap();
-        assert!(error.contains("one membrane partner"), "{error}");
+        // This replacement leaves a single kind of bond next to the
+        // mixed free conversion. Its count still fits the old layout.
+        let single = Model::load(dir.input()).unwrap();
+        let mut bound = (1..=128)
+            .find_map(|seed| {
+                let mut s = Simulation::with_coordinates(&single, seed, &coords).unwrap();
+                s.step().unwrap();
+                (s.association_count() == 1).then_some(s)
+            })
+            .expect("second partner binds");
+        let bins = if planar { [0, 0, 1] } else { [1, 0, 0] };
+        assert_eq!(bound.point_association_counts(), Some(bins));
+        assert!(!bound.snapshot().starts_with("NERDSS-RS 52 "));
+        let saved = dir.0.join("single");
+        bound.run_to_with_cpp(1, &saved).unwrap();
+        for restored in [
+            Simulation::restore(&single, saved.join("restart.rsdat")).unwrap(),
+            Simulation::import_cpp_with_rng(
+                &single,
+                saved.join("restart.dat"),
+                saved.join("rng_state"),
+            )
+            .unwrap(),
+        ] {
+            assert_eq!(restored.point_association_counts(), Some(bins));
+            assert_eq!(restored.snapshot(), bound.snapshot());
+        }
+    }
+}
+
+fn three_dimer_classes() -> Temp {
+    let dir = points("bind");
+    let template = include_str!("fixtures/gui/A.mol");
+    let mut molecules = String::new();
+    for name in ['A', 'B', 'C', 'D', 'E', 'F'] {
+        let mut text = template.replace("Name = A", &format!("Name = {name}"));
+        if name >= 'D' {
+            text = text
+                .replace("D = [10,10,10]", "isLipid = true\nD = [2,2,0]")
+                .replace("Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+        }
+        fs::write(dir.0.join(format!("{name}.mol")), text).unwrap();
+        molecules.push_str(&format!("{name} : 1\n"));
+    }
+    let input = fs::read_to_string(dir.input()).unwrap();
+    let (header, _) = input.split_once("start molecules").unwrap();
+    let mut text = format!("{header}start molecules\n{molecules}end molecules\nstart reactions\n");
+    for (left, right) in [('C', 'D'), ('E', 'F'), ('A', 'B')] {
+        text.push_str(&format!(
+            "{left}(s)+{right}(s)<->{left}(s!1).{right}(s!1)\nonRate3Dka=100000\noffRatekb=1e9\nsigma=2\n"
+        ));
+    }
+    text.push_str("end reactions\n");
+    fs::write(dir.input(), text).unwrap();
+    fs::write(
+        dir.0.join("centers.txt"),
+        concat!(
+            "ATOM      1 COM    A     1     -31.000   0.000   0.000\n",
+            "ATOM      2 COM    B     2     -29.000   0.000   0.000\n",
+            "ATOM      3 COM    C     3       0.000   0.000 -48.000\n",
+            "ATOM      4 COM    D     4       0.000   0.000 -50.000\n",
+            "ATOM      5 COM    E     5      29.000   0.000 -50.000\n",
+            "ATOM      6 COM    F     6      31.000   0.000 -50.000\n"
+        ),
+    )
+    .unwrap();
+    dir
+}
+
+#[test]
+fn all_dimer_classes_keep_cumulative_counts_after_release_and_across_both_writers() {
+    let dir = three_dimer_classes();
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = (1..=128)
+        .find_map(|seed| {
+            let mut s =
+                Simulation::with_coordinates(&model, seed, dir.0.join("centers.txt")).unwrap();
+            s.step().unwrap();
+            (s.association_count() == 3).then_some(s)
+        })
+        .expect("one bond in each class");
+    assert_eq!(sim.point_association_counts(), Some([1, 1, 1]));
+    assert_eq!(sim.links().count(), 3);
+    for step in 1..=6 {
+        let out = dir.0.join(format!("at-{step}"));
+        sim.run_to_with_cpp(step, &out).unwrap();
+        let bins = sim.point_association_counts().unwrap();
+        assert_eq!(bins.iter().sum::<u64>(), sim.association_count());
+        assert!(bins.into_iter().all(|v| v > 0));
+        if step == 2 {
+            assert_eq!(sim.links().count(), 0);
+            assert_eq!(bins, [1, 1, 1]);
+        }
+        let events = fs::read_to_string(out.join("event_counters_time.dat")).unwrap();
+        for (class, n) in ["3D", "3Dto2D", "2D"].into_iter().zip(bins) {
+            assert!(
+                events.lines().any(|s| s == format!("{class} dimers: {n}")),
+                "{events}"
+            );
+        }
+        assert!(sim.snapshot().starts_with("NERDSS-RS 52 "));
+        let mut native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        let mut serial =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(native.snapshot(), sim.snapshot());
+        assert_eq!(serial.snapshot(), sim.snapshot());
+        sim.step().unwrap();
+        native.step().unwrap();
+        serial.step().unwrap();
+        assert_eq!(native.snapshot(), sim.snapshot());
+        assert_eq!(serial.snapshot(), sim.snapshot());
     }
 }
 

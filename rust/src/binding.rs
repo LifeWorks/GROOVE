@@ -133,15 +133,26 @@ impl Simulation<'_> {
         }) {
             return Err("particle outside the lower membrane plane".into());
         }
+        let mut live = [0u64; 3];
         for (a, b) in self.links() {
             let (i, j) = self.slots(a, b);
             let (p, q) = (&self.particles[i], &self.particles[j]);
-            if rule.lookup(p, q).is_none_or(|r| {
-                r.state_product.is_some()
-                    || (distance(p.center, q.center) / r.kernel.radius() - 1.).abs() > 1e-10
-            }) {
+            let bond = rule.lookup(p, q).ok_or("invalid dynamic bond geometry")?;
+            if bond.state_product.is_some()
+                || (distance(p.center, q.center) / bond.kernel.radius() - 1.).abs() > 1e-10
+            {
                 return Err("invalid dynamic bond geometry".into());
             }
+            live[bond.dimer_class(&self.model.templates)] += 1;
+        }
+        if rule.multiple_dimer_classes()
+            && self.association_origin() == 0
+            && live
+                .into_iter()
+                .zip(self.associations.dimers)
+                .any(|(n, all)| n > all)
+        {
+            return Err("live point bonds exceed their association class".into());
         }
         self.validate_point_history(rule)?;
         if !self.conflicts(&[])?.is_empty() {
@@ -862,6 +873,7 @@ impl Simulation<'_> {
                     .total
                     .checked_add(1)
                     .ok_or("association counter overflow")?;
+                trial.associations.dimers[rule.dimer_class(&self.model.templates)] += 1;
                 retained.push((c.a, c.b));
                 let ends = if trial.particles[i].matches(rule.reactants[0]) {
                     [c.a, c.b]
