@@ -2721,3 +2721,89 @@ fn contact_records_reference_the_free_change_on_both_binding_directions() {
         }
     }
 }
+
+#[test]
+fn one_way_contact_survives_only_for_the_next_free_return_to_its_input() {
+    for target in ["U", "Q"] {
+        let dir = points("state/convert");
+        dir.replace("B.mol", "state=s~U~P", "state=s~U~P~Q");
+        dir.replace("short.inp", "onRate3Dka = 988.19", "onRate3Dka = 1e6");
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            &format!("B(s~P)->B(s~{target})\nrate=1e11\nobserveLabel=recovered\nend reactions"),
+        );
+        let coords = dir.0.join("coords");
+        fs::write(
+            &coords,
+            include_str!("fixtures/pair/contact.txt").replace("COM    R", "COM    B"),
+        )
+        .unwrap();
+        let base = Model::load(dir.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&base, 1, &coords).unwrap();
+        let cut = dir.0.join("cut");
+        sim.run_to_with_cpp(1, &cut).unwrap();
+        let records = |p: &Path| {
+            let raw = fs::read_to_string(p.join("restart.dat")).unwrap();
+            raw.split_once(" PC1 ")
+                .unwrap()
+                .1
+                .split_whitespace()
+                .nth(2)
+                .unwrap()
+                .parse::<usize>()
+                .unwrap()
+        };
+        assert_eq!(records(&cut), usize::from(target == "U"));
+        let mut serial =
+            Simulation::import_cpp_with_rng(&base, cut.join("restart.dat"), cut.join("rng_state"))
+                .unwrap();
+        let mut native = Simulation::restore(&base, cut.join("restart.rsdat")).unwrap();
+        let plain = dir.0.join("plain.dat");
+        let stock = fs::read_to_string(cut.join("restart.dat"))
+            .unwrap()
+            .lines()
+            .map(|line| line.split_once(" PC1 ").map_or(line, |p| p.0))
+            .collect::<Vec<_>>()
+            .join("\n");
+        fs::write(&plain, stock + "\n").unwrap();
+        let mut legacy =
+            Simulation::import_cpp_with_rng(&base, &plain, cut.join("rng_state")).unwrap();
+        assert!(serial.snapshot() == sim.snapshot());
+        assert!(native.snapshot() == sim.snapshot());
+        assert!(legacy.snapshot() == sim.snapshot());
+        for _ in 1..5 {
+            sim.step().unwrap();
+            serial.step().unwrap();
+            native.step().unwrap();
+            legacy.step().unwrap();
+            assert!(serial.snapshot() == sim.snapshot());
+            assert!(native.snapshot() == sim.snapshot());
+            assert!(legacy.snapshot() == sim.snapshot());
+        }
+        if target == "U" {
+            let edit = dir.0.join("pause.inp");
+            fs::write(
+                &edit,
+                "start reactions\nB(s~P)->B(s~U)\nrate=0\nend reactions\n",
+            )
+            .unwrap();
+            let updated = Model::load_with_add(dir.input(), edit).unwrap();
+            let mut stopped = Simulation::restore(&updated, cut.join("restart.rsdat")).unwrap();
+            let mut reread = Simulation::import_cpp_with_rng(
+                &updated,
+                cut.join("restart.dat"),
+                cut.join("rng_state"),
+            )
+            .unwrap();
+            let before = dir.0.join("immediate");
+            stopped.run_to_with_cpp(1, &before).unwrap();
+            assert_eq!(records(&before), 1);
+            let after = dir.0.join("expired");
+            stopped.run_to_with_cpp(2, &after).unwrap();
+            reread.step().unwrap();
+            assert!(reread.snapshot() == stopped.snapshot());
+            assert_eq!(records(&after), 0);
+        }
+    }
+}

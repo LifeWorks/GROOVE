@@ -187,7 +187,7 @@ impl Simulation<'_> {
                 || self.complexes.linked(a)
                 || self.complexes.linked(b)
                 || rule
-                    .lookup(&self.particles[self.slot(a)], &self.particles[self.slot(b)])
+                    .history_index(&self.particles[self.slot(a)], &self.particles[self.slot(b)])
                     .is_none()
                 || encounter.probability() >= 1.
                 || self.iteration == 0
@@ -869,13 +869,12 @@ impl Simulation<'_> {
                             .checked_add(if rule.reverse_switch { -1 } else { 1 })
                             .ok_or("contact observable limit reached")?;
                     }
-                    // Both visits end here. A compatible free channel can
-                    // still use the previous survival on the next step.
-                    // Exclude both sites from other candidate histories.
+                    // End both visits. A free recovery before the next
+                    // scan can reactivate this same contact (#448).
                     if event.probability() < 1.
                         && rules
-                            .lookup(&trial.particles[i], &trial.particles[j])
-                            .is_some_and(|next| next.kernel.radius() == radius)
+                            .history_index(&trial.particles[i], &trial.particles[j])
+                            .is_some_and(|next| rules.entries[next].kernel.radius() == radius)
                     {
                         switched.push(((c.a.particle, c.b.particle), event));
                     }

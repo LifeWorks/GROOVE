@@ -890,7 +890,22 @@ impl Model {
         a: (usize, usize),
         b: (usize, usize),
     ) -> bool {
-        let enabled = |r: &crate::reaction::PairRules| r.state_index(a, b).is_some();
+        self.retained_point_history(writer, a, b, false)
+    }
+
+    // Only the serial solver can visit a contact in the same step
+    // as a free recovery. The owner solver limits each participant
+    // to one state change per step.
+    pub(crate) fn retained_point_history(
+        &self,
+        writer: Option<u64>,
+        a: (usize, usize),
+        b: (usize, usize),
+        allow_recovery: bool,
+    ) -> bool {
+        let enabled = |r: &crate::reaction::PairRules| {
+            r.state_index(a, b).is_some() || (allow_recovery && r.recovery_contact(a, b).is_some())
+        };
         self.rules.pair.as_ref().is_some_and(enabled)
             && (writer == Some(self.fingerprint)
                 || self

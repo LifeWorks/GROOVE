@@ -370,7 +370,8 @@ impl PairRules {
             if !compatible_survival(planar, event.probability(), survival) {
                 continue;
             }
-            let retained = current
+            let retained = self
+                .history_index(a, b)
                 .filter(|&j| {
                     self.entries[j].kernel.radius() == r.kernel.radius() && event.probability() < 1.
                 })

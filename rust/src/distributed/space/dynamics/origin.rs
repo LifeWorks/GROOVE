@@ -157,7 +157,17 @@ impl Prepared {
                 let keys = (p.id, ParticleId(0))..=(p.id, ParticleId(u64::MAX));
                 for (&(_, peer), &event) in source.history.range(keys) {
                     let q = &source.particles[source.slot(peer)];
-                    let current = rules.0.index(p, q).ok_or("missing active point channel")?;
+                    // A serial contact can survive solely for a free
+                    // recovery and a second conversion in the next step.
+                    // Owners resolve one conversion per step. Without a
+                    // current channel the old survival is spent here.
+                    let Some(current) = rules.0.index(p, q) else {
+                        rules
+                            .0
+                            .history_source(p, q, event)
+                            .ok_or("missing active point channel")?;
+                        continue;
+                    };
                     let saved = rules
                         .0
                         .history_source(p, q, event)

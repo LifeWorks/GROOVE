@@ -563,8 +563,10 @@ impl<'a> Simulation<'a> {
             let p = &self.particles[crate::turnover::point_slot(&self.particles, id).unwrap()];
             (p.kind, p.states[0])
         };
-        self.history
-            .retain(|&(a, b), _| self.model.retained_channel(writer, key(a), key(b)));
+        self.history.retain(|&(a, b), _| {
+            self.model
+                .retained_point_history(writer, key(a), key(b), true)
+        });
     }
 
     pub(crate) fn extend_bulk(mut self, model: &'a Model) -> Result<Self> {

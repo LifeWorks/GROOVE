@@ -624,6 +624,27 @@ impl PairRules {
         self.entries.iter().any(|r| r.state_product.is_some())
     }
 
+    // A one-way conversion may leave no active contact for the current
+    // states. If the changed site can recover its original state in the
+    // next free-change pass, that same encounter can still be reweighted
+    // once. A transition to a third state does not qualify.
+    pub(crate) fn recovery_contact(&self, a: (usize, usize), b: (usize, usize)) -> Option<usize> {
+        [(a, b), (b, a)].into_iter().find_map(|(site, partner)| {
+            let change = self.free_changes.get(&site)?;
+            let ReleaseAction::Change(back) = change.action else {
+                return None;
+            };
+            let index = self.state_index((site.0, back), partner)?;
+            let product = self.entries[index].state_product?;
+            (product.kind == site.0 && product.state == Some(site.1)).then_some(index)
+        })
+    }
+
+    pub(crate) fn history_index(&self, a: &Particle, b: &Particle) -> Option<usize> {
+        self.index(a, b)
+            .or_else(|| self.recovery_contact((a.kind, a.states[0]), (b.kind, b.states[0])))
+    }
+
     // A free encounter can belong to the previous state when the pair
     // just switched. The unchanged site identifies the facilitator.
     pub(crate) fn history_source(
@@ -632,7 +653,7 @@ impl PairRules {
         b: &Particle,
         e: crate::Encounter,
     ) -> Option<usize> {
-        let current = self.index(a, b)?;
+        let current = self.history_index(a, b)?;
         let active = &self.entries[current];
         let matches = |r: &PairRule| match r.kernel {
             crate::pair::Kernel::Bulk(k) => e.kernel == Some(k),
