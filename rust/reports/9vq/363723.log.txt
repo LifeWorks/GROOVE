@@ -1,0 +1,31 @@
+Testing 2cd6812b8fd1dea53a44422ab52699c94189c8b6
+Driver bc36ef5c64d6ac0a470b0158aaa90f41ca8f2ac5
+n051
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+PLANE=0
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.28s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.13s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.03s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust/pbs/resident_contacts.py", line 161, in <module>
+    trial(*key,w)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust/pbs/resident_contacts.py", line 114, in trial
+    trace = serial(folder,seed)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust/pbs/resident_contacts.py", line 95, in serial
+    check(*[(a/k).read_text().splitlines() for k in ("copy_numbers_time.dat","observables_time.dat")])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363723.bcm11/source/rust/pbs/resident_contacts.py", line 68, in check
+    assert len(cc) == len(oo) and cc
+AssertionError
+exit=1

@@ -65,9 +65,17 @@ def prepare(folder, reversible, recovery_first):
 def check(counts, labels, poses=None):
     stats = Counter()
     cc, oo = list(csv.DictReader(counts)), list(csv.DictReader(labels))
-    assert len(cc) == len(oo) and cc
+    assert cc and labels[0] in ("Time (s),byA,byC,recover", "Time (s),byA,byC,byD,recover")
+    # Multiple labels start sampling at the first positive interval.
+    # The population at zero is still mandatory.
+    if float(next(iter(cc[0].values()))) == 0:
+        assert list(map(int,list(cc.pop(0).values())[1:])) == [1,4,0,1,1]
+        if poses is not None:
+            assert all(int(poses[0,i]["state"]) == 0 for i in range(1,5))
+    assert len(cc) == len(oo)
     for a,b in zip(cc,oo):
         t = round(float(next(iter(a.values())))*1e7)
+        assert t == round(float(next(iter(b.values())))*1e7) > 0
         row = {k.strip():int(v) for k,v in list(a.items())[1:]}
         obs = {k.strip():int(v) for k,v in list(b.items())[1:]}
         p = row["B(s~P)"]
@@ -138,9 +146,14 @@ def trial(seed, rev, order, writer):
             assert r["partner"] == "-"
             if plane and i in range(1,5):
                 assert float(r["z"]) == -50.
-        counts, labels = [merged(command,*(dest/f"DATA/{name}_time_{k}.dat" for k in range(n)))
-                          for command,name in (("counts","copy_numbers"),("observables","observables"))]
-        assert len(counts) == len(labels) == end-start+2
+        counts = merged("counts", *(dest/f"DATA/copy_numbers_time_{k}.dat" for k in range(n)))
+        files = [dest/f"DATA/observables_time_{k}.dat" for k in range(n)]
+        if end == 0:
+            labels = ["Time (s),byA,byC,recover"]
+            assert all(path.read_text().splitlines() == labels for path in files)
+        else:
+            labels = merged("observables", *files)
+        assert len(counts) == len(labels)+int(start == 0) == end-start+2
         stats = check(counts, labels, points)
         current = [digest(x) for x in (poses,counts,labels)]
         if control:

@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+363723	bulk	capybara	rust/pbs/resident_contacts.pbs	REVISION=2cd6812b8fd1dea53a44422ab52699c94189c8b6,DRIVER=bc36ef5c64d6ac0a470b0158aaa90f41ca8f2ac5,PLANE=0
+363725	plane	maggard	rust/pbs/resident_contacts.pbs	REVISION=2cd6812b8fd1dea53a44422ab52699c94189c8b6,DRIVER=bc36ef5c64d6ac0a470b0158aaa90f41ca8f2ac5,PLANE=1
