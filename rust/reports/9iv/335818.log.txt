@@ -1,0 +1,35 @@
+Testing e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+Driver 970681fb65be68d53612f8f41dfd0f79aae8bbfb
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.49s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.76s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.06s
+box one 1x1x1 1 0 1
+box four 2x2x1 1 0 1
+box slow 1x2x1 2 1 1
+box first 2x1x2 1 1 1
+box both 1x3x1 1 1 1
+box ready 1x1x2 2 1 1
+box direct 1x1x1 1 1 10
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust/pbs/domain_assembly_additions.py", line 213, in <module>
+    compare(case, out, records, file, detail)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust/pbs/domain_assembly_additions.py", line 181, in compare
+    observed = inspect(dest, t, n, prefix, seen, inserted)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/source/rust/pbs/domain_assembly_additions.py", line 141, in inspect
+    assert max(introduced[k], introduced[ids[i]]) <= clock <= t, (dest,t,i,k,clocks)
+AssertionError: (PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335818.bcm11/box/direct'), 5, 7, 0, [0, 0, 0, 1, 1])
+exit=1

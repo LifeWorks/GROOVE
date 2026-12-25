@@ -135,10 +135,18 @@ def inspect(dest, t, n, prefix, identities, introduced):
                     assert states[2:4] == [int(t>introduced[kind]),1], (dest,kind,t,states)
                 assert sorted(read(sites)) == list(range(sites))
             assert ordered == sorted(ordered)
+            # Each clock times a component's occupancy of a template.
+            # A new member can later inherit an older component clock.
+            shared = None
             for i in ordered:
                 clocks = read(kinds)
+                if shared is not None:
+                    assert clocks == shared, (dest,t,ordered,clocks,shared)
+                shared = clocks
+                if t == introduced[ids[i]]:
+                    assert clocks == [t]*kinds, (dest,t,i,clocks)
                 for k, clock in enumerate(clocks):
-                    assert max(introduced[k], introduced[ids[i]]) <= clock <= t, (dest,t,i,k,clocks)
+                    assert introduced[k] <= clock <= t, (dest,t,i,k,clocks)
             read(4*links+8*retained)
             pieces[ordered[0]] = sha256(data[begin:offset]).hexdigest()
         assert offset == len(data)
