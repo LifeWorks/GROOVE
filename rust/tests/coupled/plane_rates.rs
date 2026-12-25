@@ -774,10 +774,10 @@ fn terminal_observables_need_a_joint_assignment_to_converted_points() {
     tmp.replace(
         "short.inp",
         "alt : 1",
-        "alt : 1\n    third : 1\n    last : 1",
+        "alt : 1\n    trio : 1\n    last : 1",
     );
     let template = fs::read_to_string(tmp.0.join("syn.mol")).unwrap();
-    for name in ["third", "last"] {
+    for name in ["trio", "last"] {
         fs::write(
             tmp.0.join(format!("{name}.mol")),
             template.replace("= syn", &format!("= {name}")),
@@ -792,7 +792,7 @@ fn terminal_observables_need_a_joint_assignment_to_converted_points() {
         .split_once("end reactions")
         .unwrap()
         .0
-        .replace("syn(", "third(")
+        .replace("syn(", "trio(")
         .replace("alt(", "last(")
         .replace("pip2P", "thirdP")
         .replace("otherQ", "lastQ");
@@ -810,7 +810,7 @@ fn terminal_observables_need_a_joint_assignment_to_converted_points() {
             "ATOM      4 COM  clat    4     145.000   0.000   0.000\n",
             "ATOM      5 COM  syn     5     -40.353  -0.178-246.302\n",
             "ATOM      6 COM  alt     6      39.872   0.439-246.197\n",
-            "ATOM      7 COM  third   7    -120.000  10.000  10.000\n",
+            "ATOM      7 COM  trio    7    -120.000  10.000  10.000\n",
             "ATOM      8 COM  last    8    -170.000  10.000  10.000\n",
         ),
     )
