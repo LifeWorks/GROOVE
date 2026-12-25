@@ -120,9 +120,9 @@ def inspect(result, version, case, label, floor, start, end):
     return state
 
 
-def compare(params, out, steps):
+def compare(params, out, steps, prepare_case=setup, inspect_case=inspect):
     version, case, first, label = params
-    folder, pop, floor = setup(*params)
+    folder, pop, floor = prepare_case(*params)
     saved = {}
     for part, shape, threads, start, end, parent, edits in LAYOUTS:
         dest, ranks = run(folder, start, end, part, shape, threads, parent,
@@ -131,7 +131,7 @@ def compare(params, out, steps):
         data = validate(dest, ranks, start, end)
         data["complexes"] = [f"{t}\t{entry}" for t in range(start+1, end+1)
                              for entry in groups(dest, ranks, t)]
-        history = inspect(data, version, case, label, floor, start, end)
+        history = inspect_case(data, version, case, label, floor, start, end)
         if parent:
             assert [r for r in data["domains"] if int(r.split("\t")[0]) == start] == [
                 r for r in saved[parent]["domains"] if int(r.split("\t")[0]) == start]

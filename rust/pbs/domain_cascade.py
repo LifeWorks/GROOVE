@@ -1,0 +1,79 @@
+"""Repartition a two-step explicit plane conversion across MPI ranks."""
+import csv
+from functools import partial
+from itertools import product
+from math import ceil
+
+from domain_assemblies import root, run, table
+from domain_plane import compare, configure, FIELDS
+from plane_cascade import setup_cascade
+
+
+def position(row, index):
+    center = [float(row[k]) for k in "xyz"]
+    delta = row["sites"].split("|")[index].split(",")
+    return [p+float(d) for p, d in zip(center, delta[:3])]
+
+
+def setup(version, gap, first, label):
+    folder = root / f"{first}-{label}-{gap}"
+    setup_cascade(folder, first, label, "123")
+    params = configure(folder, version, ("middle", "active"))
+    dest, _ = run(folder, 0, 1, "probe", "1x1x1", 1)
+    rows = table(dest/"particles-0.tsv")
+    assert len(rows) == 10 and [int(r["kind"]) for r in rows] == list(range(5))*2
+    plane = position(rows[5], 0)
+    tip = position(rows[-1], 1)
+    start = [float(rows[4][k]) for k in "xyz"]
+    shift = [a-b for a, b in zip(plane, tip)]
+    shift[2] += float(gap)
+    bottom = min(position(rows[4], j)[2] for j in (0, 1))
+    shift[2] += max(0, ceil((params[2] + 0.001 - bottom - shift[2])*1000))/1000
+    path = folder/"coords"
+    lines = path.read_text().splitlines()
+    lines[-1] = lines[-1][:30] + "".join(f"{p+d:8.3f}" for p, d in zip(start, shift))
+    path.write_text("\n".join(lines)+"\n")
+    return params
+
+
+def inspect(first, result, version, gap, label, floor, start, end):
+    plane = [line.split("\t") for line in result["domains"] if line.split("\t")[2] == "0"]
+    assert [int(r[0]) for r in plane] == list(range(start, end+1))
+    counts = list(csv.DictReader(result["counts"]))
+    observed = list(csv.DictReader(result["observables"]))
+    assert len(observed) == end-max(0, start-1) and len(counts) >= len(observed)
+    states = []
+    for line in plane:
+        t = int(line[0])
+        assert abs(float(line[5])-floor) <= 1e-8
+        site = line[-1].split(",")
+        u, p, q = [int(site[3] == str(i)) for i in range(3)]
+        assert site[4] == "-" and u == int(t == 0) and u+p+q == 1
+        done = q if first == "syn" else p
+        assert done <= int(t > 1) and (not states or done >= states[-1][3])
+        syn, alt = (1, done) if first == "syn" else (done, 1)
+        a = b = 0
+        if t:
+            copies, values = counts[t-end-1], observed[t-end-1]
+            assert [int(copies[f"pip2(head~{k})"]) for k in "UPQ"] == [u, p, q]
+            assert ("otherP" in values) == (label == "distinct")
+            a, b = int(values["pip2P"]), int(values.get("otherP", 0))
+            assert a == syn+alt*(label == "shared") and b == alt*(label == "distinct")
+        states.append([t, p, q, done, a, b])
+    return states
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("assertions required")
+    with (root/"domain_cascade.tsv").open("w") as f, (root/"cascade_events.tsv").open("w") as g:
+        out = csv.writer(f, delimiter="\t", lineterminator="\n")
+        steps = csv.writer(g, delimiter="\t", lineterminator="\n")
+        keys = "rate version gap first label part".split()
+        out.writerow(keys + ("grid threads start end edits regions associations cross releases migrated "
+                             "migrated_linked replays rounds bytes max_bonds").split() + FIELDS)
+        steps.writerow(keys + "step P Q second pip2P otherP".split())
+        for first, label, gap in product(("syn", "alt"), ("distinct", "shared", "silent"), ("1.005", "1.5")):
+            compare((44, gap, first, label), out, steps, setup, partial(inspect, first))
+            f.flush()
+            g.flush()

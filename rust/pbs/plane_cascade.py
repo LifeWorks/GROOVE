@@ -8,7 +8,7 @@ from plane_catalysts import setup
 from plane_multi import split_targets
 
 
-def prepare_cascade(folder, first, label, seed, gap):
+def setup_cascade(folder, first, label, seed):
     setup(folder, "switch", "123", first, label)
     split_targets(folder)
     catalyst, source = ("alt", "P") if first == "syn" else ("syn", "Q")
@@ -21,6 +21,9 @@ def prepare_cascade(folder, first, label, seed, gap):
     if seed != "123":
         align(folder, 19, "switch", seed)
 
+
+def prepare_cascade(folder, first, label, seed, gap):
+    setup_cascade(folder, first, label, seed)
     cmd = [rust, "-f", "model.inp", "-s", seed, "-c", "coords",
            "--serial-neighbors", "--until", "1", "--out", "probe"]
     assert invoke(folder, "probe", cmd) == 0
