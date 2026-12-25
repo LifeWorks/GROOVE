@@ -670,13 +670,23 @@ impl Simulation<'_> {
     // break_interaction translates the first daughter by 1e-9 nm.
     // Check the entire proposed component before moving any member.
     fn shift_after_split(&mut self, members: &[usize], dx: f64) {
-        if self.model.sphere_radius().is_some() {
+        // The serial reference nudges the first soluble daughter on
+        // release. Keep the default spherical kernel and anchors unchanged.
+        let sphere = self.model.sphere_radius();
+        if sphere.is_some() && !(self.model.serial_neighbors && self.model.spatial_bulk_assembly())
+        {
             return;
         }
         for &k in members {
             let p = &self.particles[k];
             let mut center = p.center;
             center[0] += dx;
+            if let Some(radius) = sphere {
+                if !crate::sphere::inside_at(center, &p.offsets, radius) {
+                    return;
+                }
+                continue;
+            }
             let half = self.model.size[0] / 2.;
             if center[0].abs() > half || p.offsets.iter().any(|v| (center[0] + v[0]).abs() > half) {
                 return;
@@ -2012,6 +2022,35 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::Model;
+    #[test]
+    fn serial_sphere_release_moves_the_whole_daughter_only_when_it_fits() {
+        let model = Model::load_with_template_dir(
+            "tests/fixtures/sphere_assembly/two-cycle.inp",
+            "../sample_inputs/VALIDATE_SUITE/homoTrimer",
+        )
+        .unwrap();
+        let dx = 1e-9;
+        let mut standard = Simulation::new(&model, 17).unwrap();
+        let old = standard.particles[0].center;
+        standard.shift_after_split(&[0], dx);
+        assert_eq!(standard.particles[0].center, old);
+        let serial = model.with_serial_neighbors().unwrap();
+        let mut run = Simulation::new(&serial, 17).unwrap();
+        // At (60,80,0) the second site lies exactly on the sphere,
+        // even though its x coordinate is well inside the bounding box.
+        for arm in [0., 1.] {
+            run.particles[0].center = [0.; 3];
+            run.particles[1].center = [60. - arm, 80., 0.];
+            run.particles[1].offsets = vec![[0.; 3], [arm, 0., 0.]];
+            run.shift_after_split(&[0, 1], dx);
+            assert_eq!(run.particles[0].center, [0.; 3]);
+            assert_eq!(run.particles[1].center[0], 60. - arm);
+            run.shift_after_split(&[0, 1], -dx);
+            assert_eq!(run.particles[0].center[0], -dx);
+            assert_eq!(run.particles[1].center[0], 60. - arm - dx);
+        }
+    }
+
     #[test]
     fn compartment_release_moves_an_entire_component_only_if_it_fits() {
         let m = Model::load("tests/fixtures/compartment/transit/model.inp").unwrap();
