@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+348846	contact	F	craven	0	00:15:00	00:04:31	4	Fri Dec 25 08:04:59 2026	Fri Dec 25 08:09:36 2026
+348847	release	F	capybara	0	00:15:00	00:01:55	4	Fri Dec 25 08:05:07 2026	Fri Dec 25 08:07:07 2026
+348848	birth	F	craven	0	00:15:00	00:02:54	4	Fri Dec 25 08:05:12 2026	Fri Dec 25 08:08:10 2026
