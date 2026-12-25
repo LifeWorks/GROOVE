@@ -1356,3 +1356,57 @@ fn explicit_displacement_bins_keep_serial_order_through_native_and_rate_cuts() {
         );
     }
 }
+
+#[test]
+fn releasing_the_converted_anchor_restores_the_product_without_recounting_it() {
+    for order in ["UP", "PU"] {
+        let tmp = state_anchors("switch", order);
+        let anchor = |s| ANCHOR.replace("head", &format!("head~{s}"));
+        let mut input = fs::read_to_string(tmp.input()).unwrap();
+        for (state, rate) in [('U', "0"), ('P', "1e7")] {
+            let key = anchor(state);
+            let (before, after) = input.split_once(&key).unwrap();
+            let changed = after.replacen("onRate3Dka = 10\n", &format!("onRate3Dka = {rate}\n"), 1);
+            assert_ne!(after, changed);
+            input = format!("{before}{key}{changed}");
+        }
+        fs::write(tmp.input(), input).unwrap();
+        // 9nr, D = 1, upward approach. Conversion at step one puts
+        // the new state close enough to capture its partner at two.
+        let path = tmp.0.join("ap2.mol");
+        let ap = fs::read_to_string(&path)
+            .unwrap()
+            .replace("[25.0,25.0,25.0]", "[1,1,1]")
+            .replace("[0.5,0.5,0.5]", "[0.0001,0.0001,0.0001]");
+        fs::write(path, ap).unwrap();
+        let path = tmp.0.join("coords");
+        let supplied = fs::read_to_string(&path)
+            .unwrap()
+            .replace(" -60.000   0.000   0.000", "   0.886   1.866-245.698");
+        fs::write(path, supplied).unwrap();
+        let parent = start(&tmp, 1);
+        let initial = load(&tmp, &[]);
+        let held = tmp.0.join("held");
+        let bonded = resume(&initial, &parent, &held, 2);
+        assert_eq!(bonded.links().count(), 1);
+        assert_eq!(last_label(&held, "attachP"), 1);
+        let off = |state| format!("{}\nonRate3Dka = 0\noffRatekb = 1e9", anchor(state));
+        let u = write(&tmp, "release_u", &off('U'));
+        let p = write(&tmp, "release_p", &off('P'));
+        let untouched = load(&tmp, &[&u]);
+        let retained = tmp.0.join("retained");
+        let still = resume(&untouched, &held, &retained, 3);
+        assert_eq!(still.links().count(), 1);
+        let changed = load(&tmp, &[&u, &p]);
+        let tail = tmp.0.join("released");
+        let free = resume(&changed, &retained, &tail, 4);
+        assert_eq!(free.links().count(), 0);
+        assert_eq!(free.particle_states().next().unwrap().1, [1]);
+        for out in [&parent, &held, &retained, &tail] {
+            assert_eq!(last_label(out, "pip2P"), 1);
+            assert_eq!(last_label(out, "attachU"), 0);
+        }
+        assert_eq!(last_label(&retained, "attachP"), 1);
+        assert_eq!(last_label(&tail, "attachP"), 0);
+    }
+}
