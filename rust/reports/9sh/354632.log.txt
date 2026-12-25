@@ -1,0 +1,22 @@
+Testing 231af0f9487e99a8fc993bfb821e25c46af0bd5b
+gpu015
+matched-release-7-rate-first PB1 4 1 1 1 0
+matched-release-7-add-first PB1 4 1 1 1 0
+original-release-2-rate-first PB1 3 1 0 1
+original-release-2-add-first PB1 3 1 0 1
+original-release-7-rate-first PB1 4 1 1 1 0
+original-release-7-add-first PB1 4 1 1 1 0
+original-release-123-rate-first PB1 3 1 1 0
+original-release-123-add-first PB1 3 1 1 0
+Checked 32 flat returns, 8 native-derived markers, 707 rows and 2036 requests
+matched-release-7-rate-first PB1 4 1 1 1 0
+matched-release-7-add-first PB1 4 1 1 1 0
+original-release-2-rate-first PB1 3 1 0 1
+original-release-2-add-first PB1 3 1 0 1
+original-release-7-rate-first PB1 4 1 1 1 0
+original-release-7-add-first PB1 4 1 1 1 0
+original-release-123-rate-first PB1 3 1 1 0
+original-release-123-add-first PB1 3 1 1 0
+Checked 32 flat returns, 8 native-derived markers, 707 rows and 2036 requests
+c46df18a97c2300cb6a70e5496ee8fe30beca1f8fb692d335f37eac2101eac67  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354632.bcm11/splits.zip
+exit=0

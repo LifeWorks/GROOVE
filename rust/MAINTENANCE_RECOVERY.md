@@ -775,6 +775,16 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 保留初始 21 个预期非零和先前的 34 张变更，不移动默认分支。
 下一步完成 9ra 对照并接续点反应的分区转移统计。
 
+12 月 25 日 12:39 CST，最新求解器为 `b51bae399af09741c9c5c4ef064bc776eff86683`。
+[9sg](reports/9sg/README.md) 与 [9sh](reports/9sh/README.md) 已保存。
+执行 `python3 -B rust/reports/9sh/check.py` 重放平面存档。
+查看 `qstat -u fengs` 和 `cat rust/reports/{9si,9sj}/queue.tsv`，核对
+354713、354715、354717 以及 `bcc455dc` 的两项 rank_mixed 重测。
+先从 `target/pbs/<job>.bcm11/job.log` 核对退出状态，再汇总两个几何表。
+9ra 继续固定原求解器及驱动。按 `python3 -B rust/tools/round_review.py 9ra --ledger --partial`
+核验记录，保留 #415 的生产失败，等 529 项全部结束后做严格复核和 Git 重放。
+补同型二聚体、同一步多次反应、模板追加及动态粒子出生测试。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

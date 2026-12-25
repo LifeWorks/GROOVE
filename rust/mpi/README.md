@@ -1135,3 +1135,22 @@ all scaling measurements, including a single-thread four-rank speedup
 below one on the rigid case. The conditional cuts reached ideal peak
 load on that correlated input. Use the full placement and timing files
 for comparisons with other allocations.
+
+## Point transition output
+
+For centered single-site pairs, a tracked template has one clock per
+component, including components in which the template is absent. The
+clock moves with the group and travels with the larger endpoint's vote.
+Only committed reactions update cumulative matrices and lifetime bins.
+An ordinary step exchanges one byte of agreement for each required
+pair of tracked templates. A step without an event needs one byte.
+Rank zero collects counters at the first and final observations and at
+the requested `transitionWrite` interval. Lifetime bins in
+`transition_matrix_time.dat` are sorted by duration.
+
+Tracked pairs use NRDM7. The manifest extends the rate and addition
+metadata with the last observed change of each tracked type. Each
+shard holds local matrix and lifetime contributions followed by the
+groups and their clocks. On repartition each previous shard is read
+once. An imported serial origin contributes its accumulated tables
+on rank zero only. Untracked pairs retain the earlier formats.

@@ -9,3 +9,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 354150	plane	maggard	1	zeke	1	186	192	0	2	resource-match
 354150	plane	maggard	1	craven	3	320	384	0	1	resource-match
 354150	plane	maggard	1	kevlishvili	0	0	96	6	12	insufficient
+354632	verify	zeke	1	zeke	1	184	192	0	4	resource-match
+354632	verify	zeke	1	capybara	4	478	512	0	9	resource-match
+354632	verify	zeke	1	craven	3	316	384	0	2	resource-match
+354632	verify	zeke	1	maggard	4	592	768	0	9	resource-match
+354632	verify	zeke	1	kevlishvili	0	0	96	6	12	insufficient

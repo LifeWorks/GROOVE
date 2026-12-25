@@ -742,6 +742,18 @@ and [9sf equal-step checks](reports/9sf/README.md) forward. Validate
 transition and lifetime statistics for point reactions across owners,
 migration, imported states, output and changing rank counts.
 
+* Retain [9sg](reports/9sg/README.md) for P9 point transition clocks,
+  rate edits, owner votes, NRDM7 and 2 to 4 and 2 to 1 rank coverage. After
+  [#416](https://github.com/LifeWorks/GROOVE/issues/416) and the
+  [#384](https://github.com/LifeWorks/GROOVE/issues/384) observer correction,
+  complete [9sj](reports/9sj/protocol.md) on the original 9rq and 9rw
+  inputs. Include homodimers, multiple same-step events, template additions
+  and variable populations in the next validation.
+* Keep the [9sh replay](reports/9sh/README.md) in the next common version.
+  Require the eight exact PB1 header changes against 9jo, plus the
+  remaining 24 unchanged files, all RNG and trajectory controls and the
+  16 original missing-radius outcomes. Retain the 9ra strict failures.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

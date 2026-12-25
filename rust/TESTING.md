@@ -7976,3 +7976,18 @@ done
 python3 -B rust/tools/round_review.py 9ra --check
 python3 -B rust/tools/round_selections.py 9ra rust/reports/9ra/inventory/352731.log.txt --rayon rust/reports/9ra/inventory/352735.log.txt | diff -u rust/reports/9ra/inventory/selected.tsv -
 ```
+
+## Distributed point transitions and interleaved serial headers
+
+The [9sg protocol](reports/9sg/protocol.md) uses the original box and
+sphere decks, separate and shared declarations, the native and serial
+writers, two workers on each of two ranks, and a restart onto four
+ranks. The first observation at zero is absent for observables and
+present for matrices. Submit `rust/pbs/rank_mixed.pbs` with
+`REVISION=b51bae399af09741c9c5c4ef064bc776eff86683`, `DRIVER=bcc455dc389915725aa2e7058947c597942dd66d`
+and `MIXED_SHAPE=box` or `MIXED_SHAPE=sphere`. Keep the first two
+measured runs and the observer correction separate.
+
+Run `python3 -B rust/reports/9sh/check.py` for the independent header
+comparison. It reads only Git evidence. PBS 354632 generated the
+archive from the original and new return files.

@@ -1,3 +1,4 @@
 job	test	queue	script	variables
 354143	parents	zeke	rust/pbs/plane_cached.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,DRIVER=6a85ba37f25bdf2861c9058b649ab7d2b4f198af
 354150	plane	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,DRIVER=6a85ba37f25bdf2861c9058b649ab7d2b4f198af,REFERENCE_JOB=316507.bcm11,SUITE=plane_replay
+354632	verify	zeke	rust/pbs/plane_order.pbs	REVISION=231af0f9487e99a8fc993bfb821e25c46af0bd5b
