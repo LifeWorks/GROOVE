@@ -69,7 +69,7 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
     fi
     for unit in "${units[@]}"; do sha256sum "$run/reference/$source_dir/$unit"; done
 elif [[ -n ${BRIDGE_REFERENCE:-} ]]; then
-    [[ $SUITE == stateless_turnover && ${BODY_VOLUME:-box} == box ]]
+    [[ ( $SUITE == stateless_turnover || $SUITE == turnover_order ) && ${BODY_VOLUME:-box} == box ]]
     [[ $BRIDGE_REFERENCE =~ ^[0-9]+\.bcm11$ ]]
     bridge="$PWD/target/pbs/$BRIDGE_REFERENCE"
     grep -qx 'exit=0' "$bridge/job.log"
@@ -146,6 +146,7 @@ case "${SUITE:-sites}" in
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
     coupled_turnover) driver=coupled_turnover; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover}.py rust/reports/9iy/protocol.md);;
     stateless_turnover) driver=stateless_turnover; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover,stateless_turnover}.py rust/reports/9jh/protocol.md);;
+    turnover_order) driver=turnover_order; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover,stateless_turnover,turnover_order,turnover_bridge}.py rust/reports/9jh/order/{bridge.tsv,protocol.md});;
     population_rates) driver=population_rates; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,population_rates}.py);;
     catalytic_rates)
         driver=catalytic_rates

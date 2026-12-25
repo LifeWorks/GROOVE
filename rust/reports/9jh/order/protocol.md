@@ -15,3 +15,9 @@ between the two standard C++ executables. Report the two return
 directions separately. Keep missing RX1 separate from computed
 differences. Retain the original wide stateless, catalytic and
 spatial controls. Replay saved NRAM4 segments with another layout.
+
+For the 16 combined cases, repeat the 335854 comparison and add a
+step-zero RX1 start on the same binary (#164). Compare each frame as
+a sequence of whole bodies, as an unordered set, and by the declared
+row count (#7). Retain the first permutation separately from the first
+physical change. Check each tagged RNG stream and all issued and live IDs.
