@@ -66,19 +66,42 @@ def take(run, root):
                         result = d/tag/"restart.dat"
                     print(name, tag, flush=True)
                     with (d/(tag+".log")).open("w") as f:
-                        subprocess.run([program,"-f","model.inp","-s",str(seed),"-c","coords",*args],
-                                       stdout=f, stderr=f, cwd=d, timeout=60, check=True)
+                        cmd = [program,"-f","model.inp","-s",str(seed),"-c","coords",*args]
+                        status = subprocess.run(cmd, stdout=f, stderr=f, cwd=d, timeout=60)
+                    if status.returncode:
+                        log = (d/(tag+".log")).read_bytes()
+                        assert tag != "cpp" and b"overlapping free sites in supplied coordinates" in log
+                        z.writestr(ZipInfo(f"{name}/{tag}.log"), log, compress_type=ZIP_DEFLATED)
+                        continue
                     z.writestr(ZipInfo(f"{name}/{tag}.dat"), result.read_bytes(), compress_type=ZIP_DEFLATED)
+                pose = (d/"DATA/trajectory.xyz").read_bytes().splitlines(keepends=True)[:8]
+                z.writestr(ZipInfo(f"{name}/initial.xyz"), b"".join(pose), compress_type=ZIP_DEFLATED)
+
+
+def separation(frame):
+    rows = frame.decode().splitlines()
+    assert rows[:2] == ["6", "iteration: 0"] and len(rows) == 8
+    points = [tuple(map(float, line.split()[1:])) for line in rows[2:]]
+    return min(math.dist(points[i], points[j]) for i,j in ((1,5), (2,4)))
 
 
 def compare(bundle, target):
     with ZipFile(bundle) as z, target.open("w") as f:
-        assert len(set(z.namelist())) == len(z.namelist()) == 2*(3+len(refs)*len(seeds))
+        assert len(set(z.namelist())) == len(z.namelist()) == 2*(3+(1+len(refs))*len(seeds))
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
-        out.writerow("case seed source free_site bound weight survival distance comparison".split())
+        out.writerow("case seed source free_site bound weight survival distance comparison initial".split())
         for case in ("birth_box", "birth_sphere"):
             for seed in seeds:
-                values = [sample(z.read(f"{case}-{seed}/{tag}.dat")) for tag in refs]
+                name = f"{case}-{seed}"
+                start = separation(z.read(f"{name}/initial.xyz"))
+                rejects = [tag for tag in refs if f"{name}/{tag}.log" in z.namelist()]
+                if rejects:
+                    assert rejects == refs[1:] and start < 0.729108-2e-6
+                    for tag in rejects:
+                        assert b"overlapping free sites in supplied coordinates" in z.read(f"{name}/{tag}.log")
+                    out.writerow([case, seed, "all", "-", "-", "-", "-", "-", "rejected", start])
+                    continue
+                values = [sample(z.read(f"{name}/{tag}.dat")) for tag in refs]
                 free, reference = values[0]
                 for label, (sites, record) in zip(refs, values):
                     for site in map(str, sorted(set(free+sites))):
@@ -95,7 +118,7 @@ def compare(bundle, target):
                         else:
                             status = "different"
                         out.writerow([case, seed, label, site, 2-len(sites),
-                                      *(data or ["-"]*3), status])
+                                      *(data or ["-"]*3), status, start])
 
 
 if __name__ == "__main__":
@@ -106,5 +129,5 @@ if __name__ == "__main__":
         take(run, Path(sys.argv[2]))
         bundle = run/"serial.zip"
     else:
-        bundle = here/"enlarged/serial.zip"
+        bundle = here/"control/serial.zip"
     compare(bundle, run/"serial.tsv")

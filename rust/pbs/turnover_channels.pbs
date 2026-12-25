@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -N groove-channel
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/turnover_channels.pbs rust/reports/9ku/{protocol.md,check.py,serial.py,before,after} \
+    rust/reports/9jn/two/{turnover,turnover_components}.tsv |tar -xf - -C "$run/source"
+if [[ ${RECHECK:-0} == 1 ]]; then
+    git archive "$rev" rust/reports/9ku/{control/{serial.zip,serial.tsv},ranks/{ranks.zip,contacts.tsv,steps.tsv}} |tar -xf - -C "$run/source"
+    cd "$run/source"
+    python3 -B rust/reports/9ku/serial.py "$run"
+    python3 -B rust/reports/9ku/check.py "$run"
+    cmp "$run/serial.tsv" rust/reports/9ku/control/serial.tsv
+    for file in contacts steps; do cmp "$run/$file.tsv" "rust/reports/9ku/ranks/$file.tsv"; done
+else
+    for job in 344512 344524 344262; do grep -qx 'exit=0' "$pbs/$job.bcm11/job.log"; done
+    cd "$run/source"
+    python3 -B rust/reports/9ku/check.py "$run" "$pbs"
+    sha256sum "$run/ranks.zip"
+fi
+wc -l "$run"/{contacts,steps}.tsv
+sha256sum "$run"/{contacts,steps}.tsv
+trap - EXIT
+echo "exit=0"

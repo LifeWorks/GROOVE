@@ -1,0 +1,37 @@
+Testing 22433625f74613e721473ec0d4ee7ac55278f729
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+before 7e9a2cedd9d148f708941d5244996dabfd67ed0f
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/src-before/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.63s
+after 3822f901672272ba80b310f2129b07de9c40e0df
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/src-after/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.69s
+current 0e94f674bb970bbbe1104bd624882addc7907991
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/src-current/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.89s
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/sphere
+77cc9f187d6b55840c6ad7255778dc0c8d84ea7207d362e7a74c8a867b5fbbd8  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/before
+021e8d91f1052a67d92cc0b6e9d7f315bf6af7cbfa3601928022af2a9d9bf493  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/after
+9efbde2b48f2596b36fd181cd235f2095f19d5b6fb45c4ddc35818ed0a188d96  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/current
+birth_box-1 cpp
+birth_box-1 before
+birth_box-1 after
+birth_box-1 current
+birth_box-2 cpp
+birth_box-2 before
+birth_box-2 after
+birth_box-2 current
+birth_box-7 cpp
+birth_box-7 before
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/source/rust/reports/9ku/serial.py", line 106, in <module>
+    take(run, Path(sys.argv[2]))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/source/rust/reports/9ku/serial.py", line 69, in take
+    subprocess.run([program,"-f","model.inp","-s",str(seed),"-c","coords",*args],
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/344831.bcm11/before'), '-f', 'model.inp', '-s', '7', '-c', 'coords', '--serial-neighbors', '--until', '1', '--export-cpp', '--out', 'before']' returned non-zero exit status 1.
+exit=1
