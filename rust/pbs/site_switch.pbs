@@ -111,6 +111,12 @@ case "${SUITE:-sites}" in
             rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
         if [[ ${SERIES_TRACE:-0} == 1 ]]; then inputs+=(rust/reports/9ng/protocol.md); fi;;
+    series_modes)
+        driver=series_modes
+        inputs=(rust/pbs/{explicit_rates,plane_series,series_control,series_trace,series_modes}.py
+            rust/reports/9nj/{protocol.md,prepare.py,metrics.tsv.gz} rust/reports/9nk/{check.py,review/control.tsv}
+            rust/reports/9nl/{protocol.md,modes.tsv} rust/reports/9nm/protocol.md rust/tests/fixtures/state_plane
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
     series_control)
         driver=series_control
         inputs=(rust/pbs/{explicit_rates,plane_series,series_control}.py rust/reports/9nk/protocol.md
@@ -333,6 +339,9 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} | tar -xf - -C "$
 git archive "$driver_rev" "${inputs[@]}" rust/pbs/site_switch.{pbs,py} |
     tar -xf - -C "$run/source"
 cd "$run/source"
+if [[ $driver == series_modes ]]; then
+    python3 -B rust/pbs/series_trace.py
+fi
 if [[ ${TRACE_CLUSTER:-0} == 1 ]]; then
     [[ $driver == surface_cluster ]]
     python3 -B rust/pbs/surface_cluster.py instrument

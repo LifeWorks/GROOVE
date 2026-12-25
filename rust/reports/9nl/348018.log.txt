@@ -1,0 +1,46 @@
+Testing 9540c5d1007d94d35ca4bbd1c8dcbbb474867faa
+Driver 9540c5d1007d94d35ca4bbd1c8dcbbb474867faa
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/source/rust/hybrid)
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.43s
+   Compiling crossbeam-utils v0.8.23
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/source/rust)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 25.70s
+3c2a54536ada481036f4fd772c3de1aab9d8a600ba8b76d3b5534c6ed96d1c5e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/metrics-1.tsv
+3c2a54536ada481036f4fd772c3de1aab9d8a600ba8b76d3b5534c6ed96d1c5e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/metrics-2.tsv
+3c2a54536ada481036f4fd772c3de1aab9d8a600ba8b76d3b5534c6ed96d1c5e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348018.bcm11/metrics-4.tsv
+Comparisons 16384 regional matches 16384 prefix matches 128
+Changed serial paths 65 different squared displacements 8081 470 470 6194
+endpoint	seeds	serial	distributed	delta	lower	upper	margin	decision
+reached_P_1	16384	0.3984985352	0.4006347656	0.0021362305	-0.0135483034	0.0178207643	0.0500000000	pass
+reached_P_5	16384	0.4678344727	0.4714965820	0.0036621094	-0.0123826205	0.0197068392	0.0500000000	pass
+reached_P_10	16384	0.4847412109	0.4901123047	0.0053710938	-0.0107234488	0.0214656363	0.0500000000	pass
+reached_Q_2	16384	0.0835571289	0.0817871094	-0.0017700195	-0.0108648504	0.0073248113	0.0500000000	pass
+reached_Q_5	16384	0.1011352539	0.0982055664	-0.0029296875	-0.0128580551	0.0069986801	0.0500000000	pass
+reached_Q_10	16384	0.1087036133	0.1052246094	-0.0034790039	-0.0137476031	0.0067895953	0.0500000000	pass
+reached_R_3	16384	0.0000610352	0.0003662109	0.0003051758	-0.0001792377	0.0007895893	0.0500000000	pass
+reached_R_5	16384	0.0002441406	0.0006103516	0.0003662109	-0.0003188741	0.0010512960	0.0500000000	pass
+reached_R_10	16384	0.0002441406	0.0007934570	0.0005493164	-0.0002055600	0.0013041928	0.0500000000	pass
+progress	16384	0.1840352376	0.1843750000	0.0003397624	-0.0064491548	0.0071286795	0.0500000000	pass
+pip2_msd	16384	1.0850732288	1.1095815000	0.0245082712	-0.0128529322	0.0618694746	0.0800000000	pass
+ap2_msd	16384	1.0054450375	0.9979777645	-0.0074672730	-0.0345199203	0.0195853743	0.0800000000	pass
+clat_msd	16384	0.9973885009	1.0048504507	0.0074619498	-0.0196104776	0.0345343772	0.0800000000	pass
+syn_msd	16384	0.8822968474	0.8665620632	-0.0157347842	-0.0405622935	0.0090927251	0.0800000000	pass
+exit=0
