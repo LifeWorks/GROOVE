@@ -1147,7 +1147,9 @@ ATOM      4 COM    D     4       1.000  40.000   0.000\n";
             reference.step().unwrap();
             changed.step().unwrap();
             serial.step().unwrap();
-            assert!(changed.links().any(|(a, b)| (a.0, b.0) == (2, 3)));
+            assert!(changed
+                .links()
+                .any(|(a, b)| (a.particle.0, b.particle.0) == (2, 3)));
             assert!(changed.snapshot() == serial.snapshot());
             assert!(changed.typed_centers().eq(reference.typed_centers()));
             assert!(changed.links().eq(reference.links()));
