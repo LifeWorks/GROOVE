@@ -350,9 +350,13 @@ fn reflect_spherical_join(
             shift = point.map(|x| x * (-2. * (r - radius) / r));
         }
     }
-    let (r, point) = furthest(groups, shift);
-    if r > radius {
-        shift = add(shift, point.map(|x| x * ((radius - r) / r)));
+    // The compartment is inside a box. The serial span check tests that
+    // box, so a residual protrusion is handled after accepting the join.
+    if model.compartment.is_none() || !model.uses_assembly() {
+        let (r, point) = furthest(groups, shift);
+        if r > radius {
+            shift = add(shift, point.map(|x| x * ((radius - r) / r)));
+        }
     }
     for (_, p) in groups.iter_mut().flat_map(|g| &mut g.members) {
         p.center = add(p.center, shift);
@@ -1173,7 +1177,7 @@ impl Simulation<'_> {
                         if p.kind == 0 {
                             !c.accepts(p.kind, p.center)
                         } else {
-                            !crate::sphere::inside(p, c.radius)
+                            !self.model.uses_assembly() && !crate::sphere::inside(p, c.radius)
                         }
                     })
                     || self

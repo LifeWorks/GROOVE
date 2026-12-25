@@ -8017,6 +8017,46 @@ mod compartment {
     }
 
     #[test]
+    fn interior_span_is_resolved_after_selecting_the_join() {
+        let tmp = entry_with_competition();
+        let model = Model::load(tmp.input()).unwrap();
+        // Stock 342528, held entry with 3 nm clearance. Seed 17
+        // distinguishes partner selection and 123 the final translation.
+        for (seed, file, expected) in [
+            (
+                17,
+                "inner-17-1.05.txt",
+                [
+                    [363.617233, -1.792469, -0.388014],
+                    [375.005820, -9.314117, -8.738157],
+                    [380.363392, -8.462131, -5.287986],
+                ],
+            ),
+            (
+                123,
+                "inner-123-2.0.txt",
+                [
+                    [348.669018, -3.635364, -1.052233],
+                    [371.771158, 0.741962, -14.160718],
+                    [357.177525, 6.955665, -9.504181],
+                ],
+            ),
+        ] {
+            let mut sim =
+                Simulation::with_coordinates(&model, seed, Path::new(DIR).join(file)).unwrap();
+            sim.step().unwrap();
+            let pairs: Vec<_> = sim.links().map(|(a, b)| (a.site, b.site)).collect();
+            assert_eq!(pairs, [(1, 1)], "seed {seed}");
+            assert_eq!(sim.population(), 6);
+            for ((id, center), reference) in sim.particle_centers().skip(3).zip(expected) {
+                for (x, y) in center.into_iter().zip(reference) {
+                    assert!((x - y).abs() < 0.00000051, "{seed} {id:?} {x} vs {y}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn compartment_capture_checks_third_party_sites() {
         let state = competition_step(17, "third_party.txt");
         let first = state

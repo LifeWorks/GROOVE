@@ -1,0 +1,6 @@
+ATOM      1 COM  clat    1    -401.000   0.000   0.000
+ATOM      2 COM  clat    2       0.000-401.000   0.000
+ATOM      3 COM  clat    3       0.000   0.000-401.000
+ATOM      4 COM  inr     4     385.680   0.000   0.000
+ATOM      5 COM  inr     5     396.857  -7.064  -7.952
+ATOM      6 COM  inr     6     383.367 -10.730  -5.294

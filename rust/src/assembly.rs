@@ -1114,6 +1114,26 @@ impl Simulation<'_> {
                 }
             }
         }
+        // The interior wall acts on the merged component only after the
+        // unmerged proposals have passed the motion and overlap checks.
+        if let Some(c) = self
+            .model
+            .compartment
+            .as_ref()
+            .filter(|_| trial.particles[i].kind == 1)
+        {
+            let slots = || left.iter().chain(&right).copied();
+            if slots().any(|k| !crate::sphere::inside(&trial.particles[k], c.radius)) {
+                let mut merged: Vec<_> = slots().map(|k| trial.particles[k].clone()).collect();
+                if crate::sphere::reflect_group(&mut merged, [0.; 3], c.radius).is_err() {
+                    self.sites.rejected[2] += 1;
+                    return Ok(());
+                }
+                for (k, p) in slots().zip(merged) {
+                    trial.particles[k] = p;
+                }
+            }
+        }
         if product.converts {
             // Only the encounter pose survives. The two bodies remain in
             // their original components and no association is counted.
