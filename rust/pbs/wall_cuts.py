@@ -3,11 +3,12 @@ import csv
 from hashlib import sha256
 import math
 import os
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from compartment_groups import frames
-from site_switch import root, exchange
+from site_switch import root, exchange, rust
 
 legs = ("native", "import", "return")
 fields = "counts types rng first delta".split()
@@ -87,6 +88,11 @@ def check(parent, part):
                         for key in ("model.inp", "coords", "clat.mol", "inr.mol", "rs", "RESTARTS"):
                             (d/key).symlink_to(parent_run/key)
                         result = exchange(d, run["seed"], ("-c", "coords"), step=t)
+                    if t != 3 and result != [1,1,1]:
+                        for file in ("split", "native", "import", "back/return"):
+                            log = d/(file+".log")
+                            if log.is_file():
+                                print(name, t, file, *log.read_text().splitlines()[-3:], flush=True)
                     state = steps[name,t]
                     checkfile = d/"split/restart.rsdat"
                     digest = sha256(checkfile.read_bytes()).hexdigest() if checkfile.exists() else "-"
@@ -104,7 +110,36 @@ def check(parent, part):
         raise SystemExit("a native continuation or serial comparison differs")
 
 
+def diagnose(parent):
+    runs = table(parent/"wall.tsv")
+    assert len(runs) == 192
+    with (root/"imports.tsv").open("w") as f:
+        out = csv.writer(f, delimiter="\t", lineterminator="\n")
+        out.writerow(["case","cut","exit","diagnostic"])
+        for row in runs:
+            name = row["name"]
+            folder = parent/name
+            with TemporaryDirectory(dir=root/"tmp") as working:
+                d = Path(working)
+                for key in ("model.inp", "clat.mol", "inr.mol", "RESTARTS"):
+                    (d/key).symlink_to(folder/key)
+                for t in (1,2,3):
+                    proc = subprocess.run([rust, "-f", "model.inp", "--import-cpp",
+                                           f"RESTARTS/restart{t}.dat", "--cpp-rng", f"RESTARTS/rng_state{t}",
+                                           "--out", str(t)], cwd=d, stdout=subprocess.PIPE,
+                                          stderr=subprocess.STDOUT, text=True, timeout=45)
+                    message = proc.stdout.strip().splitlines()[-1] if proc.returncode else "-"
+                    out.writerow([name,t,proc.returncode,message])
+                    f.flush()
+                    if proc.returncode:
+                        print(name,t,proc.returncode,message,flush=True)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("enable assertions")
-    check(root.parent/os.environ["PARENT"], int(os.environ["WALL_PART"]))
+    parent = root.parent/os.environ["PARENT"]
+    if os.getenv("WALL_IMPORTS") == "1":
+        diagnose(parent)
+    else:
+        check(parent, int(os.environ["WALL_PART"]))
