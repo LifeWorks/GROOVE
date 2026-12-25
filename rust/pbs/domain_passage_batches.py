@@ -1,9 +1,14 @@
 """Preserve the compartment side and ID of every old and new local particle."""
 import csv
 import math
+import os
 from itertools import product
 from domain_assemblies import root, run, validate, metrics, groups, digest, table
 from domain_passages import setup, subset, fields
+
+
+mixed = os.environ.get("PASSAGE_MIXED") == "1"
+inside, outside = (24, 128) if mixed else (2, 0)
 
 
 def layouts(first, second):
@@ -35,7 +40,7 @@ def types(edits):
             slots += "JT"
         elif edit == "passage":
             kinds += "FE"
-            slots += "FF"
+            slots += "F"*inside+"E"*outside
     return kinds, slots
 
 
@@ -89,6 +94,11 @@ def verify(dest, n, start, end, edits, domains):
 def experiment(name, first, out, log):
     second = "residents" if first == "passage" else "passage"
     folder = setup(name).rename(root/f"{name}-{first}")
+    if mixed:
+        path = folder/"passage.inp"
+        text = path.read_text()
+        assert text.count("F : 2") == text.count("E : 0") == 1
+        path.write_text(text.replace("F : 2", f"F : {inside}").replace("E : 0", f"E : {outside}"))
     saved = {}
     for part, shape, threads, start, end, parent, updates in layouts(first, second):
         edits = updates.split("+") if updates else []
