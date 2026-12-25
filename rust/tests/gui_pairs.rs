@@ -1125,11 +1125,128 @@ fn point_additions_keep_free_change_baselines_and_clocks_through_a_rate_edit() {
 }
 
 #[test]
-fn point_additions_cannot_introduce_free_changes_on_old_types_or_turnover() {
+fn resident_changes_start_at_the_cut_and_keep_their_own_observable() {
+    for planar in [false, true] {
+        for new_type in [false, true] {
+            let dir = points("state/reverse");
+            extra_point(&dir, true);
+            dir.replace("short.inp", "B : 1 (s~U)", "B : 1 (s~P)");
+            if planar {
+                for name in ["B.mol", "C.mol"] {
+                    dir.replace(name, "D = [10,10,10]", "isLipid = true\nD = [2,2,0]");
+                    dir.replace(name, "Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+                }
+            }
+            let mut extra = "start molecules\nC : 1 (s~P)\nend molecules\n";
+            if !new_type {
+                dir.replace("short.inp", "end molecules", "C : 1 (s~P)\nend molecules");
+                extra = "";
+            }
+            let add = dir.0.join("add.inp");
+            let activate = "A(s)+C(s~U)<->A(s)+C(s~P)\nonRate3Dka=988.19\noffRatekb=0\nsigma=2\n";
+            let change = "B(s~P)->B(s~U)\nrate=1e10\nobserveLabel=changed\n";
+            fs::write(
+                &add,
+                format!("{extra}start reactions\n{change}{activate}end reactions\n"),
+            )
+            .unwrap();
+            let on = dir.0.join("on.inp");
+            fs::write(&on, contact_edit("C", "988.19", "99.15")).unwrap();
+            let off = dir.0.join("off.inp");
+            fs::write(&off, contact_edit("C", "988.19", "0")).unwrap();
+            let base = Model::load(dir.input()).unwrap();
+            let mut source = Simulation::new(&base, 207).unwrap();
+            let start = dir.0.join("parent");
+            source.run_to_with_cpp(2, &start).unwrap();
+            let mut prior = start.clone();
+            let edits = [&add, &on, &off, &on];
+            for n in 1..=edits.len() {
+                let model = Model::load_with_additions(dir.input(), &edits[..n]).unwrap();
+                let mut sim = Simulation::restore(&model, prior.join("restart.rsdat")).unwrap();
+                let imported = Simulation::import_cpp_with_rng(
+                    &model,
+                    prior.join("restart.dat"),
+                    prior.join("rng_state"),
+                )
+                .unwrap();
+                assert!(sim.snapshot() == imported.snapshot());
+                let next = dir.0.join(format!("cut-{n}"));
+                sim.run_to_with_cpp(2 + n as u64, &next).unwrap();
+                let data = fs::read_to_string(next.join("observables_time.dat")).unwrap();
+                let values: Vec<_> = data
+                    .lines()
+                    .skip(1)
+                    .map(|s| s.split_once(',').unwrap().1)
+                    .collect();
+                assert_eq!(values, if n == 1 { ["1", "2"] } else { ["2", "2"] });
+                let current = Simulation::import_cpp_with_rng(
+                    &model,
+                    next.join("restart.dat"),
+                    next.join("rng_state"),
+                )
+                .unwrap();
+                assert!(sim.snapshot() == current.snapshot());
+                prior = next;
+            }
+            let duplicate = dir.0.join("duplicate.inp");
+            fs::write(
+                &duplicate,
+                format!("{extra}start reactions\n{change}{activate}{change}end reactions\n"),
+            )
+            .unwrap();
+            assert!(Model::load_with_add(dir.input(), &duplicate)
+                .unwrap_err()
+                .contains("ambiguous free state change"));
+        }
+    }
+}
+
+#[test]
+fn contact_only_edits_distinguish_multiple_writers_with_the_same_species_count() {
+    let dir = points("state/reverse");
+    extra_point(&dir, true);
+    dir.replace("short.inp", "end molecules", "C : 1 (s~U)\nend molecules");
+    let forward = dir.0.join("first.inp");
+    let reverse = dir.0.join("second.inp");
+    for (path, from, to) in [(&forward, "U", "P"), (&reverse, "P", "U")] {
+        fs::write(path,format!("start reactions\nA(s)+C(s~{from})->A(s)+C(s~{to})\nonRate3Dka=988.19\nsigma=2\nobserveLabel=shared\nend reactions\n")).unwrap();
+    }
+    let base = Model::load(dir.input()).unwrap();
+    let middle = Model::load_with_add(dir.input(), &forward).unwrap();
+    let final_model = Model::load_with_additions(dir.input(), &[&forward, &reverse]).unwrap();
+    let mut sim = Simulation::new(&base, 123).unwrap();
+    let first = dir.0.join("parent");
+    sim.run_to_with_cpp(1, &first).unwrap();
+    let mut partial = Simulation::restore(&middle, first.join("restart.rsdat")).unwrap();
+    let second = dir.0.join("middle");
+    partial.run_to_with_cpp(1, &second).unwrap();
+    let mut direct = Simulation::restore(&final_model, first.join("restart.rsdat")).unwrap();
+    let last = dir.0.join("complete");
+    direct.run_to_with_cpp(1, &last).unwrap();
+    for cut in [&first, &second, &last] {
+        let mut serial = Simulation::import_cpp_with_rng(
+            &final_model,
+            cut.join("restart.dat"),
+            cut.join("rng_state"),
+        )
+        .unwrap();
+        let mut native = Simulation::restore(&final_model, cut.join("restart.rsdat")).unwrap();
+        assert!(serial.snapshot() == direct.snapshot());
+        for _ in 0..5 {
+            serial.step().unwrap();
+            native.step().unwrap();
+            assert!(serial.snapshot() == native.snapshot());
+        }
+    }
+    assert!(Model::load_with_additions(dir.input(), &[&forward, &forward]).is_err());
+}
+
+#[test]
+fn point_additions_still_reject_new_population_rules() {
     let dir = points("state/reverse");
     extra_point(&dir, true);
     let add = dir.0.join("add.inp");
-    for conversion in ["B(s~P)->B(s~U)", "C(s~P)->NULL", "C(s~P)->C(s~P)+A(s)"] {
+    for conversion in ["C(s~P)->NULL", "C(s~P)->C(s~P)+A(s)"] {
         fs::write(&add, format!("start molecules\nC : 1 (s~P)\nend molecules\nstart reactions\n{conversion}\nrate=1e6\nend reactions\n")).unwrap();
         assert!(
             Model::load_with_add(dir.input(), &add).is_err(),

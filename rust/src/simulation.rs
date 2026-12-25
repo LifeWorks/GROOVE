@@ -107,8 +107,8 @@ impl Model {
     }
 
     pub(crate) fn initial_switches(&self) -> std::collections::BTreeMap<String, i64> {
-        // Preserve each old counter's first declaration. A new free
-        // change can introduce a label on an appended point type.
+        // Preserve each old counter's first declaration. A new label
+        // may belong to a free change on a previously declared type.
         let parent = self.rules.pair.as_ref().and(self.before_add.as_deref());
         let mut counts = parent.map(Self::initial_switches).unwrap_or_default();
         if self.tracks_plane_conversions() {
@@ -128,9 +128,6 @@ impl Model {
             .collect::<Vec<_>>();
         observations.sort_by_key(|r| r.0);
         for (line, name, kind, initial_copies) in observations {
-            if parent.is_some_and(|p| kind < p.templates.len()) {
-                continue;
-            }
             // A bond or contact rule may have declared the label first.
             // Its contribution is accumulated separately from the edits.
             let pair_first = self.rules.pair.as_ref().is_some_and(|p| {

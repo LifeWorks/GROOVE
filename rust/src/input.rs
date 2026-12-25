@@ -1202,6 +1202,8 @@ impl Model {
     /// and a separate `rate` on the existing free transition.
     /// Added point partners may refer to a parent's action by label.
     /// Existing bulk, planar and axial points can gain new binding products.
+    /// A point batch can also declare contact conversions and new free
+    /// transitions on resident states. Apply rate replacements separately.
     /// Added soluble rigid partners can reuse a labeled parent state change.
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
@@ -1237,8 +1239,11 @@ impl Model {
                     .iter()
                     .any(|r| r.fields.contains_key("sigma"))
                 && extra.reactions.iter().all(|r| {
-                    r.expression.contains("<->")
-                        && !rows.iter().any(|old| old.expression == r.expression)
+                    (if model.rules.pair.is_some() {
+                        r.is_pair() || r.is_free_change()
+                    } else {
+                        r.expression.contains("<->")
+                    }) && !rows.iter().any(|old| old.expression == r.expression)
                 });
             model = if !extra.molecules.is_empty() || new_resident_rules {
                 if model.rules.pair.is_some() {
@@ -1363,7 +1368,7 @@ impl Model {
             .iter()
             .any(|row| !row.is_pair() && (!row.is_free_change() || parent.population.active()))
         {
-            return Err("expected point pairs or free changes on new fixed types".into());
+            return Err("expected point pairs or free changes on fixed types".into());
         }
         let has_tracks = base.templates.iter().any(|t| t.fiber);
         // A fixed point population in a box can gain its first membrane
@@ -1410,22 +1415,11 @@ impl Model {
         if base.sphere_radius().is_some() {
             Self::check_sphere_pairs(&pair, base.size[0])?;
         }
-        let new = &pair.entries[parent.entries.len()..];
-        if templates.len() == base.templates.len() {
-            // Each new binding adds a distinct serial product. Contacts
-            // without a product need a different writer discriminator.
-            if new.is_empty() || new.iter().any(|r| r.state_product.is_some()) {
-                return Err("expected new point binding products".into());
-            }
-        } else if new
-            .iter()
-            .any(|rule| rule.reactants.iter().all(|p| p.kind < base.templates.len()))
-            || pair
-                .free_changes
-                .keys()
-                .any(|key| key.0 < base.templates.len() && !parent.free_changes.contains_key(key))
-        {
-            return Err("added reactions must involve a new type".into());
+        // A new free transition may start on a resident, even when its
+        // catalyst is new. Compilation above rejects duplicate source
+        // states and competing pairs across the whole declaration list.
+        if templates.len() == base.templates.len() && pair.entries.len() == parent.entries.len() {
+            return Err("expected new point bindings or contacts".into());
         }
         let fingerprint = checksum(&bytes);
         let mut history = None;

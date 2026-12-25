@@ -535,16 +535,31 @@ impl<'a> Simulation<'a> {
             return Err("serial point types disagree with --cpp-stage".into());
         }
         let earlier = if let Some(pair) = &model.rules.pair {
-            // A new binding between existing types increases the product
-            // count. A rate change leaves both counts unchanged.
-            types < model.templates.len()
-                || (types == model.templates.len()
-                    && model
-                        .before_add
-                        .as_ref()
-                        .is_some_and(|p| p.templates.len() == types)
-                    && index(parameter("numTotalSpecies")?)?
-                        < model.serial_species_count() + pair.serial_products())
+            // A binding adds a product. A contact-only addition leaves
+            // species unchanged but adds a forward declaration. Count
+            // records, not active channels, since a rate edit alone can
+            // enable or disable the reverse of a reversible contact.
+            if types == model.templates.len()
+                && model
+                    .before_add
+                    .as_ref()
+                    .is_some_and(|p| p.templates.len() == types)
+            {
+                let saved = index(parameter("numTotalSpecies")?)?;
+                let current = model.serial_species_count() + pair.serial_products();
+                if saved == current && pair.contact_switches() {
+                    let header = text
+                        .split_once("#Reactions")
+                        .ok_or("missing C++ reactions")?
+                        .1;
+                    let [_, forwards, _, _, _, _] = Rows(header.trim_start().lines()).fields()?;
+                    index(forwards)? < pair.serial_forwards().len()
+                } else {
+                    saved < current
+                }
+            } else {
+                types < model.templates.len()
+            }
         } else {
             writer.map_or(types < model.templates.len(), |id| id != model.fingerprint)
         };
