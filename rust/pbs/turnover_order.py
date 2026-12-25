@@ -20,9 +20,20 @@ def frames(directory):
         assert len(rows) % 3 == 0 and all(row.split()[0] == "A" for row in rows)
         groups = [tuple(rows[j:j+3]) for j in range(0, len(rows), 3)]
         assert len(set(groups)) == len(groups)
-        sample = int(lines[i-1]), groups
-        assert result.setdefault(t, sample)[1] == groups
+        # Shutdown may reorder whole bodies after the scheduled output.
+        if t in result:
+            assert t == 10 and len(result[t]) == 1
+            assert sorted(result[t][0][1]) == sorted(groups)
+        result.setdefault(t, []).append((int(lines[i-1]), groups))
     return result
+
+
+def permutation(before, after):
+    if before == after:
+        return "equal"
+    if sorted(before) == sorted(after):
+        return ",".join(str(after.index(body)) for body in before)
+    return "different"
 
 
 def observe(d, seed):
@@ -38,22 +49,24 @@ def observe(d, seed):
     assert set(expected) == set(original) == set(range(11))
     assert set(range(1, 11)) <= set(tagged)
     for t in range(1, 11):
-        n, bodies = expected[t]
-        old_n, old = original[t]
-        tagged_n, new = tagged[t]
+        n, bodies = expected[t][0]
+        old_n, old = original[t][0]
+        tagged_n, new = tagged[t][0]
         assert n == 3*len(bodies) and len(old) == len(bodies)
         state = (d/f"rs/RESTARTS/rng_state{t}").read_bytes()[:4996]
         assert state == (d/f"RESTARTS/rng_state{t}").read_bytes()[:4996]
         rng = state == (zero/f"RESTARTS/rng_state{t}").read_bytes()[:4996]
         step, issued, ids = marker(zero/f"RESTARTS/restart{t}.dat")
         assert step == t and len(ids) == len(new)
-        if old == bodies:
-            order = "equal"
-        elif sorted(old) == sorted(bodies):
-            order = ",".join(str(bodies.index(body)) for body in old)
-        else:
-            order = "different"
-        yield t, n, old_n, tagged_n, order, issued, ",".join(map(str, ids)) or "-", int(new == bodies), int(rng)
+        terminal = []
+        for history in (original, tagged):
+            if len(history[t]) == 2:
+                count, last = history[t][1]
+                terminal.extend((count, permutation(last, history[t][0][1])))
+            else:
+                terminal.extend(("-", "-"))
+        yield (t, n, old_n, tagged_n, permutation(old, bodies), issued,
+               ",".join(map(str, ids)) or "-", permutation(new, bodies), int(rng), *terminal)
 
 
 if __name__ == "__main__":
@@ -62,7 +75,8 @@ if __name__ == "__main__":
     records = read(Path("rust/reports/9jh/order/bridge.tsv"))
     with (root/"reuse.tsv").open("w") as f:
         table = csv.writer(f, delimiter="\t", lineterminator="\n")
-        table.writerow("order seed rate step rows cpp_rows tagged_rows fresh issued ids tagged_xyz tagged_rng".split())
+        table.writerow(("order seed rate step rows cpp_rows tagged_rows fresh issued ids tagged_xyz tagged_rng "
+                        "shutdown_rows shutdown_order tagged_shutdown_rows tagged_shutdown_order").split())
         for row in records:
             if row["mode"] != "both":
                 continue

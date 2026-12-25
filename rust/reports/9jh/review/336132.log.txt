@@ -1,0 +1,19 @@
+Testing 0d5ad95e8cb04ca02f150db17d4f1ea613e76f63
+Driver daac388da7350b56c2054e033d525fd3d3a4a94b
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335854.bcm11/standard-cpp: OK
+24a1ac0b579cfab540b102186d1b0c3876621cc1e56614cb1f7f4a75426ba6a9  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/336132.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336132.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.65s
+cq 1 2e5
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336132.bcm11/source/rust/pbs/turnover_order.py", line 73, in <module>
+    for values in observe(root/f"{order}-both-{seed}-{rate}", seed):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336132.bcm11/source/rust/pbs/turnover_order.py", line 37, in observe
+    expected, original, tagged = (frames(path) for path in (d/"rs", d/"DATA", zero/"DATA"))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336132.bcm11/source/rust/pbs/turnover_order.py", line 37, in <genexpr>
+    expected, original, tagged = (frames(path) for path in (d/"rs", d/"DATA", zero/"DATA"))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336132.bcm11/source/rust/pbs/turnover_order.py", line 24, in frames
+    assert result.setdefault(t, sample)[1] == groups
+AssertionError
+exit=1
