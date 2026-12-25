@@ -1,0 +1,146 @@
+"""Check explicit membrane anchoring, edits and repartition on real MPI ranks."""
+import csv
+import re
+
+from domain_assemblies import root, run, validate, metrics, groups, digest
+from explicit_rates import prepare, stop
+from plane_multi import contacts
+
+LAYOUTS = (
+    ("one", "1x1x1", 1, 0, 1, None, ""),
+    ("four", "2x2x1", 1, 0, 1, None, ""),
+    ("middle", "1x1x2", 2, 1, 1, "four", "middle"),
+    ("held", "1x1x1", 1, 1, 3, "one", "middle"),
+    ("held_many", "2x1x2", 1, 1, 3, "middle", "middle"),
+    ("go", "1x3x1", 1, 1, 1, "middle", "middle+active"),
+    ("full", "1x1x1", 1, 1, 10, "one", "middle+active"),
+    ("advanced", "2x1x2", 1, 1, 10, "go", "middle+active"),
+    ("tail", "1x3x1", 1, 5, 10, "advanced", "middle+active"),
+)
+EQUAL = dict(four="one", held_many="held", advanced="full")
+FIELDS = "domains changes counts histogram observables transitions complexes cif".split()
+
+
+def cases():
+    for version, names in [(9, "fast-mem fast-memcycle"),
+                           (16, "small_plane_held small_chain_cycle small_survive"),
+                           (19, "switch plane survive")]:
+        for name in names.split():
+            yield version, name, "-", "-"
+    for first in ("syn", "alt"):
+        for case in ("dual", "contest", "adapter"):
+            for label in ("distinct", "bond"):
+                yield 44, case, first, label
+
+
+def setup(version, case, first, label):
+    name = case if version < 44 else "-".join((first, case, label))
+    folder = root / name
+    if version == 44:
+        contacts(folder, first, case, label, "123")
+    else:
+        prepare(folder, version, case)
+    path = folder / "model.inp"
+    text = re.sub(r"(?im)^\s*(pdbWrite|transitionWrite|bondedComplexWrite|assocDissocWrite|restartWrite)\s*=.*$",
+                  "", path.read_text())
+    path.write_text(text.replace("start parameters", """start parameters
+    assocDissocWrite = true
+    bondedComplexWrite = 1
+    pdbWrite = 1
+    restartWrite = 5
+    transitionWrite = 1"""))
+    # Keep edit names distinct from the output directories.
+    for edit in ("middle", "active"):
+        (folder / edit).rename(folder / (edit + ".inp"))
+    centers = (folder / "coords").read_text().splitlines()
+    floor = float(centers[2 if version == 9 else 0][46:54])
+    return folder, len(centers), floor
+
+
+def at_or_after(rows, step):
+    return [r for r in rows if int(r.split("\t", 1)[0]) >= step]
+
+
+def inspect(result, version, case, label, floor, start, end):
+    frames = {step: {} for step in range(start, end+1)}
+    for line in result["domains"]:
+        t, i, k, _, _, z, _, sites = line.split("\t")
+        site_rows = [site.split(",") for site in sites.split("|")]
+        frames[int(t)][int(i)] = (int(k), float(z), site_rows)
+    state = []
+    for t, particles in frames.items():
+        plane = [p for p in particles.values() if p[0] == (2 if version == 9 else 0)]
+        assert len(plane) == (2 if case == "dual" else 1)
+        assert all(abs(p[1]-floor) <= 1e-8 for p in plane)
+        converted = sum(int(sites[0][3]) for _, _, sites in plane)
+        bound = sum(sites[0][4] != "-" for _, _, sites in plane)
+        links = sum(site[4] != "-" for _, _, sites in particles.values() for site in sites) // 2
+        adapter = sum(sites[0][4] != "-" for k, _, sites in particles.values() if k >= 3)
+        assert converted + bound <= len(plane)
+        if state:
+            assert converted >= state[-1][1]
+        state.append((t, converted, bound, links, adapter))
+    if version >= 19:
+        rows = list(csv.DictReader(result["observables"]))
+        counts = list(csv.DictReader(result["counts"]))
+        expected = [rec for rec in state if rec[0] > 0]
+        assert len(rows) == len(expected) and len(counts) >= len(expected)
+        for (_, converted, bound, _, adapter), row, copies in zip(expected, rows, counts[-len(expected):]):
+            assert int(row["pip2P"]) + int(row.get("otherP", 0)) == converted + (adapter if label == "bond" else 0)
+            assert int(copies["pip2(head~P)"]) == converted
+            assert int(copies["pip2(head~U)"]) + converted + bound == len(plane)
+    return state
+
+
+def compare(params, out, steps):
+    version, case, first, label = params
+    folder, pop, floor = setup(*params)
+    saved = {}
+    for part, shape, threads, start, end, parent, edits in LAYOUTS:
+        dest, ranks = run(folder, start, end, part, shape, threads, parent,
+                          edits.split("+") if edits else (), hierarchical=part == "advanced")
+        totals = metrics(dest, ranks, start, end, pop)
+        data = validate(dest, ranks, start, end)
+        data["complexes"] = [f"{t}\t{entry}" for t in range(start+1, end+1)
+                             for entry in groups(dest, ranks, t)]
+        history = inspect(data, version, case, label, floor, start, end)
+        if parent:
+            assert [r for r in data["domains"] if int(r.split("\t")[0]) == start] == [
+                r for r in saved[parent]["domains"] if int(r.split("\t")[0]) == start]
+            if start == end:
+                assert not data["changes"] and totals[:7] == [0]*7
+        if part in EQUAL:
+            reference = saved[EQUAL[part]]
+            assert data.keys() == reference.keys()
+            for k in data:
+                assert data[k] == reference[k], (params, part, k)
+        if part == "tail":
+            full = saved["full"]
+            assert data["domains"] == at_or_after(full["domains"], start)
+            assert data["complexes"] == at_or_after(full["complexes"], start+1)
+            assert data["changes"] == [r for r in full["changes"] if int(r.split(",")[0][4:]) > start]
+            for k in ("counts", "observables"):
+                if k in data:
+                    assert data[k][0] == full[k][0] and data[k][1:] == full[k][start:]
+            assert data["cif"] == full["cif"] and data["transitions"] == full["transitions"][start-1:]
+        saved[part] = data
+        key = [stop, *params, part]
+        steps.writerows([*key, *frame] for frame in history)
+        out.writerow([*key, shape, threads, start, end, edits or "-", *totals,
+                      *(digest(data[k]) if k in data else "-" for k in FIELDS)])
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("assertions required")
+    with (root / "domain_plane.tsv").open("w") as f, (root / "plane_events.tsv").open("w") as g:
+        out = csv.writer(f, delimiter="\t", lineterminator="\n")
+        steps = csv.writer(g, delimiter="\t", lineterminator="\n")
+        keys = "rate version case first label part ".split()
+        out.writerow(keys + ("grid threads start end edits regions associations cross releases migrated "
+                             "migrated_linked replays rounds bytes max_bonds").split() + FIELDS)
+        steps.writerow(keys + "step converted anchored bonds adapter".split())
+        for item in cases():
+            compare(item, out, steps)
+            f.flush()
+            g.flush()

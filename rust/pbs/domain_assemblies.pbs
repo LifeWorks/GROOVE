@@ -31,6 +31,16 @@ git archive "$driver" rust/pbs/{domain_assemblies.pbs,domain_assemblies.py,share
     ':(glob)sample_inputs/VALIDATE_SUITE/hexamer/*.mol' \
     ':(glob)sample_inputs/VALIDATE_SUITE/clathrin/*.mol' |tar -xf - -C "$run/source"
 suite=domain_assemblies
+if [[ ${REGION_PLANE:-0} == 1 ]]; then
+    [[ ${REGION_PASSAGES:-0} == 0 && ${REGION_CONDITIONS:-0} == 0 && ${REGION_TURNOVER:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 && ${REGION_REPLAY:-0} == 0 ]]
+    suite=domain_plane
+    git archive "$driver" rust/pbs/{domain_plane,explicit_rates,plane_multi,plane_catalysts}.py \
+        rust/reports/9lv/protocol.md rust/tests/fixtures/{localization,explicit_plane,state_plane} \
+        sample_inputs/enzyme/parms_clat_enzyme.inp ':(glob)sample_inputs/enzyme/*.mol' \
+        ':(glob)sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/*.mol' \
+        ':(glob)sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/*.mol' \
+        sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/{parms,parms_clath_ap_pip}.inp |tar -xf - -C "$run/source"
+fi
 if [[ ${REGION_PASSAGES:-0} == 1 ]]; then
     [[ ${REGION_CONDITIONS:-0} == 0 && ${REGION_TURNOVER:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 && ${REGION_REPLAY:-0} == 0 ]]
     suite=domain_passages
@@ -210,6 +220,9 @@ for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
+if [[ $suite == domain_plane ]]; then
+    cargo build -j4 --offline --locked --bin nerdss-rs
+fi
 if [[ ${MANY_REPLAY:-0} == 1 ]]; then
     [[ $suite == domain_many_sinks ]]
     python3 -B rust/reports/9jp/check.py "$many_mode" >"$run/summary.tsv"
