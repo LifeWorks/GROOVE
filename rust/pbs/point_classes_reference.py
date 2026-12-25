@@ -49,6 +49,10 @@ def capture(active, seed, tar, writer):
     case = f"{active}-{seed}"
     folder = ROOT/case
     prepare(folder, active, seed)
+    return capture_prepared(case, folder, seed, tar, writer, inputs, reports, 400)
+
+
+def capture_prepared(case, folder, seed, tar, writer, inputs, reports, timeout):
     def record(path):
         key = str(path.relative_to(folder))
         digest = add(tar, case, key, path.read_bytes())
@@ -58,7 +62,7 @@ def capture(active, seed, tar, writer):
     with (folder/"run.log").open("w") as log:
         try:
             code = subprocess.run([CONTROL/"cpp", "-f", "parms.inp", "-c", "initial.txt", "-s", str(seed)],
-                                  cwd=folder, stdout=log, stderr=log, timeout=400).returncode
+                                  cwd=folder, stdout=log, stderr=log, timeout=timeout).returncode
         except subprocess.TimeoutExpired:
             code = "timeout"
     steps = 0

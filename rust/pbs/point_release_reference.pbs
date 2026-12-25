@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N groove-relref
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+python3 -V
+src="$PWD/target/pbs/317103.bcm11"
+grep -Fqx 'exit=0' "$src/job.log"
+grep -F "  $src/cpp" "$src/job.log" |sha256sum -c -
+git archive "$driver" rust/pbs/point_release_reference.{py,pbs} rust/pbs/point_{mixed,classes}_reference.py \
+    rust/tests/fixtures/gui/{A.mol,bind.inp,state/B.mol} rust/reports/9ud/protocol.md |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -Bu rust/pbs/point_release_reference.py "$run" "$src" "${DIRECTION:?}"
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo exit=0
