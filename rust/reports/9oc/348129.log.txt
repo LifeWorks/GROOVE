@@ -1,0 +1,92 @@
+Testing 06c6a6773fbb34ab40c861d86a23827fefa1911f
+Driver 9e6f380a1a1d4a39c42f12efb7f281980ad342a7
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348129.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348129.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.46s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348129.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348129.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.25s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348129.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.47s
+cross-residents one 1x1x1 1 0 1
+cross-residents four 2x2x1 1 0 1
+cross-residents stop 1x1x2 2 1 1
+cross-residents half 1x3x1 1 1 1
+cross-residents both 2x1x1 2 1 1
+cross-residents open 1x1x2 2 1 1
+cross-residents full 1x1x1 1 1 3
+cross-residents split 2x2x1 1 1 3
+cross-residents pause 2x1x1 2 3 3
+cross-residents direct 1x1x1 1 3 10
+cross-residents advanced 2x1x2 1 3 10
+cross-residents tail 1x3x1 1 6 10
+cross-passage one 1x1x1 1 0 1
+cross-passage four 2x2x1 1 0 1
+cross-passage stop 1x1x2 2 1 1
+cross-passage half 1x3x1 1 1 1
+cross-passage both 2x1x1 2 1 1
+cross-passage open 1x1x2 2 1 1
+cross-passage full 1x1x1 1 1 3
+cross-passage split 2x2x1 1 1 3
+cross-passage pause 2x1x1 2 3 3
+cross-passage direct 1x1x1 1 3 10
+cross-passage advanced 2x1x2 1 3 10
+cross-passage tail 1x3x1 1 6 10
+seam-residents one 1x1x1 1 0 1
+seam-residents four 2x2x1 1 0 1
+seam-residents stop 1x1x2 2 1 1
+seam-residents half 1x3x1 1 1 1
+seam-residents both 2x1x1 2 1 1
+seam-residents open 1x1x2 2 1 1
+seam-residents full 1x1x1 1 1 3
+seam-residents split 2x2x1 1 1 3
+seam-residents pause 2x1x1 2 3 3
+seam-residents direct 1x1x1 1 3 10
+seam-residents advanced 2x1x2 1 3 10
+seam-residents tail 1x3x1 1 6 10
+seam-passage one 1x1x1 1 0 1
+seam-passage four 2x2x1 1 0 1
+seam-passage stop 1x1x2 2 1 1
+seam-passage half 1x3x1 1 1 1
+seam-passage both 2x1x1 2 1 1
+seam-passage open 1x1x2 2 1 1
+seam-passage full 1x1x1 1 1 3
+seam-passage split 2x2x1 1 1 3
+seam-passage pause 2x1x1 2 3 3
+seam-passage direct 1x1x1 1 3 10
+seam-passage advanced 2x1x2 1 3 10
+seam-passage tail 1x3x1 1 6 10
+close-residents one 1x1x1 1 0 1
+close-residents four 2x2x1 1 0 1
+close-residents stop 1x1x2 2 1 1
+close-residents half 1x3x1 1 1 1
+close-residents both 2x1x1 2 1 1
+close-residents open 1x1x2 2 1 1
+close-residents full 1x1x1 1 1 3
+close-residents split 2x2x1 1 1 3
+close-residents pause 2x1x1 2 3 3
+close-residents direct 1x1x1 1 3 10
+close-residents advanced 2x1x2 1 3 10
+close-residents tail 1x3x1 1 6 10
+close-passage one 1x1x1 1 0 1
+close-passage four 2x2x1 1 0 1
+close-passage stop 1x1x2 2 1 1
+close-passage half 1x3x1 1 1 1
+close-passage both 2x1x1 2 1 1
+close-passage open 1x1x2 2 1 1
+close-passage full 1x1x1 1 1 3
+close-passage split 2x2x1 1 1 3
+close-passage pause 2x1x1 2 3 3
+close-passage direct 1x1x1 1 3 10
+close-passage advanced 2x1x2 1 3 10
+close-passage tail 1x3x1 1 6 10
+exit=0

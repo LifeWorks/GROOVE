@@ -451,6 +451,18 @@ expected nonzero results, #208 and the shared sample distinction
 for 259 interval rows. Keep solver and driver changes after this
 commit on their own schedules.
 
+Round eight keeps both failed [#383](https://github.com/LifeWorks/GROOVE/issues/383)
+observer launches and the [driver correction](reports/9oa/driver_corrections.tsv).
+348155 used the same solver and parent 348075. It reproduced all
+102 trace records. Include the observer and ledger checks again on
+the next common revision.
+
+Following the freeze, [9nx](reports/9nx/README.md) extends I05 and
+M09. Keep [9ny](reports/9ny/README.md), [9ob](reports/9ob/README.md)
+and the distributed [9nz](reports/9nz/README.md) and [9oc](reports/9oc/README.md)
+in the next regression. Exercise actual binding and release of the
+new same-side partners separately. Keep #335 on fresh stock starts.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

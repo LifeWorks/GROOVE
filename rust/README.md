@@ -2021,6 +2021,18 @@ Each keeps its own ID. Other molecules on the same side can form bonds
 during that step. Track individual labels in the trajectory to detect
 exchanges that leave the population count unchanged.
 
+Restarting the [six-type input](tests/fixtures/compartment/partners/model.inp)
+with `-a residents.add -a passage.add` adds J and T and then F and E.
+Keep their `.mol` files beside the respective addition. Each new
+binding must involve a new template and connect particles on the same
+side. Both templates of a new transfer must be declared in the same
+addition. A template may start with zero copies. The new IDs follow
+the original IDs in file order. Each transfer appends two directions
+to TX1 in reaction order. Keep the same sequence on later restarts,
+including rate files between additions. To pause only the new route,
+append `-a third_stop.add` on the next restart. See [9ny](reports/9ny/README.md)
+and [9ob](reports/9ob/README.md) for tests in both directions.
+
 At a native restart, supply one `-a` file per [rate change](reports/9hf/README.md).
 Keep the original reaction expressions. Set both rates on the
 transmission rule and update the same-side reversible rates as needed.

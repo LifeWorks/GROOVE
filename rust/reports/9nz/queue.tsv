@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348103	passages	craven	rust/pbs/domain_assemblies.pbs	REVISION=06c6a6773fbb34ab40c861d86a23827fefa1911f,DRIVER=9092a921f9f95b41bef0df0e0c54724afda2799c,REGION_PASSAGES=1,PASSAGE_ADDITIONS=1

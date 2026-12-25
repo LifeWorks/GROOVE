@@ -7564,3 +7564,22 @@ done
 rank files on either side of the repartition. The prior stationary
 case is an independent check of the merged counts and transitions
 starting at step three.
+
+### Adding new residents and reversible compartment channels
+
+Use [9nx](reports/9nx/README.md) for the three overlapping test
+suites. The continuation and rank checks use the solver at
+`06c6a677`. Each [queue](reports/9ny/queue.tsv) gives the driver,
+solver and switches for that stage. Use four slots for 9nz and 9oc.
+Recount changes by ID, using each selected continuation only once.
+
+```bash
+for stage in 9ny 9ob 9nz 9oc; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+```
+
+The first two use the stage-specific convention from the stock
+continuation files. The distributed tests compare the event IDs and
+directions to the labels in every rank-merged frame. See [9oc](reports/9oc/README.md)
+for actual transitions on the third channel.

@@ -1,0 +1,103 @@
+Testing 06c6a6773fbb34ab40c861d86a23827fefa1911f
+Driver 0cfe9a9381be2d2b31395ed581d6f8e8334ac729
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348085.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348085.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.16s
+BCDA residents 1
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 4 5 1 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 2
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 3 3 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 7
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 17
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 4 4 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 123
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 4 4 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 832
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 2 2 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 1
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 4 3 1 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 2
+BCDA BCDAFFJT 0 0 0 0 0 1 1 1 5 5 1 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 7
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 1 1 1 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 17
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 1 1 2 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 123
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 2 2 2 1 0 2 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 832
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 3 2 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB residents 1
+ADCB ADCBJTFF 0 0 0 0 0 0 0 0 1 2 1 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB residents 2
+ADCB ADCBJTFF 0 0 0 0 0 0 0 0 1 2 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB residents 7
+ADCB ADCBJTFF 0 0 0 0 0 0 0 0 3 2 0 0 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB residents 17
+ADCB ADCBJTFF 0 0 0 0 0 0 0 0 3 3 2 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB residents 123
+ADCB ADCBJTFF 0 0 0 0 0 0 0 0 4 4 2 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB residents 832
+ADCB ADCBJTFF 0 0 0 0 0 0 0 0 4 2 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB passage 1
+ADCB ADCBFFJT 0 0 0 0 0 0 0 0 2 2 3 2 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB passage 2
+ADCB ADCBFFJT 0 0 0 0 0 0 0 0 2 3 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB passage 7
+ADCB ADCBFFJT 0 0 0 0 0 0 0 0 1 1 1 2 0 2 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB passage 17
+ADCB ADCBFFJT 0 0 0 0 0 0 0 0 3 2 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB passage 123
+ADCB ADCBFFJT 0 0 0 0 0 0 0 0 0 1 3 3 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+ADCB passage 832
+ADCB ADCBFFJT 0 0 0 0 0 0 0 0 2 1 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+cross residents 1
+IBCODA IBCODAJTFF 0 0 0 0 0 0 0 0 2 1 3 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross residents 2
+IBCODA IBCODAJTFF 0 0 0 0 0 0 0 0 4 4 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross residents 7
+IBCODA IBCODAJTFF 0 0 0 0 0 0 0 0 2 3 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross residents 17
+IBCODA IBCODAJTFF 0 0 0 0 0 0 0 0 3 2 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross residents 123
+IBCODA IBCODAJTFF 0 0 0 0 0 0 0 0 0 1 0 0 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross residents 832
+IBCODA IBCODAJTFF 0 0 0 0 0 0 0 0 3 3 1 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross passage 1
+IBCODA IBCODAFFJT 0 0 0 0 0 0 0 0 2 2 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross passage 2
+IBCODA IBCODAFFJT 0 0 0 0 0 0 0 0 1 1 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross passage 7
+IBCODA IBCODAFFJT 0 0 0 0 0 0 0 0 4 5 2 2 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross passage 17
+IBCODA IBCODAFFJT 0 0 0 0 0 0 0 0 2 1 1 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross passage 123
+IBCODA IBCODAFFJT 0 0 0 0 0 0 0 0 4 3 1 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+cross passage 832
+IBCODA IBCODAFFJT 0 0 0 0 0 0 0 0 2 2 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close residents 1
+IBCODA IBCODAJTFF 2 2 2 2 2 2 2 2 0 0 3 2 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close residents 2
+IBCODA IBCODAJTFF 2 2 2 2 2 2 2 2 0 0 0 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close residents 7
+IBCODA IBCODAJTFF 2 2 2 2 2 2 2 2 0 0 1 0 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close residents 17
+IBCODA IBCODAJTFF 2 2 2 2 2 2 2 2 0 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close residents 123
+IBCODA IBCODAJTFF 2 2 2 2 2 2 2 2 0 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close residents 832
+IBCODA IBCODAJTFF 2 2 2 2 2 2 2 2 0 0 2 2 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close passage 1
+IBCODA IBCODAFFJT 2 2 2 2 2 2 2 2 0 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close passage 2
+IBCODA IBCODAFFJT 2 2 2 2 2 2 2 2 0 0 2 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close passage 7
+IBCODA IBCODAFFJT 2 2 2 2 2 2 2 2 0 0 1 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close passage 17
+IBCODA IBCODAFFJT 2 2 2 2 2 2 2 2 0 0 1 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close passage 123
+IBCODA IBCODAFFJT 2 2 2 2 2 2 2 2 0 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+close passage 832
+IBCODA IBCODAFFJT 2 2 2 2 2 2 2 2 0 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok resident ok ok
+exit=0

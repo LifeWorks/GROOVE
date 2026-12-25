@@ -431,8 +431,11 @@ pairs one outside type with one inside type. Each participating type
 has one partner. Several pairs can coexist with residents and with
 same-side binding. Run with `--distributed` and the same `-c` coordinate
 input as the [serial examples](../reports/9li/README.md). For
-`-r restart-STEP/manifest`, repeat the full sequence of rate files in
-order. A transfer preserves the particle ID. It changes the type and
+`-r restart-STEP/manifest`, repeat the full sequence of additions
+and rate files in order. Both templates of a new passage must be
+declared together. Place new particles on their declared sides and
+use their appended IDs to follow [entry and exit](../reports/9oc/README.md)
+after a [grid change](../reports/9nz/README.md). A transfer preserves the particle ID. It changes the type and
 moves the center to the other side of the compartment before migration.
 
 The last two fields of the per-rank events table are specific to
