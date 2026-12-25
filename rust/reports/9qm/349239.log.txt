@@ -1,0 +1,106 @@
+Testing 5ab12e5bc721076d1a6bb86850c400c03e7adffd
+Driver 87407c838215e8cd19d763408ac8b262d4489fbb
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349239.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349239.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.08s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349239.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349239.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.08s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349239.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.88s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349239.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+trimer native-1-one 1x1x1 1 1 10
+trimer native-1-four 2x2x1 1 1 10
+trimer native-1-tail 1x2x1 2 5 10
+trimer text-1-one 1x1x1 1 1 10
+trimer text-1-four 2x2x1 1 1 10
+trimer text-1-tail 1x2x1 2 5 10
+trimer native-4-one 1x1x1 1 4 10
+trimer native-4-four 2x2x1 1 4 10
+trimer native-4-tail 1x2x1 2 5 10
+trimer text-4-one 1x1x1 1 4 10
+trimer text-4-four 2x2x1 1 4 10
+trimer text-4-tail 1x2x1 2 5 10
+mobile native-1-one 1x1x1 1 1 10
+mobile native-1-four 2x2x1 1 1 10
+mobile native-1-tail 1x2x1 2 5 10
+mobile text-1-one 1x1x1 1 1 10
+mobile text-1-four 2x2x1 1 1 10
+mobile text-1-tail 1x2x1 2 5 10
+mobile native-4-one 1x1x1 1 4 10
+mobile native-4-four 2x2x1 1 4 10
+mobile native-4-tail 1x2x1 2 5 10
+mobile text-4-one 1x1x1 1 4 10
+mobile text-4-four 2x2x1 1 4 10
+mobile text-4-tail 1x2x1 2 5 10
+hex native-1-one 1x1x1 1 1 10
+hex native-1-four 2x2x1 1 1 10
+hex native-1-tail 1x2x1 2 5 10
+hex text-1-one 1x1x1 1 1 10
+hex text-1-four 2x2x1 1 1 10
+hex text-1-tail 1x2x1 2 5 10
+hex native-4-one 1x1x1 1 4 10
+hex native-4-four 2x2x1 1 4 10
+hex native-4-tail 1x2x1 2 5 10
+hex text-4-one 1x1x1 1 4 10
+hex text-4-four 2x2x1 1 4 10
+hex text-4-tail 1x2x1 2 5 10
+arms native-1-one 1x1x1 1 1 10
+arms native-1-four 2x2x1 1 1 10
+arms native-1-tail 1x2x1 2 5 10
+arms text-1-one 1x1x1 1 1 10
+arms text-1-four 2x2x1 1 1 10
+arms text-1-tail 1x2x1 2 5 10
+arms native-4-one 1x1x1 1 4 10
+arms native-4-four 2x2x1 1 4 10
+arms native-4-tail 1x2x1 2 5 10
+arms text-4-one 1x1x1 1 4 10
+arms text-4-four 2x2x1 1 4 10
+arms text-4-tail 1x2x1 2 5 10
+shared native-1-one 1x1x1 1 1 10
+shared native-1-four 2x2x1 1 1 10
+shared native-1-tail 1x2x1 2 5 10
+shared text-1-one 1x1x1 1 1 10
+shared text-1-four 2x2x1 1 1 10
+shared text-1-tail 1x2x1 2 5 10
+shared native-4-one 1x1x1 1 4 10
+shared native-4-four 2x2x1 1 4 10
+shared native-4-tail 1x2x1 2 5 10
+shared text-4-one 1x1x1 1 4 10
+shared text-4-four 2x2x1 1 4 10
+shared text-4-tail 1x2x1 2 5 10
+stateful native-1-one 1x1x1 1 1 10
+stateful native-1-four 2x2x1 1 1 10
+stateful native-1-tail 1x2x1 2 5 10
+stateful text-1-one 1x1x1 1 1 10
+stateful text-1-four 2x2x1 1 1 10
+stateful text-1-tail 1x2x1 2 5 10
+stateful native-4-one 1x1x1 1 4 10
+stateful native-4-four 2x2x1 1 4 10
+stateful native-4-tail 1x2x1 2 5 10
+stateful text-4-one 1x1x1 1 4 10
+stateful text-4-four 2x2x1 1 4 10
+stateful text-4-tail 1x2x1 2 5 10
+sphere native-1-one 1x1x1 1 1 10
+sphere native-1-four 2x2x1 1 1 10
+sphere native-1-tail 1x2x1 2 5 10
+sphere text-1-one 1x1x1 1 1 10
+sphere text-1-four 2x2x1 1 1 10
+sphere text-1-tail 1x2x1 2 5 10
+sphere native-4-one 1x1x1 1 4 10
+sphere native-4-four 2x2x1 1 4 10
+sphere native-4-tail 1x2x1 2 5 10
+sphere text-4-one 1x1x1 1 4 10
+sphere text-4-four 2x2x1 1 4 10
+sphere text-4-tail 1x2x1 2 5 10
+exit=0

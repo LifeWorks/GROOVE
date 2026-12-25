@@ -1,0 +1,15 @@
+case	cut	segments	frames	positions	bonds	formed	broken	migrations	format_differences
+trimer	1	6	52	6	1	4	5	14	domains,complexes
+trimer	4	6	40	6	0	3	3	12	domains
+mobile	1	6	52	6	1	0	0	10	domains,complexes
+mobile	4	6	40	6	1	0	0	4	domains,complexes
+hex	1	6	52	6	1	4	5	16	domains,complexes
+hex	4	6	40	6	0	3	3	12	domains,complexes
+arms	1	6	52	16	1	4	5	16	domains,complexes
+arms	4	6	40	16	0	3	3	12	domains
+shared	1	6	52	9	1	4	5	12	domains,complexes
+shared	4	6	40	9	0	3	3	16	domains,complexes
+stateful	1	6	52	9	1	2	3	32	domains,complexes
+stateful	4	6	40	9	0	1	1	16	domains,complexes
+sphere	1	6	52	9	1	0	1	30	domains
+sphere	4	6	40	9	0	0	0	28	domains
