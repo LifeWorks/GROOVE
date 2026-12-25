@@ -22,6 +22,7 @@ replay = len(sys.argv) == 2
 if not replay:
     sys.argv.append(".")
 import domain_assembly_turnover as case
+from archive_history import History
 if two_sites:
     case.modes = dict.fromkeys(("empty", "birth", "replace"), 2)
 
@@ -85,6 +86,7 @@ def verify_cut(name, mode, labels, cuts):
 
 
 def review():
+    history = History()
     if not two_sites:
         verify_jobs()
     segments = case.table(data/"turnover.tsv")
@@ -131,8 +133,9 @@ def review():
                 merged, _ = case.physical(mode, labels, dest, n, 7, 10, actual, csv.writer(StringIO()))
                 assert all(case.digest(merged[k]) == outputs["rest"][k] for k in case.outputs)
                 for t in range(8, 11):
-                    assert actual[t][-1] == cuts["one", t]["components"]
+                    history.compare(name, tag, t, cuts["one", t], *actual[t][-2:])
     if replay:
+        history.finish(case.root)
         print(f"Verified {3*cases} continuations and {9*cases} saved component digests")
 
 

@@ -144,6 +144,34 @@ if [[ ${JOIN_REPLAY:-0} == 1 ]]; then
     two_summary=rust/reports/9jn/two/summary.tsv
     catalytic_summary=rust/reports/9jn/catalytic_summary.tsv
 fi
+# Incoming NRAM4 shards retain the original histories. Only regenerated
+# steps use the independently verified #309 controls.
+history_case=
+if [[ ${TURNOVER_REPLAY:-0} == 1 ]]; then
+    history_case=9iw_review_archive
+    if [[ ${JOIN_REPLAY:-0} == 1 ]]; then history_case=9jn_review_one; fi
+elif [[ ${TURNOVER_RATE_REPLAY:-0} == 1 ]]; then
+    history_case=9ix_review_archive
+elif [[ ${JOIN_REPLAY:-0} == 1 && ${STATELESS_REPLAY:-0} == 1 ]]; then
+    history_case=9jn_review_two
+elif [[ ${JOIN_REPLAY:-0} == 1 && ${CATALYTIC_REPLAY:-0} == 1 ]]; then
+    history_case=9jn_review_catalytic
+fi
+if git cat-file -e "$driver:rust/pbs/archive_history.py" 2>/dev/null; then
+    git archive "$driver" rust/pbs/archive_history.py |tar -xf - -C "$run/source"
+    if [[ -n $history_case ]]; then
+        export HISTORY_REPLAY=${HISTORY_REPLAY:-checked}
+        export HISTORY_TABLE="rust/reports/9ky/expected/$history_case.tsv"
+        case $HISTORY_REPLAY in
+            checked) git archive "$driver" "$HISTORY_TABLE" |tar -xf - -C "$run/source";;
+            original|capture) ;;
+            *) exit 2 ;;
+        esac
+        echo "Component history $HISTORY_REPLAY $history_case"
+    else
+        [[ ${HISTORY_REPLAY:-original} == original ]]
+    fi
+fi
 if [[ ${JOIN_TRACE:-0} == 1 ]]; then
     [[ $suite == domain_assembly_turnover || $suite == domain_assembly_catalytic ]]
     git archive "$driver" rust/pbs/join_contacts.py rust/reports/9jn/protocol.md |tar -xf - -C "$run/source"

@@ -19,7 +19,8 @@ replay = len(sys.argv) == 2
 if not replay:
     sys.argv.append(".")
 from domain_assembly_catalytic import layouts, outputs, schedules, setup, run, physical, digest
-from domain_assembly_turnover import births, inspect, table
+from domain_assembly_turnover import births, inspect, table, root
+from archive_history import History
 
 
 def ids(value):
@@ -115,7 +116,12 @@ def restore(saved, case, width, site, schedule, sphere, records, runs, decisions
                              csv.writer(history),width=width,active=index,newborn=0)
         assert all(digest(merged[k]) == row[k] for k in outputs)
         actual = list(csv.reader(StringIO(history.getvalue())))
-        assert actual == [list(records[tag,t].values()) for t in range(start+1,end+1)]
+        assert len(actual) == end-start
+        for t, current in enumerate(actual, start+1):
+            expected = records[tag,t]
+            assert list(expected)[-2:] == ["retained", "components"]
+            assert current[:-2] == list(expected.values())[:-2]
+            replay_history.compare(case, tag, t, expected, *current[-2:])
 
 
 def check():
@@ -144,10 +150,12 @@ def check():
             assert totals["removed"] > 0 and totals["changed"] > 0
         print(shape,schedule,*(totals[k] for k in keys),sep="\t")
     if replay:
+        replay_history.finish(root)
         print("Verified 36 saved cuts, 72 continuations, 324 component records and 504 merged digests")
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("enable assertions")
+    replay_history = History()
     check()

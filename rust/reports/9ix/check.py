@@ -12,6 +12,7 @@ replay = len(sys.argv) == 2
 if not replay:
     sys.argv.append(".")
 import domain_assembly_turnover_rates as test
+from archive_history import History
 base = test.base
 
 
@@ -109,12 +110,13 @@ def compare(name, mode, sphere, outputs, cuts):
                                       rates=test.rates[-1][2:4], period=1)
             assert all(base.digest(actual[k]) == outputs["final"][k] for k in base.outputs)
             for t in range(8, 11):
-                assert trace[t][-1] == cuts["final", t]["components"]
+                replay_history.compare(name, dest.name, t, cuts["final", t], *trace[t][-2:])
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("enable assertions")
+    replay_history = History()
     jobs()
     intervals, checkpoints = rows("combined"), rows("combined_components")
     assert len(intervals) == 108 and len(checkpoints) == 240
@@ -125,4 +127,5 @@ if __name__ == "__main__":
             compare(name, mode, sphere, {r["run"]:r for r in intervals if r["case"] == name},
                     {(r["run"], int(r["step"])):r for r in checkpoints if r["case"] == name})
     if replay:
+        replay_history.finish(base.root)
         print("Verified 36 continuations and 108 component digests")
