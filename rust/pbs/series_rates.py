@@ -30,6 +30,24 @@ def stock(folder, full):
     return records
 
 
+def contacts(params, output):
+    folder = root/"-".join(map(str, params))
+    for t in (1, 2, 3):
+        raw = (folder/f"RESTARTS/restart{t}.dat").read_bytes()
+        body = raw.split(b"#All Molecules and coordinates", 1)[1].splitlines()
+        assert body[1].split() == [b"4", b"4"] and body[2].split()[:2] == [b"0", b"0"]
+        state = body[9].split()[4].decode()
+        entries = [row.decode().split() for row in body[11:17]]
+        if entries[0] == ["0"]:
+            assert all(e == ["0"] for e in entries)
+            values = ["-"]*3
+        else:
+            assert entries[:3] == [["1", "3"], ["1", "0"], ["1", "1"]]
+            assert all(e[0] == "1" and len(e) == 2 for e in entries)
+            values = [e[1] for e in entries[3:]]
+        output.append([rate, *params, t, state, *values])
+
+
 def measure(params):
     length, order, label, seed = params
     folder = root/"-".join(map(str, params))
@@ -67,6 +85,7 @@ def measure(params):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("assertions required")
+    trace = []
     with (root/"rates.tsv").open("w") as f:
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
         out.writerow(("rate length order label seed native serial incoming return1 cpp_counts cpp_obs "
@@ -77,3 +96,10 @@ if __name__ == "__main__":
             out.writerow([rate, *params, *result])
             f.flush()
             print(*result[:10], flush=True)
+            if os.environ.get("SERIES_TRACE", "0") == "1":
+                contacts(params, trace)
+    if trace:
+        with (root/"contacts.tsv").open("w") as f:
+            out = csv.writer(f, delimiter="\t", lineterminator="\n")
+            out.writerow("rate length order label seed step state weight survival separation".split())
+            out.writerows(trace)

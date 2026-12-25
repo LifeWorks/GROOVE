@@ -24,9 +24,15 @@ grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
 if [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
     [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ( $SUITE == surface_cycles || $SUITE == surface_timeline || $SUITE == surface_capacity ) ]]
 fi
-if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 || ${CENTER_REFERENCE:-0} == 1 ]]; then
+if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 || ${CENTER_REFERENCE:-0} == 1 || ${SATURATED_REFERENCE:-0} == 1 ]]; then
     source_dir=src/reactions
-    if [[ ${SURFACE_REFERENCE:-0} == 1 && $SUITE == surface_cluster ]]; then
+    patch_rev=$rev
+    if [[ ${SATURATED_REFERENCE:-0} == 1 ]]; then
+        [[ $SUITE == series_rates && ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ${SURFACE_REFERENCE:-0} == 0 && ${CENTER_REFERENCE:-0} == 0 ]]
+        patch_rev=$driver_rev
+        patch=saturated_reference.py
+        units=(determine_3D_bimolecular_reaction_probability.cpp)
+    elif [[ ${SURFACE_REFERENCE:-0} == 1 && $SUITE == surface_cluster ]]; then
         [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 ]]
         patch=cluster_reference.py
         source_dir=src/trajectory_functions
@@ -50,7 +56,7 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
     fi
     cmp "$ref/cpp" "$ref/reference/bin/nerdss"
     cp -a "$ref/reference" "$run/reference"
-    git show "$rev:rust/pbs/$patch" >"$run/$patch"
+    git show "$patch_rev:rust/pbs/$patch" >"$run/$patch"
     python3 -B "$run/$patch" "$run/reference"
     if [[ ${CENTER_REFERENCE:-0} == 1 && $patch != center_reference.py ]]; then
         git show "$rev:rust/pbs/center_reference.py" >"$run/center_reference.py"
@@ -66,6 +72,10 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
     if [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
         grep -qx 'Compiling EXEs/nerdss.cpp' "$run/build.log"
         if cmp -s "$run/baseline" "$run/cpp"; then exit 1; fi
+    fi
+    if [[ ${SATURATED_REFERENCE:-0} == 1 ]]; then
+        grep -Fq "Compiling $source_dir/${units[0]}" "$run/build.log"
+        if cmp -s "$ref/cpp" "$run/cpp"; then exit 1; fi
     fi
     for unit in "${units[@]}"; do sha256sum "$run/reference/$source_dir/$unit"; done
 elif [[ -n ${BRIDGE_REFERENCE:-} ]]; then
@@ -99,7 +109,8 @@ case "${SUITE:-sites}" in
         driver=series_rates
         inputs=(rust/pbs/{explicit_rates,plane_series,series_rates}.py rust/reports/9nc/protocol.md
             rust/tests/fixtures/state_plane
-            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
+        if [[ ${SERIES_TRACE:-0} == 1 ]]; then inputs+=(rust/reports/9ng/protocol.md); fi;;
     plane_series)
         driver=plane_series
         inputs=(rust/pbs/{explicit_rates,plane_series}.py rust/reports/9mz/protocol.md
