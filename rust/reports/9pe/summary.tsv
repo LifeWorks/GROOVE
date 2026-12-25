@@ -1,0 +1,3 @@
+edit	starts	steps	U_to_P	Q_to_P	unchanged	native	serial	incoming	returns
+stop	90	900	63	63	9	360	360	90	180
+slow	90	900	63	63	9	360	360	90	180

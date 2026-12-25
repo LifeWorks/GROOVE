@@ -7712,3 +7712,12 @@ checks the direct records and corresponding native states on a real
 MPI node. Keep the 20 seed-sensitive and two final-step cases, 66
 manifest suffixes and merged observables separate from the [9oy
 deterministic references](reports/9oy/README.md).
+
+### Two starting states and one planar product
+
+[9pd](reports/9pd/README.md) validates restored labels against actual
+edge visits. [9pe](reports/9pe/README.md) checks U to P and Q to P
+on one or two aligned catalysts, including points starting at P.
+Keep all 90 starts per edit, both file formats and the unmodified
+original return path. Two alternatives from the same starting
+state to the same final state still fail compilation.

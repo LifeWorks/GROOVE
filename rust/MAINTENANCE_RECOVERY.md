@@ -654,6 +654,12 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 `--distributed` 组合时必须给新种子，已有清单只需 `-r`。下轮空间
 计数为 56。继续 [9pd](reports/9pd/protocol.md) 的显式平面汇合路径。
 
+07:18 CST，`0e3a7106` 的 [9pd](reports/9pd/README.md) 和
+[9pe](reports/9pe/README.md) 完成。后续查看 `00084ed8` 的
+[9pf](reports/9pf/protocol.md) 348628 和 [9pg](reports/9pg/protocol.md)
+348629、348630。下轮保留 9pe 两张主表和两张逐步表。
+当前重叠测试计数为串行 889、功能 777、平面 45、分区 56。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

@@ -525,6 +525,13 @@ after #390. A distributed manifest already has its own seed.
 Next test retained observable totals, dynamic populations and point
 bonds separately. Keep unsupported source histories explicit.
 
+[9pd](reports/9pd/README.md) now accepts converging conversions
+where the point's declared origin fixes a unique path. Keep the
+same-origin ambiguous case and cycles separate. [9pe](reports/9pe/README.md)
+covers 180 stock imports and 360 returns. Continue with the
+[deterministic](reports/9pf/protocol.md) and [regional](reports/9pg/protocol.md)
+layouts. Preserve the old 9om and 9oq paths.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
