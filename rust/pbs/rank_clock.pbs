@@ -27,13 +27,21 @@ git archive 8159fc9 Makefile src include EXEs sample_inputs/VALIDATE_SUITE/unimo
     tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/{rank_clock.pbs,rank_clock.py} rust/reports/9ou/protocol.md |
     tar -xf - -C "$run/source"
+if [[ ${STATE_TRIALS:-0} == 1 ]]; then
+    git archive "$driver" rust/pbs/rank_trials.py rust/reports/9ox/protocol.md rust/reports/9ou/{rank_inputs.zip,direct.tsv} |
+        tar -xf - -C "$run/source"
+fi
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 make -j4 mpi CFLAGS=-O0 >"$run/build.log" 2>&1
 sha256sum bin/nerdss_mpi
 cargo build -j4 --offline --locked --bin nerdss-rs
-python3 -Bu rust/pbs/rank_clock.py "$run"
+if [[ ${STATE_TRIALS:-0} == 1 ]]; then
+    python3 -Bu rust/pbs/rank_trials.py "$run"
+else
+    python3 -Bu rust/pbs/rank_clock.py "$run"
+fi
 sha256sum --check --quiet "$run/manifest.sha256"
 trap - EXIT
 echo exit=0
