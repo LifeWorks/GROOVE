@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+335843	archive	maggard	1	zeke	1	188	192	0	1	prior-start-failures
+335843	archive	maggard	1	maggard	4	748	768	0	2	resource-match
+335843	archive	maggard	1	craven	3	352	384	0	1	resource-match
+335843	archive	maggard	1	kevlishvili	1	80	96	0	2	resource-match
+335843	archive	maggard	1	capybara	0	0	512	0	4	insufficient

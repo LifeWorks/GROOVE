@@ -6412,3 +6412,18 @@ qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_TURNOVER=1 rust/pbs/
 qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$replay",REGION_TURNOVER=1,TURNOVER_REPLAY=1 rust/pbs/domain_assemblies.pbs
 python3 -B rust/reports/9iw/check.py | diff -u rust/reports/9iw/summary.tsv -
 ```
+
+### Combined spatial rate edits
+
+[9ix](reports/9ix/README.md) uses the 9iw solver. Choose the queue
+for each submission from the current availability. Compare both
+`combined*.tsv` files and the replay summary to the archived versions.
+
+```bash
+rev=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10
+driver=599fed03d7f5b2361b2095511a6a4e1c4ce0e853
+replay=4f4a11e8dd30c0c23a2e250b1790f5026fe693b1
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_TURNOVER=1,TURNOVER_RATES=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$replay",REGION_TURNOVER=1,TURNOVER_RATES=1,TURNOVER_RATE_REPLAY=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9ix/check.py | diff -u rust/reports/9ix/summary.tsv -
+```

@@ -128,6 +128,13 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 335805 另行执行，重新读取 `target/pbs/335805.bcm11/progress.tsv`。
 下一轮综合回归按 9ir 加入 9is–9iw 新控制。
 
+19:10 CST，[9ix](reports/9ix/README.md) 仍用 `1de75e3`，重放驱动
+`4f4a11e8dd30c0c23a2e250b1790f5026fe693b1`。见[命令](TESTING.md#combined-spatial-rate-edits)。
+接续 9iy 的催化解离与生成移除，求解器
+`f8db3154bff60ad82bb129324d05fd673a794000`，335841 和 335842 已通过。
+按 [9iy 清单](reports/9iy/queue.tsv) 区分初版 #286 和修正后对照。
+继续跟进 335805 及下一轮同版回归。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

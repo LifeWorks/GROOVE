@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+335843	archive	maggard	rust/pbs/domain_assemblies.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10,DRIVER=4f4a11e8dd30c0c23a2e250b1790f5026fe693b1,REGION_TURNOVER=1,TURNOVER_RATES=1,TURNOVER_RATE_REPLAY=1

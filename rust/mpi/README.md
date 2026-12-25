@@ -433,6 +433,14 @@ Supply the original model and resume with `-r DIR/restart-7/manifest`.
 The new layout can have a different number of ranks. For event and
 trajectory files see [merging variable populations](../DOWNSTREAM.md#merging-bond-changes).
 
+For [changes of several rates](../reports/9ix/README.md), repeat the
+original reaction expression. Supply `rate` for each source, removal
+or free switch. Supply both association and dissociation rates for
+a pair. Order the files chronologically after `-r`, including the
+prefix already present in the checkpoint. An immediate save records
+the new input identity. A subsequent file can turn a contact back on
+without restoring its discarded survival probability.
+
 ### Opt-in distributed point runs
 
 Use `--distributed 2x2x1` on four ranks. The three positive numbers

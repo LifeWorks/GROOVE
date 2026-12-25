@@ -116,7 +116,9 @@ NRAM1–3. [9iv](reports/9iv/README.md) extends this chain through
 two new templates in a box and sphere. Keep the prior rate-only
 controls. [9iw](reports/9iw/README.md) covers whole-body production,
 state-selective removal and NRAM4 restarts on a different grid.
-Test consecutive rate edits across the same population changes.
+[9ix](reports/9ix/README.md) verifies consecutive rate edits across
+the same population changes and an immediate save after reopening a
+contact. Extend the stateful models to catalytic whole-body turnover.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.
