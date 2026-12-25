@@ -24,9 +24,9 @@ extras = ["x 0.15 0.1 0.05", "y -0.1 0.2 -0.2", "z 0.3 0.3 0.3",
 stateful = {"state", "shared"}
 
 
-def setup(mode, sphere):
-    width = modes[mode]
-    folder = root/(mode+("_sphere" if sphere else "_box"))
+def setup(mode, sphere, *, width=None, case=None, release=None):
+    width = width or modes[mode]
+    folder = root/((case or mode)+("_sphere" if sphere else "_box"))
     folder.mkdir()
     source = fixtures/"sites/homoTrimer-cycle.inp"
     model = source.read_text()
@@ -57,11 +57,20 @@ def setup(mode, sphere):
         initial = ",".join(x+"~U" for x in names)
         model = model.replace("A : 2", f"A : 2({initial})")
         model = model.replace(rule, "A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)")
-        pattern = initial[:-1]+"P"
-        site = names[-1]
-        extra.append(f"A({site}~U) -> A({site}~P)\n    rate = 2e6"+label("changed"))
+        if release is None:
+            site = names[-1]
+            pattern = initial[:-1]+"P"
+            options = "rate = 2e6"
+        else:
+            site, off, cat, free = release
+            pattern = initial.replace(site+"~U", site+"~P")
+            model = model.replace("offRatekb = 1000000000.0",
+                                  f"offRatekb = {off}\n    kcat = {cat}\n    coupledRxnLabel = turn")
+            options = f"rate = {free}\n    rxnLabel = turn"
+        extra.append(f"A({site}~U) -> A({site}~P)\n    {options}"+label("changed"))
     if mode != "empty":
-        extra.append(f"0 -> A({pattern})\n    rate = {rate}"+label("added"))
+        source_state = pattern if release is None else initial
+        extra.append(f"0 -> A({source_state})\n    rate = {rate}"+label("added"))
     if mode != "birth":
         loss = 1.5e6 if mode in stateful else 1e12
         extra.append(f"A({pattern}) -> 0\n    rate = {loss}"+label("lost"))
@@ -83,7 +92,7 @@ def births(t, mean=2.5):
     return k
 
 
-def inspect(dest, t, n, width, labels, allocated, live, links, prior=None):
+def inspect(dest, t, n, width, labels, allocated, live, links, prior=None, active=-1):
     directory = dest/f"restart-{t}"
     rows = (directory/"manifest").read_text().splitlines()
     tag, *meta = rows[0].split()
@@ -122,8 +131,8 @@ def inspect(dest, t, n, width, labels, allocated, live, links, prior=None):
                 ids.append(i)
                 read(3+sites*3)
                 states = read(sites)
-                assert not any(states[:-1]) and states[-1] in (0, 1)
-                seen[i] = states[-1]
+                assert sum(states) == states[active] and states[active] in (0, 1)
+                seen[i] = states[active]
                 assert sorted(read(sites)) == list(range(sites))
             assert ids == sorted(ids)
             for _ in range(bonds):
@@ -162,12 +171,12 @@ def derive(mode, before, t, rows, rates=None):
     return (set(states)-retired) | issued, allocated+born, edges+formed-broken, issued, retired
 
 
-def observe(mode, labels, states, issued, retired, previous):
+def observe(mode, labels, states, issued, retired, previous, newborn=None):
     old, _, _, _, previous_totals = previous
     changed = 0
     for i, state in states.items():
         if i in issued:
-            assert state == int(mode in stateful)
+            assert state == (int(mode in stateful) if newborn is None else newborn)
         else:
             assert state >= old[i]
             changed += state-old[i]
@@ -181,8 +190,8 @@ def observe(mode, labels, states, issued, retired, previous):
 
 
 def physical(mode, labels, dest, n, start, end, checkpoints, detail,
-             rates=None, prior=None, period=2):
-    width = modes[mode]
+             rates=None, prior=None, period=2, *, width=None, active=-1, newborn=None):
+    width = width or modes[mode]
     events = [table(dest/f"events-{r}.tsv") for r in range(n)]
     for rows in events:
         assert [int(x["step"]) for x in rows] == list(range(start, end+1))
@@ -203,9 +212,9 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
         assert sum(int(r["bonds"]) for r in rows) == bonds
         if offset or start == end:
             writer, states, bound, counters, kept, checksum = inspect(
-                dest, t, n, width, labels, issued, live, bonds, prior if not offset else None)
+                dest, t, n, width, labels, issued, live, bonds, prior if not offset else None, active)
             if offset:
-                totals = observe(mode, labels, states, created, removed, previous)
+                totals = observe(mode, labels, states, created, removed, previous, newborn)
             assert counters == totals, (dest, t, counters, totals)
             state = (states, bound, issued, bonds, totals)
             record = state, kept, checksum
@@ -248,7 +257,9 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
         t, i, kind, _, _, _, _, endpoints = row.split("\t")
         states = [int(s.split(",")[3]) for s in endpoints.split("|")]
         assert kind == "0" and len(states) == width
-        assert states == [0]*(width-1)+[checkpoints[int(t)][0][0][int(i)]]
+        expected = [0]*width
+        expected[active] = checkpoints[int(t)][0][0][int(i)]
+        assert states == expected
     return merged, frames
 
 
