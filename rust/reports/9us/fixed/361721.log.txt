@@ -1,0 +1,7 @@
+Testing c1c80db1d744f4e40878e7f772bc39a7c79e2bda
+Driver c1c80db1d744f4e40878e7f772bc39a7c79e2bda
+n049
+Python 3.9.25
+Counter({'rows': 1968, 'unchanged': 1856, 'new text': 256, 'population_box': 48, 'population_sphere': 48, 'sphere': 32})
+captured 4358 files
+exit=0
