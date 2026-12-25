@@ -1,0 +1,18 @@
+Review bd735f655b64c03abb05afac28ef1b7fef7a9d94 9kq partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.145s
+
+OK
+0e94f674bb970bbbe1104bd624882addc7907991 385 planned jobs
+Review 344144 9ka_review_replay ['exit'] tests 0 0
+Review 344262 9jn_two ['turnover_components.tsv'] tests 0 0
+141 finished, 257 tables, 2 changed outcomes, 2 nonzero receipts
+68 new or updated tables, 1 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+344034 reactive scaling, 420 profile rows
+343855 rigid profile verified, 4 raw tables, 12 series
+343948 balance profile verified, 3 raw tables, 10 series
+exit=0
