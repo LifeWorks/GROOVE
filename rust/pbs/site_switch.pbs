@@ -302,6 +302,11 @@ case "${SUITE:-sites}" in
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
     coupled_turnover) driver=coupled_turnover; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover}.py rust/reports/9iy/protocol.md);;
     stateless_turnover) driver=stateless_turnover; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover,stateless_turnover}.py rust/reports/9jh/protocol.md);;
+    rigid_existing) driver=rigid_existing
+        [[ ${BODY_VOLUME:?} == box || $BODY_VOLUME == sphere ]]
+        inputs=(rust/tests/fixtures/trimers/conditional-join.{inp,txt}
+            sample_inputs/VALIDATE_SUITE/trimer/{A,B,C}.mol rust/pbs/{conditional_join,rigid_existing}.py
+            rust/reports/9uv/protocol.md);;
     mixed_join) driver=mixed_join; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt}
         sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies,mixed_join}.py
         rust/tests/fixtures/sphere_assembly/seven.inp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol rust/reports/9jm/protocol.md);;
@@ -380,7 +385,7 @@ case "${SUITE:-sites}" in
         if [[ $SUITE == wall_crossing ]]; then inputs+=(rust/pbs/compartment_wall.py rust/reports/9kj/protocol.md); fi;;
     *) exit 2;;
 esac
-if [[ $driver == mixed_join || $driver == source_release || (${SPHERE:-0} == 1 && $driver == point_add) ||
+if [[ $driver == mixed_join || $driver == source_release || ($driver == rigid_existing && $BODY_VOLUME == sphere) || (${SPHERE:-0} == 1 && $driver == point_add) ||
       (${BODY_VOLUME:-box} == sphere && ( $driver == wide_population || $driver == coupled_turnover || $driver == stateless_turnover || $driver == mixed_bodies )) ]]; then
     [[ ${STATE_REFERENCE:-0} == 0 ]]
     sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
