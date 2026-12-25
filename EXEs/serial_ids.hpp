@@ -99,7 +99,14 @@ public:
     void removed() {
         if (!enabled) return;
         vacancies = Molecule::emptyMolList;
-        if (independent && !vacancies.empty()) {
+        if (!independent) {
+            // A tagged rigid update visits survivors before newborns. Reusing
+            // a retired slot here can change draws before finish() sorts IDs.
+            // Reserve those holes for the end-of-step remap and append births.
+            Molecule::emptyMolList.clear();
+            return;
+        }
+        if (!vacancies.empty()) {
             std::vector<bool> gone(ids.size());
             for (int slot : vacancies) gone.at(slot) = true;
             order.erase(std::remove_if(order.begin(), order.end(),
@@ -133,16 +140,18 @@ public:
     void finish(std::vector<Molecule>& mol, std::vector<Complex>& groups,
                 std::vector<MolTemplate>& types, copyCounters& counters) {
         if (!enabled) return;
-        // Zeroth-order births first reuse vacant slots in LIFO order.
+        // Only independent point births reuse vacant slots in LIFO order.
         auto allocate = [&]() {
             require(next != UINT64_MAX);
             return next++;
         };
-        for (auto i = vacancies.rbegin(); i != vacancies.rend(); ++i)
-            if (!mol.at(*i).isEmpty) {
+        if (independent) {
+            for (auto i = vacancies.rbegin(); i != vacancies.rend(); ++i) {
+                if (mol.at(*i).isEmpty) continue;
                 ids.at(*i) = allocate();
-                if (independent) order.push_back(*i);
+                order.push_back(*i);
             }
+        }
         while (ids.size() < mol.size()) {
             if (independent) order.push_back(ids.size());
             ids.push_back(allocate());

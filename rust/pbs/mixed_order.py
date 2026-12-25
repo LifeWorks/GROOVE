@@ -12,7 +12,7 @@ from site_switch import root, rust
 from turnover_bridge import marker, read
 
 source = root.parent/os.environ["REFERENCE_JOB"]
-append_rigid = os.environ.get("APPEND_RIGID") == "1"
+append_rigid = os.environ.get("APPEND_RIGID") == "1" or os.environ.get("MATCH_ORDER") == "9jw"
 
 
 def frames(path, mix):

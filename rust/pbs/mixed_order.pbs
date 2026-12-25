@@ -34,12 +34,21 @@ if [[ ${FRAME_CHECK:-0} == 1 ]]; then
     if [[ ${APPEND_RIGID:-0} == 1 ]]; then
         test -s "$ref/append.diff"
         git archive "$driver" rust/reports/9jv/{frames,order}.tsv rust/reports/9jw/protocol.md |tar -xf - -C "$run/source"
+    elif [[ ${MATCH_ORDER:-} == 9jw ]]; then
+        [[ ! -e "$ref/append.diff" ]]
+        git archive "$driver" rust/reports/9jv/{frames,order}.tsv rust/reports/9jx/protocol.md \
+            rust/reports/9jw/{frames,order,structures}.tsv |tar -xf - -C "$run/source"
     fi
 fi
 cd "$run/source"
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j2 --offline --locked --bin nerdss-rs
 python3 -Bu rust/pbs/mixed_order.py
+if [[ ${MATCH_ORDER:-} == 9jw ]]; then
+    for file in frames order structures; do
+        cmp "$run/$file.tsv" "rust/reports/9jw/$file.tsv"
+    done
+fi
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo "exit=0"
