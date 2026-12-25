@@ -746,3 +746,100 @@ fn a_catalytic_split_precedes_state_selected_removal_and_survives_a_rate_edit() 
         assert_eq!(sim.snapshot(), native.snapshot());
     }
 }
+
+fn conditional_release(text: &str, site: &str, initial: &str, reversed: bool) -> String {
+    let (prefix, rest) = text.split_once("start reactions").unwrap();
+    let rule = rest.split_once("end reactions").unwrap().0.replace(
+        "offRatekb = 1000000000.0",
+        "offRatekb = 0\n    kcat = 1e10\n    coupledRxnLabel = flip\n    observeLabel = bound",
+    );
+    let prefix = prefix.replace("A : 2", &format!("A : 2(c~U,q~U,x~{initial},y~U)"));
+    let first = rule
+        .replace(PAIR, &pair(",x~U", ""))
+        .replace("onRate3Dka = 10000000.0", "onRate3Dka = 0");
+    let second = if reversed {
+        rule.replace(PAIR, "A(q~U) + A(c~U,x~P) <-> A(q~U!1).A(c~U!1,x~P)")
+            .replace(
+                "2.664786,2.493340,0.333380,-0.238772",
+                "2.493340,2.664786,-0.238772,0.333380",
+            )
+    } else {
+        rule.replace(PAIR, &pair(",x~P", ""))
+    };
+    format!(
+        "{prefix}start reactions\n{first}\nA({site}~U) -> A({site}~P)\nrate = 0\nrxnLabel = flip\n\
+         observeLabel = changed\n{second}\nend reactions\n"
+    )
+}
+
+#[test]
+fn conditional_encounters_share_a_release_action_in_both_orders() {
+    let (tmp, text) = inputs();
+    for site in ["c", "q"] {
+        for reversed in [false, true] {
+            let disabled = conditional_release(&text, site, "U", reversed);
+            check(&tmp, &disabled, false);
+            let enabled = conditional_release(&text, site, "P", reversed);
+            fs::write(tmp.input(), &enabled).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            let mut sim = Simulation::with_coordinates(&model, 123, COO).unwrap();
+            let dir = tmp.0.join(format!("{site}-{reversed}"));
+            sim.run_to_with_cpp(1, &dir).unwrap();
+            let (a, b) = sim.links().next().unwrap();
+            let index = usize::from(site == "q");
+            let active = if a.site == index { a } else { b };
+            let mut native = Simulation::restore(&model, dir.join("restart.rsdat")).unwrap();
+            let mut serial = Simulation::import_cpp_with_rng(
+                &model,
+                dir.join("restart.dat"),
+                dir.join("rng_state"),
+            )
+            .unwrap();
+            for run in [&mut sim, &mut native, &mut serial] {
+                run.step().unwrap();
+                assert_eq!(run.links().count(), 0);
+                for (id, row) in run.snapshot().lines().skip(3).take(2).enumerate() {
+                    let mut states = [0, 0, 1, 0];
+                    if id as u64 == active.particle.0 {
+                        states[index] = 1;
+                    }
+                    let actual: Vec<_> = row
+                        .split_whitespace()
+                        .rev()
+                        .take(4)
+                        .map(|s| s.parse::<usize>().unwrap())
+                        .collect();
+                    assert_eq!(actual, states.into_iter().rev().collect::<Vec<_>>());
+                }
+            }
+            assert_eq!(sim.snapshot(), native.snapshot());
+        }
+    }
+}
+
+#[test]
+fn different_release_branches_cannot_share_a_conditional_bond_pool() {
+    let (tmp, text) = inputs();
+    let enabled = conditional_release(&text, "c", "P", false);
+    for change in [
+        "offRatekb = 1e10",
+        "offRatekb = 1e10\n    kcat = 0\n    coupledRxnLabel = flip",
+        "offRatekb = 0\n    kcat = 1e10\n    coupledRxnLabel = other",
+    ] {
+        let mut input = enabled.replacen(
+            "offRatekb = 0\n    kcat = 1e10\n    coupledRxnLabel = flip",
+            change,
+            1,
+        );
+        if change.contains("other") {
+            input = input.replace(
+                "end reactions",
+                "A(q~U) -> A(q~P)\nrate = 0\nrxnLabel = other\nend reactions",
+            );
+        }
+        fs::write(tmp.input(), input).unwrap();
+        assert!(Model::load(tmp.input())
+            .unwrap_err()
+            .contains("inconsistent catalytic release"));
+    }
+}

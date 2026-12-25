@@ -48,7 +48,7 @@ pub(crate) struct Product {
     cooperation: f64,
     rates: Vec<Rate>,
 }
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct ReleaseSwitch {
     pub observable: Option<String>,
     pub side: usize,
@@ -519,6 +519,15 @@ impl Product {
             rate.required.reverse();
             rate.site_order.reverse();
             reverse_angles(&mut next.angles);
+            if let Some(change) = &mut next.switch_on_release {
+                change.side = 1 - change.side;
+            }
+        }
+        // A product has a single dissociation pool. A free site can
+        // change its auxiliary state while bound, so the condition at
+        // release cannot identify which entry created the bond.
+        if self.switch_on_release != next.switch_on_release {
+            return Err("inconsistent catalytic release for one product".into());
         }
         // C++ population release samples the first converted rate when
         // the remaining rates differ by at most 1% of that value.
@@ -1435,9 +1444,6 @@ impl Assembly {
                 .iter_mut()
                 .find(|p| p.matches_states(product.kinds, product.sites, product.states))
             {
-                if p.switch_on_release.is_some() || product.switch_on_release.is_some() {
-                    return Err("coupled products require one binding rule per state".into());
-                }
                 let reverse = p.sites != product.sites || p.kinds != product.kinds;
                 p.merge(product, reverse, false)?;
             } else {
