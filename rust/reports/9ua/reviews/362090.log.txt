@@ -1,0 +1,88 @@
+Review 34bf6af90eca1880b8e931956373baa1032068fe 9ua prepare
+n049
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.258s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+0bc23b82beb0c0b3503b929dc3890e03498441cf 594 planned jobs
+21 test counts verified from candidate test names
+Updated 9hv_domain_partners_box partners.tsv
+Updated 9hv_domain_partners_sphere partners.tsv
+Updated 9ic_planar_a catalytic.tsv
+Updated 9ic_planar_a plane.tsv
+Updated 9ic_planar_ab catalytic.tsv
+Updated 9ic_planar_ab plane.tsv
+Updated 9ic_planar_b catalytic.tsv
+Updated 9ic_planar_b plane.tsv
+Updated 9if_reactions steps.tsv
+Updated 9if_reactions timings.tsv
+Updated domain_catalytic_box catalytic.tsv
+Updated domain_catalytic_sphere catalytic.tsv
+Updated domain_coupled coupled.tsv
+Updated domain_coupled_pop3 birth.tsv
+Updated domain_coupled_resume2 additions.tsv
+Updated domain_coupled_resume_axial additions.tsv
+Updated domain_coupled_resume_axial_bulk additions.tsv
+Updated domain_coupled_resume_combined additions.tsv
+Updated domain_coupled_resume_flat additions.tsv
+Updated domain_coupled_resume_sphere additions.tsv
+Updated domain_coupled_sphere3 birth.tsv
+Updated domain_output_axial_bulk snapshots.tsv
+Updated domain_output_rotation snapshots.tsv
+Updated domain_output_snapshots snapshots.tsv
+Updated domain_output_sparse snapshots.tsv
+Updated domain_output_sphere snapshots.tsv
+Updated domain_pair_states pairs.tsv
+Updated domain_removal_rates_box removal_rates.tsv
+Updated domain_removal_rates_sphere removal_rates.tsv
+Updated domain_rules rules.tsv
+Updated domain_rules_rotate_both rules.tsv
+Updated domain_rules_rotate_one rules.tsv
+Updated domain_rules_sphere_both rules.tsv
+Updated domain_rules_sphere_one rules.tsv
+Updated point_workers_axial workers.tsv
+Updated point_workers_offset workers.tsv
+Updated point_workers_plane workers.tsv
+Updated point_workers_population_box workers.tsv
+Updated point_workers_population_sphere workers.tsv
+Updated point_workers_rigid_edits rigid_workers.tsv
+Updated point_workers_rigid_rates_turnover rate_workers.tsv
+Updated point_workers_sphere workers.tsv
+Updated shards traffic.tsv
+Updated site_switch_rigid_rates rigid_rates.tsv
+Updated site_switch_rigid_sequence rigid_sequence.tsv
+Updated site_switch_rigid_sequence_distinct rigid_sequence.tsv
+Updated site_switch_rigid_sequence_overlap rigid_sequence.tsv
+Updated site_switch_rigid_sequence_shared rigid_sequence.tsv
+Updated site_switch_surface_exchange surface_exchange.tsv
+Updated site_switch_surface_prefix surface_prefix.tsv
+Updated site_switch_surface_prefix_reference surface_prefix.tsv
+Updated site_switch_surface_sequence surface_sequence.tsv
+Updated turnover_rates_sphere_all population_rates.tsv
+Updated turnover_rates_sphere_none population_rates.tsv
+944 tables, 530 added
+Checked prior launch receipts and rejected unrelated interruptions
+Checked repeated observer failures with the same fixed parent
+Checked failed launch without solver output
+Checked held launches and matching terminal reports
+Delta archive 873 bytes
+Delta archive 873 bytes
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+Restored original and new payloads
+exit=0
