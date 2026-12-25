@@ -376,3 +376,14 @@ fn extra_plane_catalysts_require_a_distinct_binding_site_and_consistent_labels()
         assert!(Model::load(tmp.input()).is_err());
     }
 }
+
+#[test]
+fn missing_plane_catalyst_bond_identifies_the_incomplete_template() {
+    let tmp = catalysts("switch", "syn", Some("otherP"));
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    let (prefix, _) = original.split_once("alt(ap) +").unwrap();
+    fs::write(tmp.input(), format!("{prefix}end reactions\n")).unwrap();
+    assert!(Model::load(tmp.input())
+        .unwrap_err()
+        .contains("missing catalyst bond for alt"));
+}

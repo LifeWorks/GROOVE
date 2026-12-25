@@ -101,8 +101,14 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         }
         products.push(p);
     }
-    for (source, link) in catalysts {
-        let [end, adapter] = link.ok_or("missing catalyst bond")?;
+    for (enzyme, (source, link)) in extra.iter().zip(catalysts) {
+        let [end, adapter] = link.ok_or_else(|| {
+            if extra.len() == 1 {
+                "missing fourth-type bond".to_string()
+            } else {
+                format!("missing catalyst bond for {}", enzyme.name)
+            }
+        })?;
         if source.is_none()
             || source == Some(end)
             || arm == Some(adapter)
