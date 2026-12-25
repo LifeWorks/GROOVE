@@ -407,6 +407,41 @@ fn contact_changes_preserve_the_participants_and_select_a_single_site() {
 }
 
 #[test]
+fn distant_planar_survivor_does_not_come_from_a_committed_conversion() {
+    let dir = points("state/reverse");
+    for name in ["A.mol", "B.mol"] {
+        dir.replace(name, "D = [10,10,10]", "isLipid = true\nD = [2,2,0]");
+        dir.replace(name, "Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+    }
+    let model = Model::load(dir.input()).unwrap();
+    let coords = dir.0.join("in.txt");
+    fs::write(
+        &coords,
+        concat!(
+            "ATOM      1 COM    A     1      -2.620   0.000 -50.000\n",
+            "ATOM      2 COM    B     2       2.620   0.000 -50.000\n"
+        ),
+    )
+    .unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 3, coords).unwrap();
+    let path = dir.0.join("first");
+    sim.run_to_with_cpp(1, &path).unwrap();
+    let positions = sim.particle_centers().map(|(_, p)| p).collect::<Vec<_>>();
+    assert!((positions[0][0] - positions[1][0]).abs() > 2.);
+    let file = path.join("restart.dat");
+    let text = fs::read_to_string(&file).unwrap();
+    let (head, tail) = text.split_once(" PC1 ").unwrap();
+    let (marker, rest) = tail.split_once('\n').unwrap();
+    assert_eq!(marker.split_whitespace().nth(2), Some("1"));
+    fs::write(&file, format!("{head}\n{rest}")).unwrap();
+    let mut saved = Simulation::import_cpp_with_rng(&model, &file, path.join("rng_state")).unwrap();
+    assert_eq!(saved.snapshot(), sim.snapshot());
+    saved.step().unwrap();
+    sim.step().unwrap();
+    assert_eq!(saved.snapshot(), sim.snapshot());
+}
+
+#[test]
 fn planar_and_mixed_changes_move_only_mobile_axes_and_retain_the_input_channel() {
     for planar in ["AB", "A", "B"] {
         let dir = points("state/reverse");

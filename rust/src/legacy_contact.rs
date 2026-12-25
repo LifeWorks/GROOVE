@@ -292,10 +292,9 @@ impl PairRules {
         &self,
         a: &Particle,
         b: &Particle,
-        distance: f64,
-        weight: f64,
-        survival: f64,
+        [distance, weight, survival]: [f64; 3],
         source: Option<usize>,
+        isolated: bool,
     ) -> Result<Option<Encounter>> {
         if let Some(channel) = source {
             let rule = self
@@ -312,6 +311,18 @@ impl PairRules {
         let mut found = None;
         for (i, r) in self.entries.iter().enumerate() {
             if Some(i) != current {
+                // With two isolated membrane points, a conversion at
+                // this encounter would have left both at the reaction
+                // radius. A more distant final pair rules it out, even
+                // when both survival values fit the planar tolerance.
+                if isolated
+                    && current.is_some()
+                    && matches!(r.kernel, crate::pair::Kernel::Surface(_))
+                    && crate::spatial::distance(a.center, b.center)
+                        > r.kernel.radius() * (1. + 1e-10)
+                {
+                    continue;
+                }
                 let Some(to) = r.state_product else {
                     continue;
                 };

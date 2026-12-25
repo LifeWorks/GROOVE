@@ -871,10 +871,9 @@ impl Points {
                 if let Some(event) = rules.contact_history(
                     a,
                     b,
-                    distance,
-                    weight,
-                    survival,
+                    [distance, weight, survival],
                     sources.map(|s| s[k]),
+                    self.particles.len() == 2,
                 )? {
                     // Stock files can retain pre-capture encounters for
                     // one step. A marked list describes live entries only.
