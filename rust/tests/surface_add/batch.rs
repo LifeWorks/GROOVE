@@ -136,3 +136,27 @@ fn every_batch_member_requires_its_own_attachment_and_compatible_template() {
     tmp.replace("D.mol", "-0.1000", "-0.2000");
     assert!(Model::load_with_add(tmp.input(), batch).is_err());
 }
+
+#[test]
+fn the_first_batch_never_repositions_the_existing_surface_carrier() {
+    for sphere in [false, true] {
+        let (tmp, files) = prepare(sphere);
+        let parent = start(&tmp);
+        let before = fs::read_to_string(&parent).unwrap();
+        let batch = [combine(&tmp, &files)];
+        for edits in [&files[..1], &files[..], &batch[..]] {
+            for serial in [false, true] {
+                let model = prefix(&tmp, edits, serial, true);
+                let sim = Simulation::restore(&model, &parent).unwrap();
+                let after = sim.snapshot();
+                assert!(after.starts_with("NERDSS-RS 41 "));
+                assert_eq!(
+                    before.lines().rev().take(2).collect::<Vec<_>>(),
+                    after.lines().rev().take(2).collect::<Vec<_>>(),
+                    "sphere={sphere} reuse={serial} files={}",
+                    edits.len()
+                );
+            }
+        }
+    }
+}
