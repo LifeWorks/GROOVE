@@ -1,0 +1,664 @@
+n050
+Testing 22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 1m 14s
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 0.05s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/source/rust)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 1m 16s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/cargo/release/build/nerdss-rs-rayon/808bfdcb8fcceeb3/out/nerdss_rs_rayon-808bfdcb8fcceeb3)
+
+running 2 tests
+test tests::invalid_pool_sizes_fail_without_starting_workers ... ok
+test tests::scoped_writes_finish_before_return ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/cargo/release/build/nerdss-rs-rayon/17778c51c8bf3f50/out/nerdss_rs_rayon-17778c51c8bf3f50)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests nerdss_rs_rayon
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.63s
+nerdss-rs-rayon: unsupported Rayon thread count
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/last
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/full1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/last1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/first1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/full2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/last2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/first2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/full4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/last4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/first4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 1600 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/1/serial
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/last
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/full1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/last1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/first1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/full2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/last2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/first2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/full4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/last4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/first4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/2/serial
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/last
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/full1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/last1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/first1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/full2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/last2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/first2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/full4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/last4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/first4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 3850 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/3/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/4/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/5/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 100 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/6/serial
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/last
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/full1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/last1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/first1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/full2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/last2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/first2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/full4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/last4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/first4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/7/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/8/serial
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/full
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/first
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/last
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/full1
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/last1
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/first1
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/full2
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/last2
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/first2
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/full4
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/last4
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/first4
+iteration 10, 36 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/9/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 999 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/10/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/11/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 1000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/12/serial
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/full
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/first
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/last
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/full1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/last1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/first1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/full2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/last2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/first2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/full4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/last4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/first4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/13/serial
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/full
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/first
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/last
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/full1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/last1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/first1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/full2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/last2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/first2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/full4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/last4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/first4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 1330 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/14/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/15/serial
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/full
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/first
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/last
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/full1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/last1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/first1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/full2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/last2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/first2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/full4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/last4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/first4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 200 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/16/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/17/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 3955 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/18/serial
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/last
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/full1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/last1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/first1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/full2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/last2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/first2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/full4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/last4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/first4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 117 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/19/serial
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/full
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/first
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/last
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/full1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/last1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/first1
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/full2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/last2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/first2
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/full4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/last4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 4, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/first4
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 10, 500 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/20/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/21/serial
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/full
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/last
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/full1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/last1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/first1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/full2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/last2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/first2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/full4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/last4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/first4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 300 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/22/serial
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/full
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/first
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/last
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/full1
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/last1
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/first1
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/full2
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/last2
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/first2
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/full4
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/last4
+iteration 4, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/first4
+iteration 10, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/23/serial
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/full
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/first
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/last
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/full1
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/last1
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/first1
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/full2
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/last2
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/first2
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/full4
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/last4
+iteration 4, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/first4
+iteration 60, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/24/serial
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/full
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/first
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/last
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/full1
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/last1
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/first1
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/full2
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/last2
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/first2
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/full4
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/last4
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/first4
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 200, 48 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/358288.bcm11/25/serial
+Verified 25 models with 1, 2 and 4 workers and cross-mode restarts
+exit=0
