@@ -591,3 +591,44 @@ fn catalyst_addition_needs_a_new_type_and_both_of_its_products() {
         assert!(Model::load_with_add(tmp.input(), &file).is_err());
     }
 }
+
+#[test]
+fn added_plane_labels_keep_the_requested_transition_schedule() {
+    let tmp = state_plane::prepare("switch");
+    tmp.replace(
+        "short.inp",
+        "start parameters",
+        "start parameters\ntransitionWrite = 2",
+    );
+    let parent = start(&tmp, 1);
+    let first = add_catalysts(&tmp, &[("alt", "otherP")]);
+    let second = add_catalysts(&tmp, &[("third", "thirdP")]);
+    tmp.replace(
+        "third.add",
+        "start molecules",
+        "start parameters\ntransitionWrite = 3\nend parameters\nstart molecules",
+    );
+    for (edits, expected) in [
+        (vec![&first], vec![1, 2, 4, 6, 7]),
+        (vec![&first, &second], vec![1, 3, 6, 7]),
+    ] {
+        let model = Model::load_with_additions(tmp.input(), &edits)
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let dir = tmp.0.join(format!("stage-{}", edits.len()));
+        resume(&model, &parent, &dir, 7);
+        let file = "transition_matrix_time.dat";
+        let text = fs::read_to_string(dir.join(file)).unwrap();
+        assert_eq!(
+            text,
+            fs::read_to_string(dir.with_extension("serial").join(file)).unwrap()
+        );
+        let steps: Vec<_> = text
+            .lines()
+            .filter_map(|l| l.strip_prefix("time: "))
+            .map(|s| (s.parse::<f64>().unwrap() * 1e7).round() as u64)
+            .collect();
+        assert_eq!(steps, expected);
+    }
+}

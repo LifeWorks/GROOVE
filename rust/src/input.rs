@@ -1063,11 +1063,9 @@ impl Model {
         bytes.extend_from_slice(raw.as_bytes());
         let n = self.n;
         let templates = self.templates.clone();
-        let transition_write = self.transition_write;
         let mut model = Self::extended(self, n, templates, rules, assembly, checksum(&bytes));
         model.implicit = implicit;
         model.compartment = compartment;
-        model.transition_write = transition_write;
         if extra.parameters.is_empty() {
             Ok(model)
         } else {
@@ -1535,9 +1533,7 @@ impl Model {
             Self::check_sphere_assembly(&assembly, &templates, base.size[0])?;
         }
         let n = base.n;
-        let transition_write = base.transition_write;
-        let mut model = Self::extended(base, n, templates, rules, Some(assembly), checksum(&bytes));
-        model.transition_write = transition_write;
+        let model = Self::extended(base, n, templates, rules, Some(assembly), checksum(&bytes));
         if extra.parameters.is_empty() {
             Ok(model)
         } else {
@@ -1640,7 +1636,7 @@ impl Model {
             checkpoint: base.checkpoint,
             rng_write: base.rng_write,
             bond_log: base.bond_log,
-            transition_write: None,
+            transition_write: base.transition_write,
             templates,
             rules,
             implicit: None,

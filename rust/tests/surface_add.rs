@@ -1377,3 +1377,38 @@ fn zero_capture_can_hold_then_release_then_reopen_four_sites() {
         prior = part;
     }
 }
+
+#[test]
+fn added_rods_keep_parent_transition_period_until_overridden() {
+    for sphere in [false, true] {
+        let (tmp, additions) = prepare(sphere);
+        tmp.replace(
+            "short.inp",
+            "start parameters",
+            "start parameters\ntransitionWrite = 3",
+        );
+        let parent = start(&tmp);
+        tmp.replace(
+            "C.inp",
+            "start parameters",
+            "start parameters\ntransitionWrite = 4",
+        );
+        for (n, expected) in [
+            (1, vec![10, 12, 15, 17]),
+            (2, vec![10, 12, 16, 17]),
+            (3, vec![10, 12, 16, 17]),
+        ] {
+            let model = prefix(&tmp, &additions[..n], false, false);
+            let mut sim = Simulation::restore(&model, &parent).unwrap();
+            let out = tmp.0.join(format!("prefix-{n}"));
+            sim.run_to(17, &out).unwrap();
+            let text = fs::read_to_string(out.join("transition_matrix_time.dat")).unwrap();
+            let steps: Vec<_> = text
+                .lines()
+                .filter_map(|l| l.strip_prefix("time: "))
+                .map(|s| (s.parse::<f64>().unwrap() * 1e7).round() as u64)
+                .collect();
+            assert_eq!(steps, expected);
+        }
+    }
+}
