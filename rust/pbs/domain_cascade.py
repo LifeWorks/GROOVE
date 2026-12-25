@@ -43,6 +43,18 @@ def setup(version, gap, first, label):
     lines = path.read_text().splitlines()
     lines[-1] = lines[-1][:30] + "".join(f"{p+d:8.3f}" for p, d in zip(start, shift))
     path.write_text("\n".join(lines)+"\n")
+    if os.environ.get("CASCADE_CALIBRATED", "0") == "1":
+        assert measured
+        # A far-away probe can use a different translation and rotation.
+        # Repeat just the first step in the intended neighborhood.
+        dest, _ = run(folder, 0, 1, "local", "1x1x1", 1)
+        rows = table(dest/"particles-0.tsv")
+        plane = position(rows[5], 0)
+        tip = position(rows[-1], 1)
+        plane[2] += float(gap)
+        center = [float(rows[4][k])+p-q for k, p, q in zip("xyz", plane, tip)]
+        lines[-1] = lines[-1][:30] + "".join(f"{x:8.3f}" for x in center)
+        path.write_text("\n".join(lines)+"\n")
     return params
 
 
