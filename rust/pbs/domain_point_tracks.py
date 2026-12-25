@@ -52,12 +52,20 @@ def trial(mode,seed,writer):
         apply += ["--independent-fibers"]
     release = apply+["-a","release.inp"]
     on = release+["-a","on.inp"]
-    source = parent
+    source = other = parent
+    if mode in near:
+        invoke(folder,"no-export",["-r",parent/"restart.rsdat",*apply,"--export-cpp"],0,
+               expected_error="C++ restart cannot distinguish nearby independent fibers")
+    export = [] if mode in near else ["--export-cpp"]
     for tag,edits,end in (("now",apply,0),("held",apply,3),("off",release,6),("end",on,10)):
-        a = invoke(folder,tag,["-r",source/"restart.rsdat",*edits,"--export-cpp"],end)
-        b = invoke(folder,tag+"-serial",["--import-cpp",source/"restart.dat","--cpp-rng",source/"rng_state",
-                                          *edits,"--export-cpp"],end)
-        for name in ("restart.rsdat","rng_state","final_coords.xyz","copy_numbers_time.dat"):
+        a = invoke(folder,tag,["-r",source/"restart.rsdat",*edits,*export],end)
+        # The mixed parent is representable until the first axial edit.
+        if export or source == parent:
+            origin = ["--import-cpp",source/"restart.dat","--cpp-rng",source/"rng_state"]
+        else:
+            origin = ["-r",other/"restart.rsdat"]
+        other = b = invoke(folder,tag+"-serial",origin+edits+export,end)
+        for name in ("restart.rsdat","final_coords.xyz","copy_numbers_time.dat"):
             assert (a/name).read_bytes() == (b/name).read_bytes(), (folder,tag,name)
         source = a
     serial_id = digest((source/"restart.rsdat").read_text().splitlines())
@@ -104,7 +112,7 @@ def trial(mode,seed,writer):
         if control:
             assert (poses,counts,totals[1:3]) == reference[control], (folder,tag)
         reference[tag] = poses,counts,totals[1:3]
-        writer.writerow([mode,seed,tag,n,threads,start,end,len(initial),3 if mode in near else 0,
+        writer.writerow([mode,seed,tag,n,threads,start,end,len(initial),4 if mode in near else 0,
                          *totals,"".join(map(str,trace.values())),digest(poses),digest(counts),serial_id])
     print(mode,seed,"ok",flush=True)
 
