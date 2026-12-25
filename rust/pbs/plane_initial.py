@@ -9,6 +9,7 @@ from plane_cascade import setup_cascade
 
 orders = ("U", "P", "Q", "UPQ", "PQU", "QUP", "PUU", "PPU")
 population = "UPQ"
+joined = ("UQP", "QUP", "PQU", "UUQ", "QQU")
 
 
 def labels(folder, n, declaration):
@@ -19,8 +20,16 @@ def labels(folder, n, declaration):
     return "".join(declaration[int(r[-1])] for r in points)
 
 
-def setup(folder, order, label, seed, declaration=population):
+def setup(folder, order, label, seed, declaration=population, join=None):
     setup_cascade(folder, "syn", label, "123")
+    if join:
+        old = "alt(pi) + pip2(head~P) -> alt(pi) + pip2(head~Q)"
+        new = "alt(pi) + pip2(head~Q) -> alt(pi) + pip2(head~P)"
+        for name in ("model.inp", "middle", "active"):
+            path = folder/name
+            text = path.read_text()
+            assert text.count(old) == 1
+            path.write_text(text.replace(old, new))
     if declaration != population:
         template = folder/"pip2.mol"
         text = template.read_text()
@@ -49,27 +58,34 @@ def setup(folder, order, label, seed, declaration=population):
     xyz = [list(map(float, line.split()[1:])) for line in
            (folder/"rotations/trajectory.xyz").read_text().splitlines()[2:]]
     assert len(xyz) == 2*n+17
-    side = int(order[0] != "U")
-    k, i = n+2+side, 2*n+11+3*side
-    assert points[k] == xyz[i]
-    shift = [a-b for a, b in zip(xyz[1], xyz[i+2])]
-    shift[2] += 1.005
-    bottom = min(p[2] for p in xyz[i:i+3])+shift[2]
-    lift = max(0., ceil((-246.999-bottom)*1000)/1000)
-    shift[2] += lift
-    points[k] = [x+d for x, d in zip(points[k], shift)]
+    targets = [(0, int(order[0] != "U"))]
+    if join == "both":
+        targets = [(order.index("U"), 0), (order.index("Q"), 1)]
+    lifts = []
+    for point, side in targets:
+        k, i = n+2+side, 2*n+11+3*side
+        assert points[k] == xyz[i]
+        shift = [a-b for a, b in zip(xyz[2*point+1], xyz[i+2])]
+        shift[2] += 1.005
+        bottom = min(p[2] for p in xyz[i:i+3])+shift[2]
+        lift = max(0., ceil((-246.999-bottom)*1000)/1000)
+        shift[2] += lift
+        points[k] = [x+d for x, d in zip(points[k], shift)]
+        lifts.append(lift)
     write()
-    return lift
+    return max(lifts)
 
 
-def measure(order, label, seed, history, declaration=None):
+def measure(order, label, seed, history, declaration=None, join=None):
     key = [order, label, seed, stop]
+    if join:
+        key.insert(0, join)
     if declaration:
         key.insert(0, declaration)
     else:
         declaration = population
     folder = root/"-".join(key)
-    lift = setup(folder, order, label, seed, declaration)
+    lift = setup(folder, order, label, seed, declaration, join)
     result = run(44, folder.name, seed, (folder, lift))
     countfile = "copy_numbers_time.dat"
     parent = rows(folder/"parent", countfile)
@@ -83,7 +99,7 @@ def measure(order, label, seed, history, declaration=None):
     for t, row in enumerate(counts[1:], 1):
         u, p, q = (int(row[1+declaration.index(s)]) for s in population)
         assert u+p+q == len(order)
-        visits = [order.count("U")-u, q-order.count("Q")]
+        visits = [order.count("U")-u, order.count("Q")-q if join else q-order.count("Q")]
         assert all(a <= b for a, b in zip(last, visits))
         values = dict(zip(observed[0], observed[t]))
         syn = int(values["pip2P"])
@@ -110,17 +126,21 @@ if __name__ == "__main__":
         writer = csv.writer(file, delimiter="\t", lineterminator="\n")
         history = csv.writer(output, delimiter="\t", lineterminator="\n")
         permute = os.environ.get("PLANE_ORDER", "0") == "1"
-        prefix = ["declaration"] if permute else []
+        converge = os.environ.get("PLANE_JOIN", "0") == "1"
+        assert not (permute and converge)
+        prefix = ["declaration"] if permute else ["alignment"] if converge else []
         writer.writerow(prefix + ("order label seed edit one four final first second initial copies obs generator "
                          "native serial incoming back1 back4 counts observables xyz last rng centers lift").split())
         history.writerow(prefix + "order label seed edit step U P Q first second pip2P otherP".split())
         declarations = ["".join(p) for p in permutations(population)] if permute else [None]
         starts = ("UPQ", "PQU", "QUP") if permute else orders
-        for order, label, seed, declaration in product(starts, ("distinct", "shared", "silent"),
-                                                      ("1", "17", "123"), declarations):
+        starts = joined if converge else starts
+        alignments = ("first", "both") if converge else (None,)
+        for order, label, seed, declaration, join in product(starts, ("distinct", "shared", "silent"),
+                                                            ("1", "17", "123"), declarations, alignments):
             case = order, label, seed
-            print(*case, stop, *([declaration] if permute else []))
-            result = measure(*case, history, declaration)
+            print(*case, stop, *([declaration or join] if prefix else []))
+            result = measure(*case, history, declaration, join)
             writer.writerow(result)
             print(*result[4+len(prefix):18+len(prefix)])
             file.flush()

@@ -175,7 +175,8 @@ case "${SUITE:-sites}" in
         inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade,plane_initial}.py
             rust/reports/9om/protocol.md rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
-        if [[ ${PLANE_ORDER:-0} == 1 ]]; then inputs+=(rust/reports/9oq/protocol.md); fi;;
+        if [[ ${PLANE_ORDER:-0} == 1 ]]; then inputs+=(rust/reports/9oq/protocol.md); fi
+        if [[ ${PLANE_JOIN:-0} == 1 ]]; then inputs+=(rust/reports/9pe/protocol.md); fi;;
     plane_cascade)
         driver=plane_cascade
         inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade}.py
