@@ -8943,6 +8943,70 @@ mod bulk_population {
         tmp
     }
 
+    fn spherical_source_join(target: &str, cut: u64, links: &[(u64, u64)], counters: &str) {
+        let (pattern, sites) = match target {
+            "A" => ("A(x,a2,a1)", "x 0.15 0.1 0.05"),
+            "B" => ("B(y,x,b2,b1)", "x 0.15 0.1 0.05\ny -0.1 0.2 -0.2"),
+            _ => unreachable!(),
+        };
+        let tmp = mixed_body_input(
+            &format!("0 -> {pattern}\n    rate = 211.4313425332386\n    observeLabel = added"),
+            true,
+            None,
+        );
+        tmp.replace("short.inp", "sphereR = 160", "sphereR = 25");
+        tmp.replace(
+            &format!("{target}.mol"),
+            "# bonds",
+            &format!("{sites}\n\n# bonds"),
+        );
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 17, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let out = tmp.0.join("before");
+        sim.run_to(cut, &out).unwrap();
+        let mut restored = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        exchange(&mut sim, &model, &tmp.0.join("export"));
+        let step = tmp.0.join("join");
+        sim.run_to(cut + 1, &step).unwrap();
+        restored.step().unwrap();
+        assert_eq!(sim.snapshot(), restored.snapshot());
+        let mut actual = sim
+            .links()
+            .map(|(x, y)| {
+                let (a, b) = (x.particle.0, y.particle.0);
+                (a.min(b), a.max(b))
+            })
+            .collect::<Vec<_>>();
+        actual.sort_unstable();
+        assert_eq!(actual, links);
+        let pairs = fs::read_to_string(step.join("bound_pair_time.dat")).unwrap();
+        let last = pairs
+            .lines()
+            .last()
+            .unwrap()
+            .split_whitespace()
+            .skip(1)
+            .collect::<Vec<_>>();
+        assert_eq!(last.join(" "), counters);
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 0);
+    }
+
+    #[test]
+    fn growing_sphere_tests_external_sites_before_committing_a_pair() {
+        spherical_source_join("A", 4, &[(0, 2), (1, 8)], "1 1 0 0 1 0 0 0 0 4");
+    }
+
+    #[test]
+    fn growing_sphere_reflects_both_soluble_partners_together() {
+        spherical_source_join("B", 6, &[(0, 14)], "1 0 0 0 0 0 0 0 0 1");
+    }
+
     #[test]
     fn mixed_body_edits_leave_other_templates_intact_after_restart() {
         for sphere in [false, true] {
