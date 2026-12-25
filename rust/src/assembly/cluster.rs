@@ -54,7 +54,7 @@ impl Sweep<'_> {
             }
             let members = &self.groups[group];
             for &i in members {
-                sim.particles[i] = self.start[&i].clone();
+                sim.particles[i].restore_pose(&self.start[&i]);
             }
             let proposed = sim.propose_sites(members, Some((dt, self.shift)))?;
             for (&i, pose) in members.iter().zip(proposed) {
@@ -274,7 +274,7 @@ impl Simulation<'_> {
                 for k in redraw {
                     let indices = self.members(k);
                     for &j in &indices {
-                        self.particles[j] = before.particles[j].clone();
+                        self.particles[j].restore_pose(&before.particles[j]);
                     }
                     let body = crate::rigid::component(self.model, &self.particles, &indices)?;
                     // Retry code draws all six axes, even for a planar point.

@@ -199,6 +199,13 @@ impl Model {
 }
 
 impl Particle {
+    // A motion retry starts at the old pose, after any free site changes
+    // and their observable increments have already been accepted.
+    pub(crate) fn restore_pose(&mut self, start: &Self) {
+        self.center = start.center;
+        self.offsets.clone_from(&start.offsets);
+    }
+
     pub(crate) fn place(id: ParticleId, kind: usize, model: &Model, rng: &mut Rng) -> Result<Self> {
         for _ in 0..1024 {
             let p = Self::create(id, kind, model, rng)?;

@@ -1696,7 +1696,7 @@ impl Simulation<'_> {
                     }
                     let indices = self.members(i);
                     for &k in &indices {
-                        self.particles[k] = before.particles[k].clone();
+                        self.particles[k].restore_pose(&before.particles[k]);
                         moved[k] = true;
                     }
                     let moved_group = self.propose_sites(&indices, retry)?;
