@@ -839,12 +839,52 @@ mod plane {
         compare_surface("population", [850, 3000], 123, true)
     }
     #[test]
-    fn mixed_input_guards() {
+    fn a_membrane_spectator_does_not_reclassify_a_bulk_homodimer() {
+        let t = Temp::case("bimolecular_reversible/rev_3Dto2D");
         for (old, new) in [
+            ("A : 850", "A : 2"),
+            ("M : 3000", "M : 1"),
             (
                 "A(a) + M(r) <-> A(a!1).M(r!1)",
                 "A(a) + A(a) <-> A(a!1).A(a!1)",
             ),
+        ] {
+            t.replace("short.inp", old, new);
+        }
+        let model = Model::load(t.input()).unwrap();
+        let positions = t.0.join("coords.txt");
+        fs::write(
+            &positions,
+            concat!(
+                "ATOM      1 COM    A     1      -1.000   0.000   0.000\n",
+                "ATOM      2 COM    A     2       1.000   0.000   0.000\n",
+                "ATOM      3 COM    M     3       0.000   0.000-500.000\n"
+            ),
+        )
+        .unwrap();
+        let mut sim = (1..=128)
+            .find_map(|seed| {
+                let mut s = Simulation::with_coordinates(&model, seed, &positions).unwrap();
+                s.step().unwrap();
+                (s.association_count() == 1).then_some(s)
+            })
+            .expect("soluble pair can bind");
+        assert_eq!(sim.point_association_counts(), Some([1, 0, 0]));
+        let out = t.0.join("bound");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        assert!(sim.snapshot().starts_with("NERDSS-RS 4 "));
+        let mut other =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(other.snapshot(), sim.snapshot());
+        other.step().unwrap();
+        sim.step().unwrap();
+        assert_eq!(other.snapshot(), sim.snapshot());
+    }
+
+    #[test]
+    fn mixed_input_guards() {
+        for (old, new) in [
             (
                 "onRate3Dka",
                 "length3Dto2D = 4
