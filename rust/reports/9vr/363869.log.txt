@@ -1,0 +1,26 @@
+Testing 2cd6812b8fd1dea53a44422ab52699c94189c8b6
+Driver 7d9bda97584d6b631c8e3f9219e14c916f66f2e3
+gpu015
+Python 3.9.25
+PLANE=1
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363869.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.11s
+1-0-0 0 differing frames
+1-0-1 0 differing frames
+1-1-0 2 differing frames
+1-1-1 2 differing frames
+7-0-0 0 differing frames
+7-0-1 0 differing frames
+7-1-0 0 differing frames
+7-1-1 0 differing frames
+19-0-0 0 differing frames
+19-0-1 0 differing frames
+19-1-0 0 differing frames
+19-1-1 0 differing frames
+123-0-0 5 differing frames
+123-0-1 5 differing frames
+123-1-0 5 differing frames
+123-1-1 5 differing frames
+24 total differing frames
+exit=1
