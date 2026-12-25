@@ -6901,3 +6901,51 @@ The imported generator column begins one step after the cut.
 Use `parent` for a comparison against the incoming C++ trajectory.
 Use `import` for comparison against uninterrupted Rust. Do not treat a
 rejected incoming frame as an executed continuation.
+
+## Original planar returns
+
+[9jq](reports/9jq/README.md) completes the 16 original continuations from
+the [9jo parents](reports/9jo/README.md). From the repository root,
+check the cumulative tables and recreate the terminal output on PBS.
+
+```bash
+python3 -B rust/reports/9jq/summary.py | diff -u rust/reports/9jq/summary.tsv -
+qsub -q "$QUEUE" -v REVISION=962b41f898eb0774cdd102ebe5849870feb9a1d0,ROW_ARCHIVE=terminal,COMPLETE=1 rust/pbs/plane_finished.pbs
+```
+
+This uses only Git and checks the generator records, counts, coordinates,
+actual request pairs, reference values and stored integral results. The
+archived original pre-edit input and generator come from 9jo. To read
+the original compute output again, set `ROW_JOBS=336508` in place of
+`ROW_ARCHIVE=terminal` and keep `COMPLETE=1`. To repeat the full
+calculation with the original inputs including the #302 logging behavior,
+retain the 316507 reference tree and submit the pinned driver once.
+
+```bash
+git show f50b965dbc8fa4f29cc0ddb41ce255515dc64ab7:rust/pbs/plane_demand.pbs > target/pbs/plane-336508.pbs
+qsub -q "$QUEUE" -v REVISION=f50b965dbc8fa4f29cc0ddb41ce255515dc64ab7 target/pbs/plane-336508.pbs
+```
+
+The original job finished. A routine replay needs no new integration.
+To verify a fresh producer instead, use its numeric job ID in `ROW_JOBS`.
+Preserve timestamps and the winning worker of each shared evaluation as
+run-specific evidence. Compare the physical values and identifiers.
+
+## Two-site mobility after births
+
+The [9ku review](reports/9ku/README.md) uses both sides of #309 and
+the two serial controls. To repeat the verification without the
+original run directories, choose each queue independently and run
+
+```bash
+REV=31fb2db364aa7269820c793bd48a341e82541792
+qsub -q "$QUEUE" -v REVISION="$REV",RECHECK=1 rust/pbs/turnover_channels.pbs
+qsub -q "$QUEUE" -v REVISION="$REV",BODY_TESTS=1 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION="$REV",ADD_POPULATION=1 rust/pbs/rigid_regions.pbs
+```
+
+The first job compares the two archives with the committed contact,
+step and serial tables. The other two jobs check the public simulation
+and addition paths. For fresh simulations see the [before and after
+commands](reports/9ku/queue.tsv) and [serial controls](reports/9ku/control/queue.tsv).
+The latter require the 344512 and 344524 inputs and C++ 316507 and 311745.

@@ -68,12 +68,12 @@ Even a successful diagnostic can retain differences from the stock program.
 335805 added the last 32, and 336381 and 336382 verified the full
 chain after #300. The [9jo comparison](reports/9jo/README.md)
 reproduced all 16 matched controls and verified all 16 original
-parents and imports. Continue the [16 returns](reports/9jq/protocol.md)
-with actual C++ interpolation requests. Check the progress output
-separately after #302. [The first 54 rows](reports/9jq/first/README.md)
-match both independent grids. Keep #304 and #305 and the original
-16 timeouts in the record. Inspect later published rows and archive
-every completed continuation.
+parents and imports. [All 16 original returns](reports/9jq/README.md)
+now agree on time and species counts, final coordinates and the 112
+subsequent generator states. Retain the [first 54 rows](reports/9jq/first/README.md)
+and later snapshots including #302, #304, #305 and #317. Keep the
+original 16 timeouts. The dynamic reference used C++ quadrature
+only for requested indices missing from the initial 708 entries.
 Keep the original C++ trajectories and the per-radius calculation as
 separate acceptance items. [9ht](reports/9ht/README.md) covers two competing
 rigid partners coupled to one state change (#249).
@@ -213,20 +213,26 @@ compartment joins, the ordinary sphere and all nine internal cuts.
 Retain the original 26 import errors at step 1. Check the pre-transfer
 contact survival before expiring it. Preserve three last-place fresh
 XYZ differences and 16 on import, plus the earlier #87 and #167 verdicts.
-Continue all 16 original returns for #222. The
-[fifth snapshot](reports/9jq/fifth/README.md) covers 241 new indices
-including [all 217 from the fourth](reports/9jq/fourth/README.md).
-Archive completed returns and generator streams independently of the grid.
-The [first three completed returns](reports/9jq/early/README.md)
-cover 302 calls and 259 distinct new rows in the concurrent snapshot.
+[336508](reports/9jq/README.md) completed the original returns for #222.
+The [fifth snapshot](reports/9jq/fifth/README.md) contains the preceding
+217 rows unchanged. The [three](reports/9jq/early/README.md) and
+[ten](reports/9jq/middle/README.md) completed cases are subsets of the
+terminal 16. Pin the terminal Git replay (`COMPLETE=1`) in the next
+round. 344940 and 344986 verified all 286 new indices and 1,724 calls.
 The [fifth common version](reports/9kq/protocol.md) freezes 385 tests
 and 551 tables at `0e94f674`. Retain the failure of 344144 for #319.
-Verify the corrected generator independently with the original 9ka
-cuts and the multi-source 9kd and 9kg archives. Include the fix in the
+[9ks](reports/9ks/README.md) verified the corrected generator in
+1,188 continuations with 9ka, 9kd and 9kg. Include the fix in the
 next common version. [9kr](reports/9kr/README.md) adds two soluble
 partners and two sites on each track. Keep the 163/192 comparison
 and two rejected imports. Replay immediately before all 29 initial
 differences to separate incoming state differences from a new branch.
+[9ku](reports/9ku/README.md) resolves the additional two-site histories
+at #320 against adjacent revisions, independent calculations and both
+serial references. Keep 344262 and its original 47 differences. For the
+next round use 9ku/after for the 9jn_two component table and preserve
+the original interval summaries. Retain #214 and #321. The tests at
+`31fb2db3` include 807 serial, 697 functional and 27 turnover checks.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

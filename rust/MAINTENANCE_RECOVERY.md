@@ -342,6 +342,17 @@ tail target/pbs/336508.bcm11/job.log
 `qsub -q "$QUEUE" -v REVISION=e604c9df924c50ded6e83f857996784c52a4abd5,ROW_JOBS=336508 rust/pbs/plane_finished.pbs`
 抓取后续完成的返回，避免把中间快照当作 16 例的终态。
 
+2026-12-25 00:14 CST，336508 已结束。无需续算或重复抓取。用
+`python3 -B rust/reports/9jq/summary.py | diff -u rust/reports/9jq/summary.tsv -`
+核对[八份快照和终态](reports/9jq/README.md)。344986 已从
+`962b41f898eb0774cdd102ebe5849870feb9a1d0` 按[终态命令](TESTING.md#original-planar-returns)
+复验 16 例。用 `python3 -B rust/reports/9ks/check.py` 复核 #319 三项修正。
+第五轮第二次审阅 345067 已查 141 项及 257 张表，保留 344144、344262。
+#320 见 [9ku](reports/9ku/README.md) 的 344512 与 344524 相邻提交对照。
+保留 344709 的 #214 和 344831 的 #321，`31fb2db364aa7269820c793bd48a341e82541792`
+已通过 345130、345138、345149、345159、345169。新一轮 9jn_two 用
+`9ku/after/turnover_components.tsv`，保留 9jn 原表、第五轮差异与修正来源。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

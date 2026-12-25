@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+344986	replay	zeke	rust/pbs/plane_finished.pbs	REVISION=962b41f898eb0774cdd102ebe5849870feb9a1d0,ROW_ARCHIVE=terminal,COMPLETE=1

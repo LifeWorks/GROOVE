@@ -1,0 +1,11 @@
+Testing 31fb2db364aa7269820c793bd48a341e82541792
+n100
+Python 3.9.25
+Verified six post-join channels and 18 free controls across three Rust versions
+Isolated changes {'birth_box': 19, 'birth_sphere': 28}
+  415 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345138.bcm11/contacts.tsv
+   63 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345138.bcm11/steps.tsv
+  478 total
+48a2159619258aba8de32e047890cbbc9362ac080cfa527defedbf7667a4fe64  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345138.bcm11/contacts.tsv
+5c3eded328dff1e4a277599b0138be68ff11f5885fd6a984eca8186774a85ebc  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345138.bcm11/steps.tsv
+exit=0

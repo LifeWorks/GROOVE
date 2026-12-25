@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+345130	body	F	zeke	0	00:12:00	00:00:24	4	Fri Dec 25 00:10:20 2026	Fri Dec 25 00:10:49 2026
+345138	archive	F	maggard	0	00:10:00	00:00:01	1	Fri Dec 25 00:10:27 2026	Fri Dec 25 00:10:30 2026
+345149	parent	F	zeke	0	00:12:00	00:00:19	4	Fri Dec 25 00:10:35 2026	Fri Dec 25 00:10:59 2026
+345159	serial	F	craven	0	00:25:00	00:01:59	4	Fri Dec 25 00:10:44 2026	Fri Dec 25 00:12:49 2026
+345169	functional	F	maggard	0	00:25:00	00:02:34	4	Fri Dec 25 00:10:53 2026	Fri Dec 25 00:13:30 2026

@@ -244,6 +244,12 @@ Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each templa
 
 The solver rounds the sum of in-plane diffusivities to the serial table resolution for encounters. It rounds bound surface mobility to the same resolution. The radial cutoff is `sigma + 7 sqrt(D dt)`. The supported interval for `sigma / sqrt(D dt)` is 0.1 through 10,000. The native algorithm computes the sink flux and density in Rust. Numerical differences from C++ can affect individual decisions near a probability threshold. See [TESTING.md](TESTING.md) for the separate mass balance and direct integration comparisons.
 
+The [original planar returns](reports/9jq/README.md) agree on all 16
+count sequences, final coordinate files and 112 subsequent generator
+states. The C++ reference used cached values and computed 286 additional
+values on demand. The timeouts of the original full-table calculation
+are still recorded in [#222](https://github.com/LifeWorks/GROOVE/issues/222).
+
 Repeated encounters can give a finite selection threshold above one.
 For a live explicit planar point pair, Rust consumes the ordinary random
 draw and selects the contact with certainty, as in the serial scan.

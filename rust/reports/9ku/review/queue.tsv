@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+345130	body	zeke	rust/pbs/rigid_regions.pbs	REVISION=31fb2db364aa7269820c793bd48a341e82541792,BODY_TESTS=1
+345138	archive	maggard	rust/pbs/turnover_channels.pbs	REVISION=31fb2db364aa7269820c793bd48a341e82541792,RECHECK=1
+345149	parent	zeke	rust/pbs/rigid_regions.pbs	REVISION=31fb2db364aa7269820c793bd48a341e82541792,ADD_POPULATION=1
+345159	serial	craven	rust/pbs/serial_ci.pbs	REVISION=31fb2db364aa7269820c793bd48a341e82541792
+345169	functional	maggard	rust/pbs/functional.pbs	REVISION=31fb2db364aa7269820c793bd48a341e82541792
