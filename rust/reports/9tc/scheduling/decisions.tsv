@@ -1,0 +1,16 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+357207	reverse	zeke	1	zeke	1	184	192	0	3	resource-match
+357207	reverse	zeke	1	maggard	4	730	768	0	9	resource-match
+357207	reverse	zeke	1	capybara	4	484	512	0	6	resource-match
+357207	reverse	zeke	1	craven	3	300	384	0	6	resource-match
+357207	reverse	zeke	1	kevlishvili	0	0	96	6	12	insufficient
+357210	before	maggard	1	maggard	4	738	768	0	7	resource-match
+357210	before	maggard	1	zeke	1	182	192	0	5	resource-match
+357210	before	maggard	1	capybara	4	484	512	0	5	resource-match
+357210	before	maggard	1	craven	3	296	384	0	6	resource-match
+357210	before	maggard	1	kevlishvili	0	0	96	6	12	insufficient
+357212	after	maggard	1	maggard	4	734	768	0	8	resource-match
+357212	after	maggard	1	capybara	4	488	512	0	5	resource-match
+357212	after	maggard	1	zeke	1	182	192	0	5	resource-match
+357212	after	maggard	1	craven	3	296	384	0	7	resource-match
+357212	after	maggard	1	kevlishvili	0	0	96	6	12	insufficient

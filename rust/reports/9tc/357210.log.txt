@@ -1,0 +1,14 @@
+Testing 3eb95af9b825f15c6af4674770e32c93abd972ea
+Driver c4532cd6f7bb207a58e41fa6007370681f71bf58
+n098
+Python 3.9.25
+Protocol 9tc
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357210.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.73s
+box-sheetbefore-1 10
+box-sheetbefore-2 10
+box-sheetbefore-3 10
+box-sheetbefore-4 10
+40 of 40
+exit=0
