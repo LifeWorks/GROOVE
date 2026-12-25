@@ -113,7 +113,7 @@ def verify_outputs(base, files, row, histories, remote):
             assert len(histories)*int(row["ranks"])==int(row["shards"])
 
 
-def compare(test, index, dirs, rows, frames, removed, verify=verify_outputs):
+def compare(test, index, dirs, rows, frames, removed, verify=verify_outputs, observe=None):
     assert all(rows[0][k]==rows[1][k] for k in list(rows[0])[:3])
     bases = [subdir(folder,r) for folder,r in zip(dirs,rows)]
     def times(path):
@@ -127,6 +127,8 @@ def compare(test, index, dirs, rows, frames, removed, verify=verify_outputs):
             checkpoint(base,t,r,f) for base,r,f in zip(bases,rows,files))
         assert current==state
         header,_,owner,bonds,_ = state
+        if observe is not None:
+            observe(header,owner,before,after)
         missing = {k:v for k,v in before.items() if bonds[k[1]] is not None}
         assert {k:v for k,v in before.items() if k not in missing}==after
         for (a,b),(d,w,s,source) in sorted(missing.items()):
