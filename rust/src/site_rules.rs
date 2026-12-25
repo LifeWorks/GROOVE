@@ -356,7 +356,7 @@ impl Product {
             parse_geometry(&mut fields)?
         };
         let planar_first = local && templates[0].planar && kinds == [0, 1];
-        let conversion_first = plane_state_rule && matches!(kinds, [0, 3..]);
+        let conversion_first = plane_state_rule && kinds[0] == 0 && kinds[1] >= 3;
         let surface =
             conversion_first || templates[kinds[1]].planar || templates[kinds[1]].implicit;
         if planar_first {
