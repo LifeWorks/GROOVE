@@ -1159,6 +1159,41 @@ fn contact_directions_and_signed_history_resume_on_different_owners() {
 }
 
 #[test]
+fn free_recovery_and_contact_on_the_same_site_commit_or_cancel_together() {
+    for blocked in [false, true] {
+        let dir = spatial_contact('H', "A(x~H) -> A(x~L)\nrate=1e11\nobserveLabel=net\nB(x) + A(x~L) -> B(x) + A(x~H)\nonRate3Dka=988.19\nsigma=1\nobserveLabel=net");
+        if blocked {
+            // The initial H site fits. The contact at radius 1 would
+            // restore H inside the exclusion distance of its partner.
+            dir.replace("start.txt", "0.500", "0.505");
+            dir.replace("short.inp","end reactions","A(x~H) + B(x) <-> A(x~H!1).B(x!1)\nonRate3Dka=1e5\noffRatekb=0\nsigma=1.005\nend reactions");
+        }
+        run_states(&dir, 4, "four", None);
+        run_states(&dir, 1, "one", None);
+        run_states(&dir, 2, "last", Some("four/restart-1/manifest"));
+        // A free label contributes the initial A count. Both actions
+        // return the same state whether committed or rejected.
+        let total = if blocked { 1 } else { 3 };
+        let obs = state_table(&dir, "four", 4, "observables");
+        assert!(
+            obs.starts_with(&format!("Time (s),net\n0,0\n1e-07,{total}\n")),
+            "{blocked} {obs}"
+        );
+        let counts = state_table(&dir, "four", 4, "copy_numbers");
+        assert!(
+            counts.lines().nth(2).unwrap().starts_with("1e-07,0,1,1"),
+            "{counts}"
+        );
+        for name in ["domains", "observables", "copy_numbers"] {
+            let full = state_table(&dir, "four", 4, name);
+            assert_eq!(full, state_table(&dir, "one", 1, name));
+            let last = state_table(&dir, "last", 2, name);
+            assert!(full.ends_with(last.split_once('\n').unwrap().1));
+        }
+    }
+}
+
+#[test]
 fn contact_conflict_restores_both_positions_and_discards_the_label() {
     let dir=spatial_contact('L',"A(x~L) + B(x) -> A(x~H) + B(x)\nonRate3Dka=1e6\nsigma=1\nobserveLabel=net\nA(x~H) + B(x) <-> A(x~H!1).B(x!1)\nonRate3Dka=1e5\noffRatekb=0\nsigma=2");
     dir.replace("start.txt", "0.500", "0.505");

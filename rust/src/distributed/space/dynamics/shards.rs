@@ -466,7 +466,11 @@ impl<'a> Dynamics<'a> {
                 };
                 let b = (other, prior.peer_state);
                 history_rates.encounter(a, b, prior)?;
-                if saved.rules.and_then(|r| r.get(a, b)).is_none() {
+                if saved
+                    .rules
+                    .and_then(|r| r.0.history_channel(a, b))
+                    .is_none()
+                {
                     return Err("inactive encounter in shard".into());
                 }
                 // The current prefix or any subsequent addition can turn

@@ -180,11 +180,11 @@ impl<'a> Reactions<'a> {
         self,
         a: SiteKey,
         b: SiteKey,
-        rule: Reaction<'_>,
+        kernel: &Kernel,
         previous: Previous,
     ) -> Result<crate::Encounter> {
         let Some(index) = previous.source else {
-            return rule.kernel.weighted(previous.distance, previous.weight);
+            return kernel.weighted(previous.distance, previous.weight);
         };
         let entry = self
             .0
@@ -204,7 +204,7 @@ impl<'a> Reactions<'a> {
                 .reactants
                 .iter()
                 .any(|p| p.kind != product.kind && (p.kind, p.state.unwrap_or(0)) == partner)
-            || entry.kernel.radius() != rule.kernel.radius()
+            || entry.kernel.radius() != kernel.radius()
         {
             return Err("incompatible previous contact channel".into());
         }
@@ -405,25 +405,39 @@ impl<'a> Dynamics<'a> {
             let Some(rule) = rules.contact(left, right) else {
                 continue;
             };
-            // A free switch can enable a bond now. Do not also visit a
-            // second state switch. The overlap resolution phase can
-            // still cancel an impossible new free state.
+            // Both owners see the free pass before voting. A free
+            // recovery can immediately make the same contact again.
             let changed = switches.selected(a) || switches.selected(b);
-            if changed
-                && (rules.0.entries[rule.index].state_product.is_some()
-                    || rule.kernel.overlaps(c.distance))
-            {
+            if changed && rule.kernel.overlaps(c.distance) {
                 continue;
             }
             let old = d.owned[&a]
                 .history
                 .get(&b)
-                .filter(|prior| !changed && prior.peer_state == right.state)
-                .map(|prior| {
-                    self.history_rates
-                        .encounter(left.key(), right.key(), *prior)
+                .map(|prior| -> Result<_> {
+                    let x = switches.input(left);
+                    let y = switches.input(right);
+                    if prior.peer_state != y.1 {
+                        return Ok(None);
+                    }
+                    if changed {
+                        // Never reuse a trial from an unrelated free switch
+                        // or a different capture radius.
+                        let Some(saved) = self.history_rates.rules else {
+                            return Ok(None);
+                        };
+                        if rules.0.recovery_contact(x, y) != Some(rule.index)
+                            || saved.0.history_channel(x, y).is_none_or(|i| {
+                                saved.0.entries[i].kernel.radius() != rule.kernel.radius()
+                            })
+                        {
+                            return Ok(None);
+                        }
+                    }
+                    self.history_rates.encounter(x, y, *prior).map(Some)
                 })
-                .transpose()?;
+                .transpose()?
+                .flatten();
             let Some(event) = rule.kernel.selection_encounter(c.distance, old)? else {
                 continue;
             };
@@ -567,7 +581,7 @@ impl<'a> Dynamics<'a> {
         rules: Reactions<'_>,
         original: &BTreeMap<u64, Group>,
         splits: &mut BTreeMap<u64, u64>,
-        switches: &Switches<'_>,
+        switches: &mut Switches<'_>,
         votes: &BTreeMap<u64, u64>,
     ) -> Result<()> {
         let d = &mut self.domain;
@@ -784,7 +798,7 @@ impl<'a> Dynamics<'a> {
             d.owned.insert(g.id(), g);
         }
         if let Some(rules) = self.rules {
-            self.resolve(team, rules, &original, &mut splits, &switches, &votes)?;
+            self.resolve(team, rules, &original, &mut splits, &mut switches, &votes)?;
             if self.population.is_some()
                 && rules.0.entries.iter().any(|entry| {
                     entry

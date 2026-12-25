@@ -640,6 +640,13 @@ impl PairRules {
         })
     }
 
+    // A checkpoint saves the endpoint states after conversion. The next
+    // free reaction can make a one-way channel applicable again.
+    pub(crate) fn history_channel(&self, a: (usize, usize), b: (usize, usize)) -> Option<usize> {
+        self.state_index(a, b)
+            .or_else(|| self.recovery_contact(a, b))
+    }
+
     pub(crate) fn history_index(&self, a: &Particle, b: &Particle) -> Option<usize> {
         self.index(a, b)
             .or_else(|| self.recovery_contact((a.kind, a.states[0]), (b.kind, b.states[0])))

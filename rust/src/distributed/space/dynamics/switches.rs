@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 struct Switch<'a> {
     target: usize,
     label: Option<&'a str>,
-    delta: i64,
+    input: usize,
 }
 
 impl<'a> Switch<'a> {
@@ -25,7 +25,7 @@ impl<'a> Switch<'a> {
         Ok(Self {
             target,
             label: change.observable.as_deref(),
-            delta: 1,
+            input: change.source.state.unwrap_or(0),
         })
     }
 }
@@ -42,6 +42,7 @@ struct Contact {
     peer: u64,
     rank: usize,
     source: usize,
+    canceled: bool,
 }
 
 impl<'a> Switches<'a> {
@@ -114,6 +115,14 @@ impl<'a> Switches<'a> {
         self.frozen(id) || self.edits.contains_key(&id)
     }
 
+    pub(super) fn input(&self, site: Site) -> (usize, usize) {
+        let state = self
+            .edits
+            .get(&site.point.id)
+            .map_or(site.state, |s| s.input);
+        (site.point.kind, state)
+    }
+
     pub(super) fn apply(&self, free: &mut Group) {
         if let Some(change) = self.edits.get(&free.id()) {
             free.states[0] = change.target;
@@ -131,6 +140,7 @@ impl<'a> Switches<'a> {
         let entry = &rules.0.entries[rule.index];
         let product = entry.state_product.ok_or("missing contact product")?;
         let mut trial = g.clone();
+        self.apply(&mut trial);
         let a = &mut trial.members[0];
         let b = other.point;
         let r = spatial::distance(a.position, b.position);
@@ -147,18 +157,11 @@ impl<'a> Switches<'a> {
                 peer: b.id,
                 rank: other.rank,
                 source: rule.index,
+                canceled: false,
             },
         );
         if a.kind == product.kind {
-            self.edits.insert(
-                a.id,
-                Switch {
-                    target: product.state.ok_or("missing contact target state")?,
-                    label: entry.observable.as_deref(),
-                    delta: if entry.reverse_switch { -1 } else { 1 },
-                },
-            );
-            self.apply(&mut trial);
+            trial.states[0] = product.state.ok_or("missing contact target state")?;
         }
         Ok(trial)
     }
@@ -170,7 +173,7 @@ impl<'a> Switches<'a> {
     // Neither endpoint migrates before resolution. Mutual choices are
     // disjoint, so one exchange suffices to undo a pair across ranks.
     pub(super) fn cancel_contacts(
-        &self,
+        &mut self,
         team: &mut dyn Exchange,
         conflicts: &mut BTreeSet<u64>,
     ) -> Result<()> {
@@ -192,6 +195,11 @@ impl<'a> Switches<'a> {
             }
         }
         conflicts.extend(more);
+        for id in conflicts.iter() {
+            if let Some(contact) = self.contacts.get_mut(id) {
+                contact.canceled = true;
+            }
+        }
         Ok(())
     }
 
@@ -206,20 +214,22 @@ impl<'a> Switches<'a> {
         // returns to the original position, so it is still visible in
         // every halo that evaluated it. Discard the trial kernel's
         // observations on either endpoint before writing a checkpoint.
-        let reverted: BTreeSet<_> = self
+        let mut reverted: BTreeSet<_> = self
             .edits
             .iter()
             .filter_map(|(&id, change)| {
-                // A contact proposes its product *after* the scan. If
-                // canceled, both endpoints still use the reactant kernel.
-                // Keep its survival for the contact pass below (#278).
-                if self.contacts.contains_key(&id) {
-                    return None;
-                }
                 let site = domain.sites.get(&id)?;
                 (site.free && site.state != change.target).then_some(id)
             })
             .collect();
+        for (&id, c) in &self.contacts {
+            // The trial state can be replaced by an accepted contact on
+            // either owner. Its absence in the final halo is then expected.
+            if !c.canceled {
+                reverted.remove(&id);
+                reverted.remove(&c.peer);
+            }
+        }
         if !reverted.is_empty() {
             for (id, g) in &mut domain.owned {
                 if reverted.contains(id) {
@@ -232,24 +242,33 @@ impl<'a> Switches<'a> {
         // At convergence the halo contains the actual state of both sites.
         // Only encounters with positive survival have a history record.
         for (&id, c) in &self.contacts {
-            if id > c.peer {
-                continue;
-            }
             let g = domain
                 .owned
                 .get_mut(&id)
                 .ok_or("missing contact participant")?;
+            let entry = &rules.0.entries[c.source];
+            let product = entry.state_product.ok_or("missing contact product")?;
+            if !c.canceled && g.key(0).0 == product.kind {
+                if let Some(label) = entry.observable.as_deref() {
+                    apply_delta(counters, label, if entry.reverse_switch { -1 } else { 1 })?;
+                }
+            }
+            if id > c.peer {
+                continue;
+            }
             let other = domain.sites.get(&c.peer).ok_or("missing contact partner")?;
             let a = g.key(0);
-            let old = &rules.0.entries[c.source].kernel;
-            let next = rules.get(a, other.key());
+            let old = &entry.kernel;
+            let next = rules.0.history_channel(a, other.key());
             let Some(prior) = g.history.get_mut(&c.peer) else {
                 continue;
             };
-            if let Some(rule) = next.filter(|r| r.kernel.radius() == old.radius()) {
+            if let Some(index) =
+                next.filter(|&i| rules.0.entries[i].kernel.radius() == old.radius())
+            {
                 if old.weighted(prior.distance, prior.weight)?.probability() < 1. {
                     prior.peer_state = other.state;
-                    prior.source = (rule.index != c.source).then_some(c.source);
+                    prior.source = (index != c.source).then_some(c.source);
                     continue;
                 }
             }
@@ -259,14 +278,20 @@ impl<'a> Switches<'a> {
         // endpoint owner. It has a local vote even when the new dimer
         // resides on the peer. Ghosts never have local votes.
         for (id, change) in self.edits {
-            let bound = votes.contains_key(&id) && !self.contacts.contains_key(&id);
-            let free = domain
-                .owned
-                .get(&id)
-                .is_some_and(|g| g.members.len() == 1 && g.state(0) == change.target);
-            if bound || free {
+            let committed = if let Some(c) = self.contacts.get(&id) {
+                // Even if both changes return to the input state, count
+                // each accepted action once. Roll them back together.
+                !c.canceled
+            } else {
+                votes.contains_key(&id)
+                    || domain
+                        .owned
+                        .get(&id)
+                        .is_some_and(|g| g.members.len() == 1 && g.state(0) == change.target)
+            };
+            if committed {
                 if let Some(label) = change.label {
-                    apply_delta(counters, label, change.delta)?;
+                    apply_delta(counters, label, 1)?;
                 }
             }
         }

@@ -44,8 +44,11 @@ impl<'a> Rates<'a> {
         prior: Previous,
     ) -> Result<crate::Encounter> {
         let rules = self.rules.ok_or("unexpected encounter")?;
-        let old = rules.get(a, b).ok_or("unknown prior reaction channel")?;
-        rules.prior(a, b, old, prior)
+        let old = rules
+            .0
+            .history_channel(a, b)
+            .ok_or("unknown prior reaction channel")?;
+        rules.prior(a, b, &rules.0.entries[old].kernel, prior)
     }
 }
 
