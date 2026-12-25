@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+362288	box	F	capybara	0	00:10:00	00:01:20	2	Fri Dec 25 16:16:55 2026	Fri Dec 25 16:18:20 2026
+362289	sphere	F	zeke	0	00:10:00	00:00:58	2	Fri Dec 25 16:17:01 2026	Fri Dec 25 16:18:04 2026

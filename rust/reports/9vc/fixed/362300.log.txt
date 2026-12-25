@@ -1,0 +1,281 @@
+Testing 5693d2cb8778690f0958c79ca15db99661cfdf26
+Driver 00c9a19154caa5981dd1b4913854a28ca876b641
+n051
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362300.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362300.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.72s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362300.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362300.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.88s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362300.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.53s
+sphere-two-joint-0 one 1x1x1 1 0 0
+sphere-two-joint-0 four 2x2x1 1 0 0
+sphere-two-joint-0 first 1x1x2 2 0 0
+sphere-two-joint-0 second 1x3x1 1 0 0
+sphere-two-joint-0 held 1x1x1 1 0 3
+sphere-two-joint-0 fresh 1x1x1 1 0 3
+sphere-two-joint-0 split 2x2x1 1 0 3
+sphere-two-joint-0 off 2x1x1 2 3 3
+sphere-two-joint-0 free 1x1x1 1 3 6
+sphere-two-joint-0 held_many 1x3x1 1 3 6
+sphere-two-joint-0 on 1x1x2 2 6 6
+sphere-two-joint-0 last 1x1x1 1 6 10
+sphere-two-joint-0 advanced 2x1x2 1 6 10
+sphere-two-joint-0 tail 1x3x1 1 8 10
+sphere two joint 0 ok
+sphere-two-joint-2 one 1x1x1 1 0 2
+sphere-two-joint-2 four 2x2x1 1 0 2
+sphere-two-joint-2 first 1x1x2 2 2 2
+sphere-two-joint-2 second 1x3x1 1 2 2
+sphere-two-joint-2 held 1x1x1 1 2 3
+sphere-two-joint-2 split 2x2x1 1 2 3
+sphere-two-joint-2 off 2x1x1 2 3 3
+sphere-two-joint-2 free 1x1x1 1 3 6
+sphere-two-joint-2 held_many 1x3x1 1 3 6
+sphere-two-joint-2 on 1x1x2 2 6 6
+sphere-two-joint-2 last 1x1x1 1 6 10
+sphere-two-joint-2 advanced 2x1x2 1 6 10
+sphere-two-joint-2 tail 1x3x1 1 8 10
+sphere two joint 2 ok
+sphere-two-ac-0 one 1x1x1 1 0 0
+sphere-two-ac-0 four 2x2x1 1 0 0
+sphere-two-ac-0 first 1x1x2 2 0 0
+sphere-two-ac-0 second 1x3x1 1 0 0
+sphere-two-ac-0 held 1x1x1 1 0 3
+sphere-two-ac-0 fresh 1x1x1 1 0 3
+sphere-two-ac-0 split 2x2x1 1 0 3
+sphere-two-ac-0 off 2x1x1 2 3 3
+sphere-two-ac-0 free 1x1x1 1 3 6
+sphere-two-ac-0 held_many 1x3x1 1 3 6
+sphere-two-ac-0 on 1x1x2 2 6 6
+sphere-two-ac-0 last 1x1x1 1 6 10
+sphere-two-ac-0 advanced 2x1x2 1 6 10
+sphere-two-ac-0 tail 1x3x1 1 8 10
+sphere two ac 0 ok
+sphere-two-ac-2 one 1x1x1 1 0 2
+sphere-two-ac-2 four 2x2x1 1 0 2
+sphere-two-ac-2 first 1x1x2 2 2 2
+sphere-two-ac-2 second 1x3x1 1 2 2
+sphere-two-ac-2 held 1x1x1 1 2 3
+sphere-two-ac-2 split 2x2x1 1 2 3
+sphere-two-ac-2 off 2x1x1 2 3 3
+sphere-two-ac-2 free 1x1x1 1 3 6
+sphere-two-ac-2 held_many 1x3x1 1 3 6
+sphere-two-ac-2 on 1x1x2 2 6 6
+sphere-two-ac-2 last 1x1x1 1 6 10
+sphere-two-ac-2 advanced 2x1x2 1 6 10
+sphere-two-ac-2 tail 1x3x1 1 8 10
+sphere two ac 2 ok
+sphere-two-cb-0 one 1x1x1 1 0 0
+sphere-two-cb-0 four 2x2x1 1 0 0
+sphere-two-cb-0 first 1x1x2 2 0 0
+sphere-two-cb-0 second 1x3x1 1 0 0
+sphere-two-cb-0 held 1x1x1 1 0 3
+sphere-two-cb-0 fresh 1x1x1 1 0 3
+sphere-two-cb-0 split 2x2x1 1 0 3
+sphere-two-cb-0 off 2x1x1 2 3 3
+sphere-two-cb-0 free 1x1x1 1 3 6
+sphere-two-cb-0 held_many 1x3x1 1 3 6
+sphere-two-cb-0 on 1x1x2 2 6 6
+sphere-two-cb-0 last 1x1x1 1 6 10
+sphere-two-cb-0 advanced 2x1x2 1 6 10
+sphere-two-cb-0 tail 1x3x1 1 8 10
+sphere two cb 0 ok
+sphere-two-cb-2 one 1x1x1 1 0 2
+sphere-two-cb-2 four 2x2x1 1 0 2
+sphere-two-cb-2 first 1x1x2 2 2 2
+sphere-two-cb-2 second 1x3x1 1 2 2
+sphere-two-cb-2 held 1x1x1 1 2 3
+sphere-two-cb-2 split 2x2x1 1 2 3
+sphere-two-cb-2 off 2x1x1 2 3 3
+sphere-two-cb-2 free 1x1x1 1 3 6
+sphere-two-cb-2 held_many 1x3x1 1 3 6
+sphere-two-cb-2 on 1x1x2 2 6 6
+sphere-two-cb-2 last 1x1x1 1 6 10
+sphere-two-cb-2 advanced 2x1x2 1 6 10
+sphere-two-cb-2 tail 1x3x1 1 8 10
+sphere two cb 2 ok
+sphere-mixed-joint-0 one 1x1x1 1 0 0
+sphere-mixed-joint-0 four 2x2x1 1 0 0
+sphere-mixed-joint-0 first 1x1x2 2 0 0
+sphere-mixed-joint-0 second 1x3x1 1 0 0
+sphere-mixed-joint-0 held 1x1x1 1 0 3
+sphere-mixed-joint-0 fresh 1x1x1 1 0 3
+sphere-mixed-joint-0 split 2x2x1 1 0 3
+sphere-mixed-joint-0 off 2x1x1 2 3 3
+sphere-mixed-joint-0 free 1x1x1 1 3 6
+sphere-mixed-joint-0 held_many 1x3x1 1 3 6
+sphere-mixed-joint-0 on 1x1x2 2 6 6
+sphere-mixed-joint-0 last 1x1x1 1 6 10
+sphere-mixed-joint-0 advanced 2x1x2 1 6 10
+sphere-mixed-joint-0 tail 1x3x1 1 8 10
+sphere mixed joint 0 ok
+sphere-mixed-joint-2 one 1x1x1 1 0 2
+sphere-mixed-joint-2 four 2x2x1 1 0 2
+sphere-mixed-joint-2 first 1x1x2 2 2 2
+sphere-mixed-joint-2 second 1x3x1 1 2 2
+sphere-mixed-joint-2 held 1x1x1 1 2 3
+sphere-mixed-joint-2 split 2x2x1 1 2 3
+sphere-mixed-joint-2 off 2x1x1 2 3 3
+sphere-mixed-joint-2 free 1x1x1 1 3 6
+sphere-mixed-joint-2 held_many 1x3x1 1 3 6
+sphere-mixed-joint-2 on 1x1x2 2 6 6
+sphere-mixed-joint-2 last 1x1x1 1 6 10
+sphere-mixed-joint-2 advanced 2x1x2 1 6 10
+sphere-mixed-joint-2 tail 1x3x1 1 8 10
+sphere mixed joint 2 ok
+sphere-mixed-ac-0 one 1x1x1 1 0 0
+sphere-mixed-ac-0 four 2x2x1 1 0 0
+sphere-mixed-ac-0 first 1x1x2 2 0 0
+sphere-mixed-ac-0 second 1x3x1 1 0 0
+sphere-mixed-ac-0 held 1x1x1 1 0 3
+sphere-mixed-ac-0 fresh 1x1x1 1 0 3
+sphere-mixed-ac-0 split 2x2x1 1 0 3
+sphere-mixed-ac-0 off 2x1x1 2 3 3
+sphere-mixed-ac-0 free 1x1x1 1 3 6
+sphere-mixed-ac-0 held_many 1x3x1 1 3 6
+sphere-mixed-ac-0 on 1x1x2 2 6 6
+sphere-mixed-ac-0 last 1x1x1 1 6 10
+sphere-mixed-ac-0 advanced 2x1x2 1 6 10
+sphere-mixed-ac-0 tail 1x3x1 1 8 10
+sphere mixed ac 0 ok
+sphere-mixed-ac-2 one 1x1x1 1 0 2
+sphere-mixed-ac-2 four 2x2x1 1 0 2
+sphere-mixed-ac-2 first 1x1x2 2 2 2
+sphere-mixed-ac-2 second 1x3x1 1 2 2
+sphere-mixed-ac-2 held 1x1x1 1 2 3
+sphere-mixed-ac-2 split 2x2x1 1 2 3
+sphere-mixed-ac-2 off 2x1x1 2 3 3
+sphere-mixed-ac-2 free 1x1x1 1 3 6
+sphere-mixed-ac-2 held_many 1x3x1 1 3 6
+sphere-mixed-ac-2 on 1x1x2 2 6 6
+sphere-mixed-ac-2 last 1x1x1 1 6 10
+sphere-mixed-ac-2 advanced 2x1x2 1 6 10
+sphere-mixed-ac-2 tail 1x3x1 1 8 10
+sphere mixed ac 2 ok
+sphere-mixed-cb-0 one 1x1x1 1 0 0
+sphere-mixed-cb-0 four 2x2x1 1 0 0
+sphere-mixed-cb-0 first 1x1x2 2 0 0
+sphere-mixed-cb-0 second 1x3x1 1 0 0
+sphere-mixed-cb-0 held 1x1x1 1 0 3
+sphere-mixed-cb-0 fresh 1x1x1 1 0 3
+sphere-mixed-cb-0 split 2x2x1 1 0 3
+sphere-mixed-cb-0 off 2x1x1 2 3 3
+sphere-mixed-cb-0 free 1x1x1 1 3 6
+sphere-mixed-cb-0 held_many 1x3x1 1 3 6
+sphere-mixed-cb-0 on 1x1x2 2 6 6
+sphere-mixed-cb-0 last 1x1x1 1 6 10
+sphere-mixed-cb-0 advanced 2x1x2 1 6 10
+sphere-mixed-cb-0 tail 1x3x1 1 8 10
+sphere mixed cb 0 ok
+sphere-mixed-cb-2 one 1x1x1 1 0 2
+sphere-mixed-cb-2 four 2x2x1 1 0 2
+sphere-mixed-cb-2 first 1x1x2 2 2 2
+sphere-mixed-cb-2 second 1x3x1 1 2 2
+sphere-mixed-cb-2 held 1x1x1 1 2 3
+sphere-mixed-cb-2 split 2x2x1 1 2 3
+sphere-mixed-cb-2 off 2x1x1 2 3 3
+sphere-mixed-cb-2 free 1x1x1 1 3 6
+sphere-mixed-cb-2 held_many 1x3x1 1 3 6
+sphere-mixed-cb-2 on 1x1x2 2 6 6
+sphere-mixed-cb-2 last 1x1x1 1 6 10
+sphere-mixed-cb-2 advanced 2x1x2 1 6 10
+sphere-mixed-cb-2 tail 1x3x1 1 8 10
+sphere mixed cb 2 ok
+sphere-state-joint-0 one 1x1x1 1 0 0
+sphere-state-joint-0 four 2x2x1 1 0 0
+sphere-state-joint-0 first 1x1x2 2 0 0
+sphere-state-joint-0 second 1x3x1 1 0 0
+sphere-state-joint-0 held 1x1x1 1 0 3
+sphere-state-joint-0 fresh 1x1x1 1 0 3
+sphere-state-joint-0 split 2x2x1 1 0 3
+sphere-state-joint-0 off 2x1x1 2 3 3
+sphere-state-joint-0 free 1x1x1 1 3 6
+sphere-state-joint-0 held_many 1x3x1 1 3 6
+sphere-state-joint-0 on 1x1x2 2 6 6
+sphere-state-joint-0 last 1x1x1 1 6 10
+sphere-state-joint-0 advanced 2x1x2 1 6 10
+sphere-state-joint-0 tail 1x3x1 1 8 10
+sphere state joint 0 ok
+sphere-state-joint-2 one 1x1x1 1 0 2
+sphere-state-joint-2 four 2x2x1 1 0 2
+sphere-state-joint-2 first 1x1x2 2 2 2
+sphere-state-joint-2 second 1x3x1 1 2 2
+sphere-state-joint-2 held 1x1x1 1 2 3
+sphere-state-joint-2 split 2x2x1 1 2 3
+sphere-state-joint-2 off 2x1x1 2 3 3
+sphere-state-joint-2 free 1x1x1 1 3 6
+sphere-state-joint-2 held_many 1x3x1 1 3 6
+sphere-state-joint-2 on 1x1x2 2 6 6
+sphere-state-joint-2 last 1x1x1 1 6 10
+sphere-state-joint-2 advanced 2x1x2 1 6 10
+sphere-state-joint-2 tail 1x3x1 1 8 10
+sphere state joint 2 ok
+sphere-state-ac-0 one 1x1x1 1 0 0
+sphere-state-ac-0 four 2x2x1 1 0 0
+sphere-state-ac-0 first 1x1x2 2 0 0
+sphere-state-ac-0 second 1x3x1 1 0 0
+sphere-state-ac-0 held 1x1x1 1 0 3
+sphere-state-ac-0 fresh 1x1x1 1 0 3
+sphere-state-ac-0 split 2x2x1 1 0 3
+sphere-state-ac-0 off 2x1x1 2 3 3
+sphere-state-ac-0 free 1x1x1 1 3 6
+sphere-state-ac-0 held_many 1x3x1 1 3 6
+sphere-state-ac-0 on 1x1x2 2 6 6
+sphere-state-ac-0 last 1x1x1 1 6 10
+sphere-state-ac-0 advanced 2x1x2 1 6 10
+sphere-state-ac-0 tail 1x3x1 1 8 10
+sphere state ac 0 ok
+sphere-state-ac-2 one 1x1x1 1 0 2
+sphere-state-ac-2 four 2x2x1 1 0 2
+sphere-state-ac-2 first 1x1x2 2 2 2
+sphere-state-ac-2 second 1x3x1 1 2 2
+sphere-state-ac-2 held 1x1x1 1 2 3
+sphere-state-ac-2 split 2x2x1 1 2 3
+sphere-state-ac-2 off 2x1x1 2 3 3
+sphere-state-ac-2 free 1x1x1 1 3 6
+sphere-state-ac-2 held_many 1x3x1 1 3 6
+sphere-state-ac-2 on 1x1x2 2 6 6
+sphere-state-ac-2 last 1x1x1 1 6 10
+sphere-state-ac-2 advanced 2x1x2 1 6 10
+sphere-state-ac-2 tail 1x3x1 1 8 10
+sphere state ac 2 ok
+sphere-state-cb-0 one 1x1x1 1 0 0
+sphere-state-cb-0 four 2x2x1 1 0 0
+sphere-state-cb-0 first 1x1x2 2 0 0
+sphere-state-cb-0 second 1x3x1 1 0 0
+sphere-state-cb-0 held 1x1x1 1 0 3
+sphere-state-cb-0 fresh 1x1x1 1 0 3
+sphere-state-cb-0 split 2x2x1 1 0 3
+sphere-state-cb-0 off 2x1x1 2 3 3
+sphere-state-cb-0 free 1x1x1 1 3 6
+sphere-state-cb-0 held_many 1x3x1 1 3 6
+sphere-state-cb-0 on 1x1x2 2 6 6
+sphere-state-cb-0 last 1x1x1 1 6 10
+sphere-state-cb-0 advanced 2x1x2 1 6 10
+sphere-state-cb-0 tail 1x3x1 1 8 10
+sphere state cb 0 ok
+sphere-state-cb-2 one 1x1x1 1 0 2
+sphere-state-cb-2 four 2x2x1 1 0 2
+sphere-state-cb-2 first 1x1x2 2 2 2
+sphere-state-cb-2 second 1x3x1 1 2 2
+sphere-state-cb-2 held 1x1x1 1 2 3
+sphere-state-cb-2 split 2x2x1 1 2 3
+sphere-state-cb-2 off 2x1x1 2 3 3
+sphere-state-cb-2 free 1x1x1 1 3 6
+sphere-state-cb-2 held_many 1x3x1 1 3 6
+sphere-state-cb-2 on 1x1x2 2 6 6
+sphere-state-cb-2 last 1x1x1 1 6 10
+sphere-state-cb-2 advanced 2x1x2 1 6 10
+sphere-state-cb-2 tail 1x3x1 1 8 10
+sphere state cb 2 ok
+exit=0

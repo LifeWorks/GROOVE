@@ -1,0 +1,61 @@
+Testing 5693d2cb8778690f0958c79ca15db99661cfdf26
+Driver 00c9a19154caa5981dd1b4913854a28ca876b641
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/362288.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362288.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.93s
+box two joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box two joint 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box two joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box two joint 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box two joint 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box two joint 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box two ac 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box two ac 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box two ac 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box two ac 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box two ac 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box two ac 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box two cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box two cb 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box two cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box two cb 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box two cb 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box two cb 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box mixed joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box mixed joint 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box mixed joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box mixed joint 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box mixed joint 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box mixed joint 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box mixed ac 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box mixed ac 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box mixed ac 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box mixed ac 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box mixed ac 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box mixed ac 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box mixed cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box mixed cb 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box mixed cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box mixed cb 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box mixed cb 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box mixed cb 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box state joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box state joint 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box state joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box state joint 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box state joint 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box state joint 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box state ac 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box state ac 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box state ac 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box state ac 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box state ac 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box state ac 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+box state cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 7 23 20 16
+box state cb 0 17 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 6 24 21 18
+box state cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 3 3 19 16 16
+box state cb 2 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 5 16 13 11
+box state cb 2 17 0 0 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 4 5 6 24 21 18
+box state cb 2 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok 3 4 3 19 16 16
+exit=0

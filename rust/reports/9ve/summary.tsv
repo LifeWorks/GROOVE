@@ -1,0 +1,5 @@
+serial	owners	shape	paths	retained	new_AB	segments	frames	cross	releases	migrated_linked
+9vb/fixed	9vc/fixed	box	54	9	0	234	630	18	36	18
+9vb/fixed	9vc/fixed	sphere	54	9	0	234	630	18	36	27
+9vd	9ve	box	54	0	27	234	630	9	18	9
+9vd	9ve	sphere	54	0	9	234	630	9	18	18
