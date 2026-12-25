@@ -1,0 +1,7 @@
+Testing 59afbf4b01a1b7a86e6a18dc47ce870a1f3d9150
+n045
+11
+rust/reports/9fp/rate_988.tsv: OK
+rust/reports/9hs/335805-rows.tsv: OK
+Verified 48 complete lines from four workers
+exit=0

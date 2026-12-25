@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+336390	mixed_rate_replay	craven	1	zeke	1	192	192	0	0	prior-start-failures
+336390	mixed_rate_replay	craven	1	craven	3	382	384	0	1	resource-match
+336390	mixed_rate_replay	craven	1	maggard	4	732	768	0	3	resource-match
+336390	mixed_rate_replay	craven	1	kevlishvili	1	48	96	0	6	resource-match
+336390	mixed_rate_replay	craven	1	capybara	0	0	512	1	4	insufficient
+336458	mixed_corrected	craven	1	zeke	1	192	192	0	0	prior-start-failures
+336458	mixed_corrected	craven	1	craven	3	382	384	0	1	resource-match
+336458	mixed_corrected	craven	1	maggard	4	684	768	0	4	resource-match
+336458	mixed_corrected	craven	1	kevlishvili	1	48	96	0	6	resource-match
+336458	mixed_corrected	craven	1	capybara	0	0	512	1	4	insufficient

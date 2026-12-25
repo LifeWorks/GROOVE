@@ -66,8 +66,11 @@ Even a successful diagnostic can retain differences from the stock program.
 [220 saved rows](TESTING.md#resuming-the-high-rate-reference).
 [9hs](reports/9hs/README.md) now verifies all 352 high-rate rows.
 335805 added the last 32, and 336381 and 336382 verified the full
-chain after #300. Use the completed C++ rows in the separate
-[9jo comparison](reports/9jo/protocol.md).
+chain after #300. The [9jo comparison](reports/9jo/README.md)
+reproduced all 16 matched controls and verified all 16 original
+parents and imports. Continue the [16 returns](reports/9jq/protocol.md)
+with actual C++ interpolation requests. Check the progress output
+separately after #302.
 Keep the original C++ trajectories and the per-radius calculation as
 separate acceptance items. [9ht](reports/9ht/README.md) covers two competing
 rigid partners coupled to one state change (#249).
@@ -149,8 +152,10 @@ the three further box joins (#299). All 120 histories match.
 [9jn](reports/9jn/README.md) verifies six changed owner histories,
 120 corrected continuations and 48 historical ones. Use the new
 tables for the amended decision, keeping all original controls.
-Extend mixed populations to repeated rate changes and independent
-edits while preserving both fixed and newly issued IDs.
+[9jp](reports/9jp/README.md) covers four rate changes across 216 mixed
+segments and 108 continuations after #301. Extend generation and
+retirement to distinct types while retaining IDs, labels, per-type
+site definitions, original serial ordering and changing rank counts.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.

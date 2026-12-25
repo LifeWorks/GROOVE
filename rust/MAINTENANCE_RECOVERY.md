@@ -210,6 +210,23 @@ R01 的 [9jf](reports/9jf/protocol.md) 用驱动
 续接前查阅 [9jo 提交](reports/9jo/queue.tsv)，仅补齐原版实际请求的积分。
 按 9jc 启动时间安排下一轮回归，接续混合刚体连续变速。
 
+21:18 CST，求解器 `1d80ef3`，变速重放 `646ec23`。先查看
+[9jo 至 9jq](STATUS.md#9jo-至-9jq-原始倍率与混合模板变速) 和
+[9jp 两份复验回执](reports/9jp/review/receipts.tsv)。执行
+`python3 -B rust/reports/9jo/check.py | diff -u rust/reports/9jo/summary.tsv -`
+和 `python3 -B rust/reports/9jp/check.py | diff -u rust/reports/9jp/summary.tsv -`。
+336508 用 `f50b965dbc8fa4f29cc0ddb41ce255515dc64ab7`，在 zeke 计算
+原始倍率回程请求，时限 4 小时。用 `qstat -xf 336508.bcm11`、
+`ls target/pbs/336508.bcm11/cache/*.tsv | wc -l` 和
+`tail target/pbs/336508.bcm11/job.log` 确认。开始日志有 #302，
+读取每个 original 目录的 sample.tsv 和 requests.tsv 及总表 finished.tsv。
+336597 在 `59afbf4` 验证并发输出修正及 9jo 的 Git 存档。
+若原作业到期且未完成，保留原回执，在实时候选队列使用同一版本续算。
+执行 `git show f50b965:rust/pbs/plane_demand.pbs > target/pbs/plane-336508.pbs`，
+再执行 `qsub -q "$QUEUE" -v REVISION=f50b965dbc8fa4f29cc0ddb41ce255515dc64ab7,PRIOR_JOB=336508.bcm11 target/pbs/plane-336508.pbs`。
+先核对作业已停止并且没有接续中的计算，避免重复。继续不同种类生成和移除，
+以及下一轮同版回归，保留先前三轮的判定。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
