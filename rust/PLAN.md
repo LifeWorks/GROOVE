@@ -697,6 +697,14 @@ fresh cross-language replay of conversions with binding including
 the previous substrate in #406 and the six new #402 cuts. Keep original
 and returned labels, event totals and stream comparisons separate.
 
+**9rm–9rn.** Keep [640 exact Rust restarts and 634 original
+imports](reports/9rm/README.md). The six #406 encounters have a
+distinct conversion and a matching old binding probability. All six
+remaining refusals are measured #402 overlaps. Keep the [1,722 stock
+reader runs](reports/9rn/README.md) and the two separate comparisons.
+For rate edits and additional reaction classes, record cut agreement,
+tail agreement and stock behavior separately.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

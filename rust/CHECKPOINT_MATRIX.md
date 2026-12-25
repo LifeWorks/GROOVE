@@ -12,7 +12,7 @@
 | v10 | [9eq](reports/9eq/README.md) 共享隐式膜的杆簇要求扫描模式和簇开关一致。两类杆的平面或球面接触，无待处理变速历史 | #183 原始平面存档的双附着水平键若含可解释的高度残差，按实际接触长度校正，质心不动。球面保留 #181 差异 | [9eo](reports/9eo/README.md) |
 | v11 | 在 v8、v22、v10 或 v11 上继续追加杆状粒子，保存最近追加步数，保留已有结合、位点顺序及占用 | 按顺序传入所有追加文件。SA1 保存写入模型和追加步数。外部程序丢失标记后可从原生文件或较早的母本重放 | [测试](tests/surface_add.rs)、[9el](reports/9el/README.md)、[9em](reports/9em/README.md) |
 | v12 | 独立源汇保留删除抽样顺序。顺序可以省略时仍可能写 v2 | 用 C++ monomer list 恢复抽样顺序，验证连续两次原生拆分。原始退休编号历史另行保留 | [independent 模块](tests/serial.rs) |
-| v13 | 点对变速后保存旧模型指纹及当前历史所属核 | 纯接触转换另由 [PC1](reports/9rb/README.md) 在串行文本中记录写入版本、接触版本及逐条来源。旧文本多解时用 `--cpp-stage N`。 仅接受匹配的父模型和速率覆盖。短程比较串行后缀、每步 GSL 和错误输入拒绝 | [four_serial_suffixes_every_rng_and_intermediate_checkpoint](tests/rate_restart.rs) |
+| v13 | 点对变速后保存旧模型指纹及当前历史所属核 | 接触转换另由 [PC1](reports/9rb/README.md) 在串行文本中记录写入版本、接触版本及逐条来源。旧文本多解时用 `--cpp-stage N`。混合声明的 [PB1](reports/9rl/README.md) 按需记录跨产物成键顺序。该文本标记也可用于[固定速率](reports/9rm/README.md)，不改变原生版本。仅接受匹配的父模型和速率覆盖。短程比较串行后缀、每步 GSL 和错误输入拒绝 | [four_serial_suffixes_every_rng_and_intermediate_checkpoint](tests/rate_restart.rs) |
 | v23 | 多锚点开环后保留仍有效但未投影的端点。再次闭环或端点解离后可返回 v15 | 旧串行记录缺少这一集合。存在历史时保留原生文件，跟踪 [#65](https://github.com/LifeWorks/GROOVE/issues/65) | [restore_after_opening_each_ring_edge](src/assembly/cluster.rs) |
 | v24 | 双位点刚体移除，按原抽样顺序保存自由单体 ID | 旧串行文件缺少退休编号时不能还原删减后的原始身份。Rust 导出 RX1 和按顺序排列的槽号 | [9cp](reports/9cp/README.md) |
 | v25 | 固定种群独立状态反应，按标签顺序保存累计值 | 需配对的反应标签、计数和随机流。相同起点多条条件转换仍保留原生文件 | [9cq](reports/9cq/README.md) |

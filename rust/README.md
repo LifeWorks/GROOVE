@@ -515,13 +515,23 @@ Two explicit `->` declarations each add one, even when the names match.
 These events create no bonds. The [signed contact checks](reports/9db/README.md)
 include both initial directions, shared names and native continuation.
 Use the original model and `restart.rsdat` to preserve these counters.
-For soluble points with only contact changes, `--export-cpp` also writes
+For soluble points with contact changes, `--export-cpp` also writes
 the [PC1 record](reports/9rb/README.md) and matching `rng_state`. Keep
 the rate files in order on import. For unmarked text with matching
 reaction records at several stages, supply `--cpp-stage N`. Use zero
 for the original model, one after the first edit, and skip files that
 only change the schedule. [Reader comparisons](reports/9re/README.md)
 include the three original box files rejected under #402.
+
+Binding and contact changes can also occur together. Keep the order
+of declarations, including reversible entries with zero reverse rate.
+The [product number](reports/9rg/README.md) counts binding products.
+The reverse number counts all reversible declarations. If binding
+products are interleaved, [PB1](reports/9rl/README.md) records the
+sequence needed to restore insertion order. Keep any trailing records
+with the text and use the matching RNG file. See the [mixed imports](reports/9rm/README.md)
+and [C++ restarts](reports/9rn/README.md) for the supported combinations,
+six original product overlaps and differences in independent runs.
 
 ### Historical inputs with no copy count
 

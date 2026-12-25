@@ -7900,3 +7900,20 @@ submit `rust/pbs/point_binding_order.pbs` with `REVISION` set to
 `13c615e0fef8ec823041b3e134b0d48c033e1572` on PBS. Use the [9rk command](reports/9rk/README.md)
 to compare the repaired results and the original 56 snapshots.
 For the job ledger see the [9rj checks](reports/9rj/README.md).
+
+### Mixed reader round trips
+
+Use [9rm](reports/9rm/queue.tsv) to run the import checks on PBS at
+`a6551356`. [9rn](reports/9rn/queue.tsv) selects the new reader driver
+independently. Keep the original input archive and six measured
+overlaps. Compare stored results from the repository root.
+
+```bash
+python3 -B rust/reports/9ri/check.py 9rm | diff -u rust/reports/9rm/summary.tsv -
+python3 -B rust/reports/9rm/distances.py | diff -u rust/reports/9rm/refused.tsv -
+python3 -B rust/reports/9rn/check.py | diff -u rust/reports/9rn/summary.tsv -
+```
+
+[9rn](reports/9rn/README.md) also checks every original 9ri row against
+9rm. A successful return job alone does not imply exact trajectories
+between independent runs.

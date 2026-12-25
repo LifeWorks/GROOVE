@@ -738,6 +738,15 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 读取 `rust/reports/9rm/queue.tsv` 及相应 PBS 回执后继续回传对照。
 9qa 运行到第九次复核 350071。用 `python3 -B rust/reports/9rj/check.py | diff -u rust/reports/9rj/summary.tsv -` 验证挂起作业和第一批替代编号。#246 使用 `attempts` 中的主日志和子进程日志，禁止把未经最终核验的部分输出作通过处理。按当前队列和可用节点选择，暂避 n097、n099。
 
+12 月 25 日 11:04 CST，混合回读求解器 `a6551356336c44fb49fcc049649e68b1140c5edb`，
+驱动 `558550a9653557720e404c4c1d3f2c532274290e`，证据 `58106c49`。
+参见 [9rm](reports/9rm/README.md)、[9rn](reports/9rn/README.md) 和
+[复核命令](TESTING.md#mixed-reader-round-trips)。仍须保留 #402 的六个严格拒读。
+[9qa](reports/9qa/protocol.md) 固定 `7819e46c`，第 11 次复核用 `176ed479`，
+作业 350614。执行 `qstat -u fengs` 和 `python3 -B rust/tools/round_review.py 9qa --ledger --partial`，
+从最新 `queue.tsv` 和 `receipts.tsv` 核对余项，续用原命令与资源。#246 启动器中断另存
+`attempts/`。350406 是独立的本地目录对照，不能替换 9qa。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
