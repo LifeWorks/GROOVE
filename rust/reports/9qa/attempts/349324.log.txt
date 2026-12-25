@@ -1,0 +1,30 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 26.09s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.37s
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 26.97s
+one 1x1x1 1 None 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust/pbs/rigid_balance.py", line 191, in <module>
+    check()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust/pbs/rigid_balance.py", line 149, in check
+    base, _, _, events = launch("one", "1x1x1", 1, None)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349324.bcm11/source/rust/pbs/rigid_balance.py", line 119, in launch
+    assert calls == expected, (label, rank, calls, expected)
+AssertionError: ('one', 0, {'scatter': 0, 'gather': 0, 'alltoall': 194, 'allgather': 124, 'broadcast': 12}, {'scatter': 0, 'gather': 0, 'broadcast': 14, 'alltoall': 194, 'allgather': 122})
+exit=1
