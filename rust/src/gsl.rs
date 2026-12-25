@@ -21,7 +21,7 @@ impl Rng {
             .map_err(|e| format!("{}: {e}", path.display()))?;
         Self::decode_gsl(&bytes).map_err(|e| format!("{}: {e}", path.display()))
     }
-    fn decode_gsl(bytes: &[u8]) -> Result<Self> {
+    pub(crate) fn decode_gsl(bytes: &[u8]) -> Result<Self> {
         if bytes.len() != SIZE {
             return Err(format!(
                 "expected {SIZE} bytes for a little-endian LP64 GSL MT19937 state"

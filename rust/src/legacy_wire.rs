@@ -3,6 +3,8 @@
 //! They do not contain RNG, model identity, or complete encounter history.
 //! Never substitute a message for a restart or a versioned Rust MPI record.
 use crate::Result;
+mod diffusion;
+pub use diffusion::SlabDiffusion;
 mod ownership;
 pub use ownership::RankNeighborhood;
 mod peers;

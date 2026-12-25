@@ -1,5 +1,5 @@
 //! Mixed ownership rounds with a dedicated C++ pose peer for each slab.
-use super::{Message, Neighborhood, RankNeighborhood, Result};
+use super::{Message, Neighborhood, RankNeighborhood, Result, SlabDiffusion};
 use crate::distributed::Exchange;
 
 /// Route authoritative and ghost records in the first half of the team.
@@ -10,6 +10,7 @@ use crate::distributed::Exchange;
 /// Every rank in the second half must follow the paired protocol. Ordinary
 /// routes and gathers on this view each require one team-wide route with
 /// empty peer contributions. A pose round requires two team-wide routes.
+/// A diffusion round adds two routes for the rank's generator.
 pub struct PairedSlabs<'a> {
     world: &'a mut dyn Exchange,
     slabs: usize,
@@ -28,13 +29,54 @@ impl<'a> PairedSlabs<'a> {
     /// records leave for the peer. The caller can now redistribute them
     /// with the same grid or a new one.
     pub fn exchange_poses(&mut self, state: &RankNeighborhood) -> Result<Neighborhood> {
+        self.dispatch(state.owned.records().encode()?)?;
+        let data = self.response()?;
+        accept(
+            &state.owned,
+            Message::decode(&data)?,
+            self.rank() + self.slabs,
+        )
+    }
+
+    /// Delegate a translational proposal to this slab's C++ motion peer.
+    /// Dispatch the ordinary owner records, then dt (little-endian f64)
+    /// followed by the slab's GSL state. The peer returns the ordinary
+    /// pose reply and the advanced GSL state in two separate rounds.
+    pub fn exchange_translations(
+        &mut self,
+        state: &RankNeighborhood,
+        stream: &mut SlabDiffusion,
+        dt: f64,
+    ) -> Result<Neighborhood> {
+        SlabDiffusion::validate(state, dt)?;
+        let mut input = dt.to_le_bytes().to_vec();
+        input.extend(stream.gsl_state());
+        self.dispatch(state.owned.records().encode()?)?;
+        self.dispatch(input)?;
+        let data = self.response()?;
+        let updated = self.response()?;
+        let next = accept(
+            &state.owned,
+            Message::decode(&data)?,
+            self.rank() + self.slabs,
+        )?;
+        *stream = SlabDiffusion::from_gsl(&updated)?;
+        Ok(next)
+    }
+
+    fn dispatch(&mut self, packet: Vec<u8>) -> Result<()> {
         let peer = self.rank() + self.slabs;
         let mut send = vec![vec![]; self.world.size()];
-        send[peer] = state.owned.records().encode()?;
+        send[peer] = packet;
         let first = self.world.route(send)?;
         if first.len() != self.world.size() || first.iter().any(|p| !p.is_empty()) {
             return Err("unexpected contributor during pose dispatch".into());
         }
+        Ok(())
+    }
+
+    fn response(&mut self) -> Result<Vec<u8>> {
+        let peer = self.rank() + self.slabs;
         let mut replies = self.world.route(vec![vec![]; self.world.size()])?;
         if replies.len() != self.world.size() {
             return Err("incomplete pose response".into());
@@ -43,7 +85,7 @@ impl<'a> PairedSlabs<'a> {
         if data.is_empty() || replies.iter().any(|p| !p.is_empty()) {
             return Err("expected exactly one paired pose response".into());
         }
-        accept(&state.owned, Message::decode(&data)?, peer)
+        Ok(data)
     }
 }
 

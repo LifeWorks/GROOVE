@@ -1760,3 +1760,76 @@ fn mpi_wire_paired_slabs_refresh_primary_only_and_keep_transport_roles() {
         .unwrap_err()
         .contains("outside the pose update"));
 }
+
+#[test]
+fn mpi_wire_diffusion_follows_ids_and_keeps_the_slab_stream_across_a_cut() {
+    use nerdss_rs::legacy_wire::{Message, Neighborhood, RankNeighborhood, SlabDiffusion};
+    let mut owned = Neighborhood::default();
+    for name in ["1-Left-20", "0-Right-20"] {
+        let path = format!("tests/fixtures/mpi_wire/wire-{name}.bin");
+        owned
+            .apply(&Message::decode(&fs::read(path).unwrap()).unwrap())
+            .unwrap();
+    }
+    let mut initial = owned.records().clone();
+    for g in &mut initial.complexes {
+        g.diffusion = [2., 0., 1.];
+    }
+    owned.apply(&initial).unwrap();
+    let state = RankNeighborhood {
+        owned: owned.clone(),
+        ghosts: Neighborhood::default(),
+    };
+    let mut stream = SlabDiffusion::new(123);
+    let untouched = stream.gsl_state();
+    let empty = RankNeighborhood {
+        owned: Neighborhood::default(),
+        ghosts: owned.clone(),
+    };
+    let next = stream.translate(&empty, 0.5, 7).unwrap();
+    assert!(next.molecules().is_empty());
+    assert_eq!(empty.ghosts.records(), &initial);
+    assert_eq!(stream.gsl_state(), untouched);
+    let next = stream.translate(&state, 0.5, 7).unwrap();
+    assert_ne!(stream.gsl_state(), untouched);
+    let mut resumed = SlabDiffusion::from_gsl(&stream.gsl_state()).unwrap();
+    assert_eq!(state.owned.records(), &initial);
+    assert_eq!(next.topology(), state.owned.topology());
+    for (m, moved) in state.owned.molecules().iter().zip(next.molecules()) {
+        let g = initial
+            .complexes
+            .iter()
+            .position(|g| g.id == m.complex_index)
+            .unwrap();
+        assert_eq!(m.center[1], moved.center[1]);
+        assert_ne!(m.center[0], moved.center[0]);
+        assert_eq!(next.complexes()[g].owner, 7);
+        for axis in 0..3 {
+            let d = next.complexes()[g].center[axis] - initial.complexes[g].center[axis];
+            assert!((moved.center[axis] - m.center[axis] - d).abs() < 1e-10);
+            for (a, b) in m.sites.iter().zip(&moved.sites) {
+                assert!((b.position[axis] - a.position[axis] - d).abs() < 1e-10);
+            }
+        }
+    }
+    let mut reverse = next.records().clone();
+    reverse.complexes.reverse();
+    reverse.molecules.reverse();
+    let mut shuffled = Neighborhood::default();
+    shuffled.apply(&reverse).unwrap();
+    let a = RankNeighborhood {
+        owned: next,
+        ghosts: Neighborhood::default(),
+    };
+    let b = RankNeighborhood {
+        owned: shuffled,
+        ghosts: Neighborhood::default(),
+    };
+    let end = stream.translate(&a, 0.5, 0).unwrap();
+    let repeated = resumed.translate(&b, 0.5, 0).unwrap();
+    let mut canonical = repeated.records().clone();
+    canonical.complexes.reverse();
+    canonical.molecules.reverse();
+    assert_eq!(end.records(), &canonical);
+    assert_eq!(stream.gsl_state(), resumed.gsl_state());
+}
