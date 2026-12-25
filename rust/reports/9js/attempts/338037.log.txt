@@ -1,0 +1,43 @@
+Testing 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+Driver 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.08s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.78s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 13s
+A_replace_box one 1x1x1 1 0 1
+A_replace_box four 2x2x1 1 0 1
+A_replace_box now 1x2x1 2 1 1
+A_replace_box immediate 1x1x3 1 1 1
+A_replace_box direct 1x1x1 1 1 5
+A_replace_box staged 2x1x2 1 1 5
+A_replace_box hold 1x1x1 1 1 4
+A_replace_box held_many 1x1x2 2 1 4
+A_replace_box go 1x3x1 1 4 4
+A_replace_box active 1x1x1 1 4 7
+A_replace_box advanced 2x2x1 1 4 7
+A_replace_box off 1x1x2 2 7 7
+A_replace_box paused 1x1x1 1 7 10
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust/pbs/domain_assembly_turnover_rates.py", line 185, in <module>
+    compare(mode, sphere, out, detail, report, history, target)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust/pbs/domain_assembly_turnover_rates.py", line 98, in compare
+    dest, n = base.run(folder, first, last, tag, grid, workers, parent, edits[:length],
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/source/rust/pbs/domain_assemblies.py", line 82, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n100:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '1', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/A_replace_box/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x1x1', '--until', '10', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/A_replace_box/paused'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/A_replace_box/active/restart-7/manifest'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/A_replace_box/hold.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/A_replace_box/fast.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338037.bcm11/A_replace_box/stop.inp')]' returned non-zero exit status 1.
+exit=1

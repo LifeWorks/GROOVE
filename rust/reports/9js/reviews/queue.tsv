@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+337873	prepare	maggard	rust/pbs/regression_round.pbs	REVISION=32005484986018f6c59b4283b06f6af40a1fec1e,STAGE=9js,MODE=prepare
+337879	previous	craven	rust/pbs/regression_round.pbs	REVISION=32005484986018f6c59b4283b06f6af40a1fec1e,STAGE=9jc,MODE=replay

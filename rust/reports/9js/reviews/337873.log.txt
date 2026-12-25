@@ -1,0 +1,30 @@
+Review 32005484986018f6c59b4283b06f6af40a1fec1e 9js prepare
+n100
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.321s
+
+OK
+57a03f8b7993091074a7b47917f00f1c3f0ea8a1 355 planned jobs
+Updated 9hv_domain_partners_box partners.tsv
+Updated 9hv_domain_partners_sphere partners.tsv
+Updated 9ic_planar_a catalytic.tsv
+Updated 9ic_planar_a plane.tsv
+Updated 9ic_planar_ab catalytic.tsv
+Updated 9ic_planar_ab plane.tsv
+Updated 9ic_planar_b catalytic.tsv
+Updated 9ic_planar_b plane.tsv
+Updated domain_catalytic_box catalytic.tsv
+Updated domain_catalytic_sphere catalytic.tsv
+Updated domain_coupled coupled.tsv
+506 tables, 92 added
+Delta archive 873 bytes
+Delta archive 873 bytes
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+Restored original and new payloads
+exit=0
