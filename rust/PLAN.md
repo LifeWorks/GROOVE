@@ -133,9 +133,11 @@ and same-side competition in M09. Retain #87 and #167.
 and classifies 15 rapid-release divergences (#80). Keep the physical
 release rule and the 105/120 strict result. [9jg](reports/9jg/README.md)
 checks six directions of recapture and three tracks (#288).
-Check [stateless two-site population edits](reports/9jh/protocol.md)
-in serial, spatial and exchange mode (#289), then extend turnover
-to a selected template in a mixed rigid system.
+[Stateless two-site population edits](reports/9jh/README.md) cover
+serial, spatial and exchange modes (#289, #107, #108). Retain 26/40
+fresh box matches and the #164 order control. Extend turnover to
+a selected template in a mixed rigid system. Preserve each fixed
+type through edits, release and recovery on different partitions.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.

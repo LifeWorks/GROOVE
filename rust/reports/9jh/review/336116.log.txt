@@ -1,0 +1,46 @@
+Testing 0d5ad95e8cb04ca02f150db17d4f1ea613e76f63
+Driver d91a90d82d18b2977c8e2b377182c6de60adb066
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336116.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336116.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.33s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336116.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336116.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.90s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336116.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.54s
+case	created	removed	peak	final	formed	released	retained_at_7
+empty_box	0	2	0	0	0	0	0
+empty_box single 1x1x1 1 7 10
+empty_box hybrid 1x2x1 2 7 10
+empty_box many 2x2x1 1 7 10
+birth_box	23	0	25	25	12	11	20
+birth_box single 1x1x1 1 7 10
+birth_box hybrid 1x2x1 2 7 10
+birth_box many 2x2x1 1 7 10
+replace_box	23	21	5	4	0	0	0
+replace_box single 1x1x1 1 7 10
+replace_box hybrid 1x2x1 2 7 10
+replace_box many 2x2x1 1 7 10
+empty_sphere	0	2	0	0	0	0	0
+empty_sphere single 1x1x1 1 7 10
+empty_sphere hybrid 1x2x1 2 7 10
+empty_sphere many 2x2x1 1 7 10
+birth_sphere	23	0	25	25	17	11	20
+birth_sphere single 1x1x1 1 7 10
+birth_sphere hybrid 1x2x1 2 7 10
+birth_sphere many 2x2x1 1 7 10
+replace_sphere	23	21	5	4	0	0	0
+replace_sphere single 1x1x1 1 7 10
+replace_sphere hybrid 1x2x1 2 7 10
+replace_sphere many 2x2x1 1 7 10
+Verified 18 continuations and 54 saved component digests
+exit=0

@@ -1,0 +1,8 @@
+stage	reference	runs	births	losses	compared	fresh	cuts	imported	rx1_required	returned
+initial	box	40	304	136	40	16	80	20	42	32
+initial	diagnostic	40	304	136	40	16	80	20	42	32
+initial	sphere	40	158	78	8	4	16	16	0	8
+ordered	box	40	310	128	40	26	80	38	42	52
+ordered	diagnostic	40	310	128	40	26	80	38	42	52
+ordered	sphere	40	156	88	8	8	16	16	0	16
+ordered	bridge	40	310	128	40	26	80	38	42	80

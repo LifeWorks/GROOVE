@@ -6606,3 +6606,30 @@ DRIVER=751c8b72899db4fe463d9999f79d257d222f47e2
 qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REFERENCE_JOB=316507.bcm11,SUITE=tracks rust/pbs/site_switch.pbs
 python3 -B rust/reports/9jg/check.py | diff -u rust/reports/9jg/summary.tsv -
 ```
+
+## Stateless two-site turnover
+
+[9jh](reports/9jh/README.md) stores all launches in the initial,
+`order` and `review` queue files. Select an available queue before
+each submission. Replay a row from the repository root with the
+matching pinned PBS script. Each `variables` column contains the
+solver revision, any separate driver revision and reference IDs.
+
+```sh
+REVISION=0d5ad95e8cb04ca02f150db17d4f1ea613e76f63
+DRIVER=423edb3d37a0a0d1817bf12d2e4b498f1d519593
+qsub -q "$QUEUE" -v REVISION="$REVISION",BODY_TESTS=1 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",SUITE=stateless_turnover,REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,STATELESS_TWO=1 rust/pbs/domain_assemblies.pbs
+DRIVER=d91a90d82d18b2977c8e2b377182c6de60adb066
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,STATELESS_TWO=1,STATELESS_REPLAY=1 rust/pbs/domain_assemblies.pbs
+DRIVER=08cb6b6951c9788133094105a94e472dacdedd3c
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",SUITE=turnover_order,REFERENCE_JOB=316507.bcm11,BRIDGE_REFERENCE=335854.bcm11 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9jh/check.py | diff -u rust/reports/9jh/summary.tsv -
+python3 -B rust/reports/9iw/check.py --two-sites | diff -u rust/reports/9jh/order/owners.tsv -
+```
+
+For the sphere add `BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11`
+to the serial job. Keep the differences in untagged histories.
+The replay of six MPI cuts needs only the repository and toolchain.
+The serial comparison needs the original binaries in `target/pbs`.
