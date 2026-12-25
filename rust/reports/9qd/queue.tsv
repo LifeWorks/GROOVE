@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349083	probe	capybara	rust/pbs/site_switch.pbs	REVISION=1a701dc05ef5e6ff1d80f6a6485ba655405729c1,DRIVER=d9bfc06210fb51865f1add57d3a768a4789d57d7,SUITE=plane_routes,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=stop
