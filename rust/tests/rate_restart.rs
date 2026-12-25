@@ -1187,3 +1187,78 @@ fn point_resident_edits_preserve_preceding_rate_history() {
         }
     }
 }
+
+#[test]
+fn zero_intrinsic_rate_suspends_axial_and_mixed_capture_but_keeps_release() {
+    let input = include_str!("fixtures/fiber/model.inp");
+    for mixed in [false, true] {
+        let tmp = Temp::new();
+        for kind in ["A", "R"] {
+            let family = if mixed && kind == "R" {
+                "pair"
+            } else {
+                "fiber"
+            };
+            let name = format!("{kind}.mol");
+            fs::copy(
+                Path::new("tests/fixtures").join(family).join(&name),
+                tmp.0.join(name),
+            )
+            .unwrap();
+        }
+        let off = tmp.0.join("off.inp");
+        let on = tmp.0.join("on.inp");
+        for (path, rate, release) in [(&off, "0", "1e9"), (&on, "1e7", "0")] {
+            fs::write(path,format!("start reactions\nA(a) + R(r) <-> A(a!1).R(r!1)\nonRate3Dka = {rate}\noffRatekb = {release}\nend reactions\n")).unwrap();
+        }
+        for initial in ["0", "1", "1e7"] {
+            fs::write(
+                tmp.input(),
+                input.replace("onRate3Dka = 1\n", &format!("onRate3Dka = {initial}\n")),
+            )
+            .unwrap();
+            let base = Model::load(tmp.input()).unwrap();
+            let disabled = Model::load_with_add(tmp.input(), &off).unwrap();
+            let enabled = Model::load_with_additions(tmp.input(), &[&off, &on]).unwrap();
+            let mut original =
+                Simulation::with_coordinates(&base, 123, "tests/fixtures/fiber/contact.txt")
+                    .unwrap();
+            let parent = tmp.0.join(format!("before{initial}"));
+            original.run_to_with_cpp(1, &parent).unwrap();
+            assert_eq!(original.links().count(), usize::from(initial == "1e7"));
+            let mut stopped = Simulation::restore(&disabled, parent.join("restart.rsdat")).unwrap();
+            assert!(stopped.links().eq(original.links()));
+            let pause = tmp.0.join(format!("pause{initial}"));
+            stopped.run_to_with_cpp(1, &pause).unwrap();
+            let mut split = Simulation::restore(&disabled, pause.join("restart.rsdat")).unwrap();
+            let mut text = Simulation::import_cpp_with_rng(
+                &disabled,
+                pause.join("restart.dat"),
+                pause.join("rng_state"),
+            )
+            .unwrap();
+            for _ in 1..=3 {
+                stopped.step().unwrap();
+                split.step().unwrap();
+                text.step().unwrap();
+                assert_eq!(stopped.links().count(), 0);
+                assert!(stopped.snapshot() == split.snapshot());
+                assert!(stopped.snapshot() == text.snapshot());
+            }
+            let last = tmp.0.join(format!("release{initial}"));
+            stopped.run_to_with_cpp(4, &last).unwrap();
+            let mut restarted = Simulation::restore(&enabled, last.join("restart.rsdat")).unwrap();
+            let mut from_text = Simulation::import_cpp_with_rng(
+                &enabled,
+                last.join("restart.dat"),
+                last.join("rng_state"),
+            )
+            .unwrap();
+            for _ in 4..10 {
+                restarted.step().unwrap();
+                from_text.step().unwrap();
+                assert!(restarted.snapshot() == from_text.snapshot());
+            }
+        }
+    }
+}
