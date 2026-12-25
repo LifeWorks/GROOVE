@@ -31,6 +31,11 @@ import csv, json, re, sys
 from pathlib import Path
 root = Path(sys.argv[1])
 files = set()
+prior = root/"scheduling/prior.tsv"
+if prior.exists():
+    with prior.open() as f:
+        for source in csv.DictReader(f, delimiter="\t"):
+            files.update(source["stage"]+"/attempts/"+kind+".tsv" for kind in ("queue", "issues", "receipts"))
 for stage, _, _ in json.loads((root/"config.json").read_text())["add"]:
     files.update([stage+"/queue.tsv", stage+"/receipts.tsv"])
 with (root/"references.tsv").open() as f:

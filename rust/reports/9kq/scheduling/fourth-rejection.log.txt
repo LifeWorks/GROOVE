@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/rust/tools/round_review.py", line 200, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/rust/tools/round_review.py", line 167, in main
+    print(len(review.inputs(args.partial, campaign)[0]), "submissions verified")
+  File "/data/fengs/workspace/BioJazz/GROOVE/rust/reports/9ig/review.py", line 212, in inputs
+    runs, receipts = runs_in(here, ids, specs, partial, fixes)
+  File "/data/fengs/workspace/BioJazz/GROOVE/rust/reports/9ig/review.py", line 184, in runs_in
+    schedule(folder, {r["job"]: r for r in runs}, specs)
+  File "/data/fengs/workspace/BioJazz/GROOVE/rust/reports/9ig/review.py", line 165, in schedule
+    assert r["queue"] == "zeke" or (
+AssertionError

@@ -142,6 +142,30 @@ class Round:
 original = Round(here, revision, plan.render, references)
 
 
+def prior_launches(folder, archive=reports):
+    """Resolve explicit earlier MPI failures without counting them as new attempts."""
+    path = folder / "scheduling/prior.tsv"
+    if not path.exists():
+        return []
+    failures = []
+    seen = set()
+    for request in table(path):
+        stage, job = request["stage"], request["job"]
+        assert re.fullmatch(r"9[a-z]{2}", stage) and job.isdigit() and job not in seen
+        seen.add(job)
+        source = archive / stage / "attempts"
+        def lookup(name):
+            record, = [r for r in table(source / name) if r["job"] == job]
+            return record
+        assert lookup("issues.tsv")["issue"] == "246"
+        entry = lookup("queue.tsv")
+        status = lookup("receipts.tsv")
+        assert status["state"] == "F" and int(status["exit"]) != 0
+        assert all(status[key] == entry[key] for key in ("test", "queue"))
+        failures.append((int(job), entry["queue"], entry["script"]))
+    return failures
+
+
 def schedule(folder, runs, specs):
     rows = table(folder / "scheduling/decisions.tsv")
     assert len(rows) == 5 * len(runs)
@@ -150,6 +174,10 @@ def schedule(folder, runs, specs):
                 if entry["issue"] == "246"}
     failed = [(int(entry["job"]), entry["queue"], entry["script"])
               for entry in table(attempts / "queue.tsv") if entry["job"] in launches]
+    earlier = prior_launches(attempts.parent)
+    if earlier and runs:
+        assert max(row[0] for row in earlier) < min(map(int, runs))
+    failed.extend(earlier)
     seen = set()
     for job, group in groupby(rows, key=lambda row: row["job"]):
         assert job not in seen

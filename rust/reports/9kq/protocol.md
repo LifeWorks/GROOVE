@@ -34,3 +34,10 @@ and [configuration](config.json) before submitting producers.
   `python3 -B rust/tools/round_review.py 9kq --ledger --partial`
   between batches. Remove `--partial` after the last required job.
   Keep all unexpected results alongside their original attempts.
+
+[Prior launches](scheduling/prior.tsv) list the three #246 failures of
+`domain_assemblies.pbs` on maggard in 9js. The [first ledger review
+at 286 submissions](scheduling/fourth-rejection.log.txt) lacked a way to
+resolve them for 346195 (#324). Verify their job order, issue, script,
+actual queue and nonzero terminal receipts from 9js. Keep all decisions
+unchanged and count no earlier failure in the 9kq interruptions.

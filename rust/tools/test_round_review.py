@@ -48,6 +48,35 @@ def profiles(campaign, tmp):
         file.write_bytes(raw)
 
 
+def prior_launches(tmp):
+    target = tmp / "campaign"
+    (target / "scheduling").mkdir(parents=True)
+    assert review.prior_launches(target, tmp) == []
+    prior = target / "scheduling/prior.tsv"
+    prior.write_bytes(review.tsv("stage job", [["9aa", 100]]))
+    source = tmp / "9aa/attempts"
+    source.mkdir(parents=True)
+    (source / "queue.tsv").write_bytes(review.tsv("job test queue script",
+        [[100, "fixture", "maggard", "rust/pbs/domain_assemblies.pbs"]]))
+    for issue, state, code, queue, valid in (
+        (246, "F", 1, "maggard", True),
+        (247, "F", 1, "maggard", False),
+        (246, "F", 0, "maggard", False),
+        (246, "R", 1, "maggard", False),
+        (246, "F", 1, "craven", False),
+    ):
+        (source / "issues.tsv").write_bytes(review.tsv("job issue", [[100, issue]]))
+        (source / "receipts.tsv").write_bytes(review.tsv("job test state queue exit",
+            [[100, "fixture", state, queue, code]]))
+        try:
+            failed = review.prior_launches(target, tmp)
+        except AssertionError:
+            assert not valid
+        else:
+            assert valid and failed == [(100, "maggard", "rust/pbs/domain_assemblies.pbs")]
+    print("Checked prior launch receipts and rejected unrelated interruptions")
+
+
 def exercise(tmp):
     # Reuse one real content hash, keep one new payload and all four
     # ledger files. Rebuild into a second directory with no raw capture.
@@ -96,6 +125,7 @@ if __name__ == "__main__":
             print("Updated", *key)
     print(len(after), "tables,", len(set(after)-set(before)), "added")
     with tempfile.TemporaryDirectory() as tmp:
+        prior_launches(Path(tmp))
         exercise(Path(tmp))
         profiles(campaign, Path(tmp))
     print("Restored original and new payloads")
