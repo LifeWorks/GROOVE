@@ -199,6 +199,13 @@ case "${SUITE:-sites}" in
         rust/pbs/compartment_{transit,rates}.py);;
     compartment_states|compartment_switch) driver=compartment_states; inputs=(rust/tests/fixtures/compartment/pair1_held.case
         rust/pbs/compartment_states.py sample_inputs/compartment/{clat,clatComp}.mol sample_inputs/compartment/clath_compartment.inp);;
+    wall_cuts) driver=wall_cuts
+        [[ ${PARENT:?} =~ ^[0-9]+\.bcm11$ && ${WALL_PART:?} =~ ^[0-3]$ ]]
+        parent="$PWD/target/pbs/$PARENT"
+        grep -qx 'exit=0' "$parent/job.log"
+        grep -qx "Testing $rev" "$parent/job.log"
+        cmp "$run/cpp" "$parent/cpp"
+        inputs=(rust/pbs/{wall_cuts,compartment_groups}.py rust/reports/9kp/protocol.md);;
     compartment|crossing|competition|concurrent|multi_crossing|wall_crossing) driver=exterior_compartment; inputs=(rust/tests/fixtures/compartment
         rust/pbs/exterior_compartment.py sample_inputs/compartment/{clat,clatComp}.mol
         sample_inputs/compartment/clath_compartment.inp)
