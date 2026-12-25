@@ -5,7 +5,7 @@
 2026-12-24 14:29 CST 已恢复。最新开发和作业见 [STATUS.md](STATUS.md)。
 中断后先执行 `git status --short --branch`、`git log -3 --oneline`、
 `qstat -u fengs`，核对 [9hs](reports/9hs/queue.tsv) 与
-`wc -l target/pbs/330296.bcm11/progress.tsv`。330296 已读取 318478 的 220 行，
+`wc -l target/pbs/335805.bcm11/progress.tsv`。335805 已读取 330296 的 320 行，
 不要重复提交在运行的续算。结束后按[高倍率原始对照](TESTING.md#resuming-the-high-rate-reference)
 核对作业回执、清单与新增行。保留独立提交 `cea171a` 及现有的本地独立文件。
 
@@ -109,6 +109,11 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 `1d65e541bb944c8d07e5519a48fb5c720e354936`。
 [分层重放](TESTING.md#conditional-spatial-cuts)可从 Git 验证第 2 步的四份分片。
 接续分区刚体的新模板与种群追加，保留 P0–P11、#101 及其余矩阵缺口。
+
+18:31 CST，330296 的 320 行已在 `2420874` 归档并通过 Git 重放。
+核对 [9hs](reports/9hs/README.md) 的 335805，使用
+`qstat -xf 335805.bcm11` 和[320 行接续命令](TESTING.md#continuing-the-320-row-prefix)。
+新作业于 18:30:48 CST 开始，四小时时限。先等终态再归档新增行。
 
 ## 维护前记录
 

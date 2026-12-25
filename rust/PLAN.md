@@ -64,6 +64,8 @@ Even a successful diagnostic can retain differences from the stock program.
 
 **Work after maintenance.** PBS 330296 resumed the P0 reference for #222 using the
 [220 saved rows](TESTING.md#resuming-the-high-rate-reference).
+[9hs](reports/9hs/README.md) verifies 320/320 available results after
+the four-hour timeout. 335805 continues the 32 remaining radii.
 Keep the original C++ trajectories and the per-radius calculation as
 separate acceptance items. [9ht](reports/9ht/README.md) covers two competing
 rigid partners coupled to one state change (#249).

@@ -5935,10 +5935,11 @@ to prepare the two reference objects needed to resume #222.
 
 ### Resuming the high rate reference
 
-The next missing P0 comparison under #222 is the set of 132 unreturned
-radii at k = 2,500,000. The original driver takes `RATE=10000000` and
-divides by four. Wait until **after maintenance** and check the current
-queue before submitting this 32-core, four-hour job. The separate
+The first post-maintenance continuation under #222 started with 132
+unreturned radii at k = 2,500,000. For the next continuation see
+[the 320-row prefix](#continuing-the-320-row-prefix). The original
+driver takes `RATE=10000000` and divides by four. Check the current
+queue before submitting a 32-core, four-hour job. The separate
 k = 250,000 comparison has four returned values. It is a different
 input and cannot reuse these rows. Completing the grid alone leaves
 the original high-rate end-to-end trajectories open.
@@ -6037,6 +6038,46 @@ before changing any expected result. Keep each partial progress file,
 the scheduler verdict, the new comparison and logs in a separate report.
 A second interruption needs its latest progress as input for the next
 run. Preserve [9hq](reports/9hq/README.md) as the original 220-row record.
+
+### Continuing the 320-row prefix
+
+335805 started with the 320 rows confirmed by 335804. Check its
+receipt first. Keep each completed or partial job under a unique
+name. After PBS state F, record the receipt and compare the prefix
+before saving results. Use the actual job ID if repeating this step.
+
+```bash
+qstat -xf 335805.bcm11
+folder=rust/reports/9hs
+result=target/pbs/335805.bcm11
+cmp "$result/manifest.sha256" "$folder/330296-manifest.sha256"
+head -n 320 "$result/progress.tsv" | cmp - "$folder/330296-progress.tsv"
+wc -l "$result/progress.tsv"
+tail -n 6 "$result/job.log"
+python3 -B rust/tools/pbs_receipts.py "$folder/queue.tsv" --previous "$folder/receipts.tsv" >"$folder/new.tsv" &&
+    mv "$folder/new.tsv" "$folder/receipts.tsv"
+cp "$result/progress.tsv" "$folder/335805-progress.tsv"
+cp "$result/manifest.sha256" "$folder/335805-manifest.sha256"
+cp "$result/job.log" "$folder/335805.log.txt"
+if test -f "$result/rows.sha256"
+then
+    (cd "$result" && sha256sum -c rows.sha256) && cp "$result"/rows_*.tsv "$folder/335805-rows.tsv"
+fi
+```
+
+Commit the finished evidence. Submit `rust/pbs/plane_resume_review.pbs`
+with `REVISION` set to that commit. Use its output to update
+`chain.tsv` and `comparison.tsv` only after all prefix checks pass.
+For a Git-only replay use a commit including those tables and
+`GIT_ONLY=1`. If additional integration is needed, take the last
+confirmed job as `PRIOR_JOB`, preserve `RATE=10000000` and the
+source and wrapper revisions above. Should the original job
+directories be unavailable, [rebuild the inputs](#rebuilding-the-plane-inputs).
+Use a fresh preparation directory, retaining the original job data.
+Replace its prepared 220-row progress copy with the latest archived
+progress after checking the shared prefix, then use the prepared
+objects path above. Preserve the preparation ID alongside the
+logical predecessor for that review.
 
 ### Shared release
 
