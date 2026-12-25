@@ -8918,6 +8918,128 @@ mod template_directory {
 
 mod bulk_population {
     use super::*;
+    fn mixed_body_input(rules: &str, sphere: bool, active: Option<(&str, &str)>) -> Temp {
+        let tmp = Temp::case("hetTrimer");
+        let mut text = include_str!("fixtures/trimers/shared-cycle.inp")
+            .replace("end reactions", &format!("{rules}\nend reactions"));
+        if sphere {
+            text = text.replace(
+                "WaterBox = [321.47, 321.47, 321.47]",
+                "isSphere = true\n    sphereR = 160",
+            );
+        }
+        for name in ["A", "B", "C"] {
+            let path = tmp.0.join(format!("{name}.mol"));
+            let mut mol = fs::read_to_string(&path)
+                .unwrap()
+                .replace("countTransition = true", "countTransition = false");
+            if let Some((_, site)) = active.filter(|(target, _)| *target == name) {
+                mol += &format!("\nstate = {site}~U~P\n");
+                text = text.replace(&format!("{name} : 1"), &format!("{name} : 1({site}~U)"));
+            }
+            fs::write(path, mol).unwrap();
+        }
+        fs::write(tmp.input(), text).unwrap();
+        tmp
+    }
+
+    #[test]
+    fn mixed_body_edits_leave_other_templates_intact_after_restart() {
+        for sphere in [false, true] {
+            for (kind, pattern) in ["A(a2,a1)", "B(b1,b2)", "C(c2,c1)"].into_iter().enumerate() {
+                for (create, remove) in [(true, false), (false, true), (true, true)] {
+                    let mut rules = String::new();
+                    if create {
+                        rules += &format!("0 -> {pattern}\n rate = 0.2\n observeLabel = net\n");
+                    }
+                    if remove {
+                        rules += &format!("{pattern} -> 0\n rate = 1e12\n observeLabel = net\n");
+                    }
+                    let tmp = mixed_body_input(&rules, sphere, None);
+                    let model = Model::load(tmp.input())
+                        .unwrap()
+                        .with_serial_neighbors()
+                        .unwrap();
+                    let mut run = Simulation::with_coordinates(
+                        &model,
+                        123,
+                        "tests/fixtures/trimers/shared-both.txt",
+                    )
+                    .unwrap();
+                    let mut peak = 0;
+                    for step in 1..=10 {
+                        run.step().unwrap();
+                        let ids = run.particle_ids().map(|id| id.0).collect::<Vec<_>>();
+                        for fixed in 0..3 {
+                            assert_eq!(ids.contains(&fixed), !remove || fixed != kind as u64);
+                        }
+                        peak = peak.max(run.population());
+                        if matches!(step, 2 | 6) {
+                            let out = tmp.0.join(format!("cut-{step}"));
+                            run.run_to(step, &out).unwrap();
+                            let mut restored =
+                                Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+                            assert_eq!(restored.snapshot(), run.snapshot());
+                            exchange(&mut restored, &model, &out.join("serial"));
+                            run = restored;
+                        }
+                    }
+                    if create {
+                        assert!(peak > 3);
+                    } else {
+                        assert_eq!(peak, 2);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn mixed_body_selective_loss_respects_site_and_template() {
+        let tmp = mixed_body_input(
+            "0 -> B(b2,b1~P)\n rate = 0.3\n observeLabel = added\nB(b1~P,b2) -> 0\n rate = 1e12\n observeLabel = lost",
+            false, Some(("B","b1")),
+        );
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut run =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let mut previous = Vec::new();
+        let mut births = 0;
+        for step in 1..=10 {
+            run.step().unwrap();
+            let mut newborn = Vec::new();
+            assert!(run.particle_ids().take(3).map(|id| id.0).eq(0..3));
+            for (id, states) in run.particle_states().skip(3) {
+                assert_eq!(states, [1, 0]);
+                assert!(!previous.contains(&id));
+                newborn.push(id);
+            }
+            births += newborn.len();
+            previous = newborn;
+            if step == 4 {
+                exchange(&mut run, &model, &tmp.0.join("serial"));
+            }
+        }
+        assert!(births > 5);
+    }
+
+    #[test]
+    fn mixed_population_does_not_redirect_another_templates_edits() {
+        for rule in [
+            "0 -> B(b2,b1)\n rate = 0.3\n C(c2,c1) -> 0\n rate = 1e12",
+            "0 -> B(b2,b1)\n rate = 0.3\n 0 -> A(a2,a1)\n rate = 0.3",
+            "0 -> B(a1,a2)\n rate = 0.3",
+            "B(b1) -> 0\n rate = 1e6",
+        ] {
+            let tmp = mixed_body_input(rule, false, None);
+            assert!(Model::load(tmp.input()).is_err(), "{rule}");
+        }
+    }
+
     fn stateless_two_site(rules: &str, sphere: bool) -> Temp {
         let tmp = Temp::new();
         fs::copy(
