@@ -10,3 +10,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 349413	domain_rules	F	capybara	1	00:25:00	00:03:04	4	Fri Dec 25 10:05:49 2026	Fri Dec 25 10:08:56 2026
 349454	domain_output_snapshots	F	maggard	-2	00:25:00	00:00:00	4	Fri Dec 25 10:12:39 2026	Fri Dec 25 10:13:13 2026
 349463	domain_output_sparse	F	maggard	-2	00:25:00	00:00:00	4	Fri Dec 25 10:13:26 2026	Fri Dec 25 10:14:01 2026
+349485	domain_output_flat	F	maggard	1	00:25:00	00:01:48	4	Fri Dec 25 10:21:07 2026	Fri Dec 25 10:22:57 2026

@@ -1,0 +1,37 @@
+Review aca96656c6160f2a350fb0f5fa865744a3cc2498 9qa partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.145s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK
+7819e46c3574645f3af935060864472a6c8aa0a5 517 planned jobs
+21 test counts verified from candidate test names
+Review 349322 domain_coupled_resume2 ['additions.tsv'] tests 0 0
+Review 349323 domain_coupled_resume_sphere ['additions.tsv'] tests 0 0
+Review 349357 9is_fixed_workers_retry ['collectives.tsv'] tests 0 0
+Review 349358 9iu_correlated ['calls.tsv'] tests 0 0
+Review 349372 9if_reactions ['steps.tsv', 'timings.tsv'] tests 0 -
+Review 349397 shards ['traffic.tsv'] tests 0 0
+Review 349415 domain_coupled ['coupled.tsv'] tests 0 0
+Review 349430 domain_coupled_pop3 ['birth.tsv'] tests 0 0
+Review 349439 domain_coupled_sphere3 ['birth.tsv'] tests 0 0
+Review 349445 domain_rules ['rules.tsv'] tests 0 0
+122 finished, 211 tables, 10 changed outcomes, 1 nonzero receipts
+81 new or updated tables, 15 different from 9ig
+11 interrupted launches, 29 artifacts, 9 partial tables
+349372 reactive scaling, 420 profile rows
+349357 rigid profile verified, 4 raw tables, 12 series
+349358 balance profile verified, 3 raw tables, 10 series
+exit=0

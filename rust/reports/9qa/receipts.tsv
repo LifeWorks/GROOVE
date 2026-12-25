@@ -109,11 +109,11 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 349438	competition	F	capybara	0	00:10:00	00:01:15	2	Fri Dec 25 10:09:25 2026	Fri Dec 25 10:10:43 2026
 349439	domain_coupled_sphere3	F	maggard	0	00:25:00	00:05:09	4	Fri Dec 25 10:09:34 2026	Fri Dec 25 10:14:48 2026
 349440	crossing	F	capybara	0	00:10:00	00:01:01	2	Fri Dec 25 10:09:40 2026	Fri Dec 25 10:10:43 2026
-349441	domain_coupled_resume1	R	maggard	-	00:25:00	00:08:38	4	Fri Dec 25 10:09:47 2026	-
+349441	domain_coupled_resume1	F	maggard	0	00:25:00	00:10:30	4	Fri Dec 25 10:09:47 2026	Fri Dec 25 10:20:22 2026
 349442	point_observables	F	zeke	0	00:10:00	00:00:55	2	Fri Dec 25 10:09:53 2026	Fri Dec 25 10:10:52 2026
-349444	9kg_review_replay	R	craven	-	00:25:00	00:07:25	4	Fri Dec 25 10:11:16 2026	-
+349444	9kg_review_replay	F	craven	0	00:25:00	00:13:13	4	Fri Dec 25 10:11:16 2026	Fri Dec 25 10:24:33 2026
 349445	domain_rules	F	capybara	0	00:25:00	00:04:05	4	Fri Dec 25 10:11:23 2026	Fri Dec 25 10:15:33 2026
-349446	domain_fibers	R	capybara	-	00:30:00	00:06:26	4	Fri Dec 25 10:11:36 2026	-
+349446	domain_fibers	F	capybara	0	00:30:00	00:08:38	4	Fri Dec 25 10:11:36 2026	Fri Dec 25 10:20:19 2026
 349447	state_population	F	capybara	0	00:10:00	00:01:17	2	Fri Dec 25 10:11:43 2026	Fri Dec 25 10:13:04 2026
 349448	domain_output	F	capybara	0	00:25:00	00:02:19	4	Fri Dec 25 10:11:50 2026	Fri Dec 25 10:14:13 2026
 349449	state_control	F	capybara	0	00:10:00	00:01:25	2	Fri Dec 25 10:11:58 2026	Fri Dec 25 10:13:28 2026
@@ -127,4 +127,40 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 349459	domain_coupled_resume_flat	H	maggard	-3	00:25:00	-	4	Fri Dec 25 10:15:07 2026	Fri Dec 25 10:15:10 2026
 349462	gui_reactions_forms	F	zeke	0	00:10:00	00:00:25	2	Fri Dec 25 10:13:19 2026	Fri Dec 25 10:13:49 2026
 349466	domain_output_snapshots	H	maggard	-3	00:25:00	-	4	Fri Dec 25 10:17:10 2026	Fri Dec 25 10:17:15 2026
-349469	domain_output_sparse	R	capybara	-	00:25:00	00:00:26	4	Fri Dec 25 10:18:13 2026	-
+349469	domain_output_sparse	F	capybara	0	00:25:00	00:05:22	4	Fri Dec 25 10:18:13 2026	Fri Dec 25 10:23:39 2026
+349472	domain_contact_dynamic	H	maggard	-3	01:00:00	-	4	Fri Dec 25 10:21:14 2026	Fri Dec 25 10:21:18 2026
+349473	contact_states_forms	F	zeke	0	00:12:00	00:01:40	2	Fri Dec 25 10:19:25 2026	Fri Dec 25 10:21:09 2026
+349474	domain_coupled_resume_combined	H	maggard	-3	00:25:00	-	4	Fri Dec 25 10:21:26 2026	Fri Dec 25 10:21:29 2026
+349476	anchor_replay_reference	F	zeke	0	00:30:00	00:00:27	2	Fri Dec 25 10:19:43 2026	Fri Dec 25 10:20:15 2026
+349477	domain_output_rotation	F	capybara	0	00:25:00	00:05:05	4	Fri Dec 25 10:19:53 2026	Fri Dec 25 10:25:03 2026
+349478	site_switch_wide_add	F	zeke	0	00:30:00	00:01:11	2	Fri Dec 25 10:20:00 2026	Fri Dec 25 10:21:16 2026
+349479	domain_coupled_resume_axial	R	maggard	-	00:25:00	00:06:42	4	Fri Dec 25 10:20:07 2026	-
+349480	contact_observables	F	capybara	0	00:12:00	00:01:38	2	Fri Dec 25 10:20:16 2026	Fri Dec 25 10:21:59 2026
+349481	domain_states	F	capybara	0	00:25:00	00:03:27	4	Fri Dec 25 10:20:23 2026	Fri Dec 25 10:23:55 2026
+349482	population_observations	F	zeke	0	00:15:00	00:01:38	2	Fri Dec 25 10:20:36 2026	Fri Dec 25 10:22:20 2026
+349483	domain_coupled_resume_axial_bulk	R	maggard	-	00:25:00	00:06:06	4	Fri Dec 25 10:20:43 2026	-
+349484	site_switch_wide_sphere_add	F	capybara	0	00:30:00	00:01:37	2	Fri Dec 25 10:20:53 2026	Fri Dec 25 10:22:35 2026
+349487	dynamic_observations	F	zeke	0	00:15:00	00:04:16	2	Fri Dec 25 10:21:15 2026	Fri Dec 25 10:25:35 2026
+349488	domain_rules_rotate_one	H	maggard	-3	00:25:00	-	4	Fri Dec 25 10:23:27 2026	Fri Dec 25 10:23:32 2026
+349489	site_switch_wide_rates	F	zeke	0	00:30:00	00:01:32	2	Fri Dec 25 10:21:31 2026	Fri Dec 25 10:23:07 2026
+349490	domain_rules_sphere_one	H	maggard	-3	00:25:00	-	4	Fri Dec 25 10:23:45 2026	Fri Dec 25 10:23:49 2026
+349491	dynamic_observations_coupled	F	capybara	0	00:15:00	00:04:06	2	Fri Dec 25 10:21:50 2026	Fri Dec 25 10:26:00 2026
+349492	domain_output_combined	F	capybara	0	00:25:00	00:03:04	4	Fri Dec 25 10:22:08 2026	Fri Dec 25 10:25:17 2026
+349493	site_switch_wide_states	F	zeke	0	00:30:00	00:02:09	2	Fri Dec 25 10:22:17 2026	Fri Dec 25 10:24:31 2026
+349494	domain_rules_rotate_both	H	maggard	-3	00:25:00	-	4	Fri Dec 25 10:24:29 2026	Fri Dec 25 10:24:34 2026
+349495	mixed_observations	F	zeke	0	00:15:00	00:02:04	2	Fri Dec 25 10:22:29 2026	Fri Dec 25 10:24:38 2026
+349496	domain_output_axial	F	maggard	0	00:25:00	00:02:58	4	Fri Dec 25 10:22:38 2026	Fri Dec 25 10:25:41 2026
+349497	site_switch_wide_population	F	capybara	0	00:30:00	00:03:10	2	Fri Dec 25 10:22:46 2026	Fri Dec 25 10:26:01 2026
+349498	contact_edits_serial	F	capybara	0	00:25:00	00:04:07	4	Fri Dec 25 10:22:53 2026	Fri Dec 25 10:27:05 2026
+349500	mixed_observations_exchange	R	maggard	-	00:15:00	00:03:58	2	Fri Dec 25 10:23:05 2026	-
+349501	domain_rules_sphere_both	F	maggard	0	00:25:00	00:03:56	4	Fri Dec 25 10:23:18 2026	Fri Dec 25 10:27:15 2026
+349503	site_switch_wide_population_control	F	zeke	0	00:30:00	00:03:45	2	Fri Dec 25 10:23:25 2026	Fri Dec 25 10:27:15 2026
+349506	domain_output_flat	H	maggard	-3	00:25:00	-	4	Fri Dec 25 10:27:10 2026	Fri Dec 25 10:27:12 2026
+349508	domain_output_axial_bulk	R	capybara	-	00:25:00	00:01:16	4	Fri Dec 25 10:25:33 2026	-
+349510	legacy_xyz_forms	F	zeke	0	00:15:00	00:01:00	2	Fri Dec 25 10:25:40 2026	Fri Dec 25 10:26:45 2026
+349511	domain_rules_plane_flat	R	capybara	-	00:25:00	00:01:24	4	Fri Dec 25 10:25:49 2026	-
+349512	site_switch_conditional_edits	R	zeke	-	00:10:00	00:00:58	2	Fri Dec 25 10:25:58 2026	-
+349513	domain_rules_plane_combined	E	maggard	-3	00:25:00	-	4	Fri Dec 25 10:27:14 2026	Fri Dec 25 10:27:12 2026
+349514	legacy_xyz_mixed	R	capybara	-	00:15:00	00:00:49	2	Fri Dec 25 10:26:16 2026	-
+349515	domain_output_sphere	R	capybara	-	00:25:00	00:00:49	4	Fri Dec 25 10:26:24 2026	-
+349516	site_switch_rigid_rates	R	zeke	-	00:30:00	00:00:26	2	Fri Dec 25 10:26:30 2026	-

@@ -10,3 +10,4 @@ job	test	queue	script	variables
 349413	domain_rules	capybara	rust/pbs/domain_rules.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5
 349454	domain_output_snapshots	maggard	rust/pbs/domain_output.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,EVENT_LOG=1,SNAPSHOTS=1
 349463	domain_output_sparse	maggard	rust/pbs/domain_output.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1
+349485	domain_output_flat	maggard	rust/pbs/domain_output.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1,POINTS=flat
