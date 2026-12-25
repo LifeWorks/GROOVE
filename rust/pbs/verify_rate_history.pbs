@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -N groove-rcheck
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/verify_rate_history.pbs rust/reports/9js/comparison.tsv \
+    rust/reports/9kw/{before,after,review,check.py} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9kw/check.py "$run"
+sha256sum "$run/"{controls,effects}.tsv
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"

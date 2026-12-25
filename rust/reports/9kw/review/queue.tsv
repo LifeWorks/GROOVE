@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+346119	turnover	maggard	rust/pbs/point_workers.pbs	REVISION=0e94f674bb970bbbe1104bd624882addc7907991,POINT_SET=rigid_rates_turnover,DRIVER=7427bceb59c4a142a2c4fd71e5cf0c90befbf997
+346174	history	zeke	rust/pbs/rate_history.pbs	REVISION=0e94f674bb970bbbe1104bd624882addc7907991,DRIVER=871279068856f213bba1ed9ab3dd45b0d1a83c73

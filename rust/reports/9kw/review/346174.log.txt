@@ -1,0 +1,153 @@
+Testing 0e94f674bb970bbbe1104bd624882addc7907991
+Driver 871279068856f213bba1ed9ab3dd45b0d1a83c73
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Solver initial 7ede0da9a6c04a3acfddb77bbc3a3ac39002b012
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/initial/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.19s
+9754d9954be4d7eb78f9f29b99325fcd0421c02c46f47e94186c8a52c48c6695  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/initial/manifest.sha256
+43b67a8a1a6e9552f3f9d4d2ab335655f6f4963916ad5a52f251f4900b7ad47e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/initial/cargo/debug/nerdss-rs
+Solver shifted f58cdff27e9ccffc219afcb499da9d8d55dcc843
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/shifted/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.31s
+317549c40b51cfcc0e94c563d154c88f7d3be82c2b66147374f9ab7fbcf6fcb6  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/shifted/manifest.sha256
+05122a47ea6bba1b23a99dd3a24392cfc74abe76cf2939adf157d621a71d236b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/shifted/cargo/debug/nerdss-rs
+Solver prior 7e9a2cedd9d148f708941d5244996dabfd67ed0f
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/prior/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.01s
+1d671c6ee16c758fa8ba1c456a300b2ae1bbaa3c259f245345545b3ec86bf353  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/prior/manifest.sha256
+f3b322bcd932b30ee2c0573e2fd79b5bc0100906cde768932ecfc32522c2bb6c  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/prior/cargo/debug/nerdss-rs
+Solver history 3822f901672272ba80b310f2129b07de9c40e0df
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/history/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.39s
+c851f0c6ea6b456f89a12fffd89cd63adb725da85f080cfa56f6326fae30303d  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/history/manifest.sha256
+fd3383790e1fd143f0f189005e339ec3cf0c7a9aeef75d2d6e22ad637e3205f7  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/history/cargo/debug/nerdss-rs
+Solver candidate 0e94f674bb970bbbe1104bd624882addc7907991
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/candidate/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.29s
+32e3c45279efd19391481b3529a5af17ee465f92242344b6a69af283cf7b3bdb  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/candidate/manifest.sha256
+92cc36aeb5668242bb32e62cd3f59cc373253f74c905f859eb283beae5d9b2b0  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/candidate/cargo/debug/nerdss-rs
+initial box loss 17 retune
+initial box loss 17 reopen
+initial box loss 17 released
+initial box loss 123 retune
+initial box loss 123 reopen
+initial box loss 123 released
+initial box both 17 retune
+initial box both 17 reopen
+initial box both 17 released
+initial box both 123 retune
+initial box both 123 reopen
+initial box both 123 released
+initial sphere loss 17 retune
+initial sphere loss 17 reopen
+initial sphere loss 17 released
+initial sphere loss 123 retune
+initial sphere loss 123 reopen
+initial sphere loss 123 released
+initial sphere both 17 retune
+initial sphere both 17 reopen
+initial sphere both 17 released
+initial sphere both 123 retune
+initial sphere both 123 reopen
+initial sphere both 123 released
+shifted box loss 17 retune
+shifted box loss 17 reopen
+shifted box loss 17 released
+shifted box loss 123 retune
+shifted box loss 123 reopen
+shifted box loss 123 released
+shifted box both 17 retune
+shifted box both 17 reopen
+shifted box both 17 released
+shifted box both 123 retune
+shifted box both 123 reopen
+shifted box both 123 released
+shifted sphere loss 17 retune
+shifted sphere loss 17 reopen
+shifted sphere loss 17 released
+shifted sphere loss 123 retune
+shifted sphere loss 123 reopen
+shifted sphere loss 123 released
+shifted sphere both 17 retune
+shifted sphere both 17 reopen
+shifted sphere both 17 released
+shifted sphere both 123 retune
+shifted sphere both 123 reopen
+shifted sphere both 123 released
+prior box loss 17 retune
+prior box loss 17 reopen
+prior box loss 17 released
+prior box loss 123 retune
+prior box loss 123 reopen
+prior box loss 123 released
+prior box both 17 retune
+prior box both 17 reopen
+prior box both 17 released
+prior box both 123 retune
+prior box both 123 reopen
+prior box both 123 released
+prior sphere loss 17 retune
+prior sphere loss 17 reopen
+prior sphere loss 17 released
+prior sphere loss 123 retune
+prior sphere loss 123 reopen
+prior sphere loss 123 released
+prior sphere both 17 retune
+prior sphere both 17 reopen
+prior sphere both 17 released
+prior sphere both 123 retune
+prior sphere both 123 reopen
+prior sphere both 123 released
+history box loss 17 retune
+history box loss 17 reopen
+history box loss 17 released
+history box loss 123 retune
+history box loss 123 reopen
+history box loss 123 released
+history box both 17 retune
+history box both 17 reopen
+history box both 17 released
+history box both 123 retune
+history box both 123 reopen
+history box both 123 released
+history sphere loss 17 retune
+history sphere loss 17 reopen
+history sphere loss 17 released
+history sphere loss 123 retune
+history sphere loss 123 reopen
+history sphere loss 123 released
+history sphere both 17 retune
+history sphere both 17 reopen
+history sphere both 17 released
+history sphere both 123 retune
+history sphere both 123 reopen
+history sphere both 123 released
+candidate box loss 17 retune
+candidate box loss 17 reopen
+candidate box loss 17 released
+candidate box loss 123 retune
+candidate box loss 123 reopen
+candidate box loss 123 released
+candidate box both 17 retune
+candidate box both 17 reopen
+candidate box both 17 released
+candidate box both 123 retune
+candidate box both 123 reopen
+candidate box both 123 released
+candidate sphere loss 17 retune
+candidate sphere loss 17 reopen
+candidate sphere loss 17 released
+candidate sphere loss 123 retune
+candidate sphere loss 123 reopen
+candidate sphere loss 123 released
+candidate sphere both 17 retune
+candidate sphere both 17 reopen
+candidate sphere both 17 released
+candidate sphere both 123 retune
+candidate sphere both 123 reopen
+candidate sphere both 123 released
+601 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/rate_history.tsv
+ce6f4fbfd94e6b8c7580071a99cd7efaa73488a144f30e1f9df9fd920c5b8ebb  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/rate_history.tsv
+2cf44fc16b96ac95da908af798ca5820f7cec3ac26af9cc5d96c1fca1a4e6d33  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346174.bcm11/states.zip
+exit=0

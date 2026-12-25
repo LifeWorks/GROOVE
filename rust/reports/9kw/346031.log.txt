@@ -1,0 +1,56 @@
+Testing f58cdff27e9ccffc219afcb499da9d8d55dcc843
+Driver 0e94f674bb970bbbe1104bd624882addc7907991
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346031.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346031.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346031.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.18s
+box two 1 123 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box two 1 123 reopen 39,44,44,44,44 .CCCCCCCCC 1 CCCCCCCC 1 6 7 ok ok
+box two 1 17 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box two 1 17 reopen 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box two 12 123 keep 39,44,44,44,44 ..D.D.CCCC 11 .......E 9 6 7 ok ok
+box two 12 123 reopen 39,44,44,44,44 .CCCCCCCCC 11 CCCCCCCC 11 6 7 ok ok
+box two 12 17 keep 39,44,44,44,44 ..D.D.D.D. 12 ........ 12 6 7 ok ok
+box two 12 17 reopen 39,44,44,44,44 ..D.D.D.D. 12 ........ 12 6 7 ok ok
+box mixed 1 123 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box mixed 1 123 reopen 39,44,44,44,44 .CCCCCCCCC 1 CCCCCCCC 1 6 7 ok ok
+box mixed 1 17 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box mixed 1 17 reopen 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box mixed 12 123 keep 39,44,44,44,44 ..D.D.CCCC 11 .......E 9 6 7 ok ok
+box mixed 12 123 reopen 39,44,44,44,44 .CCCCCCCCC 11 CCCCCCCC 11 6 7 ok ok
+box mixed 12 17 keep 39,44,44,44,44 ..D.D.D.D. 12 ........ 12 6 7 ok ok
+box mixed 12 17 reopen 39,44,44,44,44 ..D.D.D.D. 12 ........ 12 6 7 ok ok
+box state 1 123 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box state 1 123 reopen 39,44,44,44,44 .CCCCCCCCC 1 CCCCCCCC 1 6 7 ok ok
+box state 1 17 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box state 1 17 reopen 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box state 12 123 keep 39,44,44,44,44 ..D.D.CCCC 11 .......E 9 6 7 ok ok
+box state 12 123 reopen 39,44,44,44,44 .CCCCCCCCC 11 CCCCCCCC 11 6 7 ok ok
+box state 12 17 keep 39,44,44,44,44 ..D.D.D.D. 12 ........ 12 6 7 ok ok
+box state 12 17 reopen 39,44,44,44,44 ..D.D.D.D. 12 ........ 12 6 7 ok ok
+sphere two 1 123 keep 39,44,44,44,44 .......... 1 ........ 0 6 7 ok ok
+sphere two 1 123 reopen 39,44,44,44,44 .CCCCCCCCC 1 CCCCCCCC 1 6 7 ok ok
+sphere two 1 17 keep 39,44,44,44,44 .......... 1 ...CCCCC 1 6 7 ok ok
+sphere two 1 17 reopen 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+sphere two 12 123 keep 39,44,44,44,44 ......D..C 12 ........ 10 6 7 ok ok
+sphere two 12 123 reopen 39,44,44,44,44 .CCCCCCCCC 12 CCCCCCCC 9 6 7 ok ok
+sphere two 12 17 keep 39,44,44,44,44 .......... 11 ........ 10 6 7 ok ok
+sphere two 12 17 reopen 39,44,44,44,44 .......... 11 ........ 10 6 7 ok ok
+sphere mixed 1 123 keep 39,44,44,44,44 .......... 1 ........ 0 6 7 ok ok
+sphere mixed 1 123 reopen 39,44,44,44,44 .CCCCCCCCC 1 CCCCCCCC 1 6 7 ok ok
+sphere mixed 1 17 keep 39,44,44,44,44 .......... 1 ...CCCCC 1 6 7 ok ok
+sphere mixed 1 17 reopen 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+sphere mixed 12 123 keep 39,44,44,44,44 ......D..C 12 ........ 10 6 7 ok ok
+sphere mixed 12 123 reopen 39,44,44,44,44 .CCCCCCCCC 12 CCCCCCCC 9 6 7 ok ok
+sphere mixed 12 17 keep 39,44,44,44,44 .......... 11 ........ 10 6 7 ok ok
+sphere mixed 12 17 reopen 39,44,44,44,44 .......... 11 ........ 10 6 7 ok ok
+sphere state 1 123 keep 39,44,44,44,44 .......... 1 ........ 0 6 7 ok ok
+sphere state 1 123 reopen 39,44,44,44,44 .CCCCCCCCC 1 CCCCCCCC 1 6 7 ok ok
+sphere state 1 17 keep 39,44,44,44,44 .......... 1 ...CCCCC 1 6 7 ok ok
+sphere state 1 17 reopen 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+sphere state 12 123 keep 39,44,44,44,44 ......D..C 12 ........ 10 6 7 ok ok
+sphere state 12 123 reopen 39,44,44,44,44 .CCCCCCCCC 12 CCCCCCCC 9 6 7 ok ok
+sphere state 12 17 keep 39,44,44,44,44 .......... 11 ........ 10 6 7 ok ok
+sphere state 12 17 reopen 39,44,44,44,44 .......... 11 ........ 10 6 7 ok ok
+exit=0

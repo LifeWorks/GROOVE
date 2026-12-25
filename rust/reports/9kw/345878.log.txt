@@ -1,0 +1,47 @@
+Testing f58cdff27e9ccffc219afcb499da9d8d55dcc843
+Driver 0e94f674bb970bbbe1104bd624882addc7907991
+Set rigid_edits
+n045
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345878.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.69s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345878.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345878.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.58s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345878.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.02s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345878.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345878.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.10s
+box mixed 17 shared 25
+box mixed 17 distinct 25
+box mixed 17 overlap 25
+box mixed 123 shared 25
+box mixed 123 distinct 25
+box mixed 123 overlap 25
+box state 17 shared 25
+box state 17 distinct 25
+box state 17 overlap 25
+box state 123 shared 25
+box state 123 distinct 25
+box state 123 overlap 25
+sphere mixed 17 shared 25
+sphere mixed 17 distinct 25
+sphere mixed 17 overlap 25
+sphere mixed 123 shared 25
+sphere mixed 123 distinct 25
+sphere mixed 123 overlap 25
+sphere state 17 shared 25
+sphere state 17 distinct 25
+sphere state 17 overlap 25
+sphere state 123 shared 25
+sphere state 123 distinct 25
+sphere state 123 overlap 25
+exit=0
