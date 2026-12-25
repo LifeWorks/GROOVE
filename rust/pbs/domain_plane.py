@@ -120,11 +120,11 @@ def inspect(result, version, case, label, floor, start, end):
     return state
 
 
-def compare(params, out, steps, prepare_case=setup, inspect_case=inspect):
+def compare(params, out, steps, prepare_case=setup, inspect_case=inspect, layouts=LAYOUTS, equal=EQUAL):
     version, case, first, label = params
     folder, pop, floor = prepare_case(*params)
     saved = {}
-    for part, shape, threads, start, end, parent, edits in LAYOUTS:
+    for part, shape, threads, start, end, parent, edits in layouts:
         dest, ranks = run(folder, start, end, part, shape, threads, parent,
                           edits.split("+") if edits else (), hierarchical=part == "advanced")
         totals = metrics(dest, ranks, start, end, pop)
@@ -137,8 +137,8 @@ def compare(params, out, steps, prepare_case=setup, inspect_case=inspect):
                 r for r in saved[parent]["domains"] if int(r.split("\t")[0]) == start]
             if start == end:
                 assert not data["changes"] and totals[:7] == [0]*7
-        if part in EQUAL:
-            reference = saved[EQUAL[part]]
+        if part in equal:
+            reference = saved[equal[part]]
             assert data.keys() == reference.keys()
             for k in data:
                 assert data[k] == reference[k], (params, part, k)
@@ -156,6 +156,7 @@ def compare(params, out, steps, prepare_case=setup, inspect_case=inspect):
         steps.writerows([*key, *frame] for frame in history)
         out.writerow([*key, shape, threads, start, end, edits or "-", *totals,
                       *(digest(data[k]) if k in data else "-" for k in FIELDS)])
+    return saved
 
 
 if __name__ == "__main__":
