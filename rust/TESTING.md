@@ -6771,3 +6771,19 @@ new activity. Require 216 continuations, 504 component comparisons and
 1,512 output comparisons. Trajectories include both ends of each
 interval and the even steps between them. The two step-7 views need
 identical physical states even when their rate fingerprints differ.
+
+### Several rigid sources and spherical release
+
+Use [9kc](reports/9kc/README.md) for the serial reference and
+[9ke](reports/9ke/README.md) to compare both sides of the #308
+change. Recheck the [9kd](reports/9kd/README.md) cuts by setting
+`DRIVER` to `546d9977dd968bc682a138b60da688a1208b49ad` or a later
+commit with the archived cuts. Select a four-core queue for the
+last command. Use separate PBS jobs for these reruns.
+
+```bash
+python3 -B rust/reports/9kc/check.py | diff -u rust/reports/9kc/summary.tsv -
+python3 -B rust/reports/9ke/check.py | diff -u rust/reports/9ke/summary.tsv -
+qsub -q "$QUEUE" -v REVISION="$REVISION",SUITE=source_release,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,MANY_REPLAY=1 rust/pbs/domain_assemblies.pbs
+```

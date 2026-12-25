@@ -263,6 +263,29 @@ R01 的 [9jf](reports/9jf/protocol.md) 用驱动
 核对串行结果。接下来扩展多个可溶生成模板，保留旧隐式平面、单生成
 规则、#164 及无标签开局对照。#222 仍按 336508 已发布的请求增量归档。
 
+22:41 CST，最新功能为 `f58cdff27e9ccffc219afcb499da9d8d55dcc843`，
+9kd 证据提交 `06bd52ba`，#308 证据提交 `99ffda73`。用下列命令恢复。
+
+```bash
+git status --short --branch
+git log -3 --oneline
+git ls-remote origin refs/heads/rust-rewrite
+python3 -B rust/reports/9kc/check.py | diff -u rust/reports/9kc/summary.tsv -
+python3 -B rust/reports/9ke/check.py | diff -u rust/reports/9ke/summary.tsv -
+cmp rust/reports/9kd/summary.tsv rust/reports/9kd/review/summary.tsv
+python3 -B rust/tools/round_review.py 9js --ledger --partial
+qstat -u fengs
+tail target/pbs/336508.bcm11/job.log
+```
+
+第四次中期复核 340747 使用 `b4cd24c9`。9js 已交 319 项以上，按
+[预登记](reports/9js/plan.tsv) 补完剩余项目，按 9jc 流程提交 complete
+和 replay。336508 正在运行，保留 [第二批快照](reports/9jq/second/README.md)。
+多生成规则的 MPI 作业 340303、340693 和 340703 已结束，见
+[9kd](reports/9kd/README.md)，无需重复提交。继续 [9kf](reports/9kf/protocol.md)
+的 I05 追加和变速，然后推进剩余模块。下一轮验收纳入 9jx、9jz、9ka、
+9kc 至 9ke，#308 的修正仅更改 9kc 的球内一行。继续保留 #98、#102 的顺序。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

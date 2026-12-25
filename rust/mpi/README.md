@@ -420,7 +420,7 @@ files with the two-rank step-3 manifest to continue on four ranks.
 
 #### Sources and removal of soluble rigid bodies
 
-Use one optional zero-order source and at most one free-body sink per
+Use at most one zero-order source and one free-body sink per
 template. The source and sink may select [different soluble templates](../reports/9jr/README.md).
 Each [fixed partner](../reports/9ji/README.md) can
 have a different site count and can bind or dissociate. Use at least
@@ -439,7 +439,16 @@ seven sites in a reflecting box and a sphere. Use a template without
 transition tables. A sink only acts on unbound bodies whose sites
 match its state pattern at the start of the step.
 
-The absolute step and seed determine the source count. The retirement
+For [multiple sources](../reports/9kd/protocol.md), each event row gives
+`sources` and `sinks` as ordered `kind:sites` pairs. An empty sink list
+is `-`. The `birth_counts` column repeats the same global count for each
+source on every rank. Its first row is all zeros. Process new IDs in
+ascending order using these counts. The owner reports its local
+`created_ids` only. This also identifies short-lived members between
+trajectory frames.
+
+The absolute step, seed and declaration position determine each source
+count. Position zero uses the original stream. The retirement
 draw also uses the old particle ID. New IDs increase monotonically,
 including after a step with no surviving members. For placement, ID
 modulo rank count selects the process that draws the trial pose. The

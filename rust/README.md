@@ -2047,7 +2047,7 @@ This selects the complete test variant intentionally. Its input is byte-identica
 
 ### Variable populations in rigid bulk assemblies
 
-In a reflecting box or sphere, use at most one whole-body source in total and at most one free-body sink on each template. Several [independent removal rules](reports/9jz/README.md) can run together. These can act on the [same](reports/9jj/README.md) or [different](reports/9jr/README.md) stateless rigid types. Give each soluble template at least two sites and disable transition tables. Other partners keep their original IDs and can bind or dissociate. List each free site once in any order. Both `0` and case-insensitive `NULL` denote the empty side of a creation or removal rule. The [site-order tests](reports/9he/README.md) also cover dual sources and multi-anchor surfaces. The engine samples free monomers for removal. [Two-site bodies](reports/9jh/README.md) then release bonds before creation and keep the free monomer order. Wider stateless bodies create particles before release to preserve their original continuation. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
+In a reflecting box or sphere, use at most one whole-body source and one free-body sink on each template. Several [independent removal rules](reports/9jz/README.md) can run together. These can act on the [same](reports/9jj/README.md) or [different](reports/9jr/README.md) stateless rigid types. Give each soluble template at least two sites and disable transition tables. Other partners keep their original IDs and can bind or dissociate. List each free site once in any order. Both `0` and case-insensitive `NULL` denote the empty side of a creation or removal rule. The [site-order tests](reports/9he/README.md) also cover dual sources and multi-anchor surfaces. The engine samples free monomers for removal. [Two-site bodies](reports/9jh/README.md) then release bonds before creation and keep the free monomer order. Wider stateless bodies create particles before release to preserve their original continuation. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
 
 Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
 
@@ -2212,7 +2212,8 @@ exercise all six declaration orders.
 ### Two-site sources and selective removal
 
 For soluble partners with two or more sites each in a box or sphere, combine reversible assembly
-and free state changes with an optional source and any number of sinks on distinct templates. For example,
+and free state changes with optional [sources](reports/9kc/README.md)
+and sinks on distinct templates. For example,
 `0 -> A(c~P,q~U)` creates P,U bodies and `A(q~U,c~U) -> 0` removes
 free U,U bodies. To remove a different template use a rule such as
 `B(c~P,q~U) -> 0` instead. In this case A can only grow in number and B
@@ -2222,6 +2223,16 @@ Give each rule its own rate. List each free site once. A sink samples only
 free members of its own type in their current order. The serial solver
 visits the sinks in declaration order. A label shared by two rules starts
 at the first declaration's value and accumulates all matching changes.
+
+Several creation rules draw in declaration order. Each uses its own
+site states and receives a consecutive block of IDs after the earlier
+sources. A rate change keeps the original order even when the rate
+file lists the reactions in reverse order. At restart the initial IDs
+keep their template ranges and later IDs can belong to previously
+active sources. The two-source implicit surface retains its own format.
+In a reflecting sphere `--serial-neighbors` applies the serial release
+displacement to a soluble daughter if all its centers and sites fit
+inside the sphere. The default solver keeps the original release pose.
 An omitted state selects the first template state on creation and accepts
 any state on removal. `NULL` and `0` are interchangeable here. Leave out
 transition tables for these rules.

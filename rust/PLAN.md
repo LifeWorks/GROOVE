@@ -195,10 +195,16 @@ matches the trial in all 16 comparisons. Keep the original untagged
 differences. [9jy](reports/9jy/README.md) and [9jz](reports/9jz/README.md)
 add independent rigid sinks, signed observations and ordered schema
 validation. Retain both original failures for #306 and #307. Use the
-[9ka cuts](reports/9ka/protocol.md) on different rank grids. Add
-several soluble sources, including concurrent state-conditioned losses,
-ordered assignments of IDs and recovery by template. Carry the old
-single-source and implicit controls into the next common revision.
+[9ka cuts](reports/9ka/README.md) on different rank grids.
+[9kb](reports/9kb/README.md) and [9kc](reports/9kc/README.md)
+cover two and three sources and ordered assignments of IDs. Preserve
+the first 24 spherical comparisons, then use [9ke](reports/9ke/README.md)
+for the verified #308 release correction. Retain the single-source
+and implicit controls and [9kd](reports/9kd/README.md) on the next
+common revision. Test additions that introduce sources and sinks to
+a fixed assembly in [9kf](reports/9kf/protocol.md). Continue the
+original four #222 histories. The [second snapshot](reports/9jq/second/README.md)
+covers 111 new indices including the 54 from the first one.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
