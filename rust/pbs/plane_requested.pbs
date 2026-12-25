@@ -24,6 +24,7 @@ git archive "$rev" rust/pbs/plane_requested.pbs rust/reports/9jq/{protocol.md,ch
 cd "$run/source"
 args=()
 if [[ -n ${ROW_JOBS:-} ]]; then
+    [[ ${RAW_SNAPSHOT:-0} == 0 ]]
     [[ $ROW_JOBS =~ ^[0-9]+(:[0-9]+)*$ ]]
     IFS=: read -ra jobs <<<"$ROW_JOBS"
     args=(--capture)
@@ -34,14 +35,16 @@ if [[ -n ${ROW_JOBS:-} ]]; then
 else
     [[ ${ROW_ARCHIVE:?} =~ ^[a-z0-9_]+$ ]]
     path="rust/reports/9jq/$ROW_ARCHIVE"
-    git -C "$PBS_O_WORKDIR" archive "$rev" "$path"/{rows.zip,integrals.tsv,history.tsv} |tar -xf -
+    files=("$path/rows.zip")
+    if [[ ${RAW_SNAPSHOT:-0} != 1 ]];then files+=("$path"/{integrals,history}.tsv);fi
+    git -C "$PBS_O_WORKDIR" archive "$rev" "${files[@]}" |tar -xf -
     cp "$path/rows.zip" "$run/"
 fi
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 python3 -B rust/reports/9jq/check.py "$run/rows.zip" "${args[@]}" --history "$run/history.tsv" >"$run/integrals.tsv"
 python3 -B rust/reports/9jq/check.py "$run/rows.zip" --history "$run/replay.tsv" |cmp - "$run/integrals.tsv"
 cmp "$run/replay.tsv" "$run/history.tsv"
-if [[ -z ${ROW_JOBS:-} ]];then
+if [[ -z ${ROW_JOBS:-} && ${RAW_SNAPSHOT:-0} != 1 ]];then
     for f in history.tsv integrals.tsv;do cmp "$run/$f" "$path/$f";done
 fi
 wc -l "$run"/{integrals,history}.tsv

@@ -1,0 +1,13 @@
+Testing bff2bca19d0a941815468380281ff77721f0c62d
+n045
+Python 3.9.25
+Snapshot 336508
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/343486.bcm11/source/rust/reports/9jq/check.py", line 164, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/343486.bcm11/source/rust/reports/9jq/check.py", line 148, in main
+    rows, history = check(options.archive)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/343486.bcm11/source/rust/reports/9jq/check.py", line 112, in check
+    assert int(k) == rate
+AssertionError
+exit=1

@@ -60,7 +60,7 @@ def check(path):
     prior = {}
     for r in table("9jo/requests.tsv"):
         if r["case"].startswith("original-") and r["leg"] == "return":
-            prior.setdefault(r["case"],[]).append((int(r["index"]),r["value"]))
+            prior.setdefault(r["case"],[]).append((float(r["k"]),int(r["index"]),r["value"]))
     assert len(prior) == 16
     saved, samples, history, manifest = {}, {}, {}, None
     with ZipFile(path) as z:
@@ -89,7 +89,7 @@ def check(path):
                     assert (rate,int(i)) not in initial
                     demand.append(int(i))
                 assert len(set(demand)) == len(demand)
-                selected = [i for i,v in prior[case] if v == "missing"]
+                selected = [i for k,i,v in prior[case] if v == "missing" and k == rate]
                 assert demand[:len(selected)] == selected[:len(demand)]
                 request = None
                 for kind,k,i,r,*tail in lines(z,prefix+"sample.tsv"):
@@ -108,18 +108,23 @@ def check(path):
                             samples[i] = job,case,elapsed
                 calls = []
                 for k,i,r,p in lines(z,prefix+"requests.tsv"):
-                    i, r, p = int(i), float(r), float(p)
-                    assert int(k) == rate
-                    if i not in current and (rate,i) not in initial:
-                        break  # published after this snapshot
-                    assert (r,p) == initial.get((rate,i),current.get(i))
+                    k, i, r, p = float(k), int(i), float(r), float(p)
+                    # The release channel also uses previously completed
+                    # rate tables. The cache alone has a single fixed rate.
+                    if (k,i) in initial:
+                        assert (r,p) == initial[k,i]
+                    else:
+                        assert k == rate and i in demand
+                        if i not in current:
+                            break  # published after this snapshot
+                        assert (r,p) == current[i]
                     if len(calls) % 2:
-                        assert i == calls[-1]+1
+                        assert (k,i) == (calls[-1][0],calls[-1][1]+1)
                     if len(calls) < len(prior[case]):
-                        j, v = prior[case][len(calls)]
-                        assert j == i and (v == "missing" or float(v) == p)
-                    calls.append(i)
-                missing = list(dict.fromkeys(i for i in calls if (rate,i) not in initial))
+                        old_k, j, v = prior[case][len(calls)]
+                        assert (old_k,j) == (k,i) and (v == "missing" or float(v) == p)
+                    calls.append((k,i))
+                missing = list(dict.fromkeys(i for k,i in calls if (k,i) not in initial))
                 assert demand[:len(missing)] == missing
                 history[job,case] = len(calls),len(demand)
             assert current.keys() == samples.keys()
