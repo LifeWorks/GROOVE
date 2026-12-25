@@ -27,6 +27,7 @@ done
 case "${MIXED_CHANGES:-0}" in
     0) protocol=9rg ;;
     1) protocol=9rq ;;
+    2) protocol=9rw ;;
     *) exit 2 ;;
 esac
 echo "Protocol $protocol"

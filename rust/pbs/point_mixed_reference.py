@@ -64,6 +64,9 @@ def prepare(src,folder,shape,kind,seed):
         centers = [-1,1,-3 if kind=="partner" else 3]
     else:
         rules = first+changes if kind=="binding" else changes+first
+    if sys.argv[3:]==["9rw"]:
+        for label in ("bonds","up","down"):
+            rules = rules.replace("observeLabel = "+label,"observeLabel = net")
     names = "ABCDEF"[:len(centers)]
     lines = ""
     for i,(key,x) in enumerate(zip(names,centers),1):
@@ -102,8 +105,8 @@ def capture(src,dest,out,shape,kind,seed):
 
 def main():
     protocol = sys.argv[3] if len(sys.argv)>3 else "9rg"
-    assert protocol in ("9rg","9rq")
-    cases = FREE_CASES if protocol=="9rq" else CASES
+    assert protocol in ("9rg","9rq","9rw")
+    cases = CASES if protocol=="9rg" else FREE_CASES
     with tarfile.open(ARCHIVE) as src, (ROOT/"archive.tsv").open("x") as records, \
             (ROOT/"mixed.tar.gz").open("xb") as file, gzip.GzipFile(fileobj=file,mode="wb",mtime=0) as z, \
             tarfile.open(fileobj=z,mode="w|") as dest:
