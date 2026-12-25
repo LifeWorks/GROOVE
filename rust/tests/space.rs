@@ -22,6 +22,9 @@ impl Exchange for Team {
         assert!(
             local.starts_with(b"NRSA\x01")
                 || local.starts_with(b"NRGI\x01")
+                || local
+                    .strip_prefix(b"NRAC\x04")
+                    .is_some_and(|v| v.len() == 16)
                 || matches!(local.len(), 0 | 1 | 8 | 32 | 12288)
         );
         self.route(vec![local.to_vec(); self.size()])

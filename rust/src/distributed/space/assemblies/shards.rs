@@ -88,13 +88,33 @@ impl<'a> Assemblies<'a> {
             part.write(&mut data);
         }
         publish(dir, &format!("rank-{}.bin", team.rank()), &data)?;
-        let mut receipt = checksum(&data).to_le_bytes().to_vec();
+        let tag: &[u8] = if self.model.bulk_population() {
+            b"NRAC\x04"
+        } else {
+            b""
+        };
+        let mut receipt = tag.to_vec();
+        put(&mut receipt, checksum(&data));
         if self.model.bulk_population() {
             put(&mut receipt, self.centers().count() as u64);
         }
-        let hashes = team.gather(&receipt)?;
-        if hashes.len() != team.size() {
+        let gathered = team.gather(&receipt)?;
+        if gathered.len() != team.size() {
             return Err("missing rigid shard".into());
+        }
+        let mut hashes = Vec::with_capacity(team.size());
+        let mut live = 0u64;
+        for record in &gathered {
+            let mut bytes = record.strip_prefix(tag).ok_or("bad rigid shard receipt")?;
+            hashes.push(take(&mut bytes)?);
+            if self.model.bulk_population() {
+                live = live
+                    .checked_add(take(&mut bytes)?)
+                    .ok_or("rigid population too large")?;
+            }
+            if !bytes.is_empty() {
+                return Err("extra rigid shard fields".into());
+            }
         }
         let mut failure = Vec::new();
         if self.rank == 0 {
@@ -113,24 +133,13 @@ impl<'a> Assemblies<'a> {
             if self.model.bulk_population() {
                 // IDs can have gaps. Store the live count separately from
                 // the first never-issued ID, without gathering any bodies.
-                let live = hashes.iter().try_fold(0u64, |total, record| {
-                    let mut bytes = record.as_slice();
-                    take(&mut bytes)?;
-                    total
-                        .checked_add(take(&mut bytes)?)
-                        .ok_or("rigid population too large".to_string())
-                })?;
                 text.push_str(&format!(" {live}"));
             }
             text.push('\n');
             for table in self.transitions.0.iter().flatten() {
                 text.push_str(&format!("{}\n", table.last));
             }
-            for (rank, hash) in hashes.into_iter().enumerate() {
-                if hash.len() != receipt.len() {
-                    return Err("bad rigid shard receipt".into());
-                }
-                let sum = take(&mut hash.as_slice())?;
+            for (rank, sum) in hashes.into_iter().enumerate() {
                 text.push_str(&format!("{rank} {sum}\n"));
             }
             if let Err(message) = publish(dir, "manifest", text.as_bytes()) {
