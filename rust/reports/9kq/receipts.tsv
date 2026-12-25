@@ -1,1 +1,75 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
+343827	9jt_bridge_directed_rx1	F	craven	0	00:25:00	00:02:29	8	Thu Dec 24 23:43:55 2026	Thu Dec 24 23:46:29 2026
+343834	9kp_review_wall	F	craven	0	00:10:00	00:01:39	2	Thu Dec 24 23:44:01 2026	Thu Dec 24 23:45:45 2026
+343840	9jo_parents	F	zeke	0	00:25:00	00:06:00	2	Thu Dec 24 23:44:07 2026	Thu Dec 24 23:50:12 2026
+343849	9jr_independent	F	craven	0	00:25:00	00:04:58	4	Thu Dec 24 23:44:16 2026	Thu Dec 24 23:49:19 2026
+343855	9is_fixed_workers_retry	F	craven	0	00:30:00	00:01:36	8	Thu Dec 24 23:44:22 2026	Thu Dec 24 23:46:05 2026
+343865	serial_ci	F	zeke	0	00:25:00	00:01:04	4	Thu Dec 24 23:44:30 2026	Thu Dec 24 23:45:39 2026
+343874	functional	F	zeke	0	00:25:00	00:01:58	4	Thu Dec 24 23:44:39 2026	Thu Dec 24 23:46:41 2026
+343880	space	F	craven	0	00:15:00	00:00:46	16	Thu Dec 24 23:44:46 2026	Thu Dec 24 23:45:36 2026
+343887	package	F	craven	0	00:10:00	00:02:35	2	Thu Dec 24 23:44:52 2026	Thu Dec 24 23:47:32 2026
+343895	thread_build	F	zeke	0	00:10:00	00:00:47	1	Thu Dec 24 23:44:58 2026	Thu Dec 24 23:45:49 2026
+343907	rayon	F	zeke	0	00:20:00	00:01:49	4	Thu Dec 24 23:45:10 2026	Thu Dec 24 23:47:03 2026
+343916	9iq_rigid_regions	F	zeke	0	00:12:00	00:00:23	4	Thu Dec 24 23:45:18 2026	Thu Dec 24 23:45:45 2026
+343924	domain_coupled_contact	F	craven	0	00:25:00	00:03:23	4	Thu Dec 24 23:45:25 2026	Thu Dec 24 23:48:53 2026
+343932	domain_coupled_resume2	F	craven	0	00:25:00	00:03:32	4	Thu Dec 24 23:45:34 2026	Thu Dec 24 23:49:11 2026
+343938	domain_coupled_resume_sphere	F	craven	0	00:25:00	00:03:34	4	Thu Dec 24 23:45:40 2026	Thu Dec 24 23:49:19 2026
+343948	9iu_correlated	F	craven	0	00:25:00	00:01:02	8	Thu Dec 24 23:45:48 2026	Thu Dec 24 23:46:54 2026
+343955	9iz_current	F	zeke	0	00:25:00	00:01:17	8	Thu Dec 24 23:45:55 2026	Thu Dec 24 23:47:17 2026
+343966	9kg_review_replay	F	craven	0	00:25:00	00:06:39	4	Thu Dec 24 23:46:05 2026	Thu Dec 24 23:52:48 2026
+343973	9ki_review_replay	F	craven	0	00:25:00	00:02:27	4	Thu Dec 24 23:46:12 2026	Thu Dec 24 23:48:42 2026
+343974	9kh_metadata	F	craven	0	00:12:00	00:00:34	4	Thu Dec 24 23:46:18 2026	Thu Dec 24 23:46:55 2026
+343975	9jr_bodies	F	zeke	0	00:12:00	00:00:25	4	Thu Dec 24 23:46:26 2026	Thu Dec 24 23:46:56 2026
+343976	9jm_handoff	F	craven	0	00:25:00	00:02:05	8	Thu Dec 24 23:46:35 2026	Thu Dec 24 23:48:43 2026
+343983	9jt_box	F	craven	0	00:10:00	00:01:04	2	Thu Dec 24 23:46:44 2026	Thu Dec 24 23:47:50 2026
+343992	9jt_sphere	F	zeke	0	00:10:00	00:00:32	2	Thu Dec 24 23:46:52 2026	Thu Dec 24 23:47:28 2026
+344034	9if_reactions	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 23:48:28 2026	Thu Dec 24 23:50:41 2026
+344040	9ib_mixed	F	zeke	0	01:00:00	00:00:11	4	Thu Dec 24 23:48:33 2026	Thu Dec 24 23:48:49 2026
+344053	9jx_frames	F	zeke	0	00:12:00	00:00:38	2	Thu Dec 24 23:48:44 2026	Thu Dec 24 23:49:26 2026
+344060	9jz_tracked	F	zeke	0	00:10:00	00:00:35	2	Thu Dec 24 23:48:52 2026	Thu Dec 24 23:49:32 2026
+344064	9jz_tracked_diagnostic	F	zeke	0	00:10:00	00:00:37	2	Thu Dec 24 23:48:56 2026	Thu Dec 24 23:49:37 2026
+344071	9kc_tracked	F	craven	0	00:10:00	00:01:43	2	Thu Dec 24 23:49:01 2026	Thu Dec 24 23:50:49 2026
+344077	9kc_tracked_diagnostic	F	zeke	0	00:10:00	00:01:11	2	Thu Dec 24 23:49:07 2026	Thu Dec 24 23:50:22 2026
+344086	9ko_review_trace	F	craven	0	00:10:00	00:00:26	2	Thu Dec 24 23:49:15 2026	Thu Dec 24 23:49:44 2026
+344091	9kp_review_cuts1	F	craven	0	00:10:00	00:01:40	2	Thu Dec 24 23:49:19 2026	Thu Dec 24 23:51:01 2026
+344095	9kp_review_cuts2	F	craven	0	00:10:00	00:01:37	2	Thu Dec 24 23:49:22 2026	Thu Dec 24 23:51:01 2026
+344101	9kp_review_cuts3	F	craven	0	00:10:00	00:01:37	2	Thu Dec 24 23:49:28 2026	Thu Dec 24 23:51:08 2026
+344104	9kp_review_cuts0	F	craven	0	00:10:00	00:01:37	2	Thu Dec 24 23:49:31 2026	Thu Dec 24 23:51:12 2026
+344108	9ib_flat	R	craven	-	01:00:00	00:05:48	4	Thu Dec 24 23:49:34 2026	-
+344116	threads	F	zeke	0	00:10:00	00:00:18	64	Thu Dec 24 23:49:42 2026	Thu Dec 24 23:50:05 2026
+344144	9ka_review_replay	F	craven	1	00:25:00	00:00:29	4	Thu Dec 24 23:50:09 2026	Thu Dec 24 23:50:43 2026
+344150	9kd_review_replay	F	craven	0	00:25:00	00:03:39	4	Thu Dec 24 23:50:16 2026	Thu Dec 24 23:54:00 2026
+344157	9jq_fifth_review_repeat	F	zeke	0	00:10:00	00:00:01	1	Thu Dec 24 23:50:21 2026	Thu Dec 24 23:50:27 2026
+344163	9jq_fifth_review_prior	F	zeke	0	00:10:00	00:00:01	1	Thu Dec 24 23:50:27 2026	Thu Dec 24 23:50:33 2026
+344170	9jq_third_review_replay	F	zeke	0	00:10:00	00:00:00	1	Thu Dec 24 23:50:32 2026	Thu Dec 24 23:50:39 2026
+344177	9jq_review_progress	F	zeke	0	04:00:00	00:00:01	4	Thu Dec 24 23:50:39 2026	Thu Dec 24 23:50:45 2026
+344186	9kp_archive_replay	F	zeke	0	00:08:00	00:00:01	1	Thu Dec 24 23:50:46 2026	Thu Dec 24 23:50:51 2026
+344193	9jb_conditions	F	craven	0	00:25:00	00:01:39	4	Thu Dec 24 23:50:53 2026	Thu Dec 24 23:52:36 2026
+344198	9jb_from_git	F	craven	0	00:25:00	00:00:43	4	Thu Dec 24 23:50:58 2026	Thu Dec 24 23:51:46 2026
+344206	9je_groups	F	zeke	0	00:10:00	00:00:33	2	Thu Dec 24 23:51:04 2026	Thu Dec 24 23:51:42 2026
+344247	thread_results	F	zeke	0	00:03:00	00:00:01	1	Thu Dec 24 23:52:13 2026	Thu Dec 24 23:52:17 2026
+344257	thread_chain	F	zeke	0	00:10:00	00:00:09	64	Thu Dec 24 23:52:22 2026	Thu Dec 24 23:52:35 2026
+344261	9jp_mixed_rates	F	craven	0	00:25:00	00:02:52	4	Thu Dec 24 23:52:30 2026	Thu Dec 24 23:55:26 2026
+344262	9jn_two	F	craven	0	00:25:00	00:00:54	4	Thu Dec 24 23:52:39 2026	Thu Dec 24 23:53:39 2026
+344263	9jm_poses_fixed	F	zeke	0	00:10:00	00:00:28	2	Thu Dec 24 23:52:45 2026	Thu Dec 24 23:53:16 2026
+344265	domain_scale	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 23:52:53 2026	Thu Dec 24 23:54:38 2026
+344271	body_dual_distinct	F	zeke	0	00:10:00	00:00:17	2	Thu Dec 24 23:52:57 2026	Thu Dec 24 23:53:18 2026
+344279	domain_physics	F	craven	0	00:45:00	00:00:40	4	Thu Dec 24 23:53:06 2026	Thu Dec 24 23:53:49 2026
+344280	body_bulk_distinct	F	zeke	0	00:10:00	00:00:21	2	Thu Dec 24 23:53:13 2026	Thu Dec 24 23:53:39 2026
+344282	neighbors	F	craven	0	00:15:00	00:00:37	4	Thu Dec 24 23:53:20 2026	Thu Dec 24 23:54:03 2026
+344284	body_anchor_distinct	F	zeke	0	00:10:00	00:00:44	2	Thu Dec 24 23:53:29 2026	Thu Dec 24 23:54:19 2026
+344293	candidates	F	craven	0	00:15:00	00:01:23	4	Thu Dec 24 23:53:38 2026	Thu Dec 24 23:55:04 2026
+344301	body_dual_shared	F	zeke	0	00:10:00	00:00:21	2	Thu Dec 24 23:53:45 2026	Thu Dec 24 23:54:11 2026
+344309	fiber_modes	F	craven	0	00:15:00	00:01:09	4	Thu Dec 24 23:53:52 2026	Thu Dec 24 23:55:04 2026
+344317	body_bulk_shared	F	zeke	0	00:10:00	00:00:20	2	Thu Dec 24 23:54:00 2026	Thu Dec 24 23:54:25 2026
+344326	domains	F	craven	0	00:15:00	00:00:29	4	Thu Dec 24 23:54:08 2026	Thu Dec 24 23:54:41 2026
+344331	body_anchor_shared	F	zeke	0	00:10:00	00:00:37	2	Thu Dec 24 23:54:14 2026	Thu Dec 24 23:54:55 2026
+344339	contests	R	craven	-	00:15:00	00:01:02	4	Thu Dec 24 23:54:21 2026	-
+344345	body_dual_plain	F	zeke	0	00:10:00	00:00:17	2	Thu Dec 24 23:54:25 2026	Thu Dec 24 23:54:47 2026
+344353	shards	F	craven	0	00:15:00	00:00:44	4	Thu Dec 24 23:54:32 2026	Thu Dec 24 23:55:22 2026
+344361	body_bulk_plain	F	zeke	0	00:10:00	00:00:21	2	Thu Dec 24 23:54:39 2026	Thu Dec 24 23:55:05 2026
+344369	edits	R	craven	-	00:15:00	00:00:36	4	Thu Dec 24 23:54:47 2026	-
+344377	body_anchor_plain	R	zeke	-	00:10:00	00:00:23	2	Thu Dec 24 23:54:55 2026	-
+344382	thread_package	R	craven	-	00:15:00	00:00:22	2	Thu Dec 24 23:55:01 2026	-
+344389	crowded_plane	F	zeke	0	00:10:00	00:00:11	2	Thu Dec 24 23:55:07 2026	Thu Dec 24 23:55:22 2026
+344396	fiber_lines	R	craven	-	00:15:00	00:00:10	4	Thu Dec 24 23:55:13 2026	-
