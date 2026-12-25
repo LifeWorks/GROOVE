@@ -1,0 +1,20 @@
+Testing 5441023428e7bd88e8bb483e5332a86516f4c889
+Driver 645da0f85e0a7bb2960dbe2cbb86dd2d78742032
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.64s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/source/rust/pbs/surface_insertion.py", line 103, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/source/rust/pbs/surface_insertion.py", line 92, in main
+    for row in run_case(work, group, seed):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/source/rust/pbs/surface_insertion.py", line 62, in run_case
+    reference[label] = status, read(folder, True) if not status else None
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/source/rust/pbs/surface_insertion.py", line 31, in read
+    xyz = coords(data)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347396.bcm11/source/rust/pbs/surface_insertion.py", line 17, in coords
+    n = int(line)
+ValueError: invalid literal for int() with base 10: '   A    -1.156499    -0.235614  -373.800378'
+exit=1

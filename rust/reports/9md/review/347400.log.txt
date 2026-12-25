@@ -1,0 +1,110 @@
+Testing 5441023428e7bd88e8bb483e5332a86516f4c889
+Driver 8c1f6d19084c038a649ca877295a3a83f1139053
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347400.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347400.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347400.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.63s
+box held 1 123 B advance current 0 1 - 4 4 4:9/6
+box held 1 123 B advance old 0 1 - 4 4 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 123 B reuse current 0 1 - 4 - 4:9/6
+box held 1 123 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 123 BCD advance current -11 missing missing missing missing missing
+box held 1 123 BCD advance old -11 missing missing missing missing missing
+box held 1 123 BCD reuse current -11 missing missing missing missing missing
+box held 1 123 BCD reuse old -11 missing missing missing missing missing
+box held 1 17 B advance current 0 1 - 4 5 4:9/6
+box held 1 17 B advance old 0 1 - 4 5 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 17 B reuse current 0 1 - 4 - 4:9/6
+box held 1 17 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 17 BCD advance current -11 missing missing missing missing missing
+box held 1 17 BCD advance old -11 missing missing missing missing missing
+box held 1 17 BCD reuse current -11 missing missing missing missing missing
+box held 1 17 BCD reuse old -11 missing missing missing missing missing
+box held 1 1 B advance current 0 1 - 4 5 4:9/6
+box held 1 1 B advance old 0 1 - 4 5 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 1 B reuse current 0 1 - 4 - 4:9/6
+box held 1 1 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 1 BCD advance current -11 missing missing missing missing missing
+box held 1 1 BCD advance old -11 missing missing missing missing missing
+box held 1 1 BCD reuse current -11 missing missing missing missing missing
+box held 1 1 BCD reuse old -11 missing missing missing missing missing
+box held 1 832 B advance current 0 1 - 4 4 4:9/6
+box held 1 832 B advance old 0 1 - 4 4 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 832 B reuse current 0 1 - 4 - 4:9/6
+box held 1 832 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box held 1 832 BCD advance current -11 missing missing missing missing missing
+box held 1 832 BCD advance old -11 missing missing missing missing missing
+box held 1 832 BCD reuse current -11 missing missing missing missing missing
+box held 1 832 BCD reuse old -11 missing missing missing missing missing
+box single 1 123 B advance current 0 1 - 4 4 4:9/6
+box single 1 123 B advance old 0 1 - 4 4 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 123 B reuse current 0 1 - 4 - 4:9/6
+box single 1 123 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 123 BCD advance current -11 missing missing missing missing missing
+box single 1 123 BCD advance old 0 1 - 4 4 4:21/12,5:21/12,6:21/12,7:21/12,8:21/12,9:21/12,10:21/12,10:21/12
+box single 1 123 BCD reuse current -11 missing missing missing missing missing
+box single 1 123 BCD reuse old 0 1 - - - 4:21/12,5:21/12,6:21/12,7:21/12,8:21/12,9:21/12,10:21/12,10:21/12
+box single 1 17 B advance current 0 1 - 4 4 4:9/6
+box single 1 17 B advance old 0 1 - 4 4 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 17 B reuse current 0 1 - 4 - 4:9/6
+box single 1 17 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 17 BCD advance current -11 missing missing missing missing missing
+box single 1 17 BCD advance old -11 missing missing missing missing missing
+box single 1 17 BCD reuse current -11 missing missing missing missing missing
+box single 1 17 BCD reuse old -11 missing missing missing missing missing
+box single 1 1 B advance current 0 1 - 4 5 4:9/6
+box single 1 1 B advance old 0 1 - 4 5 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 1 B reuse current 0 1 - 4 - 4:9/6
+box single 1 1 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 1 BCD advance current -11 missing missing missing missing missing
+box single 1 1 BCD advance old -11 missing missing missing missing missing
+box single 1 1 BCD reuse current -11 missing missing missing missing missing
+box single 1 1 BCD reuse old -11 missing missing missing missing missing
+box single 1 832 B advance current 0 1 - 4 5 4:9/6
+box single 1 832 B advance old 0 1 - 4 5 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 832 B reuse current 0 1 - 4 - 4:9/6
+box single 1 832 B reuse old 0 1 - - - 4:9/6,5:9/6,6:9/6,7:9/6,8:9/6,9:9/6,10:9/6,10:9/6
+box single 1 832 BCD advance current 0 1 - 4 4 4:21/12
+box single 1 832 BCD advance old 0 1 - 4 4 4:21/12,5:21/12,6:21/12,7:21/12,8:21/12,9:21/12,10:21/12,10:21/12
+box single 1 832 BCD reuse current 0 1 - 4 - 4:21/12
+box single 1 832 BCD reuse old 0 1 - - - 4:21/12,5:21/12,6:21/12,7:21/12,8:21/12,9:21/12,10:21/12,10:21/12
+box free 8 123 B advance current 0 1 - 4 4 4:72/48
+box free 8 123 B advance old 0 1 - 4 4 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 123 B reuse current 0 1 - 4 - 4:72/48
+box free 8 123 B reuse old 0 1 - - - 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 123 BCD advance current 0 1 - 4 4 4:168/96
+box free 8 123 BCD advance old 0 1 - 4 4 4:168/96,5:168/96,6:168/96,7:168/96,8:168/96,9:168/96,10:168/96,10:168/96
+box free 8 123 BCD reuse current 0 1 - 4 4 4:168/96
+box free 8 123 BCD reuse old 0 1 - - - 4:168/96,5:168/96,6:168/96,7:168/96,8:168/96,9:168/96,10:168/96,10:168/96
+box free 8 17 B advance current 0 1 - 4 4 4:72/48
+box free 8 17 B advance old 0 1 - 4 4 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 17 B reuse current 0 1 - 4 - 4:72/48
+box free 8 17 B reuse old 0 1 - - - 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 17 BCD advance current -11 missing missing missing missing missing
+box free 8 17 BCD advance old -11 missing missing missing missing missing
+box free 8 17 BCD reuse current -11 missing missing missing missing missing
+box free 8 17 BCD reuse old -11 missing missing missing missing missing
+box free 8 1 B advance current 0 1 - 4 4 4:72/48
+box free 8 1 B advance old 0 1 - 4 4 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 1 B reuse current 0 1 - 4 - 4:72/48
+box free 8 1 B reuse old 0 1 - - - 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 1 BCD advance current -11 missing missing missing missing missing
+box free 8 1 BCD advance old -11 missing missing missing missing missing
+box free 8 1 BCD reuse current -11 missing missing missing missing missing
+box free 8 1 BCD reuse old -11 missing missing missing missing missing
+box free 8 832 B advance current 0 1 - 4 4 4:72/48
+box free 8 832 B advance old 0 1 - 4 4 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 832 B reuse current 0 1 - 4 - 4:72/48
+box free 8 832 B reuse old 0 1 - - - 4:72/48,5:72/48,6:72/48,7:72/48,8:72/48,9:72/48,10:72/48,10:72/48
+box free 8 832 BCD advance current -11 missing missing missing missing missing
+box free 8 832 BCD advance old -11 missing missing missing missing missing
+box free 8 832 BCD reuse current -11 missing missing missing missing missing
+box free 8 832 BCD reuse old -11 missing missing missing missing missing
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347400.bcm11/source/rust/pbs/surface_insertion.py", line 109, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347400.bcm11/source/rust/pbs/surface_insertion.py", line 105, in main
+    assert matched == 24, matched
+AssertionError: 0
+exit=1
