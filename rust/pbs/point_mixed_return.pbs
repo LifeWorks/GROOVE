@@ -25,7 +25,7 @@ for app in cpp sphere-cpp; do
     grep -F "  $src/$app" "$src/job.log" |sha256sum -c -
 done
 case "${MIXED_CHANGES:-0}" in
-    0) source_stage=9rg; cuts=9ri; protocol=9rn ;;
+    0) source_stage=9rg; cuts=9rm; protocol=9rn ;;
     1) source_stage=9rq; cuts=9rs; protocol=9rt ;;
     2) source_stage=9rw; cuts=9ry; protocol=9sa ;;
     *) exit 2 ;;
@@ -34,6 +34,10 @@ echo "Protocol $protocol"
 git archive "$driver" rust/pbs/point_mixed_return.{py,pbs} rust/pbs/{point_mixed_exchange,point_contact_exchange}.py \
     rust/reports/"$cuts"/exchange.tsv rust/reports/"$protocol"/protocol.md \
     rust/reports/"$source_stage"/{archive.tsv,mixed.tar.gz,check.py,summary.tsv} |tar -xf - -C "$run/source"
+if [[ ${VERIFY_9RN:-0} == 1 ]]; then
+    [[ $source_stage == 9rg ]]
+    git archive "$driver" rust/reports/9rn/return.tsv |tar -xf - -C "$run/source"
+fi
 if [[ $source_stage == 9rw ]]; then
     git archive "$driver" rust/reports/9rq/{archive.tsv,mixed.tar.gz} |tar -xf - -C "$run/source"
 fi
@@ -43,6 +47,10 @@ find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 python3 -B rust/reports/"$source_stage"/check.py --archive |diff -u rust/reports/"$source_stage"/summary.tsv -
 cargo build --offline --locked -j2 --bin nerdss-rs
 python3 -Bu rust/pbs/point_mixed_return.py "$run" "$src" "$source_stage"
+if [[ ${VERIFY_9RN:-0} == 1 ]]; then
+    cmp rust/reports/9rn/return.tsv "$run/return.tsv"
+    sha256sum "$run/return.tsv"
+fi
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo exit=0

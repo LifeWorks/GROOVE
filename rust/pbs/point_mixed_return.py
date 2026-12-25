@@ -58,11 +58,13 @@ def read(app,root,src,case,t,writer,original,baseline):
 
 def main():
     stage = sys.argv[3] if len(sys.argv)>3 else "9rg"
-    cuts, excluded = {"9rg":("9ri",6),"9rq":("9rs",17),"9rw":("9ry",224)}[stage]
+    cuts, excluded = {"9rg":("9rm",6),"9rq":("9rs",17),"9rw":("9ry",224)}[stage]
     with Path(f"rust/reports/{cuts}/exchange.tsv").open() as f:
         refused = {(r["case"],int(r["step"])):r["reason"] for r in csv.DictReader(f,delimiter="\t")
                    if r["read"]=="0" and int(r["step"])<10}
     assert len(refused)==excluded and all(t<10 for _,t in refused)
+    if stage == "9rg":
+        assert set(refused.values()) == {"nerdss-rs: overlapping free pair"}
     with TemporaryDirectory(dir="/tmp") as tmp,(RUN/"return.tsv").open("x") as out:
         root = Path(tmp)
         data = load(root,stage)
