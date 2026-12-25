@@ -70,7 +70,10 @@ chain after #300. The [9jo comparison](reports/9jo/README.md)
 reproduced all 16 matched controls and verified all 16 original
 parents and imports. Continue the [16 returns](reports/9jq/protocol.md)
 with actual C++ interpolation requests. Check the progress output
-separately after #302.
+separately after #302. [The first 54 rows](reports/9jq/first/README.md)
+match both independent grids. Keep #304 and #305 and the original
+16 timeouts in the record. Inspect later published rows and archive
+every completed continuation.
 Keep the original C++ trajectories and the per-radius calculation as
 separate acceptance items. [9ht](reports/9ht/README.md) covers two competing
 rigid partners coupled to one state change (#249).
@@ -182,8 +185,12 @@ new performance controls. [335873](reports/9jc/reviews/335873.log.txt)
 preserves all three previous differences on the same review code.
 [336314 and 336315](reports/9jc/README.md) reproduce the registered
 322 outcomes and 453 tables, including 16 nonzero controls and #208.
-Carry the 9jc timings and original physical columns into the next
-common revision, adding the later spatial and serial controls.
+The [fourth common revision](reports/9js/protocol.md) pins 355 jobs
+and 506 tables at `57a03f8`. Use 337873 for preparation and 337879
+for the 9jc replay. Track #246 interruptions separately. Keep all
+original physical columns and both performance summaries. Retain
+[9jv](reports/9jv/README.md) and the [isolated ordering trial](reports/9jw/protocol.md)
+for #164.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

@@ -145,6 +145,11 @@ original = Round(here, revision, plan.render, references)
 def schedule(folder, runs, specs):
     rows = table(folder / "scheduling/decisions.tsv")
     assert len(rows) == 5 * len(runs)
+    attempts = folder if folder.name == "attempts" else folder / "attempts"
+    launches = {entry["job"] for entry in table(attempts / "issues.tsv")
+                if entry["issue"] == "246"}
+    failed = [(int(entry["job"]), entry["queue"], entry["script"])
+              for entry in table(attempts / "queue.tsv") if entry["job"] in launches]
     seen = set()
     for job, group in groupby(rows, key=lambda row: row["job"]):
         assert job not in seen
@@ -159,6 +164,10 @@ def schedule(folder, runs, specs):
             if r["eligibility"] == "prior-start-failures":
                 assert r["queue"] == "zeke" or (
                     nodes == 2 and r["queue"] == "maggard" and int(job) > 333315
+                ) or (
+                    nodes == 1 and r["queue"] == "maggard"
+                    and any(prev < int(job) and queue == r["queue"] and script == actual["script"]
+                            for prev, queue, script in failed)
                 )
             else:
                 eligible = int(r["eligible_nodes"]) >= nodes

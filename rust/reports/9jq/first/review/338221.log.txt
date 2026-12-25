@@ -1,0 +1,7 @@
+Testing aebde0dd21fcb58be45822a5b8df495aaf89bc62
+gpu015
+Python 3.9.25
+fatal: pathspec 'rust/reports/9jq/first/rows.zip' did not match any files
+tar: This does not look like a tar archive
+tar: Exiting with failure status due to previous errors
+exit=2
