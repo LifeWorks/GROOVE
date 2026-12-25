@@ -332,6 +332,11 @@ soluble partners to the distributed region solver. Retain the full
 upstream inputs in the isolated space suite (#345). Continue with
 [9lv](reports/9lv/protocol.md) on real MPI and hybrid owners.
 
+[9lv](reports/9lv/README.md) compares 360 segments and 1,520 step
+observations. Retain both rates, including the immediate second edit.
+[9lw](reports/9lw/protocol.md) fixes ten paired endpoints before the
+localization experiment. Keep the #208 result separate.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

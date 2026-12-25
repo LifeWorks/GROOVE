@@ -471,7 +471,9 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 [9lu](reports/9lu/README.md) 版本 `263b691b1f28ede3cb577f715efaa0b1a093c6f7`。
 [复跑](TESTING.md#spatial-plane-owners)使用 `b916e313` 的 space.pbs。
 保留 #345 的首次失败，当前 9lv 使用 `800fc662` 的驱动和同一求解器。
-观察 347296、347297，分别对照 slow 和 stop 的域输出及切分点。
+347296、347297 已通过[两种速率的域输出与切分点核对](reports/9lv/README.md)。
+[复跑命令](TESTING.md#distributed-membrane-trajectories)包含完整版本。
+继续 347328，[9lw](reports/9lw/protocol.md) 方案固定在 `07c3f5ae`。
 
 ## 维护前记录
 

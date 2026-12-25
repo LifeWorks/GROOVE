@@ -7229,3 +7229,17 @@ qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
 qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
 python3 -B rust/reports/9lu/check.py | diff -u rust/reports/9lu/summary.tsv -
 ```
+
+## Distributed membrane trajectories
+
+Use an MPI queue for each [9lv job](reports/9lv/queue.tsv). Keep
+`domain_plane.tsv` and `plane_events.tsv` under the schedule name and
+its `_steps` suffix. Compare against the [archived rows](reports/9lv/README.md).
+
+```bash
+solver=263b691b1f28ede3cb577f715efaa0b1a093c6f7
+driver=800fc6626bf202a4ea40c2e08484773bcbda901e
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_EDIT=slow rust/pbs/domain_assemblies.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_EDIT=stop rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9lv/check.py | diff -u rust/reports/9lv/summary.tsv -
+```

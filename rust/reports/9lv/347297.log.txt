@@ -1,0 +1,202 @@
+Testing 263b691b1f28ede3cb577f715efaa0b1a093c6f7
+Driver 800fc6626bf202a4ea40c2e08484773bcbda901e
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347297.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347297.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.99s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347297.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347297.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.29s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347297.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.29s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347297.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s
+fast-mem one 1x1x1 1 0 1
+fast-mem four 2x2x1 1 0 1
+fast-mem middle 1x1x2 2 1 1
+fast-mem held 1x1x1 1 1 3
+fast-mem held_many 2x1x2 1 1 3
+fast-mem go 1x3x1 1 1 1
+fast-mem full 1x1x1 1 1 10
+fast-mem advanced 2x1x2 1 1 10
+fast-mem tail 1x3x1 1 5 10
+fast-memcycle one 1x1x1 1 0 1
+fast-memcycle four 2x2x1 1 0 1
+fast-memcycle middle 1x1x2 2 1 1
+fast-memcycle held 1x1x1 1 1 3
+fast-memcycle held_many 2x1x2 1 1 3
+fast-memcycle go 1x3x1 1 1 1
+fast-memcycle full 1x1x1 1 1 10
+fast-memcycle advanced 2x1x2 1 1 10
+fast-memcycle tail 1x3x1 1 5 10
+small_plane_held one 1x1x1 1 0 1
+small_plane_held four 2x2x1 1 0 1
+small_plane_held middle 1x1x2 2 1 1
+small_plane_held held 1x1x1 1 1 3
+small_plane_held held_many 2x1x2 1 1 3
+small_plane_held go 1x3x1 1 1 1
+small_plane_held full 1x1x1 1 1 10
+small_plane_held advanced 2x1x2 1 1 10
+small_plane_held tail 1x3x1 1 5 10
+small_chain_cycle one 1x1x1 1 0 1
+small_chain_cycle four 2x2x1 1 0 1
+small_chain_cycle middle 1x1x2 2 1 1
+small_chain_cycle held 1x1x1 1 1 3
+small_chain_cycle held_many 2x1x2 1 1 3
+small_chain_cycle go 1x3x1 1 1 1
+small_chain_cycle full 1x1x1 1 1 10
+small_chain_cycle advanced 2x1x2 1 1 10
+small_chain_cycle tail 1x3x1 1 5 10
+small_survive one 1x1x1 1 0 1
+small_survive four 2x2x1 1 0 1
+small_survive middle 1x1x2 2 1 1
+small_survive held 1x1x1 1 1 3
+small_survive held_many 2x1x2 1 1 3
+small_survive go 1x3x1 1 1 1
+small_survive full 1x1x1 1 1 10
+small_survive advanced 2x1x2 1 1 10
+small_survive tail 1x3x1 1 5 10
+switch one 1x1x1 1 0 1
+switch four 2x2x1 1 0 1
+switch middle 1x1x2 2 1 1
+switch held 1x1x1 1 1 3
+switch held_many 2x1x2 1 1 3
+switch go 1x3x1 1 1 1
+switch full 1x1x1 1 1 10
+switch advanced 2x1x2 1 1 10
+switch tail 1x3x1 1 5 10
+plane one 1x1x1 1 0 1
+plane four 2x2x1 1 0 1
+plane middle 1x1x2 2 1 1
+plane held 1x1x1 1 1 3
+plane held_many 2x1x2 1 1 3
+plane go 1x3x1 1 1 1
+plane full 1x1x1 1 1 10
+plane advanced 2x1x2 1 1 10
+plane tail 1x3x1 1 5 10
+survive one 1x1x1 1 0 1
+survive four 2x2x1 1 0 1
+survive middle 1x1x2 2 1 1
+survive held 1x1x1 1 1 3
+survive held_many 2x1x2 1 1 3
+survive go 1x3x1 1 1 1
+survive full 1x1x1 1 1 10
+survive advanced 2x1x2 1 1 10
+survive tail 1x3x1 1 5 10
+syn-dual-distinct one 1x1x1 1 0 1
+syn-dual-distinct four 2x2x1 1 0 1
+syn-dual-distinct middle 1x1x2 2 1 1
+syn-dual-distinct held 1x1x1 1 1 3
+syn-dual-distinct held_many 2x1x2 1 1 3
+syn-dual-distinct go 1x3x1 1 1 1
+syn-dual-distinct full 1x1x1 1 1 10
+syn-dual-distinct advanced 2x1x2 1 1 10
+syn-dual-distinct tail 1x3x1 1 5 10
+syn-dual-bond one 1x1x1 1 0 1
+syn-dual-bond four 2x2x1 1 0 1
+syn-dual-bond middle 1x1x2 2 1 1
+syn-dual-bond held 1x1x1 1 1 3
+syn-dual-bond held_many 2x1x2 1 1 3
+syn-dual-bond go 1x3x1 1 1 1
+syn-dual-bond full 1x1x1 1 1 10
+syn-dual-bond advanced 2x1x2 1 1 10
+syn-dual-bond tail 1x3x1 1 5 10
+syn-contest-distinct one 1x1x1 1 0 1
+syn-contest-distinct four 2x2x1 1 0 1
+syn-contest-distinct middle 1x1x2 2 1 1
+syn-contest-distinct held 1x1x1 1 1 3
+syn-contest-distinct held_many 2x1x2 1 1 3
+syn-contest-distinct go 1x3x1 1 1 1
+syn-contest-distinct full 1x1x1 1 1 10
+syn-contest-distinct advanced 2x1x2 1 1 10
+syn-contest-distinct tail 1x3x1 1 5 10
+syn-contest-bond one 1x1x1 1 0 1
+syn-contest-bond four 2x2x1 1 0 1
+syn-contest-bond middle 1x1x2 2 1 1
+syn-contest-bond held 1x1x1 1 1 3
+syn-contest-bond held_many 2x1x2 1 1 3
+syn-contest-bond go 1x3x1 1 1 1
+syn-contest-bond full 1x1x1 1 1 10
+syn-contest-bond advanced 2x1x2 1 1 10
+syn-contest-bond tail 1x3x1 1 5 10
+syn-adapter-distinct one 1x1x1 1 0 1
+syn-adapter-distinct four 2x2x1 1 0 1
+syn-adapter-distinct middle 1x1x2 2 1 1
+syn-adapter-distinct held 1x1x1 1 1 3
+syn-adapter-distinct held_many 2x1x2 1 1 3
+syn-adapter-distinct go 1x3x1 1 1 1
+syn-adapter-distinct full 1x1x1 1 1 10
+syn-adapter-distinct advanced 2x1x2 1 1 10
+syn-adapter-distinct tail 1x3x1 1 5 10
+syn-adapter-bond one 1x1x1 1 0 1
+syn-adapter-bond four 2x2x1 1 0 1
+syn-adapter-bond middle 1x1x2 2 1 1
+syn-adapter-bond held 1x1x1 1 1 3
+syn-adapter-bond held_many 2x1x2 1 1 3
+syn-adapter-bond go 1x3x1 1 1 1
+syn-adapter-bond full 1x1x1 1 1 10
+syn-adapter-bond advanced 2x1x2 1 1 10
+syn-adapter-bond tail 1x3x1 1 5 10
+alt-dual-distinct one 1x1x1 1 0 1
+alt-dual-distinct four 2x2x1 1 0 1
+alt-dual-distinct middle 1x1x2 2 1 1
+alt-dual-distinct held 1x1x1 1 1 3
+alt-dual-distinct held_many 2x1x2 1 1 3
+alt-dual-distinct go 1x3x1 1 1 1
+alt-dual-distinct full 1x1x1 1 1 10
+alt-dual-distinct advanced 2x1x2 1 1 10
+alt-dual-distinct tail 1x3x1 1 5 10
+alt-dual-bond one 1x1x1 1 0 1
+alt-dual-bond four 2x2x1 1 0 1
+alt-dual-bond middle 1x1x2 2 1 1
+alt-dual-bond held 1x1x1 1 1 3
+alt-dual-bond held_many 2x1x2 1 1 3
+alt-dual-bond go 1x3x1 1 1 1
+alt-dual-bond full 1x1x1 1 1 10
+alt-dual-bond advanced 2x1x2 1 1 10
+alt-dual-bond tail 1x3x1 1 5 10
+alt-contest-distinct one 1x1x1 1 0 1
+alt-contest-distinct four 2x2x1 1 0 1
+alt-contest-distinct middle 1x1x2 2 1 1
+alt-contest-distinct held 1x1x1 1 1 3
+alt-contest-distinct held_many 2x1x2 1 1 3
+alt-contest-distinct go 1x3x1 1 1 1
+alt-contest-distinct full 1x1x1 1 1 10
+alt-contest-distinct advanced 2x1x2 1 1 10
+alt-contest-distinct tail 1x3x1 1 5 10
+alt-contest-bond one 1x1x1 1 0 1
+alt-contest-bond four 2x2x1 1 0 1
+alt-contest-bond middle 1x1x2 2 1 1
+alt-contest-bond held 1x1x1 1 1 3
+alt-contest-bond held_many 2x1x2 1 1 3
+alt-contest-bond go 1x3x1 1 1 1
+alt-contest-bond full 1x1x1 1 1 10
+alt-contest-bond advanced 2x1x2 1 1 10
+alt-contest-bond tail 1x3x1 1 5 10
+alt-adapter-distinct one 1x1x1 1 0 1
+alt-adapter-distinct four 2x2x1 1 0 1
+alt-adapter-distinct middle 1x1x2 2 1 1
+alt-adapter-distinct held 1x1x1 1 1 3
+alt-adapter-distinct held_many 2x1x2 1 1 3
+alt-adapter-distinct go 1x3x1 1 1 1
+alt-adapter-distinct full 1x1x1 1 1 10
+alt-adapter-distinct advanced 2x1x2 1 1 10
+alt-adapter-distinct tail 1x3x1 1 5 10
+alt-adapter-bond one 1x1x1 1 0 1
+alt-adapter-bond four 2x2x1 1 0 1
+alt-adapter-bond middle 1x1x2 2 1 1
+alt-adapter-bond held 1x1x1 1 1 3
+alt-adapter-bond held_many 2x1x2 1 1 3
+alt-adapter-bond go 1x3x1 1 1 1
+alt-adapter-bond full 1x1x1 1 1 10
+alt-adapter-bond advanced 2x1x2 1 1 10
+alt-adapter-bond tail 1x3x1 1 5 10
+exit=0
