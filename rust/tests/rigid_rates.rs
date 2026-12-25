@@ -1663,3 +1663,52 @@ fn rigid_additions_reject_competing_parent_switches_across_batches() {
         assert!(err.contains("competing state changes"), "{err}");
     }
 }
+
+#[test]
+fn retrying_motion_preserves_the_switch_that_was_counted_on_a_free_site() {
+    // #328. The eighth step redraws the pose of A after a P -> U change.
+    let tmp = shared_catalyst(true);
+    tmp.replace("short.inp", "sphereR = 100", "sphereR = 24");
+    tmp.replace("short.inp", "a1~U,a2~U", "a1~U,a2~P");
+    tmp.replace("short.inp", "onRate3Dka = 1e7", "onRate3Dka = 1e-10");
+    let base = load(&tmp, &[]);
+    let mut source =
+        Simulation::with_coordinates(&base, 17, "tests/fixtures/trimers/shared-both.txt").unwrap();
+    let parent = tmp.0.join("base");
+    source.run_to_with_cpp(1, &parent).unwrap();
+    for (kind, on, other, switch, label) in [
+        ("D", "1e7", "0", "A(a2~U) -> A(a2~P)", "gate"),
+        ("E", "0", "1e7", "A(a2~P) -> A(a2~U)", "reset"),
+    ] {
+        let path = add_catalyst(&tmp, kind);
+        let input = fs::read_to_string(&path)
+            .unwrap()
+            .replace(" : 2", " : 24")
+            .replace("kcat = 1e8", "kcat = 1e9")
+            .replace("onRate3Dka = 1e7", &format!("onRate3Dka = {on}"))
+            .replace("onRate3Dka = 100", &format!("onRate3Dka = {other}"))
+            .replace(
+                "end reactions",
+                &format!("{switch}\nrate = 1e10\nobserveLabel = {label}\nend reactions"),
+            );
+        fs::write(path, input).unwrap();
+    }
+    let model = load(&tmp, &[&tmp.0.join("D.inp"), &tmp.0.join("E.inp")]);
+    let mut sim = Simulation::restore(&model, parent.join("restart.rsdat")).unwrap();
+    for step in 2..=8 {
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 0);
+        assert_eq!(
+            sim.particle_states().next().unwrap().1,
+            [0, step % 2],
+            "step {step}"
+        );
+    }
+    let cut = tmp.0.join("eight");
+    sim.run_to_with_cpp(8, &cut).unwrap();
+    let observed = fs::read_to_string(cut.join("observables_time.dat")).unwrap();
+    assert!(observed.lines().last().unwrap().ends_with(",0,0,3,5"));
+    let resumed = continue_batches(&model, &cut, &tmp.0.join("restored"), 10);
+    sim.run_to_with_cpp(10, tmp.0.join("direct")).unwrap();
+    assert!(sim.snapshot() == resumed.snapshot());
+}
