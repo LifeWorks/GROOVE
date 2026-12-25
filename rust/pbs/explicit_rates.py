@@ -2,6 +2,7 @@
 import csv
 from hashlib import sha256
 from itertools import product
+from math import ceil
 import os
 from pathlib import Path
 import shutil
@@ -105,7 +106,6 @@ def align(folder, version, name, seed):
     def place(i, x, j, y, delta):
         centers[j] = [centers[i][d] + xyz[x][d] - far[i][d]
                       - xyz[y][d] + far[j][d] + delta[d] for d in range(3)]
-        centers[j][2] = max(centers[j][2], floor + 0.001)
 
     if version == 9:
         if "mem" in name:
@@ -127,7 +127,18 @@ def align(folder, version, name, seed):
         place(0,1,1,3,(0.,0.,1.005))
     else:
         place(0,1,3,15,(1.5 if name == "survive" else 0.,0.,1.005))
+    # Some rotations cannot simultaneously span both near contacts.
+    # Preserve the soluble contact by translating all soluble centers
+    # together. Allow for rounding to the coordinate file's 0.001 nm.
+    lowest = min(centers[i][2] + xyz[k][2] - far[i][2]
+                 for i, start in enumerate(origin) if i != plane
+                 for k in range(start, (origin + [len(xyz)])[i+1]))
+    lift = max(0, ceil((floor + 0.001 - lowest)*1000)) / 1000
+    for i, center in enumerate(centers):
+        if i != plane:
+            center[2] += lift
     write(centers)
+    return lift
 
 
 def rows(folder, key):
@@ -185,8 +196,7 @@ def returned(folder, source, step, seed):
 def run(version, name, seed):
     folder = root / f"{name}-{seed}"
     prepare(folder, version, name)
-    if seed != "123":
-        align(folder, version, name, seed)
+    lift = align(folder, version, name, seed) if seed != "123" else 0.
     args = ["-f", "model.inp"]
     initial = ["-s", seed, "-c", "coords"]
 
@@ -239,7 +249,7 @@ def run(version, name, seed):
         assert all(sum(int(r[k]) for k in (1,2,14)) == 1 for r in counts[1:])
         assert [int(r[2]) for r in counts[1:]] == sorted(int(r[2]) for r in counts[1:])
     return [*layouts, 4, 4, incoming, *back, *(sha256((direct/k).read_bytes()).hexdigest() for k in outputs),
-            sha256((folder/"coords").read_bytes()).hexdigest()]
+            sha256((folder/"coords").read_bytes()).hexdigest(), f"{lift:.3f}"]
 
 
 if __name__ == "__main__":
@@ -247,7 +257,7 @@ if __name__ == "__main__":
         raise SystemExit("enable assertions")
     with (root/"explicit_rates.tsv").open("w") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow("version name seed edit parent middle active cut final native serial incoming first later counts labels xyz last rng centers".split())
+        w.writerow("version name seed edit parent middle active cut final native serial incoming first later counts labels xyz last rng centers floor_lift_nm".split())
         for version, names in cases.items():
             for name, seed in product(names, ("123", "17")):
                 print(version, name, seed, stop, flush=True)

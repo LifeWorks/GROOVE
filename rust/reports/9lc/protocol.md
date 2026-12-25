@@ -27,3 +27,10 @@ at separated centers without stepping. Reposition the chosen end points
 at the prescribed contact separation and record a hash of the new center
 file. Use the same file in both languages and both rate schedules.
 Retain the failed attempt to reuse the seed 123 centers in #332.
+
+For seed 17 also check the lowest site of every soluble body. If a
+rotation prevents both simultaneous contacts, translate all soluble
+centers upward by the minimum multiple of 0.001 nm leaving 0.001 nm
+clearance before rounding. Preserve the arm separation and record
+the resulting change to membrane separation in floor_lift_nm. Count
+such cases separately. Keep the first two rejected poses from #333.
