@@ -1,0 +1,7 @@
+shape	schedule	cases	initial_bond	births	removed	joins	releases	changed	on_release	switched_free
+box	ordinary	6	6	138	0	76	66	0	0	0
+box	catalytic	6	6	138	12	34	22	22	22	0
+box	mixed	6	6	138	51	24	24	81	6	75
+sphere	ordinary	6	6	138	0	58	44	0	0	0
+sphere	catalytic	6	6	138	22	40	32	32	32	0
+sphere	mixed	6	6	138	54	26	24	96	6	90
