@@ -18,9 +18,10 @@ def setup(d, shape, order, gate, mode, copies, compact):
     model = (d / "model.inp").read_text().replace("a1~U,a2~U", f"a1~U,a2~{gate}")
     model = re.sub(r"offRatekb = \S+", "offRatekb = 0", model)
     model = re.sub(r"kcat = \S+", "kcat = 1e-8", model)
-    if mode == "free":
+    if mode != "held":
         model = model.replace("onRate3Dka = 1e7", "onRate3Dka = 1e-10")
-        model = model.replace("321.47", "24").replace("sphereR = 100", "sphereR = 15")
+        side, radius = ("24", "15") if mode == "free" else ("84", "44")
+        model = model.replace("321.47", side).replace("sphereR = 100", f"sphereR = {radius}")
     (d / "model.inp").write_text(model)
     pairs = [r.strip() for r in model.splitlines() if "<->" in r and not r.strip().startswith("#")]
     assert len(pairs) == 2
@@ -84,6 +85,8 @@ def returned(d, tag, ref, seed, cut, step, copies):
                                 stderr=log, timeout=45).returncode
     if status:
         return f"exit-{status}"
+    if not (dest / "DATA/copy_numbers_time.dat").is_file():
+        return "missing"
     target = d / "direct"
     width = 2+3*(3+2*copies)
     for key in ("copy_numbers_time.dat", "observables_time.dat"):
@@ -147,12 +150,20 @@ def run(shape, mode, order, gate, seed, compact):
         for file in files:
             assert (d / tag / file).read_bytes() == (d / "direct" / file).read_bytes(), (name, tag, file)
 
-    invoke("cpp", [ref, *start, *sources])
+    # A rejected reference parent must not discard independent native runs.
+    with (d / "cpp.log").open("w") as log:
+        status = subprocess.run([ref, *start, *sources], cwd=d, stdout=log, stderr=log, timeout=45).returncode
     solve("parent", 0, sources, 1)
     solve("direct", 4, native("parent"), 10)
     trace = check(d / "direct", gate, copies)
-    solve("incoming", 4, ["--import-cpp", "RESTARTS/restart1.dat", "--cpp-rng", "RESTARTS/rng_state1"], 10)
-    equal("incoming", False)
+    if status:
+        incoming = f"exit-{status}"
+    elif any(not (d / "RESTARTS" / file).is_file() for file in ("restart1.dat", "rng_state1")):
+        incoming = "missing"
+    else:
+        solve("incoming", 4, ["--import-cpp", "RESTARTS/restart1.dat", "--cpp-rng", "RESTARTS/rng_state1"], 10)
+        equal("incoming", False)
+        incoming = "ok"
     prior = "parent"
     for i in range(1, 5):
         tag = "p"+str(i)
@@ -169,7 +180,7 @@ def run(shape, mode, order, gate, seed, compact):
         ("initial", "p4", 1), ("later", "cut", 5))]
     digests = [sha256((d / "direct" / file).read_bytes()).hexdigest() for file in (
         "copy_numbers_time.dat", "observables_time.dat", "trajectory.xyz", "rng_state")]
-    return [copies, trace, 5, 4, 1, *back, *digests]
+    return [copies, trace, 5, 4, incoming, *back, *digests]
 
 
 if __name__ == "__main__":
@@ -177,7 +188,7 @@ if __name__ == "__main__":
     with (root/"added_catalysts.tsv").open("w") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow("shape mode order gate seed copies trace native serial from_cpp initial later counts labels xyz rng".split())
-        for key in product(("box", "sphere"), ("held", "free"), range(3), "UP", ("123", "17")):
+        for key in product(("box", "sphere"), ("held", "free", "wide"), range(3), "UP", ("123", "17")):
             print(*key, flush=True)
             row = run(*key, compact)
             w.writerow([*key, *row])
