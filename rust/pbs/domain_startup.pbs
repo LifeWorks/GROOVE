@@ -1,0 +1,110 @@
+#!/bin/bash
+#PBS -N groove-entry
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l place=scatter
+#PBS -l walltime=00:40:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:-$(git rev-parse HEAD)}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+driver=${DRIVER:-$rev}
+[[ "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Driver $driver"
+suite=${MODEL:?}
+[[ $suite == rigid_scale || $suite == reaction_scale ]]
+modes=(base observe sync)
+
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} rust/tests/fixtures/pair |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{domain_startup.pbs,domain_startup.py,reaction_scale.py} "rust/pbs/$suite.py" |
+    tar -xf - -C "$run/source"
+if [[ $suite == rigid_scale ]]; then
+    git archive "$driver" rust/tests/fixtures/sites/homoTrimer-cycle.inp \
+        sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol \
+        rust/reports/9is/{check.py,protocol.md} |tar -xf - -C "$run/source"
+fi
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline -j4 --release --locked --bin nerdss-data
+for crate in mpi hybrid;do
+    cargo build --offline -j4 --release --locked --manifest-path "rust/$crate/Cargo.toml"
+done
+bin="$CARGO_TARGET_DIR/release"
+sort "$PBS_NODEFILE" |uniq -c |tee "$run/allocation"
+awk '$1!=4{exit 1}END{if(NR!=2)exit 1}' "$run/allocation"
+first=$(head -1 "$PBS_NODEFILE")
+echo "Reading hardware for both allocated nodes"
+timeout --kill-after=5s 90s mpiexec --hostfile "$PBS_NODEFILE" -np 2 --map-by ppr:1:node --bind-to none \
+    --mca pml ob1 --mca btl self,vader,tcp \
+    bash -c 'echo "$(hostname) $(lscpu |grep -m1 "Model name")"' |sort >"$run/hardware" || {
+    status=$?
+    echo "Hardware probe failed before sampling (exit $status)" >&2
+    exit "$status"
+}
+awk 'NR == FNR { expected[$2] = 1; next }
+     !($1 in expected) || seen[$1]++ || $2 != "Model" || $3 != "name:" || NF < 4 { bad = 1 }
+     END { exit (bad || length(seen) != 2) }' "$run/allocation" "$run/hardware" || {
+    echo "Hardware probe does not match the two allocated nodes" >&2
+    exit 1
+}
+cp rust/tests/fixtures/pair/A.mol "$run"
+if [[ $suite == rigid_scale ]]; then cp sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol "$run"; fi
+if [[ $suite == reaction_scale ]]; then cp rust/tests/fixtures/pair/R.mol "$run"; fi
+python3 -B "rust/pbs/$suite.py" "$run" prepare
+export NERDSS_MPI_PROFILE=1
+for rep in 1 2 3;do
+    for offset in 0 1 2;do
+        ranks=$((1<<((rep+offset-1)%3)))
+        for threads in 1 2;do
+            export RAYON_NUM_THREADS=$threads
+            exe="$bin/nerdss-rs-mpi"
+            if [[ $threads == 2 ]];then exe="$bin/nerdss-rs-hybrid";fi
+            mapping=(--host "$first:4" --map-by "slot:PE=$threads")
+            if [[ $ranks == 4 ]];then mapping=(--hostfile "$PBS_NODEFILE" --map-by "ppr:2:node:PE=$threads");fi
+            mpi=(timeout 100s mpiexec "${mapping[@]}" --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader,tcp
+                -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -np "$ranks")
+            "${mpi[@]}" bash -c 'echo "$OMPI_COMM_WORLD_RANK $(hostname)"' 2>"$run/binding-$ranks-$threads" |sort -n |cut -d' ' -f2 >"$run/placement-$ranks-$threads"
+            for kind in strong weak;do
+                for shift_by in 0 1 2;do
+                    mode=${modes[(rep+shift_by-1)%3]}
+                    name="$kind-$rep-$ranks-$threads"
+                    options=(--profile-exchange)
+                    if [[ $suite == rigid_scale ]];then
+                        options+=(-c "$run/$kind-$ranks.coords")
+                    fi
+                    if [[ $mode != base ]];then
+                        name+="-$mode"
+                        options+=(--profile-startup "$mode")
+                    fi
+                    echo "$name"
+                    "${mpi[@]}" --output-filename "$run/$name-logs" "$exe" -f "$run/$kind-$ranks.inp" -s 123 \
+                        --distributed "${ranks}x1x1" "${options[@]}" --out "$run/$name" >"$run/$name.log" 2>&1
+                    "$bin/nerdss-data" domains --ranks "$ranks" "$run/$name" |sha256sum |cut -d' ' -f1 >"$run/$name.digest"
+                done
+            done
+        done
+    done
+done
+python3 -B "rust/pbs/$suite.py" "$run" check
+if [[ $suite == rigid_scale ]]; then
+    python3 -B rust/reports/9is/check.py "$run" --agreement |tee "$run/summary.tsv"
+fi
+python3 -B rust/pbs/domain_startup.py "$run" "$suite"
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
