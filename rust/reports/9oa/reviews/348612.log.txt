@@ -1,0 +1,27 @@
+Review a9e9904335bb52170138647a73aa0214704cdf5c 9oa complete
+n048
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.267s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+8478e0bc92ed63c8eeab7893687a41dbd0fb3c45 468 planned jobs
+Review 348480 9lt_plane_multi ['multi_workers.tsv'] tests 0 0
+468 finished, 712 tables, 1 changed outcomes, 16 nonzero receipts
+322 new or updated tables, 24 different from 9ig
+2 interrupted launches, 2 artifacts, 0 partial tables
+348102 reactive scaling, 420 profile rows
+348078 rigid profile verified, 4 raw tables, 12 series
+348138 balance profile verified, 3 raw tables, 10 series
+Delta archive 12267404 bytes
+9oa 1639 files, 1276 unique, 712 tables, 170430509 table bytes, 27659776 archive bytes
+Review 348480 9lt_plane_multi ['multi_workers.tsv'] tests 0 0
+468 finished, 712 tables, 1 changed outcomes, 16 nonzero receipts
+Review changed results: ['9lt_plane_multi']
+exit=1
