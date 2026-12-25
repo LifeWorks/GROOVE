@@ -447,8 +447,8 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348585	9me_replay_box	F	capybara	0	00:10:00	00:00:23	2	Fri Dec 25 06:51:06 2026	Fri Dec 25 06:51:35 2026
 348586	9me_replay_sphere	F	capybara	0	00:10:00	00:00:24	2	Fri Dec 25 06:51:11 2026	Fri Dec 25 06:51:40 2026
 348587	9mf_placement	F	capybara	0	00:12:00	00:00:29	4	Fri Dec 25 06:51:16 2026	Fri Dec 25 06:51:51 2026
-348588	9mf_review_box	R	craven	-	00:10:00	00:02:44	2	Fri Dec 25 06:51:22 2026	-
-348589	9mf_review_sphere	R	capybara	-	00:10:00	00:02:35	2	Fri Dec 25 06:51:28 2026	-
+348588	9mf_review_box	F	craven	0	00:10:00	00:02:56	2	Fri Dec 25 06:51:22 2026	Fri Dec 25 06:54:22 2026
+348589	9mf_review_sphere	F	capybara	0	00:10:00	00:03:01	2	Fri Dec 25 06:51:28 2026	Fri Dec 25 06:54:32 2026
 348590	9mi_slow	F	capybara	0	00:10:00	00:01:39	2	Fri Dec 25 06:51:35 2026	Fri Dec 25 06:53:18 2026
 348591	9mi_stop	F	craven	0	00:10:00	00:01:41	2	Fri Dec 25 06:51:42 2026	Fri Dec 25 06:53:26 2026
 348592	9mm_replay_alt_slow	F	capybara	0	00:10:00	00:01:31	2	Fri Dec 25 06:51:48 2026	Fri Dec 25 06:53:24 2026
@@ -462,8 +462,8 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348601	9ne_series_slow	F	craven	0	00:10:00	00:00:56	2	Fri Dec 25 06:53:02 2026	Fri Dec 25 06:54:03 2026
 348602	9ne_series_stop	F	craven	0	00:10:00	00:00:55	2	Fri Dec 25 06:53:10 2026	Fri Dec 25 06:54:10 2026
 348603	9ni_stop	F	capybara	0	00:10:00	00:00:43	2	Fri Dec 25 06:53:16 2026	Fri Dec 25 06:54:03 2026
-348604	9nk_review_original	R	zeke	-	00:10:00	00:00:32	2	Fri Dec 25 06:53:21 2026	-
-348605	9nm_comparison	R	zeke	-	00:10:00	00:00:26	2	Fri Dec 25 06:53:27 2026	-
+348604	9nk_review_original	F	zeke	0	00:10:00	00:01:05	2	Fri Dec 25 06:53:21 2026	Fri Dec 25 06:54:31 2026
+348605	9nm_comparison	F	zeke	0	00:10:00	00:02:00	2	Fri Dec 25 06:53:27 2026	Fri Dec 25 06:55:31 2026
 348606	9no_motion	F	capybara	0	00:10:00	00:00:35	2	Fri Dec 25 06:53:35 2026	Fri Dec 25 06:54:15 2026
-348608	9nr_review_medium	R	capybara	-	00:10:00	00:00:20	2	Fri Dec 25 06:53:43 2026	-
-348609	9nr_review_fast	R	capybara	-	00:10:00	00:00:10	2	Fri Dec 25 06:53:53 2026	-
+348608	9nr_review_medium	F	capybara	0	00:10:00	00:00:44	2	Fri Dec 25 06:53:43 2026	Fri Dec 25 06:54:31 2026
+348609	9nr_review_fast	F	capybara	0	00:10:00	00:00:43	2	Fri Dec 25 06:53:53 2026	Fri Dec 25 06:54:41 2026
