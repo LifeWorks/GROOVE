@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+347457	plane	zeke	rust/pbs/rigid_regions.pbs	REVISION=81eb28ac935b5e775222c3542688d63aa9912db7,PLANE_RATES=1

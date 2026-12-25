@@ -1,0 +1,151 @@
+Testing 8cae55265aae3481170c89fd7a6814d0c0e561ce
+Driver 2db3d9c4f40d086a68041855d5a4155e2b03ab18
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347464.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347464.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.03s
+syn dual distinct 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual distinct 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual distinct 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual shared 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual shared 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual shared 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual bond 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual bond 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual bond 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual silent 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual silent 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn dual silent 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest distinct 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest distinct 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest distinct 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest shared 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest shared 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest shared 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest bond 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest bond 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest bond 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest silent 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest silent 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn contest silent 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter distinct 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter distinct 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter distinct 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter shared 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter shared 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter shared 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter bond 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter bond 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter bond 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter silent 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter silent 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+syn adapter silent 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual distinct 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual distinct 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual distinct 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual shared 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual shared 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual shared 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual bond 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual bond 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual bond 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual silent 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual silent 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt dual silent 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest distinct 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest distinct 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest distinct 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest shared 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest shared 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest shared 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest bond 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest bond 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest bond 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest silent 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest silent 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt contest silent 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter distinct 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter distinct 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter distinct 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter shared 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter shared 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter shared 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter bond 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter bond 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter bond 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter silent 123 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter silent 17 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+alt adapter silent 832 stop
+44 44 44 44 44 4 4 exit--6 ok ok
+exit=0
