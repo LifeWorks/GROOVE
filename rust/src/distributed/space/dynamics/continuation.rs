@@ -137,6 +137,23 @@ impl Ranges {
             .map(|_| index)
     }
 
+    /// Serial origins and distributed shards must assign a permanent ID
+    /// to the same initial template or to a kind that can be born later.
+    pub(super) fn accepts(&self, model: &Model, id: u64, kind: usize, next: Option<u64>) -> bool {
+        if let Some(expected) = self.kind(id) {
+            return kind == expected;
+        }
+        next.is_some_and(|n| id < n)
+            && (model.rules.sources.iter().any(|(to, _)| to.kind == kind)
+                || model
+                    .rules
+                    .parents
+                    .births
+                    .iter()
+                    .chain(model.rules.pair.iter().flat_map(|r| &r.population.births))
+                    .any(|b| b.child.kind == kind))
+    }
+
     pub(super) fn end(&self) -> u64 {
         self.ids.last().map_or(0, |r| r.end)
     }

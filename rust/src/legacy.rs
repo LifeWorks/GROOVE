@@ -377,6 +377,20 @@ impl<'a> Simulation<'a> {
         Self::import_text(model, &read(path)?, rng, writer)
     }
     fn import_text(model: &'a Model, text: &str, rng: Rng, requested: Option<u64>) -> Result<Self> {
+        Self::read_serial(model, text, rng, requested, false)
+    }
+
+    pub(crate) fn import_point_origin(model: &'a Model, path: &Path, seed: u32) -> Result<Self> {
+        Self::read_serial(model, &read(path)?, Rng::new(seed), None, true)
+    }
+
+    fn read_serial(
+        model: &'a Model,
+        text: &str,
+        rng: Rng,
+        requested: Option<u64>,
+        point_origin: bool,
+    ) -> Result<Self> {
         let mut sections = text.split('#');
         if sections.next() != Some("") {
             return Err("invalid C++ restart".into());
@@ -544,6 +558,9 @@ impl<'a> Simulation<'a> {
         } else {
             (raw, None)
         };
+        if point_origin && iteration > 0 && model.independent_serial_ids() && metadata.is_none() {
+            return Err("distributed point import after possible removals requires RX1 IDs or a native snapshot".into());
+        }
         let geometry = geometry.split_whitespace().collect::<Vec<_>>();
         let compatible = match (geometry.as_slice(), model.sphere_radius()) {
             (["0", "0", "0", "1", radius, "0", _], Some(r)) => finite(radius)? == r,

@@ -418,12 +418,7 @@ pub fn run_with_workers(
                         Simulation::restore(&model, file)
                     } else {
                         let path = cpp.as_deref().ok_or("missing serial point origin")?;
-                        Simulation::import_with_rng(
-                            &model,
-                            path.as_ref(),
-                            crate::math::Rng::new(seed),
-                            None,
-                        )
+                        Simulation::import_point_origin(&model, path.as_ref(), seed)
                     }
                 })
                 .transpose();

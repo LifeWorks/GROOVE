@@ -340,20 +340,7 @@ impl<'a> Dynamics<'a> {
                     return Err("invalid checkpoint dimer".into());
                 }
                 for (i, p) in g.members.iter().enumerate() {
-                    let valid = if let Some(kind) = ranges.kind(p.id) {
-                        p.kind == kind
-                    } else {
-                        active.as_ref().is_some_and(|pop| p.id < pop.next)
-                            && (model.rules.sources.iter().any(|(to, _)| to.kind == p.kind)
-                                || model
-                                    .rules
-                                    .parents
-                                    .births
-                                    .iter()
-                                    .chain(rules.into_iter().flat_map(|r| &r.0.population.births))
-                                    .any(|b| b.child.kind == p.kind))
-                    };
-                    if !valid {
+                    if !ranges.accepts(model, p.id, p.kind, active.as_ref().map(|pop| pop.next)) {
                         return Err("unknown particle in shard".into());
                     }
                     if model
