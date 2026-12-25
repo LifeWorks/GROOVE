@@ -266,18 +266,18 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 360061	9hz_events_change_box	F	capybara	0	00:25:00	00:02:21	4	Fri Dec 25 15:02:19 2026	Fri Dec 25 15:04:46 2026
 360062	site_switch_surface_contacts_group	F	zeke	1	00:30:00	00:04:48	2	Fri Dec 25 15:02:28 2026	Fri Dec 25 15:07:21 2026
 360063	9hz_events_remove_box	F	capybara	0	00:25:00	00:02:19	4	Fri Dec 25 15:02:38 2026	Fri Dec 25 15:05:02 2026
-360069	site_switch_surface_contacts_both	R	capybara	-	00:30:00	00:04:53	2	Fri Dec 25 15:02:49 2026	-
+360069	site_switch_surface_contacts_both	F	capybara	1	00:30:00	00:09:25	2	Fri Dec 25 15:02:49 2026	Fri Dec 25 15:12:17 2026
 360077	9hz_events_change_sphere	F	capybara	0	00:25:00	00:02:16	4	Fri Dec 25 15:02:57 2026	Fri Dec 25 15:05:18 2026
-360087	site_switch_surface_contacts_g2	R	maggard	-	00:30:00	00:04:43	2	Fri Dec 25 15:03:05 2026	-
+360087	site_switch_surface_contacts_g2	F	maggard	0	00:30:00	00:06:49	2	Fri Dec 25 15:03:05 2026	Fri Dec 25 15:10:00 2026
 360089	9hz_events_remove_sphere	F	capybara	0	00:25:00	00:02:23	4	Fri Dec 25 15:03:12 2026	Fri Dec 25 15:05:39 2026
-360090	site_switch_surface_contacts_g3	R	maggard	-	00:30:00	00:03:59	2	Fri Dec 25 15:03:20 2026	-
+360090	site_switch_surface_contacts_g3	F	maggard	0	00:30:00	00:06:48	2	Fri Dec 25 15:03:20 2026	Fri Dec 25 15:10:10 2026
 360091	9ia_box	F	craven	0	00:35:00	00:03:32	4	Fri Dec 25 15:03:26 2026	Fri Dec 25 15:07:02 2026
-360092	site_switch_surface_contacts_g4	R	maggard	-	00:30:00	00:04:15	2	Fri Dec 25 15:03:33 2026	-
+360092	site_switch_surface_contacts_g4	F	maggard	1	00:30:00	00:04:37	2	Fri Dec 25 15:03:33 2026	Fri Dec 25 15:08:15 2026
 360111	hybrid_nodes	F	capybara	0	00:05:00	00:00:00	4	Fri Dec 25 15:04:02 2026	Fri Dec 25 15:04:15 2026
 360113	site_switch_surface_prefix	F	zeke	1	00:30:00	00:01:11	2	Fri Dec 25 15:04:10 2026	Fri Dec 25 15:05:23 2026
 360115	hybrid_scale	F	maggard	0	00:10:00	00:00:14	4	Fri Dec 25 15:04:17 2026	Fri Dec 25 15:04:35 2026
 360123	site_switch_surface_prefix_reference	F	zeke	0	00:30:00	00:01:09	2	Fri Dec 25 15:04:25 2026	Fri Dec 25 15:05:38 2026
-360131	9ia_sphere	R	craven	-	00:35:00	00:03:20	4	Fri Dec 25 15:04:32 2026	-
+360131	9ia_sphere	F	craven	0	00:35:00	00:03:30	4	Fri Dec 25 15:04:32 2026	Fri Dec 25 15:08:07 2026
 360139	site_switch_surface_cluster_plain	F	zeke	1	00:30:00	00:00:42	2	Fri Dec 25 15:04:39 2026	Fri Dec 25 15:05:23 2026
 360141	9ic_planar_a	F	capybara	0	00:25:00	00:01:40	4	Fri Dec 25 15:04:47 2026	Fri Dec 25 15:06:32 2026
 360142	site_switch_surface_cluster_reference	F	maggard	0	00:30:00	00:01:04	2	Fri Dec 25 15:04:55 2026	Fri Dec 25 15:06:04 2026
@@ -289,14 +289,56 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 360165	site_switch_surface_timeline_surface	F	zeke	1	00:30:00	00:01:06	2	Fri Dec 25 15:05:40 2026	Fri Dec 25 15:06:50 2026
 360168	9il_immediate	F	capybara	0	01:00:00	00:01:24	4	Fri Dec 25 15:05:54 2026	Fri Dec 25 15:07:23 2026
 360177	site_switch_surface_timeline_center	F	zeke	1	00:30:00	00:00:57	2	Fri Dec 25 15:06:02 2026	Fri Dec 25 15:07:05 2026
-360186	9io_box	R	capybara	-	00:25:00	00:01:28	4	Fri Dec 25 15:06:09 2026	-
+360186	9io_box	F	capybara	0	00:25:00	00:03:32	4	Fri Dec 25 15:06:09 2026	Fri Dec 25 15:09:45 2026
 360192	site_switch_surface_timeline_both	F	zeke	0	00:30:00	00:01:05	2	Fri Dec 25 15:06:16 2026	Fri Dec 25 15:07:25 2026
-360193	9io_sphere	R	capybara	-	00:25:00	00:01:16	4	Fri Dec 25 15:06:26 2026	-
+360193	9io_sphere	F	capybara	0	00:25:00	00:03:54	4	Fri Dec 25 15:06:26 2026	Fri Dec 25 15:10:25 2026
 360194	site_switch_surface_capacity_small	F	maggard	0	00:30:00	00:00:33	2	Fri Dec 25 15:06:32 2026	Fri Dec 25 15:07:10 2026
 360195	9iq_replay	F	maggard	0	00:25:00	00:00:31	4	Fri Dec 25 15:06:41 2026	Fri Dec 25 15:07:16 2026
 360203	site_switch_surface_capacity_single_small	F	maggard	0	00:30:00	00:00:29	2	Fri Dec 25 15:06:48 2026	Fri Dec 25 15:07:21 2026
-360210	9iq_rates	R	maggard	-	00:25:00	00:00:53	4	Fri Dec 25 15:06:55 2026	-
+360210	9iq_rates	F	maggard	0	00:25:00	00:01:25	4	Fri Dec 25 15:06:55 2026	Fri Dec 25 15:08:23 2026
 360213	site_switch_surface_capacity_turnover	F	zeke	0	00:30:00	00:00:30	2	Fri Dec 25 15:07:03 2026	Fri Dec 25 15:07:38 2026
-360214	9iu_review_single_axis	R	capybara	-	00:25:00	00:00:27	8	Fri Dec 25 15:07:10 2026	-
+360214	9iu_review_single_axis	F	capybara	0	00:25:00	00:01:03	8	Fri Dec 25 15:07:10 2026	Fri Dec 25 15:08:18 2026
 360215	site_switch_surface_capacity_single_turnover	F	zeke	0	00:30:00	00:00:24	2	Fri Dec 25 15:07:18 2026	Fri Dec 25 15:07:47 2026
-360218	9iv_component_clocks	R	maggard	-	00:25:00	00:00:24	4	Fri Dec 25 15:07:24 2026	-
+360218	9iv_component_clocks	F	maggard	0	00:25:00	00:01:11	4	Fri Dec 25 15:07:24 2026	Fri Dec 25 15:08:39 2026
+360260	9iv_review_named	F	maggard	0	00:25:00	00:00:36	4	Fri Dec 25 15:08:27 2026	Fri Dec 25 15:09:04 2026
+360261	site_switch_surface_capacity_placement	F	zeke	0	00:30:00	00:00:38	2	Fri Dec 25 15:08:32 2026	Fri Dec 25 15:09:15 2026
+360263	9iw_mpi_turnover	F	maggard	0	00:25:00	00:01:05	4	Fri Dec 25 15:08:42 2026	Fri Dec 25 15:09:50 2026
+360264	site_switch_surface_capacity_single_placement	F	maggard	0	00:30:00	00:00:41	2	Fri Dec 25 15:08:49 2026	Fri Dec 25 15:09:34 2026
+360271	9iw_review_archive	F	maggard	0	00:25:00	00:00:46	4	Fri Dec 25 15:08:59 2026	Fri Dec 25 15:09:49 2026
+360283	continuation	F	maggard	0	00:40:00	00:00:48	4	Fri Dec 25 15:09:09 2026	Fri Dec 25 15:10:00 2026
+360290	9ix_rates	F	maggard	0	00:25:00	00:01:34	4	Fri Dec 25 15:09:15 2026	Fri Dec 25 15:10:51 2026
+360291	consumers	F	capybara	0	00:08:00	00:00:05	2	Fri Dec 25 15:09:23 2026	Fri Dec 25 15:09:33 2026
+360293	9ix_review_archive	F	maggard	0	00:25:00	00:00:50	4	Fri Dec 25 15:09:30 2026	Fri Dec 25 15:10:25 2026
+360294	gui_exchange_forms	F	capybara	0	00:15:00	00:00:38	2	Fri Dec 25 15:09:37 2026	Fri Dec 25 15:10:20 2026
+360297	9ji_merged	F	maggard	0	00:25:00	00:02:02	4	Fri Dec 25 15:09:43 2026	Fri Dec 25 15:11:49 2026
+360307	plane_replay	F	capybara	0	00:20:00	00:01:12	2	Fri Dec 25 15:09:50 2026	Fri Dec 25 15:11:05 2026
+360315	9ji_review_replay	F	maggard	0	00:25:00	00:00:58	4	Fri Dec 25 15:09:56 2026	Fri Dec 25 15:10:59 2026
+360318	sphere_population_distinct	F	capybara	0	00:20:00	00:00:58	2	Fri Dec 25 15:10:02 2026	Fri Dec 25 15:11:04 2026
+360323	9jn_catalytic	F	maggard	0	00:25:00	00:02:51	4	Fri Dec 25 15:10:27 2026	Fri Dec 25 15:13:23 2026
+360330	downstream	F	capybara	0	00:15:00	00:00:07	1	Fri Dec 25 15:10:34 2026	Fri Dec 25 15:10:45 2026
+360338	9jn_review_one	F	maggard	0	00:25:00	00:00:45	4	Fri Dec 25 15:10:41 2026	Fri Dec 25 15:11:28 2026
+360342	history_compare_join	F	capybara	0	00:20:00	00:01:29	4	Fri Dec 25 15:10:47 2026	Fri Dec 25 15:12:21 2026
+360343	9jn_review_two	F	maggard	0	00:25:00	00:00:38	4	Fri Dec 25 15:10:54 2026	Fri Dec 25 15:11:38 2026
+360344	sphere_population_plain	F	zeke	0	00:20:00	00:00:37	2	Fri Dec 25 15:11:00 2026	Fri Dec 25 15:11:42 2026
+360345	9jn_review_catalytic	F	maggard	0	00:25:00	00:01:12	4	Fri Dec 25 15:11:07 2026	Fri Dec 25 15:12:21 2026
+360352	sphere_population_shared	F	zeke	0	00:20:00	00:00:45	2	Fri Dec 25 15:11:17 2026	Fri Dec 25 15:12:07 2026
+360361	9jp_review_mixed_corrected	F	maggard	0	00:25:00	00:01:36	4	Fri Dec 25 15:11:25 2026	Fri Dec 25 15:13:05 2026
+360365	sphere_population_overlap	F	capybara	0	00:20:00	00:00:58	2	Fri Dec 25 15:11:33 2026	Fri Dec 25 15:12:36 2026
+360366	9jr_review_replay	R	maggard	-	00:25:00	00:02:40	4	Fri Dec 25 15:11:39 2026	-
+360367	sphere_population_all	F	zeke	0	00:20:00	00:00:43	2	Fri Dec 25 15:11:49 2026	Fri Dec 25 15:12:36 2026
+360371	9ka_many	R	maggard	-	00:25:00	00:02:23	4	Fri Dec 25 15:11:57 2026	-
+360379	sphere_population_birth	F	capybara	0	00:20:00	00:00:48	2	Fri Dec 25 15:12:03 2026	Fri Dec 25 15:12:55 2026
+360393	9kd_sources	R	maggard	-	00:25:00	00:01:57	4	Fri Dec 25 15:12:23 2026	-
+360394	dual_reverse_distinct	F	capybara	0	00:20:00	00:00:29	2	Fri Dec 25 15:12:31 2026	Fri Dec 25 15:13:05 2026
+360395	9kg_introduced	R	maggard	-	00:25:00	00:01:40	4	Fri Dec 25 15:12:39 2026	-
+360400	dual_reverse_shared	F	zeke	0	00:20:00	00:00:23	2	Fri Dec 25 15:12:46 2026	Fri Dec 25 15:13:14 2026
+360409	9ki_batches	R	maggard	-	00:25:00	00:01:25	4	Fri Dec 25 15:12:54 2026	-
+360416	dual_reverse_plain	F	capybara	0	00:20:00	00:00:28	2	Fri Dec 25 15:13:02 2026	Fri Dec 25 15:13:35 2026
+360418	9kv_regions	R	maggard	-	00:25:00	00:01:09	4	Fri Dec 25 15:13:11 2026	-
+360419	dual_middle_distinct	F	capybara	0	00:20:00	00:00:28	2	Fri Dec 25 15:13:16 2026	Fri Dec 25 15:13:50 2026
+360422	9kz_compact	R	maggard	-	00:25:00	00:00:53	4	Fri Dec 25 15:13:27 2026	-
+360430	dual_middle_shared	F	zeke	0	00:20:00	00:00:18	2	Fri Dec 25 15:13:34 2026	Fri Dec 25 15:13:57 2026
+360439	9kz_full	R	maggard	-	00:25:00	00:00:38	4	Fri Dec 25 15:13:42 2026	-
+360444	dual_middle_plain	F	capybara	0	00:20:00	00:00:28	2	Fri Dec 25 15:13:47 2026	Fri Dec 25 15:14:20 2026
+360445	9lb_replay_compact	R	maggard	-	00:25:00	00:00:25	4	Fri Dec 25 15:13:55 2026	-
+360446	dual_after_distinct	R	capybara	-	00:20:00	00:00:11	2	Fri Dec 25 15:14:00 2026	-
