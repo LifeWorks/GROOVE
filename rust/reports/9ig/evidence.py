@@ -15,7 +15,7 @@ def interrupted(pbs, out, here=here):
     statuses = {r["job"]: r for r in table(here / "receipts.tsv")}
     current = {r["test"]: r["job"] for r in table(here / "queue.tsv")}
     runs = table(attempts / "queue.tsv")
-    unstarted = {r["job"] for r in table(attempts/"issues.tsv") if r["issue"] == "403"}
+    unstarted = {r["job"] for r in table(attempts/"issues.tsv") if r["issue"] in ("403","407")}
     files, comparisons = [], []
     with ZipFile(out / "interrupted.zip", "x") as z:
         saved = set()

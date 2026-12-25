@@ -129,6 +129,32 @@ def failed_launch(tmp):
     print("Checked failed launch without solver output")
 
 
+def held_launch(tmp):
+    status = {"job":"24","test":"sample","state":"F","queue":"maggard","exit":"-3","elapsed":"-",
+              "cores":"4","started":"start","ended":"finish","limit":"00:15:00"}
+    placement = {"job":"24","test":"sample","queue":"maggard","host":"n097",
+                 "selection":"select=1:ncpus=4:mem=9gb"}
+    shared = ("Job Id: 24.bcm11\nJob_Owner = user\nJob_Name = fixture\nqueue = maggard\n"
+              "Resource_List.select = 1:ncpus=4:mem=9gb:host=n097\nResource_List.ncpus = 4\n"
+              "Resource_List.walltime = 00:15:00\nHold_Types = s\nExit_status = -3\n"
+              "stime = start\nobittime = finish\nrun_count = 21\n")
+    reason = "comment = job held, too many failed attempts to run"
+    (tmp/"24.held.txt").write_text(shared+"job_state = H\nsubstate = 20\n"+reason+"\n")
+    after = shared+"job_state = F\nsubstate = 91\n"+reason+" and terminated\n"
+    path = tmp/"24.after.txt"
+    path.write_text(after)
+    review.held_launch(tmp,status,[placement])
+    for original,wrong in (("held","cancelled"),("n097","n099"),("21","1"),("Job_Name = fixture","Job_Name = other"),
+                           ("Exit_status = -3","Exit_status = 0"),("00:15:00","00:30:00"),("Hold_Types = s","Hold_Types = u")):
+        path.write_text(after.replace(original,wrong))
+        try:
+            review.held_launch(tmp,status,[placement])
+        except AssertionError:
+            continue
+        raise AssertionError("accepted altered hold record")
+    print("Checked held launches and matching terminal reports")
+
+
 def exercise(tmp):
     # Reuse one real content hash, keep one new payload and all four
     # ledger files. Rebuild into a second directory with no raw capture.
@@ -186,6 +212,7 @@ if __name__ == "__main__":
         prior_launches(Path(tmp))
         trace_correction(Path(tmp))
         failed_launch(Path(tmp))
+        held_launch(Path(tmp))
         exercise(Path(tmp))
         profiles(campaign, Path(tmp))
     print("Restored original and new payloads")

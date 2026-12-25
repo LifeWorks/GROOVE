@@ -15,9 +15,9 @@ def attempts(root, work):
     rows = review.table(root / "interrupted.tsv")
     failed = {r["job"]: r["test"] for r in review.table(root / "attempts/queue.tsv")}
     jobs = {r["test"]: r["job"] for r in review.table(root / "queue.tsv")}
-    # PBS -2 attempts have an independently checked scheduler report,
+    # PBS failed launches and system holds have an independently checked scheduler report,
     # without a job directory or any payload to reconstruct.
-    unstarted = {r["job"] for r in review.table(root/"attempts/issues.tsv") if r["issue"] == "403"}
+    unstarted = {r["job"] for r in review.table(root/"attempts/issues.tsv") if r["issue"] in ("403","407")}
     assert unstarted <= failed.keys()
     assert set(failed) - unstarted == {r["job"] for r in rows}
     raw = review.pack.index(root)

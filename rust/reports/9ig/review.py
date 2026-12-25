@@ -264,6 +264,35 @@ def failed_launch(folder, status):
     assert record["exec_host"] and record["comment"].endswith("failed")
 
 
+def held_launch(folder, status, hosts):
+    """Confirm a system hold and its termination without a solver start (#407)."""
+    job = status["job"]
+    assert status["state"] == "F" and status["exit"] == "-3" and status["elapsed"] == "-"
+    assert not (folder/(job+".log.txt")).exists()
+    placement, = (r for r in hosts if r["job"] == job)
+    assert all(placement[k] == status[k] for k in ("queue","test"))
+    assert placement["selection"].startswith("select=")
+    selected = placement["selection"][7:]+":host="+placement["host"]
+    comment = "job held, too many failed attempts to run"
+    shared = {"Hold_Types":"s", "Exit_status":"-3", "queue":status["queue"],
+              "Resource_List.ncpus":status["cores"], "Resource_List.walltime":status["limit"],
+              "Resource_List.select":selected, "stime":status["started"], "obittime":status["ended"]}
+    records = []
+    for suffix,state,substate,reason in (("held","H","20",comment),
+                                         ("after","F","91",comment+" and terminated")):
+        header,*lines = (folder/f"{job}.{suffix}.txt").read_text().splitlines()
+        assert header == f"Job Id: {job}.bcm11"
+        data = dict(line.split(" = ",1) for line in lines)
+        assert len(data) == len(lines)
+        assert all(data.get(k) == v for k,v in shared.items())
+        assert int(data["run_count"]) > 1 and data["Job_Owner"] and data["Job_Name"]
+        assert not any(k.startswith("resources_used.") for k in data)
+        assert data.pop("job_state") == state and data.pop("substate") == substate
+        assert data.pop("comment") == reason
+        records.append(data)
+    assert records[0] == records[1]
+
+
 def inputs(partial, campaign=original):
     here, revision = campaign.folder, campaign.revision
     specs = campaign.specs()
@@ -287,6 +316,9 @@ def inputs(partial, campaign=original):
     for r, status in zip(failed, statuses):
         job = r["job"]
         log = attempts / (job + ".log.txt")
+        if causes[job] == "407":
+            held_launch(attempts, status, table(here/"scheduling/hosts.tsv"))
+            continue
         if causes[job] == "403":
             failed_launch(attempts, status)
             continue
