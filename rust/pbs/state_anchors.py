@@ -2,6 +2,7 @@
 import csv
 from hashlib import sha256
 from itertools import product
+import os
 from math import ceil, dist, sqrt
 
 from explicit_rates import root, rust, cpp, invoke, rows, outputs, prepare, align, returned, compare
@@ -18,9 +19,12 @@ def points(path):
 def setup(folder, order, seed, target):
     prepare(folder, 19, "switch")
     path = folder/"ap2.mol"
-    text = path.read_text().replace("[25.0,25.0,25.0]", "[0.001,0.001,0.001]")
+    diffusion = os.environ.get("ANCHOR_DIFFUSION", "0.001")
+    assert diffusion in ("0.001", "1", "25")
+    mobility = "["+",".join([diffusion]*3)+"]"
+    text = path.read_text().replace("[25.0,25.0,25.0]", mobility)
     path.write_text(text.replace("[0.5,0.5,0.5]", "[0.0001,0.0001,0.0001]"))
-    assert "0.0001" in path.read_text() and "0.001" in path.read_text()
+    assert "0.0001" in path.read_text() and mobility in path.read_text()
     path = folder/"model.inp"
     text = path.read_text()
     begin = text.index("    pip2(head~U) + ap2")
@@ -47,9 +51,24 @@ def setup(folder, order, seed, target):
     center = [x+d for x, d in zip(first[2], delta)]
     path = folder/"coords"
     lines = path.read_text().splitlines()
+    center = [round(v, 3) for v in center]
+    def gap(site, partner, shift):
+        moved = [x-y+z for x, y, z in zip(first[site], first[2], center)]
+        moved[0] += shift
+        return dist(moved, first[partner])
+
+    # Check the two free contacts independently of the state after conversion.
+    for tick in range(4001):
+        shift = tick/1000
+        head, side = gap(3, 1, shift), gap(5, 14, shift)
+        if min(head, side) >= 1.001:
+            break
+    else:
+        raise ValueError("failed to separate the initial sites")
+    center[0] += shift
     lines[1] = lines[1][:30]+"".join(f"{x:8.3f}" for x in center)
     path.write_text("\n".join(lines)+"\n")
-    return lift
+    return [f"{v:.8f}" for v in (lift, shift, dist(first[1], first[15]), head, side)]
 
 
 def events(folder, order, output, key):
@@ -67,10 +86,17 @@ def events(folder, order, output, key):
     return sum(ok for ok, _ in result), sum(held for _, held in result)
 
 
+def tilt(lines):
+    def vector(i):
+        center, head = ([float(v) for v in line.split()[1:]] for line in lines[i:i+2])
+        return [x-y for x, y in zip(head, center)]
+    return f"{max(dist(vector(i), [0., 0., .0001]) for i in range(2, len(lines), 18)):.9f}"
+
+
 def measure(key, output):
     order, seed, target = key
     folder = root/"-".join(key)
-    lift = setup(folder, *key)
+    placement = setup(folder, *key)
     model = ["-f", "model.inp"]
     start = ["-s", seed, "-c", "coords"]
     cmd = [rust, *model, "--serial-neighbors", "--export-cpp"]
@@ -91,11 +117,13 @@ def measure(key, output):
     native = compare(full, direct, ("rng_state", "restart.rsdat", "final_coords.xyz"))
     rc = invoke(folder, "cpp", [cpp, *model, *start])
     stock = ["exit-"+str(rc)]*4
+    original_tilt = "-"
     if not rc:
         data = folder/"DATA"
         stock = [int(rows(full, file) == rows(data, file)[:-1]) for file in outputs[:2]]
         actual = (data/outputs[2]).read_text().splitlines()
         stock.append(int(len(actual) == 216 and actual[:-18] == xyz))
+        original_tilt = tilt(actual)
         stock.append(sum((folder/f"RESTARTS/rng_state{t}").read_bytes()[:4996] ==
                          (full/f"RESTARTS/rng_state{t}").read_bytes()[:4996] for t in range(1, 11)))
     imports = []
@@ -107,7 +135,7 @@ def measure(key, output):
         code = solve(name, ["--import-cpp", source, "--cpp-rng", rng])
         imports.append("exit-"+str(code) if code else compare(direct, folder/name))
     back = returned(folder, "cut", 2, seed, begin=2)
-    return [f"{lift:.3f}", f"{gap:.8f}", ok, held, native, *imports, back, *stock,
+    return [*placement, f"{gap:.8f}", ok, held, native, *imports, back, *stock, tilt(xyz), original_tilt,
             *(sha256((full/k).read_bytes()).hexdigest() for k in outputs),
             sha256((folder/"coords").read_bytes()).hexdigest()]
 
@@ -119,8 +147,8 @@ if __name__ == "__main__":
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
         log = csv.writer(g, delimiter="\t", lineterminator="\n")
         keys = "order seed target".split()
-        out.writerow(keys+("lift actual valid bound native serial incoming return2 stock_counts stock_obs "
-                            "stock_xyz stock_rng counts obs xyz last rng centers").split())
+        out.writerow(keys+("lift shift pi head side actual valid bound native serial incoming return2 stock_counts stock_obs "
+                            "stock_xyz stock_rng tilt stock_tilt counts obs xyz last rng centers").split())
         log.writerow(keys+"step U P heldU heldP attachU attachP converted".split())
         for key in product(("P", "UP", "PU"), ("123", "17", "832"), TARGETS):
             print(*key, flush=True)
@@ -128,4 +156,4 @@ if __name__ == "__main__":
             out.writerow([*key, *values])
             f.flush()
             g.flush()
-            print(*values[:12], flush=True)
+            print(*values[:18], flush=True)
