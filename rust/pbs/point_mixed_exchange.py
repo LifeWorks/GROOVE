@@ -113,6 +113,7 @@ def load(root, stage="9rg"):
 
 def shared_counts(root, inputs):
     separate = root/"separate"
+    separate.mkdir()
     load(separate,"9rq")
     with (RUN/"shared.tsv").open("x") as f:
         out = csv.writer(f,delimiter="\t",lineterminator="\n")
