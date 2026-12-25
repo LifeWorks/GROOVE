@@ -1,0 +1,3 @@
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+Imported point origin at step 3 with new distributed streams (seed 1).

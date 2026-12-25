@@ -1,0 +1,2 @@
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 8 particles, output serial

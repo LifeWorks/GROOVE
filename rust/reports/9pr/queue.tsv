@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+348758	contact	capybara	rust/pbs/rank_state.pbs	REVISION=fc3539e3fa0eabc65a77acdf68ec3af34c238f74,DRIVER=9a6341631a8905d6cc788d756f604cf1ec2ed175,POINT_STATE=contact
+348760	release	craven	rust/pbs/rank_state.pbs	REVISION=fc3539e3fa0eabc65a77acdf68ec3af34c238f74,DRIVER=9a6341631a8905d6cc788d756f604cf1ec2ed175,POINT_STATE=release
+348762	birth	capybara	rust/pbs/rank_state.pbs	REVISION=fc3539e3fa0eabc65a77acdf68ec3af34c238f74,DRIVER=9a6341631a8905d6cc788d756f604cf1ec2ed175,POINT_STATE=birth
