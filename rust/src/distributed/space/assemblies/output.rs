@@ -64,7 +64,10 @@ impl Assemblies<'_> {
         };
         let error = |e: io::Error| e.to_string();
         let mut positions = open("particles", POSES).map_err(error)?;
-        let mut events = open("events", EVENTS).map_err(error)?;
+        let changing = self.model.bulk_population();
+        let variable = format!("{EVENTS}\tcreated\tremoved");
+        let mut events =
+            open("events", if changing { &variable } else { EVENTS }).map_err(error)?;
         let mut traffic=open("traffic","step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns").map_err(error)?;
         let mut profile=profile_exchange.then(||open("exchange","step\talltoall_calls\tallgather_calls\tidle_routes\tpack_ns\tpost_ns\twait_ns\tunpack_ns")).transpose().map_err(error)?;
         let mut output =
@@ -91,7 +94,7 @@ impl Assemblies<'_> {
             }
             let frame = t == first || t == end || t.is_multiple_of(self.model.traj_write);
             let particles = self.centers().count();
-            writeln!(
+            write!(
                 events,
                 "{t}\t{particles}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
                 self.local.len(),
@@ -105,6 +108,10 @@ impl Assemblies<'_> {
                 e.replays
             )
             .map_err(error)?;
+            if changing {
+                write!(events, "\t{}\t{}", e.created, e.removed).map_err(error)?;
+            }
+            writeln!(events).map_err(error)?;
             let mut sim = self.simulation(self.seed, &self.local)?;
             sim.sites.switches.clone_from(&self.switches);
             if frame {

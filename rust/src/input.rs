@@ -2071,7 +2071,10 @@ impl Model {
             && (!self.changing_assembly() || self.bulk_population())
     }
     pub(crate) fn fixed_bulk_assembly(&self) -> bool {
-        self.editable_bulk_assembly() && self.compartment.is_none() && !self.bulk_population()
+        self.spatial_bulk_assembly() && !self.bulk_population()
+    }
+    pub(crate) fn spatial_bulk_assembly(&self) -> bool {
+        self.editable_bulk_assembly() && self.compartment.is_none()
     }
     pub(crate) fn changing_assembly(&self) -> bool {
         self.multi_anchor() || self.bulk_population() || self.two_sources()

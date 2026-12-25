@@ -1,13 +1,15 @@
 //! Append soluble templates without bringing all parent shards to one rank.
 //! New IDs are contiguous in file order. Placement draws depend on the
 //! absolute step, new ID and trial, independently of the current owner.
+mod turnover;
+
 use super::super::dynamics::added_body_seed;
 use super::*;
 use crate::spatial::distance;
 
 // Placement errors can be local to one owner. Finish the decision before
 // starting a migration, including on ranks that received no new members.
-fn agreed<T>(team: &mut dyn Exchange, local: Result<T>) -> Result<T> {
+fn agreed<T, E: Exchange + ?Sized>(team: &mut E, local: Result<T>) -> Result<T> {
     if any(team, local.is_err())? {
         return Err(local
             .err()
@@ -58,7 +60,11 @@ impl<'a> Assemblies<'a> {
             }
             // An encounter's other endpoint can lie beyond this static
             // region. Retain histories in the original pieces unchanged.
-            let sim = piece::configuration(self.model, self.step, self.next_id, self.seed, parts)?;
+            let seed = assembly_seed(self.seed, self.step, parts[0].id());
+            let mut sim = piece::configuration(self.model, self.step, self.next_id, seed, parts)?;
+            if self.model.rules.body_birth.is_some() && !sim.complexes.dynamic_bonds.is_empty() {
+                sim.preview_body_releases()?;
+            }
             let mut redraw = BTreeSet::new();
             for c in sim.assembly_contacts(rule.radius)? {
                 let id = c.a.particle.0.max(c.b.particle.0);
@@ -107,15 +113,24 @@ impl<'a> Assemblies<'a> {
         }
         let clocks = self.transitions.0.iter().flatten().count();
         let batch = self.draw_batch(first_kind, clocks, team.size());
-        let (end, mut added) = agreed(team, batch)?;
+        let (end, added) = agreed(team, batch)?;
         self.next_id = end;
         for p in &mut self.local {
             p.extend_clocks(old_clocks, clocks, self.step);
         }
+        self.place_batch(team, added, first_id)
+    }
+
+    fn place_batch<E: Exchange + ?Sized>(
+        &mut self,
+        team: &mut E,
+        mut added: Vec<Piece>,
+        first_id: u64,
+    ) -> Result<()> {
         added.append(&mut self.local);
         self.local = self.redistribute(team, added, self.step)?;
         for trial in 1..=50 {
-            let mut regions = self.group_pieces(team, false)?;
+            let mut regions = self.group_pieces(team, self.model.rules.body_birth.is_some())?;
             let changed = agreed(team, self.retry_batch(&mut regions, first_id, trial))?;
             if !any(team, changed)? {
                 return Ok(());

@@ -6,7 +6,9 @@ use crate::checksum;
 use std::{fs, path::Path};
 
 fn version(model: &Model) -> u8 {
-    if model.before_add.is_some() {
+    if model.bulk_population() {
+        4
+    } else if model.before_add.is_some() {
         3
     } else if model.records_transitions() {
         2
@@ -65,7 +67,7 @@ impl<'a> Assemblies<'a> {
         ] {
             put(&mut data, word);
         }
-        if version(self.model) == 3 {
+        if version(self.model) >= 3 {
             put(&mut data, self.history_model.fingerprint);
         }
         data
@@ -86,7 +88,11 @@ impl<'a> Assemblies<'a> {
             part.write(&mut data);
         }
         publish(dir, &format!("rank-{}.bin", team.rank()), &data)?;
-        let hashes = team.gather(&checksum(&data).to_le_bytes())?;
+        let mut receipt = checksum(&data).to_le_bytes().to_vec();
+        if self.model.bulk_population() {
+            put(&mut receipt, self.centers().count() as u64);
+        }
+        let hashes = team.gather(&receipt)?;
         if hashes.len() != team.size() {
             return Err("missing rigid shard".into());
         }
@@ -101,16 +107,30 @@ impl<'a> Assemblies<'a> {
                 self.next_id,
                 team.size()
             );
-            if version(self.model) == 3 {
+            if version(self.model) >= 3 {
                 text.push_str(&format!(" {}", self.history_model.fingerprint));
+            }
+            if self.model.bulk_population() {
+                // IDs can have gaps. Store the live count separately from
+                // the first never-issued ID, without gathering any bodies.
+                let live = hashes.iter().try_fold(0u64, |total, record| {
+                    let mut bytes = record.as_slice();
+                    take(&mut bytes)?;
+                    total
+                        .checked_add(take(&mut bytes)?)
+                        .ok_or("rigid population too large".to_string())
+                })?;
+                text.push_str(&format!(" {live}"));
             }
             text.push('\n');
             for table in self.transitions.0.iter().flatten() {
                 text.push_str(&format!("{}\n", table.last));
             }
             for (rank, hash) in hashes.into_iter().enumerate() {
-                let sum =
-                    u64::from_le_bytes(hash.try_into().map_err(|_| "bad rigid shard digest")?);
+                if hash.len() != receipt.len() {
+                    return Err("bad rigid shard receipt".into());
+                }
+                let sum = take(&mut hash.as_slice())?;
                 text.push_str(&format!("{rank} {sum}\n"));
             }
             if let Err(message) = publish(dir, "manifest", text.as_bytes()) {
@@ -163,19 +183,27 @@ impl<'a> Assemblies<'a> {
         let seed = u32::try_from(next()?).map_err(|_| "invalid rigid seed")?;
         let next_id = next()?;
         let old = next()? as usize;
-        let history_model = if version(writer) == 3 {
+        let history_model = if version(writer) >= 3 {
             Self::rate_source(writer, next()?)?
         } else {
             writer
         };
+        let live = if writer.bulk_population() {
+            next()?
+        } else {
+            next_id
+        };
+        let initial = writer
+            .templates
+            .iter()
+            .map(|t| t.copies as u64)
+            .sum::<u64>();
         if old == 0
             || step > model.last_iteration()
-            || next_id
-                != writer
-                    .templates
-                    .iter()
-                    .map(|t| t.copies as u64)
-                    .sum::<u64>()
+            || live > next_id
+            || next_id < initial
+            || ((step == 0 || writer.rules.sources.is_empty()) && next_id != initial)
+            || ((step == 0 || writer.rules.removal.is_empty()) && live != next_id)
         {
             return Err("wrong rigid checkpoint population or step".into());
         }
@@ -236,7 +264,7 @@ impl<'a> Assemblies<'a> {
         if fields.next().is_some() {
             return Err("unexpected rigid manifest entry".into());
         }
-        state.verify_ids(team, &parts)?;
+        state.verify_ids(team, &parts, live)?;
         state.local = state.redistribute(team, parts, step)?;
         let mut changed_rates = false;
         for child in pending.into_iter().rev() {
@@ -274,7 +302,7 @@ impl<'a> Assemblies<'a> {
 
     // The fixed template counts determine the expected global ID ranges.
     // Partition that check independently of spatial migration.
-    fn verify_ids(&self, team: &mut dyn Exchange, parts: &[Piece]) -> Result<()> {
+    fn verify_ids(&self, team: &mut dyn Exchange, parts: &[Piece], live: u64) -> Result<()> {
         let mut mail = Mail::new();
         for p in parts.iter().flat_map(|part| &part.particles) {
             let out = mail.entry(p.id.0 as usize % team.size()).or_default();
@@ -292,6 +320,22 @@ impl<'a> Assemblies<'a> {
                     return Err("duplicate distributed rigid ID".into());
                 }
             }
+        }
+        if self.model.bulk_population() {
+            let invalid = index
+                .iter()
+                .any(|(&id, &kind)| id >= self.next_id || kind != 0);
+            let counts = team.gather(&(index.len() as u64).to_le_bytes())?;
+            let mut total = 0u64;
+            for bytes in counts {
+                total = total
+                    .checked_add(take(&mut bytes.as_slice())?)
+                    .ok_or("rigid population too large")?;
+            }
+            if total != live || any(team, invalid)? {
+                return Err("incorrect live rigid population".into());
+            }
+            return Ok(());
         }
         let mut id = self.rank as u64;
         let mut limit = 0u64;

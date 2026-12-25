@@ -1,0 +1,80 @@
+//! A free rigid body is retired by its owner before the region search.
+//! Every rank obtains the same Poisson count. Exactly one rank places
+//! each new ID. The count and the drawings survive any regional replay.
+use super::*;
+use crate::distributed::space::dynamics::{body_births, remove_body};
+use crate::simulation::population::apply_delta;
+
+impl Assemblies<'_> {
+    fn retire_free(&mut self) -> u64 {
+        let rules = &self.model.rules;
+        let Some(&(_, probability)) = rules.removal.first() else {
+            return 0;
+        };
+        let before = self.local.len();
+        self.local.retain(|part| {
+            if !part.edges.is_empty() {
+                return true;
+            }
+            let body = &part.particles[0];
+            let matches = rules.body_sink.as_ref().is_none_or(|states| {
+                states
+                    .iter()
+                    .zip(&body.states)
+                    .all(|(expected, actual)| expected.is_none_or(|value| value == *actual))
+            });
+            !matches || !remove_body(self.seed, self.step, part.id(), probability)
+        });
+        (before - self.local.len()) as u64
+    }
+
+    fn birth_trials(&self, ranks: usize, first: u64, end: u64) -> Result<Vec<Piece>> {
+        let states = self
+            .model
+            .rules
+            .body_birth
+            .clone()
+            .unwrap_or_else(|| vec![0; self.model.templates[0].sites.len()]);
+        let offset = (self.rank as u64 + ranks as u64 - first % ranks as u64) % ranks as u64;
+        (first.saturating_add(offset)..end)
+            .step_by(ranks)
+            .map(|id| {
+                // Single-type turnover has no transition matrices.
+                let body = self.draw(id, 0, &states, 0)?;
+                Ok(Piece::added(body, 0, self.step))
+            })
+            .collect()
+    }
+
+    pub(in crate::distributed::space::assemblies) fn edit_population<E: Exchange + ?Sized>(
+        &mut self,
+        team: &mut E,
+    ) -> Result<(u64, u64)> {
+        let removed = self.retire_free();
+        let n = self
+            .model
+            .rules
+            .sources
+            .first()
+            .map_or(0, |&(_, mean)| body_births(self.seed, self.step, mean));
+        let mut created = 0;
+        if n != 0 {
+            let first = self.next_id;
+            let end = first.checked_add(n).ok_or("rigid source ID exhaustion")?;
+            let trials = self.birth_trials(team.size(), first, end);
+            let added = agreed(team, trials)?;
+            self.next_id = end;
+            created = added.len() as u64;
+            self.place_batch(team, added, first)?;
+        }
+        for (_, label, _, birth) in self.model.rules.population_observations() {
+            let delta = if birth {
+                created as i64
+            } else {
+                -(removed as i64)
+            };
+            apply_delta(&mut self.switches, label, delta)?;
+        }
+        Ok((created, removed))
+    }
+}

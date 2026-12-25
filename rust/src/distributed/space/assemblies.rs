@@ -31,6 +31,8 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Local activity at this step. Each event belongs to a single region.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct AssemblyEvents {
+    pub created: u64,
+    pub removed: u64,
     pub associations: u64,
     pub releases: u64,
     pub cross: u64,
@@ -41,6 +43,7 @@ pub struct AssemblyEvents {
 }
 
 /// A rank retains only its own connected components between steps.
+#[derive(Clone)]
 pub struct Assemblies<'a> {
     model: &'a Model,
     // All survivors came from the most recent completed physical step.
@@ -62,9 +65,9 @@ type Regions = BTreeMap<u64, Vec<Piece>>;
 impl<'a> Assemblies<'a> {
     fn validate_model(model: &Model) -> Result<()> {
         if std::iter::successors(Some(model), |m| m.before_add.as_deref())
-            .any(|m| !m.fixed_bulk_assembly())
+            .any(|m| !m.spatial_bulk_assembly())
         {
-            return Err("distributed rigid steps require fixed bulk templates".into());
+            return Err("distributed rigid steps require soluble bulk templates".into());
         }
         Ok(())
     }
@@ -329,6 +332,23 @@ impl<'a> Assemblies<'a> {
         if self.rank != team.rank() || self.grid.ranks != team.size() {
             return Err("rigid exchange changed without repartition".into());
         }
+        if self.model.bulk_population() {
+            let mut next = self.clone();
+            let (created, removed) = next.edit_population(team)?;
+            let mut events = next.step_regions(team, Some(self.next_id))?;
+            events.created = created;
+            events.removed = removed;
+            *self = next;
+            return Ok(events);
+        }
+        self.step_regions(team, None)
+    }
+
+    fn step_regions<E: Exchange + ?Sized>(
+        &mut self,
+        team: &mut E,
+        first_new: Option<u64>,
+    ) -> Result<AssemblyEvents> {
         let mut regions = self.collect_regions(team)?;
         let mut phase = 1;
         loop {
@@ -339,7 +359,7 @@ impl<'a> Assemblies<'a> {
                 switches: increments,
                 changes,
                 delta,
-            } = self.propose(&regions)?;
+            } = self.propose(&regions, first_new)?;
             events.replays = phase - 1;
             let merged = self.grid.contact_regions(team, &checks)?;
             let retry = merged.iter().any(|(&id, r)| r.id != id);

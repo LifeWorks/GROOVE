@@ -467,3 +467,150 @@ fn rigid_template_batches_preserve_parent_and_pending_rate_order_across_grids() 
         }
     }
 }
+
+#[test]
+fn rigid_turnover_restarts_with_id_gaps_and_empty_owners() {
+    use std::{collections::BTreeSet, fs, path::Path};
+
+    #[derive(Default, Debug, PartialEq)]
+    struct Live {
+        physical: Frame,
+        created: u64,
+        removed: u64,
+    }
+
+    fn segment(
+        model: &Model,
+        source: &Simulation<'_>,
+        shape: [usize; 3],
+        start: u64,
+        stop: u64,
+        dir: &Path,
+    ) -> Vec<Live> {
+        let total = (stop - start) as usize;
+        let mut result: Vec<_> = (0..total).map(|_| Live::default()).collect();
+        std::thread::scope(|scope| {
+            let mut workers = Vec::new();
+            for mut team in make_teams(shape.iter().product()) {
+                workers.push(scope.spawn(move || {
+                    let mut state = if start == 0 {
+                        let seed = (team.rank() == 0).then_some(source);
+                        Assemblies::from_simulation(model, shape, &mut team, 123, seed).unwrap()
+                    } else {
+                        Assemblies::resume(
+                            model,
+                            &dir.join(format!("{start}/manifest")),
+                            shape,
+                            &mut team,
+                        )
+                        .unwrap()
+                    };
+                    let mut frames = vec![];
+                    for step in start + 1..=stop {
+                        let e = state.step(&mut team).unwrap();
+                        if step % 2 == 0 {
+                            state.rebalance_hierarchical(&mut team).unwrap();
+                        }
+                        frames.push(Live {
+                            physical: Frame {
+                                records: state.records().collect(),
+                                ids: state.centers().map(|(id, _)| id.0).collect(),
+                                bonds: state.bonds().count(),
+                                formed: e.associations,
+                                broken: e.releases,
+                            },
+                            created: e.created,
+                            removed: e.removed,
+                        });
+                    }
+                    if stop < 10 {
+                        state.save(&mut team, &dir.join(stop.to_string())).unwrap();
+                    }
+                    frames
+                }));
+            }
+            for h in workers {
+                for (frame, local) in result.iter_mut().zip(h.join().unwrap()) {
+                    frame.created += local.created;
+                    frame.removed += local.removed;
+                    frame.physical.records.extend(local.physical.records);
+                    frame.physical.ids.extend(local.physical.ids);
+                    frame.physical.bonds += local.physical.bonds;
+                    frame.physical.formed += local.physical.formed;
+                    frame.physical.broken += local.physical.broken;
+                }
+            }
+        });
+        for frame in &mut result {
+            frame.physical.records.sort();
+            frame.physical.ids.sort_unstable();
+        }
+        result
+    }
+
+    for mode in ["empty", "replace", "state", "birth"] {
+        let tmp = Temp::case("homoTrimer");
+        let mol = tmp.0.join("A.mol");
+        let mut template = fs::read_to_string(&mol).unwrap() + "\nx 0.15 0.10 0.05\n";
+        let mut input = include_str!("../fixtures/sites/homoTrimer-cycle.inp").to_owned();
+        let extra = match mode {
+            "empty" => "A(c,q,x) -> 0\nrate = 1e12",
+            "birth" => "0 -> A(c,q,x)\nrate = 0.5",
+            "replace" => "0 -> A(c,q,x)\nrate = 0.5\nA(c,q,x) -> 0\nrate = 1e12",
+            _ => {
+                template += "state = c~U~P\nstate = q~U~P\nstate = x~U~P\n";
+                input = input.replace("A : 2", "A : 2(c~U,q~U,x~U)").replace(
+                    "A(c) + A(q) <-> A(c!1).A(q!1)",
+                    "A(c~U) + A(q~U) <-> A(c~U!1).A(q~U!1)",
+                );
+                "0 -> A(c~U,q~U,x~P)\nrate = 0.5\nobserveLabel = created\nA(c~U,q~U,x~P) -> 0\nrate = 1e12\nobserveLabel = retired"
+            }
+        };
+        fs::write(&mol, template).unwrap();
+        fs::write(
+            tmp.input(),
+            input.replace("end reactions", &format!("{extra}\nend reactions")),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let start =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/sites/homoTrimer-cycle.txt")
+                .unwrap();
+        let one = segment(&model, &start, [1; 3], 0, 10, &tmp.0);
+        let mut multiple = segment(&model, &start, [2, 2, 1], 0, 3, &tmp.0);
+        multiple.extend(segment(&model, &start, [1, 1, 2], 3, 6, &tmp.0));
+        multiple.extend(segment(&model, &start, [3, 1, 1], 6, 10, &tmp.0));
+        assert_eq!(one, multiple, "{mode}");
+        let (mut ids, mut next, mut bonds) = (BTreeSet::from([0, 1]), 2u64, 0u64);
+        for (i, live) in one.iter().enumerate() {
+            let frame = &live.physical;
+            let now: BTreeSet<_> = frame.ids.iter().copied().collect();
+            assert_eq!(now.len(), frame.ids.len());
+            assert!(now.difference(&ids).copied().eq(next..next + live.created));
+            assert_eq!(ids.difference(&now).count() as u64, live.removed);
+            next += live.created;
+            bonds += frame.formed;
+            bonds -= frame.broken;
+            assert_eq!(bonds as usize, frame.bonds);
+            match mode {
+                "empty" => assert!(now.is_empty()),
+                "birth" => assert_eq!(live.removed, 0),
+                "replace" => assert_eq!(now.len(), live.created as usize),
+                _ => assert_eq!(now.len(), live.created as usize + 2),
+            }
+            if i == 2 || i == 5 {
+                let header = fs::read_to_string(tmp.0.join(format!("{}/manifest", i + 1))).unwrap();
+                let words: Vec<_> = header.lines().next().unwrap().split_whitespace().collect();
+                assert_eq!(words[0], "NRAM4");
+                assert_eq!(words[4], next.to_string());
+                assert_eq!(words[7], now.len().to_string());
+            }
+            ids = now;
+        }
+        assert_eq!(next > 2, mode != "empty");
+        if matches!(mode, "birth" | "state") {
+            assert!(one.iter().any(|v| v.physical.formed > 0));
+            assert!(one.iter().any(|v| v.physical.broken > 0));
+        }
+    }
+}

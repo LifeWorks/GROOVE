@@ -40,7 +40,7 @@ impl Batch {
 }
 
 impl Assemblies<'_> {
-    pub(super) fn propose(&self, regions: &Regions) -> Result<Batch> {
+    pub(super) fn propose(&self, regions: &Regions, first_new: Option<u64>) -> Result<Batch> {
         let pool = self
             .model
             .workers
@@ -49,7 +49,7 @@ impl Assemblies<'_> {
         let Some(pool) = pool else {
             let mut batch = Batch::new(self.model);
             for (&id, parts) in regions {
-                self.trial(id, parts, &mut batch, false)?;
+                self.trial(id, parts, &mut batch, false, first_new)?;
             }
             return Ok(batch);
         };
@@ -62,7 +62,7 @@ impl Assemblies<'_> {
         crate::workers::chunks(pool, &mut batches, |_, range| {
             for (group, batch) in range {
                 for &(&id, parts) in *group {
-                    self.trial(id, parts, batch, true)?;
+                    self.trial(id, parts, batch, true, first_new)?;
                 }
             }
             Ok(())
@@ -75,7 +75,14 @@ impl Assemblies<'_> {
         Ok(total)
     }
 
-    fn trial(&self, id: u64, parts: &[Piece], batch: &mut Batch, in_worker: bool) -> Result<()> {
+    fn trial(
+        &self,
+        id: u64,
+        parts: &[Piece],
+        batch: &mut Batch,
+        in_worker: bool,
+        first_new: Option<u64>,
+    ) -> Result<()> {
         let seed = assembly_seed(self.seed, self.step, id);
         let mut sim = self.simulation(seed, parts)?;
         for (local, total) in sim
@@ -100,7 +107,11 @@ impl Assemblies<'_> {
         // This applies to the initial candidate search and every
         // subsequent geometric retry under the same range task (#279).
         sim.sites.region_worker = in_worker;
-        sim.step()?;
+        if let Some(boundary) = first_new {
+            sim.step_with_placed_bodies(boundary)?;
+        } else {
+            sim.step()?;
+        }
         apply_observations(&mut batch.switches, &sim.sites.switches)?;
         batch.changes.append(&mut sim.bond_changes);
         let events = &mut batch.events;

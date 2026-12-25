@@ -1145,18 +1145,44 @@ impl Simulation<'_> {
             if self.model.rules.body_birth.is_none() {
                 next.create_bodies(rule)?;
             }
-            next.propagate_sites(rule, existing, search)?;
+            next.propagate_sites(
+                rule,
+                existing,
+                search,
+                self.model.rules.body_birth.is_some(),
+            )?;
             next.sites.monomers.retain(|&id| !next.complexes.linked(id));
             *self = next;
             return Ok(());
         }
-        self.propagate_sites(rule, self.population(), search)
+        self.propagate_sites(rule, self.population(), search, false)
     }
+
+    // Spatial owners have already sampled the global source count, placed
+    // those bodies and removed eligible free members. A replay must use
+    // exactly the same births, even when two candidate regions merge.
+    pub(crate) fn step_with_placed_bodies(&mut self, first_new: u64) -> Result<()> {
+        let existing = self.particles.partition_point(|p| p.id.0 < first_new);
+        let rule = self.model.assembly.as_ref().unwrap();
+        self.propagate_sites(rule, existing, Self::assembly_contacts, false)
+    }
+
+    // Stateful source placement sees sites exposed by this step's releases.
+    // The provisional simulation is discarded after testing the new sites.
+    pub(crate) fn preview_body_releases(&mut self) -> Result<()> {
+        let rule = self.model.assembly.as_ref().unwrap();
+        self.iteration += 1;
+        self.sites.released.clear();
+        self.release_sites(rule, &mut vec![false; self.population()])?;
+        Ok(())
+    }
+
     fn propagate_sites(
         &mut self,
         rule: &Assembly,
         existing: usize,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+        create_after_release: bool,
     ) -> Result<()> {
         let mut trial = self.clone();
         trial.iteration += 1;
@@ -1171,7 +1197,7 @@ impl Simulation<'_> {
         let dissociated = trial.release_sites(rule, &mut frozen)?;
         // The population pass samples destruction and bond release before
         // zeroth-order creation. Keep births in the fallback pose as well.
-        if self.model.rules.body_birth.is_some() {
+        if create_after_release {
             trial.create_bodies(rule)?;
             // Stateful whole-body sources use the sole explicit type.
             self.count_body_edits(0, (trial.population() - existing) as i64)?;
