@@ -21,7 +21,7 @@ hostname
 python3 -V
 git archive "$driver" rust/pbs/point_mixed_stages.{py,pbs} \
     rust/pbs/{point_contact_exchange,point_contact_stages,point_mixed_exchange}.py \
-    rust/reports/9sc/protocol.md rust/reports/{9rs,9ry}/exchange.tsv \
+    rust/reports/9sf/protocol.md rust/reports/{9rs,9ry}/exchange.tsv \
     rust/reports/{9rq,9rw}/{archive.tsv,mixed.tar.gz,check.py,summary.tsv} |tar -xf - -C "$run/source"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon} |tar -xf - -C "$run/source"
 cd "$run/source"

@@ -10,7 +10,7 @@ from point_contact_stages import native, options, text
 from point_mixed_exchange import load
 
 FIELDS = ("stage case origin step delay reads histories order same_first same_second "
-          "same_end first_order restored_order final_sha256 rng_sha256 reason").split()
+          "same_end first_order restored_order final_sha256 rng_sha256 reason first_templates second_templates restored_rules").split()
 
 
 def edit(src, kind):
@@ -34,11 +34,15 @@ def edit(src, kind):
     (src/"schedule.inp").write_text("start parameters\ntransitionWrite=2\nend parameters\n")
 
 
-def records(saved):
+def blocks(saved):
     raw = (saved/"restart.dat").read_bytes()
     data = raw.split(b"#MolTemplates",1)[1].split(b"#All Molecules and coordinates",1)[0]
     assert b"#Reactions" in data
-    return sha256(data).hexdigest()
+    return data.split(b"#Reactions",1)
+
+
+def records(saved):
+    return sha256(b"#Reactions".join(blocks(saved))).hexdigest()
 
 
 def equal(a,b):
@@ -59,6 +63,13 @@ def stage(row, src, root, parent):
     reset = run(src,root/"reset",step,native(changed)+both)
     row["restored_order"] = records(reset)
     row["order"] = int(row["first_order"]==row["restored_order"])
+    # Templates include transition statistics. Compare every byte
+    # on the two sides of each edit at a common simulation time.
+    immediate = changed if not row["delay"] else run(
+        src,root/"immediate",row["step"],native(parent)+first)
+    row["first_templates"] = int(blocks(parent)[0]==blocks(immediate)[0])
+    row["second_templates"] = int(blocks(changed)[0]==blocks(reset)[0])
+    row["restored_rules"] = int(blocks(parent)[1]==blocks(reset)[1])
     origin = run(src,root/"origin",step,text(parent)+first)
     selected = run(src,root/"import",step,text(changed)+first+["--cpp-stage","1"])
     row["same_first"] = equal(changed,origin)*equal(changed,selected)
@@ -113,7 +124,9 @@ def main():
             for r in cases(Path(root),label,prior):
                 n += 1
                 out.writerow(r)
-                if r["reads"] and any(r.get(k)!=1 for k in ("order","same_first","same_second","same_end")):
+                if r["reads"] and any(r.get(k)!=1 for k in (
+                        "first_templates","second_templates","restored_rules",
+                        "same_first","same_second","same_end")):
                     key = r.get("reason","records differ")
                     if not failed[key]:
                         print(r)
