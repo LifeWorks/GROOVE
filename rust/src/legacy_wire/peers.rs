@@ -1,5 +1,5 @@
 //! Mixed ownership rounds with a dedicated C++ pose peer for each slab.
-use super::{Message, Neighborhood, RankNeighborhood, Result, SlabDiffusion};
+use super::{diffusion::Motion, Message, Neighborhood, RankNeighborhood, Result, SlabDiffusion};
 use crate::distributed::Exchange;
 
 /// Route authoritative and ghost records in the first half of the team.
@@ -48,8 +48,34 @@ impl<'a> PairedSlabs<'a> {
         stream: &mut SlabDiffusion,
         dt: f64,
     ) -> Result<Neighborhood> {
-        SlabDiffusion::validate(state, dt)?;
-        let mut input = dt.to_le_bytes().to_vec();
+        self.exchange_motion(state, stream, dt, Motion::Translation)
+    }
+
+    /// Ask the paired peer for box-space rigid poses. The rigid
+    /// request adds a leading 1 before the time step and GSL state.
+    /// Replies use the same pose projection as translation-only steps.
+    pub fn exchange_rigid_motion(
+        &mut self,
+        state: &RankNeighborhood,
+        stream: &mut SlabDiffusion,
+        dt: f64,
+    ) -> Result<Neighborhood> {
+        self.exchange_motion(state, stream, dt, Motion::Rigid)
+    }
+
+    fn exchange_motion(
+        &mut self,
+        state: &RankNeighborhood,
+        stream: &mut SlabDiffusion,
+        dt: f64,
+        motion: Motion,
+    ) -> Result<Neighborhood> {
+        SlabDiffusion::validate(state, dt, motion)?;
+        let mut input = Vec::new();
+        if motion == Motion::Rigid {
+            input.push(1);
+        }
+        input.extend(dt.to_le_bytes());
         input.extend(stream.gsl_state());
         self.dispatch(state.owned.records().encode()?)?;
         self.dispatch(input)?;

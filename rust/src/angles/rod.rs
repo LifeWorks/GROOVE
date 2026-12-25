@@ -46,7 +46,7 @@ fn mul([w, x, y, z]: Q, [a, b, c, d]: Q) -> Q {
         w * d + z * a + x * c - y * b,
     ]
 }
-pub(super) fn apply(q: Q, [a, b, c]: Vec3) -> Vec3 {
+pub(crate) fn apply(q: Q, [a, b, c]: Vec3) -> Vec3 {
     let [w, x, y, z] = q;
     let s = 1. / norm(q);
     let inv = [w * s, -x * s, -y * s, -z * s];

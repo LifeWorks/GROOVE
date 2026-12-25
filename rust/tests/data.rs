@@ -1833,3 +1833,68 @@ fn mpi_wire_diffusion_follows_ids_and_keeps_the_slab_stream_across_a_cut() {
     assert_eq!(end.records(), &canonical);
     assert_eq!(stream.gsl_state(), resumed.gsl_state());
 }
+
+#[test]
+fn mpi_wire_rigid_motion_turns_unequal_members_and_all_sites_about_the_mass_center() {
+    use nerdss_rs::legacy_wire::{Message, Neighborhood, RankNeighborhood, SlabDiffusion};
+    let mut owned = Neighborhood::default();
+    for name in ["1-Left-20", "0-Right-20"] {
+        let path = format!("tests/fixtures/mpi_wire/wire-{name}.bin");
+        owned
+            .apply(&Message::decode(&fs::read(path).unwrap()).unwrap())
+            .unwrap();
+    }
+    owned.retain_complexes(|g| g.id == 0).unwrap();
+    let mut data = owned.records().clone();
+    assert_eq!(data.molecules.len(), 2);
+    let g = &mut data.complexes[0];
+    g.center = [2., 0., 1.];
+    g.diffusion = [0.; 3];
+    g.rotation = [0., 0., 0.5];
+    g.mass = 4.;
+    for (i, m) in data.molecules.iter_mut().enumerate() {
+        m.mass = [1., 3.][i];
+        m.center = [[-1., 0., 1.], [3., 0., 1.]][i];
+        for site in &mut m.sites {
+            site.position = [m.center[0], 1., 3.];
+        }
+    }
+    owned.apply(&data).unwrap();
+    let state = RankNeighborhood {
+        owned,
+        ghosts: Neighborhood::default(),
+    };
+    let mut stream = SlabDiffusion::new(123);
+    let mut trial = stream.clone();
+    let moved = stream.rigid_motion(&state, 0.5, 2).unwrap();
+    assert_eq!(moved.topology(), state.owned.topology());
+    assert_eq!(state.owned.records(), &data);
+    let center = moved.complexes()[0].center;
+    assert!((center[0] - 2.).abs() < 1e-12 && center[1].abs() < 1e-12 && center[2] == 1.);
+    let [x, y, z] = moved.molecules()[1].center;
+    let (a, b) = (x - 2., y);
+    assert_eq!(z, 1.);
+    assert!(b.abs() > 1e-4 && (a * a + b * b - 1.).abs() < 1e-12);
+    for (i, m) in moved.molecules().iter().enumerate() {
+        let d = [-3., 1.][i];
+        assert!((m.center[0] - 2. - d * a).abs() < 1e-12);
+        assert!((m.center[1] - d * b).abs() < 1e-12);
+        for s in &m.sites {
+            assert!((s.position[0] - m.center[0] + b).abs() < 1e-12);
+            assert!((s.position[1] - m.center[1] - a).abs() < 1e-12);
+            assert_eq!(s.position[2], 3.);
+        }
+    }
+    let mut invalid = RankNeighborhood {
+        owned: state.owned.clone(),
+        ghosts: Neighborhood::default(),
+    };
+    data.complexes[0].rotation[0] = -1.;
+    invalid.owned.apply(&data).unwrap();
+    assert!(trial.rigid_motion(&invalid, 0.5, 2).is_err());
+    assert_eq!(
+        trial.rigid_motion(&state, 0.5, 2).unwrap().records(),
+        moved.records()
+    );
+    assert_eq!(stream.gsl_state(), trial.gsl_state());
+}
