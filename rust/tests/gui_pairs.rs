@@ -2449,3 +2449,79 @@ fn restoring_point_rates_preserves_free_reaction_order_and_shared_counts() {
         }
     }
 }
+
+#[test]
+fn first_membrane_addition_carries_the_bulk_histogram_into_two_new_classes() {
+    let dir = contact_pair();
+    let mut edits = Vec::new();
+    for (kind, source) in [("C", "A"), ("D", "C")] {
+        let template = include_str!("fixtures/gui/A.mol")
+            .replace("Name = A", &format!("Name = {kind}"))
+            .replace("D = [10,10,10]", "isLipid = true\nD = [2,2,0]")
+            .replace("Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+        fs::write(dir.0.join(format!("{kind}.mol")), template).unwrap();
+        let file = dir.0.join(format!("add-{kind}.inp"));
+        fs::write(&file, format!("start molecules\n{kind} : 2\nend molecules\nstart reactions\n{source}(s)+{kind}(s)<->{source}(s!1).{kind}(s!1)\nonRate3Dka=988.19\noffRatekb=99.15\nsigma=2\nend reactions\n")).unwrap();
+        edits.push(file);
+    }
+    let rate = dir.0.join("release.inp");
+    fs::write(&rate, "start reactions\nA(s)+B(s)<->A(s!1).B(s!1)\nonRate3Dka=988.19\noffRatekb=1e9\nend reactions\n").unwrap();
+    edits.push(rate);
+    let parent = Model::load(dir.input()).unwrap();
+    let mut bound = Simulation::with_coordinates(&parent, 1, dir.0.join("contact.txt")).unwrap();
+    let start = dir.0.join("initial");
+    bound.run_to_with_cpp(1, &start).unwrap();
+    assert_eq!(bound.point_association_counts(), Some([1, 0, 0]));
+    assert!(bound.snapshot().starts_with("NERDSS-RS 26 "));
+    let mut previous = start.clone();
+    for n in 1..=edits.len() {
+        let model = Model::load_with_additions(dir.input(), &edits[..n]).unwrap();
+        let mut staged = Simulation::restore(&model, previous.join("restart.rsdat")).unwrap();
+        assert!(staged.snapshot().starts_with("NERDSS-RS 52 "));
+        assert_eq!(staged.point_association_counts(), Some([1, 0, 0]));
+        assert!(staged
+            .particle_centers()
+            .take(2)
+            .eq(bound.particle_centers()));
+        assert_eq!(staged.population(), 2 + 2 * n.min(2));
+        assert!(staged.particle_centers().skip(2).all(|(_, p)| p[2] == -50.));
+        let snapshot = staged.snapshot();
+        for origin in [&previous, &start] {
+            let native = Simulation::restore(&model, origin.join("restart.rsdat")).unwrap();
+            let text = Simulation::import_cpp_with_rng(
+                &model,
+                origin.join("restart.dat"),
+                origin.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(native.snapshot(), snapshot);
+            assert_eq!(text.snapshot(), snapshot);
+        }
+        previous = dir.0.join(format!("step-{n}"));
+        staged.run_to_with_cpp(1, &previous).unwrap();
+        let mut imported = Simulation::import_cpp_with_rng(
+            &model,
+            previous.join("restart.dat"),
+            previous.join("rng_state"),
+        )
+        .unwrap();
+        assert_eq!(imported.snapshot(), snapshot);
+        for step in 2..=8 {
+            staged.step().unwrap();
+            imported.step().unwrap();
+            assert_eq!(staged.snapshot(), imported.snapshot());
+            if n == 3 && step == 2 {
+                assert_eq!(staged.links().count(), 0);
+                assert_eq!(staged.point_association_counts(), Some([1, 0, 0]));
+            }
+        }
+    }
+    dir.replace(
+        "short.inp",
+        "WaterBox = [100,100,100]",
+        "isSphere = true\n    sphereR = 50",
+    );
+    assert!(Model::load(dir.input()).is_ok());
+    let reason = Model::load_with_add(dir.input(), &edits[0]).err().unwrap();
+    assert!(reason.contains("parent geometry"), "{reason}");
+}

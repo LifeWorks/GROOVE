@@ -1339,8 +1339,11 @@ impl Model {
         {
             return Err("expected point pairs or free changes on new fixed types".into());
         }
-        let has_plane = base.templates.iter().any(|t| t.planar);
         let has_tracks = base.templates.iter().any(|t| t.fiber);
+        // A fixed point population in a box can gain its first membrane
+        // partner on the lower face. Existing centers and histories stay put.
+        let allow_plane =
+            !has_tracks && base.sphere_radius().is_none() && !parent.population.active();
         let mut templates = base.templates.clone();
         let mut bytes = b"nerdss-add-points-v1".to_vec();
         bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
@@ -1362,7 +1365,7 @@ impl Model {
                 || (parent.population.active() && t.sites.iter().any(|s| !s.states.is_empty()))
                 || (t.fiber && !has_tracks)
                 || (has_tracks && !t.valid_track_point())
-                || (t.planar && !has_plane)
+                || (t.planar && !allow_plane)
                 || (has_tracks && (t.check_overlap || t.transitions.is_some()))
                 || t.d
                     .iter()
