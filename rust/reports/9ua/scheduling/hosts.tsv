@@ -353,3 +353,8 @@ job	test	queue	host	idle_cpus	selection
 364988	9mm_replay_alt_stop	capybara	n050	126	select=1:ncpus=2:mem=5gb
 364990	9mm_replay_both_slow	capybara	n051	126	select=1:ncpus=2:mem=5gb
 364992	9mt_audit_slow	capybara	n049	126	select=1:ncpus=2:mem=5gb
+365041	9ne_series_slow	capybara	n049	124	select=1:ncpus=2:mem=5gb
+365042	9ne_series_stop	capybara	n051	124	select=1:ncpus=2:mem=5gb
+365043	9ne_rates_10	maggard	n100	188	select=1:ncpus=2:mem=5gb
+365050	9ne_rates_10000	maggard	n100	186	select=1:ncpus=2:mem=5gb
+365058	9ng_stock	maggard	n100	184	select=1:ncpus=2:mem=5gb
