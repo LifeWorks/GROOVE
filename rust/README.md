@@ -17,6 +17,7 @@ comparisons with serial MT19937 trajectories.
 
 The [rigid spatial solver](reports/9iq/README.md) supports successive
 rate changes, [added soluble templates](mpi/README.md#adding-soluble-rigid-templates),
+[single-template turnover](mpi/README.md#sources-and-removal-of-soluble-rigid-bodies),
 ordered worker proposals and cross-rank restarts on supported models.
 See the [two-node timings](reports/9is/README.md).
 For spatial point and rigid runs, `--rebalance-hierarchical N`

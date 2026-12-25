@@ -276,6 +276,14 @@ leave gaps after a removal.
 
 ## Merging bond changes
 
+For [soluble rigid assemblies](reports/9iw/README.md), the same
+`domains` and `changes` commands handle multiple sites per particle.
+The turnover event table includes the site count in `sites` before the
+three ID fields. This lets the reader follow each endpoint through
+unsampled steps, including when a whole population is replaced between
+two frames. The last trajectory column has one record per site in
+template order, with offsets, state and reciprocal particle and site IDs.
+
 For spatial point runs with `assocDissocWrite = true`, keep the trajectory,
 event table and log of each rank together. Use the rank count for each
 segment. Consecutive segments from the same checkpoint chain have no

@@ -350,7 +350,7 @@ cover empty owners and groups wider than a cell.
 
 ### Opt-in distributed rigid assemblies
 
-For a fixed bulk assembly, `--distributed 2x2x1` assigns bonded
+For a supported bulk assembly, `--distributed 2x2x1` assigns bonded
 components to the cell of their lowest particle ID. Initial placement
 can use `-s 123 -c FILE`. The [region controls](../reports/9ih/README.md)
 describe how neighboring components run the serial site kernel with
@@ -409,6 +409,29 @@ ordered input prefix even after an immediate save. The NRAM3 manifest
 identifies the writer and any earlier rates used for pending encounters.
 The [four continuation cases](../reports/9iv/README.md) also show how
 to add E several steps after D.
+
+#### Sources and removal of soluble rigid bodies
+
+A single soluble template can have a zero-order source, a free-body
+sink or both. Use the same input syntax as in serial bulk turnover.
+The [distributed tests](../reports/9iw/README.md) include three through
+seven sites in a reflecting box and a sphere. Use a template without
+transition tables. A sink only acts on unbound bodies whose sites
+match its state pattern at the start of the step.
+
+The absolute step and seed determine the source count. The retirement
+draw also uses the old particle ID. New IDs increase monotonically,
+including after a step with no surviving members. For placement, ID
+modulo rank count selects the process that draws the trial pose. The
+seed, step, ID and trial number determine the pose. A newborn can
+participate in reactions and diffusion starting with the next update.
+Repartitioning a committed component preserves all of its IDs.
+
+NRAM4 saves the live count alongside the next ID and the rate history.
+Keep the manifest and every shard together, including empty owners.
+Supply the original model and resume with `-r DIR/restart-7/manifest`.
+The new layout can have a different number of ranks. For event and
+trajectory files see [merging variable populations](../DOWNSTREAM.md#merging-bond-changes).
 
 ### Opt-in distributed point runs
 

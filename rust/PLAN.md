@@ -114,7 +114,9 @@ region replays with exactly one committed bond per replayed step.
 three changes of rates. Preserve the first-step survival controls and
 NRAM1–3. [9iv](reports/9iv/README.md) extends this chain through
 two new templates in a box and sphere. Keep the prior rate-only
-controls. Next cover whole-body production and removal during a step.
+controls. [9iw](reports/9iw/README.md) covers whole-body production,
+state-selective removal and NRAM4 restarts on a different grid.
+Test consecutive rate edits across the same population changes.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.
@@ -296,7 +298,7 @@ scope with the [job index](PRIORITIES.tsv).
 |---|---|---|
 | P7 | 318970 covers 42 neighbor rounds, empty owners and directed edges. | Keep the shared transport contract and account for collective routing. |
 | P8 | 318976 covers 93 rank frames, 15 snapshots and 65 unique contacts. | Preserve the distinction between prescribed movement and random trajectories. |
-| P9 | 319030 checks 528 frames. All 12 multi-rank runs include binding, migration and release. Further controls include 319237, 319255, 319258, 319047 and 319017. | Extend the fixed rigid models in 9ih and 9ii to active population and input changes. Preserve the point controls and validate distributions independently. |
+| P9 | 319030 checks 528 frames. All 12 multi-rank runs include binding, migration and release. Further controls include 319237, 319255, 319258, 319047 and 319017. | Retain 9iq, 9iv and 9iw through combined rate and population changes. Preserve the point controls and validate distributions independently. |
 | P10 | 319039 verifies 395 rank steps, 105 collective summaries and 79 file pairs. A clustered population splits into 128, 128, 127, 129. | Preserve restart and migration checks. Measure residual skew on correlated inputs. |
 | P11 | 319298 covers 36 timed launches across two nodes. Nine protocols reproduce 185/186 intervals. | [#208](https://github.com/LifeWorks/GROOVE/issues/208) remains open. Retain 319003 at 27/28 and independent 319233 at 21/21. Expand measurements beyond free diffusion and migration. |
 

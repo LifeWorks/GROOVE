@@ -121,6 +121,13 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 按[重放命令](TESTING.md#spatial-rigid-template-additions)核对 224 个存档，
 保留 #283、#284 原记录。接续 9iw 单模板刚体增减、活跃编号与变速续跑。
 
+19:00 CST，[9iw](reports/9iw/README.md) 求解器为
+`1de75e3a1a9d288b8fcb0af1013a0abb836e4d10`，归档重放为
+`4b64cc5143a52cf591ba0e9c5019aa0535aba156`。按[重放命令](TESTING.md#spatial-rigid-turnover)
+核对十份第 7 步存档。保留 335824 的 #285。续做 9ix 多次变速与增减。
+335805 另行执行，重新读取 `target/pbs/335805.bcm11/progress.tsv`。
+下一轮综合回归按 9ir 加入 9is–9iw 新控制。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

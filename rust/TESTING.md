@@ -6396,3 +6396,19 @@ qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_ADDITIONS=1 rust/pbs
 qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$replay",REGION_ADDITIONS=1,ADD_REPLAY=1 rust/pbs/domain_assemblies.pbs
 python3 -B rust/reports/9iv/check.py | diff -u rust/reports/9iv/summary.tsv -
 ```
+
+### Spatial rigid turnover
+
+For [9iw](reports/9iw/README.md) choose an available queue separately
+before each submission. Compare `turnover.tsv` and `turnover_components.tsv`
+from the first job with their committed copies. The second job reads the
+ten archived cuts and resumes them on three different layouts.
+
+```bash
+rev=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10
+driver=c5d4364f48ff65507662be64bd3d8bc014f3175d
+replay=4b64cc5143a52cf591ba0e9c5019aa0535aba156
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_TURNOVER=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$replay",REGION_TURNOVER=1,TURNOVER_REPLAY=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9iw/check.py | diff -u rust/reports/9iw/summary.tsv -
+```
