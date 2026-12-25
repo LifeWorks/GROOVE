@@ -188,23 +188,66 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348875	site_switch_surface_sequence	F	craven	0	00:30:00	00:00:50	2	Fri Dec 25 08:08:21 2026	Fri Dec 25 08:09:14 2026
 348876	surface_workers_frames	F	capybara	0	00:20:00	00:01:05	4	Fri Dec 25 08:08:38 2026	Fri Dec 25 08:09:48 2026
 348877	site_switch_surface_exchange	F	zeke	0	00:30:00	00:00:36	2	Fri Dec 25 08:08:44 2026	Fri Dec 25 08:09:24 2026
-348878	point_workers_plane	R	capybara	-	00:35:00	00:02:13	4	Fri Dec 25 08:08:51 2026	-
+348878	point_workers_plane	F	capybara	0	00:35:00	00:04:11	4	Fri Dec 25 08:08:51 2026	Fri Dec 25 08:13:07 2026
 348879	site_switch_compartment_transit	F	zeke	0	00:10:00	00:01:02	2	Fri Dec 25 08:08:59 2026	Fri Dec 25 08:10:05 2026
-348880	point_workers_axial	R	craven	-	00:35:00	00:01:52	4	Fri Dec 25 08:09:06 2026	-
+348880	point_workers_axial	F	craven	0	00:35:00	00:04:52	4	Fri Dec 25 08:09:06 2026	Fri Dec 25 08:14:03 2026
 348881	site_switch_compartment_states	F	zeke	0	00:10:00	00:00:18	2	Fri Dec 25 08:09:11 2026	Fri Dec 25 08:09:34 2026
-348882	point_workers_sphere	R	capybara	-	00:35:00	00:01:47	4	Fri Dec 25 08:09:17 2026	-
+348882	point_workers_sphere	F	capybara	0	00:35:00	00:03:33	4	Fri Dec 25 08:09:17 2026	Fri Dec 25 08:12:54 2026
 348883	site_switch_compartment_switch_control	F	craven	0	00:10:00	00:00:31	2	Fri Dec 25 08:09:25 2026	Fri Dec 25 08:10:01 2026
-348884	point_workers_offset	R	craven	-	00:35:00	00:01:26	4	Fri Dec 25 08:09:32 2026	-
+348884	point_workers_offset	F	craven	0	00:35:00	00:03:28	4	Fri Dec 25 08:09:32 2026	Fri Dec 25 08:13:05 2026
 348885	site_switch_point_add_combined	F	zeke	0	00:10:00	00:00:16	2	Fri Dec 25 08:09:38 2026	Fri Dec 25 08:09:59 2026
-348886	point_workers_rigid_release	R	craven	-	00:30:00	00:01:13	4	Fri Dec 25 08:09:45 2026	-
+348886	point_workers_rigid_release	F	craven	0	00:30:00	00:01:55	4	Fri Dec 25 08:09:45 2026	Fri Dec 25 08:11:45 2026
 348887	site_switch_point_add_axial	F	zeke	0	00:10:00	00:00:16	2	Fri Dec 25 08:09:50 2026	Fri Dec 25 08:10:11 2026
-348888	point_workers_rigid_edits	R	capybara	-	00:30:00	00:01:09	4	Fri Dec 25 08:09:55 2026	-
+348888	point_workers_rigid_edits	F	capybara	0	00:30:00	00:03:42	4	Fri Dec 25 08:09:55 2026	Fri Dec 25 08:13:42 2026
 348889	site_switch_point_add_axial_bulk	F	capybara	0	00:10:00	00:00:22	2	Fri Dec 25 08:10:01 2026	Fri Dec 25 08:10:28 2026
-348890	point_workers_rigid_transfer	R	craven	-	00:30:00	00:00:48	4	Fri Dec 25 08:10:10 2026	-
+348890	point_workers_rigid_transfer	F	craven	0	00:30:00	00:01:58	4	Fri Dec 25 08:10:10 2026	Fri Dec 25 08:12:13 2026
 348891	site_switch_point_add_bulk_axial	F	zeke	0	00:10:00	00:00:16	2	Fri Dec 25 08:10:17 2026	Fri Dec 25 08:10:35 2026
-348893	point_workers_rigid_transit	R	capybara	-	00:30:00	00:00:40	4	Fri Dec 25 08:10:24 2026	-
+348893	point_workers_rigid_transit	F	capybara	0	00:30:00	00:02:22	4	Fri Dec 25 08:10:24 2026	Fri Dec 25 08:12:50 2026
 348894	site_switch_compartment_states_middle	F	zeke	0	00:10:00	00:00:17	2	Fri Dec 25 08:10:32 2026	Fri Dec 25 08:10:53 2026
-348895	domain_pair_states	R	capybara	-	00:25:00	00:00:26	4	Fri Dec 25 08:10:38 2026	-
+348895	domain_pair_states	F	capybara	0	00:25:00	00:01:57	4	Fri Dec 25 08:10:38 2026	Fri Dec 25 08:12:40 2026
 348896	site_switch_compartment_states_last	F	zeke	0	00:10:00	00:00:17	2	Fri Dec 25 08:10:45 2026	Fri Dec 25 08:11:07 2026
-348897	contact_edits_mpi	R	capybara	-	00:45:00	00:00:11	4	Fri Dec 25 08:10:53 2026	-
-348898	site_switch_compartment_states_only	R	zeke	-	00:10:00	00:00:00	2	Fri Dec 25 08:10:59 2026	-
+348897	contact_edits_mpi	R	capybara	-	00:45:00	00:06:29	4	Fri Dec 25 08:10:53 2026	-
+348898	site_switch_compartment_states_only	F	zeke	0	00:10:00	00:00:15	2	Fri Dec 25 08:10:59 2026	Fri Dec 25 08:11:19 2026
+348900	gui_parallel_contacts	F	craven	0	00:30:00	00:04:30	4	Fri Dec 25 08:11:34 2026	Fri Dec 25 08:16:08 2026
+348901	site_switch_compartment_switch_middle	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:11:40 2026	Fri Dec 25 08:12:04 2026
+348902	gui_parallel_counts	F	capybara	0	00:30:00	00:02:34	4	Fri Dec 25 08:11:47 2026	Fri Dec 25 08:14:26 2026
+348903	site_switch_compartment_switch_last	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:11:53 2026	Fri Dec 25 08:12:16 2026
+348904	gui_parallel_models	F	craven	0	00:30:00	00:01:08	4	Fri Dec 25 08:12:08 2026	Fri Dec 25 08:13:20 2026
+348905	site_switch_compartment_switch_only	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 08:12:15 2026	Fri Dec 25 08:12:40 2026
+348906	gui_parallel_population	F	craven	0	00:30:00	00:03:18	4	Fri Dec 25 08:12:21 2026	Fri Dec 25 08:15:44 2026
+348907	site_switch_compartment_switch_after_switch	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 08:12:30 2026	Fri Dec 25 08:12:55 2026
+348908	gui_parallel_mixed	R	craven	-	00:45:00	00:04:39	4	Fri Dec 25 08:12:37 2026	-
+348909	site_switch_compartment_switch_switch_first	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:12:44 2026	Fri Dec 25 08:13:08 2026
+348910	gui_parallel_dynamic	F	capybara	0	00:30:00	00:03:08	4	Fri Dec 25 08:12:53 2026	Fri Dec 25 08:16:05 2026
+348911	site_switch_compartment_switch_switch_after_transfer	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 08:13:03 2026	Fri Dec 25 08:13:27 2026
+348912	gui_parallel_coupled	F	capybara	0	00:30:00	00:03:55	4	Fri Dec 25 08:13:09 2026	Fri Dec 25 08:17:09 2026
+348913	site_switch_state_release_early0_1	F	zeke	0	00:10:00	00:00:16	2	Fri Dec 25 08:13:16 2026	Fri Dec 25 08:13:36 2026
+348914	point_workers_rigid_rates_turnover	F	capybara	0	00:35:00	00:02:31	4	Fri Dec 25 08:13:34 2026	Fri Dec 25 08:16:09 2026
+348915	site_switch_compartment_switch_switch_middle	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 08:13:40 2026	Fri Dec 25 08:14:05 2026
+348916	point_workers_rigid_rates_pair	F	craven	0	00:35:00	00:01:49	4	Fri Dec 25 08:13:45 2026	Fri Dec 25 08:15:39 2026
+348917	site_switch_assembly_observables_early0_1_0	F	zeke	0	00:10:00	00:00:32	2	Fri Dec 25 08:13:52 2026	Fri Dec 25 08:14:28 2026
+348918	point_workers_rigid_rates_transfer	F	capybara	0	00:35:00	00:02:09	4	Fri Dec 25 08:13:59 2026	Fri Dec 25 08:16:12 2026
+348919	site_switch_compartment_switch_switch_pair	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 08:14:06 2026	Fri Dec 25 08:14:29 2026
+348920	point_workers_rigid_rates_unary_box	F	craven	0	00:35:00	00:02:54	4	Fri Dec 25 08:14:12 2026	Fri Dec 25 08:17:11 2026
+348921	site_switch_assembly_observables_early0_1_1	F	zeke	0	00:10:00	00:00:33	2	Fri Dec 25 08:14:18 2026	Fri Dec 25 08:14:55 2026
+348923	point_workers_rigid_rates_unary_sphere	R	capybara	-	00:35:00	00:02:25	4	Fri Dec 25 08:14:57 2026	-
+348924	site_switch_compartment_switch_switch_reverse	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 08:15:04 2026	Fri Dec 25 08:15:29 2026
+348925	point_workers_rigid_rates_unary_switch_pair	R	capybara	-	00:35:00	00:02:12	4	Fri Dec 25 08:15:10 2026	-
+348926	site_switch_assembly_observables_early0_3_0	F	zeke	0	00:10:00	00:00:32	2	Fri Dec 25 08:15:16 2026	Fri Dec 25 08:15:50 2026
+348927	point_workers_rigid_rates_unary_switch_reverse	R	craven	-	00:35:00	00:01:53	4	Fri Dec 25 08:15:23 2026	-
+348928	site_switch_compartment_switch_distinct_pair_2	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:15:28 2026	Fri Dec 25 08:15:50 2026
+348929	domain_rates_box_bound	R	capybara	-	00:25:00	00:01:47	4	Fri Dec 25 08:15:35 2026	-
+348930	site_switch_assembly_observables_early0_3_1	F	zeke	0	00:10:00	00:00:28	2	Fri Dec 25 08:15:42 2026	Fri Dec 25 08:16:15 2026
+348931	domain_rates_box_free	R	craven	-	00:25:00	00:01:26	4	Fri Dec 25 08:15:50 2026	-
+348932	site_switch_compartment_switch_shared_reverse_3	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:15:56 2026	Fri Dec 25 08:16:20 2026
+348933	domain_rates_sphere_bound	R	craven	-	00:25:00	00:01:14	4	Fri Dec 25 08:16:02 2026	-
+348935	site_switch_compartment_switch_overlap_pair_1	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:16:08 2026	Fri Dec 25 08:16:30 2026
+348937	domain_rates_sphere_free	R	craven	-	00:25:00	00:01:03	4	Fri Dec 25 08:16:13 2026	-
+348939	site_switch_state_release_early1_1	F	capybara	0	00:10:00	00:00:22	2	Fri Dec 25 08:16:20 2026	Fri Dec 25 08:16:47 2026
+348940	point_workers_population_box	R	capybara	-	00:35:00	00:00:52	4	Fri Dec 25 08:16:30 2026	-
+348941	site_switch_assembly_observables_early1_1_0	F	zeke	0	00:10:00	00:00:27	2	Fri Dec 25 08:16:36 2026	Fri Dec 25 08:17:07 2026
+348942	point_workers_population_sphere	R	capybara	-	00:35:00	00:00:40	4	Fri Dec 25 08:16:42 2026	-
+348943	site_switch_compartment_switch_distinct_reverse_4	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:16:48 2026	Fri Dec 25 08:17:12 2026
+348944	domain_catalytic_box	R	capybara	-	00:25:00	00:00:27	4	Fri Dec 25 08:16:55 2026	-
+348945	site_switch_compartment_switch_shared_pair_1	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 08:17:01 2026	Fri Dec 25 08:17:25 2026
+348946	domain_catalytic_sphere	R	craven	-	00:25:00	00:00:10	4	Fri Dec 25 08:17:06 2026	-
