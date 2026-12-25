@@ -1025,3 +1025,75 @@ fn two_catalysts_act_on_consecutive_steps_and_both_counts_survive() {
         assert_eq!(unchanged.particle_states().next().unwrap().1, [1]);
     }
 }
+
+#[test]
+fn serial_plane_pose_keeps_the_absolute_sites_at_both_encounters() {
+    // The original C++ step-one and step-two coordinates are recorded
+    // at 17-digit precision in reports/9mr/poses.tsv (#359).
+    for (seed, syn, alt, expected) in [
+        (
+            17,
+            "  -0.465   0.148-245.884",
+            "   1.330   3.166-246.834",
+            [
+                [0.34038026437389096, -0.4445770705372108],
+                [-0.38295630932470537, 0.8679919862909921],
+            ],
+        ),
+        (
+            832,
+            "  -0.208   0.419-245.818",
+            "   1.357   2.519-245.414",
+            [
+                [0.692345113854896, -0.015886828230508496],
+                [-0.03847343317339835, 0.4782893632645535],
+            ],
+        ),
+    ] {
+        let tmp = cascade_case(Some("otherP"));
+        tmp.replace("coords", "  -0.471   0.132-245.891", syn);
+        tmp.replace("coords", " 107.000  75.000  30.000", alt);
+        let model = load(&tmp, &[]);
+        let mut sim = Simulation::with_coordinates(&model, seed, tmp.0.join("coords")).unwrap();
+        for (index, xy) in expected.into_iter().enumerate() {
+            sim.step().unwrap();
+            assert_eq!(sim.particle_states().next().unwrap().1, [index + 1]);
+            let (_, center) = sim.particle_centers().next().unwrap();
+            for (actual, wanted) in center[..2].iter().zip(xy) {
+                assert!(
+                    (actual - wanted).abs() < 1e-10,
+                    "{seed} {index} {actual} {wanted}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn plane_paths_can_branch_after_an_addition_but_cannot_merge_distinct_histories() {
+    let tmp = state_plane::prepare("switch");
+    tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q~R");
+    let add = add_catalysts(&tmp, &[("alt", "aQ"), ("next", "bR")]);
+    for (name, target) in [("alt", "Q"), ("next", "R")] {
+        tmp.replace(
+            "alt.add",
+            &CHANGE.replace("syn(", &format!("{name}(")),
+            &format!("{name}(pi) + pip2(head~P) -> {name}(pi) + pip2(head~{target})"),
+        );
+    }
+    let cut = start(&tmp, 1);
+    let model = load(&tmp, &[&add]);
+    let save = tmp.0.join("branch");
+    let sim = resume(&model, &cut, &save, 1);
+    assert_eq!(sim.particle_states().next().unwrap().1, [1]);
+    assert_eq!(last_label(&save, "pip2P"), 1);
+    assert_eq!(last_label(&save, "aQ"), 0);
+    assert_eq!(last_label(&save, "bR"), 0);
+    tmp.replace(
+        "alt.add",
+        "next(pi) + pip2(head~P) -> next(pi) + pip2(head~R)",
+        "next(pi) + pip2(head~U) -> next(pi) + pip2(head~Q)",
+    );
+    let result = Model::load_with_add(tmp.input(), add);
+    assert!(matches!(result, Err(e) if e.contains("ambiguous plane conversion history")));
+}
