@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+348947	stop	zeke	rust/pbs/site_switch.pbs	REVISION=38b0d8aa5d751d37ea0938037992a4d51d69765d,DRIVER=3d273c982cf32fa02bd5cb0c94d1325306a975ed,SUITE=plane_cascade,PLANE_CYCLE=1,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=stop
+348948	slow	zeke	rust/pbs/site_switch.pbs	REVISION=38b0d8aa5d751d37ea0938037992a4d51d69765d,DRIVER=3d273c982cf32fa02bd5cb0c94d1325306a975ed,SUITE=plane_cascade,PLANE_CYCLE=1,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=slow

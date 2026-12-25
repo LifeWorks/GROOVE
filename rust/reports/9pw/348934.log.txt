@@ -1,0 +1,62 @@
+Testing 38b0d8aa5d751d37ea0938037992a4d51d69765d
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348934.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.87s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348934.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.12s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348934.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 48 tests
+test plane_rates::a_converted_site_anchor_cannot_capture_an_initial_point ... ok
+test plane_rates::a_cycle_with_an_exit_still_requires_a_distinct_history ... ok
+test plane_rates::a_disjoint_plane_path_requires_a_populated_substrate ... ok
+test plane_rates::a_later_bond_label_keeps_converted_plane_counts ... ok
+test plane_rates::a_rate_edit_can_hold_just_the_second_conversion_on_one_catalyst ... ok
+test plane_rates::a_return_to_the_initial_plane_state_credits_both_changes ... ok
+test plane_rates::added_channel_credits_an_earlier_nonadjacent_terminal_state ... ok
+test plane_rates::added_plane_labels_keep_the_requested_transition_schedule ... ok
+test plane_rates::anchor_variants_need_distinct_plane_states_and_a_common_attachment_site ... ok
+test plane_rates::catalyst_addition_needs_a_new_type_and_both_of_its_products ... ok
+test plane_rates::catalyst_addition_preserves_anchors_and_pending_rate_sources ... ok
+test plane_rates::changing_substrate_keeps_the_probability_from_the_previous_reaction ... ok
+test plane_rates::competing_plane_catalysts_use_the_original_sweep_and_only_convert_once ... ok
+test plane_rates::converging_labels_reject_credit_for_another_start_with_the_same_product ... ok
+test plane_rates::disabling_an_explicit_conversion_does_not_undo_an_existing_terminal_state ... ok
+test plane_rates::distinct_catalysts_convert_the_same_free_plane_state ... ok
+test plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it ... ok
+test plane_rates::explicit_displacement_bins_keep_serial_order_through_native_and_rate_cuts ... ok
+test plane_rates::extra_plane_catalysts_require_a_distinct_binding_site_and_consistent_labels ... ok
+test plane_rates::independent_plane_targets_survive_native_and_serial_round_trips ... ok
+test plane_rates::independent_substrates_can_converge_with_distinct_shared_or_silent_channels ... ok
+test plane_rates::initially_active_anchors_dont_count_a_conversion ... ok
+test plane_rates::missing_plane_catalyst_bond_identifies_the_incomplete_template ... ok
+test plane_rates::mixed_plane_origins_keep_the_declared_id_order_through_both_writers ... ok
+test plane_rates::multiple_terminal_changes_can_be_suspended_independently ... ok
+test plane_rates::new_catalysts_keep_the_original_point_count_across_batches ... ok
+test plane_rates::one_catalyst_can_convert_two_successive_substrates ... ok
+test plane_rates::one_catalyst_can_resume_a_cycle_after_an_inactive_return_step ... ok
+test plane_rates::one_catalyst_recovers_the_incoming_edge_before_a_common_next_conversion ... ok
+test plane_rates::one_catalyst_site_requires_distinct_sources_even_in_reverse_order ... ok
+test plane_rates::original_conversion_validates_previous_contact_but_keeps_terminal_state ... ok
+test plane_rates::original_multi_catalyst_records_keep_all_change_indices_in_order ... ok
+test plane_rates::original_plane_first_table_uses_two_consistent_endpoint_orders ... ok
+test plane_rates::pending_explicit_encounters_retain_the_original_writer_across_two_updates ... ok
+test plane_rates::plane_catalyst_rates_are_independent_after_immediate_saves ... ok
+test plane_rates::plane_conversion_paths_must_be_reachable_and_unambiguous ... ok
+test plane_rates::plane_first_conversions_keep_the_declared_partner_and_state_order ... ok
+test plane_rates::plane_paths_can_branch_after_an_addition_but_cannot_merge_distinct_histories ... ok
+test plane_rates::releasing_the_converted_anchor_restores_the_product_without_recounting_it ... ok
+test plane_rates::serial_plane_pose_keeps_the_absolute_sites_at_both_encounters ... ok
+test plane_rates::starting_on_an_intermediate_state_credits_only_the_later_step ... ok
+test plane_rates::state_specific_anchors_keep_their_own_reverse_rate_and_label ... ok
+test plane_rates::terminal_counts_cannot_move_to_a_label_for_another_target ... ok
+test plane_rates::terminal_observables_need_a_joint_assignment_to_converted_points ... ok
+test plane_rates::the_cycle_count_is_limited_by_elapsed_steps_and_label_eligibility ... ok
+test plane_rates::the_first_declared_state_can_be_a_conversion_product ... ok
+test plane_rates::two_catalysts_act_on_consecutive_steps_and_both_counts_survive ... ok
+test plane_rates::two_populated_roots_and_an_initial_sink_do_not_credit_unvisited_edges ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 330 filtered out; finished in 8.28s
+
+exit=0
