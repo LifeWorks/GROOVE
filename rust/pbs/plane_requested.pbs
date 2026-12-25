@@ -34,7 +34,7 @@ if [[ -n ${ROW_JOBS:-} ]]; then
 else
     [[ ${ROW_ARCHIVE:?} =~ ^[a-z0-9_]+$ ]]
     path="rust/reports/9jq/$ROW_ARCHIVE"
-    git archive "$rev" "$path"/{rows.zip,integrals.tsv,history.tsv} |tar -xf -
+    git -C "$PBS_O_WORKDIR" archive "$rev" "$path"/{rows.zip,integrals.tsv,history.tsv} |tar -xf -
     cp "$path/rows.zip" "$run/"
 fi
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
