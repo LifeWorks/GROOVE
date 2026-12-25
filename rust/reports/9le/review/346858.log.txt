@@ -1,0 +1,123 @@
+Testing cf5d3f0e76c542634fcf49cd54912e4a9d8427ed
+Driver e64149c7352255e86bba88ebe5b05b24a2071b3a
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346858.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346858.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.60s
+9 fast-mem 123 slow
+9 9 9 9 9 4 4 ok ok ok
+9 fast-mem 17 slow
+9 9 9 9 9 4 4 ok ok ok
+9 fast-memcycle 123 slow
+9 9 9 9 9 4 4 ok ok ok
+9 fast-memcycle 17 slow
+9 9 9 9 9 4 4 ok ok ok
+9 fast-pair 123 slow
+9 9 9 9 9 4 4 ok ok ok
+9 fast-pair 17 slow
+9 9 9 9 9 4 4 ok ok ok
+9 fast-paircycle 123 slow
+9 9 9 9 9 4 4 ok ok ok
+9 fast-paircycle 17 slow
+9 9 9 9 9 4 4 ok ok ok
+16 small_plane_held 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_plane_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_plane_cycle 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_plane_cycle 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_arm1_held 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_arm1_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_arm2_cycle 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_arm2_cycle 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_arm3_held 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_arm3_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_chain_held 123 slow
+16 49 49 16 16 4 4 ok ok ok
+16 small_chain_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_chain_cycle 123 slow
+16 49 49 16 16 4 4 ok ok ok
+16 small_chain_cycle 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 small_survive 123 slow
+16 49 49 16 16 4 4 ok ok ok
+16 small_survive 17 slow
+16 49 49 16 16 4 4 ok ok ok
+16 large_plane_held 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_plane_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_plane_cycle 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_plane_cycle 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_arm1_held 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_arm1_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_arm2_cycle 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_arm2_cycle 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_arm3_held 123 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_arm3_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_chain_held 123 slow
+16 49 49 16 16 4 4 ok ok ok
+16 large_chain_held 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_chain_cycle 123 slow
+16 49 49 16 16 4 4 ok ok ok
+16 large_chain_cycle 17 slow
+16 16 16 16 16 4 4 ok ok ok
+16 large_survive 123 slow
+16 49 49 16 16 4 4 ok ok ok
+16 large_survive 17 slow
+16 49 49 16 16 4 4 ok ok ok
+19 switch 123 slow
+19 19 19 19 19 4 4 ok ok ok
+19 switch 17 slow
+19 19 19 19 19 4 4 ok ok ok
+19 ordinary 123 slow
+19 49 49 19 19 4 4 ok ok ok
+19 ordinary 17 slow
+19 49 49 19 19 4 4 ok ok ok
+19 plane 123 slow
+19 19 19 19 19 4 4 ok ok ok
+19 plane 17 slow
+19 19 19 19 19 4 4 ok ok ok
+19 release 123 slow
+19 19 19 19 19 4 4 ok ok ok
+19 release 17 slow
+19 19 19 19 19 4 4 ok ok ok
+19 survive 123 slow
+19 49 49 19 19 4 4 ok ok ok
+19 survive 17 slow
+19 49 49 19 19 4 4 ok ok ok
+19 side 123 slow
+19 19 19 19 19 4 4 ok ok ok
+19 side 17 slow
+19 19 19 19 19 4 4 ok ok ok
+19 arm1 123 slow
+19 19 19 19 19 4 4 ok ok ok
+19 arm1 17 slow
+19 19 19 19 19 4 4 ok ok ok
+19 arm2 123 slow
+19 19 19 19 19 4 4 ok ok ok
+19 arm2 17 slow
+19 19 19 19 19 4 4 ok ok ok
+19 arm3 123 slow
+19 19 19 19 19 4 4 ok ok ok
+19 arm3 17 slow
+19 19 19 19 19 4 4 ok ok ok
+exit=0

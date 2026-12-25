@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+346829	compact	F	craven	0	00:25:00	00:01:38	4	Fri Dec 25 01:07:12 2026	Fri Dec 25 01:08:55 2026
+346830	full	F	craven	0	00:25:00	00:01:36	4	Fri Dec 25 01:07:18 2026	Fri Dec 25 01:09:00 2026

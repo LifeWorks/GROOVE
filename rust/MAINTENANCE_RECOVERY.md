@@ -389,6 +389,23 @@ python3 -B rust/tools/feature_matrix.py --check
 下一轮用新版本保留所有 385 项和新增检查，包括 9jq 的完整重放。
 不要改写原始 9kq 的预期值。继续 #101 和 P0–P11，#98、#102 仍推迟。
 
+12 月 25 日 01:28 CST，在 `rust-rewrite` 的 `cf5d3f0e76c542634fcf49cd54912e4a9d8427ed`
+完成 [9la 至 9le](STATUS.md#9la-至-9le-刚体父模型和显式膜)。
+新作业到 346862 均有终态。保留 #328 至 #334 的早期失败。
+[刚体追加](TESTING.md#new-state-changes-on-a-rigid-parent) 和
+[显式膜](TESTING.md#editing-rates-on-an-explicit-plane) 可分开复跑。
+核对已有证据可执行
+
+```bash
+for s in 9la 9lb 9le; do
+    python3 -B "rust/reports/$s/check.py" | diff -u "rust/reports/$s/summary.tsv" - || break
+done
+python3 -B rust/tools/feature_matrix.py --check
+```
+
+下轮固定同一版，保留 9kq 及补充表。不要覆盖 9kq 原始偏差。
+继续 I04、I05、R07、多组分隔室、分区决策和实时归属，保留 #101 全部验收项。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

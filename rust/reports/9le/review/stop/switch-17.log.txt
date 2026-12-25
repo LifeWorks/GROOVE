@@ -1,0 +1,4 @@
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 4 particles, output incoming

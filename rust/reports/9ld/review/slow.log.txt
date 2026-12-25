@@ -1,0 +1,3 @@
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+nerdss-rs: overlapping free sites in supplied coordinates

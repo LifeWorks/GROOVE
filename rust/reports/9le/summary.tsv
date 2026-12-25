@@ -1,0 +1,7 @@
+edit	layout	cases	retained	lifted	native	serial	imports	returns
+slow	9	8	0	0	32	32	8	16
+slow	16	32	8	6	128	128	32	64
+slow	19	18	4	0	72	72	18	36
+stop	9	8	0	0	32	32	8	16
+stop	16	32	0	6	128	128	32	64
+stop	19	18	0	0	72	72	18	36

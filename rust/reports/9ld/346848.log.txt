@@ -1,0 +1,22 @@
+Testing bd5186581302c85fab63e954e0cbd070ea3caa14
+Driver 19c26c7e5590fc4565cfab7e8a53803fcfc86864
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346848.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346848.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.52s
+9 fast-mem 123 slow
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346848.bcm11/source/rust/pbs/explicit_rates.py", line 192, in <module>
+    result = run(version, name, seed)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346848.bcm11/source/rust/pbs/explicit_rates.py", line 174, in run
+    back = returned(folder, "two", 1, seed), returned(folder, "cut", 4, seed)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346848.bcm11/source/rust/pbs/explicit_rates.py", line 99, in returned
+    cpp_rows = rows(back/"DATA", key)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346848.bcm11/source/rust/pbs/explicit_rates.py", line 81, in rows
+    with (folder / key).open() as f:
+  File "/usr/lib64/python3.9/pathlib.py", line 1180, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/usr/lib64/python3.9/pathlib.py", line 1038, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346848.bcm11/fast-mem-123/back1/DATA/observables_time.dat'
+exit=1

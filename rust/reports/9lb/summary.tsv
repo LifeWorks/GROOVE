@@ -1,0 +1,9 @@
+case	segments	cuts	direct	first_add	late	cross	linked_migrations
+box-U-held	16	56	CPPPPPPPPP	CCCC	CPPPPPP	0	3
+box-U-free	16	56	......DPPP	....	.......	2	2
+box-P-held	16	56	CPPPPPPPPP	CCCC	CPPPPPP	0	3
+box-P-free	16	56	...DPPPPPP	....	...DPPP	2	2
+sphere-U-held	16	56	BPPPPPPPPP	BBBB	BPPPPPP	1	3
+sphere-U-free	16	56	..........	....	.......	0	0
+sphere-P-held	16	56	BPPPPPPPPP	BBBB	BPPPPPP	1	4
+sphere-P-free	16	56	........EP	....	.....DP	0	0

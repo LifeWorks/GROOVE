@@ -915,7 +915,7 @@ subsequent resumes. A zero on rate retires encounters for that condition
 immediately. Existing bonds keep their endpoints and use the new off
 rate. Reopening a channel does not restore its retired encounters.
 An immediate native save with pending encounters uses v39 for a fixed
-population and v45 for whole-body turnover. Both identify the original
+soluble population without a compartment and v45 for whole-body turnover. Both identify the original
 rates. The latter also preserves released pairs and, for a stateful
 removal rule, the sampling order. The next step returns to the ordinary
 layout (v18 or v24 for turnover). An observed assembly wraps either
@@ -1045,7 +1045,23 @@ involving at least one new type. Keep existing switches and rates in the
 original model. A restart can use the parent or an already expanded
 prefix. Rust draws new positions from the resumed random stream.
 Each new template can have two to 64 sites under the usual bulk geometry
-rules. Added free state changes must refer to a newly declared type.
+rules. Free changes introduced by the addition may also act on a
+[previously declared site](reports/9la/README.md) of an existing
+template. Both states must already be present in the template.
+For example, in the first batch add the following after the pair.
+
+```text
+A(a2~U) -> A(a2~P)
+    rate = 1e10
+    observeLabel = gate
+```
+
+The new rule starts on the next step. Its free site can switch even
+if a different site is bound. A later batch can declare the reverse
+direction, and a later rate file can change either rate. Competing
+changes from the same state are rejected across files. [Distributed
+restarts](reports/9lb/README.md) keep the counters across grid changes.
+
 [The mixed-width controls](reports/9eg/README.md) use a four-site
 competitor followed by a seven-site one, with a switch on each type.
 [The comparison](reports/9cb/README.md) includes changes of binding
@@ -2102,6 +2118,25 @@ the conditions. See the [exchange results](reports/9bl/README.md).
 ### State changes at an explicit plane
 
 `sample_inputs/enzyme/parms_clat_enzyme.inp` uses a plane point with two ordered states. The initial state can bind the three-site adapter or change state in a collision with the fourth type. Only a free plane site can change state. The collision aligns the two components and restores their joint center of mass in the plane. Both components skip further movement during that step. The contact leaves no bond, contributes no association event and has no bound-product column in the copy table. The state observable counts converted plane points.
+
+To change a rate at a restart on [an explicit plane](reports/9lc/README.md),
+repeat the original expression. For a reversible reaction supply
+the complete on and off rates. For the one-way state conversion use
+only the intrinsic rate, as in this addition file.
+
+```text
+start reactions
+    syn(pi) + pip2(head~U) -> syn(pi) + pip2(head~P)
+    onRate3Dka = 0
+end reactions
+```
+
+Setting the rate to zero stops new conversions. The states already
+converted stay unchanged. A snapshot taken immediately after an edit
+with a retained encounter uses v49 to identify the original rate
+table. After one step the native layout returns to v9 for explicit
+rods, v16 for the three-type assembly or v19 for the stateful plane.
+Preserve BR1 for serial exchange across edits.
 
 The converted state is terminal in this model. Native v19 checkpoints keep the plane state, free-site order and encounter history. They reject an initially converted point, a bond involving a converted point or a bond recorded for the transient collision. The ten-step control includes the supplied 6,410-particle population. The original input requests a billion iterations. Use PBS for production-sized computations.
 

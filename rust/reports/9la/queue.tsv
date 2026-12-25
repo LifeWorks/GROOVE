@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+346816	rates	craven	rust/pbs/rigid_regions.pbs	REVISION=eab9b028f268e5594e4eb4e3daca93193f63285d,ADD_POPULATION=1
+346826	fixed	zeke	rust/pbs/rigid_regions.pbs	REVISION=6ec144a911155729db310533bb2dcee57df78e45,ADD_POPULATION=1
+346831	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=6ec144a911155729db310533bb2dcee57df78e45
+346832	functional	zeke	rust/pbs/functional.pbs	REVISION=6ec144a911155729db310533bb2dcee57df78e45

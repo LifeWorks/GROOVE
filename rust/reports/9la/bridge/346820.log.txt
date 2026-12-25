@@ -1,0 +1,171 @@
+Testing eab9b028f268e5594e4eb4e3daca93193f63285d
+Driver e5c2dc62c89dbb96765707566b3c7d9e60ca407f
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346820.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346820.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346820.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.58s
+box held 0 U 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 0 U 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 0 U 7
+2 ...CPPPPPP 5 4 ok ok ok
+box held 0 U 83
+2 .......... 5 4 ok ok ok
+box held 0 P 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 0 P 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 0 P 7
+2 ...CPPPPPP 5 4 ok ok ok
+box held 0 P 83
+2 .......... 5 4 ok ok ok
+box held 1 U 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 U 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 U 7
+2 ...CPPPPPP 5 4 ok ok ok
+box held 1 U 83
+2 .......... 5 4 ok ok ok
+box held 1 P 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 P 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 P 7
+2 ...CPPPPPP 5 4 ok ok ok
+box held 1 P 83
+2 .......... 5 4 ok ok ok
+box held 2 U 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 U 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 U 7
+2 ...CPPPPPP 5 4 ok ok ok
+box held 2 U 83
+2 .......... 5 4 ok ok ok
+box held 2 P 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 P 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 P 7
+2 ...CPPPPPP 5 4 ok ok ok
+box held 2 P 83
+2 .......... 5 4 ok ok ok
+box active 0 U 123
+24 ....DPPPPP 5 4 ok ok ok
+box active 0 U 17
+24 .....EPPPP 5 4 ok ok ok
+box active 0 U 7
+24 .EPPPPPPPP 5 4 ok ok ok
+box active 0 U 83
+24 .......... 5 4 ok ok ok
+box active 0 P 123
+24 .DPPPPPPPP 5 4 ok ok ok
+box active 0 P 17
+24 .......DPP 5 4 ok ok ok
+box active 0 P 7
+24 .......... 5 4 ok ok ok
+box active 0 P 83
+24 .....DPPPP 5 4 ok ok ok
+box active 1 U 123
+24 ....DPPPPP 5 4 ok ok ok
+box active 1 U 17
+24 .....EPPPP 5 4 ok ok ok
+box active 1 U 7
+24 .EPPPPPPPP 5 4 ok ok ok
+box active 1 U 83
+24 .......... 5 4 ok ok ok
+box active 1 P 123
+24 .DPPPPPPPP 5 4 ok ok ok
+box active 1 P 17
+24 .......DPP 5 4 ok ok ok
+box active 1 P 7
+24 .......... 5 4 ok ok ok
+box active 1 P 83
+24 .....DPPPP 5 4 ok ok ok
+box active 2 U 123
+24 ....DPPPPP 5 4 ok ok ok
+box active 2 U 17
+24 .....EPPPP 5 4 ok ok ok
+box active 2 U 7
+24 .EPPPPPPPP 5 4 ok ok ok
+box active 2 U 83
+24 .......... 5 4 ok ok ok
+box active 2 P 123
+24 .DPPPPPPPP 5 4 ok ok ok
+box active 2 P 17
+24 .......DPP 5 4 ok ok ok
+box active 2 P 7
+24 .......... 5 4 ok ok ok
+box active 2 P 83
+24 .....DPPPP 5 4 ok ok ok
+sphere held 0 U 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 0 U 17
+2 .......... 5 4 ok ok ok
+sphere held 0 U 7
+2 .....CPPPP 5 4 ok ok ok
+sphere held 0 U 83
+2 .......... 5 4 ok ok ok
+sphere held 0 P 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 0 P 17
+2 .......... 5 4 ok ok ok
+sphere held 0 P 7
+2 .....CPPPP 5 4 ok ok ok
+sphere held 0 P 83
+2 .......... 5 4 ok ok ok
+sphere held 1 U 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 1 U 17
+2 .......... 5 4 ok ok ok
+sphere held 1 U 7
+2 .....CPPPP 5 4 ok ok ok
+sphere held 1 U 83
+2 .......... 5 4 ok ok ok
+sphere held 1 P 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 1 P 17
+2 .......... 5 4 ok ok ok
+sphere held 1 P 7
+2 .....CPPPP 5 4 ok ok ok
+sphere held 1 P 83
+2 .......... 5 4 ok ok ok
+sphere held 2 U 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 2 U 17
+2 .......... 5 4 ok ok ok
+sphere held 2 U 7
+2 .....CPPPP 5 4 ok ok ok
+sphere held 2 U 83
+2 .......... 5 4 ok ok ok
+sphere held 2 P 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 2 P 17
+2 .......... 5 4 ok ok ok
+sphere held 2 P 7
+2 .....CPPPP 5 4 ok ok ok
+sphere held 2 P 83
+2 .......... 5 4 ok ok ok
+sphere active 0 U 123
+24 ...EPPPPPP 5 4 ok ok ok
+sphere active 0 U 17
+24 ......DPPP 5 4 ok ok ok
+sphere active 0 U 7
+24 .........E 5 4 ok ok ok
+sphere active 0 U 83
+24 .......... 5 4 ok ok ok
+sphere active 0 P 123
+24 .......... 5 4 ok ok ok
+sphere active 0 P 17
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346820.bcm11/source/rust/pbs/added_catalysts.py", line 223, in <module>
+    row = run(*key, compact)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346820.bcm11/source/rust/pbs/added_catalysts.py", line 182, in run
+    trace = check(d / "direct", gate, copies)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346820.bcm11/source/rust/pbs/added_catalysts.py", line 95, in check
+    assert gu == int(state == "U") and (ae if gu else ad) == 0, (trace, state, row)
+AssertionError: ('........', 'U', ['2.4e-06', '1', '0', '0', '1', '1', '1', '1', '1', '24', '24', '24', '24', '0', '0', '0', '0'])
+exit=1

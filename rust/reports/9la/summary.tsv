@@ -1,0 +1,5 @@
+shape	mode	cases	native	serial	imports	returns	D_to_P	E_to_P	old_to_P
+box	held	24	120	96	24	48	0	0	18
+box	active	24	120	96	24	48	12	6	0
+sphere	held	24	120	96	24	48	0	0	12
+sphere	active	24	120	96	24	48	6	6	0

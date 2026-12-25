@@ -7,6 +7,7 @@
 | v1 | 早期独立粒子。无下一编号或连接图，按当前数量建立 ID 游标，升级到当前独立粒子格式 | 无法从旧数据重建未知删除历史。使用原始 fixture，核验升级后中段导出和回读 | [旧文件](tests/fixtures/create_destroy/v1.rsdat) 与 [old_executable_checkpoint_upgrades_and_continues](tests/complexes.rs) |
 | v3 | 点对的旧状态保留活跃键和相遇权重，缺少累计计数。以加载步为原点，升级后仍保留该原点 | 缺失的早期事件无从推断。要求完整计数的串行导出会拒绝，并且不建立输出目录 | [旧文件](tests/fixtures/events/partial-v3.txt) 与 [v3_counter_origin_survives_v4_restart](tests/coupled.rs) |
 | v8、v22 | 仅有一种可溶分子时变速，保留已占位高度、释放累计数和球面载体 | BR1 指示变速文件。未标记原件按反应表选择，首次增加分子后使用 v11 | [9ep](reports/9ep/README.md) |
+| v9、v16、v19 的显式膜变速 | 连续调整反应速率时，有旧接触需要原写入参数则暂用 v49。停止反应清除对应待处理接触，不解除既有键或撤销终态 | BR1 记录变速历史。#330 按模型核对杆的事件计数。#334 在转换前的状态核对已消耗接触，恢复后的位点保持终态 | [9lc](reports/9lc/README.md)、[9le](reports/9le/README.md) 和[测试](tests/coupled/plane_rates.rs) |
 | v10 | [9eq](reports/9eq/README.md) 共享隐式膜的杆簇要求扫描模式和簇开关一致。两类杆的平面或球面接触，无待处理变速历史 | #183 原始平面存档的双附着水平键若含可解释的高度残差，按实际接触长度校正，质心不动。球面保留 #181 差异 | [9eo](reports/9eo/README.md) |
 | v11 | 在 v8、v22、v10 或 v11 上继续追加杆状粒子，保存最近追加步数，保留已有结合、位点顺序及占用 | 按顺序传入所有追加文件。SA1 保存写入模型和追加步数。外部程序丢失标记后可从原生文件或较早的母本重放 | [测试](tests/surface_add.rs)、[9el](reports/9el/README.md)、[9em](reports/9em/README.md) |
 | v12 | 独立源汇保留删除抽样顺序。顺序可以省略时仍可能写 v2 | 用 C++ monomer list 恢复抽样顺序，验证连续两次原生拆分。原始退休编号历史另行保留 | [independent 模块](tests/serial.rs) |

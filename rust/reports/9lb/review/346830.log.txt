@@ -1,0 +1,156 @@
+Testing 6ec144a911155729db310533bb2dcee57df78e45
+Driver d559cca606e27a86012a0dd174e91b2707b841f3
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346830.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346830.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.01s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346830.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346830.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.96s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346830.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.96s
+box-U-held one 1x1x1 1 0 1
+box-U-held four 2x2x1 1 0 1
+box-U-held slow 1x2x1 2 1 1
+box-U-held first 2x1x2 1 1 1
+box-U-held both 1x3x1 1 1 1
+box-U-held ready 1x1x2 2 1 1
+box-U-held direct 1x1x1 1 1 10
+box-U-held hybrid 1x2x1 2 1 10
+box-U-held staged 2x2x1 1 1 10
+box-U-held partial 1x1x1 1 1 4
+box-U-held advanced 2x1x2 1 1 4
+box-U-held add_later 1x2x1 2 4 4
+box-U-held again 1x3x1 1 4 4
+box-U-held final 1x1x1 1 4 10
+box-U-held final_many 2x2x1 1 4 10
+box-U-held tail 1x1x2 2 7 10
+box-U-held CPPPPPPPPP CCCC CPPPPPP 56
+box-U-free one 1x1x1 1 0 1
+box-U-free four 2x2x1 1 0 1
+box-U-free slow 1x2x1 2 1 1
+box-U-free first 2x1x2 1 1 1
+box-U-free both 1x3x1 1 1 1
+box-U-free ready 1x1x2 2 1 1
+box-U-free direct 1x1x1 1 1 10
+box-U-free hybrid 1x2x1 2 1 10
+box-U-free staged 2x2x1 1 1 10
+box-U-free partial 1x1x1 1 1 4
+box-U-free advanced 2x1x2 1 1 4
+box-U-free add_later 1x2x1 2 4 4
+box-U-free again 1x3x1 1 4 4
+box-U-free final 1x1x1 1 4 10
+box-U-free final_many 2x2x1 1 4 10
+box-U-free tail 1x1x2 2 7 10
+box-U-free ......DPPP .... ....... 56
+box-P-held one 1x1x1 1 0 1
+box-P-held four 2x2x1 1 0 1
+box-P-held slow 1x2x1 2 1 1
+box-P-held first 2x1x2 1 1 1
+box-P-held both 1x3x1 1 1 1
+box-P-held ready 1x1x2 2 1 1
+box-P-held direct 1x1x1 1 1 10
+box-P-held hybrid 1x2x1 2 1 10
+box-P-held staged 2x2x1 1 1 10
+box-P-held partial 1x1x1 1 1 4
+box-P-held advanced 2x1x2 1 1 4
+box-P-held add_later 1x2x1 2 4 4
+box-P-held again 1x3x1 1 4 4
+box-P-held final 1x1x1 1 4 10
+box-P-held final_many 2x2x1 1 4 10
+box-P-held tail 1x1x2 2 7 10
+box-P-held CPPPPPPPPP CCCC CPPPPPP 56
+box-P-free one 1x1x1 1 0 1
+box-P-free four 2x2x1 1 0 1
+box-P-free slow 1x2x1 2 1 1
+box-P-free first 2x1x2 1 1 1
+box-P-free both 1x3x1 1 1 1
+box-P-free ready 1x1x2 2 1 1
+box-P-free direct 1x1x1 1 1 10
+box-P-free hybrid 1x2x1 2 1 10
+box-P-free staged 2x2x1 1 1 10
+box-P-free partial 1x1x1 1 1 4
+box-P-free advanced 2x1x2 1 1 4
+box-P-free add_later 1x2x1 2 4 4
+box-P-free again 1x3x1 1 4 4
+box-P-free final 1x1x1 1 4 10
+box-P-free final_many 2x2x1 1 4 10
+box-P-free tail 1x1x2 2 7 10
+box-P-free ...DPPPPPP .... ...DPPP 56
+sphere-U-held one 1x1x1 1 0 1
+sphere-U-held four 2x2x1 1 0 1
+sphere-U-held slow 1x2x1 2 1 1
+sphere-U-held first 2x1x2 1 1 1
+sphere-U-held both 1x3x1 1 1 1
+sphere-U-held ready 1x1x2 2 1 1
+sphere-U-held direct 1x1x1 1 1 10
+sphere-U-held hybrid 1x2x1 2 1 10
+sphere-U-held staged 2x2x1 1 1 10
+sphere-U-held partial 1x1x1 1 1 4
+sphere-U-held advanced 2x1x2 1 1 4
+sphere-U-held add_later 1x2x1 2 4 4
+sphere-U-held again 1x3x1 1 4 4
+sphere-U-held final 1x1x1 1 4 10
+sphere-U-held final_many 2x2x1 1 4 10
+sphere-U-held tail 1x1x2 2 7 10
+sphere-U-held BPPPPPPPPP BBBB BPPPPPP 56
+sphere-U-free one 1x1x1 1 0 1
+sphere-U-free four 2x2x1 1 0 1
+sphere-U-free slow 1x2x1 2 1 1
+sphere-U-free first 2x1x2 1 1 1
+sphere-U-free both 1x3x1 1 1 1
+sphere-U-free ready 1x1x2 2 1 1
+sphere-U-free direct 1x1x1 1 1 10
+sphere-U-free hybrid 1x2x1 2 1 10
+sphere-U-free staged 2x2x1 1 1 10
+sphere-U-free partial 1x1x1 1 1 4
+sphere-U-free advanced 2x1x2 1 1 4
+sphere-U-free add_later 1x2x1 2 4 4
+sphere-U-free again 1x3x1 1 4 4
+sphere-U-free final 1x1x1 1 4 10
+sphere-U-free final_many 2x2x1 1 4 10
+sphere-U-free tail 1x1x2 2 7 10
+sphere-U-free .......... .... ....... 56
+sphere-P-held one 1x1x1 1 0 1
+sphere-P-held four 2x2x1 1 0 1
+sphere-P-held slow 1x2x1 2 1 1
+sphere-P-held first 2x1x2 1 1 1
+sphere-P-held both 1x3x1 1 1 1
+sphere-P-held ready 1x1x2 2 1 1
+sphere-P-held direct 1x1x1 1 1 10
+sphere-P-held hybrid 1x2x1 2 1 10
+sphere-P-held staged 2x2x1 1 1 10
+sphere-P-held partial 1x1x1 1 1 4
+sphere-P-held advanced 2x1x2 1 1 4
+sphere-P-held add_later 1x2x1 2 4 4
+sphere-P-held again 1x3x1 1 4 4
+sphere-P-held final 1x1x1 1 4 10
+sphere-P-held final_many 2x2x1 1 4 10
+sphere-P-held tail 1x1x2 2 7 10
+sphere-P-held BPPPPPPPPP BBBB BPPPPPP 56
+sphere-P-free one 1x1x1 1 0 1
+sphere-P-free four 2x2x1 1 0 1
+sphere-P-free slow 1x2x1 2 1 1
+sphere-P-free first 2x1x2 1 1 1
+sphere-P-free both 1x3x1 1 1 1
+sphere-P-free ready 1x1x2 2 1 1
+sphere-P-free direct 1x1x1 1 1 10
+sphere-P-free hybrid 1x2x1 2 1 10
+sphere-P-free staged 2x2x1 1 1 10
+sphere-P-free partial 1x1x1 1 1 4
+sphere-P-free advanced 2x1x2 1 1 4
+sphere-P-free add_later 1x2x1 2 4 4
+sphere-P-free again 1x3x1 1 4 4
+sphere-P-free final 1x1x1 1 4 10
+sphere-P-free final_many 2x2x1 1 4 10
+sphere-P-free tail 1x1x2 2 7 10
+sphere-P-free ........EP .... .....DP 56
+exit=0

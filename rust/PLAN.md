@@ -261,6 +261,20 @@ legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
 P9 beyond supported point models. Keep the lifetime study independent.
 
+[9la](reports/9la/README.md) and [9lb](reports/9lb/README.md) add
+one-way changes on existing rigid sites in separate batches. Retain
+both seed 17 retry regressions (#328 and #329), 96 serial histories
+and 448 distributed cuts per spelling. [9lc](reports/9lc/README.md)
+extends repeated rate edits to three explicit plane layouts. Keep
+the original [9ld](reports/9ld/README.md) failures, particularly
+the two rejected conversions per schedule. For [9le](reports/9le/README.md)
+at `cf5d3f0e` require both 58-row tables, including the recorded
+floor adjustments, prior writers, terminal states and all serial
+returns. Require 818 serial, 708 functional, 27 mixed rigid, 25
+addition and four plane tests at this revision. Preserve the checks
+on inputs with missing labels or inconsistent event histories.
+Include these controls with the fifth-round follow-ups.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

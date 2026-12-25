@@ -1,0 +1,30 @@
+Testing 0e374b2880763248c67aaf787a27e4157ae1713e
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346835.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.94s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346835.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.17s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346835.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 3 tests
+test plane_rates::disabling_an_explicit_conversion_does_not_undo_an_existing_terminal_state ... ok
+test plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it ... FAILED
+test plane_rates::pending_explicit_encounters_retain_the_original_writer_across_two_updates ... ok
+
+failures:
+
+---- plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it stdout ----
+
+thread 'plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it' (2896850) panicked at rust/tests/coupled/plane_rates.rs:37:6:
+called `Result::unwrap()` on an `Err` value: "inconsistent assembly event bins"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 324 filtered out; finished in 0.70s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

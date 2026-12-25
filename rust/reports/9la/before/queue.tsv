@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+346824	reproduce	craven	rust/pbs/rigid_regions.pbs	REVISION=4df0e4a851d9d341f12f3f287a722a343d936455,ADD_POPULATION=1

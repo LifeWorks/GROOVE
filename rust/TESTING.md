@@ -7030,3 +7030,56 @@ python3 -B rust/reports/9kz/check.py | diff -u rust/reports/9kz/summary.tsv -
 Repeat with `COMPACT_CONDITIONS=0`. The spelling must not change the
 measured physical outputs or component digests. Checkpoint writer
 identities change when the model first reads a different input.
+
+## New state changes on a rigid parent
+
+[9la](reports/9la/README.md) and [9lb](reports/9lb/README.md) use
+the same parent as the catalytic additions. The two extra switches
+come from the new D and E batches. On a fresh PBS checkout use a
+currently available CPU queue for each command. For the MPI run
+also check the launch history for this script. Repeat each with
+`COMPACT_CONDITIONS=0` and `COMPACT_CONDITIONS=1`.
+
+```bash
+REV=4fc3277897069e259b55d615fad6c144ac932f79
+DRIVER=e5c2dc62c89dbb96765707566b3c7d9e60ca407f
+ARGS=REVISION="$REV",DRIVER="$DRIVER",SUITE=added_catalysts,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,LATE_SWITCH=1
+qsub -q "$QUEUE" -v "$ARGS",COMPACT_CONDITIONS=1 rust/pbs/site_switch.pbs
+DRIVER=d559cca606e27a86012a0dd174e91b2707b841f3
+ARGS=REVISION="$REV",DRIVER="$DRIVER",REGION_ADDITIONS=1,ADDED_CATALYSTS=1,LATE_SWITCH=1
+qsub -q "$QUEUE" -v "$ARGS",COMPACT_CONDITIONS=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$REV",ADD_POPULATION=1 rust/pbs/rigid_regions.pbs
+python3 -B rust/reports/9la/check.py | diff -u rust/reports/9la/summary.tsv -
+python3 -B rust/reports/9lb/check.py | diff -u rust/reports/9lb/summary.tsv -
+```
+
+For #328 use `4df0e4a851d9d341f12f3f287a722a343d936455` for the
+failing Rust test. For #329 use `6ec144a911155729db310533bb2dcee57df78e45`
+with the serial comparison. Retain the completed rows and the first
+difference in each direction. The corresponding [original
+receipts](reports/9la/bridge/receipts.tsv) contain both nonzero exits.
+
+## Editing rates on an explicit plane
+
+[9lc](reports/9lc/README.md) covers v9, v16 and v19 together. Keep the
+[9ld](reports/9ld/README.md) starting poses and the exact edit order.
+For [9le](reports/9le/README.md), choose an available queue at each
+submission. Retain the serial C++ target of 316507.
+
+```bash
+REV=cf5d3f0e76c542634fcf49cd54912e4a9d8427ed
+DRIVER=e64149c7352255e86bba88ebe5b05b24a2071b3a
+qsub -q "$QUEUE" -v REVISION="$REV",PLANE_RATES=1 rust/pbs/rigid_regions.pbs
+ARGS=REVISION="$REV",DRIVER="$DRIVER",SUITE=explicit_rates,REFERENCE_JOB=316507.bcm11
+qsub -q "$QUEUE" -v "$ARGS",PLANE_EDIT=slow rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v "$ARGS",PLANE_EDIT=stop rust/pbs/site_switch.pbs
+python3 -B rust/reports/9le/check.py | diff -u rust/reports/9le/summary.tsv -
+```
+
+Use `bd5186581302c85fab63e954e0cbd070ea3caa14` with this driver
+for the earlier rejected conversions. Compare every incoming, first
+and later verdict even when PBS reports zero. Read the floor lift
+before interpreting a seed 17 contact. The twelve slow cases retaining
+a prior table must use v49 at both edits. A stop retires the contact.
+The two schedules have the same five physical and generator digests
+for these ten steps.
