@@ -1,0 +1,26 @@
+Testing 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+Driver 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+GUI 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338450.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.63s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338450.bcm11/source/rust/pbs/gui_reactions.py", line 307, in <module>
+    compare_model(case, run.returncode == 0)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338450.bcm11/source/rust/pbs/gui_reactions.py", line 231, in compare_model
+    result = subprocess.run([binary/"nerdss-rs", *options, "--out", label],
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338450.bcm11/cargo/debug/nerdss-rs'), '-f', 'parms.inp', '-s', '207', '--until', '4', '--out', 'first']' timed out after 29.99997276799695 seconds
+exit=1

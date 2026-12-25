@@ -1,32 +1,32 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
-337900	9jt_bridge_directed_rx1	R	maggard	-	00:25:00	00:10:13	8	Thu Dec 24 21:43:50 2026	-
+337900	9jt_bridge_directed_rx1	F	maggard	0	00:25:00	00:12:05	8	Thu Dec 24 21:43:50 2026	Thu Dec 24 21:56:00 2026
 337908	9jr_independent	F	craven	0	00:25:00	00:09:22	4	Thu Dec 24 21:43:57 2026	Thu Dec 24 21:53:21 2026
-337913	9jo_parents	R	maggard	-	00:25:00	00:10:01	2	Thu Dec 24 21:44:02 2026	-
+337913	9jo_parents	R	maggard	-	00:25:00	00:16:46	2	Thu Dec 24 21:44:02 2026	-
 337920	9is_fixed_workers_retry	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 21:44:10 2026	Thu Dec 24 21:47:56 2026
-337928	serial_ci	R	maggard	-	00:25:00	00:09:48	4	Thu Dec 24 21:44:15 2026	-
-337935	functional	R	maggard	-	00:25:00	00:09:42	4	Thu Dec 24 21:44:21 2026	-
+337928	serial_ci	F	maggard	0	00:25:00	00:10:55	4	Thu Dec 24 21:44:15 2026	Thu Dec 24 21:55:15 2026
+337935	functional	F	maggard	0	00:25:00	00:14:06	4	Thu Dec 24 21:44:21 2026	Thu Dec 24 21:58:32 2026
 337942	space	F	maggard	0	00:15:00	00:00:52	16	Thu Dec 24 21:44:26 2026	Thu Dec 24 21:45:24 2026
 337947	package	F	craven	0	00:10:00	00:04:14	2	Thu Dec 24 21:44:30 2026	Thu Dec 24 21:48:47 2026
 337952	thread_build	F	zeke	0	00:10:00	00:01:01	1	Thu Dec 24 21:44:35 2026	Thu Dec 24 21:45:41 2026
 337957	rayon	F	zeke	0	00:20:00	00:03:47	4	Thu Dec 24 21:44:39 2026	Thu Dec 24 21:48:29 2026
 337962	domain_coupled_contact	F	craven	0	00:25:00	00:07:18	4	Thu Dec 24 21:44:43 2026	Thu Dec 24 21:52:07 2026
 337968	domain_coupled_resume2	F	craven	0	00:25:00	00:07:01	4	Thu Dec 24 21:44:48 2026	Thu Dec 24 21:51:55 2026
-337972	domain_coupled_resume_sphere	R	maggard	-	00:25:00	00:09:10	4	Thu Dec 24 21:44:51 2026	-
+337972	domain_coupled_resume_sphere	F	maggard	0	00:25:00	00:14:52	4	Thu Dec 24 21:44:51 2026	Thu Dec 24 21:59:50 2026
 337980	9iq_rigid_regions	F	craven	0	00:12:00	00:01:58	4	Thu Dec 24 21:44:57 2026	Thu Dec 24 21:46:57 2026
 337985	9iu_correlated	F	maggard	0	00:25:00	00:01:03	8	Thu Dec 24 21:45:01 2026	Thu Dec 24 21:46:09 2026
 337993	9iz_current	F	craven	0	00:25:00	00:07:13	8	Thu Dec 24 21:45:09 2026	Thu Dec 24 21:52:26 2026
 337999	9iz_isolated	F	zeke	0	00:25:00	00:03:13	8	Thu Dec 24 21:45:13 2026	Thu Dec 24 21:48:29 2026
 338018	domain_planes	F	maggard	1	01:00:00	00:02:38	4	Thu Dec 24 21:45:32 2026	Thu Dec 24 21:48:14 2026
 338025	9if_reactions	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 21:45:38 2026	Thu Dec 24 21:49:26 2026
-338032	9jm_handoff	R	maggard	-	00:25:00	00:08:18	8	Thu Dec 24 21:45:44 2026	-
-338042	9jt_box	R	maggard	-	00:10:00	00:08:11	2	Thu Dec 24 21:45:52 2026	-
-338046	9jr_review_replay	R	maggard	-	00:25:00	00:08:07	4	Thu Dec 24 21:45:55 2026	-
+338032	9jm_handoff	F	maggard	0	00:25:00	00:12:00	8	Thu Dec 24 21:45:44 2026	Thu Dec 24 21:57:50 2026
+338042	9jt_box	F	maggard	0	00:10:00	00:09:56	2	Thu Dec 24 21:45:52 2026	Thu Dec 24 21:55:51 2026
+338046	9jr_review_replay	F	maggard	0	00:25:00	00:12:05	4	Thu Dec 24 21:45:55 2026	Thu Dec 24 21:58:05 2026
 338051	9jr_bodies	F	maggard	0	00:12:00	00:03:40	4	Thu Dec 24 21:46:00 2026	Thu Dec 24 21:49:45 2026
 338064	9jq_review_progress	F	maggard	0	04:00:00	00:00:01	4	Thu Dec 24 21:46:12 2026	Thu Dec 24 21:46:19 2026
 338069	9jn_two	F	maggard	0	00:25:00	00:06:03	4	Thu Dec 24 21:46:18 2026	Thu Dec 24 21:52:26 2026
-338078	9jn_catalytic	R	maggard	-	00:25:00	00:07:37	4	Thu Dec 24 21:46:26 2026	-
+338078	9jn_catalytic	F	maggard	0	00:25:00	00:12:19	4	Thu Dec 24 21:46:26 2026	Thu Dec 24 21:58:50 2026
 338084	9jm_poses_fixed	F	maggard	0	00:10:00	00:07:40	2	Thu Dec 24 21:46:32 2026	Thu Dec 24 21:54:17 2026
-338090	9je_groups	R	maggard	-	00:10:00	00:07:26	2	Thu Dec 24 21:46:37 2026	-
+338090	9je_groups	F	maggard	0	00:10:00	00:09:12	2	Thu Dec 24 21:46:37 2026	Thu Dec 24 21:55:52 2026
 338097	9je_control	F	maggard	0	00:10:00	00:04:10	2	Thu Dec 24 21:46:43 2026	Thu Dec 24 21:50:58 2026
 338107	9jf_resumes	F	maggard	0	00:20:00	00:06:38	2	Thu Dec 24 21:46:53 2026	Thu Dec 24 21:53:34 2026
 338114	9jh_order_box	F	maggard	0	00:10:00	00:06:29	2	Thu Dec 24 21:47:00 2026	Thu Dec 24 21:53:33 2026
@@ -35,16 +35,51 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 338207	9jn_review_two	F	maggard	0	00:25:00	00:03:59	4	Thu Dec 24 21:48:36 2026	Thu Dec 24 21:52:39 2026
 338215	9jn_review_one	F	maggard	0	00:25:00	00:05:23	4	Thu Dec 24 21:48:42 2026	Thu Dec 24 21:54:10 2026
 338302	9jb_from_git	F	craven	0	00:25:00	00:01:30	4	Thu Dec 24 21:51:21 2026	Thu Dec 24 21:52:55 2026
-338303	9jp_mixed_rates	R	craven	-	00:25:00	00:03:03	4	Thu Dec 24 21:51:29 2026	-
+338303	9jp_mixed_rates	F	craven	0	00:25:00	00:03:44	4	Thu Dec 24 21:51:29 2026	Thu Dec 24 21:55:17 2026
 338304	9jn_review_catalytic	F	craven	0	00:25:00	00:02:01	4	Thu Dec 24 21:51:38 2026	Thu Dec 24 21:53:44 2026
 338311	9jp_review_mixed_corrected	F	craven	0	00:25:00	00:02:17	4	Thu Dec 24 21:51:45 2026	Thu Dec 24 21:54:07 2026
 338320	9ji_review_replay	F	craven	0	00:25:00	00:01:28	4	Thu Dec 24 21:51:53 2026	Thu Dec 24 21:53:27 2026
 338328	9jf_from_git	F	zeke	0	00:20:00	00:01:01	2	Thu Dec 24 21:52:01 2026	Thu Dec 24 21:53:07 2026
 338338	9jt_diagnostic	F	zeke	0	00:10:00	00:01:51	2	Thu Dec 24 21:52:11 2026	Thu Dec 24 21:54:08 2026
-338432	9jb_conditions	R	craven	-	00:25:00	00:00:44	4	Thu Dec 24 21:53:49 2026	-
-338438	domain_scale	R	craven	-	00:30:00	00:00:37	8	Thu Dec 24 21:53:55 2026	-
-338445	neighbors	R	craven	-	00:15:00	00:00:32	4	Thu Dec 24 21:54:01 2026	-
-338450	gui_reactions_forms	R	zeke	-	00:10:00	00:00:20	2	Thu Dec 24 21:54:04 2026	-
-338454	contact_states_forms	R	zeke	-	00:12:00	00:00:17	2	Thu Dec 24 21:54:08 2026	-
-338463	contact_observables	R	zeke	-	00:12:00	00:00:10	2	Thu Dec 24 21:54:15 2026	-
-338471	domain_physics	R	craven	-	00:45:00	00:00:11	4	Thu Dec 24 21:54:22 2026	-
+338432	9jb_conditions	F	craven	0	00:25:00	00:02:07	4	Thu Dec 24 21:53:49 2026	Thu Dec 24 21:55:59 2026
+338438	domain_scale	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 21:53:55 2026	Thu Dec 24 21:56:26 2026
+338445	neighbors	F	craven	0	00:15:00	00:00:36	4	Thu Dec 24 21:54:01 2026	Thu Dec 24 21:54:41 2026
+338454	contact_states_forms	F	zeke	0	00:12:00	00:02:00	2	Thu Dec 24 21:54:08 2026	Thu Dec 24 21:56:12 2026
+338463	contact_observables	F	zeke	0	00:12:00	00:03:26	2	Thu Dec 24 21:54:15 2026	Thu Dec 24 21:57:45 2026
+338471	domain_physics	F	craven	0	00:45:00	00:00:47	4	Thu Dec 24 21:54:22 2026	Thu Dec 24 21:55:11 2026
+338529	candidates	F	craven	0	00:15:00	00:02:09	4	Thu Dec 24 21:55:24 2026	Thu Dec 24 21:57:37 2026
+338534	population_observations	F	craven	0	00:15:00	00:02:02	2	Thu Dec 24 21:55:28 2026	Thu Dec 24 21:57:34 2026
+338540	mixed_observations	F	zeke	0	00:15:00	00:02:46	2	Thu Dec 24 21:55:33 2026	Thu Dec 24 21:58:23 2026
+338544	suite	F	craven	0	00:25:00	00:03:31	4	Thu Dec 24 21:55:37 2026	Thu Dec 24 21:59:10 2026
+338549	secondary	F	zeke	0	00:35:00	00:00:55	1	Thu Dec 24 21:55:40 2026	Thu Dec 24 21:56:39 2026
+338553	physics_controls	F	craven	0	00:20:00	00:01:10	2	Thu Dec 24 21:55:44 2026	Thu Dec 24 21:56:58 2026
+338564	9ji_merged	F	craven	0	00:25:00	00:03:15	4	Thu Dec 24 21:55:53 2026	Thu Dec 24 21:59:10 2026
+338567	9jg_rounded_input	F	zeke	0	00:10:00	00:03:52	2	Thu Dec 24 21:55:57 2026	Thu Dec 24 21:59:53 2026
+338572	9jh_order_diagnostic	F	zeke	0	00:10:00	00:01:09	2	Thu Dec 24 21:56:01 2026	Thu Dec 24 21:57:13 2026
+338579	fiber_modes	F	craven	0	00:15:00	00:01:53	4	Thu Dec 24 21:56:07 2026	Thu Dec 24 21:58:04 2026
+338585	body_dual_distinct	F	zeke	0	00:10:00	00:00:57	2	Thu Dec 24 21:56:12 2026	Thu Dec 24 21:57:12 2026
+338606	9jv_frames	R	craven	-	00:12:00	00:04:22	2	Thu Dec 24 21:56:32 2026	-
+338610	gui_reactions_forms	F	craven	0	00:10:00	00:00:37	2	Thu Dec 24 21:56:36 2026	Thu Dec 24 21:57:18 2026
+338613	gui_parallel_contacts	R	craven	-	00:30:00	00:04:14	4	Thu Dec 24 21:56:40 2026	-
+338620	9jh_order_bridge	F	zeke	0	00:10:00	00:01:24	2	Thu Dec 24 21:56:45 2026	Thu Dec 24 21:58:14 2026
+338628	9jh_order_sphere	F	craven	0	00:10:00	00:01:05	2	Thu Dec 24 21:56:52 2026	Thu Dec 24 21:58:01 2026
+338632	9jm_sphere	F	zeke	0	00:10:00	00:01:21	2	Thu Dec 24 21:56:56 2026	Thu Dec 24 21:58:20 2026
+338657	9jm_diagnostic	F	craven	0	00:10:00	00:01:32	2	Thu Dec 24 21:57:21 2026	Thu Dec 24 21:58:59 2026
+338664	domain_coupled	F	craven	0	00:25:00	00:03:31	4	Thu Dec 24 21:57:27 2026	Thu Dec 24 22:01:00 2026
+338671	domain_competition	F	craven	0	01:00:00	00:00:56	4	Thu Dec 24 21:57:33 2026	Thu Dec 24 21:58:34 2026
+338723	domain_rules	F	craven	0	00:25:00	00:01:59	4	Thu Dec 24 21:58:55 2026	Thu Dec 24 22:00:58 2026
+338724	gui_exchange_forms	F	zeke	0	00:15:00	00:00:59	2	Thu Dec 24 21:58:58 2026	Thu Dec 24 22:00:03 2026
+338725	gui_parallel_counts	R	craven	-	00:30:00	00:01:48	4	Thu Dec 24 21:59:06 2026	-
+338726	gui_parallel_models	F	craven	0	00:30:00	00:01:30	4	Thu Dec 24 21:59:13 2026	Thu Dec 24 22:00:48 2026
+338727	gui_parallel_population	R	craven	-	00:30:00	00:01:35	4	Thu Dec 24 21:59:19 2026	-
+338731	gui_parallel_mixed	R	craven	-	00:45:00	00:01:29	4	Thu Dec 24 21:59:24 2026	-
+338737	domain_contact	F	maggard	0	01:00:00	00:01:24	4	Thu Dec 24 21:59:29 2026	Thu Dec 24 22:00:59 2026
+338743	domain_output	R	maggard	-	00:25:00	00:01:13	4	Thu Dec 24 21:59:35 2026	-
+338746	domain_contact_dynamic	R	craven	-	01:00:00	00:01:14	4	Thu Dec 24 21:59:39 2026	-
+338747	domain_fibers	R	maggard	-	00:30:00	00:01:02	4	Thu Dec 24 21:59:46 2026	-
+338748	domain_rotation	F	maggard	0	01:00:00	00:00:52	4	Thu Dec 24 21:59:53 2026	Thu Dec 24 22:00:50 2026
+338749	domain_output_events	R	maggard	-	00:25:00	00:00:47	4	Thu Dec 24 22:00:01 2026	-
+338750	domain_sphere	R	craven	-	01:00:00	00:00:47	4	Thu Dec 24 22:00:07 2026	-
+338755	domain_fiber	R	maggard	-	01:30:00	00:00:35	4	Thu Dec 24 22:00:13 2026	-
+338765	domain_rules_rotate_one	R	maggard	-	00:25:00	00:00:26	4	Thu Dec 24 22:00:22 2026	-
+338772	domains	F	craven	0	00:15:00	00:00:30	4	Thu Dec 24 22:00:28 2026	Thu Dec 24 22:01:00 2026
