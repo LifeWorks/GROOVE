@@ -1,0 +1,18 @@
+Testing 7c2884cf628adadfb393012c39967bdcfb7d1c1a
+Driver d1b768cac63d301dc73d056e01e6133fb2c50ba4
+n050
+Python 3.9.25
+Protocol 9rr
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351150.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 26.44s
+box-middle-1 1 nerdss-rs: C++ contact writer or reaction mismatch
+183 cuts {'nerdss-rs: C++ contact writer or reaction mismatch': 183}
+640 cuts {'nerdss-rs: C++ contact writer or reaction mismatch': 640}
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351150.bcm11/source/rust/pbs/point_mixed_exchange.py", line 150, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351150.bcm11/source/rust/pbs/point_mixed_exchange.py", line 146, in main
+    assert not failures, failures
+AssertionError: Counter({'nerdss-rs: C++ contact writer or reaction mismatch': 640})
+exit=1

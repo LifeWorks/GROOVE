@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+351101	space	capybara	rust/pbs/space.pbs	REVISION=7c2884cf628adadfb393012c39967bdcfb7d1c1a
+351107	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=7c2884cf628adadfb393012c39967bdcfb7d1c1a
+351113	functional	zeke	rust/pbs/functional.pbs	REVISION=7c2884cf628adadfb393012c39967bdcfb7d1c1a
+351150	changes	capybara	rust/pbs/point_mixed_exchange.pbs	REVISION=7c2884cf628adadfb393012c39967bdcfb7d1c1a,DRIVER=d1b768cac63d301dc73d056e01e6133fb2c50ba4,MIXED_CHANGES=1
+351152	prior	zeke	rust/pbs/point_mixed_exchange.pbs	REVISION=7c2884cf628adadfb393012c39967bdcfb7d1c1a,DRIVER=d1b768cac63d301dc73d056e01e6133fb2c50ba4,MIXED_CHANGES=0

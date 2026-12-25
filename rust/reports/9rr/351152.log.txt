@@ -1,0 +1,17 @@
+Testing 7c2884cf628adadfb393012c39967bdcfb7d1c1a
+Driver d1b768cac63d301dc73d056e01e6133fb2c50ba4
+gpu015
+Python 3.9.25
+Protocol 9ri
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351152.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.81s
+box-between-2 7 nerdss-rs: overlapping free pair
+163 cuts {'nerdss-rs: overlapping free pair': 1}
+640 cuts {'nerdss-rs: overlapping free pair': 6}
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351152.bcm11/source/rust/pbs/point_mixed_exchange.py", line 150, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351152.bcm11/source/rust/pbs/point_mixed_exchange.py", line 146, in main
+    assert not failures, failures
+AssertionError: Counter({'nerdss-rs: overlapping free pair': 6})
+exit=1
