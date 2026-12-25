@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349380	return	capybara	rust/pbs/point_contact_return.pbs	REVISION=af816b35f430dcfda50fc3203a0f28ded2f001aa,DRIVER=6df55001c2f82cf7263a49c9d181e480419db04a

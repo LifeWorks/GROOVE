@@ -7861,3 +7861,20 @@ and `SPHERE=1`. Verify the archived joins with
 ```bash
 python3 -B rust/reports/9qv/check.py | diff -u rust/reports/9qv/summary.tsv -
 ```
+
+### Point contact text exchange
+
+[9qx](reports/9qx/README.md) adds fixed soluble contact
+conversions to `--import-cpp` and `--export-cpp`. Supply the
+matching `--cpp-rng` for a continuation. Use the archived
+[import command parameters](reports/9qy/queue.tsv)
+and [return parameters](reports/9qz/queue.tsv) with their
+respective PBS scripts. The import uses the archived pairs.
+The return also uses the five digest-checked programs from
+317103. Keep the strict import exit of 1 with [#402](https://github.com/LifeWorks/GROOVE/issues/402).
+
+```bash
+python3 -B rust/reports/9qw/check.py | diff -u rust/reports/9qw/summary.tsv -
+python3 -B rust/reports/9qy/check.py | diff -u rust/reports/9qy/summary.tsv -
+python3 -B rust/reports/9qz/check.py | diff -u rust/reports/9qz/summary.tsv -
+```

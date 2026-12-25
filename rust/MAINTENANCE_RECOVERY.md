@@ -718,6 +718,14 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 接续 349291 的接触状态文本存档，另按 [9qa](reports/9qa/protocol.md)
 固定版本回归，9qu 之后的修改留给下一轮。
 
+12 月 25 日 10:02 CST，9qx 为 `af816b35f430dcfda50fc3203a0f28ded2f001aa`。
+9qy 和 9qz 的 `check.py` 分别与同目录 `summary.tsv` 比较，保留 349360 的退出 1。
+下一步为历史速率与混合接触记录。9qa 求解器仍为 `7819e46c3574645f3af935060864472a6c8aa0a5`，
+349297、349324 的原始失败及 349357、349358 的驱动见 `driver_corrections.tsv`。
+先读 `qstat -u fengs` 和 `rust/reports/9qa/{queue,receipts}.tsv`，
+用 `python3 -B rust/tools/round_review.py 9qa --ledger --partial` 对照清单。
+#246、#247 重跑清单见 `attempts/`，选定 capybara 单节点后，记录择空节点到 `scheduling/hosts.tsv`。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

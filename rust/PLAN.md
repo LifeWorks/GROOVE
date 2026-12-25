@@ -667,6 +667,17 @@ state and binding channels and a disabled channel. Preserve the
 native and text subsets separately in the next common revision
 after 9qa. Carry serial contact text selection forward in I04/R07.
 
+**9qw–9qz.** Keep the [1,600 original and adjusted cuts](reports/9qw/README.md)
+and both directions of [exchange](reports/9qx/README.md).
+The [strict import](reports/9qy/README.md) exits 1 on three original
+box pairs (#402). [Returns](reports/9qz/README.md) preserve all
+five C++ readers, including the differences in #126, #130 and #131.
+Extend the contact path to multiple rates and mixed declarations.
+For the tenth common revision retain [two original profile failures](reports/9qa/driver_corrections.tsv)
+and strict raw PMPI differences after #398. [#401](https://github.com/LifeWorks/GROOVE/issues/401)
+requires two startup allgathers in place of the two previous broadcasts
+for fresh rigid runs, with the old manifest counts unchanged.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

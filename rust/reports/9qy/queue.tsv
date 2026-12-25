@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349360	cuts	zeke	rust/pbs/point_contact_exchange.pbs	REVISION=af816b35f430dcfda50fc3203a0f28ded2f001aa,DRIVER=c7466aa243294e181e3de76bc5bf7bda296d986e
