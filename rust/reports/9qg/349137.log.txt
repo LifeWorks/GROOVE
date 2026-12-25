@@ -1,0 +1,286 @@
+Testing 7f318bd48ab68f2284afa925229b83dbf8b57d1e
+Driver 03556dd55f833eda3ad060d34e6e9c2e4740fea9
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349137.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349137.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.63s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349137.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349137.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.05s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349137.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.39s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349137.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+syn distinct via-first
+syn-distinct-via-first probe 1x1x1 1 0 1
+syn-distinct-via-first local 1x1x1 1 0 1
+syn-distinct-via-first one 1x1x1 1 0 1
+syn-distinct-via-first four 2x2x1 1 0 1
+syn-distinct-via-first middle 1x1x2 2 1 1
+syn-distinct-via-first held 1x1x1 1 1 3
+syn-distinct-via-first held_many 2x1x2 1 1 3
+syn-distinct-via-first go 1x3x1 1 1 1
+syn-distinct-via-first full 1x1x1 1 1 10
+syn-distinct-via-first advanced 2x1x2 1 1 10
+syn-distinct-via-first tail 1x3x1 1 5 10
+syn distinct via-last
+syn-distinct-via-last probe 1x1x1 1 0 1
+syn-distinct-via-last local 1x1x1 1 0 1
+syn-distinct-via-last one 1x1x1 1 0 1
+syn-distinct-via-last four 2x2x1 1 0 1
+syn-distinct-via-last middle 1x1x2 2 1 1
+syn-distinct-via-last held 1x1x1 1 1 3
+syn-distinct-via-last held_many 2x1x2 1 1 3
+syn-distinct-via-last go 1x3x1 1 1 1
+syn-distinct-via-last full 1x1x1 1 1 10
+syn-distinct-via-last advanced 2x1x2 1 1 10
+syn-distinct-via-last tail 1x3x1 1 5 10
+syn distinct shortcut-first
+syn-distinct-shortcut-first one 1x1x1 1 0 1
+syn-distinct-shortcut-first four 2x2x1 1 0 1
+syn-distinct-shortcut-first middle 1x1x2 2 1 1
+syn-distinct-shortcut-first held 1x1x1 1 1 3
+syn-distinct-shortcut-first held_many 2x1x2 1 1 3
+syn-distinct-shortcut-first go 1x3x1 1 1 1
+syn-distinct-shortcut-first full 1x1x1 1 1 10
+syn-distinct-shortcut-first advanced 2x1x2 1 1 10
+syn-distinct-shortcut-first tail 1x3x1 1 5 10
+syn distinct shortcut-last
+syn-distinct-shortcut-last one 1x1x1 1 0 1
+syn-distinct-shortcut-last four 2x2x1 1 0 1
+syn-distinct-shortcut-last middle 1x1x2 2 1 1
+syn-distinct-shortcut-last held 1x1x1 1 1 3
+syn-distinct-shortcut-last held_many 2x1x2 1 1 3
+syn-distinct-shortcut-last go 1x3x1 1 1 1
+syn-distinct-shortcut-last full 1x1x1 1 1 10
+syn-distinct-shortcut-last advanced 2x1x2 1 1 10
+syn-distinct-shortcut-last tail 1x3x1 1 5 10
+syn shared via-first
+syn-shared-via-first probe 1x1x1 1 0 1
+syn-shared-via-first local 1x1x1 1 0 1
+syn-shared-via-first one 1x1x1 1 0 1
+syn-shared-via-first four 2x2x1 1 0 1
+syn-shared-via-first middle 1x1x2 2 1 1
+syn-shared-via-first held 1x1x1 1 1 3
+syn-shared-via-first held_many 2x1x2 1 1 3
+syn-shared-via-first go 1x3x1 1 1 1
+syn-shared-via-first full 1x1x1 1 1 10
+syn-shared-via-first advanced 2x1x2 1 1 10
+syn-shared-via-first tail 1x3x1 1 5 10
+syn shared via-last
+syn-shared-via-last probe 1x1x1 1 0 1
+syn-shared-via-last local 1x1x1 1 0 1
+syn-shared-via-last one 1x1x1 1 0 1
+syn-shared-via-last four 2x2x1 1 0 1
+syn-shared-via-last middle 1x1x2 2 1 1
+syn-shared-via-last held 1x1x1 1 1 3
+syn-shared-via-last held_many 2x1x2 1 1 3
+syn-shared-via-last go 1x3x1 1 1 1
+syn-shared-via-last full 1x1x1 1 1 10
+syn-shared-via-last advanced 2x1x2 1 1 10
+syn-shared-via-last tail 1x3x1 1 5 10
+syn shared shortcut-first
+syn-shared-shortcut-first one 1x1x1 1 0 1
+syn-shared-shortcut-first four 2x2x1 1 0 1
+syn-shared-shortcut-first middle 1x1x2 2 1 1
+syn-shared-shortcut-first held 1x1x1 1 1 3
+syn-shared-shortcut-first held_many 2x1x2 1 1 3
+syn-shared-shortcut-first go 1x3x1 1 1 1
+syn-shared-shortcut-first full 1x1x1 1 1 10
+syn-shared-shortcut-first advanced 2x1x2 1 1 10
+syn-shared-shortcut-first tail 1x3x1 1 5 10
+syn shared shortcut-last
+syn-shared-shortcut-last one 1x1x1 1 0 1
+syn-shared-shortcut-last four 2x2x1 1 0 1
+syn-shared-shortcut-last middle 1x1x2 2 1 1
+syn-shared-shortcut-last held 1x1x1 1 1 3
+syn-shared-shortcut-last held_many 2x1x2 1 1 3
+syn-shared-shortcut-last go 1x3x1 1 1 1
+syn-shared-shortcut-last full 1x1x1 1 1 10
+syn-shared-shortcut-last advanced 2x1x2 1 1 10
+syn-shared-shortcut-last tail 1x3x1 1 5 10
+syn silent via-first
+syn-silent-via-first probe 1x1x1 1 0 1
+syn-silent-via-first local 1x1x1 1 0 1
+syn-silent-via-first one 1x1x1 1 0 1
+syn-silent-via-first four 2x2x1 1 0 1
+syn-silent-via-first middle 1x1x2 2 1 1
+syn-silent-via-first held 1x1x1 1 1 3
+syn-silent-via-first held_many 2x1x2 1 1 3
+syn-silent-via-first go 1x3x1 1 1 1
+syn-silent-via-first full 1x1x1 1 1 10
+syn-silent-via-first advanced 2x1x2 1 1 10
+syn-silent-via-first tail 1x3x1 1 5 10
+syn silent via-last
+syn-silent-via-last probe 1x1x1 1 0 1
+syn-silent-via-last local 1x1x1 1 0 1
+syn-silent-via-last one 1x1x1 1 0 1
+syn-silent-via-last four 2x2x1 1 0 1
+syn-silent-via-last middle 1x1x2 2 1 1
+syn-silent-via-last held 1x1x1 1 1 3
+syn-silent-via-last held_many 2x1x2 1 1 3
+syn-silent-via-last go 1x3x1 1 1 1
+syn-silent-via-last full 1x1x1 1 1 10
+syn-silent-via-last advanced 2x1x2 1 1 10
+syn-silent-via-last tail 1x3x1 1 5 10
+syn silent shortcut-first
+syn-silent-shortcut-first one 1x1x1 1 0 1
+syn-silent-shortcut-first four 2x2x1 1 0 1
+syn-silent-shortcut-first middle 1x1x2 2 1 1
+syn-silent-shortcut-first held 1x1x1 1 1 3
+syn-silent-shortcut-first held_many 2x1x2 1 1 3
+syn-silent-shortcut-first go 1x3x1 1 1 1
+syn-silent-shortcut-first full 1x1x1 1 1 10
+syn-silent-shortcut-first advanced 2x1x2 1 1 10
+syn-silent-shortcut-first tail 1x3x1 1 5 10
+syn silent shortcut-last
+syn-silent-shortcut-last one 1x1x1 1 0 1
+syn-silent-shortcut-last four 2x2x1 1 0 1
+syn-silent-shortcut-last middle 1x1x2 2 1 1
+syn-silent-shortcut-last held 1x1x1 1 1 3
+syn-silent-shortcut-last held_many 2x1x2 1 1 3
+syn-silent-shortcut-last go 1x3x1 1 1 1
+syn-silent-shortcut-last full 1x1x1 1 1 10
+syn-silent-shortcut-last advanced 2x1x2 1 1 10
+syn-silent-shortcut-last tail 1x3x1 1 5 10
+alt distinct via-first
+alt-distinct-via-first probe 1x1x1 1 0 1
+alt-distinct-via-first local 1x1x1 1 0 1
+alt-distinct-via-first one 1x1x1 1 0 1
+alt-distinct-via-first four 2x2x1 1 0 1
+alt-distinct-via-first middle 1x1x2 2 1 1
+alt-distinct-via-first held 1x1x1 1 1 3
+alt-distinct-via-first held_many 2x1x2 1 1 3
+alt-distinct-via-first go 1x3x1 1 1 1
+alt-distinct-via-first full 1x1x1 1 1 10
+alt-distinct-via-first advanced 2x1x2 1 1 10
+alt-distinct-via-first tail 1x3x1 1 5 10
+alt distinct via-last
+alt-distinct-via-last probe 1x1x1 1 0 1
+alt-distinct-via-last local 1x1x1 1 0 1
+alt-distinct-via-last one 1x1x1 1 0 1
+alt-distinct-via-last four 2x2x1 1 0 1
+alt-distinct-via-last middle 1x1x2 2 1 1
+alt-distinct-via-last held 1x1x1 1 1 3
+alt-distinct-via-last held_many 2x1x2 1 1 3
+alt-distinct-via-last go 1x3x1 1 1 1
+alt-distinct-via-last full 1x1x1 1 1 10
+alt-distinct-via-last advanced 2x1x2 1 1 10
+alt-distinct-via-last tail 1x3x1 1 5 10
+alt distinct shortcut-first
+alt-distinct-shortcut-first one 1x1x1 1 0 1
+alt-distinct-shortcut-first four 2x2x1 1 0 1
+alt-distinct-shortcut-first middle 1x1x2 2 1 1
+alt-distinct-shortcut-first held 1x1x1 1 1 3
+alt-distinct-shortcut-first held_many 2x1x2 1 1 3
+alt-distinct-shortcut-first go 1x3x1 1 1 1
+alt-distinct-shortcut-first full 1x1x1 1 1 10
+alt-distinct-shortcut-first advanced 2x1x2 1 1 10
+alt-distinct-shortcut-first tail 1x3x1 1 5 10
+alt distinct shortcut-last
+alt-distinct-shortcut-last one 1x1x1 1 0 1
+alt-distinct-shortcut-last four 2x2x1 1 0 1
+alt-distinct-shortcut-last middle 1x1x2 2 1 1
+alt-distinct-shortcut-last held 1x1x1 1 1 3
+alt-distinct-shortcut-last held_many 2x1x2 1 1 3
+alt-distinct-shortcut-last go 1x3x1 1 1 1
+alt-distinct-shortcut-last full 1x1x1 1 1 10
+alt-distinct-shortcut-last advanced 2x1x2 1 1 10
+alt-distinct-shortcut-last tail 1x3x1 1 5 10
+alt shared via-first
+alt-shared-via-first probe 1x1x1 1 0 1
+alt-shared-via-first local 1x1x1 1 0 1
+alt-shared-via-first one 1x1x1 1 0 1
+alt-shared-via-first four 2x2x1 1 0 1
+alt-shared-via-first middle 1x1x2 2 1 1
+alt-shared-via-first held 1x1x1 1 1 3
+alt-shared-via-first held_many 2x1x2 1 1 3
+alt-shared-via-first go 1x3x1 1 1 1
+alt-shared-via-first full 1x1x1 1 1 10
+alt-shared-via-first advanced 2x1x2 1 1 10
+alt-shared-via-first tail 1x3x1 1 5 10
+alt shared via-last
+alt-shared-via-last probe 1x1x1 1 0 1
+alt-shared-via-last local 1x1x1 1 0 1
+alt-shared-via-last one 1x1x1 1 0 1
+alt-shared-via-last four 2x2x1 1 0 1
+alt-shared-via-last middle 1x1x2 2 1 1
+alt-shared-via-last held 1x1x1 1 1 3
+alt-shared-via-last held_many 2x1x2 1 1 3
+alt-shared-via-last go 1x3x1 1 1 1
+alt-shared-via-last full 1x1x1 1 1 10
+alt-shared-via-last advanced 2x1x2 1 1 10
+alt-shared-via-last tail 1x3x1 1 5 10
+alt shared shortcut-first
+alt-shared-shortcut-first one 1x1x1 1 0 1
+alt-shared-shortcut-first four 2x2x1 1 0 1
+alt-shared-shortcut-first middle 1x1x2 2 1 1
+alt-shared-shortcut-first held 1x1x1 1 1 3
+alt-shared-shortcut-first held_many 2x1x2 1 1 3
+alt-shared-shortcut-first go 1x3x1 1 1 1
+alt-shared-shortcut-first full 1x1x1 1 1 10
+alt-shared-shortcut-first advanced 2x1x2 1 1 10
+alt-shared-shortcut-first tail 1x3x1 1 5 10
+alt shared shortcut-last
+alt-shared-shortcut-last one 1x1x1 1 0 1
+alt-shared-shortcut-last four 2x2x1 1 0 1
+alt-shared-shortcut-last middle 1x1x2 2 1 1
+alt-shared-shortcut-last held 1x1x1 1 1 3
+alt-shared-shortcut-last held_many 2x1x2 1 1 3
+alt-shared-shortcut-last go 1x3x1 1 1 1
+alt-shared-shortcut-last full 1x1x1 1 1 10
+alt-shared-shortcut-last advanced 2x1x2 1 1 10
+alt-shared-shortcut-last tail 1x3x1 1 5 10
+alt silent via-first
+alt-silent-via-first probe 1x1x1 1 0 1
+alt-silent-via-first local 1x1x1 1 0 1
+alt-silent-via-first one 1x1x1 1 0 1
+alt-silent-via-first four 2x2x1 1 0 1
+alt-silent-via-first middle 1x1x2 2 1 1
+alt-silent-via-first held 1x1x1 1 1 3
+alt-silent-via-first held_many 2x1x2 1 1 3
+alt-silent-via-first go 1x3x1 1 1 1
+alt-silent-via-first full 1x1x1 1 1 10
+alt-silent-via-first advanced 2x1x2 1 1 10
+alt-silent-via-first tail 1x3x1 1 5 10
+alt silent via-last
+alt-silent-via-last probe 1x1x1 1 0 1
+alt-silent-via-last local 1x1x1 1 0 1
+alt-silent-via-last one 1x1x1 1 0 1
+alt-silent-via-last four 2x2x1 1 0 1
+alt-silent-via-last middle 1x1x2 2 1 1
+alt-silent-via-last held 1x1x1 1 1 3
+alt-silent-via-last held_many 2x1x2 1 1 3
+alt-silent-via-last go 1x3x1 1 1 1
+alt-silent-via-last full 1x1x1 1 1 10
+alt-silent-via-last advanced 2x1x2 1 1 10
+alt-silent-via-last tail 1x3x1 1 5 10
+alt silent shortcut-first
+alt-silent-shortcut-first one 1x1x1 1 0 1
+alt-silent-shortcut-first four 2x2x1 1 0 1
+alt-silent-shortcut-first middle 1x1x2 2 1 1
+alt-silent-shortcut-first held 1x1x1 1 1 3
+alt-silent-shortcut-first held_many 2x1x2 1 1 3
+alt-silent-shortcut-first go 1x3x1 1 1 1
+alt-silent-shortcut-first full 1x1x1 1 1 10
+alt-silent-shortcut-first advanced 2x1x2 1 1 10
+alt-silent-shortcut-first tail 1x3x1 1 5 10
+alt silent shortcut-last
+alt-silent-shortcut-last one 1x1x1 1 0 1
+alt-silent-shortcut-last four 2x2x1 1 0 1
+alt-silent-shortcut-last middle 1x1x2 2 1 1
+alt-silent-shortcut-last held 1x1x1 1 1 3
+alt-silent-shortcut-last held_many 2x1x2 1 1 3
+alt-silent-shortcut-last go 1x3x1 1 1 1
+alt-silent-shortcut-last full 1x1x1 1 1 10
+alt-silent-shortcut-last advanced 2x1x2 1 1 10
+alt-silent-shortcut-last tail 1x3x1 1 5 10
+exit=0

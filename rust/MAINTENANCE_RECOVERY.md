@@ -692,6 +692,11 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 驱动 `3d273c98` 和 `6ee87aa5`，归档重算见 [TESTING](TESTING.md#explicit-plane-cycles)。
 348989 为 9pa 第七次复核，仅 #394 与原计划不同。继续按 9pa 清单查缺，再为新候选准备测试清单。I04 和 R07 继续处理同一起点经不同路径到达同一终态的计数和接触。
 
+12 月 25 日 08:43 CST，[9qb 至 9qf](STATUS.md#9qb-至-9qf-同一起点的直接和间接转换) 已验证到 `7f318bd48ab68f2284afa925229b83dbf8b57d1e`。
+执行 `python3 -B rust/reports/9qf/check.py | diff -u rust/reports/9qf/summary.tsv -` 核对。用 `qstat -u fengs` 和 `tail -n 6 target/pbs/349136.bcm11/job.log` 检查 9qg 的 349136、349137 及 9qh 的 349138，驱动 `03556dd55f833eda3ad060d34e6e9c2e4740fea9`。9pa 的 349139 检查前 400 个完结作业。用 `python3 -B rust/tools/round_review.py 9pa --ledger --partial` 重读清单，保留 349072 的记录和 349085 的替代。
+
+08:45 CST，9qg 的两项作业已结束，`python3 -B rust/reports/9qg/check.py | diff -u rust/reports/9qg/summary.tsv -` 通过。继续核对 349138 的 72 个起点。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

@@ -593,6 +593,28 @@ a single starting state to reach one terminal by two routes. Check
 step budgets, shared and silent labels and the specific catalyst that
 generated an encounter. Keep #101 and P0–P11 on the common rounds.
 
+[9qb](reports/9qb/README.md) and [9qc](reports/9qc/README.md)
+support a single split and rejoin of two paths from one initial
+plane state. Keep the setup discrepancy in #397. The unmodified
+serial model in [9qd](reports/9qd/README.md) and the calibrated
+control in [9qe](reports/9qe/README.md) explain why adding even
+a zero-rate shortcut changes a contact. [9qf](reports/9qf/README.md)
+covers 144 starts with 288 original imports and 288 returns.
+Run the same two routes through [9qg](reports/9qg/protocol.md)
+and [9qh](reports/9qh/protocol.md).
+
+The tenth partial review of 9pa checks 641 tables for 400 finished
+jobs. Keep the interrupted #247 import and its original three rows,
+and retain #394 as a different count on the current candidate.
+For the next round include both complete paths and the incomplete
+second legs without selecting on the endpoint.
+
+[9qg](reports/9qg/README.md) verifies the two histories on 432
+spatial segments. Add an independent P11 comparison with both
+routes open initially, comparing each route probability and all
+five displacements. Predeclare the intervals and keep all failed
+seeds and the #208 comparison separate.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

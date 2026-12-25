@@ -1017,3 +1017,10 @@ starting state before a change of worker count. The cumulative
 observations survive even when the initial and final populations
 are identical. See [9pz](../reports/9pz/README.md) for the separate
 deterministic worker comparisons.
+
+[9qg](../reports/9qg/README.md) accepts two paths from one explicit
+plane state to a common endpoint. The test covers a single acyclic
+split and rejoin. It replays both the direct and delayed conversion
+through a different grid, two rate edits and a step-five restart.
+Check labels against the path as well as the current occupancy.
+All 144 pairs of equivalent layouts match.

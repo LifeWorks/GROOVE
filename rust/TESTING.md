@@ -7789,3 +7789,21 @@ for stage in 9px 9py 9pz; do
     python3 -B "rust/reports/$stage/check.py" | diff -u "rust/reports/$stage/summary.tsv" - || exit 1
 done
 ```
+
+### Direct and indirect conversions to one product
+
+[9qb](reports/9qb/README.md) counts label assignments with competing
+routes. [9qc](reports/9qc/README.md) preserves the failing test.
+[9qd](reports/9qd/README.md) measures the changed first-step pose and
+[9qe](reports/9qe/README.md) keeps both positions. The 144 starts in
+[9qf](reports/9qf/README.md) include second legs that did not fire.
+
+```bash
+python3 -B rust/reports/9qd/check.py | diff -u rust/reports/9qd/summary.tsv -
+cmp rust/reports/9qd/two/coords.txt rust/reports/9qd/three/coords.txt
+python3 -B rust/reports/9qf/check.py | diff -u rust/reports/9qf/summary.tsv -
+```
+
+[9qg](reports/9qg/README.md) uses the same label reconstruction
+after restoring the spatial prefix to the step-five cut. Run
+`python3 -B rust/reports/9qg/check.py | diff -u rust/reports/9qg/summary.tsv -`.
