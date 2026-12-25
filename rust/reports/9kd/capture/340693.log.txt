@@ -1,0 +1,6 @@
+Testing 23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a
+Driver 7a4ef13718f9140ca7e49907aca09f2a7ba81d1e
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+exit=0
