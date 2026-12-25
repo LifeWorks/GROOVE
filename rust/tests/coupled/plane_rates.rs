@@ -446,3 +446,35 @@ fn a_later_bond_label_keeps_converted_plane_counts() {
         }
     }
 }
+
+#[test]
+fn competing_plane_catalysts_use_the_original_sweep_and_only_convert_once() {
+    for primary in ["syn", "alt"] {
+        let tmp = catalysts("switch", primary, Some("otherP"));
+        let text = include_str!("../fixtures/state_plane/contest.txt");
+        let coordinates = if primary == "syn" {
+            text.to_string()
+        } else {
+            text.replace("syn", "tmp")
+                .replace("alt", "syn")
+                .replace("tmp", "alt")
+        };
+        fs::write(tmp.0.join("coords"), coordinates).unwrap();
+        let model = load(&tmp, &[]);
+        let cut = start(&tmp, 1);
+        let first = last_label(&cut, "otherP") + last_label(&cut, "pip2P");
+        assert_eq!(first, 1);
+        let tail = tmp.0.join("restart");
+        let continued = resume(&model, &cut, &tail, 10);
+        assert_eq!(continued.particle_states().next().unwrap().1, [1]);
+        assert_eq!(continued.association_count(), 0);
+        for name in ["otherP", "pip2P"] {
+            assert_eq!(last_label(&cut, name), last_label(&tail, name));
+        }
+        let mut direct = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        for _ in 0..10 {
+            direct.step().unwrap();
+        }
+        assert!(continued.snapshot() == direct.snapshot());
+    }
+}
