@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N groove-flatcache
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+base="$PWD/target/pbs"
+run="$base/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+g++ -dumpversion
+ref="$base/316507.bcm11"
+grep -Fx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+cp "$ref/cpp" "$run/cpp"
+cp -a "$ref/reference" "$run/reference"
+git archive "$rev" Cargo.toml Cargo.lock rust/{src,Cargo.toml} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/plane_cached.{pbs,py} rust/pbs/plane_lookup.cpp \
+    rust/pbs/{point_inputs,site_switch,plane_sample,plane_replay}.py rust/tests/fixtures/{pair,rate_restart} \
+    rust/reports/9fp/{rate_988,prefixes,timeouts,comparison}.tsv rust/reports/9hb/high.tsv \
+    rust/reports/9hs/335805-rows.tsv rust/reports/9jo/protocol.md |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+echo "a86d140b8261667bd1ee89ed72402481780befdbba1725419e3413687981bf82  rust/reports/9fp/rate_988.tsv" |sha256sum -c -
+echo "8e592fcb9555dfe4a1f579102b3f7d04205e020a83d622e3a36bac8d49498d3e  rust/reports/9hs/335805-rows.tsv" |sha256sum -c -
+python3 -B rust/pbs/plane_cached.py build
+(cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+for obj in integrator survival_function calc_pirr; do
+    cmp "$ref/reference/obj/reactions/$obj.o" "$run/reference/obj/reactions/$obj.o"
+done
+cp "$run/reference/bin/nerdss" "$run/lookup"
+sha256sum "$run/reference/src/reactions/"{create_survMatrix,get_prevSurv}.cpp "$run/lookup" "$run/rows.tsv"
+cargo build -j2 --offline --locked --bin nerdss-rs
+python3 -Bu rust/pbs/plane_cached.py test
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
