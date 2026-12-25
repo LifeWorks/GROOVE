@@ -52,6 +52,25 @@ def setup(version, name, order, label):
         center = [x+p-y for x, p, y in zip(base, plane, tip)]
         bottom = min(point(rows[1], j)[2] for j in range(3))+center[2]-base[2]
         center[2] += max(0, ceil((params[2]+0.001-bottom)*1000))/1000
+        # Projection onto the step-one position can move the *initial*
+        # head contact inside sigma. Correct in the tangent plane after
+        # rounding, checking the second pair of free sites as well.
+        center = [round(x, 3) for x in center]
+        def separation(slot, peer, shift):
+            tip = [x-y+z for x, y, z in zip(point(rows[1], slot), base, center)]
+            tip[1] += shift
+            return dist(tip, peer)
+
+        for tick in range(4001):
+            dy = tick / 1000
+            head = separation(0, point(rows[0], 0), dy)
+            side = separation(2, point(rows[3], 0), dy)
+            if min(head, side) >= 1.001:
+                break
+        else:
+            raise ValueError("could not separate both initial contacts")
+        center[1] += dy
+        print(folder.name, tag, "shift", dy, "head", head, "side", side, flush=True)
         lines[1] = lines[1][:30]+"".join(f"{x:8.3f}" for x in center)
         path.write_text("\n".join(lines)+"\n")
     return params
@@ -82,6 +101,8 @@ def inspect(data, version, name, label, floor, start, end):
             assert [int(v[k]) for k in ("pip2P", "attachU", "attachP")] == [1, 0, bound]
         gap = dist(point(plane, 0), point(adapter, 0))
         side = dist(point(adapter, 2), point(frame[3], 0))
+        if t == 0:
+            assert min(gap, side) >= 1.001
         result.append([t, converted, bound, f"{gap:.9f}", f"{side:.9f}"])
     return result
 

@@ -20,3 +20,9 @@ histories, counts, labels, all reciprocal endpoints and the owner of
 each connected component at every step. Check the conversion label
 once for both free and bound P, and each adapter label against the
 corresponding live bond. Keep transfer and cross-face counts separate.
+
+After 348050 (#381), round the center after both measurements and
+shift y by the smallest nonnegative multiple of 0.001 nm keeping
+the two initial reactive distances from AP2 at least 1.001 nm.
+Leave the plane-normal target unchanged. Verify the actual step-zero
+distances in both initial layouts. Keep the original supplied center.
