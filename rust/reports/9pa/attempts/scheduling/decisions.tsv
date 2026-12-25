@@ -1,1 +1,6 @@
 job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+349072	dual_after_distinct	craven	1	craven	3	368	384	0	4	resource-match
+349072	dual_after_distinct	craven	1	zeke	1	184	192	0	3	resource-match
+349072	dual_after_distinct	craven	1	capybara	4	484	512	0	7	resource-match
+349072	dual_after_distinct	craven	1	maggard	4	682	768	0	3	resource-match
+349072	dual_after_distinct	craven	1	kevlishvili	0	0	96	5	12	insufficient

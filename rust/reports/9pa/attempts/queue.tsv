@@ -1,1 +1,2 @@
 job	test	queue	script	variables
+349072	dual_after_distinct	craven	rust/pbs/site_switch.pbs	REVISION=c8784b2ac791112439c9d98d45d93a3d12d8a158,REFERENCE_JOB=316507.bcm11,SUITE=body_observables,BODY_SET=dual,DUAL_ORDER=after,BODY_LABELS=distinct,BODY_SPLIT=3

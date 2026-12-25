@@ -1,0 +1,29 @@
+Testing c8784b2ac791112439c9d98d45d93a3d12d8a158
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/349072.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349072.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.36s
+dual first 123 distinct 3 20 1 1 1 1 1 1 1
+dual first 1 distinct 3 20 1 1 1 1 1 1 1
+dual first 2 distinct 3 20 1 1 1 1 1 1 1
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349072.bcm11/source/rust/pbs/body_observables.py", line 203, in <module>
+    row=[*item,style,cut,*run(*item,style,cut)]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349072.bcm11/source/rust/pbs/body_observables.py", line 166, in run
+    result=exchange(d,seed,coordinates,step=cut)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349072.bcm11/source/rust/pbs/site_switch.py", line 24, in exchange
+    imported = simulate(d, "import", [*base, "--import-cpp", f"RESTARTS/restart{step}.dat", "--cpp-rng",
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349072.bcm11/source/rust/pbs/site_switch.py", line 17, in simulate
+    return subprocess.run(cmd, cwd=where, stdout=f, stderr=f, timeout=45).returncode == 0
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349072.bcm11/cargo/debug/nerdss-rs'), '-f', 'model.inp', '--import-cpp', 'RESTARTS/restart3.dat', '--cpp-rng', 'RESTARTS/rng_state3', '--out', 'import']' timed out after 44.99998322999454 seconds
+exit=1
