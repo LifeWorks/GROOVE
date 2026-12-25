@@ -1031,7 +1031,7 @@ impl Simulation<'_> {
         // reactive sites against the binding radius. Use pre-join
         // occupancy and the proposed coordinates for both tests.
         let radii =
-            (self.model.fixed_bulk_assembly() || self.model.compartment.is_some()).then(|| {
+            (self.model.spatial_bulk_assembly() || self.model.compartment.is_some()).then(|| {
                 self.model
                     .templates
                     .iter()
