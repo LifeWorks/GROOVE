@@ -1145,6 +1145,16 @@ impl Simulation<'_> {
             .filter(|_| self.model.serial_neighbors && self.model.spatial_bulk_assembly())
         {
             reflect_spherical_join(&mut groups, self.model, limit)?;
+        } else if let Some(c) = self
+            .model
+            .compartment
+            .as_ref()
+            .filter(|_| groups[0].members[0].1.kind == 1)
+        {
+            // Inside the compartment the projection can push an arm
+            // beyond the sphere. Reflect both partners together before
+            // testing displacement and contacts with bystanders.
+            reflect_spherical_join(&mut groups, self.model, c.radius)?;
         } else if state_change
             || (self.model.surface_network()
                 || (self.model.spatial_bulk_assembly()

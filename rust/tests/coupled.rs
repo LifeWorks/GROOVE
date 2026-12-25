@@ -7947,7 +7947,7 @@ mod compartment {
             check(case)
         }
     }
-    fn competition_step(seed: u32, coordinates: &str) -> String {
+    fn competing_groups() -> Temp {
         let tmp = prepare("pair1_held");
         let input = fs::read_to_string(tmp.input())
             .unwrap()
@@ -7971,12 +7971,45 @@ mod compartment {
             ),
         )
         .unwrap();
+        tmp
+    }
+
+    fn competition_step(seed: u32, coordinates: &str) -> String {
+        let tmp = competing_groups();
         let model = Model::load(tmp.input()).unwrap();
         let mut sim =
             Simulation::with_coordinates(&model, seed, Path::new(DIR).join(coordinates)).unwrap();
         sim.step().unwrap();
         assert_eq!(sim.links().count(), 2);
         sim.snapshot()
+    }
+
+    #[test]
+    fn compartment_reflects_an_interior_join_before_testing_the_third_partner() {
+        let tmp = competing_groups();
+        tmp.replace(
+            "short.inp",
+            "compartmentSiteRho = 0.02",
+            "compartmentSiteRho = 0.09",
+        );
+        tmp.replace("short.inp", "onRate3Dka = 0.0", "onRate3Dka = 10000000");
+        tmp.replace("short.inp", "offRatekb = 50.0", "offRatekb = 0");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 1, Path::new(DIR).join("inner_join.txt")).unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.links().count(), 1);
+        // 342342, stock held-1-1.05-enter-1 at step 1.
+        let expected = [
+            [389.200904, -1.323417, 2.277103],
+            [387.209377, 14.162089, 5.774665],
+            [362.313357, 6.905250, 1.264076],
+        ];
+        for ((id, center), reference) in sim.particle_centers().skip(3).zip(expected) {
+            for (x, y) in center.into_iter().zip(reference) {
+                assert!((x - y).abs() < 0.00000051, "{id:?} {x} vs {y}");
+            }
+        }
     }
 
     #[test]
