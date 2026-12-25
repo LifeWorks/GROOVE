@@ -102,6 +102,14 @@ impl<'a> Assemblies<'a> {
         if self.history_model.fingerprint == self.model.fingerprint {
             self.history_model = child;
         }
+        // The current owners partition the original converted points.
+        // Future additions retain the counters on the committing ranks.
+        if let Some((label, count)) = self
+            .model
+            .plane_observation(self.local.iter().flat_map(|part| &part.particles))
+        {
+            self.switches.insert(label.to_owned(), count);
+        }
         self.model = child;
         for (label, value) in child.initial_switches() {
             self.switches

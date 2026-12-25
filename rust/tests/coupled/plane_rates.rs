@@ -478,3 +478,111 @@ fn competing_plane_catalysts_use_the_original_sweep_and_only_convert_once() {
         assert!(continued.snapshot() == direct.snapshot());
     }
 }
+
+fn add_catalysts(tmp: &Temp, names: &[(&str, &str)]) -> PathBuf {
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    let template = fs::read_to_string(tmp.0.join("syn.mol")).unwrap();
+    let (_, tail) = original.split_once("### SYN - PIP2 ###").unwrap();
+    let (rules, _) = tail.split_once("end reactions").unwrap();
+    let mut batches = String::new();
+    let mut products = String::new();
+    for &(name, label) in names {
+        fs::write(
+            tmp.0.join(format!("{name}.mol")),
+            template.replace("= syn", &format!("= {name}")),
+        )
+        .unwrap();
+        batches.push_str(&format!("{name} : 1\n"));
+        products.push_str(
+            &rules
+                .replace("syn(", &format!("{name}("))
+                .replace("pip2P", label),
+        );
+    }
+    let path = tmp.0.join(format!("{}.add", names[0].0));
+    fs::write(
+        &path,
+        format!(
+            "start molecules\n{batches}end molecules\nstart reactions\n{products}\nend reactions\n"
+        ),
+    )
+    .unwrap();
+    path
+}
+
+#[test]
+fn new_catalysts_keep_the_original_point_count_across_batches() {
+    for label in ["otherP", "pip2P"] {
+        let tmp = state_plane::prepare("switch");
+        let base = start(&tmp, 1);
+        let a = add_catalysts(&tmp, &[("alt", label)]);
+        let b = add_catalysts(&tmp, &[("third", "anotherP"), ("last", "pip2P")]);
+        let once = load(&tmp, &[&a]);
+        let both = load(&tmp, &[&a, &b]);
+        let cut = tmp.0.join("added");
+        let one = resume(&once, &base, &cut, 1);
+        assert_eq!(one.population(), 5);
+        assert_eq!(last_label(&cut, "pip2P"), 1);
+        let two = tmp.0.join("two");
+        let run = resume(&both, &cut, &two, 1);
+        assert_eq!(run.population(), 7);
+        assert!(run.snapshot().starts_with("NERDSS-RS 44 "));
+        let tail = tmp.0.join("tail");
+        let staged = resume(&both, &two, &tail, 10);
+        let direct = resume(&both, &base, &tmp.0.join("direct"), 10);
+        assert!(staged.snapshot() == direct.snapshot());
+        assert_eq!(last_label(&tail, "pip2P"), 1);
+        assert_eq!(last_label(&tail, "anotherP"), 0);
+        if label == "otherP" {
+            assert_eq!(last_label(&tail, label), 0);
+        }
+    }
+}
+
+#[test]
+fn catalyst_addition_preserves_anchors_and_pending_rate_sources() {
+    for case in ["plane", "survive"] {
+        let tmp = state_plane::prepare(case);
+        let base = start(&tmp, 1);
+        let a = add_catalysts(&tmp, &[("alt", "otherP")]);
+        let slow = write(&tmp, "slow", &format!("{CHANGE}\nonRate3Dka = 1"));
+        let fast = write(&tmp, "fast", &format!("{CHANGE}\nonRate3Dka = 1e7"));
+        let changed = load(&tmp, &[&slow]);
+        let added = load(&tmp, &[&slow, &a]);
+        let final_model = load(&tmp, &[&slow, &a, &fast]);
+        let first = tmp.0.join("changed");
+        let second = tmp.0.join("added");
+        let third = tmp.0.join("active");
+        resume(&changed, &base, &first, 1);
+        let middle = resume(&added, &first, &second, 1);
+        assert_eq!(middle.links().count(), usize::from(case == "plane"));
+        assert_eq!(
+            middle.snapshot().starts_with("NERDSS-RS 49 "),
+            case == "survive"
+        );
+        let cut = resume(&final_model, &second, &third, 1);
+        let once = Simulation::restore(&final_model, base.join("restart.rsdat")).unwrap();
+        assert!(cut.snapshot() == once.snapshot());
+        let direct = resume(&final_model, &base, &tmp.0.join("direct"), 10);
+        let staged = resume(&final_model, &third, &tmp.0.join("tail"), 10);
+        assert!(direct.snapshot() == staged.snapshot());
+    }
+}
+
+#[test]
+fn catalyst_addition_needs_a_new_type_and_both_of_its_products() {
+    let tmp = state_plane::prepare("switch");
+    let file = add_catalysts(&tmp, &[("alt", "otherP")]);
+    let text = fs::read_to_string(&file).unwrap();
+    let (before, _) = text.split_once("alt(ap) +").unwrap();
+    for invalid in [
+        format!("{before}end reactions\n"),
+        text.replace("alt(", "syn("),
+        text.replace("alt : 1", "alt : 0"),
+        text.replace("alt(ap)", "alt(pi)")
+            .replace("alt(ap!", "alt(pi!"),
+    ] {
+        fs::write(&file, invalid).unwrap();
+        assert!(Model::load_with_add(tmp.input(), &file).is_err());
+    }
+}

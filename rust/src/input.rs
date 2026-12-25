@@ -1184,7 +1184,7 @@ impl Model {
             model = if !extra.molecules.is_empty() {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
-                } else if model.spatial_bulk_assembly() {
+                } else if model.spatial_bulk_assembly() || model.state_plane() {
                     Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else {
                     Self::extend_surface(model, file.as_ref(), &mut rows, extra, &raw)?
@@ -1201,7 +1201,7 @@ impl Model {
     }
 
     /// Apply a schedule, replace reversible point or rigid-body rates
-    /// or add centered points, soluble multi-site bodies or additional surface rod types.
+    /// or add centered points, soluble bodies, explicit plane catalysts or surface rods.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
@@ -1446,6 +1446,38 @@ impl Model {
                 return Err("expected a populated rigid bulk body with 2 to 64 sites".into());
             }
             templates.push(t);
+        }
+        if base.state_plane() {
+            // This grammar requires the full anchor/adapter/coat prefix.
+            // Each new template must supply exactly one conversion and
+            // one adapter link. The ordered prefix stays at its old indices.
+            rows.extend(extra.reactions);
+            let assembly = crate::site_rules::Assembly::localization(
+                Self::ordered_rows(rows),
+                &templates,
+                base.dt,
+                base.size,
+                false,
+            )?;
+            if assembly.products[prior.products.len()..]
+                .iter()
+                .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
+            {
+                return Err("added reactions must involve a new catalyst".into());
+            }
+            let n = base.n;
+            let mut model = Self::extended(
+                base,
+                n,
+                templates,
+                Rules::default(),
+                Some(assembly),
+                checksum(&bytes),
+            );
+            if !extra.parameters.is_empty() {
+                model = model.apply_schedule(extra.parameters)?;
+            }
+            return Ok(model);
         }
         // Compile the new rows separately first. Merging an extra rate
         // into an existing product would invalidate the saved encounters.

@@ -185,15 +185,17 @@ pub(crate) struct Associations {
     pub total: u64,
 }
 
-impl Simulation<'_> {
-    /// With a single catalyst every terminal point identifies its channel.
-    /// With several, the committing region keeps the individual counters.
-    pub(crate) fn plane_state_observation(&self) -> Option<(&str, i64)> {
-        if !self.model.state_plane() || self.model.tracks_plane_conversions() {
+impl crate::Model {
+    /// Each terminal point identifies its original catalyst until the
+    /// first addition introduces a second channel. Count only owned points.
+    pub(crate) fn plane_observation<'p>(
+        &self,
+        points: impl Iterator<Item = &'p crate::simulation::Particle>,
+    ) -> Option<(&str, i64)> {
+        if !self.state_plane() || self.tracks_plane_conversions() {
             return None;
         }
         let label = self
-            .model
             .assembly
             .as_ref()?
             .products
@@ -201,12 +203,14 @@ impl Simulation<'_> {
             .find(|p| p.converts)?
             .observable
             .as_deref()?;
-        let changed = self
-            .particles
-            .iter()
-            .filter(|p| p.kind == 0 && p.states[0] == 1)
-            .count();
+        let changed = points.filter(|p| p.kind == 0 && p.states[0] == 1).count();
         Some((label, changed as i64))
+    }
+}
+
+impl Simulation<'_> {
+    pub(crate) fn plane_state_observation(&self) -> Option<(&str, i64)> {
+        self.model.plane_observation(self.particles.iter())
     }
 
     /// Number of successful dynamic associations since the counter origin.

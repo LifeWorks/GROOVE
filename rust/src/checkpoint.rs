@@ -545,6 +545,11 @@ impl<'a> Simulation<'a> {
             self.validate_sites(rule)?;
             return Ok(self);
         }
+        // On the first catalyst addition, credit all existing terminal
+        // points to the original label before initializing any new labels.
+        if let Some((label, count)) = parent.plane_observation(self.particles.iter()) {
+            self.sites.switches.insert(label.to_owned(), count);
+        }
         if parent.bulk_population() && first < model.templates.len() {
             self.sites.batch_starts.push(self.next_id);
         }
