@@ -1,0 +1,38 @@
+Review d3d63bbbdcdb6b8485a8c2ffd4de75e4cf0f27f6 9ra replay
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.151s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+fb8cc61cd59f6414a753d693b56b6892c4dbd545 529 planned jobs
+21 test counts verified from candidate test names
+Delta archive 15799669 bytes
+tmpgwnw8ss_ 1898 files, 1493 unique, 849 tables, 189336884 table bytes, 30879447 archive bytes
+Review 353833 9jo_parents ['exit', 'parents.tsv', 'requests.tsv'] tests 0 0
+Review 355491 point_workers_plane ['workers.tsv'] tests 0 0
+Review 355508 point_workers_axial ['workers.tsv'] tests 0 0
+Review 355522 point_workers_sphere ['workers.tsv'] tests 0 0
+Review 355554 point_workers_offset ['workers.tsv'] tests 0 0
+Review 356580 plane_replay ['exit', 'plane_replay.tsv'] tests 0 0
+Review 357867 9rn_back ['exit', 'inventory', 'return.tsv'] tests 0 0
+529 finished, 849 tables, 7 changed outcomes, 24 nonzero receipts
+489 new or updated tables, 53 different from 9ig
+8 interrupted launches, 21 artifacts, 5 partial tables
+Reactive profiles reproduced
+353839 rigid profile verified, 4 raw tables, 12 series
+353871 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+Review changed results: ['9jo_parents', 'point_workers_plane', 'point_workers_axial', 'point_workers_sphere', 'point_workers_offset', 'plane_replay', '9rn_back']
+exit=1

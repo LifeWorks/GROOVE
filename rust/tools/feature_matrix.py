@@ -12,7 +12,7 @@ import round_priorities
 RUST = Path(__file__).resolve().parents[1]
 BASE = "8159fc9"
 ROUND = "9gc"
-LATEST = "9qa"
+LATEST = "9ra"
 LABELS = {"ready": "✅ 指定范围通过", "verify": "🟢 待扩大验证", "partial": "🟡 部分支持",
           "missing": "🔴 未实现", "excluded": "⚪ 无需复制实现"}
 ADDED = {"EXEs/serial_ids.hpp": "O01", "src/io/compartment_restart.hpp": "O01"}
@@ -88,6 +88,7 @@ def render():
     current = round_priorities.read(latest / "decisions.tsv")
     comparisons = round_priorities.read(latest / "comparison.tsv")
     stats = round_priorities.read(latest / "statistics.tsv")
+    available = sum(row["observed"] != "-" for row in comparisons)
     changes = sum(row["changes"] != "-" for row in current)
     tested = sum(int(row["rows"]) for row in stats)
     passed = sum(int(row["pass"]) for row in stats)
@@ -95,7 +96,8 @@ def render():
     md = ["# GROOVE 功能迁移矩阵", "",
           f"维护后最近一轮同版回归 [{LATEST}](reports/{LATEST}/README.md) 覆盖 "
           f"[{len(current)} 项作业](reports/{LATEST}/decisions.tsv)和 "
-          f"[{len(comparisons)} 张表](reports/{LATEST}/comparison.tsv)，"
+          f"[{len(comparisons)} 张预期表](reports/{LATEST}/comparison.tsv)，"
+          f"实际产出 {available} 张，"
           f"相对本轮方案有 {changes} 项判定变化。"
           f"[统计区间](reports/{LATEST}/statistics.tsv)通过 {passed}/{tested}。"
           f"[P0–P11 作业索引](reports/{LATEST}/priorities.tsv)列出每项的版本、队列和退出状态。"
