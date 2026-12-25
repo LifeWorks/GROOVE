@@ -8200,6 +8200,54 @@ mod compartment {
     }
 
     #[test]
+    fn compartment_swap_expires_verified_contacts_from_the_other_side() {
+        let tmp = entry_with_competition();
+        let input = fs::read_to_string(tmp.input()).unwrap().replacen(
+            "offRatekb = 0",
+            "offRatekb = 10000000",
+            1,
+        );
+        fs::write(tmp.input(), input).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let root = Path::new("tests/fixtures/serial_compartment");
+        // 342999, held-123-1.05-swap-3. Bodies 3 and 4 bound and
+        // still list pre-transfer encounters with the departed body 5.
+        let file = root.join("swap.txt");
+        let mut imported =
+            Simulation::import_cpp_with_rng(&model, &file, root.join("swap-1.bin")).unwrap();
+        assert_eq!(imported.iteration(), 1);
+        assert_eq!(imported.links().count(), 1);
+        let saved = tmp.0.join("step1");
+        imported.run_to_with_cpp(1, &saved).unwrap();
+        let mut native = Simulation::restore(&model, saved.join("restart.rsdat")).unwrap();
+        let mut back = Simulation::import_cpp_with_rng(
+            &model,
+            saved.join("restart.dat"),
+            saved.join("rng_state"),
+        )
+        .unwrap();
+        let out = tmp.0.join("step2");
+        imported.run_to_with_cpp(2, &out).unwrap();
+        native.step().unwrap();
+        back.step().unwrap();
+        assert_eq!(native.snapshot(), imported.snapshot());
+        assert_eq!(back.snapshot(), imported.snapshot());
+        assert_eq!(
+            fs::read(out.join("rng_state")).unwrap(),
+            fs::read(root.join("swap-2.bin")).unwrap()
+        );
+
+        // The old encounter is consumed only after checking its survival.
+        let raw = fs::read_to_string(&file).unwrap();
+        let bad = raw.replacen("1 0.51267573995162818434", "1 0.25", 1);
+        assert_ne!(bad, raw);
+        let modified = tmp.0.join("bad-swap.dat");
+        fs::write(&modified, bad).unwrap();
+        assert!(Simulation::import_cpp(&model, modified, 123)
+            .is_err_and(|err| err.contains("invalid assembly encounter survival")));
+    }
+
+    #[test]
     fn compartment_tx1_checks_selected_site_and_transport_fields() {
         let tmp = prepare("inside");
         let m = Model::load(tmp.input()).unwrap();

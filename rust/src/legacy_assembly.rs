@@ -495,6 +495,7 @@ struct Slot {
     peers: Vec<Option<Binding>>,
     anchors: Vec<usize>,
     capture: bool,
+    transfer_pose: bool,
     order: Vec<usize>,
 }
 
@@ -706,7 +707,15 @@ fn particle(
     if reset_pose {
         offsets = t.sites.iter().map(|s| s.offset).collect();
     }
+    let entries = old.len();
     let capture = contacts(rows, i, n, shift, |s| anchor(s).is_some(), old)? && !anchors.is_empty();
+    // A transmitted monomer is created afresh. A different body can
+    // still list an earlier encounter with this slot in its own record.
+    let transfer_pose = reset_pose
+        && (iteration > 1 || transferred)
+        && free.iter().copied().eq(0..width)
+        && states.iter().all(|v| *v == 0)
+        && entries == old.len();
     let p = Particle {
         id: ParticleId(i as u64),
         kind: ty,
@@ -725,6 +734,7 @@ fn particle(
             peers: occupied,
             anchors,
             capture,
+            transfer_pose,
             order,
         },
     ))
@@ -1111,6 +1121,43 @@ fn restore_history(
     result
 }
 
+// The serial lists are recorded before binding and transmission. Restore
+// the former type only for validating the old collision kernel. A reset
+// monomer has no surviving encounter on the destination side.
+fn prior_compartment_types(
+    prior: &mut Simulation<'_>,
+    old: &History,
+    slots: &[Slot],
+    source: &Model,
+) -> Result<()> {
+    let Some(c) = &source.compartment else {
+        return Ok(());
+    };
+    for key in old.keys() {
+        let [i, j] = key.map(|end| prior.slot(end.particle));
+        if slots[i].kind == slots[j].kind {
+            continue;
+        }
+        let (moved, other) = match (slots[i].transfer_pose, slots[j].transfer_pose) {
+            (true, false) => (i, j),
+            (false, true) => (j, i),
+            _ => return Err("invalid assembly encounter sites".into()),
+        };
+        let from = slots[other].kind;
+        let p = &mut prior.particles[moved];
+        if c.rates[from] == 0.
+            || c.density == 0.
+            || !c
+                .mirror(p.center)
+                .is_some_and(|center| c.accepts(from, center))
+        {
+            return Err("invalid assembly encounter transfer".into());
+        }
+        p.kind = from;
+    }
+    Ok(())
+}
+
 fn recover_contacts(
     sim: &mut Simulation<'_>,
     old: &History,
@@ -1138,7 +1185,8 @@ fn recover_contacts(
             keep.push((a, b));
         }
     }
-    prior.complexes = Complexes::build(sim.model, &sim.particles, keep)?;
+    prior_compartment_types(&mut prior, old, slots, source)?;
+    prior.complexes = Complexes::build(sim.model, &prior.particles, keep)?;
     for (&key @ [a, b], &[r, w, survival]) in old {
         if sim.iteration == 0
             || r < 0.
@@ -1205,6 +1253,12 @@ fn recover_contacts(
             // Require the old bulk kernel to reproduce the stored survival.
             .or_else(|| recover((prior.prior_plane_mobility(key)?, rate?.on)))
             .ok_or("invalid assembly encounter survival")?;
+        if key.iter().any(|e| {
+            let i = sim.slot(e.particle);
+            prior.particles[i].kind != slots[i].kind
+        }) {
+            continue;
+        }
         if !key.iter().any(|e| frozen[sim.slot(e.particle)])
             || sim.before_join(key, d)
             || sim.before_plane_capture(key, d)
