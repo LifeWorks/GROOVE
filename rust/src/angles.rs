@@ -1142,7 +1142,7 @@ impl Simulation<'_> {
         } else if let Some(limit) = self
             .model
             .sphere_radius()
-            .filter(|_| self.model.spatial_bulk_assembly())
+            .filter(|_| self.model.serial_neighbors && self.model.spatial_bulk_assembly())
         {
             reflect_spherical_join(&mut groups, self.model, limit)?;
         } else if state_change
