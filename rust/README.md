@@ -301,7 +301,17 @@ See the [step 95 comparison](TESTING.md#planar-point-selection-and-longer-contin
 
 ### Explicit solution-to-plane pairs
 
-Use `target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. In a mixed box every rule must have one explicit planar point and one solution point. Both have a single site at the center. Either partner can carry an explicit state for free or release-triggered changes. Use intrinsic rates without a length conversion. This restriction keeps the v4 cumulative association count unambiguous.
+Use `target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. A mixed bond connects one explicit planar point to one solution point. Both have a single site at the center. Either partner can carry an explicit state for free or release-triggered changes. Use intrinsic rates without a length conversion for this bond.
+
+The same box can include solution pairs and pairs on the lower face.
+Each rule uses the geometry of its two endpoints. The
+[association counters](reports/9tt/README.md) use the order
+`3D`, `3Dto2D`, `2D`. Release leaves them unchanged. A free conversion
+does not add a dimer. With multiple bond classes a native v52 file
+records the point layout followed by three cumulative totals after
+the model identifier. Older single-class layouts are unchanged.
+The C++ text format already has three histogram rows. Use
+`Simulation::point_association_counts()` for the three totals.
 
 The mixed encounter uses the radial 3D kernel with the three-axis mean relative diffusivity and twice the intrinsic association rate, following the serial half-space convention. Each coordinate contracts in proportion to mobility on that axis. Only the solution particle moves along z during binding. In a bound pair the height stays fixed and the in-plane mobility is the rounded reciprocal sum of drags. After release the solution point can move in three dimensions again. The event table uses `3Dto2D dimers` for this class.
 

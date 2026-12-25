@@ -8078,3 +8078,15 @@ retains the original incomplete table. Reproduce the 708-row control
 using `rust/pbs/plane_order.pbs` on `0ca1dcf5`. See [9tr](reports/9tr/README.md)
 for the complete query and trajectory checks. Do not count the cached
 reader as an unmodified stock run.
+
+### Mixed classes of point bonds
+
+Retain `plane::mixed_input_guards` and
+`plane::a_membrane_spectator_does_not_reclassify_a_bulk_homodimer`
+together. [9tt](reports/9tt/README.md) covers both writers.
+For multi-class MPI runs, compare `nerdss-data dimer-events --ranks N DIR`
+to partner changes and to `nerdss-data changes --ranks N DIR` on
+inputs with association logging. [9tx](reports/9tx/queue.tsv) pins
+the script along with the simulator revision. See the
+[segment records](reports/9tx/segments.tsv) for each physical start,
+end, per-class event count and four output digests.

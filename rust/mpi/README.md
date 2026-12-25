@@ -1207,3 +1207,19 @@ Observe introduces no synchronization. Sync adds two empty exchanges
 before step timing and works on empty owners. Compare [9tp](../reports/9tp/README.md)
 and [9ts](../reports/9ts/README.md) for the latency of these operations.
 Neither mode changes the step numbering or the P11 acceptance window.
+
+### Point dimers in more than one class
+
+When a fixed point model can form bonds in at least two dimensions,
+the rank event file records six additional counts after `migrated_dimers`.
+The three `formed_` fields (3d, mixed, 2d) precede the three `broken_`
+fields in the same order. They count successful changes on the
+responsible owner. Moving a complete dimer between owners produces
+neither event. The first frame reports the actual population and zero
+changes, even when starting from a bound state.
+
+Run `nerdss-data dimer-events --ranks N DIR` to sum the counts in a
+segment. Its columns give the step, live dimers, total formations,
+total releases and the six class counts. Use `domains` for coordinates
+and `changes` for the optional bond log. [9tx](../reports/9tx/README.md)
+compares the three views across checkpoints and changed rank counts.

@@ -864,6 +864,13 @@ tail -n 8 rust/reports/9ta/queue.tsv
 下一版保留 9tm、9tq、9tr。`adb4e889` 新增点成键分类，`2abb4b84`
 修订 #433 的验证，检查 9tt 和 9tt/fixed 后再纳入综合回归。
 
+12 月 25 日 14:53 CST，见 [9tt](reports/9tt/README.md)、
+[9tw](reports/9tw/README.md) 和 [9tx](reports/9tx/README.md)。
+`5cc82393` 的三类成键分区输出在 359662 上完成。下一轮保留
+`9tx/segments.tsv`。对照 [9tu](reports/9tu/protocol.md) 的
+`status.tsv` 和 [9tv](reports/9tv/protocol.md) 的 `cuts.tsv`。
+`71b57887` 在 9ty 试验首次加入平面点，继续按 9ta 清单核对回执。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

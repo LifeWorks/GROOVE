@@ -819,6 +819,17 @@ unmodified stock timeouts under #222. Include all four 9tr result
 tables in the next common version. Continue joint point dimer classes,
 changes of writer and grids, and new additions under I04/I05/R07/P01.
 
+**Dimer classes, Dec 25.** [9tt](reports/9tt/README.md) keeps
+the three cumulative association counts in native v52 and the
+existing serial text histograms. Preserve #433. [9tw](reports/9tw/README.md)
+adds six per-step class fields for such models. Require the 160
+[9tx segments](reports/9tx/README.md) on the next common version.
+Keep the previous single-class layout and apply the original rate
+guards. Compare [9tu](reports/9tu/protocol.md) with the Rust serial
+output and all [9tv cuts](reports/9tv/protocol.md). Continue I05 with
+a first lower-face batch added during a bulk continuation, a second
+lipid and further rate changes.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
