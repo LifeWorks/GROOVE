@@ -6,10 +6,10 @@ pub(crate) mod plane;
 mod transport;
 use super::{add, cross, dot, sub, Result, Vec3, PI};
 use crate::{input::Template, math::Rng, simulation::Particle, sphere::Sphere};
-fn length(v: Vec3) -> f64 {
+pub(super) fn length(v: Vec3) -> f64 {
     dot(v, v).sqrt()
 }
-fn unit(v: Vec3) -> Result<Vec3> {
+pub(super) fn unit(v: Vec3) -> Result<Vec3> {
     let m = length(v);
     if !m.is_finite() || m == 0. {
         return Err("undefined spherical rod axis".into());
@@ -17,7 +17,7 @@ fn unit(v: Vec3) -> Result<Vec3> {
     Ok(v.map(|x| x / m))
 }
 
-fn angle(a: Vec3, b: Vec3) -> f64 {
+pub(super) fn angle(a: Vec3, b: Vec3) -> f64 {
     let c = dot(a, b) / (length(a) * length(b));
     if (c.abs() - 1.).abs() < 1e-12 {
         c.signum().acos()
@@ -30,11 +30,11 @@ type Q = [f64; 4];
 fn norm([a, b, c, d]: Q) -> f64 {
     a * a + b * b + c * c + d * d
 }
-fn rotation([x, y, z]: Vec3, t: f64) -> Q {
+pub(super) fn rotation([x, y, z]: Vec3, t: f64) -> Q {
     let (s, c) = (t / 2.).sin_cos();
     [c, x * s, y * s, z * s]
 }
-fn normalized(q: Q) -> Q {
+pub(super) fn normalized(q: Q) -> Q {
     let scale = 1. / norm(q).sqrt();
     q.map(|x| x * scale)
 }
@@ -46,7 +46,7 @@ fn mul([w, x, y, z]: Q, [a, b, c, d]: Q) -> Q {
         w * d + z * a + x * c - y * b,
     ]
 }
-fn apply(q: Q, [a, b, c]: Vec3) -> Vec3 {
+pub(super) fn apply(q: Q, [a, b, c]: Vec3) -> Vec3 {
     let [w, x, y, z] = q;
     let s = 1. / norm(q);
     let inv = [w * s, -x * s, -y * s, -z * s];

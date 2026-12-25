@@ -68,9 +68,14 @@ impl<'a> Simulation<'a> {
                     return Err("supplied center on wrong compartment side".into());
                 }
                 // The serial initializer translates an already randomized body.
-                if model.initial_rod_carrier() {
+                if model.initial_rod_carrier()
+                    || (model.serial_neighbors && model.state_plane() && x.kind >= 3)
+                {
                     crate::angles::rod::translate(x, center);
-                } else if model.independent_plane() && model.templates[x.kind].planar {
+                } else if (model.independent_plane()
+                    || model.serial_neighbors && model.state_plane())
+                    && model.templates[x.kind].planar
+                {
                     x.center = std::array::from_fn(|k| (center[k] - x.center[k]) + x.center[k]);
                 } else {
                     x.center = center;

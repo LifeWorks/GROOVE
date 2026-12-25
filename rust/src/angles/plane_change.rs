@@ -2,58 +2,14 @@
 //! For a short membrane leg the azimuth uses differences of absolute
 //! positions. Rounding the leg before the projection also changes the next
 //! encounter, even when the printed first pose is identical (#359).
-use super::{add, cross, dot, keep_pole_angle, sub, AssociationAngles, Group, Result, Vec3, PI};
+use super::{add, cross, keep_pole_angle, sub, AssociationAngles, Group, Result, Vec3, PI};
 
-fn length(v: Vec3) -> f64 {
-    dot(v, v).sqrt()
-}
+use super::rod::{angle, apply, length, normalized, rotation, unit as normalize};
 
-fn normalize(v: Vec3) -> Result<Vec3> {
-    let n = length(v);
-    if !n.is_finite() || n == 0. {
-        return Err("undefined plane conversion axis".into());
-    }
-    Ok(v.map(|x| x / n))
-}
-
-fn angle(a: Vec3, b: Vec3) -> f64 {
-    let cosine = dot(a, b) / (length(a) * length(b));
-    if (1. - cosine).abs() < 1e-12 {
-        0.
-    } else if (1. + cosine).abs() < 1e-12 {
-        PI
-    } else {
-        cosine.acos()
-    }
-}
-
-fn product([w, x, y, z]: [f64; 4], [a, b, c, d]: [f64; 4]) -> [f64; 4] {
-    [
-        w * a - x * b - y * c - z * d,
-        w * b + x * a + y * d - z * c,
-        w * c + y * a + z * b - x * d,
-        w * d + z * a + x * c - y * b,
-    ]
-}
-
-// Keep the same two quaternion products as the coordinate writer.
-// The projection used to measure omega omits the unit rescaling.
 fn turn(origin: Vec3, axis: Vec3, theta: f64, rescale: bool) -> impl Fn(Vec3) -> Vec3 {
-    let (s, c) = (theta / 2.).sin_cos();
-    let norm = |[w, x, y, z]: [f64; 4]| w * w + x * x + y * y + z * z;
-    let mut q = [c, axis[0] * s, axis[1] * s, axis[2] * s];
-    if rescale {
-        let scale = 1. / norm(q).sqrt();
-        q = q.map(|v| v * scale);
-    }
-    let [w, x, y, z] = q;
-    let scale = 1. / norm(q);
-    let inverse = [w, -x, -y, -z].map(|v| v * scale);
-    move |point| {
-        let [x, y, z] = sub(point, origin);
-        let [_, a, b, c] = product(product(q, [0., x, y, z]), inverse);
-        add([a, b, c], origin)
-    }
+    let q = rotation(axis, theta);
+    let q = if rescale { normalized(q) } else { q };
+    move |point| add(apply(q, sub(point, origin)), origin)
 }
 
 fn omega(axis: Vec3, sites: [Vec3; 2], centers: [Vec3; 2]) -> Result<f64> {
