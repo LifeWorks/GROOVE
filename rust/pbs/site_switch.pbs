@@ -122,7 +122,7 @@ case "${SUITE:-sites}" in
     transfer) driver=fiber_transfer; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/fiber_transfer.py rust/reports/9bz/check.py);;
     independent) driver=fiber_many; export MIXED=independent; inputs=(rust/tests/fixtures/fiber rust/pbs/fiber_many.py);;
     body_add|wide_add) driver=body_add; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/body_add.py);;
-    state_competition|shared_release|conditional_release|added_catalysts|shared_points|independent_return|partner_add|sphere_add|wide_sphere_add|conditional_join|join_history|rigid_rates|conditional_edits|rigid_sequence|surface_sequence|surface_exchange|surface_rates|surface_contacts|surface_prefix|surface_cluster|surface_cycles|surface_timeline|surface_capacity)
+    state_competition|shared_release|conditional_release|added_catalysts|shared_points|independent_return|partner_add|sphere_add|wide_sphere_add|conditional_join|join_history|rigid_rates|conditional_edits|rigid_sequence|surface_sequence|surface_exchange|surface_batches|surface_rates|surface_contacts|surface_prefix|surface_cluster|surface_cycles|surface_timeline|surface_capacity)
         sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
         grep -qx 'exit=0' "$sphere/job.log"
         cp "$sphere/nerdss" "$run/sphere"
@@ -133,6 +133,10 @@ case "${SUITE:-sites}" in
             driver=$SUITE
             inputs=(rust/tests/fixtures/{add,sphere_rod} sample_inputs/testAdd/{box,sphere/1}/{A,B,M}.mol rust/pbs/surface_sequence.py)
             if [[ $SUITE != surface_sequence ]]; then inputs+=(rust/pbs/surface_exchange.py); fi
+            if [[ $SUITE == surface_batches ]]; then
+                [[ ${BATCH_SHAPE:?} == box || $BATCH_SHAPE == sphere ]]
+                inputs+=(rust/pbs/surface_batches.py rust/reports/9mc/protocol.md)
+            fi
             if [[ $SUITE == surface_rates || $SUITE == surface_contacts || $SUITE == surface_cluster ]]; then inputs+=(rust/pbs/surface_rates.py); fi
             if [[ $SUITE == surface_timeline || $SUITE == surface_capacity ]]; then inputs+=(rust/pbs/surface_cycles.py "rust/pbs/$driver.py"); fi
             if [[ $SUITE == surface_cluster ]]; then inputs+=(rust/pbs/surface_contacts.py); fi
