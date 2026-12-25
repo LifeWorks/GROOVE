@@ -558,7 +558,13 @@ impl<'a> Simulation<'a> {
         } else {
             (raw, None)
         };
-        if point_origin && iteration > 0 && model.independent_serial_ids() && metadata.is_none() {
+        let removals = model.independent_serial_ids()
+            || model
+                .rules
+                .pair
+                .as_ref()
+                .is_some_and(|p| !p.population.deaths.is_empty());
+        if point_origin && iteration > 0 && removals && metadata.is_none() {
             return Err("distributed point import after possible removals requires RX1 IDs or a native snapshot".into());
         }
         let geometry = geometry.split_whitespace().collect::<Vec<_>>();

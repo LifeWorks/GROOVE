@@ -77,6 +77,22 @@ pub(super) fn remove_body(seed: u32, step: u64, id: u64, probability: f64) -> bo
 }
 
 impl Group {
+    fn validate_dimer(&self, rules: Option<Reactions<'_>>) -> Result<()> {
+        if self.members.len() == 1 {
+            return Ok(());
+        }
+        if !self.history.is_empty()
+            || !rules.and_then(|rules| rules.dimer(self)).is_some_and(|r| {
+                (spatial::distance(self.anchor(), self.members[1].position) - r.kernel.radius())
+                    .abs()
+                    < 1e-8
+            })
+        {
+            return Err("invalid checkpoint dimer".into());
+        }
+        Ok(())
+    }
+
     fn key(&self, index: usize) -> SiteKey {
         (self.members[index].kind, self.state(index))
     }
@@ -270,7 +286,7 @@ impl<'a> Dynamics<'a> {
         coords: Option<&Path>,
         shape: [usize; 3],
         team: &mut dyn Exchange,
-        first: Option<&Simulation<'_>>,
+        first: Option<origin::Prepared>,
     ) -> Result<Self> {
         if model.before_rates.is_some() || model.before_add.is_some() {
             return Err("distributed rate and population edits require a restart".into());
@@ -286,19 +302,18 @@ impl<'a> Dynamics<'a> {
         if team.rank() != 0 {
             switches.values_mut().for_each(|c| *c = 0);
         }
+        let imported = first.is_some();
         let mut packets = vec![];
-        if team.rank() == 0 {
+        if let Some(origin) = first {
+            if team.rank() == 0 {
+                switches = origin.switches;
+                packets = origin.packets;
+            }
+        } else if team.rank() == 0 {
             packets.resize_with(team.size(), Vec::new);
-            let fresh;
-            let original = if let Some(source) = first {
-                switches.clone_from(&source.sites.switches);
-                source
-            } else {
-                fresh = match coords {
-                    Some(path) => Simulation::with_coordinates(model, seed, path)?,
-                    None => Simulation::new(model, seed)?,
-                };
-                &fresh
+            let original = match coords {
+                Some(path) => Simulation::with_coordinates(model, seed, path)?,
+                None => Simulation::new(model, seed)?,
             };
             for p in &original.particles {
                 let out = &mut packets[grid.owner(p.center)];
@@ -317,6 +332,10 @@ impl<'a> Dynamics<'a> {
         let mut data = &local[..];
         let mut groups = vec![];
         while !data.is_empty() {
+            if imported {
+                groups.push(Group::unpack(&mut data)?);
+                continue;
+            }
             let mut group = Group::new(vec![Member::unpack(&mut data)?])?;
             if stateful {
                 group.states.push(take(&mut data)? as usize);

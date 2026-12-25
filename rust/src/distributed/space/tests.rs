@@ -72,3 +72,24 @@ fn hierarchical_halos_visit_both_sides_of_a_partial_face() {
     visits.sort_unstable();
     assert_eq!(visits, (0..8).collect::<Vec<_>>());
 }
+
+#[test]
+fn imported_network_histories_stay_with_the_lower_id_before_the_first_move() {
+    let model = Model::load("tests/fixtures/network/history.inp").unwrap();
+    let sim =
+        crate::Simulation::import_cpp(&model, "tests/fixtures/serial_pairs/history-3.txt", 123)
+            .unwrap();
+    let state = Dynamics::from_simulation(&model, [1; 3], &mut One, 19, Some(&sim)).unwrap();
+    let groups = &state.domain().owned;
+    assert_eq!(sim.history.len(), 2);
+    assert_eq!(groups.values().map(|g| g.history.len()).sum::<usize>(), 2);
+    for (&(a, b), event) in &sim.history {
+        let old = groups[&a.0].history[&b.0];
+        assert_eq!(
+            (old.distance, old.weight),
+            (event.distance(), event.weight())
+        );
+        assert_eq!(old.source, None);
+        assert_eq!(old.peer_state, sim.particles[sim.slot(b)].states[0]);
+    }
+}

@@ -69,7 +69,8 @@ fn frames(
     });
     for frame in &mut result {
         frame.sort_by_key(Group::id);
-        assert_eq!(frame.len(), source.population());
+        let live: usize = frame.iter().map(|g| g.members().len()).sum();
+        assert_eq!(live, source.population());
     }
     result
 }
@@ -139,11 +140,89 @@ fn all_ranks_decline_inconsistent_or_missing_origins_before_scattering() {
 }
 
 #[test]
-fn reject_interacting_origins_without_losing_their_history() {
-    let model = Model::load("tests/fixtures/pair/distributed.inp").unwrap();
-    let sim = Simulation::new(&model, 123).unwrap();
+fn a_fixed_link_does_not_become_a_reversible_point_bond() {
+    use nerdss_rs::Endpoint;
+
+    let dir = Temp::case("pair");
+    let input = fs::read_to_string(dir.input()).unwrap();
+    let (prefix, _) = input.split_once("start reactions").unwrap();
+    fs::write(
+        dir.input(),
+        format!("{prefix}start reactions\nend reactions\n"),
+    )
+    .unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    sim.replace_links([(Endpoint::new(0, 0), Endpoint::new(1, 0))])
+        .unwrap();
     let mut one = make_teams(1).remove(0);
-    assert!(Dynamics::from_simulation(&model, [1; 3], &mut one, 15, Some(&sim)).is_err());
+    let err = Dynamics::from_simulation(&model, [1; 3], &mut one, 15, Some(&sim))
+        .err()
+        .unwrap();
+    assert!(err.contains("fixed link"), "{err}");
+}
+
+#[test]
+fn original_pair_cuts_match_native_origins_and_repartitioned_suffixes() {
+    for (name, step) in [
+        ("history", 3),
+        ("dual", 1),
+        ("partial", 3),
+        ("partial", 5),
+        ("self", 3),
+        ("compete", 1),
+        ("spectator", 3),
+        ("reverse", 2),
+    ] {
+        let dir = Temp::new();
+        let model = Model::load(format!("tests/fixtures/network/{name}.inp")).unwrap();
+        let path = format!("tests/fixtures/serial_pairs/{name}-{step}.txt");
+        let sim = Simulation::import_cpp(&model, path, 123).unwrap();
+        let file = dir.0.join("native");
+        fs::write(&file, sim.snapshot()).unwrap();
+        let native = Simulation::restore(&model, file).unwrap();
+        let direct = frames(&model, &sim, 1, 19, None, None);
+        let save = dir.0.join("split");
+        let many = frames(&model, &native, 4, 19, Some(&save), None);
+        assert_eq!(direct, many, "{name}-{step}");
+        let tail = frames(&model, &sim, 2, 0, None, Some(&save.join("manifest")));
+        assert_eq!(tail, direct[2..], "{name}-{step}");
+        let start = &direct[0];
+        let bound = start
+            .iter()
+            .filter(|g| g.members().len() == 2)
+            .map(|g| (g.members()[0].id, g.members()[1].id))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            bound,
+            sim.links()
+                .map(|(a, b)| (a.particle.0, b.particle.0))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(start.len(), sim.complex_count());
+        if name == "partial" && step == 5 {
+            assert_eq!(bound.len(), 2);
+        }
+    }
+}
+
+#[test]
+fn labeled_dimer_preserves_both_states_at_the_origin_and_during_release() {
+    let path = Path::new("tests/fixtures/labeled_pair");
+    let model = Model::load(path.join("short.inp")).unwrap();
+    let sim = Simulation::import_cpp(&model, path.join("bound.txt"), 123).unwrap();
+    let direct = frames(&model, &sim, 1, 17, None, None);
+    assert_eq!(direct, frames(&model, &sim, 4, 17, None, None));
+    assert_eq!(direct[0].len(), 1);
+    assert_eq!(direct[0][0].states(), [0, 1]);
+    assert_eq!(direct[1].len(), 2);
+    for frame in direct {
+        for g in frame {
+            for (p, &state) in g.members().iter().zip(g.states()) {
+                assert_eq!(p.id, state as u64);
+            }
+        }
+    }
 }
 
 #[test]

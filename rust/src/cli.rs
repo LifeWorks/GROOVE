@@ -429,7 +429,10 @@ pub fn run_with_workers(
             drop(first?);
             let mut state = state?;
             if writer {
-                eprintln!("Imported independent points at step {} with new distributed streams (seed {seed}).", state.iteration());
+                eprintln!(
+                    "Imported point origin at step {} with new distributed streams (seed {seed}).",
+                    state.iteration()
+                );
             }
             return state.run(team, end, &dir, rebalance, profile_exchange, rank_output);
         }

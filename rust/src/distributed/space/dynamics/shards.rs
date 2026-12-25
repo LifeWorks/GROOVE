@@ -327,18 +327,7 @@ impl<'a> Dynamics<'a> {
                 if stateful == g.states.is_empty() {
                     return Err("inconsistent site state protocol".into());
                 }
-                if g.members.len() > 2
-                    || (g.members.len() == 2
-                        && (!g.history.is_empty()
-                            || !rules.and_then(|r| r.dimer(&g)).is_some_and(|r| {
-                                (spatial::distance(g.anchor(), g.members[1].position)
-                                    - r.kernel.radius())
-                                .abs()
-                                    < 1e-8
-                            })))
-                {
-                    return Err("invalid checkpoint dimer".into());
-                }
+                g.validate_dimer(rules)?;
                 for (i, p) in g.members.iter().enumerate() {
                     if !ranges.accepts(model, p.id, p.kind, active.as_ref().map(|pop| pop.next)) {
                         return Err("unknown particle in shard".into());
