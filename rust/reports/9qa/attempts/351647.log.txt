@@ -1,0 +1,219 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.34s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.06s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.96s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+UQP-first-distinct one 1x1x1 1 0 1
+UQP-first-distinct four 2x2x1 1 0 1
+UQP-first-distinct middle 1x1x2 2 1 1
+UQP-first-distinct held 1x1x1 1 1 3
+UQP-first-distinct held_many 2x1x2 1 1 3
+UQP-first-distinct go 1x3x1 1 1 1
+UQP-first-distinct full 1x1x1 1 1 10
+UQP-first-distinct advanced 2x1x2 1 1 10
+UQP-first-distinct tail 1x3x1 1 5 10
+UQP-both-distinct one 1x1x1 1 0 1
+UQP-both-distinct four 2x2x1 1 0 1
+UQP-both-distinct middle 1x1x2 2 1 1
+UQP-both-distinct held 1x1x1 1 1 3
+UQP-both-distinct held_many 2x1x2 1 1 3
+UQP-both-distinct go 1x3x1 1 1 1
+UQP-both-distinct full 1x1x1 1 1 10
+UQP-both-distinct advanced 2x1x2 1 1 10
+UQP-both-distinct tail 1x3x1 1 5 10
+UQP-first-shared one 1x1x1 1 0 1
+UQP-first-shared four 2x2x1 1 0 1
+UQP-first-shared middle 1x1x2 2 1 1
+UQP-first-shared held 1x1x1 1 1 3
+UQP-first-shared held_many 2x1x2 1 1 3
+UQP-first-shared go 1x3x1 1 1 1
+UQP-first-shared full 1x1x1 1 1 10
+UQP-first-shared advanced 2x1x2 1 1 10
+UQP-first-shared tail 1x3x1 1 5 10
+UQP-both-shared one 1x1x1 1 0 1
+UQP-both-shared four 2x2x1 1 0 1
+UQP-both-shared middle 1x1x2 2 1 1
+UQP-both-shared held 1x1x1 1 1 3
+UQP-both-shared held_many 2x1x2 1 1 3
+UQP-both-shared go 1x3x1 1 1 1
+UQP-both-shared full 1x1x1 1 1 10
+UQP-both-shared advanced 2x1x2 1 1 10
+UQP-both-shared tail 1x3x1 1 5 10
+UQP-first-silent one 1x1x1 1 0 1
+UQP-first-silent four 2x2x1 1 0 1
+UQP-first-silent middle 1x1x2 2 1 1
+UQP-first-silent held 1x1x1 1 1 3
+UQP-first-silent held_many 2x1x2 1 1 3
+UQP-first-silent go 1x3x1 1 1 1
+UQP-first-silent full 1x1x1 1 1 10
+UQP-first-silent advanced 2x1x2 1 1 10
+UQP-first-silent tail 1x3x1 1 5 10
+UQP-both-silent one 1x1x1 1 0 1
+UQP-both-silent four 2x2x1 1 0 1
+UQP-both-silent middle 1x1x2 2 1 1
+UQP-both-silent held 1x1x1 1 1 3
+UQP-both-silent held_many 2x1x2 1 1 3
+UQP-both-silent go 1x3x1 1 1 1
+UQP-both-silent full 1x1x1 1 1 10
+UQP-both-silent advanced 2x1x2 1 1 10
+UQP-both-silent tail 1x3x1 1 5 10
+QUP-first-distinct one 1x1x1 1 0 1
+QUP-first-distinct four 2x2x1 1 0 1
+QUP-first-distinct middle 1x1x2 2 1 1
+QUP-first-distinct held 1x1x1 1 1 3
+QUP-first-distinct held_many 2x1x2 1 1 3
+QUP-first-distinct go 1x3x1 1 1 1
+QUP-first-distinct full 1x1x1 1 1 10
+QUP-first-distinct advanced 2x1x2 1 1 10
+QUP-first-distinct tail 1x3x1 1 5 10
+QUP-both-distinct one 1x1x1 1 0 1
+QUP-both-distinct four 2x2x1 1 0 1
+QUP-both-distinct middle 1x1x2 2 1 1
+QUP-both-distinct held 1x1x1 1 1 3
+QUP-both-distinct held_many 2x1x2 1 1 3
+QUP-both-distinct go 1x3x1 1 1 1
+QUP-both-distinct full 1x1x1 1 1 10
+QUP-both-distinct advanced 2x1x2 1 1 10
+QUP-both-distinct tail 1x3x1 1 5 10
+QUP-first-shared one 1x1x1 1 0 1
+QUP-first-shared four 2x2x1 1 0 1
+QUP-first-shared middle 1x1x2 2 1 1
+QUP-first-shared held 1x1x1 1 1 3
+QUP-first-shared held_many 2x1x2 1 1 3
+QUP-first-shared go 1x3x1 1 1 1
+QUP-first-shared full 1x1x1 1 1 10
+QUP-first-shared advanced 2x1x2 1 1 10
+QUP-first-shared tail 1x3x1 1 5 10
+QUP-both-shared one 1x1x1 1 0 1
+QUP-both-shared four 2x2x1 1 0 1
+QUP-both-shared middle 1x1x2 2 1 1
+QUP-both-shared held 1x1x1 1 1 3
+QUP-both-shared held_many 2x1x2 1 1 3
+QUP-both-shared go 1x3x1 1 1 1
+QUP-both-shared full 1x1x1 1 1 10
+QUP-both-shared advanced 2x1x2 1 1 10
+QUP-both-shared tail 1x3x1 1 5 10
+QUP-first-silent one 1x1x1 1 0 1
+QUP-first-silent four 2x2x1 1 0 1
+QUP-first-silent middle 1x1x2 2 1 1
+QUP-first-silent held 1x1x1 1 1 3
+QUP-first-silent held_many 2x1x2 1 1 3
+QUP-first-silent go 1x3x1 1 1 1
+QUP-first-silent full 1x1x1 1 1 10
+QUP-first-silent advanced 2x1x2 1 1 10
+QUP-first-silent tail 1x3x1 1 5 10
+QUP-both-silent one 1x1x1 1 0 1
+QUP-both-silent four 2x2x1 1 0 1
+QUP-both-silent middle 1x1x2 2 1 1
+QUP-both-silent held 1x1x1 1 1 3
+QUP-both-silent held_many 2x1x2 1 1 3
+QUP-both-silent go 1x3x1 1 1 1
+QUP-both-silent full 1x1x1 1 1 10
+QUP-both-silent advanced 2x1x2 1 1 10
+QUP-both-silent tail 1x3x1 1 5 10
+PQU-first-distinct one 1x1x1 1 0 1
+PQU-first-distinct four 2x2x1 1 0 1
+PQU-first-distinct middle 1x1x2 2 1 1
+PQU-first-distinct held 1x1x1 1 1 3
+PQU-first-distinct held_many 2x1x2 1 1 3
+PQU-first-distinct go 1x3x1 1 1 1
+PQU-first-distinct full 1x1x1 1 1 10
+PQU-first-distinct advanced 2x1x2 1 1 10
+PQU-first-distinct tail 1x3x1 1 5 10
+PQU-both-distinct one 1x1x1 1 0 1
+PQU-both-distinct four 2x2x1 1 0 1
+PQU-both-distinct middle 1x1x2 2 1 1
+PQU-both-distinct held 1x1x1 1 1 3
+PQU-both-distinct held_many 2x1x2 1 1 3
+PQU-both-distinct go 1x3x1 1 1 1
+PQU-both-distinct full 1x1x1 1 1 10
+PQU-both-distinct advanced 2x1x2 1 1 10
+PQU-both-distinct tail 1x3x1 1 5 10
+PQU-first-shared one 1x1x1 1 0 1
+PQU-first-shared four 2x2x1 1 0 1
+PQU-first-shared middle 1x1x2 2 1 1
+PQU-first-shared held 1x1x1 1 1 3
+PQU-first-shared held_many 2x1x2 1 1 3
+PQU-first-shared go 1x3x1 1 1 1
+PQU-first-shared full 1x1x1 1 1 10
+PQU-first-shared advanced 2x1x2 1 1 10
+PQU-first-shared tail 1x3x1 1 5 10
+PQU-both-shared one 1x1x1 1 0 1
+PQU-both-shared four 2x2x1 1 0 1
+PQU-both-shared middle 1x1x2 2 1 1
+PQU-both-shared held 1x1x1 1 1 3
+PQU-both-shared held_many 2x1x2 1 1 3
+PQU-both-shared go 1x3x1 1 1 1
+PQU-both-shared full 1x1x1 1 1 10
+PQU-both-shared advanced 2x1x2 1 1 10
+PQU-both-shared tail 1x3x1 1 5 10
+PQU-first-silent one 1x1x1 1 0 1
+PQU-first-silent four 2x2x1 1 0 1
+PQU-first-silent middle 1x1x2 2 1 1
+PQU-first-silent held 1x1x1 1 1 3
+PQU-first-silent held_many 2x1x2 1 1 3
+PQU-first-silent go 1x3x1 1 1 1
+PQU-first-silent full 1x1x1 1 1 10
+PQU-first-silent advanced 2x1x2 1 1 10
+PQU-first-silent tail 1x3x1 1 5 10
+PQU-both-silent one 1x1x1 1 0 1
+PQU-both-silent four 2x2x1 1 0 1
+PQU-both-silent middle 1x1x2 2 1 1
+PQU-both-silent held 1x1x1 1 1 3
+PQU-both-silent held_many 2x1x2 1 1 3
+PQU-both-silent go 1x3x1 1 1 1
+PQU-both-silent full 1x1x1 1 1 10
+PQU-both-silent advanced 2x1x2 1 1 10
+PQU-both-silent tail 1x3x1 1 5 10
+UUQ-first-distinct one 1x1x1 1 0 1
+UUQ-first-distinct four 2x2x1 1 0 1
+UUQ-first-distinct middle 1x1x2 2 1 1
+UUQ-first-distinct held 1x1x1 1 1 3
+UUQ-first-distinct held_many 2x1x2 1 1 3
+UUQ-first-distinct go 1x3x1 1 1 1
+UUQ-first-distinct full 1x1x1 1 1 10
+UUQ-first-distinct advanced 2x1x2 1 1 10
+UUQ-first-distinct tail 1x3x1 1 5 10
+UUQ-both-distinct one 1x1x1 1 0 1
+UUQ-both-distinct four 2x2x1 1 0 1
+UUQ-both-distinct middle 1x1x2 2 1 1
+UUQ-both-distinct held 1x1x1 1 1 3
+UUQ-both-distinct held_many 2x1x2 1 1 3
+UUQ-both-distinct go 1x3x1 1 1 1
+UUQ-both-distinct full 1x1x1 1 1 10
+UUQ-both-distinct advanced 2x1x2 1 1 10
+UUQ-both-distinct tail 1x3x1 1 5 10
+UUQ-first-shared one 1x1x1 1 0 1
+UUQ-first-shared four 2x2x1 1 0 1
+UUQ-first-shared middle 1x1x2 2 1 1
+UUQ-first-shared held 1x1x1 1 1 3
+UUQ-first-shared held_many 2x1x2 1 1 3
+UUQ-first-shared go 1x3x1 1 1 1
+UUQ-first-shared full 1x1x1 1 1 10
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust/pbs/domain_plane_initial.py", line 75, in <module>
+    compare((44, order, catalyst, label), out, steps, prepare, inspect)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust/pbs/domain_plane.py", line 128, in compare
+    dest, ranks = run(folder, start, end, part, shape, threads, parent,
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/source/rust/pbs/domain_assemblies.py", line 87, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n050:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '1', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/UUQ-first-shared/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x1x1', '--until', '10', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/UUQ-first-shared/full'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/UUQ-first-shared/one/restart-1/manifest'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/UUQ-first-shared/middle.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351647.bcm11/UUQ-first-shared/active.inp')]' returned non-zero exit status 1.
+exit=1

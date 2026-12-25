@@ -1,0 +1,63 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n098
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.92s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.07s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.10s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.81s
+stock 1 6 11 74542ffc218829af912be5c54fac85183d05ca158d8cc4544f6688019256f546
+stock 2 6 10 366c412fe8fc840e0db066f88a25c6cf7d9b7528fc865f3fd69b68c491fe371c
+stock 3 7 9 672353ad0d5c6de298755d905486e420a59396869016bf3521454b56a91b810e
+stock 4 7 8 292ad17ca04b9748985fb31e03f803014030ecae8e483fa858f573ca183bac82
+stock 5 8 7 13f1d8d7fd5451412972ffff872a9edd809128ea330510f70284a48620160ad1
+stock 6 8 6 cf588bce1087b6d23ea3b1f20b1b52c534a416eec2a99790c3d7233cf2deaa9e
+stock 7 9 5 35fd956f1fc7f6c2d32bd684eae0d220a3761b193c15cbd17f7494748a7bb6d8
+Experimental distributed trajectory with independent random streams and rank-local output.
+Imported point origin at step 8 with new distributed streams (seed 19).
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 0 with PID 0 on
+node n098 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+---
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust/pbs/rank_regions.py", line 163, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust/pbs/rank_regions.py", line 155, in main
+    measure(mode, k, row, writer, witness)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust/pbs/rank_regions.py", line 118, in measure
+    dest = invoke(folder, f"{k}-{name}", source, end, n, threads, balance)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351930.bcm11/source/rust/pbs/rank_regions.py", line 49, in invoke
+    raise RuntimeError((name, rc))
+RuntimeError: ('8-native', 1)
+exit=1

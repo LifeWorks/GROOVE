@@ -336,7 +336,7 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 351257	dual_reverse_shared	F	maggard	0	00:20:00	00:01:02	2	Fri Dec 25 11:18:32 2026	Fri Dec 25 11:19:38 2026
 351301	9jr_review_replay	F	capybara	0	00:25:00	00:03:59	4	Fri Dec 25 11:19:34 2026	Fri Dec 25 11:23:38 2026
 351309	9ka_many	F	capybara	0	00:25:00	00:07:23	4	Fri Dec 25 11:19:41 2026	Fri Dec 25 11:27:09 2026
-351316	9kd_sources	R	capybara	-	00:25:00	00:09:53	4	Fri Dec 25 11:19:48 2026	-
+351316	9kd_sources	F	capybara	0	00:25:00	00:10:25	4	Fri Dec 25 11:19:48 2026	Fri Dec 25 11:30:18 2026
 351321	9lb_replay_full	F	capybara	0	00:25:00	00:02:08	4	Fri Dec 25 11:19:54 2026	Fri Dec 25 11:22:07 2026
 351328	9lt_plane_multi	F	maggard	0	00:35:00	00:03:26	4	Fri Dec 25 11:20:01 2026	Fri Dec 25 11:23:30 2026
 351334	sphere_population_shared	F	zeke	0	00:20:00	00:01:24	2	Fri Dec 25 11:20:06 2026	Fri Dec 25 11:21:36 2026
@@ -370,26 +370,49 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 351557	body_sites_bulk_rotate	F	zeke	0	00:10:00	00:01:04	2	Fri Dec 25 11:25:48 2026	Fri Dec 25 11:26:56 2026
 351565	9ot_motion	F	capybara	0	00:15:00	00:01:44	8	Fri Dec 25 11:25:57 2026	Fri Dec 25 11:27:46 2026
 351572	body_sites_dual_rotate	F	zeke	0	00:10:00	00:00:50	2	Fri Dec 25 11:26:04 2026	Fri Dec 25 11:26:57 2026
-351579	9on_initial	R	maggard	-	00:35:00	00:03:18	4	Fri Dec 25 11:26:10 2026	-
 351586	body_sites_anchor_rotate	F	zeke	0	00:10:00	00:01:06	2	Fri Dec 25 11:26:17 2026	Fri Dec 25 11:27:29 2026
 351598	compartment_rates_transfer	F	zeke	0	00:10:00	00:02:11	2	Fri Dec 25 11:26:30 2026	Fri Dec 25 11:28:46 2026
-351618	9oo_stop	R	capybara	-	00:25:00	00:02:21	4	Fri Dec 25 11:26:53 2026	-
 351624	compartment_rates_pair	F	zeke	0	00:10:00	00:01:05	2	Fri Dec 25 11:27:00 2026	Fri Dec 25 11:28:10 2026
-351633	9oo_slow	R	capybara	-	00:25:00	00:02:33	4	Fri Dec 25 11:27:08 2026	-
+351633	9oo_slow	F	capybara	0	00:25:00	00:03:44	4	Fri Dec 25 11:27:08 2026	Fri Dec 25 11:30:57 2026
 351642	unary_box	F	zeke	0	00:20:00	00:01:09	2	Fri Dec 25 11:27:17 2026	Fri Dec 25 11:28:31 2026
-351647	9pg_stop	R	capybara	-	00:25:00	00:01:52	4	Fri Dec 25 11:27:22 2026	-
 351654	unary_sphere	F	zeke	0	00:20:00	00:01:12	2	Fri Dec 25 11:27:28 2026	Fri Dec 25 11:28:43 2026
-351659	9pg_slow	R	capybara	-	00:25:00	00:01:51	4	Fri Dec 25 11:27:34 2026	-
+351659	9pg_slow	F	capybara	0	00:25:00	00:06:07	4	Fri Dec 25 11:27:34 2026	Fri Dec 25 11:33:46 2026
 351667	unary_switch_pair	F	zeke	0	00:20:00	00:01:28	2	Fri Dec 25 11:27:42 2026	Fri Dec 25 11:29:14 2026
 351675	9ox_trials	F	capybara	0	00:15:00	00:01:31	4	Fri Dec 25 11:27:49 2026	Fri Dec 25 11:29:26 2026
 351679	unary_switch_reverse	F	zeke	0	00:20:00	00:01:23	2	Fri Dec 25 11:27:57 2026	Fri Dec 25 11:29:25 2026
-351680	9pf_initial	R	maggard	-	00:35:00	00:01:12	4	Fri Dec 25 11:28:17 2026	-
-351686	9oy_workers	R	capybara	-	00:15:00	00:01:00	4	Fri Dec 25 11:28:25 2026	-
-351691	unary_switch_pair_stock	R	zeke	-	00:20:00	00:01:05	2	Fri Dec 25 11:28:31 2026	-
-351697	9pc_regions	R	capybara	-	00:15:00	00:00:48	4	Fri Dec 25 11:28:37 2026	-
-351701	unary_switch_reverse_stock	R	zeke	-	00:20:00	00:00:53	2	Fri Dec 25 11:28:43 2026	-
-351703	9pk_dynamic	R	maggard	-	00:15:00	00:00:52	4	Fri Dec 25 11:28:49 2026	-
-351704	catalytic_point	R	maggard	-	00:20:00	00:00:46	2	Fri Dec 25 11:28:55 2026	-
-351706	9pt_contact	R	maggard	-	00:15:00	00:00:26	4	Fri Dec 25 11:29:02 2026	-
-351708	catalytic_trailing	R	zeke	-	00:20:00	00:00:27	2	Fri Dec 25 11:29:08 2026	-
-351712	9pt_release	R	maggard	-	00:15:00	00:00:26	4	Fri Dec 25 11:29:15 2026	-
+351691	unary_switch_pair_stock	F	zeke	0	00:20:00	00:01:26	2	Fri Dec 25 11:28:31 2026	Fri Dec 25 11:30:02 2026
+351701	unary_switch_reverse_stock	F	zeke	0	00:20:00	00:01:22	2	Fri Dec 25 11:28:43 2026	Fri Dec 25 11:30:09 2026
+351704	catalytic_point	F	maggard	0	00:20:00	00:01:28	2	Fri Dec 25 11:28:55 2026	Fri Dec 25 11:30:28 2026
+351708	catalytic_trailing	F	zeke	0	00:20:00	00:01:23	2	Fri Dec 25 11:29:08 2026	Fri Dec 25 11:30:35 2026
+351751	catalytic_leading	F	zeke	0	00:20:00	00:01:13	2	Fri Dec 25 11:30:22 2026	Fri Dec 25 11:31:40 2026
+351761	9pu_bonds	F	capybara	0	00:15:00	00:04:19	4	Fri Dec 25 11:30:33 2026	Fri Dec 25 11:34:56 2026
+351771	9ht_shared_release	F	zeke	0	00:10:00	00:02:07	2	Fri Dec 25 11:30:45 2026	Fri Dec 25 11:32:57 2026
+351780	9py_stop	F	capybara	0	00:25:00	00:03:00	4	Fri Dec 25 11:30:52 2026	Fri Dec 25 11:33:57 2026
+351787	9hw_shared_points	F	zeke	0	00:10:00	00:02:21	2	Fri Dec 25 11:31:00 2026	Fri Dec 25 11:33:25 2026
+351799	9py_slow	F	capybara	0	00:25:00	00:03:49	4	Fri Dec 25 11:31:10 2026	Fri Dec 25 11:35:05 2026
+351805	9hy_partners_box	F	maggard	1	00:10:00	00:02:01	2	Fri Dec 25 11:31:17 2026	Fri Dec 25 11:33:19 2026
+351815	9pz_workers	F	maggard	0	00:35:00	00:04:52	4	Fri Dec 25 11:31:26 2026	Fri Dec 25 11:36:19 2026
+351899	9on_initial	R	craven	-	00:35:00	00:03:51	4	Fri Dec 25 11:32:57 2026	-
+351906	9oo_stop	R	craven	-	00:25:00	00:04:09	4	Fri Dec 25 11:33:03 2026	-
+351913	9pg_stop	R	craven	-	00:25:00	00:04:00	4	Fri Dec 25 11:33:12 2026	-
+351922	9oy_workers	R	maggard	-	00:15:00	00:03:15	4	Fri Dec 25 11:33:22 2026	-
+351934	9pt_release	F	capybara	0	00:15:00	00:02:53	4	Fri Dec 25 11:33:49 2026	Fri Dec 25 11:36:46 2026
+351941	9qg_stop	R	craven	-	00:25:00	00:03:09	4	Fri Dec 25 11:34:03 2026	-
+351948	9hy_partners_sphere	F	zeke	1	00:10:00	00:02:13	2	Fri Dec 25 11:34:09 2026	Fri Dec 25 11:36:27 2026
+351954	9qg_slow	R	craven	-	00:25:00	00:02:57	4	Fri Dec 25 11:34:15 2026	-
+351967	9qh_workers	R	craven	-	00:35:00	00:02:16	4	Fri Dec 25 11:34:32 2026	-
+351968	9hy_wide_box	F	zeke	0	00:10:00	00:02:02	2	Fri Dec 25 11:34:39 2026	Fri Dec 25 11:36:45 2026
+351969	9qi_routes	F	maggard	0	01:00:00	00:01:58	4	Fri Dec 25 11:34:46 2026	Fri Dec 25 11:36:49 2026
+351970	9hy_wide_sphere	F	zeke	0	00:10:00	00:02:11	2	Fri Dec 25 11:34:51 2026	Fri Dec 25 11:37:07 2026
+351975	9qm_originals	F	craven	0	00:25:00	00:02:07	4	Fri Dec 25 11:34:57 2026	Fri Dec 25 11:37:09 2026
+351981	9hy_slow_box	E	capybara	0	00:10:00	00:02:11	2	Fri Dec 25 11:35:03 2026	-
+351987	9qp_stock	R	craven	-	00:25:00	00:02:04	4	Fri Dec 25 11:35:08 2026	-
+352010	9pf_initial	R	craven	-	00:35:00	00:00:49	4	Fri Dec 25 11:35:59 2026	-
+352017	9pc_regions	R	maggard	-	00:15:00	00:00:48	4	Fri Dec 25 11:36:05 2026	-
+352026	9pk_dynamic	R	capybara	-	00:15:00	00:00:59	4	Fri Dec 25 11:36:12 2026	-
+352032	9pt_contact	R	capybara	-	00:15:00	00:00:49	4	Fri Dec 25 11:36:17 2026	-
+352038	9pt_birth	R	capybara	-	00:15:00	00:00:48	4	Fri Dec 25 11:36:23 2026	-
+352045	9qr_edits	R	craven	-	00:25:00	00:00:41	4	Fri Dec 25 11:36:31 2026	-
+352053	9hy_slow_sphere	R	zeke	-	00:10:00	00:00:22	2	Fri Dec 25 11:36:38 2026	-
+352060	9qs_retest	R	craven	-	00:25:00	00:00:28	4	Fri Dec 25 11:36:44 2026	-
+352066	9ie_tail_replay	R	zeke	-	00:10:00	00:00:11	2	Fri Dec 25 11:36:49 2026	-

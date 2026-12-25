@@ -1,0 +1,71 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n051
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.55s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.50s
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.04s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.53s
+stock 1 6 14 edf38551236a83790dcdc7fa3a4e8777afe6397f1d691fa11f4e004457b000ee
+stock 2 6 14 b594af988710fe61ef3ef253e8a9681c8e9ef62c3200ca6ea9f0d396505026c7
+stock 3 7 14 756daad8e3c3f77b282572e34e16bfb1fed1ffc067ccc63ee711fb6c2a3d876a
+stock 4 7 14 2a9255418c4c6b149ef9429ff9eb35b28c4c5e006b7c47c703e877ea890013f5
+stock 5 8 14 289d5a31d3957d906bee5c4bbb9a3e203550a77b53d1bbe425fd82eb6d1932fc
+stock 6 8 14 39e93f85a4ed4c9c45fc4ddfcd8a57e3ac16f47b554fcafed22603a093add86f
+stock 7 9 14 6a745c34ee6a98a1c28230ebaa88cb6227d660a7d9823ed4ed4f7f4b84688127
+stock 8 9 14 0415bec8ed674839a76a602faed29a3a5a1b44e42d6b5ccb9e09bf591d2554a4
+stock 9 10 14 d0a692f4cc90f1bac325f508c438ade6124fc0e6e7e2959b42c5f7ffe1fa0df2
+stock 10 10 14 ee8661fed899eea093ebc1b1bc67af49edf643352da5b7ef6f9b5d708693a084
+stock 11 11 14 1651211e3e516e26ec4bd802be0c229e16f4a82931b8f6276e3902ff2d92e06b
+fast 1 6 14 b715ef7bd48113174d9822ef456d3cadbe22b5767bdf62aea750029b7391a578
+fast 2 6 14 d6426500c04690191620009a6a0e4c11a15f23b2930c4ca66fe81f40eca16163
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 11, 108 particles, output 3-hybrid
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 0 with PID 0 on
+node n051 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+--------------------------------------------------------------------------
+
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/pbs/rank_workers.py", line 121, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/pbs/rank_workers.py", line 114, in main
+    measure(mode, t, direct, writer)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/pbs/rank_workers.py", line 77, in measure
+    files = invoke(folder, engine, args, name, end)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/source/rust/pbs/rank_workers.py", line 43, in invoke
+    raise RuntimeError((folder, name, rc))
+RuntimeError: (PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351686.bcm11/fast'), '3-hybrid', 1)
+exit=1

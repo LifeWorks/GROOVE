@@ -1,0 +1,245 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.40s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.23s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.37s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.56s
+U-syn-distinct one 1x1x1 1 0 1
+U-syn-distinct four 2x2x1 1 0 1
+U-syn-distinct middle 1x1x2 2 1 1
+U-syn-distinct held 1x1x1 1 1 3
+U-syn-distinct held_many 2x1x2 1 1 3
+U-syn-distinct go 1x3x1 1 1 1
+U-syn-distinct full 1x1x1 1 1 10
+U-syn-distinct advanced 2x1x2 1 1 10
+U-syn-distinct tail 1x3x1 1 5 10
+U-syn-shared one 1x1x1 1 0 1
+U-syn-shared four 2x2x1 1 0 1
+U-syn-shared middle 1x1x2 2 1 1
+U-syn-shared held 1x1x1 1 1 3
+U-syn-shared held_many 2x1x2 1 1 3
+U-syn-shared go 1x3x1 1 1 1
+U-syn-shared full 1x1x1 1 1 10
+U-syn-shared advanced 2x1x2 1 1 10
+U-syn-shared tail 1x3x1 1 5 10
+U-syn-silent one 1x1x1 1 0 1
+U-syn-silent four 2x2x1 1 0 1
+U-syn-silent middle 1x1x2 2 1 1
+U-syn-silent held 1x1x1 1 1 3
+U-syn-silent held_many 2x1x2 1 1 3
+U-syn-silent go 1x3x1 1 1 1
+U-syn-silent full 1x1x1 1 1 10
+U-syn-silent advanced 2x1x2 1 1 10
+U-syn-silent tail 1x3x1 1 5 10
+P-alt-distinct one 1x1x1 1 0 1
+P-alt-distinct four 2x2x1 1 0 1
+P-alt-distinct middle 1x1x2 2 1 1
+P-alt-distinct held 1x1x1 1 1 3
+P-alt-distinct held_many 2x1x2 1 1 3
+P-alt-distinct go 1x3x1 1 1 1
+P-alt-distinct full 1x1x1 1 1 10
+P-alt-distinct advanced 2x1x2 1 1 10
+P-alt-distinct tail 1x3x1 1 5 10
+P-alt-shared one 1x1x1 1 0 1
+P-alt-shared four 2x2x1 1 0 1
+P-alt-shared middle 1x1x2 2 1 1
+P-alt-shared held 1x1x1 1 1 3
+P-alt-shared held_many 2x1x2 1 1 3
+P-alt-shared go 1x3x1 1 1 1
+P-alt-shared full 1x1x1 1 1 10
+P-alt-shared advanced 2x1x2 1 1 10
+P-alt-shared tail 1x3x1 1 5 10
+P-alt-silent one 1x1x1 1 0 1
+P-alt-silent four 2x2x1 1 0 1
+P-alt-silent middle 1x1x2 2 1 1
+P-alt-silent held 1x1x1 1 1 3
+P-alt-silent held_many 2x1x2 1 1 3
+P-alt-silent go 1x3x1 1 1 1
+P-alt-silent full 1x1x1 1 1 10
+P-alt-silent advanced 2x1x2 1 1 10
+P-alt-silent tail 1x3x1 1 5 10
+Q-alt-distinct one 1x1x1 1 0 1
+Q-alt-distinct four 2x2x1 1 0 1
+Q-alt-distinct middle 1x1x2 2 1 1
+Q-alt-distinct held 1x1x1 1 1 3
+Q-alt-distinct held_many 2x1x2 1 1 3
+Q-alt-distinct go 1x3x1 1 1 1
+Q-alt-distinct full 1x1x1 1 1 10
+Q-alt-distinct advanced 2x1x2 1 1 10
+Q-alt-distinct tail 1x3x1 1 5 10
+Q-alt-shared one 1x1x1 1 0 1
+Q-alt-shared four 2x2x1 1 0 1
+Q-alt-shared middle 1x1x2 2 1 1
+Q-alt-shared held 1x1x1 1 1 3
+Q-alt-shared held_many 2x1x2 1 1 3
+Q-alt-shared go 1x3x1 1 1 1
+Q-alt-shared full 1x1x1 1 1 10
+Q-alt-shared advanced 2x1x2 1 1 10
+Q-alt-shared tail 1x3x1 1 5 10
+Q-alt-silent one 1x1x1 1 0 1
+Q-alt-silent four 2x2x1 1 0 1
+Q-alt-silent middle 1x1x2 2 1 1
+Q-alt-silent held 1x1x1 1 1 3
+Q-alt-silent held_many 2x1x2 1 1 3
+Q-alt-silent go 1x3x1 1 1 1
+Q-alt-silent full 1x1x1 1 1 10
+Q-alt-silent advanced 2x1x2 1 1 10
+Q-alt-silent tail 1x3x1 1 5 10
+UPQ-syn-distinct one 1x1x1 1 0 1
+UPQ-syn-distinct four 2x2x1 1 0 1
+UPQ-syn-distinct middle 1x1x2 2 1 1
+UPQ-syn-distinct held 1x1x1 1 1 3
+UPQ-syn-distinct held_many 2x1x2 1 1 3
+UPQ-syn-distinct go 1x3x1 1 1 1
+UPQ-syn-distinct full 1x1x1 1 1 10
+UPQ-syn-distinct advanced 2x1x2 1 1 10
+UPQ-syn-distinct tail 1x3x1 1 5 10
+UPQ-syn-shared one 1x1x1 1 0 1
+UPQ-syn-shared four 2x2x1 1 0 1
+UPQ-syn-shared middle 1x1x2 2 1 1
+UPQ-syn-shared held 1x1x1 1 1 3
+UPQ-syn-shared held_many 2x1x2 1 1 3
+UPQ-syn-shared go 1x3x1 1 1 1
+UPQ-syn-shared full 1x1x1 1 1 10
+UPQ-syn-shared advanced 2x1x2 1 1 10
+UPQ-syn-shared tail 1x3x1 1 5 10
+UPQ-syn-silent one 1x1x1 1 0 1
+UPQ-syn-silent four 2x2x1 1 0 1
+UPQ-syn-silent middle 1x1x2 2 1 1
+UPQ-syn-silent held 1x1x1 1 1 3
+UPQ-syn-silent held_many 2x1x2 1 1 3
+UPQ-syn-silent go 1x3x1 1 1 1
+UPQ-syn-silent full 1x1x1 1 1 10
+UPQ-syn-silent advanced 2x1x2 1 1 10
+UPQ-syn-silent tail 1x3x1 1 5 10
+PQU-alt-distinct one 1x1x1 1 0 1
+PQU-alt-distinct four 2x2x1 1 0 1
+PQU-alt-distinct middle 1x1x2 2 1 1
+PQU-alt-distinct held 1x1x1 1 1 3
+PQU-alt-distinct held_many 2x1x2 1 1 3
+PQU-alt-distinct go 1x3x1 1 1 1
+PQU-alt-distinct full 1x1x1 1 1 10
+PQU-alt-distinct advanced 2x1x2 1 1 10
+PQU-alt-distinct tail 1x3x1 1 5 10
+PQU-alt-shared one 1x1x1 1 0 1
+PQU-alt-shared four 2x2x1 1 0 1
+PQU-alt-shared middle 1x1x2 2 1 1
+PQU-alt-shared held 1x1x1 1 1 3
+PQU-alt-shared held_many 2x1x2 1 1 3
+PQU-alt-shared go 1x3x1 1 1 1
+PQU-alt-shared full 1x1x1 1 1 10
+PQU-alt-shared advanced 2x1x2 1 1 10
+PQU-alt-shared tail 1x3x1 1 5 10
+PQU-alt-silent one 1x1x1 1 0 1
+PQU-alt-silent four 2x2x1 1 0 1
+PQU-alt-silent middle 1x1x2 2 1 1
+PQU-alt-silent held 1x1x1 1 1 3
+PQU-alt-silent held_many 2x1x2 1 1 3
+PQU-alt-silent go 1x3x1 1 1 1
+PQU-alt-silent full 1x1x1 1 1 10
+PQU-alt-silent advanced 2x1x2 1 1 10
+PQU-alt-silent tail 1x3x1 1 5 10
+QUP-alt-distinct one 1x1x1 1 0 1
+QUP-alt-distinct four 2x2x1 1 0 1
+QUP-alt-distinct middle 1x1x2 2 1 1
+QUP-alt-distinct held 1x1x1 1 1 3
+QUP-alt-distinct held_many 2x1x2 1 1 3
+QUP-alt-distinct go 1x3x1 1 1 1
+QUP-alt-distinct full 1x1x1 1 1 10
+QUP-alt-distinct advanced 2x1x2 1 1 10
+QUP-alt-distinct tail 1x3x1 1 5 10
+QUP-alt-shared one 1x1x1 1 0 1
+QUP-alt-shared four 2x2x1 1 0 1
+QUP-alt-shared middle 1x1x2 2 1 1
+QUP-alt-shared held 1x1x1 1 1 3
+QUP-alt-shared held_many 2x1x2 1 1 3
+QUP-alt-shared go 1x3x1 1 1 1
+QUP-alt-shared full 1x1x1 1 1 10
+QUP-alt-shared advanced 2x1x2 1 1 10
+QUP-alt-shared tail 1x3x1 1 5 10
+QUP-alt-silent one 1x1x1 1 0 1
+QUP-alt-silent four 2x2x1 1 0 1
+QUP-alt-silent middle 1x1x2 2 1 1
+QUP-alt-silent held 1x1x1 1 1 3
+QUP-alt-silent held_many 2x1x2 1 1 3
+QUP-alt-silent go 1x3x1 1 1 1
+QUP-alt-silent full 1x1x1 1 1 10
+QUP-alt-silent advanced 2x1x2 1 1 10
+QUP-alt-silent tail 1x3x1 1 5 10
+PUU-alt-distinct one 1x1x1 1 0 1
+PUU-alt-distinct four 2x2x1 1 0 1
+PUU-alt-distinct middle 1x1x2 2 1 1
+PUU-alt-distinct held 1x1x1 1 1 3
+PUU-alt-distinct held_many 2x1x2 1 1 3
+PUU-alt-distinct go 1x3x1 1 1 1
+PUU-alt-distinct full 1x1x1 1 1 10
+PUU-alt-distinct advanced 2x1x2 1 1 10
+PUU-alt-distinct tail 1x3x1 1 5 10
+PUU-alt-shared one 1x1x1 1 0 1
+PUU-alt-shared four 2x2x1 1 0 1
+PUU-alt-shared middle 1x1x2 2 1 1
+PUU-alt-shared held 1x1x1 1 1 3
+PUU-alt-shared held_many 2x1x2 1 1 3
+PUU-alt-shared go 1x3x1 1 1 1
+PUU-alt-shared full 1x1x1 1 1 10
+PUU-alt-shared advanced 2x1x2 1 1 10
+PUU-alt-shared tail 1x3x1 1 5 10
+PUU-alt-silent one 1x1x1 1 0 1
+PUU-alt-silent four 2x2x1 1 0 1
+PUU-alt-silent middle 1x1x2 2 1 1
+PUU-alt-silent held 1x1x1 1 1 3
+PUU-alt-silent held_many 2x1x2 1 1 3
+PUU-alt-silent go 1x3x1 1 1 1
+PUU-alt-silent full 1x1x1 1 1 10
+PUU-alt-silent advanced 2x1x2 1 1 10
+PUU-alt-silent tail 1x3x1 1 5 10
+PPU-alt-distinct one 1x1x1 1 0 1
+PPU-alt-distinct four 2x2x1 1 0 1
+PPU-alt-distinct middle 1x1x2 2 1 1
+PPU-alt-distinct held 1x1x1 1 1 3
+PPU-alt-distinct held_many 2x1x2 1 1 3
+PPU-alt-distinct go 1x3x1 1 1 1
+PPU-alt-distinct full 1x1x1 1 1 10
+PPU-alt-distinct advanced 2x1x2 1 1 10
+PPU-alt-distinct tail 1x3x1 1 5 10
+PPU-alt-shared one 1x1x1 1 0 1
+PPU-alt-shared four 2x2x1 1 0 1
+PPU-alt-shared middle 1x1x2 2 1 1
+PPU-alt-shared held 1x1x1 1 1 3
+PPU-alt-shared held_many 2x1x2 1 1 3
+PPU-alt-shared go 1x3x1 1 1 1
+PPU-alt-shared full 1x1x1 1 1 10
+PPU-alt-shared advanced 2x1x2 1 1 10
+PPU-alt-shared tail 1x3x1 1 5 10
+PPU-alt-silent one 1x1x1 1 0 1
+PPU-alt-silent four 2x2x1 1 0 1
+PPU-alt-silent middle 1x1x2 2 1 1
+PPU-alt-silent held 1x1x1 1 1 3
+PPU-alt-silent held_many 2x1x2 1 1 3
+PPU-alt-silent go 1x3x1 1 1 1
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust/pbs/domain_plane_initial.py", line 75, in <module>
+    compare((44, order, catalyst, label), out, steps, prepare, inspect)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust/pbs/domain_plane.py", line 128, in compare
+    dest, ranks = run(folder, start, end, part, shape, threads, parent,
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/source/rust/pbs/domain_assemblies.py", line 87, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n050:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '3', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/PPU-alt-silent/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x3x1', '--until', '1', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/PPU-alt-silent/go'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/PPU-alt-silent/middle/restart-1/manifest'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/PPU-alt-silent/middle.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351618.bcm11/PPU-alt-silent/active.inp')]' returned non-zero exit status 1.
+exit=1
