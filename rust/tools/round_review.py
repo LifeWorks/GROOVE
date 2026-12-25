@@ -8,6 +8,8 @@ import sys
 import tempfile
 from zipfile import ZipFile
 
+import round_profiles
+
 rust = Path(__file__).resolve().parents[1]
 reports = rust/"reports"
 baseline = reports/"9ig"
@@ -45,11 +47,12 @@ def plan(config):
     for row in prior:
         add(row["group"], row, row["limit"], row["comparison_exit"], totals.get(row["test"], row["tests"]))
     for stage, job, tests in config["add"]:
+        assert re.fullmatch(r"9[a-z]{2}(/review)?", stage)
         folder = reports/stage
         r, = (r for r in table(folder/"receipts.tsv") if int(r["job"]) == job)
         row, = (r for r in table(folder/"queue.tsv") if int(r["job"]) == job)
         assert r["state"] == "F" and r["test"] == row["test"]
-        row["test"] = stage+"_"+row["test"]
+        row["test"] = stage.replace("/", "_")+"_"+row["test"]
         row["variables"] = re.sub(r"(?<==)[a-f0-9]{40}(?=,|$)", "@candidate", row["variables"])
         add(stage, row, r["limit"], r["exit"], totals.get(row["test"], tests))
     assert set(totals) <= seen
@@ -66,6 +69,7 @@ def original():
 
 def references(folder, config):
     expected, seen = original(), set()
+    exclusions = round_profiles.exclusions(config)
     names = {r["test"] for r in table(folder/"plan.tsv")}
     for row in table(folder/"references.tsv"):
         key = (row["test"], row["file"])
@@ -75,7 +79,10 @@ def references(folder, config):
         if row["source"].endswith(".gz"):
             data = gzip.decompress(data)
         assert key not in expected or expected[key][1] == ""
-        expected[key] = review.digest(data), ""
+        skip = exclusions.get(key, "")
+        assert key not in exclusions or key not in expected
+        expected[key] = review.normalize(data, skip), skip
+    assert set(exclusions) <= seen
     assert len(expected) == config["tables"]
     return expected
 
@@ -154,6 +161,7 @@ def main():
         changes(campaign, False)
         evidence.interrupted(args.capture, folder, folder)
         evidence.reactive(args.capture, folder, folder)
+        round_profiles.verify(folder, review, args.capture)
         if not args.partial:
             archive(folder, False)
             review.replay(campaign)
@@ -171,6 +179,7 @@ def main():
                 replay.attempts(work, Path(retry))
             with tempfile.TemporaryDirectory() as profile:
                 replay.profiles(folder, Path(profile))
+            round_profiles.verify(folder, review)
             # An actual mismatch still fails the command. Check the
             # interrupted and timing evidence even on that revision.
             print("Verified the archived comparisons, interruptions and timing profiles", flush=True)
