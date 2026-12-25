@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+346959	cross	craven	rust/pbs/domain_assemblies.pbs	REVISION=097ec2e85ae7e3193e0ef98e564248023fcbb8ed,DRIVER=c1290dffecee29840b547926f9ca82a652f2c043,REGION_PASSAGES=1
+346969	edited	craven	rust/pbs/domain_assemblies.pbs	REVISION=097ec2e85ae7e3193e0ef98e564248023fcbb8ed,DRIVER=f99b7c39723a70415650fc8cca80cd2085b134d4,REGION_PASSAGES=1

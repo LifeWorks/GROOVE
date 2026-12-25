@@ -7108,3 +7108,24 @@ a saved TX1 writer choose a directory in `rust/reports/9li/review`,
 use its matching `.txt` and `.bin` files and recover the order of
 edits from [the driver](pbs/compartment_partners.py). BR1 on the
 cutoff line and TX1 on the geometry line have different roles.
+
+## Spatial compartment transfers
+
+Follow [queue selection](#queue-selection) separately before each
+submission. Use the original six-template input and the driver that
+checks empty contact history on an immediate save. Keep pending contact
+controls under [9iq](reports/9iq/README.md).
+
+```bash
+solver=097ec2e85ae7e3193e0ef98e564248023fcbb8ed
+driver=f99b7c39723a70415650fc8cca80cd2085b134d4
+qsub -q "$Q" -v REVISION=$solver,REGION_TRANSFERS=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PASSAGES=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9lk/check.py | diff -u rust/reports/9lk/summary.tsv -
+```
+
+The first job runs [three checks](reports/9lj/README.md). Compare
+`domain_passages.tsv` and `transfers.tsv` in the second job's run
+directory against [9lk](reports/9lk/README.md). Keep #339 with the
+failed run. The sparse run changes the sampling interval, so compare
+its selected poses and complete transfer history to the dense run.

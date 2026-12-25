@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+346929	regional	F	zeke	0	00:12:00	00:00:24	4	Fri Dec 25 01:49:24 2026	Fri Dec 25 01:49:53 2026
+346934	space	F	zeke	0	00:15:00	00:00:29	16	Fri Dec 25 01:50:07 2026	Fri Dec 25 01:50:41 2026
+346935	rigid	F	zeke	0	00:12:00	00:00:25	4	Fri Dec 25 01:51:50 2026	Fri Dec 25 01:52:21 2026
+346937	serial	F	maggard	0	00:25:00	00:01:56	4	Fri Dec 25 01:51:57 2026	Fri Dec 25 01:53:58 2026
+346939	functional	F	craven	0	00:25:00	00:03:20	4	Fri Dec 25 01:52:03 2026	Fri Dec 25 01:55:28 2026

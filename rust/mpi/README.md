@@ -389,6 +389,27 @@ probability even if a later file enables it again. Changing only the
 release rate leaves each existing bond in place until its next visit.
 One dense contact region can still concentrate work on one process.
 
+#### Spherical compartments in a reflecting box
+
+Give every template its inside or outside flag. A reversible passage
+pairs one outside type with one inside type. Each participating type
+has one partner. Several pairs can coexist with residents and with
+same-side binding. Run with `--distributed` and the same `-c` coordinate
+input as the [serial examples](../reports/9li/README.md). For
+`-r restart-STEP/manifest`, repeat the full sequence of rate files in
+order. A transfer preserves the particle ID. It changes the type and
+moves the center to the other side of the compartment before migration.
+
+The last two fields of the per-rank events table are specific to
+compartments. Each `passages` item gives the outside and inside type
+indices, site count and two activation flags for entry and exit. Each
+`transfers` item gives a particle ID, old type and new type. Colons
+separate the fields and commas separate items. A dash means no
+transfers. Only the region leader publishes the final decision, even
+when the next pose belongs to another process. Keep every events file
+alongside the pose samples when using `nerdss-data domains` or
+`nerdss-data changes` with a sparse trajectory.
+
 #### Adding soluble rigid templates
 
 Resume the same original model with all previously applied files,
@@ -396,9 +417,11 @@ followed by the new files in order. For example, pass
 `-r parent/restart-1/manifest -a hold.inp -a D.inp -a E.inp -a fast.inp`.
 Each addition declares fresh types with two to 64 sites and at least
 one member each. The corresponding .mol files belong beside that
-addition. Added binding rules must include a new type. State changes
-must target an added type. Use soluble assemblies in a reflecting box
-or sphere. Keep compartments separate. A fixed parent without transition
+addition. Added binding rules must include a new type. A new one-way
+state change can also refer to a [previously declared site](../reports/9la/README.md).
+The combined rules must remain unambiguous. Template batches support
+soluble assemblies in a reflecting box or sphere without a compartment.
+A fixed parent without transition
 tables can acquire sources and losses through an addition. After this
 change save NRAM4 and keep the full input sequence on restart. The
 [distributed controls](../reports/9kg/protocol.md) cover both a bound

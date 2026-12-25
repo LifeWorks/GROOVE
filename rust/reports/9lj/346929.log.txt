@@ -1,0 +1,33 @@
+Testing 097ec2e85ae7e3193e0ef98e564248023fcbb8ed
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346929.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.83s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346929.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.45s
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346929.bcm11/cargo/debug/build/nerdss-rs/ef2440f7a8848f6a/out/space-ef2440f7a8848f6a)
+
+running 1 test
+test assembly_domains::rigid_compartment_channels_resume_on_different_owners ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.05s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346929.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running tests/data.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346929.bcm11/cargo/debug/build/nerdss-rs/ed7e8c3c44959597/out/data-ed7e8c3c44959597)
+
+running 1 test
+test merge_rigid_compartment_passages_across_sparse_frames_and_migration ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.02s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346929.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.03s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346929.bcm11/cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 1 test
+test distributed::space::assemblies::tests::rigid_compartment_piece_rejects_a_label_on_the_other_side ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.00s
+
+exit=0

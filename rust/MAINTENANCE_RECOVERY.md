@@ -435,6 +435,13 @@ python3 -B rust/tools/round_review.py 9lf --ledger --partial
 恢复时核对 `python3 -B rust/reports/9li/check.py | diff -u rust/reports/9li/summary.tsv -`。
 本组进入下一轮。当前 9lf 仍固定为 ac9582b3，切勿混用。
 
+[9lj 和 9lk](STATUS.md#9lj-和-9lk-分区隔室) 使用
+`097ec2e85ae7e3193e0ef98e564248023fcbb8ed`。346929、346934、
+346935、346937、346939、346969 已通过。346959 对应 #339，
+保留失败结果。[复跑命令](TESTING.md#spatial-compartment-transfers)
+包含修正驱动和离线核对命令。346964 已审查 9lf 首批 63 个终态，
+接续时以最新台账为准，继续补齐 408 项。另行预登记 P11 隔室比较。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

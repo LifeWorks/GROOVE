@@ -292,6 +292,14 @@ histories, 12 compartment checks and the 822 serial and 712 functional
 tests of `7acc5acb`. Continue the remaining exterior motion and state
 comparisons under #87 and #167.
 
+[9lj](reports/9lj/README.md) and [9lk](reports/9lk/README.md)
+add regional compartment transfers at `097ec2e8`. Retain their three
+focused tests, 51 spatial tests, 14 rigid-region tests, 825 serial
+and 714 functional tests along with 33 MPI and hybrid segments.
+Use driver `f99b7c39` for #339. Include both tables and the sparse
+postprocessing checks. Extend P11 with a separate prespecified
+comparison against serial Rust. The 9lf solver stays pinned.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

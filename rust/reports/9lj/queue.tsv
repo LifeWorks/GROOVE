@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+346929	regional	zeke	rust/pbs/rigid_regions.pbs	REVISION=097ec2e85ae7e3193e0ef98e564248023fcbb8ed,REGION_TRANSFERS=1
+346934	space	zeke	rust/pbs/space.pbs	REVISION=097ec2e85ae7e3193e0ef98e564248023fcbb8ed
+346935	rigid	zeke	rust/pbs/rigid_regions.pbs	REVISION=097ec2e85ae7e3193e0ef98e564248023fcbb8ed
+346937	serial	maggard	rust/pbs/serial_ci.pbs	REVISION=097ec2e85ae7e3193e0ef98e564248023fcbb8ed
+346939	functional	craven	rust/pbs/functional.pbs	REVISION=097ec2e85ae7e3193e0ef98e564248023fcbb8ed
