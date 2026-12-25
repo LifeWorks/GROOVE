@@ -57,13 +57,15 @@ def read(app,root,src,case,t,writer,original,baseline):
 
 
 def main():
-    with Path("rust/reports/9ri/exchange.tsv").open() as f:
+    stage = sys.argv[3] if len(sys.argv)>3 else "9rg"
+    cuts, excluded = {"9rg":("9ri",6),"9rq":("9rs",17)}[stage]
+    with Path(f"rust/reports/{cuts}/exchange.tsv").open() as f:
         refused = {(r["case"],int(r["step"])) for r in csv.DictReader(f,delimiter="\t")
                    if r["reason"]=="nerdss-rs: overlapping free pair"}
-    assert len(refused)==6
+    assert len(refused)==excluded and all(t<10 for _,t in refused)
     with TemporaryDirectory(dir="/tmp") as tmp,(RUN/"return.tsv").open("x") as out:
         root = Path(tmp)
-        data = load(root)
+        data = load(root,stage)
         table = csv.writer(out,delimiter="\t",lineterminator="\n")
         table.writerow(FIELDS)
         for name in ("cpp","sphere-cpp"):
@@ -100,7 +102,7 @@ def main():
                             print(row)
             out.flush()
             print(case,count,"returns",skipped,"refused",errors,"differences")
-        assert count==1722 and skipped==6 and not refused
+        assert count==1728-excluded and skipped==excluded and not refused
         assert not errors,errors
 
 
