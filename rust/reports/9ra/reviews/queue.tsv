@@ -17,3 +17,4 @@ job	test	queue	script	variables
 356895	fourteenth	zeke	rust/pbs/regression_round.pbs	REVISION=c1f6a3dc6e96b2d500d5e97d4878f51bdeee0900,STAGE=9ra,MODE=partial
 357137	fifteenth	capybara	rust/pbs/regression_round.pbs	REVISION=071022884bb5fe896f13673aa90a305a449c509a,STAGE=9ra,MODE=partial
 357304	sixteenth	capybara	rust/pbs/regression_round.pbs	REVISION=4197c7661623becdcb4bbd60ef6d64674b5e67dd,STAGE=9ra,MODE=partial
+357469	seventeenth	zeke	rust/pbs/regression_round.pbs	REVISION=7562b2e883f3435bb753d9fabc6a33b89488afb4,STAGE=9ra,MODE=partial
