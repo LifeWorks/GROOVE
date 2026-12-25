@@ -51,3 +51,24 @@ fn canceled_contact_keeps_the_original_survival_on_either_endpoint() {
         }
     }
 }
+
+#[test]
+fn hierarchical_halos_visit_both_sides_of_a_partial_face() {
+    let mut grid = Grid::new([16.; 3], [2; 3]).unwrap();
+    grid.cuts[1] = vec![vec![-3.], vec![3.]];
+    grid.cuts[2] = vec![vec![-5.], vec![1.], vec![-1.], vec![5.]];
+    assert_eq!(grid.owner([0., 0., 1.]), 5);
+    assert_eq!(grid.owner([-0.25, 0., 0.]), 6);
+    let mut visits = vec![];
+    grid.visit([-0.25, 0., 0.], 0.25, |rank| visits.push(rank));
+    visits.sort_unstable();
+    assert_eq!(visits, [1, 6]);
+    visits.clear();
+    grid.visit([0.; 3], 3., |rank| visits.push(rank));
+    visits.sort_unstable();
+    assert_eq!(visits, [1, 2, 3, 4, 5, 6]);
+    visits.clear();
+    grid.visit([0.; 3], 8., |rank| visits.push(rank));
+    visits.sort_unstable();
+    assert_eq!(visits, (0..8).collect::<Vec<_>>());
+}

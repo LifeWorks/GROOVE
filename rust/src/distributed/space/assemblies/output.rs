@@ -46,7 +46,7 @@ impl Assemblies<'_> {
         team: &mut dyn Exchange,
         end: u64,
         dir: &Path,
-        rebalance: Option<u64>,
+        rebalance: Option<crate::distributed::space::Rebalance>,
         profile_exchange: bool,
         rank_output: bool,
     ) -> Result<()> {
@@ -155,9 +155,9 @@ impl Assemblies<'_> {
             e = result?;
             let before = self.centers().count();
             let mut partition = 0;
-            if rebalance.is_some_and(|n| self.step.is_multiple_of(n)) {
+            if let Some(mode) = rebalance.filter(|m| self.step.is_multiple_of(m.every)) {
                 let start = Instant::now();
-                self.rebalance(trace.team)?;
+                self.repartition(trace.team, mode.hierarchical)?;
                 partition = start.elapsed().as_nanos();
             }
             writeln!(

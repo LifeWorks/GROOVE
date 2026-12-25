@@ -16,12 +16,19 @@ pub use dynamics::{Dynamics, Events};
 pub use regions::{Envelope, Region};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[derive(Clone, Copy)]
+pub(crate) struct Rebalance {
+    pub every: u64,
+    pub hierarchical: bool,
+}
+
 /// Cartesian cells numbered with x changing fastest. Interior faces
 /// belong to the cell on their positive side.
 #[derive(Clone, Debug)]
 pub struct Grid {
     size: Vec3,
-    cuts: [Vec<f64>; 3],
+    shape: [usize; 3],
+    cuts: [Vec<Vec<f64>>; 3],
     ranks: usize,
 }
 impl Grid {
@@ -34,29 +41,69 @@ impl Grid {
             .try_fold(1usize, usize::checked_mul)
             .ok_or("invalid domain count")?;
         let cuts = std::array::from_fn(|d| {
-            (1..shape[d])
+            vec![(1..shape[d])
                 .map(|i| size[d] * (i as f64 / shape[d] as f64 - 0.5))
-                .collect()
+                .collect()]
         });
-        Ok(Self { size, cuts, ranks })
+        Ok(Self {
+            size,
+            shape,
+            cuts,
+            ranks,
+        })
     }
-    fn cell(&self, p: Vec3) -> [usize; 3] {
-        std::array::from_fn(|d| self.cuts[d].partition_point(|&v| v <= p[d]))
+    // For hierarchical grids, boundaries depend on all preceding
+    // coordinates. The common one-entry case is the Cartesian grid.
+    fn boundaries(&self, axis: usize, parent: usize) -> &[f64] {
+        let sets = &self.cuts[axis];
+        &sets[if sets.len() == 1 { 0 } else { parent }]
     }
-    fn rank(&self, [x, y, z]: [usize; 3]) -> usize {
-        x + (1 + self.cuts[0].len()) * (y + (1 + self.cuts[1].len()) * z)
+
+    fn component(&self, axis: usize, parent: usize, position: f64) -> usize {
+        self.boundaries(axis, parent)
+            .partition_point(|&cut| cut <= position)
     }
+
+    fn prefix(&self, p: Vec3, axes: usize) -> usize {
+        let mut parent = 0;
+        let mut stride = 1;
+        for (axis, &position) in p.iter().take(axes).enumerate() {
+            parent += stride * self.component(axis, parent, position);
+            stride *= self.shape[axis];
+        }
+        parent
+    }
+
     pub fn owner(&self, p: Vec3) -> usize {
-        self.rank(self.cell(p))
+        self.prefix(p, 3)
     }
+
     fn visit(&self, p: Vec3, r: f64, mut send: impl FnMut(usize)) {
-        // Include exact ties even if a subtraction rounded onto the face.
-        let lo = self.cell(p.map(|v| (v - r).next_down()));
-        let hi = self.cell(p.map(|v| (v + r).next_up()));
-        for z in lo[2]..=hi[2] {
-            for y in lo[1]..=hi[1] {
-                for x in lo[0]..=hi[0] {
-                    send(self.rank([x, y, z]));
+        // Each intersected x slab may have its own y cuts, and each
+        // column its own z cuts. Include exact ties on either side.
+        let range = |axis: usize, parent| {
+            let lo = self.component(axis, parent, (p[axis] - r).next_down());
+            let hi = self.component(axis, parent, (p[axis] + r).next_up());
+            lo..=hi
+        };
+        let [nx, ny, _] = self.shape;
+        if self.cuts[1].len() == 1 && self.cuts[2].len() == 1 {
+            let xs = range(0, 0);
+            let ys = range(1, 0);
+            for z in range(2, 0) {
+                for y in ys.clone() {
+                    for x in xs.clone() {
+                        send(x + nx * (y + ny * z));
+                    }
+                }
+            }
+        } else {
+            for x in range(0, 0) {
+                for y in range(1, x) {
+                    let xy = x + nx * y;
+                    for z in range(2, xy) {
+                        send(xy + nx * ny * z);
+                    }
                 }
             }
         }

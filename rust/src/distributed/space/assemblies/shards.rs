@@ -19,11 +19,25 @@ impl<'a> Assemblies<'a> {
     /// Use the same marginal histograms as point domains. Each member
     /// contributes one unit at its complex's anchor.
     pub fn rebalance(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        self.repartition(team, false)
+    }
+
+    /// Repartition weighted anchors with conditional y and z histograms.
+    pub fn rebalance_hierarchical(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        self.repartition(team, true)
+    }
+
+    pub(super) fn repartition(
+        &mut self,
+        team: &mut dyn Exchange,
+        hierarchical: bool,
+    ) -> Result<()> {
         let grid = self.grid.balanced(
             team,
             self.local
                 .iter()
                 .map(|part| (part.anchor(), part.particles.len())),
+            hierarchical,
         )?;
         let old = std::mem::replace(&mut self.grid, grid);
         match self.redistribute(team, self.local.clone(), self.step) {

@@ -1,14 +1,56 @@
-//! Repartition using marginal histograms of owned anchors. Only fixed-size
-//! bin counts travel globally. Moving a body costs its number of members.
+//! Repartition using member-weighted anchors. The marginal mode exchanges
+//! fixed histograms. Hierarchical mode routes bin totals to the owner
+//! of each split and publishes only the resulting cut coordinates.
 use super::*;
 use std::time::Instant;
 const BINS: usize = 512;
+fn bin(x: f64, span: f64) -> usize {
+    (((x / span + 0.5) * BINS as f64) as usize).min(BINS - 1)
+}
+
+fn quantiles(bins: &[u64; BINS], parts: usize, span: f64) -> Vec<f64> {
+    let total: u64 = bins.iter().sum();
+    let mut sum = 0;
+    let mut index = 0;
+    let mut cuts = Vec::with_capacity(parts - 1);
+    for k in 1..parts {
+        let fraction = k as f64 / parts as f64;
+        if total == 0 {
+            cuts.push((fraction - 0.5) * span);
+            continue;
+        }
+        let goal = total as f64 * fraction;
+        while ((sum + bins[index]) as f64) < goal {
+            sum += bins[index];
+            index += 1;
+        }
+        let offset = (goal - sum as f64) / bins[index] as f64;
+        cuts.push(((index as f64 + offset) / BINS as f64 - 0.5) * span);
+    }
+    cuts
+}
+
 impl Dynamics<'_> {
     pub fn rebalance(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        self.repartition(team, false)
+    }
+
+    /// Choose y cuts per x slab and z cuts per xy column.
+    pub fn rebalance_hierarchical(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        self.repartition(team, true)
+    }
+
+    pub(super) fn repartition(
+        &mut self,
+        team: &mut dyn Exchange,
+        hierarchical: bool,
+    ) -> Result<()> {
         let d = &mut self.domain;
-        d.grid = d
-            .grid
-            .balanced(team, d.owned().map(|g| (g.anchor(), g.members.len())))?;
+        d.grid = d.grid.balanced(
+            team,
+            d.owned.values().map(|g| (g.anchor(), g.members.len())),
+            hierarchical,
+        )?;
         d.refresh(team)
     }
 }
@@ -17,15 +59,20 @@ impl Grid {
     pub(in crate::distributed::space) fn balanced(
         &self,
         team: &mut dyn Exchange,
-        anchors: impl Iterator<Item = (Vec3, usize)>,
+        anchors: impl Iterator<Item = (Vec3, usize)> + Clone,
+        hierarchical: bool,
     ) -> Result<Self> {
+        if team.size() != self.ranks {
+            return Err("repartition team differs from spatial grid".into());
+        }
+        if hierarchical && self.shape.iter().filter(|&&n| n > 1).count() > 1 {
+            return self.hierarchical(team, anchors);
+        }
         let mut grid = self.clone();
         let mut counts = [[0u64; BINS]; 3];
         for (point, weight) in anchors {
             for (axis, bins) in counts.iter_mut().enumerate() {
-                let x = point[axis] / grid.size[axis] + 0.5;
-                let i = ((x * BINS as f64) as usize).min(BINS - 1);
-                bins[i] += weight as u64;
+                bins[bin(point[axis], grid.size[axis])] += weight as u64;
             }
         }
         let mut data = vec![];
@@ -40,25 +87,83 @@ impl Grid {
             }
         }
         for (axis, bins) in counts.iter().enumerate() {
-            let total: u64 = bins.iter().sum();
-            if total == 0 {
+            if bins.iter().any(|&v| v != 0) {
+                grid.cuts[axis] = vec![quantiles(bins, grid.shape[axis], grid.size[axis])];
+            }
+        }
+        Ok(grid)
+    }
+
+    // At each level the rank with the prefix's index reduces a sparse
+    // histogram. All ranks receive only the cut coordinates, in prefix
+    // order. Across the three levels there are exactly ranks - 1 cuts.
+    fn hierarchical(
+        &self,
+        team: &mut dyn Exchange,
+        anchors: impl Iterator<Item = (Vec3, usize)> + Clone,
+    ) -> Result<Self> {
+        let mut grid = self.clone();
+        for (axis, parts) in self.shape.into_iter().enumerate() {
+            if parts == 1 {
                 continue;
             }
-            let cuts = &mut grid.cuts[axis];
-            let n = cuts.len() + 1;
-            let mut sum = 0;
-            let mut bin = 0;
-            let mut candidate = Vec::new();
-            for k in 1..n {
-                let goal = (total as f64) * (k as f64 / n as f64);
-                while ((sum + bins[bin]) as f64) < goal {
-                    sum += bins[bin];
-                    bin += 1;
-                }
-                let offset = (goal - sum as f64) / bins[bin] as f64;
-                candidate.push(((bin as f64 + offset) / BINS as f64 - 0.5) * grid.size[axis]);
+            let prefixes = self.shape[..axis].iter().product::<usize>();
+            let span = self.size[axis];
+            let mut local = BTreeMap::new();
+            for (point, weight) in anchors.clone() {
+                let parent = grid.prefix(point, axis);
+                let bucket = bin(point[axis], span);
+                *local.entry((parent, bucket)).or_insert(0u64) += weight as u64;
             }
-            *cuts = candidate;
+            let mut mail = BTreeMap::new();
+            for ((parent, bucket), count) in local {
+                let msg = mail.entry(parent).or_default();
+                put(msg, bucket as u64);
+                put(msg, count);
+            }
+            let mut bins = [0u64; BINS];
+            for (_, msg) in regions::exchange(team, mail)? {
+                if team.rank() >= prefixes {
+                    return Err("misdirected partition histogram".into());
+                }
+                let mut data = &msg[..];
+                while !data.is_empty() {
+                    let bucket = take(&mut data)? as usize;
+                    let count = take(&mut data)?;
+                    *bins.get_mut(bucket).ok_or("bad partition bin")? += count;
+                }
+            }
+            let mut out = vec![];
+            if team.rank() < prefixes {
+                for cut in quantiles(&bins, parts, span) {
+                    put(&mut out, cut.to_bits());
+                }
+            }
+            let mut sets = Vec::with_capacity(prefixes);
+            for (rank, packet) in team.gather(&out)?.into_iter().enumerate() {
+                let mut data = &packet[..];
+                if rank < prefixes {
+                    let mut cuts = Vec::with_capacity(parts - 1);
+                    for _ in 1..parts {
+                        let x = f64::from_bits(take(&mut data)?);
+                        if !x.is_finite()
+                            || x.abs() > span * 0.5
+                            || cuts.last().is_some_and(|&last| last >= x)
+                        {
+                            return Err("invalid hierarchical cut".into());
+                        }
+                        cuts.push(x);
+                    }
+                    sets.push(cuts);
+                }
+                if !data.is_empty() {
+                    return Err("unexpected partition cut".into());
+                }
+            }
+            if sets.len() != prefixes {
+                return Err("missing partition cuts".into());
+            }
+            grid.cuts[axis] = sets;
         }
         Ok(grid)
     }

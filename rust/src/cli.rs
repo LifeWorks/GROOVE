@@ -105,7 +105,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --rebalance N  Repartition distributed components every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -151,14 +151,17 @@ pub fn run_with_workers(
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
             "--profile-exchange" if !profile_exchange && world.is_some() => profile_exchange = true,
-            "--rebalance" if rebalance.is_none() && world.is_some() => {
-                rebalance = Some(
-                    value()?
+            "--rebalance" | "--rebalance-hierarchical"
+                if rebalance.is_none() && world.is_some() =>
+            {
+                rebalance = Some(crate::distributed::space::Rebalance {
+                    every: value()?
                         .parse::<u64>()
                         .ok()
                         .filter(|n| *n > 0)
                         .ok_or("invalid repartition interval")?,
-                );
+                    hierarchical: flag == "--rebalance-hierarchical",
+                });
             }
             "--distributed" if distributed.is_none() && world.is_some() => {
                 let shape = value()?

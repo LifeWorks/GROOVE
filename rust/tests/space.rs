@@ -2381,3 +2381,70 @@ fn axial_point_batches_inherit_track_mode_at_all_restart_prefixes() {
         assert_eq!(n, if separate { 14 } else { 0 });
     }
 }
+
+#[test]
+fn hierarchical_diagonal_load_and_motion_match_one_owner() {
+    use nerdss_rs::{distributed::space::Dynamics, Model};
+    let dir = spatial_state_pair();
+    dir.replace("short.inp", "[20,20,20]", "[128,128,128]");
+    dir.replace("short.inp", "A:1(x~L),1(x~H)", "A:16(x~L),16(x~H)");
+    let path = dir.0.join("start.txt");
+    let coords: String = (1..=32)
+        .map(|n| {
+            let x = (n as f64 - 16.5) * 3.5;
+            format!("ATOM  {n:5} COM    A {n:5}    {x:8.3}{x:8.3}{x:8.3}\n")
+        })
+        .collect();
+    std::fs::write(&path, coords).unwrap();
+    let path = &path;
+    let model = &Model::load(dir.input()).unwrap();
+    let run = |shape: [usize; 3]| {
+        let ranks = shape.iter().product();
+        let mut parts = std::thread::scope(|scope| {
+            let jobs: Vec<_> = make_teams(ranks)
+                .into_iter()
+                .map(|mut team| {
+                    scope.spawn(move || {
+                        let mut engine =
+                            Dynamics::start(model, 17, Some(path), shape, &mut team).unwrap();
+                        engine.rebalance(&mut team).unwrap();
+                        let before = engine.domain().owned().count();
+                        engine.rebalance_hierarchical(&mut team).unwrap();
+                        let after = engine.domain().owned().count();
+                        for step in 1..=4 {
+                            engine.advance(&mut team).unwrap();
+                            if step == 2 {
+                                engine.rebalance_hierarchical(&mut team).unwrap();
+                            }
+                            if step == 3 {
+                                engine.rebalance(&mut team).unwrap();
+                            }
+                        }
+                        (
+                            before,
+                            after,
+                            engine.domain().owned().cloned().collect::<Vec<_>>(),
+                        )
+                    })
+                })
+                .collect();
+            jobs.into_iter()
+                .map(|job| job.join().unwrap())
+                .collect::<Vec<_>>()
+        });
+        if ranks == 8 {
+            assert_eq!(
+                parts.iter().map(|p| p.0).collect::<Vec<_>>(),
+                [16, 0, 0, 0, 0, 0, 0, 16]
+            );
+            assert!(parts.iter().all(|p| p.1 == 4));
+        }
+        let mut all: Vec<_> = parts.drain(..).flat_map(|p| p.2).collect();
+        all.sort_by_key(|g| g.id());
+        all
+    };
+    let oracle = run([1; 3]);
+    for shape in [[2; 3], [1, 2, 2], [2, 1, 2], [2, 2, 1], [2, 1, 1]] {
+        assert_eq!(run(shape), oracle, "{shape:?}");
+    }
+}

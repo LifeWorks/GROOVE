@@ -732,7 +732,7 @@ impl Dynamics<'_> {
         team: &mut dyn Exchange,
         end: u64,
         dir: &Path,
-        rebalance: Option<u64>,
+        rebalance: Option<crate::distributed::space::Rebalance>,
         profile_exchange: bool,
         rank_output: bool,
     ) -> Result<()> {
@@ -863,9 +863,9 @@ impl Dynamics<'_> {
             let load = |d: &Domain| d.owned().map(|g| g.members.len()).sum::<usize>();
             let before = load(&self.domain);
             let mut partition = 0;
-            if rebalance.is_some_and(|period| self.step.is_multiple_of(period)) {
+            if let Some(mode) = rebalance.filter(|m| self.step.is_multiple_of(m.every)) {
                 let start = std::time::Instant::now();
-                self.rebalance(meter.team)?;
+                self.repartition(meter.team, mode.hierarchical)?;
                 partition = start.elapsed().as_nanos();
             }
             writeln!(
