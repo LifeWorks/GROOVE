@@ -11,6 +11,9 @@ from shared_release import prepare
 from site_switch import cpp, root, rust
 
 edits = ("slow", "D", "E", "release")
+late_switch = os.getenv("LATE_SWITCH") == "1"
+forward = "A(a2~U) -> A(a2~P)"
+reverse = "A(a2~P) -> A(a2~U)"
 
 
 def setup(d, shape, order, gate, mode, copies, compact):
@@ -27,7 +30,8 @@ def setup(d, shape, order, gate, mode, copies, compact):
     assert len(pairs) == 2
     (d / "slow").write_text("start reactions\nA(a1~U) -> A(a1~P)\nrate = 1e-8\nend reactions\n")
     (d / "release").write_text("start reactions\n" + "".join(
-        f"{row}\nkcat = 1e10\n" for row in reversed(pairs)) + "end reactions\n")
+        f"{row}\nkcat = 1e10\n" for row in reversed(pairs)) +
+        (f"{reverse}\nrate = 1e10\n" if late_switch else "") + "end reactions\n")
     template = (d / "B.mol").read_text()
     geometry = """    observeLabel = bound
     norm1 = [0, 4.17774579, -6.75973469]
@@ -49,7 +53,25 @@ def setup(d, shape, order, gate, mode, copies, compact):
             rules += f"    onRate3Dka = {on}\n    offRatekb = 0\n    kcat = 1e9\n    coupledRxnLabel = activate\n"
             if not compact or state == "U":
                 rules += geometry
+        if late_switch:
+            action, rate, label = (forward, "1e10", "gate") if kind == "D" else (reverse, "0", "reset")
+            rules += f"    {action}\n    rate = {rate}\n    observeLabel = {label}\n"
         (d / kind).write_text(rules+"end reactions\n")
+
+
+def gate_state(initial, events, prefix=4, later=False):
+    """Predict a free second site and each counter from first-site events alone."""
+    if not late_switch or prefix < 2:
+        return initial, []
+    state, up, down = initial, 0, 1
+    for step, (old, new) in enumerate(zip(events, events[1:]), 2):
+        if old in "BCDE" and new == "P":
+            continue
+        if state == "U":
+            state, up = "P", up + 1
+        elif prefix == 4 and (not later or step > 4):
+            state, down = "U", down + 1
+    return state, [up, down][:prefix-1]
 
 
 def read(path):
@@ -60,16 +82,18 @@ def read(path):
 def check(folder, gate, copies):
     _, *samples = read(folder / "copy_numbers_time.dat")
     names, *obs = read(folder / "observables_time.dat")
-    assert names == ["Time (s)", "bound", "changed"] and len(samples) == len(obs) == 10
+    labels = ["gate", "reset"] if late_switch else []
+    assert names == ["Time (s)", "bound", "changed", *labels] and len(samples) == len(obs) == 10
     trace = ""
     for row, measures in zip(samples, obs):
         u, p, gu, gp, b1, b2, c1, c2, d1, d2, e1, e2, ac, ab, ad, ae = map(int, row[1:])
         n = ac+ab+ad+ae
         assert u+p+n == b1 == b2+ab == c1+ac == c2 == gu+gp == 1
         assert d1 == d2+ad == e1 == e2+ae == copies
-        assert gu == int(gate == "U") and (ae if gu else ad) == 0
-        assert list(map(int, measures[1:])) == [n, p] and measures[0] == row[0]
         trace += next((k for k, v in zip("CBDEP", (ac, ab, ad, ae, p)) if v), ".")
+        state, counters = gate_state(gate, trace)
+        assert gu == int(state == "U") and (ae if gu else ad) == 0, (trace, state, row)
+        assert list(map(int, measures[1:])) == [n, p, *counters] and measures[0] == row[0], (trace, measures)
     if "P" in trace:
         assert trace[trace.index("P"):] == "P" * trace.count("P")
     return trace
@@ -191,6 +215,9 @@ if __name__ == "__main__":
         active = os.getenv("ACTIVE_CATALYSTS") == "1"
         modes = ("active",) if active else ("held", "free", "wide")
         seeds = ("123", "17", "7", "83") if active else ("123", "17")
+        if late_switch:
+            assert not active
+            modes, seeds = ("held", "active"), ("123", "17", "7", "83")
         for key in product(("box", "sphere"), modes, range(3), "UP", seeds):
             print(*key, flush=True)
             row = run(*key, compact)

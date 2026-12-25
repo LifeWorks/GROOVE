@@ -129,6 +129,7 @@ case "${SUITE:-sites}" in
                 inputs+=(rust/pbs/conditional_release.py rust/reports/9ja/protocol.md)
             elif [[ $SUITE == added_catalysts ]]; then
                 inputs+=(rust/pbs/added_catalysts.py rust/reports/9kx/protocol.md)
+                if [[ ${LATE_SWITCH:-0} == 1 ]]; then inputs+=(rust/reports/9la/protocol.md); fi
             fi
         elif [[ $SUITE == rigid_sequence ]]; then
             driver=rigid_sequence
