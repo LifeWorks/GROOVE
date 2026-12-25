@@ -54,6 +54,9 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
             if [[ ${SEPARATE_RATES:-0} == 1 ]]; then
                 [[ ${MIXED_RATE_REPLAY:-0} == 0 ]]
                 git archive "$driver" rust/reports/9jr/protocol.md |tar -xf - -C "$run/source"
+                if [[ ${SEPARATE_REPLAY:-0} == 1 ]]; then
+                    git archive "$driver" rust/reports/9jp/{check.py,combined.tsv,combined_components.tsv,summary.tsv} rust/reports/9jr |tar -xf - -C "$run/source"
+                fi
             elif [[ ${MIXED_RATE_REPLAY:-0} == 1 ]]; then
                 git archive "$driver" rust/reports/9jp rust/reports/9ix/{combined,combined_components}.tsv |tar -xf - -C "$run/source"
             fi
@@ -122,7 +125,12 @@ for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
-if [[ ${MIXED_RATE_REPLAY:-0} == 1 ]]; then
+if [[ ${SEPARATE_REPLAY:-0} == 1 ]]; then
+    [[ $suite == domain_assembly_turnover_rates && ${SEPARATE_RATES:-0} == 1 ]]
+    python3 -B rust/reports/9jp/check.py --separate >"$run/summary.tsv"
+    cmp "$run/summary.tsv" rust/reports/9jr/summary.tsv
+    python3 -Bu rust/reports/9jp/check.py --separate "$run"
+elif [[ ${MIXED_RATE_REPLAY:-0} == 1 ]]; then
     [[ $suite == domain_assembly_turnover_rates && ${MIXED_RATES:-0} == 1 ]]
     python3 -B rust/reports/9jp/check.py >"$run/summary.tsv"
     cmp "$run/summary.tsv" rust/reports/9jp/summary.tsv

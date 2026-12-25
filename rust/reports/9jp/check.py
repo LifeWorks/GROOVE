@@ -3,11 +3,16 @@ import csv
 from io import StringIO
 from itertools import product
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 here = Path(__file__).resolve().parent
+separate = sys.argv[1:2] == ["--separate"]
+if separate:
+    del sys.argv[1]
+    here = here.parent/"9jr"
 sys.path.insert(0, str(here.parents[1]/"pbs"))
 if not __debug__ or len(sys.argv) > 3:
     raise SystemExit("review, --capture JOB or pass replay directory")
@@ -70,7 +75,12 @@ def audit(runs, pieces, mode):
                 assert all(row[k] == other[k] for k in row if k != "run")
         assert all(run[k] == row[k] for k in ("allocated","live","retained"))
     assert len(set(writers.values())) == 5
-    assert runs["paused"]["live"] == "2" and int(runs["final"]["live"]) > 2
+    if separate:
+        for tag, row in runs.items():
+            assert int(row["allocated"])-int(row["live"]) in (0,1)
+        assert int(runs["final"]["live"]) > int(runs["paused"]["live"]) > 2
+    else:
+        assert runs["paused"]["live"] == "2" and int(runs["final"]["live"]) > 2
     assert runs["off"]["retained"] == runs["again"]["retained"] == "0"
 
 
@@ -81,12 +91,16 @@ def history(saved, name, mix, pieces):
         lines = saved.read(name+"/"+tag+"/events-0.tsv").decode()
         for offset, row in enumerate(csv.DictReader(StringIO(lines), delimiter="\t")):
             t = int(row["step"])
-            assert (int(row["edit_kind"]), int(row["sites"])) == (mix.kind, mix.width)
+            if separate:
+                fields = ("source_kind", "source_sites", "sink_kind", "sink_sites")
+                assert tuple(int(row[k]) for k in fields) == (*mix.member(mix.kind), *mix.member(mix.sink))
+            else:
+                assert (int(row["edit_kind"]), int(row["sites"])) == (mix.kind, mix.width)
             assert t == last + int(offset > 0)
             last = t
             created, removed = (base.edits([row], key) for key in ("created_ids", "removed_ids"))
             assert created == set(range(issued, issued+len(created)))
-            assert removed <= live and all(mix.editable(i) for i in removed)
+            assert removed <= live and all(mix.retirable(i) for i in removed)
             if offset:
                 item = pieces[tag,t]
                 assert [int(item[k]) for k in ("created", "removed")] == [len(created), len(removed)]
@@ -95,7 +109,7 @@ def history(saved, name, mix, pieces):
             live = (live-removed) | created
             issued += len(created)
             edges += int(row["associations"])-int(row["releases"])
-            assert all(i in live for i in range(3) if i != mix.kind)
+            assert all(i in live for i in range(issued) if not mix.retirable(i))
             assert [int(row[k]) for k in ("particles","allocated","bonds")] == [len(live), issued, edges]
             assert snapshots.setdefault(t, live) == live
     assert last == 10
@@ -103,14 +117,14 @@ def history(saved, name, mix, pieces):
 
 
 def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
-    mix = Mixture(target)
+    mix = Mixture(*target) if separate else Mixture(target)
     labels = {"added":"added", "lost":"lost", "bound":"bound"}
     if mode == "state":
         labels["changed"] = "changed"
     snapshots = history(saved, name, mix, pieces)
     if replay:
         folder, other, rebuilt = test.mixed_setup(mode, sphere, target)
-        assert other == labels and rebuilt.kind == target and rebuilt.width == mix.width
+        assert other == labels and vars(rebuilt) == vars(mix)
         for path in inputs:
             assert (folder/path).read_bytes() == saved.read(name+"/"+path)
     else:
@@ -126,6 +140,12 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
             folder/parent, step, ranks, mix.width, labels, allocated, snapshots[step], bonds, mixture=mix)
         assert [str(writer), str(kept), checksum] == [row[k] for k in ("writer","retained","components")]
         state = (states, bound, allocated, bonds, totals)
+        if separate:
+            assert mix.kind in states and states[mix.kind] == 0
+            assert all(states[i] == int(mode == "state") for i in range(3, allocated))
+            assert totals["added"] == allocated-2 and totals["lost"] == int(mix.sink in states)
+            if mode == "state":
+                assert totals["changed"] in (0, 1)
         if step == 7:
             if seven is None:
                 seven = state
@@ -147,27 +167,37 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
 
 if __name__ == "__main__":
     intervals, data = (base.table(here/(k+".tsv")) for k in ("combined","combined_components"))
-    assert len(intervals) == 216 and len(data) == 480
+    targets = [(i,j) for i in range(3) for j in range(3) if i != j] if separate else list(range(3))
+    cases = len(targets)*4
+    assert len(intervals) == cases*18 and len(data) == cases*40
     if record:
         capture(Path(sys.argv[2]), intervals)
     for control, prior in (("control","combined"),("control_components","combined_components")):
-        assert (here/(control+".tsv")).read_bytes() == (here.parent/"9ix"/(prior+".tsv")).read_bytes()
+        ref = here.parent/("9jp" if separate else "9ix")
+        assert (here/(control+".tsv")).read_bytes() == (ref/(prior+".tsv")).read_bytes()
+    if separate:
+        assert (here/"prior.tsv").read_bytes() == (here.parent/"9jp/summary.tsv").read_bytes()
     jobs, receipts = (base.table(here/(k+".tsv")) for k in ("queue","receipts"))
-    assert len(jobs) == len(receipts) == 2
+    assert len(jobs) == len(receipts) == (7 if separate else 2)
     for job, receipt in zip(jobs,receipts):
         assert all(job[k] == receipt[k] for k in ("job","test","queue"))
         assert receipt["state"] == "F" and receipt["exit"] == "0"
         log = (here/(job["job"]+".log.txt")).read_text()
         assert log.startswith("Testing "+job["variables"].split(",")[0].split("=")[1])
         assert log.endswith("exit=0\n")
+        if separate:
+            count = {"serial":790,"functional":681,"bodies":20,"regions":12}.get(job["test"])
+            if count:
+                assert sum(map(int,re.findall(r"test result: ok\. (\d+) passed", log))) == count
     print("case\twidth\theld\tactive\tstopped\treopened\tbefore_edits\tafter_edits")
     with ZipFile(here/"cuts.zip") as saved, TemporaryDirectory() as tmp:
-        assert len(saved.namelist()) == 12*27
-        for sphere, target, mode in product((False, True),range(3),("replace","state")):
-            name = "ABC"[target]+"_"+mode+("_sphere" if sphere else "_box")
+        assert len(saved.namelist()) == cases*27
+        for sphere, target, mode in product((False, True),targets,("replace","state")):
+            tag = "_to_".join("ABC"[i] for i in target) if separate else "ABC"[target]
+            name = tag+"_"+mode+("_sphere" if sphere else "_box")
             runs = {r["run"]:r for r in intervals if r["case"] == name}
             pieces = {(r["run"],int(r["step"])):r for r in data if r["case"] == name}
             audit(runs,pieces,mode)
             verify(saved,name,target,mode,sphere,runs,pieces,Path(tmp))
     if replay:
-        print("108 continuations, 252 component digests, 756 output digests verified")
+        print(cases*9, "continuations,", cases*21, "component digests,", cases*63, "output digests verified")
