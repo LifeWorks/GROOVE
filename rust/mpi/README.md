@@ -1024,3 +1024,33 @@ split and rejoin. It replays both the direct and delayed conversion
 through a different grid, two rate edits and a step-five restart.
 Check labels against the path as well as the current occupancy.
 All 144 pairs of equivalent layouts match.
+
+[9qh](../reports/9qh/README.md) verifies deterministic execution.
+[9qi](../reports/9qi/README.md) compares independent streams with
+serial compatibility mode. All 17 intervals pass with both routes
+active. [9qj](../reports/9qj/README.md) confirms the first 128
+serial paths against stock.
+
+### Start independent domains from serial rigid bodies
+
+Use a matching input accepted by the spatial assembly solver and
+supply one serial origin and a new seed. For example, on PBS use
+a step-one native cut, or substitute `--import-cpp cut/restart.dat`
+for `--import-native cut/restart.rsdat`. If the run writes a step-five
+manifest, it can then be resumed on another grid.
+
+```bash
+mpiexec -np 4 "$exe" -f model.inp --distributed 2x2x1 --import-native cut/restart.rsdat -s 5489 --until 5 --rank-output --out first
+mpiexec -np 2 "$exe" -f model.inp --distributed 1x2x1 -r first/restart-5/manifest --until 10 --rank-output --out tail
+```
+
+The root reads the single serial file. Rank agreement on model,
+seed, grid and source precedes component distribution. The imported
+absolute step and pose determine the first frame. Subsequent steps
+use distributed streams. A native file must match the model identity,
+including its neighbor mode. Do not combine the import with a GSL
+state, coordinates, another restart or additions. Use manifest
+continuation for later rate changes. [9qm](../reports/9qm/README.md)
+checks both formats at steps one and four. Text records contain
+absolute sites and can differ from native offsets at the last digits
+([9qn](../reports/9qn/README.md)).

@@ -615,6 +615,28 @@ routes open initially, comparing each route probability and all
 five displacements. Predeclare the intervals and keep all failed
 seeds and the #208 comparison separate.
 
+[9qh](reports/9qh/README.md) covers 1,296 deterministic segments.
+[9qi](reports/9qi/README.md) passes the 17 prespecified P11
+intervals across three layouts including a step-five change of
+grid. [9qj](reports/9qj/README.md) matches all 128 serial paths
+and stock restart checks. Add this family to the next candidate.
+
+The [ninth full round](reports/9pa/README.md) on `c8784b2a` has all
+495 expected exit statuses and 784 matching tables. The complete
+review and Git replay retain #394 on `9lh_directions`. Check its
+15 selected names against the next pinned serial inventory before
+submission. Preserve the [184 assignments](reports/9pa/priorities.tsv),
+#208 and the seven [log-only intermediate reviews](reports/9pa/reviews/log_only.tsv).
+Refresh both production and review receipts at each batch.
+
+[9qk](reports/9qk/README.md) fixes #398 at startup. [9ql](reports/9ql/README.md)
+admits rigid serial origins under `--distributed` and [9qm](reports/9qm/README.md)
+checks 84 segments from two serial formats. Keep the measured
+[9qn coordinate differences](reports/9qn/README.md) separate from
+the exact same-format layout results. Next exercise original
+explicit plane inputs, turnover with retired IDs, compartment
+crossings and rate edits at a spatial restart.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

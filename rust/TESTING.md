@@ -7807,3 +7807,27 @@ python3 -B rust/reports/9qf/check.py | diff -u rust/reports/9qf/summary.tsv -
 [9qg](reports/9qg/README.md) uses the same label reconstruction
 after restoring the spatial prefix to the step-five cut. Run
 `python3 -B rust/reports/9qg/check.py | diff -u rust/reports/9qg/summary.tsv -`.
+
+[9qh](reports/9qh/README.md) compares all five deterministic
+outputs against 9qf. [9qi](reports/9qi/README.md) compares both
+routes statistically with independent distributed streams.
+[9qj](reports/9qj/README.md) uses the first 128 serial histories
+to verify that reference.
+
+### Rigid serial origins
+
+[9qk](reports/9qk/README.md) and [9ql](reports/9ql/README.md)
+include agreement on a failed rank-zero read. [9qm](reports/9qm/README.md)
+compares MPI layouts, preserving [9qn](reports/9qn/README.md)
+for the absolute coordinate calculation. The [ninth common
+revision](reports/9pa/README.md) precedes these changes. Its
+strict comparison retains the test count in #394.
+
+```bash
+for stage in 9qh 9qj 9qm
+do
+    python3 -B "rust/reports/$stage/check.py" | diff -u "rust/reports/$stage/summary.tsv" -
+done
+python3 -B rust/reports/9qn/check.py rust/reports/9qn/streams.zip | diff -u rust/reports/9qn/summary.tsv -
+python3 -B rust/tools/round_priorities.py 9pa --check
+```
