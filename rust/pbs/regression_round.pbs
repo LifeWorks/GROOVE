@@ -20,7 +20,7 @@ folder=rust/reports/$stage
 echo "Review $rev $stage ${MODE:?}"
 hostname
 python3 -V
-git archive "$rev" rust/pbs rust/tools/{round_review,round_profiles,test_round_review,check_scheduling}.py \
+git archive "$rev" rust/pbs rust/tools/{round_review,round_profiles,test_round_review,check_scheduling,round_priorities,test_round_priorities}.py \
     rust/reports/9ga/{candidate.py,pack.py,controls} rust/reports/9gu/compare.py \
     rust/reports/9ig rust/reports/{9if,9is,9iu}/check.py \
     rust/reports/9is/optimized/{allocation,hardware}.txt \
@@ -48,6 +48,7 @@ mapfile -t refs <"$run/references"
 git archive "$rev" "${refs[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 python3 -B rust/pbs/test_completion.py
+python3 -B rust/tools/test_round_priorities.py
 python3 -B rust/tools/round_review.py "$stage" --check
 case $MODE in
     prepare)

@@ -22,6 +22,23 @@ def index(path):
     return result
 
 
+def review_for(stage, mode, launches, receipts):
+    """The operator's label joins two ledgers. STAGE and MODE select the work."""
+    matches = []
+    for label, launch in launches.items():
+        args = dict(x.split("=", 1) for x in launch["variables"].split(",") if x)
+        if args.get("STAGE") == stage and args.get("MODE") == mode:
+            matches.append((label, args))
+    if len(matches) != 1:
+        raise ValueError(f"expected one {stage} {mode} review, found {len(matches)}")
+    label, args = matches[0]
+    launch, receipt = launches[label], receipts.get(label)
+    if not (receipt and receipt["state"] == "F" and receipt["job"] == launch["job"]
+            and receipt["queue"] == launch["queue"] and args.get("REVISION")):
+        raise ValueError(f"wrong review receipt for {mode}")
+    return receipt, args["REVISION"]
+
+
 def render(stage):
     spec = json.loads((stage / "config.json").read_text())
     solver = spec["revision"]
@@ -66,17 +83,11 @@ def render(stage):
         for test in selected:
             if test in ("capture", "verify"):
                 part = {"capture": "complete", "verify": "replay"}[test]
-                receipt = reviews[part]
-                launch = review_queue[part]
-                entries = dict(x.split("=", 1) for x in launch["variables"].split(","))
-                if not (receipt["state"] == "F" and receipt["job"] == launch["job"]
-                        and receipt["queue"] == launch["queue"] and entries["STAGE"] == stage.name
-                        and entries["MODE"] == part):
-                    raise ValueError(f"wrong review receipt for {part}")
+                receipt, revision = review_for(stage.name, part, review_queue, reviews)
                 expected = "1" if any(r["changes"] != "-" for r in decisions.values()) else "0"
                 changes = "-" if expected == receipt["exit"] else "review"
                 writer.writerow([priority, scope, "reviews/"+part, receipt["job"], receipt["queue"],
-                                 solver, entries["REVISION"], expected, receipt["exit"], "-",
+                                 solver, revision, expected, receipt["exit"], "-",
                                  changes, "comparison.tsv"])
             else:
                 d, launch = decisions[test], queue[test]
