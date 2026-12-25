@@ -468,6 +468,11 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 `1afaad16b605f8f2f30c8f94724a93057b411c96`。下一项为空间分区的显式膜测试。
 9lf 第四批 347177 已复核 234 项，后续先查看增量台账。
 
+[9lu](reports/9lu/README.md) 版本 `263b691b1f28ede3cb577f715efaa0b1a093c6f7`。
+[复跑](TESTING.md#spatial-plane-owners)使用 `b916e313` 的 space.pbs。
+保留 #345 的首次失败，当前 9lv 使用 `800fc662` 的驱动和同一求解器。
+观察 347296、347297，分别对照 slow 和 stop 的域输出及切分点。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

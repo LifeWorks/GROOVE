@@ -327,6 +327,11 @@ plane events and edited multi-channel compartments. Retain both tables.
 Check spatial owners and their independent random streams separately
 for the explicit membrane, including a change of ranks between edits.
 
+[9lu](reports/9lu/README.md) adds explicit planar points and their
+soluble partners to the distributed region solver. Retain the full
+upstream inputs in the isolated space suite (#345). Continue with
+[9lv](reports/9lv/protocol.md) on real MPI and hybrid owners.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

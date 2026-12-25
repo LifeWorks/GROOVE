@@ -7212,3 +7212,20 @@ qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,POINT_SET=plane_multi rust/pbs/p
 qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,POINT_SET=passages rust/pbs/point_workers.pbs
 python3 -B rust/reports/9lt/check.py | diff -u rust/reports/9lt/summary.tsv -
 ```
+
+## Spatial plane owners
+
+Use [queue selection](#queue-selection) for each job and an MPI queue
+for the 16-core spatial suite. The [9lu job](reports/9lu/README.md)
+requires the archive correction to load the upstream input files.
+Compare the complete `space.tsv` with the [recorded file](reports/9lu/review/space.tsv).
+
+```bash
+solver=263b691b1f28ede3cb577f715efaa0b1a093c6f7
+driver=b916e31303d5b4de490c1b7a708847f35a831964
+qsub -q "$Q" -v REVISION=$solver rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver rust/pbs/space.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
+python3 -B rust/reports/9lu/check.py | diff -u rust/reports/9lu/summary.tsv -
+```

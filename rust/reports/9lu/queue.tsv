@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+347263	rigid	zeke	rust/pbs/rigid_regions.pbs	REVISION=263b691b1f28ede3cb577f715efaa0b1a093c6f7
+347269	space	zeke	rust/pbs/space.pbs	REVISION=263b691b1f28ede3cb577f715efaa0b1a093c6f7
+347271	serial	craven	rust/pbs/serial_ci.pbs	REVISION=263b691b1f28ede3cb577f715efaa0b1a093c6f7
+347274	functional	maggard	rust/pbs/functional.pbs	REVISION=263b691b1f28ede3cb577f715efaa0b1a093c6f7

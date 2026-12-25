@@ -350,7 +350,7 @@ cover empty owners and groups wider than a cell.
 
 ### Opt-in distributed rigid assemblies
 
-For a supported bulk assembly, `--distributed 2x2x1` assigns bonded
+For a supported rigid assembly, `--distributed 2x2x1` assigns bonded
 components to the cell of their lowest particle ID. Initial placement
 can use `-s 123 -c FILE`. The [region controls](../reports/9ih/README.md)
 describe how neighboring components run the serial site kernel with
@@ -388,6 +388,19 @@ preserves that distinction. Disabling a contact removes its previous
 probability even if a later file enables it again. Changing only the
 release rate leaves each existing bond in place until its next visit.
 One dense contact region can still concentrate work on one process.
+
+#### Explicit membrane points
+
+An explicit membrane point belongs to the lower face of the box. It
+can own its soluble partners as a single connected component. Use
+the grid and restart options above. This path covers localized dimers,
+the three-template network and [one or several soluble catalysts](../reports/9lu/README.md).
+The single catalyst's total follows from terminal plane states. For
+several catalysts the regional decision increments the corresponding
+label on that rank. A later migration can separate the count from
+the original molecule. Merge all ranks with `nerdss-data observables`
+to obtain the physical total, including any current bonds sharing a label.
+Implicit surface resources require a separate population protocol.
 
 #### Spherical compartments in a reflecting box
 
