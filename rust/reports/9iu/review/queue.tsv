@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+335772	saved	craven	rust/pbs/rigid_balance.pbs	REVISION=a2c483bac6c0305ea736c95ff40761a701015245,DRIVER=a1c0dedf2267f97e95586d22f9d9041538a11a35,REPLAY=1

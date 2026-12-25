@@ -109,13 +109,14 @@ def launch(label, shape, threads, method, start=0):
                 calls[family] = int(amount)
                 profiles.append(key + [rank, family, amount, ns])
         assert set(calls) == {"broadcast", "scatter", "gather", "allgather", "alltoall"}
-        if not start:
-            runs = stop//2 if method else 0
-            levels = sum(int(v)>1 for v in shape.split("x")) if method == "--rebalance-hierarchical" else 0
-            expected = dict(scatter=0, gather=0, broadcast=2+stop,
-                            alltoall=totals["alltoall_calls"]+2+2*runs*(1+levels),
-                            allgather=totals["allgather_calls"]+2+2*stop+2*runs*max(1, levels))
-            assert calls == expected, (label, rank, calls, expected)
+        runs = stop//2-start//2 if method else 0
+        axes = sum(int(v)>1 for v in shape.split("x"))
+        levels = axes if method == "--rebalance-hierarchical" and axes > 1 else 0
+        steps = stop-start
+        expected = dict(scatter=0, gather=0, broadcast=steps+(0 if start else 2),
+                        alltoall=totals["alltoall_calls"]+(4 if start else 2)+2*runs*(1+levels),
+                        allgather=totals["allgather_calls"]+2+2*steps+2*runs*max(1,levels))
+        assert calls == expected, (label, rank, calls, expected)
     bonds = observations[start]["bonds"]
     for t, row in observations.items():
         assert set(owners[t]) == set(range(count)) and row["particles"] == count

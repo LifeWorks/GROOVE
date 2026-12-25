@@ -1,0 +1,26 @@
+Testing a2c483bac6c0305ea736c95ff40761a701015245
+Driver a1c0dedf2267f97e95586d22f9d9041538a11a35
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335772.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335772.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 24.23s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335772.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335772.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.20s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335772.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.03s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335772.bcm11/source/rust/reports/9iu/check.py", line 130, in <module>
+    hashes = review()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335772.bcm11/source/rust/reports/9iu/check.py", line 97, in review
+    assert families.pop((tag,rank,family)) == count, (tag,rank,family,count)
+AssertionError: ('changed', 0, 'alltoall', 216)
+exit=1

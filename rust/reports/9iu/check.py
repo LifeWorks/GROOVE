@@ -60,7 +60,8 @@ def review():
         axes = list(map(int,shape.split("x")))
         n = math.prod(axes)
         balance = tag not in ("one","fixed","single")
-        levels = sum(v > 1 for v in axes) if balance and tag != "marginal" else 0
+        split = sum(v > 1 for v in axes)
+        levels = split if split > 1 and balance and tag != "marginal" else 0
         steps = 12-start
         rounds = steps//2 if balance else 0
         by_rank = defaultdict(Counter)
