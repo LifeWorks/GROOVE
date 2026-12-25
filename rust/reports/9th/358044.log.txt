@@ -1,0 +1,150 @@
+Testing fb8cc61cd59f6414a753d693b56b6892c4dbd545
+Driver 145f1faed7d2e7614f5443c9fefe7c72f5acfa50
+n049
+Python 3.9.25
+inspect ('plane', 'flat-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-7-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-7-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-7-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-7-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'flat-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('plane', 'combined-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-history-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-history-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-history-1-rate-first', 'imported') ['restart.rsdat'] 1 0
+inspect ('axial', 'axial-history-1-rate-first', 'return') ['restart.rsdat'] 1 0
+inspect ('axial', 'axial-history-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-history-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-history-1-add-first', 'imported') ['restart.rsdat'] 1 0
+inspect ('axial', 'axial-history-1-add-first', 'return') ['restart.rsdat'] 1 0
+inspect ('axial', 'axial-release-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-7-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-7-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-7-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-7-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'axial_bulk-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-7-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-7-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-7-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-7-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('axial', 'bulk_axial-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-7-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-7-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-7-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-7-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('sphere', 'sphere-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-history-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-history-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-history-1-rate-first', 'imported') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_y-history-1-rate-first', 'return') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_y-history-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-history-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-history-1-add-first', 'imported') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_y-history-1-add-first', 'return') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_y-release-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-7-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-7-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-7-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-7-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_y-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-history-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-history-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-history-1-rate-first', 'imported') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_z-history-1-rate-first', 'return') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_z-history-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-history-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-history-1-add-first', 'imported') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_z-history-1-add-first', 'return') ['restart.rsdat'] 1 0
+inspect ('offset', 'near_z-release-1-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-1-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-1-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-1-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-2-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-2-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-2-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-2-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-7-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-7-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-7-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-7-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-123-rate-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-123-rate-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-123-add-first', 'split') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+inspect ('offset', 'near_z-release-123-add-first', 'cut') ['RESTARTS/restart3.dat', 'restart.dat'] - -
+Counter({'rows': 3168, 'unexpected': 136, 'split': 62, 'cut': 62, 'imported': 6, 'return': 6})
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358044.bcm11/source/rust/pbs/worker_order.py", line 127, in <module>
+    capture(Path(sys.argv[2]), Path(sys.argv[1]))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358044.bcm11/source/rust/pbs/worker_order.py", line 122, in capture
+    verify(src, dest, archive)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358044.bcm11/source/rust/pbs/worker_order.py", line 111, in verify
+    assert totals == {"rows":3168, "split":62, "cut":62, "return":6, "imported":6}
+AssertionError
+exit=1
