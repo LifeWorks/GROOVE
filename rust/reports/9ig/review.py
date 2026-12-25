@@ -300,6 +300,18 @@ def expanded_edits(log, planned, observed):
             sorted(actual) == sorted(prefix + name for name in names))
 
 
+def interval_verdict(row):
+    """Keep the numeric and named P11 decisions in one ledger."""
+    values = []
+    if "pass" in row:
+        values.append(row["pass"])
+    if "decision" in row:
+        values.append({"pass": "1", "fail": "0"}.get(row["decision"], "-"))
+    if not values or len(set(values)) != 1 or values[0] not in ("0", "1"):
+        return "-"
+    return values[0]
+
+
 def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=original):
     results = []
     indices = []
@@ -351,7 +363,7 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
                 observed = normalize(data, skip)
                 if file.startswith("interval") and data:
                     items = list(csv.DictReader(StringIO(data.decode()), delimiter="\t"))
-                    verdicts = Counter(r.get("pass", "-") for r in items)
+                    verdicts = Counter(interval_verdict(r) for r in items)
                     intervals.append([job, name, file, len(items), verdicts["1"],
                                       verdicts["0"], verdicts["-"]])
             different = observed != prior

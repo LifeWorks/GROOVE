@@ -116,6 +116,12 @@ def exercise(tmp):
 if __name__ == "__main__":
     if len(sys.argv) != 2 or not __debug__:
         raise SystemExit("supply report stage with assertions enabled")
+    for numeric, named in (("1", "pass"), ("0", "fail")):
+        assert review.interval_verdict({"pass": numeric}) == numeric
+        assert review.interval_verdict({"decision": named}) == numeric
+        assert review.interval_verdict({"pass": numeric, "decision": named}) == numeric
+    for unknown in ({}, {"decision": "uncertain"}, {"pass": "1", "decision": "fail"}):
+        assert review.interval_verdict(unknown) == "-"
     campaign = ledger(reports/sys.argv[1])
     review.inputs(True, campaign)
     before, after = original(), campaign.references()
