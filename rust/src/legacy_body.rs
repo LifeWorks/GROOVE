@@ -159,11 +159,7 @@ pub(super) fn template(
                 return Err("C++ template site partners or reaction indices".into());
             }
             rows.expect("0")?;
-            if let Some(change) = model.serial_site_change(kind, i, j) {
-                rows.expect(&format!("1 {change} -1"))?;
-            } else {
-                rows.expect("0")?;
-            }
+            rows.expect(&model.serial_site_changes(kind, i, j))?;
         }
     }
     if rows.indices()? != labeled {

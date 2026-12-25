@@ -215,32 +215,48 @@ impl Model {
         }
     }
 
-    pub(crate) fn serial_site_change(
-        &self,
-        kind: usize,
-        site: usize,
-        state: usize,
-    ) -> Option<usize> {
-        if self.state_plane() && state == 0 {
-            return self.assembly.as_ref()?.products.iter().position(|p| {
-                p.converts && (0..2).any(|i| p.kinds[i] == kind && p.sites[i] == site)
-            });
-        }
+    /// The serial template lists all matching forward changes as ordered
+    /// (forward, reverse) pairs. Conversions are one-way, so the reverse
+    /// field is -1 even for the catalyst's unchanged site.
+    pub(crate) fn serial_site_changes(&self, kind: usize, site: usize, state: usize) -> String {
+        use std::fmt::Write;
         let matches = |p: crate::reaction::Pattern| {
             p.kind == kind && p.site == site && p.state == Some(state)
         };
-        match &self.rules.pair {
-            Some(rules) => rules
+        let indices: Vec<_> = if self.state_plane() && state == 0 {
+            self.assembly
+                .as_ref()
+                .unwrap()
+                .products
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| {
+                    p.converts && (0..2).any(|i| p.kinds[i] == kind && p.sites[i] == site)
+                })
+                .map(|(i, _)| i)
+                .collect()
+        } else if let Some(rules) = &self.rules.pair {
+            rules
                 .serial_forwards()
                 .iter()
-                .position(|r| matches!(r, pairs::PointForward::Change(c) if matches(c.source))),
-            None => self
-                .rules
+                .enumerate()
+                .filter(|(_, r)| matches!(r, pairs::PointForward::Change(c) if matches(c.source)))
+                .map(|(i, _)| i)
+                .collect()
+        } else {
+            self.rules
                 .changes
                 .iter()
-                .position(|c| matches(c.from))
-                .map(|i| self.serial_forward_change(i).1),
+                .enumerate()
+                .filter(|(_, c)| matches(c.from))
+                .map(|(i, _)| self.serial_forward_change(i).1)
+                .collect()
+        };
+        let mut row = indices.len().to_string();
+        for i in indices {
+            write!(row, " {i} -1").unwrap();
         }
+        row
     }
     pub(crate) fn serial_site_lists(
         &self,
@@ -680,11 +696,7 @@ impl<'a> Simulation<'a> {
                             return Err("C++ site partner or rule index mismatch".into());
                         }
                         templates.expect("0")?;
-                        if let Some(index) = model.serial_site_change(i, 0, j) {
-                            templates.expect(&format!("1 {index} -1"))?;
-                        } else {
-                            templates.expect("0")?;
-                        }
+                        templates.expect(&model.serial_site_changes(i, 0, j))?;
                     } else {
                         for _ in 0..4 {
                             templates.row()?;

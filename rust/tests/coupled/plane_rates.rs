@@ -387,3 +387,29 @@ fn missing_plane_catalyst_bond_identifies_the_incomplete_template() {
         .unwrap_err()
         .contains("missing catalyst bond for alt"));
 }
+
+#[test]
+fn original_multi_catalyst_records_keep_all_change_indices_in_order() {
+    let tmp = catalysts("switch", "syn", Some("otherP"));
+    let model = load(&tmp, &[]);
+    let dir = Path::new("tests/fixtures/state_plane");
+    let path = dir.join("catalysts-1.txt");
+    let rng = dir.join("catalysts-1.bin");
+    let mut sim = Simulation::import_cpp_with_rng(&model, &path, &rng).unwrap();
+    assert_eq!(sim.iteration(), 1);
+    assert_eq!(sim.particle_states().next().unwrap().1, [1]);
+    let out = tmp.0.join("copy");
+    sim.run_to_with_cpp(4, &out).unwrap();
+    let packed = fs::read_to_string(out.join("restart.dat")).unwrap();
+    let row = "2 10 -1 12 -1\n";
+    assert_eq!(packed.matches(row).count(), 1);
+    assert_eq!(last_label(&out, "pip2P"), 1);
+    assert_eq!(last_label(&out, "otherP"), 0);
+    let text = fs::read_to_string(&path).unwrap();
+    assert_eq!(text.matches(row).count(), 1);
+    for replacement in ["1 10 -1\n", "2 12 -1 10 -1\n", "2 10 -1 10 -1\n"] {
+        let bad = tmp.0.join("changed.dat");
+        fs::write(&bad, text.replace(row, replacement)).unwrap();
+        assert!(Simulation::import_cpp_with_rng(&model, &bad, &rng).is_err());
+    }
+}

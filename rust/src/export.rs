@@ -489,11 +489,7 @@ impl Simulation<'_> {
                     pairs::list(out, &partners)?;
                     pairs::list(out, &indices)?;
                     writeln!(out, "0")?;
-                    if let Some(index) = m.serial_site_change(kind, j, i) {
-                        writeln!(out, "1 {index} -1")?;
-                    } else {
-                        writeln!(out, "0")?;
-                    }
+                    writeln!(out, "{}", m.serial_site_changes(kind, j, i))?;
                 }
             }
             pairs::list(out, &labeled)?;
