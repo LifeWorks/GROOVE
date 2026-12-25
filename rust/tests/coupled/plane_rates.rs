@@ -1410,3 +1410,94 @@ fn releasing_the_converted_anchor_restores_the_product_without_recounting_it() {
         assert_eq!(last_label(&tail, "attachP"), 0);
     }
 }
+
+#[test]
+fn initially_active_anchors_dont_count_a_conversion() {
+    for order in ["UP", "PU"] {
+        let tmp = state_anchors("plane", order);
+        tmp.replace("short.inp", "pip2 : 1", "pip2 : 1(head~P)");
+        let model = load(&tmp, &[]);
+        let initial = start(&tmp, 0);
+        let bound = tmp.0.join("bound");
+        let sim = resume(&model, &initial, &bound, 1);
+        assert_eq!(sim.links().count(), 1);
+        assert_eq!(sim.particle_states().next().unwrap().1, [1]);
+        assert_eq!(last_label(&bound, "attachP"), 1);
+        assert_eq!(last_label(&bound, "attachU"), 0);
+        assert_eq!(last_label(&bound, "pip2P"), 0);
+        let end = tmp.0.join("end");
+        resume(&model, &bound, &end, 10);
+        assert_eq!(last_label(&end, "pip2P"), 0);
+    }
+}
+
+#[test]
+fn starting_on_an_intermediate_state_credits_only_the_later_step() {
+    for first in [false, true] {
+        let tmp = one_catalyst_path(Some("otherQ"), first);
+        tmp.replace("short.inp", "pip2 : 1", "pip2 : 1(head~P)");
+        let model = load(&tmp, &[]);
+        let initial = start(&tmp, 0);
+        let done = tmp.0.join("done");
+        let sim = resume(&model, &initial, &done, 1);
+        assert_eq!(sim.particle_states().next().unwrap().1, [2]);
+        assert_eq!(last_label(&done, "pip2P"), 0);
+        assert_eq!(last_label(&done, "otherQ"), 1);
+        let end = tmp.0.join("end");
+        resume(&model, &done, &end, 10);
+        assert_eq!(last_label(&end, "otherQ"), 1);
+    }
+}
+
+#[test]
+fn mixed_plane_origins_keep_the_declared_id_order_through_both_writers() {
+    let tmp = one_catalyst_path(Some("otherQ"), false);
+    tmp.replace(
+        "short.inp",
+        "pip2 : 1",
+        "pip2 : 2(head~P),2(head~U),1(head~Q)",
+    );
+    let model = load(&tmp, &[]);
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    let labels = |sim: &Simulation<'_>| {
+        sim.particle_states()
+            .take(5)
+            .map(|(_, state)| state[0])
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(labels(&sim), [1, 1, 0, 0, 2]);
+    let initial = tmp.0.join("initial");
+    sim.run_to_with_cpp(0, &initial).unwrap();
+    let end = tmp.0.join("end");
+    let continued = resume(&model, &initial, &end, 10);
+    sim.run_to_with_cpp(10, tmp.0.join("direct")).unwrap();
+    assert!(continued.snapshot() == sim.snapshot());
+    let states = labels(&continued);
+    assert_eq!(
+        last_label(&end, "pip2P"),
+        states[2..4].iter().filter(|&&v| v > 0).count() as i64
+    );
+    assert_eq!(
+        last_label(&end, "otherQ"),
+        states[..4].iter().filter(|&&v| v == 2).count() as i64
+    );
+}
+
+#[test]
+fn a_disjoint_plane_path_requires_a_populated_substrate() {
+    let tmp = cascade_case(Some("otherQ"));
+    tmp.replace("pip2.mol", "head~U~P~Q", "head~U~P~Q~R");
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~P)",
+        "alt(pi) + pip2(head~R)",
+    );
+    assert!(Model::load(tmp.input()).is_err());
+    tmp.replace("short.inp", "pip2 : 1", "pip2 : 1(head~U),1(head~R)");
+    let model = load(&tmp, &[]);
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    let initial = tmp.0.join("initial");
+    sim.run_to_with_cpp(0, &initial).unwrap();
+    let end = tmp.0.join("end");
+    resume(&model, &initial, &end, 10);
+}

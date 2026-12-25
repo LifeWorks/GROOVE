@@ -2241,16 +2241,20 @@ impl Model {
     pub(crate) fn state_plane(&self) -> bool {
         self.explicit_network() && self.templates.len() >= 4
     }
-    /// The original one-conversion model recovers the observable from
-    /// product copies. A point can now visit several labeled states.
+    /// Only a single conversion with all points initially in state zero
+    /// can recover its observable directly from the product population.
     pub(crate) fn tracks_plane_conversions(&self) -> bool {
         self.state_plane()
             && self.assembly.as_ref().is_some_and(|a| {
-                a.products
+                self.templates[0]
+                    .groups
                     .iter()
-                    .filter(|p| p.plane_target.is_some())
-                    .nth(1)
-                    .is_some()
+                    .any(|(n, s)| *n > 0 && s[0] != 0)
+                    || a.products
+                        .iter()
+                        .filter(|p| p.plane_target.is_some())
+                        .nth(1)
+                        .is_some()
             })
     }
     pub(crate) fn explicit_network(&self) -> bool {

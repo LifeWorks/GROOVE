@@ -44,7 +44,6 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     if !plane.planar
         || (stateful && plane.sites[0].states.len() < 2)
         || (!stateful && !plane.sites[0].states.is_empty())
-        || plane.groups.iter().any(|(_, s)| s != &[0])
         || rod.sites.len() != 2 + usize::from(stateful)
         || body.sites.len() != 6
         || t.iter().any(|t| {
@@ -159,9 +158,23 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         max_move: 100.,
     };
     if stateful {
-        assembly.plane_predecessors(plane.sites[0].states.len())?;
+        assembly.plane_predecessors(plane)?;
     }
     Ok(assembly)
+}
+
+impl Template {
+    /// The planar template comes first and retains its initial particle IDs.
+    /// An initial state is a starting point, never a conversion event.
+    pub(crate) fn initial_plane_state(&self, mut id: u64) -> Result<usize> {
+        for (copies, states) in &self.groups {
+            if id < *copies as u64 {
+                return Ok(states[0]);
+            }
+            id -= *copies as u64;
+        }
+        Err("missing initial plane point".into())
+    }
 }
 
 impl Assembly {
@@ -181,7 +194,8 @@ impl Assembly {
     /// A point can leave an intermediate state by any of several paths.
     /// Its current state must determine which earlier states it visited,
     /// including where the earlier conversion had no observed label.
-    pub(crate) fn plane_predecessors(&self, states: usize) -> Result<Vec<Option<usize>>> {
+    pub(crate) fn plane_predecessors(&self, plane: &Template) -> Result<Vec<Option<usize>>> {
+        let states = plane.sites[0].states.len();
         let mut parents = vec![None; states];
         for product in &self.products {
             if let Some(target) = product.plane_target {
@@ -197,6 +211,13 @@ impl Assembly {
         }
         let mut reachable = vec![false; states];
         reachable[0] = true;
+        // A separately populated substrate can start a disjoint chain.
+        // A populated intermediate still needs its parent for other IDs.
+        for (copies, state) in &plane.groups {
+            if *copies > 0 && parents[state[0]].is_none() {
+                reachable[state[0]] = true;
+            }
+        }
         for start in 1..states {
             if parents[start].is_none() || reachable[start] {
                 continue;

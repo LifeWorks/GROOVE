@@ -2007,7 +2007,7 @@ impl Simulation<'_> {
             return Err("invalid assembly counters".into());
         }
         let parents = if self.model.state_plane() {
-            rule.plane_predecessors(self.model.templates[0].sites[0].states.len())?
+            rule.plane_predecessors(&self.model.templates[0])?
         } else {
             Vec::new()
         };
@@ -2017,7 +2017,8 @@ impl Simulation<'_> {
                 if !parents.is_empty() {
                     let mut state = p.states[0];
                     let mut elapsed = self.iteration;
-                    while state != 0 {
+                    let initial = template.initial_plane_state(p.id.0)?;
+                    while state != initial {
                         elapsed = elapsed
                             .checked_sub(1)
                             .ok_or("plane conversion history exceeds elapsed steps")?;

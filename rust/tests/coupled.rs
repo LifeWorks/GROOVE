@@ -10197,7 +10197,7 @@ mod state_plane {
         let tmp = prepare("random");
         let original = fs::read_to_string(tmp.input()).unwrap();
         for (from, to) in [
-            ("pip2 : 1", "pip2 : 1(head~P)"),
+            ("pip2 : 1", "pip2 : 1(head~Z)"),
             ("pip2(head~U) + ap2", "pip2(head~P) + ap2"),
             ("syn(pi) + pip2(head~P)", "syn(ap) + pip2(head~P)"),
             ("head~P)", "head~U)"),

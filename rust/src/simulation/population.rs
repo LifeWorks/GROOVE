@@ -34,11 +34,12 @@ impl crate::Simulation<'_> {
             );
         }
         let assembly = self.model.assembly.as_ref().unwrap();
-        let parents = assembly.plane_predecessors(self.model.templates[0].sites[0].states.len())?;
+        let parents = assembly.plane_predecessors(&self.model.templates[0])?;
         let mut visits = vec![0usize; parents.len()];
         for p in self.particles.iter().filter(|p| p.kind == 0) {
             let mut state = p.states[0];
-            while state != 0 {
+            let initial = self.model.templates[0].initial_plane_state(p.id.0)?;
+            while state != initial {
                 visits[state] += 1;
                 state = parents[state].ok_or("unreachable plane state")?;
             }
