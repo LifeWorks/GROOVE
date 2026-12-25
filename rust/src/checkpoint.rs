@@ -474,6 +474,20 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
+        // A variable parent may have issued any number of IDs before
+        // inserting each batch. Preserve those boundaries even after
+        // retiring the last member of an added type.
+        let version = if self.sites.batch_starts.is_empty() {
+            version
+        } else {
+            let end = body.find(' ').expect("checkpoint fingerprint");
+            let mut prefix = format!(" {version}");
+            for start in &self.sites.batch_starts {
+                write!(prefix, " {start}").unwrap();
+            }
+            body.insert_str(end, &prefix);
+            48
+        };
         // v47 wraps an existing point layout only while visits differ
         // from sorted ID order. Geometry and bond rows keep stable IDs.
         let version = if self.sites.point_slots.order.is_empty() {
@@ -508,7 +522,8 @@ impl<'a> Simulation<'a> {
         }
         let first = self.model.templates.len();
         let old = self.population();
-        let writer = self.model.fingerprint;
+        let parent = self.model;
+        let writer = parent.fingerprint;
         self.model = model;
         if first == model.templates.len()
             && (model.editable_bulk_assembly() || model.rod_assembly())
@@ -528,6 +543,9 @@ impl<'a> Simulation<'a> {
                 .then_some(self.sites.prior_rates.unwrap_or(writer));
             self.validate_sites(rule)?;
             return Ok(self);
+        }
+        if parent.bulk_population() && first < model.templates.len() {
+            self.sites.batch_starts.push(self.next_id);
         }
         for (kind, t) in model.templates.iter().enumerate().skip(first) {
             self.particles
@@ -575,15 +593,21 @@ impl<'a> Simulation<'a> {
             fixed[..old].fill(true);
             self.separate_sites(rule, &fixed, old)?;
             if self.iteration > 0 && !model.rules.body_sinks.is_empty() {
-                // Register the free members present when a fixed population
-                // first acquires removal rules. Rate-only edits return above
-                // and keep the existing (possibly reordered) pools.
-                self.sites.monomers = self
-                    .particles
-                    .iter()
-                    .filter(|p| model.ordered_body_sink(p.kind) && !self.complexes.linked(p.id))
-                    .map(|p| p.id)
-                    .collect();
+                // Keep any prior per-template removal order, including
+                // members reinserted on release. Initialize only new pools.
+                let mut pools = std::mem::take(&mut self.sites.monomers);
+                pools.extend(
+                    self.particles
+                        .iter()
+                        .filter(|p| {
+                            model.ordered_body_sink(p.kind)
+                                && !parent.ordered_body_sink(p.kind)
+                                && !self.complexes.linked(p.id)
+                        })
+                        .map(|p| p.id),
+                );
+                pools.sort_by_key(|&id| self.particles[self.slot(id)].kind);
+                self.sites.monomers = pools;
             }
             self.validate_sites(rule)?;
             return Ok(self);
@@ -657,6 +681,7 @@ impl<'a> Simulation<'a> {
                         | "NERDSS-RS 44"
                         | "NERDSS-RS 45"
                         | "NERDSS-RS 46"
+                        | "NERDSS-RS 48"
                 ))
         {
             if let Some(parent) = &model.before_add {
@@ -676,6 +701,25 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        let batches = model.rigid_batch_count();
+        if (version == "NERDSS-RS 48") != (batches > 0) {
+            return Err("rigid addition batch layout mismatch".into());
+        }
+        let mut batch_starts = Vec::new();
+        let batch_layout;
+        let version = if batches > 0 {
+            let layout = tokens.get::<u8>()?;
+            if !matches!(layout, 18 | 24 | 44 | 45) {
+                return Err("unexpected rigid addition layout".into());
+            }
+            for _ in 0..batches {
+                batch_starts.push(tokens.get::<u64>()?);
+            }
+            batch_layout = format!("NERDSS-RS {layout}");
+            batch_layout.as_str()
+        } else {
+            version
+        };
         let point_slots = version == "NERDSS-RS 47";
         let slot_layout;
         let version = if point_slots {
@@ -1100,7 +1144,10 @@ impl<'a> Simulation<'a> {
             next_id,
             particles,
             complexes: Default::default(),
-            sites: Default::default(),
+            sites: crate::assembly::SiteState {
+                batch_starts,
+                ..Default::default()
+            },
             removal_order: Vec::new(),
             bond_changes: Vec::new(),
             history: Default::default(),

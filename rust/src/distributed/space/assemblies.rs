@@ -53,6 +53,7 @@ pub struct Assemblies<'a> {
     seed: u32,
     step: u64,
     next_id: u64,
+    batch_starts: Vec<u64>,
     local: Vec<Piece>,
     rank: usize,
     switches: BTreeMap<String, i64>,
@@ -136,6 +137,9 @@ impl<'a> Assemblies<'a> {
                     s.sites.prior_rates.unwrap_or(model.fingerprint),
                 );
             }
+            for &first in &s.sites.batch_starts {
+                put(&mut initial, first);
+            }
             parts = Piece::split(s);
             transitions.clone_from(&s.sites.transitions);
             for table in transitions.0.iter_mut().flatten() {
@@ -156,6 +160,9 @@ impl<'a> Assemblies<'a> {
         } else {
             model
         };
+        let batch_starts = (0..model.rigid_batch_count())
+            .map(|_| take(&mut bytes))
+            .collect::<Result<Vec<_>>>()?;
         for table in transitions.0.iter_mut().flatten() {
             table.last = take(&mut bytes)?;
         }
@@ -169,6 +176,7 @@ impl<'a> Assemblies<'a> {
             seed,
             step,
             next_id,
+            batch_starts,
             rank: team.rank(),
             local: vec![],
             transitions,

@@ -1,3 +1,5 @@
+mod rigid_ids;
+
 use crate::{checksum, reaction::Rules, read, Result};
 use std::{collections::BTreeMap, path::Path};
 
@@ -1173,7 +1175,7 @@ impl Model {
             model = if !extra.molecules.is_empty() {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
-                } else if model.fixed_bulk_assembly() {
+                } else if model.spatial_bulk_assembly() {
                     Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else {
                     Self::extend_surface(model, file.as_ref(), &mut rows, extra, &raw)?
@@ -1460,8 +1462,8 @@ impl Model {
         let mut labels = BTreeMap::new();
         let added_rules =
             Self::body_switches(&mut additions, &templates, base.dt, volume, &mut labels)?;
-        // A fixed parent has a complete initial ID range. New templates
-        // extend that range before any newly declared source or sink runs.
+        // Each added batch starts at the next unissued ID, before any
+        // newly declared source or sink runs.
         // Whole-body rules can target existing partners as well as newcomers.
         if added_rules
             .changes
@@ -2074,64 +2076,6 @@ impl Model {
     }
     pub(crate) fn ordered_body_sink(&self, kind: usize) -> bool {
         self.rules.body_sinks.contains_key(&kind)
-    }
-    // Validate a complete population or one residue class of its sorted,
-    // unique IDs. Initial template ranges remain fixed. Later IDs can be
-    // drawn from any source active in this or an earlier rate stage.
-    pub(crate) fn bulk_ids_valid(
-        &self,
-        next: u64,
-        rank: usize,
-        ranks: usize,
-        ids: impl Iterator<Item = (u64, usize)>,
-    ) -> bool {
-        let owned = |end: u64| end.saturating_sub(rank as u64).div_ceil(ranks as u64);
-        let mut required = 0;
-        let mut initial = 0;
-        let mut ends = Vec::new();
-        let mut sources = vec![false; self.templates.len()];
-        let mut sinks = vec![false; self.templates.len()];
-        for model in std::iter::once(self).chain(self.body_rate_sources()) {
-            for &(pat, mean) in &model.rules.sources {
-                sources[pat.kind] |= mean > 0.;
-            }
-            for &(pat, chance) in &model.rules.removal {
-                sinks[pat.kind] |= chance > 0.;
-            }
-        }
-        for (kind, template) in self.templates.iter().enumerate() {
-            let end = initial + template.copies as u64;
-            if !sinks[kind] {
-                required += owned(end) - owned(initial);
-            }
-            ends.push(end);
-            initial = end;
-        }
-        if next < initial || (next > initial && !sources.contains(&true)) {
-            return false;
-        }
-        let can_replace = sources
-            .iter()
-            .zip(&sinks)
-            .any(|(source, sink)| *source && *sink);
-        let (mut fixed, mut born) = (0, 0);
-        for (id, kind) in ids {
-            if id >= next {
-                return false;
-            }
-            if id < initial {
-                if ends.partition_point(|&end| end <= id) != kind {
-                    return false;
-                }
-                fixed += u64::from(!sinks[kind]);
-            } else {
-                if sources.get(kind) != Some(&true) {
-                    return false;
-                }
-                born += 1;
-            }
-        }
-        fixed == required && (can_replace || born == owned(next) - owned(initial))
     }
     pub(crate) fn two_sources(&self) -> bool {
         self.reservoir().is_some() && self.rules.sources.len() == 2

@@ -93,6 +93,9 @@ impl<'a> Assemblies<'a> {
     ) -> Result<()> {
         let first_kind = self.model.templates.len();
         let first_id = self.next_id;
+        if self.model.bulk_population() {
+            self.batch_starts.push(first_id);
+        }
         let old_clocks = self.transitions.0.iter().flatten().count();
         // Adding products never changes old rates. A pending rate edit
         // must still refer to the earlier model until its first step.

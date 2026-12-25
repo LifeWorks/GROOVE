@@ -1643,6 +1643,8 @@ pub(super) fn import<'a, 'b>(
     restore_history(&mut sim, old, &slots, contact_source)?;
     if let Some(tail) = metadata {
         restore_ids(&mut sim, tail)?;
+    } else if model.rigid_batch_count() > 0 {
+        return Err("rigid additions after turnover require RX1 ID ranges".into());
     }
     if iteration > 0 {
         sim.sites.monomers = monomers.into_iter().map(|i| sim.particles[i].id).collect();
@@ -1767,6 +1769,23 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
     if hash.parse::<u64>().ok() != Some(crate::checksum(body.as_bytes())) {
         return Err(bad.into());
     }
+    let batches = sim.model.rigid_batch_count();
+    let body = if let Some((ids, starts)) = body.split_once(" RA1 ") {
+        let issued = starts
+            .split_whitespace()
+            .map(str::parse::<u64>)
+            .collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(|_| bad)?;
+        if batches == 0 || issued.len() != batches {
+            return Err("unexpected RX1 rigid addition ranges".into());
+        }
+        sim.sites.batch_starts = issued;
+        ids
+    } else if batches != 0 {
+        return Err("missing RX1 rigid addition ranges".into());
+    } else {
+        body
+    };
     let (body, order) = if let Some((ids, order)) = body.split_once(" RO1 ") {
         if !sim.model.independent_serial_ids() {
             return Err(bad.into());

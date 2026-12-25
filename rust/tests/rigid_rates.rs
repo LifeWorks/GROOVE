@@ -1117,3 +1117,171 @@ fn new_population_rules_reject_duplicate_templates_and_transition_tables() {
         assert!(error.contains(message), "{error}");
     }
 }
+
+fn continue_batches<'a>(model: &'a Model, from: &Path, to: &Path, step: u64) -> Simulation<'a> {
+    let mut native = Simulation::restore(model, from.join("restart.rsdat")).unwrap();
+    let mut serial =
+        Simulation::import_cpp_with_rng(model, from.join("restart.dat"), from.join("rng_state"))
+            .unwrap();
+    assert!(native.particle_ids().eq(serial.particle_ids()));
+    assert!(native.particle_states().eq(serial.particle_states()));
+    assert!(native.links().eq(serial.links()));
+    let other = to.with_extension("rx");
+    native.run_to_with_cpp(step, to).unwrap();
+    serial.run_to_with_cpp(step, &other).unwrap();
+    compare_added_outputs(to, &other);
+    let reloaded = Simulation::restore(model, to.join("restart.rsdat")).unwrap();
+    assert!(native.snapshot() == reloaded.snapshot());
+    native
+}
+
+#[test]
+fn births_before_two_template_batches_keep_their_ids_after_stops_and_losses() {
+    for sphere in [false, true] {
+        let tmp = competing(false);
+        let files = population_change(&tmp, true, sphere);
+        let mut list = files.each_ref().map(|p| p.as_path()).to_vec();
+        let base = load(&tmp, &[]);
+        let mut sim = Simulation::with_coordinates(&base, 123, JOIN).unwrap();
+        let parent = tmp.0.join("parent");
+        sim.run_to_with_cpp(1, &parent).unwrap();
+        let active = load(&tmp, &list[..5]);
+        let first = tmp.0.join("first");
+        let born = continue_batches(&active, &parent, &first, 4);
+        let left = born.particle_ids().map(|id| id.0).max().unwrap() + 1;
+        assert!(left > 9);
+        let f = append_body(&tmp, "F");
+        tmp.replace(
+            "F.add",
+            "end reactions",
+            "0 -> F(b1,b2,x~P,y~P,z,w,v)
+    rate = 6.4
+    observeLabel = fresh
+    D(b1,b2,x~P,y~P) -> 0
+    rate = 1e12
+    observeLabel = leftD
+end reactions",
+        );
+        list.push(&f);
+        let expanded = load(&tmp, &list);
+        let saved = tmp.0.join("f");
+        let now = continue_batches(&expanded, &first, &saved, 4);
+        assert!(now
+            .particle_ids()
+            .map(|p| p.0)
+            .eq(born.particle_ids().map(|p| p.0).chain(left..left + 3)));
+        assert_eq!(now.links().count(), 1);
+        assert!(now.snapshot().starts_with("NERDSS-RS 48 "));
+        let active_f = tmp.0.join("active-f");
+        let grown = continue_batches(&expanded, &saved, &active_f, 6);
+        assert!(grown.particle_ids().all(|p| p.0 < 3 || p.0 > 5));
+        let right = grown.particle_ids().map(|id| id.0).max().unwrap() + 1;
+        assert!(right > left + 3);
+        let freeze = tmp.0.join("freeze");
+        fs::write(
+            &freeze,
+            "start reactions\n0 -> F(b1,b2,x~P,y~P,z,w,v)\nrate = 0\nend reactions\n",
+        )
+        .unwrap();
+        let g = append_body(&tmp, "G");
+        tmp.replace("G.add", "rate = 1e10", "rate = 0");
+        tmp.replace(
+            "G.add",
+            "end reactions",
+            "G(b1,b2,x~U,y~P,z,w,v) -> 0
+    rate = 1e12
+    observeLabel = gone
+    F(b1,b2,x~P,y~P,z,w,v) -> 0
+    rate = 1e12
+    observeLabel = gone
+end reactions",
+        );
+        list.extend([freeze.as_path(), g.as_path()]);
+        let stopped = load(&tmp, &list);
+        let cut = tmp.0.join("stopped");
+        let retired = continue_batches(&stopped, &active_f, &cut, 8);
+        assert!(retired.particle_ids().all(|p| p.0 < left));
+        let payload = retired.snapshot();
+        let starts: Vec<_> = payload
+            .lines()
+            .nth(1)
+            .unwrap()
+            .split_whitespace()
+            .skip(2)
+            .take(2)
+            .collect();
+        assert_eq!(starts, [left.to_string(), right.to_string()]);
+        let text = fs::read_to_string(cut.join("restart.dat")).unwrap();
+        assert!(text.contains(&format!(" RA1 {left} {right}")));
+        let restart = tmp.0.join("again");
+        fs::write(&restart,"start reactions\n0 -> F(b1,b2,x~P,y~P,z,w,v)\nrate = 8\nF(b1,b2,x~P,y~P,z,w,v) -> 0\nrate = 0\nend reactions\n").unwrap();
+        list.push(&restart);
+        let restored = load(&tmp, &list);
+        let result = continue_batches(&restored, &cut, &tmp.0.join("after"), 10);
+        assert_eq!(
+            result.particle_ids().map(|p| p.0).find(|&id| id >= left),
+            Some(right + 3)
+        );
+        assert!(Simulation::restore(&expanded, cut.join("restart.rsdat")).is_err());
+        assert!(Simulation::import_cpp_with_rng(
+            &expanded,
+            cut.join("restart.dat"),
+            cut.join("rng_state")
+        )
+        .is_err());
+    }
+}
+
+#[test]
+fn an_empty_rigid_parent_accepts_two_new_types_in_one_batch() {
+    for sphere in [false, true] {
+        let tmp = case(false, sphere, "0");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let binding = text
+            .split_once(CONTACT)
+            .unwrap()
+            .1
+            .split_once("end reactions")
+            .unwrap()
+            .0;
+        tmp.replace(
+            "short.inp",
+            "end reactions",
+            "A(c,q) -> 0\n    rate = 1e12\nend reactions",
+        );
+        for name in ["B", "C"] {
+            let mol = fs::read_to_string(tmp.0.join("A.mol")).unwrap();
+            fs::write(
+                tmp.0.join(format!("{name}.mol")),
+                mol.replace("Name  = A", &format!("Name  = {name}")),
+            )
+            .unwrap();
+        }
+        let add = tmp.0.join("bulk.add");
+        fs::write(
+            &add,
+            format!(
+                "start molecules\nB : 2\nC : 3\nend molecules
+start reactions
+    B(c) + C(q) <-> B(c!1).C(q!1)
+    {binding}
+    0 -> C(c,q)
+    rate = 0
+end reactions\n"
+            ),
+        )
+        .unwrap();
+        let old = load(&tmp, &[]);
+        let mut base = Simulation::with_coordinates(&old, 17, COORDS).unwrap();
+        let parent = tmp.0.join("empty");
+        base.run_to_with_cpp(2, &parent).unwrap();
+        assert_eq!(base.population(), 0);
+        let new = load(&tmp, &[&add]);
+        let fresh = tmp.0.join("fresh");
+        let placed = continue_batches(&new, &parent, &fresh, 2);
+        assert!(placed.particle_ids().map(|id| id.0).eq(2..7));
+        let out = tmp.0.join("continued");
+        let end = continue_batches(&new, &fresh, &out, 5);
+        assert!(end.particle_ids().map(|id| id.0).eq(2..7));
+    }
+}

@@ -6,7 +6,9 @@ use crate::checksum;
 use std::{fs, path::Path};
 
 fn version(model: &Model) -> u8 {
-    if model.bulk_population() {
+    if model.rigid_batch_count() > 0 {
+        5
+    } else if model.bulk_population() {
         4
     } else if model.before_add.is_some() {
         3
@@ -69,6 +71,9 @@ impl<'a> Assemblies<'a> {
         }
         if version(self.model) >= 3 {
             put(&mut data, self.history_model.fingerprint);
+        }
+        for &start in &self.batch_starts {
+            put(&mut data, start);
         }
         data
     }
@@ -134,6 +139,9 @@ impl<'a> Assemblies<'a> {
                 // IDs can have gaps. Store the live count separately from
                 // the first never-issued ID, without gathering any bodies.
                 text.push_str(&format!(" {live}"));
+                for start in &self.batch_starts {
+                    text.push_str(&format!(" {start}"));
+                }
             }
             text.push('\n');
             for table in self.transitions.0.iter().flatten() {
@@ -202,6 +210,9 @@ impl<'a> Assemblies<'a> {
         } else {
             next_id
         };
+        let batch_starts = (0..writer.rigid_batch_count())
+            .map(|_| next())
+            .collect::<Result<Vec<_>>>()?;
         let initial = writer
             .templates
             .iter()
@@ -223,6 +234,7 @@ impl<'a> Assemblies<'a> {
             seed,
             step,
             next_id,
+            batch_starts,
             local: vec![],
             rank: team.rank(),
             switches: Self::empty_switches(writer),
@@ -336,6 +348,7 @@ impl<'a> Assemblies<'a> {
         if self.model.bulk_population() {
             let valid = self.model.bulk_ids_valid(
                 self.next_id,
+                &self.batch_starts,
                 self.rank,
                 team.size(),
                 index.iter().map(|(&id, &kind)| (id, kind)),

@@ -280,6 +280,12 @@ impl Simulation<'_> {
                 for ([a, b], [x, y]) in &self.sites.released {
                     row.push_str(&format!(" {} {x} {} {y}", a.0, b.0));
                 }
+                if !self.sites.batch_starts.is_empty() {
+                    row.push_str(" RA1");
+                    for first in &self.sites.batch_starts {
+                        row.push_str(&format!(" {first}"));
+                    }
+                }
                 // A C++ monomer list stores only the order within a type.
                 // v12 also preserves how different types are interleaved.
                 if m.independent_serial_ids() && !self.removal_order.is_empty() {

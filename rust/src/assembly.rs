@@ -30,6 +30,8 @@ pub(crate) struct SiteState {
     pub contact_counts: BTreeMap<String, i64>,
     // Sampling order for whole free monomers, independent of storage order.
     pub monomers: Vec<ParticleId>,
+    // First issued ID of each template batch added after turnover began.
+    pub batch_starts: Vec<u64>,
     // Links originally closed without projection and still present after
     // a different edge of the ring was released.
     pub opened: BTreeSet<Key>,
@@ -1816,10 +1818,13 @@ impl Simulation<'_> {
             {
                 return Err("invalid two-source population".into());
             }
-        } else if self.model.bulk_population() && self.iteration > 0 {
+        } else if self.model.bulk_population()
+            && (self.iteration > 0 || !self.sites.batch_starts.is_empty())
+        {
             if !self.particles.windows(2).all(|w| w[0].id < w[1].id)
                 || !self.model.bulk_ids_valid(
                     self.next_id,
+                    &self.sites.batch_starts,
                     0,
                     1,
                     self.particles.iter().map(|p| (p.id.0, p.kind)),
