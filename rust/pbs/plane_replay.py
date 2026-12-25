@@ -35,6 +35,39 @@ def stock(path):
     return sha256(text.getvalue().encode()).hexdigest()
 
 
+def split_order(folder):
+    """For these point decks derive the export marker from native edge order."""
+    rows = (folder/'restart.rsdat').read_text().splitlines()
+    assert rows[0].split()[:2] == ['NERDSS-RS','13']
+    _,step,count,_,n,bonds,_,_ = map(int,rows[1].split())
+    assert (step,count,n) == (3,26,26)
+    kinds = [tuple(map(int,r.split()[:2])) for r in rows[3:3+n]]
+    assert kinds == list(enumerate([0,1]+[2]*12+[3]*12))
+    products = []
+    for row in rows[3+n:3+n+bonds]:
+        a,i,b,j = map(int,row.split())
+        assert i == j == 0
+        pair = tuple(sorted((kinds[a][1],kinds[b][1])))
+        products.append({(0,1):0, (2,3):1}[pair])
+    assert len(products) == bonds
+    if products == sorted(products):
+        return b''
+    return (' PB1 '+str(bonds)+' '+' '.join(map(str,products))).encode()
+
+
+def compare_split(folder, reference, name):
+    marker = split_order(folder)
+    old = (reference/'restart.dat').read_bytes()
+    old_lines = old.splitlines(keepends=True)
+    row, = [line for line in old_lines if line.startswith(b'rMaxLimit = ')]
+    assert row.endswith(b'\n') and b' PB1 ' not in old
+    expected = old.replace(row,row[:-1]+marker+b'\n')
+    assert (folder/'restart.dat').read_bytes() == expected, (name,'restart.dat')
+    assert sha(folder/'rng_state') == sha(reference/'rng_state'), (name,'rng_state')
+    if marker:
+        print('verified native order',name,marker.decode().strip(),sha(folder/'restart.dat'))
+
+
 def trial(row, moderate, prefix):
     case,seed,order=key=(row['case'],row['seed'],row['order'])
     name='-'.join(key)
@@ -99,8 +132,7 @@ def trial(row, moderate, prefix):
     if moderate:
         peer=prior/'back'
         assert prefix['job']==row['job']
-        for f in ('restart.dat','rng_state'):
-            assert sha(folder/'split'/f)==sha(peer/f), (name,f)
+        compare_split(folder/'split',peer,name)
         with (peer/'DATA/copy_numbers_time.dat').open() as f:
             _,*back=csv.reader(f)
         if len(back)==9:
