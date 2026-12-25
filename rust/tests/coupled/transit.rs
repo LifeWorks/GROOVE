@@ -341,3 +341,160 @@ fn consecutive_compartment_releases_keep_the_serial_separation() {
     // C++ return from the second edit, seed 17, step 10 (#237).
     assert_eq!(format!("{x:.6}"), "1.327070");
 }
+
+const PARTNERS: &str = "tests/fixtures/compartment/partners";
+
+fn partner_kinds(s: &Simulation<'_>) -> [usize; 6] {
+    let state = s.snapshot();
+    assert_eq!(s.population(), 6);
+    assert!(state.starts_with("NERDSS-RS 17 "));
+    // The input lists two residents and two independent transfer pairs
+    // in the order I, B, C, O, D, A. The two interior labels are not adjacent.
+    let allowed = [[0, 0], [1, 5], [2, 4], [3, 3], [2, 4], [1, 5]];
+    std::array::from_fn(|i| {
+        let row = state.lines().nth(i + 3).unwrap();
+        let fields: Vec<_> = row.split_whitespace().collect();
+        assert_eq!(fields[0], i.to_string());
+        let kind = fields[1].parse().unwrap();
+        let r = fields[2..5]
+            .iter()
+            .map(|v| v.parse::<f64>().unwrap().powi(2))
+            .sum::<f64>()
+            .sqrt();
+        assert!(allowed[i].contains(&kind), "slot {i} has kind {kind}");
+        if [0, 1, 4].contains(&kind) {
+            assert!(r <= 24.);
+        } else {
+            assert!(r >= 24.);
+        }
+        kind
+    })
+}
+
+#[test]
+fn different_passages_and_residents_keep_their_identity_across_rate_edits() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let initial = Model::load(&source).unwrap();
+    let paused = Model::load_with_add(&source, path.join("stop.add")).unwrap();
+    let resumed =
+        Model::load_with_additions(&source, &[path.join("stop.add"), path.join("open.add")])
+            .unwrap();
+    let mut crossed = [false; 6];
+    for seed in [1, 2, 7, 17, 123, 832] {
+        let tmp = Temp::new();
+        let mut parent =
+            Simulation::with_coordinates(&initial, seed, path.join("cross.txt")).unwrap();
+        let start = partner_kinds(&parent);
+        assert_eq!(start, [0, 1, 2, 3, 4, 5]);
+        parent.run_to(1, tmp.0.join("one")).unwrap();
+        let cut = tmp.0.join("one/restart.rsdat");
+        let mut off = Simulation::restore(&paused, &cut).unwrap();
+        let frozen = partner_kinds(&parent);
+        assert_eq!(partner_kinds(&off), frozen);
+        off.run_to(1, tmp.0.join("stop")).unwrap();
+        let mut direct = Simulation::restore(&resumed, &cut).unwrap();
+        let mut split = Simulation::restore(&resumed, tmp.0.join("stop/restart.rsdat")).unwrap();
+        for i in 0..6 {
+            crossed[i] |= start[i] != frozen[i];
+        }
+        for _ in 1..10 {
+            parent.step().unwrap();
+            direct.step().unwrap();
+            split.step().unwrap();
+            off.step().unwrap();
+            assert_eq!(partner_kinds(&off), frozen);
+            let now = partner_kinds(&parent);
+            for i in 0..6 {
+                crossed[i] |= now[i] != start[i];
+            }
+            assert_eq!(now, partner_kinds(&direct));
+            assert!(direct.snapshot() == split.snapshot());
+            assert!(parent
+                .snapshot()
+                .split_whitespace()
+                .skip(4)
+                .eq(split.snapshot().split_whitespace().skip(4)));
+        }
+    }
+    assert_eq!(crossed, [false, true, true, false, true, true]);
+}
+
+#[test]
+fn resident_partners_bind_and_release_on_each_side_of_the_wall() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let initial = Model::load(&source).unwrap();
+    let release = Model::load_with_add(&source, path.join("release.add")).unwrap();
+    let mut both = 0;
+    for seed in [1, 2, 7, 17, 123, 832] {
+        let tmp = Temp::new();
+        let mut parent =
+            Simulation::with_coordinates(&initial, seed, path.join("close.txt")).unwrap();
+        parent.run_to(1, tmp.0.join("one")).unwrap();
+        let cut = tmp.0.join("one/restart.rsdat");
+        let mut same = Simulation::restore(&initial, &cut).unwrap();
+        let mut edited = Simulation::restore(&release, &cut).unwrap();
+        assert!(parent.snapshot() == same.snapshot());
+        let count = parent.links().count();
+        assert_eq!(edited.links().count(), count);
+        both += usize::from(count == 2);
+        let at_cut = partner_kinds(&parent);
+        for _ in 1..10 {
+            parent.step().unwrap();
+            same.step().unwrap();
+            edited.step().unwrap();
+            let now = partner_kinds(&parent);
+            partner_kinds(&edited);
+            assert_eq!(edited.links().count(), 0);
+            assert!(parent.snapshot() == same.snapshot());
+            if count == 2 {
+                assert_eq!(same.links().count(), 2);
+                assert_eq!([now[1], now[5]], [at_cut[1], at_cut[5]]);
+            }
+        }
+    }
+    assert!(both > 0);
+}
+
+#[test]
+fn transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall() {
+    let path = Path::new(PARTNERS);
+    let tmp = Temp::new();
+    for name in ["A", "B", "C", "D", "I", "O"] {
+        let file = format!("{name}.mol");
+        fs::copy(path.join(&file), tmp.0.join(&file)).unwrap();
+    }
+    let src = fs::read_to_string(path.join("model.inp")).unwrap();
+    for (model, error) in [
+        (src.replace("I(x", "O(x"), "same side"),
+        (
+            src.replace(
+                "C(q) + compartment() <-> D(q)",
+                "A(x) + compartment() <-> I(x)",
+            ),
+            "ambiguous",
+        ),
+        (src.replace("D(q)", "D(z)"), "matching sites"),
+        (
+            src.replace("B(x) + compartment()", "O(x) + compartment()"),
+            "exterior to interior",
+        ),
+    ] {
+        fs::write(tmp.input(), model).unwrap();
+        let reason = Model::load(tmp.input()).unwrap_err();
+        assert!(reason.contains(error), "{reason}");
+    }
+    fs::write(tmp.input(), src).unwrap();
+    for flags in ["", "outsideCompartment = true\ninsideCompartment = true"] {
+        let mol = fs::read_to_string(path.join("O.mol")).unwrap();
+        fs::write(
+            tmp.0.join("O.mol"),
+            mol.replace("outsideCompartment = true", flags),
+        )
+        .unwrap();
+        assert!(Model::load(tmp.input())
+            .unwrap_err()
+            .contains("exactly one compartment side"));
+    }
+}

@@ -297,11 +297,12 @@ impl Simulation<'_> {
                 write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
             }
             if let Some(c) = &m.compartment {
-                let site = &m.templates[0].sites[c.site].name;
+                let transfer = &c.transfers[0];
+                let site = &m.templates[0].sites[transfer.site].name;
                 write!(
                     out,
                     " TX1 {:.20e} {:.20e} 2 {site} {site} {:.20e} {site} {site} {:.20e}",
-                    c.diffusion, c.density, c.contact, c.contact
+                    c.diffusion, c.density, transfer.contact, transfer.contact
                 )?;
             } else {
                 self.write_rate_source(out)?;

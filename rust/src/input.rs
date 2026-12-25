@@ -399,7 +399,7 @@ impl Template {
         text: &str,
         assembly: bool,
         allow_implicit: bool,
-        inside: Option<bool>,
+        boundary: Option<&mut crate::compartment::Boundary>,
     ) -> Result<Self> {
         let mut fields = Fields::new();
         let mut sites: Vec<Site> = Vec::new();
@@ -498,15 +498,8 @@ impl Template {
         if !com || sites.is_empty() || take(&mut fields, "name")? != name {
             return Err(format!("expected Name={name}, COM and sites"));
         }
-        if let Some(inside) = inside {
-            let side = if inside {
-                "insidecompartment"
-            } else {
-                "outsidecompartment"
-            };
-            if !output_flag(side, &take(&mut fields, side)?)? {
-                return Err(format!("expected {side}=true"));
-            }
+        if let Some(wall) = boundary {
+            wall.read_side(&mut fields)?;
         }
         let d = array(&take(&mut fields, "d")?)?;
         let dr = array(&take(&mut fields, "dr")?)?;
@@ -1717,9 +1710,9 @@ impl Model {
         if volume <= 0. || !volume.is_finite() || size.iter().any(|x| !(2. * x).is_finite()) {
             return Err("invalid waterBox dimensions".into());
         }
-        let boundary = if has_compartment {
-            if spherical || doc.molecules.len() != 2 {
-                return Err("expected two rigid compartment types in a box".into());
+        let mut boundary = if has_compartment {
+            if spherical || doc.molecules.len() < 2 {
+                return Err("expected rigid compartment types in a box".into());
             }
             Some(crate::compartment::Boundary::parse(&mut b, size)?)
         } else {
@@ -1765,7 +1758,7 @@ impl Model {
                 &raw,
                 geometry.is_some() || possible_plane,
                 allow_implicit && templates.is_empty(),
-                boundary.as_ref().map(|_| templates.len() == 1),
+                boundary.as_mut(),
             )
             .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
@@ -2014,7 +2007,10 @@ impl Model {
         }
         if let Some(c) = &compartment {
             if assembly.as_ref().is_none_or(|a| {
-                a.radius >= c.radius * 2. || a.products.iter().any(|p| p.kinds[0] != p.kinds[1])
+                a.radius >= c.radius * 2.
+                    || a.products
+                        .iter()
+                        .any(|p| c.interior(p.kinds[0]) != c.interior(p.kinds[1]))
             }) {
                 return Err(
                     "compartment bonds must remain on the same side of the boundary".into(),

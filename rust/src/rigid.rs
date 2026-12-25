@@ -100,7 +100,8 @@ pub(crate) fn move_component(
     angles: Vec3,
 ) -> Result<()> {
     let compartment = model.compartment.as_ref();
-    let interior = compartment.filter(|_| particles[indices[0]].kind == 1);
+    let kind = particles[indices[0]].kind;
+    let interior = compartment.filter(|c| c.interior(kind));
     if let Some(radius) = model.sphere_radius().or_else(|| interior.map(|c| c.radius)) {
         let q = euler(angles);
         let mut group: Vec<_> = indices.iter().map(|&i| particles[i].clone()).collect();
@@ -129,7 +130,7 @@ pub(crate) fn move_component(
         if let Some(inner) = group
             .iter()
             .map(|p| p.center)
-            .filter(|&x| !c.accepts(0, x))
+            .filter(|&x| !c.accepts(kind, x))
             .min_by(|a, b| crate::sphere::length(*a).total_cmp(&crate::sphere::length(*b)))
         {
             let Some(mirrored) = c.mirror(inner) else {
@@ -137,7 +138,7 @@ pub(crate) fn move_component(
             };
             for p in &mut group {
                 p.center = std::array::from_fn(|k| p.center[k] + (mirrored[k] - inner[k]));
-                if !c.accepts(0, p.center) || !p.inside(model.size) {
+                if !c.accepts(p.kind, p.center) || !p.inside(model.size) {
                     return Ok(());
                 }
             }
@@ -151,10 +152,13 @@ pub(crate) fn move_component(
     apply(particles, indices, center, model.size, translation, angles)?;
     if let Some((c, site)) = entry {
         let p = &mut particles[indices[0]];
-        if !c.accepts(0, p.center) {
-            p.center = c
-                .exterior_reflection(p, site)?
-                .filter(|&center| c.accepts(0, center))
+        if !c.accepts(p.kind, p.center) {
+            let reflected = match site {
+                Some(old) => c.exterior_reflection(p, old)?,
+                None => c.mirror(p.center),
+            };
+            p.center = reflected
+                .filter(|&center| c.accepts(p.kind, center))
                 .unwrap_or(center);
             if !p.inside(model.size) {
                 p.center = center;

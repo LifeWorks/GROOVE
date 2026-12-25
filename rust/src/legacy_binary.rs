@@ -156,10 +156,11 @@ impl Rule<'_> {
         out.push_str(&reverse);
         model.append_population_records(&mut out);
         if let Some(c) = &model.compartment {
-            let base = model.serial_assembly_absolute(c.line);
+            let transfer = &c.transfers[0];
+            let base = model.serial_assembly_absolute(transfer.line);
             // The legacy writer stores all sites, not the selected one.
             // The TX1 extension or legacy paired input supplies omitted fields.
-            for (from, k) in c.rates.into_iter().enumerate() {
+            for (from, k) in transfer.rates.into_iter().enumerate() {
                 writeln!(out, "{} 0\n7 0\n0\n0\n0\n1", base + from).unwrap();
                 for kind in [from, from ^ 1] {
                     let t = &model.templates[kind];

@@ -1,0 +1,7 @@
+Name = O
+outsideCompartment = true
+D = [4,4,4]
+Dr = [0.03,0.03,0.03]
+COM 0 0 0
+x 0.001 0 0
+y -0.001 0 0

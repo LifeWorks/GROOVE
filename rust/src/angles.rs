@@ -1153,7 +1153,7 @@ impl Simulation<'_> {
             .model
             .compartment
             .as_ref()
-            .filter(|_| groups[0].members[0].1.kind == 1)
+            .filter(|c| c.interior(groups[0].members[0].1.kind))
         {
             // Inside the compartment the projection can push an arm
             // beyond the sphere. Reflect both partners together before
@@ -1174,7 +1174,7 @@ impl Simulation<'_> {
             || groups.iter().flat_map(|g| &g.members).any(|(_, p)| {
                 !p.inside(self.model.size)
                     || self.model.compartment.as_ref().is_some_and(|c| {
-                        if p.kind == 0 {
+                        if !c.interior(p.kind) {
                             !c.accepts(p.kind, p.center)
                         } else {
                             !self.model.uses_assembly() && !crate::sphere::inside(p, c.radius)

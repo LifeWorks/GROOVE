@@ -23,7 +23,12 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples} \
 cd "$run/source"
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
 cargo fmt --all --check
-if [[ ${PLANE_RATES:-0} == 1 ]]; then
+if [[ ${COMPARTMENT_TESTS:-0} == 1 ]]; then
+    [[ ${PLANE_RATES:-0} == 0 && ${ADD_POPULATION:-0} == 0 && ${BODY_TESTS:-0} == 0 ]]
+    cargo clippy --locked --offline --test coupled -- -D warnings
+    cargo test --locked --offline --test coupled -- transit::
+    cargo test --locked --offline --lib -- compartment
+elif [[ ${PLANE_RATES:-0} == 1 ]]; then
     [[ ${ADD_POPULATION:-0} == 0 && ${BODY_TESTS:-0} == 0 ]]
     cargo clippy --locked --offline --test coupled -- -D warnings
     cargo test --locked --offline --test coupled -- plane_rates::

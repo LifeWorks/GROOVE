@@ -1,0 +1,54 @@
+start parameters
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    restartWrite = 10
+    checkPoint = 1
+    RNGwrite = 1
+end parameters
+start boundaries
+    WaterBox = [96,96,96]
+    hasCompartment = true
+    compartmentR = 24
+    compartmentSiteD = 1
+    compartmentSiteRho = 0.05
+end boundaries
+start molecules
+    I : 1
+    B : 1
+    C : 1
+    O : 1
+    D : 1
+    A : 1
+end molecules
+start reactions
+    B(y) + I(x) <-> B(y!1).I(x!1)
+    onRate3Dka = 1e7
+    offRatekb = 0
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1
+    assocAngles = [1.5707963267948966,1.5707963267948966,nan,nan,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 1
+    observeLabel = BI
+    A(x) + compartment() <-> B(x) + compartment()
+    onRate3Dka = 1e7
+    offRatekb = 1e7
+    sigma = 1
+    A(y) + O(x) <-> A(y!1).O(x!1)
+    onRate3Dka = 1e7
+    offRatekb = 0
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1
+    assocAngles = [1.5707963267948966,1.5707963267948966,nan,nan,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 1
+    observeLabel = AO
+    C(q) + compartment() <-> D(q) + compartment()
+    onRate3Dka = 1e7
+    offRatekb = 1e7
+    sigma = 0.7
+end reactions

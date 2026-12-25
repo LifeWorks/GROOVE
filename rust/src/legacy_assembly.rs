@@ -67,7 +67,10 @@ impl Model {
             .iter()
             .filter(|p| p.line < line)
             .count()
-            + 2 * usize::from(self.compartment.as_ref().is_some_and(|c| c.line < line))
+            + 2 * self
+                .compartment
+                .as_ref()
+                .map_or(0, |c| c.transfers.iter().filter(|t| t.line < line).count())
     }
 
     pub(crate) fn serial_forward_change(&self, id: usize) -> (usize, usize) {
@@ -200,7 +203,12 @@ impl Model {
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
         let bulk =
             !a.local && (self.bulk_population() || self.wide_sites() && !self.changing_assembly());
-        let transmission = self.compartment.is_some() && layout.0 == 2;
+        // Currently the Rust TX1 adapter handles the exterior-first pair.
+        // Other layouts use native v17/v46.
+        let transmission = self
+            .compartment
+            .as_ref()
+            .is_some_and(|c| layout.0 == 2 && c.transfers[0].kinds == [0, 1]);
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
             || (self.sphere_radius().is_some()
@@ -581,7 +589,7 @@ fn particle(
         && model
             .compartment
             .as_ref()
-            .is_some_and(|c| c.rates[initial_type] > 0.);
+            .is_some_and(|c| c.transfers[0].rates[initial_type] > 0.);
     if t.implicit {
         return Err("implicit type in explicit slots".into());
     }
@@ -1141,7 +1149,7 @@ fn prior_compartment_types(
         };
         let from = slots[other].kind;
         let p = &mut prior.particles[moved];
-        if c.rates[from] == 0.
+        if c.transfers[0].rates[from] == 0.
             || c.density == 0.
             || !c
                 .mirror(p.center)
@@ -1509,14 +1517,15 @@ pub(super) fn import<'a, 'b>(
             .compartment
             .as_ref()
             .ok_or("unexpected TX1 metadata")?;
-        let name = &model.templates[0].sites[c.site].name;
+        let transfer = &c.transfers[0];
+        let name = &model.templates[0].sites[transfer.site].name;
         let [d, rho, n, a, b, sigma, x, y, reverse] = Rows(extension.lines()).fields()?;
         if n != "2"
             || [a, b, x, y] != [name.as_str(); 4]
             || finite(d)? != c.diffusion
             || finite(rho)? != c.density
-            || finite(sigma)? != c.contact
-            || finite(reverse)? != c.contact
+            || finite(sigma)? != transfer.contact
+            || finite(reverse)? != transfer.contact
         {
             return Err("mismatched TX1 compartment metadata".into());
         }

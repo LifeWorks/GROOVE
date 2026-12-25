@@ -1,8 +1,9 @@
-//! Reversible passage of a rigid monomer through a concentric spherical boundary.
-//! The two copies of the geometry are ordered exterior, interior.
+//! Monomer transfer through a concentric spherical wall. Each template
+//! occupies one side and optionally participates in one reversible transfer.
 use crate::{
     assembly::rotational_diffusion,
-    input::{nonnegative, remaining, take, Fields, Reaction, Template, Vec3},
+    input::{nonnegative, output_flag, remaining, take, Fields, Reaction, Template, Vec3},
+    reaction::Pattern,
     simulation::Particle,
     sphere::length,
     Result, Simulation, SurfaceKernel3D,
@@ -12,14 +13,24 @@ pub(crate) struct Boundary {
     radius: f64,
     diffusion: f64,
     density: f64,
+    inside: Vec<bool>,
 }
 
 #[derive(Debug)]
 pub(crate) struct Compartment {
-    pub(crate) line: usize,
     pub radius: f64,
     pub(crate) density: f64,
     pub(crate) diffusion: f64,
+    inside: Vec<bool>,
+    by_kind: Vec<Option<usize>>,
+    pub(crate) transfers: Vec<Transfer>,
+}
+
+#[derive(Debug)]
+pub(crate) struct Transfer {
+    pub(crate) line: usize,
+    // Exterior then interior, independent of molecule declaration order.
+    pub(crate) kinds: [usize; 2],
     pub(crate) site: usize,
     cutoff: f64,
     pub(crate) rates: [f64; 2],
@@ -35,53 +46,109 @@ impl Boundary {
         }
         Ok(Self {
             radius,
+            inside: Vec::new(),
             diffusion: nonnegative(&take(fields, "compartmentsited")?)?,
             density: nonnegative(&take(fields, "compartmentsiterho")?)?,
         })
     }
+
+    pub(crate) fn read_side(&mut self, fields: &mut Fields) -> Result<()> {
+        let mut flag = |key| output_flag(key, fields.remove(key).as_deref().unwrap_or("false"));
+        let inside = flag("insidecompartment")?;
+        if inside == flag("outsidecompartment")? {
+            return Err("expected exactly one compartment side per template".into());
+        }
+        self.inside.push(inside);
+        Ok(())
+    }
+
     pub fn compile(
         self,
         rows: &mut Vec<Reaction>,
         templates: &[Template],
         dt: f64,
     ) -> Result<Compartment> {
-        let [a, b] = templates else {
-            return Err("expected exterior and interior templates".into());
-        };
-        if a.sites.len() != b.sites.len()
-            || a.sites.iter().zip(&b.sites).any(|(x, y)| {
-                x.name != y.name || x.offset != y.offset || length(x.offset) >= self.radius
+        if templates.len() != self.inside.len()
+            || templates.iter().any(|t| {
+                t.planar
+                    || t.transitions.is_some()
+                    || t.sites.iter().any(|s| length(s.offset) >= self.radius)
             })
-            || a.planar
-            || b.planar
+        {
+            return Err("expected rigid compartment bodies smaller than the boundary".into());
+        }
+        // Preserve the relative order of all site products and state changes.
+        let (passages, others): (Vec<_>, Vec<_>) = std::mem::take(rows)
+            .into_iter()
+            .partition(|r| r.expression.contains("compartment()"));
+        *rows = others;
+        if passages.is_empty() {
+            return Err("missing compartment transfer".into());
+        }
+        let mut by_kind = vec![None; templates.len()];
+        let mut transfers = Vec::with_capacity(passages.len());
+        for row in passages {
+            let line = row.line;
+            let transfer = self
+                .transfer(row, templates, dt)
+                .map_err(|e| format!("reaction line {line}: {e}"))?;
+            for kind in transfer.kinds {
+                if by_kind[kind].replace(transfers.len()).is_some() {
+                    return Err(format!(
+                        "ambiguous compartment transfer for {}",
+                        templates[kind].name
+                    ));
+                }
+            }
+            transfers.push(transfer);
+        }
+        Ok(Compartment {
+            radius: self.radius,
+            density: self.density,
+            diffusion: self.diffusion,
+            inside: self.inside,
+            by_kind,
+            transfers,
+        })
+    }
+
+    fn transfer(&self, mut row: Reaction, templates: &[Template], dt: f64) -> Result<Transfer> {
+        let (left, right) = row
+            .expression
+            .split_once("<->")
+            .ok_or("expected reversible compartment transfer")?;
+        let endpoint = |text: &str| {
+            Pattern::parse(
+                text.strip_suffix("+compartment()")
+                    .ok_or("expected compartment partner")?,
+                templates,
+            )
+        };
+        let from = endpoint(left)?;
+        let to = endpoint(right)?;
+        let kinds = [from.kind, to.kind];
+        let [a, b] = kinds.map(|k| &templates[k]);
+        if self.inside[from.kind]
+            || !self.inside[to.kind]
+            || from.site != to.site
+            || from.state.is_some()
+            || to.state.is_some()
+        {
+            return Err("expected exterior to interior transfer through matching sites".into());
+        }
+        if a.sites.len() != b.sites.len()
+            || a.sites
+                .iter()
+                .zip(&b.sites)
+                .any(|(x, y)| x.name != y.name || x.offset != y.offset)
             || a.mass != b.mass
             || a.dr != b.dr
             || a.d != b.d
             || a.bonds != b.bonds
-            || a.transitions.is_some()
-            || b.transitions.is_some()
         {
             return Err("expected matching rigid compartment geometry and mobility".into());
         }
-        // The transmission has its own reaction list. Preserve the relative
-        // order of all remaining site products and state changes.
-        let mut matches = rows
-            .iter()
-            .enumerate()
-            .filter(|(_, row)| row.expression.contains("compartment()"));
-        let Some((index, _)) = matches.next() else {
-            return Err("missing compartment transfer".into());
-        };
-        if matches.next().is_some() {
-            return Err("expected a single compartment transfer".into());
-        }
-        let mut row = rows.remove(index);
-        let site = a.sites.iter().position(|s| {
-            let side = |t: &Template| format!("{}({})+compartment()", t.name, s.name);
-            row.expression == format!("{}<->{}", side(a), side(b))
-        }).ok_or_else(|| format!(
-            "reaction line {}: expected reversible compartment transfer through matching sites", row.line
-        ))?;
+        let site = from.site;
         let contact = nonnegative(&take(&mut row.fields, "sigma")?)?;
         if contact <= 0. || contact >= self.radius {
             return Err("invalid compartment contact distance".into());
@@ -101,11 +168,9 @@ impl Boundary {
         };
         let kernels = [kernel(rates[0])?, kernel(rates[1])?];
         remaining(&row.fields)?;
-        Ok(Compartment {
+        Ok(Transfer {
             line: row.line,
-            radius: self.radius,
-            density: self.density,
-            diffusion: self.diffusion,
+            kinds,
             site,
             cutoff: contact + 3. * (6. * d * dt).sqrt(),
             rates,
@@ -126,42 +191,58 @@ impl Compartment {
     ) -> Result<Self> {
         Boundary {
             radius: self.radius,
+            inside: self.inside.clone(),
             diffusion: self.diffusion,
             density: self.density,
         }
         .compile(rows, templates, dt)
     }
 
+    pub(crate) fn interior(&self, kind: usize) -> bool {
+        self.inside[kind]
+    }
+
+    pub(crate) fn destination(&self, kind: usize) -> Option<usize> {
+        let path = &self.transfers[self.by_kind[kind]?];
+        Some(path.kinds[usize::from(!self.interior(kind))])
+    }
+
     pub fn accepts(&self, kind: usize, center: Vec3) -> bool {
         let r = length(center);
-        match kind {
-            0 => r >= self.radius,
-            1 => r <= self.radius,
-            _ => false,
+        if self.interior(kind) {
+            r <= self.radius
+        } else {
+            r >= self.radius
         }
     }
+
     pub fn mirror(&self, center: Vec3) -> Option<Vec3> {
         let r = length(center);
         (r > 0. && r < 2. * self.radius).then(|| center.map(|x| x * ((2. * self.radius - r) / r)))
     }
 
-    pub(crate) fn site_position(&self, p: &Particle) -> Vec3 {
-        std::array::from_fn(|j| p.center[j] + p.offsets[self.site][j])
+    pub(crate) fn site_position(&self, p: &Particle) -> Option<Vec3> {
+        let site = self.transfers[self.by_kind[p.kind]?].site;
+        Some(std::array::from_fn(|j| p.center[j] + p.offsets[site][j]))
     }
 
     fn probability(&self, kind: usize, site: Vec3) -> Result<f64> {
-        let Some(kernel) = self.kernels[kind] else {
+        let Some(index) = self.by_kind[kind] else {
+            return Ok(0.);
+        };
+        let path = &self.transfers[index];
+        let Some(kernel) = path.kernels[usize::from(self.interior(kind))] else {
             return Ok(0.);
         };
         // A site may extend through the interface while its center stays on
         // the original side. Clamp the signed gap before choosing the kernel.
-        let sign = if kind == 0 { 1. } else { -1. };
+        let sign = if self.interior(kind) { -1. } else { 1. };
         let gap = sign * (length(site) - self.radius);
-        if gap >= self.cutoff {
+        if gap >= path.cutoff {
             return Ok(0.);
         }
         kernel.compartment(
-            self.radius + sign * gap.max(self.contact),
+            self.radius + sign * gap.max(path.contact),
             self.radius,
             self.density,
         )
@@ -172,7 +253,7 @@ impl Compartment {
         // rotated site if the entire bounding sphere has crossed the wall.
         // The probability refers to the pose before the proposal (#219).
         let extent = p.offsets.iter().copied().map(length).fold(0.0001, f64::max);
-        if length(p.center) + extent < self.radius && self.probability(0, old_site)? > 0. {
+        if length(p.center) + extent < self.radius && self.probability(p.kind, old_site)? > 0. {
             let mut closest = p.center;
             let mut distance = length(closest);
             for offset in &p.offsets {
@@ -186,7 +267,7 @@ impl Compartment {
             if distance > 0. {
                 let shift = 2. * (self.radius - distance) / distance;
                 let next = std::array::from_fn(|j| p.center[j] + shift * closest[j]);
-                if self.accepts(0, next) {
+                if self.accepts(p.kind, next) {
                     return Ok(Some(next));
                 }
             }
@@ -201,10 +282,13 @@ impl Simulation<'_> {
             return Ok(false);
         };
         let p = &self.particles[i];
+        let Some((destination, site)) = c.destination(p.kind).zip(c.site_position(p)) else {
+            return Ok(false);
+        };
         if self.complexes.linked(p.id) {
             return Ok(false);
         }
-        let prob = c.probability(p.kind, c.site_position(p))?;
+        let prob = c.probability(p.kind, site)?;
         if prob <= 0. || self.rng.uniform() >= prob {
             return Ok(false);
         }
@@ -212,7 +296,7 @@ impl Simulation<'_> {
             return Ok(false);
         };
         let mut next = p.clone();
-        next.kind = 1 - p.kind;
+        next.kind = destination;
         // Transfer creates the destination species. An unqualified
         // destination site starts at the first state of its own template.
         next.states.fill(0);

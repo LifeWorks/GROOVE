@@ -1,0 +1,8 @@
+start reactions
+    A(y) + O(x) <-> A(y!1).O(x!1)
+    onRate3Dka = 0
+    offRatekb = 1e9
+    B(y) + I(x) <-> B(y!1).I(x!1)
+    onRate3Dka = 0
+    offRatekb = 1e9
+end reactions

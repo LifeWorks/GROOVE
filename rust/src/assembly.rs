@@ -698,7 +698,7 @@ impl Simulation<'_> {
             if let Some(c) = &self.model.compartment {
                 // Exterior sites may straddle the wall. A newly bound
                 // interior body must fit entirely inside, as at association.
-                let fits = if p.kind == 0 {
+                let fits = if !c.interior(p.kind) {
                     c.accepts(p.kind, center)
                 } else {
                     crate::sphere::inside_at(center, &p.offsets, c.radius)
@@ -1120,7 +1120,7 @@ impl Simulation<'_> {
             .model
             .compartment
             .as_ref()
-            .filter(|_| trial.particles[i].kind == 1)
+            .filter(|c| c.interior(trial.particles[i].kind))
         {
             let slots = || left.iter().chain(&right).copied();
             if slots().any(|k| !crate::sphere::inside(&trial.particles[k], c.radius)) {
@@ -1897,7 +1897,13 @@ impl Simulation<'_> {
                     let (i, p) = particles.next().ok_or("missing assembly particle")?;
                     if p.id != ParticleId(i as u64)
                         || (p.kind != kind
-                            && (self.iteration == 0 || self.model.compartment.is_none()))
+                            && (self.iteration == 0
+                                || self
+                                    .model
+                                    .compartment
+                                    .as_ref()
+                                    .and_then(|c| c.destination(kind))
+                                    != Some(p.kind)))
                     {
                         return Err("invalid assembly population".into());
                     }

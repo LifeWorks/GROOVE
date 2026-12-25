@@ -1,0 +1,7 @@
+Name = D
+insideCompartment = true
+D = [7,7,7]
+Dr = [0.03,0.03,0.03]
+COM 0 0 0
+z 0.002 0 0
+q -0.002 0 0

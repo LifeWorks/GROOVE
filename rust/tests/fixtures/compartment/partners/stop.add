@@ -1,0 +1,8 @@
+start reactions
+    C(q) + compartment() <-> D(q) + compartment()
+    onRate3Dka = 0
+    offRatekb = 0
+    A(x) + compartment() <-> B(x) + compartment()
+    onRate3Dka = 0
+    offRatekb = 0
+end reactions
