@@ -1,0 +1,30 @@
+Review f7e6aac0d4c61a20dfbdcb39e4f1c85b7f3035b1 9ta partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.153s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7 555 planned jobs
+21 test counts verified from candidate test names
+Review 359584 point_workers_sphere ['workers.tsv'] tests 0 0
+Review 359873 point_workers_population_box ['workers.tsv'] tests 0 0
+Review 359878 point_workers_population_sphere ['workers.tsv'] tests 0 0
+249 finished, 387 tables, 3 changed outcomes, 3 nonzero receipts
+119 new or updated tables, 42 different from 9ig
+3 interrupted launches, 9 artifacts, 3 partial tables
+358918 reactive scaling, 420 profile rows
+358641 rigid profile verified, 4 raw tables, 12 series
+358866 balance profile verified, 3 raw tables, 10 series
+exit=0
