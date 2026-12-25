@@ -74,7 +74,27 @@ def main(target=None):
                 changed += 1
         assert len(z.namelist())==len(expected)==96 and set(z.namelist())==expected
     assert changed==8
-    print("Checked 32 flat returns, 8 native-derived markers, 707 rows and 2036 requests")
+    # rows.tsv has no header, unlike the request trace (#432).
+    grid = {}
+    with (HERE/"rows.tsv").open() as f:
+        for rate,i,radius,value in csv.reader(f,delimiter="\t"):
+            key = (float(rate),int(i))
+            assert key not in grid
+            grid[key] = (float(radius),float(value))
+    for rate in (247.0475,2500000):
+        assert all((rate,i) in grid for i in range(352))
+    assert len(grid)==708 and sum(k==250000 for k,_ in grid)==4
+    assert all(r==grid[2500000,i][0] for (_,i),(r,_) in grid.items())
+    calls = rows(HERE,"requests.tsv")
+    assert len(calls)==2036
+    for request in calls:
+        key = (float(request["k"]),int(request["index"]))
+        if request["value"]=="missing":
+            assert key not in grid
+        else:
+            assert grid[key]==(float(request["radius"]),float(request["value"]))
+    print(f"Checked {len(after)} flat returns, {changed} native-derived markers, "
+          f"{len(grid)} rows and {len(calls)} requests")
 
 
 if __name__=="__main__":

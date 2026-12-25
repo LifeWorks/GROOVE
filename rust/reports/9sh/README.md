@@ -9,7 +9,9 @@ ran all 32 parent and return cases, including the unmodified Rust
 export read by the reference program. The 16 matched-rate returns
 passed. All 16 original-rate returns still lack a required reference
 radius and exit 75. Keep [#222](https://github.com/LifeWorks/GROOVE/issues/222)
-open. All 707 [reference rows](rows.tsv) and 2,036 [lookup requests](requests.tsv)
+open. The original log undercounts the headerless grid by one
+([#432](https://github.com/LifeWorks/GROOVE/issues/432)).
+All 708 [reference rows](rows.tsv) and 2,036 [lookup requests](requests.tsv)
 match [9jo](../9jo/README.md) byte for byte.
 
 [354632](354632.log.txt) archived and replayed the [96 files](splits.zip).
