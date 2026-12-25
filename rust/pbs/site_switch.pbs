@@ -138,6 +138,12 @@ case "${SUITE:-sites}" in
             rust/reports/9nj/{protocol.md,prepare.py,metrics.tsv.gz} rust/reports/9nk/{check.py,review/control.tsv}
             rust/reports/9nl/{protocol.md,modes.tsv} rust/reports/9nm/protocol.md rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
+    routes_control)
+        [[ $PLANE_EDIT == stop && ${PLANE_CYCLE:-0} == 0 ]]
+        driver=series_control
+        inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade,plane_routes,series_control}.py
+            rust/reports/9qi/{protocol.md,prepare.py} rust/reports/9qj/protocol.md rust/tests/fixtures/state_plane
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
     series_control)
         driver=series_control
         inputs=(rust/pbs/{explicit_rates,plane_series,series_control}.py rust/reports/9nk/protocol.md

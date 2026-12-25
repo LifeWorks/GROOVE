@@ -1,18 +1,22 @@
 """Validate the serial column of 9nj with original trajectories and bidirectional exchange."""
 import csv
 from hashlib import sha256
+import os
 from pathlib import Path
 import sys
 
 from explicit_rates import root, rust, cpp, invoke, outputs, rows, compare, returned
 
-sys.path.insert(0, str(Path("rust/reports/9nj").resolve()))
+routes = os.environ.get("SUITE") == "routes_control"
+study = "9qi" if routes else "9nj"
+sys.path.insert(0, str(Path("rust/reports", study).resolve()))
 from prepare import prepare
 
 
 def state(row):
-    flags = list(map(int, row[1:5]))
-    assert sorted(flags) == [0, 0, 0, 1]
+    width = 3 if routes else 4
+    flags = list(map(int, row[1:width+1]))
+    assert sorted(flags) == [0]*(width-1)+[1]
     return flags.index(1)
 
 
@@ -80,7 +84,8 @@ if __name__ == "__main__":
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
         out.writerow(("seed native serial incoming return5 path counts_row obs_row xyz_line "
                       "same_rng duplicate original counts obs xyz last rng").split())
-        for seed in range(58001, 58129):
+        start = 75001 if routes else 58001
+        for seed in range(start, start+128):
             print(seed, flush=True)
             result = measure(seed)
             out.writerow([seed, *result])
