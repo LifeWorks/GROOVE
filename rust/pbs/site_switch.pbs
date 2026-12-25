@@ -24,10 +24,15 @@ grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
 if [[ ${CENTER_REFERENCE:-0} == 1 ]]; then
     [[ ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ( $SUITE == surface_cycles || $SUITE == surface_timeline || $SUITE == surface_capacity ) ]]
 fi
-if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 || ${CENTER_REFERENCE:-0} == 1 || ${SATURATED_REFERENCE:-0} == 1 ]]; then
+if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_REFERENCE:-0} == 1 || ${CENTER_REFERENCE:-0} == 1 || ${SATURATED_REFERENCE:-0} == 1 || ${ANCHOR_REFERENCE:-0} == 1 ]]; then
     source_dir=src/reactions
     patch_rev=$rev
-    if [[ ${SATURATED_REFERENCE:-0} == 1 ]]; then
+    if [[ ${ANCHOR_REFERENCE:-0} == 1 ]]; then
+        [[ $SUITE == state_anchors && ${SATURATED_REFERENCE:-0} == 0 && ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ${SURFACE_REFERENCE:-0} == 0 && ${CENTER_REFERENCE:-0} == 0 ]]
+        patch_rev=$driver_rev
+        patch=anchor_reference.py
+        units=(associate_box.cpp)
+    elif [[ ${SATURATED_REFERENCE:-0} == 1 ]]; then
         [[ $SUITE == series_rates && ${STATE_REFERENCE:-0} == 0 && ${TRANSFER_REFERENCE:-0} == 0 && ${SURFACE_REFERENCE:-0} == 0 && ${CENTER_REFERENCE:-0} == 0 ]]
         patch_rev=$driver_rev
         patch=saturated_reference.py
@@ -73,7 +78,7 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
         grep -qx 'Compiling EXEs/nerdss.cpp' "$run/build.log"
         if cmp -s "$run/baseline" "$run/cpp"; then exit 1; fi
     fi
-    if [[ ${SATURATED_REFERENCE:-0} == 1 ]]; then
+    if [[ ${SATURATED_REFERENCE:-0} == 1 || ${ANCHOR_REFERENCE:-0} == 1 ]]; then
         grep -Fq "Compiling $source_dir/${units[0]}" "$run/build.log"
         if cmp -s "$ref/cpp" "$run/cpp"; then exit 1; fi
     fi
@@ -115,7 +120,10 @@ case "${SUITE:-sites}" in
         driver=state_anchors
         inputs=(rust/pbs/{explicit_rates,state_anchors}.py rust/reports/{9np,9nq}/protocol.md
             rust/tests/fixtures/state_plane
-            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
+        if [[ ${ANCHOR_AUDIT:-0} == 1 ]]; then
+            inputs+=(rust/pbs/anchor_audit.py rust/reports/9ns/protocol.md)
+        fi;;
     series_motion)
         driver=series_motion
         inputs=(rust/pbs/{explicit_rates,plane_series,series_motion}.py rust/reports/9nj/{protocol.md,prepare.py}
@@ -362,6 +370,10 @@ fi
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --offline --locked -j2 --bin nerdss-rs
 python3 -Bu "rust/pbs/$driver.py"
+if [[ ${ANCHOR_AUDIT:-0} == 1 ]]; then
+    [[ $driver == state_anchors ]]
+    python3 -Bu rust/pbs/anchor_audit.py
+fi
 sha256sum --check --quiet "$run/manifest.sha256"
 trap - EXIT
 echo "exit=0"
